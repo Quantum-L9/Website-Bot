@@ -1,6 +1,7 @@
-// L9_META: layer=pipeline, role=orchestration_engine, status=active, version=4.1.0
-import { existsSync } from "node:fs";
-import { basename, resolve } from "node:path";
+// L9_META: layer=pipeline, role=orchestration_engine, status=active, version=4.2.0
+import { randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { createModuleLogger } from "../core/logger.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
@@ -9,7 +10,11 @@ import { type BuildContext, clientAssetRoot, clientPersistentAssetRoot } from ".
 import { getBuildDb, llmUsage, syncEvidenceIndexToDb } from "./BuildDB.js";
 import { BuildError } from "./BuildError.js";
 import type { EconomicsRunStatus } from "./evidence/BuildEconomics.js";
-import { sanitizeEvidenceDetails, sanitizeEvidenceText } from "./evidence/EvidenceCanonicalizer.js";
+import {
+  evidenceDigest,
+  sanitizeEvidenceDetails,
+  sanitizeEvidenceText,
+} from "./evidence/EvidenceCanonicalizer.js";
 import type { EvidenceKind, EvidenceReference } from "./evidence/EvidenceReference.js";
 import {
   type ImageAssetManifest,
@@ -73,6 +78,69 @@ function resolveAssetAbsolutePath(
   return hashedPersistent ?? original ?? "";
 }
 
+/**
+ * Context a resumable stage produces and consumes that is not itself evidence.
+ * When the stage passes, the runner records the produced fields and a
+ * fingerprint of the consumed ones beside its checkpoint. On resume the stage
+ * is reused only when the fingerprint still matches (the copy, schemas,
+ * tokens, blueprint and images it would assemble from are unchanged), and the
+ * produced fields are restored so later stages see what an uninterrupted run
+ * would have given them. Evidence-backed context (assembly, build proof,
+ * publication, deployment, release) is restored from the evidence itself in
+ * hydrateSkippedStage.
+ */
+const STAGE_CONTEXT: Record<
+  string,
+  { produces: ReadonlyArray<keyof BuildContext>; consumes: ReadonlyArray<keyof BuildContext> }
+> = {
+  "site-assembler": {
+    produces: ["outputDir", "siteConfig", "deployTarget"],
+    consumes: [
+      "domainSpec",
+      "buildIntent",
+      "generatedContent",
+      "generatedSchemas",
+      "designTokens",
+      "websiteBlueprint",
+      "pageContentContract",
+      "structuredContentPackage",
+      "sourceSiteManifest",
+      "imageAssetPlan",
+      "resolvedImages",
+      "leadCaptureVerification",
+    ],
+  },
+};
+
+interface StageContextSnapshot {
+  schema: "website-bot.stage-context/v1";
+  buildId: string;
+  stage: string;
+  outputDigest: string;
+  inputFingerprint: string;
+  context: Partial<Record<keyof BuildContext, unknown>>;
+}
+
+/** Maps become sorted entry lists so a fingerprint is order- and type-stable. */
+function fingerprintValue(value: unknown): unknown {
+  if (value instanceof Map)
+    return [...value.entries()]
+      .map(([key, entry]) => [String(key), fingerprintValue(entry)] as const)
+      .sort(([left], [right]) => left.localeCompare(right));
+  if (Array.isArray(value)) return value.map(fingerprintValue);
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, fingerprintValue(entry)]),
+    );
+  return value;
+}
+
+function contextFingerprint(ctx: BuildContext, fields: ReadonlyArray<keyof BuildContext>): string {
+  return evidenceDigest(
+    Object.fromEntries(fields.map((field) => [field, fingerprintValue(ctx[field]) ?? null])),
+  );
+}
+
 export interface StageEvidenceDeclaration {
   inputs(ctx: BuildContext): EvidenceKind[];
   outputs(ctx: BuildContext): EvidenceKind[];
@@ -96,6 +164,14 @@ export class PipelineRunner {
   private readonly stages: Stage[] = [];
   private readonly skipSet: Set<string>;
   private reusing = false;
+  /**
+   * While reusing, the evidence each kind held when the next stage originally
+   * ran: the outputs of the reused prefix, in order. A completed stage's
+   * inputs are compared against this view, not against the live index, so a
+   * later stage that rewrote a kind (site-build rewrites assembly) does not
+   * look like a changed input to the stage before it.
+   */
+  private reuseView = new Map<EvidenceKind, EvidenceReference>();
 
   constructor(skipStages: string[] = []) {
     this.skipSet = new Set(skipStages);
@@ -117,6 +193,7 @@ export class PipelineRunner {
     // the build already completed; the first stage that cannot be reused is the
     // resume frontier and everything from it on executes normally.
     this.reusing = Boolean(ledger && ctx.resume);
+    this.reuseView = new Map();
 
     try {
       if (ledger) {
@@ -229,9 +306,24 @@ export class PipelineRunner {
       stage.name,
       "input",
     );
-    if (this.reusing) await this.assessReuse(ctx, stage, checkpoint, inputEvidence);
-    if (await this.resumeStage(ctx, stage, checkpoint)) {
-      await this.hydrateSkippedStage(ctx, stage);
+    if (this.reusing)
+      await this.assessReuse(ctx, stage, checkpoint, this.expectedInputs(inputEvidence));
+    if (
+      (await this.resumeStage(ctx, stage, checkpoint)) &&
+      checkpoint &&
+      this.contextStillHolds(ctx, stage, checkpoint)
+    ) {
+      try {
+        await this.hydrateSkippedStage(ctx, stage, checkpoint);
+      } catch (error) {
+        if (error instanceof BuildError) throw error;
+        throw new BuildError(
+          "CHECKPOINT_INVALID",
+          `Cannot resume ${ctx.buildId}: the context ${stage.name} produced cannot be restored (${error instanceof Error ? error.message : String(error)})`,
+        );
+      }
+      for (const reference of checkpoint.outputEvidence)
+        this.reuseView.set(reference.kind, reference);
       await this.recordSkip(ctx, sqlite, stage.name, "validated evidence checkpoint");
       ctx.spendLedger?.noteReuse(stage.name);
       return { status: "skipped" };
@@ -345,6 +437,7 @@ export class PipelineRunner {
       outputEvidence,
       run.externalId,
     );
+    this.writeStageContext(ctx, stage.name, checkpointDigest(outputEvidence));
     const durationMs = Date.now() - run.startedMs;
     ctx.stageResults.set(stage.name, { ok: true });
     if (!ctx.dryRun) {
@@ -495,18 +588,196 @@ export class PipelineRunner {
     return true;
   }
 
-  private async hydrateSkippedStage(ctx: BuildContext, stage: Stage): Promise<void> {
-    if (stage.name === "source-site-ingestion") {
-      const stored = await ctx.evidenceStore.readSourceSite();
-      if (stored) ctx.sourceSiteManifest = stored.value;
-      return;
+  /** The inputs a reused stage originally saw: the reuse view, else the live record. */
+  private expectedInputs(current: EvidenceReference[]): EvidenceReference[] {
+    return current.map((reference) => this.reuseView.get(reference.kind) ?? reference);
+  }
+
+  /**
+   * Restore the context a reused stage produced. Evidence-backed fields come
+   * from the latest verified evidence of their kind; non-evidence context from
+   * the runner's snapshot (STAGE_CONTEXT), which must belong to this build and
+   * to the exact outputs the checkpoint names.
+   */
+  private async hydrateSkippedStage(
+    ctx: BuildContext,
+    stage: Stage,
+    checkpoint: StageCheckpoint,
+  ): Promise<void> {
+    this.restoreStageContext(ctx, stage.name, checkpoint);
+    switch (stage.name) {
+      case "source-site-ingestion": {
+        const stored = await ctx.evidenceStore.readSourceSite();
+        if (stored) ctx.sourceSiteManifest = stored.value;
+        return;
+      }
+      case "image-asset-planning": {
+        const stored = await ctx.evidenceStore.readImagePlan();
+        if (stored) ctx.imageAssetPlan = stored.value;
+        return;
+      }
+      case "image-generation":
+        await this.hydrateImageGeneration(ctx);
+        return;
+      case "site-assembler": {
+        const stored = await ctx.evidenceStore.readAssembly();
+        if (stored) {
+          ctx.assemblyManifest = stored.value;
+          if (stored.value.outputDir) ctx.outputDir = stored.value.outputDir;
+        }
+        return;
+      }
+      case "site-build": {
+        const assembly = await ctx.evidenceStore.readAssembly();
+        if (assembly) ctx.assemblyManifest = assembly.value;
+        const build = await ctx.evidenceStore.readBuild();
+        if (build) {
+          ctx.buildProof = build.value;
+          ctx.distDir = build.value.distDir;
+          ctx.outputDir = build.value.sourceDir;
+        }
+        return;
+      }
+      case "rendered-site-validation": {
+        const reportPath = resolve(ctx.evidenceStore.rootDir, "rendered-site-validation.json");
+        if (existsSync(reportPath)) ctx.renderedSiteValidationPath = reportPath;
+        return;
+      }
+      case "client-source-publish": {
+        const publication = await ctx.evidenceStore.readPublication();
+        if (publication) ctx.publicationEvidence = publication.value;
+        return;
+      }
+      case "vercel-deploy": {
+        const publication = await ctx.evidenceStore.readPublication();
+        if (publication) ctx.publicationEvidence = publication.value;
+        const deployment = await ctx.evidenceStore.readDeployment();
+        if (deployment) {
+          ctx.deploymentEvidence = deployment.value;
+          ctx.deploymentUrl = deployment.value.deploymentUrl;
+        }
+        return;
+      }
+      case "release-receipt":
+      case "release-receipt-finalizer": {
+        const receipt = await ctx.evidenceStore.readReleaseReceipt();
+        if (receipt) ctx.releaseReceipt = receipt.value;
+        return;
+      }
     }
-    if (stage.name === "image-asset-planning") {
-      const stored = await ctx.evidenceStore.readImagePlan();
-      if (stored) ctx.imageAssetPlan = stored.value;
-      return;
+  }
+
+  private stageContextPath(ctx: BuildContext, stageName: string): string {
+    return join(ctx.evidenceStore.rootDir, "checkpoints", `${stageName}.context.json`);
+  }
+
+  private writeStageContext(ctx: BuildContext, stageName: string, outputDigest: string): void {
+    const declared = STAGE_CONTEXT[stageName];
+    if (ctx.dryRun || !declared) return;
+    const context: StageContextSnapshot["context"] = {};
+    for (const field of declared.produces)
+      if (ctx[field] !== undefined) context[field] = ctx[field];
+    const snapshot: StageContextSnapshot = {
+      schema: "website-bot.stage-context/v1",
+      buildId: ctx.buildId,
+      stage: stageName,
+      outputDigest,
+      inputFingerprint: contextFingerprint(ctx, declared.consumes),
+      context,
+    };
+    const path = this.stageContextPath(ctx, stageName);
+    mkdirSync(dirname(path), { recursive: true });
+    const temporary = `${path}.${process.pid}.${randomUUID()}.tmp`;
+    try {
+      writeFileSync(
+        temporary,
+        `${JSON.stringify({ ...snapshot, digest: evidenceDigest(snapshot) }, null, 2)}\n`,
+        { encoding: "utf-8", mode: 0o600 },
+      );
+      renameSync(temporary, path);
+    } finally {
+      rmSync(temporary, { force: true });
     }
-    if (stage.name === "image-generation") await this.hydrateImageGeneration(ctx);
+  }
+
+  /**
+   * The recorded context of a stage, or undefined when none was recorded (a
+   * checkpoint from before the runner kept one). A record that exists but is
+   * unreadable, altered, or bound to other outputs fails closed.
+   */
+  private readStageContext(
+    ctx: BuildContext,
+    stageName: string,
+    checkpoint: StageCheckpoint,
+  ): StageContextSnapshot | undefined {
+    const path = this.stageContextPath(ctx, stageName);
+    if (!existsSync(path)) return undefined;
+    const invalid = (reason: string): BuildError =>
+      new BuildError(
+        "CHECKPOINT_INVALID",
+        `Cannot resume ${ctx.buildId}: recorded context for ${stageName} ${reason}`,
+      );
+    let parsed: StageContextSnapshot & { digest?: string };
+    try {
+      parsed = JSON.parse(readFileSync(path, "utf-8")) as StageContextSnapshot & {
+        digest?: string;
+      };
+    } catch (error) {
+      throw invalid(`is unreadable (${error instanceof Error ? error.message : String(error)})`);
+    }
+    const { digest, ...snapshot } = parsed;
+    if (
+      snapshot.schema !== "website-bot.stage-context/v1" ||
+      digest !== evidenceDigest(snapshot) ||
+      snapshot.buildId !== ctx.buildId ||
+      snapshot.stage !== stageName ||
+      snapshot.outputDigest !== checkpoint.outputDigest
+    )
+      throw invalid("does not match its checkpoint");
+    return snapshot;
+  }
+
+  /**
+   * For a stage that declares non-evidence context: reuse only when its
+   * recorded context exists and what it consumed is unchanged. A change ends
+   * the reusable prefix here, exactly like a changed evidence digest.
+   */
+  private contextStillHolds(ctx: BuildContext, stage: Stage, checkpoint: StageCheckpoint): boolean {
+    const declared = STAGE_CONTEXT[stage.name];
+    if (!declared) return true;
+    const snapshot = this.readStageContext(ctx, stage.name, checkpoint);
+    const reason = !snapshot
+      ? "no recorded context for the checkpoint"
+      : snapshot.inputFingerprint !== contextFingerprint(ctx, declared.consumes)
+        ? "the copy, schemas, tokens, blueprint, images or lead capture it assembles from changed"
+        : undefined;
+    if (!reason) return true;
+    if (this.reusing) {
+      ctx.spendLedger?.noteRefusal(stage.name, reason);
+      this.reusing = false;
+    }
+    ctx.resume = false;
+    logger.warn({ stage: stage.name, reason }, "Resume refused for stage; re-executing");
+    return false;
+  }
+
+  /** Restore what a reused stage put on the context (contextStillHolds proved it current). */
+  private restoreStageContext(
+    ctx: BuildContext,
+    stageName: string,
+    checkpoint: StageCheckpoint,
+  ): void {
+    const declared = STAGE_CONTEXT[stageName];
+    if (!declared) return;
+    const snapshot = this.readStageContext(ctx, stageName, checkpoint);
+    if (!snapshot)
+      throw new BuildError(
+        "CHECKPOINT_INVALID",
+        `Cannot resume ${ctx.buildId}: recorded context for ${stageName} is missing`,
+      );
+    for (const field of declared.produces)
+      if (field in snapshot.context)
+        (ctx as unknown as Record<string, unknown>)[field] = snapshot.context[field];
   }
 
   private async hydrateImageGeneration(ctx: BuildContext): Promise<void> {
