@@ -1,4 +1,4 @@
-// L9_META: layer=service, role=governed_memory_adapter, status=active, version=1.0.0
+// L9_META: layer=service, role=governed_memory_adapter, status=active, version=2.0.0
 
 import type { WebsiteFactoryHandoffV3 } from "@quantum-l9/bot-interop";
 import {
@@ -8,26 +8,79 @@ import {
   type WriteReceipt,
 } from "@quantum-l9/graphiti-memory-client";
 import { createModuleLogger } from "../core/logger.js";
-import { resolveMemoryCredentials, resolveMemoryMode } from "./memory-credentials.js";
+import { BuildError } from "../pipeline/BuildError.js";
+import {
+  type MemoryMode,
+  resolveMemoryCredentials,
+  resolveMemoryMode,
+} from "./memory-credentials.js";
 
 const logger = createModuleLogger("service:memory");
 
+/**
+ * What governed memory did for this process: its mode, whether it was usable,
+ * and each operation's result. Memory is optional for the build path, so an
+ * outage is not a failure; it is this record, which the pipeline writes into
+ * the build's evidence (memory-outcome.json).
+ */
+export interface MemoryOutcome {
+  schema: "website-bot.memory-outcome/v1";
+  mode: MemoryMode;
+  /** disabled: off by mode; unconfigured: no credential; unavailable: an operation failed. */
+  state: "disabled" | "unconfigured" | "available" | "unavailable" | "unused";
+  endpoint?: string;
+  operations: Array<{ operation: string; ok: boolean; error?: string; at: string }>;
+}
+
 let client: GraphitiMemoryClient | null | undefined;
+let endpoint: string | undefined;
+let outcome: MemoryOutcome | undefined;
+const MAX_RECORDED_OPERATIONS = 200;
 
 function mode() {
   return resolveMemoryMode();
 }
 
+function currentOutcome(): MemoryOutcome {
+  outcome ??= {
+    schema: "website-bot.memory-outcome/v1",
+    mode: mode(),
+    state: "unused",
+    operations: [],
+  };
+  return outcome;
+}
+
+function note(operation: string, ok: boolean, error?: string): void {
+  const record = currentOutcome();
+  if (record.operations.length < MAX_RECORDED_OPERATIONS)
+    record.operations.push({
+      operation,
+      ok,
+      ...(error ? { error: error.slice(0, 500) } : {}),
+      at: new Date().toISOString(),
+    });
+  if (!ok) record.state = "unavailable";
+  else if (record.state === "unused") record.state = "available";
+}
+
 function getClient(): GraphitiMemoryClient | null {
   if (client !== undefined) return client;
+  const record = currentOutcome();
+  // Required mode with no credential throws a typed MEMORY_UNAVAILABLE here.
   const credentials = resolveMemoryCredentials();
   if (!credentials) {
-    if (mode() !== "disabled") {
-      logger.warn("Governed memory is not configured; continuing without hydration or promotion");
+    record.state = mode() === "disabled" ? "disabled" : "unconfigured";
+    if (record.state === "unconfigured") {
+      logger.warn(
+        "Governed memory is not configured; continuing without hydration or promotion (recorded in memory-outcome.json)",
+      );
     }
     client = null;
     return client;
   }
+  endpoint = credentials.baseUrl;
+  record.endpoint = endpoint;
   client = new GraphitiMemoryClient(credentials);
   return client;
 }
@@ -39,15 +92,40 @@ async function guarded<T>(
   const memory = getClient();
   if (!memory) return undefined;
   try {
-    return await fn(memory);
+    const result = await fn(memory);
+    note(operation, true);
+    return result;
   } catch (error) {
-    if (mode() === "required") throw error;
+    const message = error instanceof Error ? error.message : String(error);
+    note(operation, false, message);
+    if (mode() === "required")
+      throw new BuildError(
+        "MEMORY_UNAVAILABLE",
+        `Governed memory ${operation} at ${endpoint ?? "the configured endpoint"} failed and L9_MEMORY_MODE=required: ${message}`,
+        false,
+        { memory: { mode: "required", endpoint, operation, reason: "operation_failed" } },
+      );
     logger.warn(
-      { operation, error: error instanceof Error ? error.message : String(error) },
-      "Governed memory operation failed",
+      { operation, endpoint, error: message },
+      "Governed memory operation failed; continuing (L9_MEMORY_MODE is not required)",
     );
     return undefined;
   }
+}
+
+/** This process's memory outcome so far (see MemoryOutcome). */
+export function memoryOutcome(): MemoryOutcome {
+  const record = currentOutcome();
+  if (client === undefined && record.state === "unused" && record.mode === "disabled")
+    record.state = "disabled";
+  return { ...record, operations: [...record.operations] };
+}
+
+/** Forget the cached client and outcome (a new build in the same process, or a test). */
+export function resetGovernedMemory(): void {
+  client = undefined;
+  endpoint = undefined;
+  outcome = undefined;
 }
 
 export async function hydrateWebsiteContext(

@@ -37,6 +37,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:3fa9203ef9a7b34a0f57cb5bacbe0b90d2449563d242389d94c5a8d12cb7e3f0",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:877ad0bb8778640d381cfec85f04131118022676707d3d79fa685e83432b7e3e",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
         }
       ]
     },
@@ -69,6 +74,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:0f879ab231711199895ded5b76807f816a1f5663940bb11725c237c7464dab35"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:426367ac6cd3015912d33f299f8baf754e7137ceff7f1da1b1641ce383108191",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
         }
       ]
     },
@@ -87,6 +97,11 @@
         {
           "version": "5.0.0",
           "fingerprint": "sha256:993ebc5853a08e3bf6b710c223033211b4c4905357b79a06cef4eade1e2ccc77"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:d94e811c928edaacbc170fe227a1f18ca04c9a47eec96eea6c64b9dbe5a3598b",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
         }
       ]
     },
@@ -162,6 +177,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:6fbfc6b1bd593714f46149e1b2273a6d7ca5fe2900d78b6c7cd14411efb961a6"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a94833ef24660533600ecbc582f324a11bc6b7bc4e28a6455639cb79b727aa87",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
         }
       ]
     },

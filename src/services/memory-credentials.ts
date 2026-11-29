@@ -1,11 +1,18 @@
-// L9_META: layer=service, role=governed_memory_credentials, status=active, version=1.0.0
+// L9_META: layer=service, role=governed_memory_credentials, status=active, version=2.0.0
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { BuildError } from "../pipeline/BuildError.js";
 
 export type MemoryMode = "disabled" | "optional" | "required";
 
-export const DEFAULT_L9_MEMORY_MODE: MemoryMode = "required";
+/**
+ * Memory is optional for the build path (Campaign 8 operator decision Q2): a
+ * missing token or an unreachable service is recorded and the build goes on.
+ * L9_MEMORY_MODE=required keeps the fail-closed contract, with a typed
+ * MEMORY_UNAVAILABLE error.
+ */
+export const DEFAULT_L9_MEMORY_MODE: MemoryMode = "optional";
 export const DEFAULT_L9_MEMORY_URL = "http://127.0.0.1:8100";
 export const GRAPHITI_MACHINE_ALIAS_KEYS = ["GRAPHITI_MCP_TOKEN", "GRAPHITI_MCP_URL"] as const;
 
@@ -65,7 +72,10 @@ export function applyGraphitiMachineAliases(
 export function resolveMemoryMode(env: NodeJS.ProcessEnv = process.env): MemoryMode {
   const value = env.L9_MEMORY_MODE ?? DEFAULT_L9_MEMORY_MODE;
   if (value === "disabled" || value === "optional" || value === "required") return value;
-  throw new Error("L9_MEMORY_MODE must be disabled, optional, or required");
+  throw new BuildError(
+    "VALIDATION_FAILED",
+    `L9_MEMORY_MODE must be disabled, optional, or required (got ${JSON.stringify(value)})`,
+  );
 }
 
 export function resolveMemoryCredentials(
@@ -82,8 +92,11 @@ export function resolveMemoryCredentials(
     DEFAULT_L9_MEMORY_URL;
   if (!bearerToken) {
     if (mode === "required") {
-      throw new Error(
-        "L9_MEMORY_TOKEN or GRAPHITI_MCP_TOKEN is required when L9_MEMORY_MODE=required",
+      throw new BuildError(
+        "MEMORY_UNAVAILABLE",
+        `Governed memory is required (L9_MEMORY_MODE=required) but no credential is set: L9_MEMORY_TOKEN or GRAPHITI_MCP_TOKEN is required for ${baseUrl}`,
+        false,
+        { memory: { mode, endpoint: baseUrl, reason: "credential_missing" } },
       );
     }
     return null;

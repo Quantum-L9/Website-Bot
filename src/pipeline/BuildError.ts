@@ -80,6 +80,7 @@ export type BuildErrorCode =
   | "SITE_QUALITY_CHECK_FAILED"
   | "HANDOFF_EMIT_FAILED"
   | "LLM_CALL_FAILED"
+  | "MEMORY_UNAVAILABLE"
   | "DB_ERROR"
   | "UNKNOWN";
 
@@ -234,6 +235,13 @@ export const BUILD_ERROR_POLICIES: Partial<Record<BuildErrorCode, BuildErrorPoli
     redactEvidence: false,
     remediation:
       "The SEO-Bot request named in the failure did not answer within its timeout. Check the SEO-Bot run for the build, then resume.",
+  },
+  MEMORY_UNAVAILABLE: {
+    owner: "governed-memory",
+    retry: "after-input-fix",
+    redactEvidence: true,
+    remediation:
+      "L9_MEMORY_MODE=required and governed memory could not be used: the failure names the missing credential or the memory endpoint and operation that failed. Provide L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN) and a reachable L9_MEMORY_URL, or run with the default L9_MEMORY_MODE=optional, which records the outage and continues.",
   },
   HANDOFF_ACK_MISMATCH: {
     owner: "handoff-emitter",

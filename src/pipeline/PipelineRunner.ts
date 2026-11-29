@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { createModuleLogger } from "../core/logger.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
+import { memoryOutcome } from "../services/memory.js";
 import { budgetedLLM } from "./BudgetedLLM.js";
 import { type BuildContext, clientAssetRoot, clientPersistentAssetRoot } from "./BuildContext.js";
 import { getBuildDb, llmUsage, syncEvidenceIndexToDb } from "./BuildDB.js";
@@ -251,6 +252,7 @@ export class PipelineRunner {
             : finalStatus;
     } finally {
       ledger?.finishRun(economicsStatus);
+      this.recordMemoryOutcome(ctx);
       sqlite.close();
     }
 
@@ -260,6 +262,29 @@ export class PipelineRunner {
       { buildId: ctx.buildId, status: finalStatus, evidenceRoot: ctx.evidenceStore.rootDir },
       "Pipeline complete",
     );
+  }
+
+  /**
+   * Memory is optional for the build path: what it did (disabled,
+   * unconfigured, available, unavailable, and each operation) is evidence of
+   * the run, never a reason the run failed unless L9_MEMORY_MODE=required.
+   */
+  private recordMemoryOutcome(ctx: BuildContext): void {
+    if (ctx.dryRun) return;
+    try {
+      const path = join(ctx.evidenceStore.rootDir, "memory-outcome.json");
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(
+        path,
+        `${JSON.stringify({ ...memoryOutcome(), buildId: ctx.buildId }, null, 2)}\n`,
+        { encoding: "utf-8", mode: 0o600 },
+      );
+    } catch (error) {
+      logger.warn(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Could not record the memory outcome",
+      );
+    }
   }
 
   private async recordBuildStart(ctx: BuildContext, sqlite: Database.Database): Promise<void> {
