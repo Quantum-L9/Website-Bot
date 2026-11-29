@@ -1,9 +1,10 @@
 // L9_META: layer=provisioning, role=vercel_project_provisioner, status=active, version=1.0.0
 
+import { isBotSecretName, presentBotSecretNames } from "../services/bot-secrets.js";
 import { comparePaths } from "../services/hashing.js";
 import type { FetchLike } from "./http.js";
 import { ProvisioningHttpError, requestJson } from "./http.js";
-import { resolveEnvRef } from "./secret-ref.js";
+import { assertEnvRef, resolveEnvRef } from "./secret-ref.js";
 import type {
   GitHubProvisioningResult,
   ProvisioningRequest,
@@ -11,6 +12,78 @@ import type {
 } from "./types.js";
 
 const API = "https://api.vercel.com";
+
+/**
+ * The client-site variables provisioning may set in a client's Vercel project (campaign
+ * 8 RC7): the target keys the generated site reads. Operators may name more client-site
+ * variables in PROVISION_CLIENT_ENV_ALLOWLIST (comma-separated). Whatever the key, the
+ * source (`env://NAME`) must not be a bot secret and its value must not equal one.
+ */
+export const CLIENT_SITE_ENV_ALLOWLIST: ReadonlySet<string> = new Set([
+  "PUBLIC_SITE_URL",
+  "PUBLIC_POSTHOG_KEY",
+  "PUBLIC_POSTHOG_HOST",
+]);
+
+/** A client-site environment entry the policy refuses. Names only, never values. */
+export class ClientEnvironmentPolicyError extends Error {
+  readonly code = "CLIENT_ENV_NOT_ALLOWED";
+  constructor(message: string) {
+    super(message);
+    this.name = "ClientEnvironmentPolicyError";
+  }
+}
+
+function operatorAllowlist(env: NodeJS.ProcessEnv): Set<string> {
+  return new Set(
+    (env.PROVISION_CLIENT_ENV_ALLOWLIST ?? "")
+      .split(",")
+      .map((name) => name.trim())
+      .filter((name) => /^[A-Z][A-Z0-9_]*$/.test(name)),
+  );
+}
+
+/**
+ * Refuse any client-site environment entry that would push a bot secret, or a source
+ * variable not on the allow-list. Runs before any provider mutation (and in plan mode).
+ */
+export function assertClientSiteEnvironment(
+  environment: ReadonlyArray<{ key: string; valueRef: string }>,
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  const extra = operatorAllowlist(env);
+  const refused: string[] = [];
+  for (const item of environment) {
+    const field = `provision.vercel.environment.${item.key}`;
+    assertEnvRef(item.valueRef, `${field}.value_ref`);
+    const source = item.valueRef.slice("env://".length);
+    if (isBotSecretName(source)) {
+      refused.push(`${item.key} <- env://${source}: a bot secret is never pushed to a client site`);
+    } else if (isBotSecretName(item.key)) {
+      refused.push(`${item.key}: target key names a bot credential`);
+    } else if (!CLIENT_SITE_ENV_ALLOWLIST.has(item.key) && !extra.has(item.key)) {
+      refused.push(
+        `${item.key}: not an allow-listed client-site variable (${[...CLIENT_SITE_ENV_ALLOWLIST].join(", ")}, or PROVISION_CLIENT_ENV_ALLOWLIST)`,
+      );
+    }
+  }
+  if (refused.length > 0) {
+    throw new ClientEnvironmentPolicyError(
+      `Client-site environment refused: ${refused.join("; ")}`,
+    );
+  }
+}
+
+/** A resolved value must not equal any bot secret this process holds, whatever its name. */
+function assertNotBotSecretValue(key: string, value: string, env: NodeJS.ProcessEnv): void {
+  for (const name of presentBotSecretNames(env)) {
+    if (env[name] === value) {
+      throw new ClientEnvironmentPolicyError(
+        `Client-site environment refused: ${key} resolves to the value of bot secret ${name}`,
+      );
+    }
+  }
+}
 
 export class VercelProvisioningError extends Error {
   constructor(
@@ -209,15 +282,21 @@ export class VercelProvisioner {
     token: string,
   ): Promise<void> {
     if (request.vercel.environment.length === 0) return;
+    // Defense in depth at the push point: the coordinator already ran this check.
+    assertClientSiteEnvironment(request.vercel.environment);
     const query = new URLSearchParams({ upsert: "true" });
     if (request.vercel.teamId) query.set("teamId", request.vercel.teamId);
-    const values = request.vercel.environment.map((item) => ({
-      key: item.key,
-      value: resolveEnvRef(item.valueRef, `provision.vercel.environment.${item.key}`),
-      type: item.type,
-      target: item.targets,
-      ...(item.comment ? { comment: item.comment } : {}),
-    }));
+    const values = request.vercel.environment.map((item) => {
+      const value = resolveEnvRef(item.valueRef, `provision.vercel.environment.${item.key}`);
+      assertNotBotSecretValue(item.key, value, process.env);
+      return {
+        key: item.key,
+        value,
+        type: item.type,
+        target: item.targets,
+        ...(item.comment ? { comment: item.comment } : {}),
+      };
+    });
     const response = await requestJson<{
       failed?: Array<{ error?: { message?: string; key?: string } }>;
     }>(

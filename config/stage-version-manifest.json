@@ -181,6 +181,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:34413c4a45afb16d2d704543040dde976a5faeba77405ddfc174f1a855019a00"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:1e7d746929b088dc9883eba9391d4984c8bd9c28a10129daa49582f3d6f2dfc8",
+          "output_unchanged": "WB-5a: provisioning now refuses bot secrets and non-allow-listed client-site keys before any mutation; allowed inputs produce the same receipt and Vercel environment as before"
         }
       ]
     },
