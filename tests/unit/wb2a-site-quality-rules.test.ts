@@ -230,7 +230,7 @@ void test("the nav-label length rule applies to the primary navigation, not rela
   assert.ok(checks(primary).includes("nav-label-run-on"));
 });
 
-void test("severity tiers: near-duplicates and a page just under its floor warn; exact duplicates and thin pages fail", () => {
+void test("severity tiers: near-duplicates on a page fail, across routes warn; a page just under its floor warns", () => {
   const a =
     "Our licensed team repairs leaking pipes, clears blocked drains and replaces water heaters across the city every day.";
   const b =
@@ -238,10 +238,19 @@ void test("severity tiers: near-duplicates and a page just under its floor warn;
   const near = checkPage(page({ paragraphs: [a, b] }), OPTIONS);
   assert.equal(
     near.find((finding) => finding.check === "near-duplicate-paragraph")?.severity,
-    "warn",
+    "fail",
   );
   const exact = checkPage(page({ paragraphs: [a, a] }), OPTIONS);
   assert.equal(exact.find((finding) => finding.check === "duplicate-paragraph")?.severity, "fail");
+  const across = checkSite(
+    [page({ path: "/a", paragraphs: [a] }), page({ path: "/b", paragraphs: [b] })],
+    OPTIONS,
+  );
+  const nearAcross = across.find(
+    (finding) => finding.check === "cross-page-near-duplicate-paragraph",
+  );
+  assert.equal(nearAcross?.severity, "warn");
+  assert.deepEqual(nearAcross?.location.routes, ["/a", "/b"]);
   const words = (count: number) => Array.from({ length: count }, () => "word").join(" ");
   const floorOf = (count: number) =>
     checkPage(page({ path: "/services", mainText: words(count) }), OPTIONS).find(
@@ -250,6 +259,41 @@ void test("severity tiers: near-duplicates and a page just under its floor warn;
   assert.equal(floorOf(170), "warn");
   assert.equal(floorOf(150), "fail");
   assert.equal(floorOf(200), undefined);
+});
+
+void test("a sentence that only restates verified contact facts is not a duplicate; filler beside them still is", () => {
+  const options = { ...OPTIONS, contactFacts: ["+1-555-010-0100", "hello@harborlight.test"] };
+  const contact = "Call us at (555) 010-0100 or email hello@harborlight.test any time.";
+  assert.deepEqual(
+    checkSite(
+      [page({ path: "/a", paragraphs: [contact] }), page({ path: "/b", paragraphs: [contact] })],
+      options,
+    ),
+    [],
+  );
+  assert.deepEqual(checks(checkPage(page({ paragraphs: [contact, contact] }), options)), []);
+  const padded = `${FILLER} Call us at (555) 010-0100.`;
+  const [finding] = checkSite(
+    [page({ path: "/a", paragraphs: [padded] }), page({ path: "/b", paragraphs: [padded] })],
+    options,
+  );
+  assert.equal(finding?.severity, "fail");
+});
+
+void test("template artifacts come from a swappable list matched as whole tokens or whole values", () => {
+  const has = (text: string, options = OPTIONS) =>
+    checks(checkPage(page({ paragraphs: [text] }), options)).includes("template-artifact-visible");
+  assert.equal(has("TODO: write the warranty section"), true);
+  assert.equal(has("Our TODOs list is empty."), false);
+  assert.equal(has("Call us at {{ phone }}"), true);
+  const custom = {
+    ...OPTIONS,
+    templateArtifacts: [
+      { needle: "PLACEHOLDER", match: "token" as const, caseSensitive: true, name: "placeholder" },
+    ],
+  };
+  assert.equal(has("TODO: write the warranty section", custom), false);
+  assert.equal(has("Insert PLACEHOLDER copy here", custom), true);
 });
 
 void test("every finding is reported for every route with route, location, observation, rule, severity and direction", () => {

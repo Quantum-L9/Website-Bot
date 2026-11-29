@@ -12,13 +12,16 @@
 // literals and broken imagery.
 //
 // Severity tiers (Campaign 8 WB-2a, operator decision D6: narrowed, not
-// weakened). Fail: leaked internal labels, exact same-page duplicates,
-// template artifacts, broken images, a page well under its word floor, and
-// body copy repeated across routes. Warn (recorded in the report, never
-// stopping a build): near-duplicates, a page within about 20% of its floor,
-// and call-to-action or FAQ lines shared between routes. Template-owned static
-// copy (marked data-wb-template-copy; nav and footer are excluded as chrome)
-// never takes part in duplicate comparison.
+// weakened; no-repeat scope per the CTO directive shared with SEO-Bot).
+// Fail: leaked internal labels, exact duplicates on a page, near-duplicates
+// (3-shingle Jaccard >= 0.6) on a page, exact repeats of 8+ words across
+// routes, template artifacts, broken images, a page well under its word
+// floor. Warn (recorded in the report, never stopping a build): near-
+// duplicates across routes, a page within about 20% of its floor, and
+// call-to-action or FAQ lines shared between routes. Exempt from duplicate
+// comparison: template-owned static copy (data-wb-template-copy; nav and
+// footer are excluded as chrome) and sentences that only restate verified
+// contact facts.
 
 export const SITE_QUALITY_REPORT_SCHEMA = "website-bot.site-quality-report/v1";
 
@@ -28,6 +31,7 @@ export type CheckId =
   | "duplicate-paragraph"
   | "near-duplicate-paragraph"
   | "cross-page-duplicate-paragraph"
+  | "cross-page-near-duplicate-paragraph"
   | "run-on-text"
   | "nav-label-run-on"
   | "button-label-run-on"
@@ -185,6 +189,13 @@ export interface SiteQualityOptions {
    * rather than a failure (a page "within about 20%" of its floor).
    */
   wordFloorWarnRatio: number;
+  /**
+   * Verified contact facts (phone, email, address). A sentence that only
+   * restates them is exempt from duplicate comparison.
+   */
+  contactFacts?: string[];
+  /** Template-artifact matchers; swappable for the shared bot-interop list (lane X-1). */
+  templateArtifacts?: readonly TemplateArtifactPattern[];
 }
 
 export interface WordFloors {
@@ -264,29 +275,69 @@ export const DEFAULT_OPTIONS: Omit<SiteQualityOptions, "businessName"> = {
 };
 
 /**
- * A raw value printed as a whole rendered value: the entire text, or the whole
- * value after a label separator ("Price: undefined"). Prose that merely uses
- * the word ("null and void", "set to null") is not a template artifact.
+ * One template-artifact matcher. `token`: the needle appears as a whole token
+ * (a word, or a delimited placeholder) anywhere in the text. `value`: the
+ * needle is the whole rendered value: the entire text, or the whole value
+ * after a label separator ("Price: undefined"). `substring`: the needle may
+ * appear anywhere. Shaped as data so the shared list arriving in bot-interop
+ * (lane X-1) can replace DEFAULT_TEMPLATE_ARTIFACTS without a code change.
  */
-const RAW_VALUE = /(?:^|[:|•·])\s*(?:undefined|null|NaN)\s*$/;
-const MARKER_TOKENS = new Set(["TODO", "TBD", "FIXME"]);
-const TEMPLATE_ARTIFACTS: Array<[(text: string) => boolean, string]> = [
-  [
-    (text) => {
-      const open = text.indexOf("{{");
-      return open !== -1 && text.indexOf("}}", open + 2) !== -1;
-    },
-    "unrendered {{ }} placeholder",
-  ],
-  [(text) => text.includes("[object Object]"), "[object Object]"],
-  [(text) => RAW_VALUE.test(text.trim()), "raw undefined/null/NaN"],
-  [(text) => text.toLowerCase().includes("lorem ipsum"), "lorem ipsum"],
-  [(text) => text.split(/[^A-Za-z]/).some((token) => MARKER_TOKENS.has(token)), "TODO/TBD marker"],
-  [
-    (text) => text.toLowerCase().includes("validated fixture content for"),
-    "structural-validator filler copy",
-  ],
+export interface TemplateArtifactPattern {
+  needle: string;
+  match: "token" | "value" | "substring";
+  caseSensitive?: boolean;
+  name: string;
+}
+
+export const DEFAULT_TEMPLATE_ARTIFACTS: readonly TemplateArtifactPattern[] = [
+  { needle: "[object Object]", match: "substring", caseSensitive: true, name: "[object Object]" },
+  { needle: "undefined", match: "value", caseSensitive: true, name: "raw undefined/null/NaN" },
+  { needle: "null", match: "value", caseSensitive: true, name: "raw undefined/null/NaN" },
+  { needle: "NaN", match: "value", caseSensitive: true, name: "raw undefined/null/NaN" },
+  { needle: "lorem ipsum", match: "substring", name: "lorem ipsum" },
+  { needle: "TODO", match: "token", caseSensitive: true, name: "TODO/TBD marker" },
+  { needle: "TBD", match: "token", caseSensitive: true, name: "TODO/TBD marker" },
+  { needle: "FIXME", match: "token", caseSensitive: true, name: "TODO/TBD marker" },
+  {
+    needle: "validated fixture content for",
+    match: "substring",
+    name: "structural-validator filler copy",
+  },
 ];
+
+/** True when `text` carries `pattern` in its declared match mode. */
+export function matchesArtifact(text: string, pattern: TemplateArtifactPattern): boolean {
+  const fold = (value: string) => (pattern.caseSensitive ? value : value.toLowerCase());
+  const haystack = fold(text.trim());
+  const needle = fold(pattern.needle);
+  if (!needle) return false;
+  if (pattern.match === "substring") return haystack.includes(needle);
+  if (pattern.match === "value") {
+    if (haystack === needle) return true;
+    const separator = Math.max(
+      haystack.lastIndexOf(":"),
+      haystack.lastIndexOf("|"),
+      haystack.lastIndexOf("•"),
+      haystack.lastIndexOf("·"),
+    );
+    return separator !== -1 && haystack.slice(separator + 1).trim() === needle;
+  }
+  let from = 0;
+  for (;;) {
+    const at = haystack.indexOf(needle, from);
+    if (at === -1) return false;
+    const before = at === 0 ? "" : (haystack[at - 1] ?? "");
+    const after = haystack[at + needle.length] ?? "";
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) return true;
+    from = at + 1;
+  }
+}
+
+/** An unrendered {{ }} placeholder: structural, not a list entry. */
+function hasMustachePlaceholder(text: string): boolean {
+  const open = text.indexOf("{{");
+  return open !== -1 && text.indexOf("}}", open + 2) !== -1;
+}
 
 export function normalizeText(value: string): string {
   return value
@@ -440,6 +491,10 @@ const RULES: Readonly<Record<CheckId, { reason: string; direction: Direction }>>
     reason: "two paragraphs saying nearly the same thing read as padding",
     direction: "content",
   },
+  "cross-page-near-duplicate-paragraph": {
+    reason: "routes describing their subject in nearly the same words read as templated",
+    direction: "content",
+  },
   "cross-page-duplicate-paragraph": {
     reason: "body copy pasted onto several routes makes each page thinner and duplicate",
     direction: "content",
@@ -538,11 +593,49 @@ function sectionSelector(context?: { section?: string; sectionId?: string }): st
 /** Paragraphs that take part in duplicate comparison, with their context. */
 function comparableParagraphs(
   page: PageModel,
-  minWords: number,
+  options: Pick<SiteQualityOptions, "minDuplicateWords" | "contactFacts">,
 ): Array<{ text: string; context?: BlockContext }> {
   return page.paragraphs
     .map((text, index) => ({ text, context: page.paragraphContext?.[index] }))
-    .filter((entry) => !entry.context?.templateOwned && wordCount(entry.text) >= minWords);
+    .filter(
+      (entry) =>
+        !entry.context?.templateOwned &&
+        wordCount(entry.text) >= options.minDuplicateWords &&
+        !restatesContactFacts(entry.text, options.contactFacts ?? []),
+    );
+}
+
+/** Words a contact sentence may hold besides the facts themselves. */
+const CONTACT_CONNECTIVE_WORDS = 8;
+
+/** Normalized forms a contact fact can be rendered in (a phone with or without +1). */
+function contactFactForms(fact: string): string[] {
+  const forms = [normalizeText(fact)];
+  const digits = fact.replace(/\D/g, "");
+  if (digits.length >= 10) {
+    const local = digits.slice(-10);
+    forms.push(`${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`, local);
+  }
+  return forms.filter(Boolean).sort((a, b) => b.length - a.length);
+}
+
+/**
+ * True when a sentence only restates verified contact facts ("Call us at
+ * (555) 010-0100 or email hello@example.com"): it names at least one fact and
+ * leaves no more than a few connective words once the facts are removed.
+ */
+export function restatesContactFacts(text: string, facts: readonly string[]): boolean {
+  let rest = ` ${normalizeText(text)} `;
+  let found = false;
+  for (const fact of facts)
+    for (const form of contactFactForms(fact)) {
+      const needle = ` ${form} `;
+      while (rest.includes(needle)) {
+        rest = rest.replace(needle, " ");
+        found = true;
+      }
+    }
+  return found && wordCount(rest) <= CONTACT_CONNECTIVE_WORDS;
 }
 
 const isHttpError = (status: number | null): boolean =>
@@ -550,7 +643,7 @@ const isHttpError = (status: number | null): boolean =>
 
 function checkDuplicates(page: PageModel, options: SiteQualityOptions, add: Add): void {
   const seen = new Map<string, { count: number; context?: BlockContext }>();
-  for (const { text, context } of comparableParagraphs(page, options.minDuplicateWords)) {
+  for (const { text, context } of comparableParagraphs(page, options)) {
     const key = normalizeText(text);
     const entry = seen.get(key);
     seen.set(key, { count: (entry?.count ?? 0) + 1, context: entry?.context ?? context });
@@ -568,7 +661,7 @@ function checkDuplicates(page: PageModel, options: SiteQualityOptions, add: Add)
       if (similarity >= options.nearDuplicateThreshold)
         add(
           "near-duplicate-paragraph",
-          "warn",
+          "fail",
           `two paragraphs are ${Math.round(similarity * 100)}% similar`,
           `${left} ⟷ ${right}`,
         );
@@ -646,9 +739,15 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
     if (!faq.answer.trim())
       add("empty-faq-answer", "fail", "FAQ question has no answer", faq.question);
   checkInternalLabels(page, options, add);
-  for (const text of visibleStrings(page))
-    for (const [matches, name] of TEMPLATE_ARTIFACTS)
-      if (matches(text)) add("template-artifact-visible", "fail", name, text);
+  const artifacts = options.templateArtifacts ?? DEFAULT_TEMPLATE_ARTIFACTS;
+  for (const text of visibleStrings(page)) {
+    if (hasMustachePlaceholder(text))
+      add("template-artifact-visible", "fail", "unrendered {{ }} placeholder", text);
+    const names = new Set(
+      artifacts.filter((pattern) => matchesArtifact(text, pattern)).map((pattern) => pattern.name),
+    );
+    for (const name of names) add("template-artifact-visible", "fail", name, text);
+  }
 }
 
 /** A component name as it would read if printed: "service_area" → "service area". */
@@ -805,7 +904,7 @@ export function checkSite(pages: PageModel[], options: SiteQualityOptions): Find
   const owners = new Map<string, { pages: Set<string>; shared: boolean }>();
   for (const page of pages) {
     const faqAnswers = new Set(page.faqs.map((faq) => normalizeText(faq.answer)));
-    for (const { text, context } of comparableParagraphs(page, options.minDuplicateWords)) {
+    for (const { text, context } of comparableParagraphs(page, options)) {
       const key = normalizeText(text);
       const shared = SHARED_LINE_SECTIONS.has(context?.section ?? "") || faqAnswers.has(key);
       const entry = owners.get(key) ?? { pages: new Set<string>(), shared: true };
@@ -828,6 +927,39 @@ export function checkSite(pages: PageModel[], options: SiteQualityOptions): Find
           { evidence: key },
         ),
       );
+  findings.push(...crossPageNearDuplicates(owners, options));
+  return findings;
+}
+
+/**
+ * Near-duplicates across routes are warnings: two routes describing related
+ * services in similar words is worth a look, not a failed build. Exact
+ * repeats are already reported above and are not compared again here.
+ */
+function crossPageNearDuplicates(
+  owners: Map<string, { pages: Set<string>; shared: boolean }>,
+  options: SiteQualityOptions,
+): Finding[] {
+  const entries = [...owners.entries()];
+  const findings: Finding[] = [];
+  entries.forEach(([left, leftEntry], index) => {
+    for (const [right, rightEntry] of entries.slice(index + 1)) {
+      const pages = new Set([...leftEntry.pages, ...rightEntry.pages]);
+      const disjoint = [...leftEntry.pages].every((page) => !rightEntry.pages.has(page));
+      if (pages.size < 2 || !disjoint) continue;
+      const similarity = jaccard(left, right);
+      if (similarity < options.nearDuplicateThreshold) continue;
+      findings.push(
+        makeFinding(
+          [...pages].sort((a, b) => a.localeCompare(b)).join(","),
+          "cross-page-near-duplicate-paragraph",
+          "warn",
+          `paragraphs on different routes are ${Math.round(similarity * 100)}% similar`,
+          { evidence: `${left} ⟷ ${right}` },
+        ),
+      );
+    }
+  });
   return findings;
 }
 
@@ -877,4 +1009,22 @@ export function buildReport(
     findings,
     errors,
   };
+}
+
+/**
+ * Verified contact facts of a spec: the SEO contract phone and any business
+ * fact whose key names a phone, email or address. Spec-shaped input kept
+ * loose so the CLI (raw YAML) and the pipeline (DomainSpec) share it.
+ */
+export function contactFactsFromSpec(spec: {
+  seo_contract?: { phone?: unknown } | null;
+  business_facts?: Record<string, unknown> | null;
+}): string[] {
+  const facts: string[] = [];
+  const phone = spec.seo_contract?.phone;
+  if (typeof phone === "string" && phone.trim()) facts.push(phone.trim());
+  for (const [key, value] of Object.entries(spec.business_facts ?? {}))
+    if (/phone|email|address/i.test(key) && typeof value === "string" && value.trim())
+      facts.push(value.trim());
+  return [...new Set(facts)];
 }
