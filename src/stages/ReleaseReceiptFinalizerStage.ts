@@ -5,12 +5,13 @@ import { BuildError } from "../pipeline/BuildError.js";
 import { buildReadinessLadder } from "../pipeline/evidence/ReadinessLadder.js";
 import type { ReleaseReceipt } from "../pipeline/evidence/ReleaseReceipt.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { judgeEnforcement } from "../validation/judge-enforcement.js";
 
 const logger = createModuleLogger("stage:release-receipt-finalizer");
 
 export class ReleaseReceiptFinalizerStage implements Stage {
   name = "release-receipt-finalizer";
-  version = "1.3.0";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -29,10 +30,15 @@ export class ReleaseReceiptFinalizerStage implements Stage {
       requireMode: "end-to-end",
     });
     const receipt = bundle.releaseReceipt;
-    if (ctx.qualityEvidence.visualQa !== "passed") {
+    // ADR-0021: under advisory judge enforcement a non-production run records
+    // the visual QA verdict as it is; blocking enforcement or production still
+    // requires it to have passed.
+    const enforcement = judgeEnforcement().mode;
+    const production = process.env.VERCEL_TARGET === "production";
+    if (ctx.qualityEvidence.visualQa !== "passed" && (enforcement === "blocking" || production)) {
       throw new BuildError(
         "RELEASE_EVIDENCE_INCOMPLETE",
-        `Release cannot finalize because visual QA is ${ctx.qualityEvidence.visualQa}`,
+        `Release cannot finalize because visual QA is ${ctx.qualityEvidence.visualQa} (judge enforcement ${enforcement}${production ? ", production" : ""})`,
       );
     }
     const lead = receipt.lead_capture;
@@ -55,7 +61,7 @@ export class ReleaseReceiptFinalizerStage implements Stage {
       missing_gates: [],
       qa: {
         seo_baseline: ctx.qualityEvidence.seoBaseline,
-        visual_qa: "passed",
+        visual_qa: ctx.qualityEvidence.visualQa,
       },
       // Re-recorded: stages after the receipt (visual QA) may have observed levels.
       readiness: buildReadinessLadder(ctx.readiness),

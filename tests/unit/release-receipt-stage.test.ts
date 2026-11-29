@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { MemoryEvidenceStore } from "../../src/pipeline/evidence/MemoryEvidenceStore.js";
 import { leadCaptureDigest } from "../../src/stages/LeadEndpointVerificationStage.js";
@@ -14,6 +15,7 @@ import {
   fixtureContext,
   fixtureDeploymentEvidence,
   fixturePublicationEvidence,
+  withEnv,
 } from "../helpers/siteFactoryFixture.js";
 
 async function persistLocalProof(ctx: ReturnType<typeof fixtureContext>) {
@@ -298,5 +300,45 @@ void test("a rejected non-HTTPS action yields a schema-valid receipt", async () 
     assert.equal(receipt?.lead_capture?.endpoint_origin, undefined);
   } finally {
     cleanupContext(ctx);
+  }
+});
+
+void test("ADR-0021: visual QA that did not pass refuses finalization under blocking enforcement or for production", async () => {
+  for (const env of [
+    { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking", VERCEL_TARGET: undefined },
+    { WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory", VERCEL_TARGET: "production" },
+  ]) {
+    const ctx = fixtureContext();
+    try {
+      ctx.mode = "end-to-end";
+      ctx.evidenceStore = new FileEvidenceStore({
+        rootDir: ctx.evidenceStore.rootDir,
+        clientId: ctx.clientId,
+        buildId: ctx.buildId,
+        mode: "end-to-end",
+        now: () => new Date("2026-07-20T00:00:03.000Z"),
+      });
+      ctx.evidenceIndex = await ctx.evidenceStore.initialize();
+      const { build, buildRecord } = await persistLocalProof(ctx);
+      const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
+      const publicationRecord = await ctx.evidenceStore.writePublication(publication);
+      await ctx.evidenceStore.writeDeployment(
+        fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256),
+      );
+      await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:03.000Z")).run(ctx);
+      ctx.qualityEvidence.visualQa = "failed";
+      await withEnv({ ...env, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined }, () =>
+        assert.rejects(
+          () => new ReleaseReceiptFinalizerStage().run(ctx),
+          (error: unknown) =>
+            error instanceof BuildError &&
+            error.code === "RELEASE_EVIDENCE_INCOMPLETE" &&
+            /visual QA is failed \(judge enforcement /.test(error.message),
+        ),
+      );
+      assert.equal((await ctx.evidenceStore.readReleaseReceipt())?.value.status, "partial");
+    } finally {
+      cleanupContext(ctx);
+    }
   }
 });
