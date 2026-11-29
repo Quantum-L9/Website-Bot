@@ -24,6 +24,7 @@ docs/evidence/<campaign>/<YYYYMMDD>-<run-id>/
 | Failure | exact error code and message, stage, route and attempt, when it failed |
 | Measurements | stage durations, provider call counts, tokens, spend, retries and repairs used |
 | Gates | each gate that ran and its verdict; any waiver and its reason |
+| Judge reports | for every LLM judge that ran: the path of its report under `receipts/`, with findings, locations, reasons and uncertainty (see the campaign document's judge-report section); a bare verdict is not a judge report |
 | Follow-up | the finding or lane the result feeds, if any |
 
 ## Rules
