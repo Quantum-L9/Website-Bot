@@ -98,7 +98,6 @@ interface FakeWorld {
   /** Memory probe error; undefined means reachable. */
   memoryError?: string;
   memoryProbes?: string[];
-  contractDigest?: string;
   /** Pixel sizes of provided images by path. */
   images?: Record<string, { width: number; height: number; mimeType?: string }>;
 }
@@ -125,7 +124,6 @@ function fakeDeps(world: FakeWorld): PreflightDeps {
       return world.memoryError;
     },
     inspectImage: async (path) => world.images?.[path],
-    localContractDigest: () => world.contractDigest,
   };
 }
 
@@ -552,31 +550,57 @@ test("memory is reported, not failed, unless its mode resolves to required", asy
   );
 });
 
-test("SEO-Bot's contract digest must match the local one when SEO-Bot reports it", async () => {
-  const redesign = {
-    env: { SEO_BOT_URL: "http://seo.test", SEO_BOT_API_KEY: "k" },
-  };
-  const run = (seo: SeoBotPreflightResult, contractDigest?: string) =>
+test("judge enforcement is read with the judges' resolver and gates a production target", async () => {
+  const run = (env: PreflightOptions["env"], mode: PreflightOptions["mode"] = "local-proof") =>
     runWebsitePreflight(
-      options({ ...redesign, seoBot: { ...SEAM, url: "http://seo.test", apiKey: "k" } }),
-      fakeDeps({
-        files: { [SPEC_PATH]: specYaml({ intent: "REDESIGN_IMPROVE" }) },
-        seo,
-        contractDigest,
-      }),
-    ).then((report) => find(report, "seo_bot.contract_digest"));
-  const local = "a".repeat(64);
+      options({ env, mode }),
+      fakeDeps({ files: { [SPEC_PATH]: specYaml() } }),
+    ).then((report) => find(report, "judge.enforcement"));
 
-  const absent = await run(READY, local);
-  assert.equal(absent.status, "PASS");
-  assert.match(absent.detail, /does not report a contract digest yet/);
-  const withDigest = (digest: string) =>
-    ({ ...READY, bot_interop_contract_digest: digest }) as SeoBotPreflightResult;
-  assert.equal((await run(withDigest(local), local)).status, "PASS");
-  const mismatch = await run(withDigest("b".repeat(64)), local);
-  assert.equal(mismatch.status, "FAIL");
-  assert.match(mismatch.detail, /differs from this repository's/);
-  assert.equal((await run(withDigest(local), undefined)).status, "FAIL");
+  const byDefault = await run({});
+  assert.equal(byDefault.status, "PASS");
+  assert.match(byDefault.detail, /advisory \(default\)/);
+  assert.equal((await run({ WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" })).status, "PASS");
+
+  const invalid = await run({ WEBSITE_BOT_JUDGE_ENFORCEMENT: "strict" });
+  assert.equal(invalid.status, "FAIL");
+  assert.match(invalid.detail, /must be advisory or blocking/);
+  const both = await run({
+    WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory",
+    WEBSITE_BOT_BLIND_JUDGE_WAIVER: "pilot",
+  });
+  assert.equal(both.status, "FAIL");
+
+  const waiver = await run({ WEBSITE_BOT_BLIND_JUDGE_WAIVER: "pilot client approved" });
+  assert.equal(waiver.status, "WARN");
+  assert.match(waiver.detail, /deprecated/);
+
+  // Production: allowed and blocking, or it fails before any spend.
+  const production = { VERCEL_TARGET: "production" };
+  const unblocked = await run(
+    { ...production, WEBSITE_BOT_ALLOW_PRODUCTION: "true" },
+    "end-to-end",
+  );
+  assert.equal(unblocked.status, "FAIL");
+  assert.match(unblocked.detail, /WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking/);
+  const unallowed = await run(
+    { ...production, WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" },
+    "end-to-end",
+  );
+  assert.equal(unallowed.status, "FAIL");
+  assert.match(unallowed.detail, /WEBSITE_BOT_ALLOW_PRODUCTION=true/);
+  const ready = await run(
+    {
+      ...production,
+      WEBSITE_BOT_ALLOW_PRODUCTION: "true",
+      WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+    },
+    "end-to-end",
+  );
+  assert.equal(ready.status, "PASS");
+  assert.match(ready.detail, /still needs passing blind-judge and visual-QA verdicts/);
+  // A preview target in end-to-end is not production.
+  assert.equal((await run({}, "end-to-end")).status, "PASS");
 });
 
 test("preflight on a bare host lists every missing dependency in one run", async () => {

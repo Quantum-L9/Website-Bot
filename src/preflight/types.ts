@@ -67,8 +67,6 @@ export interface PreflightDeps {
   inspectImage(
     path: string,
   ): Promise<{ width: number; height: number; mimeType?: string } | undefined>;
-  /** The local bot-interop contract set digest (contracts/BOT_INTEROP_PARITY.json), if readable. */
-  localContractDigest(): string | undefined;
 }
 
 export interface PreflightOptions {
