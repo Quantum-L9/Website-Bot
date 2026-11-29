@@ -99,14 +99,34 @@ SITE_URL=https://preview-url.example npm run verify:visual-qa
 
 This captures screenshots at desktop, tablet, and mobile viewports and validates layout via LLM vision. Results are written to `validation/visual_qa_report.json`.
 
+## Judge Enforcement
+
+`WEBSITE_BOT_JUDGE_ENFORCEMENT` decides what an LLM judge's verdict (the
+pre-deploy blind judge and visual QA) does to a run (ADR-0021):
+
+| Value | Effect |
+|---|---|
+| `advisory` (default) | each judge runs and records its verdict and report; no verdict stops local-proof, publish-proof or a preview deployment |
+| `blocking` | a non-passing verdict stops the run before publication; required for production |
+
+`WEBSITE_BOT_BLIND_JUDGE_WAIVER=<reason>` is a deprecated alias that maps to
+`advisory` and records the reason; setting it together with
+`WEBSITE_BOT_JUDGE_ENFORCEMENT` is a configuration error. Deterministic checks
+(rendered-site validation, the site-quality checker) are not judges and always
+gate the build.
+
 ## Production Deployment Flow
 
 Only after preview verification passes and the operator explicitly authorizes production:
 
 ```bash
 npm run verify:launch-env
-WEBSITE_BOT_ALLOW_PRODUCTION=true VERCEL_TARGET=production npm run pipeline:end-to-end -- --spec=<domain-spec>
+WEBSITE_BOT_ALLOW_PRODUCTION=true WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking VERCEL_TARGET=production npm run pipeline:end-to-end -- --spec=<domain-spec>
 ```
+
+`VercelDeployStage` refuses a production deployment unless enforcement is
+`blocking` and the build has a passing blind-judge verdict and a passing
+visual-QA verdict.
 
 After production deploy:
 

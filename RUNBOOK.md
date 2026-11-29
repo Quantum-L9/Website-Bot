@@ -42,6 +42,13 @@ printed: only whether they are present.
 
 SEO-Bot probes time out after `--timeout-ms` (default 5000).
 
+LLM judges (blind judge, visual QA) follow `WEBSITE_BOT_JUDGE_ENFORCEMENT`:
+`advisory` (default) records their verdicts without stopping a non-production
+run; `blocking` stops on a non-passing verdict and is required for a
+production deployment, which also needs passing verdicts for the build
+(DEPLOYMENT.md, ADR-0021). `WEBSITE_BOT_BLIND_JUDGE_WAIVER` is a deprecated
+alias for `advisory`.
+
 ## Pipeline modes
 
 ```bash
