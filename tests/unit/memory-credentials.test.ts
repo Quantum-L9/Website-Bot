@@ -1,6 +1,7 @@
 // L9_META: layer=test, role=memory_credentials, status=active, version=1.0.0
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
   applyGraphitiMachineAliases,
   DEFAULT_L9_MEMORY_MODE,
@@ -9,15 +10,21 @@ import {
   resolveMemoryMode,
 } from "../../src/services/memory-credentials.js";
 
-void test("memory defaults to required", () => {
-  assert.equal(DEFAULT_L9_MEMORY_MODE, "required");
-  assert.equal(resolveMemoryMode({}), "required");
+// Campaign 8 operator decision Q2: memory is optional for the build path.
+// The required contract is unchanged when chosen explicitly (next test).
+void test("memory defaults to optional (Q2); required stays available explicitly", () => {
+  assert.equal(DEFAULT_L9_MEMORY_MODE, "optional");
+  assert.equal(resolveMemoryMode({}), "optional");
+  assert.equal(resolveMemoryMode({ L9_MEMORY_MODE: "required" }), "required");
 });
 
 void test("required mode fails closed without a token", () => {
   assert.throws(
-    () => resolveMemoryCredentials({ L9_MEMORY_MODE: "required" }),
-    /L9_MEMORY_TOKEN or GRAPHITI_MCP_TOKEN/,
+    () => resolveMemoryCredentials({ L9_MEMORY_MODE: "required", HOME: "/nonexistent" }),
+    (error: unknown) =>
+      error instanceof BuildError &&
+      error.code === "MEMORY_UNAVAILABLE" &&
+      /L9_MEMORY_TOKEN or GRAPHITI_MCP_TOKEN/.test(error.message),
   );
 });
 
