@@ -140,8 +140,8 @@ void test("A5 the coordinator refuses before any plan, receipt or provider call"
 
 void test("A6 an allow-listed variable holding a bot secret's value is refused at the push", async () => {
   const saved = { key: process.env.DEEPSEEK_API_KEY, site: process.env.CLIENT_PUBLIC_SITE_URL };
-  process.env.DEEPSEEK_API_KEY = "sk-wb5a-fixture-not-a-key";
-  process.env.CLIENT_PUBLIC_SITE_URL = "sk-wb5a-fixture-not-a-key";
+  process.env.DEEPSEEK_API_KEY = "wb5a-shared-fixture-value";
+  process.env.CLIENT_PUBLIC_SITE_URL = "wb5a-shared-fixture-value";
   const bodies: string[] = [];
   const fetchImpl = (async (_url: unknown, init?: RequestInit) => {
     bodies.push(String(init?.body ?? ""));
@@ -160,11 +160,11 @@ void test("A6 an allow-listed variable holding a bot secret's value is refused a
         provisioner.upsertEnvironment(
           "prj_1",
           request([item("PUBLIC_SITE_URL", "CLIENT_PUBLIC_SITE_URL")]),
-          "vercel-token-fixture",
+          "wb5a-vercel-fixture",
         ),
       (error: unknown) =>
         refused(/resolves to the value of bot secret DEEPSEEK_API_KEY/)(error) &&
-        !(error as Error).message.includes("sk-wb5a-fixture-not-a-key"),
+        !(error as Error).message.includes("wb5a-shared-fixture-value"),
     );
     assert.equal(bodies.length, 0, "nothing is sent to Vercel");
   } finally {
@@ -194,7 +194,7 @@ void test("A7 an allow-listed client-site variable is pushed unchanged", async (
     await provisioner.upsertEnvironment(
       "prj_1",
       request([item("PUBLIC_SITE_URL", "CLIENT_PUBLIC_SITE_URL")]),
-      "vercel-token-fixture",
+      "wb5a-vercel-fixture",
     );
     assert.equal(bodies.length, 1);
     const [sent] = JSON.parse(bodies[0]) as Array<{ key: string; value: string }>;

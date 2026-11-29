@@ -77,5 +77,5 @@ export function isBotSecretName(name: string): boolean {
 export function presentBotSecretNames(env: NodeJS.ProcessEnv = process.env): string[] {
   return Object.keys(env)
     .filter((name) => isBotSecretName(name) && (env[name]?.trim() ?? "") !== "")
-    .sort();
+    .sort((left, right) => left.localeCompare(right));
 }
