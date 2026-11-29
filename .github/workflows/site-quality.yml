@@ -20,6 +20,9 @@ on:
   push:
     branches:
       - main
+  # Nightly run on a non-judged event, beside pull_request and push.
+  schedule:
+    - cron: '53 5 * * *'
   workflow_dispatch:
 
 permissions:

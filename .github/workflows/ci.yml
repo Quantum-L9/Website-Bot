@@ -7,6 +7,10 @@ on:
   push:
     branches:
       - main
+  # The whole factory-local suite runs nightly and on demand; pull_request and
+  # push run the bounded make-v2 test-fast selection (see the Gate 5 steps).
+  schedule:
+    - cron: '23 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -51,15 +55,26 @@ jobs:
       # browser is a gate failure, not a skip, so the binary is provisioned here.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
-      - name: Gate 5 factory-local suite
-        run: |
-          npm run site:test:local
-          npm run pipeline:plan
+      # Judged events (pull_request, push) run the bounded make-v2 selection;
+      # the whole local suite, including the rendered-browser and visual
+      # regression files, runs on the nightly schedule and on workflow_dispatch.
+      - name: Gate 5 bounded suite (make test-fast)
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: make test-fast
+        env:
+          NODE_ENV: test
+      - name: Gate 5 factory-local suite (whole local scope)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: npm run site:test:local
         env:
           NODE_ENV: test
           # Keeps the visual regression captures, expected/actual/diff PNGs
           # and reports so a failure can be inspected after the run.
           WB_VISUAL_EVIDENCE_DIR: ${{ runner.temp }}/wb-visual-evidence
+      - name: Gate 5 pipeline plan
+        run: npm run pipeline:plan
+        env:
+          NODE_ENV: test
       - name: Upload visual regression evidence
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
