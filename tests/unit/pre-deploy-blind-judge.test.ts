@@ -10,8 +10,10 @@
 // other verdict comes from an injected judge runner.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { buildReadinessLadder } from "../../src/pipeline/evidence/ReadinessLadder.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
@@ -22,6 +24,7 @@ import {
   PreDeployBlindJudgeStage,
 } from "../../src/stages/PreDeployBlindJudgeStage.js";
 import type { JudgeReport } from "../../src/validation/blind-judge.js";
+import { critiquePath, type JudgeCritique } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -87,6 +90,15 @@ async function runStage(
 }
 
 const level = (ctx: BuildContext) => ctx.readiness?.blind_judge_vs_baseline;
+/** The critique the stage wrote, read from where the readiness level points. */
+function readCritiqueOf(ctx: BuildContext): JudgeCritique {
+  const ref = level(ctx)?.evidence_ref;
+  assert.ok(ref, "the readiness level references the critique");
+  assert.equal(resolve(ref), critiquePath(clientAssetRoot(ctx), "blind_judge"));
+  const critique = JSON.parse(readFileSync(ref, "utf-8")) as JudgeCritique;
+  assert.equal(critique.subject.build_id, ctx.buildId);
+  return critique;
+}
 const BLOCKING = { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" } as const;
 const ADVISORY = { WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory" } as const;
 
@@ -103,7 +115,8 @@ test("blocking: absent judge credentials are NOT_RUN and block publication; neve
     assert.match(error?.message ?? "", /NOT_RUN .*MISSING_EVALUATOR_CREDENTIALS/);
     assert.match(error?.message ?? "", /blocking judge enforcement/);
     assert.equal(level(ctx)?.state, "NOT_RUN");
-    assert.equal(level(ctx)?.evidence_ref, null);
+    // The level references the critique, which records why nothing ran.
+    assert.equal(readCritiqueOf(ctx).verdict.overall, "not_run");
     // The ladder carries it as NOT_RUN, never inferred upward.
     assert.equal(buildReadinessLadder(ctx.readiness).levels[4]?.state, "NOT_RUN");
   } finally {
@@ -184,7 +197,7 @@ test("blocking: a FAIL verdict refuses publication", async () => {
     assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED");
     assert.match(error?.message ?? "", /preferred the client's current site/);
     assert.equal(level(ctx)?.state, "FAIL");
-    assert.match(level(ctx)?.evidence_ref ?? "", /blind-judge\/report\.json$/);
+    assert.match(level(ctx)?.evidence_ref ?? "", /judge-reports\/blind_judge\.json$/);
     assert.doesNotMatch(level(ctx)?.reason ?? "", /waiver/);
   } finally {
     cleanupContext(ctx);
@@ -199,8 +212,12 @@ test("advisory: a FAIL verdict is recorded as FAIL with its report and the run c
     });
     assert.equal(error, undefined);
     assert.equal(level(ctx)?.state, "FAIL");
-    assert.match(level(ctx)?.evidence_ref ?? "", /blind-judge\/report\.json$/);
+    assert.match(level(ctx)?.evidence_ref ?? "", /judge-reports\/blind_judge\.json$/);
     assert.match(level(ctx)?.reason ?? "", /CANDIDATE_NOT_PREFERRED/);
+    const critique = readCritiqueOf(ctx);
+    assert.equal(critique.verdict.overall, "fail");
+    assert.equal(critique.disposition.effect, "run_continued");
+    assert.equal(critique.producer.enforcement.source, "deprecated_waiver");
   } finally {
     cleanupContext(ctx);
   }
@@ -221,7 +238,7 @@ test("a PASS verdict publishes and records its report as evidence, in either mod
       );
       assert.equal(error, undefined);
       assert.equal(level(ctx)?.state, "PASS");
-      assert.match(level(ctx)?.evidence_ref ?? "", /blind-judge\/report\.json$/);
+      assert.match(level(ctx)?.evidence_ref ?? "", /judge-reports\/blind_judge\.json$/);
       assert.deepEqual(invocation?.baseline, { url: BASELINE });
       assert.deepEqual(invocation?.viewports, ["desktop_1440", "iphone_14"]);
       assert.ok(invocation?.candidate.dist, "the persisted build's dist is the candidate");

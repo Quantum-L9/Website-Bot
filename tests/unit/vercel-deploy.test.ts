@@ -3,12 +3,14 @@
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import test from "node:test";
+import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import {
   productionJudgePreconditions,
   VercelDeployStage,
 } from "../../src/stages/VercelDeployStage.js";
+import { critiquePath, emptyCritique, writeCritique } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -173,7 +175,7 @@ void test("sends the full deployment identity and auth for a preview deployment"
 void test("requests the production target only under explicit production authorization", async () => {
   const ctx = await prepareContext();
   // ADR-0021: production also needs blocking enforcement and passing judges.
-  ctx.readiness = { blind_judge_vs_baseline: { state: "PASS", evidence_ref: "report.json" } };
+  writeBlindJudgeCritique(ctx, "pass");
   ctx.qualityEvidence.visualQa = "passed";
   try {
     let deployInit: RequestInit | undefined;
@@ -264,51 +266,44 @@ void test("ADR-0021: production is refused without blocking enforcement and pass
   const cases: Array<{
     name: string;
     enforcement: string | undefined;
-    judge?: "PASS" | "FAIL" | "BLOCKED";
+    judge?: "pass" | "fail" | "inconclusive";
     visualQa: "passed" | "failed" | "pending";
     expect: RegExp[];
   }> = [
     {
       name: "advisory, judges passed",
       enforcement: "advisory",
-      judge: "PASS",
+      judge: "pass",
       visualQa: "passed",
       expect: [/judge enforcement must be blocking/],
     },
     {
       name: "default enforcement, judges passed",
       enforcement: undefined,
-      judge: "PASS",
+      judge: "pass",
       visualQa: "passed",
       expect: [/judge enforcement must be blocking.*is advisory/],
     },
     {
       name: "blocking, blind judge failed",
       enforcement: "blocking",
-      judge: "FAIL",
+      judge: "fail",
       visualQa: "passed",
-      expect: [/blind judge has no passing verdict.*FAIL/],
+      expect: [/blind judge has no passing verdict.*fail/],
     },
     {
       name: "blocking, blind judge never ran, visual QA pending",
       enforcement: "blocking",
       visualQa: "pending",
       expect: [
-        /blind judge has no passing verdict.*not run/,
+        /blind judge has no passing verdict.*no report for this build/,
         /visual QA has no passing verdict.*pending/,
       ],
     },
   ];
   for (const scenario of cases) {
     const ctx = await prepareContext();
-    if (scenario.judge)
-      ctx.readiness = {
-        blind_judge_vs_baseline: {
-          state: scenario.judge,
-          evidence_ref: "report.json",
-          reason: "x",
-        },
-      };
+    if (scenario.judge) writeBlindJudgeCritique(ctx, scenario.judge);
     ctx.qualityEvidence.visualQa = scenario.visualQa;
     let calls = 0;
     try {
@@ -343,15 +338,42 @@ void test("ADR-0021: production is refused without blocking enforcement and pass
   }
 });
 
-void test("ADR-0021: production preconditions are empty when every judge condition holds", () => {
-  assert.deepEqual(
-    productionJudgePreconditions(
-      {
-        readiness: { blind_judge_vs_baseline: { state: "PASS", evidence_ref: "r" } },
-        qualityEvidence: { seoBaseline: "pending", visualQa: "passed" },
-      },
-      { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" },
-    ),
-    [],
-  );
+void test("ADR-0021: production preconditions are empty when every judge condition holds", async () => {
+  const ctx = await prepareContext();
+  try {
+    writeBlindJudgeCritique(ctx, "pass");
+    ctx.qualityEvidence.visualQa = "passed";
+    assert.deepEqual(
+      productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
+      [],
+    );
+    // A passing report from another build is not this build's verdict.
+    writeBlindJudgeCritique(ctx, "pass", "another-build");
+    assert.match(
+      productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }).join(),
+      /blind judge has no passing verdict.*another build/,
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
 });
+
+/** A blind-judge critique for this build (or another), at the path production reads. */
+function writeBlindJudgeCritique(
+  ctx: BuildContext,
+  verdict: "pass" | "fail" | "inconclusive",
+  buildId = ctx.buildId,
+): void {
+  const critique = emptyCritique({
+    judge: "blind_judge",
+    verdict: "inconclusive",
+    reason: "fixture",
+    buildId,
+    clientId: ctx.clientId,
+    enforcement: { mode: "blocking", source: "setting", env_name: "WEBSITE_BOT_JUDGE_ENFORCEMENT" },
+    writtenTo: critiquePath(clientAssetRoot(ctx), "blind_judge"),
+    effect: "run_continued",
+  });
+  critique.verdict.overall = verdict;
+  writeCritique(critique);
+}

@@ -2,12 +2,13 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
-import type { BuildContext } from "../pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { DeploymentEvidence } from "../pipeline/evidence/DeploymentEvidence.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
+import { critiquePath, readCritique } from "../validation/judge-report.js";
 
 const logger = createModuleLogger("stage:vercel-deploy");
 const VERCEL_API = "https://api.vercel.com";
@@ -446,13 +447,13 @@ export class VercelDeployStage implements Stage {
 
 /**
  * What a production deployment still lacks from the LLM judges (ADR-0021):
- * blocking enforcement, a passing blind-judge verdict for this build (or
- * not applicable, for a client with no existing site), and a passing
+ * blocking enforcement, a passing blind-judge verdict for this build (read
+ * from the critique the judge wrote for this build ID), and a passing
  * pre-publish visual QA verdict for this build. Empty when all hold.
  * Preview deployments do not consult this.
  */
 export function productionJudgePreconditions(
-  ctx: Pick<BuildContext, "readiness" | "qualityEvidence">,
+  ctx: Pick<BuildContext, "readiness" | "qualityEvidence" | "clientId" | "buildId">,
   env: NodeJS.ProcessEnv,
 ): string[] {
   const missing: string[] = [];
@@ -464,10 +465,14 @@ export function productionJudgePreconditions(
   }
   if (mode !== "blocking")
     missing.push(`judge enforcement must be blocking (WEBSITE_BOT_JUDGE_ENFORCEMENT), is ${mode}`);
-  const judge = ctx.readiness?.blind_judge_vs_baseline;
-  if (judge?.state !== "PASS")
+  const judge = readCritique(critiquePath(clientAssetRoot(ctx), "blind_judge"), {
+    judge: "blind_judge",
+    build_id: ctx.buildId,
+  });
+  const judgeVerdict = "critique" in judge ? judge.critique.verdict.overall : undefined;
+  if (judgeVerdict !== "pass")
     missing.push(
-      `blind judge has no passing verdict for this build (${judge ? `${judge.state}: ${judge.reason ?? "no reason"}` : "not run"})`,
+      `blind judge has no passing verdict for this build (${"problem" in judge ? judge.problem : judgeVerdict})`,
     );
   if (ctx.qualityEvidence?.visualQa !== "passed")
     missing.push(

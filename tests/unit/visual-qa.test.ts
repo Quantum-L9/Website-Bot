@@ -6,7 +6,7 @@
 // outcome rather than to hand-written JSON.
 
 import assert from "node:assert/strict";
-import { rmSync, writeFileSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
@@ -16,6 +16,7 @@ import {
   VisualQAStage,
   type VisualQaExec,
 } from "../../src/stages/VisualQAStage.js";
+import { critiquePath, type JudgeCritique } from "../../src/validation/judge-report.js";
 import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
 
 const QA_SCRIPT = "scripts/verify-visual-qa.mjs";
@@ -241,4 +242,112 @@ void test("a deployment without a URL fails the gate without invoking the verifi
 void test("the stage version moves past the release that passed on stdout", () => {
   // 3.1.0 marked PASS whenever stdout lacked "CRITICAL".
   assert.notEqual(new VisualQAStage().version, "3.1.0");
+});
+
+// ── Critique report (ADR-0021, Campaign 8 section 10a) ──────────────────────
+
+const LOCATED_CRITICAL = JSON.stringify({
+  verdict: "fail",
+  defects: [
+    {
+      severity: "critical",
+      description: "Hero text overflows its container.",
+      criterion: "layout",
+      section: "hero",
+      region: "top, right edge",
+      quoted_text: "Roofing you can trust",
+      observed: "the headline runs past the right edge of the viewport",
+      why: "a visitor cannot read the headline",
+      confidence: 0.9,
+      direction: "template_or_styling",
+    },
+    { severity: "minor", description: "Footer feels busy." },
+  ],
+  summary: "Critical overflow.",
+});
+
+const readVisualCritique = (ctx: BuildContext): JudgeCritique =>
+  JSON.parse(
+    readFileSync(critiquePath(clientAssetRoot(ctx), "visual_qa"), "utf-8"),
+  ) as JudgeCritique;
+
+void test("critique: every defect of every screenshot is written with its location before the gate acts", async () => {
+  const ctx = fixtureContext();
+  stubDeploymentUrl(ctx, DEPLOY_URL);
+  const { exec } = recordingExec({ exitZero: false });
+  try {
+    await verifierReport(ctx, LOCATED_CRITICAL);
+    await assert.rejects(() => stage(exec).run(ctx), BuildError);
+    const critique = readVisualCritique(ctx);
+    assert.equal(critique.subject.build_id, ctx.buildId);
+    assert.equal(critique.verdict.overall, "fail");
+    // 3 routes x 5 viewports, one evaluation each, every one failing.
+    assert.equal(critique.verdict.per_trial.length, 15);
+    assert.equal(critique.findings.length, 30);
+    const located = critique.findings.filter((finding) => finding.supported);
+    assert.equal(located.length, 15);
+    assert.equal(located[0]?.location.section, "hero");
+    assert.equal(located[0]?.location.quoted_text, "Roofing you can trust");
+    assert.equal(located[0]?.severity, "critical");
+    assert.equal(located[0]?.confidence, 0.9);
+    assert.equal(located[0]?.suggested_direction, "template_or_styling");
+    assert.match(located[0]?.location.screenshot ?? "", /\.png$/);
+    const opinion = critique.findings.find((finding) => !finding.supported);
+    assert.equal(opinion?.observed, "Footer feels busy.");
+    assert.match(opinion?.unsupported_reason ?? "", /no location/);
+    assert.equal(critique.disposition.effect, "run_stopped");
+    assert.ok(
+      critique.subject.artifacts.filter((artifact) => artifact.kind === "screenshot").length === 15,
+    );
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("critique: an unparseable evaluation is inconclusive and keeps what was received", async () => {
+  const ctx = fixtureContext();
+  stubDeploymentUrl(ctx, DEPLOY_URL);
+  const { exec } = recordingExec({ exitZero: false });
+  try {
+    await verifierReport(ctx, "Looks fine to me!");
+    await stage(exec).run(ctx);
+    const critique = readVisualCritique(ctx);
+    assert.equal(critique.verdict.overall, "inconclusive");
+    assert.equal(critique.received.length, 15);
+    assert.equal(critique.received[0]?.excerpt, "Looks fine to me!");
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("the evaluator is asked for each defect's location and evidence", async () => {
+  const ctx = fixtureContext();
+  const contexts: string[] = [];
+  try {
+    const deps = {
+      ...fakeDeps(PASS_VERDICT),
+      loadEvaluator: async () => ({
+        validateLayout: async (_shots: string[], context: string) => {
+          contexts.push(context);
+          return PASS_VERDICT;
+        },
+      }),
+    };
+    await qa.runVisualQa(
+      {
+        url: DEPLOY_URL,
+        pages: ["/"],
+        viewports: qa.VIEWPORTS.slice(0, 1),
+        runId: RUN_ID,
+        reportPath: resolve(clientAssetRoot(ctx), "visual-qa", RUN_ID, "report.json"),
+        clientId: ctx.clientId,
+      },
+      deps,
+    );
+    assert.equal(contexts.length, 1, "one evaluator call per screenshot, never a re-ask");
+    for (const field of ["section", "region", "quoted_text", "observed", "confidence", "direction"])
+      assert.match(contexts[0] ?? "", new RegExp(`"${field}"`));
+  } finally {
+    cleanup(ctx);
+  }
 });
