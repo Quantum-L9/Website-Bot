@@ -1,0 +1,617 @@
+{
+  "method": "POST",
+  "path": "/api/build-intelligence/structured-content",
+  "status": 201,
+  "bind": "page_content_contract",
+  "seal": {
+    "artifact_type": "structured_content_package",
+    "client_id": "quantumaipartners_com",
+    "build_id": "qap-replay",
+    "producer": {
+      "repo": "SEO-Bot",
+      "version": "2.1.0"
+    },
+    "produced_at": "2026-11-29T22:26:10.029Z"
+  },
+  "payload": {
+    "schema": "l9://website-intelligence/structured-content-package/v1",
+    "routes": [
+      {
+        "route_id": "/",
+        "path": "/",
+        "metadata": {
+          "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+          "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue."
+        },
+        "sections": [
+          {
+            "section_id": "spec-component-1",
+            "heading": "Your CRM has the data. We bring it to life.",
+            "subheading": "CRM Transformation and AI RevOps for B2B revenue teams",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Quantum AI Partners helps revenue teams turn existing CRM records into opportunities they can act on. CRM Transformation enriches your records and reveals the relationships between accounts and contacts. AI RevOps then prioritizes those opportunities and proposes next actions your team approves."
+              },
+              {
+                "kind": "paragraph",
+                "text": "CRM insights rarely turn into deals because records sit flat and fragmented across systems, the relationships between them stay hidden, and nobody is sure which opportunity deserves effort first."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          },
+          {
+            "section_id": "spec-component-2",
+            "heading": "Valuable data, hard to act on",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Most CRMs hold more commercial knowledge than anyone can see. Records are disconnected, contact information is incomplete, and sales effort drifts toward low-value work."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Disconnected records across systems",
+                  "Relationships between accounts and contacts that nobody can see",
+                  "Prioritization that does not reflect real opportunity"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-3",
+            "heading": "CRM Transformation",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We connect your existing CRM and relevant enterprise records, enrich them, and infer relationships that the evidence supports. The result is a dimensional view of how your accounts and contacts relate, so opportunities that were buried in rows become visible. Your CRM stays the system of record."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-4",
+            "heading": "Four steps from data to closed deals",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Connect: bring existing CRM and relevant enterprise records into a coherent analysis.",
+                  "Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections.",
+                  "Activate RevOps: prioritize opportunities and present explainable next actions for human approval.",
+                  "Close Deals: support opportunity progression, follow-through and measurement of actual outcomes."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-5",
+            "heading": "AI RevOps",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "AI RevOps turns relationship intelligence into a prioritized list of opportunities with explainable next actions. A person on your team approves every consequential step before any outreach or execution happens."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-6",
+            "heading": "Built around closing deals",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Closing deals is the commercial goal of the whole journey, not an afterthought. We support follow-through and pipeline progression and measure the outcomes that actually happen, rather than presuming them."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-7",
+            "heading": "Questions",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A few things buyers usually ask before a first conversation."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-8",
+            "heading": "Start with a strategy conversation",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Tell us about your CRM and the opportunities you think it is hiding. We will talk through where CRM Transformation and AI RevOps could help, and what a scoped engagement would involve."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Do we have to replace our CRM?",
+            "answer": "No. Your CRM records remain with your system of record. Integration is scoped for each engagement rather than presented as a ready-made connection."
+          },
+          {
+            "question": "Do you guarantee closed deals?",
+            "answer": "No. Deal closure is the commercial goal and we measure actual outcomes, but no engagement can promise that a particular opportunity will close or produce a set return."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/crm-transformation",
+            "anchor_text": "Explore CRM Transformation"
+          },
+          {
+            "target_route_id": "/revops",
+            "anchor_text": "Explore RevOps"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "anchor_text": "See How It Works"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": true,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/crm-transformation",
+        "path": "/crm-transformation",
+        "metadata": {
+          "title": "CRM Transformation | Quantum AI Partners",
+          "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly."
+        },
+        "sections": [
+          {
+            "section_id": "spec-component-1",
+            "heading": "CRM Transformation",
+            "subheading": "See the relationships your CRM records already contain",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence. Rows alone hide business relationships because each record describes one contact or account in isolation, while the commercial value sits in how they connect."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          },
+          {
+            "section_id": "spec-component-2",
+            "heading": "From rows to a relationship graph",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-3",
+            "heading": "Enrichment and evidence",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-4",
+            "heading": "A dimensional view",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-5",
+            "heading": "Where CRM Transformation fits",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Connect your existing CRM and enterprise records.",
+                  "Enrich & Transform the records into evidence-supported relationships.",
+                  "Hand the resulting account and opportunity clarity to AI RevOps."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-6",
+            "heading": "CRM Transformation questions",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "What teams ask about data ownership and the visualization."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-7",
+            "heading": "Talk about your CRM",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Bring a question about your CRM data and we will discuss what CRM Transformation could reveal, and how an engagement would be scoped."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Is the 3D graph a live product demo?",
+            "answer": "No. The graph views on this site are conceptual illustrations of the relationship model, not proof of a deployed interactive customer graph."
+          },
+          {
+            "question": "Where do our CRM records live?",
+            "answer": "They stay in your own CRM, which remains the system of record. We analyze and enrich the data without taking ownership of it."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/revops",
+            "anchor_text": "Explore RevOps"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "anchor_text": "See How It Works"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": true,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/revops",
+        "path": "/revops",
+        "metadata": {
+          "title": "AI RevOps | Quantum AI Partners",
+          "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals."
+        },
+        "sections": [
+          {
+            "section_id": "spec-component-1",
+            "heading": "AI RevOps",
+            "subheading": "Revenue intelligence your team can act on",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "AI RevOps helps your sales team decide where to spend effort and supports pipeline advancement. It ranks opportunities on the evidence in your enriched CRM data and proposes explainable next actions, which a person approves before anything consequential happens."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          },
+          {
+            "section_id": "spec-component-2",
+            "heading": "Finding the opportunities worth pursuing",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Sales opportunity intelligence starts from relationships your records already contain. Opportunities are surfaced and prioritized with the reasons behind them, so a rep can see why one account deserves attention before another."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-3",
+            "heading": "Actions with human approval",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Every recommended action comes with its explanation, and your team approves it before outreach or execution. AI sales operations support the people doing the selling rather than acting on their behalf."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-4",
+            "heading": "Moving deals forward",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Once an action is approved, we support follow-through and help move opportunities along the pipeline, keeping the next step visible for each deal."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-5",
+            "heading": "Measuring what actually closes",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We measure the deals that actually close rather than presuming results. AI RevOps cannot guarantee more closed deals, and we do not publish uplift figures we cannot verify."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-6",
+            "heading": "AI RevOps questions",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Common questions about approvals and measurement."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-7",
+            "heading": "Discuss AI RevOps",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Tell us how your team prioritizes opportunities today and we will talk through how AI RevOps could support it, and what a scoped engagement would include."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Who approves the next actions?",
+            "answer": "Your team does. Recommendations are presented with their reasoning and nothing consequential is executed until a person approves it."
+          },
+          {
+            "question": "What do you measure?",
+            "answer": "Opportunity progression and the deals that actually close, recorded as they happen instead of projected in advance."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/crm-transformation",
+            "anchor_text": "Explore CRM Transformation"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "anchor_text": "See How It Works"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": true,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/how-it-works",
+        "path": "/how-it-works",
+        "metadata": {
+          "title": "How It Works | Quantum AI Partners",
+          "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals."
+        },
+        "sections": [
+          {
+            "section_id": "spec-component-1",
+            "heading": "How It Works",
+            "subheading": "Four steps from CRM data to closed deals",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Turning CRM data into revenue follows four steps, from connecting the records you already have to closing the deals they point to. Each step builds on the one before it."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          },
+          {
+            "section_id": "spec-component-2",
+            "heading": "The four steps",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Connect: bring your existing CRM and relevant enterprise records together for analysis.",
+                  "Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links.",
+                  "Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve.",
+                  "Close Deals: support progression and follow-through, and measure the outcomes that actually happen."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-3",
+            "heading": "An illustrative relationship graph",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A CRM knowledge graph links accounts, contacts and their relationships so they can be explored. The graph shown here is a conceptual illustration of that model, not a screenshot of a deployed customer graph."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-4",
+            "heading": "From opportunity to action",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "In a fictional illustrative example, an enriched graph reveals that a contact at an existing account also advises a prospect. AI RevOps flags the connection and proposes an introduction, which a rep approves. This example is invented to show the flow and is not a real customer or a verified win."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-5",
+            "heading": "Where the journey ends",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "The fourth step is the reason for the other three. We help keep approved opportunities moving and record what closes, without promising that any single deal will."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-6",
+            "heading": "How It Works questions",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Answers to common questions about the process."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-7",
+            "heading": "See where your data could lead",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "If you want to know what the four steps would look like with your own CRM, start with a conversation about your data and goals."
+              }
+            ],
+            "cta": {
+              "label": "Book a Strategy Call",
+              "action": "book_strategy_call"
+            }
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Is the example a real customer?",
+            "answer": "No. It is a fictional example written to illustrate how an opportunity can move from the graph to an approved action."
+          },
+          {
+            "question": "How long does each step take?",
+            "answer": "That depends on your data and goals, so timing is scoped for each engagement rather than fixed in advance."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/crm-transformation",
+            "anchor_text": "Explore CRM Transformation"
+          },
+          {
+            "target_route_id": "/revops",
+            "anchor_text": "Explore RevOps"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": true,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/contact",
+        "path": "/contact",
+        "metadata": {
+          "title": "Start the Conversation | Quantum AI Partners",
+          "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped."
+        },
+        "sections": [
+          {
+            "section_id": "spec-component-1",
+            "heading": "Start the Conversation",
+            "subheading": "CRM Transformation and AI RevOps engagements",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Whether you are interested in CRM Transformation, AI RevOps or both, the first step is a conversation about your CRM data and what you want it to do for your revenue team."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-2",
+            "heading": "Engagement options",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Engagements start with discovery and scope, then cover the parts you need: a CRM data and enrichment plan, a relationship intelligence experience, RevOps action workflows, and a plan for measuring deal progression and outcomes. Pricing is consultative and depends on that scope."
+              }
+            ]
+          },
+          {
+            "section_id": "spec-component-3",
+            "heading": "Contact availability",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Online booking and a contact form are not available on this preview yet. Contact details for arranging a strategy conversation will be published here once they are confirmed."
+              }
+            ]
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/",
+            "anchor_text": "Back to overview"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "anchor_text": "See How It Works"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": false,
+          "service": true,
+          "local_business": false
+        }
+      }
+    ],
+    "validation": {
+      "seo_blueprint_passed": true,
+      "contract_passed": true,
+      "unsupported_claims": [],
+      "failed_requirements": []
+    },
+    "route_evidence": [
+      {
+        "route_id": "/",
+        "repair_attempts": 0,
+        "generation_calls": 1,
+        "validation_calls": 1,
+        "schema_errors": 0
+      },
+      {
+        "route_id": "/crm-transformation",
+        "repair_attempts": 0,
+        "generation_calls": 1,
+        "validation_calls": 1,
+        "schema_errors": 0
+      },
+      {
+        "route_id": "/revops",
+        "repair_attempts": 1,
+        "generation_calls": 2,
+        "validation_calls": 1,
+        "schema_errors": 0
+      },
+      {
+        "route_id": "/how-it-works",
+        "repair_attempts": 0,
+        "generation_calls": 1,
+        "validation_calls": 1,
+        "schema_errors": 0
+      },
+      {
+        "route_id": "/contact",
+        "repair_attempts": 1,
+        "generation_calls": 2,
+        "validation_calls": 1,
+        "schema_errors": 0
+      }
+    ]
+  }
+}

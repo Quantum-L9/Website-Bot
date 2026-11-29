@@ -1,0 +1,10 @@
+{
+  "operation": "CONTENT_VALIDATION",
+  "route_id": "/how-it-works",
+  "reply": {
+    "seo_blueprint_passed": true,
+    "contract_passed": true,
+    "unsupported_claims": [],
+    "failed_requirements": []
+  }
+}
