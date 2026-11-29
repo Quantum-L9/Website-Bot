@@ -115,7 +115,7 @@
         },
         {
           "version": "2.1.0",
-          "fingerprint": "sha256:030b7685463c15a33c3ff8530cfbb3124a1862a028af2cace32a338962e54294",
+          "fingerprint": "sha256:a60db61d12e663c0d9d99f2cd5549506d6e156a70ffe183fb1c68f6b98b82033",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         }
       ]
