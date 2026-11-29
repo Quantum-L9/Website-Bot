@@ -57,10 +57,7 @@ Authority). The client-agnostic factory spine (template, assembler, local
 `astro build` gate, per-client publish/deploy, evidence chain) is in tree.
 Remaining operator-gated work:
 
-1. **Per-client provisioning (P-F).** Automate GitHub repo + Vercel project +
-   secrets for a new client. Build/deploy still assume a pre-provisioned
-   `deployTarget` (ADR-0007).
-2. **Reference-client launch values.** The bundled SIP spec still blocks
+1. **Reference-client launch values.** The bundled SIP spec still blocks
    production deploy on unresolved compliance placeholders (see below).
 
 > Note: `ARCHITECTURE.md` previously described this repo as "a generated site, not
@@ -70,8 +67,10 @@ Remaining operator-gated work:
 
 `deploy-to-vercel.yml` runs the pipeline against the bundled reference client's
 flat spec (`examples/supplemental-insurance-pros/domain_spec.normalized.yaml`).
-It correctly **blocks at `UnknownResolverStage`** on the 4 `error`-severity
-compliance flags:
+`UnknownResolverStage` is advisory: it logs the 4 unresolved `error`-severity
+compliance flags below, records the build as not safe to publish, and proceeds.
+It does not stop the pipeline, and no later stage refuses publication on these
+flags:
 
 - `authority.license_number`
 - `compliance.public_adjuster_disclaimer`
@@ -82,8 +81,13 @@ compliance flags:
 number and the 3 approved legal disclaimer texts in
 `examples/supplemental-insurance-pros/domain_spec.source.yaml`, then regenerate
 the flat spec (`npm run normalize-spec`). The normalizer drops those error flags
-only once the underlying `{{…PLACEHOLDER}}` tokens are resolved, so the deploy
-proceeds past the launch gate.
+only once the underlying `{{…PLACEHOLDER}}` tokens are resolved.
+
+Per-client provisioning exists: `npm run provision:plan` / `provision:client`
+(`scripts/provision-client.ts`, `src/provisioning/**`) create the client's
+GitHub repository and Vercel project from a spec's `provision` block, and
+`provision-and-build-client.yml` runs plan, provision, or provision-and-build
+(example: `examples/provisioning/domain-spec.provisioning.example.yaml`).
 
 ---
 

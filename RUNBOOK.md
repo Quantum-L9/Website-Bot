@@ -19,19 +19,24 @@ make website SPEC=<spec> MODE=end-to-end ARGS="--build-id=<build>"
 make website SPEC=<spec> PREFLIGHT_ONLY=1                                            # check only
 ```
 
-The table prints PASS / FAIL / SKIP per check. Each FAIL names its fix, and any
-FAIL exits non-zero without starting the pipeline. Secret values are never
+The table prints PASS / FAIL / WARN / SKIP per check, and every check runs in
+the same pass, so one run lists every missing dependency. Each FAIL names its
+fix, and any FAIL exits non-zero without starting the pipeline. WARN reports a
+dependency the build can run without and never blocks. Secret values are never
 printed: only whether they are present.
 
 | Check | What it proves | Typical fix |
 |---|---|---|
 | `secrets.source` | Infisical hydration worked when `INFISICAL_*` is set | fix the machine identity |
-| `spec.load` / `spec.provided_images` | `validateDomainSpec` passes and every `assets.providedImages[].path` exists | fix the spec or place the files |
+| `spec.load` / `spec.provided_images` | `validateDomainSpec` passes for the run's mode (named errors such as `unknown-component`, `empty-components`, `missing-site-url`, `nav-title-too-long`, `business-fact-id-collision`, `business-fact-value-invalid`, `route-target-slug-form`) and every `assets.providedImages[].path` exists | fix the spec or place the files |
+| `browser.chromium` | headless Chromium launches (every mode renders and validates the built site) | `npx --no-install playwright install --with-deps chromium` (or `make setup`) |
+| `memory.reachability` | memory token present and the memory service answers `health`; mode resolved as the pipeline resolves `L9_MEMORY_MODE` | FAIL only when the mode resolves to `required`; otherwise WARN (memory is optional for a build): start the service or set `L9_MEMORY_MODE=optional` |
 | `secret.DEEPSEEK_API_KEY` / `llm.deepseek_model` | DeepSeek key present; `DEEPSEEK_MODEL` is a supported (priced) model | add the key to Infisical; unset a retired model |
-| `secret.GEMINI_API_KEY` | only when `assets.generation.enabled` | add `GEMINI_API_KEY` |
+| `secret.GEMINI_API_KEY` | needed when the image planner would generate a slot (no provided image fills it, generation not disabled); WARN when an enabled source-site crawl may still supply it, or under REDESIGN where the blueprint decides the slots | add `GEMINI_API_KEY` |
 | `budget.llm_build_budget` | `LLM_BUILD_BUDGET_USD` ≤ per-build cap (`--build-cap-usd` / `WEBSITE_BUILD_CAP_USD`, default $10) | lower the allowance |
 | `budget.spend_ledger` | when `SPEND_LEDGER_PATH` is set: ledger directory/file writable; remaining (`cap_usd − spent_usd`, or `SPEND_CAP_USD`) ≥ the cap | fix ownership; raise the cap |
-| `seo_bot.preflight` | REDESIGN only: `SEO_BOT_URL` reachable and its machine-authed `/api/build-intelligence/preflight` reports `ready` with matching interop/router versions | start SEO-Bot; rotate `SEO_BOT_API_KEY`; fix SEO-Bot's DataForSEO/LLM config |
+| `seo_bot.preflight` | REDESIGN only: `SEO_BOT_URL` and `SEO_BOT_API_KEY` set, SEO-Bot reachable and its machine-authed `/api/build-intelligence/preflight` reports `ready` with matching interop/router versions | start SEO-Bot; rotate `SEO_BOT_API_KEY`; fix SEO-Bot's DataForSEO/LLM config |
+| `seo_bot.contract_digest` | REDESIGN only: SEO-Bot's reported `bot_interop_contract_digest` equals `contracts/BOT_INTEROP_PARITY.json` `set_digest` (passes, saying so, while SEO-Bot does not report one yet) | deploy matching bot-interop sources on both sides |
 | `publish.target` / `secret.github_publish_token` | publish modes: spec has `deploy` or `provision`; the `publish_credential_ref` env var (default `GITHUB_SITE_TOKEN`) is set | add the deploy block or the token |
 | `secret.VERCEL_TOKEN` / `vercel.project` | end-to-end: token plus a project id, deploy hook or provisioning | add the Vercel token / project |
 

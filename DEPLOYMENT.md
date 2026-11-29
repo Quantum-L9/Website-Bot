@@ -159,7 +159,7 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 | `CLIENT_VERCEL_DEPLOY_HOOK` | `SiteAssemblerStage` | deploy-hook trigger (or use API mode via project id) |
 | `POSTHOG_KEY` / `PUBLIC_POSTHOG_KEY` | `PostHogSnippetStage` | analytics snippet (optional; `PUBLIC_POSTHOG_KEY` preferred) |
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | SEO baseline | keyword data (optional) |
-| `SEO_BOT_URL` / `SEO_BOT_API_KEY` | SEO handoff | `--auto-register-seo-bot` (optional) |
+| `SEO_BOT_URL` / `SEO_BOT_API_KEY` | SEO-Bot build intelligence and SEO handoff | required for `REDESIGN_IMPROVE` builds (SEO-Bot research runs before any paid stage; preflight fails without them); also used by `--auto-register-seo-bot` |
 
 **Variables** (identifiers, not secrets)
 
