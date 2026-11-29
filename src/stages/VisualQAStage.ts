@@ -464,7 +464,7 @@ export function visualQaCritique(
 
 export class VisualQAStage implements Stage {
   name = "visual-qa";
-  version = "4.0.0";
+  version = "4.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["deployment" as const],
     outputs: (_ctx: BuildContext) => [],
