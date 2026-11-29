@@ -159,8 +159,13 @@
           "fingerprint": "sha256:3f3de65d5b0d959f4579018de77dd209e98efc79f23228d2484965cb13fc6004"
         },
         {
+          "version": "2.1.0",
+          "fingerprint": "sha256:9c37d96089ee8d089c144c6ef7c8ed9046d903d4ef8239b7611b6b29f8b59cc7",
+          "output_unchanged": "WB-5a: GeminiImageGenerator reads its shipped model, endpoint and cost from image-providers.json; values equal the previous hard-coded defaults, so output semantics are unchanged"
+        },
+        {
           "version": "2.2.0",
-          "fingerprint": "sha256:17252f147340d56994a97573abb70b27ee9133943224352387f583c91cb2c3b3"
+          "fingerprint": "sha256:1ff6af685b54c5d36107cceecd55d7873effb220864163d50974646eb0a54ede"
         }
       ]
     },

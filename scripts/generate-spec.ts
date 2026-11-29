@@ -23,6 +23,7 @@ import { textField } from "../src/lib/coerce-text.js";
 import type { DomainSpec } from "../src/pipeline/BuildContext.js";
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
 import { extractJson } from "../src/services/extractJson.js";
+import { defaultImageModel } from "../src/services/images/ImageGenerationPort.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
 import { buildCrawlIdentity, overlayCrawlIdentity } from "../src/services/spec/crawlIdentity.js";
 
@@ -247,7 +248,7 @@ if (withAssets) {
     imageSlots,
     generation: {
       enabled: true,
-      model: "gemini-2.5-flash-image",
+      model: defaultImageModel(),
       budgetUsd: 2.0,
       promptCompiler: "default",
     },

@@ -34,6 +34,12 @@ if (!repoRoot) {
 const ADAPTER_REL = "src/services/llm.ts";
 const IMAGE_ADAPTER_REL = "src/services/images/GeminiImageGenerator.ts";
 const PROFILES_REL = "src/services/llm-profiles.json";
+const IMAGE_PORT_REL = "src/services/images/ImageGenerationPort.ts";
+const IMAGE_CONFIG_REL = "src/services/images/image-providers.json";
+// Narrow, temporary exemption: this stage still names the default image model for its
+// cache key. Its fix is the WB-5b stage edit (campaign 8, by CTO directive); remove the
+// entry in that change. Nothing else may name an image model id.
+const IMAGE_MODEL_LITERAL_PENDING = new Set(["src/stages/ImageGenerationStage.ts"]);
 const GUARD_REL = "scripts/validate-llm-wiring.mjs";
 const DEEPSEEK_HOST = "api.deepseek.com";
 const RETIRED = [
@@ -104,6 +110,19 @@ for (const dir of ["src", "scripts"]) {
   }
 }
 
+// 1c. Static: image model ids are configuration too (image-providers.json).
+const IMAGE_MODEL_LITERAL = /["'`](gemini-[A-Za-z0-9._-]+)["'`]/g;
+for (const dir of ["src", "scripts"]) {
+  for (const file of sourceFiles(resolve(repoRoot, dir))) {
+    const rel = relative(repoRoot, file).replaceAll("\\", "/");
+    if (rel === GUARD_REL || IMAGE_MODEL_LITERAL_PENDING.has(rel)) continue;
+    for (const m of readFileSync(file, "utf8").matchAll(IMAGE_MODEL_LITERAL))
+      violations.push(
+        `${rel}: names image model id ${m[1]}; models are configuration (${IMAGE_CONFIG_REL})`,
+      );
+  }
+}
+
 // 2. Static: no stub module may exist in the services directory.
 for (const name of readdirSync(resolve(repoRoot, "src/services"))) {
   if (/^llm-stub\.(ts|js|mjs)$/.test(name))
@@ -111,9 +130,11 @@ for (const name of readdirSync(resolve(repoRoot, "src/services"))) {
 }
 
 // 3. Static: image generation stays on Gemini and never crosses the text adapter.
-const imageAdapter = readFileSync(resolve(repoRoot, IMAGE_ADAPTER_REL), "utf8");
-if (/from ['"][^'"]*services\/llm(\.js)?['"]|from ['"]\.\.\/llm(\.js)?['"]/.test(imageAdapter)) {
-  violations.push(`${IMAGE_ADAPTER_REL}: image generation must not use the text LLM adapter`);
+for (const rel of [IMAGE_ADAPTER_REL, IMAGE_PORT_REL]) {
+  const imageSource = readFileSync(resolve(repoRoot, rel), "utf8");
+  if (/from ['"][^'"]*services\/llm(\.js)?['"]|from ['"]\.\.\/llm(\.js)?['"]/.test(imageSource)) {
+    violations.push(`${rel}: image generation must not use the text LLM adapter`);
+  }
 }
 if (
   /GEMINI_API_KEY|generativelanguage|from ['"][^'"]*images\//.test(
