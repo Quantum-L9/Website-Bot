@@ -80,44 +80,36 @@ function contractFor(
   });
 }
 
+/** SEO-Bot's answer: a passing package with one section per contract route. */
 function packageFor(contract: PageContentContractArtifact): StructuredContentPackageArtifact {
+  const routeIds = contract.payload.routes.map((route) => route.route_id);
+  const passing = { seo_blueprint_passed: true, contract_passed: true };
   return sealIntelligenceArtifact({
     artifact_type: "structured_content_package",
-    client_id: CLIENT_ID,
-    build_id: BUILD_ID,
+    client_id: contract.client_id,
+    build_id: contract.build_id,
     producer: { repo: "SEO-Bot", version: "1.0.0" },
     input_refs: [refForArtifact(contract)],
     payload: {
       schema: WEBSITE_INTELLIGENCE_SCHEMAS.structuredContentPackage,
       page_content_contract_ref: refForArtifact(contract),
-      routes: [
-        {
-          route_id: "/",
-          path: "/",
-          metadata: { title: "Home", description: "d" },
-          sections: [
-            { section_id: "hero", heading: "H", blocks: [{ kind: "paragraph", text: "p" }] },
-          ],
-          faqs: [],
-          internal_links: [],
-          schema_content_inputs: {},
-        },
-      ],
-      validation: {
-        seo_blueprint_passed: true,
-        contract_passed: true,
-        unsupported_claims: [],
-        failed_requirements: [],
-      },
-      route_evidence: [
-        {
-          route_id: "/",
-          repair_attempts: 0,
-          generation_calls: 1,
-          validation_calls: 1,
-          schema_errors: 0,
-        },
-      ],
+      routes: routeIds.map((routeId) => ({
+        route_id: routeId,
+        path: routeId,
+        metadata: { title: `Page ${routeId}`, description: `About ${routeId}` },
+        sections: [{ section_id: "hero", heading: "Hero", blocks: [] }],
+        faqs: [],
+        internal_links: [],
+        schema_content_inputs: {},
+      })),
+      validation: { ...passing, unsupported_claims: [], failed_requirements: [] },
+      route_evidence: routeIds.map((routeId) => ({
+        route_id: routeId,
+        repair_attempts: 0,
+        generation_calls: 1,
+        validation_calls: 1,
+        schema_errors: 0,
+      })),
     },
   });
 }
