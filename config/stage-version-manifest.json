@@ -35,18 +35,18 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:3fa9203ef9a7b34a0f57cb5bacbe0b90d2449563d242389d94c5a8d12cb7e3f0",
+          "fingerprint": "sha256:08cd7374b472594d73db24c7ec9cb18ace6e08fb2157693fdd9c5f6e7065812c",
+          "output_unchanged": "X-1: SeoBuildIntelligenceHttpClient gained a bot-interop contract-digest check in preflight; landscape requests and responses are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:24395e2a1722e4bcae7ba28e53ce4ce5cbae1306f4ced8c20d1cce061f026b98",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:877ad0bb8778640d381cfec85f04131118022676707d3d79fa685e83432b7e3e",
-          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
-        },
-        {
-          "version": "1.2.0",
-          "fingerprint": "sha256:c90ed3bb18581833db082c37c53c26931d6f8b4d5e17e2a09b39e82a8028f9dc",
-          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
+          "fingerprint": "sha256:c7130bd4b494dae0f5fbae49fc7edd0bd6a8a5694f3bc0f2785b1e2fe45a11dc",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -82,13 +82,8 @@
         },
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:426367ac6cd3015912d33f299f8baf754e7137ceff7f1da1b1641ce383108191",
-          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
-        },
-        {
-          "version": "1.0.0",
           "fingerprint": "sha256:621e7dc8af9b8987288dcd1656add58da432bbf9f6b5f91c783cf81782c8f880",
-          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -98,6 +93,16 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:eefe6000a74785f2b0e4d01d848b32fcb8296228e5435d57e8863121c7845614"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:8745e56656368c1938fae5fd8b83ac44c9903f37610afe32a5f36351914327cd",
+          "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3); a spec it accepts loads to the same DomainSpec"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:d01a69ad22dbe1c2c3d933714fd360cb6257fe7c591f4851d3081795d26b3c87",
+          "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3, incl. nav titles over 5 words); a spec it accepts loads to the same DomainSpec"
         }
       ]
     },
@@ -110,13 +115,8 @@
         },
         {
           "version": "5.0.0",
-          "fingerprint": "sha256:d94e811c928edaacbc170fe227a1f18ca04c9a47eec96eea6c64b9dbe5a3598b",
-          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
-        },
-        {
-          "version": "5.0.0",
           "fingerprint": "sha256:ceec7c4e1519a7992781cd2ec21191b609aae45077ff20fbaf827391e76863f9",
-          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -194,14 +194,13 @@
           "fingerprint": "sha256:6fbfc6b1bd593714f46149e1b2273a6d7ca5fe2900d78b6c7cd14411efb961a6"
         },
         {
-          "version": "1.0.0",
-          "fingerprint": "sha256:a94833ef24660533600ecbc582f324a11bc6b7bc4e28a6455639cb79b727aa87",
-          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
+          "version": "2.0.0",
+          "fingerprint": "sha256:173b18386fbab24c45cdca1bb64cb97f46790c0c53fe2372363c1051927ad89f"
         },
         {
-          "version": "1.0.0",
-          "fingerprint": "sha256:faa27724a6c3e3a72aac976c250c97a2a71a87e4c19aafd68fd7bbfbf9c750d5",
-          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
+          "version": "2.0.0",
+          "fingerprint": "sha256:ebfe045c522c88470a5ecd93300c987d4fd1b0f30f4ae9a2b048ac8b6730733d",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -226,8 +225,12 @@
           "fingerprint": "sha256:87687539e5eee60afb84670bf6f30f8b4448a70e146a79db9a87c077f93fa1f0"
         },
         {
-          "version": "1.2.0",
-          "fingerprint": "sha256:856688871145ecd1e4629f14846829d5ec7f19e0f8c449a9faf126814c77ca19",
+          "version": "1.3.0",
+          "fingerprint": "sha256:98b7184edbcf1a0a4042f678702c794e5dec857ff07b115b2f572776b2c1b3c4"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:162b50a88861bfeba286cbbbdce05f6e59bbf72c90928ef37d3693ef8ac55fc4",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
@@ -326,7 +329,12 @@
         },
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:c1e07ace1edf64077a678dfc52bced9f316022f1600cdbb2b882de1b5b070f93",
+          "fingerprint": "sha256:baf4f3e54b8e4395268d7cf23f3f82d508442439cd3177b237882e1916c4382d",
+          "output_unchanged": "X-1: preflight additionally rejects a missing or different bot_interop_contract_digest; the result returned for a compatible producer is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:b883718829b77d2ba11ac49f1df463efebf723ee3abcb7fb0762352f82aef9bb",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
@@ -408,6 +416,14 @@
         {
           "version": "4.0.0",
           "fingerprint": "sha256:601a621479dd24c8da92d5ee5bde9571b20f0630fcf2a36580b9254887322b83"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:e24787aa17c1f5de23c6f154cd631f2c96691ab09f345076afb1def3648af0b8"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:8fab3dd53e5ff142dd4cd772b7d02a4176ac8c7b3920c78cd429b67177a097ff"
         }
       ]
     },
