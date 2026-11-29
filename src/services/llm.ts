@@ -1,4 +1,4 @@
-// L9_META: layer=service, role=llm_adapter, status=active, version=5.0.0
+// L9_META: layer=service, role=llm_adapter, status=active, version=5.1.0
 //
 // The single Website-Bot LLM boundary (ADR-0020). Every text, reasoning and vision
 // operation crosses this adapter to the DeepSeek Chat Completions API. There is no
@@ -9,6 +9,15 @@ import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import {
+  LlmConfigError,
+  type LlmModelConfig,
+  loadLlmModelConfig,
+  loadShippedLlmModelConfig,
+  type ModelPricing,
+  type ResolvedProfile,
+  resolveProfile,
+} from "./llm-config.js";
 import { hydrateWebsiteContext } from "./memory.js";
 
 const logger = createModuleLogger("service:llm");
@@ -69,41 +78,33 @@ const SEARCH_GROUNDED_TASKS: ReadonlySet<TaskType> = new Set([
   TaskType.LINK_PROSPECTING,
 ]);
 
+/**
+ * Task profiles: every task type the adapter serves. A caller names a profile through
+ * its TaskType; the model and request parameters for that profile are configuration
+ * (llm-config.ts, llm-profiles.json), never code.
+ */
+export const TASK_PROFILES: readonly TaskType[] = Object.values(TaskType).filter(
+  (type) => !SEARCH_GROUNDED_TASKS.has(type),
+);
+
 // ─────────────────────────────────────────────────────────────────────────────
-// DeepSeek provider contract. Verified 2026-11-06 against
-// https://api-docs.deepseek.com/api/create-chat-completion and
-// https://api-docs.deepseek.com/quick_start/pricing (USD per 1M tokens).
-// Off-peak bills half of peak; peak rates are used so recorded cost and budget
-// reservations are an upper bound, never an under-count.
+// DeepSeek provider contract. Request shape verified 2026-11-06 against
+// https://api-docs.deepseek.com/api/create-chat-completion. Model ids and the verified
+// peak pricing table (USD per 1M tokens) are configuration: see llm-profiles.json.
 // ─────────────────────────────────────────────────────────────────────────────
+
+export type { ModelPricing } from "./llm-config.js";
+
+const SHIPPED_CONFIG: LlmModelConfig = loadShippedLlmModelConfig(TASK_PROFILES);
 
 export const DEEPSEEK_PROVIDER = "deepseek";
 export const DEEPSEEK_DEFAULT_BASE_URL = "https://api.deepseek.com";
-export const DEEPSEEK_DEFAULT_MODEL = "deepseek-v4-pro";
-/** Model for calls that carry images; the default text model has no vision. */
-export const DEEPSEEK_DEFAULT_VISION_MODEL = "deepseek-flash";
-
-interface ModelPricing {
-  cacheHitPerMTok: number;
-  cacheMissPerMTok: number;
-  outputPerMTok: number;
-  vision: boolean;
-}
-
-export const DEEPSEEK_PEAK_PRICING: Readonly<Record<string, ModelPricing>> = {
-  "deepseek-flash": {
-    cacheHitPerMTok: 0.006,
-    cacheMissPerMTok: 0.3,
-    outputPerMTok: 1.2,
-    vision: true,
-  },
-  "deepseek-v4-pro": {
-    cacheHitPerMTok: 0.044,
-    cacheMissPerMTok: 1.32,
-    outputPerMTok: 3.96,
-    vision: false,
-  },
-};
+/** Shipped default text model (from configuration). */
+export const DEEPSEEK_DEFAULT_MODEL = SHIPPED_CONFIG.defaults.model;
+/** Shipped default model for calls that carry images (from configuration). */
+export const DEEPSEEK_DEFAULT_VISION_MODEL = SHIPPED_CONFIG.defaults.vision_model;
+/** Shipped verified peak pricing (from configuration). Peak rates are an upper bound. */
+export const DEEPSEEK_PEAK_PRICING: Readonly<Record<string, ModelPricing>> = SHIPPED_CONFIG.pricing;
 
 /** DeepSeek's documented upper bound on tokens per input image (guides/vision). */
 const IMAGE_TOKEN_UPPER_BOUND = 1024;
@@ -172,10 +173,8 @@ export interface WebsiteFactoryLLMOptions {
 interface ResolvedConfig {
   apiKey: string;
   endpoint: string;
-  model: string;
-  pricing: ModelPricing;
-  visionModel: string;
-  visionPricing: ModelPricing;
+  /** Every task profile resolved to its model, vision model and parameters. */
+  profiles: ReadonlyMap<string, ResolvedProfile>;
   timeoutMs: number;
   maxRequests: number;
   budgetUsd: number;
@@ -269,28 +268,27 @@ export function createWebsiteFactoryLLM(
   let config: ResolvedConfig | undefined;
   function getConfig(): ResolvedConfig {
     if (config) return config;
-    const model = env.DEEPSEEK_MODEL?.trim() || DEEPSEEK_DEFAULT_MODEL;
-    const pricing = DEEPSEEK_PEAK_PRICING[model];
-    if (!pricing)
-      fail(
-        `DEEPSEEK_MODEL ${model} has no verified pricing; allowed: ${Object.keys(DEEPSEEK_PEAK_PRICING).join(", ")}`,
-      );
-    const visionModel = env.DEEPSEEK_VISION_MODEL?.trim() || DEEPSEEK_DEFAULT_VISION_MODEL;
-    const visionPricing = DEEPSEEK_PEAK_PRICING[visionModel];
-    if (!visionPricing)
-      fail(
-        `DEEPSEEK_VISION_MODEL ${visionModel} has no verified pricing; allowed: ${Object.keys(DEEPSEEK_PEAK_PRICING).join(", ")}`,
-      );
+    // Every profile is resolved up front, so a model with no configured pricing fails
+    // before any request is sent, whichever profile names it.
+    const profiles = new Map<string, ResolvedProfile>();
+    try {
+      const effective = loadLlmModelConfig({
+        env,
+        profileNames: TASK_PROFILES,
+        shipped: SHIPPED_CONFIG,
+      });
+      for (const name of TASK_PROFILES) profiles.set(name, resolveProfile(effective, name));
+    } catch (error) {
+      if (error instanceof LlmConfigError) fail(error.message);
+      throw error;
+    }
     const baseUrl = (env.DEEPSEEK_BASE_URL?.trim() || DEEPSEEK_DEFAULT_BASE_URL).replace(
       /\/+$/,
       "",
     );
     if (!baseUrl.startsWith("https://")) fail("DEEPSEEK_BASE_URL must be an https:// URL");
     const resolved: ResolvedConfig = {
-      model,
-      pricing,
-      visionModel,
-      visionPricing,
+      profiles,
       endpoint: `${baseUrl}/chat/completions`,
       timeoutMs: positiveInt("LLM_PROVIDER_TIMEOUT_MS", 60_000),
       maxRequests: positiveInt("LLM_MAX_REQUESTS_PER_BUILD", 200),
@@ -301,7 +299,12 @@ export function createWebsiteFactoryLLM(
     };
     config = resolved;
     logger.info(
-      { clientId, provider: DEEPSEEK_PROVIDER, model, budgetUsd: resolved.budgetUsd },
+      {
+        clientId,
+        provider: DEEPSEEK_PROVIDER,
+        model: profiles.get(TaskType.CONTENT_GENERATION)?.model,
+        budgetUsd: resolved.budgetUsd,
+      },
       "LLM service initialized (direct DeepSeek)",
     );
     return resolved;
@@ -327,13 +330,15 @@ export function createWebsiteFactoryLLM(
       );
     }
     const cfg = getConfig();
+    const profile = cfg.profiles.get(task.type);
+    if (!profile) fail(`No task profile configured for ${task.type} (${stage})`);
     const images = spec.images ?? [];
-    // Calls with images use the configured vision model; every other call uses the text
+    // Calls with images use the profile's vision model; every other call uses its text
     // model. The choice is fixed by configuration: no fallback, no escalation.
     const { model, pricing } =
       images.length > 0
-        ? { model: cfg.visionModel, pricing: cfg.visionPricing }
-        : { model: cfg.model, pricing: cfg.pricing };
+        ? { model: profile.visionModel, pricing: profile.visionPricing }
+        : { model: profile.model, pricing: profile.pricing };
     if (images.length > 0 && !pricing.vision)
       fail(`Model ${model} does not support image input (${stage})`);
 
@@ -386,7 +391,13 @@ export function createWebsiteFactoryLLM(
       max_tokens: maxTokens,
       stream: false,
     };
-    if (thinking) body.reasoning_effort = "low";
+    const parameters = profile.parameters;
+    if (thinking) body.reasoning_effort = parameters.reasoning_effort ?? "low";
+    else {
+      // DeepSeek ignores sampling parameters in thinking mode, so they are sent only here.
+      if (parameters.temperature !== undefined) body.temperature = parameters.temperature;
+      if (parameters.top_p !== undefined) body.top_p = parameters.top_p;
+    }
     if (spec.json) body.response_format = { type: "json_object" };
 
     requestsDispatched += 1;

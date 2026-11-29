@@ -40,7 +40,17 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:e94e44c88f650fd58f7dea8fdb5410e9940f1a69416eb79ee0babb3c2c22da9a",
+          "fingerprint": "sha256:24395e2a1722e4bcae7ba28e53ce4ce5cbae1306f4ced8c20d1cce061f026b98",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:509ef64fcd2d585ef9b1017b24a4b8ff020ee8043fddfe71f63f82035c6da2e2",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:3c5d7cdf7527382abde2f2b427284cd02e7b7aff3318e47e4627e57cf8af0543",
           "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
@@ -60,6 +70,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:f4d26fdc0d9371219c8bd91a46f5b6f5a36f1447300f6254a71663677e5383eb"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eb62b261cb808e9aad37ee6977abaa793a84514d6c6d9584df4425b1c992c6c0",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -69,6 +84,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:0f879ab231711199895ded5b76807f816a1f5663940bb11725c237c7464dab35"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -123,6 +143,11 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:3f3de65d5b0d959f4579018de77dd209e98efc79f23228d2484965cb13fc6004"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:9c37d96089ee8d089c144c6ef7c8ed9046d903d4ef8239b7611b6b29f8b59cc7",
+          "output_unchanged": "WB-5a: GeminiImageGenerator reads its shipped model, endpoint and cost from image-providers.json; values equal the previous hard-coded defaults, so output semantics are unchanged"
         }
       ]
     },
@@ -176,6 +201,11 @@
         {
           "version": "2.0.0",
           "fingerprint": "sha256:173b18386fbab24c45cdca1bb64cb97f46790c0c53fe2372363c1051927ad89f"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:656d1a392939fbb8d44891499f0e799eb204b8818d231014bb901fdab0ce116e",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -204,8 +234,13 @@
           "fingerprint": "sha256:98b7184edbcf1a0a4042f678702c794e5dec857ff07b115b2f572776b2c1b3c4"
         },
         {
+          "version": "1.3.0",
+          "fingerprint": "sha256:162b50a88861bfeba286cbbbdce05f6e59bbf72c90928ef37d3693ef8ac55fc4",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
           "version": "1.4.0",
-          "fingerprint": "sha256:161a0083816051d196ef0b8afee35fd3f1d9810cb89b42a4d5224fb8c8a8b86d"
+          "fingerprint": "sha256:da9ee842beeb0137982d86df389e4a442ad8fb82d126e342ea7d49fcd314f014"
         }
       ]
     },
@@ -277,6 +312,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:9e2539ad8dab15edd2cf4c0b75f2785d391aa56ccf42f424a103bbf2b5dba602"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:73677d8dd8429f12058abd1677dc5e3eb3e1edc3ad50f1f28cdcb1b995ce2c59",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -303,7 +343,12 @@
         },
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:cd909fd1b40bfca4af5bd73a7bfb0ba7bf65680ea4905059a131ca4c83377215",
+          "fingerprint": "sha256:b883718829b77d2ba11ac49f1df463efebf723ee3abcb7fb0762352f82aef9bb",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:29f7994c2cda0088f22c0be674fc666df9934ac5d27498b5107d64557a54a65e",
           "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]

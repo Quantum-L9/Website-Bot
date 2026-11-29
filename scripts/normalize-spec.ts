@@ -47,6 +47,84 @@ function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/**
+ * A source value that cannot be normalized as written. Thrown with every
+ * problem found, so one run names all of them.
+ */
+export class NormalizeSpecError extends Error {
+  constructor(readonly problems: readonly string[]) {
+    super(`normalize-spec refused the source spec:\n  - ${problems.join("\n  - ")}`);
+    this.name = "NormalizeSpecError";
+  }
+}
+
+const NESTED_SECTIONS = ["metadata", "identity", "market", "geography", "content", "seo"] as const;
+
+/**
+ * The normalizer reads the rich nested authoring format. A flat DomainSpec
+ * (business_name and routes at the top level) is already normalized; reading
+ * it as nested used to end in a TypeError on a missing section.
+ */
+function assertNestedSource(ds: unknown): void {
+  if (!isObject(ds))
+    throw new NormalizeSpecError([
+      "the source is not a YAML mapping (expected a nested domain_spec)",
+    ]);
+  if ("business_name" in ds && "routes" in ds && !("identity" in ds))
+    throw new NormalizeSpecError([
+      "the source is already a flat DomainSpec (business_name and routes at the top level); it needs no normalization: pass it to the pipeline as it is",
+    ]);
+  const missing = NESTED_SECTIONS.filter((section) => !isObject(ds[section]));
+  if (missing.length > 0)
+    throw new NormalizeSpecError([
+      `the nested source is missing section(s) ${missing.join(", ")} (expected mappings)`,
+    ]);
+}
+
+function describeScalar(value: unknown): string {
+  return `${value === null ? "null" : typeof value} ${JSON.stringify(value)}`;
+}
+
+/**
+ * YAML gives an unquoted scalar the type it looks like: `phone: 7045550100`
+ * is a number and `noindex: yes` is the string "yes". The normalizer used to
+ * keep only the expected type and drop the rest without a word. A present
+ * value of the wrong type is now an error naming the field.
+ */
+function scalarTypeProblems(ds: any): string[] {
+  const problems: string[] = [];
+  const expectString = (path: string, value: unknown) => {
+    if (value !== undefined && typeof value !== "string")
+      problems.push(
+        `${path} is ${describeScalar(value)}; quote it in YAML ("...") so it stays a string`,
+      );
+  };
+  const contact = isObject(ds.identity?.contact_placeholders)
+    ? ds.identity.contact_placeholders
+    : {};
+  for (const field of ["phone", "email", "address"]) {
+    expectString(`identity.contact_placeholders.${field}`, contact[field]);
+  }
+  expectString("identity.canonical_url", ds.identity?.canonical_url);
+  const pages: unknown[] = Array.isArray(ds.content?.required_pages)
+    ? ds.content.required_pages
+    : [];
+  pages.forEach((page, index) => {
+    if (!isObject(page)) return;
+    const where = `content.required_pages[${index}]`;
+    expectString(`${where}.path`, page.path);
+    expectString(`${where}.title`, page.title);
+    expectString(`${where}.template`, page.template);
+    if (page.noindex !== undefined && typeof page.noindex !== "boolean")
+      problems.push(
+        `${where}.noindex is ${describeScalar(page.noindex)}; write the YAML boolean true or false (yes/no/on/off are strings in YAML 1.2)`,
+      );
+    if (page.priority !== undefined && typeof page.priority !== "number")
+      problems.push(`${where}.priority is ${describeScalar(page.priority)}; write a number`);
+  });
+  return problems;
+}
+
 function titleFromPath(path: string): string {
   if (path === "/") return "Home";
   return path
@@ -341,6 +419,9 @@ export function buildFlatSpec(nested: unknown): DomainSpec {
   const ds = (
     isObject(nested) && "domain_spec" in nested ? (nested as any).domain_spec : nested
   ) as any;
+  assertNestedSource(ds);
+  const typeProblems = scalarTypeProblems(ds);
+  if (typeProblems.length > 0) throw new NormalizeSpecError(typeProblems);
   const primaryRegions: string[] = ds.geography.primary_regions;
   const brandTokens = ds.design?.brand_tokens ?? {};
   const structuredColors = isObject(brandTokens.colors)
@@ -355,9 +436,11 @@ export function buildFlatSpec(nested: unknown): DomainSpec {
     applies_to?: string[];
     required_sections?: string[];
   }>;
-  const routes = (ds.content.required_pages as any[]).map((page) =>
-    routeFromRequiredPage(page, templates),
+  const routeProblems: string[] = [];
+  const routes = (ds.content.required_pages as any[]).map((page, index) =>
+    routeFromRequiredPage(page, templates, index, routeProblems),
   );
+  if (routeProblems.length > 0) throw new NormalizeSpecError(routeProblems);
   const leadFormAction: unknown = ds.conversion?.lead_capture?.form_action;
   const contact = ds.identity?.contact_placeholders ?? {};
 
@@ -439,17 +522,42 @@ function carryStructuredDesignTokens(ds: any, flat: DomainSpec): void {
   }
 }
 
+/**
+ * A page's components are its own `sections`, else the required sections of
+ * the page template it names (or that applies to its path). A page that ends
+ * with none is an error naming why: an unknown template name, or a `layout:`
+ * variant, which arranges sections and supplies none.
+ */
 function routeFromRequiredPage(
   page: any,
   templates: Array<{ template_name?: string; applies_to?: string[]; required_sections?: string[] }>,
+  index: number,
+  problems: string[],
 ): DomainSpec["routes"][number] {
   const template =
     templates.find((candidate) => candidate.template_name === page.template) ??
     templates.find((candidate) => (candidate.applies_to ?? []).includes(page.path));
+  const components: string[] = page.sections ?? template?.required_sections ?? [];
+  if (components.length === 0) {
+    const where = `content.required_pages[${index}] (${page.path})`;
+    const named = typeof page.template === "string" ? page.template.trim() : "";
+    if (named.toLowerCase().startsWith("layout:"))
+      problems.push(
+        `${where} names layout ${JSON.stringify(named)} and lists no sections; a layout arranges a page's sections and supplies none, so add sections`,
+      );
+    else if (named && !templates.some((candidate) => candidate.template_name === page.template))
+      problems.push(
+        `${where} names unknown template ${JSON.stringify(named)} (content.page_templates has ${templates.map((candidate) => candidate.template_name).join(", ") || "none"}) and lists no sections`,
+      );
+    else
+      problems.push(
+        `${where} resolves to no components: list sections or name a template that has required_sections`,
+      );
+  }
   const route: DomainSpec["routes"][number] = {
     slug: page.path,
     title: page.title ?? titleFromPath(page.path),
-    components: page.sections ?? template?.required_sections ?? [],
+    components,
   };
   if (typeof page.purpose === "string" && page.purpose.trim()) route.purpose = page.purpose.trim();
   if (typeof page.template === "string" && page.template.trim())
@@ -593,6 +701,17 @@ function resolveTargets(
   return matches;
 }
 
+/**
+ * The bytes write mode puts on disk. lineWidth: 0 disables folding. The
+ * committed artifacts were generated unfolded while the writer kept the yaml
+ * package's 80-column default, so without this pin a regeneration rewraps an
+ * in-sync file by +76 bytes and the gate stays green through the churn — it
+ * compares parsed objects, not bytes.
+ */
+export function renderFlatSpec(flat: DomainSpec): string {
+  return stringify(flat, { lineWidth: 0 });
+}
+
 function main() {
   const args = process.argv.slice(2);
   const check = args.includes("--check");
@@ -600,14 +719,19 @@ function main() {
   for (const { in: inPath, out: outPath } of targets) {
     const flat = buildFlatSpec(parse(readFileSync(inPath, "utf-8")));
     validateDomainSpec(flat, `${inPath} (normalized)`);
+    const written = renderFlatSpec(flat);
     if (check) {
       const committed = parse(readFileSync(outPath, "utf-8"));
-      if (!deepEqual(flat, committed)) {
+      // Compare what write mode would put on disk, not the in-memory object: an
+      // absent optional SEO field is an undefined key in memory and no key in
+      // the written YAML, so the two disagreed on an in-sync artifact.
+      const expected = parse(written);
+      if (!deepEqual(expected, committed)) {
         console.error(
           `normalize-spec --check FAILED: ${outPath} is stale.\nRegenerate with: tsx scripts/normalize-spec.ts`,
         );
-        for (const key of Object.keys(flat)) {
-          if (!deepEqual((flat as any)[key], (committed as any)?.[key])) {
+        for (const key of Object.keys(expected)) {
+          if (!deepEqual(expected[key], (committed as any)?.[key])) {
             console.error(`  first diff at key: ${key}`);
             break;
           }
@@ -618,12 +742,7 @@ function main() {
       continue;
     }
     mkdirSync(dirname(outPath), { recursive: true });
-    // lineWidth: 0 disables folding. The committed artifacts were generated
-    // unfolded while the writer kept the yaml package's 80-column default, so
-    // without this pin a regeneration rewraps an in-sync file by +76 bytes and
-    // the gate stays green through the churn — it compares parsed objects, not
-    // bytes.
-    writeFileSync(outPath, stringify(flat, { lineWidth: 0 }), "utf-8");
+    writeFileSync(outPath, written, "utf-8");
     console.log(`Wrote ${outPath} from ${inPath}.`);
   }
 }
@@ -644,4 +763,12 @@ function invokedAsCli(): boolean {
   }
 }
 
-if (invokedAsCli()) main();
+if (invokedAsCli()) {
+  try {
+    main();
+  } catch (error) {
+    if (!(error instanceof NormalizeSpecError)) throw error;
+    console.error(error.message);
+    process.exit(1);
+  }
+}
