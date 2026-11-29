@@ -197,17 +197,19 @@ async function main(): Promise<void> {
   // SEO-Bot validates its whole configuration at import. Every value below is
   // an inert placeholder for a service the build-intelligence routes do not
   // reach in this recording (no database, cache, DataForSEO or router call).
+  // One inert value for every credential-shaped name; none is ever sent anywhere.
+  const INERT = "replay-not-a-key";
   const placeholders: Readonly<Record<string, string>> = {
     DATABASE_URL: "postgres://127.0.0.1:9/replay",
     REDIS_URL: "redis://127.0.0.1:9",
     POSTHOG_API_URL: "http://127.0.0.1:9",
-    POSTHOG_PERSONAL_API_KEY: "replay-not-a-key",
-    DATAFORSEO_LOGIN: "replay-not-a-key",
-    DATAFORSEO_PASSWORD: "replay-not-a-key",
-    PAGESPEED_API_KEY: "replay-not-a-key",
-    OPENROUTER_API_KEY: "replay-not-a-key",
-    PERPLEXITY_API_KEY: "replay-not-a-key",
-    DEEPSEEK_API_KEY: "replay-not-a-key",
+    POSTHOG_PERSONAL_API_KEY: INERT,
+    DATAFORSEO_LOGIN: INERT,
+    DATAFORSEO_PASSWORD: INERT,
+    PAGESPEED_API_KEY: INERT,
+    OPENROUTER_API_KEY: INERT,
+    PERPLEXITY_API_KEY: INERT,
+    DEEPSEEK_API_KEY: INERT,
     // The machine credential Website-Bot presents; SEO-Bot's preflight checks it.
     SEO_BOT_API_KEY: API_KEY,
     L9_MEMORY_MODE: "disabled",
@@ -341,7 +343,6 @@ async function main(): Promise<void> {
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
-    TMPDIR: process.env.TMPDIR,
     PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
     REPLAY_FIXTURES_DIR: FIXTURES,
     REPLAY_LOG: join(work, "replay.jsonl"),
