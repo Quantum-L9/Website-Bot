@@ -137,10 +137,11 @@ async function withReplay(
   rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
   const replay = fixtureTree(work, QUALITY_OVERLAY);
   const seoBot = await startSeoBotReplayServer(join(replay.dir, "seo-bot"), API_KEY);
-  const env: NodeJS.ProcessEnv = {};
-  for (const variable of PASSTHROUGH)
-    if (process.env[variable]) env[variable] = process.env[variable];
-  Object.assign(env, {
+  const passthrough = PASSTHROUGH.filter((variable) => process.env[variable]).map(
+    (variable) => [variable, process.env[variable]] as const,
+  );
+  const env: NodeJS.ProcessEnv = {
+    ...Object.fromEntries(passthrough),
     REPLAY_FIXTURES_DIR: replay.dir,
     REPLAY_LOG: join(work, "replay.jsonl"),
     SEO_BOT_URL: seoBot.url,
@@ -151,7 +152,7 @@ async function withReplay(
     INFISICAL_CLIENT_ID: "",
     INFISICAL_CLIENT_SECRET: "",
     INFISICAL_PROJECT_ID: "",
-  });
+  };
   const requests = () => seoBot.requests.map((request) => `${request.method} ${request.path}`);
   let marked = 0;
   try {
