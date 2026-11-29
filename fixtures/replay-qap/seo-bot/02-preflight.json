@@ -3,8 +3,8 @@
   "path": "/api/build-intelligence/preflight",
   "status": 200,
   "body": {
-    "preflight_id": "0f936a2f-73ce-4617-a837-e5f5ba0e33af",
-    "produced_at": "2026-11-29T16:10:51.858Z",
+    "preflight_id": "76db621c-f7ed-4467-ab6f-f3d58f16426e",
+    "produced_at": "2026-11-29T16:42:04.094Z",
     "checks": [
       {
         "name": "seo_bot_reachable",
@@ -44,7 +44,7 @@
       {
         "name": "bot_interop_compatible",
         "status": "PASS",
-        "detail": "bot-interop 1.3.0 resolves; protocol constant matches"
+        "detail": "bot-interop 1.4.0 resolves; protocol constant matches"
       },
       {
         "name": "llm_router_compatible",
@@ -55,7 +55,7 @@
     "status": "ready",
     "service": "SEO-Bot",
     "version": "2.1.0",
-    "bot_interop_version": "1.3.0",
+    "bot_interop_version": "1.4.0",
     "llm_router_version": "1.3.1",
     "capabilities": {
       "competitive_landscape": true,

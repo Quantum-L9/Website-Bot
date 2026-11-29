@@ -22,7 +22,7 @@ SEO-Bot's own code produced every response here. It validated each model reply a
 
 The two SEO-Bot faults are recorded the same way, by replaying the captured structured-content request with one injected condition: DeepSeek answers 503 for `/revops`, or the `/revops` repair reply repeats its draft. The bodies are SEO-Bot's, not written by hand.
 
-Recorded at Website-Bot `242632f` and SEO-Bot `f75b9d5`, 2026-11-29.
+Recorded at Website-Bot `242632f` and SEO-Bot `f75b9d5`, 2026-11-29; re-recorded at Website-Bot `ab572e1` and SEO-Bot `eb08e8f` (bot-interop 1.4.0) the same day. The re-recording changed only the reported bot-interop version, timestamps and ids.
 
 ## Re-recording after a contract change
 
