@@ -160,6 +160,10 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:08b918f693cefaa5b30ce433f3bf5a4baedd3a3bfcb05ae1e368e895f9c275fa"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:6e3a640aea9e45724c0195ed720d9f88fc03791e009fca4bfa6c9ab9d2b98b2e"
         }
       ]
     },
@@ -355,6 +359,10 @@
         {
           "version": "4.2.0",
           "fingerprint": "sha256:39c9e3edfcdae24a83a92a6a867ad2386c2b49c0d27d3e7e75bfce1e3be8ea91"
+        },
+        {
+          "version": "4.3.0",
+          "fingerprint": "sha256:e646dc74741027f553f6f9e3cfa2d608e45bd09507a07371d2aa2c8a9d2fb432"
         }
       ]
     },

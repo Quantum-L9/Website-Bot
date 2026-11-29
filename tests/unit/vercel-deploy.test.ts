@@ -347,6 +347,12 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
       productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
       [],
     );
+    // A client with no existing site: the blind judge does not apply (Q3).
+    writeBlindJudgeCritique(ctx, "not_applicable");
+    assert.deepEqual(
+      productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
+      [],
+    );
     // A passing report from another build is not this build's verdict.
     writeBlindJudgeCritique(ctx, "pass", "another-build");
     assert.match(
@@ -361,7 +367,7 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
 /** A blind-judge critique for this build (or another), at the path production reads. */
 function writeBlindJudgeCritique(
   ctx: BuildContext,
-  verdict: "pass" | "fail" | "inconclusive",
+  verdict: "pass" | "fail" | "inconclusive" | "not_applicable",
   buildId = ctx.buildId,
 ): void {
   const critique = emptyCritique({

@@ -12,6 +12,7 @@ import test from "node:test";
 import {
   aggregate,
   blindJudgeCritique,
+  CaptureHttpError,
   DIMENSIONS,
   type JudgeDeps,
   type JudgeInvocation,
@@ -321,4 +322,51 @@ test("critique: a judge that did not run is not_run, with nothing received", asy
     deps(() => verdict("A", 1), {} as { DEEPSEEK_API_KEY: string }),
   );
   assert.equal(critiqueOf(report).verdict.overall, "not_run");
+});
+
+// ── Baseline mapping and ties (ADR-0021 section 5) ───────────────────────────
+
+test("a candidate route the baseline does not have is judged against the baseline home page", async () => {
+  const fake = deps((images) =>
+    verdict(candidateIsA(images) ? "A" : "B", candidateIsA(images) ? -2 : 2),
+  );
+  const capture = fake.capture;
+  fake.capture = async (url, viewport, file) => {
+    if (url === "https://baseline.example/contact") throw new CaptureHttpError(url, 404);
+    await capture(url, viewport, file);
+  };
+  const report = await runJudge(invocation("baseline-404"), fake);
+  assert.equal(report.status, "PASS", report.reasons.join(","));
+  assert.equal(report.trials.length, 12, "every pair was judged");
+  const contact = report.captures?.find((capture) => capture.pair === "/contact::desktop_1440");
+  assert.equal(contact?.baseline.route, "/");
+  assert.equal(contact?.baseline.source, "https://baseline.example/");
+  assert.match(contact?.baseline.mapped ?? "", /no \/contact \(HTTP 404\)/);
+  assert.ok(fake.captured.includes("https://baseline.example/"));
+  const critique = critiqueOf(report);
+  assert.ok(
+    critique.uncertainty.notes.some((note) => /judged against the baseline home page/.test(note)),
+  );
+});
+
+test("a baseline that fails for another reason still blocks: only a missing route is mapped", async () => {
+  const fake = deps(() => verdict("A", 0));
+  const capture = fake.capture;
+  fake.capture = async (url, viewport, file) => {
+    if (url.startsWith("https://baseline.example")) throw new CaptureHttpError(url, 503);
+    await capture(url, viewport, file);
+  };
+  const report = await runJudge(invocation("baseline-503"), fake);
+  assert.equal(report.status, "BLOCKED");
+  assert.ok(report.reasons.includes("CAPTURE_FAILED"));
+});
+
+test("a run whose trials are all ties is INCONCLUSIVE, not FAIL", async () => {
+  const report = await runJudge(
+    invocation("all-ties"),
+    deps(() => verdict("TIE", 0)),
+  );
+  assert.equal(report.status, "INCONCLUSIVE");
+  assert.ok(report.reasons.includes("NO_DECISIVE_TRIALS"));
+  assert.equal(critiqueOf(report).verdict.overall, "inconclusive");
 });
