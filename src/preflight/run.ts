@@ -9,6 +9,7 @@ import {
   checkBudget,
   checkDeepSeek,
   checkGemini,
+  checkJudgeEnforcement,
   checkMemory,
   checkProvidedImages,
   checkPublish,
@@ -41,6 +42,7 @@ export async function runWebsitePreflight(
   checks.push(...checkDeepSeek(options), await checkGemini(spec, options.env, deps));
   checks.push(...checkBudget(options, deps));
   checks.push(...(await checkSeoBot(spec, options, deps)));
+  checks.push(checkJudgeEnforcement(options));
   checks.push(...checkPublish(spec, options));
   return {
     mode: options.mode,
