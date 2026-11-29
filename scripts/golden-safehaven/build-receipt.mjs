@@ -1303,10 +1303,11 @@ if (
     // A required requirement the compiler recorded as unplaceable (its route
     // presents none of its target slots, WB-2b A3) was not placed: it counts.
     const unplaceable = payload?.compiler?.unplaceable_requirements;
-    const unplaced =
-      unplacedCounter != null || Array.isArray(unplaceable)
-        ? Number(unplacedCounter ?? 0) + (Array.isArray(unplaceable) ? unplaceable.length : 0)
-        : null;
+    const unplaceableCount = Array.isArray(unplaceable) ? unplaceable.length : null;
+    let unplaced = null;
+    if (unplacedCounter != null || unplaceableCount != null) {
+      unplaced = Number(unplacedCounter ?? 0) + (unplaceableCount ?? 0);
+    }
     if (unplaced != null) {
       pageContentContract.unplaced_requirements = unplaced;
       track(
