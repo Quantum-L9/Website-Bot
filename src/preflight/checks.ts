@@ -16,6 +16,7 @@ import { parseBuildIntent } from "../pipeline/BuildIntent.js";
 import { validateDomainSpec } from "../pipeline/validateDomainSpec.js";
 import { type ProvidedCandidate, planImageAssets } from "../services/images/ImageAssetPlanner.js";
 import { resolveMemoryCredentials, resolveMemoryMode } from "../services/memory-credentials.js";
+import { JUDGE_ENFORCEMENT_ENV, resolveJudgeEnforcement } from "../validation/judge-enforcement.js";
 import type {
   PreflightCheckResult,
   PreflightDeps,
@@ -236,6 +237,49 @@ export async function checkGemini(
   return skip(name, "no image slot would be generated");
 }
 
+/**
+ * LLM judge enforcement (ADR-0021), read with the same resolver the judge
+ * stages use. An invalid or contradicting setting fails here instead of at the
+ * first judge; the deprecated waiver is reported. An end-to-end run that
+ * targets production (VERCEL_TARGET=production) needs
+ * WEBSITE_BOT_ALLOW_PRODUCTION=true and blocking enforcement, which
+ * VercelDeployStage otherwise refuses only after the build; the passing
+ * verdicts it also requires exist only once the judges have run.
+ */
+export function checkJudgeEnforcement(options: PreflightOptions): PreflightCheckResult {
+  const name = "judge.enforcement";
+  const { env, mode } = options;
+  let enforcement: ReturnType<typeof resolveJudgeEnforcement>;
+  try {
+    enforcement = resolveJudgeEnforcement(env as NodeJS.ProcessEnv);
+  } catch (error) {
+    return fail(
+      name,
+      error instanceof Error ? error.message : String(error),
+      `Set ${JUDGE_ENFORCEMENT_ENV} to advisory or blocking, and unset the deprecated WEBSITE_BOT_BLIND_JUDGE_WAIVER.`,
+    );
+  }
+  const production = mode === "end-to-end" && env.VERCEL_TARGET?.trim() === "production";
+  if (production) {
+    const missing: string[] = [];
+    if (env.WEBSITE_BOT_ALLOW_PRODUCTION?.trim() !== "true")
+      missing.push("WEBSITE_BOT_ALLOW_PRODUCTION=true");
+    if (enforcement.mode !== "blocking") missing.push(`${JUDGE_ENFORCEMENT_ENV}=blocking`);
+    if (missing.length > 0)
+      return fail(
+        name,
+        `VERCEL_TARGET=production needs ${missing.join(" and ")} (judge enforcement is ${enforcement.mode}, ${enforcement.source})`,
+        `Set ${missing.join(" and ")} for a production deployment, or deploy a preview (VERCEL_TARGET=preview).`,
+      );
+    return pass(
+      name,
+      "blocking enforcement for production; the deployment still needs passing blind-judge and visual-QA verdicts",
+    );
+  }
+  if (enforcement.deprecation) return warn(name, `${enforcement.mode}: ${enforcement.deprecation}`);
+  return pass(name, `${enforcement.mode} (${enforcement.source})`);
+}
+
 /** Every website mode renders and validates the built site in headless Chromium. */
 export async function checkBrowser(deps: PreflightDeps): Promise<PreflightCheckResult> {
   const name = "browser.chromium";
@@ -406,7 +450,7 @@ function seoBotRemediation(
     case "SEO_BOT_AUTH_FAILED":
       return `Seam key is stale: set ${seam.keyVar} to SEO-Bot's current build-intelligence machine key (rotate both sides together).`;
     case "SEO_BOT_CAPABILITY_MISMATCH":
-      return "Fix SEO-Bot's own readiness (DataForSEO credentials, LLM provider keys) — run its preflight and clear every non-PASS check.";
+      return "Fix SEO-Bot's own readiness (DataForSEO credentials, LLM provider keys) — run its preflight and clear every non-PASS check — or, when the detail names bot-interop, deploy the same bot-interop version and contract on both sides.";
   }
 }
 
@@ -421,55 +465,11 @@ export async function checkSeoBot(
   options: PreflightOptions,
   deps: PreflightDeps,
 ): Promise<PreflightCheckResult[]> {
+  // The client's preflight also refuses a bot-interop version or contract
+  // digest that differs from this build's (SEO_BOT_CAPABILITY_MISMATCH), so the
+  // contract check lives in one place.
   const readiness = await checkSeoBotReadiness(spec, options, deps);
-  return [readiness.result, checkSeoBotContract(readiness.preflight, deps)];
-}
-
-const CONTRACT_CHECK = "seo_bot.contract_digest";
-
-/**
- * The preflight field SEO-Bot reports its bot-interop contract digest in
- * (campaign 8 lane X-1, contracts/WEBSITE_INTELLIGENCE_LOCK.json
- * `preflight_field`). Read defensively: until X-1 ships, the field is absent.
- */
-const CONTRACT_DIGEST_FIELD = "bot_interop_contract_digest";
-
-function reportedContractDigest(preflight: SeoBotPreflightResult): string | undefined {
-  const value = (preflight as unknown as Record<string, unknown>)[CONTRACT_DIGEST_FIELD];
-  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
-}
-
-/**
- * SEO-Bot and Website-Bot vendor the same bot-interop source set
- * (contracts/BOT_INTEROP_PARITY.json). When SEO-Bot's preflight reports the
- * digest of its copy, it must equal this repository's. A preflight that does
- * not report one yet is tolerated and said so.
- */
-function checkSeoBotContract(
-  preflight: SeoBotPreflightResult | undefined,
-  deps: PreflightDeps,
-): PreflightCheckResult {
-  if (!preflight) return skip(CONTRACT_CHECK, "SEO-Bot preflight did not run or failed");
-  const local = deps.localContractDigest();
-  const remote = reportedContractDigest(preflight);
-  if (remote === undefined)
-    return pass(
-      CONTRACT_CHECK,
-      `SEO-Bot does not report a contract digest yet; bot_interop_version=${preflight.bot_interop_version}`,
-    );
-  if (local === undefined)
-    return fail(
-      CONTRACT_CHECK,
-      "contracts/BOT_INTEROP_PARITY.json is unreadable, so SEO-Bot's contract digest cannot be compared",
-      "Restore contracts/BOT_INTEROP_PARITY.json (node scripts/validate-interop-parity.mjs).",
-    );
-  if (remote !== local)
-    return fail(
-      CONTRACT_CHECK,
-      `SEO-Bot bot-interop digest ${remote} differs from this repository's ${local}`,
-      "Deploy matching bot-interop sources on both sides (contracts/BOT_INTEROP_PARITY.json must be identical in Website-Bot and SEO-Bot).",
-    );
-  return pass(CONTRACT_CHECK, `bot-interop digest ${local} matches SEO-Bot`);
+  return [readiness.result];
 }
 
 async function checkSeoBotReadiness(
