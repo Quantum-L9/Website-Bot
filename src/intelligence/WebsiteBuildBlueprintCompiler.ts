@@ -14,6 +14,7 @@ import {
   type CompetitiveLandscapeArtifact,
   type ContentSlot,
   canonicalJson,
+  CONTENT_SLOTS as SHARED_CONTENT_SLOTS,
   type FirstPartyAuthorityRecord,
   type PaletteAuthority,
   readMarketAuthority,
@@ -85,23 +86,14 @@ export function digestOf(value: unknown): string {
   return createHash("sha256").update(canonicalJson(value)).digest("hex");
 }
 
-const CONTENT_SLOTS: readonly string[] = [
-  "primary_offer",
-  "service_overview",
-  "differentiation",
-  "trust",
-  "process",
-  "project_proof",
-  "local_relevance",
-  "objection_handling",
-  "faq",
-  "conversion",
-  "metadata",
-];
+/** The canonical content-slot vocabulary, shared with SEO-Bot (bot-interop). */
+const CONTENT_SLOTS: readonly ContentSlot[] = SHARED_CONTENT_SLOTS;
 
 export function contentSlots(value: unknown): ContentSlot[] {
   if (!Array.isArray(value)) return [];
-  return value.map(String).filter((slot): slot is ContentSlot => CONTENT_SLOTS.includes(slot));
+  return value
+    .map(String)
+    .filter((slot): slot is ContentSlot => (CONTENT_SLOTS as readonly string[]).includes(slot));
 }
 
 function uniqueSlots(slots: ContentSlot[]): ContentSlot[] {
@@ -251,6 +243,24 @@ export type ReportedBlueprintRoute = WebsiteBlueprintRoute & SlotAssignmentRepor
 export interface SlotAssignment {
   sections: WebsiteBlueprintSection[];
   report: SlotAssignmentReport;
+}
+
+/**
+ * The content slots a route can present, in canonical order: every slot some
+ * section renders plus the route-level slots. This is the value Website-Bot
+ * sends SEO-Bot as `available_slots` on the SEOContentBlueprint request route
+ * (bot-interop SEOContentBlueprintRequestRoute), so no requirement targets a
+ * slot the route has no section for.
+ */
+export function availableSlotsForRoute(
+  route: Pick<WebsiteBlueprintRoute, "sections"> &
+    Partial<Pick<SlotAssignmentReport, "route_slots">>,
+): ContentSlot[] {
+  const present = new Set<ContentSlot>([
+    ...route.sections.flatMap((section) => section.content_slots),
+    ...(route.route_slots ?? ROUTE_LEVEL_SLOTS),
+  ]);
+  return CONTENT_SLOTS.filter((slot) => present.has(slot));
 }
 
 /** True when the section's renderer shows the route's FAQs (the faq component). */

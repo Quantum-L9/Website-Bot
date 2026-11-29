@@ -7,6 +7,7 @@ import test from "node:test";
 import { parse } from "yaml";
 import {
   assignContentSlots,
+  availableSlotsForRoute,
   slotsForSpecComponent,
 } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
@@ -189,4 +190,16 @@ void test("FAQPage is not emitted for FAQs on a route with no FAQ section (they 
   assert.equal(faqRenderingRoutes(ctx).size, 0);
   await new RedesignSchemaSerializerStage().run(ctx);
   assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
+});
+
+void test("available_slots for the SEO request are the route's section slots plus metadata", () => {
+  const contact = QAP_ROUTES.find((route) => route.slug === "/contact");
+  assert.ok(contact);
+  const { sections, report } = assignContentSlots([], contact.components);
+  const available = availableSlotsForRoute({ sections, ...report });
+  assert.deepEqual(available, ["primary_offer", "conversion", "metadata"]);
+  for (const slot of report.unassigned_slots)
+    assert.ok(!available.includes(slot), `${slot} is unassigned, so not available`);
+  // Absent route_slots (a route compiled before the report) still carries metadata.
+  assert.ok(availableSlotsForRoute({ sections }).includes("metadata"));
 });
