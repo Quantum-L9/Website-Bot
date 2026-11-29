@@ -16,7 +16,7 @@ import {
 } from "../../src/services/secret-redaction.js";
 
 // Deliberately shaped so the key-name/token-pattern canonicalizer does not catch it.
-const BARE_KEY = "4f9c2e7a1b8d6f3e0a5c9b2d7e4f1a8c";
+const BARE_KEY = "wb5afixturewb5afixturewb5afixture";
 
 void test("R1 a bare bot-secret value in free text is redacted", () => {
   const env = { DEEPSEEK_API_KEY: BARE_KEY } as NodeJS.ProcessEnv;
