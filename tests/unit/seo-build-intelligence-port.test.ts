@@ -5,6 +5,7 @@ import fs from "node:fs";
 import test from "node:test";
 import {
   type ArtifactRef,
+  BOT_INTEROP_CONTRACT_DIGEST,
   type CompetitiveLandscapeV1,
   refForArtifact,
   sealIntelligenceArtifact,
@@ -170,12 +171,17 @@ function readPkgVersion(name: string): string {
 const LOCAL_BOT_INTEROP_VERSION = readPkgVersion("bot-interop");
 const LOCAL_ROUTER_VERSION = readPkgVersion("llm-router");
 
-function preflightSnapshot(overrides?: Partial<SeoBotPreflightResult>): SeoBotPreflightResult {
+/** The producer's snapshot plus the contract digest it reports (read by assertBotInteropCompatible). */
+type PreflightSnapshot = SeoBotPreflightResult & { bot_interop_contract_digest?: string };
+
+function preflightSnapshot(overrides?: Partial<PreflightSnapshot>): PreflightSnapshot {
   return {
     status: "ready",
     service: "SEO-Bot",
     version: "2.1.0",
     bot_interop_version: LOCAL_BOT_INTEROP_VERSION,
+    // A compatible producer reports the contract revision it was built from.
+    bot_interop_contract_digest: BOT_INTEROP_CONTRACT_DIGEST,
     llm_router_version: LOCAL_ROUTER_VERSION,
     capabilities: {
       competitive_landscape: true,
@@ -184,7 +190,7 @@ function preflightSnapshot(overrides?: Partial<SeoBotPreflightResult>): SeoBotPr
     },
     configuration: { dataforseo_configured: true, llm_provider_configured: true },
     ...overrides,
-  } as SeoBotPreflightResult;
+  } as PreflightSnapshot;
 }
 
 function preflightClient(behavior: (url: string) => Response | Promise<Response>) {
@@ -352,6 +358,49 @@ test("preflight maps a bot-interop mismatch to SEO_BOT_CAPABILITY_MISMATCH", asy
     (error: unknown) =>
       error instanceof SeoBotPreflightError && error.code === "SEO_BOT_CAPABILITY_MISMATCH",
   );
+});
+
+test("preflight rejects a producer built from a different bot-interop contract", async () => {
+  // Same package version, different contract source set: the case the version
+  // string alone cannot see, which used to surface as a 400 mid-run.
+  const snapshot = preflightSnapshot({ bot_interop_contract_digest: "0".repeat(64) });
+  const client = preflightClient((url) => {
+    if (url.endsWith("/health")) return healthOk();
+    return new Response(JSON.stringify(snapshot), { status: 200 });
+  });
+  await assert.rejects(
+    () => client.preflight(),
+    (error: unknown) =>
+      error instanceof SeoBotPreflightError &&
+      error.code === "SEO_BOT_CAPABILITY_MISMATCH" &&
+      error.message.includes("0".repeat(64)) &&
+      error.message.includes(BOT_INTEROP_CONTRACT_DIGEST),
+  );
+});
+
+test("preflight rejects a producer that reports no bot-interop contract digest", async () => {
+  const { bot_interop_contract_digest: _omitted, ...snapshot } = preflightSnapshot();
+  const client = preflightClient((url) => {
+    if (url.endsWith("/health")) return healthOk();
+    return new Response(JSON.stringify(snapshot), { status: 200 });
+  });
+  await assert.rejects(
+    () => client.preflight(),
+    (error: unknown) =>
+      error instanceof SeoBotPreflightError &&
+      error.code === "SEO_BOT_CAPABILITY_MISMATCH" &&
+      /no bot-interop contract digest/.test(error.message),
+  );
+});
+
+test("the recorded replay SEO-Bot reports this build's bot-interop version and contract digest", () => {
+  // fixtures/replay/seo-bot/02-preflight.json records a compatible SEO-Bot.
+  // A bot-interop change moves the digest; re-record the fixture with it, or
+  // the E2E and site-quality replays stop at preflight.
+  const recorded = JSON.parse(fs.readFileSync("fixtures/replay/seo-bot/02-preflight.json", "utf8"))
+    .body as PreflightSnapshot;
+  assert.equal(recorded.bot_interop_version, LOCAL_BOT_INTEROP_VERSION);
+  assert.equal(recorded.bot_interop_contract_digest, BOT_INTEROP_CONTRACT_DIGEST);
 });
 
 test("preflight admits a ready producer when the informational router version differs", async () => {
