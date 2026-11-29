@@ -35,7 +35,12 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:702e94933c5150bce8f9adc7c4cb613bc51dc179cb93a523ccfcee650ee05c9d",
+          "fingerprint": "sha256:08cd7374b472594d73db24c7ec9cb18ace6e08fb2157693fdd9c5f6e7065812c",
+          "output_unchanged": "X-1: SeoBuildIntelligenceHttpClient gained a bot-interop contract-digest check in preflight; landscape requests and responses are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:4df08db6957d83d9a3ecf47c4e2143c22cdea3b8a5be5355006109e05e6d805a",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
@@ -78,6 +83,16 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:eefe6000a74785f2b0e4d01d848b32fcb8296228e5435d57e8863121c7845614"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:8745e56656368c1938fae5fd8b83ac44c9903f37610afe32a5f36351914327cd",
+          "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3); a spec it accepts loads to the same DomainSpec"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:d01a69ad22dbe1c2c3d933714fd360cb6257fe7c591f4851d3081795d26b3c87",
+          "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3, incl. nav titles over 5 words); a spec it accepts loads to the same DomainSpec"
         }
       ]
     },
@@ -164,8 +179,12 @@
           "fingerprint": "sha256:6fbfc6b1bd593714f46149e1b2273a6d7ca5fe2900d78b6c7cd14411efb961a6"
         },
         {
-          "version": "1.0.0",
-          "fingerprint": "sha256:52f4dd4cb95c0d39ebf577975fbad45d3bd6e9d5925bbd3a0281143a3249fcbc",
+          "version": "2.0.0",
+          "fingerprint": "sha256:173b18386fbab24c45cdca1bb64cb97f46790c0c53fe2372363c1051927ad89f"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:656d1a392939fbb8d44891499f0e799eb204b8818d231014bb901fdab0ce116e",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
@@ -189,6 +208,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:87687539e5eee60afb84670bf6f30f8b4448a70e146a79db9a87c077f93fa1f0"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:98b7184edbcf1a0a4042f678702c794e5dec857ff07b115b2f572776b2c1b3c4"
         }
       ]
     },
@@ -278,6 +301,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:8da2e46b36cda1978c7b43a300eac71b921a4cf4bd0dfc6ea169b626de249379"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:baf4f3e54b8e4395268d7cf23f3f82d508442439cd3177b237882e1916c4382d",
+          "output_unchanged": "X-1: preflight additionally rejects a missing or different bot_interop_contract_digest; the result returned for a compatible producer is unchanged"
         }
       ]
     },
@@ -358,6 +386,14 @@
         {
           "version": "4.0.0",
           "fingerprint": "sha256:601a621479dd24c8da92d5ee5bde9571b20f0630fcf2a36580b9254887322b83"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:e24787aa17c1f5de23c6f154cd631f2c96691ab09f345076afb1def3648af0b8"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:8fab3dd53e5ff142dd4cd772b7d02a4176ac8c7b3920c78cd429b67177a097ff"
         }
       ]
     },
