@@ -245,7 +245,7 @@ export class VercelDeployStage implements Stage {
       const missing = productionJudgePreconditions(ctx, process.env);
       if (missing.length)
         throw new BuildError(
-          "PRE_DEPLOY_JUDGE_BLOCKED",
+          "PRODUCTION_DEPLOY_JUDGE_UNMET",
           `Production deployment refused: ${missing.join("; ")} (ADR-0021)`,
           false,
           { missing },
@@ -454,7 +454,7 @@ export class VercelDeployStage implements Stage {
  * Preview deployments do not consult this.
  */
 export function productionJudgePreconditions(
-  ctx: Pick<BuildContext, "clientId" | "buildId">,
+  ctx: Pick<BuildContext, "clientId" | "buildId" | "domainSpec">,
   env: NodeJS.ProcessEnv,
 ): string[] {
   const missing: string[] = [];
@@ -470,9 +470,12 @@ export function productionJudgePreconditions(
     judge: "blind_judge",
     build_id: ctx.buildId,
   });
-  const judgeVerdict = "critique" in judge ? judge.critique.verdict.overall : undefined;
-  // not_applicable: the client has no existing site to compare with (Q3).
-  if (judgeVerdict !== "pass" && judgeVerdict !== "not_applicable")
+  const judgeVerdict = "report" in judge ? judge.report.verdict.overall : undefined;
+  // Q3: a client with no existing site has nothing to be judged against. The
+  // shared report has no not_applicable, so that case is not_run, accepted
+  // only when the spec itself names no baseline site.
+  const noBaseline = !ctx.domainSpec?.assets?.sourceSite?.url?.trim();
+  if (judgeVerdict !== "pass" && !(judgeVerdict === "not_run" && noBaseline))
     missing.push(
       `blind judge has no passing verdict for this build (${"problem" in judge ? judge.problem : judgeVerdict})`,
     );
@@ -482,7 +485,7 @@ export function productionJudgePreconditions(
     judge: "visual_qa",
     build_id: ctx.buildId,
   });
-  const visualVerdict = "critique" in visual ? visual.critique.verdict.overall : undefined;
+  const visualVerdict = "report" in visual ? visual.report.verdict.overall : undefined;
   if (visualVerdict !== "pass")
     missing.push(
       `visual QA has no passing verdict for this build (${"problem" in visual ? visual.problem : visualVerdict})`,

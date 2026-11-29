@@ -9,6 +9,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
+import { assertJudgeReport } from "@quantum-l9/bot-interop";
 import {
   aggregate,
   blindJudgeCritique,
@@ -22,6 +23,7 @@ import {
   runJudge,
   wilsonLowerBound,
 } from "../../scripts/quality/judge.js";
+import { toJudgeReport } from "../../src/validation/judge-report.js";
 
 const work = mkdtempSync(join(tmpdir(), "wb-quality-judge-"));
 test.after(() => rmSync(work, { recursive: true, force: true }));
@@ -256,8 +258,10 @@ test("critique: every failing trial has located findings for the candidate only"
       critique.findings.some((finding) => finding.trial_id === trial.trial_id),
       `${trial.trial_id} has findings`,
     );
-  const located = critique.findings.filter((finding) => finding.supported);
+  // The judge's own located findings: section and quoted text, one per trial.
+  const located = critique.findings.filter((finding) => finding.location.section);
   assert.equal(located.length, 12, "one located finding per trial");
+  assert.ok(located.every((finding) => finding.supported));
   const first = located[0];
   assert.equal(first?.criterion, "conversion_clarity");
   assert.equal(first?.location.section, "hero");
@@ -269,13 +273,16 @@ test("critique: every failing trial has located findings for the candidate only"
   // A finding without location or evidence is kept, flagged, never counted as located.
   const opinion = critique.findings.find((finding) => finding.criterion === "brand_coherence");
   assert.equal(opinion?.supported, false);
-  assert.match(opinion?.unsupported_reason ?? "", /no location and no evidence/);
+  assert.match(opinion?.unsupported_reason ?? "", /no evidence/);
   // Nothing the judge said about the baseline image is a finding about this build.
   assert.ok(critique.findings.every((finding) => finding.observed !== "about the other site"));
-  // Lost dimensions become findings, flagged as unlocated.
+  // Lost dimensions become findings, located at their route and evidenced by the score.
   assert.ok(
     critique.findings.some(
-      (finding) => finding.criterion === "visual_hierarchy" && !finding.supported,
+      (finding) =>
+        finding.criterion === "visual_hierarchy" &&
+        finding.supported &&
+        /scored -2/.test(finding.observed),
     ),
   );
   assert.ok(critique.passes.some((pass) => pass.criterion === "mobile_usability"));
@@ -287,6 +294,19 @@ test("critique: every failing trial has located findings for the candidate only"
   assert.ok(critique.subject.artifacts.every((artifact) => artifact.sha256 !== null));
   assert.match(critique.verdict.computation, /0\/12 decisive trials won/);
   assert.equal(critique.producer.enforcement.mode, "advisory");
+  // What is written is the shared l9.judge-report/v1, valid against its validator.
+  const shared = toJudgeReport(critique);
+  assertJudgeReport(shared);
+  assert.equal(shared.producer.judge_id, "website-bot.blind-judge");
+  assert.equal(shared.verdict.per_trial.length, 12);
+  assert.equal(
+    shared.findings.find((f) => f.criterion === "brand_coherence")?.unsupported_opinion,
+    true,
+  );
+  assert.equal(
+    shared.findings.find((f) => f.criterion === "conversion_clarity")?.location?.quoted_span,
+    "Get a quote",
+  );
   // The findings request never names a side.
   for (const call of fake.calls) assert.match(call.prompt, /"findings"/);
 });
@@ -301,6 +321,12 @@ test("critique: an unparseable verdict is inconclusive and keeps what was receiv
   assert.ok(critique.verdict.per_trial.every((trial) => trial.verdict === "inconclusive"));
   assert.equal(critique.received.length, 12);
   assert.equal(critique.received[0]?.excerpt, "Image B looks better overall.");
+  const shared = toJudgeReport(critique);
+  assertJudgeReport(shared);
+  assert.match(
+    shared.not_assessed.map((item) => item.reason).join(),
+    /Image B looks better overall/,
+  );
 });
 
 test("critique: an errored call is inconclusive with its error, and no call is repeated", async () => {
@@ -312,6 +338,7 @@ test("critique: an errored call is inconclusive with its error, and no call is r
   assert.equal(critique.verdict.overall, "inconclusive");
   assert.equal(critique.verdict.per_trial.length, 12);
   assert.match(critique.received[0]?.error ?? "", /DeepSeek 503/);
+  assertJudgeReport(toJudgeReport(critique));
   // ADR-0020: one call per trial, never a re-ask.
   assert.equal(fake.calls.length, 12);
 });

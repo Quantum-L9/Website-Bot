@@ -1,8 +1,10 @@
 // L9_META: layer=source, role=tracked_file, status=active, version=1.0.0
 
 import assert from "node:assert/strict";
-import { rmSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 import test from "node:test";
+import { assertJudgeReport, type JudgeReportV1 } from "@quantum-l9/bot-interop";
 import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
@@ -10,7 +12,7 @@ import {
   productionJudgePreconditions,
   VercelDeployStage,
 } from "../../src/stages/VercelDeployStage.js";
-import { critiquePath, emptyCritique, writeCritique } from "../../src/validation/judge-report.js";
+import { critiquePath } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -322,7 +324,7 @@ void test("ADR-0021: production is refused without blocking enforcement and pass
             }).run(ctx),
             (error: unknown) => {
               assert.ok(error instanceof BuildError, scenario.name);
-              assert.equal(error.code, "PRE_DEPLOY_JUDGE_BLOCKED", scenario.name);
+              assert.equal(error.code, "PRODUCTION_DEPLOY_JUDGE_UNMET", scenario.name);
               for (const pattern of scenario.expect) assert.match(error.message, pattern);
               return true;
             },
@@ -346,11 +348,30 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
       productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
       [],
     );
-    // A client with no existing site: the blind judge does not apply (Q3).
-    writeBlindJudgeCritique(ctx, "not_applicable");
+    // A client with no existing site: the blind judge does not apply (Q3) and
+    // reports not_run. Accepted only because the spec names no baseline.
+    writeBlindJudgeCritique(ctx, "not_run");
+    assert.equal(ctx.domainSpec.assets?.sourceSite?.url, undefined);
     assert.deepEqual(
       productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
       [],
+    );
+    // With a baseline site, a judge that did not run is not a pass.
+    const withBaseline = {
+      ...ctx,
+      domainSpec: {
+        ...ctx.domainSpec,
+        assets: {
+          ...ctx.domainSpec.assets,
+          sourceSite: { url: "https://current.example", enabled: false },
+        },
+      },
+    } as BuildContext;
+    assert.match(
+      productionJudgePreconditions(withBaseline, {
+        WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+      }).join(),
+      /blind judge has no passing verdict.*not_run/,
     );
     // A passing report from another build is not this build's verdict.
     writeBlindJudgeCritique(ctx, "pass", "another-build");
@@ -363,10 +384,10 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
   }
 });
 
-/** A blind-judge critique for this build (or another), at the path production reads. */
+/** A valid shared blind-judge report for this build (or another), at the path production reads. */
 function writeBlindJudgeCritique(
   ctx: BuildContext,
-  verdict: "pass" | "fail" | "inconclusive" | "not_applicable",
+  verdict: "pass" | "fail" | "inconclusive" | "not_run",
   buildId = ctx.buildId,
 ): void {
   writeJudgeCritique(ctx, "blind_judge", verdict, buildId);
@@ -375,19 +396,62 @@ function writeBlindJudgeCritique(
 function writeJudgeCritique(
   ctx: BuildContext,
   judge: "blind_judge" | "visual_qa",
-  verdict: "pass" | "fail" | "inconclusive" | "not_applicable",
+  verdict: "pass" | "fail" | "inconclusive" | "not_run",
   buildId = ctx.buildId,
 ): void {
-  const critique = emptyCritique({
-    judge,
-    verdict: "inconclusive",
-    reason: "fixture",
-    buildId,
-    clientId: ctx.clientId,
-    enforcement: { mode: "blocking", source: "setting", env_name: "WEBSITE_BOT_JUDGE_ENFORCEMENT" },
-    writtenTo: critiquePath(clientAssetRoot(ctx), judge),
-    effect: "run_continued",
-  });
-  critique.verdict.overall = verdict;
-  writeCritique(critique);
+  const path = critiquePath(clientAssetRoot(ctx), judge);
+  const route = { route: "/" };
+  const report: JudgeReportV1 = {
+    schema: "l9.judge-report/v1",
+    producer: {
+      judge_id: judge === "visual_qa" ? "website-bot.visual-qa" : "website-bot.blind-judge",
+      model: { provider: "deepseek", model: "deepseek-flash", settings: {} },
+      rubric_version: "fixture",
+    },
+    subject: {
+      build_id: buildId,
+      route: "/",
+      viewport: null,
+      section: null,
+      artifacts: [{ artifact: "site_build", digest: "a".repeat(64) }],
+    },
+    verdict: {
+      overall: verdict,
+      per_trial: verdict === "not_run" ? [] : [{ trial: 1, verdict }],
+      aggregation: { rule: "single_trial", description: "fixture" },
+      trial_disagreement: false,
+    },
+    findings:
+      verdict === "fail"
+        ? [
+            {
+              finding_id: "f1",
+              trial: 1,
+              criterion: "visual_hierarchy",
+              location: route,
+              observed: "fixture",
+              reason: "fixture",
+              severity: "major",
+              confidence: 0.5,
+              suggested_direction: "template",
+              unsupported_opinion: false,
+            },
+          ]
+        : [],
+    not_assessed:
+      verdict === "inconclusive" || verdict === "not_run"
+        ? [{ what: "fixture", reason: "fixture" }]
+        : [],
+    passes: verdict === "pass" ? [{ criterion: "blind_preference", detail: "fixture" }] : [],
+    disposition: {
+      written_to_evidence: true,
+      returned_to_caller: true,
+      shown_to_operator: false,
+      fed_to_repair: false,
+      changed_anything: false,
+    },
+  };
+  assertJudgeReport(report);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(report));
 }

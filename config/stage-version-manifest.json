@@ -159,11 +159,11 @@
         },
         {
           "version": "2.1.0",
-          "fingerprint": "sha256:08b918f693cefaa5b30ce433f3bf5a4baedd3a3bfcb05ae1e368e895f9c275fa"
+          "fingerprint": "sha256:81b576a157c30f59754812f175bc98df230e7e1d0b3b960f71a0555f19bce275"
         },
         {
           "version": "2.2.0",
-          "fingerprint": "sha256:6e3a640aea9e45724c0195ed720d9f88fc03791e009fca4bfa6c9ab9d2b98b2e"
+          "fingerprint": "sha256:bdc95b5a76c3630320be6537860a8cc4cd2d4f690ba4c8519567271fb695b429"
         }
       ]
     },
@@ -172,7 +172,7 @@
       "history": [
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:ac39dd04a202fdae31c78393faa08888a14ffcd6d30d33ac0d9371db715b7565"
+          "fingerprint": "sha256:d98454307aca965c46ba27e4a48e019a589e9df0283b872db1129d539388a442"
         }
       ]
     },
@@ -191,6 +191,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:fc146ac067864ad1f9d1a4b02958c5779b50614ec9a748d1ef3395bd0bd17abd"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:87687539e5eee60afb84670bf6f30f8b4448a70e146a79db9a87c077f93fa1f0"
         }
       ]
     },
@@ -366,16 +370,20 @@
           "fingerprint": "sha256:e24787aa17c1f5de23c6f154cd631f2c96691ab09f345076afb1def3648af0b8"
         },
         {
+          "version": "4.1.1",
+          "fingerprint": "sha256:8fab3dd53e5ff142dd4cd772b7d02a4176ac8c7b3920c78cd429b67177a097ff"
+        },
+        {
           "version": "4.2.0",
-          "fingerprint": "sha256:39c9e3edfcdae24a83a92a6a867ad2386c2b49c0d27d3e7e75bfce1e3be8ea91"
+          "fingerprint": "sha256:fcde1149ee87e5f50915d3e2d03ed770c77c2a813d9e58b6cfc29a2ba99a0175"
         },
         {
           "version": "4.3.0",
-          "fingerprint": "sha256:e646dc74741027f553f6f9e3cfa2d608e45bd09507a07371d2aa2c8a9d2fb432"
+          "fingerprint": "sha256:e199ca9b617a16f90340028d75e19ddc43bf8fc0c63c7517492825bde955c7ef"
         },
         {
           "version": "4.4.0",
-          "fingerprint": "sha256:72a6b8ec2fa279799dacb5d11ac865f1c0ca22f2b1504b5cb609dfc0be80a6ff"
+          "fingerprint": "sha256:5f53f43c9702f99af2424769b5b668a1c6a973ba3dbec9e69b2a42c53cbb4af4"
         }
       ]
     },
@@ -388,11 +396,11 @@
         },
         {
           "version": "4.1.0",
-          "fingerprint": "sha256:92d89f226490e35f3fc1788dc1a315fa8b1347ab7befaf1756850f561e524a3d"
+          "fingerprint": "sha256:0dbc24ef7f720650b67f9f60039bb8a4c74976a92a902860fe4f6089e92563fc"
         },
         {
           "version": "5.0.0",
-          "fingerprint": "sha256:87f216aff660c8a8511640426148d5986b70c5a0e496763c99856e1be0076239"
+          "fingerprint": "sha256:3a089968cfe28c02bfc6ad62ab5504950070c3744ba8c2b7a6f67cdee6470529"
         }
       ]
     }

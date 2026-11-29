@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
+import { assertJudgeReport, type JudgeReportV1 } from "@quantum-l9/bot-interop";
 import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { PreDeployVisualQAStage } from "../../src/stages/PreDeployVisualQAStage.js";
@@ -18,7 +19,7 @@ import {
   VisualQAStage,
   type VisualQaExec,
 } from "../../src/stages/VisualQAStage.js";
-import { critiquePath, type JudgeCritique } from "../../src/validation/judge-report.js";
+import { critiquePath } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -279,10 +280,13 @@ const LOCATED_CRITICAL = JSON.stringify({
   summary: "Critical overflow.",
 });
 
-const readVisualCritique = (ctx: BuildContext): JudgeCritique =>
-  JSON.parse(
+function readVisualCritique(ctx: BuildContext): JudgeReportV1 {
+  const value: unknown = JSON.parse(
     readFileSync(critiquePath(clientAssetRoot(ctx), "visual_qa"), "utf-8"),
-  ) as JudgeCritique;
+  );
+  assertJudgeReport(value);
+  return value;
+}
 
 void test("critique: every defect of every screenshot is written with its location before the gate acts", async () => {
   const ctx = fixtureContext();
@@ -299,20 +303,24 @@ void test("critique: every defect of every screenshot is written with its locati
     // 3 routes x 5 viewports, one evaluation each, every one failing.
     assert.equal(critique.verdict.per_trial.length, 15);
     assert.equal(critique.findings.length, 30);
-    const located = critique.findings.filter((finding) => finding.supported);
+    const located = critique.findings.filter((finding) => finding.location?.quoted_span);
     assert.equal(located.length, 15);
-    assert.equal(located[0]?.location.section, "hero");
-    assert.equal(located[0]?.location.quoted_text, "Roofing you can trust");
+    assert.match(located[0]?.location?.section ?? "", /^hero; region: top, right edge; viewport: /);
+    assert.equal(located[0]?.location?.quoted_span, "Roofing you can trust");
     assert.equal(located[0]?.severity, "critical");
     assert.equal(located[0]?.confidence, 0.9);
-    assert.equal(located[0]?.suggested_direction, "template_or_styling");
-    assert.match(located[0]?.location.screenshot ?? "", /\.png$/);
-    const opinion = critique.findings.find((finding) => !finding.supported);
-    assert.equal(opinion?.observed, "Footer feels busy.");
-    assert.match(opinion?.unsupported_reason ?? "", /no location/);
-    assert.equal(critique.disposition.effect, "run_stopped");
-    assert.ok(
-      critique.subject.artifacts.filter((artifact) => artifact.kind === "screenshot").length === 15,
+    assert.equal(located[0]?.suggested_direction, "template");
+    assert.equal(located[0]?.unsupported_opinion, false);
+    // A defect the evaluator gave only a description for: located at its route,
+    // its stand-in values named in the reason.
+    const vague = critique.findings.find((finding) => finding.observed === "Footer feels busy.");
+    assert.match(vague?.reason ?? "", /stated no confidence/);
+    assert.equal(critique.disposition.changed_anything, true);
+    assert.match(critique.disposition.change_note ?? "", /^run_stopped/);
+    assert.equal(
+      critique.subject.artifacts.filter((artifact) => artifact.artifact.startsWith("screenshot:"))
+        .length,
+      15,
     );
   } finally {
     cleanup(ctx);
@@ -328,8 +336,8 @@ void test("critique: an unparseable evaluation is inconclusive and keeps what wa
     await stage(exec).run(ctx);
     const critique = readVisualCritique(ctx);
     assert.equal(critique.verdict.overall, "inconclusive");
-    assert.equal(critique.received.length, 15);
-    assert.equal(critique.received[0]?.excerpt, "Looks fine to me!");
+    const received = critique.not_assessed.filter((item) => /Looks fine to me!/.test(item.reason));
+    assert.equal(received.length, 15);
   } finally {
     cleanup(ctx);
   }
@@ -414,12 +422,16 @@ void test("advisory: a failing local verdict lets the run finish, with every fin
     assert.equal(ctx.visualQaPassed, false);
     const critique = readVisualCritique(ctx);
     assert.equal(critique.verdict.overall, "fail");
-    assert.equal(critique.disposition.effect, "run_continued");
-    assert.match(critique.subject.artifacts[0]?.ref ?? "", /^local build /);
-    assert.ok(critique.subject.artifacts[0]?.sha256, "the judged build's digest is recorded");
-    const located = critique.findings.filter((finding) => finding.supported);
+    assert.match(critique.disposition.change_note ?? "", /^run_continued/);
+    assert.equal(
+      critique.producer.model.settings.target?.toString().startsWith("local build "),
+      true,
+    );
+    assert.equal(critique.subject.artifacts[0]?.artifact, "site_build");
+    assert.match(critique.subject.artifacts[0]?.digest ?? "", /^[0-9a-f]{64}$/);
+    const located = critique.findings.filter((finding) => finding.location?.quoted_span);
     assert.equal(located.length, PAIRS);
-    assert.equal(located[0]?.location.section, "hero");
+    assert.match(located[0]?.location?.section ?? "", /^hero;/);
     assert.equal(calls.length, PAIRS, "one evaluator call per screenshot");
   } finally {
     cleanup(ctx);
@@ -432,7 +444,7 @@ void test("advisory: an unparseable local verdict is inconclusive and the run fi
     await localStage().run(ctx);
     const critique = readVisualCritique(ctx);
     assert.equal(critique.verdict.overall, "inconclusive");
-    assert.equal(critique.received[0]?.excerpt, "I think it looks great");
+    assert.match(critique.not_assessed.map((item) => item.reason).join(), /I think it looks great/);
   } finally {
     cleanup(ctx);
   }
@@ -446,7 +458,7 @@ void test("advisory: an errored evaluator call is inconclusive, the run finishes
     await localStage().run(ctx);
     const critique = readVisualCritique(ctx);
     assert.equal(critique.verdict.overall, "inconclusive");
-    assert.match(critique.received[0]?.error ?? "", /DeepSeek 503/);
+    assert.match(critique.not_assessed.map((item) => item.reason).join(), /DeepSeek 503/);
     assert.equal(calls.length, PAIRS);
   } finally {
     cleanup(ctx);
@@ -463,7 +475,7 @@ void test("blocking: a failing local verdict stops the run with its cause", asyn
         error.code === "VISUAL_QA_FAILED" &&
         /blocking judge enforcement: the evaluator reported critical defects/.test(error.message),
     );
-    assert.equal(readVisualCritique(ctx).disposition.effect, "run_stopped");
+    assert.match(readVisualCritique(ctx).disposition.change_note ?? "", /^run_stopped/);
   } finally {
     cleanup(ctx);
   }
