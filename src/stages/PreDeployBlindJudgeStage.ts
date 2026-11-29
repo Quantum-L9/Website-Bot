@@ -50,6 +50,7 @@ import {
   critiquePath,
   emptyCritique,
   type JudgeCritique,
+  specArtifact,
   writeCritique,
 } from "../validation/judge-report.js";
 import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
@@ -192,6 +193,7 @@ export class PreDeployBlindJudgeStage implements Stage {
       enforcement,
       writtenTo,
       effect,
+      artifacts: [specArtifact(ctx.domainSpec)],
       routes: judgedRoutes(ctx),
       viewports: VIEWPORTS,
     });
