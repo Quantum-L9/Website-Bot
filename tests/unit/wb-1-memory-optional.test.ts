@@ -182,3 +182,70 @@ void test("WB-1: the pipeline writes the memory outcome into the build's evidenc
     cleanupContext(ctx);
   }
 });
+
+void test("WB-1: each build records only its own memory outcome, also when builds share a process", async () => {
+  process.env.L9_MEMORY_TOKEN = "memory-token";
+  process.env.L9_MEMORY_URL = await downMemoryUrl();
+  const first = fixtureContext();
+  const second = fixtureContext();
+  const stageFor = (calls: number): Stage => ({
+    name: "content-generation",
+    version: "1.0.0",
+    async run(stageCtx) {
+      for (let call = 0; call < calls; call += 1)
+        await stageCtx.llm.generateContent("write a hero");
+    },
+  });
+  try {
+    first.llm = llm(deepseek().transport);
+    second.llm = llm(deepseek().transport);
+    // Concurrent builds in one process: two operations in one, one in the other.
+    await Promise.all([
+      new PipelineRunner().register(stageFor(2)).run(first),
+      new PipelineRunner().register(stageFor(1)).run(second),
+    ]);
+    const read = (ctx: typeof first) =>
+      JSON.parse(readFileSync(join(ctx.evidenceStore.rootDir, "memory-outcome.json"), "utf-8")) as {
+        buildId: string;
+        state: string;
+        operations: unknown[];
+      };
+    assert.equal(read(first).operations.length, 2);
+    assert.equal(read(second).operations.length, 1);
+    assert.equal(read(second).buildId, second.buildId);
+    assert.equal(read(second).state, "unavailable");
+  } finally {
+    cleanupContext(first);
+    cleanupContext(second);
+  }
+});
+
+void test("WB-1: a missing required credential is recorded in the build's memory outcome", async () => {
+  process.env.L9_MEMORY_MODE = "required";
+  const ctx = fixtureContext();
+  ctx.llm = llm(deepseek().transport);
+  const content: Stage = {
+    name: "content-generation",
+    version: "1.0.0",
+    async run(stageCtx) {
+      await stageCtx.llm.generateContent("write a hero");
+    },
+  };
+  try {
+    await assert.rejects(
+      new PipelineRunner().register(content).run(ctx),
+      (error: unknown) => error instanceof BuildError && error.code === "MEMORY_UNAVAILABLE",
+    );
+    const recorded = JSON.parse(
+      readFileSync(join(ctx.evidenceStore.rootDir, "memory-outcome.json"), "utf-8"),
+    ) as { state: string; mode: string; operations: Array<{ operation: string; ok: boolean }> };
+    assert.equal(recorded.mode, "required");
+    assert.equal(recorded.state, "unconfigured", "not 'unused': memory is what blocked the build");
+    assert.deepEqual(
+      recorded.operations.map((operation) => [operation.operation, operation.ok]),
+      [["resolve-credentials", false]],
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+});

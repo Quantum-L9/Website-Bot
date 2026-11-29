@@ -42,6 +42,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:877ad0bb8778640d381cfec85f04131118022676707d3d79fa685e83432b7e3e",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:c90ed3bb18581833db082c37c53c26931d6f8b4d5e17e2a09b39e82a8028f9dc",
+          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
         }
       ]
     },
@@ -79,6 +84,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:426367ac6cd3015912d33f299f8baf754e7137ceff7f1da1b1641ce383108191",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:621e7dc8af9b8987288dcd1656add58da432bbf9f6b5f91c783cf81782c8f880",
+          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
         }
       ]
     },
@@ -102,6 +112,11 @@
           "version": "5.0.0",
           "fingerprint": "sha256:d94e811c928edaacbc170fe227a1f18ca04c9a47eec96eea6c64b9dbe5a3598b",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:ceec7c4e1519a7992781cd2ec21191b609aae45077ff20fbaf827391e76863f9",
+          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
         }
       ]
     },
@@ -182,6 +197,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:a94833ef24660533600ecbc582f324a11bc6b7bc4e28a6455639cb79b727aa87",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required; stage output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:faa27724a6c3e3a72aac976c250c97a2a71a87e4c19aafd68fd7bbfbf9c750d5",
+          "output_unchanged": "WB-1: governed memory outcome is scoped per build; stage output unchanged"
         }
       ]
     },

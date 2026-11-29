@@ -5,7 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { createModuleLogger } from "../core/logger.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
-import { memoryOutcome } from "../services/memory.js";
+import { memoryOutcome, withBuildMemoryOutcome } from "../services/memory.js";
 import { budgetedLLM } from "./BudgetedLLM.js";
 import { type BuildContext, clientAssetRoot, clientPersistentAssetRoot } from "./BuildContext.js";
 import { getBuildDb, llmUsage, syncEvidenceIndexToDb } from "./BuildDB.js";
@@ -199,6 +199,11 @@ export class PipelineRunner {
   }
 
   async run(ctx: BuildContext): Promise<void> {
+    // Each build records its own memory outcome, even when builds share a process.
+    return withBuildMemoryOutcome(() => this.runBuild(ctx));
+  }
+
+  private async runBuild(ctx: BuildContext): Promise<void> {
     const { db, sqlite } = getBuildDb();
     let finalStatus: "success" | "failed" | "partial" = "success";
     let errorCode: string | undefined;
