@@ -16,9 +16,14 @@ import { verifiedBusinessFactsFromSpec } from "../../src/intelligence/verified-b
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
-import { GENERATED_FACT_IDS, validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
+import {
+  GENERATED_FACT_IDS,
+  NAV_LABEL_MAX_WORDS,
+  validateDomainSpec,
+} from "../../src/pipeline/validateDomainSpec.js";
 import type { WebsiteFactoryLLM } from "../../src/services/llm.js";
 import { DomainSpecLoaderStage } from "../../src/stages/DomainSpecLoaderStage.js";
+import { wordCount } from "../../src/validation/site-quality/checks.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "wb-fail-early-db-")), "build.db");
@@ -65,6 +70,21 @@ const BAD_SPECS: readonly { name: string; spec: Record<string, unknown>; error: 
     }),
     error:
       /unknown-component: routes\[0\]\.components\[1\] "faq-cta" matches more than one registered section \(faq, cta\)/,
+  },
+  {
+    name: "a top-level route title longer than a navigation label may be",
+    spec: baseSpec({
+      routes: [
+        { slug: "/", title: "Home", components: ["hero"] },
+        {
+          slug: "/services",
+          title: "Roof Repair and Replacement Services Near You",
+          components: ["services_overview"],
+        },
+      ],
+    }),
+    error:
+      /nav-title-too-long: routes\[1\]\.title "Roof Repair and Replacement Services Near You" has 7 words; it becomes a primary navigation label, which the rendered-site checker caps at 5/,
   },
   {
     name: "a route with an empty component list",
@@ -145,6 +165,38 @@ void test("buildable component names still validate: registered, layout, token-m
     }),
     "test.yaml",
   );
+});
+
+void test("nav titles of up to five words, nested routes and noindex routes still validate", () => {
+  validateDomainSpec(
+    baseSpec({
+      routes: [
+        { slug: "/", title: "Home", components: ["hero"] },
+        {
+          slug: "/services",
+          title: "Roof Repair & Storm Damage",
+          components: ["services_overview"],
+        },
+        {
+          slug: "/services/storm-damage",
+          title: "Storm Damage Roof Repair for Charlotte Homeowners",
+          components: ["hero"],
+        },
+        {
+          slug: "/thank-you",
+          title: "Thank You for Requesting Your Free Inspection",
+          components: ["confirmation"],
+          noindex: true,
+        },
+      ],
+    }),
+    "test.yaml",
+  );
+});
+
+void test("the nav title limit is the rendered-site checker's own", () => {
+  assert.equal(NAV_LABEL_MAX_WORDS, 5);
+  assert.equal(wordCount("Roof Repair & Storm Damage"), 4, "symbols are not words");
 });
 
 void test("well-formed business_facts and an exact target_page still validate", () => {

@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=local_site_build_gate, stage_index=8, status=active, version=2.0.0
+// L9_META: layer=stage, role=local_site_build_gate, stage_index=8, status=active, version=2.1.0
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -87,10 +87,13 @@ export class SpawnCommandRunner implements CommandRunner {
 
 export class SiteBuildStage implements Stage {
   name = "site-build";
-  version = "3.0.0";
+  version = "3.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["assembly" as const],
-    outputs: (_ctx: BuildContext) => ["build" as const],
+    // The build refreshes the assembly manifest (install adds the lockfile) and
+    // writes it before the proof, so the stage declares both: a resume then
+    // knows the assembly that later stages consumed came from this stage.
+    outputs: (_ctx: BuildContext) => ["assembly" as const, "build" as const],
     resumable: true,
     externalMutation: false,
   };

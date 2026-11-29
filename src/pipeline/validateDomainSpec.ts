@@ -3,6 +3,8 @@
 import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import { isForbiddenAddress, isForbiddenHostname } from "../ingestion/UrlPolicy.js";
 import { textField } from "../lib/coerce-text.js";
+import { isTopNavHref } from "../services/content/sourceCopy.js";
+import { wordCount } from "../validation/site-quality/checks.js";
 import {
   normalizeComponentName,
   normalizeRouteSlug,
@@ -745,6 +747,30 @@ function checkRouteShape(
   );
 }
 
+/** The rendered-site checker's limit for a primary-navigation label (nav-label-run-on). */
+export const NAV_LABEL_MAX_WORDS = 5;
+
+/**
+ * SiteAssemblerStage builds the primary navigation from the titles of the
+ * indexable top-level routes, and the rendered-site quality checker fails a
+ * navigation label longer than NAV_LABEL_MAX_WORDS words. Counted with the
+ * checker's own wordCount so the two cannot disagree.
+ */
+function checkNavTitleLength(
+  route: Record<string, unknown>,
+  index: number,
+  errors: string[],
+): void {
+  if (route.noindex === true) return;
+  if (typeof route.slug !== "string" || typeof route.title !== "string") return;
+  if (!isTopNavHref(route.slug)) return;
+  const count = wordCount(route.title);
+  if (count > NAV_LABEL_MAX_WORDS)
+    errors.push(
+      `nav-title-too-long: routes[${index}].title ${JSON.stringify(route.title)} has ${count} words; it becomes a primary navigation label, which the rendered-site checker caps at ${NAV_LABEL_MAX_WORDS}`,
+    );
+}
+
 function checkRouteSlugUniqueness(
   route: Record<string, unknown>,
   index: number,
@@ -810,6 +836,7 @@ function validateRoute(
     return;
   }
   checkRouteShape(route, index, errors, check);
+  checkNavTitleLength(route, index, errors);
   checkRouteSlugUniqueness(route, index, seen, errors);
   checkRouteComponentNames(route, index, errors);
 }

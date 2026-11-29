@@ -1,4 +1,4 @@
-// L9_META: layer=test, role=resume_invalidation_contract, status=active, version=1.0.0
+// L9_META: layer=test, role=resume_invalidation_contract, status=active, version=1.1.0
 //
 // WB-BUILD-CONTRACT-TESTS-01 Wave 3, resume half (T15 / F15, INV-13): a
 // resumed build whose accepted content, blueprint or client assets changed
@@ -15,6 +15,8 @@ import { join } from "node:path";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
+import { specDigest } from "../../src/pipeline/ResumeTarget.js";
+import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
@@ -49,10 +51,25 @@ function capturingRenderer(): SiteRenderer & { seen: RenderSiteOptions[] } {
   return renderer;
 }
 
+/**
+ * Every run carries a spend ledger, as the CLI's does, so a resume goes
+ * through strict reuse (version, spec and dependency digests, checkpoint
+ * verification) rather than the ledger-less best-effort path.
+ */
 async function runPipeline(ctx: BuildContext, stages: Stage[]): Promise<void> {
   const runner = new PipelineRunner();
   for (const stage of stages) runner.register(stage);
   ctx.stageResults = new Map();
+  ctx.spendLedger = SpendLedger.open({
+    buildId: ctx.buildId,
+    clientId: ctx.clientId,
+    mode: ctx.mode,
+    buildIntent: ctx.buildIntent,
+    specPath: "fixtures/spec.yaml",
+    specDigest: specDigest({ spec: "build-contract-resume" }),
+    rootDir: ctx.evidenceStore.rootDir,
+    resume: ctx.resume,
+  });
   await runner.run(ctx);
 }
 
