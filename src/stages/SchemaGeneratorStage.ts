@@ -155,7 +155,10 @@ export class SchemaGeneratorStage implements Stage {
     throw new BuildError(
       "SCHEMA_GENERATION_FAILED",
       `FAQ JSON parse or shape failed after ${maxAttempts} attempts: ${lastFailure}`,
-      true,
+      // Retryable evidence, not `recoverable`: schema-generator is mandatory, and
+      // a run that continued past it published and deployed before failing.
+      false,
+      { retryable: true },
     );
   }
 }

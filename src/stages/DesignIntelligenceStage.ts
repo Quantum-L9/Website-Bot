@@ -621,6 +621,13 @@ export function deriveLayoutTokens(
   return tokens;
 }
 
+/**
+ * A failed design-token call may succeed on a retry, which the failure records
+ * as evidence. It is not `recoverable`: design-intelligence is mandatory, and
+ * the tokens it produces are what content generation and the assembler need.
+ */
+const RETRYABLE = { retryable: true } as const;
+
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
@@ -846,7 +853,8 @@ export class DesignIntelligenceStage implements Stage {
       throw new BuildError(
         "DESIGN_REASONING_FAILED",
         `LLM design call failed: ${String(error)}`,
-        true,
+        false,
+        RETRYABLE,
       );
     }
 
@@ -857,14 +865,16 @@ export class DesignIntelligenceStage implements Stage {
       throw new BuildError(
         "DESIGN_REASONING_FAILED",
         "LLM returned invalid JSON for design tokens",
-        true,
+        false,
+        RETRYABLE,
       );
     }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       throw new BuildError(
         "DESIGN_REASONING_FAILED",
         "LLM design response must be a JSON object",
-        true,
+        false,
+        RETRYABLE,
       );
     }
     return normalizeDesignTokens(parsed as Record<string, string>);

@@ -1,4 +1,4 @@
-// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=1.0.0
+// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.0.0
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -12,6 +12,7 @@ import {
 } from "@quantum-l9/bot-interop";
 import { Agent, fetch as undiciFetch } from "undici";
 import { stripTrailingSlashes } from "../lib/text-trim.mjs";
+import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
 import {
   type CompetitiveLandscapeRequest,
   type SEOContentBlueprintRequest,
@@ -89,25 +90,194 @@ export function assertBotInteropCompatible(
   }
 }
 
-/** Producer refusal, with the response body kept for the failure record. */
-export class SeoBotIntelligenceError extends Error {
+/**
+ * SEO-Bot's typed failure body (SEO-Bot src/api/build-intelligence.ts
+ * `failLeg` / `classifyProducerError`), as Website-Bot records it. Field
+ * names are SEO-Bot's except the truncation measurements, renamed so the
+ * evidence sanitizer (which redacts any key containing "token") keeps them;
+ * every count is in model tokens.
+ */
+export interface SeoBotFailureDetails {
+  endpoint: string;
+  http_status?: number;
+  /** SEO-Bot's own error code, e.g. CONTENT_REQUIREMENT_UNSATISFIED. */
+  seo_bot_code?: string;
+  message?: string;
+  operation?: string | null;
+  batch?: string | null;
+  attempt?: string | number | null;
+  failed_requirements?: unknown[];
+  unsupported_claims?: unknown[];
+  run_id?: string;
+  run_ref?: string;
+  provider_attempts?: string;
+  truncation?: {
+    policy?: unknown;
+    finish_reason?: unknown;
+    output_cap?: unknown;
+    output_used?: unknown;
+    prompt_size?: unknown;
+    reasoning_size?: unknown;
+  };
+  detail?: unknown;
+  retryable: boolean;
+}
+
+/** Longest SEO-Bot message kept in the error message; the typed fields carry the rest. */
+const MESSAGE_LIMIT = 2_000;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+/**
+ * Classify an SEO-Bot HTTP status. Retryable: the provider or the transport
+ * failed (429, 502, 503, 504). Not retryable: content (422), budget (402),
+ * authentication, other refusals, and a 500 SEO-Bot did not classify.
+ */
+function classifyStatus(status: number): { code: BuildErrorCode; retryable: boolean } {
+  if (status === 422) return { code: "SEO_BOT_CONTENT_REJECTED", retryable: false };
+  if (status === 402) return { code: "SEO_BOT_BUDGET_EXHAUSTED", retryable: false };
+  if (status === 401 || status === 403) return { code: "SEO_BOT_AUTH_FAILED", retryable: false };
+  if (status === 429 || status === 502 || status === 503 || status === 504)
+    return { code: "SEO_BOT_PROVIDER_FAILED", retryable: true };
+  return { code: "SEO_BOT_REQUEST_REJECTED", retryable: false };
+}
+
+/**
+ * A failed SEO-Bot build-intelligence request: a non-2xx answer with its
+ * typed body parsed, or a network failure or timeout naming the endpoint.
+ * It is a BuildError, so the runner records its own code, the SEO-Bot run id
+ * and attempt path, and the retry classification in the failure evidence.
+ */
+export class SeoBotIntelligenceError extends BuildError {
+  /** The parsed response body, when there was one. */
   readonly parsed: unknown;
+  readonly status: number | undefined;
+  readonly details: SeoBotFailureDetails;
 
   constructor(
-    path: string,
-    readonly status: number,
-    raw: string,
+    code: BuildErrorCode,
+    message: string,
+    details: SeoBotFailureDetails,
+    parsed?: unknown,
   ) {
-    const body = raw.slice(0, 100_000);
-    super(`SEO-Bot intelligence ${path} failed (${status}): ${body.slice(0, 8_000)}`);
+    super(code, message, false, { seo_bot: details, retryable: details.retryable });
     this.name = "SeoBotIntelligenceError";
+    this.parsed = parsed;
+    this.status = details.http_status;
+    this.details = details;
+  }
+
+  get retryable(): boolean {
+    return this.details.retryable;
+  }
+
+  /** A non-2xx answer from SEO-Bot. */
+  static fromResponse(
+    endpoint: string,
+    status: number,
+    raw: string,
+    runRef?: string,
+    runIdHeader?: string | null,
+  ): SeoBotIntelligenceError {
+    let parsed: unknown;
     try {
-      this.parsed = JSON.parse(body) as unknown;
+      parsed = JSON.parse(raw.slice(0, 1_000_000)) as unknown;
     } catch {
-      this.parsed = undefined;
+      parsed = undefined;
     }
+    const body = isRecord(parsed) ? parsed : {};
+    const { code, retryable } = classifyStatus(status);
+    const seoBotCode = optionalString(body.error);
+    const seoBotMessage = optionalString(body.message) ?? (parsed === undefined ? raw : undefined);
+    const truncation =
+      body.finish_reason !== undefined || body.max_tokens !== undefined
+        ? {
+            policy: body.policy,
+            finish_reason: body.finish_reason,
+            output_cap: body.max_tokens,
+            output_used: body.completion_tokens,
+            prompt_size: body.prompt_tokens,
+            reasoning_size: body.reasoning_tokens,
+          }
+        : undefined;
+    const details: SeoBotFailureDetails = {
+      endpoint,
+      http_status: status,
+      ...(seoBotCode ? { seo_bot_code: seoBotCode } : {}),
+      ...(seoBotMessage ? { message: seoBotMessage.slice(0, MESSAGE_LIMIT) } : {}),
+      ...("operation" in body ? { operation: body.operation as string | null } : {}),
+      ...("batch" in body ? { batch: body.batch as string | null } : {}),
+      ...("attempt" in body ? { attempt: body.attempt as string | number | null } : {}),
+      ...(Array.isArray(body.failed_requirements)
+        ? { failed_requirements: body.failed_requirements }
+        : {}),
+      ...(Array.isArray(body.unsupported_claims)
+        ? { unsupported_claims: body.unsupported_claims }
+        : {}),
+      ...((optionalString(body.run_id) ?? optionalString(runIdHeader))
+        ? { run_id: optionalString(body.run_id) ?? optionalString(runIdHeader) }
+        : {}),
+      ...(runRef ? { run_ref: runRef } : {}),
+      ...(optionalString(body.provider_attempts)
+        ? { provider_attempts: optionalString(body.provider_attempts) }
+        : {}),
+      ...(truncation ? { truncation } : {}),
+      ...(body.detail !== undefined ? { detail: body.detail } : {}),
+      retryable,
+    };
+    const where = [details.operation, details.batch, details.attempt]
+      .filter((part) => part !== undefined && part !== null && part !== "")
+      .join("/");
+    const message =
+      `SEO-Bot ${endpoint} failed (${status}${seoBotCode ? ` ${seoBotCode}` : ""})` +
+      `${where ? ` at ${where}` : ""}${details.run_id ? ` [run ${details.run_id}]` : ""}` +
+      `${retryable ? " (retryable)" : ""}: ${(seoBotMessage ?? "no message").slice(0, MESSAGE_LIMIT)}`;
+    return new SeoBotIntelligenceError(code, message, details, parsed);
+  }
+
+  /** The request never got an answer: network failure or timeout. */
+  static fromTransport(
+    endpoint: string,
+    error: unknown,
+    timeoutMs: number,
+    runRef?: string,
+  ): SeoBotIntelligenceError {
+    const name = error instanceof Error ? error.name : "";
+    const cause = error instanceof Error ? (error.cause as Error | undefined) : undefined;
+    const timedOut =
+      name === "TimeoutError" || name === "AbortError" || cause?.name === "TimeoutError";
+    const reason =
+      error instanceof Error
+        ? `${error.message}${cause?.message ? ` (${cause.message})` : ""}`
+        : String(error);
+    const details: SeoBotFailureDetails = {
+      endpoint,
+      message: reason.slice(0, MESSAGE_LIMIT),
+      ...(runRef ? { run_ref: runRef } : {}),
+      retryable: true,
+    };
+    return timedOut
+      ? new SeoBotIntelligenceError(
+          "SEO_BOT_TIMEOUT",
+          `SEO-Bot ${endpoint} did not answer within ${timeoutMs}ms (retryable): ${reason}`,
+          details,
+        )
+      : new SeoBotIntelligenceError(
+          "SEO_BOT_UNREACHABLE",
+          `SEO-Bot ${endpoint} unreachable (retryable): ${reason}`,
+          details,
+        );
   }
 }
+
+/** Header SEO-Bot sets on every build-intelligence answer with the run it belongs to. */
+export const SEO_BOT_RUN_ID_HEADER = "x-l9-seo-run-id";
 
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {
   constructor(
@@ -133,7 +303,10 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     }
   }
 
-  private async post<T>(path: string, body: unknown): Promise<T> {
+  private async post<T>(
+    path: string,
+    body: { run_ref?: string } & Record<string, unknown>,
+  ): Promise<T> {
     // The two heavyweight endpoints generate content for the whole contract
     // in one request (blueprint: 8 batched strategy calls; structured
     // content: prose for all 29 routes). Both take minutes — the legacy
@@ -172,17 +345,38 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     // The cast bridges npm-undici's Agent to the undici-types Dispatcher
     // bundled with @types/node — same API, separate type lineages. The
     // heavy transport is npm-undici fetch, which accepts its own Agent.
-    const response = heavy
-      ? await this.heavyFetchImpl(url, {
-          ...init,
-          dispatcher: new Agent({ headersTimeout: timeoutMs }),
-        } as unknown as RequestInit)
-      : await this.fetchImpl(url, init);
-    const raw = await response.text();
-    if (!response.ok) {
-      throw new SeoBotIntelligenceError(path, response.status, raw);
+    let response: Response;
+    let raw: string;
+    try {
+      response = heavy
+        ? await this.heavyFetchImpl(url, {
+            ...init,
+            dispatcher: new Agent({ headersTimeout: timeoutMs }),
+          } as unknown as RequestInit)
+        : await this.fetchImpl(url, init);
+      raw = await response.text();
+    } catch (error) {
+      throw SeoBotIntelligenceError.fromTransport(path, error, timeoutMs, body.run_ref);
     }
-    return JSON.parse(raw) as T;
+    if (!response.ok) {
+      throw SeoBotIntelligenceError.fromResponse(
+        path,
+        response.status,
+        raw,
+        body.run_ref,
+        response.headers.get(SEO_BOT_RUN_ID_HEADER),
+      );
+    }
+    try {
+      return JSON.parse(raw) as T;
+    } catch (error) {
+      throw new BuildError(
+        "INTELLIGENCE_PARSE_FAILED",
+        `SEO-Bot ${path} answered ${response.status} with an unreadable body: ${(error as Error).message}`,
+        false,
+        { seo_bot: { endpoint: path, http_status: response.status, run_ref: body.run_ref } },
+      );
+    }
   }
 
   private async get(path: string): Promise<Response> {
@@ -309,6 +503,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       {
         client_id: request.client_id,
         build_id: request.build_id,
+        run_ref: request.run_ref ?? request.build_id,
         market: request.market,
         seed_queries: request.seed_queries.map((query) => ({ query, intent: "commercial" })),
         desired_donor_count: request.desired_donor_count,
@@ -323,7 +518,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   ): Promise<SEOContentBlueprintArtifact> {
     const artifact = await this.post<SEOContentBlueprintArtifact>(
       "/api/build-intelligence/seo-content-blueprint",
-      request,
+      { ...request, run_ref: request.run_ref ?? request.build_id },
     );
     assertIntelligenceArtifactIntegrity(artifact);
     return artifact;
@@ -334,7 +529,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   ): Promise<StructuredContentPackageArtifact> {
     const artifact = await this.post<StructuredContentPackageArtifact>(
       "/api/build-intelligence/structured-content",
-      request,
+      { ...request, run_ref: request.run_ref ?? request.build_id },
     );
     assertIntelligenceArtifactIntegrity(artifact);
     return artifact;

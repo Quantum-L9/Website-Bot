@@ -5,9 +5,12 @@
 // SEO-Bot client; tests supply fakes.
 
 import {
+  checkBrowser,
   checkBudget,
   checkDeepSeek,
   checkGemini,
+  checkJudgeEnforcement,
+  checkMemory,
   checkProvidedImages,
   checkPublish,
   checkSecretSource,
@@ -28,11 +31,18 @@ export async function runWebsitePreflight(
   deps: PreflightDeps,
 ): Promise<PreflightReport> {
   const checks: PreflightCheckResult[] = [checkSecretSource(options.secretSource)];
-  const { result: specResult, spec } = checkSpec(options.specPath, deps);
+  // Every check runs whatever the others found, so one run lists every
+  // missing dependency.
+  const { result: specResult, spec } = checkSpec(options.specPath, deps, {
+    mode: options.mode,
+    env: options.env,
+  });
   checks.push(specResult, checkProvidedImages(spec, deps));
-  checks.push(...checkDeepSeek(options), checkGemini(spec, options.env));
+  checks.push(await checkBrowser(deps), await checkMemory(options.env, deps));
+  checks.push(...checkDeepSeek(options), await checkGemini(spec, options.env, deps));
   checks.push(...checkBudget(options, deps));
-  checks.push(await checkSeoBot(spec, options, deps));
+  checks.push(...(await checkSeoBot(spec, options, deps)));
+  checks.push(checkJudgeEnforcement(options));
   checks.push(...checkPublish(spec, options));
   return {
     mode: options.mode,
@@ -54,9 +64,10 @@ export function formatPreflightTable(report: PreflightReport): string {
       lines.push(`${"".padEnd(nameWidth)}  ${"".padEnd(6)}  -> FIX: ${check.remediation}`);
   }
   const failed = report.checks.filter((check) => check.status === "FAIL").length;
+  const warned = report.checks.filter((check) => check.status === "WARN").length;
   lines.push(
     report.ok
-      ? "PREFLIGHT PASS — no paid call has been made."
+      ? `PREFLIGHT PASS${warned > 0 ? ` with ${warned} warning(s)` : ""} — no paid call has been made.`
       : `PREFLIGHT FAIL — ${failed} check(s) failed; pipeline NOT started, nothing spent.`,
   );
   return lines.join("\n");
