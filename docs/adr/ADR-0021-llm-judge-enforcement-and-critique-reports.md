@@ -77,7 +77,7 @@ code path repeats a provider call (ADR-0020).
   client has no existing site (Q3: the judge is mandatory only when a baseline exists);
 - the pre-publish visual QA report for this build is `pass`.
 
-It refuses with a typed error naming each missing condition. Preview deployments are
+It refuses with the typed error `PRODUCTION_DEPLOY_JUDGE_UNMET`, naming each missing condition, before any Vercel call. Preview deployments are
 unaffected.
 
 ### 4. Where the judges run

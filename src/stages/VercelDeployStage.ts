@@ -245,7 +245,7 @@ export class VercelDeployStage implements Stage {
       const missing = productionJudgePreconditions(ctx, process.env);
       if (missing.length)
         throw new BuildError(
-          "PRE_DEPLOY_JUDGE_BLOCKED",
+          "PRODUCTION_DEPLOY_JUDGE_UNMET",
           `Production deployment refused: ${missing.join("; ")} (ADR-0021)`,
           false,
           { missing },
