@@ -4,8 +4,24 @@
  * memory, keyed by name, and only ever reports names and counts.
  */
 
-/** Values shorter than this are too generic to scrub without mangling text. */
-const MIN_SCRUB_LENGTH = 6;
+/**
+ * Values shorter than this are matched only as whole tokens (not inside a
+ * longer word), so scrubbing them does not mangle ordinary text. They are
+ * never skipped.
+ */
+const MIN_SUBSTRING_LENGTH = 6;
+
+function escapeRegExp(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** Global matcher for `value`: substring, or whole token when short. */
+function matcher(value) {
+  const body = escapeRegExp(value);
+  return value.length < MIN_SUBSTRING_LENGTH
+    ? new RegExp(`(?<![A-Za-z0-9])${body}(?![A-Za-z0-9])`, "g")
+    : new RegExp(body, "g");
+}
 
 /**
  * Names whose values are configuration descriptors, not credentials. A match
@@ -29,20 +45,16 @@ export const NON_SECRET_NAMES = new Set([
   "SEO_BOT_INFISICAL_PROJECT_ID",
 ]);
 
-function countOccurrences(text, value) {
-  let count = 0;
-  let index = text.indexOf(value);
-  while (index !== -1) {
-    count++;
-    index = text.indexOf(value, index + value.length);
-  }
-  return count;
+function countOccurrences(text, pattern) {
+  pattern.lastIndex = 0;
+  return [...text.matchAll(pattern)].length;
 }
 
 export class Scrubber {
   constructor() {
-    /** @type {Array<{source: string, name: string, value: string}>} */
+    /** @type {Array<{source: string, name: string, value: string, pattern: RegExp}>} */
     this.entries = [];
+    /** Names whose values are short and so matched as whole tokens only. */
     this.short = new Set();
   }
 
@@ -53,19 +65,17 @@ export class Scrubber {
 
   add(source, name, value) {
     if (typeof value !== "string" || value.trim() === "") return;
-    if (value.length < MIN_SCRUB_LENGTH) {
-      this.short.add(`${source}:${name}`);
-      return;
-    }
-    this.entries.push({ source, name, value });
+    if (value.length < MIN_SUBSTRING_LENGTH) this.short.add(`${source}:${name}`);
+    this.entries.push({ source, name, value, pattern: matcher(value) });
     // Longest first, so a value containing another is replaced whole.
     this.entries.sort((a, b) => b.value.length - a.value.length);
   }
 
   scrub(text) {
     let result = String(text ?? "");
-    for (const { source, name, value } of this.entries) {
-      if (result.includes(value)) result = result.split(value).join(`[scrubbed:${source}:${name}]`);
+    for (const { source, name, pattern } of this.entries) {
+      pattern.lastIndex = 0;
+      result = result.replace(pattern, `[scrubbed:${source}:${name}]`);
     }
     return result;
   }
@@ -77,10 +87,10 @@ export class Scrubber {
   leakReport(text, sources) {
     const raw = String(text ?? "");
     const report = { checked: 0, secretHits: 0, secretHitNames: [], nonSecretHits: {} };
-    for (const { source, name, value } of this.entries) {
+    for (const { source, name, pattern } of this.entries) {
       if (sources && !sources.includes(source)) continue;
       report.checked++;
-      const n = countOccurrences(raw, value);
+      const n = countOccurrences(raw, pattern);
       if (n === 0) continue;
       if (NON_SECRET_NAMES.has(name)) {
         report.nonSecretHits[`${source}:${name}`] = n;

@@ -13,7 +13,7 @@
  * name only (lib/docker.mjs) and every log is scrubbed before it is written.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -105,6 +105,31 @@ const workdir = mkdtempSync(join(workParent, `infisical-boot-${prefix}-`));
 /** Owner-only file write inside the private work directory. */
 const writePrivate = (path, data) => writeFileSync(path, data, { mode: 0o600 });
 const evidenceDir = arg("evidence-dir") ? resolve(WEBSITE_REPO, arg("evidence-dir")) : undefined;
+
+// The evidence attributes results to each checkout's HEAD, so both must be
+// clean: the SEO-Bot build context and the Website-Bot mount would otherwise
+// run uncommitted files. Untracked evidence records are the one exception.
+function dirtyPaths(repo, allowedPrefix) {
+  const out = git(repo, "status", "--porcelain");
+  if (out === "unknown") return ["<git status failed>"];
+  return out
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => line.slice(3))
+    .filter((path) => !(allowedPrefix && path.startsWith(allowedPrefix)));
+}
+for (const [label, repo, allowed] of [
+  ["Website-Bot", WEBSITE_REPO, "docs/evidence/"],
+  ["SEO-Bot", seoRepo, undefined],
+]) {
+  const dirty = dirtyPaths(repo, allowed);
+  if (dirty.length > 0) {
+    console.error(
+      `[infisical-boot] ${label} checkout has uncommitted changes; commit or stash them first: ${dirty.slice(0, 10).join(", ")}`,
+    );
+    process.exit(2);
+  }
+}
 
 // Egress: containers reach Infisical through the host's HTTPS proxy when one is
 // set. A loopback proxy is unreachable from a bridge network, so a relay on the
@@ -445,48 +470,92 @@ async function case3b(image) {
   });
 }
 
-async function case3c(image) {
-  const emptyPath = `/l9-acceptance-empty-${runId.replace(/[^a-z0-9]/g, "")}`;
-  const r = await seoBotForeground(
-    image,
-    bootstrapEnv("seo", { INFISICAL_SECRET_PATH: emptyPath }),
-    [],
-  );
-  const text = `${r.stdout}\n${r.stderr}`;
-  saveLog("3c-empty-path", text);
-  const named = /Configuration Error/.test(text);
-  const missingNames = [...scrubber.scrub(text).matchAll(/^\s{2}([A-Z][A-Z0-9_]+): /gm)].map(
-    (m) => m[1],
-  );
-  const typed = /InfisicalBootError INFISICAL_BOOT_FAILED (\w+)/.exec(text)?.[1];
-  const listened = /API server started|Server listening/i.test(text);
-  let verdict = "FAIL";
-  if (r.code !== 0 && !listened && named && missingNames.length > 0) verdict = "PASS";
-  else if (r.code !== 0 && !listened && typed) verdict = "FAIL_CLOSED_UNNAMED";
-  // What Infisical itself answers for that path, as the same identity (status
-  // digits only), so the boot verdict can be read against it.
-  let pathProbe;
+/** Infisical's own answer for `secretPath` as seo-bot-runtime (status digits only). */
+async function probePath(secretPath) {
   try {
     const map = await readProject({
       clientId: identity.seo.CLIENT_ID,
       clientSecret: identity.seo.CLIENT_SECRET,
       projectId: identity.seo.PROJECT_ID,
       environment: ENVIRONMENT,
-      secretPath: emptyPath,
+      secretPath,
     });
-    pathProbe = { listed: true, secrets: map.size };
+    return { listed: true, secrets: map.size };
   } catch (error) {
-    pathProbe = { listed: false, ...classifyError(error) };
+    return { listed: false, ...classifyError(error) };
   }
+}
+
+/** Boot SEO-Bot against `secretPath` and read what it reported. */
+async function bootAgainstPath(image, secretPath, logName) {
+  const r = await seoBotForeground(
+    image,
+    bootstrapEnv("seo", { INFISICAL_SECRET_PATH: secretPath }),
+    [],
+  );
+  const text = `${r.stdout}\n${r.stderr}`;
+  saveLog(logName, text);
+  const missingNames = [...scrubber.scrub(text).matchAll(/^\s{2}([A-Z][A-Z0-9_]+): /gm)].map(
+    (m) => m[1],
+  );
+  return {
+    exit: r.timedOut ? "timeout (still running)" : r.code,
+    failedClosed: r.code !== 0 && !r.timedOut && !/API server started|Server listening/i.test(text),
+    named: /Configuration Error/.test(text) && missingNames.length > 0,
+    missing_names_reported: missingNames,
+    typed_error: /InfisicalBootError INFISICAL_BOOT_FAILED (\w+)/.exec(text)?.[1] ?? "none",
+    lines: pickLines(scrubber, text, [BOOT_ERROR, /Loaded secrets/i, /Secrets plane/i], 30),
+  };
+}
+
+/**
+ * 3c needs a folder that exists in seo-bot-runtime and holds no secrets
+ * (INFISICAL_BOOT_EMPTY_PATH); the read-only identities cannot create one. The
+ * folder is verified to list with zero secrets before the boot runs. Without
+ * it, 3c is BLOCKED, and a path that does not exist is booted against as
+ * information only.
+ */
+async function case3c(image) {
+  const emptyPath = process.env.INFISICAL_BOOT_EMPTY_PATH?.trim();
+  const missingPath = `/l9-acceptance-absent-${runId.replace(/[^a-z0-9]/g, "")}`;
+  const missing = {
+    secret_path: missingPath,
+    infisical_answer_for_path: await probePath(missingPath),
+    ...(await bootAgainstPath(image, missingPath, "3c-absent-path")),
+  };
+  if (!emptyPath) {
+    record("3c", "BLOCKED_NO_EMPTY_FOLDER", {
+      reason:
+        "INFISICAL_BOOT_EMPTY_PATH is not set: no pre-existing empty folder in seo-bot-runtime to boot against",
+      absent_path_information: missing,
+    });
+    return;
+  }
+  const fixture = await probePath(emptyPath);
+  if (!fixture.listed || fixture.secrets !== 0) {
+    record("3c", "INVALID_FIXTURE", {
+      secret_path: emptyPath,
+      infisical_answer_for_path: fixture,
+      reason: "the configured folder must list successfully with zero secrets",
+      absent_path_information: missing,
+    });
+    return;
+  }
+  const boot = await bootAgainstPath(image, emptyPath, "3c-empty-path");
+  let verdict = "FAIL";
+  if (boot.failedClosed && boot.named) verdict = "PASS";
+  else if (boot.failedClosed) verdict = "FAIL_CLOSED_UNNAMED";
   record("3c", verdict, {
     secret_path: emptyPath,
-    infisical_answer_for_path: pathProbe,
-    exit: r.timedOut ? "timeout (still running)" : r.code,
-    missing_names_reported: missingNames,
-    typed_error: typed ?? "none",
-    reached_listen: listened,
-    lines: pickLines(scrubber, text, [BOOT_ERROR, /Loaded secrets/i, /Secrets plane/i], 30),
+    infisical_answer_for_path: fixture,
+    ...boot,
+    absent_path_information: missing,
   });
+}
+
+/** An isolation probe proves a denial only as: login succeeded, list refused 403. */
+function isAuthorizationDenial(probe) {
+  return !probe.allowed && probe.stage === "list" && probe.status === "403";
 }
 
 async function case3d() {
@@ -500,8 +569,12 @@ async function case3d() {
     identity.seo.PROJECT_ID,
     ENVIRONMENT,
   );
+  let verdict = "PASS";
+  if (seoToWeb.allowed || webToSeo.allowed) verdict = "FAIL";
+  else if (!isAuthorizationDenial(seoToWeb) || !isAuthorizationDenial(webToSeo))
+    verdict = "INFRA_FAIL_NOT_AN_AUTHORIZATION_DENIAL";
   const strip = ({ count, ...rest }) => rest;
-  record("3d", !seoToWeb.allowed && !webToSeo.allowed ? "PASS" : "FAIL", {
+  record("3d", verdict, {
     "seo-bot-runtime -> Website-Bot project": strip(seoToWeb),
     "website-bot-runtime -> SEO-Bot project": strip(webToSeo),
   });
@@ -521,6 +594,20 @@ function case3e() {
 
 // ── Website-Bot cases ────────────────────────────────────────────────────────
 
+/**
+ * Website-Bot loads `.env.local` before Infisical (caller-set values win), so a
+ * local file would let the preflight pass on local keys while still reporting
+ * infisical_hydrated. Each local env file present in the checkout is masked
+ * with an empty read-only file inside the container.
+ */
+const LOCAL_ENV_FILES = [".env.local", ".env"];
+function localEnvMasks() {
+  return LOCAL_ENV_FILES.filter((file) => existsSync(join(WEBSITE_REPO, file))).flatMap((file) => [
+    "-v",
+    `/dev/null:/work/${file}:ro`,
+  ]);
+}
+
 async function websitePreflight(env, label) {
   const name = resources.container(`${prefix}-wb-${label}`);
   const all = { ...env, ...egress.env };
@@ -534,6 +621,7 @@ async function websitePreflight(env, label) {
       ...egress.mounts,
       "-v",
       `${WEBSITE_REPO}:/work:ro`,
+      ...localEnvMasks(),
       "-w",
       "/work",
       ...envFlags(all),
@@ -646,10 +734,12 @@ function case4c() {
 function followUps() {
   const items = [];
   const c = results.cases;
-  if (c["3c"] && c["3c"].verdict !== "PASS")
+  if (c["3c"] && c["3c"].verdict !== "PASS") {
+    const absent = c["3c"].absent_path_information ?? {};
     items.push(
-      `- 3c ${c["3c"].verdict}: with a secret path that does not exist, SEO-Bot fails closed as \`${c["3c"].typed_error}\` (the same class as a bad login) instead of naming missing configuration; Infisical answered the path with ${JSON.stringify(c["3c"].infisical_answer_for_path ?? {})}. Proving the named-configuration branch needs an existing empty folder in seo-bot-runtime, which these read-only identities cannot create.`,
+      `- 3c ${c["3c"].verdict}. For a secret path that does not exist, Infisical answered ${JSON.stringify(absent.infisical_answer_for_path ?? {})} and SEO-Bot failed closed as \`${absent.typed_error ?? "unknown"}\` (the class a bad login also gets), not by naming missing configuration. The named-configuration branch needs an existing empty folder in seo-bot-runtime (INFISICAL_BOOT_EMPTY_PATH), which the read-only identities cannot create.`,
     );
+  }
   const req = c["4b"]?.["INFISICAL_REQUIRED=true"];
   const soft = c["4b"]?.["INFISICAL_REQUIRED unset"];
   if (req || soft)
@@ -747,7 +837,9 @@ async function main() {
       `seo-bot-runtime supplies ${seoSecrets.size} names; website-bot-runtime supplies ${webSecrets.size} names`,
     );
     if (scrubber.short.size > 0)
-      results.notes.push(`values too short to scrub (names): ${[...scrubber.short].join(", ")}`);
+      results.notes.push(
+        `short values matched as whole tokens (names): ${[...scrubber.short].join(", ")}`,
+      );
     meta.furthest = "infisical read";
 
     await setupNetwork();
@@ -782,11 +874,13 @@ async function main() {
   }
   for (const key of Object.keys(scrubbedLogs)) if (key.startsWith("__")) delete scrubbedLogs[key];
 
-  const required = ["3a", "3b", "3c", "3d", "3e", "4a", "4c"];
-  const failed = required.filter((id) => results.cases[id]?.verdict !== "PASS");
+  // Every case gates the exit code; 4b must fail closed (either mode).
+  const expected = { "3a": "PASS", "3b": "PASS", "3c": "PASS", "3d": "PASS", "3e": "PASS" };
+  Object.assign(expected, { "4a": "PASS", "4b": "RECORDED_FAIL_CLOSED", "4c": "PASS" });
+  const failed = Object.keys(expected).filter((id) => results.cases[id]?.verdict !== expected[id]);
   if (overall === "failed") meta.overall = "failed";
-  else if (failed.length === 0) meta.overall = "completed: all required cases PASS";
-  else meta.overall = `completed: not PASS ${failed.join(", ")}`;
+  else if (failed.length === 0) meta.overall = "completed: every case as required";
+  else meta.overall = `completed: not as required ${failed.join(", ")}`;
   meta.finishedAt = new Date().toISOString();
   const outcome = outcomeMarkdown(meta);
   writePrivate(join(workdir, "outcome.generated.md"), outcome);
