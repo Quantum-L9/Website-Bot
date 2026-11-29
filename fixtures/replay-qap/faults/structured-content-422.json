@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "path": "/api/build-intelligence/structured-content",
+  "status": 422,
+  "fault": {
+    "kind": "repair-repeats-draft",
+    "route_id": "/revops"
+  },
+  "body": {
+    "error": "CONTENT_REQUIREMENT_UNSATISFIED",
+    "message": "Route \"/revops\" still fails validation after one bounded repair",
+    "failed_requirements": [
+      "/revops: required topic \"pipeline advancement\" is not covered (missing: advancement)"
+    ],
+    "unsupported_claims": [],
+    "run_id": "seo-run:5041faa9f1f3c063506d8b72a61a811893d9f02ecf2fbc3e84f20a0760ee6d81",
+    "provider_attempts": "/api/build-intelligence/run-evidence/seo-run%3A5041faa9f1f3c063506d8b72a61a811893d9f02ecf2fbc3e84f20a0760ee6d81/provider-attempts"
+  }
+}

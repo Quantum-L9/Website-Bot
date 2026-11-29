@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "path": "/api/build-intelligence/structured-content",
+  "status": 502,
+  "fault": {
+    "kind": "provider-503",
+    "route_id": "/revops"
+  },
+  "body": {
+    "error": "DEEPSEEK_TRANSPORT_ERROR",
+    "message": "DeepSeek HTTP 503 for STRUCTURED_CONTENT_GENERATION",
+    "operation": "STRUCTURED_CONTENT_GENERATION",
+    "batch": null,
+    "attempt": "initial",
+    "run_id": "seo-run:5041faa9f1f3c063506d8b72a61a811893d9f02ecf2fbc3e84f20a0760ee6d81",
+    "provider_attempts": "/api/build-intelligence/run-evidence/seo-run%3A5041faa9f1f3c063506d8b72a61a811893d9f02ecf2fbc3e84f20a0760ee6d81/provider-attempts"
+  }
+}

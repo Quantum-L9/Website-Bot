@@ -1,0 +1,71 @@
+{
+  "method": "GET",
+  "path": "/api/build-intelligence/preflight",
+  "status": 200,
+  "body": {
+    "preflight_id": "0f936a2f-73ce-4617-a837-e5f5ba0e33af",
+    "produced_at": "2026-11-29T16:10:51.858Z",
+    "checks": [
+      {
+        "name": "seo_bot_reachable",
+        "status": "PASS",
+        "detail": "preflight handler reached"
+      },
+      {
+        "name": "seo_bot_machine_auth",
+        "status": "PASS",
+        "detail": "machine secret present and request authenticated"
+      },
+      {
+        "name": "dataforseo_configured",
+        "status": "PASS",
+        "detail": "DATAFORSEO_LOGIN and DATAFORSEO_PASSWORD present"
+      },
+      {
+        "name": "competitive_landscape_capability",
+        "status": "PASS",
+        "detail": "SERP evidence source configured"
+      },
+      {
+        "name": "llm_provider_configured",
+        "status": "PASS",
+        "detail": "DEEPSEEK_API_KEY present"
+      },
+      {
+        "name": "seo_content_blueprint_capability",
+        "status": "PASS",
+        "detail": "DeepSeek strategy stack configured"
+      },
+      {
+        "name": "structured_content_capability",
+        "status": "PASS",
+        "detail": "structured-content DeepSeek stack configured"
+      },
+      {
+        "name": "bot_interop_compatible",
+        "status": "PASS",
+        "detail": "bot-interop 1.3.0 resolves; protocol constant matches"
+      },
+      {
+        "name": "llm_router_compatible",
+        "status": "PASS",
+        "detail": "build-intelligence calls DeepSeek directly; llm-router is not required"
+      }
+    ],
+    "status": "ready",
+    "service": "SEO-Bot",
+    "version": "2.1.0",
+    "bot_interop_version": "1.3.0",
+    "llm_router_version": "1.3.1",
+    "capabilities": {
+      "competitive_landscape": true,
+      "seo_content_blueprint": true,
+      "structured_content": true,
+      "run_llm_audit": "l9.seo-bot-run-llm-audit/v1"
+    },
+    "configuration": {
+      "dataforseo_configured": true,
+      "llm_provider_configured": true
+    }
+  }
+}
