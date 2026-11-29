@@ -296,6 +296,10 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:ac93e61b973d61832068967d4aa8ef5974c9c0bf588c669effd08189c44ffe03"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:de968b2ed3f3b9b61accda919435916f01d6baa8f0365cbeca23f018a3cba3f3"
         }
       ]
     },
