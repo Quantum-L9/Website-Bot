@@ -141,6 +141,12 @@ function contextFingerprint(ctx: BuildContext, fields: ReadonlyArray<keyof Build
   );
 }
 
+/** The HTTP status of a failed provider answer, when the error carries one (SEO-Bot). */
+function providerStatusOf(error: BuildError | null): { providerStatus?: number } {
+  const seoBot = error?.context?.seo_bot as { http_status?: unknown } | undefined;
+  return typeof seoBot?.http_status === "number" ? { providerStatus: seoBot.http_status } : {};
+}
+
 export interface StageEvidenceDeclaration {
   inputs(ctx: BuildContext): EvidenceKind[];
   outputs(ctx: BuildContext): EvidenceKind[];
@@ -872,6 +878,7 @@ export class PipelineRunner {
       message: sanitizeEvidenceText(message),
       recoverable: error?.recoverable ?? false,
       inputEvidence,
+      ...providerStatusOf(error),
       sanitizedDetails: error?.context
         ? (sanitizeEvidenceDetails(error.context) as Record<string, unknown>)
         : undefined,
