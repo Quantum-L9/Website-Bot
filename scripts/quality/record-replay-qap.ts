@@ -27,10 +27,14 @@
 
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createServer, request as httpRequest, type IncomingMessage } from "node:http";
+import {
+  createServer,
+  request as httpRequest,
+  type IncomingHttpHeaders,
+  type IncomingMessage,
+} from "node:http";
 import { createRequire } from "node:module";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -131,6 +135,45 @@ function selectReply(
   return { reply: undefined, key };
 }
 
+/** Build-intelligence endpoints the pipeline calls; the proxy forwards nothing else. */
+const ENDPOINTS = [
+  { method: "GET", path: "/health" },
+  { method: "GET", path: "/api/build-intelligence/preflight" },
+  { method: "POST", path: "/api/build-intelligence/seo-content-blueprint" },
+  { method: "POST", path: "/api/build-intelligence/structured-content" },
+] as const;
+
+function recordedEndpoint(
+  method: string | undefined,
+  url: string | undefined,
+): (typeof ENDPOINTS)[number] | undefined {
+  return ENDPOINTS.find((endpoint) => endpoint.method === method && endpoint.path === url);
+}
+
+/** Only the headers SEO-Bot reads: the machine bearer and the body type. */
+function forwardedHeaders(headers: IncomingHttpHeaders): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (typeof headers.authorization === "string") out.authorization = headers.authorization;
+  if (typeof headers["content-type"] === "string") out["content-type"] = headers["content-type"];
+  return out;
+}
+
+/** Only the headers Website-Bot reads back: the body type and SEO-Bot's run id. */
+function returnedHeaders(headers: IncomingHttpHeaders): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (typeof headers["content-type"] === "string") out["content-type"] = headers["content-type"];
+  const runId = headers["x-l9-seo-run-id"];
+  if (typeof runId === "string") out["x-l9-seo-run-id"] = runId;
+  return out;
+}
+
+/** Recorder scratch space under the git-ignored build/ directory, never a shared temp dir. */
+function scratchRoot(): string {
+  const root = join(REPO, "build", "qap-record");
+  mkdirSync(root, { recursive: true });
+  return root;
+}
+
 async function readBody(request: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of request) chunks.push(chunk as Buffer);
@@ -155,7 +198,7 @@ async function main(): Promise<void> {
   // an inert placeholder for a service the build-intelligence routes do not
   // reach in this recording (no database, cache, DataForSEO or router call).
   const placeholders: Readonly<Record<string, string>> = {
-    DATABASE_URL: "postgres://replay@127.0.0.1:9/replay",
+    DATABASE_URL: "postgres://127.0.0.1:9/replay",
     REDIS_URL: "redis://127.0.0.1:9",
     POSTHOG_API_URL: "http://127.0.0.1:9",
     POSTHOG_PERSONAL_API_KEY: "replay-not-a-key",
@@ -172,7 +215,7 @@ async function main(): Promise<void> {
   };
   for (const [name, value] of Object.entries(placeholders)) process.env[name] = value;
   // SEO-Bot keeps its spend ledger and run evidence under <cwd>/.l9.
-  const seoBotState = mkdtempSync(join(tmpdir(), "qap-record-seo-bot-"));
+  const seoBotState = mkdtempSync(join(scratchRoot(), "seo-bot-"));
   process.chdir(seoBotState);
 
   const replies = loadReplies();
@@ -255,14 +298,20 @@ async function main(): Promise<void> {
   const proxy = createServer((request, response) => {
     void (async () => {
       const raw = await readBody(request);
+      const target = recordedEndpoint(request.method, request.url);
+      if (!target) {
+        response.writeHead(404, { "content-type": "application/json" });
+        response.end(JSON.stringify({ error: "record proxy: not a build-intelligence endpoint" }));
+        return;
+      }
       const answer = await new Promise<IncomingMessage>((resolveAnswer, reject) => {
         const forward = httpRequest(
           {
             host: upstream.hostname,
             port: upstream.port,
-            method: request.method,
-            path: request.url,
-            headers: { ...request.headers, host: upstream.host },
+            method: target.method,
+            path: target.path,
+            headers: forwardedHeaders(request.headers),
           },
           resolveAnswer,
         );
@@ -271,13 +320,13 @@ async function main(): Promise<void> {
       });
       const answerBody = await readBody(answer);
       exchanges.push({
-        method: request.method ?? "",
-        path: request.url ?? "",
+        method: target.method,
+        path: target.path,
         request: parseJson(raw),
         status: answer.statusCode ?? 0,
         response: parseJson(answerBody),
       });
-      response.writeHead(answer.statusCode ?? 502, answer.headers);
+      response.writeHead(answer.statusCode ?? 502, returnedHeaders(answer.headers));
       response.end(answerBody);
     })().catch((error: unknown) => {
       response.writeHead(500, { "content-type": "application/json" });
@@ -287,7 +336,7 @@ async function main(): Promise<void> {
   await new Promise<void>((resolveListen) => proxy.listen(0, "127.0.0.1", resolveListen));
   const proxyUrl = `http://127.0.0.1:${(proxy.address() as AddressInfo).port}`;
 
-  const work = mkdtempSync(join(tmpdir(), "qap-record-"));
+  const work = mkdtempSync(join(scratchRoot(), "run-"));
   rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
