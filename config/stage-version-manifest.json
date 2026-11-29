@@ -130,6 +130,10 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:75539d6c6096c189ff79950512d0c24f323672e98e47a89b402c8043faac6553"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:5c9f4831695bf4c241fee196739801b05e6f03c9caaa445786e34adab8f14373"
         }
       ]
     },
@@ -143,6 +147,10 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:3f3de65d5b0d959f4579018de77dd209e98efc79f23228d2484965cb13fc6004"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:17252f147340d56994a97573abb70b27ee9133943224352387f583c91cb2c3b3"
         }
       ]
     },
@@ -296,6 +304,11 @@
           "version": "1.1.1",
           "fingerprint": "sha256:4d90ad9af1019562c720c615f89e026c2b3ebefe8079473377feb72e29305b91",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:d9f576c0def22ad66c48c8b4d02821c805061646f25f1ec38ecc0b621c99b175",
+          "output_unchanged": "WB-1: ImageAssetManifest gained manifestGeneratedAt; this stage's output is unchanged"
         }
       ]
     },
@@ -351,6 +364,11 @@
           "version": "3.9.0",
           "fingerprint": "sha256:b5c9fec7c6d77a1af05cb04ef8a7aa2736413fdec2a5e83c53b593246152a1b2",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "3.9.0",
+          "fingerprint": "sha256:cb809e15ca8e875b34c6a4b4a1e2d423c74e2dbb160251117f1d7a746cc53ddc",
+          "output_unchanged": "WB-1: ImageAssetManifest gained manifestGeneratedAt; this stage's output is unchanged"
         }
       ]
     },
