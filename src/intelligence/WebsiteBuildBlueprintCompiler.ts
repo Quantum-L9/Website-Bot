@@ -26,7 +26,9 @@ import {
   type WebsiteBuildBlueprintArtifact,
   type WebsiteBuildBlueprintV2,
 } from "@quantum-l9/bot-interop";
+import { rendersRouteFaqs } from "../../astro_template/src/components/SectionRegistry.js";
 import { textField } from "../lib/coerce-text.js";
+import { normalizeComponentName } from "../validation/validate-generated-site.js";
 import {
   type ClientVision,
   type DesignReferenceIntelligence,
@@ -226,17 +228,58 @@ function specComponentSection(component: string, index: number): WebsiteBlueprin
   };
 }
 
+/** Slots that belong to the route, not to a section: page metadata. */
+export const ROUTE_LEVEL_SLOTS: readonly ContentSlot[] = ["metadata"];
+
 /**
- * The route's sections with every canonical content slot covered. When
- * SEO-Bot supplies no sections (the spec-only path), every spec component
- * becomes a section in spec order; the `canonical-coverage` placeholder is
- * used only when there are no spec components either, so no component is
- * displaced by a fabricated section.
+ * How a route's canonical content slots were placed (Campaign 8 WB-2a, RC3;
+ * WBV2-022 as corrected). `route_slots` are carried by the route itself;
+ * `unassigned_slots` are slots no section of the route can present, reported
+ * rather than appended to the first section; `sections_without_slots` names
+ * sections that received no slot. Every canonical slot is in exactly one of
+ * the section slots, `route_slots` or `unassigned_slots`.
  */
-export function ensureCanonicalSlotCoverage(
+export interface SlotAssignmentReport {
+  route_slots: ContentSlot[];
+  unassigned_slots: ContentSlot[];
+  sections_without_slots: string[];
+}
+
+/** A blueprint route with its slot-assignment report. */
+export type ReportedBlueprintRoute = WebsiteBlueprintRoute & SlotAssignmentReport;
+
+export interface SlotAssignment {
+  sections: WebsiteBlueprintSection[];
+  report: SlotAssignmentReport;
+}
+
+/** True when the section's renderer shows the route's FAQs (the faq component). */
+function presentsFaqs(section: WebsiteBlueprintSection): boolean {
+  try {
+    return rendersRouteFaqs(normalizeComponentName(section.component_class));
+  } catch {
+    // An unnormalizable class has no renderer; site assembly rejects it.
+    return false;
+  }
+}
+
+/**
+ * Assign the route's canonical content slots to the sections that present
+ * them. When SEO-Bot supplies no sections (the spec-only path), every spec
+ * component becomes a section in spec order; the `canonical-coverage`
+ * placeholder is used only when there are no spec components either, so no
+ * component is displaced by a fabricated section.
+ *
+ * A slot goes only to a section whose component presents that kind of
+ * content: a spec component's slots go to its own section, `faq` only to a
+ * section rendered by the FAQ component, and `metadata` to the route. A slot
+ * no section can present is left unassigned and reported, never appended to
+ * the first section (the hero). Sections are padded to spec-component parity.
+ */
+export function assignContentSlots(
   sections: WebsiteBlueprintSection[],
   specComponents: string[] = [],
-): WebsiteBlueprintSection[] {
+): SlotAssignment {
   let next: WebsiteBlueprintSection[];
   if (sections.length > 0) {
     next = sections.map((section) => ({
@@ -261,22 +304,32 @@ export function ensureCanonicalSlotCoverage(
   for (const component of specComponents) {
     const derived = slotsForSpecComponent(component);
     if (derived.length === 0) continue;
-    const match = next.find((section) => sectionMatchesComponent(section, component)) ?? next[0];
-    match.content_slots = uniqueSlots([...match.content_slots, ...derived]);
-  }
-
-  const covered = new Set<ContentSlot>(next.flatMap((section) => section.content_slots));
-  const missing = CONTENT_SLOTS.filter(
-    (slot): slot is ContentSlot => !covered.has(slot as ContentSlot),
-  );
-  if (missing.length > 0) {
-    next[0].content_slots = uniqueSlots([...next[0].content_slots, ...missing]);
+    const match = next.find((section) => sectionMatchesComponent(section, component));
+    if (match) match.content_slots = uniqueSlots([...match.content_slots, ...derived]);
   }
 
   for (const [index, component] of specComponents.entries()) {
     if (index >= next.length) next.push(specComponentSection(component, index));
   }
-  return next;
+
+  for (const section of next) {
+    section.content_slots = section.content_slots.filter(
+      (slot) => !ROUTE_LEVEL_SLOTS.includes(slot) && (slot !== "faq" || presentsFaqs(section)),
+    );
+  }
+
+  const covered = new Set<string>(next.flatMap((section) => section.content_slots));
+  const report: SlotAssignmentReport = {
+    route_slots: [...ROUTE_LEVEL_SLOTS],
+    unassigned_slots: CONTENT_SLOTS.filter(
+      (slot): slot is ContentSlot =>
+        !covered.has(slot) && !ROUTE_LEVEL_SLOTS.includes(slot as ContentSlot),
+    ),
+    sections_without_slots: next
+      .filter((section) => section.content_slots.length === 0)
+      .map((section) => section.section_id),
+  };
+  return { sections: next, report };
 }
 
 function pushHomeRequirement(
@@ -484,7 +537,7 @@ function conversionOf(
 function buildRoutes(
   specRoutes: BlueprintSpecRoute[],
   modelRoutes: unknown,
-): WebsiteBlueprintRoute[] {
+): ReportedBlueprintRoute[] {
   const produced = (Array.isArray(modelRoutes) ? modelRoutes : []) as Array<
     Record<string, unknown>
   >;
@@ -505,11 +558,13 @@ function buildRoutes(
           : [],
       };
     });
+    const assignment = assignContentSlots(sections, expected.spec_components);
     return {
       route_id: expected.route_id,
       path: expected.path,
       purpose: expected.purpose,
-      sections: ensureCanonicalSlotCoverage(sections, expected.spec_components),
+      sections: assignment.sections,
+      ...assignment.report,
     };
   });
 }

@@ -19,7 +19,7 @@ import {
   compileWebsiteBuildBlueprint,
   deriveVisualRequirements,
   digestOf,
-  ensureCanonicalSlotCoverage,
+  assignContentSlots,
   type PatternPortfolio,
 } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
@@ -291,9 +291,13 @@ void test("WBV2-005: CompetitiveLandscape is the only SEO-Bot input", () => {
 
 /* --------- ported V1 guarantees (WBV2-016, WBV2-022) -------------- */
 
-void test("WBV2-022: canonical slot coverage survives an empty model section list", () => {
-  const sections = ensureCanonicalSlotCoverage([], ["hero", "services", "faq", "contact"]);
-  const covered = new Set(sections.flatMap((section) => section.content_slots));
+void test("WBV2-022 (corrected): every canonical slot is accounted for from an empty model section list", () => {
+  const { sections, report } = assignContentSlots([], ["hero", "services", "faq", "contact"]);
+  const placed = new Set([
+    ...sections.flatMap((section) => section.content_slots),
+    ...report.route_slots,
+    ...report.unassigned_slots,
+  ]);
   for (const slot of [
     "primary_offer",
     "service_overview",
@@ -307,12 +311,16 @@ void test("WBV2-022: canonical slot coverage survives an empty model section lis
     "conversion",
     "metadata",
   ]) {
-    assert.ok(covered.has(slot as never), `slot ${slot} must be covered`);
+    assert.ok(placed.has(slot as never), `slot ${slot} must be placed or reported`);
   }
+  // services → service_overview + primary_offer, faq → faq, contact → conversion;
+  // nothing presents trust, so it is reported, not put on the hero.
+  assert.deepEqual(sections[0]?.content_slots, ["primary_offer"]);
+  assert.ok(report.unassigned_slots.includes("trust"));
 });
 
 void test("WBV2-022: sections are padded to spec-component parity (golden run #51)", () => {
-  const sections = ensureCanonicalSlotCoverage(
+  const { sections } = assignContentSlots(
     [
       {
         section_id: "only",
@@ -419,35 +427,43 @@ void test("spec-only: every route keeps every spec component in order, hero firs
   const home = blueprint.payload.routes.find((route) => route.path === "/");
   assert.equal(home?.sections.length, 8);
   assert.equal(home?.sections[0]?.component_class, "hero");
+  // The sealed route carries its slot report (WBV2-022 as corrected).
+  const reported = home as unknown as {
+    route_slots: string[];
+    unassigned_slots: string[];
+    sections_without_slots: string[];
+  };
+  assert.deepEqual(reported.route_slots, ["metadata"]);
+  assert.ok(reported.unassigned_slots.includes("trust"));
+  assert.deepEqual(home?.sections[0]?.content_slots, ["primary_offer"]);
 });
 
-void test("spec-only: missing canonical slots attach to a real spec section", () => {
-  const sections = ensureCanonicalSlotCoverage([], ["hero", "problem", "final_cta"]);
+void test("spec-only: slots no section presents are reported, never attached to the hero", () => {
+  const { sections, report } = assignContentSlots([], ["hero", "problem", "final_cta"]);
   assert.deepEqual(
     sections.map((section) => section.component_class),
     ["hero", "problem", "final_cta"],
   );
-  const covered = new Set(sections.flatMap((section) => section.content_slots));
-  for (const slot of [
-    "primary_offer",
+  assert.deepEqual(
+    sections.map((section) => section.content_slots),
+    [["primary_offer"], ["differentiation"], ["conversion"]],
+  );
+  assert.deepEqual(report.route_slots, ["metadata"]);
+  assert.deepEqual(report.unassigned_slots, [
     "service_overview",
-    "differentiation",
     "trust",
     "process",
     "project_proof",
     "local_relevance",
     "objection_handling",
     "faq",
-    "conversion",
-    "metadata",
-  ])
-    assert.ok(covered.has(slot as never), `slot ${slot} must be covered`);
-  // The uncovered remainder lands on the first real section, the hero.
-  assert.ok(sections[0]?.content_slots.includes("metadata" as never));
+  ]);
+  assert.deepEqual(report.sections_without_slots, []);
 });
 
 void test("the canonical-coverage placeholder appears only when there are no spec components", () => {
-  const sections = ensureCanonicalSlotCoverage([], []);
+  const { sections, report } = assignContentSlots([], []);
+  assert.deepEqual(report.sections_without_slots, ["canonical-coverage"]);
   assert.deepEqual(
     sections.map((section) => section.section_id),
     ["canonical-coverage"],

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { parse } from "yaml";
 import {
-  ensureCanonicalSlotCoverage,
+  assignContentSlots,
   slotsForSpecComponent,
 } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
@@ -27,31 +27,82 @@ const QAP_ROUTES = (
   }
 ).routes;
 
-void test("QAP: every spec section carries at least one content slot", () => {
+void test("QAP: every section carries a slot or is reported as having none", () => {
   for (const route of QAP_ROUTES) {
-    const sections = ensureCanonicalSlotCoverage([], route.components);
-    const empty = sections.filter((section) => section.content_slots.length === 0);
-    assert.deepEqual(
-      empty.map((section) => section.component_class),
-      [],
-      `${route.slug}: sections without requirements`,
+    const { sections, report } = assignContentSlots([], route.components);
+    const empty = sections
+      .filter((section) => section.content_slots.length === 0)
+      .map((section) => section.section_id);
+    assert.deepEqual(report.sections_without_slots, empty, `${route.slug}: report matches`);
+    assert.deepEqual(empty, [], `${route.slug}: every QAP section presents something`);
+  }
+});
+
+void test("QAP: every hero owns only hero slots; slots no section presents are reported", () => {
+  for (const route of QAP_ROUTES) {
+    const { sections, report } = assignContentSlots([], route.components);
+    const hero = sections.find((section) => section.component_class === "hero");
+    assert.deepEqual(hero?.content_slots, ["primary_offer"], `${route.slug} hero`);
+    assert.deepEqual(report.route_slots, ["metadata"]);
+    // project_proof and local_relevance: no QAP component presents them.
+    for (const slot of ["project_proof", "local_relevance"])
+      assert.ok(report.unassigned_slots.includes(slot as never), `${route.slug}: ${slot} reported`);
+    const onSections = new Set(sections.flatMap((section) => section.content_slots));
+    const reported = [...report.route_slots, ...report.unassigned_slots];
+    assert.ok(
+      reported.every((slot) => !onSections.has(slot)),
+      `${route.slug}: a reported slot is not also on a section`,
+    );
+    assert.equal(
+      new Set([...onSections, ...reported]).size,
+      11,
+      `${route.slug}: every canonical slot accounted for`,
     );
   }
+  const contact = QAP_ROUTES.find((route) => route.slug === "/contact");
+  assert.ok(contact);
+  const { sections, report } = assignContentSlots([], contact.components);
+  assert.ok(!sections.some((section) => section.content_slots.includes("faq")));
+  assert.ok(report.unassigned_slots.includes("faq"), "/contact has no FAQ renderer");
+});
+
+void test("faq is assigned only to a section rendered by the FAQ component", () => {
+  const { sections, report } = assignContentSlots(
+    [
+      {
+        section_id: "intro",
+        component_class: "prose",
+        objective: "",
+        content_slots: ["faq", "metadata", "service_overview"],
+        pattern_refs: [],
+        proof_requirements: [],
+      },
+      {
+        section_id: "questions",
+        component_class: "faqs",
+        objective: "",
+        content_slots: ["faq"],
+        pattern_refs: [],
+        proof_requirements: [],
+      },
+    ],
+    [],
+  );
+  assert.deepEqual(sections[0]?.content_slots, ["service_overview"]);
+  assert.deepEqual(sections[1]?.content_slots, ["faq"]);
+  assert.ok(!report.unassigned_slots.includes("faq"));
 });
 
 void test("QAP home: offering and differentiation slots belong to the sections that present them", () => {
   const home = QAP_ROUTES.find((route) => route.slug === "/");
   assert.ok(home);
-  const sections = ensureCanonicalSlotCoverage([], home.components);
+  const { sections } = assignContentSlots([], home.components);
   const byClass = new Map(sections.map((section) => [section.component_class, section]));
-  const hero = byClass.get("hero");
-  assert.ok(hero);
-  for (const slot of ["service_overview", "differentiation", "process", "faq", "conversion"])
-    assert.ok(!hero.content_slots.includes(slot as never), `hero must not own ${slot}`);
   assert.deepEqual(byClass.get("problem")?.content_slots, ["differentiation"]);
   assert.deepEqual(byClass.get("crm_transformation")?.content_slots, ["service_overview"]);
   assert.deepEqual(byClass.get("revops_activation")?.content_slots, ["service_overview"]);
   assert.deepEqual(byClass.get("close_deals")?.content_slots, ["differentiation"]);
+  assert.deepEqual(byClass.get("faq")?.content_slots, ["faq"]);
 });
 
 void test("component tokens match whole words only; existing substring rules are unchanged", () => {
