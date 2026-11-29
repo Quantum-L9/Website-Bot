@@ -12,7 +12,7 @@
       "repo": "Website-Bot",
       "version": "1.0.0"
     },
-    "produced_at": "2026-11-29T22:26:09.886Z",
+    "produced_at": "2026-11-29T23:19:21.570Z",
     "input_refs": [
       {
         "artifact_type": "seo_content_blueprint",
@@ -3568,5 +3568,6 @@
       "algorithm": "sha256",
       "payload_digest": "6bc9aed141f62acf243f127cdbb706ab07b21e9483af0f85e036e7bc40b6e88f"
     }
-  }
+  },
+  "run_ref": "qap-replay"
 }

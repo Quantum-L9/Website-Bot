@@ -306,6 +306,33 @@ function failureEvidence(ws: Workspace): string {
   return readFileSync(file, "utf-8");
 }
 
+/**
+ * A typed SEO-Bot failure, as Website-Bot records it (WB-1,
+ * src/intelligence/SeoBuildIntelligenceHttpClient.ts): its own build-error
+ * code for the status class, never UNKNOWN, with SEO-Bot's code and run id
+ * carried unchanged under sanitized_details.seo_bot.
+ */
+function assertTypedSeoBotFailure(
+  text: string,
+  expected: { code: string; seoBotCode: string; runId: string },
+): void {
+  const failure = JSON.parse(text) as {
+    code: string;
+    sanitized_details?: { seo_bot?: { seo_bot_code?: string; run_id?: string } };
+  };
+  assert.equal(failure.code, expected.code, `failure evidence has a typed code:\n${text}`);
+  assert.equal(
+    failure.sanitized_details?.seo_bot?.seo_bot_code,
+    expected.seoBotCode,
+    `failure evidence carries SEO-Bot's code:\n${text}`,
+  );
+  assert.equal(
+    failure.sanitized_details?.seo_bot?.run_id,
+    expected.runId,
+    "failure evidence carries SEO-Bot's run id",
+  );
+}
+
 function recordedFault(name: string): { body: { error: string; run_id: string } } {
   return JSON.parse(readFileSync(join(FAULTS, `${name}.json`), "utf-8"));
 }
@@ -458,12 +485,11 @@ void test("(d) SEO-Bot returns a typed 422 CONTENT_REQUIREMENT_UNSATISFIED for o
       assert.doesNotMatch(run.output, /Receipt: \S+ \(/, "no release receipt after a refusal");
       assert.equal(seoBot.count(CONTENT), 1, "the refusal is not re-requested in-run");
       const failure = failureEvidence(ws);
-      assert.match(
-        failure,
-        /"code":\s*"CONTENT_REQUIREMENT_UNSATISFIED"/,
-        `failure evidence carries SEO-Bot's typed code:\n${failure}`,
-      );
-      assert.ok(failure.includes(fault.body.run_id), "failure evidence carries SEO-Bot's run id");
+      assertTypedSeoBotFailure(failure, {
+        code: "SEO_BOT_CONTENT_REJECTED",
+        seoBotCode: "CONTENT_REQUIREMENT_UNSATISFIED",
+        runId: fault.body.run_id,
+      });
       assert.ok(failure.includes("/revops"), "failure evidence names the refused route");
     });
   } finally {
@@ -482,12 +508,11 @@ void test("(e) SEO-Bot returns a 502 once, then the client's next request succee
       const first = await runPipeline(env, firstRunArgs(ws));
       assert.notEqual(first.code, 0, "the 502 fails the first run");
       const failure = failureEvidence(ws);
-      assert.match(
-        failure,
-        new RegExp(`"code":\\s*"${fault.body.error}"`),
-        `failure evidence carries SEO-Bot's typed code:\n${failure}`,
-      );
-      assert.ok(failure.includes(fault.body.run_id), "failure evidence carries SEO-Bot's run id");
+      assertTypedSeoBotFailure(failure, {
+        code: "SEO_BOT_PROVIDER_FAILED",
+        seoBotCode: fault.body.error,
+        runId: fault.body.run_id,
+      });
 
       const resumed = await runPipeline(env, resumeArgs(ws));
       assertNothingLeftTheBoundary(ws, resumed);
