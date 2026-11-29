@@ -265,6 +265,22 @@ export class PipelineRunner {
   }
 
   /**
+   * Provisioning persists a deploy block into the spec file after the resume
+   * digest was taken. Record the digest of the spec as the pipeline left it,
+   * so a resume of this build accepts that write; any other edit is still a
+   * changed input (SpendLedger.open, RESUME_INPUT_CHANGED).
+   */
+  private acceptPipelineSpecRewrite(ctx: BuildContext, stageName: string): void {
+    if (ctx.dryRun || !ctx.spendLedger) return;
+    const spec = ctx.provisioningReceipt?.spec as {
+      persisted?: boolean;
+      writtenSpecDigest?: string;
+    };
+    if (stageName !== "provision-client" || !spec?.persisted || !spec.writtenSpecDigest) return;
+    ctx.spendLedger.acceptSpecRewrite(stageName, spec.writtenSpecDigest);
+  }
+
+  /**
    * Memory is optional for the build path: what it did (disabled,
    * unconfigured, available, unavailable, and each operation) is evidence of
    * the run, never a reason the run failed unless L9_MEMORY_MODE=required.
@@ -483,6 +499,7 @@ export class PipelineRunner {
       run.externalId,
     );
     this.writeStageContext(ctx, stage.name, checkpointDigest(outputEvidence));
+    this.acceptPipelineSpecRewrite(ctx, stage.name);
     const durationMs = Date.now() - run.startedMs;
     ctx.stageResults.set(stage.name, { ok: true });
     if (!ctx.dryRun) {
