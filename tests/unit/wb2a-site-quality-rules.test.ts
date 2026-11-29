@@ -97,16 +97,24 @@ void test("a shared call-to-action line on two routes is a warning", () => {
   assert.deepEqual(cta?.location.routes, ["/contact", "/contact-us"]);
 });
 
-void test("a shared FAQ answer on two routes is a warning", () => {
+void test("a shared FAQ answer is a warning only where it renders in the FAQ section", () => {
   const answer = "Yes. After the diagnosis you receive a written price before any work starts.";
-  const faqPage = (path: string) =>
+  const faqPage = (path: string, section: string) =>
     page({
       path,
       paragraphs: [answer],
+      paragraphContext: [{ section, templateOwned: false }],
       faqs: [{ question: "Do you price first?", answer }],
     });
-  const [finding] = checkSite([faqPage("/a"), faqPage("/b")], OPTIONS);
-  assert.equal(finding?.severity, "warn");
+  const [inFaq] = checkSite([faqPage("/a", "faq"), faqPage("/b", "faq")], OPTIONS);
+  assert.equal(inFaq?.severity, "warn");
+  const [inProse] = checkSite([faqPage("/a", "faq"), faqPage("/b", "prose")], OPTIONS);
+  assert.equal(inProse?.severity, "fail");
+  const [inArea] = checkSite(
+    [faqPage("/a", "service_area"), faqPage("/b", "contact_form")],
+    OPTIONS,
+  );
+  assert.equal(inArea?.severity, "warn");
 });
 
 void test("an identical filler paragraph on two routes still fails", () => {

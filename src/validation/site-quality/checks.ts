@@ -17,8 +17,9 @@
 // (3-shingle Jaccard >= 0.6) on a page, exact repeats of 8+ words across
 // routes, template artifacts, broken images, a page well under its word
 // floor. Warn (recorded in the report, never stopping a build): near-
-// duplicates across routes, a page within about 20% of its floor, and
-// call-to-action or FAQ lines shared between routes. Exempt from duplicate
+// duplicates across routes, a page within about 20% of its floor, and lines
+// shared between routes that render only in functional sections (cta,
+// final_cta, contact_form, service_area) or the FAQ renderer. Exempt from duplicate
 // comparison: template-owned static copy (data-wb-template-copy; nav and
 // footer are excluded as chrome) and sentences that only restate verified
 // contact facts.
@@ -892,21 +893,25 @@ export function checkPage(page: PageModel, options: SiteQualityOptions): Finding
   return findings;
 }
 
-/** Sections whose lines may repeat across routes: a shared CTA or FAQ answer. */
-const SHARED_LINE_SECTIONS = new Set(["cta", "final_cta", "faq"]);
+/**
+ * Sections whose lines may repeat across routes (CTO ruling, shared with
+ * SEO-Bot): functional sections and the FAQ renderer. Decided by where the
+ * text renders, never by matching the text.
+ */
+const SHARED_LINE_SECTIONS = new Set(["cta", "final_cta", "contact_form", "service_area", "faq"]);
 
 /**
  * Cross-page checks: the same body copy pasted onto several routes fails.
- * A line every occurrence of which sits in a call-to-action or FAQ section is
- * a warning; template-owned static copy is not compared at all.
+ * A line every occurrence of which renders in a functional section (cta,
+ * final_cta, contact_form, service_area) or the FAQ renderer is a warning;
+ * template-owned static copy is not compared at all.
  */
 export function checkSite(pages: PageModel[], options: SiteQualityOptions): Finding[] {
   const owners = new Map<string, { pages: Set<string>; shared: boolean }>();
   for (const page of pages) {
-    const faqAnswers = new Set(page.faqs.map((faq) => normalizeText(faq.answer)));
     for (const { text, context } of comparableParagraphs(page, options)) {
       const key = normalizeText(text);
-      const shared = SHARED_LINE_SECTIONS.has(context?.section ?? "") || faqAnswers.has(key);
+      const shared = SHARED_LINE_SECTIONS.has(context?.section ?? "");
       const entry = owners.get(key) ?? { pages: new Set<string>(), shared: true };
       entry.pages.add(page.path);
       entry.shared &&= shared;
@@ -922,7 +927,7 @@ export function checkSite(pages: PageModel[], options: SiteQualityOptions): Find
           "cross-page-duplicate-paragraph",
           entry.shared ? "warn" : "fail",
           entry.shared
-            ? `call-to-action or FAQ line repeated on ${entry.pages.size} pages`
+            ? `functional-section or FAQ line repeated on ${entry.pages.size} pages`
             : `paragraph repeated on ${entry.pages.size} pages`,
           { evidence: key },
         ),
