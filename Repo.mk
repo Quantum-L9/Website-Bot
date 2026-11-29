@@ -1,11 +1,11 @@
 # Website-Bot repository-owned Make implementation (Repository Execution V2).
 #
-# The root Makefile is the generated l9-ci-core `make-v1` facade (never edit
+# The root Makefile is the generated l9-ci-core `make-v2` facade (never edit
 # it; regenerate with `python3 -m tools.l9_repo --workspace <repo> reconcile`
 # from an l9-ci-core checkout). It includes this file and routes
-#   setup -> repo-setup   validate -> repo-validate
-#   check -> repo-check   test     -> repo-test
-# Do not define help, setup, validate, check or test here: the facade owns
+#   setup -> repo-setup   validate  -> repo-validate
+#   check -> repo-check   test-fast -> repo-test-fast   test -> repo-test
+# Do not define help, setup, validate, check, test-fast or test here: the facade owns
 # them. SHELL and .DEFAULT_GOAL are the facade's too. Everything else below is
 # this repository's own command surface (`make commands` lists it).
 
@@ -22,11 +22,11 @@ endif
 # phases below use it so `make test` matches the repository's own gates.
 SITE_TESTS := node scripts/run-site-factory-tests.mjs
 
-# ── make-v1 ABI leaves (Repository Execution V2) ────────────────────────────
+# ── make-v2 ABI leaves (Repository Execution V2) ────────────────────────────
 # Each reuses a gate the repository's own CI already runs green
 # (.github/workflows/ci.yml Gate 5 and pr-check below); none adds a second
 # implementation.
-.PHONY: repo-setup repo-validate repo-check repo-test
+.PHONY: repo-setup repo-validate repo-check repo-test-fast repo-test
 
 repo-setup: ## Install Node dependencies and the Playwright Chromium the tests render with
 	@node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major < 22 || (major === 22 && minor < 19)) { console.error(`repo-setup: Node >= 22.19.0 required, found ${process.versions.node}`); process.exit(1); }'
@@ -50,7 +50,27 @@ repo-check: ## Static checks: TypeScript (main and provisioning projects)
 	npm run typecheck
 	npm run typecheck:provisioning
 
-repo-test: ## Unit and local integration suites (site-factory local scope)
+# repo-test-fast is the bounded selection the required check runs on judged
+# events (pull_request, merge_group, push): the unit suites that guard the
+# spec-to-site build path. It is written as one literal `node --test` file list
+# because the organization expense judge reads runner arguments and does not
+# evaluate scripts/run-site-factory-tests.mjs. Every file is also in
+# `--scope=local`, so repo-test-fast is a strict subset of repo-test.
+#   pipeline runner and plan: factory-execution-plan, stage-checkpoint,
+#     stage-version-manifest, wb-build-contract-resume
+#   evidence and resume: evidence-chain, evidence-lifecycle, evidence-store,
+#     failure-evidence, release-receipt, handoff-emitter-v3, wb-resume-budget
+#   content-contract compile: page-content-contract-compiler,
+#     website-build-blueprint-compiler
+#   site-quality checks: site-quality-check-stage, generated-site-validation
+#   bot-interop seam: seo-build-intelligence-port, redesign-integrity-receipt
+#   resume (Campaign 8 WB-1): wb-1-resume-after-build, wb-1-blueprint-reuse
+# L9_MEMORY_MODE and --test-timeout match what run-site-factory-tests.mjs sets
+# for the local scope.
+repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/factory-execution-plan.test.ts tests/unit/stage-checkpoint.test.ts tests/unit/stage-version-manifest.test.ts tests/unit/wb-build-contract-resume.test.ts tests/unit/evidence-chain.test.ts tests/unit/evidence-lifecycle.test.ts tests/unit/evidence-store.test.ts tests/unit/failure-evidence.test.ts tests/unit/release-receipt.test.ts tests/unit/handoff-emitter-v3.test.ts tests/unit/wb-resume-budget.test.ts tests/unit/page-content-contract-compiler.test.ts tests/unit/website-build-blueprint-compiler.test.ts tests/unit/site-quality-check-stage.test.ts tests/unit/generated-site-validation.test.ts tests/unit/seo-build-intelligence-port.test.ts tests/unit/redesign-integrity-receipt.test.ts tests/unit/wb-1-resume-after-build.test.ts tests/unit/wb-1-blueprint-reuse.test.ts
+
+repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
 
 # ── Repository command surface ──────────────────────────────────────────────
@@ -66,11 +86,12 @@ repo-test: ## Unit and local integration suites (site-factory local scope)
 commands:
 	@printf '%s\n' 'L9 Website Factory Bot — command surface'
 	@printf '%s\n' ''
-	@printf '%s\n' '── Repository execution (make-v1 facade) ──'
+	@printf '%s\n' '── Repository execution (make-v2 facade) ──'
 	@printf '%-30s %s\n' 'make setup' 'Install dependencies and Playwright Chromium'
 	@printf '%-30s %s\n' 'make validate' 'Non-mutating contract validation'
 	@printf '%-30s %s\n' 'make check' 'TypeScript static checks'
-	@printf '%-30s %s\n' 'make test' 'Unit and local integration suites'
+	@printf '%-30s %s\n' 'make test-fast' 'Bounded PR selection (spec-to-site build-path unit suites)'
+	@printf '%-30s %s\n' 'make test' 'Whole unit and local integration suite'
 	@printf '%s\n' ''
 	@printf '%s\n' '── Setup ──'
 	@printf '%-30s %s\n' 'make install' 'Install dependencies (npm ci)'

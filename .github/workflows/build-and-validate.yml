@@ -3,6 +3,12 @@ name: Build and Validate
 on:
   pull_request:
     branches: [main]
+  # The whole factory-local suite and the aggregate validation-executor profile
+  # (which runs that suite again) run nightly and on demand; pull_request runs
+  # the bounded make-v2 test-fast selection.
+  schedule:
+    - cron: '7 6 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -56,7 +62,11 @@ jobs:
       # here exactly as ci.yml does.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
-      - name: Site-factory deterministic local tests
+      - name: Site-factory bounded tests (make test-fast)
+        if: github.event_name == 'pull_request'
+        run: make test-fast
+      - name: Site-factory deterministic local tests (whole local scope)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run site:test:local
       - name: Provisioning transaction tests
         run: npm run provision:test
@@ -73,7 +83,12 @@ jobs:
           else
             echo "verify-launch-env.mjs not present; skipping"
           fi
+      # The ci profile re-runs site:validate, evidence:test, site:test:local,
+      # provision:test, pipeline:plan and alignment:boundaries; every one except
+      # the whole local suite also runs on pull_request (above, or in make
+      # validate under Analyze (central Core)).
       - name: Evidence-driven validation executor (aggregate profile)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         # --timeout is per command. site:test:local takes ~260s on hosted runners
         # (PR #279: 258.6s) and exceeded the 300000ms default on PR #281.
         run: node --import tsx packages/validation-executor/src/cli.ts run --profile ci --evidence-root validation --output validation_report.yaml --timeout 900000
