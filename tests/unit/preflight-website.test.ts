@@ -23,6 +23,7 @@ import type {
   PreflightOptions,
   PreflightReport,
 } from "../../src/preflight/types.js";
+import { DEFAULT_L9_MEMORY_MODE } from "../../src/services/memory-credentials.js";
 
 const SPEC_PATH = "specs/pilot.yaml";
 const SEAM = { urlVar: "SEO_BOT_URL", keyVar: "SEO_BOT_API_KEY" } as const;
@@ -92,6 +93,13 @@ interface FakeWorld {
   unwritable?: string[];
   seo?: SeoBotPreflightResult | SeoBotPreflightError;
   seoCalls?: { url: string; key: string; timeoutMs: number }[];
+  /** Launch error; undefined means Chromium launches. */
+  browserError?: string;
+  /** Memory probe error; undefined means reachable. */
+  memoryError?: string;
+  memoryProbes?: string[];
+  /** Pixel sizes of provided images by path. */
+  images?: Record<string, { width: number; height: number; mimeType?: string }>;
 }
 
 function fakeDeps(world: FakeWorld): PreflightDeps {
@@ -110,6 +118,12 @@ function fakeDeps(world: FakeWorld): PreflightDeps {
       world.seoCalls?.push({ url, key, timeoutMs });
       return fakePort(world.seo ?? READY);
     },
+    launchBrowser: async () => world.browserError,
+    probeMemory: async ({ baseUrl }) => {
+      world.memoryProbes?.push(baseUrl);
+      return world.memoryError;
+    },
+    inspectImage: async (path) => world.images?.[path],
   };
 }
 
@@ -128,7 +142,9 @@ function options(
     secretSource: { bootstrapPresent: false, sourceMode: "process_env_only" },
     seoBot: SEAM,
     ...overrides,
-    env: { DEEPSEEK_API_KEY: "sk-test", ...overrides.env },
+    // Memory optional per operator decision Q2; the memory test covers the
+    // unset mode, which follows the runtime default.
+    env: { DEEPSEEK_API_KEY: "sk-test", L9_MEMORY_MODE: "optional", ...overrides.env },
   };
 }
 
@@ -247,24 +263,80 @@ test("the vision model must be a priced model that accepts images", async () => 
   }
 });
 
-test("Gemini key is required only when image generation is enabled", async () => {
-  const enabled = await runWebsitePreflight(
-    options(),
-    fakeDeps({ files: { [SPEC_PATH]: specYaml({ generation: true }) } }),
-  );
-  assert.equal(find(enabled, "secret.GEMINI_API_KEY").status, "FAIL");
+/** A spec whose assets declare image slots (and optionally generation off). */
+function slotSpec(assets: Record<string, unknown>): string {
+  const spec: Record<string, unknown> = structuredClone(BASE_SPEC);
+  delete spec.deploy;
+  delete spec.provision;
+  spec.assets = assets;
+  return stringify(spec);
+}
 
-  const keyed = await runWebsitePreflight(
-    options({ env: { GEMINI_API_KEY: "g" } }),
-    fakeDeps({ files: { [SPEC_PATH]: specYaml({ generation: true }) } }),
-  );
-  assert.equal(find(keyed, "secret.GEMINI_API_KEY").status, "PASS");
+const HERO_SLOT = { id: "hero", placement: "home.hero", required: true };
 
-  const disabled = await runWebsitePreflight(
-    options(),
-    fakeDeps({ files: { [SPEC_PATH]: specYaml({ generation: false }) } }),
+test("Gemini key is required exactly when the image planner would generate a slot", async () => {
+  const run = (
+    assets: Record<string, unknown>,
+    env: PreflightOptions["env"] = {},
+    images: FakeWorld["images"] = {},
+  ) =>
+    runWebsitePreflight(
+      options({ env }),
+      fakeDeps({ files: { [SPEC_PATH]: slotSpec(assets) }, images }),
+    ).then((report) => find(report, "secret.GEMINI_API_KEY"));
+
+  // A non-factual slot with no provided image is generated, required or optional.
+  const needed = await run({ imageSlots: [HERO_SLOT] });
+  assert.equal(needed.status, "FAIL");
+  assert.match(needed.detail, /slot\(s\) hero have no provided image and would be generated/);
+  assert.equal((await run({ imageSlots: [{ ...HERO_SLOT, required: false }] })).status, "FAIL");
+  assert.equal((await run({ imageSlots: [HERO_SLOT] }, { GEMINI_API_KEY: "g" })).status, "PASS");
+
+  // Nothing to generate: enabled generation alone, generation disabled, a
+  // real-only slot, a factual slot, or a provided image the planner assigns.
+  assert.equal((await run({ generation: { enabled: true } })).status, "SKIP");
+  assert.equal(
+    (await run({ generation: { enabled: false }, imageSlots: [HERO_SLOT] })).status,
+    "SKIP",
   );
-  assert.equal(find(disabled, "secret.GEMINI_API_KEY").status, "SKIP");
+  assert.equal(
+    (await run({ imageSlots: [{ ...HERO_SLOT, preferredSources: ["provided", "source-site"] }] }))
+      .status,
+    "SKIP",
+  );
+  assert.equal(
+    (await run({ imageSlots: [{ id: "team", placement: "about:team", required: true }] })).status,
+    "SKIP",
+  );
+  const photo = { width: 1600, height: 900, mimeType: "image/jpeg" };
+  for (const providedImage of [
+    { id: "hero-photo", path: "assets/hero.jpg", intendedPlacement: "home.hero" },
+    { id: "hero", path: "assets/hero.jpg" },
+  ])
+    assert.equal(
+      (
+        await run(
+          { imageSlots: [HERO_SLOT], providedImages: [providedImage] },
+          {},
+          { "assets/hero.jpg": photo },
+        )
+      ).status,
+      "SKIP",
+      `provided ${JSON.stringify(providedImage)} fills the slot`,
+    );
+
+  // Only an enabled source-site crawl can still supply it: reported, not failed.
+  const crawl = await run({
+    sourceSite: { url: "https://example.com", enabled: true },
+    imageSlots: [HERO_SLOT],
+  });
+  assert.equal(crawl.status, "WARN");
+  assert.match(crawl.detail, /needed unless the source site supplies slot\(s\) hero/);
+  assert.equal(
+    (await run({ sourceSite: { url: "https://example.com" }, imageSlots: [HERO_SLOT] })).status,
+    "FAIL",
+    "a source site that is not enabled is never crawled",
+  );
 });
 
 test("REDESIGN maps each SEO-Bot failure code to its remediation", async () => {
@@ -419,4 +491,164 @@ test("argument parsing: defaults, validation, passthrough", () => {
   assert.throws(() => parseWebsiteArgs([], {}), /--spec=<path> is required/);
   assert.throws(() => parseWebsiteArgs(["--spec=a", "--mode=plan"], {}), /--mode must be one of/);
   assert.throws(() => parseWebsiteArgs(["--spec=a", "--build-cap-usd=0"], {}), /positive/);
+});
+
+test("headless Chromium that cannot launch fails preflight with the install command", async () => {
+  const report = await runWebsitePreflight(
+    options(),
+    fakeDeps({ files: { [SPEC_PATH]: specYaml() }, browserError: "Executable doesn't exist" }),
+  );
+  const check = find(report, "browser.chromium");
+  assert.equal(check.status, "FAIL");
+  assert.match(check.remediation ?? "", /playwright install --with-deps chromium/);
+  assert.equal(report.ok, false);
+});
+
+test("memory is reported, not failed, unless its mode resolves to required", async () => {
+  const run = (env: PreflightOptions["env"], world: FakeWorld = {}) =>
+    runWebsitePreflight(
+      options({ env }),
+      fakeDeps({ files: { [SPEC_PATH]: specYaml() }, ...world }),
+    );
+
+  const noToken = await run({});
+  assert.equal(find(noToken, "memory.reachability").status, "WARN");
+  assert.equal(noToken.ok, true, formatPreflightTable(noToken));
+
+  const probes: string[] = [];
+  const down = await run(
+    { L9_MEMORY_TOKEN: "t", L9_MEMORY_URL: "http://memory.invalid:8100" },
+    { memoryError: "ECONNREFUSED", memoryProbes: probes },
+  );
+  assert.equal(find(down, "memory.reachability").status, "WARN");
+  assert.match(
+    find(down, "memory.reachability").detail,
+    /unreachable: ECONNREFUSED; memory is optional/,
+  );
+  assert.deepEqual(probes, ["http://memory.invalid:8100"]);
+  assert.equal(down.ok, true);
+
+  const required = await run(
+    { L9_MEMORY_MODE: "required", L9_MEMORY_TOKEN: "t" },
+    { memoryError: "ECONNREFUSED" },
+  );
+  assert.equal(find(required, "memory.reachability").status, "FAIL");
+  assert.equal(required.ok, false);
+  assert.equal(
+    find(await run({ L9_MEMORY_MODE: "required" }), "memory.reachability").status,
+    "FAIL",
+  );
+
+  // An unset mode follows the runtime default the pipeline itself resolves.
+  const unset = find(await run({ L9_MEMORY_MODE: undefined }), "memory.reachability");
+  assert.equal(unset.status, DEFAULT_L9_MEMORY_MODE === "required" ? "FAIL" : "WARN");
+
+  assert.equal(find(await run({ L9_MEMORY_TOKEN: "t" }), "memory.reachability").status, "PASS");
+  assert.equal(
+    find(await run({ L9_MEMORY_MODE: "disabled" }), "memory.reachability").status,
+    "SKIP",
+  );
+});
+
+test("judge enforcement is read with the judges' resolver and gates a production target", async () => {
+  const run = (env: PreflightOptions["env"], mode: PreflightOptions["mode"] = "local-proof") =>
+    runWebsitePreflight(
+      options({ env, mode }),
+      fakeDeps({ files: { [SPEC_PATH]: specYaml() } }),
+    ).then((report) => find(report, "judge.enforcement"));
+
+  const byDefault = await run({});
+  assert.equal(byDefault.status, "PASS");
+  assert.match(byDefault.detail, /advisory \(default\)/);
+  assert.equal((await run({ WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" })).status, "PASS");
+
+  const invalid = await run({ WEBSITE_BOT_JUDGE_ENFORCEMENT: "strict" });
+  assert.equal(invalid.status, "FAIL");
+  assert.match(invalid.detail, /must be advisory or blocking/);
+  const both = await run({
+    WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory",
+    WEBSITE_BOT_BLIND_JUDGE_WAIVER: "pilot",
+  });
+  assert.equal(both.status, "FAIL");
+
+  const waiver = await run({ WEBSITE_BOT_BLIND_JUDGE_WAIVER: "pilot client approved" });
+  assert.equal(waiver.status, "WARN");
+  assert.match(waiver.detail, /deprecated/);
+
+  // Production: allowed and blocking, or it fails before any spend.
+  const production = { VERCEL_TARGET: "production" };
+  const unblocked = await run(
+    { ...production, WEBSITE_BOT_ALLOW_PRODUCTION: "true" },
+    "end-to-end",
+  );
+  assert.equal(unblocked.status, "FAIL");
+  assert.match(unblocked.detail, /WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking/);
+  const unallowed = await run(
+    { ...production, WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" },
+    "end-to-end",
+  );
+  assert.equal(unallowed.status, "FAIL");
+  assert.match(unallowed.detail, /WEBSITE_BOT_ALLOW_PRODUCTION=true/);
+  const ready = await run(
+    {
+      ...production,
+      WEBSITE_BOT_ALLOW_PRODUCTION: "true",
+      WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+    },
+    "end-to-end",
+  );
+  assert.equal(ready.status, "PASS");
+  assert.match(ready.detail, /still needs passing blind-judge and visual-QA verdicts/);
+  // A preview target in end-to-end is not production.
+  assert.equal((await run({}, "end-to-end")).status, "PASS");
+});
+
+test("preflight on a bare host lists every missing dependency in one run", async () => {
+  // No browser, no DeepSeek or Gemini key, no SEO-Bot settings, memory
+  // explicitly required: a loadable redesign spec that would generate a
+  // required image. Every one of them is listed by the same run.
+  const spec: Record<string, unknown> = structuredClone(BASE_SPEC);
+  delete spec.deploy;
+  delete spec.provision;
+  spec.build_intent = "REDESIGN_IMPROVE";
+  spec.assets = { imageSlots: [HERO_SLOT] };
+  const report = await runWebsitePreflight(
+    options({ env: { DEEPSEEK_API_KEY: undefined, L9_MEMORY_MODE: "required" } }),
+    fakeDeps({ files: { [SPEC_PATH]: stringify(spec) }, browserError: "no chromium" }),
+  );
+  const failed = report.checks
+    .filter((check) => check.status === "FAIL")
+    .map((check) => check.name);
+  assert.deepEqual(
+    failed.sort(),
+    [
+      "browser.chromium",
+      "memory.reachability",
+      "secret.DEEPSEEK_API_KEY",
+      "secret.GEMINI_API_KEY",
+      "seo_bot.preflight",
+    ].sort(),
+    formatPreflightTable(report),
+  );
+  assert.equal(report.ok, false);
+  for (const check of report.checks.filter((candidate) => candidate.status === "FAIL"))
+    assert.ok(check.remediation, `${check.name} has a remediation`);
+});
+
+test("a spec the mode cannot build fails spec.load with the named error", async () => {
+  const spec: Record<string, unknown> = structuredClone(BASE_SPEC);
+  delete spec.deploy;
+  delete spec.provision;
+  const contract = { ...(spec.seo_contract as Record<string, unknown>) };
+  delete contract.site_url;
+  spec.seo_contract = contract;
+  const report = await runWebsitePreflight(
+    options(),
+    fakeDeps({ files: { [SPEC_PATH]: stringify(spec) } }),
+  );
+  assert.equal(find(report, "spec.load").status, "FAIL");
+  assert.match(find(report, "spec.load").detail, /missing-site-url: local-proof mode/);
+  // The dependency checks still ran in the same pass.
+  assert.equal(find(report, "browser.chromium").status, "PASS");
+  assert.equal(find(report, "secret.DEEPSEEK_API_KEY").status, "PASS");
 });
