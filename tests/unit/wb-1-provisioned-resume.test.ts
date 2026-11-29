@@ -24,37 +24,40 @@ import { cleanupContext, fixtureContext, fixtureSpec } from "../helpers/siteFact
 
 process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "wb-1-provision-db-")), "build.db");
 
-/** Offline provider: real SpecDeploymentWriter, fake GitHub and Vercel results. */
+/** Offline provider: real SpecDeploymentWriter; GitHub and Vercel answers derived from the request. */
 function offlineCoordinator() {
   const writer = new SpecDeploymentWriter();
   return {
     async provision(request: ProvisioningRequest): Promise<ProvisioningReceipt> {
+      const fullName = `${request.github.owner}/${request.github.repository}`;
+      const branch = request.github.sourceBranch;
       const github = {
-        provider: "github" as const,
+        provider: "github",
         created: true,
         repositoryId: "42",
-        fullName: "Quantum-L9/ci-test-site",
-        sourceBranch: "main",
-        htmlUrl: "https://github.com/Quantum-L9/ci-test-site",
+        fullName,
+        sourceBranch: branch,
+        htmlUrl: `https://github.com/${fullName}`,
       };
       const vercel = {
-        provider: "vercel" as const,
+        provider: "vercel",
         created: true,
-        projectId: "prj_1",
-        projectName: "ci-test-site",
-        linkedRepository: github.fullName,
-        productionBranch: "main",
+        projectId: `prj_${request.vercel.project}`,
+        projectName: request.vercel.project,
+        linkedRepository: fullName,
+        productionBranch: branch,
         environmentKeys: [],
-        deploymentTrigger: "git-push" as const,
+        deploymentTrigger: "git-push",
       };
+      const spec = writer.write(request, github as never, vercel as never);
       return {
         schema: "website-bot.provisioning-receipt/v1",
         status: "succeeded",
         clientId: request.clientId,
-        idempotencyKey: "test",
+        idempotencyKey: "offline",
         github,
         vercel,
-        spec: writer.write(request, github, vercel),
+        spec,
         maintenance: request.maintenance,
         errors: [],
       } as unknown as ProvisioningReceipt;
@@ -111,7 +114,7 @@ async function provisionedRunThatDies(ctx: BuildContext, specPath: string): Prom
   runner.register(new ProvisionClientStage(specPath, {}, offlineCoordinator() as never));
   runner.register(crash);
   await assert.rejects(runner.run(ctx));
-  assert.match(readFileSync(specPath, "utf-8"), /github_repo: Quantum-L9\/ci-test-site/);
+  assert.match(readFileSync(specPath, "utf-8"), /github_repo: Quantum-L9\/ci-test-client-site/);
   assert.notEqual(digestOf(specPath), before, "provisioning rewrote the spec file");
   return before;
 }
@@ -164,7 +167,10 @@ void test("WB-1: an edit to the deploy block the pipeline wrote is still a chang
     await provisionedRunThatDies(ctx, specPath);
     writeFileSync(
       specPath,
-      readFileSync(specPath, "utf-8").replace("Quantum-L9/ci-test-site", "Quantum-L9/elsewhere"),
+      readFileSync(specPath, "utf-8").replace(
+        "Quantum-L9/ci-test-client-site",
+        "Quantum-L9/elsewhere",
+      ),
     );
     assert.throws(
       () => openLedger(ctx, specPath, true),
