@@ -7,6 +7,7 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { DeploymentEvidence } from "../pipeline/evidence/DeploymentEvidence.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
+import { judgeEnforcement } from "../validation/judge-enforcement.js";
 
 const logger = createModuleLogger("stage:vercel-deploy");
 const VERCEL_API = "https://api.vercel.com";
@@ -34,7 +35,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.0.0";
+  version = "4.1.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -72,7 +73,7 @@ export class VercelDeployStage implements Stage {
     ctx.publicationEvidence = publication;
     ctx.sourceCommitSha = publication.commitSha;
 
-    const deploymentTarget = this.resolveTarget();
+    const deploymentTarget = this.resolveTarget(ctx);
     const token = process.env.VERCEL_TOKEN;
     const teamId = process.env.VERCEL_TEAM_ID;
     let triggerMode: "api" | "deploy_hook";
@@ -226,7 +227,7 @@ export class VercelDeployStage implements Stage {
     }
   }
 
-  private resolveTarget(): "preview" | "production" {
+  private resolveTarget(ctx: BuildContext): "preview" | "production" {
     const value = process.env.VERCEL_TARGET ?? "preview";
     if (value !== "preview" && value !== "production")
       throw new BuildError(
@@ -238,6 +239,16 @@ export class VercelDeployStage implements Stage {
         "VERCEL_DEPLOY_FAILED",
         "Production deployment requires WEBSITE_BOT_ALLOW_PRODUCTION=true",
       );
+    }
+    if (value === "production") {
+      const missing = productionJudgePreconditions(ctx, process.env);
+      if (missing.length)
+        throw new BuildError(
+          "PRODUCTION_DEPLOY_JUDGE_UNMET",
+          `Production deployment refused: ${missing.join("; ")} (ADR-0021)`,
+          false,
+          { missing },
+        );
     }
     return value;
   }
@@ -431,4 +442,36 @@ export class VercelDeployStage implements Stage {
     }
     throw new BuildError("VERCEL_DEPLOY_FAILED", `${message}: ${status} ${body.slice(0, 1_000)}`);
   }
+}
+
+/**
+ * What a production deployment still lacks from the LLM judges (ADR-0021):
+ * blocking enforcement, a passing blind-judge verdict for this build (or
+ * not applicable, for a client with no existing site), and a passing
+ * pre-publish visual QA verdict for this build. Empty when all hold.
+ * Preview deployments do not consult this.
+ */
+export function productionJudgePreconditions(
+  ctx: Pick<BuildContext, "readiness" | "qualityEvidence">,
+  env: NodeJS.ProcessEnv,
+): string[] {
+  const missing: string[] = [];
+  let mode: string;
+  try {
+    mode = judgeEnforcement(env).mode;
+  } catch (error) {
+    mode = `invalid (${error instanceof Error ? error.message : String(error)})`;
+  }
+  if (mode !== "blocking")
+    missing.push(`judge enforcement must be blocking (WEBSITE_BOT_JUDGE_ENFORCEMENT), is ${mode}`);
+  const judge = ctx.readiness?.blind_judge_vs_baseline;
+  if (judge?.state !== "PASS")
+    missing.push(
+      `blind judge has no passing verdict for this build (${judge ? `${judge.state}: ${judge.reason ?? "no reason"}` : "not run"})`,
+    );
+  if (ctx.qualityEvidence?.visualQa !== "passed")
+    missing.push(
+      `visual QA has no passing verdict for this build (${ctx.qualityEvidence?.visualQa ?? "not run"})`,
+    );
+  return missing;
 }
