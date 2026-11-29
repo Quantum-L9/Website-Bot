@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   assertIntelligenceArtifactIntegrity,
+  BOT_INTEROP_CONTRACT_DIGEST,
   type CompetitiveLandscapeArtifact,
   type SEOContentBlueprintArtifact,
   type StructuredContentPackageArtifact,
@@ -55,6 +56,37 @@ function scopedPkgVersion(scope: string, name: string): string {
       throw new Error(`cannot locate ${scope}/${name}/package.json above ${moduleDir}`);
     }
     dir = parent;
+  }
+}
+
+/**
+ * bot-interop compatibility between SEO-Bot's preflight snapshot and this
+ * build. The package versions must be equal, and SEO-Bot must report the
+ * contract digest (BOT_INTEROP_CONTRACT_DIGEST, the parity set digest) it was
+ * built from, equal to this build's. A missing digest is not proof of the same
+ * contract, so it is rejected like a different one: a peer on another contract
+ * revision stops here instead of being refused mid-run.
+ */
+export function assertBotInteropCompatible(
+  snapshot: Pick<SeoBotPreflightResult, "bot_interop_version"> & {
+    bot_interop_contract_digest?: unknown;
+  },
+  local: { version: string; contractDigest: string },
+): void {
+  if (snapshot.bot_interop_version !== local.version) {
+    throw new SeoBotPreflightError(
+      "SEO_BOT_CAPABILITY_MISMATCH",
+      `SEO-Bot bot-interop ${snapshot.bot_interop_version} is not compatible with Website-Bot ${local.version}`,
+    );
+  }
+  const remote = snapshot.bot_interop_contract_digest;
+  if (remote !== local.contractDigest) {
+    throw new SeoBotPreflightError(
+      "SEO_BOT_CAPABILITY_MISMATCH",
+      typeof remote === "string"
+        ? `SEO-Bot was built from bot-interop contract ${remote}; Website-Bot was built from ${local.contractDigest}`
+        : `SEO-Bot reported no bot-interop contract digest; Website-Bot requires ${local.contractDigest}`,
+    );
   }
 }
 
@@ -452,14 +484,11 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       );
     }
 
-    // 5. bot-interop compatibility — both bots must speak the same schema line.
-    const localInterop = scopedPkgVersion("@quantum-l9", "bot-interop");
-    if (snapshot.bot_interop_version !== localInterop) {
-      throw new SeoBotPreflightError(
-        "SEO_BOT_CAPABILITY_MISMATCH",
-        `SEO-Bot bot-interop ${snapshot.bot_interop_version} is not compatible with Website-Bot ${localInterop}`,
-      );
-    }
+    // 5. bot-interop compatibility — same schema line, same contract revision.
+    assertBotInteropCompatible(snapshot, {
+      version: scopedPkgVersion("@quantum-l9", "bot-interop"),
+      contractDigest: BOT_INTEROP_CONTRACT_DIGEST,
+    });
 
     return snapshot;
   }
