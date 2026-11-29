@@ -1,7 +1,8 @@
-// L9_META: layer=pipeline, role=file_evidence_store, status=active, version=2.0.0
+// L9_META: layer=pipeline, role=file_evidence_store, status=active, version=2.1.0
 import { randomUUID } from "node:crypto";
 import {
   closeSync,
+  copyFileSync,
   existsSync,
   fsyncSync,
   mkdirSync,
@@ -95,6 +96,12 @@ const SCHEMAS: Record<EvidenceKind, string> = {
   image_assets: "website-bot.image-asset-manifest/v1",
   failure: "website-bot.stage-failure/v2",
 };
+
+/** Immutable, content-addressed copy of one written record (see snapshotRevision). */
+function revisionPath(kind: EvidenceKind, sha256: string): string {
+  if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error("revision digest is invalid");
+  return `revisions/${kind}/${sha256}.json`;
+}
 
 function safeStage(stage: string): string {
   if (!/^[A-Za-z0-9._-]+$/.test(stage)) throw new Error(`unsafe stage name: ${stage}`);
@@ -266,10 +273,25 @@ export class FileEvidenceStore implements EvidenceStore {
     return record ? recordToReference(record) : undefined;
   }
 
+  /**
+   * True when the referenced bytes are still provable on disk. A reference to
+   * the current record of its kind must match the live file; a reference to
+   * an earlier record of a kind a later stage rewrote (assembly after the
+   * build, image_assets after generation, release after finalization) is
+   * proven by the immutable revision snapshot written beside it. The live
+   * file is never accepted on the strength of a snapshot, so an edit to it
+   * still fails verification.
+   */
   async verifyReference(reference: EvidenceReference): Promise<boolean> {
     try {
       const path = this.safeResolve(reference.relative_path);
-      return existsSync(path) && sha256File(path) === reference.sha256;
+      if (existsSync(path) && sha256File(path) === reference.sha256) return true;
+      if (reference.kind === "failure" || FILES[reference.kind] !== reference.relative_path)
+        return false;
+      const current = (await this.readIndex()).artifacts[reference.kind];
+      if (!current || current.sha256 === reference.sha256) return false;
+      const snapshot = this.safeResolve(revisionPath(reference.kind, reference.sha256));
+      return existsSync(snapshot) && sha256File(snapshot) === reference.sha256;
     } catch {
       return false;
     }
@@ -470,6 +492,7 @@ export class FileEvidenceStore implements EvidenceStore {
       const relativePath = FILES[kind];
       this.atomicJson(join(this.rootDir, relativePath), encodeEvidenceArtifact(kind, value));
       const record = this.recordFor(kind, relativePath, value, this.now().toISOString());
+      this.snapshotRevision(kind, relativePath, record.sha256);
       const index = await this.readIndex();
       index.artifacts[kind] = record;
       index.revision += 1;
@@ -478,6 +501,27 @@ export class FileEvidenceStore implements EvidenceStore {
       this.atomicJson(this.indexPath, encodeIndex(index));
       return record;
     });
+  }
+
+  /**
+   * Keep the exact bytes of this record under `revisions/<kind>/<sha256>.json`
+   * so a checkpoint that referenced it stays verifiable after a later stage
+   * rewrites the kind. Content-addressed and write-once.
+   */
+  private snapshotRevision(kind: EvidenceKind, relativePath: string, sha256: string): void {
+    const target = this.safeResolve(revisionPath(kind, sha256));
+    if (existsSync(target) && sha256File(target) === sha256) return;
+    mkdirSync(dirname(target), { recursive: true });
+    const temporary = `${target}.${process.pid}.${randomUUID()}.tmp`;
+    try {
+      copyFileSync(this.safeResolve(relativePath), temporary);
+      if (sha256File(temporary) !== sha256)
+        throw new Error(`${kind} evidence changed while its revision was recorded`);
+      renameSync(temporary, target);
+      this.fsyncDirectory(dirname(target));
+    } finally {
+      rmSync(temporary, { force: true });
+    }
   }
 
   private async read<T>(
