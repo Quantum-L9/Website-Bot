@@ -12,7 +12,11 @@ import type {
   ProvisioningRequest,
   VercelProvisioningResult,
 } from "./types.js";
-import { VercelProvisioner, VercelProvisioningError } from "./VercelProvisioner.js";
+import {
+  assertClientSiteEnvironment,
+  VercelProvisioner,
+  VercelProvisioningError,
+} from "./VercelProvisioner.js";
 
 function persistedReceipt(receipt: ProvisioningReceipt): object {
   return {
@@ -131,6 +135,10 @@ export class ProvisioningCoordinator {
       rollback: { attempted: false, completed: false, actions: [], errors: [] },
       createdAt: this.now().toISOString(),
     };
+
+    // A client-site environment that would push a bot secret, or a variable that is not
+    // allow-listed, is refused before any receipt, plan or provider mutation.
+    assertClientSiteEnvironment(request.vercel.environment);
 
     if (request.planOnly) return buildPlannedReceipt(request, baseReceipt);
 
