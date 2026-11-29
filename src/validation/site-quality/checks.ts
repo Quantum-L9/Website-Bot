@@ -24,6 +24,15 @@
 // footer are excluded as chrome) and sentences that only restate verified
 // contact facts.
 
+import {
+  countRenderedWords,
+  matchesPlaceholderMarker,
+  normalizeRenderedText,
+  PLACEHOLDER_MARKERS,
+  type PlaceholderMarker,
+  renderedWords,
+} from "@quantum-l9/bot-interop";
+
 export const SITE_QUALITY_REPORT_SCHEMA = "website-bot.site-quality-report/v1";
 
 export type Severity = "fail" | "warn";
@@ -276,88 +285,49 @@ export const DEFAULT_OPTIONS: Omit<SiteQualityOptions, "businessName"> = {
 };
 
 /**
- * One template-artifact matcher. `token`: the needle appears as a whole token
- * (a word, or a delimited placeholder) anywhere in the text. `value`: the
- * needle is the whole rendered value: the entire text, or the whole value
- * after a label separator ("Price: undefined"). `substring`: the needle may
- * appear anywhere. Shaped as data so the shared list arriving in bot-interop
- * (lane X-1) can replace DEFAULT_TEMPLATE_ARTIFACTS without a code change.
+ * Template artifacts: the shared placeholder-marker list (bot-interop
+ * PLACEHOLDER_MARKERS, each matched as whole tokens or as a whole rendered
+ * value) plus two Website-Bot-only strengthenings that keep the rendered
+ * protections the shared list does not carry: a value marker also matches as
+ * the whole value after a label separator ("Price: undefined"), and
+ * "[object Object]" matches anywhere, since only a template can print it.
  */
-export interface TemplateArtifactPattern {
-  needle: string;
-  match: "token" | "value" | "substring";
-  caseSensitive?: boolean;
-  name: string;
+export type TemplateArtifactPattern = PlaceholderMarker;
+
+export const DEFAULT_TEMPLATE_ARTIFACTS: readonly TemplateArtifactPattern[] = PLACEHOLDER_MARKERS;
+
+/** The value after the last label separator, when the text has one. */
+function valueAfterSeparator(text: string): string | undefined {
+  const trimmed = text.trim();
+  const at = Math.max(
+    trimmed.lastIndexOf(":"),
+    trimmed.lastIndexOf("|"),
+    trimmed.lastIndexOf("•"),
+    trimmed.lastIndexOf("·"),
+  );
+  return at === -1 ? undefined : trimmed.slice(at + 1).trim();
 }
 
-export const DEFAULT_TEMPLATE_ARTIFACTS: readonly TemplateArtifactPattern[] = [
-  { needle: "[object Object]", match: "substring", caseSensitive: true, name: "[object Object]" },
-  { needle: "undefined", match: "value", caseSensitive: true, name: "raw undefined/null/NaN" },
-  { needle: "null", match: "value", caseSensitive: true, name: "raw undefined/null/NaN" },
-  { needle: "NaN", match: "value", caseSensitive: true, name: "raw undefined/null/NaN" },
-  { needle: "lorem ipsum", match: "substring", name: "lorem ipsum" },
-  { needle: "TODO", match: "token", caseSensitive: true, name: "TODO/TBD marker" },
-  { needle: "TBD", match: "token", caseSensitive: true, name: "TODO/TBD marker" },
-  { needle: "FIXME", match: "token", caseSensitive: true, name: "TODO/TBD marker" },
-  {
-    needle: "validated fixture content for",
-    match: "substring",
-    name: "structural-validator filler copy",
-  },
-];
-
-/** True when `text` carries `pattern` in its declared match mode. */
+/** True when `text` carries `pattern` (shared rule plus the local strengthenings). */
 export function matchesArtifact(text: string, pattern: TemplateArtifactPattern): boolean {
-  const fold = (value: string) => (pattern.caseSensitive ? value : value.toLowerCase());
-  const haystack = fold(text.trim());
-  const needle = fold(pattern.needle);
-  if (!needle) return false;
-  if (pattern.match === "substring") return haystack.includes(needle);
-  if (pattern.match === "value") {
-    if (haystack === needle) return true;
-    const separator = Math.max(
-      haystack.lastIndexOf(":"),
-      haystack.lastIndexOf("|"),
-      haystack.lastIndexOf("•"),
-      haystack.lastIndexOf("·"),
-    );
-    return separator !== -1 && haystack.slice(separator + 1).trim() === needle;
-  }
-  let from = 0;
-  for (;;) {
-    const at = haystack.indexOf(needle, from);
-    if (at === -1) return false;
-    const before = at === 0 ? "" : (haystack[at - 1] ?? "");
-    const after = haystack[at + needle.length] ?? "";
-    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) return true;
-    from = at + 1;
-  }
+  if (matchesPlaceholderMarker(text, pattern)) return true;
+  if (pattern.match !== "value") return false;
+  if (pattern.marker === "[object Object]") return text.includes(pattern.marker);
+  return valueAfterSeparator(text) === pattern.marker;
 }
 
-/** An unrendered {{ }} placeholder: structural, not a list entry. */
-function hasMustachePlaceholder(text: string): boolean {
-  const open = text.indexOf("{{");
-  return open !== -1 && text.indexOf("}}", open + 2) !== -1;
-}
-
+/** Rendered-text normalization: the shared converged rule (bot-interop D1). */
 export function normalizeText(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[^\p{L}\p{N}'\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return normalizeRenderedText(value);
 }
 
 export function words(value: string): string[] {
-  const normalized = normalizeText(value);
-  return normalized ? normalized.split(" ") : [];
+  return renderedWords(value);
 }
 
+/** The shared word count (bot-interop countRenderedWords, the rendered method). */
 export function wordCount(value: string): number {
-  return words(value).length;
+  return countRenderedWords(value);
 }
 
 function shingles(value: string, size = 3): Set<string> {
@@ -742,10 +712,10 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
   checkInternalLabels(page, options, add);
   const artifacts = options.templateArtifacts ?? DEFAULT_TEMPLATE_ARTIFACTS;
   for (const text of visibleStrings(page)) {
-    if (hasMustachePlaceholder(text))
-      add("template-artifact-visible", "fail", "unrendered {{ }} placeholder", text);
     const names = new Set(
-      artifacts.filter((pattern) => matchesArtifact(text, pattern)).map((pattern) => pattern.name),
+      artifacts
+        .filter((pattern) => matchesArtifact(text, pattern))
+        .map((pattern) => `placeholder marker "${pattern.marker}"`),
     );
     for (const name of names) add("template-artifact-visible", "fail", name, text);
   }
