@@ -32,6 +32,11 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:7e38e827d049e1f4bccb5be74e0bb6f072bd396fa470cbed8224ffc145b2bd27"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:702e94933c5150bce8f9adc7c4cb613bc51dc179cb93a523ccfcee650ee05c9d",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -59,6 +64,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:0f879ab231711199895ded5b76807f816a1f5663940bb11725c237c7464dab35"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -152,6 +162,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:6fbfc6b1bd593714f46149e1b2273a6d7ca5fe2900d78b6c7cd14411efb961a6"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:52f4dd4cb95c0d39ebf577975fbad45d3bd6e9d5925bbd3a0281143a3249fcbc",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
