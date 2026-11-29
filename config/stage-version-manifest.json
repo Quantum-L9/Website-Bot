@@ -37,6 +37,16 @@
           "version": "1.2.0",
           "fingerprint": "sha256:08cd7374b472594d73db24c7ec9cb18ace6e08fb2157693fdd9c5f6e7065812c",
           "output_unchanged": "X-1: SeoBuildIntelligenceHttpClient gained a bot-interop contract-digest check in preflight; landscape requests and responses are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:24395e2a1722e4bcae7ba28e53ce4ce5cbae1306f4ced8c20d1cce061f026b98",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:509ef64fcd2d585ef9b1017b24a4b8ff020ee8043fddfe71f63f82035c6da2e2",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -55,6 +65,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:f4d26fdc0d9371219c8bd91a46f5b6f5a36f1447300f6254a71663677e5383eb"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eb62b261cb808e9aad37ee6977abaa793a84514d6c6d9584df4425b1c992c6c0",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -64,6 +79,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:0f879ab231711199895ded5b76807f816a1f5663940bb11725c237c7464dab35"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -118,6 +138,11 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:3f3de65d5b0d959f4579018de77dd209e98efc79f23228d2484965cb13fc6004"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:9c37d96089ee8d089c144c6ef7c8ed9046d903d4ef8239b7611b6b29f8b59cc7",
+          "output_unchanged": "WB-5a: GeminiImageGenerator reads its shipped model, endpoint and cost from image-providers.json; values equal the previous hard-coded defaults, so output semantics are unchanged"
         }
       ]
     },
@@ -173,16 +198,21 @@
           "fingerprint": "sha256:173b18386fbab24c45cdca1bb64cb97f46790c0c53fe2372363c1051927ad89f"
         },
         {
+          "version": "2.0.0",
+          "fingerprint": "sha256:656d1a392939fbb8d44891499f0e799eb204b8818d231014bb901fdab0ce116e",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
           "version": "2.1.0",
-          "fingerprint": "sha256:81b576a157c30f59754812f175bc98df230e7e1d0b3b960f71a0555f19bce275"
+          "fingerprint": "sha256:f6e2528c3fcaf6c6de7e26bbd7ec9b733332c935bbb03231d6039599b675bd78"
         },
         {
           "version": "2.2.0",
-          "fingerprint": "sha256:bdc95b5a76c3630320be6537860a8cc4cd2d4f690ba4c8519567271fb695b429"
+          "fingerprint": "sha256:fc54252664283ac49f249d2fdc989f59579d9d1d95e0cb0d0b6f4f07a8de5e19"
         },
         {
           "version": "2.2.0",
-          "fingerprint": "sha256:5136d11e2490402cd7779e1f4a8018d04a5fa005ddd9a015784dabf5ad9e60a8",
+          "fingerprint": "sha256:662cce79028b88a0984b2178375c78ff1053f07496c1ebca668db1a78a610db8",
           "output_unchanged": "WB-4: rendered-site.ts gained third-party console classification; the judge only uses its StaticDistServer, output unchanged"
         }
       ]
@@ -210,6 +240,11 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:98b7184edbcf1a0a4042f678702c794e5dec857ff07b115b2f572776b2c1b3c4"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:162b50a88861bfeba286cbbbdce05f6e59bbf72c90928ef37d3693ef8ac55fc4",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },
@@ -285,6 +320,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:9e2539ad8dab15edd2cf4c0b75f2785d391aa56ccf42f424a103bbf2b5dba602"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:73677d8dd8429f12058abd1677dc5e3eb3e1edc3ad50f1f28cdcb1b995ce2c59",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -308,6 +348,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:baf4f3e54b8e4395268d7cf23f3f82d508442439cd3177b237882e1916c4382d",
           "output_unchanged": "X-1: preflight additionally rejects a missing or different bot_interop_contract_digest; the result returned for a compatible producer is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:b883718829b77d2ba11ac49f1df463efebf723ee3abcb7fb0762352f82aef9bb",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },
@@ -416,7 +461,7 @@
         },
         {
           "version": "4.1.0",
-          "fingerprint": "sha256:0dbc24ef7f720650b67f9f60039bb8a4c74976a92a902860fe4f6089e92563fc"
+          "fingerprint": "sha256:5ee064fa6e97411837bf0100fd44beb755fde6593afa33499e3cc0746f381901"
         }
       ]
     }
