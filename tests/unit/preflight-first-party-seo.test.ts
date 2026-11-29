@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { BOT_INTEROP_CONTRACT_DIGEST } from "@quantum-l9/bot-interop";
 import { parse, stringify } from "yaml";
 import { SeoBuildIntelligenceHttpClient } from "../../src/intelligence/SeoBuildIntelligenceHttpClient.js";
 import type { SeoBotPreflightResult } from "../../src/intelligence/SeoBuildIntelligencePort.js";
@@ -41,6 +42,7 @@ const MARKET_RESEARCH_UNAVAILABLE: SeoBotPreflightResult = {
   bot_interop_version: (
     JSON.parse(readFileSync("packages/bot-interop/package.json", "utf8")) as { version: string }
   ).version,
+  bot_interop_contract_digest: BOT_INTEROP_CONTRACT_DIGEST,
   llm_router_version: "2.0.0",
   capabilities: {
     competitive_landscape: false,

@@ -1,12 +1,15 @@
 // L9_META: layer=pipeline, role=spec_validator, status=active, version=2.0.0
 
+import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import { isForbiddenAddress, isForbiddenHostname } from "../ingestion/UrlPolicy.js";
 import { textField } from "../lib/coerce-text.js";
+import { isTopNavHref } from "../services/content/sourceCopy.js";
+import { wordCount } from "../validation/site-quality/checks.js";
 import {
   normalizeComponentName,
   normalizeRouteSlug,
 } from "../validation/validate-generated-site.js";
-import type { DomainSpec } from "./BuildContext.js";
+import type { DomainSpec, ExecutionMode } from "./BuildContext.js";
 import { BuildError } from "./BuildError.js";
 
 const NESTED_MARKERS = ["identity", "market", "audience", "offer", "compliance", "conversion"];
@@ -218,6 +221,22 @@ function collectRouteSlugs(routes: unknown): Set<string> {
   return slugs;
 }
 
+/** Normalized route slug to the slug exactly as the spec writes it (first wins). */
+function collectRawRouteSlugs(routes: unknown): Map<string, string> {
+  const raw = new Map<string, string>();
+  if (!Array.isArray(routes)) return raw;
+  for (const route of routes) {
+    if (!isObject(route) || typeof route.slug !== "string") continue;
+    try {
+      const normalized = normalizeRouteSlug(route.slug);
+      if (!raw.has(normalized)) raw.set(normalized, route.slug);
+    } catch {
+      // Reported by validateRoutes.
+    }
+  }
+  return raw;
+}
+
 /**
  * route_targets binds an SEO keyword cluster to the route that must rank for
  * it. A target naming no declared route drops that cluster's search intent at
@@ -235,6 +254,7 @@ function validateRouteTargets(
     return;
   }
   const slugs = collectRouteSlugs(routes);
+  const rawSlugs = collectRawRouteSlugs(routes);
   const seenClusters = new Set<string>();
   targets.forEach((target, index) => {
     const label = `seo_contract.route_targets[${index}]`;
@@ -267,10 +287,22 @@ function validateRouteTargets(
       errors.push(`${label}.target_page is not a valid route slug: ${describeError(error)}`);
       return;
     }
-    check(
-      slugs.has(normalized),
-      `${label}.target_page ${target.target_page} does not match any declared route slug`,
-    );
+    if (!slugs.has(normalized)) {
+      errors.push(
+        `${label}.target_page ${target.target_page} does not match any declared route slug`,
+      );
+      return;
+    }
+    // Downstream stages match target_page against the route's slug exactly as
+    // written, so a target that matches only after normalization would pass
+    // here and then silently drop its keywords. Require the same form on both
+    // sides; what is sent is then what was validated.
+    const rawSlug = rawSlugs.get(normalized);
+    if (rawSlug !== undefined && rawSlug !== target.target_page) {
+      errors.push(
+        `route-target-slug-form: ${label}.target_page ${JSON.stringify(target.target_page)} matches route ${JSON.stringify(rawSlug)} only after normalization; write it exactly as the route slug ${JSON.stringify(rawSlug)}`,
+      );
+    }
   });
 }
 
@@ -687,7 +719,7 @@ function describeError(error: unknown): string {
 function checkRouteShape(
   route: Record<string, unknown>,
   index: number,
-  _errors: string[],
+  errors: string[],
   check: (condition: boolean, message: string) => void,
 ): void {
   check(
@@ -705,10 +737,38 @@ function checkRouteShape(
       ),
     `routes[${index}].components must be an array of non-empty strings`,
   );
+  if (Array.isArray(route.components) && route.components.length === 0)
+    errors.push(
+      `empty-components: routes[${index}].components is empty; a route renders only the sections it lists, so name at least one component`,
+    );
   check(
     route.noindex === undefined || typeof route.noindex === "boolean",
     `routes[${index}].noindex, when present, must be a boolean`,
   );
+}
+
+/** The rendered-site checker's limit for a primary-navigation label (nav-label-run-on). */
+export const NAV_LABEL_MAX_WORDS = 5;
+
+/**
+ * SiteAssemblerStage builds the primary navigation from the titles of the
+ * indexable top-level routes, and the rendered-site quality checker fails a
+ * navigation label longer than NAV_LABEL_MAX_WORDS words. Counted with the
+ * checker's own wordCount so the two cannot disagree.
+ */
+function checkNavTitleLength(
+  route: Record<string, unknown>,
+  index: number,
+  errors: string[],
+): void {
+  if (route.noindex === true) return;
+  if (typeof route.slug !== "string" || typeof route.title !== "string") return;
+  if (!isTopNavHref(route.slug)) return;
+  const count = wordCount(route.title);
+  if (count > NAV_LABEL_MAX_WORDS)
+    errors.push(
+      `nav-title-too-long: routes[${index}].title ${JSON.stringify(route.title)} has ${count} words; it becomes a primary navigation label, which the rendered-site checker caps at ${NAV_LABEL_MAX_WORDS}`,
+    );
 }
 
 function checkRouteSlugUniqueness(
@@ -728,20 +788,40 @@ function checkRouteSlugUniqueness(
   }
 }
 
+/**
+ * Resolves each component name with the same resolver SiteAssemblerStage uses
+ * (astro_template SectionRegistry). A name that resolves to a registered
+ * section, a layout variant or the generic prose renderer is buildable; a name
+ * requesting a composition the template has no component for, or matching more
+ * than one registered section, fails assembly after the paid content calls, so
+ * it is rejected here instead.
+ */
 function checkRouteComponentNames(
   route: Record<string, unknown>,
-  _index: number,
+  index: number,
   errors: string[],
 ): void {
   if (!Array.isArray(route.components)) return;
-  for (const component of route.components) {
-    if (typeof component !== "string") continue;
+  route.components.forEach((component, position) => {
+    if (typeof component !== "string") return;
+    let normalized: string;
     try {
-      normalizeComponentName(component);
+      normalized = normalizeComponentName(component);
     } catch (error) {
       errors.push(describeError(error));
+      return;
     }
-  }
+    const label = `routes[${index}].components[${position}] ${JSON.stringify(component)}`;
+    const resolution = resolveSectionRenderer(normalized);
+    if (resolution.kind === "unsupported")
+      errors.push(
+        `unknown-component: ${label} requests a ${resolution.token} composition this template has no section for`,
+      );
+    else if (resolution.kind === "ambiguous")
+      errors.push(
+        `unknown-component: ${label} matches more than one registered section (${resolution.candidates.join(", ")}); name one of them`,
+      );
+  });
 }
 
 function validateRoute(
@@ -756,6 +836,7 @@ function validateRoute(
     return;
   }
   checkRouteShape(route, index, errors, check);
+  checkNavTitleLength(route, index, errors);
   checkRouteSlugUniqueness(route, index, seen, errors);
   checkRouteComponentNames(route, index, errors);
 }
@@ -773,6 +854,81 @@ function validateRoutes(
   routes.forEach((route, index) => {
     validateRoute(route, index, seen, errors, check);
   });
+}
+
+/**
+ * Fact ids VerifiedBusinessFacts derives from first-class spec fields
+ * (src/intelligence/verified-business-facts.ts). A business_facts entry becomes
+ * fact `fact-<key>`; a key that lands on one of these ids would send SEO-Bot
+ * two facts with one identity.
+ */
+export const GENERATED_FACT_IDS: readonly string[] = [
+  "fact-business-name",
+  "fact-vertical",
+  "fact-states-served",
+  "fact-primary-state",
+  "fact-phone",
+  "fact-site-url",
+];
+
+function factIdForKey(key: string): string {
+  return `fact-${key}`;
+}
+
+/** The value shapes SEO-Bot's verifiedBusinessFactSchema accepts. */
+function isFactValue(value: unknown): boolean {
+  if (typeof value === "string") return value.trim().length > 0;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (typeof value === "boolean") return true;
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function describeFactValue(value: unknown): string {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return "an array with a non-string item";
+  if (typeof value === "number") return `the non-finite number ${String(value)}`;
+  if (typeof value === "string") return "an empty string";
+  return `a ${typeof value}`;
+}
+
+function validateBusinessFacts(facts: unknown, errors: string[]): void {
+  if (facts === undefined) return;
+  if (!isObject(facts)) {
+    errors.push("business_facts, when present, must be a mapping of fact key to value");
+    return;
+  }
+  const generatedIds = new Set(GENERATED_FACT_IDS);
+  for (const [key, value] of Object.entries(facts)) {
+    const factId = factIdForKey(key);
+    if (generatedIds.has(factId))
+      errors.push(
+        `business-fact-id-collision: business_facts.${key} becomes fact ${factId}, which the spec already generates from a first-class field; rename the key or set the field itself`,
+      );
+    if (!isFactValue(value))
+      errors.push(
+        `business-fact-value-invalid: business_facts.${key} is ${describeFactValue(value)}; SEO-Bot accepts only a non-empty string, a finite number, a boolean or a list of strings`,
+      );
+  }
+}
+
+/**
+ * Every mode except plan assembles the site, and SiteAssemblerStage renders
+ * canonical URLs from seo_contract.site_url (or SITE_URL). Without it the run
+ * fails only after the paid content calls.
+ */
+function validateSiteUrlForMode(
+  root: Record<string, unknown>,
+  options: DomainSpecValidationOptions,
+  errors: string[],
+): void {
+  if (options.mode === undefined || options.mode === "plan") return;
+  const contract = isObject(root.seo_contract) ? root.seo_contract : {};
+  if (isNonEmptyString(contract.site_url)) return;
+  const env = options.env ?? process.env;
+  if (isNonEmptyString(env.SITE_URL)) return;
+  errors.push(
+    `missing-site-url: ${options.mode} mode assembles the site and needs seo_contract.site_url (or SITE_URL); set the client's canonical HTTPS URL`,
+  );
 }
 
 function validateDesign(
@@ -1014,7 +1170,22 @@ function validateProvision(
   );
 }
 
-export function validateDomainSpec(parsed: unknown, specPath: string): DomainSpec {
+export interface DomainSpecValidationOptions {
+  /**
+   * The execution mode the spec will run in. Mode-dependent requirements
+   * (site_url for every mode that assembles a site) are checked only when the
+   * caller names the mode.
+   */
+  readonly mode?: ExecutionMode;
+  /** Environment consulted for SITE_URL; defaults to process.env. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
+}
+
+export function validateDomainSpec(
+  parsed: unknown,
+  specPath: string,
+  options: DomainSpecValidationOptions = {},
+): DomainSpec {
   const root = isObject(parsed) && "domain_spec" in parsed ? parsed.domain_spec : parsed;
   if (!isObject(root))
     fail(
@@ -1056,6 +1227,8 @@ export function validateDomainSpec(parsed: unknown, specPath: string): DomainSpe
   validateRoutes(root.routes, errors, check);
   validateDesign(root.design, errors, check);
   validateSeoContract(root, errors, check);
+  validateSiteUrlForMode(root, options, errors);
+  validateBusinessFacts(root.business_facts, errors);
   validateSemanticAuthority(root, errors, check);
   validateAssets(root, errors, check);
   validateDeploy(root.deploy, errors, check);
