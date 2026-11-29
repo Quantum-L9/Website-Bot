@@ -18,8 +18,8 @@ unblocks it.
 **Status:** deferred — not built, because it can't be verified until the
 Infisical setup exists and would only red the pipeline before then.
 
-**Plan:** replace the per-secret `env:` blocks in `deploy-to-vercel.yml`,
-`emit-handoff.yml`, and `build-site.yml` with:
+**Plan:** replace the per-secret `env:` blocks in `deploy-to-vercel.yml`
+and `build-site.yml` with:
 - an Infisical CLI install step (confirm the current package name),
 - machine-identity auth
   (`infisical login --method=universal-auth --client-id=… --client-secret=… --plain --silent`),
