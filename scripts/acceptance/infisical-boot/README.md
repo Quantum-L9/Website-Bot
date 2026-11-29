@@ -29,7 +29,8 @@ not part of `repo-test-fast`, `Repo.mk` or any CI workflow.
 read-only runtime identities. Inside each container they are mapped to the
 un-prefixed `INFISICAL_*` names with `INFISICAL_ENV=prod`.
 
-Optional: `INFISICAL_BOOT_WORKDIR` (default under the OS temp directory; must be
+Optional: `INFISICAL_BOOT_WORKDIR` (parent of the per-run work directory,
+which is created fresh with mode 0700; default the OS temp directory; must be
 outside both repositories), `INFISICAL_BOOT_CA_FILE` (CA bundle for a
 TLS-intercepting egress proxy; defaults to `NODE_EXTRA_CA_CERTS`), `HTTPS_PROXY`
 (passed to containers; a loopback proxy is relayed from the private network's

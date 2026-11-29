@@ -13,7 +13,7 @@
  * name only (lib/docker.mjs) and every log is scrubbed before it is written.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,16 +90,20 @@ if (!process.env.SEO_BOT_CHECKOUT && !arg("seo-bot-checkout")) {
 const runId =
   arg("run-id") ?? new Date().toISOString().replace(/[-:]/g, "").slice(0, 15).toLowerCase();
 const prefix = `l9acc-${runId.replace(/[^a-z0-9]/g, "")}`;
-const workdir = resolve(
-  process.env.INFISICAL_BOOT_WORKDIR ?? join(tmpdir(), `infisical-boot-${prefix}`),
-);
+// A fresh, private (0700) directory per run, created atomically by mkdtemp, so
+// no other user can pre-create or redirect it. INFISICAL_BOOT_WORKDIR names the
+// parent directory; the default parent is the OS temp directory.
+const workParent = resolve(process.env.INFISICAL_BOOT_WORKDIR ?? tmpdir());
 for (const repo of [WEBSITE_REPO, seoRepo]) {
-  if (inside(workdir, repo)) {
+  if (inside(workParent, repo)) {
     console.error("[infisical-boot] the work directory must be outside both repositories");
     process.exit(2);
   }
 }
-mkdirSync(workdir, { recursive: true });
+mkdirSync(workParent, { recursive: true, mode: 0o700 });
+const workdir = mkdtempSync(join(workParent, `infisical-boot-${prefix}-`));
+/** Owner-only file write inside the private work directory. */
+const writePrivate = (path, data) => writeFileSync(path, data, { mode: 0o600 });
 const evidenceDir = arg("evidence-dir") ? resolve(WEBSITE_REPO, arg("evidence-dir")) : undefined;
 
 // Egress: containers reach Infisical through the host's HTTPS proxy when one is
@@ -121,7 +125,7 @@ const scrubbedLogs = {};
 function saveLog(name, text) {
   const clean = scrubber.scrub(text);
   scrubbedLogs[name] = clean;
-  writeFileSync(join(workdir, `${name}.scrubbed.log`), clean);
+  writePrivate(join(workdir, `${name}.scrubbed.log`), clean);
 }
 
 function record(id, verdict, detail) {
@@ -201,9 +205,9 @@ async function buildSeoBotImage(sha) {
     // Same Dockerfile, unmodified: its node:22-alpine base is swapped for one
     // that also trusts the egress CA, so npm can reach the registry here.
     const ctx = join(workdir, "ca-base");
-    mkdirSync(ctx, { recursive: true });
-    writeFileSync(join(ctx, "ca.crt"), readFileSync(caFile));
-    writeFileSync(
+    mkdirSync(ctx, { mode: 0o700 });
+    writePrivate(join(ctx, "ca.crt"), readFileSync(caFile));
+    writePrivate(
       join(ctx, "Dockerfile"),
       "FROM node:22-alpine\nCOPY ca.crt /etc/ssl/certs/l9acc-egress-ca.crt\nENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/l9acc-egress-ca.crt\n",
     );
@@ -785,8 +789,8 @@ async function main() {
   else meta.overall = `completed: not PASS ${failed.join(", ")}`;
   meta.finishedAt = new Date().toISOString();
   const outcome = outcomeMarkdown(meta);
-  writeFileSync(join(workdir, "outcome.generated.md"), outcome);
-  writeFileSync(
+  writePrivate(join(workdir, "outcome.generated.md"), outcome);
+  writePrivate(
     join(workdir, "results.scrubbed.json"),
     scrubber.scrub(JSON.stringify({ meta, results }, null, 2)),
   );
