@@ -37,6 +37,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:08cd7374b472594d73db24c7ec9cb18ace6e08fb2157693fdd9c5f6e7065812c",
           "output_unchanged": "X-1: SeoBuildIntelligenceHttpClient gained a bot-interop contract-digest check in preflight; landscape requests and responses are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:e94e44c88f650fd58f7dea8fdb5410e9940f1a69416eb79ee0babb3c2c22da9a",
+          "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
     },
@@ -197,6 +202,10 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:98b7184edbcf1a0a4042f678702c794e5dec857ff07b115b2f572776b2c1b3c4"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:161a0083816051d196ef0b8afee35fd3f1d9810cb89b42a4d5224fb8c8a8b86d"
         }
       ]
     },
@@ -291,6 +300,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:baf4f3e54b8e4395268d7cf23f3f82d508442439cd3177b237882e1916c4382d",
           "output_unchanged": "X-1: preflight additionally rejects a missing or different bot_interop_contract_digest; the result returned for a compatible producer is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:cd909fd1b40bfca4af5bd73a7bfb0ba7bf65680ea4905059a131ca4c83377215",
+          "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
     },

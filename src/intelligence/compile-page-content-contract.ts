@@ -3,6 +3,7 @@ import {
   CONTENT_RULES_VERSION,
   type ContentSlot,
   canonicalJson,
+  canonicalSlotOrder,
   type PageContentContractV1,
   type PageContentRouteQualityRules,
   refForArtifact,
@@ -11,7 +12,10 @@ import {
   type SEOContentRequirement,
   sameMarketAuthority,
   sectionQualityRules,
+  type UnplaceableRequirement,
+  unavailableTargetSlots,
   type VerifiedBusinessFact,
+  type WebsiteBlueprintRoute,
   type WebsiteBlueprintSection,
   type WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
@@ -44,6 +48,34 @@ export interface CompilePageContentContractInput {
   seoBlueprint: SEOContentBlueprintArtifact;
   businessFacts: VerifiedBusinessFact[];
   compilerVersion: string;
+  /**
+   * The slots each route was declared to present in the SEO content blueprint
+   * request (`available_slots`), keyed by route_id. Omitted, or missing a
+   * route, the route's own sections decide (`availableSlotsForRoute`), which
+   * is what the request is built from.
+   */
+  availableSlots?: Readonly<Record<string, readonly ContentSlot[]>>;
+}
+
+/**
+ * The content slots a website blueprint route can present: every slot one of
+ * its sections carries, in canonical order. This is exactly the set
+ * `sectionsForRequirement` can place a requirement on, and the value sent to
+ * SEO-Bot as the route's `available_slots`, so SEO-Bot is told precisely what
+ * this compiler will accept. The sections come from the website blueprint
+ * compiler's component-to-slot assignment, so the set follows that map.
+ */
+export function availableSlotsForRoute(route: WebsiteBlueprintRoute): ContentSlot[] {
+  return canonicalSlotOrder(route.sections.flatMap((section) => section.content_slots));
+}
+
+/** `availableSlotsForRoute` for every route of a website blueprint, keyed by route_id. */
+export function availableSlotsByRoute(
+  websiteBlueprint: WebsiteBuildBlueprintArtifact,
+): Record<string, ContentSlot[]> {
+  return Object.fromEntries(
+    websiteBlueprint.payload.routes.map((route) => [route.route_id, availableSlotsForRoute(route)]),
+  );
 }
 
 function uniq(values: string[]): string[] {
@@ -164,6 +196,7 @@ export function compilePageContentContract(
   }
 
   const warnings: string[] = [];
+  const unplaceable: UnplaceableRequirement[] = [];
 
   const routes = website.routes.map((websiteRoute) => {
     const seoRoute = seo.routes.find((candidate) => candidate.route_id === websiteRoute.route_id);
@@ -188,9 +221,34 @@ export function compilePageContentContract(
       requirementPlacement.set(section.section_id, []);
     }
 
+    const routeAvailableSlots = [
+      ...(input.availableSlots?.[websiteRoute.route_id] ?? availableSlotsForRoute(websiteRoute)),
+    ];
     for (const requirement of seoRoute.requirements) {
       const destinations = sectionsForRequirement(websiteRoute.sections, requirement);
       if (destinations.length === 0) {
+        // Every target slot is one the route cannot present: the requirement
+        // asks for something this route has no section for. That is reported
+        // and the rest of the route compiles.
+        const aimedOnlyAtUnavailable =
+          requirement.target_slots.length > 0 &&
+          unavailableTargetSlots(requirement.target_slots, routeAvailableSlots).length ===
+            requirement.target_slots.length;
+        if (requirement.required && aimedOnlyAtUnavailable) {
+          unplaceable.push({
+            route_id: websiteRoute.route_id,
+            requirement_id: requirement.requirement_id,
+            target_slots: [...requirement.target_slots],
+            available_slots: routeAvailableSlots,
+          });
+          warnings.push(
+            `Required requirement ${requirement.requirement_id} is unplaceable on route ${websiteRoute.route_id}: it targets ${requirement.target_slots.join(", ")}, which the route cannot present.`,
+          );
+          continue;
+        }
+        // A target slot the route was declared to present, yet no section
+        // carries it: the declaration and the sections disagree. That is a
+        // compiler-input defect, not a content gap, and stays an error.
         if (requirement.required) {
           throw new PageContentContractCompileError(
             "CONTENT_REQUIREMENT_UNPLACED",
@@ -199,6 +257,7 @@ export function compilePageContentContract(
               route_id: websiteRoute.route_id,
               requirement_id: requirement.requirement_id,
               target_slots: requirement.target_slots,
+              available_slots: routeAvailableSlots,
             },
           );
         }
@@ -513,6 +572,7 @@ export function compilePageContentContract(
       name: "website-content-contract-compiler",
       version: input.compilerVersion,
       warnings: uniq(warnings),
+      ...(unplaceable.length > 0 ? { unplaceable_requirements: unplaceable } : {}),
     },
     inputs: {
       website_build_blueprint: refForArtifact(input.websiteBlueprint),

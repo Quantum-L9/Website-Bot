@@ -3,6 +3,7 @@ import type {
   FirstPartyAuthorityRecord,
   PageContentContractArtifact,
   SEOContentBlueprintArtifact,
+  SEOContentBlueprintRequestRoute,
   StructuredContentPackageArtifact,
   VerifiedBusinessFact,
   WebsiteBuildBlueprintArtifact,
@@ -31,16 +32,10 @@ export interface SEOContentBlueprintRequest {
   first_party_authority?: FirstPartyAuthorityRecord;
   /**
    * SEO-Bot does not consume WebsiteBuildBlueprint.
-   * It receives route identity and verified business truth,
-   * preserving independent authority.
+   * It receives route identity (with the slots each route can present)
+   * and verified business truth, preserving independent authority.
    */
-  routes: Array<{
-    route_id: string;
-    path: string;
-    purpose: string;
-    /** Keywords from the spec cluster whose target_page equals this route path. */
-    keywords?: string[];
-  }>;
+  routes: SEOContentBlueprintRequestRoute[];
   business_facts: VerifiedBusinessFact[];
 }
 
