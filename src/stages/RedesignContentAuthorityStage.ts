@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.2.0
+// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.3.0
 //
 // Campaign 7 R6–R8: the redesign content authority chain.
 //
@@ -98,7 +98,7 @@ function compileErrorCode(error: PageContentContractCompileError): BuildErrorCod
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.2.0";
+  version = "1.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
