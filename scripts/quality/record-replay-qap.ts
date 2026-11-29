@@ -236,6 +236,7 @@ async function main(): Promise<void> {
       throw new TypeError(`record: network access to ${url.hostname} is denied`);
     }
     const body = JSON.parse(String(init?.body)) as {
+      model?: string;
       messages: Array<{ role: string; content: string }>;
     };
     let { reply, key } = selectReply(replies, body);
@@ -274,7 +275,8 @@ async function main(): Promise<void> {
       JSON.stringify({
         id: `qap-record-${reply.name}`,
         object: "chat.completion",
-        model: "deepseek-v4-pro",
+        // DeepSeek echoes the model it was asked for; models are configuration.
+        model: body.model,
         choices: [{ index: 0, finish_reason: "stop", message: { role: "assistant", content } }],
         usage: {
           prompt_tokens: Math.ceil(body.messages.map((m) => m.content).join("").length / 4),
