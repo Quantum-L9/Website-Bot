@@ -249,7 +249,7 @@ pr-check:
 	# Lint scoped to the branch-owned surface. packages/validation-executor is
 	# excluded from the local gate because its working tree carries other
 	# sessions' uncommitted edits; CI lints its committed state on the branch.
-	npx biome check src scripts tests astro_template config contracts schemas examples validation packages/bot-interop
+	./node_modules/.bin/biome check src scripts tests astro_template config contracts schemas examples validation packages/bot-interop
 	@echo "--- pr-check PASS ---"
 
 pr: pr-check
