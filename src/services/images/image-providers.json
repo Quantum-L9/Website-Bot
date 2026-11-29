@@ -1,0 +1,11 @@
+{
+  "schema": "website-bot.image-providers/v1",
+  "provider": "gemini",
+  "providers": {
+    "gemini": {
+      "model": "gemini-2.5-flash-image",
+      "endpoint_base": "https://generativelanguage.googleapis.com",
+      "cost_per_image_usd": 0.03
+    }
+  }
+}

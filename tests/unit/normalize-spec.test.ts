@@ -1,10 +1,12 @@
 // L9_META: layer=test, role=unit, status=active, version=1.1.0
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync, statSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import { parse } from "yaml";
-import { buildFlatSpec } from "../../scripts/normalize-spec.js";
+import { parse, stringify } from "yaml";
+import { buildFlatSpec, NormalizeSpecError } from "../../scripts/normalize-spec.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 
 const VALID_VALUE_PROPOSITION = {
@@ -352,4 +354,123 @@ test("the default gate covers every committed source-to-normalized pair", () => 
       `${outPath} must be covered by the default check`,
     );
   }
+});
+
+// Campaign 8 lane WB-3 item 3 (RC5): the normalizer refuses what it cannot
+// normalize faithfully, loudly and by field, instead of dropping it; --check
+// agrees with what write mode puts on disk.
+
+function refuses(source: unknown, pattern: RegExp) {
+  assert.throws(
+    () => buildFlatSpec(source),
+    (error: unknown) => error instanceof NormalizeSpecError && pattern.test(error.message),
+  );
+}
+
+test("write then --check agree for a source with no optional SEO fields", () => {
+  const source = rich();
+  const seo = source.domain_spec.seo as Record<string, unknown>;
+  delete seo.metadata_rules;
+  delete seo.schema_rules;
+  delete seo.internal_linking_rules;
+  const dir = mkdtempSync(join(tmpdir(), "wb-normalize-"));
+  try {
+    const inPath = join(dir, "source.yaml");
+    const outPath = join(dir, "normalized.yaml");
+    writeFileSync(inPath, stringify(source));
+    const write = runCli(["--in", inPath, "--out", outPath]);
+    assert.equal(write.status, 0, write.stderr);
+    const written = parse(readFileSync(outPath, "utf-8"));
+    assert.equal(Object.hasOwn(written.seo_contract, "metadata_rules"), false);
+    const check = runCli(["--check", "--in", inPath, "--out", outPath]);
+    assert.equal(check.status, 0, check.stdout + check.stderr);
+    assert.match(check.stdout, /normalize-spec --check OK/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an unquoted phone parsed as a number is refused, not dropped", () => {
+  refuses(
+    rich({
+      identity: {
+        ...rich().domain_spec.identity,
+        contact_placeholders: { phone: 7045550100 },
+      },
+    }),
+    /identity\.contact_placeholders\.phone is number 7045550100; quote it in YAML/,
+  );
+});
+
+test("noindex: yes is refused as a string, not dropped", () => {
+  const source = parse(
+    stringify(rich()).replace("priority: 1", "priority: 1\n        noindex: yes"),
+  ) as ReturnType<typeof rich>;
+  const page = (source.domain_spec.content as { required_pages: Record<string, unknown>[] })
+    .required_pages[0];
+  assert.equal(page?.noindex, "yes", "YAML 1.2 reads an unquoted yes as a string");
+  refuses(source, /content\.required_pages\[0\]\.noindex is string "yes"; write the YAML boolean/);
+});
+
+test("every type problem is named in one refusal", () => {
+  const source = rich({
+    identity: { ...rich().domain_spec.identity, contact_placeholders: { phone: 7045550100 } },
+  });
+  const content = source.domain_spec.content as { required_pages: Record<string, unknown>[] };
+  content.required_pages = [{ path: "/", template: "homepage", noindex: "no", priority: "1" }];
+  assert.throws(
+    () => buildFlatSpec(source),
+    (error: unknown) => error instanceof NormalizeSpecError && error.problems.length === 3,
+  );
+});
+
+test("an already-flat spec gets a clear message instead of a TypeError", () => {
+  const flat = parse(readFileSync("fixtures/ci-test-spec.yaml", "utf-8"));
+  refuses(flat, /already a flat DomainSpec .* needs no normalization/);
+  const cli = runCli([
+    "--in",
+    "fixtures/ci-test-spec.yaml",
+    "--out",
+    join(tmpdir(), "unused.yaml"),
+  ]);
+  assert.equal(cli.status, 1);
+  assert.match(cli.stderr, /already a flat DomainSpec/);
+  assert.doesNotMatch(cli.stderr, /TypeError/);
+});
+
+test("a nested source missing a section names the section", () => {
+  const source = rich();
+  delete (source.domain_spec as Record<string, unknown>).seo;
+  refuses(source, /missing section\(s\) seo/);
+});
+
+test("a layout: template with no sections is an error, not an empty route", () => {
+  const source = rich();
+  (source.domain_spec.content as { required_pages: Record<string, unknown>[] }).required_pages = [
+    { path: "/", template: "layout:editorial" },
+  ];
+  refuses(source, /names layout "layout:editorial" and lists no sections/);
+});
+
+test("an unknown template with no sections is an error naming the known templates", () => {
+  const source = rich();
+  (source.domain_spec.content as { required_pages: Record<string, unknown>[] }).required_pages = [
+    { path: "/", template: "landing" },
+  ];
+  refuses(source, /names unknown template "landing" \(content\.page_templates has homepage\)/);
+});
+
+test("a page with sections, or a known template, still normalizes", () => {
+  const source = rich();
+  (source.domain_spec.content as { required_pages: Record<string, unknown>[] }).required_pages = [
+    { path: "/", template: "layout:editorial", sections: ["hero", "story"] },
+  ];
+  assert.deepEqual(buildFlatSpec(source).routes[0]?.components, ["hero", "story"]);
+  assert.deepEqual(buildFlatSpec(rich()).routes[0]?.components, ["hero"]);
+});
+
+test("the provisioning example passes its own loader", () => {
+  const path = "examples/provisioning/domain-spec.provisioning.example.yaml";
+  const spec = validateDomainSpec(parse(readFileSync(path, "utf-8")), path);
+  assert.equal(spec.provision?.enabled, true);
 });

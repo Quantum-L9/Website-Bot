@@ -11,6 +11,12 @@ import type {
 export interface CompetitiveLandscapeRequest {
   client_id: string;
   build_id: string;
+  /**
+   * Website-Bot's id for this run, echoed by SEO-Bot as the audit's run_id so
+   * both bots' evidence correlate. Stable for the whole build (all legs and
+   * resumes); the HTTP client sends the build id when it is omitted.
+   */
+  run_ref?: string;
   market: {
     niche: string;
     country: string;
@@ -25,6 +31,12 @@ export interface CompetitiveLandscapeRequest {
 export interface SEOContentBlueprintRequest {
   client_id: string;
   build_id: string;
+  /**
+   * Website-Bot's id for this run, echoed by SEO-Bot as the audit's run_id so
+   * both bots' evidence correlate. Stable for the whole build (all legs and
+   * resumes); the HTTP client sends the build id when it is omitted.
+   */
+  run_ref?: string;
   /** Exclusive with first_party_authority. Present only when research was requested. */
   competitive_landscape?: CompetitiveLandscapeArtifact;
   /** Exclusive with competitive_landscape. Present only when research was not requested. */
@@ -47,6 +59,12 @@ export interface SEOContentBlueprintRequest {
 export interface StructuredContentRequest {
   client_id: string;
   build_id: string;
+  /**
+   * Website-Bot's id for this run, echoed by SEO-Bot as the audit's run_id so
+   * both bots' evidence correlate. Stable for the whole build (all legs and
+   * resumes); the HTTP client sends the build id when it is omitted.
+   */
+  run_ref?: string;
   page_content_contract: PageContentContractArtifact;
 }
 
