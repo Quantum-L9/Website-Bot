@@ -17,7 +17,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { docker, envFlags, Resources, sleep } from "./lib/docker.mjs";
+import { docker, envFlags, Resources, resolveExecutable, sleep } from "./lib/docker.mjs";
 import { classifyError, probeAccess, readProject } from "./lib/infisical.mjs";
 import { pickLines, Scrubber } from "./lib/scrub.mjs";
 
@@ -28,6 +28,10 @@ const POSTGRES_IMAGE = "postgres:16-alpine";
 const REDIS_IMAGE = "redis:7-alpine";
 const NODE_IMAGE = "node:22";
 const RELAY_IMAGE = "alpine/socat:latest";
+// The SEO-Bot container's address on the harness's private Docker network.
+// SEO-Bot serves plain HTTP and has no TLS listener; this traffic never leaves
+// that network. NOSONAR(javascript:S5332): in-network address, not an egress URL.
+const SEO_BOT_NETWORK_URL = "http://seo-bot:3100"; // NOSONAR
 const QAP_SPEC = "inputs/quantum_ai_partners/domain_spec.normalized.yaml";
 const BOOTSTRAP = ["CLIENT_ID", "CLIENT_SECRET", "PROJECT_ID"];
 const IDENTITIES = { website: "WEBSITE_BOT_INFISICAL_", seo: "SEO_BOT_INFISICAL_" };
@@ -43,7 +47,13 @@ function log(line) {
 
 function git(repo, ...args) {
   try {
-    return execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" }).trim();
+    return execFileSync(
+      resolveExecutable("git", process.env.INFISICAL_BOOT_GIT),
+      ["-C", repo, ...args],
+      {
+        encoding: "utf8",
+      },
+    ).trim();
   } catch {
     return "unknown";
   }
@@ -192,7 +202,7 @@ async function buildSeoBotImage(sha) {
     // that also trusts the egress CA, so npm can reach the registry here.
     const ctx = join(workdir, "ca-base");
     mkdirSync(ctx, { recursive: true });
-    writeFileSync(join(ctx, "ca.crt"), execFileSync("cat", [caFile]));
+    writeFileSync(join(ctx, "ca.crt"), readFileSync(caFile));
     writeFileSync(
       join(ctx, "Dockerfile"),
       "FROM node:22-alpine\nCOPY ca.crt /etc/ssl/certs/l9acc-egress-ca.crt\nENV NODE_EXTRA_CA_CERTS=/etc/ssl/certs/l9acc-egress-ca.crt\n",
@@ -559,7 +569,7 @@ function preflightLines(text) {
 async function case4a() {
   const env = bootstrapEnv("website", {
     INFISICAL_REQUIRED: "true",
-    SEO_BOT_URL: "http://seo-bot:3100",
+    SEO_BOT_URL: SEO_BOT_NETWORK_URL,
   });
   const r = await websitePreflight(env, "4a");
   const text = `${r.stdout}\n${r.stderr}`;
@@ -571,22 +581,20 @@ async function case4a() {
   const seam =
     /seo_bot\.preflight.*PASS/.test(line("seo_bot.preflight")) &&
     websiteDigest() === results.cases["3a"]?.bot_interop_contract_digest;
-  record(
-    "4a",
-    hydrated && seam ? (r.code === 0 ? "PASS" : "PASS_SEAM_OTHER_ITEM_FAILED") : "FAIL",
-    {
-      exit: r.timedOut ? "timeout" : r.code,
-      secrets_source: line("secrets.source"),
-      seo_bot_preflight: line("seo_bot.preflight"),
-      contract_digest: {
-        website_bot: websiteDigest(),
-        seo_bot: results.cases["3a"]?.bot_interop_contract_digest ?? "unknown",
-        match: websiteDigest() === results.cases["3a"]?.bot_interop_contract_digest,
-      },
-      preflight_lines: lines,
-      tail: pickLines(scrubber, text, [/PREFLIGHT/, /Error/], 6),
+  let verdict4a = "FAIL";
+  if (hydrated && seam) verdict4a = r.code === 0 ? "PASS" : "PASS_SEAM_OTHER_ITEM_FAILED";
+  record("4a", verdict4a, {
+    exit: r.timedOut ? "timeout" : r.code,
+    secrets_source: line("secrets.source"),
+    seo_bot_preflight: line("seo_bot.preflight"),
+    contract_digest: {
+      website_bot: websiteDigest(),
+      seo_bot: results.cases["3a"]?.bot_interop_contract_digest ?? "unknown",
+      match: websiteDigest() === results.cases["3a"]?.bot_interop_contract_digest,
     },
-  );
+    preflight_lines: lines,
+    tail: pickLines(scrubber, text, [/PREFLIGHT/, /Error/], 6),
+  });
 }
 
 async function case4b() {
@@ -598,7 +606,7 @@ async function case4b() {
   for (const [label, extra] of Object.entries(variants)) {
     const env = bootstrapEnv("website", {
       INFISICAL_CLIENT_SECRET: "invalid",
-      SEO_BOT_URL: "http://seo-bot:3100",
+      SEO_BOT_URL: SEO_BOT_NETWORK_URL,
       ...extra,
     });
     const r = await websitePreflight(env, `4b-${label.includes("true") ? "req" : "soft"}`);
@@ -772,12 +780,9 @@ async function main() {
 
   const required = ["3a", "3b", "3c", "3d", "3e", "4a", "4c"];
   const failed = required.filter((id) => results.cases[id]?.verdict !== "PASS");
-  meta.overall =
-    overall === "failed"
-      ? "failed"
-      : failed.length === 0
-        ? "completed: all required cases PASS"
-        : `completed: not PASS ${failed.join(", ")}`;
+  if (overall === "failed") meta.overall = "failed";
+  else if (failed.length === 0) meta.overall = "completed: all required cases PASS";
+  else meta.overall = `completed: not PASS ${failed.join(", ")}`;
   meta.finishedAt = new Date().toISOString();
   const outcome = outcomeMarkdown(meta);
   writeFileSync(join(workdir, "outcome.generated.md"), outcome);

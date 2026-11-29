@@ -8,6 +8,37 @@
  * scrub it before anything is written to disk or printed.
  */
 import { spawn } from "node:child_process";
+import { accessSync, constants } from "node:fs";
+import { isAbsolute, join } from "node:path";
+
+/** Fixed system directories searched for executables; PATH is never consulted. */
+const EXECUTABLE_DIRS = ["/usr/local/bin", "/usr/bin", "/bin", "/opt/homebrew/bin"];
+
+/**
+ * Absolute path of `name`, from an absolute `override` or the fixed
+ * directories above. Throws when neither yields an executable.
+ */
+export function resolveExecutable(name, override) {
+  const candidates = override ? [override] : EXECUTABLE_DIRS.map((dir) => join(dir, name));
+  for (const candidate of candidates) {
+    if (!isAbsolute(candidate)) continue;
+    try {
+      accessSync(candidate, constants.X_OK);
+      return candidate;
+    } catch {
+      // try the next directory
+    }
+  }
+  throw new Error(
+    `${name} not found in ${override ? "the configured override" : EXECUTABLE_DIRS.join(", ")}`,
+  );
+}
+
+let dockerBinary;
+function dockerPath() {
+  dockerBinary ??= resolveExecutable("docker", process.env.INFISICAL_BOOT_DOCKER);
+  return dockerBinary;
+}
 
 const BASE_ENV_KEYS = [
   "PATH",
@@ -38,7 +69,7 @@ function baseEnv() {
 export function docker(args, { env = {}, timeoutMs = 120_000 } = {}) {
   return new Promise((resolvePromise) => {
     const started = Date.now();
-    const child = spawn("docker", args, {
+    const child = spawn(dockerPath(), args, {
       env: { ...baseEnv(), ...env },
       stdio: ["ignore", "pipe", "pipe"],
     });
@@ -106,9 +137,10 @@ export class Resources {
   }
 
   async teardown() {
-    for (const name of this.containers) await docker(["rm", "-f", "-v", name]);
-    for (const name of this.volumes) await docker(["volume", "rm", "-f", name]);
-    for (const name of this.networks) await docker(["network", "rm", name]);
+    // Containers first (they hold the network), then volumes and networks.
+    await Promise.all([...this.containers].map((name) => docker(["rm", "-f", "-v", name])));
+    await Promise.all([...this.volumes].map((name) => docker(["volume", "rm", "-f", name])));
+    await Promise.all([...this.networks].map((name) => docker(["network", "rm", name])));
     return this.leftovers();
   }
 
