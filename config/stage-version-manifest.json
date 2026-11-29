@@ -32,6 +32,11 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:7e38e827d049e1f4bccb5be74e0bb6f072bd396fa470cbed8224ffc145b2bd27"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:08cd7374b472594d73db24c7ec9cb18ace6e08fb2157693fdd9c5f6e7065812c",
+          "output_unchanged": "X-1: SeoBuildIntelligenceHttpClient gained a bot-interop contract-digest check in preflight; landscape requests and responses are unchanged"
         }
       ]
     },
@@ -170,6 +175,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:fc146ac067864ad1f9d1a4b02958c5779b50614ec9a748d1ef3395bd0bd17abd"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:c81a9f25bb4d2f206f25a79388fe9c14f67c69d1c60d96e8f5e045b9f2192582"
         }
       ]
     },
@@ -259,6 +268,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:8da2e46b36cda1978c7b43a300eac71b921a4cf4bd0dfc6ea169b626de249379"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:baf4f3e54b8e4395268d7cf23f3f82d508442439cd3177b237882e1916c4382d",
+          "output_unchanged": "X-1: preflight additionally rejects a missing or different bot_interop_contract_digest; the result returned for a compatible producer is unchanged"
         }
       ]
     },
