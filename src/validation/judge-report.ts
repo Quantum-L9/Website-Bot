@@ -10,12 +10,27 @@
 // A finding without a location or without evidence is kept and flagged as an
 // unsupported opinion: never dropped, never counted as a located defect.
 //
-// LOCAL TYPE: the shared schema is being added to packages/bot-interop
-// (Campaign 8 lane X-1). Switch to it once X-1 merges.
+// What is written to evidence is the shared report, JudgeReportV1
+// (l9.judge-report/v1, @quantum-l9/bot-interop 1.4.0), validated before it is
+// written and when it is read. The JudgeCritique below is this bot's working
+// form, in which a judge's run is assembled; toJudgeReport() is the one
+// conversion between the two.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import {
+  assertJudgeReport,
+  JUDGE_REPORT_SCHEMA,
+  type JudgeFindingSeverity,
+  type JudgeId,
+  type JudgeLocation,
+  type JudgeReportV1,
+  type JudgeSettingValue,
+  type JudgeSuggestedDirection,
+  type JudgeVerdict as SharedJudgeVerdict,
+  validateJudgeReport,
+} from "@quantum-l9/bot-interop";
 import type { JudgeEnforcement } from "./judge-enforcement.js";
 
 export const JUDGE_CRITIQUE_SCHEMA = "website-bot.judge-critique/v1";
@@ -78,7 +93,13 @@ export interface TrialVerdict {
 }
 
 export interface ArtifactDigest {
-  kind: "site_build" | "screenshot" | "baseline_screenshot" | "content_package" | "verifier_report";
+  kind:
+    | "site_build"
+    | "screenshot"
+    | "baseline_screenshot"
+    | "content_package"
+    | "verifier_report"
+    | "domain_spec";
   ref: string;
   sha256: string | null;
   route?: string;
@@ -181,9 +202,9 @@ export interface RawFinding {
 }
 
 /**
- * One finding with its support assessed. A route and viewport alone are not
- * a location: the judge must name a section, selector, region or quoted text.
- * Evidence is what was observed.
+ * One finding with its support assessed. Its route is always a location
+ * (Campaign 8 section 10a, and the shared schema's rule); a finding the judge
+ * gave no evidence for is an unsupported opinion.
  */
 export function toFinding(raw: RawFinding, id: string): JudgeFinding {
   const location: FindingLocation = { route: raw.route };
@@ -198,7 +219,7 @@ export function toFinding(raw: RawFinding, id: string): JudgeFinding {
   if (region) location.screenshot_region = region;
   if (quoted) location.quoted_text = quoted;
   const observed = text(raw.observed);
-  const located = Boolean(section || selector || region || quoted);
+  const located = Boolean(raw.route);
   const missing = [located ? "" : "no location", observed ? "" : "no evidence"].filter(Boolean);
   return {
     id,
@@ -230,28 +251,251 @@ export function critiquePath(assetRoot: string, judge: JudgeName): string {
   return join(assetRoot, "judge-reports", `${judge}.json`);
 }
 
-export function writeCritique(critique: JudgeCritique): void {
-  mkdirSync(dirname(resolve(critique.disposition.written_to)), { recursive: true });
-  writeFileSync(critique.disposition.written_to, `${JSON.stringify(critique, null, 2)}\n`, "utf-8");
+const JUDGE_IDS: Record<JudgeName, JudgeId> = {
+  blind_judge: "website-bot.blind-judge",
+  visual_qa: "website-bot.visual-qa",
+};
+
+const SHARED_DIRECTION: Record<SuggestedDirection, JudgeSuggestedDirection | undefined> = {
+  content: "content",
+  template_or_styling: "template",
+  spec: "spec",
+  gate_rule: "gate",
+  unknown: undefined,
+};
+
+/** Where a finding is, in the shared shape: route, plus section, viewport, region and quoted text. */
+function sharedLocation(location: FindingLocation): JudgeLocation {
+  const section = [
+    location.section,
+    location.screenshot_region ? `region: ${location.screenshot_region}` : undefined,
+    location.viewport ? `viewport: ${location.viewport}` : undefined,
+  ]
+    .filter(Boolean)
+    .join("; ");
+  return {
+    route: location.route,
+    ...(section ? { section } : {}),
+    ...(location.selector ? { selector: location.selector } : {}),
+    ...(location.quoted_text ? { quoted_span: location.quoted_text } : {}),
+  };
 }
 
-/** A build's critique from one judge, or why it cannot be used. */
+const settingValue = (value: unknown): JudgeSettingValue =>
+  value === null || ["string", "number", "boolean"].includes(typeof value)
+    ? (value as JudgeSettingValue)
+    : JSON.stringify(value);
+
+/**
+ * The shared JudgeReportV1 for one critique. Nothing is invented: where the
+ * shared schema requires a value the judge did not give (severity,
+ * confidence, direction), the stand-in is named in the finding's reason.
+ */
+export function toJudgeReport(critique: JudgeCritique): JudgeReportV1 {
+  const trialNumber = new Map(
+    critique.verdict.per_trial.map((trial, index) => [trial.trial_id, index + 1]),
+  );
+  const ran = critique.verdict.per_trial.length > 0;
+  // A report with no trial did not run; "not applicable" is not_run with its reason.
+  const overall: SharedJudgeVerdict =
+    !ran || critique.verdict.overall === "not_applicable"
+      ? "not_run"
+      : critique.verdict.overall === "not_run"
+        ? "not_run"
+        : critique.verdict.overall;
+  const findings: JudgeReportV1["findings"] = [];
+  if (overall !== "not_run")
+    for (const finding of critique.findings) {
+      const trial = finding.trial_id ? trialNumber.get(finding.trial_id) : undefined;
+      if (trial === undefined) continue;
+      const stand_ins: string[] = [];
+      let severity: JudgeFindingSeverity = "info";
+      if (finding.severity === "unknown")
+        stand_ins.push("the judge stated no severity (recorded as info)");
+      else severity = finding.severity;
+      let confidence = 0;
+      if (finding.confidence === null)
+        stand_ins.push("the judge stated no confidence (recorded as 0)");
+      else confidence = finding.confidence;
+      let direction = SHARED_DIRECTION[finding.suggested_direction];
+      if (!direction) {
+        direction = "template";
+        stand_ins.push("the judge suggested no direction (recorded as template)");
+      }
+      const reason = [finding.why_it_fails || "the judge gave no reason", ...stand_ins].join("; ");
+      findings.push({
+        finding_id: finding.id,
+        trial,
+        criterion: finding.criterion,
+        location: sharedLocation(finding.location),
+        observed: finding.observed,
+        reason,
+        severity,
+        confidence,
+        suggested_direction: direction,
+        unsupported_opinion: !finding.observed.trim(),
+      });
+    }
+  // No bare verdict: a failing trial the judge gave no finding for still names
+  // where it failed and why.
+  for (const trial of critique.verdict.per_trial) {
+    const number = trialNumber.get(trial.trial_id) ?? 0;
+    if (overall === "not_run" || trial.verdict !== "fail") continue;
+    if (findings.some((finding) => finding.trial === number)) continue;
+    findings.push({
+      finding_id: `${trial.trial_id}#verdict`,
+      trial: number,
+      criterion: "overall_verdict",
+      location: sharedLocation({
+        route: trial.route,
+        ...(trial.viewport ? { viewport: trial.viewport } : {}),
+      }),
+      observed: trial.detail ?? `trial ${trial.trial} failed`,
+      reason: "the judge failed this trial without naming a specific defect",
+      severity: "info",
+      confidence: 0,
+      suggested_direction: "gate",
+      unsupported_opinion: false,
+    });
+  }
+  const notAssessed: JudgeReportV1["not_assessed"] = [
+    ...critique.uncertainty.not_assessed.map((item) => ({
+      what: [item.what, item.route, item.viewport].filter(Boolean).join(" "),
+      reason: item.why,
+    })),
+    ...critique.received.map((item) => ({
+      what: `trial ${trialNumber.get(item.trial_id) ?? "?"} (${item.trial_id}) verdict`,
+      reason:
+        item.excerpt === null
+          ? `the evaluator call failed: ${item.error ?? "no reply"}`
+          : `the reply was not a usable verdict (${item.error ?? "unusable"}); received: ${item.excerpt}`,
+    })),
+  ];
+  if (overall === "inconclusive" && notAssessed.length === 0)
+    notAssessed.push({ what: "overall verdict", reason: critique.verdict.computation });
+  const artifacts = critique.subject.artifacts
+    .filter((artifact) => artifact.sha256)
+    .map((artifact) => ({
+      artifact: [artifact.kind, artifact.route, artifact.viewport].filter(Boolean).join(":"),
+      digest: String(artifact.sha256),
+    }));
+  const trialMap = critique.verdict.per_trial
+    .map((trial) => `${trialNumber.get(trial.trial_id)}=${trial.trial_id}`)
+    .join(", ");
+  const description = [
+    critique.verdict.computation,
+    trialMap ? `Trials: ${trialMap}.` : "",
+    critique.verdict.reasons.length ? `Reasons: ${critique.verdict.reasons.join(", ")}.` : "",
+    ...critique.uncertainty.notes,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const settings: Record<string, JudgeSettingValue> = {
+    enforcement: critique.producer.enforcement.mode,
+    enforcement_source: critique.producer.enforcement.source,
+    ...(critique.producer.enforcement.reason
+      ? { enforcement_reason: critique.producer.enforcement.reason }
+      : {}),
+    trials_per_pair: critique.producer.trials_per_pair,
+  };
+  for (const [key, value] of Object.entries(critique.producer.settings))
+    settings[key] = settingValue(value);
+  const effect = critique.disposition.effect;
+  return {
+    schema: JUDGE_REPORT_SCHEMA,
+    producer: {
+      judge_id: JUDGE_IDS[critique.producer.judge],
+      model: {
+        provider: "deepseek",
+        model: critique.producer.model ?? "none: no model was called",
+        settings,
+      },
+      rubric_version: critique.producer.prompt.sha256
+        ? `${critique.producer.prompt.version}+sha256:${critique.producer.prompt.sha256}`
+        : critique.producer.prompt.version,
+    },
+    subject: {
+      build_id: critique.subject.build_id,
+      route: critique.subject.routes.length === 1 ? (critique.subject.routes[0] ?? null) : null,
+      viewport:
+        critique.subject.viewports.length === 1 ? (critique.subject.viewports[0] ?? null) : null,
+      section: null,
+      artifacts,
+    },
+    verdict: {
+      overall,
+      per_trial:
+        overall === "not_run" && critique.verdict.overall !== "not_run" && !ran
+          ? []
+          : critique.verdict.per_trial.map((trial) => ({
+              trial: trialNumber.get(trial.trial_id) ?? 0,
+              verdict: trial.verdict === "not_applicable" ? "not_run" : trial.verdict,
+            })),
+      aggregation: {
+        rule: critique.producer.judge === "visual_qa" ? "any_fail" : "other",
+        description,
+      },
+      trial_disagreement: critique.uncertainty.trial_disagreement.length > 0,
+    },
+    findings,
+    not_assessed: notAssessed,
+    passes: critique.passes.map((pass) => ({
+      criterion: pass.criterion,
+      detail: pass.observed,
+      ...(pass.route
+        ? {
+            location: sharedLocation({
+              route: pass.route,
+              ...(pass.viewport ? { viewport: pass.viewport } : {}),
+            }),
+          }
+        : {}),
+    })),
+    disposition: {
+      written_to_evidence: true,
+      evidence_ref: critique.disposition.written_to,
+      returned_to_caller: critique.disposition.returned_to_caller,
+      shown_to_operator: critique.disposition.shown_to_operator,
+      fed_to_repair: critique.disposition.fed_to_repair,
+      changed_anything: effect === "publication_refused" || effect === "run_stopped",
+      change_note: `${effect}: ${critique.disposition.changed_as_result}`,
+    },
+  };
+}
+
+/**
+ * Convert, validate against the shared schema, and write. An invalid report
+ * is a defect in this bot, never written (JUDGE_REPORT_INVALID is thrown).
+ */
+export function writeCritique(critique: JudgeCritique): JudgeReportV1 {
+  const report = toJudgeReport(critique);
+  assertJudgeReport(report);
+  mkdirSync(dirname(resolve(critique.disposition.written_to)), { recursive: true });
+  writeFileSync(critique.disposition.written_to, `${JSON.stringify(report, null, 2)}\n`, "utf-8");
+  return report;
+}
+
+/** A build's report from one judge, validated, or why it cannot be used. */
 export function readCritique(
   path: string,
   expect: { judge: JudgeName; build_id: string },
-): { critique: JudgeCritique } | { problem: string } {
+): { report: JudgeReportV1 } | { problem: string } {
   if (!existsSync(path)) return { problem: "no report for this build" };
-  let value: Partial<JudgeCritique>;
+  let value: unknown;
   try {
-    value = JSON.parse(readFileSync(path, "utf-8")) as Partial<JudgeCritique>;
+    value = JSON.parse(readFileSync(path, "utf-8"));
   } catch {
     return { problem: "report is unreadable" };
   }
-  if (value.schema !== JUDGE_CRITIQUE_SCHEMA) return { problem: "report has an unknown schema" };
-  if (value.producer?.judge !== expect.judge) return { problem: "report is from another judge" };
-  if (value.subject?.build_id !== expect.build_id)
+  const validation = validateJudgeReport(value);
+  if (!validation.ok)
+    return { problem: `report is not a valid ${JUDGE_REPORT_SCHEMA}: ${validation.errors[0]}` };
+  const { report } = validation;
+  if (report.producer.judge_id !== JUDGE_IDS[expect.judge])
+    return { problem: "report is from another judge" };
+  if (report.subject.build_id !== expect.build_id)
     return { problem: "report belongs to another build" };
-  return { critique: value as JudgeCritique };
+  return { report };
 }
 
 /** Routes and viewports whose trials disagree. */
@@ -282,6 +526,8 @@ export function emptyCritique(input: {
   enforcement: JudgeEnforcement;
   writtenTo: string;
   effect: JudgeCritique["disposition"]["effect"];
+  /** What the report is about (at least one digest): the build, or the spec when no build exists. */
+  artifacts: ArtifactDigest[];
   routes?: string[];
   viewports?: string[];
   model?: string | null;
@@ -304,7 +550,7 @@ export function emptyCritique(input: {
       client_id: input.clientId,
       routes: input.routes ?? [],
       viewports: input.viewports ?? [],
-      artifacts: [],
+      artifacts: input.artifacts,
     },
     verdict: {
       overall: input.verdict,
@@ -328,5 +574,14 @@ export function emptyCritique(input: {
       effect: input.effect,
       changed_as_result: "nothing changed as a result",
     },
+  };
+}
+
+/** Digest of a domain spec, the subject of a judge report when no build exists to judge. */
+export function specArtifact(spec: unknown): ArtifactDigest {
+  return {
+    kind: "domain_spec",
+    ref: "domain spec",
+    sha256: createHash("sha256").update(JSON.stringify(spec)).digest("hex"),
   };
 }

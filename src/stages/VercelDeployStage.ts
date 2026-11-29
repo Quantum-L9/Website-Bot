@@ -469,7 +469,7 @@ export function productionJudgePreconditions(
     judge: "blind_judge",
     build_id: ctx.buildId,
   });
-  const judgeVerdict = "critique" in judge ? judge.critique.verdict.overall : undefined;
+  const judgeVerdict = "report" in judge ? judge.report.verdict.overall : undefined;
   if (judgeVerdict !== "pass")
     missing.push(
       `blind judge has no passing verdict for this build (${"problem" in judge ? judge.problem : judgeVerdict})`,
