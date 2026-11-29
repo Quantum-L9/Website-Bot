@@ -393,6 +393,16 @@ test("preflight rejects a producer that reports no bot-interop contract digest",
   );
 });
 
+test("the recorded replay SEO-Bot reports this build's bot-interop version and contract digest", () => {
+  // fixtures/replay/seo-bot/02-preflight.json records a compatible SEO-Bot.
+  // A bot-interop change moves the digest; re-record the fixture with it, or
+  // the E2E and site-quality replays stop at preflight.
+  const recorded = JSON.parse(fs.readFileSync("fixtures/replay/seo-bot/02-preflight.json", "utf8"))
+    .body as PreflightSnapshot;
+  assert.equal(recorded.bot_interop_version, LOCAL_BOT_INTEROP_VERSION);
+  assert.equal(recorded.bot_interop_contract_digest, BOT_INTEROP_CONTRACT_DIGEST);
+});
+
 test("preflight admits a ready producer when the informational router version differs", async () => {
   const snapshot = preflightSnapshot({ llm_router_version: "9.9.9" });
   const client = preflightClient((url) => {
