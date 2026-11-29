@@ -78,6 +78,7 @@ function deps(specYaml: string, snapshot: SeoBotPreflightResult): PreflightDeps 
       new SeoBuildIntelligenceHttpClient(baseUrl, apiKey, seoFetch(snapshot)),
     launchBrowser: async () => undefined,
     probeMemory: async () => undefined,
+    inspectImage: async () => undefined,
     localContractDigest: () => undefined,
   };
 }

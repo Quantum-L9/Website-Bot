@@ -23,6 +23,7 @@ import type {
   PreflightOptions,
   PreflightReport,
 } from "../../src/preflight/types.js";
+import { DEFAULT_L9_MEMORY_MODE } from "../../src/services/memory-credentials.js";
 
 const SPEC_PATH = "specs/pilot.yaml";
 const SEAM = { urlVar: "SEO_BOT_URL", keyVar: "SEO_BOT_API_KEY" } as const;
@@ -98,6 +99,8 @@ interface FakeWorld {
   memoryError?: string;
   memoryProbes?: string[];
   contractDigest?: string;
+  /** Pixel sizes of provided images by path. */
+  images?: Record<string, { width: number; height: number; mimeType?: string }>;
 }
 
 function fakeDeps(world: FakeWorld): PreflightDeps {
@@ -121,6 +124,7 @@ function fakeDeps(world: FakeWorld): PreflightDeps {
       world.memoryProbes?.push(baseUrl);
       return world.memoryError;
     },
+    inspectImage: async (path) => world.images?.[path],
     localContractDigest: () => world.contractDigest,
   };
 }
@@ -140,7 +144,9 @@ function options(
     secretSource: { bootstrapPresent: false, sourceMode: "process_env_only" },
     seoBot: SEAM,
     ...overrides,
-    env: { DEEPSEEK_API_KEY: "sk-test", ...overrides.env },
+    // Memory optional per operator decision Q2; the memory test covers the
+    // unset mode, which follows the runtime default.
+    env: { DEEPSEEK_API_KEY: "sk-test", L9_MEMORY_MODE: "optional", ...overrides.env },
   };
 }
 
@@ -270,36 +276,29 @@ function slotSpec(assets: Record<string, unknown>): string {
 
 const HERO_SLOT = { id: "hero", placement: "home.hero", required: true };
 
-test("Gemini key is required only when a required slot would be generated", async () => {
-  const run = (assets: Record<string, unknown>, env: PreflightOptions["env"] = {}) =>
+test("Gemini key is required exactly when the image planner would generate a slot", async () => {
+  const run = (
+    assets: Record<string, unknown>,
+    env: PreflightOptions["env"] = {},
+    images: FakeWorld["images"] = {},
+  ) =>
     runWebsitePreflight(
       options({ env }),
-      fakeDeps({ files: { [SPEC_PATH]: slotSpec(assets) } }),
+      fakeDeps({ files: { [SPEC_PATH]: slotSpec(assets) }, images }),
     ).then((report) => find(report, "secret.GEMINI_API_KEY"));
 
-  // A required, non-factual slot with no provided or source-site image is generated.
+  // A non-factual slot with no provided image is generated, required or optional.
   const needed = await run({ imageSlots: [HERO_SLOT] });
   assert.equal(needed.status, "FAIL");
-  assert.match(needed.detail, /required slot\(s\) hero .*would be generated/);
+  assert.match(needed.detail, /slot\(s\) hero have no provided image and would be generated/);
+  assert.equal((await run({ imageSlots: [{ ...HERO_SLOT, required: false }] })).status, "FAIL");
   assert.equal((await run({ imageSlots: [HERO_SLOT] }, { GEMINI_API_KEY: "g" })).status, "PASS");
 
-  // Enabled generation alone, with no slot to generate, needs no key.
+  // Nothing to generate: enabled generation alone, generation disabled, a
+  // real-only slot, a factual slot, or a provided image the planner assigns.
   assert.equal((await run({ generation: { enabled: true } })).status, "SKIP");
-  // Generation disabled, an optional slot, a provided image, a real-only slot: no key.
   assert.equal(
     (await run({ generation: { enabled: false }, imageSlots: [HERO_SLOT] })).status,
-    "SKIP",
-  );
-  assert.equal((await run({ imageSlots: [{ ...HERO_SLOT, required: false }] })).status, "SKIP");
-  assert.equal(
-    (
-      await run({
-        imageSlots: [HERO_SLOT],
-        providedImages: [
-          { id: "hero-photo", path: "assets/hero.jpg", intendedPlacement: "home.hero" },
-        ],
-      })
-    ).status,
     "SKIP",
   );
   assert.equal(
@@ -307,15 +306,38 @@ test("Gemini key is required only when a required slot would be generated", asyn
       .status,
     "SKIP",
   );
-  // A source site may still supply it: reported, not failed.
-  const maybe = await run({
-    sourceSite: { url: "https://example.com" },
+  assert.equal(
+    (await run({ imageSlots: [{ id: "team", placement: "about:team", required: true }] })).status,
+    "SKIP",
+  );
+  const photo = { width: 1600, height: 900, mimeType: "image/jpeg" };
+  for (const providedImage of [
+    { id: "hero-photo", path: "assets/hero.jpg", intendedPlacement: "home.hero" },
+    { id: "hero", path: "assets/hero.jpg" },
+  ])
+    assert.equal(
+      (
+        await run(
+          { imageSlots: [HERO_SLOT], providedImages: [providedImage] },
+          {},
+          { "assets/hero.jpg": photo },
+        )
+      ).status,
+      "SKIP",
+      `provided ${JSON.stringify(providedImage)} fills the slot`,
+    );
+
+  // Only an enabled source-site crawl can still supply it: reported, not failed.
+  const crawl = await run({
+    sourceSite: { url: "https://example.com", enabled: true },
     imageSlots: [HERO_SLOT],
   });
-  assert.equal(maybe.status, "WARN");
-  assert.match(
-    maybe.detail,
-    /needed only if the source site has no image for required slot\(s\) hero/,
+  assert.equal(crawl.status, "WARN");
+  assert.match(crawl.detail, /needed unless the source site supplies slot\(s\) hero/);
+  assert.equal(
+    (await run({ sourceSite: { url: "https://example.com" }, imageSlots: [HERO_SLOT] })).status,
+    "FAIL",
+    "a source site that is not enabled is never crawled",
   );
 });
 
@@ -484,7 +506,7 @@ test("headless Chromium that cannot launch fails preflight with the install comm
   assert.equal(report.ok, false);
 });
 
-test("memory is reported, not failed, unless L9_MEMORY_MODE=required", async () => {
+test("memory is reported, not failed, unless its mode resolves to required", async () => {
   const run = (env: PreflightOptions["env"], world: FakeWorld = {}) =>
     runWebsitePreflight(
       options({ env }),
@@ -514,12 +536,16 @@ test("memory is reported, not failed, unless L9_MEMORY_MODE=required", async () 
   );
   assert.equal(find(required, "memory.reachability").status, "FAIL");
   assert.equal(required.ok, false);
+  assert.equal(
+    find(await run({ L9_MEMORY_MODE: "required" }), "memory.reachability").status,
+    "FAIL",
+  );
 
-  const requiredNoToken = await run({ L9_MEMORY_MODE: "required" });
-  assert.equal(find(requiredNoToken, "memory.reachability").status, "FAIL");
+  // An unset mode follows the runtime default the pipeline itself resolves.
+  const unset = find(await run({ L9_MEMORY_MODE: undefined }), "memory.reachability");
+  assert.equal(unset.status, DEFAULT_L9_MEMORY_MODE === "required" ? "FAIL" : "WARN");
 
-  const up = await run({ L9_MEMORY_TOKEN: "t" });
-  assert.equal(find(up, "memory.reachability").status, "PASS");
+  assert.equal(find(await run({ L9_MEMORY_TOKEN: "t" }), "memory.reachability").status, "PASS");
   assert.equal(
     find(await run({ L9_MEMORY_MODE: "disabled" }), "memory.reachability").status,
     "SKIP",

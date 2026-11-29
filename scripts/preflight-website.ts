@@ -23,6 +23,7 @@ import {
   runWebsitePreflight,
 } from "../src/preflight/run.js";
 import type { PreflightDeps } from "../src/preflight/types.js";
+import { inspectImage } from "../src/services/images/ImageInspector.js";
 import {
   DEEPSEEK_DEFAULT_MODEL,
   DEEPSEEK_DEFAULT_VISION_MODEL,
@@ -75,6 +76,15 @@ const deps: PreflightDeps = {
       return undefined;
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
+    }
+  },
+  // The same inspector ImageAssetPlanningStage reads provided images with.
+  inspectImage: async (path) => {
+    try {
+      const { width, height, mimeType } = inspectImage(readFileSync(path));
+      return { width, height, mimeType };
+    } catch {
+      return undefined;
     }
   },
   localContractDigest: () => {

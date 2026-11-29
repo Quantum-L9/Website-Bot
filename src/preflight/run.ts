@@ -38,7 +38,7 @@ export async function runWebsitePreflight(
   });
   checks.push(specResult, checkProvidedImages(spec, deps));
   checks.push(await checkBrowser(deps), await checkMemory(options.env, deps));
-  checks.push(...checkDeepSeek(options), checkGemini(spec, options.env));
+  checks.push(...checkDeepSeek(options), await checkGemini(spec, options.env, deps));
   checks.push(...checkBudget(options, deps));
   checks.push(...(await checkSeoBot(spec, options, deps)));
   checks.push(...checkPublish(spec, options));
