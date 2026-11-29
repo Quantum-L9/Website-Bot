@@ -677,41 +677,64 @@ function componentText(component: string): string {
  * section data, keep the list rule.
  */
 function checkInternalLabels(page: PageModel, options: SiteQualityOptions, add: Add): void {
-  const internal = new Set(options.internalLabels.map(normalizeText));
   const sectioned = new Map<string, number>();
-  const take = (text: string) => sectioned.set(text, (sectioned.get(text) ?? 0) + 1);
-  const leak = (section: SectionModel, text: string, detail: string) =>
-    add("internal-label-visible", "fail", detail, {
-      evidence: text,
-      selector: sectionSelector({ section: section.component, sectionId: section.sectionId }),
-    });
   for (const section of page.sections ?? []) {
-    const name = componentText(section.component);
-    const shortCopy = page.paragraphs.filter((text, index) => {
-      const context = page.paragraphContext?.[index];
-      return (
-        wordCount(text) <= 4 &&
-        context?.section === section.component &&
-        (section.sectionId === undefined || context.sectionId === section.sectionId)
-      );
-    });
-    const labels = [...section.labels, ...shortCopy];
-    for (const text of [...section.headings, ...labels]) take(text);
-    if (!name) continue;
-    const reported = new Set<string>();
-    for (const text of labels)
-      if (normalizeText(text) === name && !reported.has(text)) {
-        reported.add(text);
-        leak(section, text, `section prints its component name "${section.component}" as a label`);
-      }
-    const authored = section.headings.some((heading) => normalizeText(heading) !== name);
-    if (authored) continue;
-    for (const text of section.headings)
-      if (normalizeText(text) === name && !reported.has(text)) {
-        reported.add(text);
-        leak(section, text, `section's only heading is its component name "${section.component}"`);
-      }
+    const texts = checkSectionLabels(page, section, add);
+    for (const text of texts) sectioned.set(text, (sectioned.get(text) ?? 0) + 1);
   }
+  checkUnsectionedLabels(page, options, sectioned, add);
+}
+
+/** Short body copy (<= 4 words) rendered inside the given section. */
+function sectionShortCopy(page: PageModel, section: SectionModel): string[] {
+  return page.paragraphs.filter((text, index) => {
+    const context = page.paragraphContext?.[index];
+    return (
+      wordCount(text) <= 4 &&
+      context?.section === section.component &&
+      (section.sectionId === undefined || context.sectionId === section.sectionId)
+    );
+  });
+}
+
+/**
+ * The section-scoped rule for one section; returns every heading and label
+ * text the section owns, so the list rule does not judge them again.
+ */
+function checkSectionLabels(page: PageModel, section: SectionModel, add: Add): string[] {
+  const labels = [...section.labels, ...sectionShortCopy(page, section)];
+  const owned = [...section.headings, ...labels];
+  const name = componentText(section.component);
+  if (!name) return owned;
+  const selector = sectionSelector({ section: section.component, sectionId: section.sectionId });
+  const authored = section.headings.some((heading) => normalizeText(heading) !== name);
+  const leaks = [
+    ...labels.map((text) => ({
+      text,
+      detail: `section prints its component name "${section.component}" as a label`,
+    })),
+    ...(authored ? [] : section.headings).map((text) => ({
+      text,
+      detail: `section's only heading is its component name "${section.component}"`,
+    })),
+  ];
+  const reported = new Set<string>();
+  for (const { text, detail } of leaks) {
+    if (normalizeText(text) !== name || reported.has(text)) continue;
+    reported.add(text);
+    add("internal-label-visible", "fail", detail, { evidence: text, selector });
+  }
+  return owned;
+}
+
+/** The label-list rule for headings, labels and short copy outside any known section. */
+function checkUnsectionedLabels(
+  page: PageModel,
+  options: SiteQualityOptions,
+  sectioned: Map<string, number>,
+  add: Add,
+): void {
+  const internal = new Set(options.internalLabels.map(normalizeText));
   const shortCopy = page.paragraphs.filter((paragraph) => wordCount(paragraph) <= 4);
   const labelled = [...page.headings.map((heading) => heading.text), ...page.labels, ...shortCopy];
   const reported = new Set<string>();
