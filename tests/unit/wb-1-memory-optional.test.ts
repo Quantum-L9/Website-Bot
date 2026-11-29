@@ -7,8 +7,9 @@
 // "fetch failed".
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { createServer, type Server } from "node:net";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test, { afterEach, beforeEach } from "node:test";
 import type { WebsiteFactoryHandoffV3 } from "@quantum-l9/bot-interop";
@@ -21,6 +22,10 @@ import {
   resetGovernedMemory,
 } from "../../src/services/memory.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
+
+// This file's pipeline runs (two of them concurrently) must not share the
+// repository build DB with other test processes running in parallel.
+process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "wb-1-memory-db-")), "build.db");
 
 const MEMORY_KEYS = [
   "L9_MEMORY_MODE",
