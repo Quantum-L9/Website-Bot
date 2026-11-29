@@ -7,16 +7,23 @@
 import { dirname } from "node:path";
 import { parse } from "yaml";
 import { marketResearchRequested } from "../intelligence/first-party-authority.js";
-import { SeoBotPreflightError } from "../intelligence/SeoBuildIntelligencePort.js";
+import {
+  SeoBotPreflightError,
+  type SeoBotPreflightResult,
+} from "../intelligence/SeoBuildIntelligencePort.js";
 import type { DomainSpec } from "../pipeline/BuildContext.js";
 import { parseBuildIntent } from "../pipeline/BuildIntent.js";
 import { validateDomainSpec } from "../pipeline/validateDomainSpec.js";
+import { type ProvidedCandidate, planImageAssets } from "../services/images/ImageAssetPlanner.js";
+import { resolveMemoryCredentials, resolveMemoryMode } from "../services/memory-credentials.js";
+import { JUDGE_ENFORCEMENT_ENV, resolveJudgeEnforcement } from "../validation/judge-enforcement.js";
 import type {
   PreflightCheckResult,
   PreflightDeps,
   PreflightEnv,
   PreflightOptions,
   SpendLedgerFile,
+  WebsiteMode,
 } from "./types.js";
 
 /** Placeholder values the launch-env contract treats as absent. */
@@ -45,6 +52,11 @@ const skip = (name: string, detail: string): PreflightCheckResult => ({
   status: "SKIP",
   detail,
 });
+const warn = (name: string, detail: string): PreflightCheckResult => ({
+  name,
+  status: "WARN",
+  detail,
+});
 const fail = (name: string, detail: string, remediation: string): PreflightCheckResult => ({
   name,
   status: "FAIL",
@@ -67,10 +79,14 @@ export function checkSecretSource(source: PreflightOptions["secretSource"]): Pre
   return pass(name, `source_mode=${source.sourceMode}`);
 }
 
-/** Loads and validates the spec exactly as run-pipeline does. */
+/**
+ * Loads and validates the spec as run-pipeline does, plus the requirements of
+ * the mode it will run in (site_url for every mode that assembles a site).
+ */
 export function checkSpec(
   specPath: string,
   deps: PreflightDeps,
+  context: { mode?: WebsiteMode; env?: PreflightEnv } = {},
 ): { result: PreflightCheckResult; spec?: DomainSpec } {
   const name = "spec.load";
   if (!deps.exists(specPath))
@@ -82,7 +98,10 @@ export function checkSpec(
       ),
     };
   try {
-    const spec = validateDomainSpec(parse(deps.readText(specPath)), specPath);
+    const spec = validateDomainSpec(parse(deps.readText(specPath)), specPath, {
+      mode: context.mode,
+      env: context.env,
+    });
     return {
       result: pass(
         name,
@@ -152,18 +171,184 @@ export function checkDeepSeek(options: PreflightOptions): PreflightCheckResult[]
   return results;
 }
 
-export function checkGemini(spec: DomainSpec | undefined, env: PreflightEnv): PreflightCheckResult {
+/**
+ * GEMINI_API_KEY is needed when the image planner would generate a slot.
+ * Preflight runs the planner itself (planImageAssets, as ImageAssetPlanningStage
+ * does) over the spec's slots and provided images, with no source-site
+ * candidates: any slot it resolves as "generated" makes ImageGenerationStage
+ * require a provider, optional slots included. When source-site ingestion is
+ * enabled the crawl may still supply those slots, so a missing key is
+ * reported, not failed. Under REDESIGN_IMPROVE the blueprint, not the spec,
+ * declares the image slots, so a missing key is reported.
+ */
+export async function checkGemini(
+  spec: DomainSpec | undefined,
+  env: PreflightEnv,
+  deps: PreflightDeps,
+): Promise<PreflightCheckResult> {
   const name = "secret.GEMINI_API_KEY";
   if (!spec) return skip(name, "spec did not load");
-  if (spec.assets?.generation?.enabled !== true)
-    return skip(name, "assets.generation.enabled is not true");
-  if (isMissing(env.GEMINI_API_KEY) && isMissing(env.GOOGLE_API_KEY))
+  if (spec.assets?.generation?.enabled === false)
+    return skip(name, "assets.generation.enabled is false");
+  const keyed = !isMissing(env.GEMINI_API_KEY) || !isMissing(env.GOOGLE_API_KEY);
+  const provided: ProvidedCandidate[] = [];
+  for (const image of spec.assets?.providedImages ?? []) {
+    const inspected = await deps.inspectImage(deps.resolvePath(image.path));
+    // A missing or unreadable provided image is reported by spec.provided_images.
+    if (inspected)
+      provided.push({
+        id: image.id,
+        intendedPlacement: image.intendedPlacement,
+        altText: image.altText,
+        ...inspected,
+      });
+  }
+  const plan = planImageAssets({
+    slots: spec.assets?.imageSlots ?? [],
+    provided,
+    sourceCandidates: [],
+    generationEnabled: true,
+    vertical: spec.vertical,
+  });
+  const generated = plan.assets
+    .filter((asset) => asset.resolution.source === "generated")
+    .map((asset) => asset.slotId);
+  const crawl = spec.assets?.sourceSite?.enabled === true;
+  if (generated.length > 0) {
+    if (keyed)
+      return pass(name, `present; slot(s) the planner would generate: ${generated.join(", ")}`);
+    if (crawl)
+      return warn(
+        name,
+        `not set; needed unless the source site supplies slot(s) ${generated.join(", ")}`,
+      );
     return fail(
       name,
-      "image generation enabled but no key set",
+      `slot(s) ${generated.join(", ")} have no provided image and would be generated, but no key is set`,
       SECRET_REMEDIATION("GEMINI_API_KEY"),
     );
-  return pass(name, "present");
+  }
+  if (keyed) return pass(name, "present");
+  if (parseBuildIntent(spec.build_intent) === "REDESIGN_IMPROVE")
+    return warn(
+      name,
+      "not set; the redesign blueprint decides the image slots, and a generated slot would stop the build at image generation",
+    );
+  return skip(name, "no image slot would be generated");
+}
+
+/**
+ * LLM judge enforcement (ADR-0021), read with the same resolver the judge
+ * stages use. An invalid or contradicting setting fails here instead of at the
+ * first judge; the deprecated waiver is reported. An end-to-end run that
+ * targets production (VERCEL_TARGET=production) needs
+ * WEBSITE_BOT_ALLOW_PRODUCTION=true and blocking enforcement, which
+ * VercelDeployStage otherwise refuses only after the build; the passing
+ * verdicts it also requires exist only once the judges have run.
+ */
+export function checkJudgeEnforcement(options: PreflightOptions): PreflightCheckResult {
+  const name = "judge.enforcement";
+  const { env, mode } = options;
+  let enforcement: ReturnType<typeof resolveJudgeEnforcement>;
+  try {
+    enforcement = resolveJudgeEnforcement(env as NodeJS.ProcessEnv);
+  } catch (error) {
+    return fail(
+      name,
+      error instanceof Error ? error.message : String(error),
+      `Set ${JUDGE_ENFORCEMENT_ENV} to advisory or blocking, and unset the deprecated WEBSITE_BOT_BLIND_JUDGE_WAIVER.`,
+    );
+  }
+  const production = mode === "end-to-end" && env.VERCEL_TARGET?.trim() === "production";
+  if (production) {
+    const missing: string[] = [];
+    if (env.WEBSITE_BOT_ALLOW_PRODUCTION?.trim() !== "true")
+      missing.push("WEBSITE_BOT_ALLOW_PRODUCTION=true");
+    if (enforcement.mode !== "blocking") missing.push(`${JUDGE_ENFORCEMENT_ENV}=blocking`);
+    if (missing.length > 0)
+      return fail(
+        name,
+        `VERCEL_TARGET=production needs ${missing.join(" and ")} (judge enforcement is ${enforcement.mode}, ${enforcement.source})`,
+        `Set ${missing.join(" and ")} for a production deployment, or deploy a preview (VERCEL_TARGET=preview).`,
+      );
+    return pass(
+      name,
+      "blocking enforcement for production; the deployment still needs passing blind-judge and visual-QA verdicts",
+    );
+  }
+  if (enforcement.deprecation) return warn(name, `${enforcement.mode}: ${enforcement.deprecation}`);
+  return pass(name, `${enforcement.mode} (${enforcement.source})`);
+}
+
+/** Every website mode renders and validates the built site in headless Chromium. */
+export async function checkBrowser(deps: PreflightDeps): Promise<PreflightCheckResult> {
+  const name = "browser.chromium";
+  const error = await deps.launchBrowser();
+  if (error)
+    return fail(
+      name,
+      `headless Chromium cannot launch: ${error}`,
+      "Install the browser the build renders with: npx --no-install playwright install --with-deps chromium (or make setup).",
+    );
+  return pass(name, "headless Chromium launches");
+}
+
+/**
+ * Memory is optional for a build (operator decision, campaign 8 Q2): an
+ * outage is reported and does not stop a paid build. It fails preflight only
+ * when the operator explicitly sets L9_MEMORY_MODE=required.
+ */
+export async function checkMemory(
+  env: PreflightEnv,
+  deps: PreflightDeps,
+): Promise<PreflightCheckResult> {
+  const name = "memory.reachability";
+  // The runtime's own resolution, so preflight agrees with what the pipeline
+  // will do when L9_MEMORY_MODE is unset (DEFAULT_L9_MEMORY_MODE).
+  let mode: ReturnType<typeof resolveMemoryMode>;
+  try {
+    mode = resolveMemoryMode({ L9_MEMORY_MODE: env.L9_MEMORY_MODE?.trim() } as NodeJS.ProcessEnv);
+  } catch (error) {
+    return fail(
+      name,
+      error instanceof Error ? error.message : String(error),
+      "Set L9_MEMORY_MODE to disabled, optional or required.",
+    );
+  }
+  if (mode === "disabled") return skip(name, "L9_MEMORY_MODE=disabled");
+  const required = mode === "required";
+  const report = (detail: string, remediation: string) =>
+    required
+      ? fail(name, detail, remediation)
+      : warn(name, `${detail}; memory is optional for a build`);
+  let credentials: { baseUrl: string; bearerToken: string } | null;
+  try {
+    // A copy: resolving applies the GRAPHITI_* machine aliases in place.
+    credentials = resolveMemoryCredentials({
+      ...env,
+      L9_MEMORY_MODE: required ? "required" : "optional",
+    } as NodeJS.ProcessEnv);
+  } catch (error) {
+    credentials = null;
+    if (required)
+      return fail(
+        name,
+        error instanceof Error ? error.message : String(error),
+        "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or set L9_MEMORY_MODE=optional (memory is optional for a build).",
+      );
+  }
+  if (!credentials)
+    return report(
+      "no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN)",
+      "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or set L9_MEMORY_MODE=optional (memory is optional for a build).",
+    );
+  const error = await deps.probeMemory(credentials);
+  if (error)
+    return report(
+      `memory service at ${credentials.baseUrl} unreachable: ${error}`,
+      `Start the memory service at ${credentials.baseUrl} (or set L9_MEMORY_URL), or set L9_MEMORY_MODE=optional (memory is optional for a build).`,
+    );
+  return pass(name, `memory service at ${credentials.baseUrl} reachable`);
 }
 
 /**
@@ -265,7 +450,7 @@ function seoBotRemediation(
     case "SEO_BOT_AUTH_FAILED":
       return `Seam key is stale: set ${seam.keyVar} to SEO-Bot's current build-intelligence machine key (rotate both sides together).`;
     case "SEO_BOT_CAPABILITY_MISMATCH":
-      return "Fix SEO-Bot's own readiness (DataForSEO credentials, LLM provider keys) — run its preflight and clear every non-PASS check.";
+      return "Fix SEO-Bot's own readiness (DataForSEO credentials, LLM provider keys) — run its preflight and clear every non-PASS check — or, when the detail names bot-interop, deploy the same bot-interop version and contract on both sides.";
   }
 }
 
@@ -279,17 +464,33 @@ export async function checkSeoBot(
   spec: DomainSpec | undefined,
   options: PreflightOptions,
   deps: PreflightDeps,
-): Promise<PreflightCheckResult> {
+): Promise<PreflightCheckResult[]> {
+  // The client's preflight also refuses a bot-interop version or contract
+  // digest that differs from this build's (SEO_BOT_CAPABILITY_MISMATCH), so the
+  // contract check lives in one place.
+  const readiness = await checkSeoBotReadiness(spec, options, deps);
+  return [readiness.result];
+}
+
+async function checkSeoBotReadiness(
+  spec: DomainSpec | undefined,
+  options: PreflightOptions,
+  deps: PreflightDeps,
+): Promise<{ result: PreflightCheckResult; preflight?: SeoBotPreflightResult }> {
   const name = "seo_bot.preflight";
   const seam = options.seoBot;
-  if (!spec) return skip(name, "spec did not load");
+  const only = (result: PreflightCheckResult) => ({ result });
+  if (!spec) return only(skip(name, "spec did not load"));
   if (parseBuildIntent(spec.build_intent) !== "REDESIGN_IMPROVE")
-    return skip(name, "build_intent is not REDESIGN_IMPROVE");
+    return only(skip(name, "build_intent is not REDESIGN_IMPROVE"));
   const url = seam.url?.trim();
   const key = seam.apiKey?.trim();
   if (isMissing(url))
-    return fail(name, `${seam.urlVar} not set`, seoBotRemediation("SEO_BOT_UNREACHABLE", seam));
-  if (isMissing(key)) return fail(name, `${seam.keyVar} not set`, SECRET_REMEDIATION(seam.keyVar));
+    return only(
+      fail(name, `${seam.urlVar} not set`, seoBotRemediation("SEO_BOT_UNREACHABLE", seam)),
+    );
+  if (isMissing(key))
+    return only(fail(name, `${seam.keyVar} not set`, SECRET_REMEDIATION(seam.keyVar)));
   try {
     // Same readiness contract as SeoBuildIntelligencePreflightStage: market
     // research (DataForSEO, competitive landscape) is required only when the
@@ -297,17 +498,24 @@ export async function checkSeoBot(
     const result = await deps
       .seoBotPort(url as string, key as string, options.timeoutMs)
       .preflight({ requireMarketResearch: marketResearchRequested(spec) });
-    return pass(
-      name,
-      `${url} status=${result.status} version=${result.version} router=${result.llm_router_version}`,
-    );
+    return {
+      result: pass(
+        name,
+        `${url} status=${result.status} version=${result.version} router=${result.llm_router_version}`,
+      ),
+      preflight: result,
+    };
   } catch (error) {
     if (error instanceof SeoBotPreflightError)
-      return fail(name, `${error.code}: ${error.message}`, seoBotRemediation(error.code, seam));
-    return fail(
-      name,
-      `unexpected: ${error instanceof Error ? error.message : String(error)}`,
-      seoBotRemediation("SEO_BOT_UNREACHABLE", seam),
+      return only(
+        fail(name, `${error.code}: ${error.message}`, seoBotRemediation(error.code, seam)),
+      );
+    return only(
+      fail(
+        name,
+        `unexpected: ${error instanceof Error ? error.message : String(error)}`,
+        seoBotRemediation("SEO_BOT_UNREACHABLE", seam),
+      ),
     );
   }
 }
