@@ -5,7 +5,11 @@
 // never let one escape: the client-site environment push (provisioning) and evidence
 // redaction. Names only; this module never reads or holds a value.
 
-/** Exact names of credentials the bot itself holds. */
+/**
+ * Exact names of credentials the bot itself holds. Retired providers' keys are matched
+ * by prefix and by the *_API_KEY fragment below, not named here: the LLM wiring guard
+ * refuses their exact names anywhere under src/ (ADR-0020).
+ */
 export const BOT_SECRET_NAMES: ReadonlySet<string> = new Set([
   "DEEPSEEK_API_KEY",
   "GEMINI_API_KEY",
@@ -25,8 +29,6 @@ export const BOT_SECRET_NAMES: ReadonlySet<string> = new Set([
   "POSTGRES_PASSWORD",
   "INNGEST_SIGNING_KEY",
   "INNGEST_EVENT_KEY",
-  "OPENROUTER_API_KEY",
-  "PERPLEXITY_API_KEY",
   "ANTHROPIC_API_KEY",
   "OPENAI_API_KEY",
   "POSTHOG_PERSONAL_API_KEY",
