@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.1.0
+// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.2.0
 //
 // Campaign 7 R6–R8: the redesign content authority chain.
 //
@@ -56,6 +56,16 @@ function pccPayloadDigest(payload: PageContentContractV1): string {
   return `sha256:${createHash("sha256").update(canonicalJson(payload)).digest("hex")}`;
 }
 
+function sameInputRefs(
+  left: PageContentContractArtifact,
+  right: PageContentContractArtifact,
+): boolean {
+  return (
+    left.input_refs.length === right.input_refs.length &&
+    left.input_refs.every((ref, index) => sameArtifactRef(ref, right.input_refs[index]))
+  );
+}
+
 function forbiddenLlm(operation: string, onCall: () => void): WebsiteFactoryLLM {
   const reject = (): never => {
     onCall();
@@ -88,7 +98,7 @@ function compileErrorCode(error: PageContentContractCompileError): BuildErrorCod
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.1.0";
+  version = "1.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -112,6 +122,13 @@ export class RedesignContentAuthorityStage implements Stage {
         "redesign content authority requires successful SEO-Bot preflight evidence",
       );
     }
+    // Resume reuses what SEO-Bot already sold this build. With the whole chain
+    // persisted nothing is requested; with the blueprint and contract
+    // persisted but no content package (the package request failed or the run
+    // died during it), the blueprint is reused and only the package is
+    // requested. A persisted artifact is reused only after the same lineage
+    // checks a fresh one passes.
+    let reusedSeoBlueprint: NonNullable<BuildContext["seoContentBlueprint"]> | undefined;
     if (ctx.resume && !ctx.dryRun) {
       const hydrated = hydrateRedesignIntelligence(ctx, [
         "seo-content-blueprint",
@@ -120,6 +137,11 @@ export class RedesignContentAuthorityStage implements Stage {
         "structured-content-package",
         "redesign-counters",
       ]);
+      const specRoutes = ctx.domainSpec.routes.map((route) => ({
+        route_id: route.slug,
+        path: route.slug,
+        purpose: route.purpose ?? route.title,
+      }));
       if (
         hydrated.includes("seo-content-blueprint") &&
         hydrated.includes("page-content-contract") &&
@@ -131,11 +153,7 @@ export class RedesignContentAuthorityStage implements Stage {
           ctx.seoContentBlueprint as NonNullable<BuildContext["seoContentBlueprint"]>,
           blueprint,
           authority,
-          ctx.domainSpec.routes.map((route) => ({
-            route_id: route.slug,
-            path: route.slug,
-            purpose: route.purpose ?? route.title,
-          })),
+          specRoutes,
         );
         this.validateStructuredContent(
           ctx,
@@ -147,6 +165,12 @@ export class RedesignContentAuthorityStage implements Stage {
           "content authority chain reused from persisted redesign artifacts",
         );
         return;
+      }
+      if (hydrated.includes("seo-content-blueprint")) {
+        reusedSeoBlueprint = ctx.seoContentBlueprint as NonNullable<
+          BuildContext["seoContentBlueprint"]
+        >;
+        this.assertSeoBlueprintLineage(ctx, reusedSeoBlueprint, blueprint, authority, specRoutes);
       }
     }
     ctx.redesignCounters ??= {
@@ -179,30 +203,51 @@ export class RedesignContentAuthorityStage implements Stage {
     });
     const businessFacts = verifiedBusinessFactsFromSpec(ctx.domainSpec);
 
-    const seoBlueprint = await port.createSEOContentBlueprint({
-      client_id: ctx.clientId,
-      build_id: ctx.buildId,
-      ...(authority.kind === "competitive_landscape"
-        ? { competitive_landscape: ctx.competitiveLandscape }
-        : { first_party_authority: authority.record }),
-      routes,
-      business_facts: businessFacts,
-    });
-    this.assertSeoBlueprintLineage(ctx, seoBlueprint, blueprint, authority, routes);
-    ctx.seoContentBlueprint = seoBlueprint;
-    persistRedesignArtifact(ctx, "seo-content-blueprint", seoBlueprint);
-    logger.info(
-      { artifactId: seoBlueprint.artifact_id, routes: seoBlueprint.payload.routes.length },
-      "SEOContentBlueprint accepted (lineage verified)",
-    );
+    let seoBlueprint: NonNullable<BuildContext["seoContentBlueprint"]>;
+    if (reusedSeoBlueprint) {
+      seoBlueprint = reusedSeoBlueprint;
+      logger.info(
+        { artifactId: seoBlueprint.artifact_id },
+        "SEOContentBlueprint reused from persisted artifacts (lineage verified); not re-requested",
+      );
+    } else {
+      seoBlueprint = await port.createSEOContentBlueprint({
+        client_id: ctx.clientId,
+        build_id: ctx.buildId,
+        ...(authority.kind === "competitive_landscape"
+          ? { competitive_landscape: ctx.competitiveLandscape }
+          : { first_party_authority: authority.record }),
+        routes,
+        business_facts: businessFacts,
+      });
+      this.assertSeoBlueprintLineage(ctx, seoBlueprint, blueprint, authority, routes);
+      ctx.seoContentBlueprint = seoBlueprint;
+      persistRedesignArtifact(ctx, "seo-content-blueprint", seoBlueprint);
+      logger.info(
+        { artifactId: seoBlueprint.artifact_id, routes: seoBlueprint.payload.routes.length },
+        "SEOContentBlueprint accepted (lineage verified)",
+      );
+    }
 
-    const contract = this.compileContractDeterministically(
+    let contract = this.compileContractDeterministically(
       ctx,
       blueprint,
       seoBlueprint,
       businessFacts,
       counters,
     );
+    // The contract is recompiled (zero LLM, deterministic) even when one was
+    // persisted. When the persisted one has the same payload and inputs it is
+    // kept, so its identity, and the package lineage bound to it, is stable
+    // across the resume; otherwise the fresh contract replaces it.
+    const persistedContract = reusedSeoBlueprint ? ctx.pageContentContract : undefined;
+    if (
+      persistedContract &&
+      pccPayloadDigest(persistedContract.payload) === pccPayloadDigest(contract.payload) &&
+      sameInputRefs(persistedContract, contract)
+    ) {
+      contract = persistedContract;
+    }
     ctx.pageContentContract = contract;
     persistRedesignArtifact(ctx, "page-content-contract", contract);
     persistRedesignArtifact(ctx, "pcc-determinism", ctx.pccDeterminism);
