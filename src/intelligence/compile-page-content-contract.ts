@@ -165,6 +165,54 @@ function sectionRenderer(componentClass: string): string | null {
   return null;
 }
 
+/**
+ * A requirement no section of its route can take. A required one aimed only at
+ * slots the route cannot present is reported as unplaceable; the rest of the
+ * route still compiles. A required one aimed at a slot the route was declared
+ * to present, yet no section carries it, means the declaration and the
+ * sections disagree: a compiler-input defect, not a content gap, so it throws.
+ * An optional one is a warning.
+ */
+function recordUnplacedRequirement(
+  routeId: string,
+  requirement: SEOContentRequirement,
+  routeAvailableSlots: ContentSlot[],
+  unplaceable: UnplaceableRequirement[],
+  warnings: string[],
+): void {
+  if (!requirement.required) {
+    warnings.push(
+      `Optional requirement ${requirement.requirement_id} was not placed on route ${routeId}.`,
+    );
+    return;
+  }
+  const aimedOnlyAtUnavailable =
+    requirement.target_slots.length > 0 &&
+    unavailableTargetSlots(requirement.target_slots, routeAvailableSlots).length ===
+      requirement.target_slots.length;
+  if (!aimedOnlyAtUnavailable) {
+    throw new PageContentContractCompileError(
+      "CONTENT_REQUIREMENT_UNPLACED",
+      `Required SEO content requirement ${requirement.requirement_id} has no compatible WebsiteBuildBlueprint content slot.`,
+      {
+        route_id: routeId,
+        requirement_id: requirement.requirement_id,
+        target_slots: requirement.target_slots,
+        available_slots: routeAvailableSlots,
+      },
+    );
+  }
+  unplaceable.push({
+    route_id: routeId,
+    requirement_id: requirement.requirement_id,
+    target_slots: [...requirement.target_slots],
+    available_slots: routeAvailableSlots,
+  });
+  warnings.push(
+    `Required requirement ${requirement.requirement_id} is unplaceable on route ${routeId}: it targets ${requirement.target_slots.join(", ")}, which the route cannot present.`,
+  );
+}
+
 export function compilePageContentContract(
   input: CompilePageContentContractInput,
 ): PageContentContractV1 {
@@ -227,42 +275,12 @@ export function compilePageContentContract(
     for (const requirement of seoRoute.requirements) {
       const destinations = sectionsForRequirement(websiteRoute.sections, requirement);
       if (destinations.length === 0) {
-        // Every target slot is one the route cannot present: the requirement
-        // asks for something this route has no section for. That is reported
-        // and the rest of the route compiles.
-        const aimedOnlyAtUnavailable =
-          requirement.target_slots.length > 0 &&
-          unavailableTargetSlots(requirement.target_slots, routeAvailableSlots).length ===
-            requirement.target_slots.length;
-        if (requirement.required && aimedOnlyAtUnavailable) {
-          unplaceable.push({
-            route_id: websiteRoute.route_id,
-            requirement_id: requirement.requirement_id,
-            target_slots: [...requirement.target_slots],
-            available_slots: routeAvailableSlots,
-          });
-          warnings.push(
-            `Required requirement ${requirement.requirement_id} is unplaceable on route ${websiteRoute.route_id}: it targets ${requirement.target_slots.join(", ")}, which the route cannot present.`,
-          );
-          continue;
-        }
-        // A target slot the route was declared to present, yet no section
-        // carries it: the declaration and the sections disagree. That is a
-        // compiler-input defect, not a content gap, and stays an error.
-        if (requirement.required) {
-          throw new PageContentContractCompileError(
-            "CONTENT_REQUIREMENT_UNPLACED",
-            `Required SEO content requirement ${requirement.requirement_id} has no compatible WebsiteBuildBlueprint content slot.`,
-            {
-              route_id: websiteRoute.route_id,
-              requirement_id: requirement.requirement_id,
-              target_slots: requirement.target_slots,
-              available_slots: routeAvailableSlots,
-            },
-          );
-        }
-        warnings.push(
-          `Optional requirement ${requirement.requirement_id} was not placed on route ${websiteRoute.route_id}.`,
+        recordUnplacedRequirement(
+          websiteRoute.route_id,
+          requirement,
+          routeAvailableSlots,
+          unplaceable,
+          warnings,
         );
         continue;
       }

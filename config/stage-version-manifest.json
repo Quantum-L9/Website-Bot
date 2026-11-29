@@ -241,6 +241,11 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:da9ee842beeb0137982d86df389e4a442ad8fb82d126e342ea7d49fcd314f014"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:08789416c98a3118cf7b5aff56e658387d03e3cc45147940f263f01b80804f17",
+          "output_unchanged": "WB-2b A3: unplaced-requirement handling extracted into a helper (Sonar S3776); same records, warnings and errors"
         }
       ]
     },
