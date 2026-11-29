@@ -73,6 +73,11 @@
           "version": "2.1.0",
           "fingerprint": "sha256:8745e56656368c1938fae5fd8b83ac44c9903f37610afe32a5f36351914327cd",
           "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3); a spec it accepts loads to the same DomainSpec"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:d01a69ad22dbe1c2c3d933714fd360cb6257fe7c591f4851d3081795d26b3c87",
+          "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3, incl. nav titles over 5 words); a spec it accepts loads to the same DomainSpec"
         }
       ]
     },
