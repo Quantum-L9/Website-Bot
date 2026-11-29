@@ -142,8 +142,11 @@ type Upsert = (projectId: string, request: ProvisioningRequest, token: string) =
 
 /** Run `body` with `vars` set in process.env, restoring the previous values after. */
 async function withEnv(vars: Record<string, string>, body: () => Promise<void>): Promise<void> {
-  const saved = Object.fromEntries(Object.keys(vars).map((name) => [name, process.env[name]]));
-  Object.assign(process.env, vars);
+  const names = Object.keys(vars);
+  // Fixture names only: refuse anything that is not an upper-case env name before writing.
+  for (const name of names) assert.match(name, /^[A-Z][A-Z0-9_]*$/);
+  const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  for (const name of names) process.env[name] = vars[name];
   try {
     await body();
   } finally {
