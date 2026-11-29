@@ -72,6 +72,7 @@ export type BuildErrorCode =
   | "SEO_BASELINE_FAILED"
   | "VISUAL_QA_FAILED"
   | "PRE_DEPLOY_JUDGE_BLOCKED"
+  | "PRODUCTION_DEPLOY_JUDGE_UNMET"
   | "SITE_QUALITY_CHECK_FAILED"
   | "HANDOFF_EMIT_FAILED"
   | "LLM_CALL_FAILED"
@@ -118,7 +119,14 @@ export const BUILD_ERROR_POLICIES: Partial<Record<BuildErrorCode, BuildErrorPoli
     retry: "after-input-fix",
     redactEvidence: false,
     remediation:
-      "Read the judge report named in the failure. FAIL: improve the candidate and rebuild. NOT_RUN or BLOCKED: provide DEEPSEEK_API_KEY and the spec's assets.sourceSite.url baseline, or record an explicit operator waiver with WEBSITE_BOT_BLIND_JUDGE_WAIVER=<reason>.",
+      "Read the judge report named in the failure. This refusal happens only under WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking (ADR-0021). FAIL: improve the candidate and rebuild. NOT_RUN or BLOCKED: provide DEEPSEEK_API_KEY and a reachable baseline, or run under WEBSITE_BOT_JUDGE_ENFORCEMENT=advisory, which records the verdict and continues (the deprecated WEBSITE_BOT_BLIND_JUDGE_WAIVER maps to advisory).",
+  },
+  PRODUCTION_DEPLOY_JUDGE_UNMET: {
+    owner: "vercel-deploy",
+    retry: "after-input-fix",
+    redactEvidence: false,
+    remediation:
+      "A production deployment requires WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking and passing blind-judge and visual QA verdicts for this build (ADR-0021). The failure names each missing condition; fix it and rebuild. Preview deployments are unaffected.",
   },
   SITE_QUALITY_CHECK_FAILED: {
     owner: "site-quality-check",
