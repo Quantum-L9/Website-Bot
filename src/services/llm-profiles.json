@@ -1,0 +1,37 @@
+{
+  "schema": "website-bot.llm-profiles/v1",
+  "provider": "deepseek",
+  "pricing_note": "USD per 1M tokens at DeepSeek peak rates, verified 2026-11-06 against https://api-docs.deepseek.com/quick_start/pricing. Off-peak bills half of peak; peak rates keep recorded cost and budget reservations an upper bound. A model with no entry here is refused.",
+  "pricing": {
+    "deepseek-flash": {
+      "cache_hit_per_mtok": 0.006,
+      "cache_miss_per_mtok": 0.3,
+      "output_per_mtok": 1.2,
+      "vision": true
+    },
+    "deepseek-v4-pro": {
+      "cache_hit_per_mtok": 0.044,
+      "cache_miss_per_mtok": 1.32,
+      "output_per_mtok": 3.96,
+      "vision": false
+    }
+  },
+  "defaults": {
+    "model": "deepseek-v4-pro",
+    "vision_model": "deepseek-flash",
+    "parameters": {
+      "reasoning_effort": "low"
+    }
+  },
+  "profiles": {
+    "classification": {},
+    "extraction": {},
+    "scoring": {},
+    "content_generation": {},
+    "strategic_reasoning": {},
+    "code_generation": {},
+    "visual_qa": {},
+    "screenshot_analysis": {},
+    "layout_validation": {}
+  }
+}
