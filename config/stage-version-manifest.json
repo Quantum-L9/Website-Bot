@@ -73,6 +73,11 @@
           "version": "2.1.0",
           "fingerprint": "sha256:8745e56656368c1938fae5fd8b83ac44c9903f37610afe32a5f36351914327cd",
           "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3); a spec it accepts loads to the same DomainSpec"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:d01a69ad22dbe1c2c3d933714fd360cb6257fe7c591f4851d3081795d26b3c87",
+          "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3, incl. nav titles over 5 words); a spec it accepts loads to the same DomainSpec"
         }
       ]
     },
@@ -291,6 +296,10 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:ac93e61b973d61832068967d4aa8ef5974c9c0bf588c669effd08189c44ffe03"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:de968b2ed3f3b9b61accda919435916f01d6baa8f0365cbeca23f018a3cba3f3"
         }
       ]
     },
