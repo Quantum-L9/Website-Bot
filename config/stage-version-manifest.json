@@ -32,6 +32,11 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:7e38e827d049e1f4bccb5be74e0bb6f072bd396fa470cbed8224ffc145b2bd27"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:3fa9203ef9a7b34a0f57cb5bacbe0b90d2449563d242389d94c5a8d12cb7e3f0",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },
@@ -174,6 +179,11 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:87687539e5eee60afb84670bf6f30f8b4448a70e146a79db9a87c077f93fa1f0"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:856688871145ecd1e4629f14846829d5ec7f19e0f8c449a9faf126814c77ca19",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },
@@ -263,6 +273,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:8da2e46b36cda1978c7b43a300eac71b921a4cf4bd0dfc6ea169b626de249379"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:c1e07ace1edf64077a678dfc52bced9f316022f1600cdbb2b882de1b5b070f93",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },

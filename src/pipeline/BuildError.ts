@@ -1,4 +1,4 @@
-// L9_META: layer=pipeline, role=error_taxonomy, status=active, version=4.0.0
+// L9_META: layer=pipeline, role=error_taxonomy, status=active, version=4.1.0
 export type BuildErrorCode =
   | "MISSING_INPUT"
   | "VALIDATION_FAILED"
@@ -58,6 +58,11 @@ export type BuildErrorCode =
   | "SEO_BOT_UNREACHABLE"
   | "SEO_BOT_AUTH_FAILED"
   | "SEO_BOT_CAPABILITY_MISMATCH"
+  | "SEO_BOT_CONTENT_REJECTED"
+  | "SEO_BOT_BUDGET_EXHAUSTED"
+  | "SEO_BOT_PROVIDER_FAILED"
+  | "SEO_BOT_REQUEST_REJECTED"
+  | "SEO_BOT_TIMEOUT"
   | "DESIGN_REFERENCE_UNACQUIRED"
   | "REDESIGN_ARTIFACT_INVALID"
   | "RENDERED_SITE_VALIDATION_FAILED"
@@ -194,6 +199,41 @@ export const BUILD_ERROR_POLICIES: Partial<Record<BuildErrorCode, BuildErrorPoli
     redactEvidence: false,
     remediation:
       "The spec, mode or intent differs from the one the build's completed stages were bound to; restore the original input or start a new build identity.",
+  },
+  SEO_BOT_CONTENT_REJECTED: {
+    owner: "seo-bot",
+    retry: "after-input-fix",
+    redactEvidence: false,
+    remediation:
+      "SEO-Bot refused the request on content grounds (422). The failure names SEO-Bot's code, the failed requirements and unsupported claims, its run id and the provider-attempts path; fix the spec facts or contract they name, then resume.",
+  },
+  SEO_BOT_BUDGET_EXHAUSTED: {
+    owner: "seo-bot",
+    retry: "after-input-fix",
+    redactEvidence: false,
+    remediation:
+      "SEO-Bot's own spend budget is exhausted (402). Raise SEO-Bot's budget deliberately, then resume; retrying unchanged cannot succeed.",
+  },
+  SEO_BOT_PROVIDER_FAILED: {
+    owner: "seo-bot",
+    retry: "bounded",
+    redactEvidence: false,
+    remediation:
+      "SEO-Bot's upstream provider failed (502/503/504/429). Retryable: resume the build; the failure names the operation, batch, attempt and SEO-Bot run id.",
+  },
+  SEO_BOT_REQUEST_REJECTED: {
+    owner: "seo-bot",
+    retry: "after-input-fix",
+    redactEvidence: false,
+    remediation:
+      "SEO-Bot rejected the request (4xx other than content or budget, or a 500 it did not classify). Read SEO-Bot's code and message in the failure and its provider attempts.",
+  },
+  SEO_BOT_TIMEOUT: {
+    owner: "seo-bot",
+    retry: "bounded",
+    redactEvidence: false,
+    remediation:
+      "The SEO-Bot request named in the failure did not answer within its timeout. Check the SEO-Bot run for the build, then resume.",
   },
   HANDOFF_ACK_MISMATCH: {
     owner: "handoff-emitter",
