@@ -125,7 +125,7 @@ function cleanup(ws: Workspace): void {
 function pipelineEnv(ws: Workspace, seoBotUrl: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const name of PASSTHROUGH) if (process.env[name]) env[name] = process.env[name];
-  Object.assign(env, {
+  const replayEnv: Readonly<Record<string, string>> = {
     REPLAY_FIXTURES_DIR: ws.fixtures,
     REPLAY_LOG: ws.log,
     SEO_BOT_URL: seoBotUrl,
@@ -139,7 +139,8 @@ function pipelineEnv(ws: Workspace, seoBotUrl: string): NodeJS.ProcessEnv {
     INFISICAL_CLIENT_SECRET: "",
     INFISICAL_PROJECT_ID: "",
     NODE_ENV: "test",
-  });
+  };
+  for (const [name, value] of Object.entries(replayEnv)) env[name] = value;
   return env;
 }
 
@@ -159,8 +160,8 @@ const resumeArgs = (ws: Workspace): string[] => [
 ];
 
 /**
- * Run the CLI. With `killAfterStage`, the process is SIGKILLed the moment it
- * logs that stage's "Stage OK" — a crash with no chance to clean up.
+ * Run the CLI. With `killAfterStage`, its whole process tree is SIGKILLed the
+ * moment it logs that stage's "Stage OK": a crash with no chance to clean up.
  */
 function runPipeline(
   env: NodeJS.ProcessEnv,
@@ -171,11 +172,20 @@ function runPipeline(
     const child = spawn(
       process.execPath,
       ["--import", "tsx", "--import", PRELOAD, "scripts/run-pipeline.ts", ...args],
-      { cwd: REPO, env, stdio: ["ignore", "pipe", "pipe"] },
+      // Own process group, so a kill also takes the children the pipeline
+      // started (the generated site's npm install and build), as a crash would.
+      { cwd: REPO, env, stdio: ["ignore", "pipe", "pipe"], detached: true },
     );
+    const killTree = () => {
+      try {
+        if (child.pid) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        // The group has already exited.
+      }
+    };
     let output = "";
     let killed = false;
-    const timer = setTimeout(() => child.kill("SIGKILL"), RUN_TIMEOUT_MS);
+    const timer = setTimeout(killTree, RUN_TIMEOUT_MS);
     const onData = (chunk: Buffer) => {
       output += chunk.toString("utf-8").replace(ANSI, "");
       if (
@@ -186,7 +196,7 @@ function runPipeline(
         )
       ) {
         killed = true;
-        child.kill("SIGKILL");
+        killTree();
       }
     };
     child.stdout.on("data", onData);
@@ -194,6 +204,8 @@ function runPipeline(
     child.on("error", reject);
     child.on("close", (code) => {
       clearTimeout(timer);
+      // Nothing the run started may outlive it into the next run.
+      killTree();
       resolvePromise({ code, killed, output });
     });
   });

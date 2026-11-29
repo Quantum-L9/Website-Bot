@@ -154,7 +154,7 @@ async function main(): Promise<void> {
   // SEO-Bot validates its whole configuration at import. Every value below is
   // an inert placeholder for a service the build-intelligence routes do not
   // reach in this recording (no database, cache, DataForSEO or router call).
-  Object.assign(process.env, {
+  const placeholders: Readonly<Record<string, string>> = {
     DATABASE_URL: "postgres://replay@127.0.0.1:9/replay",
     REDIS_URL: "redis://127.0.0.1:9",
     POSTHOG_API_URL: "http://127.0.0.1:9",
@@ -169,7 +169,8 @@ async function main(): Promise<void> {
     SEO_BOT_API_KEY: API_KEY,
     L9_MEMORY_MODE: "disabled",
     NODE_ENV: "test",
-  });
+  };
+  for (const [name, value] of Object.entries(placeholders)) process.env[name] = value;
   // SEO-Bot keeps its spend ledger and run evidence under <cwd>/.l9.
   const seoBotState = mkdtempSync(join(tmpdir(), "qap-record-seo-bot-"));
   process.chdir(seoBotState);
