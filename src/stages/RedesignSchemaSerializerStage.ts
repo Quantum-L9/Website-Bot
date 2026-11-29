@@ -6,11 +6,12 @@
 // Zero LLM calls — the legacy LLM-backed SchemaGeneratorStage is NOT in the
 // redesign execution plan.
 
+import { rendersRouteFaqs } from "../../astro_template/src/components/SectionRegistry.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import { normalizeSiteUrl } from "../validation/validate-generated-site.js";
+import { normalizeComponentName, normalizeSiteUrl } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:redesign-schema-serializer");
 
@@ -124,10 +125,22 @@ export class RedesignSchemaSerializerStage implements Stage {
   ): void {
     // FAQPage from the StructuredContentPackage — SEO-Bot content authority,
     // deterministic serialization here. Stable route order, stable dedupe.
+    // Only FAQs the site renders are described (Campaign 8 WB-2a): site
+    // assembly attaches a route's faqs to its FAQ-component section alone, so
+    // a route without one shows no answers and contributes none here.
+    const visible = faqRenderingRoutes(ctx);
     const faqs: Array<{ question: string; answer: string }> = [];
     const seenQuestions = new Set<string>();
     for (const route of contentPackage.payload.routes) {
       if (route.schema_content_inputs.faq === false) continue;
+      if (!visible.has(route.route_id)) {
+        if (route.faqs.length > 0)
+          logger.warn(
+            { route_id: route.route_id, faqs: route.faqs.length },
+            "route FAQs are not rendered (no FAQ section); omitted from FAQPage",
+          );
+        continue;
+      }
       for (const faq of route.faqs) {
         const key = faq.question.trim().toLowerCase();
         if (!key || seenQuestions.has(key)) continue;
@@ -146,4 +159,22 @@ export class RedesignSchemaSerializerStage implements Stage {
       })),
     });
   }
+}
+
+/** Route ids whose blueprint plans a section rendered by the FAQ component. */
+export function faqRenderingRoutes(ctx: BuildContext): Set<string> {
+  const routes = ctx.websiteBlueprint?.payload.routes ?? [];
+  return new Set(
+    routes
+      .filter((route) =>
+        route.sections.some((section) => {
+          try {
+            return rendersRouteFaqs(normalizeComponentName(section.component_class));
+          } catch {
+            return false;
+          }
+        }),
+      )
+      .map((route) => route.route_id),
+  );
 }

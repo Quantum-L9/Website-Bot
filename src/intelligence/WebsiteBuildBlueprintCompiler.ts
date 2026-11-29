@@ -132,7 +132,78 @@ export function slotsForSpecComponent(component: string): ContentSlot[] {
   if (name.includes("process")) return ["process"];
   if (name.includes("gallery") || name.includes("project") || name.includes("proof"))
     return ["project_proof"];
-  return [];
+  return slotsForComponentTokens(name);
+}
+
+/**
+ * Whole-token correspondence for spec components the substring rules above do
+ * not name (Campaign 8 WB-2a, RC3). Without it a component such as
+ * `crm_transformation` or `close_deals` carried no slot, so every canonical
+ * slot it presents was appended to the route's first section, usually the
+ * hero. Tokens are whole words of the component name, so `discovery` never
+ * matches inside an unrelated word. Order follows CONTENT_SLOTS via uniqueSlots.
+ */
+const COMPONENT_SLOT_TOKENS: ReadonlyArray<readonly [ContentSlot, readonly string[]]> = [
+  [
+    "service_overview",
+    [
+      "offering",
+      "offerings",
+      "solution",
+      "solutions",
+      "capability",
+      "capabilities",
+      "feature",
+      "features",
+      "transformation",
+      "revops",
+      "activation",
+      "enrichment",
+      "graph",
+      "discovery",
+      "action",
+      "actions",
+      "progression",
+      "visualization",
+      "experience",
+    ],
+  ],
+  [
+    "differentiation",
+    [
+      "problem",
+      "problems",
+      "challenge",
+      "challenges",
+      "why",
+      "difference",
+      "differentiator",
+      "differentiators",
+      "advantage",
+      "advantages",
+      "outcome",
+      "outcomes",
+      "result",
+      "results",
+      "benefit",
+      "benefits",
+      "value",
+      "close",
+    ],
+  ],
+  ["trust", ["evidence", "credentials", "testimonial", "testimonials", "reviews"]],
+  ["process", ["steps", "workflow", "timeline", "how"]],
+  ["objection_handling", ["objection", "objections", "concerns", "risks"]],
+  ["conversion", ["inquiry", "enquiry", "booking", "consultation", "conversation"]],
+];
+
+function slotsForComponentTokens(name: string): ContentSlot[] {
+  const tokens = new Set(name.split(/[^a-z0-9]+/).filter(Boolean));
+  const slots: ContentSlot[] = [];
+  for (const [slot, words] of COMPONENT_SLOT_TOKENS) {
+    if (words.some((word) => tokens.has(word))) slots.push(slot);
+  }
+  return uniqueSlots(slots);
 }
 
 function sectionMatchesComponent(section: WebsiteBlueprintSection, component: string): boolean {

@@ -332,9 +332,12 @@ void test("deterministic schema serialization: repeat runs produce identical JSO
     Object.fromEntries(first.generatedSchemas),
     Object.fromEntries(second.generatedSchemas),
   );
-  const faq = first.generatedSchemas.get("FAQPage") as { mainEntity: unknown[] };
-  assert.ok(faq);
-  assert.equal(faq.mainEntity.length, 1);
+  // The fixture route plans no FAQ-component section, so its FAQs are never
+  // rendered and FAQPage must not describe them (Campaign 8 WB-2a). FAQPage
+  // emission for a route with an FAQ section is covered in
+  // tests/unit/wb2a-slot-assignment.test.ts.
+  assert.equal(first.generatedSchemas.get("FAQPage"), undefined);
+  assert.ok(first.generatedSchemas.size > 0);
 });
 
 void test("absent phone serializes schemas without empty telephone values (quantumaipartners_com live run)", async () => {
