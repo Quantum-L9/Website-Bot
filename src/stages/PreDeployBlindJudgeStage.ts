@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=pre_deploy_blind_judge, status=active, version=1.0.0
+// L9_META: layer=stage, role=pre_deploy_blind_judge, status=active, version=2.0.0
 //
 // Pre-deploy blind judge. In modes that publish or deploy (publish-proof,
 // end-to-end) the built candidate is judged blind against the client's
@@ -7,13 +7,15 @@
 // (src/validation/blind-judge.ts). The outcome is recorded as the
 // blind_judge_vs_baseline readiness level, with the judge report as evidence.
 //
-//   PASS               publication proceeds.
-//   FAIL               publication is refused. Never waivable.
-//   NOT_RUN / BLOCKED  publication is refused unless the operator records an
-//                      explicit waiver (WEBSITE_BOT_BLIND_JUDGE_WAIVER=<reason>).
-//                      A waiver lets publication proceed; the level stays
-//                      NOT_RUN / BLOCKED with the waiver in its reason. It is
-//                      never recorded as PASS (L9-UNKNOWN-001, L9-ASSURANCE-001).
+// What the verdict does is set by the judge enforcement setting (ADR-0021,
+// src/validation/judge-enforcement.ts):
+//
+//   advisory (default)  every verdict is recorded and the run continues.
+//   blocking            PASS proceeds; FAIL, NOT_RUN and BLOCKED refuse
+//                       publication (PRE_DEPLOY_JUDGE_BLOCKED).
+//
+// A NOT_RUN or BLOCKED level is never recorded as PASS, in either mode
+// (L9-UNKNOWN-001, L9-ASSURANCE-001). The verdict is never re-asked.
 //
 // The judge's paid calls go through the build's budgeted LLM adapter (ctx.llm),
 // so the build cap admits them like any other call.
@@ -32,12 +34,21 @@ import {
   runJudge,
   type ViewportName,
 } from "../validation/blind-judge.js";
+import {
+  DEPRECATED_BLIND_JUDGE_WAIVER_ENV,
+  describeEnforcement,
+  type JudgeEnforcement,
+  judgeEnforcement,
+} from "../validation/judge-enforcement.js";
 import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:pre-deploy-blind-judge");
 
-/** Operator waiver for a judge that could not run or could not conclude. */
-export const BLIND_JUDGE_WAIVER_ENV = "WEBSITE_BOT_BLIND_JUDGE_WAIVER";
+/**
+ * @deprecated The waiver now maps to advisory enforcement (ADR-0021); set
+ * WEBSITE_BOT_JUDGE_ENFORCEMENT instead.
+ */
+export const BLIND_JUDGE_WAIVER_ENV = DEPRECATED_BLIND_JUDGE_WAIVER_ENV;
 /** Routes judged per build: the home page first, then the spec's order. */
 export const MAX_JUDGED_ROUTES = 3;
 const VIEWPORTS: ViewportName[] = ["desktop_1440", "iphone_14"];
@@ -67,36 +78,52 @@ export class PreDeployBlindJudgeStage implements Stage {
       logger.info("[dry-run] Would judge the built candidate blind against the client's site");
       return;
     }
-    const waiver = this.env[BLIND_JUDGE_WAIVER_ENV]?.trim() || undefined;
+    const enforcement = judgeEnforcement(this.env);
     const observation = await this.observe(ctx);
-    this.record(ctx, observation, waiver);
+    this.record(ctx, observation, enforcement);
     if (observation.state === "PASS") return;
-    if (observation.state === "FAIL")
-      throw new BuildError(
-        "PRE_DEPLOY_JUDGE_BLOCKED",
-        `Blind judge preferred the client's current site; publication refused (report: ${observation.evidence_ref})`,
-      );
-    if (waiver) {
+    if (enforcement.mode === "advisory") {
       logger.warn(
-        { state: observation.state, reason: observation.reason, waiver },
-        "Blind judge did not pass; publication proceeds under the operator's explicit waiver",
+        {
+          state: observation.state,
+          reason: observation.reason,
+          report: observation.evidence_ref,
+          enforcement: enforcement.mode,
+          source: enforcement.source,
+          ...(enforcement.deprecation ? { deprecation: enforcement.deprecation } : {}),
+        },
+        "Blind judge did not pass; advisory enforcement records the verdict and the run continues",
       );
       return;
     }
+    if (observation.state === "FAIL")
+      throw new BuildError(
+        "PRE_DEPLOY_JUDGE_BLOCKED",
+        `Blind judge preferred the client's current site; publication refused under blocking judge enforcement (report: ${observation.evidence_ref})`,
+      );
     throw new BuildError(
       "PRE_DEPLOY_JUDGE_BLOCKED",
-      `Blind judge is ${observation.state} (${observation.reason}); publication refused without ${BLIND_JUDGE_WAIVER_ENV}=<reason>`,
+      `Blind judge is ${observation.state} (${observation.reason}); publication refused under blocking judge enforcement`,
     );
   }
 
-  private record(ctx: BuildContext, observation: ReadinessObservation, waiver?: string): void {
-    const waived =
-      waiver && (observation.state === "NOT_RUN" || observation.state === "BLOCKED")
-        ? { reason: `${observation.reason}; publication waived by operator: ${waiver}` }
-        : {};
+  private record(
+    ctx: BuildContext,
+    observation: ReadinessObservation,
+    enforcement: JudgeEnforcement,
+  ): void {
+    // The level keeps the judge's own state; the enforcement that applied to
+    // it is part of the reason, never a change of state.
+    const annotated =
+      observation.state === "PASS"
+        ? observation
+        : {
+            ...observation,
+            reason: `${observation.reason ?? observation.state}; ${describeEnforcement(enforcement)}`,
+          };
     ctx.readiness = {
       ...ctx.readiness,
-      blind_judge_vs_baseline: { ...observation, ...waived },
+      blind_judge_vs_baseline: annotated,
     };
   }
 

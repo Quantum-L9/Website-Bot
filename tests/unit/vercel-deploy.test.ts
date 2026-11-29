@@ -4,7 +4,11 @@ import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import test from "node:test";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
-import { VercelDeployStage } from "../../src/stages/VercelDeployStage.js";
+import { BuildError } from "../../src/pipeline/BuildError.js";
+import {
+  productionJudgePreconditions,
+  VercelDeployStage,
+} from "../../src/stages/VercelDeployStage.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -168,6 +172,9 @@ void test("sends the full deployment identity and auth for a preview deployment"
 
 void test("requests the production target only under explicit production authorization", async () => {
   const ctx = await prepareContext();
+  // ADR-0021: production also needs blocking enforcement and passing judges.
+  ctx.readiness = { blind_judge_vs_baseline: { state: "PASS", evidence_ref: "report.json" } };
+  ctx.qualityEvidence.visualQa = "passed";
   try {
     let deployInit: RequestInit | undefined;
     const fakeFetch = async (
@@ -197,6 +204,8 @@ void test("requests the production target only under explicit production authori
         VERCEL_TOKEN: "test-token",
         VERCEL_TARGET: "production",
         WEBSITE_BOT_ALLOW_PRODUCTION: "true",
+        WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+        WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined,
         VERCEL_TEAM_ID: undefined,
       },
       async () => {
@@ -249,4 +258,100 @@ void test("fails closed and writes no deployment evidence when Vercel reports an
   } finally {
     cleanupContext(ctx);
   }
+});
+
+void test("ADR-0021: production is refused without blocking enforcement and passing judges, before any Vercel call", async () => {
+  const cases: Array<{
+    name: string;
+    enforcement: string | undefined;
+    judge?: "PASS" | "FAIL" | "BLOCKED";
+    visualQa: "passed" | "failed" | "pending";
+    expect: RegExp[];
+  }> = [
+    {
+      name: "advisory, judges passed",
+      enforcement: "advisory",
+      judge: "PASS",
+      visualQa: "passed",
+      expect: [/judge enforcement must be blocking/],
+    },
+    {
+      name: "default enforcement, judges passed",
+      enforcement: undefined,
+      judge: "PASS",
+      visualQa: "passed",
+      expect: [/judge enforcement must be blocking.*is advisory/],
+    },
+    {
+      name: "blocking, blind judge failed",
+      enforcement: "blocking",
+      judge: "FAIL",
+      visualQa: "passed",
+      expect: [/blind judge has no passing verdict.*FAIL/],
+    },
+    {
+      name: "blocking, blind judge never ran, visual QA pending",
+      enforcement: "blocking",
+      visualQa: "pending",
+      expect: [
+        /blind judge has no passing verdict.*not run/,
+        /visual QA has no passing verdict.*pending/,
+      ],
+    },
+  ];
+  for (const scenario of cases) {
+    const ctx = await prepareContext();
+    if (scenario.judge)
+      ctx.readiness = {
+        blind_judge_vs_baseline: {
+          state: scenario.judge,
+          evidence_ref: "report.json",
+          reason: "x",
+        },
+      };
+    ctx.qualityEvidence.visualQa = scenario.visualQa;
+    let calls = 0;
+    try {
+      await withEnv(
+        {
+          VERCEL_TOKEN: "test-token",
+          VERCEL_TARGET: "production",
+          WEBSITE_BOT_ALLOW_PRODUCTION: "true",
+          WEBSITE_BOT_JUDGE_ENFORCEMENT: scenario.enforcement,
+          WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined,
+        },
+        async () => {
+          await assert.rejects(
+            new VercelDeployStage(async () => {
+              calls += 1;
+              throw new Error("no Vercel call may happen");
+            }).run(ctx),
+            (error: unknown) => {
+              assert.ok(error instanceof BuildError, scenario.name);
+              assert.equal(error.code, "PRE_DEPLOY_JUDGE_BLOCKED", scenario.name);
+              for (const pattern of scenario.expect) assert.match(error.message, pattern);
+              return true;
+            },
+          );
+        },
+      );
+      assert.equal(calls, 0, scenario.name);
+      assert.equal(await ctx.evidenceStore.readDeployment(), undefined, scenario.name);
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+void test("ADR-0021: production preconditions are empty when every judge condition holds", () => {
+  assert.deepEqual(
+    productionJudgePreconditions(
+      {
+        readiness: { blind_judge_vs_baseline: { state: "PASS", evidence_ref: "r" } },
+        qualityEvidence: { seoBaseline: "pending", visualQa: "passed" },
+      },
+      { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" },
+    ),
+    [],
+  );
 });
