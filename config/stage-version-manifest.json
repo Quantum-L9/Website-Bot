@@ -42,6 +42,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:24395e2a1722e4bcae7ba28e53ce4ce5cbae1306f4ced8c20d1cce061f026b98",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:509ef64fcd2d585ef9b1017b24a4b8ff020ee8043fddfe71f63f82035c6da2e2",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -74,6 +79,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:0f879ab231711199895ded5b76807f816a1f5663940bb11725c237c7464dab35"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
@@ -181,6 +191,11 @@
         {
           "version": "2.0.0",
           "fingerprint": "sha256:173b18386fbab24c45cdca1bb64cb97f46790c0c53fe2372363c1051927ad89f"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:656d1a392939fbb8d44891499f0e799eb204b8818d231014bb901fdab0ce116e",
+          "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
     },
