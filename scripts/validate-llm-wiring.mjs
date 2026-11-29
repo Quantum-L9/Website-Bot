@@ -1,13 +1,23 @@
-// L9_META: layer=validation, role=llm_wiring_guard, status=active, version=2.0.0
+// L9_META: layer=validation, role=llm_wiring_guard, status=active, version=2.1.0
 //
 // Regression guard for the Website-Bot LLM provider boundary (ADR-0020):
 //   - every text/reasoning/vision call crosses src/services/llm.ts to DeepSeek, directly;
 //   - no LLM-Router, OpenRouter or Perplexity dispatch remains under src/;
 //   - image generation stays isolated in the Gemini adapter;
-//   - the adapter is never a local stub that ships canned copy.
+//   - the adapter is never a local stub that ships canned copy;
+//   - models are configuration: no source file outside the profile config names a
+//     DeepSeek model id, and changing a profile's model in config changes the model sent.
 // Static checks prove the source shape; the behavioral probe proves where a real call goes
 // (a capturing transport — no network, no spend).
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -23,6 +33,8 @@ if (!repoRoot) {
 
 const ADAPTER_REL = "src/services/llm.ts";
 const IMAGE_ADAPTER_REL = "src/services/images/GeminiImageGenerator.ts";
+const PROFILES_REL = "src/services/llm-profiles.json";
+const GUARD_REL = "scripts/validate-llm-wiring.mjs";
 const DEEPSEEK_HOST = "api.deepseek.com";
 const RETIRED = [
   { pattern: /@quantum-l9\/llm-router/, label: "@quantum-l9/llm-router import" },
@@ -69,6 +81,29 @@ for (const file of sourceFiles(resolve(repoRoot, "src"))) {
   }
 }
 
+// 1b. Static: model ids are configuration. No source file under src/ or scripts/ names a
+//     DeepSeek model id as a literal; the ids live only in the profile config.
+const profiles = JSON.parse(readFileSync(resolve(repoRoot, PROFILES_REL), "utf8"));
+const configuredModels = new Set([
+  ...Object.keys(profiles.pricing ?? {}),
+  profiles.defaults?.model,
+  profiles.defaults?.vision_model,
+]);
+configuredModels.delete(undefined);
+const MODEL_LITERAL = /["'`](deepseek-[A-Za-z0-9._-]+)["'`]/g;
+for (const dir of ["src", "scripts"]) {
+  for (const file of sourceFiles(resolve(repoRoot, dir))) {
+    const rel = relative(repoRoot, file).replaceAll("\\", "/");
+    if (rel === GUARD_REL) continue;
+    const text = readFileSync(file, "utf8");
+    const named = new Set([...text.matchAll(MODEL_LITERAL)].map((m) => m[1]));
+    for (const id of configuredModels)
+      if (text.includes(`"${id}"`) || text.includes(`'${id}'`)) named.add(id);
+    for (const id of named)
+      violations.push(`${rel}: names model id ${id}; models are configuration (${PROFILES_REL})`);
+  }
+}
+
 // 2. Static: no stub module may exist in the services directory.
 for (const name of readdirSync(resolve(repoRoot, "src/services"))) {
   if (/^llm-stub\.(ts|js|mjs)$/.test(name))
@@ -102,7 +137,7 @@ const transport = async (url, init) => {
   return new Response(
     JSON.stringify({
       id: "probe",
-      model: "deepseek-flash",
+      model: profiles.defaults.model,
       choices: [{ finish_reason: "stop", message: { content: "probe-ok" } }],
       usage: { prompt_tokens: 1, completion_tokens: 1 },
     }),
@@ -135,6 +170,31 @@ if (!refused || calls.length !== before) {
   violations.push("behavioral probe: retired credentials alone must fail before any dispatch");
 }
 
+// 5. Behavioral: a profile's model is configuration. An LLM_PROFILES_FILE overlay that
+//    changes one profile's model changes the model sent, with no code change, and one
+//    call is still exactly one request.
+const overlayDir = mkdtempSync(join(tmpdir(), "llm-wiring-"));
+const overlayPath = join(overlayDir, "profiles.json");
+const otherModel = [...Object.keys(profiles.pricing)].find((id) => id !== profiles.defaults.model);
+writeFileSync(
+  overlayPath,
+  JSON.stringify({ profiles: { content_generation: { model: otherModel } } }),
+);
+const overlaid = createWebsiteFactoryLLM("llm-wiring-probe", {
+  env: { DEEPSEEK_API_KEY: "probe-key", LLM_PROFILES_FILE: overlayPath },
+  transport,
+});
+const beforeOverlay = calls.length;
+await overlaid.generateContent("probe");
+const sentModel = calls[beforeOverlay]
+  ? JSON.parse(String(calls[beforeOverlay].init.body)).model
+  : undefined;
+if (!otherModel || calls.length !== beforeOverlay + 1 || sentModel !== otherModel) {
+  violations.push(
+    `behavioral probe: profile overlay must send ${otherModel} in exactly one request, saw ${calls.length - beforeOverlay} sending ${sentModel}`,
+  );
+}
+
 if (violations.length) {
   throw new Error(`LLM wiring regression detected:\n- ${violations.join("\n- ")}`);
 }
@@ -149,6 +209,8 @@ console.log(
       image_provider_adapter: IMAGE_ADAPTER_REL,
       retired_paths_present: false,
       stub_present: false,
+      model_config: PROFILES_REL,
+      profile_override_probe: sentModel,
     },
     null,
     2,
