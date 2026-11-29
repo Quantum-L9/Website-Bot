@@ -288,7 +288,7 @@ void test("a sentence that only restates verified contact facts is not a duplica
   assert.equal(finding?.severity, "fail");
 });
 
-void test("template artifacts come from a swappable list matched as whole tokens or whole values", () => {
+void test("template artifacts come from the shared marker list (or a swapped one), matched as whole tokens or whole values", () => {
   const has = (text: string, options = OPTIONS) =>
     checks(checkPage(page({ paragraphs: [text] }), options)).includes("template-artifact-visible");
   assert.equal(has("TODO: write the warranty section"), true);
@@ -296,12 +296,10 @@ void test("template artifacts come from a swappable list matched as whole tokens
   assert.equal(has("Call us at {{ phone }}"), true);
   const custom = {
     ...OPTIONS,
-    templateArtifacts: [
-      { needle: "PLACEHOLDER", match: "token" as const, caseSensitive: true, name: "placeholder" },
-    ],
+    templateArtifacts: [{ marker: "inserthere", match: "token" as const }],
   };
   assert.equal(has("TODO: write the warranty section", custom), false);
-  assert.equal(has("Insert PLACEHOLDER copy here", custom), true);
+  assert.equal(has("Copy INSERTHERE before launch", custom), true);
 });
 
 void test("every finding is reported for every route with route, location, observation, rule, severity and direction", () => {
