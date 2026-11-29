@@ -362,7 +362,7 @@ export async function executeFactoryPlan(
   ctx: BuildContext,
   plan: FactoryExecutionPlan,
 ): Promise<void> {
-  const runner = new PipelineRunner(plan.skipStages);
+  const runner = new PipelineRunner(plan.skipStages, plan.mandatoryStages);
   for (const stage of plan.stages) runner.register(stage);
   await runner.run(ctx);
 }
