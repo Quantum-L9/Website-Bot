@@ -3,8 +3,8 @@
 import assert from "node:assert/strict";
 import { rmSync } from "node:fs";
 import test from "node:test";
-import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import {
   productionJudgePreconditions,
   VercelDeployStage,
