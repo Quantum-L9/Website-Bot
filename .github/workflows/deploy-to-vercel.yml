@@ -44,7 +44,7 @@ jobs:
         id: pipeline
         run: |
           node scripts/verify-deploy-secrets.mjs
-          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec=examples/supplemental-insurance-pros/domain_spec.normalized.yaml
+          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec=examples/supplemental-insurance-pros/domain_spec.normalized.yaml --auto-register-seo-bot
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
         env:
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
@@ -63,6 +63,10 @@ jobs:
           GITHUB_REF: ${{ github.ref_name }}
           DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
           DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+          # SEO-Bot registration runs in this run's handoff-emitter stage
+          # (emit-handoff.yml, which tried to do it afterwards, is retired).
+          SEO_BOT_URL: ${{ secrets.SEO_BOT_URL }}
+          SEO_BOT_API_KEY: ${{ secrets.SEO_BOT_API_KEY }}
           NODE_ENV: production
 
       - name: Upload handoff contract artifact

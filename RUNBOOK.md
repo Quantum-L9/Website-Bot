@@ -58,6 +58,10 @@ npm run pipeline:publish-proof -- --spec=<spec> --build-id=<build>
 npm run pipeline:end-to-end -- --spec=<spec> --build-id=<build> --auto-register-seo-bot
 ```
 
+SEO-Bot registration happens in the `handoff-emitter` stage of an end-to-end
+run started with `--auto-register-seo-bot`. There is no standalone handoff
+job; the former `emit-handoff.yml` workflow is retired.
+
 ## Evidence operations
 
 ```bash
