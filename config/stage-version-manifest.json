@@ -50,7 +50,12 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:3c5d7cdf7527382abde2f2b427284cd02e7b7aff3318e47e4627e57cf8af0543",
+          "fingerprint": "sha256:e1c05daead3d10fcdfb1d713a5ffac52d9011fa064200f8d0176e3eecc725491",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:39e2a733c129506a159dcc4712d7be320eaf26869ac0ecaadbbf5c946e4db350",
           "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
@@ -89,6 +94,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:6251e035c8f7635023984e95ae0a9c296d39955518ddc130c0d8b88ede767efd",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -117,6 +127,11 @@
         {
           "version": "5.0.0",
           "fingerprint": "sha256:993ebc5853a08e3bf6b710c223033211b4c4905357b79a06cef4eade1e2ccc77"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:ceec7c4e1519a7992781cd2ec21191b609aae45077ff20fbaf827391e76863f9",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -206,6 +221,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:656d1a392939fbb8d44891499f0e799eb204b8818d231014bb901fdab0ce116e",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:0c6d605eded7f84094d67582c78a49f99b9e22800b3e7751a98889c0008e4c49",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -240,12 +260,7 @@
         },
         {
           "version": "1.4.0",
-          "fingerprint": "sha256:da9ee842beeb0137982d86df389e4a442ad8fb82d126e342ea7d49fcd314f014"
-        },
-        {
-          "version": "1.4.0",
-          "fingerprint": "sha256:08789416c98a3118cf7b5aff56e658387d03e3cc45147940f263f01b80804f17",
-          "output_unchanged": "WB-2b A3: unplaced-requirement handling extracted into a helper (Sonar S3776); same records, warnings and errors"
+          "fingerprint": "sha256:08789416c98a3118cf7b5aff56e658387d03e3cc45147940f263f01b80804f17"
         }
       ]
     },
