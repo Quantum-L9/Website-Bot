@@ -328,7 +328,7 @@ void test("ADR-0021: production is refused without blocking enforcement and pass
             }).run(ctx),
             (error: unknown) => {
               assert.ok(error instanceof BuildError, scenario.name);
-              assert.equal(error.code, "PRE_DEPLOY_JUDGE_BLOCKED", scenario.name);
+              assert.equal(error.code, "PRODUCTION_DEPLOY_JUDGE_UNMET", scenario.name);
               for (const pattern of scenario.expect) assert.match(error.message, pattern);
               return true;
             },

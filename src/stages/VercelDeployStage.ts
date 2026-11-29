@@ -35,7 +35,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.1.0";
+  version = "4.1.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -244,7 +244,7 @@ export class VercelDeployStage implements Stage {
       const missing = productionJudgePreconditions(ctx, process.env);
       if (missing.length)
         throw new BuildError(
-          "PRE_DEPLOY_JUDGE_BLOCKED",
+          "PRODUCTION_DEPLOY_JUDGE_UNMET",
           `Production deployment refused: ${missing.join("; ")} (ADR-0021)`,
           false,
           { missing },
