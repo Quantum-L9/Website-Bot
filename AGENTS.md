@@ -21,7 +21,6 @@ When sources conflict, stop and report the conflict. Do not silently choose the 
 - Package manager: npm.
 - Deployment target: Vercel.
 - LLM Provider: DeepSeek, called directly by src/services/llm.ts (ADR-0020); `DEEPSEEK_API_KEY` only. No router, no fallback provider, no automatic retry or model escalation.
-- LLM Provider, amendment 2026-11-29 (ADR-0020 Amendment 1): the adapter still never retries. The pre-deploy blind judge and visual QA may re-ask once per trial for a verdict that came back unparseable, incomplete or inconclusive, with every re-ask recorded in evidence. No other stage may repeat a provider call.
 - Image generation: Gemini (Nano Banana) only, isolated in src/services/images/GeminiImageGenerator.ts (`GEMINI_API_KEY`).
 - CRM direction: configurable CRM provider (`CRM_PROVIDER`, e.g. acculynx, hubspot, salesforce, none), phase 2 runtime verification.
 - Production deployment: preview-first only.

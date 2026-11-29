@@ -1,11 +1,10 @@
-<!-- L9_META: layer=architecture, role=llm_provider_adr, status=accepted, version=1.1.0 -->
+<!-- L9_META: layer=architecture, role=llm_provider_adr, status=accepted, version=1.0.0 -->
 # ADR-0020: Direct DeepSeek LLM Provider (LLM-Router Retired From the Execution Path)
 
 ## Status
 Accepted. Supersedes, in part, ADR-0003 (the provider-resolution clauses listed below) and
 amends ADR-0017 (its credential list and model-selection clause; its launch-vs-generation-claim
-policy stands). Amended 2026-11-29 by Amendment 1 (judging-stage verdict re-ask), at the end of
-this document.
+policy stands).
 
 ## Date
 2026-11-06
@@ -91,51 +90,3 @@ vocabulary now lives in `src/services/llm.ts` with unchanged string values.
 - DeepSeek API reference and pricing, verified 2026-11-06:
   `https://api-docs.deepseek.com/api/create-chat-completion`,
   `https://api-docs.deepseek.com/quick_start/pricing`
-
-## Amendment 1 (2026-11-29): judging-stage verdict re-ask
-
-### Authority
-Operator decision of 2026-11-29, recorded in Campaign 8
-(`docs/campaigns/campaign-8-spec-to-site-completion.md`, lane WB-4).
-
-### Context
-Decision 5 forbids provider fallback and automatic retry. Two stages do not use the model to
-produce content; they ask it for a verdict and then require many verdicts to agree. The
-pre-deploy blind judge runs 18 trials and visual QA runs one evaluation per route and viewport
-(25 for a five-route site). One reply that is unparseable, incomplete or inconclusive blocks
-publication or fails the build, although nothing about the site was judged. At an assumed 99%
-rate of usable replies, 18 trials all succeed about 83% of the time and 25 about 78%.
-
-### Decision
-1. Decision 5 stands for the adapter. `src/services/llm.ts` still makes exactly one provider
-   request per call and still reports HTTP errors, timeouts, empty content and any
-   `finish_reason` other than `stop` as explicit `LLM_CALL_FAILED` errors. It does not retry,
-   fall back or escalate the model.
-2. A **judging stage** may ask again for a verdict it could not use. This applies only to the
-   pre-deploy blind judge and to visual QA.
-3. A re-ask is allowed only when the provider call succeeded and the reply is not a usable
-   verdict: it does not parse, it omits a required field or dimension, or it is explicitly
-   inconclusive. A failed provider call is not re-asked under this amendment and stays an
-   explicit failure.
-4. The bound is **one re-ask per trial or evaluation**. If the second reply is also unusable,
-   the stage reports what it reports today.
-5. A re-ask sends the same prompt, the same images, the same model and the same settings. It
-   never changes the question, the threshold or the model in order to obtain a verdict.
-6. A usable verdict is never re-asked. A verdict that fails the candidate is a result, not an
-   unusable reply, and is final for that trial.
-7. Every re-ask is recorded in the stage's evidence with the trial it belongs to, the reason
-   the first reply was unusable, and both outcomes. Each re-ask is a separate provider call and
-   counts against the build's request limit and spend budget like any other.
-
-### Consequences
-- The claim "no automatic retry" in this ADR, in `AGENTS.md` and in `ARCHITECTURE.md` now means:
-  none in the adapter, and none anywhere for content generation. The one exception is the
-  bounded verdict re-ask above.
-- Content generation, schema generation, design intelligence and every other stage keep the
-  fail-fast behaviour of Decision 5.
-- Whether a failed provider call in a judging stage may be repeated is not decided here.
-
-### Enforcement
-- `tests/unit/llm-adapter.test.ts` keeps proving the adapter makes one request per call.
-- Lane WB-4 adds tests that a judging stage re-asks at most once per trial, only for an
-  unusable reply, never for a usable or failing verdict, and records each re-ask in evidence.
