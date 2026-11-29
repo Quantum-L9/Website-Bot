@@ -137,6 +137,31 @@ Nothing else can merge until L0 lands.
 | SEC-3 | Operator | Add missing names. SEO-Bot: `DATABASE_URL`, `REDIS_URL`, `OPERATOR_API_KEY`, site-maintenance GitHub token and deploy hook, memory token if Q2 keeps memory. Website-Bot: provisioning tokens, memory token if kept. |
 | SEC-4 | Operator, agent verifies | Remove names neither bot reads; retire duplicate GitHub Actions secrets; remove router and Perplexity keys once SB-3b is merged, unless Q4 keeps the router for one module. |
 
+## 7a. Dispatch register (2026-11-29)
+
+The operator suspended the five-agent pool limit on 2026-11-29, so every lane that can run without editing another lane's files was dispatched at once. Four lanes were split to make that possible; the second half of each waits for the lane it depends on.
+
+| Agent | Lane | Repo | State | Waits for |
+|---|---|---|---|---|
+| A | SB-1 provider retry, per-route resume, run-evidence fix | SEO-Bot | running | |
+| A | SB-2b semantic judge advisory with reports; repair flow | SEO-Bot | queued | SB-1 (same files), X-1 (report schema) |
+| B | SB-3a boot order, fail-closed secrets, hardening | SEO-Bot | running | |
+| C | WB-1 resume, typed SEO-Bot errors, memory optional | Website-Bot | running | |
+| D | X-1 shared rulebook and judge-report schema | both | running | |
+| D | WB-2b checker reads limits from the contract; findings returned to SEO-Bot for one repair | both | queued | X-1, WB-2a |
+| E | WB-3 fail-early validation, preflight, Inngest retirement | Website-Bot | running | |
+| F | SB-3b LLM port and module migration | SEO-Bot | running | |
+| G | WB-2a slot assignment, FAQ rendering, template, checker rules | Website-Bot | running | |
+| H | WB-4 advisory judges with reports, production precondition | Website-Bot | running | finalizer edit last, after WB-1 |
+| I | WB-5a provider ports, secrets loading, reference allow-list | Website-Bot | running | |
+| I | WB-5b generated-site build environment; image-stage degrade | Website-Bot | queued | WB-1 (same files) |
+| J | V-1a five-route QAP replay harness with realistic content | Website-Bot | running | its cases turn green as WB-1, WB-2, SB-2 and WB-4 merge |
+| K | SB-2a deterministic content-rule corrections | SEO-Bot | running | |
+| CTO | INT integration and two capped live runs | both | queued | gates G1 and G2 |
+| CTO and operator | Wave 4 secrets finalization | Infisical | queued | last, per D4 |
+
+Every agent drives its own pull requests to green and reports readiness in its own transcript. The CTO does not subscribe to lane pull requests; it reads agent status on its own check-ins, reviews each ready pull request against its lane, and merges.
+
 ## 8. Sequencing and gates
 
 1. **G0:** L0 merged; both Dependabot PRs merged.
