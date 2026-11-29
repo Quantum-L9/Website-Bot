@@ -55,6 +55,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:f4d26fdc0d9371219c8bd91a46f5b6f5a36f1447300f6254a71663677e5383eb"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eb62b261cb808e9aad37ee6977abaa793a84514d6c6d9584df4425b1c992c6c0",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -255,6 +260,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:9e2539ad8dab15edd2cf4c0b75f2785d391aa56ccf42f424a103bbf2b5dba602"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:73677d8dd8429f12058abd1677dc5e3eb3e1edc3ad50f1f28cdcb1b995ce2c59",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },

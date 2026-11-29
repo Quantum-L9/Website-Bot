@@ -179,8 +179,17 @@ export class PipelineRunner {
    */
   private reuseView = new Map<EvidenceKind, EvidenceReference>();
 
-  constructor(skipStages: string[] = []) {
+  private readonly mandatory: Set<string>;
+
+  /**
+   * @param mandatoryStages stages whose failure ends the run whatever the
+   *   error's `recoverable` flag says (the plan's mandatory set). Only a
+   *   recoverable failure of a stage outside it lets the run continue, as
+   *   "partial".
+   */
+  constructor(skipStages: string[] = [], mandatoryStages: readonly string[] = []) {
     this.skipSet = new Set(skipStages);
+    this.mandatory = new Set(mandatoryStages);
   }
 
   register(stage: Stage): this {
@@ -219,10 +228,15 @@ export class PipelineRunner {
         const result = await this.runStage(ctx, sqlite, stage, checkpoint);
         if (result.status !== "failed") continue;
         const { recoverable, code, message } = result.failed;
-        if (!recoverable) {
+        // Recoverable never means "continue past a mandatory stage": a run
+        // that kept going would buy content, publish or deploy on the output
+        // of a stage that failed, and fail only at terminal convergence.
+        if (!recoverable || this.mandatory.has(stage.name)) {
           finalStatus = "failed";
           errorCode = code ?? "UNKNOWN";
-          errorMessage = message;
+          errorMessage = recoverable
+            ? `${message} (mandatory stage ${stage.name} failed; the run stops here)`
+            : message;
           break;
         }
         finalStatus = "partial";
