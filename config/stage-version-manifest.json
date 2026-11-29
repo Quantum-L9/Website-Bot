@@ -236,6 +236,11 @@
           "version": "1.1.1",
           "fingerprint": "sha256:4d90ad9af1019562c720c615f89e026c2b3ebefe8079473377feb72e29305b91",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:7ab5513a32bfaeea04b3812331076b35cbcb2bcd80d38e5b3b3a1b46c880c7d0",
+          "output_unchanged": "astro_template edits (ServiceArea fallback heading, Editorial eyebrow, LeadForm template-copy marker) change rendered copy, not rendered-site validation rules (Campaign 8 WB-2a)"
         }
       ]
     },
@@ -281,6 +286,10 @@
           "version": "3.9.0",
           "fingerprint": "sha256:b5c9fec7c6d77a1af05cb04ef8a7aa2736413fdec2a5e83c53b593246152a1b2",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "3.10.0",
+          "fingerprint": "sha256:41ae8c7ead035727704a3a198022c571eb0eb8ce7e46fdb3c3344d7824bdbaef"
         }
       ]
     },
