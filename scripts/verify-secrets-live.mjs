@@ -18,6 +18,11 @@
 
 import net from "node:net";
 import { stripTrailingSlashes } from "../src/lib/text-trim.mjs";
+import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
+
+// Infisical hydration runs before any secret is read; with a bootstrap set it fails
+// closed (InfisicalHydrationError) when the vault cannot be reached (campaign 8 RC7).
+await hydrateSecretsIfConfigured();
 
 const STRICT = process.argv.includes("--strict");
 const TIMEOUT_MS = 12_000;

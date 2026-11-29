@@ -1,8 +1,15 @@
-// L9_META: layer=configuration, role=secrets_hydrate_helper, status=active, version=1.1.0
+// L9_META: layer=configuration, role=secrets_hydrate_helper, status=active, version=2.0.0
 /**
  * Shared Infisical bootstrap hydration for Website-Bot entrypoints.
  * Caller-supplied process.env wins (loadSecrets overwrite:false).
  * Returns minimal provenance metadata only — never secret values.
+ *
+ * Fail-closed (campaign 8 RC7): when any INFISICAL_* bootstrap variable is set,
+ * the bootstrap must be complete and the vault must answer; otherwise the entry
+ * point stops with InfisicalHydrationError before it reads a secret. With no
+ * bootstrap set, local behaviour is unchanged (process.env / .env.local only).
+ * INFISICAL_SITE_URL must be https; SEO_BOT_URL must be https (loopback http is
+ * allowed for a local SEO-Bot).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -13,12 +20,72 @@ import { loadSecrets } from "@quantum-l9/infisical-config";
  * @typedef {{ bootstrap_present: boolean, source_mode: SourceMode }} HydrateSecretsMetadata
  */
 
-function bootstrapPresent() {
-  return Boolean(
-    process.env.INFISICAL_CLIENT_ID &&
-      process.env.INFISICAL_CLIENT_SECRET &&
-      process.env.INFISICAL_PROJECT_ID,
+const BOOTSTRAP = ["INFISICAL_CLIENT_ID", "INFISICAL_CLIENT_SECRET", "INFISICAL_PROJECT_ID"];
+
+/** @param {NodeJS.ProcessEnv} env */
+function isSet(env, name) {
+  return typeof env[name] === "string" && env[name].trim() !== "";
+}
+
+/**
+ * @typedef {'partial_bootstrap' | 'vault_unreachable' | 'insecure_url'} HydrationFailure
+ */
+
+/** Typed failure: names Infisical (or the offending URL variable), never a value. */
+export class InfisicalHydrationError extends Error {
+  /**
+   * @param {HydrationFailure} reason
+   * @param {string} message
+   */
+  constructor(reason, message) {
+    super(message);
+    this.name = "InfisicalHydrationError";
+    this.code = "INFISICAL_HYDRATION_FAILED";
+    this.reason = reason;
+  }
+}
+
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
+
+/**
+ * Validate a service URL: https, or (when allowLoopbackHttp) http to a loopback host.
+ * @param {string} name
+ * @param {string | undefined} raw
+ * @param {{ allowLoopbackHttp: boolean }} policy
+ */
+export function assertSecureServiceUrl(name, raw, policy) {
+  if (raw === undefined || raw.trim() === "") return;
+  let url;
+  try {
+    url = new URL(raw.trim());
+  } catch {
+    throw new InfisicalHydrationError("insecure_url", `${name} is not a valid URL`);
+  }
+  if (url.protocol === "https:") return;
+  if (policy.allowLoopbackHttp && url.protocol === "http:" && LOOPBACK_HOSTS.has(url.hostname))
+    return;
+  throw new InfisicalHydrationError(
+    "insecure_url",
+    `${name} must be an https:// URL${policy.allowLoopbackHttp ? " (http is allowed only for a loopback host)" : ""}`,
   );
+}
+
+/** Names (never values) of variables this process received from Infisical. */
+const hydratedNames = new Set();
+
+/** @returns {string[]} */
+export function hydratedSecretNames() {
+  return [...hydratedNames].sort();
+}
+
+/** Remove the bootstrap credential values from a message before it is surfaced. */
+function scrub(message, env) {
+  let out = message;
+  for (const name of BOOTSTRAP) {
+    const value = env[name]?.trim();
+    if (value && value.length >= 4) out = out.split(value).join("[REDACTED]");
+  }
+  return out.slice(0, 300);
 }
 
 /**
@@ -53,28 +120,58 @@ function loadDotEnvLocal() {
 }
 
 /**
- * Hydrate process.env from Infisical when INFISICAL_* bootstrap is present.
- * Fail-soft unless INFISICAL_REQUIRED / options.required makes loadSecrets throw.
+ * Hydrate process.env from Infisical when the INFISICAL_* bootstrap is present.
+ * Fail-closed whenever any bootstrap variable is set (see module header).
  *
  * @param {import('@quantum-l9/infisical-config').LoadSecretsOptions} [options]
+ * @param {{ loadSecrets?: typeof loadSecrets, env?: NodeJS.ProcessEnv }} [deps] test seam
  * @returns {Promise<HydrateSecretsMetadata>}
  */
-export async function hydrateSecretsIfConfigured(options = {}) {
-  loadDotEnvLocal();
-  const present = bootstrapPresent();
-  // Never overwrite caller-set vars on the boot path.
-  const result = await loadSecrets({ ...options, overwrite: false });
+export async function hydrateSecretsIfConfigured(options = {}, deps = {}) {
+  const env = deps.env ?? process.env;
+  const load = deps.loadSecrets ?? loadSecrets;
+  if (env === process.env) loadDotEnvLocal();
+  const setNames = BOOTSTRAP.filter((name) => isSet(env, name));
+  const present = setNames.length === BOOTSTRAP.length;
+  if (setNames.length > 0 && !present) {
+    const missing = BOOTSTRAP.filter((name) => !setNames.includes(name));
+    throw new InfisicalHydrationError(
+      "partial_bootstrap",
+      `Infisical bootstrap is incomplete: ${missing.join(", ")} not set (set all of ${BOOTSTRAP.join(", ")}, or none for local process.env only)`,
+    );
+  }
+  if (present)
+    assertSecureServiceUrl("INFISICAL_SITE_URL", env.INFISICAL_SITE_URL, {
+      allowLoopbackHttp: false,
+    });
 
-  /** @type {SourceMode} */
-  let source_mode;
-  if (!present) {
-    source_mode = "process_env_only";
-  } else if (result.loaded) {
-    source_mode = "infisical_hydrated";
-  } else {
-    source_mode = "infisical_unavailable";
+  const before = new Map(Object.entries(env));
+  let result;
+  try {
+    // Never overwrite caller-set vars on the boot path; a configured vault is required.
+    result = await load({ ...options, overwrite: false, ...(present ? { required: true } : {}) });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new InfisicalHydrationError(
+      "vault_unreachable",
+      `Infisical secret load failed (login or fetch): ${scrub(message, env)}`,
+    );
+  }
+  if (present && !result.loaded) {
+    throw new InfisicalHydrationError(
+      "vault_unreachable",
+      "Infisical secret load failed (login or fetch): no secrets were loaded",
+    );
+  }
+  for (const [name, value] of Object.entries(env)) {
+    if (before.get(name) !== value) hydratedNames.add(name);
   }
 
+  // Service URLs may arrive from the vault, so they are checked after hydration.
+  assertSecureServiceUrl("SEO_BOT_URL", env.SEO_BOT_URL, { allowLoopbackHttp: true });
+
+  /** @type {SourceMode} */
+  const source_mode = present ? "infisical_hydrated" : "process_env_only";
   return {
     bootstrap_present: present,
     source_mode,

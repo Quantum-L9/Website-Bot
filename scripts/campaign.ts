@@ -32,6 +32,11 @@ import {
   requiredValue,
   siteSlugOf,
 } from "./campaign-cli-args.js";
+import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
+
+// Infisical hydration runs before any secret is read; with a bootstrap set it fails
+// closed (InfisicalHydrationError) when the vault cannot be reached (campaign 8 RC7).
+await hydrateSecretsIfConfigured();
 
 const CONTEXT_SIGNATURE_DEFAULT = {
   vertical: "local-service",
