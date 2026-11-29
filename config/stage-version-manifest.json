@@ -40,7 +40,12 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:4df08db6957d83d9a3ecf47c4e2143c22cdea3b8a5be5355006109e05e6d805a",
+          "fingerprint": "sha256:24395e2a1722e4bcae7ba28e53ce4ce5cbae1306f4ced8c20d1cce061f026b98",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:509ef64fcd2d585ef9b1017b24a4b8ff020ee8043fddfe71f63f82035c6da2e2",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         }
       ]
@@ -60,6 +65,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:f4d26fdc0d9371219c8bd91a46f5b6f5a36f1447300f6254a71663677e5383eb"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:eb62b261cb808e9aad37ee6977abaa793a84514d6c6d9584df4425b1c992c6c0",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -217,6 +227,11 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:98b7184edbcf1a0a4042f678702c794e5dec857ff07b115b2f572776b2c1b3c4"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:162b50a88861bfeba286cbbbdce05f6e59bbf72c90928ef37d3693ef8ac55fc4",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },
@@ -288,6 +303,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:9e2539ad8dab15edd2cf4c0b75f2785d391aa56ccf42f424a103bbf2b5dba602"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:73677d8dd8429f12058abd1677dc5e3eb3e1edc3ad50f1f28cdcb1b995ce2c59",
+          "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
         }
       ]
     },
@@ -311,6 +331,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:baf4f3e54b8e4395268d7cf23f3f82d508442439cd3177b237882e1916c4382d",
           "output_unchanged": "X-1: preflight additionally rejects a missing or different bot_interop_contract_digest; the result returned for a compatible producer is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:b883718829b77d2ba11ac49f1df463efebf723ee3abcb7fb0762352f82aef9bb",
+          "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         }
       ]
     },
