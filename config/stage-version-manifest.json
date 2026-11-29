@@ -170,6 +170,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:fc146ac067864ad1f9d1a4b02958c5779b50614ec9a748d1ef3395bd0bd17abd"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:87687539e5eee60afb84670bf6f30f8b4448a70e146a79db9a87c077f93fa1f0"
         }
       ]
     },
