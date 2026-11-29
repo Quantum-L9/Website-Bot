@@ -7,16 +7,22 @@
 import { dirname } from "node:path";
 import { parse } from "yaml";
 import { marketResearchRequested } from "../intelligence/first-party-authority.js";
-import { SeoBotPreflightError } from "../intelligence/SeoBuildIntelligencePort.js";
+import {
+  SeoBotPreflightError,
+  type SeoBotPreflightResult,
+} from "../intelligence/SeoBuildIntelligencePort.js";
 import type { DomainSpec } from "../pipeline/BuildContext.js";
 import { parseBuildIntent } from "../pipeline/BuildIntent.js";
 import { validateDomainSpec } from "../pipeline/validateDomainSpec.js";
+import { isFactualSlot } from "../services/images/ImageAssetPlanner.js";
+import { resolveMemoryCredentials } from "../services/memory-credentials.js";
 import type {
   PreflightCheckResult,
   PreflightDeps,
   PreflightEnv,
   PreflightOptions,
   SpendLedgerFile,
+  WebsiteMode,
 } from "./types.js";
 
 /** Placeholder values the launch-env contract treats as absent. */
@@ -45,6 +51,11 @@ const skip = (name: string, detail: string): PreflightCheckResult => ({
   status: "SKIP",
   detail,
 });
+const warn = (name: string, detail: string): PreflightCheckResult => ({
+  name,
+  status: "WARN",
+  detail,
+});
 const fail = (name: string, detail: string, remediation: string): PreflightCheckResult => ({
   name,
   status: "FAIL",
@@ -67,10 +78,14 @@ export function checkSecretSource(source: PreflightOptions["secretSource"]): Pre
   return pass(name, `source_mode=${source.sourceMode}`);
 }
 
-/** Loads and validates the spec exactly as run-pipeline does. */
+/**
+ * Loads and validates the spec as run-pipeline does, plus the requirements of
+ * the mode it will run in (site_url for every mode that assembles a site).
+ */
 export function checkSpec(
   specPath: string,
   deps: PreflightDeps,
+  context: { mode?: WebsiteMode; env?: PreflightEnv } = {},
 ): { result: PreflightCheckResult; spec?: DomainSpec } {
   const name = "spec.load";
   if (!deps.exists(specPath))
@@ -82,7 +97,10 @@ export function checkSpec(
       ),
     };
   try {
-    const spec = validateDomainSpec(parse(deps.readText(specPath)), specPath);
+    const spec = validateDomainSpec(parse(deps.readText(specPath)), specPath, {
+      mode: context.mode,
+      env: context.env,
+    });
     return {
       result: pass(
         name,
@@ -152,18 +170,130 @@ export function checkDeepSeek(options: PreflightOptions): PreflightCheckResult[]
   return results;
 }
 
+/**
+ * True when a slot the spec declares must be filled and generation is one of
+ * its allowed sources: required, not a factual role (logo, team, project proof
+ * are never generated), and allowed to fall through to "generated". The
+ * planner's own default precedence includes generation.
+ */
+function slotMayBeGenerated(
+  slot: NonNullable<NonNullable<DomainSpec["assets"]>["imageSlots"]>[number],
+): boolean {
+  const sources = slot.preferredSources ?? ["provided", "source-site", "generated"];
+  return slot.required && sources.includes("generated") && !isFactualSlot(slot);
+}
+
+/**
+ * GEMINI_API_KEY is needed only when a required image slot would be generated.
+ * A required slot with a provided image for its placement is not generated; one
+ * that may still be filled from the source site is reported, not failed, since
+ * only the crawl decides. Generation follows the planner's default: on unless
+ * assets.generation.enabled is false. Under REDESIGN_IMPROVE the blueprint, not
+ * the spec, declares the image slots, so a missing key is reported.
+ */
 export function checkGemini(spec: DomainSpec | undefined, env: PreflightEnv): PreflightCheckResult {
   const name = "secret.GEMINI_API_KEY";
   if (!spec) return skip(name, "spec did not load");
-  if (spec.assets?.generation?.enabled !== true)
-    return skip(name, "assets.generation.enabled is not true");
-  if (isMissing(env.GEMINI_API_KEY) && isMissing(env.GOOGLE_API_KEY))
+  if (spec.assets?.generation?.enabled === false)
+    return skip(name, "assets.generation.enabled is false");
+  const keyed = !isMissing(env.GEMINI_API_KEY) || !isMissing(env.GOOGLE_API_KEY);
+  const provided = new Set(
+    (spec.assets?.providedImages ?? [])
+      .map((image) => image.intendedPlacement)
+      .filter((placement): placement is string => Boolean(placement)),
+  );
+  const candidates = (spec.assets?.imageSlots ?? []).filter(
+    (slot) => slotMayBeGenerated(slot) && !provided.has(slot.placement),
+  );
+  const fromSourceSite = (slot: (typeof candidates)[number]) =>
+    spec.assets?.sourceSite !== undefined &&
+    (slot.preferredSources ?? ["source-site"]).includes("source-site");
+  const generated = candidates.filter((slot) => !fromSourceSite(slot));
+  const maybe = candidates.filter(fromSourceSite);
+  if (generated.length > 0) {
+    if (keyed)
+      return pass(
+        name,
+        `present; required slot(s) to generate: ${generated.map((slot) => slot.id).join(", ")}`,
+      );
     return fail(
       name,
-      "image generation enabled but no key set",
+      `required slot(s) ${generated.map((slot) => slot.id).join(", ")} have no provided or source-site image and would be generated, but no key is set`,
       SECRET_REMEDIATION("GEMINI_API_KEY"),
     );
-  return pass(name, "present");
+  }
+  if (keyed) return pass(name, "present");
+  if (maybe.length > 0)
+    return warn(
+      name,
+      `not set; needed only if the source site has no image for required slot(s) ${maybe.map((slot) => slot.id).join(", ")}`,
+    );
+  if (parseBuildIntent(spec.build_intent) === "REDESIGN_IMPROVE")
+    return warn(
+      name,
+      "not set; the redesign blueprint decides the image slots, and a required generated slot would stop the build at image generation",
+    );
+  return skip(name, "no required image slot would be generated");
+}
+
+/** Every website mode renders and validates the built site in headless Chromium. */
+export async function checkBrowser(deps: PreflightDeps): Promise<PreflightCheckResult> {
+  const name = "browser.chromium";
+  const error = await deps.launchBrowser();
+  if (error)
+    return fail(
+      name,
+      `headless Chromium cannot launch: ${error}`,
+      "Install the browser the build renders with: npx --no-install playwright install --with-deps chromium (or make setup).",
+    );
+  return pass(name, "headless Chromium launches");
+}
+
+/**
+ * Memory is optional for a build (operator decision, campaign 8 Q2): an
+ * outage is reported and does not stop a paid build. It fails preflight only
+ * when the operator explicitly sets L9_MEMORY_MODE=required.
+ */
+export async function checkMemory(
+  env: PreflightEnv,
+  deps: PreflightDeps,
+): Promise<PreflightCheckResult> {
+  const name = "memory.reachability";
+  const explicitMode = env.L9_MEMORY_MODE?.trim();
+  if (explicitMode === "disabled") return skip(name, "L9_MEMORY_MODE=disabled");
+  const required = explicitMode === "required";
+  const report = (detail: string, remediation: string) =>
+    required
+      ? fail(name, detail, remediation)
+      : warn(name, `${detail}; memory is optional for a build`);
+  let credentials: { baseUrl: string; bearerToken: string } | null;
+  try {
+    // A copy: resolving applies the GRAPHITI_* machine aliases in place.
+    credentials = resolveMemoryCredentials({
+      ...env,
+      L9_MEMORY_MODE: required ? "required" : "optional",
+    } as NodeJS.ProcessEnv);
+  } catch (error) {
+    credentials = null;
+    if (required)
+      return fail(
+        name,
+        error instanceof Error ? error.message : String(error),
+        "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or unset L9_MEMORY_MODE=required.",
+      );
+  }
+  if (!credentials)
+    return report(
+      "no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN)",
+      "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or unset L9_MEMORY_MODE=required.",
+    );
+  const error = await deps.probeMemory(credentials);
+  if (error)
+    return report(
+      `memory service at ${credentials.baseUrl} unreachable: ${error}`,
+      `Start the memory service at ${credentials.baseUrl} (or set L9_MEMORY_URL), or unset L9_MEMORY_MODE=required.`,
+    );
+  return pass(name, `memory service at ${credentials.baseUrl} reachable`);
 }
 
 /**
@@ -279,17 +409,77 @@ export async function checkSeoBot(
   spec: DomainSpec | undefined,
   options: PreflightOptions,
   deps: PreflightDeps,
-): Promise<PreflightCheckResult> {
+): Promise<PreflightCheckResult[]> {
+  const readiness = await checkSeoBotReadiness(spec, options, deps);
+  return [readiness.result, checkSeoBotContract(readiness.preflight, deps)];
+}
+
+const CONTRACT_CHECK = "seo_bot.contract_digest";
+
+/**
+ * The preflight field SEO-Bot reports its bot-interop contract digest in
+ * (campaign 8 lane X-1, contracts/WEBSITE_INTELLIGENCE_LOCK.json
+ * `preflight_field`). Read defensively: until X-1 ships, the field is absent.
+ */
+const CONTRACT_DIGEST_FIELD = "bot_interop_contract_digest";
+
+function reportedContractDigest(preflight: SeoBotPreflightResult): string | undefined {
+  const value = (preflight as unknown as Record<string, unknown>)[CONTRACT_DIGEST_FIELD];
+  return typeof value === "string" && value.trim().length > 0 ? value.trim() : undefined;
+}
+
+/**
+ * SEO-Bot and Website-Bot vendor the same bot-interop source set
+ * (contracts/BOT_INTEROP_PARITY.json). When SEO-Bot's preflight reports the
+ * digest of its copy, it must equal this repository's. A preflight that does
+ * not report one yet is tolerated and said so.
+ */
+function checkSeoBotContract(
+  preflight: SeoBotPreflightResult | undefined,
+  deps: PreflightDeps,
+): PreflightCheckResult {
+  if (!preflight) return skip(CONTRACT_CHECK, "SEO-Bot preflight did not run or failed");
+  const local = deps.localContractDigest();
+  const remote = reportedContractDigest(preflight);
+  if (remote === undefined)
+    return pass(
+      CONTRACT_CHECK,
+      `SEO-Bot does not report a contract digest yet; bot_interop_version=${preflight.bot_interop_version}`,
+    );
+  if (local === undefined)
+    return fail(
+      CONTRACT_CHECK,
+      "contracts/BOT_INTEROP_PARITY.json is unreadable, so SEO-Bot's contract digest cannot be compared",
+      "Restore contracts/BOT_INTEROP_PARITY.json (node scripts/validate-interop-parity.mjs).",
+    );
+  if (remote !== local)
+    return fail(
+      CONTRACT_CHECK,
+      `SEO-Bot bot-interop digest ${remote} differs from this repository's ${local}`,
+      "Deploy matching bot-interop sources on both sides (contracts/BOT_INTEROP_PARITY.json must be identical in Website-Bot and SEO-Bot).",
+    );
+  return pass(CONTRACT_CHECK, `bot-interop digest ${local} matches SEO-Bot`);
+}
+
+async function checkSeoBotReadiness(
+  spec: DomainSpec | undefined,
+  options: PreflightOptions,
+  deps: PreflightDeps,
+): Promise<{ result: PreflightCheckResult; preflight?: SeoBotPreflightResult }> {
   const name = "seo_bot.preflight";
   const seam = options.seoBot;
-  if (!spec) return skip(name, "spec did not load");
+  const only = (result: PreflightCheckResult) => ({ result });
+  if (!spec) return only(skip(name, "spec did not load"));
   if (parseBuildIntent(spec.build_intent) !== "REDESIGN_IMPROVE")
-    return skip(name, "build_intent is not REDESIGN_IMPROVE");
+    return only(skip(name, "build_intent is not REDESIGN_IMPROVE"));
   const url = seam.url?.trim();
   const key = seam.apiKey?.trim();
   if (isMissing(url))
-    return fail(name, `${seam.urlVar} not set`, seoBotRemediation("SEO_BOT_UNREACHABLE", seam));
-  if (isMissing(key)) return fail(name, `${seam.keyVar} not set`, SECRET_REMEDIATION(seam.keyVar));
+    return only(
+      fail(name, `${seam.urlVar} not set`, seoBotRemediation("SEO_BOT_UNREACHABLE", seam)),
+    );
+  if (isMissing(key))
+    return only(fail(name, `${seam.keyVar} not set`, SECRET_REMEDIATION(seam.keyVar)));
   try {
     // Same readiness contract as SeoBuildIntelligencePreflightStage: market
     // research (DataForSEO, competitive landscape) is required only when the
@@ -297,17 +487,24 @@ export async function checkSeoBot(
     const result = await deps
       .seoBotPort(url as string, key as string, options.timeoutMs)
       .preflight({ requireMarketResearch: marketResearchRequested(spec) });
-    return pass(
-      name,
-      `${url} status=${result.status} version=${result.version} router=${result.llm_router_version}`,
-    );
+    return {
+      result: pass(
+        name,
+        `${url} status=${result.status} version=${result.version} router=${result.llm_router_version}`,
+      ),
+      preflight: result,
+    };
   } catch (error) {
     if (error instanceof SeoBotPreflightError)
-      return fail(name, `${error.code}: ${error.message}`, seoBotRemediation(error.code, seam));
-    return fail(
-      name,
-      `unexpected: ${error instanceof Error ? error.message : String(error)}`,
-      seoBotRemediation("SEO_BOT_UNREACHABLE", seam),
+      return only(
+        fail(name, `${error.code}: ${error.message}`, seoBotRemediation(error.code, seam)),
+      );
+    return only(
+      fail(
+        name,
+        `unexpected: ${error instanceof Error ? error.message : String(error)}`,
+        seoBotRemediation("SEO_BOT_UNREACHABLE", seam),
+      ),
     );
   }
 }

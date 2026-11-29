@@ -5,7 +5,8 @@
 // Front door for a real build. Checks, in seconds and before any spend, every
 // environmental precondition that past runs only discovered 5–40 minutes in
 // (stale SEO-Bot seam key, missing provider keys, unwritable spend ledger,
-// exhausted budget, retired model). Prints a PASS/FAIL table with a named fix
+// exhausted budget, retired model, no browser, unreachable memory, a spec the
+// mode cannot build). Prints a PASS/FAIL table with a named fix
 // per FAIL. Any FAIL exits non-zero and the pipeline is NOT started. All PASS
 // execs scripts/run-pipeline.ts with the same spec and mode, unless
 // --preflight-only is given.
@@ -13,6 +14,8 @@
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
+import { GraphitiMemoryClient } from "@quantum-l9/graphiti-memory-client";
+import { chromium } from "playwright";
 import { SeoBuildIntelligenceHttpClient } from "../src/intelligence/SeoBuildIntelligenceHttpClient.js";
 import {
   formatPreflightTable,
@@ -55,6 +58,35 @@ const deps: PreflightDeps = {
     new SeoBuildIntelligenceHttpClient(baseUrl, apiKey, (input, init) =>
       fetch(input, { ...init, signal: AbortSignal.timeout(timeoutMs) }),
     ),
+  launchBrowser: async () => {
+    try {
+      const browser = await chromium.launch({ headless: true });
+      await browser.close();
+      return undefined;
+    } catch (error) {
+      return (error instanceof Error ? error.message : String(error)).split("\n")[0];
+    }
+  },
+  probeMemory: async (credentials) => {
+    try {
+      // The client accepts an integer timeout between 100 ms and 120 s.
+      const timeoutMs = Math.min(120_000, Math.max(100, Math.round(args.timeoutMs)));
+      await new GraphitiMemoryClient({ ...credentials, timeoutMs }).health();
+      return undefined;
+    } catch (error) {
+      return error instanceof Error ? error.message : String(error);
+    }
+  },
+  localContractDigest: () => {
+    try {
+      const manifest = JSON.parse(readFileSync("contracts/BOT_INTEROP_PARITY.json", "utf8")) as {
+        set_digest?: unknown;
+      };
+      return typeof manifest.set_digest === "string" ? manifest.set_digest : undefined;
+    } catch {
+      return undefined;
+    }
+  },
 };
 
 const report = await runWebsitePreflight(
