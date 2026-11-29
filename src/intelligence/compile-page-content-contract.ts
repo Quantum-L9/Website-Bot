@@ -1,16 +1,25 @@
 import { createHash } from "node:crypto";
 import {
+  CONTENT_RULES_VERSION,
   type ContentSlot,
   canonicalJson,
   type PageContentContractV1,
+  type PageContentRouteQualityRules,
   refForArtifact,
+  routeQualityRules,
   type SEOContentBlueprintArtifact,
   type SEOContentRequirement,
   sameMarketAuthority,
+  sectionQualityRules,
   type VerifiedBusinessFact,
   type WebsiteBlueprintSection,
   type WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
+import {
+  GENERIC_SECTION,
+  resolveSectionRenderer,
+} from "../../astro_template/src/components/SectionRegistry.js";
+import { normalizeComponentName } from "../validation/validate-generated-site.js";
 
 export type ContractCompileErrorCode =
   | "COMPETITIVE_LANDSCAPE_MISMATCH"
@@ -102,6 +111,26 @@ function sectionsForRequirement(
     return matches.slice(0, 1);
   }
   return matches;
+}
+
+/**
+ * The template renderer a section's component class resolves to, by the same
+ * resolution site assembly uses; null when the class is empty, unsupported or
+ * ambiguous. Recorded in the contract's quality rules only: compilation never
+ * fails on it, so the contract compiles exactly as before.
+ */
+function sectionRenderer(componentClass: string): string | null {
+  let normalized: string;
+  try {
+    normalized = normalizeComponentName(componentClass);
+  } catch {
+    return null;
+  }
+  const resolution = resolveSectionRenderer(normalized);
+  if (resolution.kind === "registered") return resolution.name;
+  if (resolution.kind === "layout") return `layout:${resolution.layout}`;
+  if (resolution.kind === "generic") return GENERIC_SECTION;
+  return null;
 }
 
 export function compilePageContentContract(
@@ -463,6 +492,21 @@ export function compilePageContentContract(
     };
   });
 
+  // Shared presentation and quality rules (bot-interop content-rules), keyed
+  // beside the routes so each route object stays exactly as compiled above.
+  const qualityRoutes: PageContentRouteQualityRules[] = routes.map((route) =>
+    routeQualityRules({
+      route_id: route.route_id,
+      path: route.path,
+      sections: route.sections.map((section) =>
+        sectionQualityRules({
+          section_id: section.section_id,
+          renderer: sectionRenderer(section.component_class),
+        }),
+      ),
+    }),
+  );
+
   return {
     schema: "l9://website-intelligence/page-content-contract/v1",
     compiler: {
@@ -476,5 +520,6 @@ export function compilePageContentContract(
       business_facts_digest: digestBusinessFacts(input.businessFacts),
     },
     routes,
+    quality_rules: { rules_version: CONTENT_RULES_VERSION, routes: qualityRoutes },
   };
 }
