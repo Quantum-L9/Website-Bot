@@ -20,7 +20,9 @@ import {
   SiteBuildStage,
 } from "../../src/stages/SiteBuildStage.js";
 import {
+  consoleErrorParty,
   evaluateRouteFacts,
+  firstStackUrl,
   PAGE_FACTS_EXPRESSION,
   PlaywrightSiteRenderer,
   RENDERED_SITE_VALIDATION_SCHEMA,
@@ -331,5 +333,56 @@ void test("stage: requires build evidence, persists the report, and fails closed
     await new RenderedSiteValidationStage(noBrowser).run(ctx);
   } finally {
     cleanupContext(ctx);
+  }
+});
+
+// ── Console errors by origin (ADR-0021 section 7) ────────────────────────────
+
+void test("a console error is third-party only when its source names another origin", () => {
+  const base = "http://127.0.0.1:4321";
+  assert.equal(consoleErrorParty("http://127.0.0.1:4321/_astro/app.js", base), "first_party");
+  assert.equal(consoleErrorParty("https://www.googletagmanager.com/gtag/js", base), "third_party");
+  assert.equal(consoleErrorParty("https://us.i.posthog.com/e/", base), "third_party");
+  // No determinable source: first-party, never excused.
+  assert.equal(consoleErrorParty(undefined, base), "first_party");
+  assert.equal(consoleErrorParty("", base), "first_party");
+  assert.equal(consoleErrorParty("not a url", base), "first_party");
+  assert.equal(
+    firstStackUrl("TypeError: x\n    at f (https://cdn.example.net/a.js:10:5)\n    at g"),
+    "https://cdn.example.net/a.js",
+  );
+  assert.equal(firstStackUrl("TypeError: x\n    at <anonymous>"), undefined);
+});
+
+void test("third-party console errors are warnings; a first-party one still fails the route", () => {
+  const dist = mkdtempSync(join(tmpdir(), "dist-"));
+  for (const route of ["services", "contact"]) {
+    mkdirSync(join(dist, route), { recursive: true });
+    writeFileSync(join(dist, route, "index.html"), "<html/>");
+  }
+  try {
+    const route = { slug: "/", title: "Home" };
+    const warned = evaluateRouteFacts(healthyFacts(), 200, [], [], dist, route, [
+      "Failed to load resource (source: https://www.googletagmanager.com/gtag/js)",
+    ]);
+    const consoleCheck = warned.find((check) => check.name === "no_console_errors");
+    assert.equal(consoleCheck?.status, "PASS");
+    assert.match(
+      consoleCheck?.detail ?? "",
+      /1 third-party console error\(s\) recorded as warnings/,
+    );
+    assert.ok(warned.every((check) => check.status === "PASS"));
+    const failed = evaluateRouteFacts(
+      healthyFacts(),
+      200,
+      ["Uncaught TypeError: hero is undefined"],
+      [],
+      dist,
+      route,
+      ["analytics blocked (source: https://cdn.example.net/a.js)"],
+    );
+    assert.equal(failed.find((check) => check.name === "no_console_errors")?.status, "FAIL");
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
   }
 });

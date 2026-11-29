@@ -179,6 +179,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:bdc95b5a76c3630320be6537860a8cc4cd2d4f690ba4c8519567271fb695b429"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:5136d11e2490402cd7779e1f4a8018d04a5fa005ddd9a015784dabf5ad9e60a8",
+          "output_unchanged": "WB-4: rendered-site.ts gained third-party console classification; the judge only uses its StaticDistServer, output unchanged"
         }
       ]
     },
@@ -267,6 +272,10 @@
           "version": "1.1.1",
           "fingerprint": "sha256:4d90ad9af1019562c720c615f89e026c2b3ebefe8079473377feb72e29305b91",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:15e74b7be432740902ad4f7fa572c55668eed501857bae38c44dbb26b5094850"
         }
       ]
     },
