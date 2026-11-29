@@ -33,6 +33,8 @@ import {
   renderedWords,
 } from "@quantum-l9/bot-interop";
 
+import FINDING_RULES from "./finding-rules.json" with { type: "json" };
+
 export const SITE_QUALITY_REPORT_SCHEMA = "website-bot.site-quality-report/v1";
 
 export type Severity = "fail" | "warn";
@@ -452,78 +454,17 @@ interface AddOptions {
 
 type Add = (check: CheckId, severity: Severity, detail: string, at?: AddOptions | string) => void;
 
-/** Why each rule's finding fails its criterion, and where a fix points. */
-const RULES: Readonly<Record<CheckId, { reason: string; direction: Direction }>> = {
-  "duplicate-paragraph": {
-    reason: "the same body copy repeated on one page is filler, not content",
-    direction: "content",
-  },
-  "near-duplicate-paragraph": {
-    reason: "two paragraphs saying nearly the same thing read as padding",
-    direction: "content",
-  },
-  "cross-page-near-duplicate-paragraph": {
-    reason: "routes describing their subject in nearly the same words read as templated",
-    direction: "content",
-  },
-  "cross-page-duplicate-paragraph": {
-    reason: "body copy pasted onto several routes makes each page thinner and duplicate",
-    direction: "content",
-  },
-  "run-on-text": {
-    reason: "a run of title-case labels is pasted navigation, not prose",
-    direction: "content",
-  },
-  "nav-label-run-on": {
-    reason: "a primary navigation label longer than five words is copy, not a label",
-    direction: "spec",
-  },
-  "button-label-run-on": {
-    reason: "a button label longer than eight words is copy, not a label",
-    direction: "content",
-  },
-  "controls-as-body-copy": {
-    reason: "body copy made of the page's own button labels is pasted navigation",
-    direction: "content",
-  },
-  "empty-control-label": {
-    reason: "a control with no name cannot be read or announced",
-    direction: "template",
-  },
-  "empty-faq-answer": {
-    reason: "a question with no answer is a broken FAQ",
-    direction: "content",
-  },
-  "internal-label-visible": {
-    reason: "a section printing its own component name shows bookkeeping instead of copy",
-    direction: "template",
-  },
-  "template-artifact-visible": {
-    reason: "the template printed raw data or placeholder text",
-    direction: "template",
-  },
-  "heading-equals-business-name": {
-    reason: "a heading that only repeats the business name carries no content",
-    direction: "content",
-  },
-  "word-count-floor": {
-    reason: "the page has less content than its route kind requires",
-    direction: "content",
-  },
-  "cross-client-literal": {
-    reason: "another client's wording leaked into this site",
-    direction: "content",
-  },
-  "image-missing-src": { reason: "an image with no source renders nothing", direction: "template" },
-  "image-broken": { reason: "the image does not load or decode", direction: "template" },
-  "image-oversized": {
-    reason: "the image transfer exceeds the size budget",
-    direction: "template",
-  },
-  "image-missing-alt": { reason: "the image has no alternative text", direction: "content" },
-  "no-h1": { reason: "the page has no top-level heading", direction: "template" },
-  "page-unrenderable": { reason: "the document did not render", direction: "template" },
-};
+/**
+ * Why each rule's finding fails its criterion, and where a fix points. Kept as
+ * data (finding-rules.json), one entry per CheckId; the unit suite asserts the
+ * table covers every check.
+ */
+const RULES = FINDING_RULES as Readonly<Record<CheckId, { reason: string; direction: Direction }>>;
+
+/** The finding rule table, for consumers and tests. */
+export function findingRule(check: CheckId): { reason: string; direction: Direction } {
+  return RULES[check];
+}
 
 function makeFinding(
   page: string,

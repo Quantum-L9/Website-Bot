@@ -3,6 +3,7 @@
 // thin pages) and every finding is located and directed. Pure checks over
 // page models; the rendered path is covered in tests/quality/check-site.test.ts.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   buildReport,
@@ -10,6 +11,7 @@ import {
   checkSite,
   DEFAULT_OPTIONS,
   type Finding,
+  findingRule,
   floorFor,
   type PageModel,
   type SiteQualityOptions,
@@ -337,4 +339,39 @@ void test("every finding is reported for every route with route, location, obser
   }
   const image = services.find((finding) => finding.check === "image-broken");
   assert.equal(image?.location.selector, 'img[src="/missing.jpg"]');
+});
+
+void test("the finding rule table covers every check with a reason and a direction", () => {
+  const table = JSON.parse(
+    readFileSync("src/validation/site-quality/finding-rules.json", "utf-8"),
+  ) as Record<string, { reason: string; direction: string }>;
+  const checks = [
+    "duplicate-paragraph",
+    "near-duplicate-paragraph",
+    "cross-page-duplicate-paragraph",
+    "cross-page-near-duplicate-paragraph",
+    "run-on-text",
+    "nav-label-run-on",
+    "button-label-run-on",
+    "controls-as-body-copy",
+    "empty-control-label",
+    "empty-faq-answer",
+    "internal-label-visible",
+    "template-artifact-visible",
+    "heading-equals-business-name",
+    "word-count-floor",
+    "cross-client-literal",
+    "image-missing-src",
+    "image-broken",
+    "image-oversized",
+    "image-missing-alt",
+    "no-h1",
+    "page-unrenderable",
+  ] as const;
+  assert.deepEqual(Object.keys(table).sort(), [...checks].sort());
+  for (const check of checks) {
+    const rule = findingRule(check);
+    assert.ok(rule.reason.length > 10, check);
+    assert.ok(["content", "template", "spec", "rule"].includes(rule.direction), check);
+  }
 });

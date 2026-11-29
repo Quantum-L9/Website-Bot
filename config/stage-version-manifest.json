@@ -110,7 +110,7 @@
         },
         {
           "version": "2.1.0",
-          "fingerprint": "sha256:90a36d523f94da31919d8536fde0d3b16a4e25993868dfbf85ca89317dfeabae",
+          "fingerprint": "sha256:fbfac8cb6824bfc49702356f297aad6a5a9249af9cc9d88f839eea62b4f171c0",
           "output_unchanged": "imports only wordCount from site-quality checks, now delegating to the shared bot-interop countRenderedWords, the identical rendered method; spec validation output unchanged (Campaign 8 WB-2a)"
         },
         {
@@ -424,7 +424,7 @@
         },
         {
           "version": "1.1.0",
-          "fingerprint": "sha256:5119089aa84abfdefde19876cbaa84c41430e85266cdb039205cd7890cf78109"
+          "fingerprint": "sha256:dc90a23edc3bf5ac61db14623460b19f0298582fd495ef3d0489777dbb40ed70"
         }
       ]
     },
