@@ -81,7 +81,6 @@ function deps(specYaml: string, snapshot: SeoBotPreflightResult): PreflightDeps 
     launchBrowser: async () => undefined,
     probeMemory: async () => undefined,
     inspectImage: async () => undefined,
-    localContractDigest: () => undefined,
   };
 }
 
