@@ -75,7 +75,7 @@ const hydratedNames = new Set();
 
 /** @returns {string[]} */
 export function hydratedSecretNames() {
-  return [...hydratedNames].sort();
+  return [...hydratedNames].sort((left, right) => left.localeCompare(right));
 }
 
 /** Remove the bootstrap credential values from a message before it is surfaced. */
