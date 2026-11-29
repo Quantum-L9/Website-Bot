@@ -14,8 +14,8 @@ import {
 import type { DomainSpec } from "../pipeline/BuildContext.js";
 import { parseBuildIntent } from "../pipeline/BuildIntent.js";
 import { validateDomainSpec } from "../pipeline/validateDomainSpec.js";
-import { isFactualSlot } from "../services/images/ImageAssetPlanner.js";
-import { resolveMemoryCredentials } from "../services/memory-credentials.js";
+import { type ProvidedCandidate, planImageAssets } from "../services/images/ImageAssetPlanner.js";
+import { resolveMemoryCredentials, resolveMemoryMode } from "../services/memory-credentials.js";
 import type {
   PreflightCheckResult,
   PreflightDeps,
@@ -171,69 +171,69 @@ export function checkDeepSeek(options: PreflightOptions): PreflightCheckResult[]
 }
 
 /**
- * True when a slot the spec declares must be filled and generation is one of
- * its allowed sources: required, not a factual role (logo, team, project proof
- * are never generated), and allowed to fall through to "generated". The
- * planner's own default precedence includes generation.
+ * GEMINI_API_KEY is needed when the image planner would generate a slot.
+ * Preflight runs the planner itself (planImageAssets, as ImageAssetPlanningStage
+ * does) over the spec's slots and provided images, with no source-site
+ * candidates: any slot it resolves as "generated" makes ImageGenerationStage
+ * require a provider, optional slots included. When source-site ingestion is
+ * enabled the crawl may still supply those slots, so a missing key is
+ * reported, not failed. Under REDESIGN_IMPROVE the blueprint, not the spec,
+ * declares the image slots, so a missing key is reported.
  */
-function slotMayBeGenerated(
-  slot: NonNullable<NonNullable<DomainSpec["assets"]>["imageSlots"]>[number],
-): boolean {
-  const sources = slot.preferredSources ?? ["provided", "source-site", "generated"];
-  return slot.required && sources.includes("generated") && !isFactualSlot(slot);
-}
-
-/**
- * GEMINI_API_KEY is needed only when a required image slot would be generated.
- * A required slot with a provided image for its placement is not generated; one
- * that may still be filled from the source site is reported, not failed, since
- * only the crawl decides. Generation follows the planner's default: on unless
- * assets.generation.enabled is false. Under REDESIGN_IMPROVE the blueprint, not
- * the spec, declares the image slots, so a missing key is reported.
- */
-export function checkGemini(spec: DomainSpec | undefined, env: PreflightEnv): PreflightCheckResult {
+export async function checkGemini(
+  spec: DomainSpec | undefined,
+  env: PreflightEnv,
+  deps: PreflightDeps,
+): Promise<PreflightCheckResult> {
   const name = "secret.GEMINI_API_KEY";
   if (!spec) return skip(name, "spec did not load");
   if (spec.assets?.generation?.enabled === false)
     return skip(name, "assets.generation.enabled is false");
   const keyed = !isMissing(env.GEMINI_API_KEY) || !isMissing(env.GOOGLE_API_KEY);
-  const provided = new Set(
-    (spec.assets?.providedImages ?? [])
-      .map((image) => image.intendedPlacement)
-      .filter((placement): placement is string => Boolean(placement)),
-  );
-  const candidates = (spec.assets?.imageSlots ?? []).filter(
-    (slot) => slotMayBeGenerated(slot) && !provided.has(slot.placement),
-  );
-  const fromSourceSite = (slot: (typeof candidates)[number]) =>
-    spec.assets?.sourceSite !== undefined &&
-    (slot.preferredSources ?? ["source-site"]).includes("source-site");
-  const generated = candidates.filter((slot) => !fromSourceSite(slot));
-  const maybe = candidates.filter(fromSourceSite);
+  const provided: ProvidedCandidate[] = [];
+  for (const image of spec.assets?.providedImages ?? []) {
+    const inspected = await deps.inspectImage(deps.resolvePath(image.path));
+    // A missing or unreadable provided image is reported by spec.provided_images.
+    if (inspected)
+      provided.push({
+        id: image.id,
+        intendedPlacement: image.intendedPlacement,
+        altText: image.altText,
+        ...inspected,
+      });
+  }
+  const plan = planImageAssets({
+    slots: spec.assets?.imageSlots ?? [],
+    provided,
+    sourceCandidates: [],
+    generationEnabled: true,
+    vertical: spec.vertical,
+  });
+  const generated = plan.assets
+    .filter((asset) => asset.resolution.source === "generated")
+    .map((asset) => asset.slotId);
+  const crawl = spec.assets?.sourceSite?.enabled === true;
   if (generated.length > 0) {
     if (keyed)
-      return pass(
+      return pass(name, `present; slot(s) the planner would generate: ${generated.join(", ")}`);
+    if (crawl)
+      return warn(
         name,
-        `present; required slot(s) to generate: ${generated.map((slot) => slot.id).join(", ")}`,
+        `not set; needed unless the source site supplies slot(s) ${generated.join(", ")}`,
       );
     return fail(
       name,
-      `required slot(s) ${generated.map((slot) => slot.id).join(", ")} have no provided or source-site image and would be generated, but no key is set`,
+      `slot(s) ${generated.join(", ")} have no provided image and would be generated, but no key is set`,
       SECRET_REMEDIATION("GEMINI_API_KEY"),
     );
   }
   if (keyed) return pass(name, "present");
-  if (maybe.length > 0)
-    return warn(
-      name,
-      `not set; needed only if the source site has no image for required slot(s) ${maybe.map((slot) => slot.id).join(", ")}`,
-    );
   if (parseBuildIntent(spec.build_intent) === "REDESIGN_IMPROVE")
     return warn(
       name,
-      "not set; the redesign blueprint decides the image slots, and a required generated slot would stop the build at image generation",
+      "not set; the redesign blueprint decides the image slots, and a generated slot would stop the build at image generation",
     );
-  return skip(name, "no required image slot would be generated");
+  return skip(name, "no image slot would be generated");
 }
 
 /** Every website mode renders and validates the built site in headless Chromium. */
@@ -259,9 +259,20 @@ export async function checkMemory(
   deps: PreflightDeps,
 ): Promise<PreflightCheckResult> {
   const name = "memory.reachability";
-  const explicitMode = env.L9_MEMORY_MODE?.trim();
-  if (explicitMode === "disabled") return skip(name, "L9_MEMORY_MODE=disabled");
-  const required = explicitMode === "required";
+  // The runtime's own resolution, so preflight agrees with what the pipeline
+  // will do when L9_MEMORY_MODE is unset (DEFAULT_L9_MEMORY_MODE).
+  let mode: ReturnType<typeof resolveMemoryMode>;
+  try {
+    mode = resolveMemoryMode({ L9_MEMORY_MODE: env.L9_MEMORY_MODE?.trim() } as NodeJS.ProcessEnv);
+  } catch (error) {
+    return fail(
+      name,
+      error instanceof Error ? error.message : String(error),
+      "Set L9_MEMORY_MODE to disabled, optional or required.",
+    );
+  }
+  if (mode === "disabled") return skip(name, "L9_MEMORY_MODE=disabled");
+  const required = mode === "required";
   const report = (detail: string, remediation: string) =>
     required
       ? fail(name, detail, remediation)
@@ -279,19 +290,19 @@ export async function checkMemory(
       return fail(
         name,
         error instanceof Error ? error.message : String(error),
-        "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or unset L9_MEMORY_MODE=required.",
+        "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or set L9_MEMORY_MODE=optional (memory is optional for a build).",
       );
   }
   if (!credentials)
     return report(
       "no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN)",
-      "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or unset L9_MEMORY_MODE=required.",
+      "Set L9_MEMORY_TOKEN (or GRAPHITI_MCP_TOKEN), or set L9_MEMORY_MODE=optional (memory is optional for a build).",
     );
   const error = await deps.probeMemory(credentials);
   if (error)
     return report(
       `memory service at ${credentials.baseUrl} unreachable: ${error}`,
-      `Start the memory service at ${credentials.baseUrl} (or set L9_MEMORY_URL), or unset L9_MEMORY_MODE=required.`,
+      `Start the memory service at ${credentials.baseUrl} (or set L9_MEMORY_URL), or set L9_MEMORY_MODE=optional (memory is optional for a build).`,
     );
   return pass(name, `memory service at ${credentials.baseUrl} reachable`);
 }

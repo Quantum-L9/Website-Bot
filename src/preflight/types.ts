@@ -63,6 +63,10 @@ export interface PreflightDeps {
    * undefined when reachable, otherwise the error.
    */
   probeMemory(credentials: { baseUrl: string; bearerToken: string }): Promise<string | undefined>;
+  /** Pixel size and type of a provided image, or undefined when it cannot be read. */
+  inspectImage(
+    path: string,
+  ): Promise<{ width: number; height: number; mimeType?: string } | undefined>;
   /** The local bot-interop contract set digest (contracts/BOT_INTEROP_PARITY.json), if readable. */
   localContractDigest(): string | undefined;
 }
