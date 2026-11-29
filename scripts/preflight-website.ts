@@ -87,16 +87,6 @@ const deps: PreflightDeps = {
       return undefined;
     }
   },
-  localContractDigest: () => {
-    try {
-      const manifest = JSON.parse(readFileSync("contracts/BOT_INTEROP_PARITY.json", "utf8")) as {
-        set_digest?: unknown;
-      };
-      return typeof manifest.set_digest === "string" ? manifest.set_digest : undefined;
-    } catch {
-      return undefined;
-    }
-  },
 };
 
 const report = await runWebsitePreflight(
