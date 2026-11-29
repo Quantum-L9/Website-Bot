@@ -91,6 +91,11 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 
+      # Every non-plan mode renders and validates the built site in headless
+      # Chromium (site-build, rendered-site-validation, site-quality-check); the
+      # browser is provisioned here so the build does not fail after paid calls.
+      - name: Install Playwright Chromium
+        run: npx --no-install playwright install --with-deps chromium
       - name: Build + deploy + register (full pipeline)
         run: |
           node scripts/verify-deploy-secrets.mjs
