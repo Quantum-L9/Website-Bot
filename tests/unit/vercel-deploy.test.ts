@@ -176,7 +176,7 @@ void test("requests the production target only under explicit production authori
   const ctx = await prepareContext();
   // ADR-0021: production also needs blocking enforcement and passing judges.
   writeBlindJudgeCritique(ctx, "pass");
-  ctx.qualityEvidence.visualQa = "passed";
+  writeJudgeCritique(ctx, "visual_qa", "pass");
   try {
     let deployInit: RequestInit | undefined;
     const fakeFetch = async (
@@ -267,44 +267,43 @@ void test("ADR-0021: production is refused without blocking enforcement and pass
     name: string;
     enforcement: string | undefined;
     judge?: "pass" | "fail" | "inconclusive";
-    visualQa: "passed" | "failed" | "pending";
+    visualQa?: "pass" | "fail" | "inconclusive";
     expect: RegExp[];
   }> = [
     {
       name: "advisory, judges passed",
       enforcement: "advisory",
       judge: "pass",
-      visualQa: "passed",
+      visualQa: "pass",
       expect: [/judge enforcement must be blocking/],
     },
     {
       name: "default enforcement, judges passed",
       enforcement: undefined,
       judge: "pass",
-      visualQa: "passed",
+      visualQa: "pass",
       expect: [/judge enforcement must be blocking.*is advisory/],
     },
     {
       name: "blocking, blind judge failed",
       enforcement: "blocking",
       judge: "fail",
-      visualQa: "passed",
+      visualQa: "pass",
       expect: [/blind judge has no passing verdict.*fail/],
     },
     {
       name: "blocking, blind judge never ran, visual QA pending",
       enforcement: "blocking",
-      visualQa: "pending",
       expect: [
         /blind judge has no passing verdict.*no report for this build/,
-        /visual QA has no passing verdict.*pending/,
+        /visual QA has no passing verdict.*no report for this build/,
       ],
     },
   ];
   for (const scenario of cases) {
     const ctx = await prepareContext();
     if (scenario.judge) writeBlindJudgeCritique(ctx, scenario.judge);
-    ctx.qualityEvidence.visualQa = scenario.visualQa;
+    if (scenario.visualQa) writeJudgeCritique(ctx, "visual_qa", scenario.visualQa);
     let calls = 0;
     try {
       await withEnv(
@@ -342,7 +341,7 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
   const ctx = await prepareContext();
   try {
     writeBlindJudgeCritique(ctx, "pass");
-    ctx.qualityEvidence.visualQa = "passed";
+    writeJudgeCritique(ctx, "visual_qa", "pass");
     assert.deepEqual(
       productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
       [],
@@ -370,14 +369,23 @@ function writeBlindJudgeCritique(
   verdict: "pass" | "fail" | "inconclusive" | "not_applicable",
   buildId = ctx.buildId,
 ): void {
+  writeJudgeCritique(ctx, "blind_judge", verdict, buildId);
+}
+
+function writeJudgeCritique(
+  ctx: BuildContext,
+  judge: "blind_judge" | "visual_qa",
+  verdict: "pass" | "fail" | "inconclusive" | "not_applicable",
+  buildId = ctx.buildId,
+): void {
   const critique = emptyCritique({
-    judge: "blind_judge",
+    judge,
     verdict: "inconclusive",
     reason: "fixture",
     buildId,
     clientId: ctx.clientId,
     enforcement: { mode: "blocking", source: "setting", env_name: "WEBSITE_BOT_JUDGE_ENFORCEMENT" },
-    writtenTo: critiquePath(clientAssetRoot(ctx), "blind_judge"),
+    writtenTo: critiquePath(clientAssetRoot(ctx), judge),
     effect: "run_continued",
   });
   critique.verdict.overall = verdict;

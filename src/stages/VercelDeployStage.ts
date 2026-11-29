@@ -36,7 +36,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.3.0";
+  version = "4.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -454,7 +454,7 @@ export class VercelDeployStage implements Stage {
  * Preview deployments do not consult this.
  */
 export function productionJudgePreconditions(
-  ctx: Pick<BuildContext, "readiness" | "qualityEvidence" | "clientId" | "buildId">,
+  ctx: Pick<BuildContext, "clientId" | "buildId">,
   env: NodeJS.ProcessEnv,
 ): string[] {
   const missing: string[] = [];
@@ -476,9 +476,16 @@ export function productionJudgePreconditions(
     missing.push(
       `blind judge has no passing verdict for this build (${"problem" in judge ? judge.problem : judgeVerdict})`,
     );
-  if (ctx.qualityEvidence?.visualQa !== "passed")
+  // Deployment runs before post-deploy visual QA, so a visual QA critique for
+  // this build here is the pre-publish evaluation of the local build.
+  const visual = readCritique(critiquePath(clientAssetRoot(ctx), "visual_qa"), {
+    judge: "visual_qa",
+    build_id: ctx.buildId,
+  });
+  const visualVerdict = "critique" in visual ? visual.critique.verdict.overall : undefined;
+  if (visualVerdict !== "pass")
     missing.push(
-      `visual QA has no passing verdict for this build (${ctx.qualityEvidence?.visualQa ?? "not run"})`,
+      `visual QA has no passing verdict for this build (${"problem" in visual ? visual.problem : visualVerdict})`,
     );
   return missing;
 }
