@@ -38,7 +38,7 @@ import {
 } from "../intelligence/WebsiteBuildBlueprintCompiler.js";
 import { textField } from "../lib/coerce-text.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
-import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
+import { BuildError } from "../pipeline/BuildError.js";
 import {
   hydrateRedesignIntelligence,
   persistRedesignArtifact,
@@ -82,12 +82,11 @@ async function requestCompetitiveLandscape(
     return await port.createCompetitiveLandscape(request);
   } catch (error) {
     if (!(error instanceof SeoBotIntelligenceError)) throw error;
-    const parsed = isRecord(error.parsed) ? error.parsed : { body: error.message };
-    const code: BuildErrorCode =
-      parsed.error === "COMPETITIVE_EVIDENCE_INCOMPLETE"
-        ? "COMPETITIVE_EVIDENCE_INCOMPLETE"
-        : "INTELLIGENCE_UNAVAILABLE";
-    throw new BuildError(code, error.message, false, parsed);
+    // SEO-Bot's own evidence-incomplete refusal keeps its pipeline code; every
+    // other failure keeps the typed SEO-Bot classification (code, run id,
+    // attempt path, retryable) the client parsed.
+    if (error.details.seo_bot_code !== "COMPETITIVE_EVIDENCE_INCOMPLETE") throw error;
+    throw new BuildError("COMPETITIVE_EVIDENCE_INCOMPLETE", error.message, false, error.context);
   }
 }
 
