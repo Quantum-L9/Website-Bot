@@ -65,11 +65,12 @@ repo-check: ## Static checks: TypeScript (main and provisioning projects)
 #   site-quality checks: site-quality-check-stage, generated-site-validation
 #   bot-interop seam: seo-build-intelligence-port, redesign-integrity-receipt
 #   resume (Campaign 8 WB-1): wb-1-resume-after-build, wb-1-blueprint-reuse
-#   template and checker (Campaign 8 WB-2a): wb2a-template-self-check
+#   template and checker (Campaign 8 WB-2a): wb2a-template-self-check,
+#     wb2a-site-quality-rules
 # L9_MEMORY_MODE and --test-timeout match what run-site-factory-tests.mjs sets
 # for the local scope.
 repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/factory-execution-plan.test.ts tests/unit/stage-checkpoint.test.ts tests/unit/stage-version-manifest.test.ts tests/unit/wb-build-contract-resume.test.ts tests/unit/evidence-chain.test.ts tests/unit/evidence-lifecycle.test.ts tests/unit/evidence-store.test.ts tests/unit/failure-evidence.test.ts tests/unit/release-receipt.test.ts tests/unit/handoff-emitter-v3.test.ts tests/unit/wb-resume-budget.test.ts tests/unit/page-content-contract-compiler.test.ts tests/unit/website-build-blueprint-compiler.test.ts tests/unit/site-quality-check-stage.test.ts tests/unit/generated-site-validation.test.ts tests/unit/seo-build-intelligence-port.test.ts tests/unit/redesign-integrity-receipt.test.ts tests/unit/wb-1-resume-after-build.test.ts tests/unit/wb-1-blueprint-reuse.test.ts tests/unit/wb2a-template-self-check.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/factory-execution-plan.test.ts tests/unit/stage-checkpoint.test.ts tests/unit/stage-version-manifest.test.ts tests/unit/wb-build-contract-resume.test.ts tests/unit/evidence-chain.test.ts tests/unit/evidence-lifecycle.test.ts tests/unit/evidence-store.test.ts tests/unit/failure-evidence.test.ts tests/unit/release-receipt.test.ts tests/unit/handoff-emitter-v3.test.ts tests/unit/wb-resume-budget.test.ts tests/unit/page-content-contract-compiler.test.ts tests/unit/website-build-blueprint-compiler.test.ts tests/unit/site-quality-check-stage.test.ts tests/unit/generated-site-validation.test.ts tests/unit/seo-build-intelligence-port.test.ts tests/unit/redesign-integrity-receipt.test.ts tests/unit/wb-1-resume-after-build.test.ts tests/unit/wb-1-blueprint-reuse.test.ts tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
