@@ -55,6 +55,22 @@ export const VIEWPORTS = [
 ];
 
 const NAVIGATION_TIMEOUT_MS = 45_000;
+/**
+ * Appended to the evaluator's page context (ADR-0021, D8): every defect is
+ * asked for its location and evidence so the report can say where to look.
+ * The strict verdict schema of src/services/llm.ts is unchanged; these are
+ * extra fields on each defect. Bump the version when the wording changes.
+ */
+export const FINDINGS_PROMPT_VERSION = "visual-qa-findings/v1";
+export const FINDINGS_REQUEST = [
+  "For every defect also give these fields:",
+  '"criterion" (layout, copy_legibility, imagery_relevance or page_itself),',
+  '"section" (page section, e.g. hero, services, footer), "region" (where on the screenshot, e.g. top-left),',
+  '"quoted_text" (exact visible text the defect is about, if any), "observed" (what you see),',
+  '"why" (why it is a defect), "confidence" (0.0-1.0) and',
+  '"direction" ("content", "template_or_styling", "spec", or "gate_rule" when the criterion itself looks wrong for this page).',
+  'Also list in "passes" what you checked and found acceptable, as [{"criterion","observed"}].',
+].join(" ");
 /** Every credential createWebsiteFactoryLLM requires before its first call. */
 export const EVALUATOR_CREDENTIALS = ["DEEPSEEK_API_KEY"];
 const LLM_ADAPTER = resolve(dirname(fileURLToPath(import.meta.url)), "../src/services/llm.ts");
@@ -474,7 +490,7 @@ async function evaluateAll(evaluator, viewports, state) {
     try {
       const analysis = await evaluator.validateLayout(
         [capture.screenshot.path],
-        `Page: ${capture.page}, Viewport: ${viewport.name} (${viewport.width}x${viewport.height})`,
+        `Page: ${capture.page}, Viewport: ${viewport.name} (${viewport.width}x${viewport.height}). ${FINDINGS_REQUEST}`,
       );
       evaluation.verdict = verdictFor(analysis);
       evaluation.analysis = typeof analysis === "string" ? analysis : null;
@@ -541,6 +557,7 @@ export async function runVisualQa(invocation, deps = defaultDeps()) {
   const report = {
     schema: VISUAL_QA_REPORT_SCHEMA,
     run_id: runId,
+    prompt_version: FINDINGS_PROMPT_VERSION,
     status: outcome(state.reasons),
     reasons: [...state.reasons].sort((a, b) => a.localeCompare(b)),
     target_url: url,

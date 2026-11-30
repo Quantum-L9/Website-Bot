@@ -248,6 +248,10 @@
           "version": "2.0.0",
           "fingerprint": "sha256:0c6d605eded7f84094d67582c78a49f99b9e22800b3e7751a98889c0008e4c49",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:1f584fc0ee7cfa87b502c9f2d01f01c99b1153be78aa77e0356ccc45a51782e5"
         }
       ]
     },
@@ -526,6 +530,10 @@
         {
           "version": "4.1.1",
           "fingerprint": "sha256:8fab3dd53e5ff142dd4cd772b7d02a4176ac8c7b3920c78cd429b67177a097ff"
+        },
+        {
+          "version": "4.2.0",
+          "fingerprint": "sha256:fcde1149ee87e5f50915d3e2d03ed770c77c2a813d9e58b6cfc29a2ba99a0175"
         }
       ]
     },
@@ -535,6 +543,10 @@
         {
           "version": "4.0.0",
           "fingerprint": "sha256:e7c2b42233c377fa68c0f7bdc8199b2a0bc2a927f88ff7bcb8383e5db9067c16"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:3bb46413fe5b685669c3a290a3d04a68cf3c20cb4d6fa1bba39ec543688086b8"
         }
       ]
     }
