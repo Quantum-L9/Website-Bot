@@ -40,12 +40,11 @@ export interface HeldSecretOptions {
  * Vault-hydrated names that are configuration, not secrets: public site values and
  * identifiers, endpoints and modes that evidence legitimately records.
  */
-const PUBLIC_PREFIX = /^PUBLIC_/;
 const CONFIG_SUFFIX = /_(?:ID|URL|HOST|PATH|ENV|MODE|REGION|NAME)$/;
 
 function isNonSecretConfig(name: string): boolean {
   const upper = name.toUpperCase();
-  return PUBLIC_PREFIX.test(upper) || CONFIG_SUFFIX.test(upper);
+  return upper.startsWith("PUBLIC_") || CONFIG_SUFFIX.test(upper);
 }
 
 function isHeldSecretName(name: string, hydrated: ReadonlySet<string>): boolean {
