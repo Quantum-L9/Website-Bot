@@ -275,6 +275,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:f8b4a6e5bbeb8d31b4a199b6fcff665faf71e0d6db429d0b8c5cfbd0d18292b3"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0cda89e0e7f9b2bf32b6f7375f08fdfd187ec43c2be5e1503113e5b4d555c4a7",
+          "output_unchanged": "WB-4 6/6: the release receipt gained judge_enforcement, deployment_target and visual_qa_report; this stage's own output is unchanged"
         }
       ]
     },
