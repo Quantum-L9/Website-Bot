@@ -50,7 +50,13 @@ export interface RouteRenderResult {
   url: string;
   http_status: number;
   screenshot_path?: string;
+  /** First-party console errors: these fail the route. */
   console_errors: string[];
+  /**
+   * Console errors raised by another origin (analytics, embeds): recorded as
+   * warnings, never a failure (ADR-0021 section 7).
+   */
+  console_warnings?: string[];
   failed_requests: string[];
   checks: RenderCheck[];
   status: "PASS" | "FAIL";
@@ -216,6 +222,43 @@ export interface RenderedPageFacts {
   json_ld_blocks: string[];
 }
 
+/**
+ * Whether a console error came from this site or from another origin. The
+ * source is the console message's location, or the first URL in an error's
+ * stack. An error with no determinable source counts as first-party: only a
+ * named foreign origin is excused (ADR-0021 section 7).
+ */
+export function consoleErrorParty(
+  source: string | undefined,
+  baseUrl: string,
+): "first_party" | "third_party" {
+  if (!source) return "first_party";
+  let origin: string;
+  try {
+    origin = new URL(source).origin;
+  } catch {
+    return "first_party";
+  }
+  if (origin === "null") return "first_party";
+  return origin === new URL(baseUrl).origin ? "first_party" : "third_party";
+}
+
+/** The first http(s) URL in an error stack (linear scan, no regex backtracking). */
+export function firstStackUrl(stack: string | undefined): string | undefined {
+  if (!stack) return undefined;
+  for (const scheme of ["https://", "http://"]) {
+    const start = stack.indexOf(scheme);
+    if (start === -1) continue;
+    let end = start;
+    while (end < stack.length && !" \n\t)(".includes(stack.charAt(end))) end += 1;
+    // Drop a trailing :line:column.
+    const url = stack.slice(start, end);
+    const withoutPosition = url.replace(/(?::\d+){1,2}$/, "");
+    return withoutPosition;
+  }
+  return undefined;
+}
+
 export function evaluateRouteFacts(
   facts: RenderedPageFacts,
   httpStatus: number,
@@ -223,6 +266,7 @@ export function evaluateRouteFacts(
   failedRequests: string[],
   distDir: string,
   route: RenderRouteSpec,
+  consoleWarnings: string[] = [],
 ): RenderCheck[] {
   const checks: RenderCheck[] = [];
   const push = (name: string, ok: boolean, detail: string): void => {
@@ -300,10 +344,15 @@ export function evaluateRouteFacts(
     badJsonLd.length === 0,
     `${facts.json_ld_blocks.length} JSON-LD block(s), ${badJsonLd.length} malformed`,
   );
+  const warned = consoleWarnings.length
+    ? `; ${consoleWarnings.length} third-party console error(s) recorded as warnings`
+    : "";
   push(
     "no_console_errors",
     consoleErrors.length === 0,
-    consoleErrors.length === 0 ? "clean console" : consoleErrors.slice(0, 5).join(" | "),
+    consoleErrors.length === 0
+      ? `clean first-party console${warned}`
+      : `${consoleErrors.slice(0, 5).join(" | ")}${warned}`,
   );
   push(
     "no_failed_requests",
@@ -717,12 +766,21 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
     const url = `${baseUrl}${slug === "/" ? "/" : `${slug}/`}`;
     const page = await context.newPage();
     const consoleErrors: string[] = [];
+    const consoleWarnings: string[] = [];
     const failedRequests: string[] = [];
-    page.on("console", (message: { type(): string; text(): string }) => {
-      if (message.type() === "error") consoleErrors.push(message.text());
-    });
+    const recordConsole = (text: string, source: string | undefined): void => {
+      if (consoleErrorParty(source, baseUrl) === "third_party")
+        consoleWarnings.push(`${text} (source: ${source})`);
+      else consoleErrors.push(text);
+    };
+    page.on(
+      "console",
+      (message: { type(): string; text(): string; location?(): { url?: string } }) => {
+        if (message.type() === "error") recordConsole(message.text(), message.location?.()?.url);
+      },
+    );
     page.on("pageerror", (error: Error) => {
-      consoleErrors.push(`pageerror: ${error.message}`);
+      recordConsole(`pageerror: ${error.message}`, firstStackUrl(error.stack));
     });
     page.on(
       "requestfailed",
@@ -766,7 +824,15 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       await page.close();
     }
     const checks = facts
-      ? evaluateRouteFacts(facts, httpStatus, consoleErrors, failedRequests, options.distDir, route)
+      ? evaluateRouteFacts(
+          facts,
+          httpStatus,
+          consoleErrors,
+          failedRequests,
+          options.distDir,
+          route,
+          consoleWarnings,
+        )
       : [
           {
             name: "route_renders",
@@ -798,6 +864,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       http_status: httpStatus,
       screenshot_path: screenshotPath,
       console_errors: consoleErrors,
+      console_warnings: consoleWarnings,
       failed_requests: failedRequests,
       checks,
       status: checks.some((check) => check.status === "FAIL") ? "FAIL" : "PASS",

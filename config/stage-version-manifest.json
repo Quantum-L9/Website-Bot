@@ -261,6 +261,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:12f3f2737723615539066ef9c7ce726ec4fa786b9584198dc7f3f74443e7ef61"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:b15f565fcbfb6c556f32ed90caffdd4559042cce107931ac73403eaea79fea60",
+          "output_unchanged": "WB-4: rendered-site.ts gained third-party console classification; the judge only uses its StaticDistServer, output unchanged"
         }
       ]
     },
@@ -397,6 +402,10 @@
           "version": "1.1.1",
           "fingerprint": "sha256:c3866d0ca3764762f1218284168304b2624ea1c0e08100629ecb26ccea1dcd29",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:d4cc0888ad9a4c6a90c1042bfe78b4c28cb1b5d4240e131285070d5f7db7fa91"
         }
       ]
     },
