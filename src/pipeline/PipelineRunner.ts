@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { createModuleLogger } from "../core/logger.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
+import { memoryOutcome, withBuildMemoryOutcome } from "../services/memory.js";
 import { budgetedLLM } from "./BudgetedLLM.js";
 import { type BuildContext, clientAssetRoot, clientPersistentAssetRoot } from "./BuildContext.js";
 import { getBuildDb, llmUsage, syncEvidenceIndexToDb } from "./BuildDB.js";
@@ -141,6 +142,12 @@ function contextFingerprint(ctx: BuildContext, fields: ReadonlyArray<keyof Build
   );
 }
 
+/** The HTTP status of a failed provider answer, when the error carries one (SEO-Bot). */
+function providerStatusOf(error: BuildError | null): { providerStatus?: number } {
+  const seoBot = error?.context?.seo_bot as { http_status?: unknown } | undefined;
+  return typeof seoBot?.http_status === "number" ? { providerStatus: seoBot.http_status } : {};
+}
+
 export interface StageEvidenceDeclaration {
   inputs(ctx: BuildContext): EvidenceKind[];
   outputs(ctx: BuildContext): EvidenceKind[];
@@ -173,8 +180,17 @@ export class PipelineRunner {
    */
   private reuseView = new Map<EvidenceKind, EvidenceReference>();
 
-  constructor(skipStages: string[] = []) {
+  private readonly mandatory: Set<string>;
+
+  /**
+   * @param mandatoryStages stages whose failure ends the run whatever the
+   *   error's `recoverable` flag says (the plan's mandatory set). Only a
+   *   recoverable failure of a stage outside it lets the run continue, as
+   *   "partial".
+   */
+  constructor(skipStages: string[] = [], mandatoryStages: readonly string[] = []) {
     this.skipSet = new Set(skipStages);
+    this.mandatory = new Set(mandatoryStages);
   }
 
   register(stage: Stage): this {
@@ -183,6 +199,11 @@ export class PipelineRunner {
   }
 
   async run(ctx: BuildContext): Promise<void> {
+    // Each build records its own memory outcome, even when builds share a process.
+    return withBuildMemoryOutcome(() => this.runBuild(ctx));
+  }
+
+  private async runBuild(ctx: BuildContext): Promise<void> {
     const { db, sqlite } = getBuildDb();
     let finalStatus: "success" | "failed" | "partial" = "success";
     let errorCode: string | undefined;
@@ -213,10 +234,15 @@ export class PipelineRunner {
         const result = await this.runStage(ctx, sqlite, stage, checkpoint);
         if (result.status !== "failed") continue;
         const { recoverable, code, message } = result.failed;
-        if (!recoverable) {
+        // Recoverable never means "continue past a mandatory stage": a run
+        // that kept going would buy content, publish or deploy on the output
+        // of a stage that failed, and fail only at terminal convergence.
+        if (!recoverable || this.mandatory.has(stage.name)) {
           finalStatus = "failed";
           errorCode = code ?? "UNKNOWN";
-          errorMessage = message;
+          errorMessage = recoverable
+            ? `${message} (mandatory stage ${stage.name} failed; the run stops here)`
+            : message;
           break;
         }
         finalStatus = "partial";
@@ -231,6 +257,7 @@ export class PipelineRunner {
             : finalStatus;
     } finally {
       ledger?.finishRun(economicsStatus);
+      this.recordMemoryOutcome(ctx);
       sqlite.close();
     }
 
@@ -240,6 +267,45 @@ export class PipelineRunner {
       { buildId: ctx.buildId, status: finalStatus, evidenceRoot: ctx.evidenceStore.rootDir },
       "Pipeline complete",
     );
+  }
+
+  /**
+   * Provisioning persists a deploy block into the spec file after the resume
+   * digest was taken. Record the digest of the spec as the pipeline left it,
+   * so a resume of this build accepts that write; any other edit is still a
+   * changed input (SpendLedger.open, RESUME_INPUT_CHANGED).
+   */
+  private acceptPipelineSpecRewrite(ctx: BuildContext, stageName: string): void {
+    if (ctx.dryRun || !ctx.spendLedger) return;
+    const spec = ctx.provisioningReceipt?.spec as {
+      persisted?: boolean;
+      writtenSpecDigest?: string;
+    };
+    if (stageName !== "provision-client" || !spec?.persisted || !spec.writtenSpecDigest) return;
+    ctx.spendLedger.acceptSpecRewrite(stageName, spec.writtenSpecDigest);
+  }
+
+  /**
+   * Memory is optional for the build path: what it did (disabled,
+   * unconfigured, available, unavailable, and each operation) is evidence of
+   * the run, never a reason the run failed unless L9_MEMORY_MODE=required.
+   */
+  private recordMemoryOutcome(ctx: BuildContext): void {
+    if (ctx.dryRun) return;
+    try {
+      const path = join(ctx.evidenceStore.rootDir, "memory-outcome.json");
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(
+        path,
+        `${JSON.stringify({ ...memoryOutcome(), buildId: ctx.buildId }, null, 2)}\n`,
+        { encoding: "utf-8", mode: 0o600 },
+      );
+    } catch (error) {
+      logger.warn(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Could not record the memory outcome",
+      );
+    }
   }
 
   private async recordBuildStart(ctx: BuildContext, sqlite: Database.Database): Promise<void> {
@@ -438,6 +504,7 @@ export class PipelineRunner {
       run.externalId,
     );
     this.writeStageContext(ctx, stage.name, checkpointDigest(outputEvidence));
+    this.acceptPipelineSpecRewrite(ctx, stage.name);
     const durationMs = Date.now() - run.startedMs;
     ctx.stageResults.set(stage.name, { ok: true });
     if (!ctx.dryRun) {
@@ -872,6 +939,7 @@ export class PipelineRunner {
       message: sanitizeEvidenceText(message),
       recoverable: error?.recoverable ?? false,
       inputEvidence,
+      ...providerStatusOf(error),
       sanitizedDetails: error?.context
         ? (sanitizeEvidenceDetails(error.context) as Record<string, unknown>)
         : undefined,

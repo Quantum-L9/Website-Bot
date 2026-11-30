@@ -45,10 +45,10 @@ const serviceOptions = allRoutes.filter(
       </label>
     </div>
     <label>Project details <textarea name="message" rows="5" required></textarea></label>
-    <p class="lead-form__consent">By submitting, you agree to be contacted by phone, text, or email about your project.</p>
+    <p class="lead-form__consent" data-wb-template-copy>By submitting, you agree to be contacted by phone, text, or email about your project.</p>
     <button class="btn" type="submit" data-cta>{cta?.label ?? "Submit"}</button>
   </form>
   ) : (
-    <p class="lead-form__unavailable" role="note">Online inquiries are not yet enabled in this preview.</p>
+    <p class="lead-form__unavailable" role="note" data-wb-template-copy>Online inquiries are not yet enabled in this preview.</p>
   )}
 </section>
