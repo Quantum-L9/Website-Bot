@@ -6,10 +6,17 @@
 // provider call; every call is charged against the build budget; and each output
 // is inspected and recorded in the image asset manifest. A no-op when the plan
 // has no generated slots.
+//
+// Degrade (Campaign 8 WB-5b, spec D3/WB-5): when the image provider is not
+// configured or does not answer, an OPTIONAL slot is left to the template
+// fallback (it is simply not delivered) and the build records a typed warning
+// in <evidence root>/image-generation-degradation.json. A REQUIRED slot still
+// fails the build, and so does any other failure (budget, optimisation, alt
+// text). A cached image needs no provider and is always used.
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
 import {
   type AssetSpec,
@@ -19,6 +26,7 @@ import {
   type ImageSlotSpec,
 } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import { sanitizeEvidenceText } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
 import {
   buildImageAssetManifest,
@@ -28,9 +36,9 @@ import {
 } from "../pipeline/evidence/ImageAssetManifest.js";
 import type { ImageGenerationBrief } from "../pipeline/evidence/ImageAssetPlan.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import { createImageGenerator } from "../services/images/GeminiImageGenerator.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
 import { ImageBudget, ImageBudgetExceededError } from "../services/images/ImageBudget.js";
+import { resolveImageGenerator } from "../services/images/ImageGenerationPort.js";
 import type { ImageGenerator } from "../services/images/ImageGenerator.js";
 import { EXTENSION_BY_MIME, inspectImage } from "../services/images/ImageInspector.js";
 import type { ImageOptimizationRecord } from "../services/images/ImageOptimizer.js";
@@ -81,8 +89,41 @@ function slugify(value: string): string {
   );
 }
 
+/** Why a slot was left to the template fallback. */
+export type ImageDegradationCode = "IMAGE_PROVIDER_UNCONFIGURED" | "IMAGE_PROVIDER_UNAVAILABLE";
+
+export interface ImageGenerationDegradation {
+  schema: "website-bot.image-generation-degradation/v1";
+  buildId: string;
+  stage: "image-generation";
+  /** Optional slots left to the template fallback; empty when every slot was filled. */
+  slots: Array<{ slotId: string; placement: string; code: ImageDegradationCode; reason: string }>;
+}
+
+export const IMAGE_DEGRADATION_FILE = "image-generation-degradation.json";
+
+/** The provider could not produce an image for a slot (not configured, or it failed). */
+class ImageProviderUnavailable extends Error {
+  constructor(
+    readonly code: ImageDegradationCode,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/** A provider error as it may be recorded: no credential, however the provider phrased it. */
+function recordableReason(message: string): string {
+  return sanitizeEvidenceText(message)
+    .replace(/AIza[\w-]{20,}/g, "[REDACTED]")
+    .replace(/([?&]key=)[^&\s]+/gi, "$1[REDACTED]")
+    .slice(0, 500);
+}
+
 type ResolveAssetParams = {
-  generator: ImageGenerator;
+  /** Absent when the provider is not configured: only cached images can be served. */
+  generator: ImageGenerator | undefined;
+  unconfiguredReason: string;
   budget: ImageBudget;
   cacheRoot: string;
   slot: ImageSlotSpec;
@@ -123,7 +164,7 @@ async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest
 
 export class ImageGenerationStage implements Stage {
   name = "image-generation";
-  version = "2.2.0";
+  version = "2.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Overwrite image_assets with the complete (provided + source-site + generated)
@@ -159,14 +200,14 @@ export class ImageGenerationStage implements Stage {
     // generated (L2-S14-001).
     const assets: AssetSpec = ctx.domainSpec.assets ?? {};
     ctx.resolvedImages ??= new Map();
-    const generator =
-      this.generatorOverride ?? createImageGenerator({ model: assets.generation?.model });
-    if (!generator) {
-      throw new BuildError(
-        "MISSING_INPUT",
-        "Image generation is required by the plan but no image provider is configured (set GEMINI_API_KEY)",
-      );
-    }
+    const resolution = this.generatorOverride
+      ? ({ status: "configured", generator: this.generatorOverride } as const)
+      : resolveImageGenerator({ model: assets.generation?.model });
+    const generator = resolution.status === "configured" ? resolution.generator : undefined;
+    const unconfiguredReason = resolution.status === "configured" ? "" : resolution.reason;
+    const degraded: ImageGenerationDegradation["slots"] = [];
+    // Once the provider has failed, the remaining optional slots are not sent to it.
+    let providerDown: ImageProviderUnavailable | undefined;
     const budget = new ImageBudget(assets.generation?.budgetUsd);
     const compiler = assets.generation?.promptCompiler ?? "default";
     const model = assets.generation?.model ?? "gemini-2.5-flash-image";
@@ -207,19 +248,49 @@ export class ImageGenerationStage implements Stage {
         )
         .digest("hex");
 
-      const resolved = await this.resolveAsset(ctx, {
-        generator,
-        budget,
-        cacheRoot,
-        slot,
-        brief,
-        prompt: compiled.prompt,
-        fingerprint,
-        optimizations,
-      });
+      let resolved: ResolvedImageAsset;
+      try {
+        resolved = await this.resolveAsset(ctx, {
+          generator: providerDown && !slot.required ? undefined : generator,
+          unconfiguredReason: providerDown?.message ?? unconfiguredReason,
+          budget,
+          cacheRoot,
+          slot,
+          brief,
+          prompt: compiled.prompt,
+          fingerprint,
+          optimizations,
+        });
+      } catch (error) {
+        if (!(error instanceof ImageProviderUnavailable)) throw error;
+        if (slot.required && error.code === "IMAGE_PROVIDER_UNCONFIGURED")
+          throw new BuildError(
+            "MISSING_INPUT",
+            `Image generation is required by the plan but no image provider is configured (${unconfiguredReason}); required slot ${slot.id} has no cached image`,
+          );
+        if (slot.required)
+          throw new BuildError(
+            "CONTENT_GENERATION_FAILED",
+            `Image generation failed for slot ${slot.id}: ${recordableReason(error.message)}`,
+          );
+        if (generator && error.code === "IMAGE_PROVIDER_UNAVAILABLE") providerDown ??= error;
+        const code = providerDown ? "IMAGE_PROVIDER_UNAVAILABLE" : error.code;
+        degraded.push({
+          slotId: slot.id,
+          placement: slot.placement,
+          code,
+          reason: recordableReason(error.message),
+        });
+        logger.warn(
+          { slotId: slot.id, placement: slot.placement, code },
+          "Optional image slot left to the template fallback",
+        );
+        continue;
+      }
       ctx.resolvedImages.set(slot.placement, resolved);
     }
     writeOptimizationEvidence(clientAssetRoot(ctx), optimizations);
+    this.recordDegradation(ctx, degraded);
 
     // Rebuild the manifest so it covers provided + source-site + generated assets.
     ctx.imageAssetManifest = buildImageAssetManifest(
@@ -238,9 +309,28 @@ export class ImageGenerationStage implements Stage {
     await ctx.evidenceStore.writeImageAssets(ctx.imageAssetManifest);
 
     logger.info(
-      { generated: generatedSlots.length, spentUsd: Number(budget.spent.toFixed(4)) },
+      {
+        generated: generatedSlots.length - degraded.length,
+        degraded: degraded.length,
+        spentUsd: Number(budget.spent.toFixed(4)),
+      },
       "Image generation complete",
     );
+  }
+
+  /** The build's typed record of the slots left to the template fallback (empty when none). */
+  private recordDegradation(ctx: BuildContext, slots: ImageGenerationDegradation["slots"]): void {
+    const path = join(ctx.evidenceStore.rootDir, IMAGE_DEGRADATION_FILE);
+    // Nothing to record, and no earlier record of this build to supersede.
+    if (slots.length === 0 && !existsSync(path)) return;
+    mkdirSync(ctx.evidenceStore.rootDir, { recursive: true });
+    const record: ImageGenerationDegradation = {
+      schema: "website-bot.image-generation-degradation/v1",
+      buildId: ctx.buildId,
+      stage: "image-generation",
+      slots,
+    };
+    writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
   }
 
   private async resolveAsset(
@@ -303,9 +393,11 @@ export class ImageGenerationStage implements Stage {
   private async generateAndCache(
     params: ResolveAssetParams,
   ): Promise<CacheMetadata & { bytes: Buffer }> {
-    const { generator, budget, cacheRoot, slot, brief, prompt, fingerprint } = params;
+    const { generator, budget, cacheRoot, brief, prompt, fingerprint } = params;
     const metaPath = resolve(cacheRoot, `${fingerprint}.json`);
-    let result: Awaited<ReturnType<typeof generator.generate>> | undefined;
+    if (!generator)
+      throw new ImageProviderUnavailable("IMAGE_PROVIDER_UNCONFIGURED", params.unconfiguredReason);
+    let result: Awaited<ReturnType<ImageGenerator["generate"]>>;
     try {
       result = await generator.generate({
         prompt,
@@ -313,9 +405,9 @@ export class ImageGenerationStage implements Stage {
         imageSize: brief.imageSize,
       });
     } catch (error) {
-      throw new BuildError(
-        "CONTENT_GENERATION_FAILED",
-        `Image generation failed for slot ${slot.id}: ${String(error)}`,
+      throw new ImageProviderUnavailable(
+        "IMAGE_PROVIDER_UNAVAILABLE",
+        error instanceof Error ? error.message : String(error),
       );
     }
     const cost = result.estimatedCostUsd ?? 0;
