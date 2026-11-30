@@ -81,3 +81,31 @@ void test("requires partial receipts to name missing gates", () => {
   partial.correlation.all_required_identities_match = true;
   assert.throws(() => validateReleaseReceipt(partial), /partial receipt must name missing gates/);
 });
+
+void test("ADR-0021: a succeeded receipt needs passed visual QA unless it records advisory enforcement for a preview", () => {
+  const failed = { ...validReceipt(), qa: { ...validReceipt().qa, visual_qa: "failed" as const } };
+  // Without the enforcement and target fields the receipt is held to blocking.
+  assert.throws(() => validateReleaseReceipt(failed), /requires passed visual QA/);
+  const advisoryPreview = {
+    ...failed,
+    qa: {
+      ...failed.qa,
+      judge_enforcement: "advisory" as const,
+      deployment_target: "preview" as const,
+    },
+  };
+  assert.doesNotThrow(() => validateReleaseReceipt(advisoryPreview));
+  for (const qa of [
+    { ...advisoryPreview.qa, deployment_target: "production" as const },
+    { ...advisoryPreview.qa, judge_enforcement: "blocking" as const },
+  ])
+    assert.throws(() => validateReleaseReceipt({ ...failed, qa }), /requires passed visual QA/);
+  assert.throws(
+    () =>
+      validateReleaseReceipt({
+        ...advisoryPreview,
+        qa: { ...advisoryPreview.qa, judge_enforcement: "warn" as never },
+      }),
+    /judge enforcement is invalid/,
+  );
+});

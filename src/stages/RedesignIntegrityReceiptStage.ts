@@ -21,7 +21,7 @@ const logger = createModuleLogger("stage:redesign-integrity-receipt");
 
 export class RedesignIntegrityReceiptStage implements Stage {
   name = "redesign-integrity-receipt";
-  version = "1.0.0";
+  version = "1.1.0";
 
   async run(ctx: BuildContext): Promise<void> {
     if (ctx.buildIntent !== "REDESIGN_IMPROVE") {

@@ -2,6 +2,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { MemoryEvidenceStore } from "../../src/pipeline/evidence/MemoryEvidenceStore.js";
 import { leadCaptureDigest } from "../../src/stages/LeadEndpointVerificationStage.js";
@@ -14,6 +15,7 @@ import {
   fixtureContext,
   fixtureDeploymentEvidence,
   fixturePublicationEvidence,
+  withEnv,
 } from "../helpers/siteFactoryFixture.js";
 
 async function persistLocalProof(ctx: ReturnType<typeof fixtureContext>) {
@@ -84,23 +86,8 @@ void test("every persisted receipt carries the readiness ladder, unobserved leve
 });
 
 void test("end-to-end receipt finalizes only after passed visual QA", async () => {
-  const ctx = fixtureContext();
+  const ctx = await finalizableContext("preview");
   try {
-    ctx.mode = "end-to-end";
-    ctx.evidenceStore = new FileEvidenceStore({
-      rootDir: ctx.evidenceStore.rootDir,
-      clientId: ctx.clientId,
-      buildId: ctx.buildId,
-      mode: "end-to-end",
-      now: () => new Date("2026-07-20T00:00:03.000Z"),
-    });
-    ctx.evidenceIndex = await ctx.evidenceStore.initialize();
-    const { build, buildRecord } = await persistLocalProof(ctx);
-    const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
-    const publicationRecord = await ctx.evidenceStore.writePublication(publication);
-    const deployment = fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256);
-    await ctx.evidenceStore.writeDeployment(deployment);
-    await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:03.000Z")).run(ctx);
     assert.equal((await ctx.evidenceStore.readReleaseReceipt())?.value.status, "partial");
     ctx.qualityEvidence.visualQa = "passed";
     ctx.visualQaPassed = true;
@@ -296,6 +283,75 @@ void test("a rejected non-HTTPS action yields a schema-valid receipt", async () 
     const receipt = (await ctx.evidenceStore.readReleaseReceipt())?.value;
     assert.equal(receipt?.lead_capture?.status, "failed");
     assert.equal(receipt?.lead_capture?.endpoint_origin, undefined);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+/** An end-to-end context whose deployment went to `target`, with a partial receipt. */
+async function finalizableContext(target: "preview" | "production") {
+  const ctx = fixtureContext();
+  ctx.mode = "end-to-end";
+  ctx.evidenceStore = new FileEvidenceStore({
+    rootDir: ctx.evidenceStore.rootDir,
+    clientId: ctx.clientId,
+    buildId: ctx.buildId,
+    mode: "end-to-end",
+    now: () => new Date("2026-07-20T00:00:03.000Z"),
+  });
+  ctx.evidenceIndex = await ctx.evidenceStore.initialize();
+  const { build, buildRecord } = await persistLocalProof(ctx);
+  const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
+  const publicationRecord = await ctx.evidenceStore.writePublication(publication);
+  await ctx.evidenceStore.writeDeployment({
+    ...fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256),
+    target,
+  });
+  await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:03.000Z")).run(ctx);
+  return ctx;
+}
+
+void test("ADR-0021: visual QA that did not pass refuses finalization under blocking enforcement or for production", async () => {
+  for (const [enforcement, target] of [
+    ["blocking", "preview"],
+    ["advisory", "production"],
+  ] as const) {
+    const ctx = await finalizableContext(target);
+    try {
+      ctx.qualityEvidence.visualQa = "failed";
+      await withEnv(
+        { WEBSITE_BOT_JUDGE_ENFORCEMENT: enforcement, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+        () =>
+          assert.rejects(
+            () => new ReleaseReceiptFinalizerStage().run(ctx),
+            (error: unknown) =>
+              error instanceof BuildError &&
+              error.code === "RELEASE_EVIDENCE_INCOMPLETE" &&
+              /visual QA is failed \(judge enforcement /.test(error.message),
+          ),
+      );
+      assert.equal((await ctx.evidenceStore.readReleaseReceipt())?.value.status, "partial");
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+void test("ADR-0021: an advisory preview run finalizes and records visual QA as it is", async () => {
+  const ctx = await finalizableContext("preview");
+  try {
+    ctx.qualityEvidence.visualQa = "failed";
+    await withEnv(
+      { WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory", WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+      () => new ReleaseReceiptFinalizerStage().run(ctx),
+    );
+    const bundle = await ctx.evidenceStore.loadValidatedReleaseBundle({
+      requireStatus: "succeeded",
+      requireMode: "end-to-end",
+    });
+    assert.equal(bundle.releaseReceipt.qa.visual_qa, "failed");
+    assert.equal(bundle.releaseReceipt.qa.judge_enforcement, "advisory");
+    assert.equal(bundle.releaseReceipt.qa.deployment_target, "preview");
   } finally {
     cleanupContext(ctx);
   }
