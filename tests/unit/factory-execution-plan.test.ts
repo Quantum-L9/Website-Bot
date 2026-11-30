@@ -55,6 +55,7 @@ test("end-to-end plan owns the complete proof-gated topology", () => {
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
+    "pre-deploy-visual-qa",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "vercel-deploy",
@@ -235,4 +236,22 @@ test("publish-proof deploys a preview only when a Vercel token is present", () =
     if (previous === undefined) delete process.env.VERCEL_TOKEN;
     else process.env.VERCEL_TOKEN = previous;
   }
+});
+
+test("ADR-0021: every building mode runs visual QA on the local build before publish", () => {
+  for (const mode of ["local-proof", "publish-proof", "end-to-end"] as const) {
+    const plan = buildFactoryExecutionPlan({ mode, specPath: "fixtures/ci-test-spec.yaml" });
+    const names = plan.stages.map((stage) => stage.name);
+    const local = names.indexOf("pre-deploy-visual-qa");
+    assert.equal(local, names.indexOf("site-quality-check") + 1, mode);
+    if (names.includes("client-source-publish"))
+      assert.ok(local < names.indexOf("client-source-publish"), mode);
+    if (names.includes("visual-qa")) assert.ok(local < names.indexOf("visual-qa"), mode);
+    assert.ok(plan.mandatoryStages.includes("pre-deploy-visual-qa"), `${mode} cannot skip it`);
+  }
+  const plan = buildFactoryExecutionPlan({ mode: "plan", specPath: "fixtures/ci-test-spec.yaml" });
+  assert.equal(
+    plan.stages.some((stage) => stage.name === "pre-deploy-visual-qa"),
+    false,
+  );
 });

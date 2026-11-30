@@ -14,6 +14,7 @@ import { LeadEndpointVerificationStage } from "../stages/LeadEndpointVerificatio
 import { PlaceholderScanStage } from "../stages/PlaceholderScanStage.js";
 import { PostHogSnippetStage } from "../stages/PostHogSnippetStage.js";
 import { PreDeployBlindJudgeStage } from "../stages/PreDeployBlindJudgeStage.js";
+import { PreDeployVisualQAStage } from "../stages/PreDeployVisualQAStage.js";
 import { ProvisionClientStage } from "../stages/ProvisionClientStage.js";
 import { RedesignContentAuthorityStage } from "../stages/RedesignContentAuthorityStage.js";
 import { RedesignIntegrityReceiptStage } from "../stages/RedesignIntegrityReceiptStage.js";
@@ -83,6 +84,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
+    "pre-deploy-visual-qa",
     "release-receipt",
   ],
   "publish-proof": [
@@ -97,6 +99,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
+    "pre-deploy-visual-qa",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "release-receipt",
@@ -113,6 +116,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
+    "pre-deploy-visual-qa",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "vercel-deploy",
@@ -318,6 +322,9 @@ export function buildFactoryExecutionPlan(
       new SiteBuildStage(),
       new RenderedSiteValidationStage(),
       new SiteQualityCheckStage(),
+      // Visual QA judges the local build before anything is published, so its
+      // findings exist before anything is live (ADR-0021).
+      new PreDeployVisualQAStage(),
     );
   // The blind judge gates every mode that publishes or deploys: it runs on the
   // built candidate before anything leaves the process (readiness level

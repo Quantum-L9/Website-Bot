@@ -286,6 +286,25 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:12f3f2737723615539066ef9c7ce726ec4fa786b9584198dc7f3f74443e7ef61"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:b15f565fcbfb6c556f32ed90caffdd4559042cce107931ac73403eaea79fea60",
+          "output_unchanged": "WB-4: rendered-site.ts gained third-party console classification; the judge only uses its StaticDistServer, output unchanged"
+        }
+      ]
+    },
+    "pre-deploy-visual-qa": {
+      "module": "src/stages/PreDeployVisualQAStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:f8b4a6e5bbeb8d31b4a199b6fcff665faf71e0d6db429d0b8c5cfbd0d18292b3"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0cda89e0e7f9b2bf32b6f7375f08fdfd187ec43c2be5e1503113e5b4d555c4a7",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -344,7 +363,12 @@
         },
         {
           "version": "1.4.0",
-          "fingerprint": "sha256:efec39da5d33a56e22156383f387d2414b8fa84a46f690c615016f551c266d30",
+          "fingerprint": "sha256:16a5fbb7061402113527a6e08472819165eb5483a02836f084a7e1e719385d09",
+          "output_unchanged": "WB-2c: doc comment in compile-page-content-contract.ts on why route-level metadata is not an available requirement slot; no code change"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:2830e9548efe7721ecaa36f405de52a1a259951894f53279fdacefb8da75558a",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
@@ -439,8 +463,12 @@
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         },
         {
-          "version": "1.1.1",
-          "fingerprint": "sha256:045f751dc2da609a88cf5a6614c15f4440e06b3093675fa62a3e3943efedbb64",
+          "version": "1.2.0",
+          "fingerprint": "sha256:d4cc0888ad9a4c6a90c1042bfe78b4c28cb1b5d4240e131285070d5f7db7fa91"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:2c135f6f39db19edc51e8c3d51da5ebbbde43491d64ec6c2f789ef93c753c0c9",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
@@ -565,6 +593,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:7774210beb438aad99293c16db819fa2c127a496f0ae41a95e0453cfba15e3a1",
           "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:a4da17463911cb5b38f8780e5f7652c37b8474b25d234d03b825fd10d099118c"
         }
       ]
     },
@@ -624,8 +656,12 @@
           "fingerprint": "sha256:e199ca9b617a16f90340028d75e19ddc43bf8fc0c63c7517492825bde955c7ef"
         },
         {
-          "version": "4.3.0",
-          "fingerprint": "sha256:5efb9dbb21960bda3067d7aba037bee42815b203faa9f2a3dc96e22d9e7b23d4",
+          "version": "4.4.0",
+          "fingerprint": "sha256:5f53f43c9702f99af2424769b5b668a1c6a973ba3dbec9e69b2a42c53cbb4af4"
+        },
+        {
+          "version": "4.4.0",
+          "fingerprint": "sha256:9314c0df2b7935b69eb6bb21331ea6c2d627e8428800500d457110688c13fefe",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
@@ -640,6 +676,10 @@
         {
           "version": "4.1.0",
           "fingerprint": "sha256:3bb46413fe5b685669c3a290a3d04a68cf3c20cb4d6fa1bba39ec543688086b8"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:dcb2fab5695287fe39e29af7a6af3fc875c320959e76b5ee7f64c30b46dd8266"
         }
       ]
     }

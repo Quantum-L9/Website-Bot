@@ -12,13 +12,21 @@ import test from "node:test";
 import { assertJudgeReport, type JudgeReportV1 } from "@quantum-l9/bot-interop";
 import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { PreDeployVisualQAStage } from "../../src/stages/PreDeployVisualQAStage.js";
 import {
+  loadVerifier,
   VISUAL_QA_VIEWPORTS,
   VisualQAStage,
   type VisualQaExec,
 } from "../../src/stages/VisualQAStage.js";
 import { critiquePath } from "../../src/validation/judge-report.js";
-import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
+import {
+  cleanupContext,
+  fixtureAssemblyManifest,
+  fixtureContext,
+  persistFixtureBuildProof,
+  withEnv,
+} from "../helpers/siteFactoryFixture.js";
 
 const QA_SCRIPT = "scripts/verify-visual-qa.mjs";
 const DEPLOY_URL = "https://preview.example.com";
@@ -163,9 +171,14 @@ void test("an evaluator critical finding fails the gate hard", async () => {
   const { exec } = recordingExec({ exitZero: false });
   try {
     assert.equal((await verifierReport(ctx, CRITICAL_VERDICT)).status, "FAIL");
-    await assert.rejects(
-      () => stage(exec).run(ctx),
-      (error: unknown) => error instanceof BuildError && error.code === "VISUAL_QA_FAILED",
+    await withEnv({ WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }, () =>
+      assert.rejects(
+        () => stage(exec).run(ctx),
+        (error: unknown) =>
+          error instanceof BuildError &&
+          error.code === "VISUAL_QA_FAILED" &&
+          /critical defects/.test(error.message),
+      ),
     );
     assert.equal(ctx.qualityEvidence.visualQa, "failed");
     assert.equal(ctx.visualQaPassed, false);
@@ -281,7 +294,9 @@ void test("critique: every defect of every screenshot is written with its locati
   const { exec } = recordingExec({ exitZero: false });
   try {
     await verifierReport(ctx, LOCATED_CRITICAL);
-    await assert.rejects(() => stage(exec).run(ctx), BuildError);
+    await withEnv({ WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }, () =>
+      assert.rejects(() => stage(exec).run(ctx), BuildError),
+    );
     const critique = readVisualCritique(ctx);
     assert.equal(critique.subject.build_id, ctx.buildId);
     assert.equal(critique.verdict.overall, "fail");
@@ -355,6 +370,202 @@ void test("the evaluator is asked for each defect's location and evidence", asyn
     assert.equal(contexts.length, 1, "one evaluator call per screenshot, never a re-ask");
     for (const field of ["section", "region", "quoted_text", "observed", "confidence", "direction"])
       assert.match(contexts[0] ?? "", new RegExp(`"${field}"`));
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+// ── Pre-publish visual QA of the local build (ADR-0021 section 4) ────────────
+
+const BLOCKING = { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" } as const;
+
+/** A context with persisted build evidence and a fake budgeted adapter. */
+async function localContext(validateLayout: (shots: string[], context: string) => Promise<string>) {
+  const ctx = fixtureContext();
+  const assembly = fixtureAssemblyManifest(ctx);
+  await ctx.evidenceStore.writeAssembly(assembly);
+  await persistFixtureBuildProof(ctx, assembly.sourceDigest);
+  const calls: string[] = [];
+  ctx.llm = {
+    ...ctx.llm,
+    validateLayout: async (shots: string[], context: string) => {
+      calls.push(`${shots[0]}|${context}`);
+      return validateLayout(shots, context);
+    },
+  } as BuildContext["llm"];
+  return { ctx, calls };
+}
+
+/** The real verifier with an injected browser; the evaluator is the build's adapter. */
+const localVerifier = async () => {
+  const real = await loadVerifier();
+  return {
+    ...real,
+    defaultDeps: () => {
+      const fake = fakeDeps(PASS_VERDICT) as Record<string, unknown>;
+      delete fake.loadEvaluator;
+      return fake;
+    },
+  };
+};
+
+const localStage = (env: NodeJS.ProcessEnv = { DEEPSEEK_API_KEY: "test-key" }) =>
+  new PreDeployVisualQAStage(localVerifier, env, () => "unit");
+
+const PAIRS = 3 * VISUAL_QA_VIEWPORTS.length;
+
+void test("advisory: a failing local verdict lets the run finish, with every finding located in the critique", async () => {
+  const { ctx, calls } = await localContext(async () => LOCATED_CRITICAL);
+  try {
+    await localStage().run(ctx);
+    assert.equal(ctx.qualityEvidence.visualQa, "failed");
+    assert.equal(ctx.visualQaPassed, false);
+    const critique = readVisualCritique(ctx);
+    assert.equal(critique.verdict.overall, "fail");
+    assert.match(critique.disposition.change_note ?? "", /^run_continued/);
+    assert.equal(
+      critique.producer.model.settings.target?.toString().startsWith("local build "),
+      true,
+    );
+    assert.equal(critique.subject.artifacts[0]?.artifact, "site_build");
+    assert.match(critique.subject.artifacts[0]?.digest ?? "", /^[0-9a-f]{64}$/);
+    const located = critique.findings.filter((finding) => finding.location?.quoted_span);
+    assert.equal(located.length, PAIRS);
+    assert.match(located[0]?.location?.section ?? "", /^hero;/);
+    assert.equal(calls.length, PAIRS, "one evaluator call per screenshot");
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("advisory: an unparseable local verdict is inconclusive and the run finishes", async () => {
+  const { ctx } = await localContext(async () => "I think it looks great");
+  try {
+    await localStage().run(ctx);
+    const critique = readVisualCritique(ctx);
+    assert.equal(critique.verdict.overall, "inconclusive");
+    assert.match(critique.not_assessed.map((item) => item.reason).join(), /I think it looks great/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("advisory: an errored evaluator call is inconclusive, the run finishes, and no call repeats", async () => {
+  const { ctx, calls } = await localContext(async () => {
+    throw new Error("DeepSeek 503");
+  });
+  try {
+    await localStage().run(ctx);
+    const critique = readVisualCritique(ctx);
+    assert.equal(critique.verdict.overall, "inconclusive");
+    assert.match(critique.not_assessed.map((item) => item.reason).join(), /DeepSeek 503/);
+    assert.equal(calls.length, PAIRS);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("blocking: a failing local verdict stops the run with its cause", async () => {
+  const { ctx } = await localContext(async () => LOCATED_CRITICAL);
+  try {
+    await assert.rejects(
+      () => localStage({ DEEPSEEK_API_KEY: "test-key", ...BLOCKING }).run(ctx),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        error.code === "VISUAL_QA_FAILED" &&
+        /blocking judge enforcement: the evaluator reported critical defects/.test(error.message),
+    );
+    assert.match(readVisualCritique(ctx).disposition.change_note ?? "", /^run_stopped/);
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("a budget refusal inside the local evaluation is the build's decision, not a verdict", async () => {
+  const { ctx } = await localContext(async () => {
+    throw new BuildError("BUDGET_EXCEEDED", "cap reached");
+  });
+  try {
+    await assert.rejects(
+      () => localStage().run(ctx),
+      (error: unknown) => error instanceof BuildError && error.code === "BUDGET_EXCEEDED",
+    );
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("after a local evaluation the deployed check asks the model nothing and probes reachability", async () => {
+  const { ctx, calls } = await localContext(async () => PASS_VERDICT);
+  stubDeploymentUrl(ctx, DEPLOY_URL);
+  const { exec, calls: execCalls } = recordingExec();
+  const probed: string[] = [];
+  try {
+    await localStage().run(ctx);
+    assert.equal(ctx.qualityEvidence.visualQa, "passed");
+    const before = calls.length;
+    await new VisualQAStage(
+      exec,
+      QA_SCRIPT,
+      () => RUN_ID,
+      async (url) => {
+        probed.push(String(url));
+        return new Response("<html><body>Roofing</body></html>", { status: 200 });
+      },
+    ).run(ctx);
+    assert.equal(calls.length, before, "no provider call repeats after deployment");
+    assert.equal(execCalls.length, 0, "the verifier is not run against the deployment");
+    assert.deepEqual(probed, [`${DEPLOY_URL}/`, `${DEPLOY_URL}/services`, `${DEPLOY_URL}/contact`]);
+    assert.equal(ctx.qualityEvidence.visualQa, "passed");
+  } finally {
+    cleanup(ctx);
+  }
+});
+
+void test("a deployment-protection login wall is its own condition: advisory continues, blocking refuses", async () => {
+  const wall = async () =>
+    new Response("<html><body>Log in to Vercel</body></html>", { status: 200 });
+  for (const [env, refused] of [
+    [{}, false],
+    [BLOCKING, true],
+  ] as const) {
+    const ctx = fixtureContext();
+    ctx.qualityEvidence.visualQa = "passed";
+    stubDeploymentUrl(ctx, DEPLOY_URL);
+    try {
+      const run = () =>
+        new VisualQAStage(recordingExec().exec, QA_SCRIPT, () => RUN_ID, wall, env).run(ctx);
+      if (refused)
+        await assert.rejects(
+          run,
+          (error: unknown) =>
+            error instanceof BuildError && error.context?.condition === "AUTH_WALL",
+        );
+      else await run();
+    } finally {
+      cleanup(ctx);
+    }
+  }
+});
+
+void test("an unreachable deployed route fails in either mode (deterministic, not a judge)", async () => {
+  const ctx = fixtureContext();
+  ctx.qualityEvidence.visualQa = "passed";
+  stubDeploymentUrl(ctx, DEPLOY_URL);
+  try {
+    await assert.rejects(
+      () =>
+        new VisualQAStage(
+          recordingExec().exec,
+          QA_SCRIPT,
+          () => RUN_ID,
+          async () => new Response("not found", { status: 404 }),
+          {},
+        ).run(ctx),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        /not reachable: \/ http_error \(HTTP 404/.test(error.message),
+    );
   } finally {
     cleanup(ctx);
   }

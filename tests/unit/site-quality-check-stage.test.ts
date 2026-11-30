@@ -11,6 +11,12 @@ import assert from "node:assert/strict";
 import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
+import {
+  CONTENT_RULES_VERSION,
+  NO_REPEAT_RULE,
+  type PageContentQualityRules,
+  routeQualityRules,
+} from "@quantum-l9/bot-interop";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
@@ -18,9 +24,11 @@ import {
   readinessState,
 } from "../../src/pipeline/evidence/ReadinessLadder.js";
 import {
+  checkerOptions,
   SITE_QUALITY_REPORT_FILE,
   SiteQualityCheckStage,
 } from "../../src/stages/SiteQualityCheckStage.js";
+import { DEFAULT_OPTIONS } from "../../src/validation/site-quality/checks.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -126,6 +134,65 @@ test("dry runs check nothing and record nothing", async () => {
   try {
     await new SiteQualityCheckStage(async () => assert.fail("must not run")).run(ctx);
     assert.equal(level(ctx), undefined);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+// ---- WB-2c: the checker is held to the compiled contract's quality_rules ----
+
+/** A compiled page-content contract carrying quality_rules for the given routes. */
+function contractWithRules(
+  routes: Array<{ path: string; floor?: number }>,
+): NonNullable<BuildContext["pageContentContract"]> {
+  const quality_rules: PageContentQualityRules = {
+    rules_version: CONTENT_RULES_VERSION,
+    routes: routes.map(({ path, floor }) => {
+      const rules = routeQualityRules({ route_id: path, path, sections: [] });
+      return floor === undefined ? rules : { ...rules, main_text_word_floor: floor };
+    }),
+  };
+  return { payload: { quality_rules } } as unknown as NonNullable<
+    BuildContext["pageContentContract"]
+  >;
+}
+
+test("a contract's word floor changes the checker's verdict on the same built site", async () => {
+  const passing = await contextWithDist();
+  const failing = await contextWithDist();
+  try {
+    // The clean site passes the built-in floors.
+    passing.pageContentContract = contractWithRules([{ path: "/" }]);
+    await new SiteQualityCheckStage().run(passing);
+    assert.equal(level(passing)?.state, "PASS");
+
+    // The same site, judged against a contract whose home floor is far above
+    // what the page renders, fails on the word floor.
+    failing.pageContentContract = contractWithRules([{ path: "/", floor: 100_000 }]);
+    await assert.rejects(
+      () => new SiteQualityCheckStage().run(failing),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        error.code === "SITE_QUALITY_CHECK_FAILED" &&
+        /word-count-floor \//.test(error.message),
+    );
+    assert.equal(level(failing)?.state, "FAIL");
+  } finally {
+    cleanupContext(passing);
+    cleanupContext(failing);
+  }
+});
+
+test("without contract quality_rules the checker keeps its built-in limits", () => {
+  const ctx = fixtureContext({ business_name: BUSINESS });
+  try {
+    const builtIn = checkerOptions(ctx);
+    assert.deepEqual(Object.keys(builtIn), ["contactFacts"]);
+    ctx.pageContentContract = contractWithRules([{ path: "/", floor: 999 }]);
+    const fromContract = checkerOptions(ctx);
+    assert.equal(fromContract.wordFloors?.home, 999);
+    assert.equal(fromContract.wordFloors?.content, DEFAULT_OPTIONS.wordFloors.content);
+    assert.equal(fromContract.minDuplicateWords, NO_REPEAT_RULE.min_words);
   } finally {
     cleanupContext(ctx);
   }
