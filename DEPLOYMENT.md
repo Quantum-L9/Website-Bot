@@ -145,6 +145,12 @@ It hydrates through the same shared helper when Infisical bootstrap is present, 
 existing presence checks. It writes `validation/deploy_secrets_report.json` (with the same
 minimal `source_mode` / `bootstrap_present` fields). Infisical connectivity alone is not a PASS.
 
+SEO-Bot registration is the `handoff-emitter` stage of the same end-to-end run
+(`--auto-register-seo-bot`, with `SEO_BOT_URL` / `SEO_BOT_API_KEY`). There is no
+separate handoff workflow: the former `emit-handoff.yml` re-ran the pipeline on
+a fresh runner with no build evidence and skipped stages that end-to-end mode
+makes mandatory, so it could not build a plan, and it is retired.
+
 ### Required in GitHub for a triggered deploy
 
 Repo (or org, scoped to this repo) → **Settings → Secrets and variables → Actions**.
