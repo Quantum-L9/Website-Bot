@@ -86,23 +86,8 @@ void test("every persisted receipt carries the readiness ladder, unobserved leve
 });
 
 void test("end-to-end receipt finalizes only after passed visual QA", async () => {
-  const ctx = fixtureContext();
+  const ctx = await finalizableContext("preview");
   try {
-    ctx.mode = "end-to-end";
-    ctx.evidenceStore = new FileEvidenceStore({
-      rootDir: ctx.evidenceStore.rootDir,
-      clientId: ctx.clientId,
-      buildId: ctx.buildId,
-      mode: "end-to-end",
-      now: () => new Date("2026-07-20T00:00:03.000Z"),
-    });
-    ctx.evidenceIndex = await ctx.evidenceStore.initialize();
-    const { build, buildRecord } = await persistLocalProof(ctx);
-    const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
-    const publicationRecord = await ctx.evidenceStore.writePublication(publication);
-    const deployment = fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256);
-    await ctx.evidenceStore.writeDeployment(deployment);
-    await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:03.000Z")).run(ctx);
     assert.equal((await ctx.evidenceStore.readReleaseReceipt())?.value.status, "partial");
     ctx.qualityEvidence.visualQa = "passed";
     ctx.visualQaPassed = true;
