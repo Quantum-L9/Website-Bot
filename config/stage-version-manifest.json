@@ -49,8 +49,18 @@
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         },
         {
+          "version": "1.2.0",
+          "fingerprint": "sha256:e1c05daead3d10fcdfb1d713a5ffac52d9011fa064200f8d0176e3eecc725491",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:39e2a733c129506a159dcc4712d7be320eaf26869ac0ecaadbbf5c946e4db350",
+          "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
+        },
+        {
           "version": "1.3.0",
-          "fingerprint": "sha256:fd60344208cb858022a2dbef66f2a35e50c7d1b2b8a02e25f5d7851bf99caf1a"
+          "fingerprint": "sha256:cdce281ef3df34eb8f78f912d64ef140f8c041b251b3db40451fea05d4b725a9"
         }
       ]
     },
@@ -88,6 +98,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:6251e035c8f7635023984e95ae0a9c296d39955518ddc130c0d8b88ede767efd",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -110,12 +125,12 @@
         },
         {
           "version": "2.1.0",
-          "fingerprint": "sha256:fbfac8cb6824bfc49702356f297aad6a5a9249af9cc9d88f839eea62b4f171c0",
+          "fingerprint": "sha256:60b0b0f293dc9111cf6eef49a195b0f40817f66e26303f85769b0ac39221aa2b",
           "output_unchanged": "imports only wordCount from site-quality checks, now delegating to the shared bot-interop countRenderedWords, the identical rendered method; spec validation output unchanged (Campaign 8 WB-2a)"
         },
         {
           "version": "2.1.0",
-          "fingerprint": "sha256:a60db61d12e663c0d9d99f2cd5549506d6e156a70ffe183fb1c68f6b98b82033",
+          "fingerprint": "sha256:32b45ac217c07a5badd406059e271a5815b886f2040d5617a0c84fd00124ed68",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         }
       ]
@@ -126,6 +141,11 @@
         {
           "version": "5.0.0",
           "fingerprint": "sha256:993ebc5853a08e3bf6b710c223033211b4c4905357b79a06cef4eade1e2ccc77"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:ceec7c4e1519a7992781cd2ec21191b609aae45077ff20fbaf827391e76863f9",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -215,6 +235,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:656d1a392939fbb8d44891499f0e799eb204b8818d231014bb901fdab0ce116e",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:0c6d605eded7f84094d67582c78a49f99b9e22800b3e7751a98889c0008e4c49",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -224,6 +249,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:34413c4a45afb16d2d704543040dde976a5faeba77405ddfc174f1a855019a00"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:db29bce03e86b3ebccae5c2298af5251d781dbd4aa1df7b02110c04f59b5b0ab",
+          "output_unchanged": "WB-1: the spec writer also reports the digest of the spec it wrote; the persisted deploy block is unchanged"
         }
       ]
     },
@@ -248,8 +278,12 @@
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
         },
         {
-          "version": "1.3.0",
-          "fingerprint": "sha256:c90f2486b9934b0546b466ebda7ef2b6d48ad75f5d5bfa05d98dd12c66d754c5",
+          "version": "1.4.0",
+          "fingerprint": "sha256:08789416c98a3118cf7b5aff56e658387d03e3cc45147940f263f01b80804f17"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:0790a360e9e5b73f27c47ffb5bc6ebc9cf108a29bf5e6164870b39aeb7ef3464",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         }
       ]
@@ -325,7 +359,7 @@
         },
         {
           "version": "1.1.1",
-          "fingerprint": "sha256:4e470fc23b9d1acc42aa04acc55820a7b62e00059f8595c9e6979ca9b4bb557a",
+          "fingerprint": "sha256:74f70b36e2584afc0d0dac6ad8d60f64a99b4cfa8ddb375ee127b17e0fff9894",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         }
       ]
@@ -369,6 +403,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:b883718829b77d2ba11ac49f1df463efebf723ee3abcb7fb0762352f82aef9bb",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:29f7994c2cda0088f22c0be674fc666df9934ac5d27498b5107d64557a54a65e",
+          "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
     },
@@ -394,7 +433,7 @@
         },
         {
           "version": "3.11.0",
-          "fingerprint": "sha256:f93ab9c72b37933e1ba05ea6d83c219d48723cff69b76d8cadd2e5f50ee52817"
+          "fingerprint": "sha256:370d33c0b08eef49703fe0377614bd9f7f93cd897f9352c13b8bed1ed5ab3182"
         }
       ]
     },
@@ -424,7 +463,7 @@
         },
         {
           "version": "1.1.0",
-          "fingerprint": "sha256:dc90a23edc3bf5ac61db14623460b19f0298582fd495ef3d0489777dbb40ed70"
+          "fingerprint": "sha256:761e410e4411fc033e9bb616e428bcc41fcf5a1e5bcfa75787cf40ff590aa222"
         }
       ]
     },

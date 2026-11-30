@@ -16,6 +16,11 @@ import { TRUSTED_PATH } from "../../src/recursive/exec.js";
 // which failed the org CI provider on this whole file. `import type` is
 // fully erased, so the module's lazy `await import(...)` design is intact.
 import type { CampaignManifest } from "../../src/recursive/state/run-manifest.js";
+import { hydrateSecretsIfConfigured } from "../lib/hydrate-secrets.mjs";
+
+// Infisical hydration runs before any secret is read; with a bootstrap set it fails
+// closed (InfisicalHydrationError) when the vault cannot be reached (campaign 8 RC7).
+await hydrateSecretsIfConfigured();
 
 const STATE_ROOT = resolve(".l9/recursive");
 
