@@ -137,33 +137,30 @@ Nothing else can merge until L0 lands.
 | SEC-3 | Operator | Add missing names. SEO-Bot: `DATABASE_URL`, `REDIS_URL`, `OPERATOR_API_KEY`, site-maintenance GitHub token and deploy hook, memory token if Q2 keeps memory. Website-Bot: provisioning tokens, memory token if kept. |
 | SEC-4 | Operator, agent verifies | Remove names neither bot reads; retire duplicate GitHub Actions secrets; remove router and Perplexity keys once SB-3b is merged, unless Q4 keeps the router for one module. |
 
-## 7a. Dispatch register (updated 2026-11-30 00:50 UTC)
+## 7a. Dispatch register (final, 2026-11-30)
 
-The operator suspended the five-agent pool limit on 2026-11-29, so every lane that can run without editing another lane's files was dispatched at once. Agents are archived once every pull request they published is merged.
+Every lane is merged and every agent is archived. Outcome, evidence and residual work: `campaign-8-closeout.md`.
 
-| Agent | Lane | Repo | State | Pull requests |
-|---|---|---|---|---|
-| A | SB-1 provider retry, per-route resume, run-evidence fix | SEO-Bot | merged, archived | #158, #159 |
-| B | SB-3a boot order, fail-closed secrets, compose from Infisical, config registration | SEO-Bot | merged, archived | #168, #176, #177, #178, #185 |
-| C | WB-1 resume, typed SEO-Bot errors, mandatory stop, memory optional | Website-Bot | merged | #324, #325, #328, #330, #349 |
-| C | WB-5b child-process environment allow-list; image-stage degrade | Website-Bot | assigned | |
-| D | X-1 shared rulebook and judge-report schema | both | merged, archived | SEO-Bot #161; Website-Bot #342 |
-| E | WB-3 fail-early validation, preflight, Inngest retirement | Website-Bot | merged | #327, #329, #332, #337, #338, #341 |
-| F | SB-3b LLM port and module migration | SEO-Bot | port merged (#171); adapters and module migration open | #172, #173 |
-| G | WB-2a template, checker severity tiers, slot assignment | Website-Bot | template and checker merged (#347, #348); slots open | |
-| H | WB-4 advisory judges with reports | Website-Bot | slice 1 merged (#333); slices 2 to 6 open | |
-| I | WB-5a provider ports, fail-closed secrets loading | Website-Bot | ports and loading merged (#331, #334, #335); env allow-list and redaction open | |
-| J | V-1a five-route QAP replay harness | Website-Bot | merged | #343 |
-| K | SB-2a deterministic content-rule corrections | SEO-Bot | merged, archived | #164, #165 |
-| L | SB-2b advisory semantic judge with reports; deterministic fixes | SEO-Bot | enforcement, evidence-bound judge, deterministic fixes merged (#179, #180, #183); reports open | #184 |
-| M | WB-2b available slots on the contract; contract-driven checker | both | merged so far: SEO-Bot #174, #181, #182; Website-Bot #344, #346 | |
-| N | ACC-1 Infisical boot acceptance in Docker; Biome pin | Website-Bot | merged | #345, #350, #351 |
-| CTO | INT integration and two capped live runs | both | queued | gates G1 and G2 |
-| operator's Infisical keeper | empty folder for boot case 3c; production `SEO_BOT_URL`; prune unused names | Infisical | pending | |
+| Agent | Lane | Repo | Pull requests (merged) |
+|---|---|---|---|
+| A | SB-1 provider retry, per-route resume, run-evidence fix | SEO-Bot | #158, #159 |
+| B | SB-3a boot order, fail-closed secrets, Compose from Infisical, config registration | SEO-Bot | #168, #176, #177, #178, #185 |
+| C | WB-1 runner and recovery; WB-5b child-process environment, image-stage degrade | Website-Bot | #324, #325, #328, #330, #349, #364 |
+| D | X-1 shared rulebook and judge-report schema | both | SEO-Bot #161; Website-Bot #342 |
+| E | WB-3 fail-early validation, preflight, Inngest retirement | Website-Bot | #327, #329, #332, #337, #338, #341 |
+| F | SB-3b LLM port, adapters, module migration | SEO-Bot | #171, #186, #187, #188 |
+| G | WB-2a template, checker tiers, slot assignment | Website-Bot | #347, #348, #352 |
+| H | WB-4 advisory judges with reports | Website-Bot | #333, #353, #355, #357, #359, #361 |
+| I | WB-5a provider ports, secrets loading, env allow-list, redaction | Website-Bot | #331, #334, #335, #358, #363 |
+| J | V-1a five-route QAP replay harness | Website-Bot | #343 |
+| K | SB-2a deterministic content rules | SEO-Bot | #164, #165 |
+| L | SB-2b advisory semantic judge with reports | SEO-Bot | #179, #180, #183, #184 |
+| M | WB-2b available slots, contract-driven checker | both | SEO-Bot #174, #181, #182; Website-Bot #344, #346, #356, #360 |
+| N | ACC-1 Infisical boot acceptance; Biome pin | Website-Bot | #345, #350, #351 |
+| O | V-1b QAP replay to green | Website-Bot | #365 |
+| CTO | INT integration | both | evidence `docs/evidence/campaign-8/20261130-int-1`; live runs not done |
 
-Not yet dispatched: M-1, the bots' memory client moved to the hosted Memory service's OAuth, waits for the operator.
-
-Every agent drives its own pull requests to green and reports readiness in its own transcript. The CTO does not subscribe to lane pull requests; it reads agent status on its own check-ins, reviews each ready pull request against its lane, and merges.
+Not dispatched: M-1, the bots' memory client moved to the hosted Memory service's OAuth.
 
 ## 8. Sequencing and gates
 
