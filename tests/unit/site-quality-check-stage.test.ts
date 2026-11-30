@@ -197,3 +197,34 @@ test("without contract quality_rules the checker keeps its built-in limits", () 
     cleanupContext(ctx);
   }
 });
+
+test("the checker is told each section heading the structured content package authored", () => {
+  const ctx = fixtureContext({ business_name: BUSINESS });
+  try {
+    assert.equal(checkerOptions(ctx).authoredHeadings, undefined);
+    ctx.structuredContentPackage = {
+      payload: {
+        routes: [
+          {
+            route_id: "/crm-transformation",
+            path: "/crm-transformation/",
+            sections: [
+              {
+                section_id: "spec-component-1",
+                heading: "CRM Transformation",
+                subheading: "See it",
+              },
+              { section_id: "spec-component-2", blocks: [] },
+              { section_id: "spec-component-3", heading: "  " },
+            ],
+          },
+        ],
+      },
+    } as unknown as NonNullable<typeof ctx.structuredContentPackage>;
+    assert.deepEqual(checkerOptions(ctx).authoredHeadings, {
+      "/crm-transformation": { "spec-component-1": ["CRM Transformation", "See it"] },
+    });
+  } finally {
+    cleanupContext(ctx);
+  }
+});

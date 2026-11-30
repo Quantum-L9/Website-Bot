@@ -1,0 +1,52 @@
+{
+  "authored": {
+    "kind": "authored-judge-verdict",
+    "judge": "visual-qa",
+    "why": "Replay makes no live vision call. This verdict is written by hand, not recorded from a model, so pre-deploy visual QA (ADR-0021 section 4) runs its full parse and report path on every replayed screenshot. It asserts nothing about the site's quality; case (f) exercises a failing verdict with the fault reply."
+  },
+  "match": [
+    "Evaluate the attached screenshot(s) for layout, copy-legibility and imagery-relevance defects."
+  ],
+  "response": {
+    "id": "replay-qap-visual-qa-local-build-pass",
+    "object": "chat.completion",
+    "created": 1795996800,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": {
+            "verdict": "pass",
+            "defects": [],
+            "summary": "Authored replay verdict: no critical or major layout, copy-legibility or imagery-relevance defect is reported for this screenshot.",
+            "passes": [
+              {
+                "criterion": "layout",
+                "observed": "Authored replay verdict: no overflow, clipping or overlap is reported at this viewport."
+              },
+              {
+                "criterion": "copy_legibility",
+                "observed": "Authored replay verdict: headings and body text are reported as legible, with no placeholder or internal label."
+              },
+              {
+                "criterion": "imagery_relevance",
+                "observed": "Authored replay verdict: no broken or unrelated image is reported."
+              },
+              {
+                "criterion": "page_itself",
+                "observed": "Authored replay verdict: the screenshot is reported as the site page, not a login or error page."
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 140
+    }
+  }
+}

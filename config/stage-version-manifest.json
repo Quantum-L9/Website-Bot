@@ -167,6 +167,11 @@
           "version": "2.1.0",
           "fingerprint": "sha256:38c6b77eccc64e11645c9eade4fdf7e46fd6d8491f9f63cc3e4c13cb8cc1ae1a",
           "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:8fd0c5e36a3b5803541628eaa9f27e584b0ed884f15e9d6fae11216899351dc2",
+          "output_unchanged": "validateDomainSpec imports only wordCount from site-quality/checks.ts, which V-1b did not change; the internal-label rule's authored-heading input does not reach spec loading"
         }
       ]
     },
@@ -734,6 +739,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:a4da17463911cb5b38f8780e5f7652c37b8474b25d234d03b825fd10d099118c"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:48fc4496f99d571ac4fa699acfaec61cc141a3ad6d897cad4c2a1dff5487ee97"
         }
       ]
     },

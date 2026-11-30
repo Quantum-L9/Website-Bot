@@ -220,6 +220,24 @@ export interface SiteQualityOptions {
   contactFacts?: string[];
   /** Template-artifact matchers; swappable for the shared bot-interop list (lane X-1). */
   templateArtifacts?: readonly TemplateArtifactPattern[];
+  /**
+   * Headings the accepted content contract authored, by route path and then
+   * section_id (`authoredHeadingKey`). A section heading listed here is copy
+   * the producer wrote for that section, not a renderer falling back to the
+   * component name, even when it reads as that name. Absent (a COPY build,
+   * the CLI) nothing is known to be authored and the rule applies in full.
+   */
+  authoredHeadings?: AuthoredHeadings;
+}
+
+/** Route path -> section_id -> the heading texts authored for that section. */
+export type AuthoredHeadings = Record<string, Record<string, string[]>>;
+
+/** The route key authored headings are filed under: a path without trailing slashes. */
+export function authoredHeadingKey(path: string): string {
+  let end = path.length;
+  while (end > 1 && path[end - 1] === "/") end -= 1;
+  return path.slice(0, end) || "/";
 }
 
 export interface WordFloors {
@@ -686,8 +704,9 @@ function componentText(component: string): string {
  */
 function checkInternalLabels(page: PageModel, options: SiteQualityOptions, add: Add): void {
   const sectioned = new Map<string, number>();
+  const authored = options.authoredHeadings?.[authoredHeadingKey(page.path)];
   for (const section of page.sections ?? []) {
-    const texts = checkSectionLabels(page, section, add);
+    const texts = checkSectionLabels(page, section, authoredFor(authored, section), add);
     for (const text of texts) sectioned.set(text, (sectioned.get(text) ?? 0) + 1);
   }
   checkUnsectionedLabels(page, options, sectioned, add);
@@ -706,16 +725,38 @@ function sectionShortCopy(page: PageModel, section: SectionModel): string[] {
 }
 
 /**
- * The section-scoped rule for one section; returns every heading and label
- * text the section owns, so the list rule does not judge them again.
+ * The normalized heading texts the content contract authored for this rendered
+ * section. Matched by section_id only: a section the renderer did not tag with
+ * its id is not known to be authored.
  */
-function checkSectionLabels(page: PageModel, section: SectionModel, add: Add): string[] {
+function authoredFor(
+  route: Record<string, string[]> | undefined,
+  section: SectionModel,
+): Set<string> {
+  if (!route || section.sectionId === undefined) return new Set();
+  return new Set((route[section.sectionId] ?? []).map(normalizeText));
+}
+
+/**
+ * The section-scoped rule for one section; returns every heading and label
+ * text the section owns, so the list rule does not judge them again. A heading
+ * the contract authored for this section is copy, never a leak; eyebrows and
+ * short labels are judged regardless, since the template prints those.
+ */
+function checkSectionLabels(
+  page: PageModel,
+  section: SectionModel,
+  authoredHeadings: Set<string>,
+  add: Add,
+): string[] {
   const labels = [...section.labels, ...sectionShortCopy(page, section)];
   const owned = [...section.headings, ...labels];
   const name = componentText(section.component);
   if (!name) return owned;
   const selector = sectionSelector({ section: section.component, sectionId: section.sectionId });
-  const authored = section.headings.some((heading) => normalizeText(heading) !== name);
+  const authored =
+    authoredHeadings.has(name) ||
+    section.headings.some((heading) => normalizeText(heading) !== name);
   const leaks = [
     ...labels.map((text) => ({
       text,
