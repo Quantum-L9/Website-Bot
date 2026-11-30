@@ -1,0 +1,123 @@
+{
+  "operation": "STRUCTURED_CONTENT_GENERATION",
+  "route_id": "/how-it-works",
+  "reply": {
+    "route_id": "/how-it-works",
+    "path": "/how-it-works",
+    "metadata": {
+      "title": "How It Works | Quantum AI Partners",
+      "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals."
+    },
+    "sections": [
+      {
+        "section_id": "spec-component-1",
+        "heading": "How It Works",
+        "subheading": "Four steps from CRM data to closed deals",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Turning CRM data into revenue follows four steps, from connecting the records you already have to closing the deals they point to. Each step builds on the one before it."
+          }
+        ],
+        "cta": {
+          "label": "Book a Strategy Call",
+          "action": "book_strategy_call"
+        }
+      },
+      {
+        "section_id": "spec-component-2",
+        "heading": "The four steps",
+        "blocks": [
+          {
+            "kind": "steps",
+            "items": [
+              "Connect: bring your existing CRM and relevant enterprise records together for analysis.",
+              "Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links.",
+              "Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve.",
+              "Close Deals: support progression and follow-through, and measure the outcomes that actually happen."
+            ]
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-3",
+        "heading": "An illustrative relationship graph",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "A CRM knowledge graph links accounts, contacts and their relationships so they can be explored. The graph shown here is a conceptual illustration of that model, not a screenshot of a deployed customer graph."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-4",
+        "heading": "From opportunity to action",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "In a fictional illustrative example, an enriched graph reveals that a contact at an existing account also advises a prospect. AI RevOps flags the connection and proposes an introduction, which a rep approves. This example is invented to show the flow and is not a real customer or a verified win."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-5",
+        "heading": "Where the journey ends",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "The fourth step is the reason for the other three. We help keep approved opportunities moving and record what closes, without promising that any single deal will."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-6",
+        "heading": "How It Works questions",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Answers to common questions about the process."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-7",
+        "heading": "See where your data could lead",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "If you want to know what the four steps would look like with your own CRM, start with a conversation about your data and goals."
+          }
+        ],
+        "cta": {
+          "label": "Book a Strategy Call",
+          "action": "book_strategy_call"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the example a real customer?",
+        "answer": "No. It is a fictional example written to illustrate how an opportunity can move from the graph to an approved action."
+      },
+      {
+        "question": "How long does each step take?",
+        "answer": "That depends on your data and goals, so timing is scoped for each engagement rather than fixed in advance."
+      }
+    ],
+    "internal_links": [
+      {
+        "target_route_id": "/crm-transformation",
+        "anchor_text": "Explore CRM Transformation"
+      },
+      {
+        "target_route_id": "/revops",
+        "anchor_text": "Explore RevOps"
+      }
+    ],
+    "schema_content_inputs": {
+      "faq": true,
+      "service": true,
+      "local_business": false
+    }
+  }
+}

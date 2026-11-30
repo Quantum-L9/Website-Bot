@@ -1,0 +1,62 @@
+{
+  "operation": "STRUCTURED_CONTENT_GENERATION",
+  "route_id": "/contact",
+  "repair": true,
+  "reply": {
+    "route_id": "/contact",
+    "path": "/contact",
+    "metadata": {
+      "title": "Start the Conversation | Quantum AI Partners",
+      "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped."
+    },
+    "sections": [
+      {
+        "section_id": "spec-component-1",
+        "heading": "Start the Conversation",
+        "subheading": "CRM Transformation and AI RevOps engagements",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Whether you are interested in CRM Transformation, AI RevOps or both, the first step is a conversation about your CRM data and what you want it to do for your revenue team."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-2",
+        "heading": "Engagement options",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Engagements start with discovery and scope, then cover the parts you need: a CRM data and enrichment plan, a relationship intelligence experience, RevOps action workflows, and a plan for measuring deal progression and outcomes. Pricing is consultative and depends on that scope."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-3",
+        "heading": "Contact availability",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Online booking and a contact form are not available on this preview yet. Contact details for arranging a strategy conversation will be published here once they are confirmed."
+          }
+        ]
+      }
+    ],
+    "faqs": [],
+    "internal_links": [
+      {
+        "target_route_id": "/",
+        "anchor_text": "Back to overview"
+      },
+      {
+        "target_route_id": "/how-it-works",
+        "anchor_text": "See How It Works"
+      }
+    ],
+    "schema_content_inputs": {
+      "faq": false,
+      "service": true,
+      "local_business": false
+    }
+  }
+}

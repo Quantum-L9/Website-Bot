@@ -22,6 +22,8 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
 import {
   buildImageAssetManifest,
+  type ImageAssetManifest,
+  manifestGeneratedAt,
   type ResolvedImageAsset,
 } from "../pipeline/evidence/ImageAssetManifest.js";
 import type { ImageGenerationBrief } from "../pipeline/evidence/ImageAssetPlan.js";
@@ -109,9 +111,19 @@ function canonicalJson(value: unknown): string {
   return JSON.stringify(value ?? null);
 }
 
+/** The image manifest this build already recorded, if it is readable. */
+async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest | undefined> {
+  if (ctx.dryRun) return undefined;
+  try {
+    return (await ctx.evidenceStore.readImageAssets())?.value;
+  } catch {
+    return undefined;
+  }
+}
+
 export class ImageGenerationStage implements Stage {
   name = "image-generation";
-  version = "2.1.0";
+  version = "2.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Overwrite image_assets with the complete (provided + source-site + generated)
@@ -213,7 +225,7 @@ export class ImageGenerationStage implements Stage {
     ctx.imageAssetManifest = buildImageAssetManifest(
       ctx.buildId,
       ctx.clientId,
-      ctx.startedAt.toISOString(),
+      manifestGeneratedAt(ctx.buildId, ctx.startedAt, await priorImageManifest(ctx)),
       [...ctx.resolvedImages.values()],
     );
     const manifestDir = resolve(clientAssetRoot(ctx), "manifests");

@@ -10,6 +10,42 @@
 // repeated filler paragraphs, old-site button text pasted as body copy,
 // internal component labels rendered as headings, thin pages, cross-client
 // literals and broken imagery.
+//
+// Severity tiers (Campaign 8 WB-2a, operator decision D6: narrowed, not
+// weakened; no-repeat scope per the CTO directive shared with SEO-Bot).
+// Fail: leaked internal labels, exact duplicates on a page, near-duplicates
+// (3-shingle Jaccard >= 0.6) on a page, exact repeats of 8+ words across
+// routes, template artifacts, broken images, a page well under its word
+// floor. Warn (recorded in the report, never stopping a build): near-
+// duplicates across routes, a page within about 20% of its floor, and lines
+// shared between routes that render only in functional sections (cta,
+// final_cta, contact_form, service_area) or the FAQ renderer. Exempt from duplicate
+// comparison: template-owned static copy (data-wb-template-copy; nav and
+// footer are excluded as chrome) and sentences that only restate verified
+// contact facts.
+
+import {
+  countRenderedWords,
+  FAQ_SECTION_RENDERER,
+  FUNCTIONAL_SECTION_RENDERERS,
+  matchesPlaceholderMarker,
+  NO_REPEAT_RULE,
+  normalizeRenderedText,
+  type PageContentQualityRules,
+  PLACEHOLDER_MARKERS,
+  type PlaceholderMarker,
+  RENDERED_CONTROL_LIMITS,
+  RENDERED_CROSS_CLIENT_LITERALS,
+  RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS,
+  RENDERED_INTERNAL_LABELS,
+  RENDERED_MAIN_TEXT_WORD_FLOORS,
+  RENDERED_RUN_ON_MINOR_WORDS,
+  RENDERED_UTILITY_ROUTE_PREFIXES,
+  type RouteClass,
+  renderedWords,
+} from "@quantum-l9/bot-interop";
+
+import FINDING_RULES from "./finding-rules.json" with { type: "json" };
 
 export const SITE_QUALITY_REPORT_SCHEMA = "website-bot.site-quality-report/v1";
 
@@ -19,6 +55,7 @@ export type CheckId =
   | "duplicate-paragraph"
   | "near-duplicate-paragraph"
   | "cross-page-duplicate-paragraph"
+  | "cross-page-near-duplicate-paragraph"
   | "run-on-text"
   | "nav-label-run-on"
   | "button-label-run-on"
@@ -37,12 +74,40 @@ export type CheckId =
   | "no-h1"
   | "page-unrenderable";
 
+/**
+ * Where a finding points a fix (campaign-8 §10a "suggested direction"):
+ * the generated copy, the template or styling, the client spec, or the
+ * checker's own rule or threshold.
+ */
+export type Direction = "content" | "template" | "spec" | "rule";
+
+/** Where the finding is: its route, a CSS selector and/or a quoted text span. */
+export interface FindingLocation {
+  route: string;
+  /** Every route a cross-page finding names; `route` is the first of them. */
+  routes?: string[];
+  selector?: string;
+  text?: string;
+}
+
+/**
+ * One problem on one route. `check`, `page`, `detail` and `evidence` are the
+ * v1 fields; `rule`, `location`, `observed`, `reason` and `direction` are the
+ * §10a finding fields (criterion, where, what was observed, why it fails,
+ * suggested direction) so the report maps onto the shared finding schema
+ * (bot-interop, lane X-1) when that lands.
+ */
 export interface Finding {
   check: CheckId;
   severity: Severity;
   page: string;
   detail: string;
   evidence?: string;
+  rule: CheckId;
+  location: FindingLocation;
+  observed: string;
+  reason: string;
+  direction: Direction;
 }
 
 export interface ControlModel {
@@ -53,6 +118,11 @@ export interface ControlModel {
   href?: string;
   /** True when the control sits inside <nav> or a header navigation list. */
   inNav: boolean;
+  /**
+   * True when the nav is the site's primary navigation (labelled Primary or in
+   * the site header). Absent on models that predate the field: inNav decides.
+   */
+  inPrimaryNav?: boolean;
 }
 
 export interface ImageModel {
@@ -72,6 +142,26 @@ export interface HeadingModel {
   text: string;
   /** True when the heading sits inside the page's hero section. */
   inHero: boolean;
+}
+
+/** One rendered `[data-section]` block of the main content. */
+export interface SectionModel {
+  /** The section's component name (its data-section attribute). */
+  component: string;
+  sectionId?: string;
+  /** Visible headings inside the section, in order. */
+  headings: string[];
+  /** Visible eyebrow/kicker/badge labels inside the section. */
+  labels: string[];
+  hasForm: boolean;
+}
+
+/** Where a body-copy block sits; aligned index-for-index with PageModel.paragraphs. */
+export interface BlockContext {
+  section?: string;
+  sectionId?: string;
+  /** Static copy the template owns (data-wb-template-copy), e.g. form consent. */
+  templateOwned: boolean;
 }
 
 export interface FaqModel {
@@ -97,6 +187,12 @@ export interface PageModel {
   mainText: string;
   /** Visible text of the whole document. */
   fullText: string;
+  /** Rendered sections of the main content; absent on models that predate it. */
+  sections?: SectionModel[];
+  /** Section and ownership of each paragraph, same order as `paragraphs`. */
+  paragraphContext?: BlockContext[];
+  /** True when the main content contains a form. */
+  hasForm?: boolean;
 }
 
 export interface SiteQualityOptions {
@@ -112,6 +208,18 @@ export interface SiteQualityOptions {
   minDuplicateWords: number;
   /** Shingle Jaccard similarity at or above which two paragraphs are near-duplicates. */
   nearDuplicateThreshold: number;
+  /**
+   * Fraction of the word floor at or above which a short page is a warning
+   * rather than a failure (a page "within about 20%" of its floor).
+   */
+  wordFloorWarnRatio: number;
+  /**
+   * Verified contact facts (phone, email, address). A sentence that only
+   * restates them is exempt from duplicate comparison.
+   */
+  contactFacts?: string[];
+  /** Template-artifact matchers; swappable for the shared bot-interop list (lane X-1). */
+  templateArtifacts?: readonly TemplateArtifactPattern[];
 }
 
 export interface WordFloors {
@@ -122,118 +230,110 @@ export interface WordFloors {
   utilityPrefixes: string[];
 }
 
+/**
+ * Every limit below is read from the shared rule set (bot-interop
+ * content-rules, lane X-1), never restated here: the rendered checker and the
+ * content producer are told the same numbers. A page-content contract's
+ * quality_rules carry the same values per route (`optionsFromQualityRules`).
+ */
 export const DEFAULT_WORD_FLOORS: WordFloors = {
-  home: 300,
-  utility: 60,
-  content: 200,
-  utilityPrefixes: [
-    "/contact",
-    "/thank-you",
-    "/thanks",
-    "/confirmation",
-    "/privacy",
-    "/terms",
-    "/legal",
-    "/accessibility",
-    "/404",
-    "/sitemap",
-  ],
+  ...RENDERED_MAIN_TEXT_WORD_FLOORS,
+  utilityPrefixes: [...RENDERED_UTILITY_ROUTE_PREFIXES],
 };
 
 /** Literals observed leaking between client sites. Matched case-insensitively. */
-export const DEFAULT_CROSS_CLIENT_LITERALS = [
-  "safe haven",
-  "safehaven",
-  "safe haven roofing",
-  "free roof inspection within 24 hours",
-];
+export const DEFAULT_CROSS_CLIENT_LITERALS = [...RENDERED_CROSS_CLIENT_LITERALS];
 
 /**
  * Section/component labels the factory uses internally. Visible in the rendered
  * page they mean a template printed its own bookkeeping instead of copy.
  */
-export const DEFAULT_INTERNAL_LABELS = [
-  "trust signals",
-  "trust signal",
-  "service detail",
-  "service details section",
-  "services overview",
-  "services grid",
-  "trust bar",
-  "cta banner",
-  "prose section",
-  "service area",
-  "audience paths",
-  "compliance note",
-  "editorial section",
-  "diagram section",
-  "structured blocks",
-  "section registry",
-  "lead form",
-  "contact form",
-  "hero section",
-  "faq section",
-  "proof points",
-  "social proof",
-  "value proposition",
-  "primary cta",
-  "secondary cta",
-];
+export const DEFAULT_INTERNAL_LABELS = [...RENDERED_INTERNAL_LABELS];
 
 export const DEFAULT_OPTIONS: Omit<SiteQualityOptions, "businessName"> = {
   crossClientLiterals: DEFAULT_CROSS_CLIENT_LITERALS,
   internalLabels: DEFAULT_INTERNAL_LABELS,
   wordFloors: DEFAULT_WORD_FLOORS,
   maxImageBytes: 1_500_000,
-  minDuplicateWords: 8,
-  nearDuplicateThreshold: 0.6,
+  minDuplicateWords: NO_REPEAT_RULE.min_words,
+  nearDuplicateThreshold: NO_REPEAT_RULE.near_duplicate_similarity,
+  wordFloorWarnRatio: 0.8,
 };
 
-/** Rendered text that can only come from a template printing raw data. */
-const RAW_VALUE_TOKENS = new Set(["undefined", "null", "NaN"]);
-const MARKER_TOKENS = new Set(["TODO", "TBD", "FIXME"]);
-const TEMPLATE_ARTIFACTS: Array<[(text: string) => boolean, string]> = [
-  [
-    (text) => {
-      const open = text.indexOf("{{");
-      return open !== -1 && text.indexOf("}}", open + 2) !== -1;
-    },
-    "unrendered {{ }} placeholder",
-  ],
-  [(text) => text.includes("[object Object]"), "[object Object]"],
-  [
-    (text) => text.split(/\s/).some((token) => RAW_VALUE_TOKENS.has(token)),
-    "raw undefined/null/NaN",
-  ],
-  [(text) => text.toLowerCase().includes("lorem ipsum"), "lorem ipsum"],
-  [(text) => text.split(/[^A-Za-z]/).some((token) => MARKER_TOKENS.has(token)), "TODO/TBD marker"],
-  [
-    (text) => text.toLowerCase().includes("validated fixture content for"),
-    "structural-validator filler copy",
-  ],
-];
+/**
+ * Checker options from a page-content contract's quality_rules: the floor per
+ * route class, the internal-label list and the no-repeat values the contract
+ * carries, over `base`. Which class a page is in stays the checker's own
+ * decision (`floorFor` also classifies a form-only page as utility by its
+ * content), so a contract changes where a value comes from, never which value
+ * a page is held to. Undefined or empty rules leave `base` as it is.
+ */
+export function optionsFromQualityRules<T extends Omit<SiteQualityOptions, "businessName">>(
+  base: T,
+  rules: PageContentQualityRules | undefined,
+): T {
+  const [first] = rules?.routes ?? [];
+  if (!rules || !first) return base;
+  const floors: Partial<Record<RouteClass, number>> = {};
+  for (const route of rules.routes) floors[route.route_class] ??= route.main_text_word_floor;
+  const labels = new Set<string>();
+  for (const route of rules.routes) for (const label of route.internal_labels) labels.add(label);
+  return {
+    ...base,
+    wordFloors: { ...base.wordFloors, ...floors },
+    internalLabels: [...labels],
+    minDuplicateWords: first.no_repeat.min_words,
+    nearDuplicateThreshold: first.no_repeat.near_duplicate_similarity,
+  };
+}
 
+/**
+ * Template artifacts: the shared placeholder-marker list (bot-interop
+ * PLACEHOLDER_MARKERS, each matched as whole tokens or as a whole rendered
+ * value) plus two Website-Bot-only strengthenings that keep the rendered
+ * protections the shared list does not carry: a value marker also matches as
+ * the whole value after a label separator ("Price: undefined"), and
+ * "[object Object]" matches anywhere, since only a template can print it.
+ */
+export type TemplateArtifactPattern = PlaceholderMarker;
+
+export const DEFAULT_TEMPLATE_ARTIFACTS: readonly TemplateArtifactPattern[] = PLACEHOLDER_MARKERS;
+
+/** The value after the last label separator, when the text has one. */
+function valueAfterSeparator(text: string): string | undefined {
+  const trimmed = text.trim();
+  const at = Math.max(
+    trimmed.lastIndexOf(":"),
+    trimmed.lastIndexOf("|"),
+    trimmed.lastIndexOf("•"),
+    trimmed.lastIndexOf("·"),
+  );
+  return at === -1 ? undefined : trimmed.slice(at + 1).trim();
+}
+
+/** True when `text` carries `pattern` (shared rule plus the local strengthenings). */
+export function matchesArtifact(text: string, pattern: TemplateArtifactPattern): boolean {
+  if (matchesPlaceholderMarker(text, pattern)) return true;
+  if (pattern.match !== "value") return false;
+  if (pattern.marker === "[object Object]") return text.includes(pattern.marker);
+  return valueAfterSeparator(text) === pattern.marker;
+}
+
+/** Rendered-text normalization: the shared converged rule (bot-interop D1). */
 export function normalizeText(value: string): string {
-  return value
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/[^\p{L}\p{N}'\s]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return normalizeRenderedText(value);
 }
 
 export function words(value: string): string[] {
-  const normalized = normalizeText(value);
-  return normalized ? normalized.split(" ") : [];
+  return renderedWords(value);
 }
 
+/** The shared word count (bot-interop countRenderedWords, the rendered method). */
 export function wordCount(value: string): number {
-  return words(value).length;
+  return countRenderedWords(value);
 }
 
-function shingles(value: string, size = 3): Set<string> {
+function shingles(value: string, size: number = NO_REPEAT_RULE.shingle_words): Set<string> {
   const tokens = words(value);
   const set = new Set<string>();
   if (tokens.length < size) {
@@ -275,16 +375,19 @@ function excerpt(value: string, limit = 120): string {
  * Title-case run-on: a label sequence glued together with no sentence
  * punctuation ("Home Services About Us Contact Get A Free Quote").
  */
-export function isTitleCaseRunOn(value: string, minWords = 6): boolean {
+export function isTitleCaseRunOn(
+  value: string,
+  minWords: number = RENDERED_CONTROL_LIMITS.prose_run_on_min_words,
+): boolean {
   const text = value.replace(/\s+/g, " ").trim();
   if (/[.!?,:;]/.test(text)) return false;
   const tokens = text.split(" ").filter((token) => /\p{L}/u.test(token));
   if (tokens.length < minWords) return false;
-  const minor = new Set(["a", "an", "and", "of", "the", "to", "in", "for", "on", "or", "&", "us"]);
+  const minor = new Set(RENDERED_RUN_ON_MINOR_WORDS);
   const capitalized = tokens.filter(
     (token) => /^\p{Lu}/u.test(token) || minor.has(token.toLowerCase()),
   ).length;
-  return capitalized / tokens.length >= 0.85;
+  return capitalized / tokens.length >= RENDERED_CONTROL_LIMITS.run_on_capitalized_ratio;
 }
 
 /** Visible copy (headings, paragraphs, labels, controls). */
@@ -298,7 +401,44 @@ function visibleStrings(page: PageModel): string[] {
   ];
 }
 
-export function floorFor(path: string, floors: WordFloors): number {
+/**
+ * Section components a form-only or thank-you page is made of. A page whose
+ * sections are only these, with a form or a confirmation, is a utility page
+ * whatever its slug (/contact-us like /contact).
+ */
+const UTILITY_SECTIONS = new Set([
+  "hero",
+  "contact_form",
+  "confirmation",
+  "cta",
+  "final_cta",
+  "compliance_note",
+  "disclaimer",
+]);
+
+/** True when the page's content is a form-only or thank-you page. */
+export function isUtilityByContent(page: Pick<PageModel, "sections" | "hasForm">): boolean {
+  const sections = page.sections ?? [];
+  if (sections.some((section) => section.component === "confirmation")) return true;
+  const hasForm =
+    Boolean(page.hasForm) ||
+    sections.some((section) => section.hasForm || section.component === "contact_form");
+  return (
+    hasForm &&
+    sections.length > 0 &&
+    sections.every((section) => UTILITY_SECTIONS.has(section.component))
+  );
+}
+
+/**
+ * Word floor for a route: home, utility (a listed utility slug, or a page
+ * whose content is form-only or a thank-you), else content.
+ */
+export function floorFor(
+  path: string,
+  floors: WordFloors,
+  page?: Pick<PageModel, "sections" | "hasForm">,
+): number {
   if (path === "/" || path === "") return floors.home;
   const normalized = path.toLowerCase();
   if (
@@ -307,24 +447,129 @@ export function floorFor(path: string, floors: WordFloors): number {
     )
   )
     return floors.utility;
+  if (page && isUtilityByContent(page)) return floors.utility;
   return floors.content;
 }
 
-type Add = (check: CheckId, severity: Severity, detail: string, evidence?: string) => void;
+interface AddOptions {
+  evidence?: string;
+  selector?: string;
+}
+
+type Add = (check: CheckId, severity: Severity, detail: string, at?: AddOptions | string) => void;
+
+/**
+ * Why each rule's finding fails its criterion, and where a fix points. Kept as
+ * data (finding-rules.json), one entry per CheckId; the unit suite asserts the
+ * table covers every check.
+ */
+const RULES = FINDING_RULES as Readonly<Record<CheckId, { reason: string; direction: Direction }>>;
+
+/** The finding rule table, for consumers and tests. */
+export function findingRule(check: CheckId): { reason: string; direction: Direction } {
+  return RULES[check];
+}
+
+function makeFinding(
+  page: string,
+  check: CheckId,
+  severity: Severity,
+  detail: string,
+  at: AddOptions = {},
+): Finding {
+  const evidence = at.evidence ? excerpt(at.evidence) : undefined;
+  const routes = page.split(",");
+  const route = routes[0] ?? page;
+  return {
+    check,
+    severity,
+    page,
+    detail,
+    ...(evidence ? { evidence } : {}),
+    rule: check,
+    location: {
+      route,
+      ...(routes.length > 1 ? { routes } : {}),
+      ...(at.selector ? { selector: at.selector } : {}),
+      ...(evidence ? { text: evidence } : {}),
+    },
+    observed: evidence ? `${detail}: ${evidence}` : detail,
+    reason: RULES[check].reason,
+    direction: RULES[check].direction,
+  };
+}
+
+/** A selector naming a rendered section. */
+function sectionSelector(context?: { section?: string; sectionId?: string }): string | undefined {
+  if (context?.sectionId) return `[data-section-id="${context.sectionId}"]`;
+  if (context?.section) return `[data-section="${context.section}"]`;
+  return undefined;
+}
+
+/** Paragraphs that take part in duplicate comparison, with their context. */
+function comparableParagraphs(
+  page: PageModel,
+  options: Pick<SiteQualityOptions, "minDuplicateWords" | "contactFacts">,
+): Array<{ text: string; context?: BlockContext }> {
+  return page.paragraphs
+    .map((text, index) => ({ text, context: page.paragraphContext?.[index] }))
+    .filter(
+      (entry) =>
+        !entry.context?.templateOwned &&
+        wordCount(entry.text) >= options.minDuplicateWords &&
+        !restatesContactFacts(entry.text, options.contactFacts ?? []),
+    );
+}
+
+/** Words a contact sentence may hold besides the facts themselves. */
+const CONTACT_CONNECTIVE_WORDS = 8;
+
+/** Normalized forms a contact fact can be rendered in (a phone with or without +1). */
+function contactFactForms(fact: string): string[] {
+  const forms = [normalizeText(fact)];
+  const digits = fact.replace(/\D/g, "");
+  if (digits.length >= 10) {
+    const local = digits.slice(-10);
+    forms.push(`${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}`, local);
+  }
+  return forms.filter(Boolean).sort((a, b) => b.length - a.length);
+}
+
+/**
+ * True when a sentence only restates verified contact facts ("Call us at
+ * (555) 010-0100 or email hello@example.com"): it names at least one fact and
+ * leaves no more than a few connective words once the facts are removed.
+ */
+export function restatesContactFacts(text: string, facts: readonly string[]): boolean {
+  let rest = ` ${normalizeText(text)} `;
+  let found = false;
+  for (const fact of facts)
+    for (const form of contactFactForms(fact)) {
+      const needle = ` ${form} `;
+      while (rest.includes(needle)) {
+        rest = rest.replace(needle, " ");
+        found = true;
+      }
+    }
+  return found && wordCount(rest) <= CONTACT_CONNECTIVE_WORDS;
+}
 
 const isHttpError = (status: number | null): boolean =>
   status !== null && (status < 200 || status > 299);
 
 function checkDuplicates(page: PageModel, options: SiteQualityOptions, add: Add): void {
-  const seen = new Map<string, number>();
-  for (const paragraph of page.paragraphs) {
-    if (wordCount(paragraph) < options.minDuplicateWords) continue;
-    const key = normalizeText(paragraph);
-    seen.set(key, (seen.get(key) ?? 0) + 1);
+  const seen = new Map<string, { count: number; context?: BlockContext }>();
+  for (const { text, context } of comparableParagraphs(page, options)) {
+    const key = normalizeText(text);
+    const entry = seen.get(key);
+    seen.set(key, { count: (entry?.count ?? 0) + 1, context: entry?.context ?? context });
   }
-  for (const [key, count] of seen)
+  for (const [key, { count, context }] of seen)
     if (count > 1)
-      add("duplicate-paragraph", "fail", `paragraph repeated ${count}x on the page`, key);
+      add("duplicate-paragraph", "fail", `paragraph repeated ${count}x on the page`, {
+        evidence: key,
+        selector: sectionSelector(context),
+      });
   const unique = [...seen.keys()];
   unique.forEach((left, index) => {
     for (const right of unique.slice(index + 1)) {
@@ -353,11 +598,16 @@ function checkControl(control: ControlModel, add: Add): void {
     return;
   }
   const count = wordCount(control.text);
-  if (control.inNav && count > 5)
+  const primaryNav = control.inPrimaryNav ?? control.inNav;
+  if (primaryNav && count > RENDERED_CONTROL_LIMITS.nav_label_max_words)
     add("nav-label-run-on", "fail", `navigation label has ${count} words`, control.text);
-  else if (!control.inNav && control.href === undefined && count > 8)
+  else if (
+    !control.inNav &&
+    control.href === undefined &&
+    count > RENDERED_CONTROL_LIMITS.button_label_max_words
+  )
     add("button-label-run-on", "fail", `button label has ${count} words`, control.text);
-  else if (isTitleCaseRunOn(control.text, 7))
+  else if (isTitleCaseRunOn(control.text, RENDERED_CONTROL_LIMITS.control_run_on_min_words))
     add("run-on-text", "fail", "control text is a run-on of title-case labels", control.text);
 }
 
@@ -408,19 +658,106 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
   for (const faq of page.faqs)
     if (!faq.answer.trim())
       add("empty-faq-answer", "fail", "FAQ question has no answer", faq.question);
+  checkInternalLabels(page, options, add);
+  const artifacts = options.templateArtifacts ?? DEFAULT_TEMPLATE_ARTIFACTS;
+  for (const text of visibleStrings(page)) {
+    const names = new Set(
+      artifacts
+        .filter((pattern) => matchesArtifact(text, pattern))
+        .map((pattern) => `placeholder marker "${pattern.marker}"`),
+    );
+    for (const name of names) add("template-artifact-visible", "fail", name, text);
+  }
+}
+
+/** A component name as it would read if printed: "service_area" → "service area". */
+function componentText(component: string): string {
+  return normalizeText(component.replaceAll("_", " ").replaceAll("-", " "));
+}
+
+/**
+ * Internal labels (WB-2a rule d). Inside a rendered section a text is a leaked
+ * label only when it is the section's own component name: a heading when the
+ * section has no authored heading (one that is not that name), an eyebrow or
+ * short label always, since the template, not the copy, prints those beside a
+ * heading. "Our Service Area" passes; a section whose only heading is
+ * "service area" fails. Text outside any known section, and models without
+ * section data, keep the list rule.
+ */
+function checkInternalLabels(page: PageModel, options: SiteQualityOptions, add: Add): void {
+  const sectioned = new Map<string, number>();
+  for (const section of page.sections ?? []) {
+    const texts = checkSectionLabels(page, section, add);
+    for (const text of texts) sectioned.set(text, (sectioned.get(text) ?? 0) + 1);
+  }
+  checkUnsectionedLabels(page, options, sectioned, add);
+}
+
+/** Short body copy (<= 4 words) rendered inside the given section. */
+function sectionShortCopy(page: PageModel, section: SectionModel): string[] {
+  return page.paragraphs.filter((text, index) => {
+    const context = page.paragraphContext?.[index];
+    return (
+      wordCount(text) <= RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS &&
+      context?.section === section.component &&
+      (section.sectionId === undefined || context.sectionId === section.sectionId)
+    );
+  });
+}
+
+/**
+ * The section-scoped rule for one section; returns every heading and label
+ * text the section owns, so the list rule does not judge them again.
+ */
+function checkSectionLabels(page: PageModel, section: SectionModel, add: Add): string[] {
+  const labels = [...section.labels, ...sectionShortCopy(page, section)];
+  const owned = [...section.headings, ...labels];
+  const name = componentText(section.component);
+  if (!name) return owned;
+  const selector = sectionSelector({ section: section.component, sectionId: section.sectionId });
+  const authored = section.headings.some((heading) => normalizeText(heading) !== name);
+  const leaks = [
+    ...labels.map((text) => ({
+      text,
+      detail: `section prints its component name "${section.component}" as a label`,
+    })),
+    ...(authored ? [] : section.headings).map((text) => ({
+      text,
+      detail: `section's only heading is its component name "${section.component}"`,
+    })),
+  ];
+  const reported = new Set<string>();
+  for (const { text, detail } of leaks) {
+    if (normalizeText(text) !== name || reported.has(text)) continue;
+    reported.add(text);
+    add("internal-label-visible", "fail", detail, { evidence: text, selector });
+  }
+  return owned;
+}
+
+/** The label-list rule for headings, labels and short copy outside any known section. */
+function checkUnsectionedLabels(
+  page: PageModel,
+  options: SiteQualityOptions,
+  sectioned: Map<string, number>,
+  add: Add,
+): void {
   const internal = new Set(options.internalLabels.map(normalizeText));
-  const shortCopy = page.paragraphs.filter((paragraph) => wordCount(paragraph) <= 4);
-  const labelled = new Set([
-    ...page.headings.map((heading) => heading.text),
-    ...page.labels,
-    ...shortCopy,
-  ]);
-  for (const text of labelled)
-    if (internal.has(normalizeText(text)))
-      add("internal-label-visible", "fail", "internal component label is visible", text);
-  for (const text of visibleStrings(page))
-    for (const [matches, name] of TEMPLATE_ARTIFACTS)
-      if (matches(text)) add("template-artifact-visible", "fail", name, text);
+  const shortCopy = page.paragraphs.filter(
+    (paragraph) => wordCount(paragraph) <= RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS,
+  );
+  const labelled = [...page.headings.map((heading) => heading.text), ...page.labels, ...shortCopy];
+  const reported = new Set<string>();
+  for (const text of labelled) {
+    const left = sectioned.get(text) ?? 0;
+    if (left > 0) {
+      sectioned.set(text, left - 1);
+      continue;
+    }
+    if (reported.has(text) || !internal.has(normalizeText(text))) continue;
+    reported.add(text);
+    add("internal-label-visible", "fail", "internal component label is visible", text);
+  }
 }
 
 function checkStructure(page: PageModel, options: SiteQualityOptions, add: Add): void {
@@ -440,9 +777,14 @@ function checkStructure(page: PageModel, options: SiteQualityOptions, add: Add):
       );
   if (!page.headings.some((heading) => heading.level === 1)) add("no-h1", "fail", "page has no H1");
   const count = wordCount(page.mainText);
-  const floor = floorFor(page.path, options.wordFloors);
+  const floor = floorFor(page.path, options.wordFloors, page);
   if (count < floor)
-    add("word-count-floor", "fail", `main content has ${count} words; floor is ${floor}`);
+    add(
+      "word-count-floor",
+      count >= floor * options.wordFloorWarnRatio ? "warn" : "fail",
+      `main content has ${count} words; floor is ${floor}`,
+      { selector: "main" },
+    );
   const fullText = ` ${normalizeText(`${page.title} ${page.fullText}`)} `;
   for (const literal of options.crossClientLiterals) {
     const needle = normalizeText(literal);
@@ -457,30 +799,33 @@ function checkImage(image: ImageModel, options: SiteQualityOptions, add: Add): v
     return;
   }
   const src = displaySrc(image.src);
+  const at = { evidence: src, selector: `img[src="${src}"]` };
   if (isHttpError(image.status))
-    add("image-broken", "fail", `image returned HTTP ${image.status}`, src);
+    add("image-broken", "fail", `image returned HTTP ${image.status}`, at);
   else if (image.naturalWidth === 0)
-    add("image-broken", "fail", "image did not decode (naturalWidth 0)", src);
+    add("image-broken", "fail", "image did not decode (naturalWidth 0)", at);
   if (image.bytes !== null && image.bytes > options.maxImageBytes)
     add(
       "image-oversized",
       "fail",
       `image is ${image.bytes} bytes; limit is ${options.maxImageBytes}`,
-      src,
+      at,
     );
-  if (image.alt === null) add("image-missing-alt", "warn", "img has no alt attribute", src);
+  if (image.alt === null) add("image-missing-alt", "warn", "img has no alt attribute", at);
 }
 
 export function checkPage(page: PageModel, options: SiteQualityOptions): Finding[] {
   const findings: Finding[] = [];
-  const add: Add = (check, severity, detail, evidence) =>
-    findings.push({
-      check,
-      severity,
-      page: page.path,
-      detail,
-      ...(evidence ? { evidence: excerpt(evidence) } : {}),
-    });
+  const add: Add = (check, severity, detail, at) =>
+    findings.push(
+      makeFinding(
+        page.path,
+        check,
+        severity,
+        detail,
+        typeof at === "string" ? { evidence: at } : at,
+      ),
+    );
   if (isHttpError(page.status)) {
     add("page-unrenderable", "fail", `document returned HTTP ${page.status}`);
     return findings;
@@ -492,27 +837,81 @@ export function checkPage(page: PageModel, options: SiteQualityOptions): Finding
   return findings;
 }
 
-/** Cross-page checks: the same body copy pasted onto several routes. */
+/**
+ * Sections whose lines may repeat across routes (CTO ruling, shared with
+ * SEO-Bot): functional sections and the FAQ renderer. Decided by where the
+ * text renders, never by matching the text.
+ */
+const SHARED_LINE_SECTIONS = new Set<string>([
+  ...FUNCTIONAL_SECTION_RENDERERS,
+  FAQ_SECTION_RENDERER,
+]);
+
+/**
+ * Cross-page checks: the same body copy pasted onto several routes fails.
+ * A line every occurrence of which renders in a functional section (cta,
+ * final_cta, contact_form, service_area) or the FAQ renderer is a warning;
+ * template-owned static copy is not compared at all.
+ */
 export function checkSite(pages: PageModel[], options: SiteQualityOptions): Finding[] {
-  const owners = new Map<string, Set<string>>();
-  for (const page of pages)
-    for (const paragraph of page.paragraphs) {
-      if (wordCount(paragraph) < options.minDuplicateWords) continue;
-      const key = normalizeText(paragraph);
-      const set = owners.get(key) ?? new Set<string>();
-      set.add(page.path);
-      owners.set(key, set);
+  const owners = new Map<string, { pages: Set<string>; shared: boolean }>();
+  for (const page of pages) {
+    for (const { text, context } of comparableParagraphs(page, options)) {
+      const key = normalizeText(text);
+      const shared = SHARED_LINE_SECTIONS.has(context?.section ?? "");
+      const entry = owners.get(key) ?? { pages: new Set<string>(), shared: true };
+      entry.pages.add(page.path);
+      entry.shared &&= shared;
+      owners.set(key, entry);
     }
+  }
   const findings: Finding[] = [];
-  for (const [key, set] of owners)
-    if (set.size > 1)
-      findings.push({
-        check: "cross-page-duplicate-paragraph",
-        severity: "fail",
-        page: [...set].sort((a, b) => a.localeCompare(b)).join(","),
-        detail: `paragraph repeated on ${set.size} pages`,
-        evidence: excerpt(key),
-      });
+  for (const [key, entry] of owners)
+    if (entry.pages.size > 1)
+      findings.push(
+        makeFinding(
+          [...entry.pages].sort((a, b) => a.localeCompare(b)).join(","),
+          "cross-page-duplicate-paragraph",
+          entry.shared ? "warn" : "fail",
+          entry.shared
+            ? `functional-section or FAQ line repeated on ${entry.pages.size} pages`
+            : `paragraph repeated on ${entry.pages.size} pages`,
+          { evidence: key },
+        ),
+      );
+  findings.push(...crossPageNearDuplicates(owners, options));
+  return findings;
+}
+
+/**
+ * Near-duplicates across routes are warnings: two routes describing related
+ * services in similar words is worth a look, not a failed build. Exact
+ * repeats are already reported above and are not compared again here.
+ */
+function crossPageNearDuplicates(
+  owners: Map<string, { pages: Set<string>; shared: boolean }>,
+  options: SiteQualityOptions,
+): Finding[] {
+  const entries = [...owners.entries()];
+  const findings: Finding[] = [];
+  entries.forEach(([left, leftEntry], index) => {
+    for (const [right, rightEntry] of entries.slice(index + 1)) {
+      const pages = new Set([...leftEntry.pages, ...rightEntry.pages]);
+      const disjoint = [...leftEntry.pages].every((page) => !rightEntry.pages.has(page));
+      if (pages.size < 2 || !disjoint) continue;
+      const similarity = jaccard(left, right);
+      if (similarity < options.nearDuplicateThreshold) continue;
+      findings.push(
+        makeFinding(
+          [...pages].sort((a, b) => a.localeCompare(b)).join(","),
+          "cross-page-near-duplicate-paragraph",
+          "warn",
+          `paragraphs on different routes are ${Math.round(similarity * 100)}% similar`,
+          { evidence: `${left} ⟷ ${right}` },
+        ),
+      );
+    }
+  });
   return findings;
 }
 
@@ -550,7 +949,7 @@ export function buildReport(
       path: page.path,
       status: page.status,
       words: wordCount(page.mainText),
-      floor: floorFor(page.path, options.wordFloors),
+      floor: floorFor(page.path, options.wordFloors, page),
       findings: pageFindings.length,
     })),
     summary: {
@@ -562,4 +961,22 @@ export function buildReport(
     findings,
     errors,
   };
+}
+
+/**
+ * Verified contact facts of a spec: the SEO contract phone and any business
+ * fact whose key names a phone, email or address. Spec-shaped input kept
+ * loose so the CLI (raw YAML) and the pipeline (DomainSpec) share it.
+ */
+export function contactFactsFromSpec(spec: {
+  seo_contract?: { phone?: unknown } | null;
+  business_facts?: Record<string, unknown> | null;
+}): string[] {
+  const facts: string[] = [];
+  const phone = spec.seo_contract?.phone;
+  if (typeof phone === "string" && phone.trim()) facts.push(phone.trim());
+  for (const [key, value] of Object.entries(spec.business_facts ?? {}))
+    if (/phone|email|address/i.test(key) && typeof value === "string" && value.trim())
+      facts.push(value.trim());
+  return [...new Set(facts)];
 }

@@ -369,7 +369,9 @@ test("a candidate route the baseline does not have is judged against the baselin
   assert.equal(contact?.baseline.route, "/");
   assert.equal(contact?.baseline.source, "https://baseline.example/");
   assert.match(contact?.baseline.mapped ?? "", /no \/contact \(HTTP 404\)/);
-  assert.ok(fake.captured.includes("https://baseline.example/"));
+  // The baseline home page is captured for "/" and again in place of the
+  // missing /contact, at both viewports (exact URL match).
+  assert.equal(fake.captured.filter((url) => url === "https://baseline.example/").length, 4);
   const critique = critiqueOf(report);
   assert.ok(
     critique.uncertainty.notes.some((note) => /judged against the baseline home page/.test(note)),
@@ -380,7 +382,7 @@ test("a baseline that fails for another reason still blocks: only a missing rout
   const fake = deps(() => verdict("A", 0));
   const capture = fake.capture;
   fake.capture = async (url, viewport, file) => {
-    if (url.startsWith("https://baseline.example")) throw new CaptureHttpError(url, 503);
+    if (new URL(url).hostname === "baseline.example") throw new CaptureHttpError(url, 503);
     await capture(url, viewport, file);
   };
   const report = await runJudge(invocation("baseline-503"), fake);
