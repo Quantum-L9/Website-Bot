@@ -35,6 +35,7 @@ import { firstPartyAuthorityFromSpec } from "../../src/intelligence/first-party-
 import {
   type CompileWebsiteBuildBlueprintInput,
   compileWebsiteBuildBlueprint,
+  ROUTE_LEVEL_SLOTS,
 } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { seoContentBlueprintRequestRoutes } from "../../src/stages/RedesignContentAuthorityStage.js";
@@ -204,4 +205,50 @@ test("on QAP, a required requirement aimed at a slot its route cannot present is
   const placed = route?.sections.flatMap((section) => section.content_requirements.requirement_ids);
   assert.ok(placed?.includes("req-placeable"));
   assert.ok(!placed?.includes("req-unavailable"));
+});
+
+test("route-level metadata is not an available requirement slot; route metadata has its own channel", () => {
+  // Campaign 8 WB-2c: every route carries a metadata slot, but at route level
+  // (ROUTE_LEVEL_SLOTS), never on a section. Requirements are placed only on
+  // sections, so metadata stays out of available_slots.
+  const website = qapWebsiteBlueprint();
+  for (const route of website.payload.routes) {
+    for (const slot of ROUTE_LEVEL_SLOTS) {
+      assert.ok(
+        !availableSlotsForRoute(route).includes(slot),
+        `${route.route_id} must not offer route-level ${slot}`,
+      );
+    }
+  }
+  // A required requirement aimed only at metadata is recorded, not thrown; the
+  // route's title and description requirements still reach the contract.
+  const seo = seoBlueprintFor(website, (routeId) =>
+    routeId === "/" ? [requirement("req-meta", ["metadata"])] : [],
+  );
+  const payload = structuredClone(seo.payload);
+  const home = payload.routes.find((route) => route.route_id === "/");
+  assert.ok(home);
+  home.metadata.title_requirements = ["name the service"];
+  const contract = compilePageContentContract({
+    websiteBlueprint: website,
+    seoBlueprint: sealIntelligenceArtifact({
+      artifact_type: "seo_content_blueprint",
+      client_id: seo.client_id,
+      build_id: seo.build_id,
+      producer: seo.producer,
+      produced_at: seo.produced_at,
+      payload,
+    }),
+    businessFacts: [],
+    compilerVersion: "wb-2c-test",
+    availableSlots: availableSlotsByRoute(website),
+  });
+  assert.deepEqual(
+    contract.compiler.unplaceable_requirements?.map((entry) => entry.requirement_id),
+    ["req-meta"],
+  );
+  assert.deepEqual(
+    contract.routes.find((route) => route.route_id === "/")?.metadata_requirements.title,
+    ["name the service"],
+  );
 });
