@@ -15,11 +15,11 @@ import {
 } from "../../src/intelligence/design-authority.js";
 import { firstPartyAuthorityFromSpec } from "../../src/intelligence/first-party-authority.js";
 import {
+  assignContentSlots,
   type CompileWebsiteBuildBlueprintInput,
   compileWebsiteBuildBlueprint,
   deriveVisualRequirements,
   digestOf,
-  assignContentSlots,
   type PatternPortfolio,
 } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";

@@ -60,7 +60,7 @@
         },
         {
           "version": "1.3.0",
-          "fingerprint": "sha256:cdce281ef3df34eb8f78f912d64ef140f8c041b251b3db40451fea05d4b725a9"
+          "fingerprint": "sha256:cc6ee228dc9ec7132b4f2bd3dbf635f2452d17e502b53a3d3f8640d56667246f"
         }
       ]
     },
@@ -359,7 +359,7 @@
         },
         {
           "version": "1.1.1",
-          "fingerprint": "sha256:74f70b36e2584afc0d0dac6ad8d60f64a99b4cfa8ddb375ee127b17e0fff9894",
+          "fingerprint": "sha256:753a781a4ce9735156534e10454c8a3c585ef179dda5e87f8fc42c2894e6b889",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         }
       ]
@@ -433,7 +433,7 @@
         },
         {
           "version": "3.11.0",
-          "fingerprint": "sha256:370d33c0b08eef49703fe0377614bd9f7f93cd897f9352c13b8bed1ed5ab3182"
+          "fingerprint": "sha256:ce4079ba9a9a6b608141914a94d48099b91d87c5b26d943a655d3237766593d9"
         }
       ]
     },
