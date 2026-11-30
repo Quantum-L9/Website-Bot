@@ -1,0 +1,9 @@
+{
+  "method": "GET",
+  "path": "/health",
+  "status": 200,
+  "body": {
+    "status": "ok",
+    "service": "seo-bot"
+  }
+}

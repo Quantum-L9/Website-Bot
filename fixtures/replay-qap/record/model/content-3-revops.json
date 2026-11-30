@@ -1,0 +1,118 @@
+{
+  "operation": "STRUCTURED_CONTENT_GENERATION",
+  "route_id": "/revops",
+  "reply": {
+    "route_id": "/revops",
+    "path": "/revops",
+    "metadata": {
+      "title": "AI RevOps | Quantum AI Partners",
+      "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals."
+    },
+    "sections": [
+      {
+        "section_id": "spec-component-1",
+        "heading": "AI RevOps",
+        "subheading": "Revenue intelligence your team can act on",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "AI RevOps helps your sales team decide where to spend effort. It ranks opportunities on the evidence in your enriched CRM data and proposes explainable next actions, which a person approves before anything consequential happens."
+          }
+        ],
+        "cta": {
+          "label": "Book a Strategy Call",
+          "action": "book_strategy_call"
+        }
+      },
+      {
+        "section_id": "spec-component-2",
+        "heading": "Finding the opportunities worth pursuing",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Sales opportunity intelligence starts from relationships your records already contain. Opportunities are surfaced and prioritized with the reasons behind them, so a rep can see why one account deserves attention before another."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-3",
+        "heading": "Actions with human approval",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Every recommended action comes with its explanation, and your team approves it before outreach or execution. AI sales operations support the people doing the selling rather than acting on their behalf."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-4",
+        "heading": "Moving deals forward",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Once an action is approved, we support follow-through and help move opportunities along the pipeline, keeping the next step visible for each deal."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-5",
+        "heading": "Measuring what actually closes",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "We measure the deals that actually close rather than presuming results. AI RevOps cannot guarantee more closed deals, and we do not publish uplift figures we cannot verify."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-6",
+        "heading": "AI RevOps questions",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Common questions about approvals and measurement."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-7",
+        "heading": "Discuss AI RevOps",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Tell us how your team prioritizes opportunities today and we will talk through how AI RevOps could support it, and what a scoped engagement would include."
+          }
+        ],
+        "cta": {
+          "label": "Book a Strategy Call",
+          "action": "book_strategy_call"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Who approves the next actions?",
+        "answer": "Your team does. Recommendations are presented with their reasoning and nothing consequential is executed until a person approves it."
+      },
+      {
+        "question": "What do you measure?",
+        "answer": "Opportunity progression and the deals that actually close, recorded as they happen instead of projected in advance."
+      }
+    ],
+    "internal_links": [
+      {
+        "target_route_id": "/crm-transformation",
+        "anchor_text": "Explore CRM Transformation"
+      },
+      {
+        "target_route_id": "/how-it-works",
+        "anchor_text": "See How It Works"
+      }
+    ],
+    "schema_content_inputs": {
+      "faq": true,
+      "service": true,
+      "local_business": false
+    }
+  }
+}

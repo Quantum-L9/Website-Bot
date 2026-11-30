@@ -1,0 +1,38 @@
+{
+  "fault": {
+    "kind": "unevidenced-judge-veto",
+    "judge": "visual-qa"
+  },
+  "match": [
+    "Evaluate the attached screenshot(s) for layout, copy-legibility and imagery-relevance defects."
+  ],
+  "response": {
+    "id": "replay-qap-visual-qa-veto",
+    "object": "chat.completion",
+    "created": 1795996800,
+    "model": "deepseek-v4-pro",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": {
+            "verdict": "fail",
+            "defects": [
+              {
+                "severity": "major",
+                "description": "The page does not feel premium or distinctive enough for this brand."
+              }
+            ],
+            "summary": "Overall impression falls short; no specific element identified."
+          }
+        }
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 60
+    }
+  }
+}

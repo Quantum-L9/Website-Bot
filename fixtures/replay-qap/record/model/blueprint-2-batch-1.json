@@ -1,0 +1,486 @@
+{
+  "task": "seo_content_blueprint_batch",
+  "batch": ["/", "/crm-transformation", "/revops", "/how-it-works"],
+  "reply": {
+    "routes": [
+      {
+        "route_id": "/",
+        "path": "/",
+        "search_intent": {
+          "primary": "Understand what Quantum AI Partners offers: CRM Transformation and AI RevOps that turn existing CRM data into opportunities a sales team can act on",
+          "secondary": [
+            "Compare CRM Transformation and AI RevOps",
+            "See the four steps from CRM data to closed deals"
+          ],
+          "journey_stage": "commercial"
+        },
+        "targets": {
+          "primary_query": "Quantum AI Partners",
+          "supporting_queries": [
+            "Quantum AI Partners RevOps",
+            "CRM transformation and AI RevOps",
+            "turn CRM data into revenue"
+          ],
+          "topics": [
+            "CRM Transformation",
+            "AI RevOps",
+            "the four-step journey",
+            "human approval before actions",
+            "customer CRM stays the system of record"
+          ],
+          "entities": ["Quantum AI Partners", "CRM Transformation", "AI RevOps"]
+        },
+        "requirements": [
+          {
+            "requirement_id": "home-offer",
+            "target_slots": ["primary_offer"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["CRM Transformation", "AI RevOps"],
+            "required_entities": ["Quantum AI Partners"],
+            "questions": [],
+            "proof_needed": ["the two service lines named in the verified facts"],
+            "required": true
+          },
+          {
+            "requirement_id": "home-problem",
+            "target_slots": ["service_overview"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["disconnected CRM records", "relationships that are hard to see"],
+            "required_entities": [],
+            "questions": ["Why do CRM insights rarely turn into deals?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "home-process",
+            "target_slots": ["process"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["Connect", "Enrich & Transform", "Activate RevOps", "Close Deals"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["the four documented stages"],
+            "required": true
+          },
+          {
+            "requirement_id": "home-trust",
+            "target_slots": ["trust"],
+            "placement": "FIRST_MATCH",
+            "required_topics": [
+              "human approval before consequential actions",
+              "the CRM remains the customer's system of record"
+            ],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["documented approval boundaries"],
+            "required": true
+          },
+          {
+            "requirement_id": "home-faq",
+            "target_slots": ["faq"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["what the engagement includes", "whether outcomes are guaranteed"],
+            "required_entities": [],
+            "questions": ["Do you guarantee closed deals?", "Do we have to replace our CRM?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "home-cta",
+            "target_slots": ["conversion"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["a strategy conversation"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          }
+        ],
+        "competitive_gaps": [],
+        "internal_links": [
+          {
+            "target_route_id": "/crm-transformation",
+            "purpose": "Explain the CRM Transformation service in depth"
+          },
+          {
+            "target_route_id": "/revops",
+            "purpose": "Explain the AI RevOps service in depth"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "purpose": "Walk through the four steps"
+          }
+        ],
+        "aeo_geo": {
+          "answer_targets": [
+            "What does Quantum AI Partners do?",
+            "What is the difference between CRM Transformation and AI RevOps?"
+          ],
+          "schema_requirements": ["Organization", "WebSite", "Service"]
+        },
+        "metadata": {
+          "title_requirements": [
+            "Include Quantum AI Partners",
+            "Name CRM Transformation and AI RevOps"
+          ],
+          "description_requirements": [
+            "State the buyer benefit: existing CRM data becomes actionable",
+            "No guarantee language"
+          ]
+        },
+        "forbidden_claims": [
+          "guaranteed closed deals or guaranteed ROI",
+          "customer names, logos, testimonials or case studies",
+          "percentage uplift or revenue results",
+          "a live interactive 3D demo or a deployed customer graph",
+          "fully autonomous outreach or deal closing",
+          "integrations or partnerships that are not verified"
+        ],
+        "acceptance_tests": [
+          "Both service lines are named and explained",
+          "All four steps appear, ending with Close Deals",
+          "No guaranteed outcome is stated"
+        ]
+      },
+      {
+        "route_id": "/crm-transformation",
+        "path": "/crm-transformation",
+        "search_intent": {
+          "primary": "Evaluate a CRM transformation service that enriches CRM records and shows the relationships between accounts and contacts",
+          "secondary": ["CRM enrichment", "CRM relationship visualization"],
+          "journey_stage": "commercial"
+        },
+        "targets": {
+          "primary_query": "CRM transformation",
+          "supporting_queries": ["CRM enrichment", "CRM visualization", "3D CRM visualization"],
+          "topics": [
+            "CRM records versus relationships",
+            "record enrichment",
+            "evidence-supported relationships",
+            "an illustrative three-dimensional relationship view",
+            "account and opportunity clarity"
+          ],
+          "entities": ["CRM Transformation", "Quantum AI Partners"]
+        },
+        "requirements": [
+          {
+            "requirement_id": "crm-why",
+            "target_slots": ["service_overview"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["why rows hide relationships"],
+            "required_entities": [],
+            "questions": ["Why do CRM rows hide business relationships?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "crm-enrich",
+            "target_slots": ["primary_offer"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["enrichment", "evidence for inferred relationships"],
+            "required_entities": ["CRM Transformation"],
+            "questions": [],
+            "proof_needed": ["the documented enrichment approach"],
+            "required": true
+          },
+          {
+            "requirement_id": "crm-visual",
+            "target_slots": ["differentiation"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["three-dimensional relationship view", "conceptual illustration"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["label any graph illustration as conceptual"],
+            "required": true
+          },
+          {
+            "requirement_id": "crm-process",
+            "target_slots": ["process"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["Connect", "Enrich & Transform"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "crm-faq",
+            "target_slots": ["faq"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["data ownership", "what the visualization is"],
+            "required_entities": [],
+            "questions": ["Is the 3D graph a live product demo?", "Where do our CRM records live?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "crm-cta",
+            "target_slots": ["conversion"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["discuss your CRM"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          }
+        ],
+        "competitive_gaps": [],
+        "internal_links": [
+          {
+            "target_route_id": "/revops",
+            "purpose": "Show how enriched data feeds AI RevOps"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "purpose": "Place CRM Transformation in the four steps"
+          }
+        ],
+        "aeo_geo": {
+          "answer_targets": ["What is CRM transformation?", "What is CRM enrichment?"],
+          "schema_requirements": ["Service", "BreadcrumbList"]
+        },
+        "metadata": {
+          "title_requirements": ["Include CRM Transformation"],
+          "description_requirements": ["Mention enrichment and relationship visualization"]
+        },
+        "forbidden_claims": [
+          "guaranteed closed deals or guaranteed ROI",
+          "customer names, logos, testimonials or case studies",
+          "percentage uplift or revenue results",
+          "a live interactive 3D demo or a deployed customer graph",
+          "fully autonomous outreach or deal closing",
+          "integrations or partnerships that are not verified"
+        ],
+        "acceptance_tests": [
+          "Explains why rows alone hide relationships",
+          "Any 3D view is described as illustrative",
+          "No live demo claim"
+        ]
+      },
+      {
+        "route_id": "/revops",
+        "path": "/revops",
+        "search_intent": {
+          "primary": "Evaluate an AI RevOps service that prioritizes opportunities and proposes next actions a person approves",
+          "secondary": ["revenue intelligence", "sales opportunity intelligence"],
+          "journey_stage": "commercial"
+        },
+        "targets": {
+          "primary_query": "AI RevOps",
+          "supporting_queries": [
+            "revenue intelligence",
+            "sales opportunity intelligence",
+            "AI sales operations"
+          ],
+          "topics": [
+            "evidence-based prioritization",
+            "explainable next actions",
+            "human approval",
+            "follow-through and pipeline advancement",
+            "measuring closed deals"
+          ],
+          "entities": ["AI RevOps", "Quantum AI Partners"]
+        },
+        "requirements": [
+          {
+            "requirement_id": "rev-offer",
+            "target_slots": ["primary_offer"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["AI RevOps", "evidence-based prioritization"],
+            "required_entities": ["AI RevOps"],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "rev-actions",
+            "target_slots": ["differentiation"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["explainable next actions", "human approval before outreach"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["documented approval boundaries"],
+            "required": true
+          },
+          {
+            "requirement_id": "rev-progress",
+            "target_slots": ["process"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["follow-through", "pipeline advancement"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "rev-measure",
+            "target_slots": ["objection_handling"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["measuring actual outcomes", "no guaranteed results"],
+            "required_entities": [],
+            "questions": ["Can AI RevOps guarantee more closed deals?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "rev-faq",
+            "target_slots": ["faq"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["who approves actions", "what is measured"],
+            "required_entities": [],
+            "questions": ["Who approves the next actions?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "rev-cta",
+            "target_slots": ["conversion"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["discuss RevOps"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          }
+        ],
+        "competitive_gaps": [],
+        "internal_links": [
+          {
+            "target_route_id": "/crm-transformation",
+            "purpose": "Explain the data foundation"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "purpose": "Show the full four-step journey"
+          }
+        ],
+        "aeo_geo": {
+          "answer_targets": [
+            "What is AI RevOps?",
+            "How does AI help prioritize sales opportunities?"
+          ],
+          "schema_requirements": ["Service", "BreadcrumbList"]
+        },
+        "metadata": {
+          "title_requirements": ["Include AI RevOps"],
+          "description_requirements": ["Mention prioritization and human-approved actions"]
+        },
+        "forbidden_claims": [
+          "guaranteed closed deals or guaranteed ROI",
+          "customer names, logos, testimonials or case studies",
+          "percentage uplift or revenue results",
+          "a live interactive 3D demo or a deployed customer graph",
+          "fully autonomous outreach or deal closing",
+          "integrations or partnerships that are not verified"
+        ],
+        "acceptance_tests": [
+          "Human approval is stated before consequential actions",
+          "Outcomes are measured, never promised"
+        ]
+      },
+      {
+        "route_id": "/how-it-works",
+        "path": "/how-it-works",
+        "search_intent": {
+          "primary": "Learn the steps that take existing CRM data from connection to closed deals",
+          "secondary": ["CRM relationship graph explained", "CRM knowledge graph"],
+          "journey_stage": "informational"
+        },
+        "targets": {
+          "primary_query": "turn CRM data into revenue",
+          "supporting_queries": ["CRM relationship graph", "CRM knowledge graph"],
+          "topics": [
+            "Connect",
+            "Enrich & Transform",
+            "Activate RevOps",
+            "Close Deals",
+            "fictional illustrative example"
+          ],
+          "entities": ["Quantum AI Partners"]
+        },
+        "requirements": [
+          {
+            "requirement_id": "how-steps",
+            "target_slots": ["process"],
+            "placement": "ALL_MATCHES",
+            "required_topics": ["Connect", "Enrich & Transform", "Activate RevOps", "Close Deals"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["the four documented stages"],
+            "required": true
+          },
+          {
+            "requirement_id": "how-graph",
+            "target_slots": ["service_overview"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["relationship graph", "knowledge graph"],
+            "required_entities": [],
+            "questions": ["What is a CRM relationship graph?"],
+            "proof_needed": ["label the illustration as conceptual"],
+            "required": true
+          },
+          {
+            "requirement_id": "how-example",
+            "target_slots": ["project_proof"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["a fictional illustrative example of deal progression"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["the example must be labeled fictional"],
+            "required": false
+          },
+          {
+            "requirement_id": "how-faq",
+            "target_slots": ["faq"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["how long each step takes is scoped per engagement"],
+            "required_entities": [],
+            "questions": ["Is the example a real customer?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "how-cta",
+            "target_slots": ["conversion"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["start with a strategy conversation"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": [],
+            "required": true
+          }
+        ],
+        "competitive_gaps": [],
+        "internal_links": [
+          {
+            "target_route_id": "/crm-transformation",
+            "purpose": "Detail steps one and two"
+          },
+          {
+            "target_route_id": "/revops",
+            "purpose": "Detail steps three and four"
+          }
+        ],
+        "aeo_geo": {
+          "answer_targets": ["How do you turn CRM data into revenue?", "What are the four steps?"],
+          "schema_requirements": ["Service", "BreadcrumbList"]
+        },
+        "metadata": {
+          "title_requirements": ["Mention the four steps"],
+          "description_requirements": ["Describe the journey from CRM data to closed deals"]
+        },
+        "forbidden_claims": [
+          "guaranteed closed deals or guaranteed ROI",
+          "customer names, logos, testimonials or case studies",
+          "percentage uplift or revenue results",
+          "a live interactive 3D demo or a deployed customer graph",
+          "fully autonomous outreach or deal closing",
+          "integrations or partnerships that are not verified"
+        ],
+        "acceptance_tests": [
+          "All four steps appear in order",
+          "The illustrative example is labeled fictional"
+        ]
+      }
+    ]
+  }
+}

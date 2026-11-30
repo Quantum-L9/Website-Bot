@@ -1,0 +1,37 @@
+{
+  "task": "global_route_intent_plan",
+  "reply": {
+    "routes": [
+      {
+        "route_id": "/",
+        "primary_query": "Quantum AI Partners",
+        "primary_intent": "Understand what Quantum AI Partners offers: CRM Transformation and AI RevOps that turn existing CRM data into opportunities a sales team can act on",
+        "journey_stage": "commercial"
+      },
+      {
+        "route_id": "/crm-transformation",
+        "primary_query": "CRM transformation",
+        "primary_intent": "Evaluate a CRM transformation service that enriches CRM records and shows the relationships between accounts and contacts",
+        "journey_stage": "commercial"
+      },
+      {
+        "route_id": "/revops",
+        "primary_query": "AI RevOps",
+        "primary_intent": "Evaluate an AI RevOps service that prioritizes opportunities and proposes next actions a person approves",
+        "journey_stage": "commercial"
+      },
+      {
+        "route_id": "/how-it-works",
+        "primary_query": "turn CRM data into revenue",
+        "primary_intent": "Learn the steps that take existing CRM data from connection to closed deals",
+        "journey_stage": "informational"
+      },
+      {
+        "route_id": "/contact",
+        "primary_query": "contact Quantum AI Partners",
+        "primary_intent": "Start a conversation about a CRM Transformation or AI RevOps engagement",
+        "journey_stage": "transactional"
+      }
+    ]
+  }
+}
