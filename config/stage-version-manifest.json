@@ -250,6 +250,10 @@
           "version": "2.2.0",
           "fingerprint": "sha256:e41b3219200123041d19d5fcd9a062d7502e41e23f7808a1f83c18048c054e7a",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:b7dc63b20fc88262a0ac099b9820fc01d6ec12d68e8548e3e8c11972100a729f"
         }
       ]
     },
@@ -699,6 +703,11 @@
           "version": "3.1.0",
           "fingerprint": "sha256:3e362490bf8b7f0c2fbfbd149f2546ebb6a2b44b2e209d24f5b02f290b604331",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:5c82a88d00c2c9257011a8536657b4d4c6d52f1fe188c85754675f8f71c690b5",
+          "output_unchanged": "WB-5b: the npm/astro child processes get an allow-listed environment instead of process.env; the commands, their inputs and the built output are unchanged"
         }
       ]
     },
