@@ -81,7 +81,7 @@ class CapturingRunner implements CommandRunner {
 
 void test("WB-5b: the generated site's npm/astro commands receive no factory secret", async () => {
   const saved = Object.fromEntries(Object.keys(SECRETS).map((name) => [name, process.env[name]]));
-  Object.assign(process.env, SECRETS);
+  for (const [name, value] of Object.entries(SECRETS)) process.env[name] = value;
   const ctx = fixtureContext();
   const runner = new CapturingRunner(ctx.domainSpec.routes.map((route) => route.slug));
   try {
