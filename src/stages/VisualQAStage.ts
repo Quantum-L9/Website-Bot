@@ -1,21 +1,38 @@
-// L9_META: layer=stage, role=visual_qa, stage_index=13, status=active, version=4.0.0
+// L9_META: layer=stage, role=visual_qa, stage_index=13, status=active, version=5.0.0
 //
-// Deployed-site visual QA. The verifier script captures every spec route at
-// every required viewport and has the vision evaluator judge each screenshot;
-// this stage then re-verifies the structured report it wrote for this run.
-// PASS requires a current, complete, conclusive report, never a zero exit or
-// the absence of a marker string. Local dist/ rendering stays with
-// RenderedSiteValidationStage; nothing here re-renders or re-checks the build.
+// Visual QA (ADR-0021). The verifier (scripts/verify-visual-qa.mjs) captures
+// every spec route at every required viewport and has the vision evaluator
+// judge each screenshot; the stage re-verifies the structured report it wrote
+// for this run and writes the section 10a critique. PASS requires a current,
+// complete, conclusive report, never a zero exit or a marker string.
+//
+//   PreDeployVisualQAStage  (src/stages/PreDeployVisualQAStage.ts) evaluates the LOCAL build, served from dist/,
+//                           before anything is published, so findings exist
+//                           before anything is live. Calls go through the
+//                           build's budgeted adapter (ctx.llm).
+//   VisualQAStage           after deployment: checks every deployed route is
+//                           reachable, reporting a deployment-protection login
+//                           wall as its own condition (AUTH_WALL). It asks the
+//                           model nothing when the local build was evaluated;
+//                           only a run without that evaluation evaluates the
+//                           deployment instead, so no provider call repeats.
+//
+// The verdict acts under the judge enforcement setting: advisory records it
+// and the run continues; blocking stops the run with VISUAL_QA_FAILED naming
+// the cause. A failure is never swallowed: the cause recorded is the one that
+// occurred. Reachability is deterministic and blocks in both modes, except an
+// auth wall, which blocks only under blocking enforcement.
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { DEEPSEEK_DEFAULT_VISION_MODEL } from "../services/llm.js";
-import { judgeEnforcement } from "../validation/judge-enforcement.js";
+import { type JudgeEnforcement, judgeEnforcement } from "../validation/judge-enforcement.js";
 import {
   critiquePath,
   disagreements,
@@ -463,9 +480,201 @@ export function visualQaCritique(
   };
 }
 
+/** The verifier module's in-process surface (scripts/verify-visual-qa.mjs). */
+export interface VisualQaVerifierModule {
+  VIEWPORTS: Array<{ name: string; width: number; height: number }>;
+  runVisualQa(invocation: object, deps: object): Promise<unknown>;
+  defaultDeps(env?: NodeJS.ProcessEnv): Record<string, unknown>;
+  isAuthWall(finalUrl: unknown, pageText: unknown): boolean;
+}
+
+export async function loadVerifier(
+  scriptPath: string = QA_SCRIPT,
+): Promise<VisualQaVerifierModule> {
+  return (await import(pathToFileURL(resolve(scriptPath)).href)) as VisualQaVerifierModule;
+}
+
+export const routesOf = (ctx: BuildContext): string[] => [
+  ...new Set(ctx.domainSpec.routes.map((route) => normalizeRouteSlug(route.slug))),
+];
+
+const describeProblems = (problems: string[]): string =>
+  problems.length > 5
+    ? `${problems.slice(0, 5).join("; ")}; and ${problems.length - 5} more`
+    : problems.join("; ");
+
+export interface Assessed {
+  report: unknown;
+  run: VisualQaRun;
+  problems: string[];
+  critical: boolean;
+  major: boolean;
+}
+
+/**
+ * Write the critique, record the verdict, and act on it under the
+ * enforcement setting. The cause is always the one observed.
+ */
+export function settle(
+  ctx: BuildContext,
+  assessed: Assessed,
+  enforcement: JudgeEnforcement,
+  target: { label: string; digest?: string | null },
+): void {
+  const { report, run, problems, critical, major } = assessed;
+  const passed = problems.length === 0 && !critical && !major;
+  const critiqueFile = critiquePath(clientAssetRoot(ctx), "visual_qa");
+  writeCritique(
+    visualQaCritique(report, run, {
+      buildId: ctx.buildId,
+      clientId: ctx.clientId,
+      writtenTo: critiqueFile,
+      enforcement,
+      effect: passed || enforcement.mode === "advisory" ? "run_continued" : "run_stopped",
+      target: target.label,
+      targetDigest: target.digest ?? null,
+    }),
+  );
+  ctx.visualQaPassed = passed;
+  ctx.qualityEvidence.visualQa = passed ? "passed" : "failed";
+  if (passed) {
+    logger.info(
+      { target: target.label, critique: critiqueFile, routes: run.pages.length },
+      "Visual QA passed",
+    );
+    return;
+  }
+  const cause = critical
+    ? "the evaluator reported critical defects"
+    : major
+      ? "the evaluator reported major defects"
+      : `visual QA did not pass: ${describeProblems(problems)}`;
+  if (enforcement.mode === "advisory") {
+    logger.warn(
+      { critique: critiqueFile, problems: problems.slice(0, 20), total: problems.length },
+      `Visual QA: ${cause}; advisory enforcement records the verdict and the run continues`,
+    );
+    return;
+  }
+  throw new BuildError(
+    "VISUAL_QA_FAILED",
+    `Visual QA refused under blocking judge enforcement: ${cause} (critique: ${critiqueFile})`,
+    false,
+    { reportPath: run.reportPath, critique: critiqueFile, problems: problems.slice(0, 50) },
+  );
+}
+
+/** A visual QA that could not produce a report: recorded, then acted on like any verdict. */
+export function settleWithoutReport(
+  ctx: BuildContext,
+  enforcement: JudgeEnforcement,
+  verdict: "not_run" | "inconclusive",
+  reason: string,
+): void {
+  const critiqueFile = critiquePath(clientAssetRoot(ctx), "visual_qa");
+  writeCritique(
+    emptyCritique({
+      judge: "visual_qa",
+      verdict,
+      reason,
+      buildId: ctx.buildId,
+      clientId: ctx.clientId,
+      enforcement,
+      writtenTo: critiqueFile,
+      effect: enforcement.mode === "advisory" ? "run_continued" : "run_stopped",
+      artifacts: [specArtifact(ctx.domainSpec)],
+      routes: routesOf(ctx),
+      viewports: [...VISUAL_QA_VIEWPORTS],
+    }),
+  );
+  ctx.visualQaPassed = false;
+  ctx.qualityEvidence.visualQa = "failed";
+  if (enforcement.mode === "advisory") {
+    logger.warn(
+      { critique: critiqueFile, reason },
+      "Visual QA did not run; advisory enforcement continues",
+    );
+    return;
+  }
+  throw new BuildError(
+    "VISUAL_QA_FAILED",
+    `Visual QA ${verdict === "not_run" ? "could not run" : "is inconclusive"} under blocking judge enforcement: ${reason} (critique: ${critiqueFile})`,
+    false,
+    { critique: critiqueFile },
+  );
+}
+
+/** One deployed route's reachability (no browser, no model). */
+export interface RouteReachability {
+  route: string;
+  url: string;
+  http_status: number;
+  final_url: string | null;
+  condition: "reachable" | "auth_wall" | "http_error" | "unreachable";
+  detail?: string;
+}
+
+export const REACHABILITY_REPORT_SCHEMA = "website-bot.visual-qa-reachability/v1";
+
+type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
+
+/** Visible text of an HTML body, tags dropped (a linear scan, no backtracking). */
+function visibleText(html: string): string {
+  let text = "";
+  let inTag = false;
+  for (const char of html) {
+    if (char === "<") inTag = true;
+    else if (char === ">" && inTag) {
+      inTag = false;
+      text += " ";
+    } else if (!inTag) text += char;
+  }
+  return text;
+}
+
+/** Probe every route of a deployment; a login wall is its own condition. */
+export async function probeDeployment(
+  url: string,
+  pages: readonly string[],
+  fetchImpl: FetchLike,
+  isAuthWall: VisualQaVerifierModule["isAuthWall"],
+): Promise<RouteReachability[]> {
+  const results: RouteReachability[] = [];
+  for (const route of pages) {
+    const target = `${url}${route}`;
+    try {
+      const response = await fetchImpl(target, { redirect: "follow" });
+      const body = await response.text().catch(() => "");
+      const finalUrl = response.url || target;
+      const wall =
+        response.status === 401 ||
+        response.status === 403 ||
+        isAuthWall(finalUrl, visibleText(body));
+      results.push({
+        route,
+        url: target,
+        http_status: response.status,
+        final_url: finalUrl,
+        condition: wall ? "auth_wall" : response.ok ? "reachable" : "http_error",
+        ...(wall ? { detail: "deployment protection answered with a login wall" } : {}),
+      });
+    } catch (error) {
+      results.push({
+        route,
+        url: target,
+        http_status: 0,
+        final_url: null,
+        condition: "unreachable",
+        detail: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+  return results;
+}
+
 export class VisualQAStage implements Stage {
   name = "visual-qa";
-  version = "4.1.0";
+  version = "5.0.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["deployment" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -478,36 +687,93 @@ export class VisualQAStage implements Stage {
       execFileSync(command, args, options),
     private readonly scriptPath: string = QA_SCRIPT,
     private readonly newRunId: () => string = randomUUID,
+    private readonly fetchImpl: FetchLike = fetch,
+    private readonly env: NodeJS.ProcessEnv = process.env,
   ) {}
 
   async run(ctx: BuildContext): Promise<void> {
-    ctx.visualQaPassed = false;
     if (ctx.dryRun) {
-      ctx.qualityEvidence.visualQa = "skipped";
-      logger.info("[dry-run] Would run visual QA checks");
+      if (ctx.qualityEvidence.visualQa === "pending") ctx.qualityEvidence.visualQa = "skipped";
+      logger.info("[dry-run] Would check the deployed site");
       return;
     }
-    // Every path below that does not reach a verified PASS leaves the gate failed.
-    ctx.qualityEvidence.visualQa = "failed";
+    const enforcement = judgeEnforcement(this.env);
+    // The local build was already evaluated this run: only reachability is
+    // checked here, so the model is never asked twice.
+    const evaluated = ctx.qualityEvidence.visualQa !== "pending";
     if (!existsSync(this.scriptPath)) {
-      logger.error({ script: this.scriptPath }, "Visual QA script not found; gate failed");
+      settleWithoutReport(
+        ctx,
+        enforcement,
+        "not_run",
+        `visual QA script ${this.scriptPath} not found`,
+      );
       return;
     }
     const deployment = await ctx.evidenceStore.requireDeploymentEvidence();
     const url = trimTrailingSlashes(deployment.value.deploymentUrl ?? "");
     if (!url) {
-      logger.error("No deployment URL available; visual QA gate failed");
+      if (evaluated)
+        throw new BuildError("VISUAL_QA_FAILED", "No deployment URL to check after deployment");
+      settleWithoutReport(ctx, enforcement, "not_run", "no deployment URL available");
       return;
     }
+    if (evaluated) await this.checkReachability(ctx, url, enforcement);
+    else await this.evaluateDeployment(ctx, url, enforcement);
+  }
 
-    const pages = [
-      ...new Set(ctx.domainSpec.routes.map((route) => normalizeRouteSlug(route.slug))),
-    ];
+  /** Every deployed route answers; an auth wall is reported as such. */
+  private async checkReachability(
+    ctx: BuildContext,
+    url: string,
+    enforcement: JudgeEnforcement,
+  ): Promise<void> {
+    const verifier = await loadVerifier(this.scriptPath);
+    const routes = await probeDeployment(url, routesOf(ctx), this.fetchImpl, verifier.isAuthWall);
+    const reportPath = resolve(clientAssetRoot(ctx), "visual-qa", "reachability.json");
+    mkdirSync(dirname(reportPath), { recursive: true });
+    writeFileSync(
+      reportPath,
+      `${JSON.stringify({ schema: REACHABILITY_REPORT_SCHEMA, build_id: ctx.buildId, target_url: url, routes }, null, 2)}\n`,
+      "utf-8",
+    );
+    const broken = routes.filter(
+      (route) => route.condition === "http_error" || route.condition === "unreachable",
+    );
+    const walled = routes.filter((route) => route.condition === "auth_wall");
+    if (broken.length)
+      throw new BuildError(
+        "VISUAL_QA_FAILED",
+        `Deployed site is not reachable: ${broken.map((route) => `${route.route} ${route.condition} (HTTP ${route.http_status}${route.detail ? `, ${route.detail}` : ""})`).join("; ")} (report: ${reportPath})`,
+        false,
+        { condition: "UNREACHABLE", reportPath },
+      );
+    if (walled.length) {
+      const message = `Deployed site is behind a login wall (AUTH_WALL) on ${walled.map((route) => route.route).join(", ")}: deployment protection is on, so visitors cannot see it (report: ${reportPath})`;
+      if (enforcement.mode === "blocking")
+        throw new BuildError("VISUAL_QA_FAILED", message, false, {
+          condition: "AUTH_WALL",
+          reportPath,
+        });
+      logger.warn({ reportPath, condition: "AUTH_WALL" }, message);
+      return;
+    }
+    logger.info({ url, reportPath, routes: routes.length }, "Deployed site is reachable");
+  }
+
+  /** A run without a local evaluation evaluates the deployment instead. */
+  private async evaluateDeployment(
+    ctx: BuildContext,
+    url: string,
+    enforcement: JudgeEnforcement,
+  ): Promise<void> {
+    const pages = routesOf(ctx);
     const viewports = VISUAL_QA_VIEWPORTS;
     // A fresh directory per invocation: no earlier report can certify this run.
     const runId = this.newRunId();
     const reportPath = resolve(clientAssetRoot(ctx), "visual-qa", runId, "report.json");
     let exitedZero = true;
+    let exitCause: string | undefined;
     try {
       this.exec(
         process.execPath,
@@ -534,69 +800,24 @@ export class VisualQAStage implements Stage {
       );
     } catch (error) {
       exitedZero = false;
-      logger.warn(
-        { error: error instanceof Error ? error.message.slice(0, 500) : String(error) },
-        "Visual QA verifier exited non-zero",
-      );
+      exitCause = error instanceof Error ? error.message.slice(0, 500) : String(error);
+      logger.warn({ error: exitCause }, "Visual QA verifier exited non-zero");
     }
-
-    const enforcement = judgeEnforcement();
-    const critiqueFile = critiquePath(clientAssetRoot(ctx), "visual_qa");
     let report: unknown;
     try {
       report = JSON.parse(readFileSync(reportPath, "utf-8"));
     } catch {
-      writeCritique(
-        emptyCritique({
-          judge: "visual_qa",
-          verdict: "inconclusive",
-          reason: `the verifier wrote no readable report (${reportPath})`,
-          buildId: ctx.buildId,
-          clientId: ctx.clientId,
-          enforcement,
-          writtenTo: critiqueFile,
-          effect: "run_continued",
-          artifacts: [specArtifact(ctx.domainSpec)],
-          routes: pages,
-          viewports: [...viewports],
-        }),
+      settleWithoutReport(
+        ctx,
+        enforcement,
+        "inconclusive",
+        `the verifier wrote no readable report (${reportPath})${exitCause ? `; it exited with: ${exitCause}` : ""}`,
       );
-      logger.error({ reportPath }, "Visual QA verifier wrote no readable report; gate failed");
       return;
     }
     const run: VisualQaRun = { runId, url, pages, viewports, reportPath, exitedZero };
-    const { problems, critical, major } = assessVisualQaReport(report, run);
-    // The critique is written before the verdict acts, so every finding can be
-    // located and read without re-running the evaluator.
-    writeCritique(
-      visualQaCritique(report, run, {
-        buildId: ctx.buildId,
-        clientId: ctx.clientId,
-        writtenTo: critiqueFile,
-        enforcement,
-        effect: critical || major ? "run_stopped" : "run_continued",
-        target: url,
-      }),
-    );
-    if (critical || major)
-      throw new BuildError(
-        "VISUAL_QA_FAILED",
-        `Visual QA evaluator reported ${critical ? "critical" : "major"} defects (report: ${critiqueFile})`,
-        false,
-        { reportPath, critique: critiqueFile },
-      );
-    if (problems.length) {
-      logger.error(
-        { reportPath, problems: problems.slice(0, 20), total: problems.length },
-        "Visual QA did not pass; gate failed",
-      );
-      return;
-    }
-    ctx.visualQaPassed = true;
-    ctx.qualityEvidence.visualQa = "passed";
-    logger.info(
-      { url, reportPath, routes: pages.length, viewports: viewports.length },
-      "Visual QA passed",
-    );
+    settle(ctx, { report, run, ...assessVisualQaReport(report, run) }, enforcement, {
+      label: url,
+    });
   }
 }

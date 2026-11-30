@@ -1,0 +1,42 @@
+{
+  "description": "PreDeployVisualQAStage validateLayout (scripts/verify-visual-qa.mjs): one screenshot of the local build, judged clean. Recorded so the replay runs the pre-publish visual QA gate (ADR-0021) instead of refusing it.",
+  "match": [
+    "You are a meticulous web QA reviewer judging a rendered page",
+    "For every defect also give these fields"
+  ],
+  "response": {
+    "id": "replay-visual-qa-layout",
+    "object": "chat.completion",
+    "created": 1763337600,
+    "model": "deepseek-flash",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": {
+            "verdict": "pass",
+            "defects": [],
+            "summary": "Replay fixture: the page renders with readable copy, loaded imagery and no layout defect.",
+            "passes": [
+              {
+                "criterion": "layout",
+                "observed": "no overflow, clipping or overlap at this viewport"
+              },
+              {
+                "criterion": "copy_legibility",
+                "observed": "headings and body copy are readable and specific"
+              }
+            ]
+          }
+        },
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 1200,
+      "completion_tokens": 90,
+      "total_tokens": 1290
+    }
+  }
+}
