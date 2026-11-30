@@ -138,3 +138,14 @@ export function resolveSectionRenderer(normalizedClass: string): RendererResolut
   if (only && isRegisteredSection(only)) return { kind: "registered", name: only };
   return { kind: "generic" };
 }
+
+/**
+ * True when a section of this normalized component class is rendered by the
+ * FAQ component, the only renderer that shows a route's `faqs` (Campaign 8
+ * WB-2a, RC3). Structured data for FAQs is emitted only for routes with such a
+ * section, so FAQPage JSON-LD never describes answers a visitor cannot see.
+ */
+export function rendersRouteFaqs(normalizedClass: string): boolean {
+  const resolution = resolveSectionRenderer(normalizedClass);
+  return resolution.kind === "registered" && resolution.name === "faq";
+}

@@ -28,6 +28,7 @@ import type { ReadinessObservation } from "../pipeline/evidence/ReadinessLadder.
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { TaskComplexity, TaskType } from "../services/llm.js";
 import {
+  blindJudgeCritique,
   defaultJudgeDeps,
   type JudgeDeps,
   type JudgeReport,
@@ -40,6 +41,13 @@ import {
   type JudgeEnforcement,
   judgeEnforcement,
 } from "../validation/judge-enforcement.js";
+import {
+  critiquePath,
+  emptyCritique,
+  type JudgeCritique,
+  specArtifact,
+  writeCritique,
+} from "../validation/judge-report.js";
 import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:pre-deploy-blind-judge");
@@ -55,9 +63,16 @@ const VIEWPORTS: ViewportName[] = ["desktop_1440", "iphone_14"];
 
 export type JudgeRunner = typeof runJudge;
 
+/** What the judge observed, before enforcement is applied. */
+interface Observed {
+  observation: ReadinessObservation;
+  report?: JudgeReport;
+  buildDigest?: string;
+}
+
 export class PreDeployBlindJudgeStage implements Stage {
   name = "pre-deploy-blind-judge";
-  version = "2.0.0";
+  version = "2.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -79,7 +94,19 @@ export class PreDeployBlindJudgeStage implements Stage {
       return;
     }
     const enforcement = judgeEnforcement(this.env);
-    const observation = await this.observe(ctx);
+    const observed = await this.observe(ctx);
+    const effect =
+      observed.observation.state === "PASS" || enforcement.mode === "advisory"
+        ? "run_continued"
+        : "publication_refused";
+    const critique = this.critique(ctx, observed, enforcement, effect);
+    writeCritique(critique);
+    // The readiness level references the critique: every finding, with its
+    // location and reason, can be read there without re-running the judge.
+    const observation: ReadinessObservation = {
+      ...observed.observation,
+      evidence_ref: relative(process.cwd(), critique.disposition.written_to),
+    };
     this.record(ctx, observation, enforcement);
     if (observation.state === "PASS") return;
     if (enforcement.mode === "advisory") {
@@ -127,21 +154,58 @@ export class PreDeployBlindJudgeStage implements Stage {
     };
   }
 
+  /** The section 10a critique for what was observed (ADR-0021). */
+  private critique(
+    ctx: BuildContext,
+    observed: Observed,
+    enforcement: JudgeEnforcement,
+    effect: JudgeCritique["disposition"]["effect"],
+  ): JudgeCritique {
+    const writtenTo = critiquePath(clientAssetRoot(ctx), "blind_judge");
+    if (observed.report)
+      return blindJudgeCritique(observed.report, {
+        buildId: ctx.buildId,
+        clientId: ctx.clientId,
+        enforcement,
+        writtenTo,
+        effect,
+        buildDigest: observed.buildDigest,
+        env: this.env,
+      });
+    return emptyCritique({
+      judge: "blind_judge",
+      verdict: observed.observation.state === "NOT_RUN" ? "not_run" : "inconclusive",
+      reason: observed.observation.reason ?? observed.observation.state,
+      buildId: ctx.buildId,
+      clientId: ctx.clientId,
+      enforcement,
+      writtenTo,
+      effect,
+      artifacts: [specArtifact(ctx.domainSpec)],
+      routes: judgedRoutes(ctx),
+      viewports: VIEWPORTS,
+    });
+  }
+
   /** Run the judge and turn its report into a readiness observation. */
-  private async observe(ctx: BuildContext): Promise<ReadinessObservation> {
+  private async observe(ctx: BuildContext): Promise<Observed> {
     const baseline = ctx.domainSpec.assets?.sourceSite?.url?.trim();
     if (!baseline)
       return {
-        state: "NOT_RUN",
-        evidence_ref: null,
-        reason: "no baseline: the spec names no assets.sourceSite.url to judge against",
+        observation: {
+          state: "NOT_RUN",
+          evidence_ref: null,
+          reason: "no baseline: the spec names no assets.sourceSite.url to judge against",
+        },
       };
     const build = await ctx.evidenceStore.readBuild();
     if (!build)
       return {
-        state: "BLOCKED",
-        evidence_ref: null,
-        reason: "no persisted build evidence to judge",
+        observation: {
+          state: "BLOCKED",
+          evidence_ref: null,
+          reason: "no persisted build evidence to judge",
+        },
       };
     const reportPath = resolve(clientAssetRoot(ctx), "blind-judge", "report.json");
     let report: JudgeReport;
@@ -180,22 +244,38 @@ export class PreDeployBlindJudgeStage implements Stage {
       // A budget refusal is the build's own decision, not a judge outcome.
       if (error instanceof BuildError) throw error;
       return {
-        state: "BLOCKED",
-        evidence_ref: null,
-        reason: `judge failed to run: ${error instanceof Error ? error.message : String(error)}`,
+        observation: {
+          state: "BLOCKED",
+          evidence_ref: null,
+          reason: `judge failed to run: ${error instanceof Error ? error.message : String(error)}`,
+        },
       };
     }
+    const buildDigest = build.value.distDigest;
     const evidence_ref = relative(process.cwd(), reportPath);
     const summary = `candidate ${report.aggregate.candidate_wins}/${report.aggregate.decisive} decisive trials; Wilson LB ${report.aggregate.wilson_lower_bound ?? "n/a"}`;
-    if (report.status === "PASS") return { state: "PASS", evidence_ref };
+    if (report.status === "PASS")
+      return { observation: { state: "PASS", evidence_ref }, report, buildDigest };
     if (report.status === "FAIL")
-      return { state: "FAIL", evidence_ref, reason: `${report.reasons.join(", ")}; ${summary}` };
+      return {
+        observation: {
+          state: "FAIL",
+          evidence_ref,
+          reason: `${report.reasons.join(", ")}; ${summary}`,
+        },
+        report,
+        buildDigest,
+      };
     const cause = report.reasons.join(", ") || report.status;
     const firstError = report.errors[0];
     return {
-      state: report.status,
-      evidence_ref: null,
-      reason: firstError ? `${cause}: ${firstError}` : cause,
+      observation: {
+        state: report.status,
+        evidence_ref: null,
+        reason: firstError ? `${cause}: ${firstError}` : cause,
+      },
+      report,
+      buildDigest,
     };
   }
 }

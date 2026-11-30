@@ -23,7 +23,7 @@ import type {
   StructuredContentRequest,
 } from "../../src/intelligence/SeoBuildIntelligencePort.js";
 import { verifiedBusinessFactsFromSpec } from "../../src/intelligence/verified-business-facts.js";
-import { ensureCanonicalSlotCoverage } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
+import { assignContentSlots } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { ContentGenerationStage } from "../../src/stages/ContentGenerationStage.js";
@@ -332,9 +332,12 @@ void test("deterministic schema serialization: repeat runs produce identical JSO
     Object.fromEntries(first.generatedSchemas),
     Object.fromEntries(second.generatedSchemas),
   );
-  const faq = first.generatedSchemas.get("FAQPage") as { mainEntity: unknown[] };
-  assert.ok(faq);
-  assert.equal(faq.mainEntity.length, 1);
+  // The fixture route plans no FAQ-component section, so its FAQs are never
+  // rendered and FAQPage must not describe them (Campaign 8 WB-2a). FAQPage
+  // emission for a route with an FAQ section is covered in
+  // tests/unit/wb2a-slot-assignment.test.ts.
+  assert.equal(first.generatedSchemas.get("FAQPage"), undefined);
+  assert.ok(first.generatedSchemas.size > 0);
 });
 
 void test("absent phone serializes schemas without empty telephone values (quantumaipartners_com live run)", async () => {
@@ -384,35 +387,43 @@ void test("legacy SchemaGeneratorStage trips FORBIDDEN_LLM_OPERATION under REDES
   );
 });
 
-void test("ensureCanonicalSlotCoverage covers every canonical slot even from an empty LLM section list", () => {
-  const covered = ensureCanonicalSlotCoverage(
+// WBV2-022 as corrected (Campaign 8 WB-2a, RC3): every canonical slot is
+// accounted for exactly once, on the section that presents it, at route
+// level (metadata) or as reported-unassigned; none is appended to the hero.
+void test("assignContentSlots accounts for every canonical slot from an empty LLM section list", () => {
+  const { sections, report } = assignContentSlots(
     [],
     ["hero", "services-overview", "faq", "contact-form"],
   );
-  const slots = new Set(covered.flatMap((section) => section.content_slots));
-  for (const slot of [
-    "primary_offer",
-    "service_overview",
-    "differentiation",
-    "trust",
-    "process",
-    "project_proof",
-    "local_relevance",
-    "objection_handling",
-    "faq",
-    "conversion",
-    "metadata",
-  ] as const) {
-    assert.ok(slots.has(slot), `missing slot ${slot}`);
-  }
-  const again = ensureCanonicalSlotCoverage(
-    [],
-    ["hero", "services-overview", "faq", "contact-form"],
+  const onSections = new Set(sections.flatMap((section) => section.content_slots));
+  const reported = [...report.route_slots, ...report.unassigned_slots];
+  assert.ok(
+    reported.every((slot) => !onSections.has(slot)),
+    "reported slots are not also on a section",
   );
-  assert.deepEqual(covered, again);
+  assert.deepEqual(
+    [...new Set([...onSections, ...reported])].sort(),
+    [
+      "primary_offer",
+      "service_overview",
+      "differentiation",
+      "trust",
+      "process",
+      "project_proof",
+      "local_relevance",
+      "objection_handling",
+      "faq",
+      "conversion",
+      "metadata",
+    ].sort(),
+  );
+  assert.deepEqual(sections[0]?.content_slots, ["primary_offer"]);
+  assert.deepEqual(report.route_slots, ["metadata"]);
+  const again = assignContentSlots([], ["hero", "services-overview", "faq", "contact-form"]);
+  assert.deepEqual({ sections, report }, again);
 });
 
-void test("ensureCanonicalSlotCoverage pads sections to spec-component parity (golden run #51)", () => {
+void test("assignContentSlots pads sections to spec-component parity (golden run #51)", () => {
   const sparse = [
     {
       section_id: "everything",
@@ -423,7 +434,7 @@ void test("ensureCanonicalSlotCoverage pads sections to spec-component parity (g
       proof_requirements: [],
     },
   ];
-  const covered = ensureCanonicalSlotCoverage(sparse, [
+  const { sections: covered } = assignContentSlots(sparse, [
     "hero",
     "service-detail",
     "trust-bar",
