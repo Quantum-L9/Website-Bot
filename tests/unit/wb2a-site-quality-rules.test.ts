@@ -193,6 +193,60 @@ void test("'Our Service Area' and the default ServiceArea heading pass; a raw co
   assert.ok(checks(checkPage(generic, OPTIONS)).includes("internal-label-visible"));
 });
 
+void test("a heading the content contract authored for its section passes even when it reads as the component name", () => {
+  const model = (path: string, sectionId: string | undefined) =>
+    page({
+      path,
+      headings: [...page().headings, { level: 2, text: "CRM Transformation", inHero: false }],
+      sections: [
+        {
+          component: "crm_transformation",
+          ...(sectionId ? { sectionId } : {}),
+          headings: ["CRM Transformation"],
+          labels: [],
+          hasForm: false,
+        },
+      ],
+    });
+  const authored = {
+    ...OPTIONS,
+    authoredHeadings: { "/services": { "spec-component-3": ["CRM Transformation"] } },
+  };
+  const leaks = (candidate: PageModel, options: SiteQualityOptions) =>
+    checks(checkPage(candidate, options)).includes("internal-label-visible");
+  // Authored for this route and section: copy, not a leak (a trailing slash is the same route).
+  assert.equal(leaks(model("/services", "spec-component-3"), authored), false);
+  assert.equal(leaks(model("/services/", "spec-component-3"), authored), false);
+  // Nothing authored it: the renderer fell back to the component name.
+  assert.equal(leaks(model("/services", "spec-component-3"), OPTIONS), true);
+  // Authored for another section, another route, or a section the renderer did not tag.
+  assert.equal(leaks(model("/services", "spec-component-4"), authored), true);
+  assert.equal(leaks(model("/other", "spec-component-3"), authored), true);
+  assert.equal(leaks(model("/services", undefined), authored), true);
+  // A different authored heading for the section does not cover the component name.
+  const other = {
+    ...OPTIONS,
+    authoredHeadings: { "/services": { "spec-component-3": ["See your CRM clearly"] } },
+  };
+  assert.equal(leaks(model("/services", "spec-component-3"), other), true);
+  // An authored heading never excuses an eyebrow that prints the component name.
+  const eyebrow = page({
+    path: "/services",
+    headings: [...page().headings, { level: 2, text: "CRM Transformation", inHero: false }],
+    labels: ["CRM TRANSFORMATION"],
+    sections: [
+      {
+        component: "crm_transformation",
+        sectionId: "spec-component-3",
+        headings: ["CRM Transformation"],
+        labels: ["CRM TRANSFORMATION"],
+        hasForm: false,
+      },
+    ],
+  });
+  assert.equal(leaks(eyebrow, authored), true);
+});
+
 void test("a component-name eyebrow fails even beside an authored heading", () => {
   const model = page({
     headings: [...page().headings, { level: 2, text: "How the work is planned", inHero: false }],

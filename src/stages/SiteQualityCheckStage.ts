@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=site_quality_check, status=active, version=1.2.0
+// L9_META: layer=stage, role=site_quality_check, status=active, version=1.3.0
 //
 // Rendered-site quality check. Runs after site-build and
 // rendered-site-validation in every mode that builds a site, on the dist the
@@ -25,6 +25,12 @@
 // write to). The checker's built-in limits, read from the same shared rule
 // set, apply only when the contract carries none (a COPY build has no
 // contract).
+//
+// Authored headings: the accepted StructuredContentPackage's section headings
+// are passed to the checker by route and section_id, so a heading the content
+// contract wrote for a section (a crm_transformation section headed "CRM
+// Transformation") is copy, while a heading that appears only because the
+// template fell back to the component name still fails.
 
 import { relative, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
@@ -33,6 +39,8 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { ReadinessObservation } from "../pipeline/evidence/ReadinessLadder.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import {
+  type AuthoredHeadings,
+  authoredHeadingKey,
   contactFactsFromSpec,
   DEFAULT_OPTIONS,
   type Finding,
@@ -57,16 +65,44 @@ function describe(finding: Finding): string {
 }
 
 /**
+ * The section headings the accepted StructuredContentPackage authored, by route
+ * path and section_id: the content contract's own heading and subheading for
+ * each section. The checker reads these so a heading the producer wrote is not
+ * mistaken for a renderer printing the component name; a section with no
+ * authored heading gets no entry and keeps the full rule.
+ */
+export function authoredHeadingsFrom(
+  contentPackage: BuildContext["structuredContentPackage"],
+): AuthoredHeadings | undefined {
+  if (!contentPackage) return undefined;
+  const byRoute: AuthoredHeadings = {};
+  for (const route of contentPackage.payload.routes) {
+    const sections: Record<string, string[]> = {};
+    for (const section of route.sections) {
+      const texts = [section.heading, section.subheading].filter(
+        (text): text is string => typeof text === "string" && text.trim().length > 0,
+      );
+      if (texts.length > 0) sections[section.section_id] = texts;
+    }
+    byRoute[authoredHeadingKey(route.path)] = sections;
+  }
+  return byRoute;
+}
+
+/**
  * Checker options for this build: the compiled contract's quality_rules when
  * it carries them, else the checker's built-in limits; always the spec's
- * verified contact facts.
+ * verified contact facts and the content package's authored headings.
  */
 export function checkerOptions(
-  ctx: Pick<BuildContext, "domainSpec" | "pageContentContract">,
+  ctx: Pick<BuildContext, "domainSpec" | "pageContentContract"> &
+    Partial<Pick<BuildContext, "structuredContentPackage">>,
 ): Partial<Omit<SiteQualityOptions, "businessName">> {
   const contactFacts = contactFactsFromSpec(ctx.domainSpec);
+  const authoredHeadings = authoredHeadingsFrom(ctx.structuredContentPackage);
+  const authored = authoredHeadings ? { authoredHeadings } : {};
   const rules = ctx.pageContentContract?.payload.quality_rules;
-  if (!rules || rules.routes.length === 0) return { contactFacts };
+  if (!rules || rules.routes.length === 0) return { contactFacts, ...authored };
   const fromContract = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
   return {
     wordFloors: fromContract.wordFloors,
@@ -74,12 +110,13 @@ export function checkerOptions(
     minDuplicateWords: fromContract.minDuplicateWords,
     nearDuplicateThreshold: fromContract.nearDuplicateThreshold,
     contactFacts,
+    ...authored,
   };
 }
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.2.0";
+  version = "1.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
