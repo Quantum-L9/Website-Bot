@@ -266,15 +266,43 @@ test("a PASS verdict publishes and records its report as evidence, in either mod
   }
 });
 
-test("blocking: a spec with no baseline site is NOT_RUN and blocks", async () => {
-  const ctx = await contextWithBuild(null);
-  try {
-    const error = await runStage(ctx, async () => assert.fail("the judge must not run"), BLOCKING);
-    assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED");
-    assert.equal(level(ctx)?.state, "NOT_RUN");
-    assert.match(level(ctx)?.reason ?? "", /no baseline/);
-  } finally {
-    cleanupContext(ctx);
+test("a client with no existing site is not applicable and proceeds in either mode (Q3)", async () => {
+  for (const env of [BLOCKING, ADVISORY]) {
+    const ctx = await contextWithBuild(null);
+    try {
+      const error = await runStage(ctx, async () => assert.fail("the judge must not run"), env);
+      assert.equal(error, undefined, env.WEBSITE_BOT_JUDGE_ENFORCEMENT);
+      assert.equal(level(ctx)?.state, "NOT_RUN");
+      assert.match(level(ctx)?.reason ?? "", /not applicable: the client has no existing site/);
+      const critique = readCritiqueOf(ctx);
+      // The shared report has no not_applicable: not_run, with the reason recorded.
+      assert.equal(critique.verdict.overall, "not_run");
+      assert.match(critique.not_assessed.map((item) => item.reason).join(), /not applicable/);
+      assert.match(critique.disposition.change_note ?? "", /^not_applicable/);
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+test("blocking: an all-tie (INCONCLUSIVE) judge refuses publication; advisory records it and continues", async () => {
+  for (const [env, refused] of [
+    [BLOCKING, true],
+    [ADVISORY, false],
+  ] as const) {
+    const ctx = await contextWithBuild();
+    try {
+      const error = await runStage(
+        ctx,
+        runnerReturning("INCONCLUSIVE", ["NO_DECISIVE_TRIALS"]),
+        env,
+      );
+      assert.equal(error?.code, refused ? "PRE_DEPLOY_JUDGE_BLOCKED" : undefined);
+      assert.equal(level(ctx)?.state, "BLOCKED");
+      assert.match(level(ctx)?.reason ?? "", /NO_DECISIVE_TRIALS/);
+    } finally {
+      cleanupContext(ctx);
+    }
   }
 });
 

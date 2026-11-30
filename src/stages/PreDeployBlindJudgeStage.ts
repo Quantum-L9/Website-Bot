@@ -14,6 +14,11 @@
 //   blocking            PASS proceeds; FAIL, NOT_RUN and BLOCKED refuse
 //                       publication (PRE_DEPLOY_JUDGE_BLOCKED).
 //
+// A client with no existing site (no assets.sourceSite.url) has nothing to be
+// judged against: the judge is not applicable and the run proceeds in either
+// mode (Campaign 8 Q3). The level is NOT_RUN with that reason; the critique's
+// verdict is not_applicable.
+//
 // A NOT_RUN or BLOCKED level is never recorded as PASS, in either mode
 // (L9-UNKNOWN-001, L9-ASSURANCE-001). The verdict is never re-asked.
 //
@@ -68,11 +73,13 @@ interface Observed {
   observation: ReadinessObservation;
   report?: JudgeReport;
   buildDigest?: string;
+  /** The judge does not apply: the client has no existing site (Q3). */
+  notApplicable?: boolean;
 }
 
 export class PreDeployBlindJudgeStage implements Stage {
   name = "pre-deploy-blind-judge";
-  version = "2.1.0";
+  version = "2.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -95,8 +102,9 @@ export class PreDeployBlindJudgeStage implements Stage {
     }
     const enforcement = judgeEnforcement(this.env);
     const observed = await this.observe(ctx);
-    const effect =
-      observed.observation.state === "PASS" || enforcement.mode === "advisory"
+    const effect = observed.notApplicable
+      ? "not_applicable"
+      : observed.observation.state === "PASS" || enforcement.mode === "advisory"
         ? "run_continued"
         : "publication_refused";
     const critique = this.critique(ctx, observed, enforcement, effect);
@@ -108,7 +116,7 @@ export class PreDeployBlindJudgeStage implements Stage {
       evidence_ref: relative(process.cwd(), critique.disposition.written_to),
     };
     this.record(ctx, observation, enforcement);
-    if (observation.state === "PASS") return;
+    if (observation.state === "PASS" || observed.notApplicable) return;
     if (enforcement.mode === "advisory") {
       logger.warn(
         {
@@ -174,7 +182,11 @@ export class PreDeployBlindJudgeStage implements Stage {
       });
     return emptyCritique({
       judge: "blind_judge",
-      verdict: observed.observation.state === "NOT_RUN" ? "not_run" : "inconclusive",
+      verdict: observed.notApplicable
+        ? "not_applicable"
+        : observed.observation.state === "NOT_RUN"
+          ? "not_run"
+          : "inconclusive",
       reason: observed.observation.reason ?? observed.observation.state,
       buildId: ctx.buildId,
       clientId: ctx.clientId,
@@ -195,8 +207,10 @@ export class PreDeployBlindJudgeStage implements Stage {
         observation: {
           state: "NOT_RUN",
           evidence_ref: null,
-          reason: "no baseline: the spec names no assets.sourceSite.url to judge against",
+          reason:
+            "not applicable: the client has no existing site (no assets.sourceSite.url) to judge against (Campaign 8 Q3)",
         },
+        notApplicable: true,
       };
     const build = await ctx.evidenceStore.readBuild();
     if (!build)
@@ -270,7 +284,8 @@ export class PreDeployBlindJudgeStage implements Stage {
     const firstError = report.errors[0];
     return {
       observation: {
-        state: report.status,
+        // An all-tie run concluded nothing: blocked, never a fail or a pass.
+        state: report.status === "INCONCLUSIVE" ? "BLOCKED" : report.status,
         evidence_ref: null,
         reason: firstError ? `${cause}: ${firstError}` : cause,
       },

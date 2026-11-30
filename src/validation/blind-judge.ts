@@ -13,11 +13,17 @@
 // Aggregation: candidate win rate over decisive trials with a Wilson lower
 // bound; PASS needs the bound > 0.5 and no candidate critical defect.
 //
-// Outcomes: PASS, FAIL, BLOCKED, NOT_RUN.
+// Baseline pages: each candidate route is compared with the baseline page at
+// the same path; when the baseline answers 404/410 for it (a redesign may add
+// routes), with the baseline home page instead. The mapping is recorded.
+// Pages are captured on `load` plus CAPTURE_SETTLE_MS, never on network idle.
+//
+// Outcomes: PASS, FAIL, BLOCKED, NOT_RUN, INCONCLUSIVE.
 //   NOT_RUN  the evaluator credential (DEEPSEEK_API_KEY) is absent — nothing
 //            is captured or sent, and nothing is approved.
 //   BLOCKED  inputs, capture or the evaluator failed, or a verdict was
 //            unparseable. Never a PASS.
+//   INCONCLUSIVE  every usable trial was a tie: neither site preferred.
 // Callers: scripts/quality/judge.ts (CLI, npm run quality:judge) and
 // PreDeployBlindJudgeStage (before client-source-publish and vercel-deploy).
 
@@ -45,7 +51,20 @@ import {
 import { StaticDistServer } from "./rendered-site.js";
 
 export const JUDGE_REPORT_SCHEMA = "website-bot.blind-judge-report/v1";
-export const EXIT_CODES = { PASS: 0, FAIL: 1, BLOCKED: 2, NOT_RUN: 2 } as const;
+export const EXIT_CODES = { PASS: 0, FAIL: 1, BLOCKED: 2, NOT_RUN: 2, INCONCLUSIVE: 2 } as const;
+/** Settle delay after `load` before a screenshot (live sites never reach network idle). */
+export const CAPTURE_SETTLE_MS = 1_500;
+
+/** A capture that reached the server and got a non-2xx answer. */
+export class CaptureHttpError extends Error {
+  constructor(
+    readonly url: string,
+    readonly status: number,
+  ) {
+    super(`${url} returned HTTP ${status}`);
+    this.name = "CaptureHttpError";
+  }
+}
 export const JUDGE_CREDENTIALS = ["DEEPSEEK_API_KEY"];
 /** The blind judge instruction shared with the golden visual trials. */
 export const JUDGE_INSTRUCTION = resolve(
@@ -154,13 +173,22 @@ export interface PairCapture {
   page: string;
   viewport: ViewportName;
   candidate: { path: string; sha256: string | null };
-  baseline: { path: string; source: string; sha256: string | null };
+  baseline: {
+    path: string;
+    source: string;
+    sha256: string | null;
+    /** The baseline route judged: the same path, or "/" when that path does not exist there. */
+    route: string;
+    /** Why the baseline route differs from the candidate route, when it does. */
+    mapped?: string;
+  };
 }
 
 export interface JudgeReport {
   schema: typeof JUDGE_REPORT_SCHEMA;
   run_id: string;
-  status: "PASS" | "FAIL" | "BLOCKED" | "NOT_RUN";
+  /** INCONCLUSIVE: every usable trial was a tie, so the judge preferred neither site. */
+  status: "PASS" | "FAIL" | "BLOCKED" | "NOT_RUN" | "INCONCLUSIVE";
   reasons: string[];
   candidate: string;
   baseline: string;
@@ -422,9 +450,12 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
       const browser = await chromium.launch();
       try {
         const page = await browser.newPage({ viewport: VIEWPORTS[viewport] });
-        const response = await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 });
+        // `load` plus a settle delay: analytics beacons keep a live site's
+        // network busy, so network idle may never come.
+        const response = await page.goto(url, { waitUntil: "load", timeout: 45_000 });
         const status = response?.status() ?? 0;
-        if (status < 200 || status > 299) throw new Error(`${url} returned HTTP ${status}`);
+        if (status < 200 || status > 299) throw new CaptureHttpError(url, status);
+        await page.waitForTimeout(CAPTURE_SETTLE_MS);
         await page.screenshot({ path: file, fullPage: true });
       } finally {
         await browser.close();
@@ -484,22 +515,42 @@ async function capturePair(
   runDir: string,
   page: string,
   viewport: ViewportName,
-): Promise<{ candidate: string; baseline: string }> {
+): Promise<CapturedPair> {
   const name = `${pageFileName(page)}_${viewport}.png`;
   const candidate = join(runDir, `candidate${name}`);
   await deps.capture(`${candidateBase}${page}`, viewport, candidate);
   if (invocation.baseline.screenshots) {
     const baseline = join(invocation.baseline.screenshots, name);
     if (!existsSync(baseline)) throw new Error(`baseline screenshot ${baseline} is missing`);
-    return { candidate, baseline };
+    return { candidate, baseline, baselineSource: baseline, baselineRoute: page };
   }
+  const base = trimTrailingSlashes(invocation.baseline.url ?? "");
   const baseline = join(runDir, `baseline${name}`);
-  await deps.capture(
-    `${trimTrailingSlashes(invocation.baseline.url ?? "")}${page}`,
-    viewport,
-    baseline,
-  );
-  return { candidate, baseline };
+  try {
+    await deps.capture(`${base}${page}`, viewport, baseline);
+    return { candidate, baseline, baselineSource: `${base}${page}`, baselineRoute: page };
+  } catch (error) {
+    // A redesign may add routes the current site does not have: compare such
+    // a route with the current home page instead of failing on the 404.
+    if (page === "/" || !(error instanceof CaptureHttpError) || ![404, 410].includes(error.status))
+      throw error;
+    await deps.capture(`${base}/`, viewport, baseline);
+    return {
+      candidate,
+      baseline,
+      baselineSource: `${base}/`,
+      baselineRoute: "/",
+      mapped: `baseline has no ${page} (HTTP ${error.status}); judged against the baseline home page`,
+    };
+  }
+}
+
+interface CapturedPair {
+  candidate: string;
+  baseline: string;
+  baselineSource: string;
+  baselineRoute: string;
+  mapped?: string;
 }
 
 /** Every blind trial for one captured pair. */
@@ -553,7 +604,7 @@ async function judgeAll(
     for (const page of invocation.pages)
       for (const viewport of invocation.viewports) {
         const id = `${page}::${viewport}`;
-        let files: { candidate: string; baseline: string };
+        let files: CapturedPair;
         try {
           files = await capturePair(invocation, deps, candidateBase, runDir, page, viewport);
         } catch (error) {
@@ -568,13 +619,19 @@ async function judgeAll(
           candidate: { path: files.candidate, sha256: digestOf(files.candidate) },
           baseline: {
             path: files.baseline,
-            source: invocation.baseline.screenshots
-              ? files.baseline
-              : `${trimTrailingSlashes(invocation.baseline.url ?? "")}${page}`,
+            source: files.baselineSource,
             sha256: digestOf(files.baseline),
+            route: files.baselineRoute,
+            ...(files.mapped ? { mapped: files.mapped } : {}),
           },
         });
-        await judgePair(invocation, judge, instruction, { id, page, viewport, ...files }, state);
+        await judgePair(
+          invocation,
+          judge,
+          instruction,
+          { id, page, viewport, candidate: files.candidate, baseline: files.baseline },
+          state,
+        );
       }
   } finally {
     await server?.close().catch(() => undefined);
@@ -598,9 +655,11 @@ function decide(
 ): JudgeReport["status"] {
   if (!ran) return "NOT_RUN";
   if (BLOCKING_REASONS.some((reason) => reasons.has(reason))) return "BLOCKED";
+  // Every usable trial a tie: the judge preferred neither site. That is no
+  // evidence the candidate is worse, so it is inconclusive, not a fail.
   if (summary.decisive === 0) {
     reasons.add("NO_DECISIVE_TRIALS");
-    return "FAIL";
+    return reasons.has("CANDIDATE_CRITICAL_DEFECT") ? "FAIL" : "INCONCLUSIVE";
   }
   const preferred = (summary.wilson_lower_bound ?? 0) > 0.5;
   if (!preferred) reasons.add("CANDIDATE_NOT_PREFERRED");
@@ -682,6 +741,7 @@ export function overallVerdict(report: JudgeReport): JudgeVerdict {
   if (report.status === "PASS") return "pass";
   if (report.status === "FAIL") return "fail";
   if (report.status === "NOT_RUN") return "not_run";
+  if (report.status === "INCONCLUSIVE") return "inconclusive";
   // BLOCKED: with nothing received the judge did not run; otherwise what it
   // returned was unusable or incomplete.
   const received = report.trials.length + (report.failed_trials?.length ?? 0);
@@ -863,7 +923,7 @@ export function blindJudgeCritique(
     verdict: {
       overall,
       per_trial: perTrial,
-      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
+      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive, and so does a run whose usable trials are all ties. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
       reasons: report.reasons,
     },
     findings,
@@ -871,6 +931,9 @@ export function blindJudgeCritique(
       trial_disagreement: disagreements(perTrial),
       not_assessed: notAssessed,
       notes: [
+        ...captures
+          .filter((capture) => capture.baseline.mapped)
+          .map((capture) => `${capture.pair}: ${capture.baseline.mapped}`),
         "the judge sees screenshots only; performance, SEO, accessibility and factual accuracy are not assessed",
         "temperature is not pinned, so a repeat run may disagree",
         ...report.trials
