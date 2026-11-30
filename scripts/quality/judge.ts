@@ -32,15 +32,18 @@
 // --baseline-screenshots expects <dir>/<page-name>_<viewport>.png, where the
 // page name is "_index" for "/" and the path with "/" replaced by "_".
 
-import { resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
+  blindJudgeCritique,
   defaultJudgeDeps,
   EXIT_CODES,
   type JudgeInvocation,
   parseJudgeArgs,
   runJudge,
 } from "../../src/validation/blind-judge.js";
+import { judgeEnforcement } from "../../src/validation/judge-enforcement.js";
+import { writeCritique } from "../../src/validation/judge-report.js";
 
 export * from "../../src/validation/blind-judge.js";
 
@@ -62,6 +65,17 @@ async function cli(): Promise<void> {
   if (report.reasons.length) console.log(`reasons: ${report.reasons.join(", ")}`);
   for (const error of report.errors) console.error(`error: ${error}`);
   console.log(`quality-judge report: ${invocation.reportPath}`);
+  // The section 10a critique beside the raw report (ADR-0021). The CLI has no
+  // build, so its run ID stands in for the build ID.
+  const critique = blindJudgeCritique(report, {
+    buildId: invocation.runId,
+    clientId: invocation.clientId,
+    enforcement: judgeEnforcement(),
+    writtenTo: join(dirname(invocation.reportPath), "critique.json"),
+    effect: "run_continued",
+  });
+  writeCritique(critique);
+  console.log(`quality-judge critique: ${critique.disposition.written_to}`);
   console.log(`STATUS: ${report.status}`);
   process.exitCode = EXIT_CODES[report.status];
 }
