@@ -70,8 +70,15 @@ export function assertSecureServiceUrl(name, raw, policy) {
   );
 }
 
-/** Names (never values) of variables this process received from Infisical. */
-const hydratedNames = new Set();
+/**
+ * Names (never values) of variables this process received from Infisical. Shared with
+ * src/services/secret-redaction.ts through a global symbol (this file is plain .mjs and
+ * does not import the TypeScript graph), so evidence redaction knows which values to hide.
+ */
+const HYDRATED_REGISTRY = Symbol.for("website-bot.hydrated-secret-names");
+globalThis[HYDRATED_REGISTRY] ??= new Set();
+/** @type {Set<string>} */
+const hydratedNames = globalThis[HYDRATED_REGISTRY];
 
 /** @returns {string[]} */
 export function hydratedSecretNames() {
