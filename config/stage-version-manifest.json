@@ -261,6 +261,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:12f3f2737723615539066ef9c7ce726ec4fa786b9584198dc7f3f74443e7ef61"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:b15f565fcbfb6c556f32ed90caffdd4559042cce107931ac73403eaea79fea60",
+          "output_unchanged": "WB-4: rendered-site.ts gained third-party console classification; the judge only uses its StaticDistServer, output unchanged"
         }
       ]
     },
@@ -284,6 +289,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:db29bce03e86b3ebccae5c2298af5251d781dbd4aa1df7b02110c04f59b5b0ab",
           "output_unchanged": "WB-1: the spec writer also reports the digest of the spec it wrote; the persisted deploy block is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:d6c9eb4b6bc03f3c5f024a71a2ea170605f594f4d309d6cb86a4b1daedaebb2b",
+          "output_unchanged": "WB-5a: provisioning now refuses bot secrets and non-allow-listed client-site keys before any mutation; allowed inputs produce the same receipt and Vercel environment as before"
         }
       ]
     },
@@ -315,6 +325,11 @@
           "version": "1.4.0",
           "fingerprint": "sha256:0790a360e9e5b73f27c47ffb5bc6ebc9cf108a29bf5e6164870b39aeb7ef3464",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:16a5fbb7061402113527a6e08472819165eb5483a02836f084a7e1e719385d09",
+          "output_unchanged": "WB-2c: doc comment in compile-page-content-contract.ts on why route-level metadata is not an available requirement slot; no code change"
         }
       ]
     },
@@ -404,6 +419,10 @@
           "version": "1.1.1",
           "fingerprint": "sha256:c3866d0ca3764762f1218284168304b2624ea1c0e08100629ecb26ccea1dcd29",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:d4cc0888ad9a4c6a90c1042bfe78b4c28cb1b5d4240e131285070d5f7db7fa91"
         }
       ]
     },
@@ -517,6 +536,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:7774210beb438aad99293c16db819fa2c127a496f0ae41a95e0453cfba15e3a1",
           "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:a4da17463911cb5b38f8780e5f7652c37b8474b25d234d03b825fd10d099118c"
         }
       ]
     },
