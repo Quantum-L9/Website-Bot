@@ -224,10 +224,32 @@ void test("receipt validation rejects required visual slots below 100%", () => {
   );
 });
 
-void test("receipt validation requires passed visual QA for end-to-end", () => {
+void test("receipt validation requires passed visual QA for end-to-end under blocking enforcement", () => {
   const receipt = validReceipt();
   receipt.visual_qa.status = "pending";
+  receipt.visual_qa.enforcement = "blocking";
   validateRedesignExecutionIntegrityReceipt(receipt, { requireVisualQa: false });
+  assert.throws(() =>
+    validateRedesignExecutionIntegrityReceipt(receipt, { requireVisualQa: true }),
+  );
+});
+
+void test("ADR-0021: advisory enforcement records a failed visual QA for a non-production run; production still requires a pass", () => {
+  const receipt = validReceipt();
+  // Emitted under the default (advisory) setting, not for production.
+  assert.equal(receipt.visual_qa.enforcement, "advisory");
+  assert.equal(receipt.visual_qa.production, false);
+  receipt.visual_qa.status = "failed";
+  assert.doesNotThrow(() =>
+    validateRedesignExecutionIntegrityReceipt(receipt, { requireVisualQa: true }),
+  );
+  receipt.visual_qa.production = true;
+  assert.throws(
+    () => validateRedesignExecutionIntegrityReceipt(receipt, { requireVisualQa: true }),
+    /under blocking judge enforcement or for production/,
+  );
+  // A receipt that does not say which enforcement applied is held to blocking.
+  receipt.visual_qa = { status: "failed" };
   assert.throws(() =>
     validateRedesignExecutionIntegrityReceipt(receipt, { requireVisualQa: true }),
   );
