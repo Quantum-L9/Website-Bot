@@ -222,6 +222,7 @@ export class PipelineRunner {
         ctx.llm = budgetedLLM(ctx.llm, ledger);
       }
       await this.recordBuildStart(ctx, sqlite);
+      await this.restoreOutputDir(ctx);
 
       for (const stage of this.stages) {
         if (this.skipSet.has(stage.name)) {
@@ -267,6 +268,24 @@ export class PipelineRunner {
       { buildId: ctx.buildId, status: finalStatus, evidenceRoot: ctx.evidenceStore.rootDir },
       "Pipeline complete",
     );
+  }
+
+  /**
+   * A resumed build keeps building into the directory it built into, even when
+   * the resume names no --output-dir and the assembler is not reused (it then
+   * re-assembles in place instead of into the default directory).
+   */
+  private async restoreOutputDir(ctx: BuildContext): Promise<void> {
+    if (!ctx.resume || ctx.dryRun || ctx.outputDir.trim()) return;
+    try {
+      const recorded = (await ctx.evidenceStore.readAssembly())?.value.outputDir;
+      if (recorded) ctx.outputDir = recorded;
+    } catch (error) {
+      logger.warn(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Could not read the build's recorded output directory; the assembler decides it",
+      );
+    }
   }
 
   /**
