@@ -143,6 +143,24 @@ export function computeImageManifestDigest(assets: ImageAssetEvidence[]): string
   return sha256Text(lines);
 }
 
+/**
+ * `generatedAt` for this build's image manifest: when the build first
+ * generated one. Image planning and generation re-run on every resume (they
+ * are not resumable), and stamping each run's start time made an unchanged
+ * manifest a new digest, so the assembler saw a changed input and the whole
+ * build after it re-ran. Both stages of the first run used that run's start
+ * time, so a re-run with the same assets writes byte-identical evidence.
+ */
+export function manifestGeneratedAt(
+  buildId: string,
+  runStartedAt: Date,
+  prior: ImageAssetManifest | undefined,
+): string {
+  return prior?.buildId === buildId && prior.generatedAt
+    ? prior.generatedAt
+    : runStartedAt.toISOString();
+}
+
 export function buildImageAssetManifest(
   buildId: string,
   clientId: string,

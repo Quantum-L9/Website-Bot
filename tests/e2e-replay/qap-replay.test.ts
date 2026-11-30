@@ -1,0 +1,575 @@
+// L9_META: layer=test, role=e2e_replay_qap_five_route, status=active, version=1.0.0
+//
+// Offline rehearsal of the real client build (campaign 8, lane V-1a, RC8):
+// the real CLI (scripts/run-pipeline.ts) runs the committed five-route Quantum
+// AI Partners spec, inputs/quantum_ai_partners/domain_spec.normalized.yaml
+// (REDESIGN_IMPROVE, first-party authority, no market research), in
+// local-proof mode, through the real PipelineRunner and stages. Nothing is
+// overlaid: the SEO-Bot responses are SEO-Bot's own output for these exact
+// requests, recorded by scripts/quality/record-replay-qap.ts from thin-facts
+// model replies written only from the spec (fixtures/replay-qap/README.md).
+//
+//   SEO-Bot build intelligence -> fixtures/replay-qap/seo-bot via the unchanged
+//                                 seo-bot-replay-server.ts, behind
+//                                 qap-seo-bot-proxy.ts (faults + capture)
+//   DeepSeek / Gemini          -> fixtures/replay-qap/{deepseek,gemini} via the
+//                                 unchanged replay-preload.mjs (this path makes
+//                                 no such call; any call fails the replay)
+//
+// Each case is one named test. Several fail on current main by design: they
+// are the acceptance the campaign's lanes are measured against, and stay red
+// until the lane that owns the behaviour lands (see the PR body). None of them
+// is skipped or marked expected-fail. This file is NOT part of repo-test-fast
+// or any required PR job: it runs as `npm run e2e:replay:qap` on nightly and
+// dispatch (.github/workflows/e2e-replay.yml) until the CTO promotes it.
+
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import test from "node:test";
+import {
+  assertIntelligenceArtifactIntegrity,
+  sealIntelligenceArtifact,
+  WEBSITE_INTELLIGENCE_SCHEMAS,
+  type WebsiteIntelligenceArtifact,
+} from "@quantum-l9/bot-interop";
+import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
+import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
+import { tokenShapedValues } from "./qap-fixture-hygiene.js";
+import { loadFault, type PlannedFault, startQapSeoBotProxy } from "./qap-seo-bot-proxy.js";
+
+const REPO = resolve(import.meta.dirname, "..", "..");
+const FIXTURES = join(REPO, "fixtures", "replay-qap");
+const FAULTS = join(FIXTURES, "faults");
+const SPEC = "inputs/quantum_ai_partners/domain_spec.normalized.yaml";
+const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
+const CLIENT_ID = "quantumaipartners_com";
+const BUILD_ID = "qap-replay";
+const API_KEY = "replay-machine-key";
+const ROUTES = ["/", "/crm-transformation", "/revops", "/how-it-works", "/contact"];
+const BLUEPRINT = "/api/build-intelligence/seo-content-blueprint";
+const CONTENT = "/api/build-intelligence/structured-content";
+const RUN_TIMEOUT_MS = 300_000;
+
+/** Environment passed through from the runner; nothing credential-bearing. */
+const PASSTHROUGH = [
+  "PATH",
+  "HOME",
+  "TMPDIR",
+  "LANG",
+  "PLAYWRIGHT_BROWSERS_PATH",
+  "npm_config_cache",
+  "NPM_CONFIG_CACHE",
+  "npm_config_registry",
+  "NPM_CONFIG_REGISTRY",
+  "HTTPS_PROXY",
+  "HTTP_PROXY",
+  "NO_PROXY",
+  "https_proxy",
+  "http_proxy",
+  "no_proxy",
+  "NODE_EXTRA_CA_CERTS",
+  "SSL_CERT_FILE",
+];
+
+interface PreloadEntry {
+  kind: "replayed" | "unmatched" | "denied";
+  host: string;
+  path: string;
+  fixture?: string;
+}
+
+interface Run {
+  code: number | null;
+  killed: boolean;
+  output: string;
+}
+
+interface Workspace {
+  work: string;
+  evidenceDir: string;
+  outputDir: string;
+  log: string;
+  fixtures: string;
+}
+
+// biome-ignore lint/suspicious/noControlCharactersInRegex: strips ANSI colour codes from pino output
+const ANSI = /\u001b\[[0-9;]*m/g;
+
+/** A fresh run directory; build/assets/<client> is cwd-relative pipeline state. */
+function workspace(extraDeepseek: string[] = []): Workspace {
+  const work = mkdtempSync(join(tmpdir(), "wb-e2e-replay-qap-"));
+  rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
+  let fixtures = FIXTURES;
+  if (extraDeepseek.length > 0) {
+    fixtures = join(work, "fixtures");
+    cpSync(FIXTURES, fixtures, { recursive: true });
+    for (const file of extraDeepseek)
+      cpSync(file, join(fixtures, "deepseek", file.split("/").pop() as string));
+  }
+  return {
+    work,
+    evidenceDir: join(work, "evidence"),
+    outputDir: join(work, "site"),
+    log: join(work, "replay.jsonl"),
+    fixtures,
+  };
+}
+
+function cleanup(ws: Workspace): void {
+  rmSync(ws.work, { recursive: true, force: true });
+  rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
+}
+
+function pipelineEnv(ws: Workspace, seoBotUrl: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {};
+  for (const name of PASSTHROUGH) if (process.env[name]) env[name] = process.env[name];
+  const replayEnv: Readonly<Record<string, string>> = {
+    REPLAY_FIXTURES_DIR: ws.fixtures,
+    REPLAY_LOG: ws.log,
+    SEO_BOT_URL: seoBotUrl,
+    SEO_BOT_API_KEY: API_KEY,
+    DEEPSEEK_API_KEY: "replay-not-a-key",
+    GEMINI_API_KEY: "replay-not-a-key",
+    L9_MEMORY_MODE: "disabled",
+    // Defined-but-empty: a developer's .env.local can never switch on live
+    // Infisical hydration inside this run.
+    INFISICAL_CLIENT_ID: "",
+    INFISICAL_CLIENT_SECRET: "",
+    INFISICAL_PROJECT_ID: "",
+    NODE_ENV: "test",
+  };
+  for (const [name, value] of Object.entries(replayEnv)) env[name] = value;
+  return env;
+}
+
+const firstRunArgs = (ws: Workspace): string[] => [
+  "--mode=local-proof",
+  "--redesign",
+  `--spec=${SPEC}`,
+  `--build-id=${BUILD_ID}`,
+  `--evidence-dir=${ws.evidenceDir}`,
+  `--output-dir=${ws.outputDir}`,
+];
+
+const resumeArgs = (ws: Workspace): string[] => [
+  `--resume=${BUILD_ID}`,
+  `--evidence-dir=${ws.evidenceDir}`,
+  `--output-dir=${ws.outputDir}`,
+];
+
+/**
+ * Run the CLI. With `killAfterStage`, its whole process tree is SIGKILLed the
+ * moment it logs that stage's "Stage OK": a crash with no chance to clean up.
+ */
+function runPipeline(
+  env: NodeJS.ProcessEnv,
+  args: string[],
+  killAfterStage?: string,
+): Promise<Run> {
+  return new Promise((resolvePromise, reject) => {
+    const child = spawn(
+      process.execPath,
+      ["--import", "tsx", "--import", PRELOAD, "scripts/run-pipeline.ts", ...args],
+      // Own process group, so a kill also takes the children the pipeline
+      // started (the generated site's npm install and build), as a crash would.
+      { cwd: REPO, env, stdio: ["ignore", "pipe", "pipe"], detached: true },
+    );
+    const killTree = () => {
+      try {
+        if (child.pid) process.kill(-child.pid, "SIGKILL");
+      } catch {
+        // The group has already exited.
+      }
+    };
+    let output = "";
+    let killed = false;
+    const timer = setTimeout(killTree, RUN_TIMEOUT_MS);
+    const onData = (chunk: Buffer) => {
+      output += chunk.toString("utf-8").replace(ANSI, "");
+      if (
+        killAfterStage &&
+        !killed &&
+        new RegExp(`Stage OK\\s*\\n(?:[ \\t]+\\w+: .*\\n)*?[ \\t]+stage: "${killAfterStage}"`).test(
+          output,
+        )
+      ) {
+        killed = true;
+        killTree();
+      }
+    };
+    child.stdout.on("data", onData);
+    child.stderr.on("data", onData);
+    child.on("error", reject);
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      // Nothing the run started may outlive it into the next run.
+      killTree();
+      resolvePromise({ code, killed, output });
+    });
+  });
+}
+
+/** The failure lines of a run, then its last lines: enough to classify it. */
+const tail = (run: Run): string => {
+  const lines = run.output.split("\n");
+  const failures = lines.filter((line) => /Pipeline FAILED|Stage FAILED|^\s+error: /.test(line));
+  return [...failures, "--- last lines ---", ...lines.slice(-40)].join("\n");
+};
+
+function preloadEntries(ws: Workspace): PreloadEntry[] {
+  if (!existsSync(ws.log)) return [];
+  return readFileSync(ws.log, "utf-8")
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as PreloadEntry);
+}
+
+function assertNothingLeftTheBoundary(ws: Workspace, run: Run): void {
+  const refused = preloadEntries(ws).filter((entry) => entry.kind !== "replayed");
+  assert.deepEqual(refused, [], `requests outside the replay fixtures:\n${tail(run)}`);
+}
+
+function assertCompleted(run: Run): string {
+  assert.equal(run.code, 0, `pipeline exited ${String(run.code)}:\n${tail(run)}`);
+  assert.match(run.output, /Pipeline complete\. Build: qap-replay\. Mode: local-proof/);
+  const receipt = run.output.match(/Receipt: (\S+) \((\w+)\)/);
+  assert.ok(receipt, `no release receipt reported:\n${tail(run)}`);
+  assert.match(run.output, /Local proof: [0-9a-f]{64}/);
+  return receipt[1] as string;
+}
+
+/** The release chain validates, every planned stage passed, the checker ran and passed. */
+async function assertReleased(ws: Workspace, receiptId: string): Promise<void> {
+  const store = new FileEvidenceStore({
+    clientId: CLIENT_ID,
+    buildId: BUILD_ID,
+    mode: "local-proof",
+    rootDir: ws.evidenceDir,
+  });
+  const index = await store.initialize();
+  assert.equal(index.chain_status, "released", "the run converged to a released chain");
+  const chain = await store.validateChain("local-proof");
+  assert.deepEqual(chain.errors, [], "release evidence chain validates");
+  const stored = await store.readReleaseReceipt();
+  assert.ok(stored, "release receipt persisted");
+  assert.equal(stored.value.receipt_id, receiptId);
+  assert.equal(stored.value.mode, "local-proof");
+  assert.equal(stored.value.client_id, CLIENT_ID);
+  assert.equal(stored.value.correlation.all_required_identities_match, true);
+  const levels = stored.value.readiness?.levels ?? [];
+  const quality = levels.find((entry) => entry.level === "client_build_quality_check");
+  assert.equal(quality?.state, "PASS", "the rendered-site quality checker passed this build");
+  assert.equal(
+    levels.filter((entry) => String(entry.state) === "WAIVED").length,
+    0,
+    "no readiness level is waived",
+  );
+
+  // Every gate ran: each stage of the local-proof redesign plan left a passed
+  // checkpoint. A stage that was skipped or absent fails here.
+  const plan = buildFactoryExecutionPlan({
+    mode: "local-proof",
+    buildIntent: "REDESIGN_IMPROVE",
+    specPath: SPEC,
+  });
+  const checkpoints = join(ws.evidenceDir, "checkpoints");
+  for (const stage of plan.stages) {
+    const file = join(checkpoints, `${stage.name}.json`);
+    assert.ok(existsSync(file), `stage ${stage.name} left no checkpoint`);
+    const checkpoint = JSON.parse(readFileSync(file, "utf-8")) as { status: string };
+    assert.equal(
+      checkpoint.status,
+      "passed",
+      `stage ${stage.name} checkpoint is ${checkpoint.status}`,
+    );
+  }
+
+  // The checker saw all five routes, with the committed content and no overlay.
+  const report = JSON.parse(
+    readFileSync(join(ws.evidenceDir, "site-quality-report.json"), "utf-8"),
+  ) as { status: string; pages: Array<{ path: string }> };
+  assert.equal(report.status, "PASS");
+  assert.deepEqual(report.pages.map((page) => page.path).sort(), [...ROUTES].sort());
+  for (const route of ROUTES) {
+    const page = route === "/" ? "index.html" : join(route.slice(1), "index.html");
+    assert.ok(existsSync(join(ws.outputDir, "dist", page)), `route ${route} was built`);
+  }
+}
+
+/** The persisted stage-failure evidence, as text, for code and identity checks. */
+function failureEvidence(ws: Workspace): string {
+  const file = join(ws.evidenceDir, "failures", "active.json");
+  assert.ok(existsSync(file), "the failed run persisted stage-failure evidence");
+  return readFileSync(file, "utf-8");
+}
+
+/**
+ * A typed SEO-Bot failure, as Website-Bot records it (WB-1,
+ * src/intelligence/SeoBuildIntelligenceHttpClient.ts): its own build-error
+ * code for the status class, never UNKNOWN, with SEO-Bot's code and run id
+ * carried unchanged under sanitized_details.seo_bot.
+ */
+function assertTypedSeoBotFailure(
+  text: string,
+  expected: { code: string; seoBotCode: string; runId: string },
+): void {
+  const failure = JSON.parse(text) as {
+    code: string;
+    sanitized_details?: { seo_bot?: { seo_bot_code?: string; run_id?: string } };
+  };
+  assert.equal(failure.code, expected.code, `failure evidence has a typed code:\n${text}`);
+  assert.equal(
+    failure.sanitized_details?.seo_bot?.seo_bot_code,
+    expected.seoBotCode,
+    `failure evidence carries SEO-Bot's code:\n${text}`,
+  );
+  assert.equal(
+    failure.sanitized_details?.seo_bot?.run_id,
+    expected.runId,
+    "failure evidence carries SEO-Bot's run id",
+  );
+}
+
+function recordedFault(name: string): { body: { error: string; run_id: string } } {
+  return JSON.parse(readFileSync(join(FAULTS, `${name}.json`), "utf-8"));
+}
+
+async function withSeoBot<T>(
+  faults: PlannedFault[],
+  body: (proxy: Awaited<ReturnType<typeof startQapSeoBotProxy>>) => Promise<T>,
+): Promise<T> {
+  const proxy = await startQapSeoBotProxy(join(FIXTURES, "seo-bot"), API_KEY, faults);
+  try {
+    return await body(proxy);
+  } finally {
+    await proxy.close();
+  }
+}
+
+void test("committed QAP fixtures hold no token-shaped value", () => {
+  const hits = evidenceFiles(FIXTURES).flatMap((file) =>
+    tokenShapedValues(JSON.parse(readFileSync(file, "utf-8")) as unknown).map(
+      (hit) => `${file.slice(FIXTURES.length + 1)} ${hit.path}`,
+    ),
+  );
+  assert.deepEqual(hits, [], "re-record through scripts/quality/record-replay-qap.ts");
+});
+
+void test("recorded SEO-Bot responses are sealed bot-interop artifacts of the current protocol", () => {
+  const read = (name: string) =>
+    JSON.parse(readFileSync(join(FIXTURES, "seo-bot", name), "utf-8")) as {
+      status: number;
+      body?: WebsiteIntelligenceArtifact;
+      seal?: Parameters<typeof sealIntelligenceArtifact>[0];
+      payload?: Record<string, unknown>;
+    };
+  const blueprint = read("03-seo-content-blueprint.json");
+  assert.equal(blueprint.status, 201);
+  assert.ok(blueprint.body);
+  assertIntelligenceArtifactIntegrity(blueprint.body);
+  assert.equal(blueprint.body.client_id, CLIENT_ID);
+  assert.equal(
+    (blueprint.body.payload as { schema: string }).schema,
+    WEBSITE_INTELLIGENCE_SCHEMAS.seoContentBlueprint,
+  );
+  assert.deepEqual(
+    (blueprint.body.payload as { routes: Array<{ route_id: string }> }).routes.map(
+      (r) => r.route_id,
+    ),
+    ROUTES,
+  );
+  const content = read("04-structured-content.json");
+  assert.equal(content.status, 201);
+  assert.ok(content.seal && content.payload);
+  assert.equal(content.payload.schema, WEBSITE_INTELLIGENCE_SCHEMAS.structuredContentPackage);
+  // Bound fixtures are sealed at serve time; any contract ref must yield a valid seal.
+  const ref = {
+    artifact_type: "page_content_contract" as const,
+    artifact_id: `page_content_contract:${"0".repeat(64)}`,
+    payload_digest: "0".repeat(64),
+  };
+  assertIntelligenceArtifactIntegrity(
+    sealIntelligenceArtifact({
+      ...content.seal,
+      input_refs: [ref],
+      payload: { ...content.payload, page_content_contract_ref: ref },
+    } as Parameters<typeof sealIntelligenceArtifact>[0]) as WebsiteIntelligenceArtifact,
+  );
+  assert.deepEqual(
+    (content.payload.routes as Array<{ route_id: string }>).map((r) => r.route_id),
+    ROUTES,
+  );
+});
+
+void test("(a) five-route QAP local-proof reaches a built site and a release receipt with every gate running and no overlay", {
+  timeout: 600_000,
+}, async () => {
+  const ws = workspace();
+  try {
+    await withSeoBot([], async (seoBot) => {
+      const run = await runPipeline(pipelineEnv(ws, seoBot.url), firstRunArgs(ws));
+      assertNothingLeftTheBoundary(ws, run);
+      const receiptId = assertCompleted(run);
+      assert.deepEqual(
+        seoBot.requests.map((request) => `${request.method} ${request.path}`),
+        [
+          "GET /health",
+          "GET /api/build-intelligence/preflight",
+          `POST ${BLUEPRINT}`,
+          `POST ${CONTENT}`,
+        ],
+        "one call per build-intelligence step, as recorded",
+      );
+      assert.ok(
+        seoBot.requests.filter((request) => request.path !== "/health").every((r) => r.authorized),
+        "every build-intelligence call carries the machine bearer",
+      );
+      await assertReleased(ws, receiptId);
+    });
+  } finally {
+    cleanup(ws);
+  }
+});
+
+// The stage whose "Stage OK" triggers the kill, and the next slow stage the
+// kill must land before (site-build runs the generated site's npm install and
+// Astro build; rendered-site-validation drives a browser).
+for (const [label, stage, notYet] of [
+  ["(b) resume after a kill following the SEO-Bot leg", "redesign-content-authority", "site-build"],
+  ["(c) resume after a kill following site-build", "site-build", "rendered-site-validation"],
+] as const) {
+  void test(`${label} completes without re-buying the blueprint or regenerating routes`, {
+    timeout: 900_000,
+  }, async () => {
+    const ws = workspace();
+    try {
+      await withSeoBot([], async (seoBot) => {
+        const env = pipelineEnv(ws, seoBot.url);
+        const first = await runPipeline(env, firstRunArgs(ws), stage);
+        assert.equal(first.killed, true, `the first run never passed ${stage}:\n${tail(first)}`);
+        const checkpoints = join(ws.evidenceDir, "checkpoints");
+        assert.ok(existsSync(join(checkpoints, `${stage}.json`)), `${stage} was checkpointed`);
+        assert.ok(
+          !existsSync(join(checkpoints, `${notYet}.json`)),
+          `the kill landed after ${notYet}, not right after ${stage}`,
+        );
+        assert.equal(seoBot.count(BLUEPRINT), 1, "the killed run bought one blueprint");
+        assert.equal(seoBot.count(CONTENT), 1, "the killed run generated the routes once");
+
+        const resumed = await runPipeline(env, resumeArgs(ws));
+        assertNothingLeftTheBoundary(ws, resumed);
+        const receiptId = assertCompleted(resumed);
+        assert.equal(seoBot.count(BLUEPRINT), 1, "resume re-bought the SEO blueprint");
+        assert.equal(seoBot.count(CONTENT), 1, "resume regenerated accepted routes");
+        await assertReleased(ws, receiptId);
+      });
+    } finally {
+      cleanup(ws);
+    }
+  });
+}
+
+void test("(d) SEO-Bot returns a typed 422 CONTENT_REQUIREMENT_UNSATISFIED for one route", {
+  timeout: 600_000,
+}, async () => {
+  const ws = workspace();
+  const fault = recordedFault("structured-content-422");
+  try {
+    await withSeoBot([loadFault(join(FAULTS, "structured-content-422.json"))], async (seoBot) => {
+      const run = await runPipeline(pipelineEnv(ws, seoBot.url), firstRunArgs(ws));
+      assertNothingLeftTheBoundary(ws, run);
+      assert.notEqual(run.code, 0, "a refused content package must fail the run");
+      assert.doesNotMatch(run.output, /Receipt: \S+ \(/, "no release receipt after a refusal");
+      assert.equal(seoBot.count(CONTENT), 1, "the refusal is not re-requested in-run");
+      const failure = failureEvidence(ws);
+      assertTypedSeoBotFailure(failure, {
+        code: "SEO_BOT_CONTENT_REJECTED",
+        seoBotCode: "CONTENT_REQUIREMENT_UNSATISFIED",
+        runId: fault.body.run_id,
+      });
+      assert.ok(failure.includes("/revops"), "failure evidence names the refused route");
+    });
+  } finally {
+    cleanup(ws);
+  }
+});
+
+void test("(e) SEO-Bot returns a 502 once, then the client's next request succeeds", {
+  timeout: 900_000,
+}, async () => {
+  const ws = workspace();
+  const fault = recordedFault("structured-content-502");
+  try {
+    await withSeoBot([loadFault(join(FAULTS, "structured-content-502.json"))], async (seoBot) => {
+      const env = pipelineEnv(ws, seoBot.url);
+      const first = await runPipeline(env, firstRunArgs(ws));
+      assert.notEqual(first.code, 0, "the 502 fails the first run");
+      const failure = failureEvidence(ws);
+      assertTypedSeoBotFailure(failure, {
+        code: "SEO_BOT_PROVIDER_FAILED",
+        seoBotCode: fault.body.error,
+        runId: fault.body.run_id,
+      });
+
+      const resumed = await runPipeline(env, resumeArgs(ws));
+      assertNothingLeftTheBoundary(ws, resumed);
+      const receiptId = assertCompleted(resumed);
+      assert.equal(seoBot.count(BLUEPRINT), 1, "the accepted blueprint is reused, not re-bought");
+      assert.equal(seoBot.count(CONTENT), 2, "only the failed content request is repeated");
+      await assertReleased(ws, receiptId);
+    });
+  } finally {
+    cleanup(ws);
+  }
+});
+
+void test("(f) a failing, unevidenced judge verdict under advisory enforcement does not stop the run", {
+  timeout: 600_000,
+}, async () => {
+  const veto = join(FAULTS, "visual-qa-unevidenced-veto.deepseek.json");
+  const description = (
+    JSON.parse(readFileSync(veto, "utf-8")) as {
+      response: {
+        choices: Array<{ message: { content: { defects: Array<{ description: string }> } } }>;
+      };
+    }
+  ).response.choices[0]?.message.content.defects[0]?.description as string;
+  const ws = workspace([veto]);
+  try {
+    await withSeoBot([], async (seoBot) => {
+      // Enforcement is left at its default: advisory during development
+      // (campaign 8 D7, lane WB-4). No variable here switches it.
+      const run = await runPipeline(pipelineEnv(ws, seoBot.url), firstRunArgs(ws));
+      assertNothingLeftTheBoundary(ws, run);
+      const judged = preloadEntries(ws).filter(
+        (entry) => entry.fixture === "visual-qa-unevidenced-veto.deepseek.json",
+      );
+      assert.ok(judged.length > 0, "the judge ran against the local build before publish");
+      const receiptId = assertCompleted(run);
+      await assertReleased(ws, receiptId);
+      // The verdict is reported, not dropped: a persisted judge report (in the
+      // run evidence or the client's build assets) holds the judge's finding.
+      const holding = [
+        ...evidenceFiles(ws.evidenceDir),
+        ...evidenceFiles(join(REPO, "build", "assets", CLIENT_ID)),
+      ].filter((file) => readFileSync(file, "utf-8").includes(description));
+      assert.ok(holding.length > 0, "the judge report with its finding is in the run evidence");
+    });
+  } finally {
+    cleanup(ws);
+  }
+});
+
+function evidenceFiles(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? evidenceFiles(join(dir, entry.name))
+      : entry.name.endsWith(".json")
+        ? [join(dir, entry.name)]
+        : [],
+  );
+}

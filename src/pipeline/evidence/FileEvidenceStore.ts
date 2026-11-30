@@ -11,6 +11,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -96,6 +97,39 @@ const SCHEMAS: Record<EvidenceKind, string> = {
   image_assets: "website-bot.image-asset-manifest/v1",
   failure: "website-bot.stage-failure/v2",
 };
+
+/** Locks older than this with no readable holder are abandoned (a writer killed before it wrote its pid). */
+const ORPHAN_LOCK_MS = 30_000;
+
+/**
+ * Remove the index lock when its holder is gone: the recorded pid is not a
+ * live process, or no pid was written and the lock is older than
+ * ORPHAN_LOCK_MS. A lock held by a live process is never broken.
+ */
+function breakStaleLock(lockPath: string): boolean {
+  let holder: number | undefined;
+  let ageMs: number;
+  try {
+    const recorded = Number.parseInt(readFileSync(lockPath, "utf-8").trim(), 10);
+    holder = Number.isInteger(recorded) && recorded > 0 ? recorded : undefined;
+    ageMs = Date.now() - statSync(lockPath).mtimeMs;
+  } catch {
+    return false;
+  }
+  if (holder === process.pid) return false;
+  let alive = false;
+  if (holder !== undefined) {
+    try {
+      process.kill(holder, 0);
+      alive = true;
+    } catch (error) {
+      alive = (error as NodeJS.ErrnoException).code === "EPERM";
+    }
+  }
+  if (alive || (holder === undefined && ageMs < ORPHAN_LOCK_MS)) return false;
+  rmSync(lockPath, { force: true });
+  return true;
+}
 
 /** Immutable, content-addressed copy of one written record (see snapshotRevision). */
 function revisionPath(kind: EvidenceKind, sha256: string): string {
@@ -693,10 +727,13 @@ export class FileEvidenceStore implements EvidenceStore {
     while (fd === undefined) {
       try {
         fd = openSync(lockPath, "wx", 0o600);
+        writeFileSync(fd, `${process.pid}\n`, "utf-8");
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "EEXIST" || Date.now() >= deadline) {
-          throw new Error("evidence index is locked by another writer");
-        }
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        // A writer that died while holding the lock (a killed run) leaves it
+        // behind; without breaking it no resume could ever write evidence.
+        if (breakStaleLock(lockPath)) continue;
+        if (Date.now() >= deadline) throw new Error("evidence index is locked by another writer");
         await delay(25);
       }
     }

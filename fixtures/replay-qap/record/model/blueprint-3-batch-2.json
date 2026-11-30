@@ -1,0 +1,76 @@
+{
+  "task": "seo_content_blueprint_batch",
+  "batch": ["/contact"],
+  "reply": {
+    "routes": [
+      {
+        "route_id": "/contact",
+        "path": "/contact",
+        "search_intent": {
+          "primary": "Start a conversation about a CRM Transformation or AI RevOps engagement",
+          "secondary": ["book a strategy call about CRM data"],
+          "journey_stage": "transactional"
+        },
+        "targets": {
+          "primary_query": "contact Quantum AI Partners",
+          "supporting_queries": ["talk about your CRM"],
+          "topics": ["engagement options", "consultative pricing", "contact availability"],
+          "entities": ["Quantum AI Partners"]
+        },
+        "requirements": [
+          {
+            "requirement_id": "contact-options",
+            "target_slots": ["conversion"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["engagement options", "strategy conversation"],
+            "required_entities": ["Quantum AI Partners"],
+            "questions": ["What happens in a first conversation?"],
+            "proof_needed": [],
+            "required": true
+          },
+          {
+            "requirement_id": "contact-honesty",
+            "target_slots": ["trust"],
+            "placement": "FIRST_MATCH",
+            "required_topics": ["contact availability stated honestly"],
+            "required_entities": [],
+            "questions": [],
+            "proof_needed": ["do not invent an email address or a live booking form"],
+            "required": true
+          }
+        ],
+        "competitive_gaps": [],
+        "internal_links": [
+          {
+            "target_route_id": "/",
+            "purpose": "Return to the overview"
+          },
+          {
+            "target_route_id": "/how-it-works",
+            "purpose": "Review the four steps first"
+          }
+        ],
+        "aeo_geo": {
+          "answer_targets": ["How do I contact Quantum AI Partners?"],
+          "schema_requirements": ["Organization", "BreadcrumbList"]
+        },
+        "metadata": {
+          "title_requirements": ["Include Quantum AI Partners"],
+          "description_requirements": ["State that pricing is consultative"]
+        },
+        "forbidden_claims": [
+          "guaranteed closed deals or guaranteed ROI",
+          "customer names, logos, testimonials or case studies",
+          "percentage uplift or revenue results",
+          "a live interactive 3D demo or a deployed customer graph",
+          "fully autonomous outreach or deal closing",
+          "integrations or partnerships that are not verified"
+        ],
+        "acceptance_tests": [
+          "No invented email or live booking form",
+          "Engagement options are explained"
+        ]
+      }
+    ]
+  }
+}
