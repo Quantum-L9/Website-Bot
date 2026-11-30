@@ -230,6 +230,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:34413c4a45afb16d2d704543040dde976a5faeba77405ddfc174f1a855019a00"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:db29bce03e86b3ebccae5c2298af5251d781dbd4aa1df7b02110c04f59b5b0ab",
+          "output_unchanged": "WB-1: the spec writer also reports the digest of the spec it wrote; the persisted deploy block is unchanged"
         }
       ]
     },
