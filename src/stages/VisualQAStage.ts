@@ -48,7 +48,6 @@ import {
   toFinding,
   writeCritique,
 } from "../validation/judge-report.js";
-import { StaticDistServer } from "../validation/rendered-site.js";
 import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:visual-qa");

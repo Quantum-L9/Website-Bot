@@ -269,7 +269,7 @@
       "history": [
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:3e7f78fe560309e97f32ad4ef175725c1bbf9db7e34d5dd7da7eeb137779c597"
+          "fingerprint": "sha256:f8b4a6e5bbeb8d31b4a199b6fcff665faf71e0d6db429d0b8c5cfbd0d18292b3"
         }
       ]
     },
@@ -581,7 +581,7 @@
         },
         {
           "version": "5.0.0",
-          "fingerprint": "sha256:69c61721320db34730c066c384be886aa37f2a9f43e5ea3281bcc1bd94d91a8b"
+          "fingerprint": "sha256:dcb2fab5695287fe39e29af7a6af3fc875c320959e76b5ee7f64c30b46dd8266"
         }
       ]
     }
