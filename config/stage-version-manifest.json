@@ -123,6 +123,11 @@
           "version": "2.1.0",
           "fingerprint": "sha256:60b0b0f293dc9111cf6eef49a195b0f40817f66e26303f85769b0ac39221aa2b",
           "output_unchanged": "imports only wordCount from site-quality checks, now delegating to the shared bot-interop countRenderedWords, the identical rendered method; spec validation output unchanged (Campaign 8 WB-2a)"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:c92e748c5826444267682eaaa3b9cfae1d65cabf0a21cf697a76601d364d29c3",
+          "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
         }
       ]
     },
@@ -455,6 +460,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:761e410e4411fc033e9bb616e428bcc41fcf5a1e5bcfa75787cf40ff590aa222"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:7774210beb438aad99293c16db819fa2c127a496f0ae41a95e0453cfba15e3a1",
+          "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
         }
       ]
     },
