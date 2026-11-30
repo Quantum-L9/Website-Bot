@@ -270,13 +270,29 @@ requirements — never route identity.
 *Enforced by:* the compiler re-asserts route identity from the spec before
 sealing, and `assertBlueprintRouteSet` rejects any divergence.
 
-## WBV2-022 — CANONICAL SLOT COVERAGE AND SECTION PARITY
+## WBV2-022 — CANONICAL SLOT ACCOUNTING AND SECTION PARITY
 
-Every sealed route must expose the full canonical `ContentSlot` set, and a
-route must carry at least as many sections as the spec declares components.
-Both exist because a sparse model response otherwise makes a valid required SEO
-requirement structurally unplaceable, or makes structured-content projection
-impossible.
+*Corrected 2026-11-29 (Campaign 8 WB-2a, root cause RC3).* Every sealed route
+accounts for the full canonical `ContentSlot` set exactly once as a set: each
+slot is on the section or sections whose component presents it, carried at
+route level (`route_slots`: `metadata`, which is page metadata, not a
+section), or reported in `unassigned_slots` when no section on the route can
+present it. `faq` is assigned only to a section rendered by the FAQ
+component. `sections_without_slots` names any section that received no slot.
+A slot is never appended to the first section (the hero) by default: that
+handed the hero requirements it cannot present and left other sections empty.
+A route must still carry at least as many sections as the spec declares
+components, because structured-content projection maps spec component *i*
+onto section *i*.
 
-*Enforced by:* `ensureCanonicalSlotCoverage` (retained from V1 unchanged) and
-`tests/unit/website-build-blueprint-compiler.test.ts`.
+The previous wording required every route to expose the full set on its
+sections, so that a sparse model response could not make a valid required SEO
+requirement structurally unplaceable. That concern now belongs to the page
+content contract compile, which must handle a requirement that targets only
+unassigned slots (lane WB-2b); this correction ships together with that change.
+
+*Enforced by:* `assignContentSlots` in
+`src/intelligence/WebsiteBuildBlueprintCompiler.ts`,
+`tests/unit/website-build-blueprint-compiler.test.ts`,
+`tests/unit/redesign-content-authority.test.ts` and
+`tests/unit/wb2a-slot-assignment.test.ts`.

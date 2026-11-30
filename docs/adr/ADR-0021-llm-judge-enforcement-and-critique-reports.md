@@ -117,8 +117,15 @@ opinion; it is never dropped and never counted as a located defect. The prompts 
 judges for these fields; the blind judge's ten dimension scores and visual QA's
 severity-tagged defects are preserved and extended, not replaced.
 
-The report type is local to Website-Bot until the shared judge-report schema lands in
-`packages/bot-interop` (Campaign 8 lane X-1); it then switches to the shared type.
+The report written to evidence is the shared `JudgeReportV1` (`l9.judge-report/v1`,
+`@quantum-l9/bot-interop` 1.4.0, Campaign 8 lane X-1), validated with its runtime validator
+before it is written and again when production reads it; an invalid report is never written.
+Each judge assembles its run in a Website-Bot working form (`src/validation/judge-report.ts`)
+that one function converts to the shared report. Where the shared schema requires a value
+the judge did not state (severity, confidence, suggested direction), the stand-in is named in
+the finding's reason. A route counts as a location, per the shared schema; viewport, screenshot
+region and section are carried in the location's section text. A not-applicable judge is
+reported as `not_run` with the reason.
 
 ### 7. Console errors from third-party origins
 Rendered-site validation records console errors whose source is another origin (for

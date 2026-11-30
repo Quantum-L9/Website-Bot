@@ -10,8 +10,11 @@
 // other verdict comes from an injected judge runner.
 
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { assertJudgeReport, type JudgeReportV1 } from "@quantum-l9/bot-interop";
+import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { buildReadinessLadder } from "../../src/pipeline/evidence/ReadinessLadder.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
@@ -22,6 +25,7 @@ import {
   PreDeployBlindJudgeStage,
 } from "../../src/stages/PreDeployBlindJudgeStage.js";
 import type { JudgeReport } from "../../src/validation/blind-judge.js";
+import { critiquePath } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -52,7 +56,22 @@ function report(status: JudgeReport["status"], reasons: string[] = []): JudgeRep
     candidate: "dist",
     baseline: BASELINE,
     pairs: 2,
-    trials: [],
+    // A decided run has trials: one baseline-preferred trial for FAIL, one
+    // candidate-preferred trial for PASS.
+    trials:
+      status === "FAIL" || status === "PASS"
+        ? [
+            {
+              pair: "/::desktop_1440",
+              trial: 1,
+              candidate_side: "A",
+              raw_preference: status === "PASS" ? "A" : "B",
+              candidate_preference: status === "PASS" ? "CANDIDATE" : "BASELINE",
+              candidate_delta: { visual_hierarchy: status === "PASS" ? 1 : -1 },
+              candidate_critical_defects: [],
+            },
+          ]
+        : [],
     aggregate: {
       decisive: status === "PASS" ? 6 : 0,
       candidate_wins: status === "PASS" ? 6 : 0,
@@ -87,6 +106,16 @@ async function runStage(
 }
 
 const level = (ctx: BuildContext) => ctx.readiness?.blind_judge_vs_baseline;
+/** The critique the stage wrote, read from where the readiness level points. */
+function readCritiqueOf(ctx: BuildContext): JudgeReportV1 {
+  const ref = level(ctx)?.evidence_ref;
+  assert.ok(ref, "the readiness level references the critique");
+  assert.equal(resolve(ref), critiquePath(clientAssetRoot(ctx), "blind_judge"));
+  const critique: unknown = JSON.parse(readFileSync(ref, "utf-8"));
+  assertJudgeReport(critique);
+  assert.equal(critique.subject.build_id, ctx.buildId);
+  return critique;
+}
 const BLOCKING = { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" } as const;
 const ADVISORY = { WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory" } as const;
 
@@ -103,7 +132,8 @@ test("blocking: absent judge credentials are NOT_RUN and block publication; neve
     assert.match(error?.message ?? "", /NOT_RUN .*MISSING_EVALUATOR_CREDENTIALS/);
     assert.match(error?.message ?? "", /blocking judge enforcement/);
     assert.equal(level(ctx)?.state, "NOT_RUN");
-    assert.equal(level(ctx)?.evidence_ref, null);
+    // The level references the critique, which records why nothing ran.
+    assert.equal(readCritiqueOf(ctx).verdict.overall, "not_run");
     // The ladder carries it as NOT_RUN, never inferred upward.
     assert.equal(buildReadinessLadder(ctx.readiness).levels[4]?.state, "NOT_RUN");
   } finally {
@@ -184,7 +214,7 @@ test("blocking: a FAIL verdict refuses publication", async () => {
     assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED");
     assert.match(error?.message ?? "", /preferred the client's current site/);
     assert.equal(level(ctx)?.state, "FAIL");
-    assert.match(level(ctx)?.evidence_ref ?? "", /blind-judge\/report\.json$/);
+    assert.match(level(ctx)?.evidence_ref ?? "", /judge-reports\/blind_judge\.json$/);
     assert.doesNotMatch(level(ctx)?.reason ?? "", /waiver/);
   } finally {
     cleanupContext(ctx);
@@ -199,8 +229,13 @@ test("advisory: a FAIL verdict is recorded as FAIL with its report and the run c
     });
     assert.equal(error, undefined);
     assert.equal(level(ctx)?.state, "FAIL");
-    assert.match(level(ctx)?.evidence_ref ?? "", /blind-judge\/report\.json$/);
+    assert.match(level(ctx)?.evidence_ref ?? "", /judge-reports\/blind_judge\.json$/);
     assert.match(level(ctx)?.reason ?? "", /CANDIDATE_NOT_PREFERRED/);
+    const critique = readCritiqueOf(ctx);
+    assert.equal(critique.verdict.overall, "fail");
+    assert.match(critique.disposition.change_note ?? "", /^run_continued/);
+    assert.equal(critique.disposition.changed_anything, false);
+    assert.equal(critique.producer.model.settings.enforcement_source, "deprecated_waiver");
   } finally {
     cleanupContext(ctx);
   }
@@ -221,7 +256,7 @@ test("a PASS verdict publishes and records its report as evidence, in either mod
       );
       assert.equal(error, undefined);
       assert.equal(level(ctx)?.state, "PASS");
-      assert.match(level(ctx)?.evidence_ref ?? "", /blind-judge\/report\.json$/);
+      assert.match(level(ctx)?.evidence_ref ?? "", /judge-reports\/blind_judge\.json$/);
       assert.deepEqual(invocation?.baseline, { url: BASELINE });
       assert.deepEqual(invocation?.viewports, ["desktop_1440", "iphone_14"]);
       assert.ok(invocation?.candidate.dist, "the persisted build's dist is the candidate");
@@ -231,15 +266,43 @@ test("a PASS verdict publishes and records its report as evidence, in either mod
   }
 });
 
-test("blocking: a spec with no baseline site is NOT_RUN and blocks", async () => {
-  const ctx = await contextWithBuild(null);
-  try {
-    const error = await runStage(ctx, async () => assert.fail("the judge must not run"), BLOCKING);
-    assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED");
-    assert.equal(level(ctx)?.state, "NOT_RUN");
-    assert.match(level(ctx)?.reason ?? "", /no baseline/);
-  } finally {
-    cleanupContext(ctx);
+test("a client with no existing site is not applicable and proceeds in either mode (Q3)", async () => {
+  for (const env of [BLOCKING, ADVISORY]) {
+    const ctx = await contextWithBuild(null);
+    try {
+      const error = await runStage(ctx, async () => assert.fail("the judge must not run"), env);
+      assert.equal(error, undefined, env.WEBSITE_BOT_JUDGE_ENFORCEMENT);
+      assert.equal(level(ctx)?.state, "NOT_RUN");
+      assert.match(level(ctx)?.reason ?? "", /not applicable: the client has no existing site/);
+      const critique = readCritiqueOf(ctx);
+      // The shared report has no not_applicable: not_run, with the reason recorded.
+      assert.equal(critique.verdict.overall, "not_run");
+      assert.match(critique.not_assessed.map((item) => item.reason).join(), /not applicable/);
+      assert.match(critique.disposition.change_note ?? "", /^not_applicable/);
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+test("blocking: an all-tie (INCONCLUSIVE) judge refuses publication; advisory records it and continues", async () => {
+  for (const [env, refused] of [
+    [BLOCKING, true],
+    [ADVISORY, false],
+  ] as const) {
+    const ctx = await contextWithBuild();
+    try {
+      const error = await runStage(
+        ctx,
+        runnerReturning("INCONCLUSIVE", ["NO_DECISIVE_TRIALS"]),
+        env,
+      );
+      assert.equal(error?.code, refused ? "PRE_DEPLOY_JUDGE_BLOCKED" : undefined);
+      assert.equal(level(ctx)?.state, "BLOCKED");
+      assert.match(level(ctx)?.reason ?? "", /NO_DECISIVE_TRIALS/);
+    } finally {
+      cleanupContext(ctx);
+    }
   }
 });
 

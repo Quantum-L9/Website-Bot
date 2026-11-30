@@ -9,8 +9,11 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
+import { assertJudgeReport } from "@quantum-l9/bot-interop";
 import {
   aggregate,
+  blindJudgeCritique,
+  CaptureHttpError,
   DIMENSIONS,
   type JudgeDeps,
   type JudgeInvocation,
@@ -20,6 +23,7 @@ import {
   runJudge,
   wilsonLowerBound,
 } from "../../scripts/quality/judge.js";
+import { toJudgeReport } from "../../src/validation/judge-report.js";
 
 const work = mkdtempSync(join(tmpdir(), "wb-quality-judge-"));
 test.after(() => rmSync(work, { recursive: true, force: true }));
@@ -196,4 +200,202 @@ test("argument parsing requires a candidate, a baseline and pages", () => {
   assert.deepEqual(parsed.pages, ["/", "/contact"]);
   assert.deepEqual(parsed.viewports, ["desktop_1440", "iphone_14"]);
   assert.equal(parsed.trials, 3);
+});
+
+// ── Critique report (ADR-0021, Campaign 8 section 10a) ──────────────────────
+
+const ADVISORY = {
+  mode: "advisory",
+  source: "default",
+  env_name: "WEBSITE_BOT_JUDGE_ENFORCEMENT",
+} as const;
+const critiqueOf = (report: Awaited<ReturnType<typeof runJudge>>) =>
+  blindJudgeCritique(report, {
+    buildId: "build-1",
+    clientId: "judge-fixture",
+    enforcement: ADVISORY,
+    writtenTo: join(work, "critique.json"),
+    effect: "run_continued",
+    buildDigest: "a".repeat(64),
+    env: {},
+  });
+
+/** A baseline-preferring verdict that also names located findings on both images. */
+function baselineWinsWithFindings(images: [string, string]): string {
+  const candidateSide = candidateIsA(images) ? "A" : "B";
+  const baselineSide = candidateSide === "A" ? "B" : "A";
+  return JSON.stringify({
+    ...JSON.parse(verdict(baselineSide, candidateSide === "A" ? 2 : -2)),
+    findings: [
+      {
+        image: candidateSide,
+        dimension: "conversion_clarity",
+        section: "hero",
+        region: "top, right of the headline",
+        quoted_text: "Get a quote",
+        observed: "the only call to action is grey on grey",
+        why: "the primary action is hard to see",
+        severity: "major",
+        confidence: 0.7,
+        direction: "template_or_styling",
+      },
+      { image: candidateSide, dimension: "brand_coherence", observed: "", severity: "minor" },
+      { image: baselineSide, dimension: "visual_hierarchy", observed: "about the other site" },
+    ],
+    passes: [{ image: candidateSide, dimension: "mobile_usability", observed: "no overflow" }],
+  });
+}
+
+test("critique: every failing trial has located findings for the candidate only", async () => {
+  const fake = deps(baselineWinsWithFindings);
+  const report = await runJudge(invocation("critique-fail"), fake);
+  const critique = critiqueOf(report);
+  assert.equal(critique.verdict.overall, "fail");
+  assert.equal(critique.verdict.per_trial.length, 12);
+  assert.ok(critique.verdict.per_trial.every((trial) => trial.verdict === "fail"));
+  for (const trial of critique.verdict.per_trial)
+    assert.ok(
+      critique.findings.some((finding) => finding.trial_id === trial.trial_id),
+      `${trial.trial_id} has findings`,
+    );
+  // The judge's own located findings: section and quoted text, one per trial.
+  const located = critique.findings.filter((finding) => finding.location.section);
+  assert.equal(located.length, 12, "one located finding per trial");
+  assert.ok(located.every((finding) => finding.supported));
+  const first = located[0];
+  assert.equal(first?.criterion, "conversion_clarity");
+  assert.equal(first?.location.section, "hero");
+  assert.equal(first?.location.quoted_text, "Get a quote");
+  assert.match(first?.location.screenshot ?? "", /candidate/);
+  assert.equal(first?.severity, "major");
+  assert.equal(first?.confidence, 0.7);
+  assert.equal(first?.suggested_direction, "template_or_styling");
+  // A finding without location or evidence is kept, flagged, never counted as located.
+  const opinion = critique.findings.find((finding) => finding.criterion === "brand_coherence");
+  assert.equal(opinion?.supported, false);
+  assert.match(opinion?.unsupported_reason ?? "", /no evidence/);
+  // Nothing the judge said about the baseline image is a finding about this build.
+  assert.ok(critique.findings.every((finding) => finding.observed !== "about the other site"));
+  // Lost dimensions become findings, located at their route and evidenced by the score.
+  assert.ok(
+    critique.findings.some(
+      (finding) =>
+        finding.criterion === "visual_hierarchy" &&
+        finding.supported &&
+        /scored -2/.test(finding.observed),
+    ),
+  );
+  assert.ok(critique.passes.some((pass) => pass.criterion === "mobile_usability"));
+  assert.equal(critique.subject.build_id, "build-1");
+  assert.equal(
+    critique.subject.artifacts.filter((artifact) => artifact.kind === "screenshot").length,
+    4,
+  );
+  assert.ok(critique.subject.artifacts.every((artifact) => artifact.sha256 !== null));
+  assert.match(critique.verdict.computation, /0\/12 decisive trials won/);
+  assert.equal(critique.producer.enforcement.mode, "advisory");
+  // What is written is the shared l9.judge-report/v1, valid against its validator.
+  const shared = toJudgeReport(critique);
+  assertJudgeReport(shared);
+  assert.equal(shared.producer.judge_id, "website-bot.blind-judge");
+  assert.equal(shared.verdict.per_trial.length, 12);
+  assert.equal(
+    shared.findings.find((f) => f.criterion === "brand_coherence")?.unsupported_opinion,
+    true,
+  );
+  assert.equal(
+    shared.findings.find((f) => f.criterion === "conversion_clarity")?.location?.quoted_span,
+    "Get a quote",
+  );
+  // The findings request never names a side.
+  for (const call of fake.calls) assert.match(call.prompt, /"findings"/);
+});
+
+test("critique: an unparseable verdict is inconclusive and keeps what was received", async () => {
+  const report = await runJudge(
+    invocation("critique-prose"),
+    deps(() => "Image B looks better overall."),
+  );
+  const critique = critiqueOf(report);
+  assert.equal(critique.verdict.overall, "inconclusive");
+  assert.ok(critique.verdict.per_trial.every((trial) => trial.verdict === "inconclusive"));
+  assert.equal(critique.received.length, 12);
+  assert.equal(critique.received[0]?.excerpt, "Image B looks better overall.");
+  const shared = toJudgeReport(critique);
+  assertJudgeReport(shared);
+  assert.match(
+    shared.not_assessed.map((item) => item.reason).join(),
+    /Image B looks better overall/,
+  );
+});
+
+test("critique: an errored call is inconclusive with its error, and no call is repeated", async () => {
+  const fake = deps(() => {
+    throw new Error("DeepSeek 503");
+  });
+  const report = await runJudge(invocation("critique-error"), fake);
+  const critique = critiqueOf(report);
+  assert.equal(critique.verdict.overall, "inconclusive");
+  assert.equal(critique.verdict.per_trial.length, 12);
+  assert.match(critique.received[0]?.error ?? "", /DeepSeek 503/);
+  assertJudgeReport(toJudgeReport(critique));
+  // ADR-0020: one call per trial, never a re-ask.
+  assert.equal(fake.calls.length, 12);
+});
+
+test("critique: a judge that did not run is not_run, with nothing received", async () => {
+  const report = await runJudge(
+    invocation("critique-no-key"),
+    deps(() => verdict("A", 1), {} as { DEEPSEEK_API_KEY: string }),
+  );
+  assert.equal(critiqueOf(report).verdict.overall, "not_run");
+});
+
+// ── Baseline mapping and ties (ADR-0021 section 5) ───────────────────────────
+
+test("a candidate route the baseline does not have is judged against the baseline home page", async () => {
+  const fake = deps((images) =>
+    verdict(candidateIsA(images) ? "A" : "B", candidateIsA(images) ? -2 : 2),
+  );
+  const capture = fake.capture;
+  fake.capture = async (url, viewport, file) => {
+    if (url === "https://baseline.example/contact") throw new CaptureHttpError(url, 404);
+    await capture(url, viewport, file);
+  };
+  const report = await runJudge(invocation("baseline-404"), fake);
+  assert.equal(report.status, "PASS", report.reasons.join(","));
+  assert.equal(report.trials.length, 12, "every pair was judged");
+  const contact = report.captures?.find((capture) => capture.pair === "/contact::desktop_1440");
+  assert.equal(contact?.baseline.route, "/");
+  assert.equal(contact?.baseline.source, "https://baseline.example/");
+  assert.match(contact?.baseline.mapped ?? "", /no \/contact \(HTTP 404\)/);
+  // The baseline home page is captured for "/" and again in place of the
+  // missing /contact, at both viewports (exact URL match).
+  assert.equal(fake.captured.filter((url) => url === "https://baseline.example/").length, 4);
+  const critique = critiqueOf(report);
+  assert.ok(
+    critique.uncertainty.notes.some((note) => /judged against the baseline home page/.test(note)),
+  );
+});
+
+test("a baseline that fails for another reason still blocks: only a missing route is mapped", async () => {
+  const fake = deps(() => verdict("A", 0));
+  const capture = fake.capture;
+  fake.capture = async (url, viewport, file) => {
+    if (new URL(url).hostname === "baseline.example") throw new CaptureHttpError(url, 503);
+    await capture(url, viewport, file);
+  };
+  const report = await runJudge(invocation("baseline-503"), fake);
+  assert.equal(report.status, "BLOCKED");
+  assert.ok(report.reasons.includes("CAPTURE_FAILED"));
+});
+
+test("a run whose trials are all ties is INCONCLUSIVE, not FAIL", async () => {
+  const report = await runJudge(
+    invocation("all-ties"),
+    deps(() => verdict("TIE", 0)),
+  );
+  assert.equal(report.status, "INCONCLUSIVE");
+  assert.ok(report.reasons.includes("NO_DECISIVE_TRIALS"));
+  assert.equal(critiqueOf(report).verdict.overall, "inconclusive");
 });

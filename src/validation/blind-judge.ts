@@ -13,22 +13,58 @@
 // Aggregation: candidate win rate over decisive trials with a Wilson lower
 // bound; PASS needs the bound > 0.5 and no candidate critical defect.
 //
-// Outcomes: PASS, FAIL, BLOCKED, NOT_RUN.
+// Baseline pages: each candidate route is compared with the baseline page at
+// the same path; when the baseline answers 404/410 for it (a redesign may add
+// routes), with the baseline home page instead. The mapping is recorded.
+// Pages are captured on `load` plus CAPTURE_SETTLE_MS, never on network idle.
+//
+// Outcomes: PASS, FAIL, BLOCKED, NOT_RUN, INCONCLUSIVE.
 //   NOT_RUN  the evaluator credential (DEEPSEEK_API_KEY) is absent — nothing
 //            is captured or sent, and nothing is approved.
 //   BLOCKED  inputs, capture or the evaluator failed, or a verdict was
 //            unparseable. Never a PASS.
+//   INCONCLUSIVE  every usable trial was a tie: neither site preferred.
 // Callers: scripts/quality/judge.ts (CLI, npm run quality:judge) and
 // PreDeployBlindJudgeStage (before client-source-publish and vercel-deploy).
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { createWebsiteFactoryLLM, TaskComplexity, TaskType } from "../services/llm.js";
+import {
+  createWebsiteFactoryLLM,
+  DEEPSEEK_DEFAULT_VISION_MODEL,
+  TaskComplexity,
+  TaskType,
+} from "../services/llm.js";
+import type { JudgeEnforcement } from "./judge-enforcement.js";
+import {
+  type ArtifactDigest,
+  disagreements,
+  excerpt,
+  JUDGE_CRITIQUE_SCHEMA,
+  type JudgeCritique,
+  type JudgeFinding,
+  type JudgeVerdict,
+  type TrialVerdict,
+  toFinding,
+} from "./judge-report.js";
 import { StaticDistServer } from "./rendered-site.js";
 
 export const JUDGE_REPORT_SCHEMA = "website-bot.blind-judge-report/v1";
-export const EXIT_CODES = { PASS: 0, FAIL: 1, BLOCKED: 2, NOT_RUN: 2 } as const;
+export const EXIT_CODES = { PASS: 0, FAIL: 1, BLOCKED: 2, NOT_RUN: 2, INCONCLUSIVE: 2 } as const;
+/** Settle delay after `load` before a screenshot (live sites never reach network idle). */
+export const CAPTURE_SETTLE_MS = 1_500;
+
+/** A capture that reached the server and got a non-2xx answer. */
+export class CaptureHttpError extends Error {
+  constructor(
+    readonly url: string,
+    readonly status: number,
+  ) {
+    super(`${url} returned HTTP ${status}`);
+    this.name = "CaptureHttpError";
+  }
+}
 export const JUDGE_CREDENTIALS = ["DEEPSEEK_API_KEY"];
 /** The blind judge instruction shared with the golden visual trials. */
 export const JUDGE_INSTRUCTION = resolve(
@@ -40,6 +76,18 @@ export const JUDGE_INSTRUCTION = resolve(
   "safehaven",
   "visual-judge.md",
 );
+
+/**
+ * Appended to every trial's user prompt: the judge is asked for located,
+ * evidenced findings on either image (ADR-0021, D8). It never names which
+ * image is the candidate. Bump the version when the wording changes.
+ */
+export const FINDINGS_PROMPT_VERSION = "blind-judge-findings/v1";
+export const FINDINGS_ADDENDUM = [
+  'In the same JSON object also return "findings": one entry for every problem you saw on either image, and "passes": what you checked and found acceptable.',
+  'Each finding: {"image":"A"|"B","dimension":"<one of the ten dimensions or a critical defect flag>","section":"page section, e.g. hero, services, footer","region":"where on the screenshot, e.g. top-left, below the fold","quoted_text":"exact visible text the finding is about, if any","observed":"what you can see","why":"why that is worse on this dimension","severity":"critical"|"major"|"minor","confidence":0.0-1.0,"direction":"content"|"template_or_styling"|"spec"|"gate_rule"}.',
+  'Each pass: {"image":"A"|"B","dimension":"...","observed":"..."}. Use "direction":"gate_rule" when the criterion itself looks wrong for this page. Report only what is visible.',
+].join("\n");
 
 export const VIEWPORTS = {
   desktop_1440: { width: 1440, height: 900 },
@@ -80,6 +128,19 @@ export interface JudgeDeps {
   }>;
 }
 
+/** A finding or pass the judge reported about the candidate image. */
+export interface CandidateNote {
+  dimension: string;
+  section?: string;
+  region?: string;
+  quoted_text?: string;
+  observed?: string;
+  why?: string;
+  severity?: string;
+  confidence?: number;
+  direction?: string;
+}
+
 export interface Trial {
   pair: string;
   trial: number;
@@ -88,13 +149,46 @@ export interface Trial {
   candidate_preference: "CANDIDATE" | "BASELINE" | "TIE" | "INVALID";
   candidate_delta: Record<string, number>;
   candidate_critical_defects: string[];
+  /** The judge's stated confidence (0..1), when it gave one. */
+  confidence?: number | null;
+  short_reason?: string;
+  /** Findings and passes the judge reported for the candidate image. */
+  candidate_findings?: CandidateNote[];
+  candidate_passes?: CandidateNote[];
+  /** Bounded excerpt of the reply, kept when it gave no usable verdict. */
+  received_excerpt?: string | null;
   error?: string;
+}
+
+/** One trial whose evaluator call failed: no verdict exists for it. */
+export interface FailedTrial {
+  pair: string;
+  trial: number;
+  error: string;
+}
+
+/** The screenshots a pair was judged on, with their digests. */
+export interface PairCapture {
+  pair: string;
+  page: string;
+  viewport: ViewportName;
+  candidate: { path: string; sha256: string | null };
+  baseline: {
+    path: string;
+    source: string;
+    sha256: string | null;
+    /** The baseline route judged: the same path, or "/" when that path does not exist there. */
+    route: string;
+    /** Why the baseline route differs from the candidate route, when it does. */
+    mapped?: string;
+  };
 }
 
 export interface JudgeReport {
   schema: typeof JUDGE_REPORT_SCHEMA;
   run_id: string;
-  status: "PASS" | "FAIL" | "BLOCKED" | "NOT_RUN";
+  /** INCONCLUSIVE: every usable trial was a tie, so the judge preferred neither site. */
+  status: "PASS" | "FAIL" | "BLOCKED" | "NOT_RUN" | "INCONCLUSIVE";
   reasons: string[];
   candidate: string;
   baseline: string;
@@ -108,6 +202,9 @@ export interface JudgeReport {
     mean_delta: Record<string, number>;
   };
   instruction_sha256: string | null;
+  prompt_version?: string;
+  captures?: PairCapture[];
+  failed_trials?: FailedTrial[];
   errors: string[];
 }
 
@@ -209,6 +306,7 @@ export function normalizeTrial(
       candidate_preference: "INVALID",
       candidate_delta: {},
       candidate_critical_defects: [],
+      received_excerpt: excerpt(raw),
       error: "unparseable judge output",
     };
   const preference = parsed.preference;
@@ -224,10 +322,52 @@ export function normalizeTrial(
     candidate_critical_defects: Array.isArray(defects)
       ? defects.filter((item): item is string => typeof item === "string" && item !== "NONE")
       : [],
+    confidence: unitInterval(parsed.confidence),
+    ...(typeof parsed.short_reason === "string" && parsed.short_reason.trim()
+      ? { short_reason: parsed.short_reason.trim() }
+      : {}),
+    candidate_findings: candidateNotes(parsed.findings, candidateSide),
+    candidate_passes: candidateNotes(parsed.passes, candidateSide),
     ...(normalized === "INVALID"
-      ? { error: "judge output missing preference or a dimension" }
+      ? { error: "judge output missing preference or a dimension", received_excerpt: excerpt(raw) }
       : {}),
   };
+}
+
+function unitInterval(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1
+    ? value
+    : null;
+}
+
+/** The judge's notes about the candidate image only; notes on the baseline are not about this build. */
+function candidateNotes(value: unknown, candidateSide: "A" | "B"): CandidateNote[] {
+  if (!Array.isArray(value)) return [];
+  const notes: CandidateNote[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const record = item as Record<string, unknown>;
+    if (record.image !== candidateSide) continue;
+    const note: CandidateNote = {
+      dimension: typeof record.dimension === "string" ? record.dimension : "unspecified",
+    };
+    for (const key of [
+      "section",
+      "region",
+      "quoted_text",
+      "observed",
+      "why",
+      "severity",
+      "direction",
+    ] as const) {
+      const field = record[key];
+      if (typeof field === "string" && field.trim()) note[key] = field.trim();
+    }
+    const confidence = unitInterval(record.confidence);
+    if (confidence !== null) note.confidence = confidence;
+    notes.push(note);
+  }
+  return notes;
 }
 
 export function aggregate(trials: Trial[]): JudgeReport["aggregate"] {
@@ -310,9 +450,12 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
       const browser = await chromium.launch();
       try {
         const page = await browser.newPage({ viewport: VIEWPORTS[viewport] });
-        const response = await page.goto(url, { waitUntil: "networkidle", timeout: 45_000 });
+        // `load` plus a settle delay: analytics beacons keep a live site's
+        // network busy, so network idle may never come.
+        const response = await page.goto(url, { waitUntil: "load", timeout: 45_000 });
         const status = response?.status() ?? 0;
-        if (status < 200 || status > 299) throw new Error(`${url} returned HTTP ${status}`);
+        if (status < 200 || status > 299) throw new CaptureHttpError(url, status);
+        await page.waitForTimeout(CAPTURE_SETTLE_MS);
         await page.screenshot({ path: file, fullPage: true });
       } finally {
         await browser.close();
@@ -345,6 +488,14 @@ export function trimTrailingSlashes(value: string): string {
   return value.slice(0, end);
 }
 
+function digestOf(path: string): string | null {
+  try {
+    return createHash("sha256").update(readFileSync(path)).digest("hex");
+  } catch {
+    return null;
+  }
+}
+
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
@@ -352,6 +503,8 @@ interface RunState {
   reasons: Set<string>;
   errors: string[];
   trials: Trial[];
+  failedTrials: FailedTrial[];
+  captures: PairCapture[];
 }
 
 /** Capture the candidate and locate (or capture) the baseline for one pair. */
@@ -362,22 +515,42 @@ async function capturePair(
   runDir: string,
   page: string,
   viewport: ViewportName,
-): Promise<{ candidate: string; baseline: string }> {
+): Promise<CapturedPair> {
   const name = `${pageFileName(page)}_${viewport}.png`;
   const candidate = join(runDir, `candidate${name}`);
   await deps.capture(`${candidateBase}${page}`, viewport, candidate);
   if (invocation.baseline.screenshots) {
     const baseline = join(invocation.baseline.screenshots, name);
     if (!existsSync(baseline)) throw new Error(`baseline screenshot ${baseline} is missing`);
-    return { candidate, baseline };
+    return { candidate, baseline, baselineSource: baseline, baselineRoute: page };
   }
+  const base = trimTrailingSlashes(invocation.baseline.url ?? "");
   const baseline = join(runDir, `baseline${name}`);
-  await deps.capture(
-    `${trimTrailingSlashes(invocation.baseline.url ?? "")}${page}`,
-    viewport,
-    baseline,
-  );
-  return { candidate, baseline };
+  try {
+    await deps.capture(`${base}${page}`, viewport, baseline);
+    return { candidate, baseline, baselineSource: `${base}${page}`, baselineRoute: page };
+  } catch (error) {
+    // A redesign may add routes the current site does not have: compare such
+    // a route with the current home page instead of failing on the 404.
+    if (page === "/" || !(error instanceof CaptureHttpError) || ![404, 410].includes(error.status))
+      throw error;
+    await deps.capture(`${base}/`, viewport, baseline);
+    return {
+      candidate,
+      baseline,
+      baselineSource: `${base}/`,
+      baselineRoute: "/",
+      mapped: `baseline has no ${page} (HTTP ${error.status}); judged against the baseline home page`,
+    };
+  }
+}
+
+interface CapturedPair {
+  candidate: string;
+  baseline: string;
+  baselineSource: string;
+  baselineRoute: string;
+  mapped?: string;
 }
 
 /** Every blind trial for one captured pair. */
@@ -393,6 +566,7 @@ async function judgePair(
     `ROUTE PURPOSE: ${purpose}`,
     `VIEWPORT: ${pair.viewport}`,
     "Evaluate IMAGE A and IMAGE B below.",
+    FINDINGS_ADDENDUM,
   ].join("\n");
   const sides = orientations(`${invocation.runId}:${pair.id}`, invocation.trials);
   for (const [index, side] of sides.entries()) {
@@ -407,6 +581,7 @@ async function judgePair(
     } catch (error) {
       state.reasons.add("EVALUATION_FAILED");
       state.errors.push(`${pair.id}#${index + 1}: ${messageOf(error)}`);
+      state.failedTrials.push({ pair: pair.id, trial: index + 1, error: messageOf(error) });
     }
   }
 }
@@ -429,7 +604,7 @@ async function judgeAll(
     for (const page of invocation.pages)
       for (const viewport of invocation.viewports) {
         const id = `${page}::${viewport}`;
-        let files: { candidate: string; baseline: string };
+        let files: CapturedPair;
         try {
           files = await capturePair(invocation, deps, candidateBase, runDir, page, viewport);
         } catch (error) {
@@ -437,7 +612,26 @@ async function judgeAll(
           state.errors.push(`${id}: ${messageOf(error)}`);
           continue;
         }
-        await judgePair(invocation, judge, instruction, { id, page, viewport, ...files }, state);
+        state.captures.push({
+          pair: id,
+          page,
+          viewport,
+          candidate: { path: files.candidate, sha256: digestOf(files.candidate) },
+          baseline: {
+            path: files.baseline,
+            source: files.baselineSource,
+            sha256: digestOf(files.baseline),
+            route: files.baselineRoute,
+            ...(files.mapped ? { mapped: files.mapped } : {}),
+          },
+        });
+        await judgePair(
+          invocation,
+          judge,
+          instruction,
+          { id, page, viewport, candidate: files.candidate, baseline: files.baseline },
+          state,
+        );
       }
   } finally {
     await server?.close().catch(() => undefined);
@@ -461,9 +655,11 @@ function decide(
 ): JudgeReport["status"] {
   if (!ran) return "NOT_RUN";
   if (BLOCKING_REASONS.some((reason) => reasons.has(reason))) return "BLOCKED";
+  // Every usable trial a tie: the judge preferred neither site. That is no
+  // evidence the candidate is worse, so it is inconclusive, not a fail.
   if (summary.decisive === 0) {
     reasons.add("NO_DECISIVE_TRIALS");
-    return "FAIL";
+    return reasons.has("CANDIDATE_CRITICAL_DEFECT") ? "FAIL" : "INCONCLUSIVE";
   }
   const preferred = (summary.wilson_lower_bound ?? 0) > 0.5;
   if (!preferred) reasons.add("CANDIDATE_NOT_PREFERRED");
@@ -472,7 +668,13 @@ function decide(
 
 /** Run the blind judge and write its report. An outcome is reported, never thrown. */
 export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Promise<JudgeReport> {
-  const state: RunState = { reasons: new Set(), errors: [], trials: [] };
+  const state: RunState = {
+    reasons: new Set(),
+    errors: [],
+    trials: [],
+    failedTrials: [],
+    captures: [],
+  };
   const pairs = invocation.pages.length * invocation.viewports.length;
   let instructionSha: string | null = null;
   const missing = JUDGE_CREDENTIALS.filter((name) => !deps.env[name]?.trim());
@@ -505,9 +707,265 @@ export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Pr
     trials: state.trials,
     aggregate: summary,
     instruction_sha256: instructionSha,
+    prompt_version: FINDINGS_PROMPT_VERSION,
+    captures: state.captures,
+    failed_trials: state.failedTrials,
     errors: state.errors,
   };
   mkdirSync(resolve(invocation.reportPath, ".."), { recursive: true });
   writeFileSync(invocation.reportPath, `${JSON.stringify(report, null, 2)}\n`, "utf-8");
   return report;
+}
+
+/** What the caller knows about the run that the judge itself does not. */
+export interface BlindJudgeCritiqueContext {
+  buildId: string;
+  clientId: string;
+  enforcement: JudgeEnforcement;
+  writtenTo: string;
+  effect: JudgeCritique["disposition"]["effect"];
+  /** Digest of the judged build (the persisted build proof), when known. */
+  buildDigest?: string | null;
+  env?: NodeJS.ProcessEnv;
+}
+
+const PREFERENCE_VERDICT: Record<Trial["candidate_preference"], JudgeVerdict> = {
+  CANDIDATE: "pass",
+  BASELINE: "fail",
+  TIE: "inconclusive",
+  INVALID: "inconclusive",
+};
+
+/** The report's overall verdict in the critique's vocabulary. */
+export function overallVerdict(report: JudgeReport): JudgeVerdict {
+  if (report.status === "PASS") return "pass";
+  if (report.status === "FAIL") return "fail";
+  if (report.status === "NOT_RUN") return "not_run";
+  if (report.status === "INCONCLUSIVE") return "inconclusive";
+  // BLOCKED: with nothing received the judge did not run; otherwise what it
+  // returned was unusable or incomplete.
+  const received = report.trials.length + (report.failed_trials?.length ?? 0);
+  return received === 0 ? "not_run" : "inconclusive";
+}
+
+const splitPair = (pair: string): { route: string; viewport: string } => {
+  const index = pair.lastIndexOf("::");
+  return index === -1
+    ? { route: pair, viewport: "" }
+    : { route: pair.slice(0, index), viewport: pair.slice(index + 2) };
+};
+
+/** Findings for one trial: the judge's own, then what its scores and flags say. */
+function trialFindings(trial: Trial, trialId: string, screenshot?: string): JudgeFinding[] {
+  const { route, viewport } = splitPair(trial.pair);
+  const findings: JudgeFinding[] = [];
+  const add = (raw: Omit<Parameters<typeof toFinding>[0], "route" | "viewport" | "trial_id">) =>
+    findings.push(
+      toFinding(
+        { ...raw, route, viewport, trial_id: trialId, ...(screenshot ? { screenshot } : {}) },
+        `${trialId}#${findings.length + 1}`,
+      ),
+    );
+  const noted = new Set<string>();
+  for (const note of trial.candidate_findings ?? []) {
+    noted.add(note.dimension);
+    add({
+      criterion: note.dimension,
+      section: note.section,
+      region: note.region,
+      quoted_text: note.quoted_text,
+      observed: note.observed,
+      why: note.why,
+      severity: note.severity,
+      confidence: note.confidence,
+      direction: note.direction,
+    });
+  }
+  for (const defect of trial.candidate_critical_defects) {
+    if (noted.has(defect)) continue;
+    add({
+      criterion: `critical_defect:${defect}`,
+      observed: `judge flagged ${defect} on the candidate`,
+      why: trial.short_reason ?? "a critical defect fails the blind judge",
+      severity: "critical",
+      confidence: trial.confidence ?? undefined,
+    });
+  }
+  // A trial the candidate did not win: every dimension it lost is a finding,
+  // located only to route and viewport unless the judge named more.
+  if (trial.candidate_preference !== "CANDIDATE")
+    for (const [dimension, delta] of Object.entries(trial.candidate_delta)) {
+      if (delta >= 0 || noted.has(dimension)) continue;
+      add({
+        criterion: dimension,
+        observed: `candidate scored ${delta} against the baseline on ${dimension}`,
+        why: trial.short_reason ?? "the judge preferred the baseline on this dimension",
+        severity: delta <= -2 ? "major" : "minor",
+        confidence: trial.confidence ?? undefined,
+      });
+    }
+  return findings;
+}
+
+/** The section 10a critique for one blind judge run (ADR-0021). */
+export function blindJudgeCritique(
+  report: JudgeReport,
+  context: BlindJudgeCritiqueContext,
+): JudgeCritique {
+  const env = context.env ?? process.env;
+  const captures = report.captures ?? [];
+  const screenshotOf = new Map(captures.map((capture) => [capture.pair, capture.candidate.path]));
+  const perTrial: TrialVerdict[] = report.trials.map((trial) => {
+    const { route, viewport } = splitPair(trial.pair);
+    return {
+      trial_id: `${trial.pair}#${trial.trial}`,
+      route,
+      viewport,
+      trial: trial.trial,
+      verdict: PREFERENCE_VERDICT[trial.candidate_preference],
+      ...(trial.candidate_preference === "TIE" ? { detail: "tie" } : {}),
+      ...(trial.error ? { detail: trial.error } : {}),
+    };
+  });
+  for (const failed of report.failed_trials ?? []) {
+    const { route, viewport } = splitPair(failed.pair);
+    perTrial.push({
+      trial_id: `${failed.pair}#${failed.trial}`,
+      route,
+      viewport,
+      trial: failed.trial,
+      verdict: "inconclusive",
+      detail: `evaluator call failed: ${failed.error}`,
+    });
+  }
+  const findings = report.trials.flatMap((trial) =>
+    trialFindings(trial, `${trial.pair}#${trial.trial}`, screenshotOf.get(trial.pair)),
+  );
+  const passes: JudgeCritique["passes"] = [];
+  for (const trial of report.trials) {
+    const { route, viewport } = splitPair(trial.pair);
+    for (const note of trial.candidate_passes ?? [])
+      passes.push({
+        criterion: note.dimension,
+        route,
+        viewport,
+        observed: note.observed ?? "judge reported it acceptable",
+      });
+    if (trial.candidate_preference === "CANDIDATE")
+      passes.push({
+        criterion: "blind_preference",
+        route,
+        viewport,
+        observed: `trial ${trial.trial}: judge preferred the candidate${trial.short_reason ? ` (${trial.short_reason})` : ""}`,
+      });
+  }
+  const judged = new Set(captures.map((capture) => capture.pair));
+  const notAssessed: JudgeCritique["uncertainty"]["not_assessed"] = [];
+  for (const error of report.errors) {
+    const index = error.indexOf(": ");
+    const pair = index === -1 ? "" : error.slice(0, index);
+    if (pair.includes("::") && !pair.includes("#") && !judged.has(pair)) {
+      const { route, viewport } = splitPair(pair);
+      notAssessed.push({ route, viewport, what: "page pair", why: error.slice(index + 2) });
+    } else if (!pair.includes("::")) notAssessed.push({ what: "judge run", why: error });
+  }
+  const artifacts: ArtifactDigest[] = [
+    { kind: "site_build", ref: report.candidate, sha256: context.buildDigest ?? null },
+  ];
+  for (const capture of captures) {
+    const { route, viewport } = splitPair(capture.pair);
+    artifacts.push(
+      {
+        kind: "screenshot",
+        ref: capture.candidate.path,
+        sha256: capture.candidate.sha256,
+        route,
+        viewport,
+      },
+      {
+        kind: "baseline_screenshot",
+        ref: capture.baseline.source,
+        sha256: capture.baseline.sha256,
+        route,
+        viewport,
+      },
+    );
+  }
+  const summary = report.aggregate;
+  const overall = overallVerdict(report);
+  return {
+    schema: JUDGE_CRITIQUE_SCHEMA,
+    report_id: `${report.run_id}:blind_judge`,
+    produced_at: new Date().toISOString(),
+    producer: {
+      judge: "blind_judge",
+      model: env.DEEPSEEK_VISION_MODEL?.trim() || DEEPSEEK_DEFAULT_VISION_MODEL,
+      settings: {
+        orientation: "random, reversed, random (seeded per run)",
+        temperature: "adapter default; not pinned (src/services/llm.ts)",
+        provider_retry: "none (ADR-0020)",
+      },
+      prompt: {
+        ref: "tests/golden/safehaven/visual-judge.md + FINDINGS_ADDENDUM",
+        sha256: report.instruction_sha256,
+        version: report.prompt_version ?? FINDINGS_PROMPT_VERSION,
+      },
+      trials_per_pair: report.pairs ? Math.round(report.trials.length / report.pairs) : 0,
+      enforcement: context.enforcement,
+    },
+    subject: {
+      build_id: context.buildId,
+      client_id: context.clientId,
+      routes: [...new Set(captures.map((capture) => capture.page))],
+      viewports: [...new Set(captures.map((capture) => capture.viewport))],
+      artifacts,
+    },
+    verdict: {
+      overall,
+      per_trial: perTrial,
+      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive, and so does a run whose usable trials are all ties. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
+      reasons: report.reasons,
+    },
+    findings,
+    uncertainty: {
+      trial_disagreement: disagreements(perTrial),
+      not_assessed: notAssessed,
+      notes: [
+        ...captures
+          .filter((capture) => capture.baseline.mapped)
+          .map((capture) => `${capture.pair}: ${capture.baseline.mapped}`),
+        "the judge sees screenshots only; performance, SEO, accessibility and factual accuracy are not assessed",
+        "temperature is not pinned, so a repeat run may disagree",
+        ...report.trials
+          .filter((trial) => trial.confidence === null || trial.confidence === undefined)
+          .map((trial) => `${trial.pair}#${trial.trial}: the judge stated no confidence`),
+      ],
+    },
+    passes,
+    received: [
+      ...report.trials
+        .filter((trial) => trial.candidate_preference === "INVALID")
+        .map((trial) => ({
+          trial_id: `${trial.pair}#${trial.trial}`,
+          excerpt: trial.received_excerpt ?? null,
+          ...(trial.error ? { error: trial.error } : {}),
+        })),
+      ...(report.failed_trials ?? []).map((failed) => ({
+        trial_id: `${failed.pair}#${failed.trial}`,
+        excerpt: null,
+        error: failed.error,
+      })),
+    ],
+    disposition: {
+      written_to: context.writtenTo,
+      returned_to_caller: true,
+      shown_to_operator: false,
+      fed_to_repair: false,
+      effect: context.effect,
+      changed_as_result:
+        context.effect === "publication_refused"
+          ? "publication refused under blocking enforcement; the site was not changed"
+          : "nothing changed as a result; the findings await a consumer (a challenge, not learning)",
+    },
+  };
 }
