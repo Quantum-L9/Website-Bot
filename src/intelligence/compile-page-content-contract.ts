@@ -64,6 +64,14 @@ export interface CompilePageContentContractInput {
  * SEO-Bot as the route's `available_slots`, so SEO-Bot is told precisely what
  * this compiler will accept. The sections come from the website blueprint
  * compiler's component-to-slot assignment, so the set follows that map.
+ *
+ * Route-level slots (`metadata`, ROUTE_LEVEL_SLOTS in the blueprint compiler)
+ * are deliberately not in this set. No section carries them, and a requirement
+ * is placed only onto sections, so declaring `metadata` available would turn a
+ * metadata-only requirement into CONTENT_REQUIREMENT_UNPLACED after the paid
+ * blueprint call. A route's metadata reaches the contract through its own
+ * channel: the SEO route's metadata.title_requirements and
+ * description_requirements, compiled into metadata_requirements.
  */
 export function availableSlotsForRoute(route: WebsiteBlueprintRoute): ContentSlot[] {
   return canonicalSlotOrder(route.sections.flatMap((section) => section.content_slots));

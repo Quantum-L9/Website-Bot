@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=site_quality_check, status=active, version=1.0.0
+// L9_META: layer=stage, role=site_quality_check, status=active, version=1.2.0
 //
 // Rendered-site quality check. Runs after site-build and
 // rendered-site-validation in every mode that builds a site, on the dist the
@@ -18,6 +18,13 @@
 //            not run is never a pass.
 // There is no waiver: the factory does not ship a build its own quality
 // authority rejects.
+//
+// Limits: when the run compiled a page-content contract that carries
+// quality_rules, the checker is held to the floors, internal labels and
+// no-repeat values that contract states (the same rules SEO-Bot was told to
+// write to). The checker's built-in limits, read from the same shared rule
+// set, apply only when the contract carries none (a COPY build has no
+// contract).
 
 import { relative, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
@@ -27,7 +34,10 @@ import type { ReadinessObservation } from "../pipeline/evidence/ReadinessLadder.
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import {
   contactFactsFromSpec,
+  DEFAULT_OPTIONS,
   type Finding,
+  optionsFromQualityRules,
+  type SiteQualityOptions,
   type SiteQualityReport,
 } from "../validation/site-quality/checks.js";
 import { runSiteQuality } from "../validation/site-quality/run.js";
@@ -46,9 +56,30 @@ function describe(finding: Finding): string {
   return `${finding.check} ${finding.page}: ${finding.detail}${evidence}`;
 }
 
+/**
+ * Checker options for this build: the compiled contract's quality_rules when
+ * it carries them, else the checker's built-in limits; always the spec's
+ * verified contact facts.
+ */
+export function checkerOptions(
+  ctx: Pick<BuildContext, "domainSpec" | "pageContentContract">,
+): Partial<Omit<SiteQualityOptions, "businessName">> {
+  const contactFacts = contactFactsFromSpec(ctx.domainSpec);
+  const rules = ctx.pageContentContract?.payload.quality_rules;
+  if (!rules || rules.routes.length === 0) return { contactFacts };
+  const fromContract = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
+  return {
+    wordFloors: fromContract.wordFloors,
+    internalLabels: fromContract.internalLabels,
+    minDuplicateWords: fromContract.minDuplicateWords,
+    nearDuplicateThreshold: fromContract.nearDuplicateThreshold,
+    contactFacts,
+  };
+}
+
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.1.0";
+  version = "1.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -77,7 +108,7 @@ export class SiteQualityCheckStage implements Stage {
         dist: build.value.distDir,
         businessName: ctx.domainSpec.business_name,
         reportPath,
-        options: { contactFacts: contactFactsFromSpec(ctx.domainSpec) },
+        options: checkerOptions(ctx),
       });
     } catch (error) {
       this.record(ctx, {
