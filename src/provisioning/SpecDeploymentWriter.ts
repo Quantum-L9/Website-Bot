@@ -1,7 +1,8 @@
-// L9_META: layer=provisioning, role=domain_spec_deploy_writer, status=active, version=1.0.0
+// L9_META: layer=provisioning, role=domain_spec_deploy_writer, status=active, version=1.1.0
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { parseDocument } from "yaml";
+import { parse, parseDocument } from "yaml";
+import { specDigest } from "../pipeline/ResumeTarget.js";
 import type {
   GitHubProvisioningResult,
   ProvisioningRequest,
@@ -12,6 +13,12 @@ export interface SpecWriteResult {
   persisted: boolean;
   path: string;
   backupPath?: string;
+  /**
+   * Resume digest (ResumeTarget.specDigest) of the spec exactly as this write
+   * left it. The run records it so a resume accepts the pipeline's own deploy
+   * block and still refuses any other edit.
+   */
+  writtenSpecDigest?: string;
 }
 
 export class SpecDeploymentWriter {
@@ -49,7 +56,7 @@ export class SpecDeploymentWriter {
     if (!existsSync(backupPath)) writeFileSync(backupPath, original, "utf-8");
     writeFileSync(temporaryPath, next, "utf-8");
     renameSync(temporaryPath, path);
-    return { persisted: true, path, backupPath };
+    return { persisted: true, path, backupPath, writtenSpecDigest: specDigest(parse(next)) };
   }
 
   restore(result: SpecWriteResult): void {

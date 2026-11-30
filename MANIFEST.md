@@ -53,9 +53,6 @@ scripts/validate-site-factory.ts
 src/contracts/SeoBotRegistrationAck.ts
 src/contracts/WebsiteFactoryHandoffV3.ts
 src/core/logger.ts
-src/inngest/website-pipeline.ts
-src/lib/budget-guard.ts
-src/lib/compensation.ts
 src/pipeline/BuildContext.ts
 src/pipeline/BuildDB.ts
 src/pipeline/BuildError.ts
