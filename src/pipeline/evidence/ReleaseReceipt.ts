@@ -61,6 +61,15 @@ export interface ReleaseReceipt {
   qa: {
     seo_baseline: EvidenceGateStatus;
     visual_qa: EvidenceGateStatus;
+    /**
+     * Judge enforcement in force when the receipt was finalized (ADR-0021).
+     * Absent on receipts written before it existed: held to blocking.
+     */
+    judge_enforcement?: "advisory" | "blocking";
+    /** Target of the deployment this receipt finalizes. Absent: held to production. */
+    deployment_target?: "preview" | "production";
+    /** Evidence path of the visual QA judge report (l9.judge-report/v1) for this build. */
+    visual_qa_report?: string;
   };
   lead_capture?: LeadCaptureReceipt;
   /**
@@ -143,6 +152,16 @@ function validateReceiptQa(receipt: Partial<ReleaseReceipt>): void {
   ) {
     throw new Error("release receipt QA status is invalid");
   }
+  const { judge_enforcement, deployment_target, visual_qa_report } = receipt.qa;
+  if (judge_enforcement !== undefined && !["advisory", "blocking"].includes(judge_enforcement))
+    throw new Error("release receipt judge enforcement is invalid");
+  if (deployment_target !== undefined && !["preview", "production"].includes(deployment_target))
+    throw new Error("release receipt deployment target is invalid");
+  if (
+    visual_qa_report !== undefined &&
+    (typeof visual_qa_report !== "string" || !visual_qa_report.trim())
+  )
+    throw new Error("release receipt visual QA report reference is invalid");
 }
 
 function validateReceiptLeadCapture(receipt: Partial<ReleaseReceipt>): void {
@@ -201,8 +220,14 @@ function validateReceiptStatusConsistency(receipt: Partial<ReleaseReceipt>): voi
     ) {
       throw new Error("succeeded receipt correlation is incomplete");
     }
-    if (receipt.qa?.visual_qa !== "passed")
-      throw new Error("succeeded receipt requires passed visual QA");
+    // ADR-0021: an advisory, preview receipt records visual QA as it is; a
+    // receipt that does not say both is held to blocking and production.
+    const recordedOnly =
+      receipt.qa?.judge_enforcement === "advisory" && receipt.qa?.deployment_target === "preview";
+    if (!recordedOnly && receipt.qa?.visual_qa !== "passed")
+      throw new Error(
+        "succeeded receipt requires passed visual QA under blocking judge enforcement or for production",
+      );
   }
   if (receipt.status === "partial" && (receipt.missing_gates?.length ?? 0) === 0)
     throw new Error("partial receipt must name missing gates");

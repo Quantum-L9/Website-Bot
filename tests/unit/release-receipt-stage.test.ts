@@ -303,42 +303,71 @@ void test("a rejected non-HTTPS action yields a schema-valid receipt", async () 
   }
 });
 
+/** An end-to-end context whose deployment went to `target`, with a partial receipt. */
+async function finalizableContext(target: "preview" | "production") {
+  const ctx = fixtureContext();
+  ctx.mode = "end-to-end";
+  ctx.evidenceStore = new FileEvidenceStore({
+    rootDir: ctx.evidenceStore.rootDir,
+    clientId: ctx.clientId,
+    buildId: ctx.buildId,
+    mode: "end-to-end",
+    now: () => new Date("2026-07-20T00:00:03.000Z"),
+  });
+  ctx.evidenceIndex = await ctx.evidenceStore.initialize();
+  const { build, buildRecord } = await persistLocalProof(ctx);
+  const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
+  const publicationRecord = await ctx.evidenceStore.writePublication(publication);
+  await ctx.evidenceStore.writeDeployment({
+    ...fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256),
+    target,
+  });
+  await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:03.000Z")).run(ctx);
+  return ctx;
+}
+
 void test("ADR-0021: visual QA that did not pass refuses finalization under blocking enforcement or for production", async () => {
-  for (const env of [
-    { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking", VERCEL_TARGET: undefined },
-    { WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory", VERCEL_TARGET: "production" },
-  ]) {
-    const ctx = fixtureContext();
+  for (const [enforcement, target] of [
+    ["blocking", "preview"],
+    ["advisory", "production"],
+  ] as const) {
+    const ctx = await finalizableContext(target);
     try {
-      ctx.mode = "end-to-end";
-      ctx.evidenceStore = new FileEvidenceStore({
-        rootDir: ctx.evidenceStore.rootDir,
-        clientId: ctx.clientId,
-        buildId: ctx.buildId,
-        mode: "end-to-end",
-        now: () => new Date("2026-07-20T00:00:03.000Z"),
-      });
-      ctx.evidenceIndex = await ctx.evidenceStore.initialize();
-      const { build, buildRecord } = await persistLocalProof(ctx);
-      const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
-      const publicationRecord = await ctx.evidenceStore.writePublication(publication);
-      await ctx.evidenceStore.writeDeployment(
-        fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256),
-      );
-      await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:03.000Z")).run(ctx);
       ctx.qualityEvidence.visualQa = "failed";
-      await withEnv({ ...env, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined }, () =>
-        assert.rejects(
-          () => new ReleaseReceiptFinalizerStage().run(ctx),
-          (error: unknown) =>
-            error instanceof BuildError &&
-            error.code === "RELEASE_EVIDENCE_INCOMPLETE" &&
-            /visual QA is failed \(judge enforcement /.test(error.message),
-        ),
+      await withEnv(
+        { WEBSITE_BOT_JUDGE_ENFORCEMENT: enforcement, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+        () =>
+          assert.rejects(
+            () => new ReleaseReceiptFinalizerStage().run(ctx),
+            (error: unknown) =>
+              error instanceof BuildError &&
+              error.code === "RELEASE_EVIDENCE_INCOMPLETE" &&
+              /visual QA is failed \(judge enforcement /.test(error.message),
+          ),
       );
       assert.equal((await ctx.evidenceStore.readReleaseReceipt())?.value.status, "partial");
     } finally {
       cleanupContext(ctx);
     }
+  }
+});
+
+void test("ADR-0021: an advisory preview run finalizes and records visual QA as it is", async () => {
+  const ctx = await finalizableContext("preview");
+  try {
+    ctx.qualityEvidence.visualQa = "failed";
+    await withEnv(
+      { WEBSITE_BOT_JUDGE_ENFORCEMENT: "advisory", WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+      () => new ReleaseReceiptFinalizerStage().run(ctx),
+    );
+    const bundle = await ctx.evidenceStore.loadValidatedReleaseBundle({
+      requireStatus: "succeeded",
+      requireMode: "end-to-end",
+    });
+    assert.equal(bundle.releaseReceipt.qa.visual_qa, "failed");
+    assert.equal(bundle.releaseReceipt.qa.judge_enforcement, "advisory");
+    assert.equal(bundle.releaseReceipt.qa.deployment_target, "preview");
+  } finally {
+    cleanupContext(ctx);
   }
 });
