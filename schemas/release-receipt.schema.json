@@ -111,6 +111,19 @@
         },
         "visual_qa": {
           "enum": ["pending", "passed", "failed", "skipped"]
+        },
+        "judge_enforcement": {
+          "enum": ["advisory", "blocking"],
+          "description": "Judge enforcement in force when the receipt was finalized (ADR-0021). Absent: held to blocking."
+        },
+        "deployment_target": {
+          "enum": ["preview", "production"],
+          "description": "Target of the finalized deployment. Absent: held to production."
+        },
+        "visual_qa_report": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Evidence path of the visual QA judge report (l9.judge-report/v1) for this build."
         }
       }
     },

@@ -1,16 +1,21 @@
 // L9_META: layer=stage, role=release_receipt_finalizer, stage_index=15, status=active, version=1.2.0
+
+import { existsSync } from "node:fs";
+import { relative } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
-import type { BuildContext } from "../pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { buildReadinessLadder } from "../pipeline/evidence/ReadinessLadder.js";
 import type { ReleaseReceipt } from "../pipeline/evidence/ReleaseReceipt.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { judgeEnforcement } from "../validation/judge-enforcement.js";
+import { critiquePath } from "../validation/judge-report.js";
 
 const logger = createModuleLogger("stage:release-receipt-finalizer");
 
 export class ReleaseReceiptFinalizerStage implements Stage {
   name = "release-receipt-finalizer";
-  version = "1.3.0";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -29,10 +34,19 @@ export class ReleaseReceiptFinalizerStage implements Stage {
       requireMode: "end-to-end",
     });
     const receipt = bundle.releaseReceipt;
-    if (ctx.qualityEvidence.visualQa !== "passed") {
+    // ADR-0021: under advisory judge enforcement a non-production run records
+    // the visual QA verdict as it is; blocking enforcement or production still
+    // requires it to have passed.
+    const enforcement = judgeEnforcement().mode;
+    // The deployment's own evidence says where it went; without it, production.
+    const deployment = await ctx.evidenceStore.readDeployment();
+    const target = deployment?.value.target ?? "production";
+    const production = target === "production";
+    const visualQaReport = critiquePath(clientAssetRoot(ctx), "visual_qa");
+    if (ctx.qualityEvidence.visualQa !== "passed" && (enforcement === "blocking" || production)) {
       throw new BuildError(
         "RELEASE_EVIDENCE_INCOMPLETE",
-        `Release cannot finalize because visual QA is ${ctx.qualityEvidence.visualQa}`,
+        `Release cannot finalize because visual QA is ${ctx.qualityEvidence.visualQa} (judge enforcement ${enforcement}${production ? ", production" : ""})`,
       );
     }
     const lead = receipt.lead_capture;
@@ -55,7 +69,12 @@ export class ReleaseReceiptFinalizerStage implements Stage {
       missing_gates: [],
       qa: {
         seo_baseline: ctx.qualityEvidence.seoBaseline,
-        visual_qa: "passed",
+        visual_qa: ctx.qualityEvidence.visualQa,
+        judge_enforcement: enforcement,
+        deployment_target: target,
+        ...(existsSync(visualQaReport)
+          ? { visual_qa_report: relative(process.cwd(), visualQaReport) }
+          : {}),
       },
       // Re-recorded: stages after the receipt (visual QA) may have observed levels.
       readiness: buildReadinessLadder(ctx.readiness),

@@ -275,6 +275,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:f8b4a6e5bbeb8d31b4a199b6fcff665faf71e0d6db429d0b8c5cfbd0d18292b3"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0cda89e0e7f9b2bf32b6f7375f08fdfd187ec43c2be5e1503113e5b4d555c4a7",
+          "output_unchanged": "WB-4 6/6: the release receipt gained judge_enforcement, deployment_target and visual_qa_report; this stage's own output is unchanged"
         }
       ]
     },
@@ -339,6 +344,10 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:5362afe4270ae7542ed7329ab421ed8eb763b96f9d4b46f1be2307e2c3f11ad8"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:86172559c42c4171e561c82a2a98fb314b4324fc75f7864bb31fe272e60ad489"
         }
       ]
     },
@@ -378,6 +387,10 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:ace3ec399098843fc5dea4f85bf989482b92cc315fbe75acac160ddf73bfe099"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:cee0120b571ff17a8d266bbbd506083fc0a2c66a2cbdf64084fac31c6ee45735"
         }
       ]
     },

@@ -4,6 +4,7 @@
 // actually executed. Every field maps to runtime evidence gathered during
 // the build; a missing field is a FAIL, never a default.
 
+import { judgeEnforcement } from "../../validation/judge-enforcement.js";
 import type { BuildContext } from "../BuildContext.js";
 import { BuildError } from "../BuildError.js";
 import type { EvidenceGateStatus } from "./ReleaseReceipt.js";
@@ -47,7 +48,16 @@ export interface RedesignExecutionIntegrityReceipt {
     source_assets_rejected: number;
     unexplained_asset_loss: number;
   };
-  visual_qa: { status: EvidenceGateStatus };
+  visual_qa: {
+    status: EvidenceGateStatus;
+    /**
+     * Judge enforcement in force when visual QA ran (ADR-0021). Absent on
+     * receipts written before it existed: treated as blocking.
+     */
+    enforcement?: "advisory" | "blocking";
+    /** Whether this run deploys to production (VERCEL_TARGET=production). */
+    production?: boolean;
+  };
   /** Server-side ordering stamps proving the preflight preceded the first
    * SEO build-intelligence call (oracle ORACLE-005). */
   seo_bot_ordering?: {
@@ -165,7 +175,11 @@ export function emitRedesignExecutionIntegrityReceipt(
       source_assets_rejected: rejected,
       unexplained_asset_loss: Math.max(0, discovered - decisions.length),
     },
-    visual_qa: { status: ctx.qualityEvidence.visualQa },
+    visual_qa: {
+      status: ctx.qualityEvidence.visualQa,
+      enforcement: visualQaEnforcement(),
+      production: process.env.VERCEL_TARGET === "production",
+    },
     ...(ctx.seoBotOrdering?.preflight_produced_at ? { seo_bot_ordering: ctx.seoBotOrdering } : {}),
     emitted_at: new Date().toISOString(),
   };
@@ -252,9 +266,13 @@ function validateVisualState(
   // "passed" is the canonical EvidenceGateStatus success value emitted by
   // VisualQAStage and required by the release receipt; nothing ever produces
   // "verified", so demanding it here failed every end-to-end redesign run.
-  if (requireVisualQa && receipt.visual_qa.status !== "passed")
+  // Under advisory judge enforcement a non-production run records the verdict
+  // as it is (ADR-0021); a missing enforcement field is treated as blocking.
+  const recordedOnly =
+    receipt.visual_qa.enforcement === "advisory" && !receipt.visual_qa.production;
+  if (requireVisualQa && !recordedOnly && receipt.visual_qa.status !== "passed")
     receiptFail(
-      `visual_qa must be passed for end-to-end convergence, got ${receipt.visual_qa.status}`,
+      `visual_qa must be passed for end-to-end convergence under blocking judge enforcement or for production, got ${receipt.visual_qa.status}`,
     );
 }
 
@@ -268,4 +286,13 @@ export function validateRedesignExecutionIntegrityReceipt(
   validateZeroLlmCalls(receipt);
   validateArtifactRefs(receipt);
   validateVisualState(receipt, options.requireVisualQa);
+}
+
+/** The judge enforcement mode, or blocking when the setting is invalid (fail closed). */
+function visualQaEnforcement(): "advisory" | "blocking" {
+  try {
+    return judgeEnforcement().mode;
+  } catch {
+    return "blocking";
+  }
 }
