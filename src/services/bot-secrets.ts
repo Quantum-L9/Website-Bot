@@ -73,6 +73,17 @@ export function isBotSecretName(name: string): boolean {
   return CREDENTIAL_FRAGMENT.test(upper);
 }
 
+/**
+ * True when the name is a credential itself (an exact catalogued secret or a credential
+ * fragment such as _TOKEN or _API_KEY), as opposed to bot-plane configuration such as
+ * VERCEL_PROJECT_ID. Value redaction uses this narrower test so ordinary identifiers in
+ * evidence are not erased; push refusal keeps the broad isBotSecretName.
+ */
+export function isCredentialName(name: string): boolean {
+  const upper = name.trim().toUpperCase();
+  return BOT_SECRET_NAMES.has(upper) || CREDENTIAL_FRAGMENT.test(upper);
+}
+
 /** Names present in `env` that are bot secrets (for value-based checks). Never values. */
 export function presentBotSecretNames(env: NodeJS.ProcessEnv = process.env): string[] {
   return Object.keys(env)

@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import { childProcessEnv } from "../pipeline/child-env.js";
 import type { BuildProof } from "../pipeline/evidence/BuildProof.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
@@ -135,7 +136,9 @@ export class SiteBuildStage implements Stage {
     const checkCommand = ["npm", "run", "check"];
     const buildCommand = ["npm", "run", "build"];
     const startedAt = new Date().toISOString();
-    const environment = { ...process.env, CI: "true", ASTRO_TELEMETRY_DISABLED: "1" };
+    // An explicit allow-list, never process.env: the client site's build tooling
+    // receives none of the factory's hydrated secrets (WB-5b, RC7).
+    const environment = childProcessEnv({ CI: "true", ASTRO_TELEMETRY_DISABLED: "1" });
 
     const installResult = await this.runner.run(installCommand[0], installCommand.slice(1), {
       cwd: ctx.outputDir,

@@ -1,6 +1,7 @@
 // L9_META: layer=pipeline, role=evidence_canonicalizer, status=active, version=1.0.0
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { redactHeldSecrets } from "../../services/secret-redaction.js";
 
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);
@@ -33,7 +34,8 @@ const SECRET_VALUE =
 const SENSITIVE_KEY = /(?:token|secret|password|authorization|cookie|api[_-]?key|deploy[_-]?hook)/i;
 
 export function sanitizeEvidenceText(value: string): string {
-  return value.replace(SECRET_VALUE, "[REDACTED]").slice(0, 8_000);
+  // Held secret values first (WB-5a), so truncation can never leave half a key behind.
+  return redactHeldSecrets(value).replace(SECRET_VALUE, "[REDACTED]").slice(0, 8_000);
 }
 
 export function sanitizeEvidenceDetails(value: unknown): unknown {
