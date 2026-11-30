@@ -132,6 +132,11 @@
           "version": "2.1.0",
           "fingerprint": "sha256:32b45ac217c07a5badd406059e271a5815b886f2040d5617a0c84fd00124ed68",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:38c6b77eccc64e11645c9eade4fdf7e46fd6d8491f9f63cc3e4c13cb8cc1ae1a",
+          "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
         }
       ]
     },
@@ -252,6 +257,10 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:1f584fc0ee7cfa87b502c9f2d01f01c99b1153be78aa77e0356ccc45a51782e5"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:12f3f2737723615539066ef9c7ce726ec4fa786b9584198dc7f3f74443e7ef61"
         }
       ]
     },
@@ -491,6 +500,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:761e410e4411fc033e9bb616e428bcc41fcf5a1e5bcfa75787cf40ff590aa222"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:7774210beb438aad99293c16db819fa2c127a496f0ae41a95e0453cfba15e3a1",
+          "output_unchanged": "WB-2b B4: site-quality checks.ts reads its limits from bot-interop shared rules instead of private copies; values unchanged (replay report identical to origin/main's checker)"
         }
       ]
     },
@@ -539,6 +553,10 @@
         {
           "version": "4.2.0",
           "fingerprint": "sha256:fcde1149ee87e5f50915d3e2d03ed770c77c2a813d9e58b6cfc29a2ba99a0175"
+        },
+        {
+          "version": "4.3.0",
+          "fingerprint": "sha256:e199ca9b617a16f90340028d75e19ddc43bf8fc0c63c7517492825bde955c7ef"
         }
       ]
     },

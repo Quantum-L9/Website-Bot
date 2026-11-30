@@ -349,6 +349,31 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
       productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
       [],
     );
+    // A client with no existing site: the blind judge does not apply (Q3) and
+    // reports not_run. Accepted only because the spec names no baseline.
+    writeBlindJudgeCritique(ctx, "not_run");
+    assert.equal(ctx.domainSpec.assets?.sourceSite?.url, undefined);
+    assert.deepEqual(
+      productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
+      [],
+    );
+    // With a baseline site, a judge that did not run is not a pass.
+    const withBaseline = {
+      ...ctx,
+      domainSpec: {
+        ...ctx.domainSpec,
+        assets: {
+          ...ctx.domainSpec.assets,
+          sourceSite: { url: "https://current.example", enabled: false },
+        },
+      },
+    } as BuildContext;
+    assert.match(
+      productionJudgePreconditions(withBaseline, {
+        WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+      }).join(),
+      /blind judge has no passing verdict.*not_run/,
+    );
     // A passing report from another build is not this build's verdict.
     writeBlindJudgeCritique(ctx, "pass", "another-build");
     assert.match(
@@ -363,7 +388,7 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
 /** A valid shared judge report for this build (or another), at the path production reads. */
 function writeBlindJudgeCritique(
   ctx: BuildContext,
-  verdict: "pass" | "fail" | "inconclusive",
+  verdict: "pass" | "fail" | "inconclusive" | "not_run",
   buildId = ctx.buildId,
 ): void {
   const path = critiquePath(clientAssetRoot(ctx), "blind_judge");
@@ -384,7 +409,7 @@ function writeBlindJudgeCritique(
     },
     verdict: {
       overall: verdict,
-      per_trial: [{ trial: 1, verdict }],
+      per_trial: verdict === "not_run" ? [] : [{ trial: 1, verdict }],
       aggregation: { rule: "single_trial", description: "fixture" },
       trial_disagreement: false,
     },
@@ -405,7 +430,10 @@ function writeBlindJudgeCritique(
             },
           ]
         : [],
-    not_assessed: verdict === "inconclusive" ? [{ what: "fixture", reason: "fixture" }] : [],
+    not_assessed:
+      verdict === "inconclusive" || verdict === "not_run"
+        ? [{ what: "fixture", reason: "fixture" }]
+        : [],
     passes: verdict === "pass" ? [{ criterion: "blind_preference", detail: "fixture" }] : [],
     disposition: {
       written_to_evidence: true,
