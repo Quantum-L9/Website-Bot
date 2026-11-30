@@ -478,6 +478,11 @@
         {
           "version": "3.1.0",
           "fingerprint": "sha256:de968b2ed3f3b9b61accda919435916f01d6baa8f0365cbeca23f018a3cba3f3"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:6c92786e62e6d09cb5b25f2bbf582c432676e3220119b6f5c0270bc1dac5752b",
+          "output_unchanged": "WB-5b: the npm/astro child processes get an allow-listed environment instead of process.env; the commands, their inputs and the built output are unchanged"
         }
       ]
     },
