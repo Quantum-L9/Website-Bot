@@ -4,6 +4,11 @@ import { parse } from "yaml";
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
 import { ProvisioningCoordinator } from "../src/provisioning/ProvisioningCoordinator.js";
 import { buildProvisioningRequest } from "../src/provisioning/request.js";
+import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
+
+// Infisical hydration runs before any secret is read; with a bootstrap set it fails
+// closed (InfisicalHydrationError) when the vault cannot be reached (campaign 8 RC7).
+await hydrateSecretsIfConfigured();
 
 const args = process.argv.slice(2);
 const argValue = (name: string): string | undefined =>

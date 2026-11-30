@@ -15,7 +15,7 @@ These decisions remain authoritative until superseded by a numbered ADR.
 | [ADR-0003](ADR-0003-llm-capability-routing.md) | Capability-Based LLM Routing and Provider Isolation | accepted | 2026-08-14 |
 | [ADR-0004](ADR-0004-competitive-pattern-harvest-and-blueprint-gate.md) | Competitive Pattern Harvest and Blueprint Gate | accepted | 2026-08-14 |
 | [ADR-0005](ADR-0005-quality-delta-and-bounded-repair.md) | Quality Delta Gate and Bounded Repair | accepted | 2026-08-14 |
-| [ADR-0006](ADR-0006-inngest-durable-pipeline-wrapper.md) | Inngest Durable Wrapper Around PipelineRunner | accepted | 2026-07-15 |
+| [ADR-0006](ADR-0006-inngest-durable-pipeline-wrapper.md) | Inngest Durable Wrapper Around PipelineRunner | superseded by ADR-0022 | 2026-07-15 |
 | [ADR-0007](ADR-0007-per-client-factory-topology.md) | Per-Client Factory Topology | accepted | 2026-08-14 |
 | [ADR-0008](ADR-0008-platform-application-boundary.md) | Website factory systems are platform applications | accepted | 2026-07-22 |
 | [ADR-0009](ADR-0009-infisical-secrets-plane.md) | Infisical is the Website-Bot secrets plane | accepted | 2026-08-11 |
@@ -31,6 +31,7 @@ These decisions remain authoritative until superseded by a numbered ADR.
 | [ADR-0019](ADR-0019-retire-five-push-campaign-pack.md) | Retire the Five-Push Campaign Pack | accepted | 2026-09-02 |
 | [ADR-0019](ADR-0019-client-design-reference-acquisition-and-run-bound-intelligence-persistence.md) | Client Design Reference Acquisition, Run-Bound Intelligence Persistence, and Rendered-Site Validation | accepted | 2026-09-03 |
 | [ADR-0020](ADR-0020-direct-deepseek-llm-provider.md) | Direct DeepSeek LLM Provider (LLM-Router Retired From the Execution Path) | accepted | 2026-11-06 |
+| [ADR-0022](ADR-0022-retire-inngest-launcher.md) | Retire the Inngest Launcher | accepted | 2026-11-29 |
 
 > **Number collision — needs a human decision.** Two accepted ADRs both
 > self-title `ADR-0019`. The second was absent from this index entirely, so it
@@ -75,7 +76,7 @@ No artifact has joint mutable ownership.
 - **Blueprint before generation:** required. **Quality delta before release:** required. **Bounded repair default:** 1.
 - **Platform boundary:** Website-Bot and SEO-Bot are platform applications, not L9 runtime nodes (ADR-0008).
 - **Secrets plane:** Infisical for runtime hydration; AWS Secrets Manager is agent bootstrap only (ADR-0009).
-- **Durable wrapper:** one Inngest step around `PipelineRunner`; budget guard; compensation is manual rollback (ADR-0006).
+- **Build launch and durability:** builds start through `make website` / `run-pipeline`; durability is stage checkpoints and `--resume`; the Inngest wrapper is retired (ADR-0022, superseding ADR-0006).
 - **Factory topology:** one client repo is site SoT; deploy materialized source, not `dist/`; dir-per-route pages (ADR-0007).
 - **Images:** optional `DomainSpec.assets`; image evidence outside the mandatory release chain (ADR-0015).
 - **Evidence spine:** `EvidenceStore` is authoritative; emitter does not repair missing proof (ADR-0016).

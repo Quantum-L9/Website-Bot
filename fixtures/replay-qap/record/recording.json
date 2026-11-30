@@ -1,0 +1,31 @@
+{
+  "pipeline_exit": 0,
+  "seo_bot": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/build-intelligence/preflight",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/build-intelligence/seo-content-blueprint",
+      "status": 201
+    },
+    {
+      "method": "POST",
+      "path": "/api/build-intelligence/structured-content",
+      "status": 201
+    }
+  ],
+  "faults": {
+    "structured-content-502": 502,
+    "structured-content-422": 422
+  },
+  "unused_model_replies": [],
+  "refused_model_requests": []
+}

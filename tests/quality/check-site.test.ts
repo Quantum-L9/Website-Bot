@@ -121,3 +121,29 @@ test("a browser that cannot launch is BLOCKED", async () => {
   assert.equal(report.status, "BLOCKED");
   assert.match(report.errors.join(" "), /Executable/);
 });
+
+test("a rendered site with two form routes passes; the shared CTA line is a recorded warning (WB-2a)", {
+  timeout: 120_000,
+}, async () => {
+  const report = await runSiteQuality({
+    dist: join(FIXTURES, "two-form-site"),
+    businessName: "Harbor Light Plumbing",
+    reportPath: join(work, "two-form.json"),
+  });
+  assert.equal(report.status, "PASS", JSON.stringify(report.findings, null, 2));
+  assert.deepEqual(
+    report.pages.map((page) => [page.path, page.floor]),
+    [
+      ["/", 300],
+      ["/contact", 60],
+      ["/contact-us", 60],
+    ],
+  );
+  const shared = report.findings.find(
+    (finding) => finding.check === "cross-page-duplicate-paragraph",
+  );
+  assert.equal(shared?.severity, "warn");
+  assert.match(shared?.evidence ?? "", /coordinator will reply/);
+  // The 8-word related link is not primary navigation.
+  assert.ok(!report.findings.some((finding) => finding.check === "nav-label-run-on"));
+});

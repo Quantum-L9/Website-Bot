@@ -204,12 +204,23 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     copy.remove();
     return value;
   };
-  const paragraphs = blocks
+  const sectionOf = (el) => el.closest("[data-section]");
+  const contextOf = (el) => {
+    const section = sectionOf(el);
+    return {
+      ...(section ? { section: section.getAttribute("data-section") || "" } : {}),
+      ...(section && section.getAttribute("data-section-id") ? { sectionId: section.getAttribute("data-section-id") } : {}),
+      templateOwned: Boolean(el.closest("[data-wb-template-copy]")),
+    };
+  };
+  const paragraphEntries = blocks
     .map((el) => {
       const nested = blocks.filter((other) => other !== el && el.contains(other));
-      return nested.length ? ownText(el, nested) : text(el);
+      return { value: nested.length ? ownText(el, nested) : text(el), context: contextOf(el) };
     })
-    .filter(Boolean);
+    .filter((entry) => entry.value);
+  const paragraphs = paragraphEntries.map((entry) => entry.value);
+  const paragraphContext = paragraphEntries.map((entry) => entry.context);
 
   const labelSelector = "[class*='eyebrow'],[class*='kicker'],[class*='overline'],[class*='badge'],[class*='label'],[class*='tag']";
   const labels = [...document.querySelectorAll(labelSelector)]
@@ -232,6 +243,9 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     if (el.tagName === "INPUT") return (el.value || "").trim();
     return "";
   };
+  // The site's primary navigation: a nav labelled Primary or one inside the
+  // site header. Related-link lists and footer navigation are not primary.
+  const primaryNav = "header nav, .site-header nav, nav[aria-label='Primary' i], [role=navigation][aria-label='Primary' i]";
   const controls = [...document.querySelectorAll("a[href], button, input[type=submit], input[type=button], [role=button]")]
     .filter(rendered)
     .map((el) => ({
@@ -239,6 +253,7 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
       accessibleName: nameOf(el),
       ...(el.tagName === "A" ? { href: el.getAttribute("href") || "" } : {}),
       inNav: Boolean(el.closest("nav, [role=navigation]")),
+      inPrimaryNav: Boolean(el.closest(primaryNav)),
     }));
 
   const faqs = [];
@@ -273,8 +288,25 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
   const mainText = text(clone);
   clone.remove();
 
+  const sections = [...main.querySelectorAll("[data-section]")]
+    .filter((el) => rendered(el) && !el.parentElement?.closest("[data-section]"))
+    .map((el) => ({
+      component: el.getAttribute("data-section") || "",
+      ...(el.getAttribute("data-section-id") ? { sectionId: el.getAttribute("data-section-id") } : {}),
+      headings: [...el.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(visible).map(text).filter(Boolean),
+      labels: [...el.querySelectorAll(labelSelector)]
+        .filter((node) => visible(node) && !node.matches("label, input, a, button") && !node.closest("form"))
+        .map(text)
+        .filter((value) => value && value.split(" ").length <= 6),
+      hasForm: Boolean(el.querySelector("form")),
+    }));
+  const hasForm = Boolean(main.querySelector("form, [data-section='contact_form']"));
+
   return {
     title: document.title || "",
+    sections,
+    paragraphContext,
+    hasForm,
     headings,
     paragraphs,
     controls,

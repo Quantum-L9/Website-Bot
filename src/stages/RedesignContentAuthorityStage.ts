@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.3.0
+// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.4.0
 //
 // Campaign 7 R6–R8: the redesign content authority chain.
 //
@@ -19,12 +19,14 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   assertIntelligenceArtifactIntegrity,
+  type ContentSlot,
   canonicalJson,
   type MarketAuthority,
   type PageContentContractArtifact,
   type PageContentContractV1,
   readMarketAuthority,
   refForArtifact,
+  type SEOContentBlueprintRequestRoute,
   type StructuredContentPackageArtifact,
   sameArtifactRef,
   sameMarketAuthority,
@@ -33,6 +35,7 @@ import {
 } from "@quantum-l9/bot-interop";
 import { createModuleLogger } from "../core/logger.js";
 import {
+  availableSlotsByRoute,
   compilePageContentContract,
   PageContentContractCompileError,
 } from "../intelligence/compile-page-content-contract.js";
@@ -96,9 +99,45 @@ function compileErrorCode(error: PageContentContractCompileError): BuildErrorCod
   }
 }
 
+/**
+ * The route identities a SEO content blueprint request carries, in spec route
+ * order: id and path from the slug, purpose, the spec keywords that target the
+ * route, and `available_slots`, the slots the route's sections present in the
+ * website blueprint the contract compiler places requirements on, so SEO-Bot
+ * is told exactly what the compiler will accept. A route the blueprint does
+ * not describe carries no `available_slots` and stays unconstrained.
+ */
+export function seoContentBlueprintRequestRoutes(
+  domainSpec: BuildContext["domainSpec"],
+  availableSlots: Readonly<Record<string, readonly ContentSlot[]>>,
+): SEOContentBlueprintRequestRoute[] {
+  const routeTargets = domainSpec.seo_contract?.route_targets ?? [];
+  return domainSpec.routes.map((route) => {
+    const keywords: string[] = [];
+    const seen = new Set<string>();
+    for (const target of routeTargets) {
+      if (target.target_page !== route.slug) continue;
+      for (const keyword of target.keywords ?? []) {
+        const trimmed = keyword.trim();
+        if (trimmed.length === 0 || seen.has(trimmed)) continue;
+        seen.add(trimmed);
+        keywords.push(trimmed);
+      }
+    }
+    const routeSlots = availableSlots[route.slug];
+    return {
+      route_id: route.slug,
+      path: route.slug,
+      purpose: route.purpose ?? route.title,
+      ...(keywords.length > 0 ? { keywords } : {}),
+      ...(routeSlots ? { available_slots: [...routeSlots] } : {}),
+    };
+  });
+}
+
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.3.0";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -181,26 +220,8 @@ export class RedesignContentAuthorityStage implements Stage {
     const counters = ctx.redesignCounters;
     const port = this.portFactory(ctx);
 
-    const routeTargets = ctx.domainSpec.seo_contract?.route_targets ?? [];
-    const routes = ctx.domainSpec.routes.map((route) => {
-      const keywords: string[] = [];
-      const seen = new Set<string>();
-      for (const target of routeTargets) {
-        if (target.target_page !== route.slug) continue;
-        for (const keyword of target.keywords ?? []) {
-          const trimmed = keyword.trim();
-          if (trimmed.length === 0 || seen.has(trimmed)) continue;
-          seen.add(trimmed);
-          keywords.push(trimmed);
-        }
-      }
-      return {
-        route_id: route.slug,
-        path: route.slug,
-        purpose: route.purpose ?? route.title,
-        ...(keywords && keywords.length > 0 ? { keywords } : {}),
-      };
-    });
+    const availableSlots = availableSlotsByRoute(blueprint);
+    const routes = seoContentBlueprintRequestRoutes(ctx.domainSpec, availableSlots);
     const businessFacts = verifiedBusinessFactsFromSpec(ctx.domainSpec);
 
     let seoBlueprint: NonNullable<BuildContext["seoContentBlueprint"]>;
@@ -235,6 +256,7 @@ export class RedesignContentAuthorityStage implements Stage {
       seoBlueprint,
       businessFacts,
       counters,
+      availableSlots,
     );
     // The contract is recompiled (zero LLM, deterministic) even when one was
     // persisted. When the persisted one has the same payload and inputs it is
@@ -398,6 +420,7 @@ export class RedesignContentAuthorityStage implements Stage {
     seoBlueprint: Awaited<ReturnType<SeoBuildIntelligencePort["createSEOContentBlueprint"]>>,
     businessFacts: VerifiedBusinessFact[],
     counters: NonNullable<BuildContext["redesignCounters"]>,
+    availableSlots: Readonly<Record<string, readonly ContentSlot[]>>,
   ): PageContentContractArtifact {
     const realLlm = ctx.llm;
     ctx.llm = forbiddenLlm("PageContentContract compilation", () => {
@@ -413,6 +436,7 @@ export class RedesignContentAuthorityStage implements Stage {
           seoBlueprint,
           businessFacts,
           compilerVersion: COMPILER_VERSION,
+          availableSlots,
         });
       const payloadRun1 = compile();
       digestRun1 = pccPayloadDigest(payloadRun1);
@@ -454,6 +478,15 @@ export class RedesignContentAuthorityStage implements Stage {
       digestRun2,
       sameSemanticInputSameDigest: true,
     };
+    const unplaceable = contract.payload.compiler.unplaceable_requirements ?? [];
+    if (unplaceable.length > 0) {
+      // Recorded in the sealed contract (persisted as page-content-contract
+      // evidence); the route's other requirements compiled.
+      logger.warn(
+        { unplaceable },
+        "required SEO requirements aimed only at slots their route cannot present; recorded as unplaceable",
+      );
+    }
     return contract;
   }
 

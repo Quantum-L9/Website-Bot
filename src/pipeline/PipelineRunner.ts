@@ -5,6 +5,7 @@ import { basename, dirname, join, resolve } from "node:path";
 import type Database from "better-sqlite3";
 import { createModuleLogger } from "../core/logger.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
+import { memoryOutcome, withBuildMemoryOutcome } from "../services/memory.js";
 import { budgetedLLM } from "./BudgetedLLM.js";
 import { type BuildContext, clientAssetRoot, clientPersistentAssetRoot } from "./BuildContext.js";
 import { getBuildDb, llmUsage, syncEvidenceIndexToDb } from "./BuildDB.js";
@@ -198,6 +199,11 @@ export class PipelineRunner {
   }
 
   async run(ctx: BuildContext): Promise<void> {
+    // Each build records its own memory outcome, even when builds share a process.
+    return withBuildMemoryOutcome(() => this.runBuild(ctx));
+  }
+
+  private async runBuild(ctx: BuildContext): Promise<void> {
     const { db, sqlite } = getBuildDb();
     let finalStatus: "success" | "failed" | "partial" = "success";
     let errorCode: string | undefined;
@@ -216,6 +222,7 @@ export class PipelineRunner {
         ctx.llm = budgetedLLM(ctx.llm, ledger);
       }
       await this.recordBuildStart(ctx, sqlite);
+      await this.restoreOutputDir(ctx);
 
       for (const stage of this.stages) {
         if (this.skipSet.has(stage.name)) {
@@ -251,6 +258,7 @@ export class PipelineRunner {
             : finalStatus;
     } finally {
       ledger?.finishRun(economicsStatus);
+      this.recordMemoryOutcome(ctx);
       sqlite.close();
     }
 
@@ -260,6 +268,63 @@ export class PipelineRunner {
       { buildId: ctx.buildId, status: finalStatus, evidenceRoot: ctx.evidenceStore.rootDir },
       "Pipeline complete",
     );
+  }
+
+  /**
+   * A resumed build keeps building into the directory it built into, even when
+   * the resume names no --output-dir and the assembler is not reused (it then
+   * re-assembles in place instead of into the default directory).
+   */
+  private async restoreOutputDir(ctx: BuildContext): Promise<void> {
+    if (!ctx.resume || ctx.dryRun || ctx.outputDir.trim()) return;
+    try {
+      const recorded = (await ctx.evidenceStore.readAssembly())?.value.outputDir;
+      if (recorded) ctx.outputDir = recorded;
+    } catch (error) {
+      logger.warn(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Could not read the build's recorded output directory; the assembler decides it",
+      );
+    }
+  }
+
+  /**
+   * Provisioning persists a deploy block into the spec file after the resume
+   * digest was taken. Record the digest of the spec as the pipeline left it,
+   * so a resume of this build accepts that write; any other edit is still a
+   * changed input (SpendLedger.open, RESUME_INPUT_CHANGED).
+   */
+  private acceptPipelineSpecRewrite(ctx: BuildContext, stageName: string): void {
+    if (ctx.dryRun || !ctx.spendLedger) return;
+    const spec = ctx.provisioningReceipt?.spec as {
+      persisted?: boolean;
+      writtenSpecDigest?: string;
+    };
+    if (stageName !== "provision-client" || !spec?.persisted || !spec.writtenSpecDigest) return;
+    ctx.spendLedger.acceptSpecRewrite(stageName, spec.writtenSpecDigest);
+  }
+
+  /**
+   * Memory is optional for the build path: what it did (disabled,
+   * unconfigured, available, unavailable, and each operation) is evidence of
+   * the run, never a reason the run failed unless L9_MEMORY_MODE=required.
+   */
+  private recordMemoryOutcome(ctx: BuildContext): void {
+    if (ctx.dryRun) return;
+    try {
+      const path = join(ctx.evidenceStore.rootDir, "memory-outcome.json");
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(
+        path,
+        `${JSON.stringify({ ...memoryOutcome(), buildId: ctx.buildId }, null, 2)}\n`,
+        { encoding: "utf-8", mode: 0o600 },
+      );
+    } catch (error) {
+      logger.warn(
+        { error: error instanceof Error ? error.message : String(error) },
+        "Could not record the memory outcome",
+      );
+    }
   }
 
   private async recordBuildStart(ctx: BuildContext, sqlite: Database.Database): Promise<void> {
@@ -458,6 +523,7 @@ export class PipelineRunner {
       run.externalId,
     );
     this.writeStageContext(ctx, stage.name, checkpointDigest(outputEvidence));
+    this.acceptPipelineSpecRewrite(ctx, stage.name);
     const durationMs = Date.now() - run.startedMs;
     ctx.stageResults.set(stage.name, { ok: true });
     if (!ctx.dryRun) {

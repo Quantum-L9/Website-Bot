@@ -67,10 +67,15 @@ repo-check: ## Static checks: TypeScript (main and provisioning projects)
 #   resume (Campaign 8 WB-1): wb-1-resume-after-build, wb-1-blueprint-reuse
 #   SEO-Bot failure path (Campaign 8 WB-1): wb-1-seo-bot-typed-errors
 #   mandatory-stage stop (Campaign 8 WB-1): wb-1-mandatory-stage-stop
+#   memory optional (Campaign 8 WB-1): wb-1-memory-optional
+#   provisioned resume (Campaign 8 WB-1): wb-1-provisioned-resume
+#   evidence-index lock recovery (Campaign 8 WB-1): wb-1-evidence-lock
 # L9_MEMORY_MODE and --test-timeout match what run-site-factory-tests.mjs sets
 # for the local scope.
 repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/factory-execution-plan.test.ts tests/unit/stage-checkpoint.test.ts tests/unit/stage-version-manifest.test.ts tests/unit/wb-build-contract-resume.test.ts tests/unit/evidence-chain.test.ts tests/unit/evidence-lifecycle.test.ts tests/unit/evidence-store.test.ts tests/unit/failure-evidence.test.ts tests/unit/release-receipt.test.ts tests/unit/handoff-emitter-v3.test.ts tests/unit/wb-resume-budget.test.ts tests/unit/page-content-contract-compiler.test.ts tests/unit/page-content-contract-quality-rules.test.ts tests/unit/website-build-blueprint-compiler.test.ts tests/unit/site-quality-check-stage.test.ts tests/unit/generated-site-validation.test.ts tests/unit/seo-build-intelligence-port.test.ts tests/unit/redesign-integrity-receipt.test.ts tests/unit/wb-1-resume-after-build.test.ts tests/unit/wb-1-blueprint-reuse.test.ts tests/unit/wb-1-seo-bot-typed-errors.test.ts tests/unit/wb-1-mandatory-stage-stop.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/factory-execution-plan.test.ts tests/unit/stage-checkpoint.test.ts tests/unit/stage-version-manifest.test.ts tests/unit/wb-build-contract-resume.test.ts tests/unit/evidence-chain.test.ts tests/unit/evidence-lifecycle.test.ts tests/unit/evidence-store.test.ts tests/unit/failure-evidence.test.ts tests/unit/release-receipt.test.ts tests/unit/handoff-emitter-v3.test.ts tests/unit/wb-resume-budget.test.ts tests/unit/page-content-contract-compiler.test.ts tests/unit/page-content-contract-quality-rules.test.ts tests/unit/website-build-blueprint-compiler.test.ts tests/unit/site-quality-check-stage.test.ts tests/unit/generated-site-validation.test.ts tests/unit/seo-build-intelligence-port.test.ts tests/unit/redesign-integrity-receipt.test.ts tests/unit/wb-1-resume-after-build.test.ts tests/unit/wb-1-blueprint-reuse.test.ts tests/unit/wb-1-seo-bot-typed-errors.test.ts tests/unit/wb-1-mandatory-stage-stop.test.ts tests/unit/wb-1-memory-optional.test.ts tests/unit/wb-1-provisioned-resume.test.ts tests/unit/wb-1-evidence-lock.test.ts
+
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
@@ -249,7 +254,7 @@ pr-check:
 	# Lint scoped to the branch-owned surface. packages/validation-executor is
 	# excluded from the local gate because its working tree carries other
 	# sessions' uncommitted edits; CI lints its committed state on the branch.
-	npx biome check src scripts tests astro_template config contracts schemas examples validation packages/bot-interop
+	./node_modules/.bin/biome check src scripts tests astro_template config contracts schemas examples validation packages/bot-interop
 	@echo "--- pr-check PASS ---"
 
 pr: pr-check

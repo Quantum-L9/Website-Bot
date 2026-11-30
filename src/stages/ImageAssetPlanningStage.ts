@@ -16,7 +16,9 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
 import {
   buildImageAssetManifest,
+  type ImageAssetManifest,
   type ImageVariant,
+  manifestGeneratedAt,
   type ResolvedImageAsset,
   type ReuseDisposition,
   variantFileName,
@@ -327,9 +329,19 @@ export function withIdentifiedLogo(
   );
 }
 
+/** The image manifest this build already recorded, if it is readable. */
+async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest | undefined> {
+  if (ctx.dryRun) return undefined;
+  try {
+    return (await ctx.evidenceStore.readImageAssets())?.value;
+  } catch {
+    return undefined;
+  }
+}
+
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.3.0";
+  version = "2.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Persist the plan and the (provided + source-site) delivered manifest whenever
@@ -406,7 +418,7 @@ export class ImageAssetPlanningStage implements Stage {
     ctx.imageAssetManifest = buildImageAssetManifest(
       ctx.buildId,
       ctx.clientId,
-      ctx.startedAt.toISOString(),
+      manifestGeneratedAt(ctx.buildId, ctx.startedAt, await priorImageManifest(ctx)),
       resolved,
     );
 

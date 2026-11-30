@@ -54,3 +54,34 @@ jobs:
         run: npm run e2e:replay
         env:
           NODE_ENV: test
+
+  # Five-route QAP rehearsal (campaign 8, lane V-1a): the committed QAP spec,
+  # with SEO-Bot's recorded responses to it and no overlay, plus its resume and
+  # fault cases. Several cases are red until their campaign lanes land, so it
+  # runs only on the nightly schedule and on dispatch, never on a pull request
+  # or a push, and is not a required check.
+  replay-qap:
+    name: E2E replay — five-route QAP local-proof
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '22'
+          cache: npm
+          registry-url: https://npm.pkg.github.com
+          scope: '@quantum-l9'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --ignore-scripts && npm rebuild better-sqlite3
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Playwright Chromium
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Replay the five-route QAP pipeline and its resume and fault cases
+        run: npm run e2e:replay:qap
+        env:
+          NODE_ENV: test
