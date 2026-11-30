@@ -118,6 +118,11 @@
           "version": "2.1.0",
           "fingerprint": "sha256:d01a69ad22dbe1c2c3d933714fd360cb6257fe7c591f4851d3081795d26b3c87",
           "output_unchanged": "validateDomainSpec rejects more unbuildable specs (WB-3, incl. nav titles over 5 words); a spec it accepts loads to the same DomainSpec"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:60b0b0f293dc9111cf6eef49a195b0f40817f66e26303f85769b0ac39221aa2b",
+          "output_unchanged": "imports only wordCount from site-quality checks, now delegating to the shared bot-interop countRenderedWords, the identical rendered method; spec validation output unchanged (Campaign 8 WB-2a)"
         }
       ]
     },
@@ -446,6 +451,10 @@
         {
           "version": "1.0.1",
           "fingerprint": "sha256:02b1cd08d069c1efe1c8d17db067216f3c98021377e50f18af679f0c51e45f54"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:761e410e4411fc033e9bb616e428bcc41fcf5a1e5bcfa75787cf40ff590aa222"
         }
       ]
     },

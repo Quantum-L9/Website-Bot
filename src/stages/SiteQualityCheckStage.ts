@@ -25,7 +25,11 @@ import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { ReadinessObservation } from "../pipeline/evidence/ReadinessLadder.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import type { Finding, SiteQualityReport } from "../validation/site-quality/checks.js";
+import {
+  contactFactsFromSpec,
+  type Finding,
+  type SiteQualityReport,
+} from "../validation/site-quality/checks.js";
 import { runSiteQuality } from "../validation/site-quality/run.js";
 
 const logger = createModuleLogger("stage:site-quality-check");
@@ -44,7 +48,7 @@ function describe(finding: Finding): string {
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.0.1";
+  version = "1.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -73,6 +77,7 @@ export class SiteQualityCheckStage implements Stage {
         dist: build.value.distDir,
         businessName: ctx.domainSpec.business_name,
         reportPath,
+        options: { contactFacts: contactFactsFromSpec(ctx.domainSpec) },
       });
     } catch (error) {
       this.record(ctx, {

@@ -23,6 +23,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
+import { contactFactsFromSpec } from "../../src/validation/site-quality/checks.js";
 import { type CheckInvocation, runSiteQuality } from "../../src/validation/site-quality/run.js";
 
 export { type CheckInvocation, runSiteQuality } from "../../src/validation/site-quality/run.js";
@@ -46,6 +47,13 @@ export function businessNameFromSpec(specPath: string): string | undefined {
   return typeof name === "string" && name.trim() ? name.trim() : undefined;
 }
 
+/** Verified contact facts named by the spec, exempt from duplicate comparison. */
+export function contactFactsFromSpecFile(specPath: string): string[] {
+  const parsed = parse(readFileSync(specPath, "utf-8")) as Record<string, unknown> | null;
+  const root = (parsed?.domain_spec as Record<string, unknown> | undefined) ?? parsed ?? {};
+  return contactFactsFromSpec(root as Parameters<typeof contactFactsFromSpec>[0]);
+}
+
 export function parseArgs(argv: string[]): CheckInvocation {
   const dist = flag(argv, "dist");
   const url = flag(argv, "url");
@@ -66,6 +74,7 @@ export function parseArgs(argv: string[]): CheckInvocation {
     ...(pages?.length ? { pages } : {}),
     businessName,
     reportPath: resolve(flag(argv, "report") ?? "build/site-quality/report.json"),
+    ...(spec ? { options: { contactFacts: contactFactsFromSpecFile(spec) } } : {}),
   };
 }
 
