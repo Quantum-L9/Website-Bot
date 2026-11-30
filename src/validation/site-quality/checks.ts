@@ -26,10 +26,22 @@
 
 import {
   countRenderedWords,
+  FAQ_SECTION_RENDERER,
+  FUNCTIONAL_SECTION_RENDERERS,
   matchesPlaceholderMarker,
+  NO_REPEAT_RULE,
   normalizeRenderedText,
+  type PageContentQualityRules,
   PLACEHOLDER_MARKERS,
   type PlaceholderMarker,
+  RENDERED_CONTROL_LIMITS,
+  RENDERED_CROSS_CLIENT_LITERALS,
+  RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS,
+  RENDERED_INTERNAL_LABELS,
+  RENDERED_MAIN_TEXT_WORD_FLOORS,
+  RENDERED_RUN_ON_MINOR_WORDS,
+  RENDERED_UTILITY_ROUTE_PREFIXES,
+  type RouteClass,
   renderedWords,
 } from "@quantum-l9/bot-interop";
 
@@ -218,73 +230,62 @@ export interface WordFloors {
   utilityPrefixes: string[];
 }
 
+/**
+ * Every limit below is read from the shared rule set (bot-interop
+ * content-rules, lane X-1), never restated here: the rendered checker and the
+ * content producer are told the same numbers. A page-content contract's
+ * quality_rules carry the same values per route (`optionsFromQualityRules`).
+ */
 export const DEFAULT_WORD_FLOORS: WordFloors = {
-  home: 300,
-  utility: 60,
-  content: 200,
-  utilityPrefixes: [
-    "/contact",
-    "/thank-you",
-    "/thanks",
-    "/confirmation",
-    "/privacy",
-    "/terms",
-    "/legal",
-    "/accessibility",
-    "/404",
-    "/sitemap",
-  ],
+  ...RENDERED_MAIN_TEXT_WORD_FLOORS,
+  utilityPrefixes: [...RENDERED_UTILITY_ROUTE_PREFIXES],
 };
 
 /** Literals observed leaking between client sites. Matched case-insensitively. */
-export const DEFAULT_CROSS_CLIENT_LITERALS = [
-  "safe haven",
-  "safehaven",
-  "safe haven roofing",
-  "free roof inspection within 24 hours",
-];
+export const DEFAULT_CROSS_CLIENT_LITERALS = [...RENDERED_CROSS_CLIENT_LITERALS];
 
 /**
  * Section/component labels the factory uses internally. Visible in the rendered
  * page they mean a template printed its own bookkeeping instead of copy.
  */
-export const DEFAULT_INTERNAL_LABELS = [
-  "trust signals",
-  "trust signal",
-  "service detail",
-  "service details section",
-  "services overview",
-  "services grid",
-  "trust bar",
-  "cta banner",
-  "prose section",
-  "service area",
-  "audience paths",
-  "compliance note",
-  "editorial section",
-  "diagram section",
-  "structured blocks",
-  "section registry",
-  "lead form",
-  "contact form",
-  "hero section",
-  "faq section",
-  "proof points",
-  "social proof",
-  "value proposition",
-  "primary cta",
-  "secondary cta",
-];
+export const DEFAULT_INTERNAL_LABELS = [...RENDERED_INTERNAL_LABELS];
 
 export const DEFAULT_OPTIONS: Omit<SiteQualityOptions, "businessName"> = {
   crossClientLiterals: DEFAULT_CROSS_CLIENT_LITERALS,
   internalLabels: DEFAULT_INTERNAL_LABELS,
   wordFloors: DEFAULT_WORD_FLOORS,
   maxImageBytes: 1_500_000,
-  minDuplicateWords: 8,
-  nearDuplicateThreshold: 0.6,
+  minDuplicateWords: NO_REPEAT_RULE.min_words,
+  nearDuplicateThreshold: NO_REPEAT_RULE.near_duplicate_similarity,
   wordFloorWarnRatio: 0.8,
 };
+
+/**
+ * Checker options from a page-content contract's quality_rules: the floor per
+ * route class, the internal-label list and the no-repeat values the contract
+ * carries, over `base`. Which class a page is in stays the checker's own
+ * decision (`floorFor` also classifies a form-only page as utility by its
+ * content), so a contract changes where a value comes from, never which value
+ * a page is held to. Undefined or empty rules leave `base` as it is.
+ */
+export function optionsFromQualityRules<T extends Omit<SiteQualityOptions, "businessName">>(
+  base: T,
+  rules: PageContentQualityRules | undefined,
+): T {
+  const [first] = rules?.routes ?? [];
+  if (!rules || !first) return base;
+  const floors: Partial<Record<RouteClass, number>> = {};
+  for (const route of rules.routes) floors[route.route_class] ??= route.main_text_word_floor;
+  const labels = new Set<string>();
+  for (const route of rules.routes) for (const label of route.internal_labels) labels.add(label);
+  return {
+    ...base,
+    wordFloors: { ...base.wordFloors, ...floors },
+    internalLabels: [...labels],
+    minDuplicateWords: first.no_repeat.min_words,
+    nearDuplicateThreshold: first.no_repeat.near_duplicate_similarity,
+  };
+}
 
 /**
  * Template artifacts: the shared placeholder-marker list (bot-interop
@@ -332,7 +333,7 @@ export function wordCount(value: string): number {
   return countRenderedWords(value);
 }
 
-function shingles(value: string, size = 3): Set<string> {
+function shingles(value: string, size: number = NO_REPEAT_RULE.shingle_words): Set<string> {
   const tokens = words(value);
   const set = new Set<string>();
   if (tokens.length < size) {
@@ -374,16 +375,19 @@ function excerpt(value: string, limit = 120): string {
  * Title-case run-on: a label sequence glued together with no sentence
  * punctuation ("Home Services About Us Contact Get A Free Quote").
  */
-export function isTitleCaseRunOn(value: string, minWords = 6): boolean {
+export function isTitleCaseRunOn(
+  value: string,
+  minWords: number = RENDERED_CONTROL_LIMITS.prose_run_on_min_words,
+): boolean {
   const text = value.replace(/\s+/g, " ").trim();
   if (/[.!?,:;]/.test(text)) return false;
   const tokens = text.split(" ").filter((token) => /\p{L}/u.test(token));
   if (tokens.length < minWords) return false;
-  const minor = new Set(["a", "an", "and", "of", "the", "to", "in", "for", "on", "or", "&", "us"]);
+  const minor = new Set(RENDERED_RUN_ON_MINOR_WORDS);
   const capitalized = tokens.filter(
     (token) => /^\p{Lu}/u.test(token) || minor.has(token.toLowerCase()),
   ).length;
-  return capitalized / tokens.length >= 0.85;
+  return capitalized / tokens.length >= RENDERED_CONTROL_LIMITS.run_on_capitalized_ratio;
 }
 
 /** Visible copy (headings, paragraphs, labels, controls). */
@@ -595,11 +599,15 @@ function checkControl(control: ControlModel, add: Add): void {
   }
   const count = wordCount(control.text);
   const primaryNav = control.inPrimaryNav ?? control.inNav;
-  if (primaryNav && count > 5)
+  if (primaryNav && count > RENDERED_CONTROL_LIMITS.nav_label_max_words)
     add("nav-label-run-on", "fail", `navigation label has ${count} words`, control.text);
-  else if (!control.inNav && control.href === undefined && count > 8)
+  else if (
+    !control.inNav &&
+    control.href === undefined &&
+    count > RENDERED_CONTROL_LIMITS.button_label_max_words
+  )
     add("button-label-run-on", "fail", `button label has ${count} words`, control.text);
-  else if (isTitleCaseRunOn(control.text, 7))
+  else if (isTitleCaseRunOn(control.text, RENDERED_CONTROL_LIMITS.control_run_on_min_words))
     add("run-on-text", "fail", "control text is a run-on of title-case labels", control.text);
 }
 
@@ -690,7 +698,7 @@ function sectionShortCopy(page: PageModel, section: SectionModel): string[] {
   return page.paragraphs.filter((text, index) => {
     const context = page.paragraphContext?.[index];
     return (
-      wordCount(text) <= 4 &&
+      wordCount(text) <= RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS &&
       context?.section === section.component &&
       (section.sectionId === undefined || context.sectionId === section.sectionId)
     );
@@ -735,7 +743,9 @@ function checkUnsectionedLabels(
   add: Add,
 ): void {
   const internal = new Set(options.internalLabels.map(normalizeText));
-  const shortCopy = page.paragraphs.filter((paragraph) => wordCount(paragraph) <= 4);
+  const shortCopy = page.paragraphs.filter(
+    (paragraph) => wordCount(paragraph) <= RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS,
+  );
   const labelled = [...page.headings.map((heading) => heading.text), ...page.labels, ...shortCopy];
   const reported = new Set<string>();
   for (const text of labelled) {
@@ -832,7 +842,10 @@ export function checkPage(page: PageModel, options: SiteQualityOptions): Finding
  * SEO-Bot): functional sections and the FAQ renderer. Decided by where the
  * text renders, never by matching the text.
  */
-const SHARED_LINE_SECTIONS = new Set(["cta", "final_cta", "contact_form", "service_area", "faq"]);
+const SHARED_LINE_SECTIONS = new Set<string>([
+  ...FUNCTIONAL_SECTION_RENDERERS,
+  FAQ_SECTION_RENDERER,
+]);
 
 /**
  * Cross-page checks: the same body copy pasted onto several routes fails.
