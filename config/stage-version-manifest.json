@@ -194,6 +194,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:468b8f20a6c1b842699e7291d568966bc24e63f95b2df503fec4f17e3c7e7aee"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:5df6239434bc9d4c87c91a689fbda9f0e1fa1891b1c95a2be1b286e45a92dbb1",
+          "output_unchanged": "WB-5b: run() split into slotRequest/degradeOrThrow helpers for complexity; behaviour identical to 2.3.0"
         }
       ]
     },

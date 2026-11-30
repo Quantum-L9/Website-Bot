@@ -120,6 +120,81 @@ function recordableReason(message: string): string {
     .slice(0, 500);
 }
 
+type PlannedAsset = NonNullable<BuildContext["imageAssetPlan"]>["assets"][number];
+type PromptCompilerName = NonNullable<Parameters<typeof compileImagePrompt>[1]>["compiler"];
+
+/** The slot, brief, compiled prompt and cache fingerprint for one planned generated asset. */
+function slotRequest(
+  ctx: BuildContext,
+  planned: PlannedAsset,
+  brief: ImageGenerationBrief,
+  assets: AssetSpec,
+  compiler: PromptCompilerName,
+  model: string,
+): { slot: ImageSlotSpec; brief: ImageGenerationBrief; prompt: string; fingerprint: string } {
+  // The plan is the slot authority: blueprint-driven slots exist only in
+  // the plan (the planner merges spec slots into it), so a redesign
+  // client with no spec-authored slots must still generate. Looking
+  // slots up in assets.imageSlots alone skipped every planned asset for
+  // quantumaipartners_com — 20 "generated", zero images shipped.
+  const specSlot = (assets.imageSlots ?? []).find((candidate) => candidate.id === planned.slotId);
+  const slot: ImageSlotSpec = {
+    id: planned.slotId,
+    placement: planned.placement,
+    required: planned.required,
+    ...(specSlot?.altText ? { altText: specSlot.altText } : {}),
+  };
+  const compiled = compileImagePrompt(brief, { compiler, designTokens: ctx.designTokens });
+  const fingerprint = createHash("sha256")
+    .update(
+      canonicalJson({
+        slotId: brief.slotId,
+        brief,
+        prompt: compiled.prompt,
+        compiler: compiled.compiler,
+        compilerVersion: compiled.compilerVersion,
+        model,
+        aspectRatio: brief.aspectRatio,
+        imageSize: brief.imageSize,
+      }),
+    )
+    .digest("hex");
+  return { slot, brief, prompt: compiled.prompt, fingerprint };
+}
+
+/**
+ * The degradation entry for an optional slot the provider could not fill. A
+ * required slot is never degraded: it fails the build as it always has.
+ */
+function degradeOrThrow(
+  slot: ImageSlotSpec,
+  error: ImageProviderUnavailable,
+  unconfiguredReason: string,
+  providerDown: boolean,
+): ImageGenerationDegradation["slots"][number] {
+  if (slot.required && error.code === "IMAGE_PROVIDER_UNCONFIGURED")
+    throw new BuildError(
+      "MISSING_INPUT",
+      `Image generation is required by the plan but no image provider is configured (${unconfiguredReason}); required slot ${slot.id} has no cached image`,
+    );
+  if (slot.required)
+    throw new BuildError(
+      "CONTENT_GENERATION_FAILED",
+      `Image generation failed for slot ${slot.id}: ${recordableReason(error.message)}`,
+    );
+  const code = providerDown ? "IMAGE_PROVIDER_UNAVAILABLE" : error.code;
+  logger.warn(
+    { slotId: slot.id, placement: slot.placement, code },
+    "Optional image slot left to the template fallback",
+  );
+  return {
+    slotId: slot.id,
+    placement: slot.placement,
+    code,
+    reason: recordableReason(error.message),
+  };
+}
+
 type ResolveAssetParams = {
   /** Absent when the provider is not configured: only cached images can be served. */
   generator: ImageGenerator | undefined;
@@ -217,77 +292,25 @@ export class ImageGenerationStage implements Stage {
 
     for (const planned of generatedSlots) {
       if (planned.resolution.source !== "generated") continue;
-      // The plan is the slot authority: blueprint-driven slots exist only in
-      // the plan (the planner merges spec slots into it), so a redesign
-      // client with no spec-authored slots must still generate. Looking
-      // slots up in assets.imageSlots alone skipped every planned asset for
-      // quantumaipartners_com — 20 "generated", zero images shipped.
-      const specSlot = (assets.imageSlots ?? []).find(
-        (candidate) => candidate.id === planned.slotId,
-      );
-      const slot: ImageSlotSpec = {
-        id: planned.slotId,
-        placement: planned.placement,
-        required: planned.required,
-        ...(specSlot?.altText ? { altText: specSlot.altText } : {}),
-      };
       const brief = planned.resolution.compiledBrief;
-      const compiled = compileImagePrompt(brief, { compiler, designTokens: ctx.designTokens });
-      const fingerprint = createHash("sha256")
-        .update(
-          canonicalJson({
-            slotId: brief.slotId,
-            brief,
-            prompt: compiled.prompt,
-            compiler: compiled.compiler,
-            compilerVersion: compiled.compilerVersion,
-            model,
-            aspectRatio: brief.aspectRatio,
-            imageSize: brief.imageSize,
-          }),
-        )
-        .digest("hex");
-
-      let resolved: ResolvedImageAsset;
+      const request = slotRequest(ctx, planned, brief, assets, compiler, model);
+      const { slot } = request;
       try {
-        resolved = await this.resolveAsset(ctx, {
+        const resolved = await this.resolveAsset(ctx, {
+          ...request,
           generator: providerDown && !slot.required ? undefined : generator,
           unconfiguredReason: providerDown?.message ?? unconfiguredReason,
           budget,
           cacheRoot,
-          slot,
-          brief,
-          prompt: compiled.prompt,
-          fingerprint,
           optimizations,
         });
+        ctx.resolvedImages.set(slot.placement, resolved);
       } catch (error) {
         if (!(error instanceof ImageProviderUnavailable)) throw error;
-        if (slot.required && error.code === "IMAGE_PROVIDER_UNCONFIGURED")
-          throw new BuildError(
-            "MISSING_INPUT",
-            `Image generation is required by the plan but no image provider is configured (${unconfiguredReason}); required slot ${slot.id} has no cached image`,
-          );
-        if (slot.required)
-          throw new BuildError(
-            "CONTENT_GENERATION_FAILED",
-            `Image generation failed for slot ${slot.id}: ${recordableReason(error.message)}`,
-          );
-        if (generator && error.code === "IMAGE_PROVIDER_UNAVAILABLE") providerDown ??= error;
-        const code = providerDown ? "IMAGE_PROVIDER_UNAVAILABLE" : error.code;
-        degraded.push({
-          slotId: slot.id,
-          placement: slot.placement,
-          code,
-          reason: recordableReason(error.message),
-        });
-        logger.warn(
-          { slotId: slot.id, placement: slot.placement, code },
-          "Optional image slot left to the template fallback",
-        );
-        continue;
+        if (generator && !slot.required && error.code === "IMAGE_PROVIDER_UNAVAILABLE")
+          providerDown ??= error;
+        degraded.push(degradeOrThrow(slot, error, unconfiguredReason, Boolean(providerDown)));
       }
-      ctx.resolvedImages.set(slot.placement, resolved);
     }
     writeOptimizationEvidence(clientAssetRoot(ctx), optimizations);
     this.recordDegradation(ctx, degraded);
