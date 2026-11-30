@@ -159,6 +159,10 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:75539d6c6096c189ff79950512d0c24f323672e98e47a89b402c8043faac6553"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:5c9f4831695bf4c241fee196739801b05e6f03c9caaa445786e34adab8f14373"
         }
       ]
     },
@@ -177,6 +181,10 @@
           "version": "2.1.0",
           "fingerprint": "sha256:9c37d96089ee8d089c144c6ef7c8ed9046d903d4ef8239b7611b6b29f8b59cc7",
           "output_unchanged": "WB-5a: GeminiImageGenerator reads its shipped model, endpoint and cost from image-providers.json; values equal the previous hard-coded defaults, so output semantics are unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:1ff6af685b54c5d36107cceecd55d7873effb220864163d50974646eb0a54ede"
         }
       ]
     },
@@ -359,7 +367,12 @@
         },
         {
           "version": "1.1.1",
-          "fingerprint": "sha256:753a781a4ce9735156534e10454c8a3c585ef179dda5e87f8fc42c2894e6b889",
+          "fingerprint": "sha256:12312eabdcfafec6b359243d30a34a88f446c87bdb21be53a8037493e0bf81b6",
+          "output_unchanged": "WB-1: ImageAssetManifest gained manifestGeneratedAt; this stage's output is unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:c3866d0ca3764762f1218284168304b2624ea1c0e08100629ecb26ccea1dcd29",
           "output_unchanged": "SectionRegistry gained the rendersRouteFaqs export only; resolveSectionRenderer and this stage's output are unchanged (Campaign 8 WB-2a)"
         }
       ]
@@ -432,8 +445,13 @@
           "fingerprint": "sha256:41ae8c7ead035727704a3a198022c571eb0eb8ce7e46fdb3c3344d7824bdbaef"
         },
         {
+          "version": "3.10.0",
+          "fingerprint": "sha256:ab0f7b9a58134bf591e719f2f0db46ab4028f289fade66bda6c0467f2e716bd7",
+          "output_unchanged": "WB-1: ImageAssetManifest gained manifestGeneratedAt; this stage's output is unchanged"
+        },
+        {
           "version": "3.11.0",
-          "fingerprint": "sha256:ce4079ba9a9a6b608141914a94d48099b91d87c5b26d943a655d3237766593d9"
+          "fingerprint": "sha256:79a8d091def8da376a60b3d0a6e62eaf94b51b25bcd8dd24d178a324904d8205"
         }
       ]
     },
