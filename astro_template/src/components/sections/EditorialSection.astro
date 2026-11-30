@@ -16,12 +16,16 @@ const paragraphs = content
 const heading =
   paragraphs.length > 1 && paragraphs[0].length <= 90 ? paragraphs.shift() : undefined;
 const lead = paragraphs.shift();
+// The component name is never printed as an eyebrow: an eyebrow is shown only
+// when the copy supplies one beside a heading (Campaign 8 WB-2a). A section
+// whose copy has no heading still falls back to the name as its title, which
+// the rendered-site checker reports as a leaked internal label.
 const label = name.replaceAll("_", " ");
 ---
 {structured ? (
 <section class="editorial" data-section={name} data-layout="editorial" data-section-id={structured.sectionId}>
   <header class="editorial__header">
-    <p class="editorial__eyebrow">{(structured.heading && structured.eyebrow) || label}</p>
+    {structured.heading && structured.eyebrow && <p class="editorial__eyebrow">{structured.eyebrow}</p>}
     <h2 class="editorial__title">{structured.heading ?? structured.eyebrow ?? label}</h2>
   </header>
   <div class="editorial__body">
@@ -33,7 +37,6 @@ const label = name.replaceAll("_", " ");
 ) : (
 <section class="editorial" data-section={name} data-layout="editorial">
   <header class="editorial__header">
-    <p class="editorial__eyebrow">{label}</p>
     <h2 class="editorial__title">{heading ?? label}</h2>
   </header>
   <div class="editorial__body">

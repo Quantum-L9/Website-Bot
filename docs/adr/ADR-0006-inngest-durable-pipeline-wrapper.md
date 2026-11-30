@@ -1,8 +1,10 @@
-<!-- L9_META: layer=architecture, role=autonomy_adr, status=accepted, version=1.0.0 -->
+<!-- L9_META: layer=architecture, role=autonomy_adr, status=superseded, version=1.1.0 -->
 # ADR-0006: Inngest Durable Wrapper Around PipelineRunner
 
 ## Status
-Accepted.
+Superseded by [ADR-0022](ADR-0022-retire-inngest-launcher.md) (2026-11-29): the Inngest
+launcher never ran a build and is retired. This record is kept as history; the paths it
+names no longer exist.
 
 ## Date
 2026-07-15

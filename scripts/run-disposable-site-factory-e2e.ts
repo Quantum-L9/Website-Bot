@@ -15,6 +15,11 @@ import { SiteAssemblerStage } from "../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../src/stages/SiteBuildStage.js";
 import { VercelDeployStage } from "../src/stages/VercelDeployStage.js";
 import { VisualQAStage } from "../src/stages/VisualQAStage.js";
+import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
+
+// Infisical hydration runs before any secret is read; with a bootstrap set it fails
+// closed (InfisicalHydrationError) when the vault cannot be reached (campaign 8 RC7).
+await hydrateSecretsIfConfigured();
 
 const argument = (name: string): string | undefined =>
   process.argv.find((value) => value.startsWith(`--${name}=`))?.slice(name.length + 3);

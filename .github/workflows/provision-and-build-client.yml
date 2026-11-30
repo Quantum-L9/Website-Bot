@@ -66,6 +66,14 @@ jobs:
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           CLIENT_PUBLIC_SITE_URL: ${{ vars.CLIENT_PUBLIC_SITE_URL }}
 
+      # The end-to-end build renders and validates the site in headless Chromium,
+      # and its build database is better-sqlite3, whose native module
+      # `npm ci --ignore-scripts` leaves unbuilt.
+      - name: Prepare the build runtime (better-sqlite3, Playwright Chromium)
+        if: inputs.action == 'provision-and-build'
+        run: |
+          npm rebuild better-sqlite3
+          npx --no-install playwright install --with-deps chromium
       - name: Provision, build, publish, deploy, and register
         if: inputs.action == 'provision-and-build'
         run: npm run pipeline:end-to-end -- --spec="${SPEC_PATH}" --provision --auto-register-seo-bot

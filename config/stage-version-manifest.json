@@ -47,6 +47,16 @@
           "version": "1.2.0",
           "fingerprint": "sha256:509ef64fcd2d585ef9b1017b24a4b8ff020ee8043fddfe71f63f82035c6da2e2",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:e1c05daead3d10fcdfb1d713a5ffac52d9011fa064200f8d0176e3eecc725491",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:39e2a733c129506a159dcc4712d7be320eaf26869ac0ecaadbbf5c946e4db350",
+          "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
     },
@@ -84,6 +94,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:eea79956be8217febe701041931e5e2e00c2069fb9ce3a1d5e148803d1e50593",
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:6251e035c8f7635023984e95ae0a9c296d39955518ddc130c0d8b88ede767efd",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -112,6 +127,11 @@
         {
           "version": "5.0.0",
           "fingerprint": "sha256:993ebc5853a08e3bf6b710c223033211b4c4905357b79a06cef4eade1e2ccc77"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:ceec7c4e1519a7992781cd2ec21191b609aae45077ff20fbaf827391e76863f9",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
         }
       ]
     },
@@ -203,12 +223,17 @@
           "output_unchanged": "WB-5a: llm.ts now reads models from llm-profiles.json; shipped defaults equal the previous hard-coded models and parameters, so output semantics are unchanged"
         },
         {
+          "version": "2.0.0",
+          "fingerprint": "sha256:0c6d605eded7f84094d67582c78a49f99b9e22800b3e7751a98889c0008e4c49",
+          "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
           "version": "2.1.0",
-          "fingerprint": "sha256:f6e2528c3fcaf6c6de7e26bbd7ec9b733332c935bbb03231d6039599b675bd78"
+          "fingerprint": "sha256:1f584fc0ee7cfa87b502c9f2d01f01c99b1153be78aa77e0356ccc45a51782e5"
         },
         {
           "version": "2.2.0",
-          "fingerprint": "sha256:fc54252664283ac49f249d2fdc989f59579d9d1d95e0cb0d0b6f4f07a8de5e19"
+          "fingerprint": "sha256:12f3f2737723615539066ef9c7ce726ec4fa786b9584198dc7f3f74443e7ef61"
         }
       ]
     },
@@ -218,6 +243,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:34413c4a45afb16d2d704543040dde976a5faeba77405ddfc174f1a855019a00"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:db29bce03e86b3ebccae5c2298af5251d781dbd4aa1df7b02110c04f59b5b0ab",
+          "output_unchanged": "WB-1: the spec writer also reports the digest of the spec it wrote; the persisted deploy block is unchanged"
         }
       ]
     },
@@ -240,6 +270,10 @@
           "version": "1.3.0",
           "fingerprint": "sha256:162b50a88861bfeba286cbbbdce05f6e59bbf72c90928ef37d3693ef8ac55fc4",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:08789416c98a3118cf7b5aff56e658387d03e3cc45147940f263f01b80804f17"
         }
       ]
     },
@@ -302,6 +336,11 @@
           "version": "1.1.1",
           "fingerprint": "sha256:4d90ad9af1019562c720c615f89e026c2b3ebefe8079473377feb72e29305b91",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:7ab5513a32bfaeea04b3812331076b35cbcb2bcd80d38e5b3b3a1b46c880c7d0",
+          "output_unchanged": "astro_template edits change rendered copy (ServiceArea fallback heading, Editorial eyebrow, LeadForm template-copy marker), not this stage's rules (Campaign 8 WB-2a)"
         }
       ]
     },
@@ -344,6 +383,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:b883718829b77d2ba11ac49f1df463efebf723ee3abcb7fb0762352f82aef9bb",
           "output_unchanged": "WB-1: SEO-Bot failures become typed BuildErrors and requests carry run_ref; successful outputs unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:29f7994c2cda0088f22c0be674fc666df9934ac5d27498b5107d64557a54a65e",
+          "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
         }
       ]
     },
@@ -362,6 +406,10 @@
           "version": "3.9.0",
           "fingerprint": "sha256:b5c9fec7c6d77a1af05cb04ef8a7aa2736413fdec2a5e83c53b593246152a1b2",
           "output_unchanged": "imports only slotsForSpecComponent from WebsiteBuildBlueprintCompiler, which is unchanged; the wb-d12 fix is confined to ensureCanonicalSlotCoverage, whose output is versioned by competitive-intelligence 1.2.0"
+        },
+        {
+          "version": "3.10.0",
+          "fingerprint": "sha256:41ae8c7ead035727704a3a198022c571eb0eb8ce7e46fdb3c3344d7824bdbaef"
         }
       ]
     },
@@ -452,7 +500,7 @@
         },
         {
           "version": "4.1.0",
-          "fingerprint": "sha256:5ee064fa6e97411837bf0100fd44beb755fde6593afa33499e3cc0746f381901"
+          "fingerprint": "sha256:3bb46413fe5b685669c3a290a3d04a68cf3c20cb4d6fa1bba39ec543688086b8"
         }
       ]
     }

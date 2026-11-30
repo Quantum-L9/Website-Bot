@@ -626,3 +626,34 @@ void test("projection without the accepted blueprint fails typed instead of fall
       /WebsiteBuildBlueprint/.test(error.message),
   );
 });
+
+// ---- WB-2b A3: the blueprint request names each route's available slots ----
+
+void test("the SEO content blueprint request carries each route's available slots from the website blueprint", async () => {
+  const landscape = makeLandscape();
+  const blueprint = makeWebsiteBlueprint(landscape);
+  const ctx = makeCtx({ websiteBlueprint: blueprint, competitiveLandscape: landscape });
+  const requests: SEOContentBlueprintRequest[] = [];
+  class CapturingPort extends FakePort {
+    override async createSEOContentBlueprint(request: SEOContentBlueprintRequest) {
+      requests.push(request);
+      return super.createSEOContentBlueprint(request);
+    }
+  }
+  await new RedesignContentAuthorityStage(() => new CapturingPort(makeSeoBlueprint(landscape))).run(
+    ctx,
+  );
+  assert.equal(requests.length, 1);
+  const [request] = requests;
+  assert.ok(request);
+  for (const route of request.routes) {
+    const blueprintRoute = blueprint.payload.routes.find(
+      (candidate) => candidate.route_id === route.route_id,
+    );
+    assert.ok(blueprintRoute, `${route.route_id} is in the website blueprint`);
+    const sectionSlots = new Set(
+      blueprintRoute.sections.flatMap((section) => section.content_slots),
+    );
+    assert.deepEqual(new Set(route.available_slots), sectionSlots);
+  }
+});
