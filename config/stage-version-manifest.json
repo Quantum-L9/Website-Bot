@@ -253,6 +253,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:db29bce03e86b3ebccae5c2298af5251d781dbd4aa1df7b02110c04f59b5b0ab",
           "output_unchanged": "WB-1: the spec writer also reports the digest of the spec it wrote; the persisted deploy block is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:d6c9eb4b6bc03f3c5f024a71a2ea170605f594f4d309d6cb86a4b1daedaebb2b",
+          "output_unchanged": "WB-5a: provisioning now refuses bot secrets and non-allow-listed client-site keys before any mutation; allowed inputs produce the same receipt and Vercel environment as before"
         }
       ]
     },
