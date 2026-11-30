@@ -14,6 +14,7 @@ import {
   type WebsiteBuildBlueprintV2,
 } from "@quantum-l9/bot-interop";
 import {
+  availableSlotsByRoute,
   compilePageContentContract,
   PageContentContractCompileError,
 } from "../../src/intelligence/compile-page-content-contract.js";
@@ -479,7 +480,44 @@ test("different required inputs produce a different business_facts_digest", () =
   assert.notEqual(a.inputs.business_facts_digest, b.inputs.business_facts_digest);
 });
 
-test("a required requirement with no compatible slot fails closed (CONTENT_REQUIREMENT_UNPLACED)", () => {
+test("a required requirement aimed only at slots the route cannot present is recorded as unplaceable, not thrown (WB-2b A3)", () => {
+  const website = sealWebsite(websitePayload(landscapeRef));
+  const seo = sealSeo(
+    seoPayload(landscapeRef, [
+      seoRequirement({ requirement_id: "req-faq", target_slots: ["faq"], required: true }),
+      seoRequirement({ requirement_id: "req-services" }),
+    ]),
+  );
+  const contract = compilePageContentContract({
+    websiteBlueprint: website,
+    seoBlueprint: seo,
+    businessFacts: facts,
+    compilerVersion: "1.0.0",
+  });
+  assert.deepEqual(contract.compiler.unplaceable_requirements, [
+    {
+      route_id: "home",
+      requirement_id: "req-faq",
+      target_slots: ["faq"],
+      available_slots: ["primary_offer", "service_overview", "differentiation", "conversion"],
+    },
+  ]);
+  assert.ok(
+    contract.compiler.warnings.some((warning) =>
+      /req-faq is unplaceable on route home: it targets faq/.test(warning),
+    ),
+  );
+  // The rest of the route still compiles: the placeable requirement lands.
+  const services = contract.routes[0]?.sections.find(
+    (section) => section.section_id === "services",
+  );
+  assert.deepEqual(services?.content_requirements.requirement_ids, ["req-services"]);
+  for (const section of contract.routes[0]?.sections ?? []) {
+    assert.ok(!section.content_requirements.requirement_ids.includes("req-faq"));
+  }
+});
+
+test("a required requirement aimed at a slot the route declares available but no section carries still fails closed (CONTENT_REQUIREMENT_UNPLACED)", () => {
   const website = sealWebsite(websitePayload(landscapeRef));
   const seo = sealSeo(
     seoPayload(landscapeRef, [seoRequirement({ target_slots: ["faq"], required: true })]),
@@ -491,10 +529,33 @@ test("a required requirement with no compatible slot fails closed (CONTENT_REQUI
         seoBlueprint: seo,
         businessFacts: facts,
         compilerVersion: "1.0.0",
+        // The request told SEO-Bot this route presents faq; no section does.
+        availableSlots: { home: ["primary_offer", "faq"] },
       }),
     (err: unknown) =>
-      err instanceof PageContentContractCompileError && err.code === "CONTENT_REQUIREMENT_UNPLACED",
+      err instanceof PageContentContractCompileError &&
+      err.code === "CONTENT_REQUIREMENT_UNPLACED" &&
+      err.details?.available_slots !== undefined,
   );
+});
+
+test("a contract with every requirement placed carries no unplaceable_requirements field", () => {
+  const website = sealWebsite(websitePayload(landscapeRef));
+  const seo = sealSeo(seoPayload(landscapeRef, [seoRequirement()]));
+  const contract = compilePageContentContract({
+    websiteBlueprint: website,
+    seoBlueprint: seo,
+    businessFacts: facts,
+    compilerVersion: "1.0.0",
+  });
+  assert.equal("unplaceable_requirements" in contract.compiler, false);
+});
+
+test("available slots for a route are its sections' slots in canonical order", () => {
+  const website = sealWebsite(websitePayload(landscapeRef));
+  assert.deepEqual(availableSlotsByRoute(website), {
+    home: ["primary_offer", "service_overview", "differentiation", "conversion"],
+  });
 });
 
 test("an optional requirement with no compatible slot is recorded as a warning, not a failure", () => {

@@ -35,11 +35,16 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 
+      # Every non-plan mode renders and validates the built site in headless
+      # Chromium (site-build, rendered-site-validation, site-quality-check); the
+      # browser is provisioned here so the build does not fail after paid calls.
+      - name: Install Playwright Chromium
+        run: npx --no-install playwright install --with-deps chromium
       - name: Run full pipeline
         id: pipeline
         run: |
           node scripts/verify-deploy-secrets.mjs
-          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec=examples/supplemental-insurance-pros/domain_spec.normalized.yaml
+          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec=examples/supplemental-insurance-pros/domain_spec.normalized.yaml --auto-register-seo-bot
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
         env:
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
@@ -58,11 +63,15 @@ jobs:
           GITHUB_REF: ${{ github.ref_name }}
           DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
           DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
+          # SEO-Bot registration runs in this run's handoff-emitter stage
+          # (emit-handoff.yml, which tried to do it afterwards, is retired).
+          SEO_BOT_URL: ${{ secrets.SEO_BOT_URL }}
+          SEO_BOT_API_KEY: ${{ secrets.SEO_BOT_API_KEY }}
           NODE_ENV: production
 
       - name: Upload handoff contract artifact
         if: success()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: handoff-contract
           path: contracts/website_factory_integration.yaml

@@ -1,4 +1,4 @@
-// L9_META: layer=pipeline, role=build_spend_ledger, status=active, version=1.0.0
+// L9_META: layer=pipeline, role=build_spend_ledger, status=active, version=1.1.0
 //
 // One persisted spend ledger per build, enforced across resumes. Every paid
 // call or paid stage is admitted against the remaining cap BEFORE it starts;
@@ -178,7 +178,10 @@ export class SpendLedger {
         "RESUME_INPUT_CHANGED",
         `Cannot resume ${options.buildId}: build intent changed ${existing.build_intent} -> ${options.buildIntent}`,
       );
-    if (existing.spec_digest !== options.specDigest) {
+    if (
+      existing.spec_digest !== options.specDigest &&
+      !SpendLedger.isPipelineRewrite(existing, options)
+    ) {
       const bound = existing.stages
         .filter((stage) => stage.status === "completed")
         .map((stage) => stage.stage);
@@ -197,6 +200,50 @@ export class SpendLedger {
 
   get capUsd(): number {
     return this.record.cap_usd;
+  }
+
+  /**
+   * True when the spec's current digest is one this build's own pipeline
+   * produced by rewriting the spec (provisioning persists a deploy block), as
+   * recorded in spec-rewrites.json. Any other change is a changed input.
+   */
+  private static isPipelineRewrite(
+    existing: BuildEconomics,
+    options: SpendLedgerIdentity & { rootDir?: string },
+  ): boolean {
+    if (!options.rootDir) return false;
+    const record = readSpecRewrites(options.rootDir);
+    return Boolean(
+      record &&
+        record.build_id === existing.build_id &&
+        record.original_spec_digest === existing.spec_digest &&
+        record.rewrites.some((rewrite) => rewrite.spec_digest === options.specDigest),
+    );
+  }
+
+  /**
+   * Record that a stage of this build rewrote the spec file, leaving it at
+   * `specDigest`. The build stays bound to its original spec digest; a resume
+   * may present either.
+   */
+  acceptSpecRewrite(stage: string, specDigest: string): void {
+    if (!this.rootDir) return;
+    if (!/^[a-f0-9]{64}$/.test(specDigest))
+      throw new BuildError("VALIDATION_FAILED", `spec rewrite digest for ${stage} is invalid`);
+    const existing = readSpecRewrites(this.rootDir);
+    const record: SpecRewrites = existing ?? {
+      schema: SPEC_REWRITES_SCHEMA,
+      build_id: this.record.build_id,
+      original_spec_digest: this.record.spec_digest,
+      rewrites: [],
+    };
+    if (!record.rewrites.some((rewrite) => rewrite.spec_digest === specDigest))
+      record.rewrites.push({ stage, spec_digest: specDigest, at: this.now().toISOString() });
+    const path = join(this.rootDir, SPEC_REWRITES_FILE);
+    mkdirSync(dirname(path), { recursive: true });
+    const temporary = `${path}.${process.pid}.tmp`;
+    writeFileSync(temporary, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
+    renameSync(temporary, path);
   }
 
   get specDigest(): string {
@@ -412,4 +459,37 @@ export class SpendLedger {
       rmSync(temporary, { force: true });
     }
   }
+}
+
+export const SPEC_REWRITES_FILE = "spec-rewrites.json";
+const SPEC_REWRITES_SCHEMA = "website-bot.spec-rewrites/v1";
+
+/** Spec rewrites a build's own stages made (see SpendLedger.acceptSpecRewrite). */
+export interface SpecRewrites {
+  schema: typeof SPEC_REWRITES_SCHEMA;
+  build_id: string;
+  original_spec_digest: string;
+  rewrites: Array<{ stage: string; spec_digest: string; at: string }>;
+}
+
+function readSpecRewrites(rootDir: string): SpecRewrites | undefined {
+  const path = join(rootDir, SPEC_REWRITES_FILE);
+  if (!existsSync(path)) return undefined;
+  let value: Partial<SpecRewrites>;
+  try {
+    value = JSON.parse(readFileSync(path, "utf-8")) as Partial<SpecRewrites>;
+  } catch (error) {
+    throw new BuildError(
+      "RESUME_STATE_MISSING",
+      `${path} is unreadable: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  if (
+    value.schema !== SPEC_REWRITES_SCHEMA ||
+    typeof value.build_id !== "string" ||
+    typeof value.original_spec_digest !== "string" ||
+    !Array.isArray(value.rewrites)
+  )
+    throw new BuildError("RESUME_STATE_MISSING", `${path} is not a ${SPEC_REWRITES_SCHEMA} record`);
+  return value as SpecRewrites;
 }

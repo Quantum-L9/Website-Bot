@@ -16,7 +16,6 @@
 //   - Informational by default (exit 0). Pass --strict to exit 1 when a REQUIRED
 //     secret is missing or authenticates as invalid.
 
-import net from "node:net";
 import { stripTrailingSlashes } from "../src/lib/text-trim.mjs";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 
@@ -57,25 +56,6 @@ async function http(url, { method = "GET", headers = {}, body } = {}) {
   }
 }
 
-function tcpProbe(host, port) {
-  return new Promise((resolve) => {
-    const sock = new net.Socket();
-    const done = (r) => {
-      try {
-        sock.destroy();
-      } catch {
-        /* noop */
-      }
-      resolve(r);
-    };
-    sock.setTimeout(TIMEOUT_MS);
-    sock.once("connect", () => done({ ok: true }));
-    sock.once("timeout", () => done({ ok: false, err: "timeout" }));
-    sock.once("error", (e) => done({ ok: false, err: String(e.code || e.message) }));
-    sock.connect(port, host);
-  });
-}
-
 const results = [];
 const required = new Set([
   "DEEPSEEK_API_KEY",
@@ -109,12 +89,6 @@ function reachabilityVerdict(r) {
   if (r.status === 200) return "reachable+ok";
   if (r.status) return `reachable(http ${r.status})`;
   return `unreachable:${r.err}`;
-}
-
-function inngestVerdict(r) {
-  if (r.status === 200) return "valid(event accepted)";
-  if (r.status) return `http(${r.status})`;
-  return `err:${r.err}`;
 }
 
 async function githubToken(name) {
@@ -192,46 +166,6 @@ async function seoBot() {
   record(`${u}+${k}`, "seo", verdict, present(k) ? "api-key sent" : "no api-key");
 }
 
-// --- Postgres: TCP reachability only (NO query) ---
-async function postgres() {
-  const name = "POSTGRES_URL";
-  if (!present(name)) return record(name, "db", "missing");
-  try {
-    const u = new URL(val(name));
-    const port = u.port ? Number(u.port) : 5432;
-    const r = await tcpProbe(u.hostname, port);
-    record(
-      name,
-      "db",
-      r.ok ? "tcp-reachable" : `tcp-fail:${r.err}`,
-      `host=${u.hostname}:${port} (no query run)`,
-    );
-  } catch {
-    record(name, "db", "malformed-url");
-  }
-}
-
-// --- Inngest event key: a single labeled test event validates ingestion ---
-async function inngest() {
-  const name = "INNGEST_EVENT_KEY";
-  if (present(name)) {
-    const r = await http(`https://inn.gs/e/${encodeURIComponent(val(name))}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: "l9/secret.doctor.probe",
-        data: { source: "ci-secret-doctor" },
-      }),
-    });
-    record(name, "inngest", inngestVerdict(r), "emitted 1 labeled test event");
-  } else record(name, "inngest", "missing");
-  record(
-    "INNGEST_SIGNING_KEY",
-    "inngest",
-    present("INNGEST_SIGNING_KEY") ? "present(not live-tested)" : "missing",
-  );
-}
-
 function probeDeployHook() {
   // presence-only records (sync)
   const hook = "SEO_BOT_SITE_VERCEL_DEPLOY_HOOK";
@@ -272,8 +206,6 @@ async function main() {
     vercel(),
     dataforseo(),
     seoBot(),
-    postgres(),
-    inngest(),
   ]);
   probeDeployHook();
   probePresence();
