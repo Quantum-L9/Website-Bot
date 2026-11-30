@@ -245,24 +245,6 @@ export interface SlotAssignment {
   report: SlotAssignmentReport;
 }
 
-/**
- * The content slots a route can present, in canonical order: every slot some
- * section renders plus the route-level slots. This is the value Website-Bot
- * sends SEO-Bot as `available_slots` on the SEOContentBlueprint request route
- * (bot-interop SEOContentBlueprintRequestRoute), so no requirement targets a
- * slot the route has no section for.
- */
-export function availableSlotsForRoute(
-  route: Pick<WebsiteBlueprintRoute, "sections"> &
-    Partial<Pick<SlotAssignmentReport, "route_slots">>,
-): ContentSlot[] {
-  const present = new Set<ContentSlot>([
-    ...route.sections.flatMap((section) => section.content_slots),
-    ...(route.route_slots ?? ROUTE_LEVEL_SLOTS),
-  ]);
-  return CONTENT_SLOTS.filter((slot) => present.has(slot));
-}
-
 /** True when the section's renderer shows the route's FAQs (the faq component). */
 function presentsFaqs(section: WebsiteBlueprintSection): boolean {
   try {
