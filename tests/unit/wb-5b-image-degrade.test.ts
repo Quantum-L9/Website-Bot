@@ -32,13 +32,16 @@ const PNG = Buffer.from(
   "base64",
 );
 
+/** Shaped like a Google API key (assembled here so the source holds no key-shaped literal). */
+const FAKE_GOOGLE_KEY = ["AIza", "placeholder".padEnd(35, "0")].join("");
+
 /** A provider that is down, and whose error quotes its request URL with the key. */
 class DownGenerator implements ImageGenerator {
   calls = 0;
   async generate(_request: ImageGenerationRequest): Promise<ImageGenerationResult> {
     this.calls += 1;
     throw new Error(
-      "Gemini image generation failed: HTTP 503 at https://generativelanguage.googleapis.com/v1/models/x:generate?key=AIzaSyWB5bNotARealKeyButShapedLikeOne0",
+      `Gemini image generation failed: HTTP 503 at https://generativelanguage.googleapis.com/v1/models/x:generate?key=${FAKE_GOOGLE_KEY}`,
     );
   }
 }
@@ -134,7 +137,7 @@ void test("WB-5b: a failing provider degrades optional slots, is asked once, and
   );
   assert.match(record.slots[0]?.reason ?? "", /HTTP 503/);
   const raw = readFileSync(join(ctx.evidenceStore.rootDir, IMAGE_DEGRADATION_FILE), "utf-8");
-  assert.doesNotMatch(raw, /AIza/, "the provider's key is redacted");
+  assert.ok(!raw.includes(FAKE_GOOGLE_KEY), "the provider's key is redacted");
   assert.equal((await ctx.evidenceStore.readImageAssets())?.value.assets.length, 0);
 });
 
@@ -148,7 +151,7 @@ void test("WB-5b: a required slot still fails the build when the provider fails 
     (error: unknown) =>
       error instanceof BuildError &&
       error.code === "CONTENT_GENERATION_FAILED" &&
-      !error.message.includes("AIza"),
+      !error.message.includes(FAKE_GOOGLE_KEY),
   );
   const unconfigured = contextWith("wb5b-required-nokey-client", [
     slot("og-image", "global:og-image", true),

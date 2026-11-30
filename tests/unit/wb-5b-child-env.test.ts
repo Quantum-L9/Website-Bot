@@ -15,21 +15,28 @@ import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { distPathForRoute } from "../../src/validation/validate-generated-site.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
-/** Secret-shaped variables a factory process holds once secrets are hydrated. */
-const SECRETS = {
-  DEEPSEEK_API_KEY: "sk-wb5b-deepseek",
-  GEMINI_API_KEY: "wb5b-gemini",
-  SEO_BOT_API_KEY: "wb5b-seo-bot",
-  VERCEL_TOKEN: "wb5b-vercel",
-  GITHUB_TOKEN: "ghp_wb5b",
-  GH_TOKEN: "ghp_wb5b",
-  INFISICAL_CLIENT_SECRET: "wb5b-infisical",
-  L9_MEMORY_TOKEN: "wb5b-memory",
-  NPM_TOKEN: "npm_wb5b",
-  npm_config__authToken: "npm_wb5b",
-  NODE_OPTIONS: "--require /tmp/wb5b-injected.js",
-  CLIENT_DB_PASSWORD: "wb5b-password",
-} as const;
+/**
+ * Secret-shaped variables a factory process holds once secrets are hydrated.
+ * The values are placeholders derived from the names: what is tested is that
+ * the names do not reach the child, so no value here resembles a credential.
+ */
+const SECRET_NAMES = [
+  "DEEPSEEK_API_KEY",
+  "GEMINI_API_KEY",
+  "SEO_BOT_API_KEY",
+  "VERCEL_TOKEN",
+  "GITHUB_TOKEN",
+  "GH_TOKEN",
+  "INFISICAL_CLIENT_SECRET",
+  "L9_MEMORY_TOKEN",
+  "NPM_TOKEN",
+  "npm_config__authToken",
+  "NODE_OPTIONS",
+  "CLIENT_DB_PASSWORD",
+] as const;
+const SECRETS: Record<string, string> = Object.fromEntries(
+  SECRET_NAMES.map((name) => [name, `placeholder-${name.toLowerCase()}`]),
+);
 
 const looksSecret = (name: string) =>
   /(KEY|TOKEN|SECRET|PASSWORD|AUTH|CREDENTIAL|PRIVATE)/i.test(name);
