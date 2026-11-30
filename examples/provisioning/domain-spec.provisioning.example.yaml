@@ -20,6 +20,15 @@ routes:
   - slug: /contact
     title: Contact
     components: [contact-form]
+# The client's lead-form endpoint is operator-owned and not known for this
+# example. The error-severity flag declares it unresolved, so the spec loads;
+# UnknownResolverStage reports the build as not safe to publish, and the
+# contact route renders the non-submitting contact-availability section until
+# seo_contract.lead_form_action is set to the client's verified HTTPS endpoint.
+wom_flags:
+  - key: conversion.lead_capture.form_action
+    value: unresolved
+    severity: error
 seo_contract:
   site_url: https://acme-roofing-charlotte.example
   target_keywords:

@@ -1295,13 +1295,21 @@ if (
         "derived from the sealed structured-content package (lineage-checked route set)",
       );
     }
-    const unplaced = firstDefined(payload, [
+    const unplacedCounter = firstDefined(payload, [
       "unplaced_requirements",
       "counters.unplaced_requirements",
       "compiler.unplaced_requirements",
     ]);
+    // A required requirement the compiler recorded as unplaceable (its route
+    // presents none of its target slots, WB-2b A3) was not placed: it counts.
+    const unplaceable = payload?.compiler?.unplaceable_requirements;
+    const unplaceableCount = Array.isArray(unplaceable) ? unplaceable.length : null;
+    let unplaced = null;
+    if (unplacedCounter != null || unplaceableCount != null) {
+      unplaced = Number(unplacedCounter ?? 0) + (unplaceableCount ?? 0);
+    }
     if (unplaced != null) {
-      pageContentContract.unplaced_requirements = Number(unplaced);
+      pageContentContract.unplaced_requirements = unplaced;
       track(
         "page_content_contract.unplaced_requirements",
         found.label,
@@ -1376,22 +1384,23 @@ if (
         "PageContentContract is Website-Bot product memory, not persisted by the runtime; wrapper must persist the sealed artifact",
       );
     }
-    // Zero-counters from completion evidence: the PCC compiler fails the
-    // pipeline closed on CONTENT_REQUIREMENT_UNPLACED and
-    // INVALID_BUSINESS_FACT, so a completed run proves both are zero.
+    // Zero-counter from completion evidence: the PCC compiler fails the
+    // pipeline closed on INVALID_BUSINESS_FACT, so a completed run proves it
+    // is zero. Unplaced requirements are NOT derivable from completion: the
+    // compiler records a required requirement its route cannot present in
+    // compiler.unplaceable_requirements and completes (WB-2b A3), so without
+    // the sealed contract that count is unknown, never zero.
     const redesignPassed =
       redesignReceiptFile.found &&
       Array.isArray(redesignReceiptFile.json?.executed_stages) &&
       redesignReceiptFile.json.executed_stages.includes("redesign-content-authority");
+    missing(
+      "page_content_contract.unplaced_requirements",
+      "page-content-contract.json",
+      "the compiler records unplaceable requirements and completes, so completion does not prove zero; the wrapper must persist the sealed PageContentContract",
+    );
     if (redesignPassed) {
-      pageContentContract.unplaced_requirements = 0;
       pageContentContract.invalid_business_facts = 0;
-      track(
-        "page_content_contract.unplaced_requirements",
-        "redesign-integrity-receipt.json",
-        redesignReceiptDigest(),
-        "derived: the compiler fails closed on unplaced requirements; a completed run proves zero",
-      );
       track(
         "page_content_contract.invalid_business_facts",
         "redesign-integrity-receipt.json",
@@ -1399,11 +1408,6 @@ if (
         "derived: the compiler fails closed on invalid business facts; a completed run proves zero",
       );
     } else {
-      missing(
-        "page_content_contract.unplaced_requirements",
-        "redesign-integrity-receipt.json",
-        "no completion evidence to derive the zero counter",
-      );
       missing(
         "page_content_contract.invalid_business_facts",
         "redesign-integrity-receipt.json",

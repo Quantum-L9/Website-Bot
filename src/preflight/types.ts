@@ -11,8 +11,12 @@ import type { SeoBuildIntelligencePort } from "../intelligence/SeoBuildIntellige
 export const WEBSITE_MODES = ["local-proof", "publish-proof", "end-to-end"] as const;
 export type WebsiteMode = (typeof WEBSITE_MODES)[number];
 
-/** SKIP means the check does not apply to this spec/mode; it never blocks. */
-export type PreflightCheckStatus = "PASS" | "FAIL" | "SKIP";
+/**
+ * SKIP means the check does not apply to this spec/mode; it never blocks.
+ * WARN reports a dependency the build can run without (memory, a key needed
+ * only if a source site has no candidate); it never blocks either.
+ */
+export type PreflightCheckStatus = "PASS" | "FAIL" | "WARN" | "SKIP";
 
 export interface PreflightCheckResult {
   name: string;
@@ -49,6 +53,20 @@ export interface PreflightDeps {
   seoBotPort(baseUrl: string, apiKey: string, timeoutMs: number): SeoBuildIntelligencePort;
   /** Resolves a spec-relative or cwd-relative path the way the pipeline does. */
   resolvePath(path: string): string;
+  /**
+   * Launches and closes the headless Chromium the build renders with. Returns
+   * undefined on success, otherwise the launch error.
+   */
+  launchBrowser(): Promise<string | undefined>;
+  /**
+   * Probes the governed memory service health with a short timeout. Returns
+   * undefined when reachable, otherwise the error.
+   */
+  probeMemory(credentials: { baseUrl: string; bearerToken: string }): Promise<string | undefined>;
+  /** Pixel size and type of a provided image, or undefined when it cannot be read. */
+  inspectImage(
+    path: string,
+  ): Promise<{ width: number; height: number; mimeType?: string } | undefined>;
 }
 
 export interface PreflightOptions {

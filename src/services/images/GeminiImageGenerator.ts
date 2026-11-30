@@ -1,12 +1,15 @@
-// L9_META: layer=service, role=gemini_image_generator, status=active, version=1.0.0
+// L9_META: layer=service, role=gemini_image_generator, status=active, version=1.1.0
 //
 // Direct Gemini image-generation adapter behind the local ImageGenerator
 // interface. Uses fetch against the REST endpoint (no provider SDK dependency)
 // and is constructed only when an API key is available; it is never exercised in
-// CI. When the pipeline later routes generation through LLM-Router, a
-// RouterImageGenerator replaces this class without touching any consumer.
+// CI. Stages reach it through ImageGenerationPort, which reads its model,
+// endpoint and cost from image-providers.json; a different image provider is a
+// second adapter registered in the port, not a change to any consumer.
 
+import { readFileSync } from "node:fs";
 import { createModuleLogger } from "../../core/logger.js";
+import { resolveImageGenerator } from "./ImageGenerationPort.js";
 import type {
   ImageGenerationRequest,
   ImageGenerationResult,
@@ -15,6 +18,26 @@ import type {
 } from "./ImageGenerator.js";
 
 const logger = createModuleLogger("service:gemini-image");
+
+/** Environment names that carry the Gemini credential, in precedence order. */
+export const GEMINI_CREDENTIAL_ENV = ["GEMINI_API_KEY", "GOOGLE_API_KEY"] as const;
+
+interface GeminiShippedSettings {
+  model: string;
+  endpoint_base: string;
+  cost_per_image_usd: number;
+}
+
+let shippedSettings: GeminiShippedSettings | undefined;
+/** The shipped Gemini settings (model, endpoint, cost) from image-providers.json. */
+function shippedGemini(): GeminiShippedSettings {
+  shippedSettings ??= (
+    JSON.parse(readFileSync(new URL("./image-providers.json", import.meta.url), "utf8")) as {
+      providers: { gemini: GeminiShippedSettings };
+    }
+  ).providers.gemini;
+  return shippedSettings;
+}
 
 export interface GeminiImageOptions {
   apiKey: string;
@@ -121,9 +144,10 @@ export class GeminiImageGenerator implements ImageGenerator {
 
   constructor(options: GeminiImageOptions) {
     this.apiKey = options.apiKey;
-    this.model = options.model ?? "gemini-2.5-flash-image";
-    this.endpointBase = options.endpointBase ?? "https://generativelanguage.googleapis.com";
-    this.costPerImageUsd = options.costPerImageUsd ?? 0.03;
+    const shipped = shippedGemini();
+    this.model = options.model ?? shipped.model;
+    this.endpointBase = options.endpointBase ?? shipped.endpoint_base;
+    this.costPerImageUsd = options.costPerImageUsd ?? shipped.cost_per_image_usd;
   }
 
   async generate(request: ImageGenerationRequest): Promise<ImageGenerationResult> {
@@ -212,12 +236,15 @@ export interface CreateImageGeneratorOptions {
   model?: string;
 }
 
-/** Select a real image provider from configuration/environment, or undefined
- *  when none is available (the caller decides whether that is fatal). */
+/**
+ * Select the configured image provider, or undefined when its credential is absent (the
+ * caller decides whether that is fatal). Kept for existing callers: new callers use
+ * resolveImageGenerator in ImageGenerationPort, which returns the typed not-configured
+ * result (credential names: GEMINI_API_KEY, then GOOGLE_API_KEY).
+ */
 export function createImageGenerator(
   options: CreateImageGeneratorOptions = {},
 ): ImageGenerator | undefined {
-  const apiKey = options.apiKey ?? process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
-  if (!apiKey) return undefined;
-  return new GeminiImageGenerator({ apiKey, model: options.model });
+  const resolution = resolveImageGenerator(options);
+  return resolution.status === "configured" ? resolution.generator : undefined;
 }

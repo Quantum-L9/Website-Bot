@@ -1,16 +1,29 @@
 import { createHash } from "node:crypto";
 import {
+  CONTENT_RULES_VERSION,
   type ContentSlot,
   canonicalJson,
+  canonicalSlotOrder,
   type PageContentContractV1,
+  type PageContentRouteQualityRules,
   refForArtifact,
+  routeQualityRules,
   type SEOContentBlueprintArtifact,
   type SEOContentRequirement,
   sameMarketAuthority,
+  sectionQualityRules,
+  type UnplaceableRequirement,
+  unavailableTargetSlots,
   type VerifiedBusinessFact,
+  type WebsiteBlueprintRoute,
   type WebsiteBlueprintSection,
   type WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
+import {
+  GENERIC_SECTION,
+  resolveSectionRenderer,
+} from "../../astro_template/src/components/SectionRegistry.js";
+import { normalizeComponentName } from "../validation/validate-generated-site.js";
 
 export type ContractCompileErrorCode =
   | "COMPETITIVE_LANDSCAPE_MISMATCH"
@@ -35,6 +48,34 @@ export interface CompilePageContentContractInput {
   seoBlueprint: SEOContentBlueprintArtifact;
   businessFacts: VerifiedBusinessFact[];
   compilerVersion: string;
+  /**
+   * The slots each route was declared to present in the SEO content blueprint
+   * request (`available_slots`), keyed by route_id. Omitted, or missing a
+   * route, the route's own sections decide (`availableSlotsForRoute`), which
+   * is what the request is built from.
+   */
+  availableSlots?: Readonly<Record<string, readonly ContentSlot[]>>;
+}
+
+/**
+ * The content slots a website blueprint route can present: every slot one of
+ * its sections carries, in canonical order. This is exactly the set
+ * `sectionsForRequirement` can place a requirement on, and the value sent to
+ * SEO-Bot as the route's `available_slots`, so SEO-Bot is told precisely what
+ * this compiler will accept. The sections come from the website blueprint
+ * compiler's component-to-slot assignment, so the set follows that map.
+ */
+export function availableSlotsForRoute(route: WebsiteBlueprintRoute): ContentSlot[] {
+  return canonicalSlotOrder(route.sections.flatMap((section) => section.content_slots));
+}
+
+/** `availableSlotsForRoute` for every route of a website blueprint, keyed by route_id. */
+export function availableSlotsByRoute(
+  websiteBlueprint: WebsiteBuildBlueprintArtifact,
+): Record<string, ContentSlot[]> {
+  return Object.fromEntries(
+    websiteBlueprint.payload.routes.map((route) => [route.route_id, availableSlotsForRoute(route)]),
+  );
 }
 
 function uniq(values: string[]): string[] {
@@ -104,6 +145,74 @@ function sectionsForRequirement(
   return matches;
 }
 
+/**
+ * The template renderer a section's component class resolves to, by the same
+ * resolution site assembly uses; null when the class is empty, unsupported or
+ * ambiguous. Recorded in the contract's quality rules only: compilation never
+ * fails on it, so the contract compiles exactly as before.
+ */
+function sectionRenderer(componentClass: string): string | null {
+  let normalized: string;
+  try {
+    normalized = normalizeComponentName(componentClass);
+  } catch {
+    return null;
+  }
+  const resolution = resolveSectionRenderer(normalized);
+  if (resolution.kind === "registered") return resolution.name;
+  if (resolution.kind === "layout") return `layout:${resolution.layout}`;
+  if (resolution.kind === "generic") return GENERIC_SECTION;
+  return null;
+}
+
+/**
+ * A requirement no section of its route can take. A required one aimed only at
+ * slots the route cannot present is reported as unplaceable; the rest of the
+ * route still compiles. A required one aimed at a slot the route was declared
+ * to present, yet no section carries it, means the declaration and the
+ * sections disagree: a compiler-input defect, not a content gap, so it throws.
+ * An optional one is a warning.
+ */
+function recordUnplacedRequirement(
+  routeId: string,
+  requirement: SEOContentRequirement,
+  routeAvailableSlots: ContentSlot[],
+  unplaceable: UnplaceableRequirement[],
+  warnings: string[],
+): void {
+  if (!requirement.required) {
+    warnings.push(
+      `Optional requirement ${requirement.requirement_id} was not placed on route ${routeId}.`,
+    );
+    return;
+  }
+  const aimedOnlyAtUnavailable =
+    requirement.target_slots.length > 0 &&
+    unavailableTargetSlots(requirement.target_slots, routeAvailableSlots).length ===
+      requirement.target_slots.length;
+  if (!aimedOnlyAtUnavailable) {
+    throw new PageContentContractCompileError(
+      "CONTENT_REQUIREMENT_UNPLACED",
+      `Required SEO content requirement ${requirement.requirement_id} has no compatible WebsiteBuildBlueprint content slot.`,
+      {
+        route_id: routeId,
+        requirement_id: requirement.requirement_id,
+        target_slots: requirement.target_slots,
+        available_slots: routeAvailableSlots,
+      },
+    );
+  }
+  unplaceable.push({
+    route_id: routeId,
+    requirement_id: requirement.requirement_id,
+    target_slots: [...requirement.target_slots],
+    available_slots: routeAvailableSlots,
+  });
+  warnings.push(
+    `Required requirement ${requirement.requirement_id} is unplaceable on route ${routeId}: it targets ${requirement.target_slots.join(", ")}, which the route cannot present.`,
+  );
+}
+
 export function compilePageContentContract(
   input: CompilePageContentContractInput,
 ): PageContentContractV1 {
@@ -135,6 +244,7 @@ export function compilePageContentContract(
   }
 
   const warnings: string[] = [];
+  const unplaceable: UnplaceableRequirement[] = [];
 
   const routes = website.routes.map((websiteRoute) => {
     const seoRoute = seo.routes.find((candidate) => candidate.route_id === websiteRoute.route_id);
@@ -159,22 +269,18 @@ export function compilePageContentContract(
       requirementPlacement.set(section.section_id, []);
     }
 
+    const routeAvailableSlots = [
+      ...(input.availableSlots?.[websiteRoute.route_id] ?? availableSlotsForRoute(websiteRoute)),
+    ];
     for (const requirement of seoRoute.requirements) {
       const destinations = sectionsForRequirement(websiteRoute.sections, requirement);
       if (destinations.length === 0) {
-        if (requirement.required) {
-          throw new PageContentContractCompileError(
-            "CONTENT_REQUIREMENT_UNPLACED",
-            `Required SEO content requirement ${requirement.requirement_id} has no compatible WebsiteBuildBlueprint content slot.`,
-            {
-              route_id: websiteRoute.route_id,
-              requirement_id: requirement.requirement_id,
-              target_slots: requirement.target_slots,
-            },
-          );
-        }
-        warnings.push(
-          `Optional requirement ${requirement.requirement_id} was not placed on route ${websiteRoute.route_id}.`,
+        recordUnplacedRequirement(
+          websiteRoute.route_id,
+          requirement,
+          routeAvailableSlots,
+          unplaceable,
+          warnings,
         );
         continue;
       }
@@ -463,12 +569,28 @@ export function compilePageContentContract(
     };
   });
 
+  // Shared presentation and quality rules (bot-interop content-rules), keyed
+  // beside the routes so each route object stays exactly as compiled above.
+  const qualityRoutes: PageContentRouteQualityRules[] = routes.map((route) =>
+    routeQualityRules({
+      route_id: route.route_id,
+      path: route.path,
+      sections: route.sections.map((section) =>
+        sectionQualityRules({
+          section_id: section.section_id,
+          renderer: sectionRenderer(section.component_class),
+        }),
+      ),
+    }),
+  );
+
   return {
     schema: "l9://website-intelligence/page-content-contract/v1",
     compiler: {
       name: "website-content-contract-compiler",
       version: input.compilerVersion,
       warnings: uniq(warnings),
+      ...(unplaceable.length > 0 ? { unplaceable_requirements: unplaceable } : {}),
     },
     inputs: {
       website_build_blueprint: refForArtifact(input.websiteBlueprint),
@@ -476,5 +598,6 @@ export function compilePageContentContract(
       business_facts_digest: digestBusinessFacts(input.businessFacts),
     },
     routes,
+    quality_rules: { rules_version: CONTENT_RULES_VERSION, routes: qualityRoutes },
   };
 }
