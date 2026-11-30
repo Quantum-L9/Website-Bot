@@ -1,0 +1,122 @@
+{
+  "operation": "STRUCTURED_CONTENT_GENERATION",
+  "route_id": "/crm-transformation",
+  "reply": {
+    "route_id": "/crm-transformation",
+    "path": "/crm-transformation",
+    "metadata": {
+      "title": "CRM Transformation | Quantum AI Partners",
+      "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly."
+    },
+    "sections": [
+      {
+        "section_id": "spec-component-1",
+        "heading": "CRM Transformation",
+        "subheading": "See the relationships your CRM records already contain",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence. Rows alone hide business relationships because each record describes one contact or account in isolation, while the commercial value sits in how they connect."
+          }
+        ],
+        "cta": {
+          "label": "Book a Strategy Call",
+          "action": "book_strategy_call"
+        }
+      },
+      {
+        "section_id": "spec-component-2",
+        "heading": "From rows to a relationship graph",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "We bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-3",
+        "heading": "Enrichment and evidence",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-4",
+        "heading": "A dimensional view",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-5",
+        "heading": "Where CRM Transformation fits",
+        "blocks": [
+          {
+            "kind": "steps",
+            "items": [
+              "Connect your existing CRM and enterprise records.",
+              "Enrich & Transform the records into evidence-supported relationships.",
+              "Hand the resulting account and opportunity clarity to AI RevOps."
+            ]
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-6",
+        "heading": "CRM Transformation questions",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "What teams ask about data ownership and the visualization."
+          }
+        ]
+      },
+      {
+        "section_id": "spec-component-7",
+        "heading": "Talk about your CRM",
+        "blocks": [
+          {
+            "kind": "paragraph",
+            "text": "Bring a question about your CRM data and we will discuss what CRM Transformation could reveal, and how an engagement would be scoped."
+          }
+        ],
+        "cta": {
+          "label": "Book a Strategy Call",
+          "action": "book_strategy_call"
+        }
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the 3D graph a live product demo?",
+        "answer": "No. The graph views on this site are conceptual illustrations of the relationship model, not proof of a deployed interactive customer graph."
+      },
+      {
+        "question": "Where do our CRM records live?",
+        "answer": "They stay in your own CRM, which remains the system of record. We analyze and enrich the data without taking ownership of it."
+      }
+    ],
+    "internal_links": [
+      {
+        "target_route_id": "/revops",
+        "anchor_text": "Explore RevOps"
+      },
+      {
+        "target_route_id": "/how-it-works",
+        "anchor_text": "See How It Works"
+      }
+    ],
+    "schema_content_inputs": {
+      "faq": true,
+      "service": true,
+      "local_business": false
+    }
+  }
+}
