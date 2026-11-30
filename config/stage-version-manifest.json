@@ -57,6 +57,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:39e2a733c129506a159dcc4712d7be320eaf26869ac0ecaadbbf5c946e4db350",
           "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:d15d518c8a5084fac0b24823bd6b9d4db89d441f15073601a2a64cd6588ceaa2",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -99,6 +104,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:6251e035c8f7635023984e95ae0a9c296d39955518ddc130c0d8b88ede767efd",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:79d95ecdfea95904cf67d3e9355601b6267f49dcba33b3453ba2686f4eaf3aca",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -154,6 +164,11 @@
         {
           "version": "2.4.0",
           "fingerprint": "sha256:5c9f4831695bf4c241fee196739801b05e6f03c9caaa445786e34adab8f14373"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:2ece4278bb39e434e80a70657a172a368451b9531bcc39ef83c18ba2dfd69e93",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -176,6 +191,11 @@
         {
           "version": "2.2.0",
           "fingerprint": "sha256:1ff6af685b54c5d36107cceecd55d7873effb220864163d50974646eb0a54ede"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:4afc5d79922ff7ab2ca033a23009d0de85e91493f4f718418c9ea4accdad8208",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -198,6 +218,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:c78a82761c086d61ad38a14ed65a26e946a063823101162e1b35cbd7d05602ed"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:d67529458859295998acb2766cfde60c183e9f325bc93a85e359ced537a04ac1",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -258,6 +283,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:d6c9eb4b6bc03f3c5f024a71a2ea170605f594f4d309d6cb86a4b1daedaebb2b",
           "output_unchanged": "WB-5a: provisioning now refuses bot secrets and non-allow-listed client-site keys before any mutation; allowed inputs produce the same receipt and Vercel environment as before"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0005f25c640f54ffc0857fca0c6f7671ce22f355d0feab4e88ec0e870de14619",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -284,6 +314,11 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:08789416c98a3118cf7b5aff56e658387d03e3cc45147940f263f01b80804f17"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:ada5e68e8e5afb4640c63a2636110567281aa819728d90873c8aec5a7a643677",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -293,6 +328,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:5362afe4270ae7542ed7329ab421ed8eb763b96f9d4b46f1be2307e2c3f11ad8"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a867d8b994690a615313efbb0b346e6b3b3ed253d5eb4761b3e28079e96ed87b",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -315,6 +355,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:099aa619b3ccf40aeb0c79cd4314f8bd8c56997ccb75a24815f604ed282f10a3"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c2bd3f2051ad01835a9349365b25b58c3822d25044d6a10a3b7c627190231764",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -356,6 +401,11 @@
           "version": "1.1.1",
           "fingerprint": "sha256:12312eabdcfafec6b359243d30a34a88f446c87bdb21be53a8037493e0bf81b6",
           "output_unchanged": "WB-1: ImageAssetManifest gained manifestGeneratedAt; this stage's output is unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:7b016b5505ab0a93cb603594d50cfc9047ba65705b26c2cd3b30eaa94670c4a0",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -430,6 +480,11 @@
           "version": "3.10.0",
           "fingerprint": "sha256:ab0f7b9a58134bf591e719f2f0db46ab4028f289fade66bda6c0467f2e716bd7",
           "output_unchanged": "WB-1: ImageAssetManifest gained manifestGeneratedAt; this stage's output is unchanged"
+        },
+        {
+          "version": "3.10.0",
+          "fingerprint": "sha256:2dece3e0c2b8cf5b395ae82797a9533e269485f6d197e823f60ee67440f101ab",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -443,6 +498,11 @@
         {
           "version": "3.1.0",
           "fingerprint": "sha256:de968b2ed3f3b9b61accda919435916f01d6baa8f0365cbeca23f018a3cba3f3"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:ca0a93ee5eec58ff2a318d9a0987aaa24d8da8addacd4da0de0248f106712368",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -469,6 +529,11 @@
         {
           "version": "2.0.0",
           "fingerprint": "sha256:36f8e8b7979989cf2d3079bfd7dfa13d56683534ffafd4b6d3a6f90736fe6c78"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:c24a13c4665ba76016d5a4c6bebecd1052da6419e85aa21d69ad7c82f8a289ae",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -504,6 +569,11 @@
         {
           "version": "4.1.1",
           "fingerprint": "sha256:8fab3dd53e5ff142dd4cd772b7d02a4176ac8c7b3920c78cd429b67177a097ff"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:6b60197aea887229e8373a89c12e7a5b394a24300242ccc7f67045857945e3e5",
+          "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
         }
       ]
     },
