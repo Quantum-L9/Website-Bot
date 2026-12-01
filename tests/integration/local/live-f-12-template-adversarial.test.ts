@@ -89,70 +89,28 @@ const ROUTES: DomainSpec["routes"] = [
   },
 ] as DomainSpec["routes"];
 
-const section = (section_id: string, component_class: string) => ({ section_id, component_class });
-
-/** Every registered section component and both layout variants, across the five layouts. */
-const BLUEPRINT: RedesignRouteFixture[] = [
-  {
-    route_id: "/",
-    sections: [
-      section("hero", "hero"),
-      section("problem", "editorial"),
-      section("offer", "services-overview"),
-      section("steps", "process-steps"),
-      section("proof", "trust-signals"),
-      section("paths", "audience-paths"),
-      section("questions", "faq-accordion"),
-      section("closing", "cta-banner"),
-    ],
-  },
-  {
-    route_id: "/crm-transformation",
-    sections: [
-      section("hero", "hero"),
-      section("graph", "diagram"),
-      section("graph_single", "diagram"),
-      section("evidence", "prose"),
-      section("work", "gallery"),
-      section("closing", "cta-banner"),
-    ],
-  },
-  {
-    route_id: "/revops",
-    sections: [
-      section("hero", "hero"),
-      section("discovery", "editorial"),
-      section("actions", "prose"),
-      section("coverage", "service-area"),
-      section("notice", "compliance-note"),
-      section("questions", "faq-accordion"),
-      section("closing", "cta-banner"),
-    ],
-  },
-  {
-    route_id: "/how-it-works",
-    sections: [
-      section("hero", "hero"),
-      section("steps", "process-steps"),
-      section("graph", "diagram"),
-      section("more_services", "services-overview"),
-      section("closing", "cta-banner"),
-    ],
-  },
-  {
-    route_id: "/contact",
-    sections: [
-      section("hero", "hero"),
-      section("inquiry", "editorial"),
-      section("availability", "prose"),
-      section("thanks", "confirmation"),
-    ],
-  },
-  {
-    route_id: LONG_SERVICE,
-    sections: [section("hero", "hero"), section("detail", "editorial")],
-  },
-];
+/**
+ * Every registered section component and both layout variants, across the five
+ * layouts: per route, its sections as "section_id:component_class".
+ */
+const PLAN: Record<string, string> = {
+  "/": "hero:hero problem:editorial offer:services-overview steps:process-steps proof:trust-signals paths:audience-paths questions:faq-accordion closing:cta-banner",
+  "/crm-transformation":
+    "hero:hero graph:diagram graph_single:diagram evidence:prose work:gallery closing:cta-banner",
+  "/revops":
+    "hero:hero discovery:editorial actions:prose coverage:service-area notice:compliance-note questions:faq-accordion closing:cta-banner",
+  "/how-it-works":
+    "hero:hero steps:process-steps graph:diagram more_services:services-overview closing:cta-banner",
+  "/contact": "hero:hero inquiry:editorial availability:prose thanks:confirmation",
+  [LONG_SERVICE]: "hero:hero detail:editorial",
+};
+const BLUEPRINT: RedesignRouteFixture[] = Object.entries(PLAN).map(([route_id, plan]) => ({
+  route_id,
+  sections: plan.split(" ").map((entry) => {
+    const [section_id, component_class] = entry.split(":");
+    return { section_id, component_class };
+  }),
+}));
 
 // Adversarial, spec-legal copy. Headings and labels are long and title-case;
 // some sections carry no heading (or only an eyebrow); lists have one item and
