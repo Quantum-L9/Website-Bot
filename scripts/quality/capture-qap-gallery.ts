@@ -120,8 +120,14 @@ function defaultOut(): string {
   }
 }
 
+/** git from a fixed system location, never looked up through PATH. */
+const GIT = ["/usr/bin/git", "/usr/local/bin/git", "/opt/homebrew/bin/git"].find((candidate) =>
+  existsSync(candidate),
+);
+
 function git(args: string[]): string {
-  const result = spawnSync("git", args, { cwd: REPO, encoding: "utf-8" });
+  if (!GIT) return "UNKNOWN";
+  const result = spawnSync(GIT, args, { cwd: REPO, encoding: "utf-8" });
   return result.status === 0 ? result.stdout.trim() : "UNKNOWN";
 }
 
@@ -181,7 +187,9 @@ function routesFromDist(distDir: string): string[] {
     }
   };
   walk(distDir);
-  return routes.sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b)));
+  // Home first, then the rest alphabetically.
+  const rank = (route: string): string => (route === "/" ? "" : route);
+  return routes.sort((a, b) => rank(a).localeCompare(rank(b)));
 }
 
 /** The routes SEO-Bot's recorded blueprint planned, to check the build against. */
@@ -392,6 +400,67 @@ No credential. Network: the package registry, and Playwright's browser download 
 `;
 }
 
+interface ReplayBuild {
+  code: number | null;
+  /** ": Pipeline FAILED: ..." when the pipeline reported one. */
+  failureLine?: string;
+  entries: PreloadEntry[];
+  seconds: number;
+}
+
+/** The replay build of qap-replay.test.ts case (a): recorded SEO-Bot, no fault, no live call. */
+async function buildReplaySite(
+  evidenceDir: string,
+  outputDir: string,
+  log: string,
+): Promise<ReplayBuild> {
+  const start = Date.now();
+  const seoBot = await startQapSeoBotProxy(join(FIXTURES, "seo-bot"), API_KEY, []);
+  let run: { code: number | null; output: string };
+  try {
+    const env: NodeJS.ProcessEnv = {};
+    for (const name of PASSTHROUGH) if (process.env[name]) env[name] = process.env[name];
+    const replayEnv: Readonly<Record<string, string>> = {
+      REPLAY_FIXTURES_DIR: FIXTURES,
+      REPLAY_LOG: log,
+      SEO_BOT_URL: seoBot.url,
+      SEO_BOT_API_KEY: API_KEY,
+      DEEPSEEK_API_KEY: "replay-not-a-key",
+      GEMINI_API_KEY: "replay-not-a-key",
+      L9_MEMORY_MODE: "disabled",
+      INFISICAL_CLIENT_ID: "",
+      INFISICAL_CLIENT_SECRET: "",
+      INFISICAL_PROJECT_ID: "",
+      NODE_ENV: "test",
+    };
+    for (const [name, value] of Object.entries(replayEnv)) env[name] = value;
+    run = await runPipeline(env, [
+      "--mode=local-proof",
+      "--redesign",
+      `--spec=${SPEC}`,
+      `--build-id=${BUILD_ID}`,
+      `--evidence-dir=${evidenceDir}`,
+      `--output-dir=${outputDir}`,
+    ]);
+  } finally {
+    await seoBot.close();
+  }
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: strips ANSI colour codes from pino output
+  const failure = run.output.replace(/\u001b\[[0-9;]*m/g, "").match(/Pipeline FAILED: .*/)?.[0];
+  const entries = existsSync(log)
+    ? readFileSync(log, "utf-8")
+        .split("\n")
+        .filter(Boolean)
+        .map((line) => JSON.parse(line) as PreloadEntry)
+    : [];
+  return {
+    code: run.code,
+    failureLine: failure ? `: ${failure}` : undefined,
+    entries,
+    seconds: (Date.now() - start) / 1000,
+  };
+}
+
 async function main(): Promise<number> {
   const out = resolve(argValue("out") ?? defaultOut());
   const runId = argValue("run-id") ?? out.split(sep).pop() ?? "qap-gallery";
@@ -412,54 +481,15 @@ async function main(): Promise<number> {
   let error: string | undefined;
   let buildSeconds = 0;
   let captureSeconds = 0;
-  let failureLine: string | undefined;
   try {
-    const buildStart = Date.now();
-    const seoBot = await startQapSeoBotProxy(join(FIXTURES, "seo-bot"), API_KEY, []);
-    try {
-      const env: NodeJS.ProcessEnv = {};
-      for (const name of PASSTHROUGH) if (process.env[name]) env[name] = process.env[name];
-      const replayEnv: Readonly<Record<string, string>> = {
-        REPLAY_FIXTURES_DIR: FIXTURES,
-        REPLAY_LOG: log,
-        SEO_BOT_URL: seoBot.url,
-        SEO_BOT_API_KEY: API_KEY,
-        DEEPSEEK_API_KEY: "replay-not-a-key",
-        GEMINI_API_KEY: "replay-not-a-key",
-        L9_MEMORY_MODE: "disabled",
-        INFISICAL_CLIENT_ID: "",
-        INFISICAL_CLIENT_SECRET: "",
-        INFISICAL_PROJECT_ID: "",
-        NODE_ENV: "test",
-      };
-      for (const [name, value] of Object.entries(replayEnv)) env[name] = value;
-      const run = await runPipeline(env, [
-        "--mode=local-proof",
-        "--redesign",
-        `--spec=${SPEC}`,
-        `--build-id=${BUILD_ID}`,
-        `--evidence-dir=${evidenceDir}`,
-        `--output-dir=${outputDir}`,
-      ]);
-      pipelineCode = run.code;
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: strips ANSI colour codes from pino output
-      failureLine = run.output.replace(/\u001b\[[0-9;]*m/g, "").match(/Pipeline FAILED: .*/)?.[0];
-    } finally {
-      await seoBot.close();
-    }
-    buildSeconds = (Date.now() - buildStart) / 1000;
-    entries = existsSync(log)
-      ? readFileSync(log, "utf-8")
-          .split("\n")
-          .filter(Boolean)
-          .map((line) => JSON.parse(line) as PreloadEntry)
-      : [];
+    const build = await buildReplaySite(evidenceDir, outputDir, log);
+    pipelineCode = build.code;
+    entries = build.entries;
+    buildSeconds = build.seconds;
     const refused = entries.filter((entry) => entry.kind !== "replayed");
     const distDir = join(outputDir, "dist");
     if (pipelineCode !== 0)
-      throw new Error(
-        `pipeline exited ${String(pipelineCode)}${failureLine ? `: ${failureLine}` : ""}`,
-      );
+      throw new Error(`pipeline exited ${String(pipelineCode)}${build.failureLine ?? ""}`);
     if (refused.length > 0)
       throw new Error(`requests outside the replay fixtures: ${JSON.stringify(refused)}`);
     if (!existsSync(join(distDir, "index.html")))
