@@ -72,7 +72,14 @@ const phone = siteConfig.phone;
 const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
 // Verified label + destination, or null: no default offer and no dead anchor (WB-QAP-03).
 // A structured section's own resolved CTA replaces it, so the hero never shows two.
-const cta = structured?.cta ?? siteConfig.primaryCta;
+const resolvedCta = structured?.cta ?? siteConfig.primaryCta;
+// On the contact route itself the primary action jumps to the contact action
+// (ContactAction.astro, #contact) instead of reloading the same page.
+const here = Astro.url.pathname !== "/" ? Astro.url.pathname.replace(/\/$/, "") : "/";
+const cta =
+  resolvedCta && siteConfig.contactAction && resolvedCta.href === here
+    ? { label: resolvedCta.label, href: "#contact" }
+    : resolvedCta;
 // With no verified lead form the primary CTA falls back to calling the business
 // (SiteAssemblerStage.phoneCta). A second phone button beside it would be the
 // same action twice; the header keeps the number either way.

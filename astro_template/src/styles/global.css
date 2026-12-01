@@ -176,6 +176,7 @@ hr { border: 0; border-top: 1px solid var(--ds-divider); margin: var(--space-6) 
 .site-nav a:hover { color: var(--ds-ink); text-decoration: underline; }
 .site-nav a[aria-current="page"] { color: var(--ds-ink); }
 .btn.btn-phone { white-space: nowrap; font-size: 0.92rem; padding: 0.55rem 1rem; border-radius: 999px; }
+.btn.btn-header-cta { white-space: nowrap; font-size: 0.92rem; padding: 0.55rem 1.1rem; border-radius: 999px; }
 .site-menu-toggle {
   display: none;
   align-items: center;
@@ -228,6 +229,7 @@ hr { border: 0; border-top: 1px solid var(--ds-divider); margin: var(--space-6) 
   .site-logo img { height: 2.5rem; }
   .site-logo__name { font-size: 1rem; }
   .btn.btn-phone { font-size: 0.85rem; padding: 0.5rem 0.8rem; order: 2; }
+  .btn.btn-header-cta { font-size: 0.85rem; padding: 0.5rem 0.9rem; order: 2; }
   .site-menu-toggle { display: inline-flex; order: 3; }
   .site-menu-toggle__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   /* The bar is one row; the nav opens as a panel under it. The author
@@ -788,4 +790,29 @@ a:not(.btn, .btn-phone, .site-nav a, .service-card):hover { color: var(--ds-ink)
   object-fit: contain;
   filter: none;
   background: var(--color-background);
+}
+
+/* ── Contact action (operator decision D15) ──────────────────────────────────
+   The contact route's verified action: a provider-hosted form in a framed
+   panel, or the contact email as a large, plainly visible mailto link. */
+.contact-action > :is(h2, p) { max-width: var(--measure); }
+.contact-action__form {
+  display: block;
+  width: 100%;
+  max-width: 48rem;
+  min-height: 40rem;
+  margin-top: var(--space-5);
+  border: 1px solid var(--ds-divider);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+.contact-action__fallback { color: var(--ds-muted); font-size: 0.95rem; }
+.contact-action__email { font-size: var(--step-lead, 1.15rem); line-height: 1.5; }
+.contact-action__address {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+  color: var(--ds-ink);
+  overflow-wrap: anywhere;
 }

@@ -4,6 +4,10 @@ import { resolveSectionRenderer } from "../../astro_template/src/components/Sect
 import { isForbiddenAddress, isForbiddenHostname } from "../ingestion/UrlPolicy.js";
 import { textField } from "../lib/coerce-text.js";
 import { isTopNavHref } from "../services/content/sourceCopy.js";
+import {
+  cognitoFormsEmbedProblem,
+  contactEmailProblem,
+} from "../stages/LeadEndpointVerificationStage.js";
 import { wordCount } from "../validation/site-quality/checks.js";
 import {
   normalizeComponentName,
@@ -205,6 +209,67 @@ function validateSeoContract(
   if (contract.route_targets !== undefined) {
     validateRouteTargets(contract.route_targets, root.routes, errors, check);
   }
+  validateContactAction(contract, root.routes, errors, check);
+}
+
+/**
+ * The contact route's action (operator decision D15): an RFC-shaped contact
+ * email, a provider-hosted contact form, and the published route they render
+ * on. LeadEndpointVerificationStage re-proves the same shapes per build; this
+ * surfaces a malformed value at spec load.
+ */
+function validateContactAction(
+  contract: Record<string, unknown>,
+  routes: unknown,
+  errors: string[],
+  check: (condition: boolean, message: string) => void,
+): void {
+  if (contract.contact_email !== undefined) {
+    const problem =
+      typeof contract.contact_email === "string"
+        ? contactEmailProblem(contract.contact_email)
+        : "it is not a string";
+    check(problem === undefined, `seo_contract.contact_email is not a usable address: ${problem}`);
+  }
+  if (contract.contact_route !== undefined) {
+    let slug: string | undefined;
+    try {
+      slug =
+        typeof contract.contact_route === "string"
+          ? normalizeRouteSlug(contract.contact_route)
+          : undefined;
+    } catch {
+      slug = undefined;
+    }
+    check(
+      slug !== undefined && collectRouteSlugs(routes).has(slug),
+      "seo_contract.contact_route must name one of the spec's routes",
+    );
+  }
+  const form = contract.contact_form;
+  if (form === undefined) return;
+  if (!isObject(form)) {
+    errors.push("seo_contract.contact_form, when present, must be an object");
+    return;
+  }
+  check(
+    form.provider === "cognito_forms",
+    'seo_contract.contact_form.provider must be "cognito_forms"',
+  );
+  if (form.embed_url !== undefined) {
+    const problem =
+      typeof form.embed_url === "string"
+        ? cognitoFormsEmbedProblem(form.embed_url)
+        : "it is not a string";
+    check(
+      problem === undefined,
+      `seo_contract.contact_form.embed_url is not a Cognito Forms embed address: ${problem}`,
+    );
+  }
+  check(
+    contract.contact_route !== undefined,
+    "seo_contract.contact_route is required when seo_contract.contact_form is present",
+  );
 }
 
 function collectRouteSlugs(routes: unknown): Set<string> {

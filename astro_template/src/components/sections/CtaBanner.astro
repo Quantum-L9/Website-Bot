@@ -18,7 +18,14 @@ const paragraphs = content
 // Verified label + destination, or null (WB-QAP-03). Without one the banner is
 // static copy: no invented offer, no dead #quote link.
 // A structured section's own resolved CTA replaces it; the banner never shows two.
-const cta = structured?.cta ?? siteConfig.primaryCta;
+const resolvedCta = structured?.cta ?? siteConfig.primaryCta;
+// On the contact route itself the primary action jumps to the contact action
+// (ContactAction.astro, #contact) instead of reloading the same page.
+const here = Astro.url.pathname !== "/" ? Astro.url.pathname.replace(/\/$/, "") : "/";
+const cta =
+  resolvedCta && siteConfig.contactAction && resolvedCta.href === here
+    ? { label: resolvedCta.label, href: "#contact" }
+    : resolvedCta;
 const heading = structured
   ? (structured.heading ?? structured.eyebrow ?? cta?.label ?? siteConfig.businessName)
   : paragraphs[0] || cta?.label || siteConfig.businessName;

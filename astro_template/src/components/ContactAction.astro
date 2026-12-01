@@ -1,0 +1,42 @@
+---
+// L9_META: layer=template, role=contact_action, status=active, version=1.0.0
+// The contact route's action (operator decision D15). SiteAssemblerStage sets
+// siteConfig.contactAction only from passing contact-action evidence
+// (LeadEndpointVerificationStage): a provider-hosted embedded form, else the
+// client's contact email. Nothing else renders: no fake form, no invented
+// address, no booking claim. The section shows only on the contact route.
+import { siteConfig } from "../lib/siteConfig";
+
+const action = siteConfig.contactAction;
+const raw = Astro.url.pathname || "/";
+const path = raw !== "/" ? raw.replace(/\/$/, "") : "/";
+const show = action !== null && action.route === path;
+const embedUrl = show && action?.kind === "embedded_form" ? action.embedUrl : undefined;
+const email = show ? action?.email : undefined;
+const business = siteConfig.businessName;
+---
+{show && (
+  <section id="contact" class="contact-action" data-section="contact_action" data-contact-kind={action?.kind}>
+    <h2 data-wb-template-copy>{embedUrl ? "Send us a message" : `Email ${business}`}</h2>
+    {embedUrl && (
+      <>
+        <iframe
+          class="contact-action__form"
+          src={embedUrl}
+          title={`Contact form for ${business}`}
+          loading="lazy"
+          height="900"
+        ></iframe>
+        <p class="contact-action__fallback" data-wb-template-copy>
+          If the form does not load, <a href={embedUrl} target="_blank" rel="noopener noreferrer">open it in a new tab</a>.
+        </p>
+      </>
+    )}
+    {email && (
+      <p class="contact-action__email" data-wb-template-copy>
+        {embedUrl ? "Or write to us at " : "Write to us at "}
+        <a class="contact-action__address" href={`mailto:${email}`}>{email}</a>
+      </p>
+    )}
+  </section>
+)}

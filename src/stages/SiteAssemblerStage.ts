@@ -70,7 +70,11 @@ import {
   validateRouteContracts,
   writeAssemblyManifest,
 } from "../validation/validate-generated-site.js";
-import { verifiedLeadFormAction } from "./LeadEndpointVerificationStage.js";
+import {
+  type VerifiedContactAction,
+  verifiedContactAction,
+  verifiedLeadFormAction,
+} from "./LeadEndpointVerificationStage.js";
 import {
   type JoinedRedesignRoute,
   joinRedesignRoutes,
@@ -777,8 +781,11 @@ export class SiteAssemblerStage implements Stage {
       if (fragment && href !== primaryCta?.href) return { label, href: slug };
       return { label, href };
     }
+    // The operator's conversion_authority owns the primary action's label, so
+    // a content label for it ("Book a Strategy Call") never reaches the page
+    // as an offer the destination does not make.
     if (primaryCta && primaryActions.has(actionKey(action))) {
-      return { label, href: primaryCta.href };
+      return { label: primaryCta.label, href: primaryCta.href };
     }
     return null;
   }
@@ -1341,7 +1348,19 @@ export class SiteAssemblerStage implements Stage {
     );
     if (label && this.leadFormAction(ctx) && formRoute)
       return { label, href: `${normalizeRouteSlug(formRoute.slug)}#quote` };
+    // Operator decision D15: a verified contact action (a provider-hosted form
+    // or the contact email) on the contact route also serves the primary action.
+    const contact = this.contactAction(ctx);
+    if (label && contact) return { label, href: contact.route };
     return this.phoneCta(ctx);
+  }
+
+  /**
+   * The contact route's action, only from this build's passing contact-action
+   * evidence (LeadEndpointVerificationStage.verifiedContactAction).
+   */
+  private contactAction(ctx: BuildContext): VerifiedContactAction | null {
+    return verifiedContactAction(ctx) ?? null;
   }
 
   /**
@@ -1507,11 +1526,19 @@ export class SiteAssemblerStage implements Stage {
       // re-declared with a widening cast so they type as plain string, and the
       // verified primary CTA (or null) is typed the same way.
       `// L9_META: layer=generated_site, role=site_configuration, status=generated, version=1.0.0
+export interface ContactAction {
+  kind: "embedded_form" | "email";
+  route: string;
+  provider?: "cognito_forms";
+  embedUrl?: string;
+  email?: string;
+}
 export const siteConfig = {
   ...(${json(config)} as const),
   leadFormAction: ${json(config.leadFormAction ?? "")} as string,
   phone: ${json(config.phone ?? "")} as string,
   primaryCta: ${json(this.primaryCta(ctx))} as { label: string; href: string } | null,
+  contactAction: ${json(this.contactAction(ctx))} as ContactAction | null,
   illustrations: ${json(config.illustrations ?? {})} as Record<string, { illustrationId: string; source: string }>,
 };
 `,
