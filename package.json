@@ -25,6 +25,7 @@
     "site:validate": "npx tsx scripts/validate-site-factory.ts --spec=fixtures/ci-test-spec.yaml",
     "site:validate:build": "npx tsx scripts/validate-site-factory.ts --spec=fixtures/ci-test-spec.yaml --build",
     "visual:approve": "tsx tests/visual/approve-reference.ts",
+    "visual:gallery:qap": "npx tsx scripts/quality/capture-qap-gallery.ts",
     "site:test": "node scripts/run-site-factory-tests.mjs --scope=all",
     "site:test:local": "node scripts/run-site-factory-tests.mjs --scope=local",
     "site:test:github": "node scripts/run-site-factory-tests.mjs --scope=github",
