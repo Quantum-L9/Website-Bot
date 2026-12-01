@@ -740,7 +740,18 @@ a:not(.btn, .btn-phone, .site-nav a, .service-card):hover { color: var(--ds-ink)
 /* ── Contact action (operator decision D15) ──────────────────────────────────
    The contact route's verified action: a provider-hosted form in a framed
    panel, or the contact email as a large, plainly visible mailto link. */
+.contact-action {
+  margin-block: var(--space-6);
+  padding: clamp(1.5rem, 4vw, 2.75rem);
+  border: 1px solid var(--ds-divider);
+  border-top: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--ds-surface);
+  box-shadow: none;
+  clip-path: none;
+}
 .contact-action > :is(h2, p) { max-width: var(--measure); }
+.contact-action > p:last-child { margin-bottom: 0; }
 .contact-action__form {
   display: block;
   width: 100%;

@@ -346,7 +346,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.12.0";
+  version = "3.12.1";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -1356,6 +1356,25 @@ export class SiteAssemblerStage implements Stage {
   }
 
   /**
+   * The contact route's page parts: ContactAction.astro renders after the
+   * page's own sections and before its related links (DES-1, D15). Every
+   * other route's page is emitted unchanged.
+   */
+  private contactPage(
+    ctx: BuildContext,
+    slug: string,
+  ): { importLine: (prefix: string) => string; markup: string } {
+    const onContactRoute = this.contactAction(ctx)?.route === slug;
+    return {
+      importLine: (prefix) =>
+        onContactRoute
+          ? `import ContactAction from '${prefix}components/ContactAction.astro';\n`
+          : "",
+      markup: onContactRoute ? "\n  <ContactAction />" : "",
+    };
+  }
+
+  /**
    * The contact route's action, only from this build's passing contact-action
    * evidence (LeadEndpointVerificationStage.verifiedContactAction).
    */
@@ -1620,7 +1639,7 @@ export const siteConfig = {
       const imageProp = routeImages ? " imagePlacement={section.imagePlacement}" : "";
       write(
         pagePath,
-        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\nconst sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${layoutDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured ?? undefined}${layoutProp}${imageProp} />)}\n</BaseLayout>\n`,
+        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\n${this.contactPage(ctx, slug).importLine(prefix)}const sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${layoutDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured ?? undefined}${layoutProp}${imageProp} />)}${this.contactPage(ctx, slug).markup}\n</BaseLayout>\n`,
       );
     }
   }
@@ -1680,7 +1699,7 @@ export const siteConfig = {
         : "";
       write(
         pagePathForRoute(slug),
-        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\nconst sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${linksDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured} layout={section.layout ?? undefined} imagePlacement={section.imagePlacement} />)}${linksMarkup}\n</BaseLayout>\n`,
+        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\n${this.contactPage(ctx, slug).importLine(prefix)}const sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${linksDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured} layout={section.layout ?? undefined} imagePlacement={section.imagePlacement} />)}${this.contactPage(ctx, slug).markup}${linksMarkup}\n</BaseLayout>\n`,
       );
     }
   }
