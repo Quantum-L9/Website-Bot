@@ -22,6 +22,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
+import type { BuildEconomics } from "../../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { fixtureTree, QUALITY_OVERLAY } from "./replay-fixture-tree.js";
 import { startSeoBotReplayServer } from "./seo-bot-replay-server.js";
@@ -33,6 +34,7 @@ const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const CLIENT_ID = "replay-plumbing";
 const BUILD_ID = "replay-build";
 const API_KEY = "replay-machine-key";
+const PROVIDER_ATTEMPTS = `/api/build-intelligence/run-evidence/provider-attempts?client_id=${CLIENT_ID}&build_id=${BUILD_ID}`;
 
 interface PreloadEntry {
   kind: "replayed" | "unmatched" | "denied";
@@ -158,13 +160,37 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
         "GET /health",
         "GET /api/build-intelligence/preflight",
         "POST /api/build-intelligence/competitive-landscape",
+        // after every leg, the build reads SEO-Bot's provider attempts to cost it
+        `GET ${PROVIDER_ATTEMPTS}`,
         "POST /api/build-intelligence/seo-content-blueprint",
+        `GET ${PROVIDER_ATTEMPTS}`,
         "POST /api/build-intelligence/structured-content",
+        `GET ${PROVIDER_ATTEMPTS}`,
       ],
     );
     assert.ok(
       seoBot.requests.filter((request) => request.path !== "/health").every((r) => r.authorized),
       "every build-intelligence call carries the machine bearer",
+    );
+    // These fixtures record no provider-attempts answer, so the replay server
+    // answers 404 and SEO-Bot's spend is reported unresolved, never as 0.
+    const economics = JSON.parse(
+      readFileSync(join(evidenceDir, "build-economics.json"), "utf-8"),
+    ) as BuildEconomics;
+    assert.equal(economics.combined?.passes[0]?.seo_bot_status, "unresolved");
+    assert.match(String(economics.combined?.passes[0]?.seo_bot_reason), /answered 404/);
+    assert.equal(economics.combined?.complete, false);
+    assert.ok(
+      economics.seo_bot?.reads.every(
+        (read) => read.status === "unresolved" && read.http_status === 404,
+      ),
+      "every provider-attempts read is recorded unresolved with its status",
+    );
+    assert.match(output, /SEO-Bot UNRESOLVED for pass 1/);
+    assert.doesNotMatch(
+      output,
+      /\$0\.0000 SEO-Bot/,
+      "an unknown SEO-Bot amount is never printed as zero",
     );
 
     // 4. Every provider fixture was exercised.
