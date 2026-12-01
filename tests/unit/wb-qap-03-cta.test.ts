@@ -200,7 +200,9 @@ void test("templates carry no roofing offer, no dead #quote link and no fake sub
     hero,
     /\{cta && <a class="btn btn--primary" href=\{cta\.href\}>\{cta\.label\}<\/a>\}/,
   );
-  assert.match(banner, /\{cta \? \(\s*<a class="cta-banner__link" href=\{cta\.href\}/);
+  // The banner's link exists only for a verified CTA, and its text is the label alone
+  // (DES-1: a link wrapping the heading made a title-case run-on control).
+  assert.match(banner, /\{cta && <a class="btn" href=\{cta\.href\} data-cta>\{cta\.label\}<\/a>\}/);
   // Missing action: no form, no submit, an explicit notice instead; no build-time throw.
   assert.doesNotMatch(form, /throw new Error/);
   assert.match(form, /\{action \? \(\s*<form method="post" action=\{action\} data-lead-form>/);

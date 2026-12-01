@@ -47,11 +47,13 @@ const variant = sectionVariant("services", siteConfig.designTokens as Record<str
     {services.map(service => {
       const hero = images[`${service.href}:hero`];
       return (
-        <a class="service-card" href={service.href}>
+        <article class="service-card">
           {hero && <img class="service-card__image" src={hero.src} alt={hero.alt} width={hero.width} height={hero.height} loading="lazy" decoding="async" data-asset-source={hero.source} />}
-          <span class="service-card__title">{service.title}</span>
-          <span class="service-card__cta">Learn more →</span>
-        </a>
+          {/* The service title alone is the link (stretched over the card), so the
+              control's text is the title, never "title + Learn more". */}
+          <a class="service-card__title" href={service.href}>{service.title}</a>
+          <span class="service-card__cta" aria-hidden="true">Learn more →</span>
+        </article>
       );
     })}
   </div>}
