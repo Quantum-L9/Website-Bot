@@ -61,7 +61,10 @@ const NAVIGATION_TIMEOUT_MS = 45_000;
  * The strict verdict schema of src/services/llm.ts is unchanged; these are
  * extra fields on each defect. Bump the version when the wording changes.
  */
-export const FINDINGS_PROMPT_VERSION = "visual-qa-findings/v1";
+export const FINDINGS_PROMPT_VERSION = "visual-qa-findings/v2";
+/** Defects one reply may list; with the field limits below it bounds the reply size. */
+export const MAX_DEFECTS_PER_SCREENSHOT = 8;
+export const MAX_PASSES_PER_SCREENSHOT = 4;
 export const FINDINGS_REQUEST = [
   "For every defect also give these fields:",
   '"criterion" (layout, copy_legibility, imagery_relevance or page_itself),',
@@ -69,7 +72,9 @@ export const FINDINGS_REQUEST = [
   '"quoted_text" (exact visible text the defect is about, if any), "observed" (what you see),',
   '"why" (why it is a defect), "confidence" (0.0-1.0) and',
   '"direction" ("content", "template_or_styling", "spec", or "gate_rule" when the criterion itself looks wrong for this page).',
-  'Also list in "passes" what you checked and found acceptable, as [{"criterion","observed"}].',
+  `List at most ${MAX_DEFECTS_PER_SCREENSHOT} defects, most severe first; every defect must state "severity" as exactly "critical", "major" or "minor" (an observation that is not a defect belongs in "passes", not "defects").`,
+  'Keep "description", "observed" and "why" under 25 words each and "quoted_text" under 15 words.',
+  `Also list in "passes" at most ${MAX_PASSES_PER_SCREENSHOT} things you checked and found acceptable, as [{"criterion","observed"}].`,
 ].join(" ");
 /** Every credential createWebsiteFactoryLLM requires before its first call. */
 export const EVALUATOR_CREDENTIALS = ["DEEPSEEK_API_KEY"];
@@ -211,46 +216,138 @@ function hasDuplicateKeys(text) {
   return false;
 }
 
+const VERDICTS = new Set(["pass", "fail", "blocked"]);
+const DETAIL_LIMIT = 300;
+
+/** A per-evaluation reason: a stable code plus the exact detail. */
+function because(verdict, code, detail) {
+  return { verdict, reason: { code, detail: String(detail).slice(0, DETAIL_LIMIT) } };
+}
+
 /**
- * Evaluator verdict for one screenshot, from the strict JSON result the
- * validateLayout prompt (src/services/llm.ts) requires:
- *   {"verdict":"pass"|"fail"|"blocked","defects":[{"severity","description"}],"summary"}
- * Only a well-formed "pass" with no critical and no major defect is "ok". A
- * well-formed "fail" naming a critical defect is "critical"; a well-formed
- * result naming a major (but no critical) defect is "major" — a defect, never
- * an approval, even when the evaluator labelled it "pass". Prose, refusals,
- * "blocked", malformed, duplicated or self-contradictory results (a "pass"
- * naming a critical defect, a "fail" naming only minor ones) are
- * "inconclusive" and can never approve a screenshot.
+ * Why a defect cannot be counted, or undefined when it is well formed: its
+ * severity must be one the prompt allows, and it must say what is wrong.
+ * Nothing is guessed: an unstated or unrecognised severity is recorded as such.
  */
-export function verdictFor(analysis) {
-  if (typeof analysis !== "string" || !analysis.trim()) return "inconclusive";
+function defectProblem(defect, index) {
+  if (!defect || typeof defect !== "object" || Array.isArray(defect))
+    return `defects[${index}] is not an object`;
+  if (defect.severity === undefined || defect.severity === null || defect.severity === "")
+    return `defects[${index}] states no severity`;
+  if (!DEFECT_SEVERITIES.has(defect.severity))
+    return `defects[${index}] severity ${JSON.stringify(defect.severity)} is not critical, major or minor`;
+  if (typeof defect.description !== "string" || !defect.description.trim())
+    return `defects[${index}] has no description`;
+  return undefined;
+}
+
+/** The verdict a parsed, well-shaped reply supports, with the reason when not "ok". */
+function judgeDefects(verdict, defects) {
+  const problems = defects.map(defectProblem).filter((problem) => problem !== undefined);
+  const counted = defects.filter((defect, index) => defectProblem(defect, index) === undefined);
+  const critical = counted.some((defect) => defect.severity === "critical");
+  const major = counted.some((defect) => defect.severity === "major");
+  // A stated critical or major defect is a defect whatever else the reply
+  // gets wrong: a malformed sibling can block an approval, never erase a defect.
+  if (verdict === "fail" && critical) return { verdict: "critical" };
+  if (verdict === "pass" && critical)
+    return because(
+      "inconclusive",
+      "CONTRADICTORY_VERDICT",
+      'verdict "pass" names a critical defect',
+    );
+  if (verdict !== "blocked" && major) return { verdict: "major" };
+  if (verdict === "blocked")
+    return because("inconclusive", "BLOCKED", "the evaluator answered blocked");
+  if (problems.length > 0) return because("inconclusive", "DEFECT_UNUSABLE", problems.join("; "));
+  if (verdict === "fail")
+    return because(
+      "inconclusive",
+      "CONTRADICTORY_VERDICT",
+      'verdict "fail" names no critical or major defect',
+    );
+  return { verdict: "ok" };
+}
+
+/**
+ * Evaluator verdict for one screenshot, with the exact reason when it is not
+ * "ok", from the strict JSON result the validateLayout prompt
+ * (src/services/llm.ts) requires:
+ *   {"verdict":"pass"|"fail"|"blocked","defects":[{"severity","description"}],"summary"}
+ *
+ * Only a well-formed "pass" whose every defect is well formed and none is
+ * critical or major is "ok". A "fail" naming a critical defect is "critical";
+ * a "pass" or "fail" naming a major (but no critical) defect is "major" — a
+ * defect, never an approval. A stated critical or major defect counts even
+ * when another defect in the reply is malformed (no severity, an unknown
+ * severity, no description); those block an approval, they never erase a
+ * defect. Prose, refusals, "blocked", malformed, duplicated or
+ * self-contradictory results (a "pass" naming a critical defect, a "fail"
+ * naming no critical or major one) are "inconclusive" and can never approve
+ * a screenshot. Reason codes: EMPTY_REPLY, NOT_JSON, DUPLICATE_KEYS,
+ * NOT_OBJECT, NO_VERDICT, UNKNOWN_VERDICT, DEFECTS_NOT_LIST, DEFECT_UNUSABLE,
+ * BLOCKED, CONTRADICTORY_VERDICT.
+ */
+export function assessReply(analysis) {
+  if (typeof analysis !== "string" || !analysis.trim())
+    return because("inconclusive", "EMPTY_REPLY", "the evaluator returned no text");
   const text = unfenced(analysis.trim());
   let result;
   try {
     result = JSON.parse(text);
-  } catch {
-    return "inconclusive";
+  } catch (error) {
+    return because(
+      "inconclusive",
+      "NOT_JSON",
+      `reply of ${text.length} characters is not JSON: ${messageOf(error)}`,
+    );
   }
-  if (hasDuplicateKeys(text)) return "inconclusive";
-  if (!result || typeof result !== "object" || Array.isArray(result)) return "inconclusive";
+  if (hasDuplicateKeys(text))
+    return because("inconclusive", "DUPLICATE_KEYS", "an object in the reply repeats a key");
+  if (!result || typeof result !== "object" || Array.isArray(result))
+    return because("inconclusive", "NOT_OBJECT", "the reply is not a JSON object");
   const { verdict, defects } = result;
-  if (
-    !Array.isArray(defects) ||
-    defects.some(
-      (defect) =>
-        !DEFECT_SEVERITIES.has(defect?.severity) ||
-        typeof defect?.description !== "string" ||
-        !defect.description.trim(),
-    )
-  )
-    return "inconclusive";
-  const critical = defects.some((defect) => defect.severity === "critical");
-  const major = defects.some((defect) => defect.severity === "major");
-  if (verdict === "fail" && critical) return "critical";
-  if ((verdict === "fail" || verdict === "pass") && !critical && major) return "major";
-  if (verdict === "pass" && !critical) return "ok";
-  return "inconclusive";
+  if (verdict === undefined)
+    return because("inconclusive", "NO_VERDICT", "the reply has no verdict field");
+  if (!VERDICTS.has(verdict))
+    return because(
+      "inconclusive",
+      "UNKNOWN_VERDICT",
+      `verdict ${JSON.stringify(verdict)} is not pass, fail or blocked`,
+    );
+  if (!Array.isArray(defects))
+    return because("inconclusive", "DEFECTS_NOT_LIST", "the reply has no defects list");
+  return judgeDefects(verdict, defects);
+}
+
+/** The verdict alone (see assessReply for the reason). */
+export function verdictFor(analysis) {
+  return assessReply(analysis).verdict;
+}
+
+/**
+ * Why an evaluator call produced no reply to judge. A reply the provider cut
+ * off at the output cap (finish_reason=length) is inconclusive with the
+ * truncation named; any other failure is an evaluation error.
+ */
+export function evaluatorFailure(error) {
+  const context = error && typeof error === "object" ? error.context : undefined;
+  const finish = context?.finish_reason ?? /finish_reason=(\w+)/.exec(messageOf(error))?.[1];
+  if (finish === "length") {
+    const used = context?.output_tokens;
+    const cap = context?.max_tokens;
+    const size =
+      typeof used === "number" && typeof cap === "number"
+        ? `after ${used} output tokens (cap ${cap})`
+        : "at the output-token cap";
+    return because(
+      "inconclusive",
+      "TRUNCATED",
+      `the reply was cut off ${size}, finish_reason=length`,
+    );
+  }
+  const code = finish ? "PROVIDER_REJECTED" : "EVALUATOR_ERROR";
+  return because("error", code, messageOf(error));
 }
 
 /** Hosts and paths that only ever serve an authentication wall, never the site. */
@@ -492,15 +589,23 @@ async function evaluateAll(evaluator, viewports, state) {
         [capture.screenshot.path],
         `Page: ${capture.page}, Viewport: ${viewport.name} (${viewport.width}x${viewport.height}). ${FINDINGS_REQUEST}`,
       );
-      evaluation.verdict = verdictFor(analysis);
+      const assessed = assessReply(analysis);
+      evaluation.verdict = assessed.verdict;
+      if (assessed.reason) evaluation.reason = assessed.reason;
       evaluation.analysis = typeof analysis === "string" ? analysis : null;
       if (evaluation.verdict === "inconclusive") state.reasons.add("EVALUATION_INCONCLUSIVE");
       if (evaluation.verdict === "critical") state.reasons.add("CRITICAL_FINDING");
       if (evaluation.verdict === "major") state.reasons.add("MAJOR_FINDING");
     } catch (error) {
-      evaluation.verdict = "error";
+      // No reply to judge. A truncated reply is inconclusive (named as such),
+      // any other failure an evaluation error; both keep their exact reason.
+      const failure = evaluatorFailure(error);
+      evaluation.verdict = failure.verdict;
+      evaluation.reason = failure.reason;
       evaluation.error = messageOf(error);
-      state.reasons.add("EVALUATION_FAILED");
+      state.reasons.add(
+        failure.verdict === "inconclusive" ? "EVALUATION_INCONCLUSIVE" : "EVALUATION_FAILED",
+      );
     }
   }
 }
@@ -517,6 +622,16 @@ const DEFECT_REASONS = [
 function outcome(reasons) {
   if (reasons.size === 0) return "PASS";
   return DEFECT_REASONS.some((code) => reasons.has(code)) ? "FAIL" : "BLOCKED";
+}
+
+/** Count of evaluations per reason code, in code order. */
+function reasonCounts(evaluations) {
+  const counts = {};
+  for (const evaluation of evaluations) {
+    const code = evaluation.reason?.code;
+    if (code) counts[code] = (counts[code] ?? 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** Run one visual QA invocation and write its report. A run outcome is never thrown. */
@@ -563,6 +678,8 @@ export async function runVisualQa(invocation, deps = defaultDeps()) {
     target_url: url,
     requested: { pages, viewports: viewports.map((viewport) => viewport.name) },
     coverage: { required, captured, approved },
+    // How many evaluations ended for each exact reason (EVALUATION_* above is the aggregate).
+    evaluation_reasons: reasonCounts(state.evaluations),
     browser: state.browser,
     started_at: startedAt,
     completed_at: deps.now().toISOString(),
