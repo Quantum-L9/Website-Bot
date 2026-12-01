@@ -91,6 +91,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:5f6ec33d1186968499e00af436c3eb7c8c8c3b24c61cc963fd8b6a743fc3eca5",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:2eb6a7f4c3d7b71fb1e6efccbc85446f985a8a4d3ceb32594453c57b87405606",
+          "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
         }
       ]
     },
@@ -148,6 +153,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:3b70c88b7d1041e506b0ecf18467e20bbc72ba656ad71bc2d59b1a3ded236400",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:4c377838ea1c5d0c8a715964842c8fb2d46ecf02dffa78c09d98534d6965459d",
+          "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
         }
       ]
     },
@@ -370,6 +380,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:b15f565fcbfb6c556f32ed90caffdd4559042cce107931ac73403eaea79fea60",
           "output_unchanged": "WB-4: rendered-site.ts gained third-party console classification; the judge only uses its StaticDistServer, output unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:342678e401fa8a089a1b2f9422c939aa7ae51b2359dc51bb43e3cc57b37458b8",
+          "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
         }
       ]
     },
@@ -384,6 +399,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:0cda89e0e7f9b2bf32b6f7375f08fdfd187ec43c2be5e1503113e5b4d555c4a7",
           "output_unchanged": "WB-4 6/6: the release receipt gained judge_enforcement, deployment_target and visual_qa_report; this stage's own output is unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:dd8b95177036e2f078f89a49824d86debdf6efb6dc58cad8fd7ef495cacfee7e"
         }
       ]
     },
@@ -915,6 +934,10 @@
         {
           "version": "5.0.0",
           "fingerprint": "sha256:dcb2fab5695287fe39e29af7a6af3fc875c320959e76b5ee7f64c30b46dd8266"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:a3d773cfc9d851a6acbc996393b744d423c4b2e825886353be16f5abb609601f"
         }
       ]
     }

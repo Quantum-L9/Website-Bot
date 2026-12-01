@@ -350,7 +350,11 @@ export function createWebsiteFactoryLLM(
     );
     const systemContent = `${spec.systemPrompt}${memoryContext}`;
     const thinking = task.requiresReasoning === true && images.length === 0;
-    const expectedOutput = Math.max(1, Math.floor(task.expectedOutputTokens ?? 2_000));
+    // A profile's own output cap (llm-profiles.json) replaces the call's figure.
+    const expectedOutput = Math.max(
+      1,
+      Math.floor(profile.maxOutputTokens ?? task.expectedOutputTokens ?? 2_000),
+    );
     const maxTokens = thinking ? expectedOutput + cfg.reasoningTokenAllowance : expectedOutput;
 
     // Upper bound on input tokens: one token never spans less than one UTF-8 byte of text.
@@ -497,7 +501,17 @@ export function createWebsiteFactoryLLM(
       "LLM task completed",
     );
     if (finishReason !== "stop")
-      fail(`DeepSeek response for ${stage} rejected: finish_reason=${finishReason}`);
+      // The context lets a caller name a truncation exactly (output used vs cap).
+      throw new BuildError(
+        "LLM_CALL_FAILED",
+        `DeepSeek response for ${stage} rejected: finish_reason=${finishReason}`,
+        false,
+        {
+          finish_reason: finishReason,
+          output_tokens: nonNegativeInt(usage.completion_tokens),
+          max_tokens: maxTokens,
+        },
+      );
     if (typeof content !== "string" || content.trim() === "")
       fail(`DeepSeek response for ${stage} rejected: empty content`);
     return content;
@@ -560,7 +574,8 @@ export function createWebsiteFactoryLLM(
           clientId,
           type: TaskType.LAYOUT_VALIDATION,
           complexity: TaskComplexity.MEDIUM,
-          expectedOutputTokens: 800,
+          // The output cap is the layout_validation profile's max_output_tokens
+          // (llm-profiles.json); the reply is bounded by the findings request.
           description: "[visual-qa] layout_validation",
         },
         // A machine-checkable result (scripts/verify-visual-qa.mjs verdictFor): prose is never a verdict.

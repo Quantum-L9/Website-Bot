@@ -1,0 +1,71 @@
+# Visual QA judge — verdicts and their reasons
+
+The visual judge (pre-deploy `PreDeployVisualQAStage`, post-deploy `VisualQAStage`,
+both through `scripts/verify-visual-qa.mjs`) asks DeepSeek's vision model
+(`src/services/llm.ts` `validateLayout`) for one strict JSON verdict per screenshot
+(route × viewport). Enforcement and what the verdicts decide are ADR-0021; this page
+says how each reply becomes a verdict and how the reason is recorded.
+
+## What counts (unchanged)
+
+- **pass**: a well-formed `"pass"` reply whose every defect is well formed and none is
+  critical or major, on a captured screenshot. The run passes only when every
+  screenshot is captured and passes.
+- **fail**: a `"fail"` reply naming a critical defect (`critical`), or a `"pass"` or
+  `"fail"` reply naming a major one (`major`).
+- **inconclusive**: anything else. It can never approve a screenshot.
+
+One rule was made explicit by Campaign 9 VQA-1: a stated critical or major defect
+counts even when another defect in the same reply is malformed (no severity, an
+unknown severity, no description). Before, one malformed defect discarded the whole
+reply, so live replies that named major defects ended inconclusive. A malformed
+defect still blocks an approval; it never erases a defect.
+
+## Every non-pass evaluation says why
+
+Each evaluation in the verifier report carries `reason: {code, detail}`, and the
+report adds `evaluation_reasons`, the count per code. The section 10a critique puts
+the reason in each trial's `detail` and in `received[].error`; the shared judge report
+(JudgeReportV1) carries it in `not_assessed[].reason` for that trial.
+
+| Code | Verdict | When |
+| --- | --- | --- |
+| `TRUNCATED` | inconclusive | the provider cut the reply off at the output cap (`finish_reason=length`); detail names the output tokens used and the cap |
+| `EMPTY_REPLY` | inconclusive | no text |
+| `NOT_JSON` | inconclusive | the reply does not parse (detail: length and parser error) |
+| `DUPLICATE_KEYS` | inconclusive | an object repeats a key |
+| `NOT_OBJECT` | inconclusive | the reply is not a JSON object |
+| `NO_VERDICT` | inconclusive | no `verdict` field |
+| `UNKNOWN_VERDICT` | inconclusive | `verdict` is not `pass`, `fail` or `blocked` |
+| `DEFECTS_NOT_LIST` | inconclusive | no `defects` list |
+| `DEFECT_UNUSABLE` | inconclusive | no stated critical or major defect, and a defect has no severity, an unknown severity (named), or no description; detail lists each, e.g. `defects[1] states no severity` |
+| `BLOCKED` | inconclusive | the evaluator answered `blocked` |
+| `CONTRADICTORY_VERDICT` | inconclusive | a `pass` naming a critical defect, or a `fail` naming no critical or major one |
+| `PROVIDER_REJECTED` | error | another non-`stop` finish reason (e.g. `content_filter`) |
+| `EVALUATOR_ERROR` | error | the call failed (transport, budget, configuration) |
+
+Severity is never guessed: an unstated or unrecognised severity is recorded as given.
+In the shared judge report a finding with no usable severity is still recorded as
+`info` with the stand-in named ("the judge stated no severity").
+
+Aggregate reasons: `EVALUATION_INCONCLUSIVE` for any inconclusive evaluation
+(truncation included), `EVALUATION_FAILED` only for an evaluation error.
+
+## Reply bound, output cap and temperature
+
+- **Prompt** (`visual-qa-findings/v2`, `FINDINGS_REQUEST`): at most 8 defects, most
+  severe first, each with `severity` exactly `critical`, `major` or `minor`;
+  observations that are not defects go to `passes` (at most 4); `description`,
+  `observed` and `why` under 25 words, `quoted_text` under 15.
+- **Output cap**: the `layout_validation` profile's `max_output_tokens` in
+  `src/services/llm-profiles.json` (it replaces the call's own figure). Before
+  VQA-1: **800 tokens**, hard-coded in `validateLayout`. Now: **4,000 tokens**.
+  Justification: a reply at the prompt's bound (8 defects with every field at its
+  word limit, 4 passes, a summary) measures about 8,000 characters, about 2,000
+  tokens at roughly 4 characters per token (`tests/unit/vqa-1-visual-judge-verdicts.test.ts`
+  builds one), so 4,000 leaves twice that. At `deepseek-flash`'s $1.20 per million
+  output tokens the cap reserves at most $0.0048 per screenshot ($0.12 for 25); a
+  reply is billed for what it uses.
+- **Temperature**: pinned at `0` in the same profile (sent only in non-thinking
+  mode; vision calls do not think). The critique reports the effective temperature
+  and cap; the provider does not guarantee determinism even at 0.
