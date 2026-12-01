@@ -314,6 +314,35 @@ function isCount(value: unknown): boolean {
   return Number.isInteger(value) && (value as number) >= 0;
 }
 
+/** The first violation in one provider-attempt receipt, or undefined. */
+function receiptViolation(receipt: unknown, path: string): string | undefined {
+  if (!isRecord(receipt)) return `${path} is not an object`;
+  const missing = RECEIPT_STRINGS.find(
+    (key) => typeof receipt[key] !== "string" || receipt[key] === "",
+  );
+  if (missing) return `${path}.${missing} is missing`;
+  if (receipt.attempt !== "initial" && receipt.attempt !== "repair")
+    return `${path}.attempt is invalid`;
+  if (!isCount(receipt.transport_retry)) return `${path}.transport_retry is invalid`;
+  if (typeof receipt.dispatched !== "boolean") return `${path}.dispatched is invalid`;
+  const badCount = RECEIPT_NULLABLE_COUNTS.find(
+    (key) => receipt[key] !== null && !isCount(receipt[key]),
+  );
+  if (badCount) return `${path}.${badCount} is invalid`;
+  const cost = receipt.cost_usd;
+  if (cost !== null && (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0))
+    return `${path}.cost_usd is invalid`;
+  return undefined;
+}
+
+function isLegFailure(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Object.values(LEG_BY_PATH).includes(value.leg as SeoBotLeg) &&
+    typeof value.code === "string"
+  );
+}
+
 /**
  * Check a provider-attempts document before any figure in it is used. The
  * totals are recomputed from the receipts, as SEO-Bot's own validator does;
@@ -336,32 +365,19 @@ export function providerAttemptsViolation(
   let unpriced = 0;
   const ids = new Set<string>();
   for (const [i, receipt] of value.attempts.entries()) {
-    if (!isRecord(receipt)) return `attempts[${i}] is not an object`;
-    for (const key of RECEIPT_STRINGS)
-      if (typeof receipt[key] !== "string" || receipt[key] === "")
-        return `attempts[${i}].${key} is missing`;
-    if (ids.has(receipt.attempt_id as string)) return `attempts[${i}].attempt_id is duplicated`;
-    ids.add(receipt.attempt_id as string);
-    if (receipt.attempt !== "initial" && receipt.attempt !== "repair")
-      return `attempts[${i}].attempt is invalid`;
-    if (!isCount(receipt.transport_retry)) return `attempts[${i}].transport_retry is invalid`;
-    if (typeof receipt.dispatched !== "boolean") return `attempts[${i}].dispatched is invalid`;
-    for (const key of RECEIPT_NULLABLE_COUNTS)
-      if (receipt[key] !== null && !isCount(receipt[key]))
-        return `attempts[${i}].${key} is invalid`;
-    const cost = receipt.cost_usd;
+    const violation = receiptViolation(receipt, `attempts[${i}]`);
+    if (violation) return violation;
+    const { attempt_id: id, cost_usd: cost } = receipt as {
+      attempt_id: string;
+      cost_usd: number | null;
+    };
+    if (ids.has(id)) return `attempts[${i}].attempt_id is duplicated`;
+    ids.add(id);
     if (cost === null) unpriced += 1;
-    else if (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0)
-      return `attempts[${i}].cost_usd is invalid`;
     else spend += cost;
   }
-  for (const [i, failure] of value.leg_failures.entries())
-    if (
-      !isRecord(failure) ||
-      !Object.values(LEG_BY_PATH).includes(failure.leg as SeoBotLeg) ||
-      typeof failure.code !== "string"
-    )
-      return `leg_failures[${i}] is invalid`;
+  const failure = value.leg_failures.findIndex((entry) => !isLegFailure(entry));
+  if (failure >= 0) return `leg_failures[${failure}] is invalid`;
   if (value.attempt_count !== value.attempts.length)
     return `attempt_count ${String(value.attempt_count)} != ${value.attempts.length} receipts`;
   if (typeof value.spend_usd !== "number" || Math.abs(value.spend_usd - spend) > 1e-9)
@@ -439,13 +455,10 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       });
       raw = await response.text();
     } catch (error) {
+      const cause = error instanceof Error ? error.message : String(error);
       return {
         status: "unavailable",
-        reason:
-          `SEO-Bot provider-attempts unreachable: ${error instanceof Error ? error.message : String(error)}`.slice(
-            0,
-            MESSAGE_LIMIT,
-          ),
+        reason: `SEO-Bot provider-attempts unreachable: ${cause}`.slice(0, MESSAGE_LIMIT),
       };
     }
     let parsed: unknown;
@@ -458,12 +471,13 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       const body = isRecord(parsed) ? parsed : {};
       const code = optionalString(body.error);
       const message = optionalString(body.message);
+      const parts = [`SEO-Bot provider-attempts answered ${response.status}`];
+      if (code) parts.push(` ${code}`);
+      if (message) parts.push(`: ${message}`);
       return {
         status: "unavailable",
         http_status: response.status,
-        reason: `SEO-Bot provider-attempts answered ${response.status}${code ? ` ${code}` : ""}${
-          message ? `: ${message}` : ""
-        }`.slice(0, MESSAGE_LIMIT),
+        reason: parts.join("").slice(0, MESSAGE_LIMIT),
       };
     }
     const violation = providerAttemptsViolation(parsed, { clientId, buildId });

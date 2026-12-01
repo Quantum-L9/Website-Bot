@@ -429,12 +429,11 @@ export function formatEconomicsLine(record: BuildEconomics): string {
   const openPasses = open.map((pass) => pass.pass).join(", ");
   // An unknown amount is never printed as a figure: with nothing measured the
   // SEO-Bot part is only "UNRESOLVED", not "$0.0000".
-  const seoText =
-    open.length === 0
-      ? `$${seo.measured_usd.toFixed(4)} SEO-Bot`
-      : seo.attempts > 0
-        ? `$${seo.measured_usd.toFixed(4)} SEO-Bot measured + UNRESOLVED for pass ${openPasses}`
-        : `SEO-Bot UNRESOLVED for pass ${openPasses}`;
+  const measured = `$${seo.measured_usd.toFixed(4)} SEO-Bot`;
+  let seoText = measured;
+  if (open.length > 0 && seo.attempts > 0)
+    seoText = `${measured} measured + UNRESOLVED for pass ${openPasses}`;
+  else if (open.length > 0) seoText = `SEO-Bot UNRESOLVED for pass ${openPasses}`;
   const unpriced = seo.unpriced_attempts > 0 ? `, ${seo.unpriced_attempts} unpriced` : "";
   const qualifier = combined.complete ? "total" : "measured total (incomplete)";
   const classes = combined.website_bot.by_class;
@@ -474,39 +473,50 @@ export function formatEconomicsReport(record: BuildEconomics): string {
       ? `  measured ${usd(seo.measured_usd)} over ${seo.attempts} attempt(s): ${seo.calls} dispatched call(s), ${seo.repairs} repair(s), ${seo.unpriced_attempts} unpriced`
       : "  no SEO-Bot provider attempt has been read (see Passes for whether that is measured or unresolved)",
   );
-  const table = (title: string, rows: Record<string, SeoBotBreakdown>): void => {
-    const keys = Object.keys(rows).sort();
-    if (keys.length === 0) return;
-    lines.push(`  by ${title}:`);
-    for (const key of keys) {
-      const row = rows[key] as SeoBotBreakdown;
-      lines.push(
-        `    ${key.padEnd(32)} ${usd(row.measured_usd)}  ${row.calls} call(s)${row.unpriced > 0 ? `, ${row.unpriced} unpriced` : ""}`,
-      );
-    }
-  };
-  table("provider", seo.by_provider);
-  table("operation", seo.by_operation);
-  for (const failure of record.seo_bot?.leg_failures ?? [])
-    lines.push(
-      `  leg failure (pass ${failure.pass}): ${failure.leg} ${failure.code}${failure.operation ? ` at ${failure.operation}` : ""}${failure.batch ? `/${failure.batch}` : ""}`,
-    );
-  lines.push("", "Passes:");
-  for (const pass of combined.passes)
-    lines.push(
-      `  pass ${pass.pass}${pass.resumed ? " (resume)" : ""} ${pass.status}: Website-Bot ${usd(pass.website_bot_usd)}; SEO-Bot ${pass.seo_bot_status}${
-        pass.seo_bot_status === "measured" || pass.seo_bot_measured_usd > 0
-          ? ` ${usd(pass.seo_bot_measured_usd)} first read in this pass`
-          : ""
-      }${pass.seo_bot_reason ? ` — ${pass.seo_bot_reason}` : ""}`,
-    );
   lines.push(
-    "",
-    combined.complete
-      ? "Every figure above is measured."
-      : `NOT MEASURED (the total above excludes these):\n${combined.unresolved.map((entry) => `  - ${entry}`).join("\n")}`,
+    ...breakdownLines("provider", seo.by_provider),
+    ...breakdownLines("operation", seo.by_operation),
   );
+  for (const failure of record.seo_bot?.leg_failures ?? []) lines.push(legFailureLine(failure));
+  lines.push("", "Passes:");
+  for (const pass of combined.passes) lines.push(passLine(pass));
+  lines.push("");
+  if (combined.complete) lines.push("Every figure above is measured.");
+  else
+    lines.push(
+      "NOT MEASURED (the total above excludes these):",
+      ...combined.unresolved.map((entry) => `  - ${entry}`),
+    );
   return lines.join("\n");
+}
+
+function breakdownLines(title: string, rows: Record<string, SeoBotBreakdown>): string[] {
+  const keys = Object.keys(rows).sort((left, right) => left.localeCompare(right));
+  if (keys.length === 0) return [];
+  return [
+    `  by ${title}:`,
+    ...keys.map((key) => {
+      const row = rows[key] as SeoBotBreakdown;
+      const unpriced = row.unpriced > 0 ? `, ${row.unpriced} unpriced` : "";
+      return `    ${key.padEnd(32)} ${usd(row.measured_usd)}  ${row.calls} call(s)${unpriced}`;
+    }),
+  ];
+}
+
+function legFailureLine(failure: SeoBotLegFailure): string {
+  const at = failure.operation ? ` at ${failure.operation}` : "";
+  const batch = failure.batch ? `/${failure.batch}` : "";
+  return `  leg failure (pass ${failure.pass}): ${failure.leg} ${failure.code}${at}${batch}`;
+}
+
+function passLine(pass: CombinedPass): string {
+  const resumed = pass.resumed ? " (resume)" : "";
+  const measured =
+    pass.seo_bot_status === "measured" || pass.seo_bot_measured_usd > 0
+      ? ` ${usd(pass.seo_bot_measured_usd)} first read in this pass`
+      : "";
+  const reason = pass.seo_bot_reason ? ` — ${pass.seo_bot_reason}` : "";
+  return `  pass ${pass.pass}${resumed} ${pass.status}: Website-Bot ${usd(pass.website_bot_usd)}; SEO-Bot ${pass.seo_bot_status}${measured}${reason}`;
 }
 
 /* ── Validation of the SEO-Bot source and the combined view ────────────────── */
@@ -536,29 +546,34 @@ function validateSeoBot(seo: unknown): void {
   const ids = new Set<string>();
   for (const [i, attempt] of record.attempts.entries()) {
     const path = `seo_bot.attempts[${i}]`;
-    for (const key of ["attempt_id", "seo_run_id", "operation", "provider", "model"] as const)
-      if (typeof attempt?.[key] !== "string" || attempt[key] === "")
-        throw new Error(`${path}.${key} is invalid`);
+    validateSeoBotAttempt(attempt, path);
     if (ids.has(attempt.attempt_id)) throw new Error(`${path}.attempt_id is duplicated`);
     ids.add(attempt.attempt_id);
-    if (!Number.isInteger(attempt.pass) || attempt.pass < 1)
-      throw new Error(`${path}.pass is invalid`);
-    if (!LEGS.has(attempt.observed_after)) throw new Error(`${path}.observed_after is invalid`);
-    if (attempt.attempt !== "initial" && attempt.attempt !== "repair")
-      throw new Error(`${path}.attempt is invalid`);
-    if (attempt.cost_usd !== null) nonNegative(attempt.cost_usd, `${path}.cost_usd`);
-    nullableCount(attempt.prompt_tokens, `${path}.prompt_tokens`);
-    nullableCount(attempt.completion_tokens, `${path}.completion_tokens`);
-    nullableCount(attempt.reasoning_tokens, `${path}.reasoning_tokens`);
   }
-  for (const [i, read] of record.reads.entries()) {
-    const path = `seo_bot.reads[${i}]`;
-    if (!LEGS.has(read?.leg)) throw new Error(`${path}.leg is invalid`);
-    if (read.status !== "measured" && read.status !== "unresolved")
-      throw new Error(`${path}.status is invalid`);
-    if (read.status === "unresolved" && (typeof read.reason !== "string" || read.reason === ""))
-      throw new Error(`${path} is unresolved without a reason`);
-  }
+  for (const [i, read] of record.reads.entries()) validateSeoBotRead(read, `seo_bot.reads[${i}]`);
+}
+
+function validateSeoBotAttempt(attempt: SeoBotAttempt, path: string): void {
+  for (const key of ["attempt_id", "seo_run_id", "operation", "provider", "model"] as const)
+    if (typeof attempt?.[key] !== "string" || attempt[key] === "")
+      throw new Error(`${path}.${key} is invalid`);
+  if (!Number.isInteger(attempt.pass) || attempt.pass < 1)
+    throw new Error(`${path}.pass is invalid`);
+  if (!LEGS.has(attempt.observed_after)) throw new Error(`${path}.observed_after is invalid`);
+  if (attempt.attempt !== "initial" && attempt.attempt !== "repair")
+    throw new Error(`${path}.attempt is invalid`);
+  if (attempt.cost_usd !== null) nonNegative(attempt.cost_usd, `${path}.cost_usd`);
+  nullableCount(attempt.prompt_tokens, `${path}.prompt_tokens`);
+  nullableCount(attempt.completion_tokens, `${path}.completion_tokens`);
+  nullableCount(attempt.reasoning_tokens, `${path}.reasoning_tokens`);
+}
+
+function validateSeoBotRead(read: SeoBotEvidenceRead, path: string): void {
+  if (!LEGS.has(read?.leg)) throw new Error(`${path}.leg is invalid`);
+  if (read.status !== "measured" && read.status !== "unresolved")
+    throw new Error(`${path}.status is invalid`);
+  if (read.status === "unresolved" && (typeof read.reason !== "string" || read.reason === ""))
+    throw new Error(`${path} is unresolved without a reason`);
 }
 
 /** Validate the optional SEO-Bot source and require `combined` to equal its derivation. */

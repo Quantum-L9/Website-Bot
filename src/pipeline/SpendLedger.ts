@@ -424,9 +424,13 @@ export class SpendLedger {
   }
 
   budgetError(denial: BudgetFailure): BuildError {
+    const seoBot =
+      denial.spent_seo_bot_usd === undefined
+        ? ""
+        : ` (SEO-Bot $${denial.spent_seo_bot_usd.toFixed(4)} measured)`;
     return new BuildError(
       "BUDGET_EXCEEDED",
-      `Build budget exceeded at ${denial.stage}: class ${denial.spend_class} spent $${denial.spent_class_usd.toFixed(4)} + requested $${denial.requested_usd.toFixed(4)}; build spent $${denial.spent_total_usd.toFixed(4)}${denial.spent_seo_bot_usd !== undefined ? ` (SEO-Bot $${denial.spent_seo_bot_usd.toFixed(4)} measured)` : ""} of cap $${denial.cap_usd.toFixed(4)} (remaining $${denial.remaining_usd.toFixed(4)})`,
+      `Build budget exceeded at ${denial.stage}: class ${denial.spend_class} spent $${denial.spent_class_usd.toFixed(4)} + requested $${denial.requested_usd.toFixed(4)}; build spent $${denial.spent_total_usd.toFixed(4)}${seoBot} of cap $${denial.cap_usd.toFixed(4)} (remaining $${denial.remaining_usd.toFixed(4)})`,
       false,
       { ...denial },
     );

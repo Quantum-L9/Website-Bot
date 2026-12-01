@@ -7,7 +7,7 @@
 //
 //   npx tsx scripts/build-economics-report.ts <evidence-dir | build-economics.json> [--json]
 
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import {
   BUILD_ECONOMICS_FILE,
@@ -31,13 +31,33 @@ const target = args.find((argument) => !argument.startsWith("--"));
 if (!target) usage("missing evidence directory");
 
 const given = resolve(target);
-if (!existsSync(given)) usage(`${given} does not exist`);
-const file = statSync(given).isDirectory() ? join(given, BUILD_ECONOMICS_FILE) : given;
-if (!existsSync(file)) usage(`${file} does not exist`);
 
+/**
+ * Read the record in one step per candidate, with no separate existence or
+ * type check before the read (that would race with the file changing): the
+ * path itself, or, when it is a directory, its build-economics.json.
+ */
+function readRecordText(): { file: string; text: string } {
+  try {
+    return { file: given, text: readFileSync(given, "utf-8") };
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") usage(`${given} does not exist`);
+    if (code !== "EISDIR") throw error;
+  }
+  const inDir = join(given, BUILD_ECONOMICS_FILE);
+  try {
+    return { file: inDir, text: readFileSync(inDir, "utf-8") };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") usage(`${inDir} does not exist`);
+    throw error;
+  }
+}
+
+const { file, text } = readRecordText();
 let record: BuildEconomics;
 try {
-  const parsed: unknown = JSON.parse(readFileSync(file, "utf-8"));
+  const parsed: unknown = JSON.parse(text);
   validateBuildEconomics(parsed);
   record = parsed;
 } catch (error) {
