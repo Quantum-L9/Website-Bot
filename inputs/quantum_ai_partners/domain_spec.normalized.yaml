@@ -76,11 +76,15 @@ routes:
       - hero
       - qualified_inquiry
       - contact_availability
-    purpose: Explain engagement options and genuine contact availability honestly. Until a verified HTTPS lead endpoint and matching contact_form route exist, do not render a live booking CTA, submission or invented email. Preview only.
+    purpose: Explain how a first conversation with Quantum AI Partners works and invite the visitor to get in touch using the contact details on this page. Do not promise a booked call, a calendar slot or a reply time, and do not name any other way to reach the company.
     template: layout:editorial
     priority: 5
 seo_contract:
   site_url: https://www.quantumaipartners.com
+  contact_email: ib@quantumaipartners.com
+  contact_route: /contact
+  contact_form:
+    provider: cognito_forms
   target_keywords:
     - CRM transformation
     - CRM enrichment
@@ -148,7 +152,7 @@ seo_contract:
       - unverified_integrations
       - unapproved_booking_links
 wom_flags:
-  - key: identity.contact.email
+  - key: seo_contract.contact_form.embed_url
     value: unresolved
     severity: warning
 business_facts:
@@ -230,13 +234,13 @@ value_proposition:
     - No claim that an interactive 3D product visualization or a fully autonomous RevOps runtime is live without independent proof.
     - No invented clients, testimonials, partnerships, integrations or production deployments.
 conversion_authority:
-  primary_action: Book a Strategy Call
+  primary_action: Get AI Here
   secondary_actions:
     - See How It Works
     - Explore CRM Transformation
     - Explore RevOps
   cta_library:
-    - Book a Strategy Call
+    - Get AI Here
     - See How It Works
     - Explore CRM Transformation
     - Explore RevOps
@@ -364,7 +368,7 @@ client_vision:
     - all_5_routes_function_without_webgl
     - no_unverified_revenue_outcome_claims
     - no_production_deployment_without_approved_contact
-    - primary_strategy_call_button_requires_a_verified_form_action_and_contact_form_route
+    - primary_button_requires_a_verified_contact_action_on_the_contact_route
     - no_interactive_industry_demo_portal_in_V1
     - all_3d_graph_illustrations_must_be_clearly_labeled_conceptual
   palette:

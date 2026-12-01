@@ -207,6 +207,19 @@
           "version": "2.1.0",
           "fingerprint": "sha256:a230ca1d4b139c6a721905372f6c677fa33143b0874d63d4590b0fc1ea81a69c",
           "output_unchanged": "imports wordCount from site-quality checks.ts; checks.ts gained the D6a cross-route spec-fact exemption (bot-interop 1.6.0) only, and wordCount and spec validation output are unchanged (Campaign 8 LIVE-1)"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:32e3db4f9e48f782f888d23777648050e999f4663e6b836a72cdd21c90d39645"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:c5bd25285b8c544b46339fc52d65b3ee4ad02e00c590fcb03d82f6dd54a9533c",
+          "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:cd62adc6a638f40a7a38ff6ace4544bc7c226d49b9d5f9dd6deb077ac8166e4c"
         }
       ]
     },
@@ -331,6 +344,15 @@
           "version": "1.1.0",
           "fingerprint": "sha256:00515513799bd498104f934a6ca485d3e3d28bb774db0081ad06775420d6ad97",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:49975b1422807ba5c7808836d5072524e3ddb4a7f66eeb4ab3af5ccde80fb97e"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:bdf52158f39e327c9478a974a04bef1cb95c97ece77e4244af0ccac38965e9d8",
+          "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
         }
       ]
     },
@@ -534,8 +556,12 @@
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
         },
         {
-          "version": "1.4.0",
-          "fingerprint": "sha256:9f9d4deaa41d825292b736efca6c2b2a650e1c7a4d22b566736393fccc004263",
+          "version": "1.5.0",
+          "fingerprint": "sha256:60a9227cfe67816af8264b5a1514e7885bda83da05e5220ee50d74d14526ba14"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:6834de39ac8a02f70d0ee3ff6869d9c1213f6fcc060797155a0e25d3c7fae9e8",
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
@@ -675,6 +701,36 @@
           "version": "1.2.0",
           "fingerprint": "sha256:bba4270b1f8d99ba0cb8ffb2a34fbdbf079a7449067130fbfed635b3d798a328",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:64bde0e8be1c137a1819c6e59dc5d5cfdfc8ff9421691547d83144d580db2f87",
+          "output_unchanged": "DES-1 changes only SiteAssemblerStage's primary CTA and contact-action emission and adds contact-action checks to LeadEndpointVerificationStage; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:a3bc8c2f351da43284667375a8e7ececb99bca07a2d8890e26d2ed71a3320b06",
+          "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:4446e02f2f371ca71307618fefeacde95df503efd996411261cf9b766329bc79",
+          "output_unchanged": "contact action moved from BaseLayout into the contact page markup; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:de16d9a62f7365f4f30312b05f83e084bcf27cbb30da01d48b164dd3cf9738a3",
+          "output_unchanged": "primary-destination CTA label only; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:c7ad02547d6d627ee5c6e411261a9c9a584f44ea75ab95b48a0a621e231e4264",
+          "output_unchanged": "refactor only: resolveSectionCta route branch extracted into resolveRouteCta; output unchanged (tests/unit/des-1-contact-action.test.ts, wb-glue-01-redesign-assembly.test.ts)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:2cdf8506adb083c20f4d62df7ce733cddaba1eba43f311c1fa04ebb38ce9008f",
+          "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -788,6 +844,32 @@
           "version": "3.11.0",
           "fingerprint": "sha256:223d546a2074b19ce2879f59744b6773b31bdd6ca98bcb89b524e0b9918a8c87",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "3.12.0",
+          "fingerprint": "sha256:68b5509e1933f44bb789e2903e341f74c81b1bef67d0443cd9850cfe5972931f"
+        },
+        {
+          "version": "3.12.0",
+          "fingerprint": "sha256:a3287b334b629c0eed8ec7341480b8e6030093382c44b00d0f02bbbb59a976f9",
+          "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
+        },
+        {
+          "version": "3.12.1",
+          "fingerprint": "sha256:4f963a123e28a879f6a371e971942d9dc186bd71dba2b009b8d51387df395f90"
+        },
+        {
+          "version": "3.12.2",
+          "fingerprint": "sha256:80c8e0d9a7c2e8878bc8695f5c5ade06ee029bd0a4ed7d11f4317606dc987924"
+        },
+        {
+          "version": "3.12.2",
+          "fingerprint": "sha256:558308f3c1fa6497466be04b5e483c440d44ab108448f4fae0cac3132deba60c",
+          "output_unchanged": "refactor only: resolveSectionCta route branch extracted into resolveRouteCta; output unchanged (tests/unit/des-1-contact-action.test.ts, wb-glue-01-redesign-assembly.test.ts)"
+        },
+        {
+          "version": "3.12.3",
+          "fingerprint": "sha256:2c6469ffbc6c238c6911a33692e19a7830709d28758387649c8dff442431b274"
         }
       ]
     },

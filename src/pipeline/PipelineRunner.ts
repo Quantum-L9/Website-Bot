@@ -109,6 +109,7 @@ const STAGE_CONTEXT: Record<
       "imageAssetPlan",
       "resolvedImages",
       "leadCaptureVerification",
+      "contactActionVerification",
     ],
   },
 };

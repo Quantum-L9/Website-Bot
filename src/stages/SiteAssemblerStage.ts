@@ -70,7 +70,11 @@ import {
   validateRouteContracts,
   writeAssemblyManifest,
 } from "../validation/validate-generated-site.js";
-import { verifiedLeadFormAction } from "./LeadEndpointVerificationStage.js";
+import {
+  type VerifiedContactAction,
+  verifiedContactAction,
+  verifiedLeadFormAction,
+} from "./LeadEndpointVerificationStage.js";
 import {
   type JoinedRedesignRoute,
   joinRedesignRoutes,
@@ -342,7 +346,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.11.0";
+  version = "3.12.3";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -763,24 +767,39 @@ export class SiteAssemblerStage implements Stage {
     const label = cta.label.trim();
     const action = cta.action.trim();
     if (!label || !action) return null;
-    if (action.startsWith("/")) {
-      const [path, fragment] = action.split("#", 2);
-      let slug: string;
-      try {
-        slug = normalizeRouteSlug(path);
-      } catch {
-        return null;
-      }
-      if (!routeSlugs.has(slug)) return null;
-      // A fragment is kept only when it is the verified form anchor.
-      const href = fragment ? `${slug}#${fragment}` : slug;
-      if (fragment && href !== primaryCta?.href) return { label, href: slug };
-      return { label, href };
-    }
+    if (action.startsWith("/")) return this.resolveRouteCta(label, action, routeSlugs, primaryCta);
+    // The operator's conversion_authority owns the primary action's label, so
+    // a content label for it ("Book a Strategy Call") never reaches the page
+    // as an offer the destination does not make.
     if (primaryCta && primaryActions.has(actionKey(action))) {
-      return { label, href: primaryCta.href };
+      return { label: primaryCta.label, href: primaryCta.href };
     }
     return null;
+  }
+
+  /** A content CTA whose action is a site path: a canonical spec route, or null. */
+  private resolveRouteCta(
+    label: string,
+    action: string,
+    routeSlugs: Set<string>,
+    primaryCta: { label: string; href: string } | null,
+  ): { label: string; href: string } | null {
+    const [path, fragment] = action.split("#", 2);
+    let slug: string;
+    try {
+      slug = normalizeRouteSlug(path);
+    } catch {
+      return null;
+    }
+    if (!routeSlugs.has(slug)) return null;
+    // A fragment is kept only when it is the verified form anchor.
+    const href = fragment ? `${slug}#${fragment}` : slug;
+    if (primaryCta?.href === href) {
+      // A link to the primary action's own destination is the primary action:
+      // it carries the operator's label (DES-1, D15), whatever the copy called it.
+      return { label: primaryCta.label, href };
+    }
+    return { label, href: fragment ? slug : href };
   }
 
   /** Route-level internal links that resolve to published canonical routes. */
@@ -1341,7 +1360,38 @@ export class SiteAssemblerStage implements Stage {
     );
     if (label && this.leadFormAction(ctx) && formRoute)
       return { label, href: `${normalizeRouteSlug(formRoute.slug)}#quote` };
+    // Operator decision D15: a verified contact action (a provider-hosted form
+    // or the contact email) on the contact route also serves the primary action.
+    const contact = this.contactAction(ctx);
+    if (label && contact) return { label, href: contact.route };
     return this.phoneCta(ctx);
+  }
+
+  /**
+   * The contact route's page parts: ContactAction.astro renders after the
+   * page's own sections and before its related links (DES-1, D15). Every
+   * other route's page is emitted unchanged.
+   */
+  private contactPage(
+    ctx: BuildContext,
+    slug: string,
+  ): { importLine: (prefix: string) => string; markup: string } {
+    const onContactRoute = this.contactAction(ctx)?.route === slug;
+    return {
+      importLine: (prefix) =>
+        onContactRoute
+          ? `import ContactAction from '${prefix}components/ContactAction.astro';\n`
+          : "",
+      markup: onContactRoute ? "\n  <ContactAction />" : "",
+    };
+  }
+
+  /**
+   * The contact route's action, only from this build's passing contact-action
+   * evidence (LeadEndpointVerificationStage.verifiedContactAction).
+   */
+  private contactAction(ctx: BuildContext): VerifiedContactAction | null {
+    return verifiedContactAction(ctx) ?? null;
   }
 
   /**
@@ -1507,11 +1557,19 @@ export class SiteAssemblerStage implements Stage {
       // re-declared with a widening cast so they type as plain string, and the
       // verified primary CTA (or null) is typed the same way.
       `// L9_META: layer=generated_site, role=site_configuration, status=generated, version=1.0.0
+export interface ContactAction {
+  kind: "embedded_form" | "email";
+  route: string;
+  provider?: "cognito_forms";
+  embedUrl?: string;
+  email?: string;
+}
 export const siteConfig = {
   ...(${json(config)} as const),
   leadFormAction: ${json(config.leadFormAction ?? "")} as string,
   phone: ${json(config.phone ?? "")} as string,
   primaryCta: ${json(this.primaryCta(ctx))} as { label: string; href: string } | null,
+  contactAction: ${json(this.contactAction(ctx))} as ContactAction | null,
   illustrations: ${json(config.illustrations ?? {})} as Record<string, { illustrationId: string; source: string }>,
 };
 `,
@@ -1593,7 +1651,7 @@ export const siteConfig = {
       const imageProp = routeImages ? " imagePlacement={section.imagePlacement}" : "";
       write(
         pagePath,
-        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\nconst sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${layoutDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured ?? undefined}${layoutProp}${imageProp} />)}\n</BaseLayout>\n`,
+        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\n${this.contactPage(ctx, slug).importLine(prefix)}const sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${layoutDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured ?? undefined}${layoutProp}${imageProp} />)}${this.contactPage(ctx, slug).markup}\n</BaseLayout>\n`,
       );
     }
   }
@@ -1653,7 +1711,7 @@ export const siteConfig = {
         : "";
       write(
         pagePathForRoute(slug),
-        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\nconst sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${linksDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured} layout={section.layout ?? undefined} imagePlacement={section.imagePlacement} />)}${linksMarkup}\n</BaseLayout>\n`,
+        `---\nimport BaseLayout from '${prefix}layouts/BaseLayout.astro';\nimport SectionRenderer from '${prefix}components/SectionRenderer.astro';\n${this.contactPage(ctx, slug).importLine(prefix)}const sections = ${json(sections)} as const;\nconst routeSchemas: readonly object[] = ${json(routeSchemas)};\n${linksDeclaration}---\n<BaseLayout title={${json(head.title)}} description={${json(head.description)}} noindex={${Boolean(route.noindex)}} routeSchemas={routeSchemas}${pageHeading}>\n  {sections.map(section => <SectionRenderer name={section.name} content={section.content} structured={section.structured} layout={section.layout ?? undefined} imagePlacement={section.imagePlacement} />)}${this.contactPage(ctx, slug).markup}${linksMarkup}\n</BaseLayout>\n`,
       );
     }
   }
