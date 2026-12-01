@@ -27,7 +27,7 @@ const CONTACT_EVIDENCE_FILE = "contact-action-verification.json";
 /** Hosts that serve Cognito Forms embeds (Cognito Forms support: iframe embedding). */
 const COGNITO_FORMS_HOSTS = new Set(["www.cognitoforms.com", "cognitoforms.com"]);
 /** /f/<public key>/<form number>, the src of Cognito Forms' iframe embed code. */
-const COGNITO_FORMS_EMBED_PATH = /^\/f\/[A-Za-z0-9_-]{8,64}\/[1-9][0-9]{0,8}\/?$/;
+const COGNITO_FORMS_EMBED_PATH = /^\/f\/[\w-]{8,64}\/[1-9]\d{0,8}\/?$/;
 
 /**
  * Why `value` is not a Cognito Forms iframe embed address, or undefined when
@@ -76,7 +76,7 @@ export function contactEmailProblem(value: string): string | undefined {
   const labels = domain.split(".");
   if (labels.length < 2 || !labels.every((label) => EMAIL_LABEL.test(label)))
     return "domain is not a dotted DNS name";
-  if (!/^[A-Za-z]{2,63}$/.test(labels[labels.length - 1]))
+  if (!/^[A-Za-z]{2,63}$/.test(labels.at(-1) ?? ""))
     return "domain has no alphabetic top-level label";
   return undefined;
 }
@@ -126,6 +126,110 @@ function safeRouteSlug(value: string): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+interface CheckedValue {
+  value?: string;
+  check: ContactActionCheck;
+}
+
+/** The contact route must be a published (indexed) spec route. */
+function checkContactRoute(ctx: BuildContext, raw: string | undefined): CheckedValue {
+  const configured = raw?.trim();
+  if (!configured)
+    return { check: { subject: "route", status: "not_configured", reason: "no contact route" } };
+  const slug = safeRouteSlug(configured);
+  const published = ctx.domainSpec.routes.some(
+    (candidate) => !candidate.noindex && safeRouteSlug(candidate.slug) === slug,
+  );
+  if (!slug || !published)
+    return {
+      check: {
+        subject: "route",
+        status: "failed",
+        reason: `contact route ${JSON.stringify(configured)} is not a published spec route`,
+      },
+    };
+  return {
+    value: slug,
+    check: { subject: "route", status: "verified", reason: `${slug} is a published route` },
+  };
+}
+
+/** A provider-hosted form passes only with a well-formed embed address for its provider. */
+function checkEmbeddedForm(form: ContactFormSpec | undefined): CheckedValue {
+  if (!form)
+    return {
+      check: {
+        subject: "embedded_form",
+        status: "not_configured",
+        reason: "no contact form provider",
+      },
+    };
+  const embed = form.embed_url?.trim();
+  if (!embed)
+    return {
+      check: {
+        subject: "embedded_form",
+        status: "not_configured",
+        reason: `${form.provider} is the provider but seo_contract.contact_form.embed_url is not supplied`,
+      },
+    };
+  const problem =
+    form.provider === "cognito_forms"
+      ? cognitoFormsEmbedProblem(embed)
+      : `unknown contact form provider ${JSON.stringify(form.provider)}`;
+  if (problem) return { check: { subject: "embedded_form", status: "failed", reason: problem } };
+  return {
+    value: canonicalUrl(embed),
+    check: { subject: "embedded_form", status: "verified", reason: "Cognito Forms embed address" },
+  };
+}
+
+/** The contact email passes only when it is RFC-shaped. */
+function checkContactEmail(raw: string | undefined): CheckedValue {
+  const address = raw?.trim();
+  if (!address)
+    return { check: { subject: "email", status: "not_configured", reason: "no contact email" } };
+  const problem = contactEmailProblem(address);
+  if (problem) return { check: { subject: "email", status: "failed", reason: problem } };
+  return {
+    value: address,
+    check: { subject: "email", status: "verified", reason: "RFC-shaped address" },
+  };
+}
+
+/** The verified embedded form wins; the email is the fallback; both need the route. */
+function contactActionKind(
+  route: string | undefined,
+  embedUrl: string | undefined,
+  email: string | undefined,
+): ContactActionVerification["kind"] {
+  if (!route) return "none";
+  if (embedUrl) return "embedded_form";
+  if (email) return "email";
+  return "none";
+}
+
+function contactActionStatus(
+  kind: ContactActionVerification["kind"],
+  checks: ContactActionCheck[],
+): ContactActionVerification["status"] {
+  if (kind !== "none") return "verified";
+  if (checks.some((check) => check.status !== "not_configured")) return "failed";
+  return "not_configured";
+}
+
+function contactActionReason(
+  kind: ContactActionVerification["kind"],
+  route: string | undefined,
+  form: ContactFormSpec | undefined,
+  checks: ContactActionCheck[],
+): string {
+  if (kind === "embedded_form") return `the ${form?.provider} form embeds on ${route}`;
+  if (kind === "email") return `the contact email is offered on ${route}`;
+  const failed = checks.find((check) => check.status === "failed");
+  return failed?.reason ?? "no contact route, form or email configured";
 }
 
 export function contactActionDigest(value: Omit<ContactActionVerification, "digest">): string {
@@ -324,99 +428,24 @@ export class LeadEndpointVerificationStage implements Stage {
    */
   private verifyContactAction(ctx: BuildContext): ContactActionVerification {
     const contract = ctx.domainSpec.seo_contract;
-    const checks: ContactActionCheck[] = [];
-    const rawRoute = contract?.contact_route?.trim();
-    const form = contract?.contact_form;
-    const embedRaw = form?.embed_url?.trim();
-    const emailRaw = contract?.contact_email;
-
-    let route: string | undefined;
-    if (!rawRoute) {
-      checks.push({ subject: "route", status: "not_configured", reason: "no contact route" });
-    } else {
-      const slug = safeRouteSlug(rawRoute);
-      const published = ctx.domainSpec.routes.some(
-        (candidate) => !candidate.noindex && safeRouteSlug(candidate.slug) === slug,
-      );
-      if (slug && published) {
-        route = slug;
-        checks.push({
-          subject: "route",
-          status: "verified",
-          reason: `${slug} is a published route`,
-        });
-      } else {
-        checks.push({
-          subject: "route",
-          status: "failed",
-          reason: `contact route ${JSON.stringify(rawRoute)} is not a published spec route`,
-        });
-      }
-    }
-
-    let embedUrl: string | undefined;
-    if (!form) {
-      checks.push({
-        subject: "embedded_form",
-        status: "not_configured",
-        reason: "no contact form provider",
-      });
-    } else if (!embedRaw) {
-      checks.push({
-        subject: "embedded_form",
-        status: "not_configured",
-        reason: `${form.provider} is the provider but seo_contract.contact_form.embed_url is not supplied`,
-      });
-    } else {
-      const problem =
-        form.provider === "cognito_forms"
-          ? cognitoFormsEmbedProblem(embedRaw)
-          : `unknown contact form provider ${JSON.stringify(form.provider)}`;
-      if (problem) checks.push({ subject: "embedded_form", status: "failed", reason: problem });
-      else {
-        embedUrl = canonicalUrl(embedRaw);
-        checks.push({
-          subject: "embedded_form",
-          status: "verified",
-          reason: "Cognito Forms embed address",
-        });
-      }
-    }
-
-    let email: string | undefined;
-    if (emailRaw === undefined || emailRaw.trim() === "") {
-      checks.push({ subject: "email", status: "not_configured", reason: "no contact email" });
-    } else {
-      const problem = contactEmailProblem(emailRaw.trim());
-      if (problem) checks.push({ subject: "email", status: "failed", reason: problem });
-      else {
-        email = emailRaw.trim();
-        checks.push({ subject: "email", status: "verified", reason: "RFC-shaped address" });
-      }
-    }
-
-    const kind = route ? (embedUrl ? "embedded_form" : email ? "email" : "none") : "none";
-    const anyConfigured = checks.some((check) => check.status !== "not_configured");
-    const status: ContactActionVerification["status"] =
-      kind !== "none" ? "verified" : anyConfigured ? "failed" : "not_configured";
-    const reason =
-      kind === "embedded_form"
-        ? `the ${form?.provider} form embeds on ${route}`
-        : kind === "email"
-          ? `the contact email is offered on ${route}`
-          : (checks.find((check) => check.status === "failed")?.reason ??
-            "no contact route, form or email configured");
+    const route = checkContactRoute(ctx, contract?.contact_route);
+    const form = checkEmbeddedForm(contract?.contact_form);
+    const email = checkContactEmail(contract?.contact_email);
+    const checks = [route.check, form.check, email.check];
+    const kind = contactActionKind(route.value, form.value, email.value);
     const body: Omit<ContactActionVerification, "digest"> = {
       schema: "website-bot.contact-action-verification/v1",
       buildId: ctx.buildId,
       clientId: ctx.clientId,
-      status,
+      status: contactActionStatus(kind, checks),
       kind,
-      ...(route ? { route } : {}),
-      ...(kind === "embedded_form" && form ? { provider: form.provider, embedUrl } : {}),
-      ...(kind !== "none" && email ? { email } : {}),
+      ...(route.value ? { route: route.value } : {}),
+      ...(kind === "embedded_form" && contract?.contact_form
+        ? { provider: contract.contact_form.provider, embedUrl: form.value }
+        : {}),
+      ...(kind !== "none" && email.value ? { email: email.value } : {}),
       checks,
-      reason,
+      reason: contactActionReason(kind, route.value, contract?.contact_form, checks),
       checkedAt: this.now().toISOString(),
     };
     return { ...body, digest: contactActionDigest(body) };
