@@ -23,31 +23,36 @@ The read-only audit (issue #387, finding AUD2-D3) found the cause. Website-Bot's
 
 | Rank | Finding (issue #387) | Lane | State at wind-down |
 |---|---|---|---|
-| 1 | AUD2-D3, D2: late content rules with no earlier check | LIVE-F-14, SEO-Bot then Website-Bot | In progress, see section 4 |
-| 2 | AUD2-S1, S2: a spec fact repeated on one page is terminal | LIVE-F-13, SEO-Bot | Just assigned |
-| 3 | AUD2-F2, D1, F11: templates fall back to a component name or the business name | #379, #386, one more stacked PR | #379 and #386 published; D1 and F11 not published |
-| 4 | AUD2-F10: one blank judge field fails the build; judge mostly inconclusive; no per-evaluation report | VQA-2, #388 | Published, checks failing |
-| 5 | AUD2-F9: one 429 or 5xx from SEO-Bot ends the run | VQA-2 | Not started |
-| 6 | AUD2-S3 to S8, D4, F12 | LIVE-F-13, VQA-2 | Not started |
+| 1 | AUD2-D3, D2: late content rules with no earlier check | LIVE-F-14: SEO-Bot #207, Website-Bot #390 | Published, not merged; D2 not done |
+| 2 | AUD2-S1, S2: a spec fact repeated on one page is terminal | LIVE-F-13: SEO-Bot #206 | Published, not merged |
+| 3 | AUD2-F2, D1, F11: templates fall back to a component name or the business name | #379, #386, #391 | Published, not merged |
+| 4 | AUD2-F10: one blank judge field fails the build; judge mostly inconclusive; no per-evaluation report | VQA-2: #388 | Published, green, not merged |
+| 5 | AUD2-F9: one 429 or 5xx from SEO-Bot ends the run | #392 | Published, not merged |
+| 6 | AUD2-S3 to S8, D4, F12 | SEO-Bot #208 (partial), #393 (D4) | Partly published; F12 not started |
 | - | AUD2-F6, F7, F8 | Unassigned | Not started |
 
 Replay evidence for rank 3 (CTO integration, main plus #379 at `98493dc`, content from live runs 7 and 8): `site-quality-check` failed with `internal-label-visible` on 3 and 6 sections, plus `heading-equals-business-name` and `controls-as-body-copy`. Content from runs 5 and 6 completed on the same code. On those two completed builds the visual judge gave 15 and 14 inconclusive verdicts out of 17.
 
-## 4. Open pull requests at wind-down
+## 4. Open pull requests at wind-down (final, about 6:45 PM EST)
 
-Snapshot taken at wind-down, while the agents were still publishing their last work. Each agent was told to publish what it had and end with a `CTO-STATUS: stood-down` line listing its pull requests and anything unfinished; read those lines in the sessions of section 8 for the final state. Audit verdicts for #379, #386 and #388: UNKNOWN at the time of writing. Pull requests titled as dependency updates are Dependabot's.
+Every agent has stood down and reported no unpushed work. Nothing below is merged. All have green checks unless stated. Audit verdicts are from the audit agent (AUD-2); "none" means the pull request was published after the audit stopped.
 
-| Pull request | Head | Base | Checks | Title |
-|---|---|---|---|---|
-| SEO-Bot #190 | `dfbeccd` | `main` | neutral=1 skipped=6 success=21 | chore(deps): Bump the npm-minor-patch group across |
-| SEO-Bot #204 | `74b4ac9` | `main` | failure=7 neutral=1 skipped=3 success=14 | chore(deps): Bump zod, @infisical/sdk and openai |
-| Website-Bot #366 | `25641ad` | `main` | neutral=1 skipped=4 success=23 | chore(deps): Bump undici from 8.12.4 to 8.13.1 in |
-| Website-Bot #379 | `000cb17` | `main` | cancelled=1 skipped=3 success=30 | DES-1 PR 2: one hero system, brand lockup, section |
-| Website-Bot #382 | `b31f1b0` | `main` | neutral=1 skipped=4 success=23 | chore(deps): Bump minimatch and eslint |
-| Website-Bot #386 | `fc5c727` | `agent/des-1/visual-system` | cancelled=1 skipped=2 success=12 | fix(template): eyebrows are labels and heading-les |
-| Website-Bot #388 | `a697c0b` | `main` | cancelled=1 failure=3 skipped=3 success=27 | VQA-2: every visual judge failure mode is recorded |
+| Order | Pull request | Head | Closes | Audit | Notes |
+|---|---|---|---|---|---|
+| 1 | Website-Bot #379 | `000cb17` | Design changes 2 to 5 | MERGE | Base main |
+| 2 | Website-Bot #386 | `fc5c727` | AUD2-F2, D2: heading-less sections, eyebrows as labels; template adversarial tests | MERGE (F1 still open) | Stacked on #379; merge #379's new head into it first |
+| 3 | Website-Bot #391 | `d10d88c` | AUD2-D1, F11: no heading or label falls back to a name | none | Stacked on #386. The selector on the D1 finding is not done (it is in `checks.ts`, outside that lane) |
+| 4 | Website-Bot #388 | `4fc6464` | AUD2-F10; `visual-qa-report.json` per evaluation | MERGE once green (it is) | Root cause of the inconclusive judge verdicts: see the cost agent's stood-down line |
+| 5 | Website-Bot #392 | `41e88d7` | AUD2-F9: one bounded retry on a transient SEO-Bot failure | none | Stacked on #388 |
+| 6 | Website-Bot #393 | `e600157` | AUD2-D4: cost-cap line on resume | none | Stacked on #392; checks were still running |
+| 7 | SEO-Bot #206 | `4f41cc7` | AUD2-S1, S2: a verified fact quoted twice on one page | none | Base main |
+| 8 | SEO-Bot #208 | `70ffa09` | Part of AUD2-S5, S7, S8, S4 | none | Partial. Not done: S7f, rest of S8. S6, S7a, S3 and the Website-Bot half of S4 wait on a CTO answer |
+| 9 | SEO-Bot #207 then Website-Bot #390 | `78c14bd`, `dde1d1b` | AUD2-D3: the late content rules run inside SEO-Bot's repair, with the parity check | none | Merge #207 first, deploy both together (new contract digest). Two preflight fixtures were re-recorded and need a CTO decision. The D2 rule fix and the nav-label field are not in either |
+| - | Website-Bot #389 | `6f5235d` and later | This handoff | - | The operator asked that it not be merged |
 
-Merge order for the design stack: #379, then #386, then the D1/F11 pull request. None of these three has an audit verdict at wind-down unless the table says so.
+Held Dependabot pull requests: SEO-Bot #190 and #204 (#204 has failing checks), Website-Bot #366 and #382.
+
+Open questions the agents left for the next CTO: where the D1 finding's selector goes; whether re-recording the two preflight fixtures is acceptable; the SEO-Bot gate items S6, S7a, S3 and half of S4; the release-receipt contract for a judge with no verdict. AUD2-F6, F7, F8 and F12 are not started.
 
 ## 5. Merged in Campaign 9
 
