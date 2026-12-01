@@ -48,12 +48,219 @@
     "stages": { "type": "array", "items": { "$ref": "#/$defs/stage" } },
     "charges": { "type": "array", "items": { "$ref": "#/$defs/charge" } },
     "budget_failure": { "$ref": "#/$defs/budget_failure" },
+    "seo_bot": { "$ref": "#/$defs/seo_bot" },
+    "combined": { "$ref": "#/$defs/combined" },
     "created_at": { "type": "string", "format": "date-time" },
     "updated_at": { "type": "string", "format": "date-time" }
   },
   "$defs": {
     "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "spend_class": { "enum": ["dataforseo", "llm", "images"] },
+    "admission_class": { "enum": ["dataforseo", "llm", "images", "seo_bot"] },
+    "seo_bot_leg": {
+      "enum": ["competitive_landscape", "seo_content_blueprint", "structured_content"]
+    },
+    "nullable_count": { "type": ["integer", "null"], "minimum": 0 },
+    "seo_bot_breakdown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["measured_usd", "calls", "unpriced"],
+      "properties": {
+        "measured_usd": { "type": "number", "minimum": 0 },
+        "calls": { "type": "integer", "minimum": 0 },
+        "unpriced": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "seo_bot": {
+      "description": "SEO-Bot's provider spend for this build, copied from SEO-Bot's l9.seo-bot-provider-attempts/v1 run evidence after every SEO-Bot leg. A separate source: never part of Website-Bot's llm class.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "evidence_schema",
+        "recorded_from_pass",
+        "attempts",
+        "leg_failures",
+        "reads"
+      ],
+      "properties": {
+        "source": { "const": "seo_bot" },
+        "evidence_schema": { "const": "l9.seo-bot-provider-attempts/v1" },
+        "recorded_from_pass": { "type": "integer", "minimum": 1 },
+        "seo_run_id": { "type": "string", "minLength": 1 },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attempt_id",
+              "seo_run_id",
+              "pass",
+              "observed_after",
+              "operation",
+              "provider",
+              "model",
+              "attempt",
+              "transport_retry",
+              "dispatched",
+              "outcome",
+              "prompt_tokens",
+              "completion_tokens",
+              "reasoning_tokens",
+              "cost_usd",
+              "pricing_basis"
+            ],
+            "properties": {
+              "attempt_id": { "type": "string", "minLength": 1 },
+              "seo_run_id": { "type": "string", "minLength": 1 },
+              "pass": {
+                "description": "Website-Bot pass in which the attempt was first read.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "observed_after": { "$ref": "#/$defs/seo_bot_leg" },
+              "operation": { "type": "string", "minLength": 1 },
+              "provider": { "type": "string", "minLength": 1 },
+              "model": { "type": "string", "minLength": 1 },
+              "attempt": { "enum": ["initial", "repair"] },
+              "transport_retry": { "type": "integer", "minimum": 0 },
+              "dispatched": { "type": "boolean" },
+              "outcome": { "type": "string", "minLength": 1 },
+              "prompt_tokens": { "$ref": "#/$defs/nullable_count" },
+              "completion_tokens": { "$ref": "#/$defs/nullable_count" },
+              "reasoning_tokens": { "$ref": "#/$defs/nullable_count" },
+              "cost_usd": {
+                "description": "Null when SEO-Bot could not price the attempt; never read as zero.",
+                "type": ["number", "null"],
+                "minimum": 0
+              },
+              "pricing_basis": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "leg_failures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["leg", "code", "operation", "batch", "pass"],
+            "properties": {
+              "leg": { "$ref": "#/$defs/seo_bot_leg" },
+              "code": { "type": "string", "minLength": 1 },
+              "operation": { "type": ["string", "null"] },
+              "batch": { "type": ["string", "null"] },
+              "pass": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "reads": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pass", "leg", "phase", "at", "status"],
+            "properties": {
+              "pass": { "type": "integer", "minimum": 0 },
+              "leg": { "$ref": "#/$defs/seo_bot_leg" },
+              "phase": { "enum": ["before", "after"] },
+              "at": { "type": "string", "format": "date-time" },
+              "status": { "enum": ["measured", "unresolved"] },
+              "seo_run_id": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 },
+              "http_status": { "type": "integer", "minimum": 100 },
+              "attempts_reported": { "type": "integer", "minimum": 0 },
+              "new_attempts": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "combined": {
+      "description": "The build's whole cost over both bots, derived from charges and seo_bot on every write.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cap_usd",
+        "cap_applies_to",
+        "website_bot",
+        "seo_bot",
+        "total_measured_usd",
+        "passes",
+        "complete",
+        "unresolved"
+      ],
+      "properties": {
+        "cap_usd": { "type": "number", "minimum": 0 },
+        "cap_applies_to": { "const": "combined_measured" },
+        "website_bot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["spend_usd", "by_class"],
+          "properties": {
+            "spend_usd": { "type": "number", "minimum": 0 },
+            "by_class": { "$ref": "#/$defs/spend_by_class" }
+          }
+        },
+        "seo_bot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "measured_usd",
+            "calls",
+            "repairs",
+            "attempts",
+            "unpriced_attempts",
+            "by_provider",
+            "by_operation"
+          ],
+          "properties": {
+            "measured_usd": { "type": "number", "minimum": 0 },
+            "calls": { "type": "integer", "minimum": 0 },
+            "repairs": { "type": "integer", "minimum": 0 },
+            "attempts": { "type": "integer", "minimum": 0 },
+            "unpriced_attempts": { "type": "integer", "minimum": 0 },
+            "by_provider": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/seo_bot_breakdown" }
+            },
+            "by_operation": {
+              "type": "object",
+              "additionalProperties": { "$ref": "#/$defs/seo_bot_breakdown" }
+            }
+          }
+        },
+        "total_measured_usd": { "type": "number", "minimum": 0 },
+        "passes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pass",
+              "resumed",
+              "status",
+              "website_bot_usd",
+              "seo_bot_status",
+              "seo_bot_measured_usd"
+            ],
+            "properties": {
+              "pass": { "type": "integer", "minimum": 1 },
+              "resumed": { "type": "boolean" },
+              "status": { "enum": ["running", "success", "partial", "failed", "budget_exceeded"] },
+              "website_bot_usd": { "type": "number", "minimum": 0 },
+              "seo_bot_status": {
+                "enum": ["measured", "unresolved", "not_called", "not_recorded"]
+              },
+              "seo_bot_measured_usd": { "type": "number", "minimum": 0 },
+              "seo_bot_reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "complete": { "type": "boolean" },
+        "unresolved": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
     "spend_by_class": {
       "type": "object",
       "additionalProperties": false,
@@ -153,12 +360,17 @@
         "recorded_at"
       ],
       "properties": {
-        "spend_class": { "$ref": "#/$defs/spend_class" },
+        "spend_class": { "$ref": "#/$defs/admission_class" },
         "stage": { "type": "string", "minLength": 1 },
         "run": { "type": "integer", "minimum": 0 },
         "requested_usd": { "type": "number", "minimum": 0 },
         "spent_class_usd": { "type": "number", "minimum": 0 },
-        "spent_total_usd": { "type": "number", "minimum": 0 },
+        "spent_total_usd": {
+          "description": "Combined measured spend: Website-Bot's own plus SEO-Bot's measured.",
+          "type": "number",
+          "minimum": 0
+        },
+        "spent_seo_bot_usd": { "type": "number", "minimum": 0 },
         "remaining_usd": { "type": "number", "minimum": 0 },
         "cap_usd": { "type": "number", "minimum": 0 },
         "recorded_at": { "type": "string", "format": "date-time" }
