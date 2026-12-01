@@ -22,12 +22,14 @@
 // final_cta, contact_form, service_area) or the FAQ renderer. Exempt from duplicate
 // comparison: template-owned static copy (data-wb-template-copy; nav and
 // footer are excluded as chrome) and sentences that only restate verified
-// contact facts.
+// contact facts. Exempt from the cross-route rules only (D6a, shared
+// bot-interop rule): sentences that reproduce a spec-authored fact verbatim.
 
 import {
   countRenderedWords,
   FAQ_SECTION_RENDERER,
   FUNCTIONAL_SECTION_RENDERERS,
+  internalComponentLabel,
   matchesPlaceholderMarker,
   NO_REPEAT_RULE,
   normalizeRenderedText,
@@ -43,6 +45,9 @@ import {
   RENDERED_UTILITY_ROUTE_PREFIXES,
   type RouteClass,
   renderedWords,
+  type SpecFactIndex,
+  specFactIndex,
+  withoutSpecFactSentences,
 } from "@quantum-l9/bot-interop";
 
 import FINDING_RULES from "./finding-rules.json" with { type: "json" };
@@ -218,6 +223,13 @@ export interface SiteQualityOptions {
    * restates them is exempt from duplicate comparison.
    */
   contactFacts?: string[];
+  /**
+   * Spec-authored fact values the content request carried (the page-content
+   * contract's verified business_facts). A sentence that reproduces one
+   * verbatim is exempt from the cross-route duplicate rules (D6a), never from
+   * the rules within a page. Absent, nothing is exempt.
+   */
+  specFacts?: string[];
   /** Template-artifact matchers; swappable for the shared bot-interop list (lane X-1). */
   templateArtifacts?: readonly TemplateArtifactPattern[];
   /**
@@ -690,7 +702,7 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
 
 /** A component name as it would read if printed: "service_area" → "service area". */
 function componentText(component: string): string {
-  return normalizeText(component.replaceAll("_", " ").replaceAll("-", " "));
+  return internalComponentLabel(component);
 }
 
 /**
@@ -892,13 +904,19 @@ const SHARED_LINE_SECTIONS = new Set<string>([
  * Cross-page checks: the same body copy pasted onto several routes fails.
  * A line every occurrence of which renders in a functional section (cta,
  * final_cta, contact_form, service_area) or the FAQ renderer is a warning;
- * template-owned static copy is not compared at all.
+ * template-owned static copy is not compared at all, and a sentence that
+ * reproduces a spec-authored fact verbatim (options.specFacts) is left out of
+ * the comparison (D6a).
  */
 export function checkSite(pages: PageModel[], options: SiteQualityOptions): Finding[] {
   const owners = new Map<string, { pages: Set<string>; shared: boolean }>();
+  const facts: SpecFactIndex = specFactIndex(options.specFacts ?? []);
   for (const page of pages) {
     for (const { text, context } of comparableParagraphs(page, options)) {
-      const key = normalizeText(text);
+      // D6a: a spec-authored fact may appear on several routes; only the
+      // sentences the copy itself wrote are compared across routes.
+      const key = normalizeText(withoutSpecFactSentences(text, facts));
+      if (wordCount(key) < options.minDuplicateWords) continue;
       const shared = SHARED_LINE_SECTIONS.has(context?.section ?? "");
       const entry = owners.get(key) ?? { pages: new Set<string>(), shared: true };
       entry.pages.add(page.path);

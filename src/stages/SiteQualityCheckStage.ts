@@ -101,8 +101,10 @@ export function checkerOptions(
   const contactFacts = contactFactsFromSpec(ctx.domainSpec);
   const authoredHeadings = authoredHeadingsFrom(ctx.structuredContentPackage);
   const authored = authoredHeadings ? { authoredHeadings } : {};
+  const facts = specFactsFrom(ctx.pageContentContract);
+  const specFacts = facts.length > 0 ? { specFacts: facts } : {};
   const rules = ctx.pageContentContract?.payload.quality_rules;
-  if (!rules || rules.routes.length === 0) return { contactFacts, ...authored };
+  if (!rules || rules.routes.length === 0) return { contactFacts, ...specFacts, ...authored };
   const fromContract = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
   return {
     wordFloors: fromContract.wordFloors,
@@ -110,13 +112,34 @@ export function checkerOptions(
     minDuplicateWords: fromContract.minDuplicateWords,
     nearDuplicateThreshold: fromContract.nearDuplicateThreshold,
     contactFacts,
+    ...specFacts,
     ...authored,
   };
 }
 
+/**
+ * The spec-authored fact values the content request carried: every string
+ * value (and string list item) of the page-content contract's verified
+ * business_facts, across its routes, deduplicated in contract order. These
+ * are exactly the facts SEO-Bot exempts from its cross-route rules (D6a), so
+ * the two bots cannot disagree about which text is a fact. No contract (a
+ * COPY build) carries none.
+ */
+export function specFactsFrom(
+  contract: Pick<BuildContext, "pageContentContract">["pageContentContract"],
+): string[] {
+  const values = new Set<string>();
+  for (const route of contract?.payload.routes ?? [])
+    for (const fact of route.business_facts) {
+      const items = Array.isArray(fact.value) ? fact.value : [fact.value];
+      for (const item of items) if (typeof item === "string" && item.trim()) values.add(item);
+    }
+  return [...values];
+}
+
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.3.0";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
