@@ -95,7 +95,7 @@ const eyebrow = (structuredHeadline && structured?.eyebrow) || siteConfig.busine
         stacked beside media, side by side in the no-media statement hero so
         the copy owns the full width instead of leaving an empty half. */}
     <div class="hero__lead">
-      <p class="eyebrow">{eyebrow}</p>
+      <div class="eyebrow">{eyebrow}</div>
       <h1>{structured ? (structuredHeadline ?? headline) : headline.replace(/\*\*/g, '')}</h1>
       {structured?.subheading && <p class="hero__subheading">{structured.subheading}</p>}
     </div>

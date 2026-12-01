@@ -58,6 +58,6 @@ void test("static template sentences are marked template-owned copy", () => {
 void test("EditorialSection never prints the component name as an eyebrow", () => {
   const source = readFileSync(join(COMPONENTS, "sections/EditorialSection.astro"), "utf-8");
   for (const line of source.split("\n").filter((value) => value.includes("editorial__eyebrow")))
-    if (line.includes("<p"))
+    if (/<(?:p|div)\b/.test(line))
       assert.doesNotMatch(line, /\blabel\b/, `eyebrow prints the component name: ${line.trim()}`);
 });

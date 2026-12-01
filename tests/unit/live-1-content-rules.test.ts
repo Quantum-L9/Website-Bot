@@ -120,7 +120,7 @@ void test("the template prints a section eyebrow only from the producer's author
   for (const file of astroFiles("astro_template/src/components/sections")) {
     const source = readFileSync(file, "utf-8");
     for (const line of source.split("\n")) {
-      if (!/<p[^>]*class="[^"]*eyebrow/.test(line)) continue;
+      if (!/<(?:p|div)[^>]*class="[^"]*eyebrow/.test(line)) continue;
       checked += 1;
       assert.doesNotMatch(line, /\b(name|label|component)\b/, `${file}: ${line.trim()}`);
       if (!file.endsWith("Hero.astro"))
