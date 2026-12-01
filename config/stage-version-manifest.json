@@ -592,6 +592,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:bba4270b1f8d99ba0cb8ffb2a34fbdbf079a7449067130fbfed635b3d798a328",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:a38cb18405bd0b9b1a4996f55b3afce105a2f6290306f9ef18f5341197fa42c7",
+          "output_unchanged": "DES-1 PR 2 changes only the SiteAssemblerStage version for template output; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -685,6 +690,10 @@
           "version": "3.11.0",
           "fingerprint": "sha256:223d546a2074b19ce2879f59744b6773b31bdd6ca98bcb89b524e0b9918a8c87",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "3.13.0",
+          "fingerprint": "sha256:621ee054c43ea5fa1fbb376d7c54f0aded2d276cb8fa34d4a1e1bf80a218a01f"
         }
       ]
     },

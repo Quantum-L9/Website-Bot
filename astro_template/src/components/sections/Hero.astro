@@ -84,25 +84,27 @@ const eyebrow = (structuredHeadline && structured?.eyebrow) || siteConfig.busine
 ---
 <section class={variant === "backdrop" ? 'hero hero--image' : 'hero'} data-section={name} data-section-id={structured?.sectionId} data-variant={variant}>
   <div class="hero__content">
-    <p class="eyebrow">{eyebrow}</p>
-    {structured ? (
-      <>
-        <h1>{structuredHeadline ?? headline}</h1>
-        {structured.subheading && <p class="hero__subheading">{structured.subheading}</p>}
+    {/* Lead (what the page is) and body (why it matters, what to do next):
+        stacked beside media, side by side in the no-media statement hero so
+        the copy owns the full width instead of leaving an empty half. */}
+    <div class="hero__lead">
+      <p class="eyebrow">{eyebrow}</p>
+      <h1>{structured ? (structuredHeadline ?? headline) : headline.replace(/\*\*/g, '')}</h1>
+      {structured?.subheading && <p class="hero__subheading">{structured.subheading}</p>}
+    </div>
+    <div class="hero__body">
+      {structured ? (
         <StructuredBlocks blocks={structured.blocks} />
-      </>
-    ) : (
-      <>
-        <h1>{headline.replace(/\*\*/g, '')}</h1>
-        {paragraphs.map(paragraph => <p>{paragraph.replace(/\*\*/g, '')}</p>)}
-      </>
-    )}
-    {(cta || phoneButtonHref) && (
-      <div class="hero__actions">
-        {cta && <a class="btn btn--primary" href={cta.href}>{cta.label}</a>}
-        {phoneButtonHref && <a class="btn btn--ghost" href={phoneButtonHref}>{phone}</a>}
-      </div>
-    )}
+      ) : (
+        paragraphs.map(paragraph => <p>{paragraph.replace(/\*\*/g, '')}</p>)
+      )}
+      {(cta || phoneButtonHref) && (
+        <div class="hero__actions">
+          {cta && <a class="btn btn--primary" href={cta.href}>{cta.label}</a>}
+          {phoneButtonHref && <a class="btn btn--ghost" href={phoneButtonHref}>{phone}</a>}
+        </div>
+      )}
+    </div>
   </div>
   {heroImage && (
     <img

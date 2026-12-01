@@ -49,7 +49,7 @@ const label = name.replaceAll("_", " ");
   .editorial {
     display: grid;
     gap: 1rem 2.5rem;
-    padding-block: 2.5rem;
+    padding-block: var(--space-section, 2.5rem);
     border-top: 2px solid var(--color-primary);
   }
   .editorial__eyebrow {
@@ -81,5 +81,25 @@ const label = name.replaceAll("_", " ");
       grid-template-columns: minmax(12rem, 1fr) 2fr;
       align-items: start;
     }
+  }
+  /* Section variety (DES-1): an editorial band that directly follows another
+     takes a different form, a lifted panel with the heading above a wide
+     body, so a page is not a stack of identical heading-left bands. */
+  .editorial + .editorial {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: var(--space-5, 1.5rem);
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    border-top: 0;
+    border-radius: var(--radius-lg, 1.25rem);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, var(--ds-surface)), var(--ds-surface) 60%);
+    box-shadow: none;
+    clip-path: none;
+    outline: 1px solid var(--ds-divider);
+  }
+  .editorial + .editorial .editorial__title { font-size: var(--step-h2, 2rem); }
+  .editorial + .editorial .editorial__body { max-width: 70ch; }
+  .editorial + .editorial .editorial__body :global(p) { font-size: var(--step-lead, 1.15rem); line-height: 1.6; }
+  @media (min-width: 900px) {
+    .editorial + .editorial { grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 1rem 3rem; }
   }
 </style>
