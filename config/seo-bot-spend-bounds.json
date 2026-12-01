@@ -1,0 +1,18 @@
+{
+  "schema": "website-bot.seo-bot-spend-bounds/v1",
+  "description": "SEO-Bot's own per-provider-call bounds, from which Website-Bot derives the reservation it requires to remain under the build cap before each SEO-Bot leg. Mirror of SEO-Bot's configuration; update it when SEO-Bot's model, prices, output ceiling or retry policy change.",
+  "sources": {
+    "model_and_prices": "SEO-Bot src/build-intelligence/deepseek-provider-config.ts DEFAULT_DEEPSEEK_PROVIDER_CONFIG (default_model, models)",
+    "max_output_tokens": "SEO-Bot src/build-intelligence/deepseek-llm.ts OUTPUT_CEILING",
+    "max_schema_repairs": "SEO-Bot src/build-intelligence/deepseek-llm.ts schemaRepairAttempts default (?? 1)",
+    "max_transport_retries": "SEO-Bot src/build-intelligence/deepseek-provider-config.ts transport_retry.max_retries",
+    "assumed_max_input_tokens": "assumption: SEO-Bot sets no input ceiling; it reserves the prompt's byte length, which is at least its token count"
+  },
+  "model": "deepseek-v4-pro",
+  "input_per_mtok": 1.32,
+  "output_per_mtok": 3.96,
+  "max_output_tokens": 16000,
+  "assumed_max_input_tokens": 32000,
+  "max_schema_repairs": 1,
+  "max_transport_retries": 3
+}
