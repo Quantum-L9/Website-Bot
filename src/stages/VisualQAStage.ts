@@ -592,24 +592,50 @@ export function settle(
   options: { runStopping?: boolean } = {},
 ): void {
   const { report, run, problems, critical, major } = assessed;
-  const passed = problems.length === 0 && !critical && !major;
   const critiqueFile = critiquePath(clientAssetRoot(ctx), "visual_qa");
-  writeCritique(
-    visualQaCritique(report, run, {
-      buildId: ctx.buildId,
-      clientId: ctx.clientId,
-      writtenTo: critiqueFile,
-      enforcement,
-      // runStopping: the run stops for another cause (the build's budget), so
-      // the critique must not claim it continued.
-      effect:
-        !options.runStopping && (passed || enforcement.mode === "advisory")
-          ? "run_continued"
-          : "run_stopped",
-      target: target.label,
-      targetDigest: target.digest ?? null,
-    }),
-  );
+  const effectFor = (ok: boolean) =>
+    // runStopping: the run stops for another cause (the build's budget), so
+    // the critique must not claim it continued.
+    !options.runStopping && (ok || enforcement.mode === "advisory")
+      ? "run_continued"
+      : "run_stopped";
+  let passed = problems.length === 0 && !critical && !major;
+  try {
+    writeCritique(
+      visualQaCritique(report, run, {
+        buildId: ctx.buildId,
+        clientId: ctx.clientId,
+        writtenTo: critiqueFile,
+        enforcement,
+        effect: effectFor(passed),
+        target: target.label,
+        targetDigest: target.digest ?? null,
+      }),
+    );
+  } catch (error) {
+    // The judge's own output could not be written as a valid critique. That is
+    // an inconclusive judgement, recorded with its cause; it is never allowed
+    // to stop an advisory run (AUD2-F10). A failure of this fallback write is
+    // an environment fault and fails loudly.
+    const why = `the visual QA critique could not be written: ${error instanceof Error ? error.message : String(error)}`;
+    passed = false;
+    writeCritique(
+      emptyCritique({
+        judge: "visual_qa",
+        verdict: "inconclusive",
+        reason: why,
+        buildId: ctx.buildId,
+        clientId: ctx.clientId,
+        enforcement,
+        writtenTo: critiqueFile,
+        effect: effectFor(false),
+        artifacts: [specArtifact(ctx.domainSpec)],
+        routes: [...run.pages],
+        viewports: [...run.viewports],
+      }),
+    );
+    problems.push(why);
+  }
   ctx.visualQaPassed = passed;
   ctx.qualityEvidence.visualQa = passed ? "passed" : "failed";
   if (passed) {

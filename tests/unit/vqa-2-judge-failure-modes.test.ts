@@ -26,7 +26,8 @@ import {
 import { TerminalConvergenceStage } from "../../src/pipeline/FactoryExecutionPlan.js";
 import { PreDeployVisualQAStage } from "../../src/stages/PreDeployVisualQAStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
-import { loadVerifier, VISUAL_QA_VIEWPORTS } from "../../src/stages/VisualQAStage.js";
+import { loadVerifier, settle, VISUAL_QA_VIEWPORTS } from "../../src/stages/VisualQAStage.js";
+import { judgeEnforcement } from "../../src/validation/judge-enforcement.js";
 import { critiquePath } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
@@ -296,7 +297,15 @@ void test("advisory: a reply whose own fields are malformed cannot make the crit
     verdict: "fail",
     defects: [
       { severity: "major", description: "Repeated sentence.", criterion: "", confidence: "high" },
-      { severity: "minor", description: "x", criterion: 7, section: { a: 1 }, quoted_text: 42 },
+      {
+        severity: "minor",
+        description: " ",
+        why: "  ",
+        observed: " ",
+        criterion: 7,
+        section: { a: 1 },
+        quoted_text: 42,
+      },
       "not a defect",
     ],
     passes: [{ criterion: "", observed: "fine" }, { observed: 5 }],
@@ -458,4 +467,66 @@ void test("the cost report counts SEO-Bot's content repairs, not only its schema
   assert.equal(combined.seo_bot.schema_repairs, 1);
   assert.equal(combined.seo_bot.content_regenerations, 1);
   assert.equal(combined.seo_bot.repairs, 2);
+});
+
+void test("AUD2-F10: a critique that cannot be written is recorded as inconclusive; advisory stays advisory", async () => {
+  const { ctx } = await localContext(async () => PASS);
+  try {
+    const run = {
+      runId: "vqa-2-f10",
+      url: "http://127.0.0.1:1",
+      pages: ["/"],
+      viewports: ["desktop_1920"],
+      reportPath: resolve(clientAssetRoot(ctx), "visual-qa", "vqa-2-f10", "report.json"),
+      exitedZero: true,
+    };
+    // A screenshot digest that is not a sha256 cannot pass the shared report's validation.
+    const report = {
+      schema: "website-bot.visual-qa-report/v1",
+      status: "PASS",
+      reasons: [],
+      captures: [
+        {
+          page: "/",
+          viewport: "desktop_1920",
+          status: "captured",
+          screenshot: { path: "/tmp/shot.png", sha256: "not-a-digest" },
+        },
+      ],
+      evaluations: [{ page: "/", viewport: "desktop_1920", verdict: "ok", analysis: PASS }],
+      errors: [],
+    };
+    settle(
+      ctx,
+      { report, run, problems: [], critical: false, major: false },
+      judgeEnforcement(ADVISORY),
+      { label: "local build" },
+    );
+    const written = critique(ctx);
+    // The critique is written as inconclusive with no trial; the shared report
+    // derives "not_run" for a report with no trial (toJudgeReport), with the cause.
+    assert.equal(written.verdict.overall, "not_run");
+    assert.match(
+      written.not_assessed.map((item) => item.reason).join("\n"),
+      /the visual QA critique could not be written: JUDGE_REPORT_INVALID/,
+    );
+    assert.equal(ctx.visualQaPassed, false, "an unwritable critique never counts as a pass");
+    assert.equal(ctx.qualityEvidence.visualQa, "failed");
+    // Under blocking enforcement the same outcome stops the run, with its cause.
+    assert.throws(
+      () =>
+        settle(
+          ctx,
+          { report, run, problems: [], critical: false, major: false },
+          judgeEnforcement(BLOCKING),
+          { label: "local build" },
+        ),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        error.code === "VISUAL_QA_FAILED" &&
+        /critique could not be written/.test(error.message),
+    );
+  } finally {
+    cleanup(ctx);
+  }
 });
