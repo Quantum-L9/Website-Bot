@@ -263,7 +263,7 @@ void test("the spec loader refuses malformed contact values", () => {
   });
   const errors = (contract: Record<string, unknown>) => {
     try {
-      validateDomainSpec(cleanup(base, contract));
+      validateDomainSpec(cleanup(base, contract), "test.yaml");
       return "";
     } catch (error) {
       return error instanceof Error ? error.message : String(error);
