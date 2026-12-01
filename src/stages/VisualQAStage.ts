@@ -31,7 +31,12 @@ import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import { DEEPSEEK_DEFAULT_VISION_MODEL } from "../services/llm.js";
+import { DEEPSEEK_DEFAULT_VISION_MODEL, TASK_PROFILES, TaskType } from "../services/llm.js";
+import {
+  loadLlmModelConfig,
+  loadShippedLlmModelConfig,
+  resolveProfile,
+} from "../services/llm-config.js";
 import { type JudgeEnforcement, judgeEnforcement } from "../validation/judge-enforcement.js";
 import {
   critiquePath,
@@ -99,6 +104,43 @@ interface ReportEvaluation {
   verdict?: unknown;
   analysis?: unknown;
   error?: unknown;
+  /** Why the evaluation is not "ok": scripts/verify-visual-qa.mjs assessReply / evaluatorFailure. */
+  reason?: unknown;
+}
+
+/** "CODE: detail" for an evaluation's recorded reason, or undefined. */
+function reasonText(evaluation: ReportEvaluation): string | undefined {
+  const reason = evaluation.reason as { code?: unknown; detail?: unknown } | undefined;
+  if (!reason || typeof reason.code !== "string") return undefined;
+  return typeof reason.detail === "string" && reason.detail
+    ? `${reason.code}: ${reason.detail}`
+    : reason.code;
+}
+
+/** The visual judge's effective sampling settings, from the layout_validation profile. */
+export function visualJudgeSettings(env: NodeJS.ProcessEnv): {
+  temperature: number | string;
+  max_output_tokens: number | string;
+  pinned: boolean;
+} {
+  try {
+    const config = loadLlmModelConfig({
+      env,
+      profileNames: TASK_PROFILES,
+      shipped: loadShippedLlmModelConfig(TASK_PROFILES),
+    });
+    const profile = resolveProfile(config, TaskType.LAYOUT_VALIDATION);
+    const temperature = profile.parameters.temperature;
+    return {
+      temperature: temperature ?? "provider default; not pinned (layout_validation profile)",
+      max_output_tokens:
+        profile.maxOutputTokens ?? "call default (layout_validation profile sets none)",
+      pinned: temperature !== undefined,
+    };
+  } catch (error) {
+    const why = `unresolved: ${error instanceof Error ? error.message : String(error)}`;
+    return { temperature: why, max_output_tokens: why, pinned: false };
+  }
 }
 
 interface VisualQaReport {
@@ -297,6 +339,7 @@ export function visualQaCritique(
     ? (report.evaluations as ReportEvaluation[])
     : [];
   const env = context.env ?? process.env;
+  const judge = visualJudgeSettings(env);
   const perTrial: TrialVerdict[] = [];
   const findings: JudgeFinding[] = [];
   const passes: JudgeCritique["passes"] = [];
@@ -333,16 +376,22 @@ export function visualQaCritique(
         viewport,
         trial: 1,
         verdict,
-        detail: `evaluator verdict ${String(evaluation.verdict)}`,
+        // The exact reason when the evaluation is not a clean verdict.
+        detail: reasonText(evaluation)
+          ? `evaluator verdict ${String(evaluation.verdict)}: ${reasonText(evaluation)}`
+          : `evaluator verdict ${String(evaluation.verdict)}`,
       });
       const screenshot =
         typeof capture?.screenshot?.path === "string" ? capture.screenshot.path : undefined;
       const analysis = parsedAnalysis(evaluation.analysis);
       if (verdict === "inconclusive" || verdict === "not_run") {
+        const why =
+          reasonText(evaluation) ??
+          (typeof evaluation.error === "string" ? evaluation.error : undefined);
         received.push({
           trial_id: trialId,
           excerpt: excerpt(evaluation.analysis),
-          ...(typeof evaluation.error === "string" ? { error: evaluation.error } : {}),
+          ...(why ? { error: why } : {}),
         });
       }
       const defects = Array.isArray(analysis?.defects) ? analysis.defects : [];
@@ -416,7 +465,8 @@ export function visualQaCritique(
       model: env.DEEPSEEK_VISION_MODEL?.trim() || DEEPSEEK_DEFAULT_VISION_MODEL,
       settings: {
         prompt_owner: "src/services/llm.ts validateLayout",
-        temperature: "adapter default; not pinned (src/services/llm.ts)",
+        temperature: judge.temperature,
+        max_output_tokens: judge.max_output_tokens,
         provider_retry: "none (ADR-0020)",
         target: context.target,
       },
@@ -461,7 +511,9 @@ export function visualQaCritique(
       not_assessed: notAssessed,
       notes: [
         "one evaluation per screenshot: there is no second trial to disagree with",
-        "temperature is not pinned, so a repeat run may disagree",
+        judge.pinned
+          ? `temperature pinned at ${String(judge.temperature)} (layout_validation profile); a repeat run can still differ, as the provider does not guarantee determinism`
+          : "temperature is not pinned, so a repeat run may disagree",
       ],
     },
     passes,
@@ -674,7 +726,7 @@ export async function probeDeployment(
 
 export class VisualQAStage implements Stage {
   name = "visual-qa";
-  version = "5.0.0";
+  version = "5.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["deployment" as const],
     outputs: (_ctx: BuildContext) => [],

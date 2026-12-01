@@ -32,6 +32,9 @@
     "code_generation": {},
     "visual_qa": {},
     "screenshot_analysis": {},
-    "layout_validation": {}
+    "layout_validation": {
+      "max_output_tokens": 4000,
+      "parameters": { "temperature": 0 }
+    }
   }
 }
