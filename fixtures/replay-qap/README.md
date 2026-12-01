@@ -25,6 +25,8 @@ The two SEO-Bot faults are recorded the same way, by replaying the captured stru
 
 Current recording: Website-Bot `fb39bbb` and SEO-Bot `02265d5` (bot-interop 1.5.0, which reports its contract digest at preflight), 2026-11-29. Earlier recordings the same day, at SEO-Bot `f75b9d5`, `eb08e8f` and `5a92d15`, produced the same content.
 
+`seo-bot/02-preflight.json` was re-recorded alone on 2026-12-01 from SEO-Bot `7cbe2db` (bot-interop 1.6.0, contract digest `e286d408f81d71b023956bf01be248cd14faedcd79e482dc9a797c616a6aa925`) through the recorder with Website-Bot `f86c046`, Campaign 8 lane LIVE-1. Every other file here is the 2026-11-29 recording, unchanged: at those revisions the recorder stops at the SEO content blueprint (422 `SEO_CONTENT_BLUEPRINT_BATCH_INVALID`), because Website-Bot now sends `available_slots` and the recorded blueprint replies target slots some routes cannot present.
+
 ## No token-shaped values
 
 A secret scanner reads a string as a credential when its property name looks like a credential name and its value looks like a token. The request records carry spec fact names (for example the fact named stage 3, activate RevOps, in a `key` property) of that shape. `tests/e2e-replay/qap-fixture-hygiene.ts` holds one predicate for this, and three things use it:
