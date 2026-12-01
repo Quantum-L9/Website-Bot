@@ -34,7 +34,7 @@ const logger = createModuleLogger("stage:pre-deploy-visual-qa");
  */
 export class PreDeployVisualQAStage implements Stage {
   name = "pre-deploy-visual-qa";
-  version = "1.2.0";
+  version = "1.2.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
