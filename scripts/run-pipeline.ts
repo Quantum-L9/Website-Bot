@@ -8,6 +8,7 @@ import {
   makeBuildId,
 } from "../src/pipeline/BuildContext.js";
 import { parseBuildIntent, requireRedesignIntent } from "../src/pipeline/BuildIntent.js";
+import { formatEconomicsLine } from "../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../src/pipeline/evidence/FileEvidenceStore.js";
 import { MemoryEvidenceStore } from "../src/pipeline/evidence/MemoryEvidenceStore.js";
 import { redesignIntelligenceDir } from "../src/pipeline/evidence/RedesignIntelligenceArtifacts.js";
@@ -312,9 +313,8 @@ try {
   process.exitCode = 1;
 } finally {
   if (spendLedger) {
-    const economics = spendLedger.snapshot;
     console.log(
-      `Build economics: $${economics.totals.spend_usd.toFixed(4)} of $${economics.cap_usd.toFixed(2)} (dataforseo $${economics.totals.by_class.dataforseo.toFixed(4)}, llm $${economics.totals.by_class.llm.toFixed(4)}, images $${economics.totals.by_class.images.toFixed(4)}) at ${ctx.evidenceStore.rootDir}/build-economics.json`,
+      `${formatEconomicsLine(spendLedger.snapshot)} at ${ctx.evidenceStore.rootDir}/build-economics.json`,
     );
   }
 }

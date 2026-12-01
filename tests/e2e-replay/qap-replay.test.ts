@@ -35,6 +35,7 @@ import {
   WEBSITE_INTELLIGENCE_SCHEMAS,
   type WebsiteIntelligenceArtifact,
 } from "@quantum-l9/bot-interop";
+import type { BuildEconomics } from "../../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 import { tokenShapedValues } from "./qap-fixture-hygiene.js";
@@ -51,6 +52,8 @@ const API_KEY = "replay-machine-key";
 const ROUTES = ["/", "/crm-transformation", "/revops", "/how-it-works", "/contact"];
 const BLUEPRINT = "/api/build-intelligence/seo-content-blueprint";
 const CONTENT = "/api/build-intelligence/structured-content";
+/** SEO-Bot's provider-attempts read for this run (fixture 05, authored). */
+const PROVIDER_ATTEMPTS = `/api/build-intelligence/run-evidence/provider-attempts?client_id=${CLIENT_ID}&build_id=${BUILD_ID}`;
 const RUN_TIMEOUT_MS = 300_000;
 
 /** Environment passed through from the runner; nothing credential-bearing. */
@@ -210,6 +213,61 @@ function runPipeline(
       resolvePromise({ code, killed, output });
     });
   });
+}
+
+/**
+ * COST-1: the build's economics carry SEO-Bot's spend as its own measured
+ * source, read from the provider-attempts evidence (fixture 05 is authored and
+ * its totals are illustrative). The two reads of the cumulative document
+ * count every attempt once, and the end-of-run line prints the combined total.
+ */
+function assertSeoBotSpendMeasured(ws: Workspace, run: Run): void {
+  const served = JSON.parse(
+    readFileSync(join(FIXTURES, "seo-bot", "05-provider-attempts.json"), "utf-8"),
+  ) as {
+    body: {
+      run_id: string;
+      spend_usd: number;
+      attempts: Array<{ attempt: string; operation: string; dispatched: boolean }>;
+    };
+  };
+  const economics = JSON.parse(
+    readFileSync(join(ws.evidenceDir, "build-economics.json"), "utf-8"),
+  ) as BuildEconomics;
+  const combined = economics.combined;
+  assert.ok(combined, "build-economics.json carries the combined view");
+  assert.equal(combined.cap_applies_to, "combined_measured");
+  assert.equal(combined.seo_bot.measured_usd, Math.round(served.body.spend_usd * 1e6) / 1e6);
+  assert.equal(combined.seo_bot.attempts, served.body.attempts.length, "no attempt counted twice");
+  assert.equal(
+    combined.seo_bot.repairs,
+    served.body.attempts.filter((attempt) => attempt.attempt === "repair").length,
+  );
+  assert.deepEqual(
+    Object.keys(combined.seo_bot.by_operation).sort(),
+    [...new Set(served.body.attempts.map((attempt) => attempt.operation))].sort(),
+  );
+  assert.equal(combined.website_bot.by_class.llm, economics.totals.by_class.llm);
+  assert.equal(
+    combined.total_measured_usd,
+    Math.round((combined.website_bot.spend_usd + combined.seo_bot.measured_usd) * 1e6) / 1e6,
+  );
+  assert.deepEqual(
+    economics.seo_bot?.reads.map((read) => [read.leg, read.phase, read.status, read.new_attempts]),
+    [
+      ["seo_content_blueprint", "after", "measured", served.body.attempts.length],
+      ["structured_content", "after", "measured", 0],
+    ],
+  );
+  assert.equal(economics.seo_bot?.seo_run_id, served.body.run_id);
+  assert.equal(combined.passes[0]?.seo_bot_status, "measured");
+  assert.equal(combined.complete, true, combined.unresolved.join("\n"));
+  assert.match(
+    run.output,
+    new RegExp(
+      `Build economics: \\$${combined.total_measured_usd.toFixed(4)} total \\(\\$${combined.website_bot.spend_usd.toFixed(4)} Website-Bot, \\$${combined.seo_bot.measured_usd.toFixed(4)} SEO-Bot, ${combined.seo_bot.calls} calls, ${combined.seo_bot.repairs} repairs\\)`,
+    ),
+  );
 }
 
 /** The failure lines of a run, then its last lines: enough to classify it. */
@@ -419,14 +477,17 @@ void test("(a) five-route QAP local-proof reaches a built site and a release rec
           "GET /health",
           "GET /api/build-intelligence/preflight",
           `POST ${BLUEPRINT}`,
+          `GET ${PROVIDER_ATTEMPTS}`,
           `POST ${CONTENT}`,
+          `GET ${PROVIDER_ATTEMPTS}`,
         ],
-        "one call per build-intelligence step, as recorded",
+        "one call per build-intelligence step, as recorded, each followed by a read of SEO-Bot's provider attempts",
       );
       assert.ok(
         seoBot.requests.filter((request) => request.path !== "/health").every((r) => r.authorized),
         "every build-intelligence call carries the machine bearer",
       );
+      assertSeoBotSpendMeasured(ws, run);
       await assertReleased(ws, receiptId);
     });
   } finally {

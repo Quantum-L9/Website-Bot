@@ -76,6 +76,21 @@
           "version": "1.3.0",
           "fingerprint": "sha256:2316933c2d9b66a318e6d3f86caf9bbc3b51d086883dd16876dd843a3a7c1981",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:62beb274cdc684b68ba70310700bc7a322284c93552bab2401b28eb475a37c5b",
+          "output_unchanged": "COST-1: adds SEO-Bot spend recording and combined-cap admission to the build economics ledger; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:6d0af9e4795acd09594a2a8d4913fc1470b49616d14490d4cd5e8ab3668309db",
+          "output_unchanged": "COST-1: SonarCloud refactor of the SEO-Bot spend reader and report formatter; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:5f6ec33d1186968499e00af436c3eb7c8c8c3b24c61cc963fd8b6a743fc3eca5",
+          "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -421,6 +436,21 @@
           "version": "1.0.0",
           "fingerprint": "sha256:f9bedfb8629c6db1aefe20625f6d8f3efb75295c513573d8f1b609e79cdef8b8",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:6e785733c828cd180fab07572afbffccf5923e44cf89e350f0876d11f67b05da",
+          "output_unchanged": "COST-1: adds SEO-Bot spend recording and combined-cap admission to the build economics ledger; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:c9320c95f01fe6f9d35c0843b89d62b7992bc635bd1702a9515c53f88a4b4f0e",
+          "output_unchanged": "COST-1: SonarCloud refactor of the SEO-Bot spend reader and report formatter; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:47064e978b5c478401940e2877632a13ec379d321e8dffa5cac824ad24afb199",
+          "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -472,6 +502,21 @@
           "version": "1.4.0",
           "fingerprint": "sha256:3b9ee802257ef2e0ee6a77a21439e3c9eaf05c107fd29125852d1ee73ea5a8ce",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:cf021c629e43c0bebb88b609eba03a7abaa16afe2599b892b55a3243894e5e8f",
+          "output_unchanged": "COST-1: adds SEO-Bot spend recording and combined-cap admission to the build economics ledger; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:f0e028382627f8b3f4cb8c55ba240aa79493c1b4c6ffae36f0c33512ba88f4a0",
+          "output_unchanged": "COST-1: SonarCloud refactor of the SEO-Bot spend reader and report formatter; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:e63be333e886eb8c014b52f762991ca014c857bca62fd2bf3c6f2e675ab7db10",
+          "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -682,6 +727,21 @@
           "version": "1.0.0",
           "fingerprint": "sha256:29f7994c2cda0088f22c0be674fc666df9934ac5d27498b5107d64557a54a65e",
           "output_unchanged": "WB-2b A3: SeoBuildIntelligencePort request route type now names bot-interop SEOContentBlueprintRequestRoute (adds optional available_slots); this stage's result is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:aa7c97988c609d3c8e5b468da0906d0e1bace2b869bc38e1e68bf19370e67fd4",
+          "output_unchanged": "COST-1: adds SEO-Bot spend recording and combined-cap admission to the build economics ledger; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:ebfd2da38c0fbea9c351f7f8360f447a99c4461192ec6f5be8ac5e407f37bb92",
+          "output_unchanged": "COST-1: SonarCloud refactor of the SEO-Bot spend reader and report formatter; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:d379bb976be30e808ee9b673cef6a7596fbe9089851976aa2a17a3f3bdbc3d54",
+          "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
         }
       ]
     },
