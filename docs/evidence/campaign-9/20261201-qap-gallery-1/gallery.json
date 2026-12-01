@@ -1,0 +1,37 @@
+{
+  "schema": "website-bot.qap-visual-gallery/v1",
+  "run_id": "20261201-qap-gallery-1",
+  "captured_at": "2026-12-01 15:59:09",
+  "website_bot_revision": "ac2afaf7992a",
+  "spec": "inputs/quantum_ai_partners/domain_spec.normalized.yaml",
+  "build_id": "qap-replay",
+  "pipeline_exit_code": 1,
+  "replayed_requests": 0,
+  "refused_requests": [],
+  "planned_routes": [
+    "/",
+    "/crm-transformation",
+    "/revops",
+    "/how-it-works",
+    "/contact"
+  ],
+  "built_routes": [],
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "isMobile": false
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 2,
+      "isMobile": true
+    }
+  ],
+  "shots": [],
+  "error": "pipeline exited 1"
+}
