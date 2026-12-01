@@ -1,4 +1,5 @@
 ---
+import ContactAction from "../components/ContactAction.astro";
 import { siteConfig } from "../lib/siteConfig";
 import "../styles/global.css";
 import {
@@ -102,6 +103,21 @@ const fontFaces = fontFaceCss(usedFonts);
 const preloadFonts = [...new Set(usedFonts.map((font) => font.faces[0]!.file))];
 const phone = siteConfig.phone;
 const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
+// The verified primary action also sits in the header (operator decision D15),
+// unless it is the phone call the header already offers. On the page it leads
+// to, it jumps to the contact action instead of reloading the page.
+const primaryCta = siteConfig.primaryCta;
+const currentPath = pathname !== "/" ? pathname.replace(/\/$/, "") : "/";
+const headerCta =
+  primaryCta && !primaryCta.href.startsWith("tel:")
+    ? {
+        label: primaryCta.label,
+        href:
+          siteConfig.contactAction && primaryCta.href === currentPath
+            ? "#contact"
+            : primaryCta.href,
+      }
+    : undefined;
 // Footer sitemap: group every published route by its top-level segment so
 // service detail / guide / area pages are reachable from every page.
 const allRoutes: Array<{ href: string; title: string }> =
@@ -177,9 +193,10 @@ const footerGroups: Array<{ label: string; items: Array<{ href: string; title: s
         )}
         <nav class="site-nav" id="site-nav" aria-label="Primary" popover>{siteConfig.nav.map(item => <a href={item.href}>{item.label}</a>)}</nav>
         {telHref && <a class="btn btn-phone" href={telHref}>{phone}</a>}
+        {headerCta && <a class="btn btn-header-cta" href={headerCta.href} data-cta="primary">{headerCta.label}</a>}
       </div>
     </header>
-    <main id="main-content">{pageHeading && <h1 class="page-title">{pageHeading}</h1>}<slot /></main>
+    <main id="main-content">{pageHeading && <h1 class="page-title">{pageHeading}</h1>}<slot /><ContactAction /></main>
     <footer class="site-footer">
       <p data-visual-dynamic="build-year">© {new Date().getFullYear()} {siteConfig.businessName}</p>
       {footerGroups.length > 0 && (

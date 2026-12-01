@@ -4,7 +4,7 @@ The current run input for client `quantumaipartners_com`: CRM Transformation + A
 
 | File | Origin | sha256 |
 |---|---|---|
-| `domain_spec.normalized.yaml` | Supplied by the operator as normalized IR, committed byte-for-byte | `b5422267eb49131be4fcf02225b8d7ff987fc0b143366adf9117ae88f2130cd4` |
+| `domain_spec.normalized.yaml` | Supplied by the operator as normalized IR, committed byte-for-byte | `63580a269b28b3668a2f95662ba4d1c7e29c76b8b257b46b8145f44f420ce47c` |
 | `assets/quantum-ai-partners-logo-LOCKED.jpg` | Operator's locked logo master. Must not change. | `0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02` |
 
 ## Why there is no `domain_spec.source.yaml`

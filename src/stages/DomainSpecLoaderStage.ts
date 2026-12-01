@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=spec_loader, stage_index=1, status=active, version=2.1.0
+// L9_META: layer=stage, role=spec_loader, stage_index=1, status=active, version=2.2.0
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import { createModuleLogger } from "../core/logger.js";
@@ -11,7 +11,7 @@ const logger = createModuleLogger("stage:domain-spec-loader");
 
 export class DomainSpecLoaderStage implements Stage {
   name = "domain-spec-loader";
-  version = "2.1.0";
+  version = "2.2.0";
 
   constructor(private readonly specPath: string) {}
 

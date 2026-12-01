@@ -1,10 +1,17 @@
-// L9_META: layer=stage, role=lead_endpoint_verifier, status=active, version=1.1.0
+// L9_META: layer=stage, role=lead_endpoint_verifier, status=active, version=1.2.0
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
-import type { BuildContext, LeadCaptureVerification } from "../pipeline/BuildContext.js";
+import type {
+  BuildContext,
+  ContactActionCheck,
+  ContactActionVerification,
+  ContactFormSpec,
+  LeadCaptureVerification,
+} from "../pipeline/BuildContext.js";
 import { canonicalJson, sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:lead-endpoint-verification");
 
@@ -15,6 +22,115 @@ export type LeadCaptureStatus = LeadCaptureVerification["status"];
 
 export const LEAD_TEST_MARKER = "website-bot-lead-verification";
 const EVIDENCE_FILE = "lead-capture-verification.json";
+const CONTACT_EVIDENCE_FILE = "contact-action-verification.json";
+
+/** Hosts that serve Cognito Forms embeds (Cognito Forms support: iframe embedding). */
+const COGNITO_FORMS_HOSTS = new Set(["www.cognitoforms.com", "cognitoforms.com"]);
+/** /f/<public key>/<form number>, the src of Cognito Forms' iframe embed code. */
+const COGNITO_FORMS_EMBED_PATH = /^\/f\/[A-Za-z0-9_-]{8,64}\/[1-9][0-9]{0,8}\/?$/;
+
+/**
+ * Why `value` is not a Cognito Forms iframe embed address, or undefined when
+ * it is one: absolute HTTPS on a Cognito Forms host, no credentials, port,
+ * query or fragment, and the /f/<key>/<form-number> path the provider's embed
+ * code uses. A shape check: the form is hosted by the provider, which owns
+ * submission, so nothing is sent to it.
+ */
+export function cognitoFormsEmbedProblem(value: string): string | undefined {
+  let parsed: URL;
+  try {
+    parsed = new URL(value.trim());
+  } catch {
+    return "embed address is not a valid URL";
+  }
+  if (parsed.protocol !== "https:") return "embed address must use HTTPS";
+  if (!COGNITO_FORMS_HOSTS.has(parsed.hostname))
+    return `embed address host ${parsed.hostname} is not a Cognito Forms host`;
+  if (parsed.username || parsed.password || parsed.port)
+    return "embed address must not carry credentials or a port";
+  if (parsed.search || parsed.hash) return "embed address must not carry a query or fragment";
+  if (!COGNITO_FORMS_EMBED_PATH.test(parsed.pathname))
+    return "embed address path is not /f/<key>/<form-number> from the Cognito Forms embed code";
+  return undefined;
+}
+
+const EMAIL_LOCAL = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/;
+const EMAIL_LABEL = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/;
+
+/**
+ * Why `value` is not an RFC 5321/5322-shaped mailbox (dot-atom local part,
+ * dotted DNS domain with an alphabetic top-level label), or undefined when it
+ * is one. Quoted local parts and address literals are refused: a public
+ * contact address never needs them.
+ */
+export function contactEmailProblem(value: string): string | undefined {
+  const address = value.trim();
+  if (address !== value || /\s/.test(address)) return "address contains whitespace";
+  if (address.length > 254) return "address is longer than 254 characters";
+  const at = address.lastIndexOf("@");
+  if (at <= 0 || at === address.length - 1) return "address is not local@domain";
+  const local = address.slice(0, at);
+  const domain = address.slice(at + 1);
+  if (local.length > 64) return "local part is longer than 64 characters";
+  if (!EMAIL_LOCAL.test(local)) return "local part is not a dot-atom";
+  const labels = domain.split(".");
+  if (labels.length < 2 || !labels.every((label) => EMAIL_LABEL.test(label)))
+    return "domain is not a dotted DNS name";
+  if (!/^[A-Za-z]{2,63}$/.test(labels[labels.length - 1]))
+    return "domain has no alphabetic top-level label";
+  return undefined;
+}
+
+export interface VerifiedContactAction {
+  kind: "embedded_form" | "email";
+  route: string;
+  provider?: ContactFormSpec["provider"];
+  embedUrl?: string;
+  email?: string;
+}
+
+/**
+ * The only door through which a contact action reaches rendered output: the
+ * action is returned only when this build's contact-action evidence passed for
+ * the exact values the spec still carries.
+ */
+export function verifiedContactAction(
+  ctx: Pick<BuildContext, "contactActionVerification" | "domainSpec">,
+): VerifiedContactAction | undefined {
+  const verification = ctx.contactActionVerification;
+  if (verification?.status !== "verified" || !verification.route) return undefined;
+  const contract = ctx.domainSpec.seo_contract;
+  const route = contract?.contact_route?.trim();
+  if (!route || safeRouteSlug(route) !== verification.route) return undefined;
+  if (verification.kind === "embedded_form" && verification.embedUrl) {
+    const configured = contract?.contact_form?.embed_url?.trim();
+    if (!configured || canonicalUrl(configured) !== verification.embedUrl) return undefined;
+    return {
+      kind: "embedded_form",
+      route: verification.route,
+      provider: verification.provider,
+      embedUrl: verification.embedUrl,
+      ...(verification.email ? { email: verification.email } : {}),
+    };
+  }
+  if (verification.kind === "email" && verification.email) {
+    if (contract?.contact_email?.trim() !== verification.email) return undefined;
+    return { kind: "email", route: verification.route, email: verification.email };
+  }
+  return undefined;
+}
+
+function safeRouteSlug(value: string): string | undefined {
+  try {
+    return normalizeRouteSlug(value);
+  } catch {
+    return undefined;
+  }
+}
+
+export function contactActionDigest(value: Omit<ContactActionVerification, "digest">): string {
+  return sha256Text(canonicalJson(value));
+}
 
 /**
  * The only door through which a lead form action reaches rendered output:
@@ -54,7 +170,7 @@ function isAccepted(status: number): boolean {
 
 export class LeadEndpointVerificationStage implements Stage {
   name = "lead-endpoint-verification";
-  version = "1.1.0";
+  version = "1.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -71,6 +187,15 @@ export class LeadEndpointVerificationStage implements Stage {
   ) {}
 
   async run(ctx: BuildContext): Promise<void> {
+    const contact = this.verifyContactAction(ctx);
+    ctx.contactActionVerification = contact;
+    this.persistFile(ctx, CONTACT_EVIDENCE_FILE, contact);
+    logger.info(
+      { status: contact.status, kind: contact.kind, route: contact.route },
+      contact.status === "verified"
+        ? "Contact action verified"
+        : "Contact action not verified; the contact route renders no contact action",
+    );
     const raw = ctx.domainSpec.seo_contract?.lead_form_action;
     const action = typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
     const verification = await this.verify(ctx, action);
@@ -191,11 +316,121 @@ export class LeadEndpointVerificationStage implements Stage {
     return { ...body, digest: leadCaptureDigest(body) };
   }
 
+  /**
+   * The contact route's action (operator decision D15): a provider-hosted
+   * embedded form when its embed address passes the shape check, else the
+   * contact email when it is RFC-shaped. Both need a contact route that the
+   * spec publishes. Offline: nothing is sent to the provider or the mailbox.
+   */
+  private verifyContactAction(ctx: BuildContext): ContactActionVerification {
+    const contract = ctx.domainSpec.seo_contract;
+    const checks: ContactActionCheck[] = [];
+    const rawRoute = contract?.contact_route?.trim();
+    const form = contract?.contact_form;
+    const embedRaw = form?.embed_url?.trim();
+    const emailRaw = contract?.contact_email;
+
+    let route: string | undefined;
+    if (!rawRoute) {
+      checks.push({ subject: "route", status: "not_configured", reason: "no contact route" });
+    } else {
+      const slug = safeRouteSlug(rawRoute);
+      const published = ctx.domainSpec.routes.some(
+        (candidate) => !candidate.noindex && safeRouteSlug(candidate.slug) === slug,
+      );
+      if (slug && published) {
+        route = slug;
+        checks.push({
+          subject: "route",
+          status: "verified",
+          reason: `${slug} is a published route`,
+        });
+      } else {
+        checks.push({
+          subject: "route",
+          status: "failed",
+          reason: `contact route ${JSON.stringify(rawRoute)} is not a published spec route`,
+        });
+      }
+    }
+
+    let embedUrl: string | undefined;
+    if (!form) {
+      checks.push({
+        subject: "embedded_form",
+        status: "not_configured",
+        reason: "no contact form provider",
+      });
+    } else if (!embedRaw) {
+      checks.push({
+        subject: "embedded_form",
+        status: "not_configured",
+        reason: `${form.provider} is the provider but seo_contract.contact_form.embed_url is not supplied`,
+      });
+    } else {
+      const problem =
+        form.provider === "cognito_forms"
+          ? cognitoFormsEmbedProblem(embedRaw)
+          : `unknown contact form provider ${JSON.stringify(form.provider)}`;
+      if (problem) checks.push({ subject: "embedded_form", status: "failed", reason: problem });
+      else {
+        embedUrl = canonicalUrl(embedRaw);
+        checks.push({
+          subject: "embedded_form",
+          status: "verified",
+          reason: "Cognito Forms embed address",
+        });
+      }
+    }
+
+    let email: string | undefined;
+    if (emailRaw === undefined || emailRaw.trim() === "") {
+      checks.push({ subject: "email", status: "not_configured", reason: "no contact email" });
+    } else {
+      const problem = contactEmailProblem(emailRaw.trim());
+      if (problem) checks.push({ subject: "email", status: "failed", reason: problem });
+      else {
+        email = emailRaw.trim();
+        checks.push({ subject: "email", status: "verified", reason: "RFC-shaped address" });
+      }
+    }
+
+    const kind = route ? (embedUrl ? "embedded_form" : email ? "email" : "none") : "none";
+    const anyConfigured = checks.some((check) => check.status !== "not_configured");
+    const status: ContactActionVerification["status"] =
+      kind !== "none" ? "verified" : anyConfigured ? "failed" : "not_configured";
+    const reason =
+      kind === "embedded_form"
+        ? `the ${form?.provider} form embeds on ${route}`
+        : kind === "email"
+          ? `the contact email is offered on ${route}`
+          : (checks.find((check) => check.status === "failed")?.reason ??
+            "no contact route, form or email configured");
+    const body: Omit<ContactActionVerification, "digest"> = {
+      schema: "website-bot.contact-action-verification/v1",
+      buildId: ctx.buildId,
+      clientId: ctx.clientId,
+      status,
+      kind,
+      ...(route ? { route } : {}),
+      ...(kind === "embedded_form" && form ? { provider: form.provider, embedUrl } : {}),
+      ...(kind !== "none" && email ? { email } : {}),
+      checks,
+      reason,
+      checkedAt: this.now().toISOString(),
+    };
+    return { ...body, digest: contactActionDigest(body) };
+  }
+
   private persist(ctx: BuildContext, verification: LeadCaptureVerification): void {
+    this.persistFile(ctx, EVIDENCE_FILE, verification);
+  }
+
+  private persistFile(ctx: BuildContext, file: string, value: unknown): void {
     // Evidence lives beside the evidence store, never in the published site source.
     const root = ctx.evidenceStore.rootDir;
     if (root.includes("://")) return;
     mkdirSync(root, { recursive: true });
-    writeFileSync(join(root, EVIDENCE_FILE), `${JSON.stringify(verification, null, 2)}\n`, "utf-8");
+    writeFileSync(join(root, file), `${JSON.stringify(value, null, 2)}\n`, "utf-8");
   }
 }
