@@ -562,23 +562,14 @@ void test("(e) SEO-Bot returns a 502 once, then the client's next request succee
   timeout: 900_000,
 }, async () => {
   const ws = workspace();
-  const fault = recordedFault("structured-content-502");
   try {
     await withSeoBot([loadFault(join(FAULTS, "structured-content-502.json"))], async (seoBot) => {
-      const env = pipelineEnv(ws, seoBot.url);
-      const first = await runPipeline(env, firstRunArgs(ws));
-      assert.notEqual(first.code, 0, "the 502 fails the first run");
-      const failure = failureEvidence(ws);
-      assertTypedSeoBotFailure(failure, {
-        code: "SEO_BOT_PROVIDER_FAILED",
-        seoBotCode: fault.body.error,
-        runId: fault.body.run_id,
-      });
-
-      const resumed = await runPipeline(env, resumeArgs(ws));
-      assertNothingLeftTheBoundary(ws, resumed);
-      const receiptId = assertCompleted(resumed);
-      assert.equal(seoBot.count(BLUEPRINT), 1, "the accepted blueprint is reused, not re-bought");
+      // AUD2-F9: a single transient failure is retried once inside the run,
+      // after a bounded backoff, so the build completes without a resume.
+      const run = await runPipeline(pipelineEnv(ws, seoBot.url), firstRunArgs(ws));
+      assertNothingLeftTheBoundary(ws, run);
+      const receiptId = assertCompleted(run);
+      assert.equal(seoBot.count(BLUEPRINT), 1, "the blueprint is bought once");
       assert.equal(seoBot.count(CONTENT), 2, "only the failed content request is repeated");
       await assertReleased(ws, receiptId);
     });

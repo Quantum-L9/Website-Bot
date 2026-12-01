@@ -96,6 +96,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:2eb6a7f4c3d7b71fb1e6efccbc85446f985a8a4d3ceb32594453c57b87405606",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:270cb2bdb419a91c87e135bfe512d1d0c598baf522f25c3565ee074a71bbaeed",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         }
       ]
     },
@@ -544,6 +549,11 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:60a9227cfe67816af8264b5a1514e7885bda83da05e5220ee50d74d14526ba14"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:4607c33bf469c39e053b8cfd60fabe64677cce43df42f1a3fe74f8da66afc84d",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         }
       ]
     },
@@ -774,6 +784,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:d379bb976be30e808ee9b673cef6a7596fbe9089851976aa2a17a3f3bdbc3d54",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7d88f52a5d5d81072c0c2b4af53a270ffce112821d21d133cecd58c86bf2b3b4",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         }
       ]
     },
