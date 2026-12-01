@@ -124,6 +124,8 @@ function seoBot(answer: Answer, seen: string[]): SeoBuildIntelligenceHttpClient 
     "machine-key-123",
     fake as typeof fetch,
     fake as typeof fetch,
+    // AUD2-F9's retry backoff, without the wait.
+    async () => {},
   );
 }
 
@@ -491,6 +493,10 @@ void test("an unresolved read is re-read before the next leg; if still unresolve
         `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
         `POST ${CONTENT}`,
         `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
+        // AUD2-F9: the 502 is retried once, through the ledger again.
+        `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
+        `POST ${CONTENT}`,
+        `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
       ],
       "the unresolved read is re-read once before the next leg is admitted",
     );
@@ -502,10 +508,13 @@ void test("an unresolved read is re-read before the next leg; if still unresolve
         ["seo_content_blueprint", "after", "unresolved"],
         ["structured_content", "before", "unresolved"],
         ["structured_content", "after", "unresolved"],
+        // The retried request is admitted through the ledger like the first.
+        ["structured_content", "before", "unresolved"],
+        ["structured_content", "after", "unresolved"],
       ],
     );
     const warnings = record.seo_bot?.admission_warnings ?? [];
-    assert.equal(warnings.length, 1);
+    assert.equal(warnings.length, 2);
     assert.deepEqual(warnings[0]?.unresolved_passes, [1]);
     assert.equal(warnings[0]?.leg, "structured_content");
     assert.equal(warnings[0]?.reserved_usd, ledger.reserve.seo_bot);
@@ -513,7 +522,7 @@ void test("an unresolved read is re-read before the next leg; if still unresolve
     assert.match(String(record.combined?.cap_warnings[0]), /SEO-Bot spend unresolved for pass 1/);
     assert.match(
       formatEconomicsLine(record),
-      /CAP NOT FULLY ENFORCED: 1 SEO-Bot leg\(s\) admitted/,
+      /CAP NOT FULLY ENFORCED: 2 SEO-Bot leg\(s\) admitted/,
     );
     assert.match(formatEconomicsReport(record), /CAP NOT FULLY ENFORCED/);
   } finally {

@@ -109,7 +109,17 @@
         },
         {
           "version": "1.3.0",
-          "fingerprint": "sha256:3f9e918dbb35a9955e044a1a79fbeaf8f728261b5c928961ad0547a11a7ef6a4",
+          "fingerprint": "sha256:960f8597592650661cab9ea2f26a28a307d07754fe4da19ff7a4516cf2e17397",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:2c1f1c791bf03f123db43e6f1d880b732a354abb173c2bba994b287d764b4348",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:b68d578777072e98c63ad0baa74c023c6a354ae5d68e1d2a222699ac8084d6bb",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
@@ -526,6 +536,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:2e0125a4d6d16f1aa30c554471d34738c6b51ce590fc2d00c462ecb59f765eb9",
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:e602be493bc042eff95080f789708bc43545973eaae6472f1649912778f8cf38",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
         }
       ]
     },
@@ -604,7 +619,17 @@
         },
         {
           "version": "1.5.0",
-          "fingerprint": "sha256:4f7cfd4c6587aeb202efb8b02368c29c9c42443fd6369db67fb0cf76cc937c53",
+          "fingerprint": "sha256:9a0d2442d78551b27fdfcb19c25cc57611120863461734899afcd7bf5c26cbde",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:1433b803d70464ac3d14df9d416038eee625105d3185f139805b969c36939e8c",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:ebaf311aaba2cf62748d77767138f1d5cbb0d95a374f9532f15fe94e9bf56f20",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
@@ -861,6 +886,16 @@
           "version": "1.0.0",
           "fingerprint": "sha256:4d513de7176e33143dd1933a3a6ef4eb1d51ccda474adf9160d58bbb5eca0049",
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:fad25eb689dcc4ace14c02bfb5fef0b62ae9fbdc99ee00fd198328ade4d3eac2",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:682cfa1d45fe087beb138dfb82a85ab6da2e2499e51ad56fcd054d86aee80443",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
         }
       ]
     },
