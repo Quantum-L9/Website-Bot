@@ -55,11 +55,15 @@ export function acceptance(series: SeriesOutcome): { met: boolean; statement: st
   const met =
     series.builds.length === series.requested &&
     series.builds.every((build) => build.completed && !build.resumed);
-  const statement = met
-    ? `MET: ${series.requested} consecutive completed build(s) with no resume`
-    : `NOT MET: target ${series.requested} consecutive completed build(s) with no resume; ` +
-      `${series.builds.length} attempted, ${clean} completed without resume` +
-      (series.stoppedEarly ? `; series stopped: ${series.stoppedEarly}` : "");
+  if (met)
+    return {
+      met,
+      statement: `MET: ${series.requested} consecutive completed build(s) with no resume`,
+    };
+  const stopped = series.stoppedEarly ? `; series stopped: ${series.stoppedEarly}` : "";
+  const statement =
+    `NOT MET: target ${series.requested} consecutive completed build(s) with no resume; ` +
+    `${series.builds.length} attempted, ${clean} completed without resume${stopped}`;
   return { met, statement };
 }
 

@@ -647,11 +647,7 @@ function parseOrExit(): HarnessArgs | undefined {
   }
 }
 
-async function main(): Promise<number> {
-  const args = parseOrExit();
-  if (!args) return 2;
-  const website = identityFor("WEBSITE_BOT_INFISICAL_");
-  const seo = identityFor("SEO_BOT_INFISICAL_");
+function bootstrapScrubber(website: Identity, seo: Identity): Scrubber {
   const scrubber = new Scrubber();
   for (const [bot, prefix, identity] of [
     ["website", "WEBSITE_BOT_INFISICAL_", website],
@@ -659,29 +655,25 @@ async function main(): Promise<number> {
   ] as const)
     for (const key of ["CLIENT_ID", "CLIENT_SECRET", "PROJECT_ID"] as const)
       scrubber.add(`bootstrap-${bot}`, `${prefix}${key}`, identity[key]);
+  return scrubber;
+}
 
-  const { budget, webSecrets, readFailed } = await configuredBudget(website, scrubber);
-  if (readFailed && !args.dryRun) return 2;
-  const checks = await preconditions(args, budget);
-  printChecks(checks);
-  const allOk = checks.every((check) => check.ok);
-  if (args.dryRun) {
-    printPlan(args);
-    const outcome = allOk ? "every precondition holds" : "a precondition failed (above)";
-    log(`dry run: ${outcome}; nothing was spent`);
-    return allOk ? 0 : 1;
-  }
-  if (!allOk) return 2;
+function finishDryRun(args: HarnessArgs, allOk: boolean): number {
+  printPlan(args);
+  const outcome = allOk ? "every precondition holds" : "a precondition failed (above)";
+  log(`dry run: ${outcome}; nothing was spent`);
+  return allOk ? 0 : 1;
+}
 
-  const ctx = prepareRun(args, scrubber, website, seo, webSecrets);
-  if (!ctx) return 2;
+/** Boot, build, tear down, then write the records. Exit 0 only when the target was met. */
+async function executeRun(ctx: RunContext): Promise<number> {
   installTeardown(ctx);
   log(`work directory ${ctx.workdir}`);
   let harnessError: string | undefined;
   try {
     await runSeries(ctx);
   } catch (error) {
-    harnessError = scrubber.scrub(errorText(error));
+    harnessError = ctx.scrubber.scrub(errorText(error));
     ctx.series.stoppedEarly = `harness error: ${harnessError}`;
     log(`harness error: ${harnessError}`);
   } finally {
@@ -691,11 +683,29 @@ async function main(): Promise<number> {
   const met = acceptance(ctx.series).met;
   log(
     met
-      ? `acceptance target MET: ${args.runs} consecutive completed build(s), no resume`
+      ? `acceptance target MET: ${ctx.args.runs} consecutive completed build(s), no resume`
       : "acceptance target NOT MET (see the records)",
   );
   if (harnessError) return 1;
   return met ? 0 : 1;
+}
+
+async function main(): Promise<number> {
+  const args = parseOrExit();
+  if (!args) return 2;
+  const website = identityFor("WEBSITE_BOT_INFISICAL_");
+  const seo = identityFor("SEO_BOT_INFISICAL_");
+  const scrubber = bootstrapScrubber(website, seo);
+  const { budget, webSecrets, readFailed } = await configuredBudget(website, scrubber);
+  if (readFailed && !args.dryRun) return 2;
+  const checks = await preconditions(args, budget);
+  printChecks(checks);
+  const allOk = checks.every((check) => check.ok);
+  if (args.dryRun) return finishDryRun(args, allOk);
+  if (!allOk) return 2;
+  const ctx = prepareRun(args, scrubber, website, seo, webSecrets);
+  if (!ctx) return 2;
+  return executeRun(ctx);
 }
 
 let interrupted = false;
