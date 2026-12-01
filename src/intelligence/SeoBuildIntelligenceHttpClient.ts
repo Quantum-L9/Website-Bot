@@ -13,11 +13,15 @@ import {
 import { Agent, fetch as undiciFetch } from "undici";
 import { stripTrailingSlashes } from "../lib/text-trim.mjs";
 import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
+import type { SeoBotLeg } from "../pipeline/evidence/BuildEconomics.js";
+import { seoBotSpendLedgerFor } from "../pipeline/SpendLedger.js";
 import {
   type CompetitiveLandscapeRequest,
   type SEOContentBlueprintRequest,
   SeoBotPreflightError,
   type SeoBotPreflightResult,
+  type SeoBotProviderAttemptsDocument,
+  type SeoBotProviderAttemptsRead,
   type SeoBuildIntelligencePort,
   type StructuredContentRequest,
 } from "./SeoBuildIntelligencePort.js";
@@ -279,6 +283,110 @@ export class SeoBotIntelligenceError extends BuildError {
 /** Header SEO-Bot sets on every build-intelligence answer with the run it belongs to. */
 export const SEO_BOT_RUN_ID_HEADER = "x-l9-seo-run-id";
 
+/** SEO-Bot's provider-attempts route for a run named by (client_id, build_id). */
+export const SEO_BOT_PROVIDER_ATTEMPTS_PATH =
+  "/api/build-intelligence/run-evidence/provider-attempts";
+
+const LEG_BY_PATH: Record<string, SeoBotLeg> = {
+  "/api/build-intelligence/competitive-landscape": "competitive_landscape",
+  "/api/build-intelligence/seo-content-blueprint": "seo_content_blueprint",
+  "/api/build-intelligence/structured-content": "structured_content",
+};
+
+const RECEIPT_STRINGS = [
+  "attempt_id",
+  "operation",
+  "purpose",
+  "provider",
+  "model",
+  "policy",
+  "pricing_basis",
+  "outcome",
+] as const;
+const RECEIPT_NULLABLE_COUNTS = [
+  "prompt_tokens",
+  "completion_tokens",
+  "reasoning_tokens",
+  "duration_ms",
+] as const;
+
+function isCount(value: unknown): boolean {
+  return Number.isInteger(value) && (value as number) >= 0;
+}
+
+/** The first violation in one provider-attempt receipt, or undefined. */
+function receiptViolation(receipt: unknown, path: string): string | undefined {
+  if (!isRecord(receipt)) return `${path} is not an object`;
+  const missing = RECEIPT_STRINGS.find(
+    (key) => typeof receipt[key] !== "string" || receipt[key] === "",
+  );
+  if (missing) return `${path}.${missing} is missing`;
+  if (receipt.attempt !== "initial" && receipt.attempt !== "repair")
+    return `${path}.attempt is invalid`;
+  if (!isCount(receipt.transport_retry)) return `${path}.transport_retry is invalid`;
+  if (typeof receipt.dispatched !== "boolean") return `${path}.dispatched is invalid`;
+  const badCount = RECEIPT_NULLABLE_COUNTS.find(
+    (key) => receipt[key] !== null && !isCount(receipt[key]),
+  );
+  if (badCount) return `${path}.${badCount} is invalid`;
+  const cost = receipt.cost_usd;
+  if (cost !== null && (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0))
+    return `${path}.cost_usd is invalid`;
+  return undefined;
+}
+
+function isLegFailure(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    Object.values(LEG_BY_PATH).includes(value.leg as SeoBotLeg) &&
+    typeof value.code === "string"
+  );
+}
+
+/**
+ * Check a provider-attempts document before any figure in it is used. The
+ * totals are recomputed from the receipts, as SEO-Bot's own validator does;
+ * returns the first violation, or undefined when the document is usable.
+ */
+export function providerAttemptsViolation(
+  value: unknown,
+  expected: { clientId: string; buildId: string },
+): string | undefined {
+  if (!isRecord(value)) return "document is not an object";
+  if (value.schema !== "l9.seo-bot-provider-attempts/v1")
+    return `schema is ${JSON.stringify(value.schema)}, not l9.seo-bot-provider-attempts/v1`;
+  for (const key of ["run_id", "client_id", "build_id", "produced_at"])
+    if (typeof value[key] !== "string" || value[key] === "") return `${key} is missing`;
+  if (value.client_id !== expected.clientId || value.build_id !== expected.buildId)
+    return `document belongs to ${String(value.client_id)}/${String(value.build_id)}`;
+  if (!Array.isArray(value.attempts) || !Array.isArray(value.leg_failures))
+    return "attempts or leg_failures is not a list";
+  let spend = 0;
+  let unpriced = 0;
+  const ids = new Set<string>();
+  for (const [i, receipt] of value.attempts.entries()) {
+    const violation = receiptViolation(receipt, `attempts[${i}]`);
+    if (violation) return violation;
+    const { attempt_id: id, cost_usd: cost } = receipt as {
+      attempt_id: string;
+      cost_usd: number | null;
+    };
+    if (ids.has(id)) return `attempts[${i}].attempt_id is duplicated`;
+    ids.add(id);
+    if (cost === null) unpriced += 1;
+    else spend += cost;
+  }
+  const failure = value.leg_failures.findIndex((entry) => !isLegFailure(entry));
+  if (failure >= 0) return `leg_failures[${failure}] is invalid`;
+  if (value.attempt_count !== value.attempts.length)
+    return `attempt_count ${String(value.attempt_count)} != ${value.attempts.length} receipts`;
+  if (typeof value.spend_usd !== "number" || Math.abs(value.spend_usd - spend) > 1e-9)
+    return `spend_usd ${String(value.spend_usd)} != receipts sum ${spend}`;
+  if (value.unpriced_attempt_count !== unpriced)
+    return `unpriced_attempt_count ${String(value.unpriced_attempt_count)} != ${unpriced}`;
+  return undefined;
+}
+
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {
   constructor(
     private readonly baseUrl: string,
@@ -303,7 +411,86 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     }
   }
 
+  /**
+   * A build-intelligence leg, with the build's spend ledger (when one is open
+   * for this client and build) admitting it against the combined measured
+   * spend before it is sent and reading SEO-Bot's provider attempts after it
+   * answers, success or failure. Without an open ledger this is the plain call.
+   */
   private async post<T>(
+    path: string,
+    body: { run_ref?: string; client_id?: unknown; build_id?: unknown } & Record<string, unknown>,
+  ): Promise<T> {
+    const leg = LEG_BY_PATH[path];
+    const clientId = typeof body.client_id === "string" ? body.client_id : undefined;
+    const buildId = typeof body.build_id === "string" ? body.build_id : undefined;
+    const ledger = leg && clientId && buildId ? seoBotSpendLedgerFor(clientId, buildId) : undefined;
+    if (!ledger || !leg || !clientId || !buildId) return this.send<T>(path, body);
+    const read = () => this.readProviderAttempts(clientId, buildId);
+    await ledger.beforeSeoBotLeg(leg, read);
+    try {
+      return await this.send<T>(path, body);
+    } finally {
+      await ledger.afterSeoBotLeg(leg, read);
+    }
+  }
+
+  /**
+   * SEO-Bot's provider attempts for the run of (clientId, buildId), from the
+   * existing machine-authenticated run-evidence route. Never throws: anything
+   * other than a valid document is "unavailable" with the reason.
+   */
+  async readProviderAttempts(
+    clientId: string,
+    buildId: string,
+  ): Promise<SeoBotProviderAttemptsRead> {
+    const query = new URLSearchParams({ client_id: clientId, build_id: buildId });
+    const path = `${SEO_BOT_PROVIDER_ATTEMPTS_PATH}?${query.toString()}`;
+    let response: Response;
+    let raw: string;
+    try {
+      response = await this.fetchImpl(`${stripTrailingSlashes(this.baseUrl)}${path}`, {
+        headers: { Authorization: `Bearer ${this.apiKey}` },
+        signal: AbortSignal.timeout(30_000),
+      });
+      raw = await response.text();
+    } catch (error) {
+      const cause = error instanceof Error ? error.message : String(error);
+      return {
+        status: "unavailable",
+        reason: `SEO-Bot provider-attempts unreachable: ${cause}`.slice(0, MESSAGE_LIMIT),
+      };
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw) as unknown;
+    } catch {
+      parsed = undefined;
+    }
+    if (!response.ok) {
+      const body = isRecord(parsed) ? parsed : {};
+      const code = optionalString(body.error);
+      const message = optionalString(body.message);
+      const parts = [`SEO-Bot provider-attempts answered ${response.status}`];
+      if (code) parts.push(` ${code}`);
+      if (message) parts.push(`: ${message}`);
+      return {
+        status: "unavailable",
+        http_status: response.status,
+        reason: parts.join("").slice(0, MESSAGE_LIMIT),
+      };
+    }
+    const violation = providerAttemptsViolation(parsed, { clientId, buildId });
+    if (violation)
+      return {
+        status: "unavailable",
+        http_status: response.status,
+        reason: `SEO-Bot provider-attempts document rejected: ${violation}`.slice(0, MESSAGE_LIMIT),
+      };
+    return { status: "ok", document: parsed as SeoBotProviderAttemptsDocument };
+  }
+
+  private async send<T>(
     path: string,
     body: { run_ref?: string } & Record<string, unknown>,
   ): Promise<T> {

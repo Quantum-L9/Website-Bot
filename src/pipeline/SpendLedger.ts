@@ -1,9 +1,14 @@
-// L9_META: layer=pipeline, role=build_spend_ledger, status=active, version=1.1.0
+// L9_META: layer=pipeline, role=build_spend_ledger, status=active, version=1.2.0
 //
 // One persisted spend ledger per build, enforced across resumes. Every paid
 // call or paid stage is admitted against the remaining cap BEFORE it starts;
 // a denial is a typed BUDGET_EXCEEDED failure naming the class and amounts.
 // Admission never interrupts a call that is already in flight.
+//
+// The cap is checked against the build's combined measured spend: Website-Bot's
+// own charges plus the SEO-Bot provider spend read from SEO-Bot's run evidence
+// after every SEO-Bot leg (see recordSeoBotEvidence). SEO-Bot spend that could
+// not be read is recorded as unresolved, never as zero, and cannot be counted.
 
 import {
   closeSync,
@@ -17,21 +22,34 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
+import type {
+  SeoBotProviderAttemptsDocument,
+  SeoBotProviderAttemptsRead,
+} from "../intelligence/SeoBuildIntelligencePort.js";
 import { BuildError } from "./BuildError.js";
 import {
+  type AdmissionClass,
   BUILD_ECONOMICS_FILE,
   BUILD_ECONOMICS_SCHEMA,
   type BudgetFailure,
   type BuildEconomics,
   type ChargeBasis,
+  deriveCombinedEconomics,
   type EconomicsRunStatus,
   type RunEconomics,
+  SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA,
+  type SeoBotEvidenceRead,
+  type SeoBotLeg,
+  type SeoBotSpendRecord,
   SPEND_CLASSES,
   type SpendClass,
   type StageEconomics,
+  seoBotMeasuredUsd,
+  unknownSeoBotPasses,
   validateBuildEconomics,
   zeroSpend,
 } from "./evidence/BuildEconomics.js";
+import { loadSeoBotSpendBounds, seoBotCallUpperBoundUsd } from "./SeoBotSpendBounds.js";
 
 export const DEFAULT_BUILD_CAP_USD = 10;
 
@@ -43,6 +61,11 @@ export interface SpendReserves {
   dataforseo: number;
   /** Reserved before image generation when the spec sets no generation budget. */
   images: number;
+  /**
+   * Reservation required to remain under the cap before each SEO-Bot leg:
+   * one worst-case SEO-Bot provider call (config/seo-bot-spend-bounds.json).
+   */
+  seo_bot: number;
 }
 
 export const DEFAULT_SPEND_RESERVES: SpendReserves = {
@@ -51,6 +74,9 @@ export const DEFAULT_SPEND_RESERVES: SpendReserves = {
   // $0.05 exceeds $2"). Charged in full because no billed figure is returned.
   dataforseo: 2,
   images: 0.05,
+  // One worst-case SEO-Bot provider call, derived from SEO-Bot's own bounds in
+  // config/seo-bot-spend-bounds.json (see SeoBotSpendBounds.ts for the formula).
+  seo_bot: seoBotCallUpperBoundUsd(loadSeoBotSpendBounds()),
 };
 
 export interface SpendLedgerIdentity {
@@ -132,6 +158,9 @@ export class SpendLedger {
           `Cannot resume ${options.buildId}: no ${BUILD_ECONOMICS_FILE} under ${options.rootDir ?? "(memory)"}; start a new build`,
         );
       SpendLedger.assertSameBuild(existing, options);
+      // A record written before SEO-Bot spend was recorded starts recording
+      // from the next pass; the passes before it stay "not_recorded".
+      existing.seo_bot ??= emptySeoBotRecord((existing.runs.at(-1)?.run ?? 0) + 1);
       const ledger = new SpendLedger(existing, options.rootDir, reserves, now);
       if (options.capUsd !== undefined) ledger.record.cap_usd = options.capUsd;
       return ledger;
@@ -156,6 +185,7 @@ export class SpendLedger {
       runs: [],
       stages: [],
       charges: [],
+      seo_bot: emptySeoBotRecord(1),
       created_at: timestamp,
       updated_at: timestamp,
     };
@@ -250,12 +280,31 @@ export class SpendLedger {
     return this.record.spec_digest;
   }
 
+  get buildId(): string {
+    return this.record.build_id;
+  }
+
+  get clientId(): string {
+    return this.record.client_id;
+  }
+
+  /** Combined measured spend: Website-Bot's own plus SEO-Bot's measured spend. */
   get spentUsd(): number {
+    return round(this.record.totals.spend_usd + this.seoBotSpentUsd);
+  }
+
+  /** Website-Bot's own spend (the `totals` of the record). */
+  get websiteBotSpentUsd(): number {
     return this.record.totals.spend_usd;
   }
 
+  /** SEO-Bot spend measured from its run evidence; unresolved amounts are not in it. */
+  get seoBotSpentUsd(): number {
+    return seoBotMeasuredUsd(this.record);
+  }
+
   get remainingUsd(): number {
-    return round(Math.max(0, this.record.cap_usd - this.record.totals.spend_usd));
+    return round(Math.max(0, this.record.cap_usd - this.spentUsd));
   }
 
   get reserve(): Readonly<SpendReserves> {
@@ -292,6 +341,8 @@ export class SpendLedger {
       refused_stages: [],
     };
     this.record.runs.push(run);
+    // SEO-Bot legs of this build are routed to this ledger while the pass runs.
+    bindSeoBotLedger(this);
     this.record.totals.runs = this.record.runs.length;
     this.persist();
   }
@@ -351,16 +402,25 @@ export class SpendLedger {
    * Admit a paid call/stage of `amountUsd` for `spendClass`. Denial throws a
    * non-recoverable BUDGET_EXCEEDED before any money is committed.
    */
-  admit(spendClass: SpendClass, amountUsd: number, stage = this.activeStage ?? "pipeline"): void {
-    const remaining = this.record.cap_usd - this.record.totals.spend_usd;
+  admit(
+    spendClass: AdmissionClass,
+    amountUsd: number,
+    stage = this.activeStage ?? "pipeline",
+  ): void {
+    const spent = this.spentUsd;
+    const remaining = this.record.cap_usd - spent;
     if (amountUsd <= remaining + EPSILON && remaining > EPSILON) return;
+    const seoBot = this.seoBotSpentUsd;
     this.denial = {
       spend_class: spendClass,
       stage,
       run: this.currentRun,
       requested_usd: round(amountUsd),
-      spent_class_usd: round(this.record.totals.by_class[spendClass]),
-      spent_total_usd: round(this.record.totals.spend_usd),
+      spent_class_usd: round(
+        spendClass === "seo_bot" ? seoBot : this.record.totals.by_class[spendClass],
+      ),
+      spent_total_usd: round(spent),
+      ...(seoBot > 0 ? { spent_seo_bot_usd: seoBot } : {}),
       remaining_usd: round(Math.max(0, remaining)),
       cap_usd: this.record.cap_usd,
       recorded_at: this.now().toISOString(),
@@ -371,9 +431,13 @@ export class SpendLedger {
   }
 
   budgetError(denial: BudgetFailure): BuildError {
+    const seoBot =
+      denial.spent_seo_bot_usd === undefined
+        ? ""
+        : ` (SEO-Bot $${denial.spent_seo_bot_usd.toFixed(4)} measured)`;
     return new BuildError(
       "BUDGET_EXCEEDED",
-      `Build budget exceeded at ${denial.stage}: class ${denial.spend_class} spent $${denial.spent_class_usd.toFixed(4)} + requested $${denial.requested_usd.toFixed(4)}; build spent $${denial.spent_total_usd.toFixed(4)} of cap $${denial.cap_usd.toFixed(4)} (remaining $${denial.remaining_usd.toFixed(4)})`,
+      `Build budget exceeded at ${denial.stage}: class ${denial.spend_class} spent $${denial.spent_class_usd.toFixed(4)} + requested $${denial.requested_usd.toFixed(4)}; build spent $${denial.spent_total_usd.toFixed(4)}${seoBot} of cap $${denial.cap_usd.toFixed(4)} (remaining $${denial.remaining_usd.toFixed(4)})`,
       false,
       { ...denial },
     );
@@ -400,6 +464,169 @@ export class SpendLedger {
     this.persist();
   }
 
+  /**
+   * Before an SEO-Bot leg is requested, admit it against the combined measured
+   * spend plus the SEO-Bot reservation (config/seo-bot-spend-bounds.json).
+   *
+   * The evidence is read once first when the build's SEO-Bot spend may be
+   * stale: on the first leg of a resumed pass, or whenever an earlier read of
+   * this build is unresolved. If spend is still unknown after that read
+   * (unresolved or not-recorded passes, or unpriced attempts), the leg is not
+   * refused for it — an evidence outage must not stop a build — but the
+   * admission is recorded as a warning: the cap could not be fully enforced.
+   *
+   * Throws BUDGET_EXCEEDED before the request is sent. A request already in
+   * flight is bounded only by SEO-Bot's own budget controls.
+   */
+  async beforeSeoBotLeg(
+    leg: SeoBotLeg,
+    read: () => Promise<SeoBotProviderAttemptsRead>,
+  ): Promise<void> {
+    const pass = this.currentRun;
+    const seo = this.seoBotRecord();
+    const run = this.record.runs.at(-1);
+    const firstLegOfResume = run?.resumed && !seo.reads.some((entry) => entry.pass === pass);
+    if (firstLegOfResume || unknownSeoBotPasses(this.record).unresolved.length > 0)
+      await this.recordSeoBotEvidence(leg, "before", read);
+    const reserved = this.reserves.seo_bot;
+    this.admit("seo_bot", reserved);
+    const unknown = unknownSeoBotPasses(this.record);
+    const unresolvedPasses = [...unknown.notRecorded, ...unknown.unresolved].sort((a, b) => a - b);
+    const unpriced = seo.attempts.filter((attempt) => attempt.cost_usd === null).length;
+    if (unresolvedPasses.length === 0 && unpriced === 0) return;
+    seo.admission_warnings ??= [];
+    seo.admission_warnings.push({
+      pass,
+      leg,
+      at: this.now().toISOString(),
+      unresolved_passes: unresolvedPasses,
+      unpriced_attempts: unpriced,
+      reserved_usd: reserved,
+      measured_spend_usd: this.spentUsd,
+    });
+    this.persist();
+  }
+
+  /**
+   * After an SEO-Bot leg, whatever its outcome: read the run's provider
+   * attempts and add the ones not yet recorded. Never throws; a read that
+   * fails is recorded as unresolved with its reason.
+   */
+  async afterSeoBotLeg(
+    leg: SeoBotLeg,
+    read: () => Promise<SeoBotProviderAttemptsRead>,
+  ): Promise<void> {
+    try {
+      await this.recordSeoBotEvidence(leg, "after", read);
+    } catch {
+      // recordSeoBotEvidence records every read failure itself; a failure here
+      // is a persistence failure, which must not replace the leg's own outcome.
+    }
+  }
+
+  /** Read SEO-Bot's run evidence once and merge it into the record. */
+  async recordSeoBotEvidence(
+    leg: SeoBotLeg,
+    phase: SeoBotEvidenceRead["phase"],
+    read: () => Promise<SeoBotProviderAttemptsRead>,
+  ): Promise<void> {
+    let result: SeoBotProviderAttemptsRead;
+    try {
+      result = await read();
+    } catch (error) {
+      result = {
+        status: "unavailable",
+        reason: `evidence read threw: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    }
+    const entry: SeoBotEvidenceRead = {
+      pass: this.currentRun,
+      leg,
+      phase,
+      at: this.now().toISOString(),
+      status: result.status === "ok" ? "measured" : "unresolved",
+    };
+    if (result.status === "ok") {
+      // Before merging: did SEO-Bot's ledger for this run keep every attempt
+      // already recorded? Only then does this read cover earlier unresolved ones.
+      const held = new Set(result.document.attempts.map((receipt) => receipt.attempt_id));
+      entry.covers_prior = this.seoBotRecord()
+        .attempts.filter((attempt) => attempt.seo_run_id === result.document.run_id)
+        .every((attempt) => held.has(attempt.attempt_id));
+      const added = this.mergeSeoBotDocument(leg, result.document);
+      entry.seo_run_id = result.document.run_id;
+      entry.attempts_reported = result.document.attempts.length;
+      entry.new_attempts = added;
+    } else {
+      entry.reason = result.reason;
+      if (result.http_status !== undefined) entry.http_status = result.http_status;
+    }
+    this.seoBotRecord().reads.push(entry);
+    this.persist();
+  }
+
+  private mergeSeoBotDocument(leg: SeoBotLeg, document: SeoBotProviderAttemptsDocument): number {
+    const seo = this.seoBotRecord();
+    const pass = this.currentRun;
+    seo.seo_run_id = document.run_id;
+    const seen = new Set(seo.attempts.map((attempt) => attempt.attempt_id));
+    let added = 0;
+    for (const receipt of document.attempts) {
+      if (seen.has(receipt.attempt_id)) continue;
+      seen.add(receipt.attempt_id);
+      added += 1;
+      seo.attempts.push({
+        attempt_id: receipt.attempt_id,
+        seo_run_id: document.run_id,
+        pass,
+        observed_after: leg,
+        operation: receipt.operation,
+        provider: receipt.provider,
+        model: receipt.model,
+        attempt: receipt.attempt,
+        transport_retry: receipt.transport_retry,
+        dispatched: receipt.dispatched,
+        outcome: receipt.outcome,
+        prompt_tokens: receipt.prompt_tokens,
+        completion_tokens: receipt.completion_tokens,
+        reasoning_tokens: receipt.reasoning_tokens,
+        cost_usd: receipt.cost_usd,
+        pricing_basis: receipt.pricing_basis,
+      });
+    }
+    // Leg failures carry no id: SEO-Bot's list is cumulative for the run, so a
+    // failure is new when the document holds more of that kind than recorded.
+    const key = (failure: {
+      leg: string;
+      code: string;
+      operation: string | null;
+      batch: string | null;
+    }) =>
+      `${failure.leg}\u0000${failure.code}\u0000${failure.operation ?? ""}\u0000${failure.batch ?? ""}`;
+    const recorded = new Map<string, number>();
+    for (const failure of seo.leg_failures)
+      recorded.set(key(failure), (recorded.get(key(failure)) ?? 0) + 1);
+    const reported = new Map<string, number>();
+    for (const failure of document.leg_failures) {
+      const k = key(failure);
+      reported.set(k, (reported.get(k) ?? 0) + 1);
+      if ((reported.get(k) ?? 0) > (recorded.get(k) ?? 0))
+        seo.leg_failures.push({
+          leg: failure.leg,
+          code: failure.code,
+          operation: failure.operation,
+          batch: failure.batch,
+          pass,
+        });
+    }
+    return added;
+  }
+
+  private seoBotRecord(): SeoBotSpendRecord {
+    this.record.seo_bot ??= emptySeoBotRecord(Math.max(1, this.currentRun));
+    return this.record.seo_bot;
+  }
+
   finishRun(status: EconomicsRunStatus): void {
     const run = this.requireRun();
     const elapsed = Date.now() - this.runStartedMs;
@@ -407,6 +634,7 @@ export class SpendLedger {
     run.completed_at = this.now().toISOString();
     run.wall_time_ms = elapsed;
     this.record.totals.wall_time_ms += elapsed;
+    releaseSeoBotSpendLedger(this);
     this.persist();
   }
 
@@ -441,6 +669,7 @@ export class SpendLedger {
     for (const key of SPEND_CLASSES) byClass[key] = round(byClass[key]);
     this.record.totals.by_class = byClass;
     this.record.totals.spend_usd = round(SPEND_CLASSES.reduce((sum, key) => sum + byClass[key], 0));
+    this.record.combined = deriveCombinedEconomics(this.record);
     validateBuildEconomics(this.record);
     if (!this.rootDir) return;
     const path = economicsPath(this.rootDir);
@@ -459,6 +688,44 @@ export class SpendLedger {
       rmSync(temporary, { force: true });
     }
   }
+}
+
+function emptySeoBotRecord(fromPass: number): SeoBotSpendRecord {
+  return {
+    source: "seo_bot",
+    evidence_schema: SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA,
+    recorded_from_pass: fromPass,
+    attempts: [],
+    leg_failures: [],
+    reads: [],
+    admission_warnings: [],
+  };
+}
+
+/*
+ * The SEO-Bot HTTP client finds the build's ledger by (client_id, build_id),
+ * the identity every SEO-Bot leg request already carries, so the existing
+ * stages need no new wiring. The most recently opened ledger for a build wins.
+ */
+const seoBotLedgers = new Map<string, SpendLedger>();
+
+function seoBotLedgerKey(clientId: string, buildId: string): string {
+  return `${clientId}\u0000${buildId}`;
+}
+
+function bindSeoBotLedger(ledger: SpendLedger): void {
+  seoBotLedgers.set(seoBotLedgerKey(ledger.clientId, ledger.buildId), ledger);
+}
+
+/** The open spend ledger of a build, if this process opened one. */
+export function seoBotSpendLedgerFor(clientId: string, buildId: string): SpendLedger | undefined {
+  return seoBotLedgers.get(seoBotLedgerKey(clientId, buildId));
+}
+
+/** Stop routing a build's SEO-Bot evidence to this ledger. */
+export function releaseSeoBotSpendLedger(ledger: SpendLedger): void {
+  const key = seoBotLedgerKey(ledger.clientId, ledger.buildId);
+  if (seoBotLedgers.get(key) === ledger) seoBotLedgers.delete(key);
 }
 
 export const SPEC_REWRITES_FILE = "spec-rewrites.json";
