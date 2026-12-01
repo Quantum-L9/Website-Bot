@@ -29,7 +29,9 @@ function astroFiles(dir: string): string[] {
 /** Every operand that follows a `??` or `||` in a component's source. */
 export function fallbackOperands(source: string): string[] {
   return [
-    ...source.matchAll(/(?:\?\?|\|\|)\s*([A-Za-z_$][\w$?.]*(?:\([^)]*\))?)(?![\w$?.(])(?!\s*[=!]==?)/g),
+    ...source.matchAll(
+      /(?:\?\?|\|\|)\s*([A-Za-z_$][\w$?.]*(?:\([^)]*\))?)(?![\w$?.(])(?!\s*[=!]==?)/g,
+    ),
   ].map((match) => match[1] ?? "");
 }
 
@@ -63,7 +65,8 @@ void test("the scan sees the fallback shapes the audit found", () => {
   assert.deepEqual(ops("{structured.heading ?? structured.eyebrow ?? label}"), ["label"]);
   assert.deepEqual(ops('{heading ?? name.replaceAll("_", " ")}'), ['name.replaceAll("_", " ")']);
   // A phrase that names the business, and a human-phrased default, are not fallbacks to a name.
-  assert.deepEqual(ops("h = a || `Contact ${siteConfig.businessName}`"), []);
+  // (Source text: the placeholder is built so it is not a template string here.)
+  assert.deepEqual(ops(`h = a || \`Contact ${"$"}{siteConfig.businessName}\``), []);
   assert.deepEqual(ops('{structured.heading ?? "Areas we serve"}'), []);
   // A comparison is not a fallback.
   assert.deepEqual(ops('name === "hero" || name === "gallery"'), []);
