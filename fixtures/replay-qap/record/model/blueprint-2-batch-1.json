@@ -63,7 +63,7 @@
           },
           {
             "requirement_id": "home-trust",
-            "target_slots": ["trust"],
+            "target_slots": ["differentiation"],
             "placement": "FIRST_MATCH",
             "required_topics": [
               "human approval before consequential actions",
@@ -184,7 +184,7 @@
           },
           {
             "requirement_id": "crm-visual",
-            "target_slots": ["differentiation"],
+            "target_slots": ["service_overview"],
             "placement": "FIRST_MATCH",
             "required_topics": ["three-dimensional relationship view", "conceptual illustration"],
             "required_entities": [],
@@ -303,7 +303,7 @@
           },
           {
             "requirement_id": "rev-progress",
-            "target_slots": ["process"],
+            "target_slots": ["service_overview"],
             "placement": "FIRST_MATCH",
             "required_topics": ["follow-through", "pipeline advancement"],
             "required_entities": [],
@@ -313,7 +313,7 @@
           },
           {
             "requirement_id": "rev-measure",
-            "target_slots": ["objection_handling"],
+            "target_slots": ["faq"],
             "placement": "FIRST_MATCH",
             "required_topics": ["measuring actual outcomes", "no guaranteed results"],
             "required_entities": [],
@@ -420,7 +420,7 @@
           },
           {
             "requirement_id": "how-example",
-            "target_slots": ["project_proof"],
+            "target_slots": ["service_overview"],
             "placement": "FIRST_MATCH",
             "required_topics": ["a fictional illustrative example of deal progression"],
             "required_entities": [],

@@ -13,6 +13,190 @@
       "/revops: required topic \"pipeline advancement\" is not covered (missing: advancement)"
     ],
     "unsupported_claims": [],
+    "structured_content_report": {
+      "schema": "l9.seo-bot-structured-content-report/v1",
+      "judge_enforcement": "advisory",
+      "judge_reports": [
+        {
+          "schema": "l9.judge-report/v1",
+          "producer": {
+            "judge_id": "seo-bot.semantic-judge",
+            "model": {
+              "provider": "deepseek",
+              "model": "deepseek-v4-pro",
+              "settings": {
+                "operation": "CONTENT_VALIDATION",
+                "policy": "structured-json/thinking-disabled@1",
+                "thinking": "disabled",
+                "response_format": "json_object",
+                "temperature": 0,
+                "model_source": "configuration"
+              }
+            },
+            "rubric_version": "seo-bot.semantic-judge/2"
+          },
+          "subject": {
+            "build_id": "qap-replay",
+            "route": "/",
+            "viewport": null,
+            "section": null,
+            "artifacts": [
+              {
+                "artifact": "structured_content_route:/",
+                "digest": "59831a753e3306561a1ae5976833a4922ce86bae9bc307021fe7669e72f74799"
+              },
+              {
+                "artifact": "page_content_contract",
+                "digest": "fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837"
+              }
+            ]
+          },
+          "verdict": {
+            "overall": "not_run",
+            "per_trial": [],
+            "aggregation": {
+              "rule": "single_trial",
+              "description": "The judge was not asked about this draft; no trial ran."
+            },
+            "trial_disagreement": false
+          },
+          "findings": [],
+          "not_assessed": [
+            {
+              "what": "semantic review",
+              "reason": "route resumed from an earlier request for the same contract; it was judged by that request and this run made no call"
+            }
+          ],
+          "passes": [],
+          "disposition": {
+            "written_to_evidence": false,
+            "returned_to_caller": true,
+            "shown_to_operator": false,
+            "fed_to_repair": false,
+            "changed_anything": false
+          }
+        },
+        {
+          "schema": "l9.judge-report/v1",
+          "producer": {
+            "judge_id": "seo-bot.semantic-judge",
+            "model": {
+              "provider": "deepseek",
+              "model": "deepseek-v4-pro",
+              "settings": {
+                "operation": "CONTENT_VALIDATION",
+                "policy": "structured-json/thinking-disabled@1",
+                "thinking": "disabled",
+                "response_format": "json_object",
+                "temperature": 0,
+                "model_source": "configuration"
+              }
+            },
+            "rubric_version": "seo-bot.semantic-judge/2"
+          },
+          "subject": {
+            "build_id": "qap-replay",
+            "route": "/crm-transformation",
+            "viewport": null,
+            "section": null,
+            "artifacts": [
+              {
+                "artifact": "structured_content_route:/crm-transformation",
+                "digest": "1252eac2741b335fce3a35f06557e1b0c818469049d879a1ca58791c3278993d"
+              },
+              {
+                "artifact": "page_content_contract",
+                "digest": "fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837"
+              }
+            ]
+          },
+          "verdict": {
+            "overall": "not_run",
+            "per_trial": [],
+            "aggregation": {
+              "rule": "single_trial",
+              "description": "The judge was not asked about this draft; no trial ran."
+            },
+            "trial_disagreement": false
+          },
+          "findings": [],
+          "not_assessed": [
+            {
+              "what": "semantic review",
+              "reason": "route resumed from an earlier request for the same contract; it was judged by that request and this run made no call"
+            }
+          ],
+          "passes": [],
+          "disposition": {
+            "written_to_evidence": false,
+            "returned_to_caller": true,
+            "shown_to_operator": false,
+            "fed_to_repair": false,
+            "changed_anything": false
+          }
+        },
+        {
+          "schema": "l9.judge-report/v1",
+          "producer": {
+            "judge_id": "seo-bot.semantic-judge",
+            "model": {
+              "provider": "deepseek",
+              "model": "deepseek-v4-pro",
+              "settings": {
+                "operation": "CONTENT_VALIDATION",
+                "policy": "structured-json/thinking-disabled@1",
+                "thinking": "disabled",
+                "response_format": "json_object",
+                "temperature": 0,
+                "model_source": "configuration"
+              }
+            },
+            "rubric_version": "seo-bot.semantic-judge/2"
+          },
+          "subject": {
+            "build_id": "qap-replay",
+            "route": "/revops",
+            "viewport": null,
+            "section": null,
+            "artifacts": [
+              {
+                "artifact": "structured_content_route:/revops",
+                "digest": "8bf952d42b9ff05173290fca7930e2113a841eea9b60f3ecfee7d912da642330"
+              },
+              {
+                "artifact": "page_content_contract",
+                "digest": "fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837"
+              }
+            ]
+          },
+          "verdict": {
+            "overall": "not_run",
+            "per_trial": [],
+            "aggregation": {
+              "rule": "single_trial",
+              "description": "The judge was not asked about this draft; no trial ran."
+            },
+            "trial_disagreement": false
+          },
+          "findings": [],
+          "not_assessed": [
+            {
+              "what": "semantic review",
+              "reason": "the draft failed deterministic checks; it is repaired or rejected without a verdict"
+            }
+          ],
+          "passes": [],
+          "disposition": {
+            "written_to_evidence": false,
+            "returned_to_caller": true,
+            "shown_to_operator": false,
+            "fed_to_repair": false,
+            "changed_anything": false
+          }
+        }
+      ],
+      "content_warnings": []
+    },
     "run_id": "seo-run:5041faa9f1f3c063506d8b72a61a811893d9f02ecf2fbc3e84f20a0760ee6d81",
     "provider_attempts": "/api/build-intelligence/run-evidence/seo-run%3A5041faa9f1f3c063506d8b72a61a811893d9f02ecf2fbc3e84f20a0760ee6d81/provider-attempts"
   }

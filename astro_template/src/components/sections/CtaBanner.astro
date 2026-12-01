@@ -18,7 +18,14 @@ const paragraphs = content
 // Verified label + destination, or null (WB-QAP-03). Without one the banner is
 // static copy: no invented offer, no dead #quote link.
 // A structured section's own resolved CTA replaces it; the banner never shows two.
-const cta = structured?.cta ?? siteConfig.primaryCta;
+const resolvedCta = structured?.cta ?? siteConfig.primaryCta;
+// On the contact route itself the primary action jumps to the contact action
+// (ContactAction.astro, #contact) instead of reloading the same page.
+const here = Astro.url.pathname !== "/" ? Astro.url.pathname.replace(/\/$/, "") : "/";
+const cta =
+  resolvedCta && siteConfig.contactAction && resolvedCta.href === here
+    ? { label: resolvedCta.label, href: "#contact" }
+    : resolvedCta;
 const heading = structured
   ? (structured.heading ?? structured.eyebrow ?? cta?.label ?? siteConfig.businessName)
   : paragraphs[0] || cta?.label || siteConfig.businessName;
@@ -31,32 +38,26 @@ const phoneButtonHref = cta?.href?.startsWith("tel:") ? undefined : telHref;
 // Design-system variant chosen from approved direction (ds_cta_variant).
 const variant = sectionVariant("cta", siteConfig.designTokens as Record<string, unknown>);
 ---
+{/* The heading and copy are plain content; the one control is a real link
+    whose text is the CTA label alone. A link wrapping the heading made the
+    control's text "heading + label" (a title-case run-on to the rendered-site
+    checker, live run c9-live-8) and forced its accessible name with aria-label. */}
 <section class="cta-banner" data-section={name} data-section-id={structured?.sectionId} data-variant={variant}>
-  {cta ? (
-    <a class="cta-banner__link" href={cta.href} aria-label={heading}>
-      <h2>{heading}</h2>
-      {structured ? (
-        <>
-          {structured.subheading && <p>{structured.subheading}</p>}
-          <StructuredBlocks blocks={structured.blocks} />
-        </>
-      ) : (
-        paragraphs.slice(1).map(paragraph => <p>{paragraph}</p>)
-      )}
-      <span class="btn" role="presentation">{cta.label}</span>
-    </a>
-  ) : (
-    <div class="cta-banner__link">
-      <h2>{heading}</h2>
-      {structured ? (
-        <>
-          {structured.subheading && <p>{structured.subheading}</p>}
-          <StructuredBlocks blocks={structured.blocks} />
-        </>
-      ) : (
-        paragraphs.slice(1).map(paragraph => <p>{paragraph}</p>)
-      )}
+  <div class="cta-banner__copy">
+    <h2>{heading}</h2>
+    {structured ? (
+      <>
+        {structured.subheading && <p>{structured.subheading}</p>}
+        <StructuredBlocks blocks={structured.blocks} />
+      </>
+    ) : (
+      paragraphs.slice(1).map(paragraph => <p>{paragraph}</p>)
+    )}
+  </div>
+  {(cta || phoneButtonHref) && (
+    <div class="cta-banner__actions">
+      {cta && <a class="btn" href={cta.href} data-cta>{cta.label}</a>}
+      {phoneButtonHref && <a class="btn btn--ghost cta-banner__phone" href={phoneButtonHref}>{phone}</a>}
     </div>
   )}
-  {phoneButtonHref && <a class="btn btn--ghost cta-banner__phone" href={phoneButtonHref}>{phone}</a>}
 </section>

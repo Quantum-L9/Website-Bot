@@ -53,10 +53,31 @@ export interface SeoRouteTarget {
   keywords: string[];
 }
 
+/**
+ * A contact form hosted by a third-party form provider and embedded on the
+ * client's contact page. The provider owns submission and storage, so there is
+ * no form action to test-submit; LeadEndpointVerificationStage checks the
+ * embed address's shape instead (lane DES-1, operator decision D15).
+ */
+export interface ContactFormSpec {
+  provider: "cognito_forms";
+  /**
+   * The form's published embed address, as it appears in the provider's
+   * iframe embed code (Cognito Forms: https://www.cognitoforms.com/f/<key>/<form-number>).
+   * Absent until the operator supplies it; the contact page then offers email.
+   */
+  embed_url?: string;
+}
+
 export interface SeoContract {
   site_url?: string;
   phone?: string;
   lead_form_action?: string;
+  /** The client's public contact address, shown and linked as mailto on the contact route. */
+  contact_email?: string;
+  /** The route that carries the contact action; the primary CTA leads here. */
+  contact_route?: string;
+  contact_form?: ContactFormSpec;
   target_keywords?: string[];
   route_targets?: SeoRouteTarget[];
 }
@@ -320,6 +341,36 @@ export interface LeadCaptureVerification {
   digest: string;
 }
 
+/** One contact action and the shape check that admitted or refused it. */
+export interface ContactActionCheck {
+  subject: "embedded_form" | "email" | "route";
+  status: "verified" | "failed" | "not_configured";
+  reason: string;
+}
+
+/**
+ * LeadEndpointVerificationStage's record of the contact action the contact
+ * route may render: a provider-hosted embedded form, else a mailto address.
+ * Shape checks only; a provider-hosted form is never test-submitted.
+ */
+export interface ContactActionVerification {
+  schema: "website-bot.contact-action-verification/v1";
+  buildId: string;
+  clientId: string;
+  status: "verified" | "not_configured" | "failed";
+  /** The action the contact route renders; "none" unless status is verified. */
+  kind: "embedded_form" | "email" | "none";
+  route?: string;
+  provider?: ContactFormSpec["provider"];
+  embedUrl?: string;
+  email?: string;
+  checks: ContactActionCheck[];
+  reason: string;
+  checkedAt: string;
+  /** sha256 of the canonical JSON of every other field. */
+  digest: string;
+}
+
 export interface BuildContext {
   buildId: string;
   clientId: string;
@@ -340,6 +391,8 @@ export interface BuildContext {
   releaseReceiptPath?: string;
   /** Set by LeadEndpointVerificationStage; absent means no verification ran. */
   leadCaptureVerification?: LeadCaptureVerification;
+  /** Set by LeadEndpointVerificationStage; the contact route's verified action. */
+  contactActionVerification?: ContactActionVerification;
   provisioningReceipt?: ProvisioningReceipt;
   evidenceStore: EvidenceStore;
   evidenceIndex: EvidenceIndex;

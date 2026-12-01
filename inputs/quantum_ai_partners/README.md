@@ -4,8 +4,19 @@ The current run input for client `quantumaipartners_com`: CRM Transformation + A
 
 | File | Origin | sha256 |
 |---|---|---|
-| `domain_spec.normalized.yaml` | Supplied by the operator as normalized IR, committed byte-for-byte | `b5422267eb49131be4fcf02225b8d7ff987fc0b143366adf9117ae88f2130cd4` |
+| `domain_spec.normalized.yaml` | Supplied by the operator as normalized IR, then amended by hand on 2026-12-01 under operator decision D15 (see below) | `9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5` |
 | `assets/quantum-ai-partners-logo-LOCKED.jpg` | Operator's locked logo master. Must not change. | `0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02` |
+
+## Amendment, 2026-12-01 (operator decision D15)
+
+The operator supplied this IR byte-for-byte with sha256 `b5422267eb49131be4fcf02225b8d7ff987fc0b143366adf9117ae88f2130cd4`. Campaign 9 lane DES-1 (Website-Bot #378) then edited it by hand to carry decision D15, the site's call to action. It was edited by hand because this input has no source spec and no generator (see the next section). The changes:
+
+- `conversion_authority.primary_action` is "Get AI Here", which also replaces "Book a Strategy Call" in `cta_library`. There is no booking, so the booking offer is removed.
+- `seo_contract` gains `contact_email: ib@quantumaipartners.com`, `contact_route: /contact` and `contact_form: {provider: cognito_forms}`. The form's `embed_url` is not yet supplied, so `wom_flags` replaces the resolved `identity.contact.email` flag with `seo_contract.contact_form.embed_url` (unresolved, warning).
+- The `/contact` route `purpose` is rewritten in plain business words: invite the visitor to use the contact details on the page, with no booking, calendar or reply-time promise.
+- `client_vision.explicit_constraints`: `primary_strategy_call_button_requires_a_verified_form_action_and_contact_form_route` becomes `primary_button_requires_a_verified_contact_action_on_the_contact_route`. Per D15 this relaxes the old rule so that a verified email action also serves the primary button. No code reads either id; the pipeline's actual requirement is enforced by `LeadEndpointVerificationStage` and `SiteAssemblerStage.primaryCta`.
+
+Any further change to this file changes the first-party authority digest that the recorded SEO-Bot fixtures in `fixtures/replay-qap` seal, so those fixtures must be re-recorded after it.
 
 ## Why there is no `domain_spec.source.yaml`
 
