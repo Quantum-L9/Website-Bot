@@ -767,23 +767,7 @@ export class SiteAssemblerStage implements Stage {
     const label = cta.label.trim();
     const action = cta.action.trim();
     if (!label || !action) return null;
-    if (action.startsWith("/")) {
-      const [path, fragment] = action.split("#", 2);
-      let slug: string;
-      try {
-        slug = normalizeRouteSlug(path);
-      } catch {
-        return null;
-      }
-      if (!routeSlugs.has(slug)) return null;
-      // A fragment is kept only when it is the verified form anchor.
-      const href = fragment ? `${slug}#${fragment}` : slug;
-      if (fragment && href !== primaryCta?.href) return { label, href: slug };
-      // A link to the primary action's own destination is the primary action:
-      // it carries the operator's label (DES-1, D15), whatever the copy called it.
-      if (primaryCta && href === primaryCta.href) return { label: primaryCta.label, href };
-      return { label, href };
-    }
+    if (action.startsWith("/")) return this.resolveRouteCta(label, action, routeSlugs, primaryCta);
     // The operator's conversion_authority owns the primary action's label, so
     // a content label for it ("Book a Strategy Call") never reaches the page
     // as an offer the destination does not make.
@@ -791,6 +775,31 @@ export class SiteAssemblerStage implements Stage {
       return { label: primaryCta.label, href: primaryCta.href };
     }
     return null;
+  }
+
+  /** A content CTA whose action is a site path: a canonical spec route, or null. */
+  private resolveRouteCta(
+    label: string,
+    action: string,
+    routeSlugs: Set<string>,
+    primaryCta: { label: string; href: string } | null,
+  ): { label: string; href: string } | null {
+    const [path, fragment] = action.split("#", 2);
+    let slug: string;
+    try {
+      slug = normalizeRouteSlug(path);
+    } catch {
+      return null;
+    }
+    if (!routeSlugs.has(slug)) return null;
+    // A fragment is kept only when it is the verified form anchor.
+    const href = fragment ? `${slug}#${fragment}` : slug;
+    if (primaryCta?.href === href) {
+      // A link to the primary action's own destination is the primary action:
+      // it carries the operator's label (DES-1, D15), whatever the copy called it.
+      return { label: primaryCta.label, href };
+    }
+    return { label, href: fragment ? slug : href };
   }
 
   /** Route-level internal links that resolve to published canonical routes. */
