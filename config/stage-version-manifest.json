@@ -201,6 +201,10 @@
           "version": "2.2.0",
           "fingerprint": "sha256:c5bd25285b8c544b46339fc52d65b3ee4ad02e00c590fcb03d82f6dd54a9533c",
           "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:cd62adc6a638f40a7a38ff6ace4544bc7c226d49b9d5f9dd6deb077ac8166e4c"
         }
       ]
     },
@@ -517,6 +521,10 @@
           "version": "1.4.0",
           "fingerprint": "sha256:e63be333e886eb8c014b52f762991ca014c857bca62fd2bf3c6f2e675ab7db10",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:60a9227cfe67816af8264b5a1514e7885bda83da05e5220ee50d74d14526ba14"
         }
       ]
     },

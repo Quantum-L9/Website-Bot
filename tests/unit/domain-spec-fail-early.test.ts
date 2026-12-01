@@ -227,7 +227,13 @@ void test("well-formed business_facts and an exact target_page still validate", 
 
 void test("GENERATED_FACT_IDS is exactly the ids verifiedBusinessFactsFromSpec derives from first-class fields", () => {
   const spec = validateDomainSpec(
-    baseSpec({ seo_contract: { site_url: "https://example.com", phone: "+17045550100" } }),
+    baseSpec({
+      seo_contract: {
+        site_url: "https://example.com",
+        phone: "+17045550100",
+        contact_email: "hello@example.com",
+      },
+    }),
     "test.yaml",
   ) as DomainSpec;
   const derived = verifiedBusinessFactsFromSpec(spec).map((fact) => fact.fact_id);

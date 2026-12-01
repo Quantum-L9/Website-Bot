@@ -48,6 +48,19 @@ export function verifiedBusinessFactsFromSpec(spec: DomainSpec): VerifiedBusines
       source_refs: ["domain_spec:seo_contract.phone"],
     });
   }
+  // The client's public contact address (operator decision D15): a verified
+  // fact so the writer quotes the real address instead of omitting or
+  // inventing one. Same shape as the phone above.
+  const contactEmail = spec.seo_contract?.contact_email?.trim();
+  if (contactEmail) {
+    facts.push({
+      fact_id: "fact-contact-email",
+      key: "contact_email",
+      value: contactEmail,
+      verified: true,
+      source_refs: ["domain_spec:seo_contract.contact_email"],
+    });
+  }
   const siteUrl = spec.seo_contract?.site_url?.trim();
   if (siteUrl) {
     facts.push({
