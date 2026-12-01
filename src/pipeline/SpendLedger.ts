@@ -45,9 +45,11 @@ import {
   type SpendClass,
   type StageEconomics,
   seoBotMeasuredUsd,
+  unknownSeoBotPasses,
   validateBuildEconomics,
   zeroSpend,
 } from "./evidence/BuildEconomics.js";
+import { loadSeoBotSpendBounds, seoBotCallUpperBoundUsd } from "./SeoBotSpendBounds.js";
 
 export const DEFAULT_BUILD_CAP_USD = 10;
 
@@ -59,7 +61,10 @@ export interface SpendReserves {
   dataforseo: number;
   /** Reserved before image generation when the spec sets no generation budget. */
   images: number;
-  /** Minimum remaining budget required before each SEO-Bot leg is requested. */
+  /**
+   * Reservation required to remain under the cap before each SEO-Bot leg:
+   * one worst-case SEO-Bot provider call (config/seo-bot-spend-bounds.json).
+   */
   seo_bot: number;
 }
 
@@ -69,7 +74,9 @@ export const DEFAULT_SPEND_RESERVES: SpendReserves = {
   // $0.05 exceeds $2"). Charged in full because no billed figure is returned.
   dataforseo: 2,
   images: 0.05,
-  seo_bot: 0.05,
+  // One worst-case SEO-Bot provider call, derived from SEO-Bot's own bounds in
+  // config/seo-bot-spend-bounds.json (see SeoBotSpendBounds.ts for the formula).
+  seo_bot: seoBotCallUpperBoundUsd(loadSeoBotSpendBounds()),
 };
 
 export interface SpendLedgerIdentity {
@@ -458,11 +465,18 @@ export class SpendLedger {
   }
 
   /**
-   * Before an SEO-Bot leg is requested: on the first leg of a resumed pass,
-   * read the run's evidence first (earlier passes may have spent more than was
-   * read), then admit the leg against the combined measured spend. Throws
-   * BUDGET_EXCEEDED before the request is sent. A request already in flight is
-   * bounded only by SEO-Bot's own budget controls.
+   * Before an SEO-Bot leg is requested, admit it against the combined measured
+   * spend plus the SEO-Bot reservation (config/seo-bot-spend-bounds.json).
+   *
+   * The evidence is read once first when the build's SEO-Bot spend may be
+   * stale: on the first leg of a resumed pass, or whenever an earlier read of
+   * this build is unresolved. If spend is still unknown after that read
+   * (unresolved or not-recorded passes, or unpriced attempts), the leg is not
+   * refused for it — an evidence outage must not stop a build — but the
+   * admission is recorded as a warning: the cap could not be fully enforced.
+   *
+   * Throws BUDGET_EXCEEDED before the request is sent. A request already in
+   * flight is bounded only by SEO-Bot's own budget controls.
    */
   async beforeSeoBotLeg(
     leg: SeoBotLeg,
@@ -471,9 +485,26 @@ export class SpendLedger {
     const pass = this.currentRun;
     const seo = this.seoBotRecord();
     const run = this.record.runs.at(-1);
-    if (run?.resumed && !seo.reads.some((entry) => entry.pass === pass))
+    const firstLegOfResume = run?.resumed && !seo.reads.some((entry) => entry.pass === pass);
+    if (firstLegOfResume || unknownSeoBotPasses(this.record).unresolved.length > 0)
       await this.recordSeoBotEvidence(leg, "before", read);
-    this.admit("seo_bot", this.reserves.seo_bot);
+    const reserved = this.reserves.seo_bot;
+    this.admit("seo_bot", reserved);
+    const unknown = unknownSeoBotPasses(this.record);
+    const unresolvedPasses = [...unknown.notRecorded, ...unknown.unresolved].sort((a, b) => a - b);
+    const unpriced = seo.attempts.filter((attempt) => attempt.cost_usd === null).length;
+    if (unresolvedPasses.length === 0 && unpriced === 0) return;
+    seo.admission_warnings ??= [];
+    seo.admission_warnings.push({
+      pass,
+      leg,
+      at: this.now().toISOString(),
+      unresolved_passes: unresolvedPasses,
+      unpriced_attempts: unpriced,
+      reserved_usd: reserved,
+      measured_spend_usd: this.spentUsd,
+    });
+    this.persist();
   }
 
   /**
@@ -516,6 +547,12 @@ export class SpendLedger {
       status: result.status === "ok" ? "measured" : "unresolved",
     };
     if (result.status === "ok") {
+      // Before merging: did SEO-Bot's ledger for this run keep every attempt
+      // already recorded? Only then does this read cover earlier unresolved ones.
+      const held = new Set(result.document.attempts.map((receipt) => receipt.attempt_id));
+      entry.covers_prior = this.seoBotRecord()
+        .attempts.filter((attempt) => attempt.seo_run_id === result.document.run_id)
+        .every((attempt) => held.has(attempt.attempt_id));
       const added = this.mergeSeoBotDocument(leg, result.document);
       entry.seo_run_id = result.document.run_id;
       entry.attempts_reported = result.document.attempts.length;
@@ -661,6 +698,7 @@ function emptySeoBotRecord(fromPass: number): SeoBotSpendRecord {
     attempts: [],
     leg_failures: [],
     reads: [],
+    admission_warnings: [],
   };
 }
 

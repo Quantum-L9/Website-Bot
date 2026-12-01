@@ -33,10 +33,22 @@ of legs that failed** (`leg_failures`), keyed by the run of `(client_id, build_i
 - **after every SEO-Bot leg**, success or typed failure (competitive-landscape,
   seo-content-blueprint, structured-content);
 - **before the first leg of a resumed pass**, so spend an earlier pass did not
-  get to read is picked up before the cap is checked.
+  get to read is picked up before the cap is checked;
+- **before any leg while an earlier read of the build is unresolved** (once).
 
-The build's id is stable across resumes, so every pass addresses the same SEO-Bot
-run. SEO-Bot's list is cumulative for that run; Website-Bot merges by
+**Run identity is stable across legs and resumes.** SEO-Bot derives the run id
+itself, `seo-run:` + sha256(`client_id` + "\n" + `build_id`)
+(SEO-Bot `src/build-intelligence/run-llm-audit.ts` `runIdFor`), and keys the
+attempt ledger by it (`run-evidence-store.ts` `ledgerFor`). An optional
+`run_ref` changes only the exported audit `run_id`, never this key. Website-Bot
+sends the build's own id as `build_id` on every leg and every resume (the
+stages pass `ctx.buildId`), so all three legs and every pass of one build land
+in one SEO-Bot run. SEO-Bot de-duplicates by `attempt_id` when recording
+(`recordProviderAttempts`), and so does Website-Bot when merging. The ledger is
+held in SEO-Bot's memory only (most recent 256 runs; only SERP refusals are
+persisted), so an SEO-Bot restart or eviction loses it — see below.
+
+SEO-Bot's list is cumulative for that run; Website-Bot merges by
 `attempt_id`, so a resumed pass **adds** attempts and never replaces or
 double-counts them. Each attempt records the pass in which it was first read
 (`pass`) and the leg after which it was read (`observed_after`).
@@ -53,7 +65,11 @@ it keeps the most recent 256 runs in memory), a `422`, a transport failure, or a
 document that contradicts itself — is recorded as `unresolved` **with its
 reason**. A pass whose last read is unresolved reports
 `seo_bot_status: "unresolved"` in `combined.passes`, `combined.complete` is
-`false`, and `combined.unresolved` names it. An attempt SEO-Bot could not price
+`false`, and `combined.unresolved` names it. A pass reads `recovered` instead
+when a later measured read of the same run still held every attempt recorded
+before it (`covers_prior: true`: SEO-Bot's ledger was not reset), because that
+read's cumulative document then contains the pass's attempts; they are in the
+measured figure, attributed to the pass that read them. An attempt SEO-Bot could not price
 (`cost_usd: null`) is counted in `unpriced_attempts`, excluded from
 `measured_usd`, and also makes the report incomplete. Passes recorded before this
 change read `not_recorded`.
@@ -79,7 +95,9 @@ sees SEO-Bot's typed failure (or the artifact).
     { "pass": 2, "resumed": true,  "status": "success", "website_bot_usd": 0.03, "seo_bot_status": "measured", "seo_bot_measured_usd": 0.015 }
   ],
   "complete": true,
-  "unresolved": []
+  "unresolved": [],
+  "cap_enforcement": "full",
+  "cap_warnings": []
 }
 ```
 
@@ -118,8 +136,8 @@ plus SEO-Bot's measured spend — at every point Website-Bot can act:
 
 - before each Website-Bot LLM dispatch (`BudgetedLLM`, reserve $0.05), each
   paid stage (`PaidStageAdmission`), and each image generation;
-- **before each SEO-Bot leg is requested** (reserve `seo_bot`, $0.05), including
-  between the blueprint and structured-content legs of one stage;
+- **before each SEO-Bot leg is requested**, including between the blueprint and
+  structured-content legs of one stage, with the SEO-Bot reservation below;
 - **before a resume pass spends anything**: the resumed ledger already carries
   every earlier pass's measured SEO-Bot spend, and the first SEO-Bot leg of the
   pass re-reads SEO-Bot's evidence before it is admitted. `LLM_BUILD_BUDGET_USD`
@@ -128,6 +146,47 @@ plus SEO-Bot's measured spend — at every point Website-Bot can act:
 A refusal is the typed `BUDGET_EXCEEDED` failure; for an SEO-Bot leg it names
 class `seo_bot` and the request is never sent. `budget_failure.spent_total_usd`
 is the combined figure and `spent_seo_bot_usd` its SEO-Bot part.
+
+### The SEO-Bot reservation
+
+An SEO-Bot leg is admitted only when the combined measured spend plus the
+reservation stays within the cap. The reservation is derived, not a literal,
+from SEO-Bot's own per-call bounds kept in
+[`config/seo-bot-spend-bounds.json`](../config/seo-bot-spend-bounds.json)
+(`src/pipeline/SeoBotSpendBounds.ts`):
+
+```
+one dispatch = (assumed_max_input_tokens × input_per_mtok + max_output_tokens × output_per_mtok) / 1e6
+reservation  = one dispatch × (1 + max_schema_repairs) × (1 + max_transport_retries)
+             = (32,000 × $1.32 + 16,000 × $3.96) / 1e6 × 2 × 4 = $0.1056 × 8 = $0.8448
+```
+
+`deepseek-v4-pro` at $1.32 / $3.96 per million tokens, the 16,000-token output
+ceiling, one schema repair and three transport retries are SEO-Bot's configured
+values. SEO-Bot sets no input ceiling, so 32,000 input tokens is an assumption,
+stated as such in the file. Update the file when SEO-Bot's model, prices or
+bounds change.
+
+This is the worst case of **one** SEO-Bot provider call, not of a whole leg. A
+leg makes several calls (blueprint: one global-intent call plus one per four
+routes; structured content: a draft, a possible content repair and a judge call
+per route). Reserving a five-route structured-content leg at its full worst
+case (about 15 calls, roughly $12.67) would exceed the default $10 cap before
+anything was spent, so it is not reserved. The leg's in-flight spend stays
+bounded by SEO-Bot's own controls (below).
+
+### When SEO-Bot spend is unknown at admission
+
+An evidence outage does not stop a build. Before admitting a leg while any
+earlier read of the build is unresolved, Website-Bot re-reads SEO-Bot's
+evidence once. If the build's SEO-Bot spend is still not fully known —
+unresolved or `not_recorded` passes, or unpriced attempts — the leg is admitted
+against the measured figure plus the reservation, and the admission is
+recorded in `seo_bot.admission_warnings[]`, naming the pass, the leg, the
+unresolved passes, the reservation and the measured spend at that moment.
+`combined.cap_enforcement` is then `partial`, `combined.cap_warnings` lists
+each one, and the end-of-run line says
+`CAP NOT FULLY ENFORCED: N SEO-Bot leg(s) admitted while SEO-Bot spend was unknown`.
 
 ### What the cap cannot stop
 
@@ -146,7 +205,8 @@ is the combined figure and `spent_seo_bot_usd` its SEO-Bot part.
   Per call, output is capped at 16,000 tokens. None of these is per build.
 - **Spend that cannot be read.** Unresolved or unpriced SEO-Bot spend is not in
   the measured figure, so the cap cannot count it; the report says so instead of
-  showing it as zero.
+  showing it as zero, and every leg admitted while it was unknown is recorded as
+  an admission warning (`cap_enforcement: partial`).
 - **DataForSEO billed inside SEO-Bot.** It is still charged in Website-Bot's own
   ledger at the configured per-stage reserve (`dataforseo`, `upper_bound`), as
   before; SEO-Bot's provider-attempts evidence covers its LLM calls.

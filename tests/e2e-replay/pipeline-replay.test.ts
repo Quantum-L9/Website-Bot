@@ -160,9 +160,12 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
         "GET /health",
         "GET /api/build-intelligence/preflight",
         "POST /api/build-intelligence/competitive-landscape",
-        // after every leg, the build reads SEO-Bot's provider attempts to cost it
+        // after every leg, the build reads SEO-Bot's provider attempts to cost
+        // it; while a read is unresolved, it re-reads once before the next leg
+        `GET ${PROVIDER_ATTEMPTS}`,
         `GET ${PROVIDER_ATTEMPTS}`,
         "POST /api/build-intelligence/seo-content-blueprint",
+        `GET ${PROVIDER_ATTEMPTS}`,
         `GET ${PROVIDER_ATTEMPTS}`,
         "POST /api/build-intelligence/structured-content",
         `GET ${PROVIDER_ATTEMPTS}`,
@@ -187,6 +190,14 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
       "every provider-attempts read is recorded unresolved with its status",
     );
     assert.match(output, /SEO-Bot UNRESOLVED for pass 1/);
+    // The evidence outage did not stop the build, but each later leg was
+    // admitted with a recorded warning: the cap could not be fully enforced.
+    assert.deepEqual(
+      economics.seo_bot?.admission_warnings?.map((warning) => warning.leg),
+      ["seo_content_blueprint", "structured_content"],
+    );
+    assert.equal(economics.combined?.cap_enforcement, "partial");
+    assert.match(output, /CAP NOT FULLY ENFORCED: 2 SEO-Bot leg\(s\) admitted/);
     assert.doesNotMatch(
       output,
       /\$0\.0000 SEO-Bot/,

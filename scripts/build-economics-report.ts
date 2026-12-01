@@ -16,6 +16,10 @@ import {
   formatEconomicsReport,
   validateBuildEconomics,
 } from "../src/pipeline/evidence/BuildEconomics.js";
+import {
+  describeSeoBotReservation,
+  loadSeoBotSpendBounds,
+} from "../src/pipeline/SeoBotSpendBounds.js";
 
 function usage(message: string): never {
   console.error(message);
@@ -68,4 +72,7 @@ try {
 }
 
 if (json) console.log(JSON.stringify(deriveCombinedEconomics(record), null, 2));
-else console.log(`${formatEconomicsReport(record)}\n\nSource: ${file}`);
+else
+  console.log(
+    `${formatEconomicsReport(record)}\n\nSEO-Bot leg reservation (current config): ${describeSeoBotReservation(loadSeoBotSpendBounds())}\n\nSource: ${file}`,
+  );

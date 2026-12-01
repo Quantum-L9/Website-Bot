@@ -146,6 +146,29 @@ export interface SeoBotEvidenceRead {
   http_status?: number;
   attempts_reported?: number;
   new_attempts?: number;
+  /**
+   * Measured reads only: the document still held every attempt recorded
+   * before it, so SEO-Bot's run ledger was not reset (restart or eviction)
+   * and any earlier unresolved read of this run is covered by it.
+   */
+  covers_prior?: boolean;
+}
+
+/**
+ * An SEO-Bot leg admitted while part of the build's SEO-Bot spend was unknown,
+ * so the cap was checked against a figure that may be too low.
+ */
+export interface SeoBotAdmissionWarning {
+  pass: number;
+  leg: SeoBotLeg;
+  at: string;
+  /** Passes whose SEO-Bot spend was unresolved or not recorded at admission. */
+  unresolved_passes: number[];
+  unpriced_attempts: number;
+  /** The reservation the leg was admitted against. */
+  reserved_usd: number;
+  /** Combined measured spend at admission (excludes the unknown part). */
+  measured_spend_usd: number;
 }
 
 export interface SeoBotSpendRecord {
@@ -157,6 +180,8 @@ export interface SeoBotSpendRecord {
   attempts: SeoBotAttempt[];
   leg_failures: SeoBotLegFailure[];
   reads: SeoBotEvidenceRead[];
+  /** Legs admitted while SEO-Bot spend was unknown; absent on older records. */
+  admission_warnings?: SeoBotAdmissionWarning[];
 }
 
 export interface SeoBotBreakdown {
@@ -165,7 +190,18 @@ export interface SeoBotBreakdown {
   unpriced: number;
 }
 
-export type PassSeoBotStatus = "measured" | "unresolved" | "not_called" | "not_recorded";
+/**
+ * measured: the pass's last read succeeded. recovered: its last read failed,
+ * but a later measured read of the same run still held every earlier attempt,
+ * so the pass's spend is in the measured figure (attributed to the pass that
+ * read it). unresolved / not_recorded: its spend is unknown.
+ */
+export type PassSeoBotStatus =
+  | "measured"
+  | "recovered"
+  | "unresolved"
+  | "not_called"
+  | "not_recorded";
 
 export interface CombinedPass {
   pass: number;
@@ -202,6 +238,12 @@ export interface CombinedEconomics {
   /** True only when every figure above is measured (nothing unresolved or unpriced). */
   complete: boolean;
   unresolved: string[];
+  /**
+   * "partial" when an SEO-Bot leg was admitted while part of the build's
+   * SEO-Bot spend was unknown: the cap could not be fully enforced.
+   */
+  cap_enforcement: "full" | "partial";
+  cap_warnings: string[];
 }
 
 export interface BuildEconomics {
@@ -330,10 +372,31 @@ function passSeoBotStatus(
       status: "not_recorded",
       reason: "pass predates SEO-Bot spend recording; its SEO-Bot cost is unknown",
     };
-  const last = seo.reads.filter((read) => read.pass === pass).at(-1);
+  let index = -1;
+  seo.reads.forEach((read, position) => {
+    if (read.pass === pass) index = position;
+  });
+  const last = seo.reads[index];
   if (!last) return { status: "not_called" };
   if (last.status === "measured") return { status: "measured" };
+  const recovery = seo.reads
+    .slice(index + 1)
+    .find((read) => read.status === "measured" && read.covers_prior === true);
+  if (recovery)
+    return {
+      status: "recovered",
+      reason: `last read unresolved (${last.reason ?? "no reason"}); recovered by a later measured read in pass ${recovery.pass} that still held every earlier attempt`,
+    };
   return { status: "unresolved", reason: last.reason ?? "SEO-Bot evidence could not be read" };
+}
+
+function capWarningText(warning: SeoBotAdmissionWarning): string {
+  const unknown: string[] = [];
+  if (warning.unresolved_passes.length > 0)
+    unknown.push(`SEO-Bot spend unresolved for pass ${warning.unresolved_passes.join(", ")}`);
+  if (warning.unpriced_attempts > 0)
+    unknown.push(`${warning.unpriced_attempts} unpriced SEO-Bot attempt(s)`);
+  return `pass ${warning.pass}: ${warning.leg} admitted against $${warning.measured_spend_usd.toFixed(4)} measured + $${warning.reserved_usd.toFixed(4)} reserved while ${unknown.join(" and ")}`;
 }
 
 /** Derive the combined view from the record's charges, runs and SEO-Bot evidence. */
@@ -409,10 +472,31 @@ export function deriveCombinedEconomics(
     passes,
     complete: unresolved.length === 0,
     unresolved,
+    cap_enforcement: (record.seo_bot?.admission_warnings ?? []).length > 0 ? "partial" : "full",
+    cap_warnings: (record.seo_bot?.admission_warnings ?? []).map(capWarningText),
   };
 }
 
-/** SEO-Bot's measured spend in this record (0 when nothing was measured). */
+/** Passes whose SEO-Bot spend is unknown right now (unresolved or not recorded). */
+export function unknownSeoBotPasses(record: Pick<BuildEconomics, "runs" | "seo_bot">): {
+  unresolved: number[];
+  notRecorded: number[];
+} {
+  const unresolved: number[] = [];
+  const notRecorded: number[] = [];
+  for (const run of record.runs) {
+    const status = passSeoBotStatus(record, run.run).status;
+    if (status === "unresolved") unresolved.push(run.run);
+    if (status === "not_recorded") notRecorded.push(run.run);
+  }
+  return { unresolved, notRecorded };
+}
+
+/**
+ * SEO-Bot's MEASURED spend: the sum of priced attempts. Unpriced attempts and
+ * unresolved reads are not in it (their amount is unknown, not zero); the cap
+ * check that uses it records an admission warning whenever that is the case.
+ */
 export function seoBotMeasuredUsd(record: Pick<BuildEconomics, "seo_bot">): number {
   return round6(
     (record.seo_bot?.attempts ?? []).reduce((sum, attempt) => sum + (attempt.cost_usd ?? 0), 0),
@@ -437,11 +521,15 @@ export function formatEconomicsLine(record: BuildEconomics): string {
   const unpriced = seo.unpriced_attempts > 0 ? `, ${seo.unpriced_attempts} unpriced` : "";
   const qualifier = combined.complete ? "total" : "measured total (incomplete)";
   const classes = combined.website_bot.by_class;
+  const enforcement =
+    combined.cap_enforcement === "partial"
+      ? `; CAP NOT FULLY ENFORCED: ${combined.cap_warnings.length} SEO-Bot leg(s) admitted while SEO-Bot spend was unknown`
+      : "";
   return (
     `Build economics: $${combined.total_measured_usd.toFixed(4)} ${qualifier} ` +
     `($${combined.website_bot.spend_usd.toFixed(4)} Website-Bot, ${seoText}, ` +
     `${seo.calls} calls, ${seo.repairs} repairs${unpriced}) of cap $${record.cap_usd.toFixed(2)} ` +
-    `[cap applies to combined measured spend; Website-Bot dataforseo $${classes.dataforseo.toFixed(4)}, ` +
+    `[cap applies to combined measured spend${enforcement}; Website-Bot dataforseo $${classes.dataforseo.toFixed(4)}, ` +
     `llm $${classes.llm.toFixed(4)}, images $${classes.images.toFixed(4)}]`
   );
 }
@@ -486,6 +574,12 @@ export function formatEconomicsReport(record: BuildEconomics): string {
     lines.push(
       "NOT MEASURED (the total above excludes these):",
       ...combined.unresolved.map((entry) => `  - ${entry}`),
+    );
+  if (combined.cap_enforcement === "partial")
+    lines.push(
+      "",
+      "CAP NOT FULLY ENFORCED (legs admitted while SEO-Bot spend was unknown):",
+      ...combined.cap_warnings.map((entry) => `  - ${entry}`),
     );
   return lines.join("\n");
 }
@@ -551,6 +645,16 @@ function validateSeoBot(seo: unknown): void {
     ids.add(attempt.attempt_id);
   }
   for (const [i, read] of record.reads.entries()) validateSeoBotRead(read, `seo_bot.reads[${i}]`);
+  if (record.admission_warnings !== undefined && !Array.isArray(record.admission_warnings))
+    throw new Error("seo_bot.admission_warnings must be a list");
+  for (const [i, warning] of (record.admission_warnings ?? []).entries()) {
+    const path = `seo_bot.admission_warnings[${i}]`;
+    if (!LEGS.has(warning?.leg)) throw new Error(`${path}.leg is invalid`);
+    nonNegative(warning.reserved_usd, `${path}.reserved_usd`);
+    nonNegative(warning.measured_spend_usd, `${path}.measured_spend_usd`);
+    if (!Array.isArray(warning.unresolved_passes))
+      throw new Error(`${path}.unresolved_passes is invalid`);
+  }
 }
 
 function validateSeoBotAttempt(attempt: SeoBotAttempt, path: string): void {
@@ -574,6 +678,8 @@ function validateSeoBotRead(read: SeoBotEvidenceRead, path: string): void {
     throw new Error(`${path}.status is invalid`);
   if (read.status === "unresolved" && (typeof read.reason !== "string" || read.reason === ""))
     throw new Error(`${path} is unresolved without a reason`);
+  if (read.covers_prior !== undefined && typeof read.covers_prior !== "boolean")
+    throw new Error(`${path}.covers_prior is invalid`);
 }
 
 /** Validate the optional SEO-Bot source and require `combined` to equal its derivation. */

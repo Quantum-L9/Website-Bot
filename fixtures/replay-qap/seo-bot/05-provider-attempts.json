@@ -1,4 +1,9 @@
 {
+  "provenance": {
+    "kind": "authored",
+    "recorded": false,
+    "note": "AUTHORED BY HAND, NOT RECORDED FROM SEO-BOT. Written to SEO-Bot's l9.seo-bot-provider-attempts/v1 schema for Campaign 9 COST-1 so the QAP replay exercises Website-Bot's measured SEO-Bot spend path. The 16 attempts mirror this run's recorded model calls (record/model/) plus one illustrative schema repair on blueprint batch 2. Token counts are illustrative; cost_usd and spend_usd are priced at SEO-Bot's deepseek-v4-pro peak table and are NOT a real invoice. See fixtures/replay-qap/README.md. The replay server serves only method, path, status and body; this field is never sent."
+  },
   "method": "GET",
   "path": "/api/build-intelligence/run-evidence/provider-attempts?client_id=quantumaipartners_com&build_id=qap-replay",
   "status": 200,

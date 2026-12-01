@@ -27,6 +27,10 @@ import {
 } from "../../src/pipeline/evidence/BuildEconomics.js";
 import { specDigest } from "../../src/pipeline/ResumeTarget.js";
 import {
+  loadSeoBotSpendBounds,
+  seoBotCallUpperBoundUsd,
+} from "../../src/pipeline/SeoBotSpendBounds.js";
+import {
   readBuildEconomics,
   SpendLedger,
   seoBotSpendLedgerFor,
@@ -401,19 +405,26 @@ void test("the cap check trips on the combined measured figure before the next S
       (path) =>
         path === BLUEPRINT
           ? json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]))
-          : json(200, attemptsDoc(build, [receipt("c1", "SEO_CONTENT_BLUEPRINT", 0.05)])),
+          : json(200, attemptsDoc(build, [receipt("c1", "SEO_CONTENT_BLUEPRINT", 1.2)])),
       seen,
     );
-    const ledger = open(root, build, false, 0.1);
+    const ledger = open(root, build, false, 2);
+    const reserve = ledger.reserve.seo_bot;
+    assert.equal(
+      reserve,
+      seoBotCallUpperBoundUsd(loadSeoBotSpendBounds()),
+      "the SEO-Bot leg reservation is derived from config/seo-bot-spend-bounds.json",
+    );
+    assert.equal(reserve, 0.8448, "(32000 x $1.32/M + 16000 x $3.96/M) x 2 x 4");
     ledger.beginRun(false);
     ledger.beginStage("redesign-content-authority");
     ledger.charge("llm", 0.03, "provider_reported");
-    // Website-Bot's own spend alone ($0.03 of $0.10) would admit the next leg.
+    // Website-Bot's own spend alone ($0.03 of $2.00) would admit the next leg.
     assert.equal(ledger.websiteBotSpentUsd, 0.03);
     await client.createSEOContentBlueprint(blueprintRequest(build));
-    assert.equal(ledger.seoBotSpentUsd, 0.05);
-    assert.equal(ledger.spentUsd, 0.08);
-    assert.equal(ledger.remainingUsd, 0.02);
+    assert.equal(ledger.seoBotSpentUsd, 1.2);
+    assert.equal(ledger.spentUsd, 1.23);
+    assert.equal(ledger.remainingUsd, 0.77);
     await assert.rejects(
       client.createStructuredContent({
         client_id: CLIENT,
@@ -423,21 +434,173 @@ void test("the cap check trips on the combined measured figure before the next S
       (error: unknown) =>
         error instanceof BuildError &&
         error.code === "BUDGET_EXCEEDED" &&
-        /class seo_bot spent \$0\.0500 \+ requested \$0\.0500; build spent \$0\.0800 \(SEO-Bot \$0\.0500 measured\) of cap \$0\.1000/.test(
+        /class seo_bot spent \$1\.2000 \+ requested \$0\.8448; build spent \$1\.2300 \(SEO-Bot \$1\.2000 measured\) of cap \$2\.0000/.test(
           error.message,
         ),
     );
     assert.ok(!seen.includes(`POST ${CONTENT}`), "the refused leg was never sent");
-    // The same combined figure bounds Website-Bot's own next LLM dispatch.
+    // The same combined figure bounds Website-Bot's own LLM admissions.
     assert.throws(
-      () => ledger.admit("llm", ledger.reserve.llm),
+      () => ledger.admit("llm", 1),
       (error: unknown) => error instanceof BuildError && error.code === "BUDGET_EXCEEDED",
     );
     ledger.finishRun("budget_exceeded");
     const record = readBuildEconomics(root) as BuildEconomics;
     assert.equal(record.budget_failure?.spend_class, "llm");
-    assert.equal(record.budget_failure?.spent_total_usd, 0.08);
-    assert.equal(record.budget_failure?.spent_seo_bot_usd, 0.05);
+    assert.equal(record.budget_failure?.spent_total_usd, 1.23);
+    assert.equal(record.budget_failure?.spent_seo_bot_usd, 1.2);
+    assert.equal(record.combined?.cap_enforcement, "full", "every figure was known at admission");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("an unresolved read is re-read before the next leg; if still unresolved the leg is admitted with a warning", async () => {
+  const root = mkdtempSync(join(tmpdir(), "cost-1-unresolved-admit-"));
+  const build = buildId();
+  try {
+    const landscape = makeLandscape();
+    const seen: string[] = [];
+    const client = seoBot(
+      (path) =>
+        path === BLUEPRINT
+          ? json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]))
+          : path === CONTENT
+            ? json(502, { error: "TRANSPORT_ERROR", message: "reset" })
+            : json(503, { error: "UNAVAILABLE", message: "evidence store down" }),
+      seen,
+    );
+    const ledger = open(root, build, false);
+    ledger.beginRun(false);
+    ledger.beginStage("redesign-content-authority");
+    await client.createSEOContentBlueprint(blueprintRequest(build));
+    await assert.rejects(
+      client.createStructuredContent({
+        client_id: CLIENT,
+        build_id: build,
+        page_content_contract: {} as never,
+      }),
+      (error: unknown) => error instanceof BuildError && error.code === "SEO_BOT_PROVIDER_FAILED",
+      "an evidence outage does not stop the build: the leg itself was sent",
+    );
+    assert.deepEqual(
+      seen,
+      [
+        `POST ${BLUEPRINT}`,
+        `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
+        `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
+        `POST ${CONTENT}`,
+        `GET ${SEO_BOT_PROVIDER_ATTEMPTS_PATH}`,
+      ],
+      "the unresolved read is re-read once before the next leg is admitted",
+    );
+    ledger.finishRun("failed");
+    const record = readBuildEconomics(root) as BuildEconomics;
+    assert.deepEqual(
+      record.seo_bot?.reads.map((read) => [read.leg, read.phase, read.status]),
+      [
+        ["seo_content_blueprint", "after", "unresolved"],
+        ["structured_content", "before", "unresolved"],
+        ["structured_content", "after", "unresolved"],
+      ],
+    );
+    const warnings = record.seo_bot?.admission_warnings ?? [];
+    assert.equal(warnings.length, 1);
+    assert.deepEqual(warnings[0]?.unresolved_passes, [1]);
+    assert.equal(warnings[0]?.leg, "structured_content");
+    assert.equal(warnings[0]?.reserved_usd, ledger.reserve.seo_bot);
+    assert.equal(record.combined?.cap_enforcement, "partial");
+    assert.match(String(record.combined?.cap_warnings[0]), /SEO-Bot spend unresolved for pass 1/);
+    assert.match(
+      formatEconomicsLine(record),
+      /CAP NOT FULLY ENFORCED: 1 SEO-Bot leg\(s\) admitted/,
+    );
+    assert.match(formatEconomicsReport(record), /CAP NOT FULLY ENFORCED/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("a re-read that recovers the unresolved evidence admits the next leg without a warning", async () => {
+  const root = mkdtempSync(join(tmpdir(), "cost-1-recovered-"));
+  const build = buildId();
+  try {
+    const landscape = makeLandscape();
+    let evidenceReads = 0;
+    const client = seoBot((path) => {
+      if (path === BLUEPRINT)
+        return json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]));
+      if (path === CONTENT) return json(502, { error: "TRANSPORT_ERROR", message: "reset" });
+      evidenceReads += 1;
+      return evidenceReads === 1
+        ? json(503, { error: "UNAVAILABLE", message: "evidence store down" })
+        : json(200, attemptsDoc(build, [receipt("r1", "SEO_CONTENT_BLUEPRINT", 0.04)]));
+    }, []);
+    const ledger = open(root, build, false);
+    ledger.beginRun(false);
+    await client.createSEOContentBlueprint(blueprintRequest(build));
+    await assert.rejects(
+      client.createStructuredContent({
+        client_id: CLIENT,
+        build_id: build,
+        page_content_contract: {} as never,
+      }),
+    );
+    ledger.finishRun("failed");
+    const record = readBuildEconomics(root) as BuildEconomics;
+    assert.equal(record.seo_bot?.reads[1]?.covers_prior, true);
+    assert.deepEqual(record.seo_bot?.admission_warnings, []);
+    assert.equal(record.combined?.cap_enforcement, "full");
+    assert.equal(record.combined?.passes[0]?.seo_bot_status, "measured");
+    assert.equal(record.combined?.seo_bot.measured_usd, 0.04);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("an unresolved pass is recovered by a later read of the same run that still holds its attempts", async () => {
+  const root = mkdtempSync(join(tmpdir(), "cost-1-recovered-pass-"));
+  const build = buildId();
+  try {
+    const attempts = [receipt("p1", "SEO_CONTENT_BLUEPRINT", 0.02)];
+    const failing = seoBot(
+      (path) =>
+        path === BLUEPRINT
+          ? json(422, CONTENT_REJECTED)
+          : json(404, { error: "RUN_EVIDENCE_NOT_FOUND", message: "no evidence" }),
+      [],
+    );
+    const first = open(root, build, false);
+    first.beginRun(false);
+    await assert.rejects(failing.createSEOContentBlueprint(blueprintRequest(build)));
+    first.finishRun("failed");
+    // Pass 2 reads SEO-Bot's ledger for the run, which still holds pass 1's attempts.
+    const landscape = makeLandscape();
+    const healthy = seoBot(
+      (path) =>
+        path === BLUEPRINT
+          ? json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]))
+          : json(200, attemptsDoc(build, attempts)),
+      [],
+    );
+    const second = open(root, build, true);
+    second.beginRun(true);
+    await healthy.createSEOContentBlueprint(blueprintRequest(build));
+    second.finishRun("success");
+    const record = readBuildEconomics(root) as BuildEconomics;
+    assert.deepEqual(
+      record.combined?.passes.map((pass) => pass.seo_bot_status),
+      ["recovered", "measured"],
+    );
+    assert.match(
+      String(record.combined?.passes[0]?.seo_bot_reason),
+      /recovered by a later measured read in pass 2/,
+    );
+    assert.equal(record.combined?.complete, true);
+    assert.equal(record.combined?.seo_bot.measured_usd, 0.02);
+    // The resumed pass's first leg re-read while pass 1 was still unresolved, so
+    // that admission happened with every figure known: no warning.
+    assert.equal(record.combined?.cap_enforcement, "full");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
