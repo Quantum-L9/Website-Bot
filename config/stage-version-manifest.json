@@ -686,7 +686,12 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:c5e578ec3c0a7b7d39ab82d80bfdb60c39d8716d4cf000f745ee868e953f3b59",
+          "fingerprint": "sha256:c7ad02547d6d627ee5c6e411261a9c9a584f44ea75ab95b48a0a621e231e4264",
+          "output_unchanged": "refactor only: resolveSectionCta route branch extracted into resolveRouteCta; output unchanged (tests/unit/des-1-contact-action.test.ts, wb-glue-01-redesign-assembly.test.ts)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:d6504f9e15ede048298c5ea2dbd17d1287b56fc7149e9e3937c87559a80eba21",
           "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
         }
       ]
@@ -815,8 +820,13 @@
           "fingerprint": "sha256:80c8e0d9a7c2e8878bc8695f5c5ade06ee029bd0a4ed7d11f4317606dc987924"
         },
         {
+          "version": "3.12.2",
+          "fingerprint": "sha256:558308f3c1fa6497466be04b5e483c440d44ab108448f4fae0cac3132deba60c",
+          "output_unchanged": "refactor only: resolveSectionCta route branch extracted into resolveRouteCta; output unchanged (tests/unit/des-1-contact-action.test.ts, wb-glue-01-redesign-assembly.test.ts)"
+        },
+        {
           "version": "3.13.2",
-          "fingerprint": "sha256:5b8bcd81b08269da6f8338f405f3adae059fedbd7510fffbfdd6ee7c1cc45291"
+          "fingerprint": "sha256:4c55f0be1ad4562a7ece180f25108f6db16011f9a12dd95832a9d93abb127920"
         }
       ]
     },
