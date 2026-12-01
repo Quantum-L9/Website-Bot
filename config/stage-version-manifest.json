@@ -215,6 +215,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:cd62adc6a638f40a7a38ff6ace4544bc7c226d49b9d5f9dd6deb077ac8166e4c"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:d45d42784e47c46ffea2ca7aa64b79434384e2f045f113d4a1c1ff051a9c625e",
+          "output_unchanged": "LIVE-F-14: only its bot-interop import graph changed (new rendered-content-rules module); nothing it reads or writes changed"
         }
       ]
     },
@@ -913,6 +918,11 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:ba73142931281aca9fdd15351286689008a517ebcc0fc6336b3551585603185d"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:5d96f2213ceedb0f11fd4ce0aba5506917578f6ecca23b1284c1021cc7075e6a",
+          "output_unchanged": "LIVE-F-14: checks.ts calls the same rendered predicates moved into bot-interop 1.7.0; every verdict is unchanged (68 checker tests and a parity test pass unchanged)"
         }
       ]
     },
