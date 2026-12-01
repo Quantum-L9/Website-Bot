@@ -301,7 +301,7 @@ void test("templates render the contact action only from siteConfig and never in
   assert.match(component, /siteConfig\.contactAction/);
   assert.match(component, /href=\{`mailto:\$\{email\}`\}/);
   assert.doesNotMatch(component, /@[a-z0-9-]+\.[a-z]{2,}/i, "no hard-coded address");
-  assert.doesNotMatch(component, /cognitoforms\.com/, "no hard-coded form address");
+  assert.ok(!component.toLowerCase().includes("cognitoforms"), "no hard-coded form address");
   // The rendered markup (after the frontmatter) offers no booking.
   const markup = component.split("---").slice(2).join("---");
   assert.doesNotMatch(markup, /book|calendar|schedule/i, "no booking claim");
