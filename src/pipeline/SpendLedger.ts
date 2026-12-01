@@ -486,10 +486,16 @@ export class SpendLedger {
     const seo = this.seoBotRecord();
     const run = this.record.runs.at(-1);
     const firstLegOfResume = run?.resumed && !seo.reads.some((entry) => entry.pass === pass);
-    if (firstLegOfResume || unknownSeoBotPasses(this.record).unresolved.length > 0)
-      await this.recordSeoBotEvidence(leg, "before", read);
+    const before = unknownSeoBotPasses(this.record);
+    // Nothing sent to SEO-Bot is unread: no pass is unknown and no leg was cut
+    // off before its after-read. A 404 now only says SEO-Bot forgot the run.
+    const fullyRead =
+      seo.pending_leg === null && before.unresolved.length === 0 && before.notRecorded.length === 0;
+    if (firstLegOfResume || before.unresolved.length > 0)
+      await this.recordSeoBotEvidence(leg, "before", read, { evictable: fullyRead });
     const reserved = this.reserves.seo_bot;
     this.admit("seo_bot", reserved);
+    this.markPending(leg);
     const unknown = unknownSeoBotPasses(this.record);
     const unresolvedPasses = [...unknown.notRecorded, ...unknown.unresolved].sort((a, b) => a - b);
     const unpriced = seo.attempts.filter((attempt) => attempt.cost_usd === null).length;
@@ -507,6 +513,12 @@ export class SpendLedger {
     this.persist();
   }
 
+  /** Mark `leg` as sent and not yet read after (AUD2-D4); called once it is admitted. */
+  private markPending(leg: SeoBotLeg): void {
+    this.seoBotRecord().pending_leg = { pass: this.currentRun, leg, at: this.now().toISOString() };
+    this.persist();
+  }
+
   /**
    * After an SEO-Bot leg, whatever its outcome: read the run's provider
    * attempts and add the ones not yet recorded. Never throws; a read that
@@ -518,6 +530,9 @@ export class SpendLedger {
   ): Promise<void> {
     try {
       await this.recordSeoBotEvidence(leg, "after", read);
+      // The leg has been read after, whatever the read found: it is no longer pending.
+      this.seoBotRecord().pending_leg = null;
+      this.persist();
     } catch {
       // recordSeoBotEvidence records every read failure itself; a failure here
       // is a persistence failure, which must not replace the leg's own outcome.
@@ -529,6 +544,7 @@ export class SpendLedger {
     leg: SeoBotLeg,
     phase: SeoBotEvidenceRead["phase"],
     read: () => Promise<SeoBotProviderAttemptsRead>,
+    options: { evictable?: boolean } = {},
   ): Promise<void> {
     let result: SeoBotProviderAttemptsRead;
     try {
@@ -560,6 +576,8 @@ export class SpendLedger {
     } else {
       entry.reason = result.reason;
       if (result.http_status !== undefined) entry.http_status = result.http_status;
+      if (options.evictable && phase === "before" && result.http_status === 404)
+        entry.evicted = true;
     }
     this.seoBotRecord().reads.push(entry);
     this.persist();
@@ -700,6 +718,7 @@ function emptySeoBotRecord(fromPass: number): SeoBotSpendRecord {
     leg_failures: [],
     reads: [],
     admission_warnings: [],
+    pending_leg: null,
   };
 }
 

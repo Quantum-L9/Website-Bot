@@ -193,6 +193,18 @@ unresolved passes, the reservation and the measured spend at that moment.
 each one, and the end-of-run line says
 `CAP NOT FULLY ENFORCED: N SEO-Bot leg(s) admitted while SEO-Bot spend was unknown`.
 
+### A resume after SEO-Bot restarted (AUD2-D4)
+
+SEO-Bot keeps run evidence in memory, so after a restart the resume's first
+"before" read answers 404. When nothing sent to SEO-Bot is unread — no
+`unresolved` or `not_recorded` pass, and no leg left in `seo_bot.pending_leg`
+(set when a leg is admitted, `null` once its after-read is recorded) — that
+read is kept as `unresolved` with its reason and marked `evicted: true`. It no
+longer makes its pass unknown, so the leg is admitted without a warning and the
+cap stays fully enforced. A 404 with a pending leg (a run cut off before its
+after-read), an earlier unknown pass, any other status, or a record written
+before `pending_leg` existed still warns as above.
+
 ### What the cap cannot stop
 
 - **An SEO-Bot request already in flight.** One leg is one HTTP request inside
