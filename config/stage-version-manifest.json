@@ -688,6 +688,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:c7ad02547d6d627ee5c6e411261a9c9a584f44ea75ab95b48a0a621e231e4264",
           "output_unchanged": "refactor only: resolveSectionCta route branch extracted into resolveRouteCta; output unchanged (tests/unit/des-1-contact-action.test.ts, wb-glue-01-redesign-assembly.test.ts)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:2cdf8506adb083c20f4d62df7ce733cddaba1eba43f311c1fa04ebb38ce9008f",
+          "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -818,6 +823,10 @@
           "version": "3.12.2",
           "fingerprint": "sha256:558308f3c1fa6497466be04b5e483c440d44ab108448f4fae0cac3132deba60c",
           "output_unchanged": "refactor only: resolveSectionCta route branch extracted into resolveRouteCta; output unchanged (tests/unit/des-1-contact-action.test.ts, wb-glue-01-redesign-assembly.test.ts)"
+        },
+        {
+          "version": "3.12.3",
+          "fingerprint": "sha256:2c6469ffbc6c238c6911a33692e19a7830709d28758387649c8dff442431b274"
         }
       ]
     },

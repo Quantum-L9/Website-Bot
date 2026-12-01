@@ -132,7 +132,8 @@ void test("a REDESIGN_IMPROVE site builds and renders structured copy semantical
     // Two services sections on one route: the service-card grid renders once.
     assert.equal(count(html, /class="service-card"/g), 1);
     // (The layout's route footer links the page too; only service cards are counted.)
-    assert.equal(count(html, /<a class="service-card"[^>]*href="\/services\/drains"/g), 1);
+    // The card's link is its title alone (DES-1: no "title + Learn more" control text).
+    assert.equal(count(html, /<a class="service-card__title"[^>]*href="\/services\/drains"/g), 1);
 
     // The contact section's structured copy renders above the verified form.
     const contact = readFileSync(join(ctx.distDir, "contact", "index.html"), "utf-8");

@@ -520,6 +520,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 /* ── Services grid (variants: cards, media, list) ─────────────────────────── */
 .services-grid__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
 .service-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-md);
@@ -532,6 +533,12 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 .service-card:not(:has(.service-card__image)) { border-top: 3px solid var(--color-accent); }
 .service-card__image { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
 .service-card__title { padding: var(--space-4) var(--space-4) var(--space-1); font-family: var(--font-heading); font-weight: 700; font-size: 1.08rem; line-height: 1.3; }
+/* The title link covers the whole card, so the card stays one click target. */
+a.service-card__title { color: inherit; text-decoration: none; }
+a.service-card__title::after { content: ""; position: absolute; inset: 0; }
+.service-card:hover a.service-card__title { text-decoration: underline; }
+.service-card:has(a.service-card__title:focus-visible) { outline: 3px solid var(--ds-ink); outline-offset: 3px; }
+a.service-card__title:focus-visible { outline: none; }
 .service-card__cta { margin-top: auto; padding: var(--space-2) var(--space-4) var(--space-4); color: var(--ds-ink); font-weight: 600; font-size: 0.92rem; }
 .services-grid[data-variant="media"] .services-grid__cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-5); }
 .services-grid[data-variant="media"] .service-card { box-shadow: var(--shadow-card); }
@@ -565,10 +572,8 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 }
 .cta-banner h2 { color: inherit; margin: 0 0 var(--space-3); font-size: var(--step-h1); max-width: 24ch; }
 .cta-banner p { margin: 0 0 var(--space-4); max-width: 40rem; }
-.cta-banner__link { color: inherit; text-decoration: none; display: block; }
-.cta-banner__link:hover h2 { text-decoration: underline; }
-.cta-banner__link .btn { margin-top: var(--space-3); }
-.cta-banner__phone { margin-top: var(--space-3); }
+.cta-banner__copy > :last-child { margin-bottom: 0; }
+.cta-banner__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-5); }
 .cta-banner[data-variant="band"] {
   border-radius: 0;
   margin-block: 0;
@@ -589,7 +594,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 }
 @media (min-width: 800px) {
   .cta-banner[data-variant="split"] { grid-template-columns: 1fr auto; }
-  .cta-banner[data-variant="split"] .cta-banner__phone { margin-top: 0; }
+  .cta-banner[data-variant="split"] .cta-banner__actions { margin-top: 0; }
 }
 
 /* ── Gallery (variants: grid, mosaic, feature) ────────────────────────────── */
@@ -661,7 +666,7 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 .skip-link { position: absolute; left: -9999px; top: 0; z-index: 30; background: var(--color-primary); color: var(--ds-on-primary); padding: 0.6rem 1rem; border-radius: 0 0 0.5rem 0; }
 .skip-link:focus { left: 0; }
 /* link colouring */
-a:not(.btn, .btn-phone, .site-nav a, .service-card):hover { color: var(--ds-ink); }
+a:not(.btn, .btn-phone, .site-nav a, .service-card__title):hover { color: var(--ds-ink); }
 /* Buttons keep their own foreground: a bare `.hero__content a` (0,1,1) used to
    beat `.btn` (0,1,0) and paint the hero CTA text in its own background colour. */
 :is(.prose, .lead-form, .hero__content) a:not(.btn) { color: var(--ds-ink); }
