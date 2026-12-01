@@ -623,7 +623,12 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:dcd268586f1883ff764399bae72185c09fcd35e0a51a913230a58eacfc22874d",
+          "fingerprint": "sha256:4446e02f2f371ca71307618fefeacde95df503efd996411261cf9b766329bc79",
+          "output_unchanged": "contact action moved from BaseLayout into the contact page markup; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:3fdd97ba82cab196df65c6fc2d79af921d6e1dfc3992c389051b93f217495be2",
           "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
         }
       ]
@@ -729,8 +734,12 @@
           "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
         },
         {
+          "version": "3.12.1",
+          "fingerprint": "sha256:4f963a123e28a879f6a371e971942d9dc186bd71dba2b009b8d51387df395f90"
+        },
+        {
           "version": "3.13.0",
-          "fingerprint": "sha256:100f844f7f413c6828a8e8962a1d256575dac393cca771ac99c79b98ed6086ec"
+          "fingerprint": "sha256:2ac73f72cce83925e81c6c2eea842e779bb40bc38bf9e85a24111bf2c5913fad"
         }
       ]
     },

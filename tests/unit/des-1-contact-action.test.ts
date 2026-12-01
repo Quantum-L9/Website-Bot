@@ -238,6 +238,18 @@ void test("the operator's label leads to the contact route when its contact acti
     });
     // No lead form was verified, so no form action is rendered.
     assert.equal(emitted(config, "leadFormAction"), "");
+    // The contact action renders on the contact route only, after its sections.
+    const contactPage = readFileSync(join(ctx.outputDir, "src/pages/contact/index.astro"), "utf-8");
+    assert.match(
+      contactPage,
+      /import ContactAction from '\.\.\/\.\.\/components\/ContactAction\.astro';/,
+    );
+    assert.ok(
+      contactPage.indexOf("<ContactAction />") > contactPage.indexOf("{sections.map("),
+      "after the page's own sections",
+    );
+    const home = readFileSync(join(ctx.outputDir, "src/pages/index.astro"), "utf-8");
+    assert.doesNotMatch(home, /ContactAction/);
   } finally {
     cleanupContext(ctx);
   }
@@ -305,6 +317,4 @@ void test("templates render the contact action only from siteConfig and never in
   // The rendered markup (after the frontmatter) offers no booking.
   const markup = component.split("---").slice(2).join("---");
   assert.doesNotMatch(markup, /book|calendar|schedule/i, "no booking claim");
-  const layout = readFileSync("astro_template/src/layouts/BaseLayout.astro", "utf-8");
-  assert.match(layout, /<ContactAction \/>/);
 });
