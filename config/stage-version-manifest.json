@@ -19,6 +19,11 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:812e01d45b3cc32932294c49f14e57ef02c32a27233020173949d62d92ccd8e5"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:9d4fc9941768c329c77e20a2eba5c7ecb597a4eb8521548d6dd7baef68addd49",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -101,6 +106,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:5ebb27989457089260544161057fd6cf8b2e95bec025e12226adcdab71984b63",
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:3f9e918dbb35a9955e044a1a79fbeaf8f728261b5c928961ad0547a11a7ef6a4",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -220,6 +230,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:cd62adc6a638f40a7a38ff6ace4544bc7c226d49b9d5f9dd6deb077ac8166e4c"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:5543affd716ede62c907c856fa7253ca3c82b3c037b7df49ae19960e5bd8a229",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -234,6 +249,11 @@
           "version": "5.0.0",
           "fingerprint": "sha256:ceec7c4e1519a7992781cd2ec21191b609aae45077ff20fbaf827391e76863f9",
           "output_unchanged": "WB-1: governed memory optional by default (Q2), typed MEMORY_UNAVAILABLE when required, outcome scoped per build; stage output unchanged"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:0508aa31ba5ed46503bdcebc59adcf8c237a26c7768f335c48d7576b4da271c0",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -353,6 +373,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:bdf52158f39e327c9478a974a04bef1cb95c97ece77e4244af0ccac38965e9d8",
           "output_unchanged": "refactor only: verifyContactAction split into helper functions and two regex spellings; outputs and evidence unchanged (tests/unit/des-1-contact-action.test.ts)"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:0874cf5ee8391b244ed60da99615c134058a00af8da0eec5364d84c10c3eeb40",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -412,6 +437,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:342678e401fa8a089a1b2f9422c939aa7ae51b2359dc51bb43e3cc57b37458b8",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:42e8690e37a51a6a49986f2df0fb6649f962ce79f11dd98868be1b9674003b4b",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -434,6 +464,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:dc579718d0b1fe16346d2239c8822f0e3aabc5d0ede6071d730cff0801b777a1"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:66e2e63132504c958abc440876520cee1fa0be98ed121ec1216804feefa47e04"
         }
       ]
     },
@@ -563,6 +597,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:6834de39ac8a02f70d0ee3ff6869d9c1213f6fcc060797155a0e25d3c7fae9e8",
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:4f7cfd4c6587aeb202efb8b02368c29c9c42443fd6369db67fb0cf76cc937c53",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -604,6 +643,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:9a4ac4ad1db2a073526c441d016f02ad5d7d3bfe0a97c047d4e2ed1703c6fc69"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:9f6825045a37ecbb80692e228bab3e9e53aae7f9b58bf399ffa6ee8b3a269fc5",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -632,6 +676,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:675290ff558f3b565663d3221ea5c16244b8de9e1880cc7d15e3d4861cc0c2b6",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:561e37a6f105fb4926c3b22d7f212c2e26900c51cc9ccc1f1205d97502e7d2b2",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -731,6 +780,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:2cdf8506adb083c20f4d62df7ce733cddaba1eba43f311c1fa04ebb38ce9008f",
           "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:58b989104d113c93e0e0d991ae87a0cdbdbd3bbdb2398bdd10a5c2419618ed20",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -745,6 +799,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:73677d8dd8429f12058abd1677dc5e3eb3e1edc3ad50f1f28cdcb1b995ce2c59",
           "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:857addcc1793e5d0e545fb836c892cf31aa641f10fb141cf76dd31dd994bfd80",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -870,6 +929,11 @@
         {
           "version": "3.12.3",
           "fingerprint": "sha256:2c6469ffbc6c238c6911a33692e19a7830709d28758387649c8dff442431b274"
+        },
+        {
+          "version": "3.12.3",
+          "fingerprint": "sha256:cf5ec3f7f3f9d94ccff33d5021cb7f13079262344871ec634b0682061b352057",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -903,6 +967,11 @@
           "version": "3.1.0",
           "fingerprint": "sha256:5c82a88d00c2c9257011a8536657b4d4c6d52f1fe188c85754675f8f71c690b5",
           "output_unchanged": "WB-5b: the npm/astro child processes get an allow-listed environment instead of process.env; the commands, their inputs and the built output are unchanged"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:5b4c3d46c0bcc1b267ee846ce838bd00772f7c683354f2fca6918ee46e08aeda",
+          "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
         }
       ]
     },
@@ -1048,6 +1117,10 @@
         {
           "version": "5.2.0",
           "fingerprint": "sha256:d52048a6900019ada9bf4cacd356b9335f650de3292d16a6691dc94a01b47bdb"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:6d9d91bdc1ffb233b266cabcf14daabcc0cfb51d7b4556addcba196f98ab6646"
         }
       ]
     }

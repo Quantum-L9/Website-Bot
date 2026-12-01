@@ -18,6 +18,7 @@ import { StaticDistServer } from "../validation/rendered-site.js";
 import {
   assessVisualQaReport,
   loadVerifier,
+  recordVisualQaEvidence,
   routesOf,
   settle,
   settleWithoutReport,
@@ -34,7 +35,7 @@ const logger = createModuleLogger("stage:pre-deploy-visual-qa");
  */
 export class PreDeployVisualQAStage implements Stage {
   name = "pre-deploy-visual-qa";
-  version = "1.2.0";
+  version = "1.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -104,6 +105,7 @@ export class PreDeployVisualQAStage implements Stage {
     };
     const assessed = { report, run, ...assessVisualQaReport(report, run) };
     const target = { label: `local build ${build.value.distDir}`, digest: build.value.distDigest };
+    await recordVisualQaEvidence(ctx, report, run, target.label);
     if (budgetRefusal) {
       // The build's cap stopped the judge mid-run. The evaluations already made
       // are still recorded in the critique before the budget failure is raised;
