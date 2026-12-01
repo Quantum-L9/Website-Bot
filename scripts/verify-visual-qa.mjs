@@ -346,8 +346,27 @@ export function evaluatorFailure(error) {
       `the reply was cut off ${size}, finish_reason=length`,
     );
   }
-  const code = finish ? "PROVIDER_REJECTED" : "EVALUATOR_ERROR";
-  return because("error", code, messageOf(error));
+  const message = messageOf(error);
+  // The model answered with nothing: a reply, not a provider failure.
+  if (/rejected: empty content/.test(message))
+    return because("inconclusive", "EMPTY_REPLY", `the evaluator returned no text (${message})`);
+  return because("error", failureCode(error, finish, message), message);
+}
+
+/**
+ * The cause of an evaluator call that produced no reply, from the build
+ * adapter's typed failures (src/services/llm.ts dispatch, BudgetedLLM).
+ */
+function failureCode(error, finish, message) {
+  const code = error && typeof error === "object" ? error.code : undefined;
+  if (code === "BUDGET_EXCEEDED" || /Budget exhausted/.test(message)) return "BUDGET_REFUSED";
+  if (finish) return "PROVIDER_REJECTED";
+  if (/DeepSeek request failed \((?:TimeoutError|AbortError)\)/.test(message))
+    return "PROVIDER_TIMEOUT";
+  if (/DeepSeek request failed/.test(message)) return "PROVIDER_UNREACHABLE";
+  if (/DeepSeek HTTP \d{3}/.test(message)) return "PROVIDER_HTTP";
+  if (/non-JSON response|carried no usage/.test(message)) return "PROVIDER_BAD_RESPONSE";
+  return "EVALUATOR_ERROR";
 }
 
 /** Hosts and paths that only ever serve an authentication wall, never the site. */
@@ -517,6 +536,7 @@ async function captureOne(page, capture, file, state) {
     // Read once: the recorded size and digest describe the same bytes.
     const data = readFileSync(file);
     if (data.length === 0) {
+      capture.error = "the screenshot file is empty (0 bytes)";
       state.reasons.add("CAPTURE_FAILED");
       return;
     }

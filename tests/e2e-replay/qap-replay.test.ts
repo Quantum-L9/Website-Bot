@@ -228,7 +228,13 @@ function assertSeoBotSpendMeasured(ws: Workspace, run: Run): void {
     body: {
       run_id: string;
       spend_usd: number;
-      attempts: Array<{ attempt: string; operation: string; dispatched: boolean }>;
+      attempts: Array<{
+        attempt: string;
+        operation: string;
+        dispatched: boolean;
+        purpose: string;
+        transport_retry: number;
+      }>;
     };
   };
   const economics = JSON.parse(
@@ -239,10 +245,21 @@ function assertSeoBotSpendMeasured(ws: Workspace, run: Run): void {
   assert.equal(combined.cap_applies_to, "combined_measured");
   assert.equal(combined.seo_bot.measured_usd, Math.round(served.body.spend_usd * 1e6) / 1e6);
   assert.equal(combined.seo_bot.attempts, served.body.attempts.length, "no attempt counted twice");
-  assert.equal(
-    combined.seo_bot.repairs,
-    served.body.attempts.filter((attempt) => attempt.attempt === "repair").length,
+  // Repairs: SEO-Bot's schema repairs ("repair") plus its content repairs, which
+  // are second generations of the same route ("initial", same purpose). The
+  // fixture has one schema repair and two content repairs (/revops, /contact).
+  const schemaRepairs = served.body.attempts.filter((attempt) => attempt.attempt === "repair");
+  const generations = served.body.attempts.filter(
+    (attempt) =>
+      attempt.operation === "STRUCTURED_CONTENT_GENERATION" &&
+      attempt.attempt === "initial" &&
+      attempt.transport_retry === 0,
   );
+  const contentRepairs = generations.length - new Set(generations.map((g) => g.purpose)).size;
+  assert.equal(combined.seo_bot.schema_repairs, schemaRepairs.length);
+  assert.equal(combined.seo_bot.content_regenerations, contentRepairs);
+  assert.equal(contentRepairs, 2, "the fixture's two content repairs are counted");
+  assert.equal(combined.seo_bot.repairs, schemaRepairs.length + contentRepairs);
   assert.deepEqual(
     Object.keys(combined.seo_bot.by_operation).sort(),
     [...new Set(served.body.attempts.map((attempt) => attempt.operation))].sort(),

@@ -581,6 +581,7 @@ export class SpendLedger {
         pass,
         observed_after: leg,
         operation: receipt.operation,
+        purpose: receipt.purpose,
         provider: receipt.provider,
         model: receipt.model,
         attempt: receipt.attempt,

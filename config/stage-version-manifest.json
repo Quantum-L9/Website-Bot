@@ -99,7 +99,12 @@
         },
         {
           "version": "1.3.0",
-          "fingerprint": "sha256:270cb2bdb419a91c87e135bfe512d1d0c598baf522f25c3565ee074a71bbaeed",
+          "fingerprint": "sha256:5ebb27989457089260544161057fd6cf8b2e95bec025e12226adcdab71984b63",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:960f8597592650661cab9ea2f26a28a307d07754fe4da19ff7a4516cf2e17397",
           "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         }
       ]
@@ -430,6 +435,14 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:dd8b95177036e2f078f89a49824d86debdf6efb6dc58cad8fd7ef495cacfee7e"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:dc579718d0b1fe16346d2239c8822f0e3aabc5d0ede6071d730cff0801b777a1"
+        },
+        {
+          "version": "1.2.1",
+          "fingerprint": "sha256:9181d24159fa38917625ae36efcddc3e70f41fb511661090966c2e35729a92ee"
         }
       ]
     },
@@ -479,6 +492,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:47064e978b5c478401940e2877632a13ec379d321e8dffa5cac824ad24afb199",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:2e0125a4d6d16f1aa30c554471d34738c6b51ce590fc2d00c462ecb59f765eb9",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -552,7 +570,12 @@
         },
         {
           "version": "1.5.0",
-          "fingerprint": "sha256:4607c33bf469c39e053b8cfd60fabe64677cce43df42f1a3fe74f8da66afc84d",
+          "fingerprint": "sha256:6834de39ac8a02f70d0ee3ff6869d9c1213f6fcc060797155a0e25d3c7fae9e8",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9a0d2442d78551b27fdfcb19c25cc57611120863461734899afcd7bf5c26cbde",
           "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         }
       ]
@@ -787,7 +810,12 @@
         },
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:7d88f52a5d5d81072c0c2b4af53a270ffce112821d21d133cecd58c86bf2b3b4",
+          "fingerprint": "sha256:4d513de7176e33143dd1933a3a6ef4eb1d51ccda474adf9160d58bbb5eca0049",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:fad25eb689dcc4ace14c02bfb5fef0b62ae9fbdc99ee00fd198328ade4d3eac2",
           "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         }
       ]
@@ -1035,6 +1063,14 @@
         {
           "version": "5.1.0",
           "fingerprint": "sha256:a3d773cfc9d851a6acbc996393b744d423c4b2e825886353be16f5abb609601f"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:d52048a6900019ada9bf4cacd356b9335f650de3292d16a6691dc94a01b47bdb"
+        },
+        {
+          "version": "5.2.1",
+          "fingerprint": "sha256:0c977b7f15e029ceec27bfdfade05d55550200d32e6ee6142ed05e5828dcff82"
         }
       ]
     }
