@@ -89,6 +89,11 @@ The end-of-run line prints the combined figure:
 Build economics: $0.0870 total ($0.0500 Website-Bot, $0.0370 SEO-Bot, 3 calls, 1 repairs) of cap $10.00 [cap applies to combined measured spend; …]
 ```
 
+`calls` counts dispatched SEO-Bot provider attempts; `repairs` counts attempts
+SEO-Bot labels `repair` (its one bounded schema repair per call). A
+structured-content content repair is a new generation call that SEO-Bot labels
+`initial`, so it appears in `calls`, not in `repairs`.
+
 With anything unmeasured it reads `measured total (incomplete)` and
 `SEO-Bot UNRESOLVED for pass N` instead of printing a figure for the unknown part.
 
