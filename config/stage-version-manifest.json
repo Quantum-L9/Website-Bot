@@ -678,6 +678,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:4446e02f2f371ca71307618fefeacde95df503efd996411261cf9b766329bc79",
           "output_unchanged": "contact action moved from BaseLayout into the contact page markup; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:de16d9a62f7365f4f30312b05f83e084bcf27cbb30da01d48b164dd3cf9738a3",
+          "output_unchanged": "primary-destination CTA label only; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -799,6 +804,10 @@
         {
           "version": "3.12.1",
           "fingerprint": "sha256:4f963a123e28a879f6a371e971942d9dc186bd71dba2b009b8d51387df395f90"
+        },
+        {
+          "version": "3.12.2",
+          "fingerprint": "sha256:80c8e0d9a7c2e8878bc8695f5c5ade06ee029bd0a4ed7d11f4317606dc987924"
         }
       ]
     },

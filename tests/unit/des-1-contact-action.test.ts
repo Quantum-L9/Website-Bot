@@ -337,3 +337,41 @@ void test("the contact email reaches the writer as a verified business fact", ()
     cleanupContext(ctx);
   }
 });
+
+void test("a section CTA to the contact route carries the operator's primary label", async () => {
+  const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
+  try {
+    await verify(ctx);
+    const stage = new SiteAssemblerStage() as unknown as {
+      resolveSectionCta(
+        cta: { label: string; action: string },
+        routeSlugs: Set<string>,
+        primaryActions: Set<string>,
+        primaryCta: { label: string; href: string } | null,
+      ): { label: string; href: string } | null;
+    };
+    const routes = new Set(["/", "/contact"]);
+    const primary = { label: LABEL, href: "/contact" };
+    assert.deepEqual(
+      stage.resolveSectionCta(
+        { label: "Start the Conversation", action: "/contact" },
+        routes,
+        new Set(),
+        primary,
+      ),
+      primary,
+    );
+    // Any other route keeps its own label.
+    assert.deepEqual(
+      stage.resolveSectionCta(
+        { label: "Back to overview", action: "/" },
+        routes,
+        new Set(),
+        primary,
+      ),
+      { label: "Back to overview", href: "/" },
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+});
