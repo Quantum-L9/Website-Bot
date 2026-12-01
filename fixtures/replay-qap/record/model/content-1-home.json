@@ -24,8 +24,8 @@
           }
         ],
         "cta": {
-          "label": "Book a Strategy Call",
-          "action": "book_strategy_call"
+          "label": "Start the Conversation",
+          "action": "/contact"
         }
       },
       {
@@ -111,8 +111,8 @@
           }
         ],
         "cta": {
-          "label": "Book a Strategy Call",
-          "action": "book_strategy_call"
+          "label": "Start the Conversation",
+          "action": "/contact"
         }
       }
     ],
