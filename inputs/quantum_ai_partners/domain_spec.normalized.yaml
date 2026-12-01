@@ -76,7 +76,7 @@ routes:
       - hero
       - qualified_inquiry
       - contact_availability
-    purpose: Explain how a first conversation with Quantum AI Partners works and invite the visitor to get in touch through the contact form or the email address shown on this page. Do not promise a booked call, a calendar slot or a reply time, and do not name any other way to reach the company.
+    purpose: Explain how a first conversation with Quantum AI Partners works and invite the visitor to get in touch using the contact details on this page. Do not promise a booked call, a calendar slot or a reply time, and do not name any other way to reach the company.
     template: layout:editorial
     priority: 5
 seo_contract:

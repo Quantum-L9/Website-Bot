@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { verifiedBusinessFactsFromSpec } from "../../src/intelligence/verified-business-facts.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import {
@@ -317,4 +318,22 @@ void test("templates render the contact action only from siteConfig and never in
   // The rendered markup (after the frontmatter) offers no booking.
   const markup = component.split("---").slice(2).join("---");
   assert.doesNotMatch(markup, /book|calendar|schedule/i, "no booking claim");
+});
+
+void test("the contact email reaches the writer as a verified business fact", () => {
+  const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
+  try {
+    const fact = verifiedBusinessFactsFromSpec(ctx.domainSpec).find(
+      (candidate) => candidate.fact_id === "fact-contact-email",
+    );
+    assert.deepEqual(fact, {
+      fact_id: "fact-contact-email",
+      key: "contact_email",
+      value: EMAIL,
+      verified: true,
+      source_refs: ["domain_spec:seo_contract.contact_email"],
+    });
+  } finally {
+    cleanupContext(ctx);
+  }
 });

@@ -933,6 +933,7 @@ export const GENERATED_FACT_IDS: readonly string[] = [
   "fact-states-served",
   "fact-primary-state",
   "fact-phone",
+  "fact-contact-email",
   "fact-site-url",
 ];
 
