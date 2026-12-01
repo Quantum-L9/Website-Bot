@@ -227,7 +227,16 @@ hr { border: 0; border-top: 1px solid var(--ds-divider); margin: var(--space-6) 
   .site-logo, .site-wordmark { margin-right: auto; }
   .site-wordmark { font-size: 1rem; }
   .site-logo img { height: 2.5rem; }
-  .site-logo__name { font-size: 1rem; }
+  /* Narrow headers also carry the primary action: the name wraps to two
+     lines instead of being cut off. */
+  .site-logo__name {
+    font-size: 0.95rem;
+    white-space: normal;
+    max-width: 8.5rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
   .btn.btn-phone { font-size: 0.85rem; padding: 0.5rem 0.8rem; order: 2; }
   .btn.btn-header-cta { font-size: 0.85rem; padding: 0.5rem 0.9rem; order: 2; }
   .site-menu-toggle { display: inline-flex; order: 3; }

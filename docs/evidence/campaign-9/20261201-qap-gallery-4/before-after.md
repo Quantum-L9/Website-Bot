@@ -2,7 +2,7 @@
 
 Lane DES-1, Campaign 9, operator decision D16: changes 2 to 5 of `../20261201-qap-gallery-3/assessment.md`. Before is `20261201-qap-gallery-3` (Website-Bot `cc89319`); after is this gallery (Website-Bot `20032ed`, branch `agent/des-1/visual-system`). Both are the same offline replay: the same recorded copy, no provider call, 0 USD (D13). No visual baseline is set; the operator reviews these screenshots first (D16).
 
-This branch is based on `main`, not on PR 1 (#378), so these screenshots show **no "Get AI Here" button**. PR 1 changes the spec, and the sealed replay cannot build a changed spec until the QAP fixtures are re-recorded (CTO question in #378). Once both PRs merge and the fixtures are re-recorded, the button appears in every hero, in the header and in each closing panel.
+These screenshots were captured at `20032ed`, which is `main` plus PR 2 only, so they show **no "Get AI Here" button**. The branch was later stacked on PR 1 (#378) by merging, because both change the assembler version and the stage manifest; the screenshots were not retaken. PR 1 changes the spec, and the sealed replay cannot build a changed spec until the QAP fixtures are re-recorded (CTO question in #378). Once both PRs merge and the fixtures are re-recorded, the button appears in every hero, in the header and in each closing panel.
 
 All the changes below are in the shared template and design system: `astro_template/src/styles/global.css`, `layouts/BaseLayout.astro`, and `components/sections/{Hero,DiagramSection,EditorialSection,Faq}.astro`. Nothing is specific to Quantum AI Partners, and `tests/unit/des-1-visual-system.test.ts` pins that. No copy, content contract, SEO-Bot code or validation rule changed. The pipeline's own rendered-site validation and quality gates passed on this build (Result row in `outcome.md`).
 
@@ -52,3 +52,7 @@ Cause: the `statement` variant painted `--color-primary` full-bleed with `--ds-o
 - **`/contact`** still shows the recorded "Contact availability" copy saying contact details are not published. That copy predates D15. A re-record or live run after PR 1 replaces it, and PR 1 adds the email action below it.
 - **The palette is unchanged** (the spec's resolved violet on near-black). The site now reads as one brand, but not as a distinctive one.
 - **Long mobile pages:** `/crm-transformation` and `/how-it-works` are still over 6000 CSS px on mobile.
+
+## After stacking on PR 1 (not in these screenshots)
+
+A scratch render that combined both PRs, with PR 1's email contact action, showed that on narrow screens the header button truncated the wordmark to "Quantum AI Par…". The wordmark now wraps to two lines below 900 px (`.site-logo__name` in `global.css`). That render was a local check only and is not committed as evidence: the sealed replay cannot build PR 1's spec.
