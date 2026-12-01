@@ -694,6 +694,11 @@
         {
           "version": "3.13.0",
           "fingerprint": "sha256:621ee054c43ea5fa1fbb376d7c54f0aded2d276cb8fa34d4a1e1bf80a218a01f"
+        },
+        {
+          "version": "3.13.0",
+          "fingerprint": "sha256:e71a36a3c9d23da76eec2d147a58d756a309bcca9d629181ca3246da4ec4dcbb",
+          "output_unchanged": "comment-only edit in astro_template/src/layouts/BaseLayout.astro after the 3.13.0 record"
         }
       ]
     },
