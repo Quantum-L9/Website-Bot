@@ -40,12 +40,15 @@ export interface ResolvedProfile {
   visionModel: string;
   visionPricing: ModelPricing;
   parameters: ProfileParameters;
+  /** The profile's output-token cap, when it sets one; it replaces the call's own figure. */
+  maxOutputTokens?: number;
 }
 
 interface RawProfile {
   model?: string;
   vision_model?: string;
   parameters?: ProfileParameters;
+  max_output_tokens?: number;
 }
 
 interface RawConfig {
@@ -72,7 +75,9 @@ export class LlmConfigError extends Error {
 
 const SCHEMA = "website-bot.llm-profiles/v1";
 const SHIPPED_URL = new URL("./llm-profiles.json", import.meta.url);
-const PROFILE_KEYS = new Set(["model", "vision_model", "parameters"]);
+const PROFILE_KEYS = new Set(["model", "vision_model", "parameters", "max_output_tokens"]);
+/** Upper sanity bound for a profile's output cap; a larger figure is a configuration error. */
+const MAX_OUTPUT_TOKENS_LIMIT = 8_192;
 const PARAMETER_KEYS = new Set(["temperature", "top_p", "reasoning_effort"]);
 
 function bad(source: string, message: string): never {
@@ -150,6 +155,20 @@ function parseProfile(source: string, where: string, raw: unknown): RawProfile {
     out[key] = value.trim();
   }
   if (raw.parameters !== undefined) out.parameters = parseParameters(source, where, raw.parameters);
+  if (raw.max_output_tokens !== undefined) {
+    const cap = raw.max_output_tokens;
+    if (
+      typeof cap !== "number" ||
+      !Number.isInteger(cap) ||
+      cap < 1 ||
+      cap > MAX_OUTPUT_TOKENS_LIMIT
+    )
+      bad(
+        source,
+        `${where}.max_output_tokens must be an integer in [1, ${MAX_OUTPUT_TOKENS_LIMIT}]`,
+      );
+    out.max_output_tokens = cap;
+  }
   return out;
 }
 
@@ -287,5 +306,6 @@ export function resolveProfile(config: LlmModelConfig, profile: string): Resolve
     visionModel,
     visionPricing,
     parameters: { ...config.defaults.parameters, ...(entry.parameters ?? {}) },
+    ...(entry.max_output_tokens === undefined ? {} : { maxOutputTokens: entry.max_output_tokens }),
   };
 }
