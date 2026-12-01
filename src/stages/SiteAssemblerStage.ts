@@ -346,7 +346,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.13.3";
+  version = "3.13.4";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -794,10 +794,11 @@ export class SiteAssemblerStage implements Stage {
     if (!routeSlugs.has(slug)) return null;
     // A fragment is kept only when it is the verified form anchor.
     const href = fragment ? `${slug}#${fragment}` : slug;
-    if (primaryCta?.href === href) {
-      // A link to the primary action's own destination is the primary action:
-      // it carries the operator's label (DES-1, D15), whatever the copy called it.
-      return { label: primaryCta.label, href };
+    if (primaryCta && (primaryCta.href === href || primaryCta.href === slug)) {
+      // A link to the primary action's own destination is the primary action,
+      // with or without a fragment ("/contact#quote"): it carries the
+      // operator's label (DES-1, D15), whatever the copy called it (AUD2-F11).
+      return { label: primaryCta.label, href: primaryCta.href };
     }
     return { label, href: fragment ? slug : href };
   }

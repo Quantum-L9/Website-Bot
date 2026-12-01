@@ -717,6 +717,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:79e9cf07b03b147195598739eac6e53e3e5516921b624590a0dd1c80eca29eaa",
           "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:aef1b130278bdbb24ef2dacc7fecd38ef75557a06d7e76a7a375292de0f2f81b",
+          "output_unchanged": "SiteAssemblerStage's primary-label rule for fragment links (AUD2-F11) and template markup only; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -855,6 +860,10 @@
         {
           "version": "3.13.3",
           "fingerprint": "sha256:5b81bfa118b3efcfddca357e7d32badc25b7d28e29be900053f1fb2807b628ed"
+        },
+        {
+          "version": "3.13.4",
+          "fingerprint": "sha256:85395bdebd4f3a0f59794fdd14716cf3839ae89e40cc76116a5cfd32d7f614c4"
         }
       ]
     },
