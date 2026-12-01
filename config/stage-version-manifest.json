@@ -681,13 +681,13 @@
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:3fdd97ba82cab196df65c6fc2d79af921d6e1dfc3992c389051b93f217495be2",
-          "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
+          "fingerprint": "sha256:de16d9a62f7365f4f30312b05f83e084bcf27cbb30da01d48b164dd3cf9738a3",
+          "output_unchanged": "primary-destination CTA label only; no symbol rendered-site validation uses changed"
         },
         {
           "version": "1.2.0",
-          "fingerprint": "sha256:490e60e586eefdffbfbf8161ce0b7d687f6c5ccd1276f553d3857ff274d7d00c",
-          "output_unchanged": "template CSS change only; no symbol rendered-site validation uses changed"
+          "fingerprint": "sha256:c5e578ec3c0a7b7d39ab82d80bfdb60c39d8716d4cf000f745ee868e953f3b59",
+          "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -811,12 +811,12 @@
           "fingerprint": "sha256:4f963a123e28a879f6a371e971942d9dc186bd71dba2b009b8d51387df395f90"
         },
         {
-          "version": "3.13.0",
-          "fingerprint": "sha256:2ac73f72cce83925e81c6c2eea842e779bb40bc38bf9e85a24111bf2c5913fad"
+          "version": "3.12.2",
+          "fingerprint": "sha256:80c8e0d9a7c2e8878bc8695f5c5ade06ee029bd0a4ed7d11f4317606dc987924"
         },
         {
-          "version": "3.13.1",
-          "fingerprint": "sha256:e34e5500155f6183abf88753c2979e2e5823dac87e248109041d227af6606666"
+          "version": "3.13.2",
+          "fingerprint": "sha256:5b8bcd81b08269da6f8338f405f3adae059fedbd7510fffbfdd6ee7c1cc45291"
         }
       ]
     },

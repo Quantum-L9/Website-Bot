@@ -3,8 +3,8 @@
   "path": "/api/build-intelligence/preflight",
   "status": 200,
   "body": {
-    "preflight_id": "d5b50a17-2825-4120-bc05-8f40bd735efb",
-    "produced_at": "2026-12-01T03:01:50.434Z",
+    "preflight_id": "13baf408-e523-4344-8f23-26fc10ff9c8e",
+    "produced_at": "2026-12-01T21:01:12.478Z",
     "checks": [
       {
         "name": "seo_bot_reachable",

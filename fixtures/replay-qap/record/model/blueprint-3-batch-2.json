@@ -8,7 +8,7 @@
         "path": "/contact",
         "search_intent": {
           "primary": "Start a conversation about a CRM Transformation or AI RevOps engagement",
-          "secondary": ["book a strategy call about CRM data"],
+          "secondary": ["talk to someone about CRM data"],
           "journey_stage": "transactional"
         },
         "targets": {
@@ -30,12 +30,14 @@
           },
           {
             "requirement_id": "contact-honesty",
-            "target_slots": ["trust"],
+            "target_slots": ["conversion"],
             "placement": "FIRST_MATCH",
-            "required_topics": ["contact availability stated honestly"],
+            "required_topics": ["how to get in touch"],
             "required_entities": [],
             "questions": [],
-            "proof_needed": ["do not invent an email address or a live booking form"],
+            "proof_needed": [
+              "use only the verified contact email; do not promise a form, a booked call or a reply time"
+            ],
             "required": true
           }
         ],

@@ -4,7 +4,7 @@
   "first_party_authority": {
     "schema": "l9.website-intelligence.first-party-authority/v1",
     "market_research": "not_requested",
-    "domain_spec_digest": "565ebbc3a799565be60f932db74855f497c6bc7b0d37285bd63040c5bd81f396",
+    "domain_spec_digest": "4a96517518535cef12267ced4b5cc9fe1d83ae5731816870308d9091049774a9",
     "donor_count": 0
   },
   "routes": [
@@ -12,7 +12,15 @@
       "route_id": "/",
       "path": "/",
       "purpose": "Lead with buyer benefit: existing CRM intelligence becomes commercially actionable. Explain both CRM Transformation and AI RevOps, then connect all four steps to the Close Deals outcome without guarantees. Not an investor pitch.",
-      "keywords": ["Quantum AI Partners", "Quantum AI Partners RevOps"]
+      "keywords": ["Quantum AI Partners", "Quantum AI Partners RevOps"],
+      "available_slots": [
+        "primary_offer",
+        "service_overview",
+        "differentiation",
+        "process",
+        "faq",
+        "conversion"
+      ]
     },
     {
       "route_id": "/crm-transformation",
@@ -23,6 +31,14 @@
         "CRM enrichment",
         "CRM visualization",
         "3D CRM visualization"
+      ],
+      "available_slots": [
+        "primary_offer",
+        "service_overview",
+        "trust",
+        "process",
+        "faq",
+        "conversion"
       ]
     },
     {
@@ -34,18 +50,34 @@
         "revenue intelligence",
         "sales opportunity intelligence",
         "AI sales operations"
+      ],
+      "available_slots": [
+        "primary_offer",
+        "service_overview",
+        "differentiation",
+        "faq",
+        "conversion"
       ]
     },
     {
       "route_id": "/how-it-works",
       "path": "/how-it-works",
       "purpose": "Static four-step commercial explainer: Connect, Enrich & Transform, Activate RevOps, Close Deals. A fictional illustrative example may show potential deal progression, never a verified win or an industry demo portal.",
-      "keywords": ["turn CRM data into revenue", "CRM relationship graph", "CRM knowledge graph"]
+      "keywords": ["turn CRM data into revenue", "CRM relationship graph", "CRM knowledge graph"],
+      "available_slots": [
+        "primary_offer",
+        "service_overview",
+        "differentiation",
+        "process",
+        "faq",
+        "conversion"
+      ]
     },
     {
       "route_id": "/contact",
       "path": "/contact",
-      "purpose": "Explain engagement options and genuine contact availability honestly. Until a verified HTTPS lead endpoint and matching contact_form route exist, do not render a live booking CTA, submission or invented email. Preview only."
+      "purpose": "Explain how a first conversation with Quantum AI Partners works and invite the visitor to get in touch using the contact details on this page. Do not promise a booked call, a calendar slot or a reply time, and do not name any other way to reach the company.",
+      "available_slots": ["primary_offer", "conversion"]
     }
   ],
   "business_facts": [
@@ -76,6 +108,13 @@
       "value": "US",
       "verified": true,
       "source_refs": ["domain_spec:geography.primary_state"]
+    },
+    {
+      "fact_id": "fact-contact-email",
+      "key": "REDACTED",
+      "value": "ib@quantumaipartners.com",
+      "verified": true,
+      "source_refs": ["domain_spec:seo_contract.contact_email"]
     },
     {
       "fact_id": "fact-site-url",

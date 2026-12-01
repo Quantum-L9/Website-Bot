@@ -5,24 +5,24 @@
     "protocol": "l9.website-intelligence",
     "protocol_version": "1.0",
     "artifact_type": "page_content_contract",
-    "artifact_id": "page_content_contract:6bc9aed141f62acf243f127cdbb706ab07b21e9483af0f85e036e7bc40b6e88f",
+    "artifact_id": "page_content_contract:fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837",
     "client_id": "quantumaipartners_com",
     "build_id": "qap-replay",
     "producer": {
       "repo": "Website-Bot",
       "version": "1.0.0"
     },
-    "produced_at": "2026-11-29T23:19:21.570Z",
+    "produced_at": "2026-12-01T21:01:12.624Z",
     "input_refs": [
       {
         "artifact_type": "seo_content_blueprint",
-        "artifact_id": "seo_content_blueprint:228a2544cf67ce87e0092573430c2886e6125180594f15c05fe5acc8c6da1fea",
-        "payload_digest": "228a2544cf67ce87e0092573430c2886e6125180594f15c05fe5acc8c6da1fea"
+        "artifact_id": "seo_content_blueprint:38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25",
+        "payload_digest": "38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25"
       },
       {
         "artifact_type": "website_build_blueprint",
-        "artifact_id": "website_build_blueprint:fe613795045a35434f922cfa02d60181fd3278a041f0d32f2533e52c307479ce",
-        "payload_digest": "fe613795045a35434f922cfa02d60181fd3278a041f0d32f2533e52c307479ce"
+        "artifact_id": "website_build_blueprint:8e5664a2240b977991fc9c1220c338fd38ca8834bf8b205c6ae187ed8989c67f",
+        "payload_digest": "8e5664a2240b977991fc9c1220c338fd38ca8834bf8b205c6ae187ed8989c67f"
       }
     ],
     "payload": {
@@ -35,15 +35,15 @@
       "inputs": {
         "website_build_blueprint": {
           "artifact_type": "website_build_blueprint",
-          "artifact_id": "website_build_blueprint:fe613795045a35434f922cfa02d60181fd3278a041f0d32f2533e52c307479ce",
-          "payload_digest": "fe613795045a35434f922cfa02d60181fd3278a041f0d32f2533e52c307479ce"
+          "artifact_id": "website_build_blueprint:8e5664a2240b977991fc9c1220c338fd38ca8834bf8b205c6ae187ed8989c67f",
+          "payload_digest": "8e5664a2240b977991fc9c1220c338fd38ca8834bf8b205c6ae187ed8989c67f"
         },
         "seo_content_blueprint": {
           "artifact_type": "seo_content_blueprint",
-          "artifact_id": "seo_content_blueprint:228a2544cf67ce87e0092573430c2886e6125180594f15c05fe5acc8c6da1fea",
-          "payload_digest": "228a2544cf67ce87e0092573430c2886e6125180594f15c05fe5acc8c6da1fea"
+          "artifact_id": "seo_content_blueprint:38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25",
+          "payload_digest": "38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25"
         },
-        "business_facts_digest": "babae6ba1efecb0dc7e7bdbee31e637960f5fbb1827e3061b1288fd10860a281"
+        "business_facts_digest": "254b02046280e1c4eb801d6db691c00f0b4d86da87cf0bb64b8ed506e90a20e8"
       },
       "routes": [
         {
@@ -106,6 +106,13 @@
               "value": "US",
               "verified": true,
               "source_refs": ["domain_spec:geography.primary_state"]
+            },
+            {
+              "fact_id": "fact-contact-email",
+              "key": "REDACTED",
+              "value": "ib@quantumaipartners.com",
+              "verified": true,
+              "source_refs": ["domain_spec:seo_contract.contact_email"]
             },
             {
               "fact_id": "fact-site-url",
@@ -301,26 +308,18 @@
               "section_id": "spec-component-1",
               "component_class": "hero",
               "objective": "hero",
-              "slots": [
-                "primary_offer",
-                "service_overview",
-                "differentiation",
-                "trust",
-                "project_proof",
-                "local_relevance",
-                "objection_handling",
-                "metadata"
-              ],
+              "slots": ["primary_offer"],
               "content_requirements": {
-                "requirement_ids": ["home-offer", "home-problem", "home-trust"],
+                "requirement_ids": ["home-offer"],
                 "topics": ["AI RevOps", "CRM Transformation"],
                 "entities": ["Quantum AI Partners"],
-                "questions": ["Why do CRM insights rarely turn into deals?"]
+                "questions": []
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -353,9 +352,9 @@
               "section_id": "spec-component-2",
               "component_class": "problem",
               "objective": "problem",
-              "slots": [],
+              "slots": ["differentiation"],
               "content_requirements": {
-                "requirement_ids": [],
+                "requirement_ids": ["home-trust"],
                 "topics": [],
                 "entities": [],
                 "questions": []
@@ -364,6 +363,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -396,17 +396,18 @@
               "section_id": "spec-component-3",
               "component_class": "crm_transformation",
               "objective": "crm_transformation",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
-                "requirement_ids": [],
+                "requirement_ids": ["home-problem"],
                 "topics": [],
                 "entities": [],
-                "questions": []
+                "questions": ["Why do CRM insights rarely turn into deals?"]
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -450,6 +451,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -482,7 +484,7 @@
               "section_id": "spec-component-5",
               "component_class": "revops_activation",
               "objective": "revops_activation",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -493,6 +495,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -525,7 +528,7 @@
               "section_id": "spec-component-6",
               "component_class": "close_deals",
               "objective": "close_deals",
-              "slots": [],
+              "slots": ["differentiation"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -536,6 +539,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -579,6 +583,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -622,6 +627,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -747,6 +753,13 @@
               "source_refs": ["domain_spec:geography.primary_state"]
             },
             {
+              "fact_id": "fact-contact-email",
+              "key": "REDACTED",
+              "value": "ib@quantumaipartners.com",
+              "verified": true,
+              "source_refs": ["domain_spec:seo_contract.contact_email"]
+            },
+            {
               "fact_id": "fact-site-url",
               "key": "site_url",
               "value": "https://www.quantumaipartners.com",
@@ -940,26 +953,18 @@
               "section_id": "spec-component-1",
               "component_class": "hero",
               "objective": "hero",
-              "slots": [
-                "primary_offer",
-                "service_overview",
-                "differentiation",
-                "trust",
-                "project_proof",
-                "local_relevance",
-                "objection_handling",
-                "metadata"
-              ],
+              "slots": ["primary_offer"],
               "content_requirements": {
-                "requirement_ids": ["crm-enrich", "crm-visual", "crm-why"],
-                "topics": ["conceptual illustration", "enrichment"],
+                "requirement_ids": ["crm-enrich"],
+                "topics": ["enrichment"],
                 "entities": ["CRM Transformation"],
-                "questions": ["Why do CRM rows hide business relationships?"]
+                "questions": []
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -992,17 +997,18 @@
               "section_id": "spec-component-2",
               "component_class": "data_to_graph",
               "objective": "data_to_graph",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
-                "requirement_ids": [],
-                "topics": [],
+                "requirement_ids": ["crm-visual", "crm-why"],
+                "topics": ["conceptual illustration"],
                 "entities": [],
-                "questions": []
+                "questions": ["Why do CRM rows hide business relationships?"]
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1035,7 +1041,7 @@
               "section_id": "spec-component-3",
               "component_class": "enrichment_and_evidence",
               "objective": "enrichment_and_evidence",
-              "slots": [],
+              "slots": ["service_overview", "trust"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -1046,6 +1052,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1078,7 +1085,7 @@
               "section_id": "spec-component-4",
               "component_class": "three_dimensional_experience",
               "objective": "three_dimensional_experience",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -1089,6 +1096,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1132,6 +1140,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1178,6 +1187,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1221,6 +1231,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1346,6 +1357,13 @@
               "source_refs": ["domain_spec:geography.primary_state"]
             },
             {
+              "fact_id": "fact-contact-email",
+              "key": "REDACTED",
+              "value": "ib@quantumaipartners.com",
+              "verified": true,
+              "source_refs": ["domain_spec:seo_contract.contact_email"]
+            },
+            {
               "fact_id": "fact-site-url",
               "key": "site_url",
               "value": "https://www.quantumaipartners.com",
@@ -1539,33 +1557,18 @@
               "section_id": "spec-component-1",
               "component_class": "hero",
               "objective": "hero",
-              "slots": [
-                "primary_offer",
-                "service_overview",
-                "differentiation",
-                "trust",
-                "process",
-                "project_proof",
-                "local_relevance",
-                "objection_handling",
-                "metadata"
-              ],
+              "slots": ["primary_offer"],
               "content_requirements": {
-                "requirement_ids": ["rev-actions", "rev-measure", "rev-offer", "rev-progress"],
-                "topics": [
-                  "AI RevOps",
-                  "evidence-based prioritization",
-                  "explainable next actions",
-                  "follow-through",
-                  "pipeline advancement"
-                ],
+                "requirement_ids": ["rev-offer"],
+                "topics": ["AI RevOps", "evidence-based prioritization"],
                 "entities": ["AI RevOps"],
-                "questions": ["Can AI RevOps guarantee more closed deals?"]
+                "questions": []
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1598,10 +1601,10 @@
               "section_id": "spec-component-2",
               "component_class": "opportunity_discovery",
               "objective": "opportunity_discovery",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
-                "requirement_ids": [],
-                "topics": [],
+                "requirement_ids": ["rev-progress"],
+                "topics": ["follow-through", "pipeline advancement"],
                 "entities": [],
                 "questions": []
               },
@@ -1609,6 +1612,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1641,7 +1645,7 @@
               "section_id": "spec-component-3",
               "component_class": "governed_actions",
               "objective": "governed_actions",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -1652,6 +1656,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1684,7 +1689,7 @@
               "section_id": "spec-component-4",
               "component_class": "deal_progression",
               "objective": "deal_progression",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -1695,6 +1700,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1727,10 +1733,10 @@
               "section_id": "spec-component-5",
               "component_class": "close_deals",
               "objective": "close_deals",
-              "slots": [],
+              "slots": ["differentiation"],
               "content_requirements": {
-                "requirement_ids": [],
-                "topics": [],
+                "requirement_ids": ["rev-actions"],
+                "topics": ["explainable next actions"],
                 "entities": [],
                 "questions": []
               },
@@ -1738,6 +1744,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1772,15 +1779,19 @@
               "objective": "faq",
               "slots": ["faq"],
               "content_requirements": {
-                "requirement_ids": ["rev-faq"],
+                "requirement_ids": ["rev-faq", "rev-measure"],
                 "topics": [],
                 "entities": [],
-                "questions": ["Who approves the next actions?"]
+                "questions": [
+                  "Can AI RevOps guarantee more closed deals?",
+                  "Who approves the next actions?"
+                ]
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1824,6 +1835,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -1944,6 +1956,13 @@
               "source_refs": ["domain_spec:geography.primary_state"]
             },
             {
+              "fact_id": "fact-contact-email",
+              "key": "REDACTED",
+              "value": "ib@quantumaipartners.com",
+              "verified": true,
+              "source_refs": ["domain_spec:seo_contract.contact_email"]
+            },
+            {
               "fact_id": "fact-site-url",
               "key": "site_url",
               "value": "https://www.quantumaipartners.com",
@@ -2137,26 +2156,18 @@
               "section_id": "spec-component-1",
               "component_class": "hero",
               "objective": "hero",
-              "slots": [
-                "primary_offer",
-                "service_overview",
-                "differentiation",
-                "trust",
-                "project_proof",
-                "local_relevance",
-                "objection_handling",
-                "metadata"
-              ],
+              "slots": ["primary_offer"],
               "content_requirements": {
-                "requirement_ids": ["how-example", "how-graph"],
-                "topics": ["knowledge graph", "relationship graph"],
+                "requirement_ids": [],
+                "topics": [],
                 "entities": [],
-                "questions": ["What is a CRM relationship graph?"]
+                "questions": []
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2200,6 +2211,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2232,17 +2244,18 @@
               "section_id": "spec-component-3",
               "component_class": "illustrative_relationship_graph",
               "objective": "illustrative_relationship_graph",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
-                "requirement_ids": [],
-                "topics": [],
+                "requirement_ids": ["how-example", "how-graph"],
+                "topics": ["knowledge graph", "relationship graph"],
                 "entities": [],
-                "questions": []
+                "questions": ["What is a CRM relationship graph?"]
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2275,7 +2288,7 @@
               "section_id": "spec-component-4",
               "component_class": "opportunity_to_action",
               "objective": "opportunity_to_action",
-              "slots": [],
+              "slots": ["service_overview"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -2286,6 +2299,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2318,7 +2332,7 @@
               "section_id": "spec-component-5",
               "component_class": "close_deals",
               "objective": "close_deals",
-              "slots": [],
+              "slots": ["differentiation"],
               "content_requirements": {
                 "requirement_ids": [],
                 "topics": [],
@@ -2329,6 +2343,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2372,6 +2387,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2415,6 +2431,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2486,10 +2503,10 @@
         {
           "route_id": "/contact",
           "path": "/contact",
-          "purpose": "Explain engagement options and genuine contact availability honestly. Until a verified HTTPS lead endpoint and matching contact_form route exist, do not render a live booking CTA, submission or invented email. Preview only.",
+          "purpose": "Explain how a first conversation with Quantum AI Partners works and invite the visitor to get in touch using the contact details on this page. Do not promise a booked call, a calendar slot or a reply time, and do not name any other way to reach the company.",
           "search_context": {
             "primary_intent": "Start a conversation about a CRM Transformation or AI RevOps engagement",
-            "secondary_intents": ["book a strategy call about CRM data"],
+            "secondary_intents": ["talk to someone about CRM data"],
             "primary_query": "contact Quantum AI Partners",
             "supporting_queries": ["talk about your CRM"],
             "topics": ["consultative pricing", "contact availability", "engagement options"],
@@ -2527,6 +2544,13 @@
               "value": "US",
               "verified": true,
               "source_refs": ["domain_spec:geography.primary_state"]
+            },
+            {
+              "fact_id": "fact-contact-email",
+              "key": "REDACTED",
+              "value": "ib@quantumaipartners.com",
+              "verified": true,
+              "source_refs": ["domain_spec:seo_contract.contact_email"]
             },
             {
               "fact_id": "fact-site-url",
@@ -2722,20 +2746,9 @@
               "section_id": "spec-component-1",
               "component_class": "hero",
               "objective": "hero",
-              "slots": [
-                "primary_offer",
-                "service_overview",
-                "differentiation",
-                "trust",
-                "process",
-                "project_proof",
-                "local_relevance",
-                "objection_handling",
-                "faq",
-                "metadata"
-              ],
+              "slots": ["primary_offer"],
               "content_requirements": {
-                "requirement_ids": ["contact-honesty"],
+                "requirement_ids": [],
                 "topics": [],
                 "entities": [],
                 "questions": []
@@ -2744,6 +2757,7 @@
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2776,17 +2790,18 @@
               "section_id": "spec-component-2",
               "component_class": "qualified_inquiry",
               "objective": "qualified_inquiry",
-              "slots": [],
+              "slots": ["conversion"],
               "content_requirements": {
-                "requirement_ids": [],
-                "topics": [],
-                "entities": [],
-                "questions": []
+                "requirement_ids": ["contact-honesty", "contact-options"],
+                "topics": ["engagement options", "strategy conversation"],
+                "entities": ["Quantum AI Partners"],
+                "questions": ["What happens in a first conversation?"]
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -2821,15 +2836,16 @@
               "objective": "contact_availability",
               "slots": ["conversion"],
               "content_requirements": {
-                "requirement_ids": ["contact-options"],
-                "topics": ["engagement options", "strategy conversation"],
-                "entities": ["Quantum AI Partners"],
-                "questions": ["What happens in a first conversation?"]
+                "requirement_ids": [],
+                "topics": [],
+                "entities": [],
+                "questions": []
               },
               "allowed_fact_ids": [
                 "fact-brand_positioning",
                 "fact-business-name",
                 "fact-competitive_angle",
+                "fact-contact-email",
                 "fact-core_offer",
                 "fact-decision_makers",
                 "fact-deliverables",
@@ -3566,7 +3582,7 @@
     },
     "integrity": {
       "algorithm": "sha256",
-      "payload_digest": "6bc9aed141f62acf243f127cdbb706ab07b21e9483af0f85e036e7bc40b6e88f"
+      "payload_digest": "fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837"
     }
   },
   "run_ref": "qap-replay"

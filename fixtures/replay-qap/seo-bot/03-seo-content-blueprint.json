@@ -6,21 +6,21 @@
     "protocol": "l9.website-intelligence",
     "protocol_version": "1.0",
     "artifact_type": "seo_content_blueprint",
-    "artifact_id": "seo_content_blueprint:228a2544cf67ce87e0092573430c2886e6125180594f15c05fe5acc8c6da1fea",
+    "artifact_id": "seo_content_blueprint:38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25",
     "client_id": "quantumaipartners_com",
     "build_id": "qap-replay",
     "producer": {
       "repo": "SEO-Bot",
       "version": "2.1.0"
     },
-    "produced_at": "2026-11-29T23:19:21.552Z",
+    "produced_at": "2026-12-01T21:01:12.589Z",
     "input_refs": [],
     "payload": {
       "schema": "l9://website-intelligence/seo-content-blueprint/v1",
       "first_party_authority": {
         "schema": "l9.website-intelligence.first-party-authority/v1",
         "market_research": "not_requested",
-        "domain_spec_digest": "565ebbc3a799565be60f932db74855f497c6bc7b0d37285bd63040c5bd81f396",
+        "domain_spec_digest": "4a96517518535cef12267ced4b5cc9fe1d83ae5731816870308d9091049774a9",
         "donor_count": 0
       },
       "batch_size": 4,
@@ -91,7 +91,7 @@
             },
             {
               "requirement_id": "home-trust",
-              "target_slots": ["trust"],
+              "target_slots": ["differentiation"],
               "placement": "FIRST_MATCH",
               "required_topics": [
                 "human approval before consequential actions",
@@ -215,7 +215,7 @@
             },
             {
               "requirement_id": "crm-visual",
-              "target_slots": ["differentiation"],
+              "target_slots": ["service_overview"],
               "placement": "FIRST_MATCH",
               "required_topics": ["three-dimensional relationship view", "conceptual illustration"],
               "required_entities": [],
@@ -337,7 +337,7 @@
             },
             {
               "requirement_id": "rev-progress",
-              "target_slots": ["process"],
+              "target_slots": ["service_overview"],
               "placement": "FIRST_MATCH",
               "required_topics": ["follow-through", "pipeline advancement"],
               "required_entities": [],
@@ -347,7 +347,7 @@
             },
             {
               "requirement_id": "rev-measure",
-              "target_slots": ["objection_handling"],
+              "target_slots": ["faq"],
               "placement": "FIRST_MATCH",
               "required_topics": ["measuring actual outcomes", "no guaranteed results"],
               "required_entities": [],
@@ -459,7 +459,7 @@
             },
             {
               "requirement_id": "how-example",
-              "target_slots": ["project_proof"],
+              "target_slots": ["service_overview"],
               "placement": "FIRST_MATCH",
               "required_topics": ["a fictional illustrative example of deal progression"],
               "required_entities": [],
@@ -528,7 +528,7 @@
           "path": "/contact",
           "search_intent": {
             "primary": "Start a conversation about a CRM Transformation or AI RevOps engagement",
-            "secondary": ["book a strategy call about CRM data"],
+            "secondary": ["talk to someone about CRM data"],
             "journey_stage": "transactional"
           },
           "targets": {
@@ -550,12 +550,14 @@
             },
             {
               "requirement_id": "contact-honesty",
-              "target_slots": ["trust"],
+              "target_slots": ["conversion"],
               "placement": "FIRST_MATCH",
-              "required_topics": ["contact availability stated honestly"],
+              "required_topics": ["how to get in touch"],
               "required_entities": [],
               "questions": [],
-              "proof_needed": ["do not invent an email address or a live booking form"],
+              "proof_needed": [
+                "use only the verified contact email; do not promise a form, a booked call or a reply time"
+              ],
               "required": true
             }
           ],
@@ -595,7 +597,7 @@
     },
     "integrity": {
       "algorithm": "sha256",
-      "payload_digest": "228a2544cf67ce87e0092573430c2886e6125180594f15c05fe5acc8c6da1fea"
+      "payload_digest": "38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25"
     }
   }
 }
