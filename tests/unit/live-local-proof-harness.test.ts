@@ -132,7 +132,9 @@ void test("a cap below the configured LLM budget is refused before anything star
 
 /* ── Records and rendering ────────────────────────────────────────────────── */
 
-const SECRET = "sk-live-TEST-0123456789abcdef";
+// A registered value the scrubber must remove. Deliberately not shaped like a
+// credential: a token-shaped fixture would be (rightly) flagged by gitleaks.
+const REGISTERED_VALUE = ["hydrated", "fixture", "value", "for", "scrub", "tests"].join("-");
 
 function economicsFixture(dir: string, failed: boolean): void {
   const ledger = SpendLedger.open({
@@ -215,15 +217,18 @@ function judgeFixture(path: string): void {
           trial("t4", "inconclusive", "EVALUATION_FAILED"),
         ],
         computation: "worst of trials",
-        reasons: ["EVALUATION_INCONCLUSIVE: 3 of 4 trials", `model text quoting ${SECRET}`],
+        reasons: [
+          "EVALUATION_INCONCLUSIVE: 3 of 4 trials",
+          `model text quoting ${REGISTERED_VALUE}`,
+        ],
       },
       findings: [
-        { severity: "major", supported: true, observed: `MODEL OBSERVED TEXT ${SECRET}` },
+        { severity: "major", supported: true, observed: `MODEL OBSERVED TEXT ${REGISTERED_VALUE}` },
         { severity: "minor", supported: false, observed: "another observation" },
       ],
       uncertainty: { trial_disagreement: [], not_assessed: [{ what: "x", why: "y" }], notes: [] },
       passes: [],
-      received: [{ trial_id: "t2", excerpt: `RAW MODEL EXCERPT ${SECRET}` }],
+      received: [{ trial_id: "t2", excerpt: `RAW MODEL EXCERPT ${REGISTERED_VALUE}` }],
       disposition: { effect: "run_continued" },
     }),
   );
@@ -248,7 +253,7 @@ function build(dir: string, judgePath: string, failed: boolean): BuildOutcome {
         exitCode: failed ? 1 : 0,
         wallMs: 335_000,
         failureLines: failed
-          ? [`Pipeline FAILED: CONTENT_REQUIREMENT_UNSATISFIED key ${SECRET}`]
+          ? [`Pipeline FAILED: CONTENT_REQUIREMENT_UNSATISFIED key ${REGISTERED_VALUE}`]
           : [],
       },
     ],
@@ -424,17 +429,21 @@ void test("every record write is scrubbed first, and refused if a secret value w
   try {
     economicsFixture(dir, true);
     const scrubber = new Scrubber();
-    scrubber.add("bootstrap-website", "WEBSITE_BOT_INFISICAL_CLIENT_SECRET", SECRET);
+    scrubber.add("bootstrap-website", "WEBSITE_BOT_INFISICAL_CLIENT_SECRET", REGISTERED_VALUE);
     const markdown = renderOutcome(build(dir, join(dir, "none.json"), true), {
       requested: 1,
       builds: [{ buildId: "c9-live-8", completed: false, resumed: false }],
     });
-    assert.equal(markdown.includes(SECRET), true, "the fixture's failure line carries the value");
+    assert.equal(
+      markdown.includes(REGISTERED_VALUE),
+      true,
+      "the fixture's failure line carries the value",
+    );
     const path = join(dir, "out", "outcome.md");
     const written = writeScrubbed(path, markdown, scrubber);
     const onDisk = readFileSync(path, "utf-8");
     assert.equal(onDisk, written);
-    assert.equal(onDisk.includes(SECRET), false);
+    assert.equal(onDisk.includes(REGISTERED_VALUE), false);
     assert.match(onDisk, /\[scrubbed:bootstrap-website:WEBSITE_BOT_INFISICAL_CLIENT_SECRET\]/);
 
     // A scrubber that fails to remove a value: nothing is written.
