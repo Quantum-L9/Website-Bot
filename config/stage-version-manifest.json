@@ -630,6 +630,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:3fdd97ba82cab196df65c6fc2d79af921d6e1dfc3992c389051b93f217495be2",
           "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:490e60e586eefdffbfbf8161ce0b7d687f6c5ccd1276f553d3857ff274d7d00c",
+          "output_unchanged": "template CSS change only; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -740,6 +745,10 @@
         {
           "version": "3.13.0",
           "fingerprint": "sha256:2ac73f72cce83925e81c6c2eea842e779bb40bc38bf9e85a24111bf2c5913fad"
+        },
+        {
+          "version": "3.13.1",
+          "fingerprint": "sha256:e34e5500155f6183abf88753c2979e2e5823dac87e248109041d227af6606666"
         }
       ]
     },
