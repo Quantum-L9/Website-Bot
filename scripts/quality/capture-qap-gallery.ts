@@ -419,7 +419,7 @@ async function main(): Promise<number> {
     try {
       const env: NodeJS.ProcessEnv = {};
       for (const name of PASSTHROUGH) if (process.env[name]) env[name] = process.env[name];
-      Object.assign(env, {
+      const replayEnv: Readonly<Record<string, string>> = {
         REPLAY_FIXTURES_DIR: FIXTURES,
         REPLAY_LOG: log,
         SEO_BOT_URL: seoBot.url,
@@ -431,7 +431,8 @@ async function main(): Promise<number> {
         INFISICAL_CLIENT_SECRET: "",
         INFISICAL_PROJECT_ID: "",
         NODE_ENV: "test",
-      });
+      };
+      for (const [name, value] of Object.entries(replayEnv)) env[name] = value;
       const run = await runPipeline(env, [
         "--mode=local-proof",
         "--redesign",
@@ -510,6 +511,15 @@ async function main(): Promise<number> {
       2,
     )}\n`,
     "utf-8",
+  );
+  // The repository's formatter owns JSON layout; the record must pass it as written.
+  spawnSync(
+    join(REPO, "node_modules", ".bin", "biome"),
+    ["format", "--write", join(out, "gallery.json")],
+    {
+      cwd: REPO,
+      stdio: "ignore",
+    },
   );
   if (shots.length > 0)
     writeFileSync(

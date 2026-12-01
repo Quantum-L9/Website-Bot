@@ -8,20 +8,8 @@
   "pipeline_exit_code": 0,
   "replayed_requests": 25,
   "refused_requests": [],
-  "planned_routes": [
-    "/",
-    "/crm-transformation",
-    "/revops",
-    "/how-it-works",
-    "/contact"
-  ],
-  "built_routes": [
-    "/",
-    "/contact",
-    "/crm-transformation",
-    "/how-it-works",
-    "/revops"
-  ],
+  "planned_routes": ["/", "/crm-transformation", "/revops", "/how-it-works", "/contact"],
+  "built_routes": ["/", "/contact", "/crm-transformation", "/how-it-works", "/revops"],
   "viewports": [
     {
       "name": "desktop",

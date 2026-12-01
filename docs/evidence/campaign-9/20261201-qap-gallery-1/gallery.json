@@ -8,13 +8,7 @@
   "pipeline_exit_code": 1,
   "replayed_requests": 0,
   "refused_requests": [],
-  "planned_routes": [
-    "/",
-    "/crm-transformation",
-    "/revops",
-    "/how-it-works",
-    "/contact"
-  ],
+  "planned_routes": ["/", "/crm-transformation", "/revops", "/how-it-works", "/contact"],
   "built_routes": [],
   "viewports": [
     {
