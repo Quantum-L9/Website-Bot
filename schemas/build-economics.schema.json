@@ -265,6 +265,11 @@
               "pricing_basis": {
                 "type": "string",
                 "minLength": 1
+              },
+              "purpose": {
+                "description": "SEO-Bot's purpose for the call; a route's draft and its content repair share it.",
+                "type": "string",
+                "minLength": 1
               }
             }
           }
@@ -446,7 +451,9 @@
             "attempts",
             "unpriced_attempts",
             "by_provider",
-            "by_operation"
+            "by_operation",
+            "schema_repairs",
+            "content_regenerations"
           ],
           "properties": {
             "measured_usd": {
@@ -458,6 +465,7 @@
               "minimum": 0
             },
             "repairs": {
+              "description": "schema_repairs + content_regenerations.",
               "type": "integer",
               "minimum": 0
             },
@@ -480,6 +488,16 @@
               "additionalProperties": {
                 "$ref": "#/$defs/seo_bot_breakdown"
               }
+            },
+            "schema_repairs": {
+              "description": "Attempts SEO-Bot labelled repair (its bounded schema repair).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "content_regenerations": {
+              "description": "Second and later structured-content generations of the same route in the run, transport retries excluded (SEO-Bot's content repair is labelled initial).",
+              "type": "integer",
+              "minimum": 0
             }
           }
         },

@@ -96,6 +96,8 @@ interface ReportCapture {
   http_status?: unknown;
   status?: unknown;
   screenshot?: { path?: unknown; sha256?: unknown } | null;
+  /** Why the capture failed, when it did (scripts/verify-visual-qa.mjs captureOne). */
+  error?: unknown;
 }
 
 interface ReportEvaluation {
@@ -106,6 +108,23 @@ interface ReportEvaluation {
   error?: unknown;
   /** Why the evaluation is not "ok": scripts/verify-visual-qa.mjs assessReply / evaluatorFailure. */
   reason?: unknown;
+}
+
+/**
+ * The criterion a judge named, or "unspecified". The shared judge report
+ * requires a non-empty string, and a reply's own fields must never make the
+ * critique invalid (an empty or non-string criterion once failed the write,
+ * and with it a mandatory stage under advisory enforcement).
+ */
+function criterionOf(value: unknown): string {
+  return typeof value === "string" && value.trim() ? value.trim() : "unspecified";
+}
+
+/** Why a screenshot was not judged: its capture status, HTTP status, landing URL and error. */
+function captureCause(capture: ReportCapture): string {
+  const landed = capture.final_url ? `, landed on ${String(capture.final_url)}` : "";
+  const error = typeof capture.error === "string" && capture.error ? `: ${capture.error}` : "";
+  return `capture ${String(capture.status)} (HTTP ${String(capture.http_status)}${landed})${error}`;
 }
 
 /** "CODE: detail" for an evaluation's recorded reason, or undefined. */
@@ -355,9 +374,7 @@ export function visualQaCritique(
         (candidate) => candidate.page === page && candidate.viewport === viewport,
       );
       if (!evaluation) {
-        const why = capture
-          ? `capture ${String(capture.status)} (HTTP ${String(capture.http_status)}${capture.final_url ? `, landed on ${String(capture.final_url)}` : ""})`
-          : "no capture was attempted";
+        const why = capture ? captureCause(capture) : "no capture was attempted";
         perTrial.push({
           trial_id: trialId,
           route: page,
@@ -402,7 +419,7 @@ export function visualQaCritique(
         findings.push(
           toFinding(
             {
-              criterion: typeof record.criterion === "string" ? record.criterion : "unspecified",
+              criterion: criterionOf(record.criterion),
               route: page,
               viewport,
               trial_id: trialId,
@@ -429,7 +446,7 @@ export function visualQaCritique(
         const record = (pass && typeof pass === "object" ? pass : {}) as Record<string, unknown>;
         if (typeof record.observed !== "string" || !record.observed.trim()) continue;
         passes.push({
-          criterion: typeof record.criterion === "string" ? record.criterion : "unspecified",
+          criterion: criterionOf(record.criterion),
           route: page,
           viewport,
           observed: record.observed,
@@ -572,6 +589,7 @@ export function settle(
   assessed: Assessed,
   enforcement: JudgeEnforcement,
   target: { label: string; digest?: string | null },
+  options: { runStopping?: boolean } = {},
 ): void {
   const { report, run, problems, critical, major } = assessed;
   const passed = problems.length === 0 && !critical && !major;
@@ -582,7 +600,12 @@ export function settle(
       clientId: ctx.clientId,
       writtenTo: critiqueFile,
       enforcement,
-      effect: passed || enforcement.mode === "advisory" ? "run_continued" : "run_stopped",
+      // runStopping: the run stops for another cause (the build's budget), so
+      // the critique must not claim it continued.
+      effect:
+        !options.runStopping && (passed || enforcement.mode === "advisory")
+          ? "run_continued"
+          : "run_stopped",
       target: target.label,
       targetDigest: target.digest ?? null,
     }),
@@ -726,7 +749,7 @@ export async function probeDeployment(
 
 export class VisualQAStage implements Stage {
   name = "visual-qa";
-  version = "5.1.0";
+  version = "5.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["deployment" as const],
     outputs: (_ctx: BuildContext) => [],

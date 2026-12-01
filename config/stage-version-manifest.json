@@ -96,6 +96,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:2eb6a7f4c3d7b71fb1e6efccbc85446f985a8a4d3ceb32594453c57b87405606",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:5ebb27989457089260544161057fd6cf8b2e95bec025e12226adcdab71984b63",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -403,6 +408,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:dd8b95177036e2f078f89a49824d86debdf6efb6dc58cad8fd7ef495cacfee7e"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:dc579718d0b1fe16346d2239c8822f0e3aabc5d0ede6071d730cff0801b777a1"
         }
       ]
     },
@@ -452,6 +461,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:47064e978b5c478401940e2877632a13ec379d321e8dffa5cac824ad24afb199",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:2e0125a4d6d16f1aa30c554471d34738c6b51ce590fc2d00c462ecb59f765eb9",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -518,6 +532,11 @@
           "version": "1.4.0",
           "fingerprint": "sha256:e63be333e886eb8c014b52f762991ca014c857bca62fd2bf3c6f2e675ab7db10",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:9f9d4deaa41d825292b736efca6c2b2a650e1c7a4d22b566736393fccc004263",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -718,6 +737,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:d379bb976be30e808ee9b673cef6a7596fbe9089851976aa2a17a3f3bdbc3d54",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:4d513de7176e33143dd1933a3a6ef4eb1d51ccda474adf9160d58bbb5eca0049",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -938,6 +962,10 @@
         {
           "version": "5.1.0",
           "fingerprint": "sha256:a3d773cfc9d851a6acbc996393b744d423c4b2e825886353be16f5abb609601f"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:d52048a6900019ada9bf4cacd356b9335f650de3292d16a6691dc94a01b47bdb"
         }
       ]
     }
