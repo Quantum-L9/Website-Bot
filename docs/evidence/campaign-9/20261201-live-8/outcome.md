@@ -26,3 +26,7 @@ This is a template defect, not a content defect. The fix is assigned to lane DES
 ## Not resumed
 
 The run was not resumed: a resume reuses the accepted content, so the same template defect would recur.
+
+### Correction (issue #387, AUD2-F12(c))
+
+The reason given above is wrong. A resume does not reuse the old template output: in REDESIGN mode site-assembler always reassembles, and a stage-version bump re-runs the stages after it, so a resume would have picked up the fixed templates. The actual reason this run cannot be resumed is that PR #378 amended the QAP spec (operator decision D15). A resume checks the spec digest, and `SpendLedger.open` (`src/pipeline/SpendLedger.ts`, spec-digest check) refuses with `RESUME_INPUT_CHANGED` when it has changed. The next run must be a fresh build. A fresh build also avoids AUD2-F7, the reuse of a blueprint that predates the SEO-Bot fixes. The outcome recorded above is unchanged.

@@ -407,6 +407,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:342678e401fa8a089a1b2f9422c939aa7ae51b2359dc51bb43e3cc57b37458b8",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:cdd7eab7123aaa9f86b81058660b793c7fac15672e748490620cf3cdf4ba0d21",
+          "output_unchanged": "AUD2-F12(b) fixes whitespace collapsing in rendered-site visual evidence labels; this stage only imports the static dist server, so its output is unchanged"
         }
       ]
     },
@@ -425,6 +430,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:dd8b95177036e2f078f89a49824d86debdf6efb6dc58cad8fd7ef495cacfee7e"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:bd9f7940f8b35ee0c62bba05fbb056ec3d536abb7eb16e8a38b32a36c774b8b6",
+          "output_unchanged": "AUD2-F12(b) fixes whitespace collapsing in rendered-site visual evidence labels; this stage only imports the static dist server, so its output is unchanged"
         }
       ]
     },
@@ -712,6 +722,10 @@
           "version": "1.2.0",
           "fingerprint": "sha256:2cdf8506adb083c20f4d62df7ce733cddaba1eba43f311c1fa04ebb38ce9008f",
           "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.2.1",
+          "fingerprint": "sha256:399cd654a4368b97eaa1f72bd9895756f70bbb782be8c50ed2dabec8e5c77787"
         }
       ]
     },
