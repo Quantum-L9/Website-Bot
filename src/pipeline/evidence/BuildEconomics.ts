@@ -91,6 +91,9 @@ export interface BudgetFailure {
 
 /* ── SEO-Bot provider spend (source "seo_bot") ─────────────────────────────── */
 
+/** SEO-Bot's structured-content generation operation (draft and content repair). */
+const CONTENT_GENERATION_OPERATION = "STRUCTURED_CONTENT_GENERATION";
+
 export const SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA = "l9.seo-bot-provider-attempts/v1" as const;
 export const SEO_BOT_LEGS = [
   "competitive_landscape",
@@ -108,6 +111,11 @@ export interface SeoBotAttempt {
   /** The SEO-Bot leg after which it was first read. */
   observed_after: SeoBotLeg;
   operation: string;
+  /**
+   * SEO-Bot's purpose for the call, e.g. "[build-intelligence] structured-content:/revops".
+   * A route's draft and its content repair share it. Absent on older records.
+   */
+  purpose?: string;
   provider: string;
   model: string;
   attempt: "initial" | "repair";
@@ -152,6 +160,14 @@ export interface SeoBotEvidenceRead {
    * and any earlier unresolved read of this run is covered by it.
    */
   covers_prior?: boolean;
+  /**
+   * An unresolved "before" read that SEO-Bot answered 404 while nothing sent
+   * to it was left unread: every earlier pass measured and no leg pending
+   * (AUD2-D4). SEO-Bot no longer holds the run (a restart or an eviction), and
+   * no spend can be missing from the record, so this read does not make its
+   * pass unknown. It stays in the record, with its reason.
+   */
+  evicted?: boolean;
 }
 
 /**
@@ -182,6 +198,14 @@ export interface SeoBotSpendRecord {
   reads: SeoBotEvidenceRead[];
   /** Legs admitted while SEO-Bot spend was unknown; absent on older records. */
   admission_warnings?: SeoBotAdmissionWarning[];
+  /**
+   * The leg admitted and not yet read after it (AUD2-D4): set before the
+   * request is sent, null once its after-read is recorded, whatever that
+   * read's outcome. A leg left here was cut off before it could be read, so
+   * its spend may be missing. Absent on records written before it existed,
+   * which are never treated as fully read.
+   */
+  pending_leg?: { pass: number; leg: SeoBotLeg; at: string } | null;
 }
 
 export interface SeoBotBreakdown {
@@ -226,8 +250,17 @@ export interface CombinedEconomics {
     measured_usd: number;
     /** Dispatched provider calls. */
     calls: number;
-    /** Attempts that were schema repairs. */
+    /** schema_repairs + content_regenerations. */
     repairs: number;
+    /** Attempts SEO-Bot labelled "repair": its one bounded schema repair per call. */
+    schema_repairs: number;
+    /**
+     * Second and later structured-content generations of the same route in the
+     * run (transport retries excluded). SEO-Bot labels its bounded content
+     * repair "initial" with the draft's purpose, so this is how it is counted.
+     * A route generated again on a resume counts here too.
+     */
+    content_regenerations: number;
     attempts: number;
     unpriced_attempts: number;
     by_provider: Record<string, SeoBotBreakdown>;
@@ -374,7 +407,8 @@ function passSeoBotStatus(
     };
   let index = -1;
   seo.reads.forEach((read, position) => {
-    if (read.pass === pass) index = position;
+    // An evicted read (AUD2-D4) hides no spend, so it never decides the pass.
+    if (read.pass === pass && read.evicted !== true) index = position;
   });
   const last = seo.reads[index];
   if (!last) return { status: "not_called" };
@@ -413,17 +447,30 @@ export function deriveCombinedEconomics(
   const byOperation: Record<string, SeoBotBreakdown> = {};
   let seoUsd = 0;
   let calls = 0;
-  let repairs = 0;
+  let schemaRepairs = 0;
   let unpriced = 0;
+  const generationsByRoute = new Map<string, number>();
   for (const attempt of attempts) {
     addBreakdown(byProvider, attempt.provider, attempt);
     addBreakdown(byOperation, attempt.operation, attempt);
     if (attempt.dispatched) calls += 1;
-    if (attempt.attempt === "repair") repairs += 1;
+    if (attempt.attempt === "repair") schemaRepairs += 1;
+    if (
+      attempt.operation === CONTENT_GENERATION_OPERATION &&
+      attempt.attempt === "initial" &&
+      attempt.transport_retry === 0 &&
+      attempt.dispatched &&
+      attempt.purpose
+    ) {
+      const key = `${attempt.seo_run_id}\u0000${attempt.purpose}`;
+      generationsByRoute.set(key, (generationsByRoute.get(key) ?? 0) + 1);
+    }
     if (attempt.cost_usd === null) unpriced += 1;
     else seoUsd += attempt.cost_usd;
   }
   seoUsd = round6(seoUsd);
+  let contentRegenerations = 0;
+  for (const count of generationsByRoute.values()) contentRegenerations += count - 1;
 
   const unresolved: string[] = [];
   const passes: CombinedPass[] = record.runs.map((run) => {
@@ -462,7 +509,9 @@ export function deriveCombinedEconomics(
     seo_bot: {
       measured_usd: seoUsd,
       calls,
-      repairs,
+      repairs: schemaRepairs + contentRegenerations,
+      schema_repairs: schemaRepairs,
+      content_regenerations: contentRegenerations,
       attempts: attempts.length,
       unpriced_attempts: unpriced,
       by_provider: byProvider,
@@ -558,7 +607,7 @@ export function formatEconomicsReport(record: BuildEconomics): string {
   lines.push(
     `SEO-Bot (${record.seo_bot?.seo_run_id ?? "run id not read"}; source ${SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA}):`,
     seo.attempts > 0
-      ? `  measured ${usd(seo.measured_usd)} over ${seo.attempts} attempt(s): ${seo.calls} dispatched call(s), ${seo.repairs} repair(s), ${seo.unpriced_attempts} unpriced`
+      ? `  measured ${usd(seo.measured_usd)} over ${seo.attempts} attempt(s): ${seo.calls} dispatched call(s), ${seo.repairs} repair(s) (${seo.schema_repairs} schema, ${seo.content_regenerations} content regeneration), ${seo.unpriced_attempts} unpriced`
       : "  no SEO-Bot provider attempt has been read (see Passes for whether that is measured or unresolved)",
   );
   lines.push(
@@ -655,6 +704,13 @@ function validateSeoBot(seo: unknown): void {
     if (!Array.isArray(warning.unresolved_passes))
       throw new Error(`${path}.unresolved_passes is invalid`);
   }
+  const pending = record.pending_leg;
+  if (
+    pending !== undefined &&
+    pending !== null &&
+    (!LEGS.has(pending.leg) || !Number.isInteger(pending.pass) || typeof pending.at !== "string")
+  )
+    throw new Error("seo_bot.pending_leg is invalid");
 }
 
 function validateSeoBotAttempt(attempt: SeoBotAttempt, path: string): void {
@@ -680,6 +736,11 @@ function validateSeoBotRead(read: SeoBotEvidenceRead, path: string): void {
     throw new Error(`${path} is unresolved without a reason`);
   if (read.covers_prior !== undefined && typeof read.covers_prior !== "boolean")
     throw new Error(`${path}.covers_prior is invalid`);
+  if (read.evicted !== undefined) {
+    if (read.evicted !== true) throw new Error(`${path}.evicted is invalid`);
+    if (read.status !== "unresolved" || read.phase !== "before" || read.http_status !== 404)
+      throw new Error(`${path}.evicted applies only to an unresolved before-read answered 404`);
+  }
 }
 
 /** Validate the optional SEO-Bot source and require `combined` to equal its derivation. */

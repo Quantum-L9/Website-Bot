@@ -125,6 +125,41 @@ export interface SeoBotFailureDetails {
   };
   detail?: unknown;
   retryable: boolean;
+  /** Requests sent for this call, when the client retried it (AUD2-F9): 2. */
+  transport_attempts?: number;
+  /** SEO-Bot's Retry-After, in milliseconds, when it sent one with a 429 or 503. */
+  retry_after_ms?: number;
+}
+
+/** Pause before the one retry of a transient SEO-Bot failure (AUD2-F9). */
+export const SEO_BOT_RETRY_BACKOFF_MS = 2_000;
+/** Longest Retry-After the client honours; a longer one is waited for this long only. */
+export const SEO_BOT_RETRY_AFTER_CAP_MS = 30_000;
+
+/** Retry-After as milliseconds (delta-seconds or an HTTP date), or undefined. */
+function retryAfterMs(header: string | null | undefined, now = Date.now()): number | undefined {
+  if (!header) return undefined;
+  const trimmed = header.trim();
+  if (/^\d+$/.test(trimmed)) return Number(trimmed) * 1_000;
+  const at = Date.parse(trimmed);
+  return Number.isNaN(at) ? undefined : Math.max(0, at - now);
+}
+
+/**
+ * The wait before retrying `error` once, or undefined when it is not retried.
+ * Retried: SEO-Bot or its provider answered 429, 502, 503 or 504
+ * (SEO_BOT_PROVIDER_FAILED), or the request timed out (SEO_BOT_TIMEOUT).
+ * Never retried: content, budget, auth and other refusals, an unreachable
+ * host, a parse failure, or the build's own budget refusal.
+ */
+export function seoBotRetryDelayMs(error: unknown): number | undefined {
+  if (!(error instanceof SeoBotIntelligenceError)) return undefined;
+  if (error.code !== "SEO_BOT_PROVIDER_FAILED" && error.code !== "SEO_BOT_TIMEOUT")
+    return undefined;
+  const asked = error.details.retry_after_ms;
+  return asked === undefined
+    ? SEO_BOT_RETRY_BACKOFF_MS
+    : Math.min(Math.max(asked, SEO_BOT_RETRY_BACKOFF_MS), SEO_BOT_RETRY_AFTER_CAP_MS);
 }
 
 /** Longest SEO-Bot message kept in the error message; the typed fields carry the rest. */
@@ -188,6 +223,7 @@ export class SeoBotIntelligenceError extends BuildError {
     raw: string,
     runRef?: string,
     runIdHeader?: string | null,
+    retryAfterHeader?: string | null,
   ): SeoBotIntelligenceError {
     let parsed: unknown;
     try {
@@ -235,6 +271,8 @@ export class SeoBotIntelligenceError extends BuildError {
       ...(body.detail !== undefined ? { detail: body.detail } : {}),
       retryable,
     };
+    const retryAfter = retryable ? retryAfterMs(retryAfterHeader) : undefined;
+    if (retryAfter !== undefined) details.retry_after_ms = retryAfter;
     const where = [details.operation, details.batch, details.attempt]
       .filter((part) => part !== undefined && part !== null && part !== "")
       .join("/");
@@ -399,6 +437,9 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       input: string | Request | URL,
       init?: RequestInit,
     ) => Promise<Response> = undiciFetch as typeof fetch,
+    // The pause before a retry; injectable so tests do not wait.
+    private readonly sleep: (ms: number) => Promise<void> = (ms) =>
+      new Promise((done) => setTimeout(done, ms)),
   ) {
     if (!this.baseUrl.trim()) {
       throw new Error("SEO_BOT_URL is required for the SEO-Bot intelligence seam (fail-closed)");
@@ -418,6 +459,32 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
    * answers, success or failure. Without an open ledger this is the plain call.
    */
   private async post<T>(
+    path: string,
+    body: { run_ref?: string; client_id?: unknown; build_id?: unknown } & Record<string, unknown>,
+  ): Promise<T> {
+    try {
+      return await this.postOnce<T>(path, body);
+    } catch (error) {
+      // AUD2-F9: one transient failure (429, 502, 503, 504, timeout) no longer
+      // ends the run. The call is sent once more after a bounded backoff,
+      // through the spend ledger again, so the cap still admits it and its
+      // spend is read; a second failure is final and says it was retried.
+      const delay = seoBotRetryDelayMs(error);
+      if (delay === undefined) throw error;
+      await this.sleep(delay);
+      try {
+        return await this.postOnce<T>(path, body);
+      } catch (second) {
+        if (second instanceof SeoBotIntelligenceError) {
+          second.details.transport_attempts = 2;
+          second.message = `${second.message} [after one retry: ${(error as Error).message.slice(0, 300)}]`;
+        }
+        throw second;
+      }
+    }
+  }
+
+  private async postOnce<T>(
     path: string,
     body: { run_ref?: string; client_id?: unknown; build_id?: unknown } & Record<string, unknown>,
   ): Promise<T> {
@@ -552,6 +619,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
         raw,
         body.run_ref,
         response.headers.get(SEO_BOT_RUN_ID_HEADER),
+        response.headers.get("retry-after"),
       );
     }
     try {

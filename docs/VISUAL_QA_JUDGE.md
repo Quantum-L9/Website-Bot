@@ -31,7 +31,7 @@ the reason in each trial's `detail` and in `received[].error`; the shared judge 
 | Code | Verdict | When |
 | --- | --- | --- |
 | `TRUNCATED` | inconclusive | the provider cut the reply off at the output cap (`finish_reason=length`); detail names the output tokens used and the cap |
-| `EMPTY_REPLY` | inconclusive | no text |
+| `EMPTY_REPLY` | inconclusive | no text (also when the adapter rejects an empty answer) |
 | `NOT_JSON` | inconclusive | the reply does not parse (detail: length and parser error) |
 | `DUPLICATE_KEYS` | inconclusive | an object repeats a key |
 | `NOT_OBJECT` | inconclusive | the reply is not a JSON object |
@@ -42,14 +42,43 @@ the reason in each trial's `detail` and in `received[].error`; the shared judge 
 | `BLOCKED` | inconclusive | the evaluator answered `blocked` |
 | `CONTRADICTORY_VERDICT` | inconclusive | a `pass` naming a critical defect, or a `fail` naming no critical or major one |
 | `PROVIDER_REJECTED` | error | another non-`stop` finish reason (e.g. `content_filter`) |
-| `EVALUATOR_ERROR` | error | the call failed (transport, budget, configuration) |
+| `PROVIDER_TIMEOUT` | error | the call timed out (`LLM_PROVIDER_TIMEOUT_MS`, default 60 s) |
+| `PROVIDER_UNREACHABLE` | error | the request failed before an answer (network) |
+| `PROVIDER_HTTP` | error | the provider answered 4xx/5xx/429 (detail: status and its message; an oversized screenshot surfaces here) |
+| `PROVIDER_BAD_RESPONSE` | error | the provider's answer was not JSON or carried no usage |
+| `BUDGET_REFUSED` | error | the build's cap refused the call before dispatch (see below) |
+| `EVALUATOR_ERROR` | error | any other failure of the call |
 
 Severity is never guessed: an unstated or unrecognised severity is recorded as given.
 In the shared judge report a finding with no usable severity is still recorded as
 `info` with the stand-in named ("the judge stated no severity").
 
 Aggregate reasons: `EVALUATION_INCONCLUSIVE` for any inconclusive evaluation
-(truncation included), `EVALUATION_FAILED` only for an evaluation error.
+(truncation and empty replies included), `EVALUATION_FAILED` only for an
+evaluation error.
+
+A screenshot that was never judged (capture failed, an empty or missing file, an
+HTTP error, a redirect or an authentication wall) is a `not_run` trial whose
+reason names the capture status and its error.
+
+## What can and cannot stop the run (Campaign 9 VQA-2)
+
+- **A verdict never stops an advisory run.** Every outcome above is recorded and
+  the run continues; the release receipt and terminal convergence do not
+  depend on the verdict (the integrity receipt records it under advisory).
+- **A reply's own fields cannot break the critique.** An empty or non-string
+  `criterion` is recorded as `unspecified` (it once made the shared report
+  invalid, failing the mandatory stage under advisory enforcement).
+- **The build's budget cap stops the run.** When the cap refuses a vision call
+  mid-stage, the evaluations already made are written to the critique first
+  (`run_stopped`), then the typed `BUDGET_EXCEEDED` failure is raised.
+- **Configuration and code faults fail loudly**: the verifier cannot load, the
+  local build cannot be served, an invalid profile.
+- **Resume**: the stage is not checkpointed; a resumed build judges the
+  candidate again and replaces the critique.
+- **Known gap**: the release receipt records an advisory judge that reached no
+  verdict as `qa.visual_qa: "failed"`; its enum has no `inconclusive`. The
+  critique holds the exact outcome.
 
 ## Reply bound, output cap and temperature
 

@@ -265,6 +265,11 @@
               "pricing_basis": {
                 "type": "string",
                 "minLength": 1
+              },
+              "purpose": {
+                "description": "SEO-Bot's purpose for the call; a route's draft and its content repair share it.",
+                "type": "string",
+                "minLength": 1
               }
             }
           }
@@ -343,6 +348,10 @@
               "covers_prior": {
                 "description": "Measured reads only: the document still held every attempt recorded before it (SEO-Bot's run ledger was not reset).",
                 "type": "boolean"
+              },
+              "evicted": {
+                "description": "An unresolved before-read answered 404 while nothing sent to SEO-Bot was unread (AUD2-D4): SEO-Bot no longer holds the run, and the read does not make its pass unknown.",
+                "const": true
               }
             }
           }
@@ -395,6 +404,32 @@
               }
             }
           }
+        },
+        "pending_leg": {
+          "description": "The SEO-Bot leg admitted and not yet read after it (AUD2-D4); null once its after-read is recorded. Absent on records written before it existed.",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["pass", "leg", "at"],
+              "properties": {
+                "pass": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "leg": {
+                  "$ref": "#/$defs/seo_bot_leg"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -446,7 +481,9 @@
             "attempts",
             "unpriced_attempts",
             "by_provider",
-            "by_operation"
+            "by_operation",
+            "schema_repairs",
+            "content_regenerations"
           ],
           "properties": {
             "measured_usd": {
@@ -458,6 +495,7 @@
               "minimum": 0
             },
             "repairs": {
+              "description": "schema_repairs + content_regenerations.",
               "type": "integer",
               "minimum": 0
             },
@@ -480,6 +518,16 @@
               "additionalProperties": {
                 "$ref": "#/$defs/seo_bot_breakdown"
               }
+            },
+            "schema_repairs": {
+              "description": "Attempts SEO-Bot labelled repair (its bounded schema repair).",
+              "type": "integer",
+              "minimum": 0
+            },
+            "content_regenerations": {
+              "description": "Second and later structured-content generations of the same route in the run, transport retries excluded (SEO-Bot's content repair is labelled initial).",
+              "type": "integer",
+              "minimum": 0
             }
           }
         },

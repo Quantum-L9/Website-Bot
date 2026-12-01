@@ -228,7 +228,13 @@ function assertSeoBotSpendMeasured(ws: Workspace, run: Run): void {
     body: {
       run_id: string;
       spend_usd: number;
-      attempts: Array<{ attempt: string; operation: string; dispatched: boolean }>;
+      attempts: Array<{
+        attempt: string;
+        operation: string;
+        dispatched: boolean;
+        purpose: string;
+        transport_retry: number;
+      }>;
     };
   };
   const economics = JSON.parse(
@@ -239,10 +245,21 @@ function assertSeoBotSpendMeasured(ws: Workspace, run: Run): void {
   assert.equal(combined.cap_applies_to, "combined_measured");
   assert.equal(combined.seo_bot.measured_usd, Math.round(served.body.spend_usd * 1e6) / 1e6);
   assert.equal(combined.seo_bot.attempts, served.body.attempts.length, "no attempt counted twice");
-  assert.equal(
-    combined.seo_bot.repairs,
-    served.body.attempts.filter((attempt) => attempt.attempt === "repair").length,
+  // Repairs: SEO-Bot's schema repairs ("repair") plus its content repairs, which
+  // are second generations of the same route ("initial", same purpose). The
+  // fixture has one schema repair and two content repairs (/revops, /contact).
+  const schemaRepairs = served.body.attempts.filter((attempt) => attempt.attempt === "repair");
+  const generations = served.body.attempts.filter(
+    (attempt) =>
+      attempt.operation === "STRUCTURED_CONTENT_GENERATION" &&
+      attempt.attempt === "initial" &&
+      attempt.transport_retry === 0,
   );
+  const contentRepairs = generations.length - new Set(generations.map((g) => g.purpose)).size;
+  assert.equal(combined.seo_bot.schema_repairs, schemaRepairs.length);
+  assert.equal(combined.seo_bot.content_regenerations, contentRepairs);
+  assert.equal(contentRepairs, 2, "the fixture's two content repairs are counted");
+  assert.equal(combined.seo_bot.repairs, schemaRepairs.length + contentRepairs);
   assert.deepEqual(
     Object.keys(combined.seo_bot.by_operation).sort(),
     [...new Set(served.body.attempts.map((attempt) => attempt.operation))].sort(),
@@ -562,23 +579,14 @@ void test("(e) SEO-Bot returns a 502 once, then the client's next request succee
   timeout: 900_000,
 }, async () => {
   const ws = workspace();
-  const fault = recordedFault("structured-content-502");
   try {
     await withSeoBot([loadFault(join(FAULTS, "structured-content-502.json"))], async (seoBot) => {
-      const env = pipelineEnv(ws, seoBot.url);
-      const first = await runPipeline(env, firstRunArgs(ws));
-      assert.notEqual(first.code, 0, "the 502 fails the first run");
-      const failure = failureEvidence(ws);
-      assertTypedSeoBotFailure(failure, {
-        code: "SEO_BOT_PROVIDER_FAILED",
-        seoBotCode: fault.body.error,
-        runId: fault.body.run_id,
-      });
-
-      const resumed = await runPipeline(env, resumeArgs(ws));
-      assertNothingLeftTheBoundary(ws, resumed);
-      const receiptId = assertCompleted(resumed);
-      assert.equal(seoBot.count(BLUEPRINT), 1, "the accepted blueprint is reused, not re-bought");
+      // AUD2-F9: a single transient failure is retried once inside the run,
+      // after a bounded backoff, so the build completes without a resume.
+      const run = await runPipeline(pipelineEnv(ws, seoBot.url), firstRunArgs(ws));
+      assertNothingLeftTheBoundary(ws, run);
+      const receiptId = assertCompleted(run);
+      assert.equal(seoBot.count(BLUEPRINT), 1, "the blueprint is bought once");
       assert.equal(seoBot.count(CONTENT), 2, "only the failed content request is repeated");
       await assertReleased(ws, receiptId);
     });
