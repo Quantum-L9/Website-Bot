@@ -34,6 +34,7 @@ import {
   specRequestsPaidResearch,
 } from "./args.js";
 import {
+  acceptance,
   type BuildOutcome,
   type PassRecord,
   renderOutcome,
@@ -113,121 +114,126 @@ interface Check {
   detail: string;
 }
 
-async function preconditions(
-  args: HarnessArgs,
-  configuredBudget: string | undefined,
-  budgetSource: string,
-): Promise<Check[]> {
-  const checks: Check[] = [];
-  const missing = missingBootstrap(process.env);
-  checks.push({
-    name: "bootstrap variables",
-    ok: missing.length === 0,
-    detail:
-      missing.length === 0
-        ? `all ${BOOTSTRAP_VARIABLES.length} present (names only)`
-        : `missing: ${missing.join(", ")}`,
-  });
+const errorText = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
 
-  let daemon: Check;
+function bootstrapCheck(): Check {
+  const missing = missingBootstrap(process.env);
+  if (missing.length > 0)
+    return { name: "bootstrap variables", ok: false, detail: `missing: ${missing.join(", ")}` };
+  return {
+    name: "bootstrap variables",
+    ok: true,
+    detail: `all ${BOOTSTRAP_VARIABLES.length} present (names only)`,
+  };
+}
+
+async function dockerCheck(): Promise<Check> {
+  const name = "Docker daemon";
   try {
     const status = await dockerDaemonStatus();
-    daemon = status.ok
-      ? { name: "Docker daemon", ok: true, detail: `reachable (server ${status.version})` }
-      : {
-          name: "Docker daemon",
-          ok: false,
-          detail: `not reachable: ${status.reason}. Start the daemon (after a container resume it is often down) and run again`,
-        };
-  } catch (error) {
-    daemon = {
-      name: "Docker daemon",
+    if (status.ok) return { name, ok: true, detail: `reachable (server ${status.version})` };
+    return {
+      name,
       ok: false,
-      detail: error instanceof Error ? error.message : String(error),
+      detail: `not reachable: ${status.reason}. Start the daemon (after a container resume it is often down) and run again`,
     };
-  }
-  checks.push(daemon);
-
-  if (!args.seoBotCheckout) {
-    checks.push({
-      name: "SEO-Bot checkout",
-      ok: false,
-      detail: "set SEO_BOT_CHECKOUT or --seo-bot-checkout=",
-    });
-  } else {
-    const repo = resolve(args.seoBotCheckout);
-    const head = git(repo, "rev-parse", "HEAD");
-    const dirty = head === "unknown" ? ["<not a git checkout>"] : dirtyPaths(repo);
-    checks.push({
-      name: "SEO-Bot checkout",
-      ok: dirty.length === 0 && existsSync(join(repo, "docker/Dockerfile")),
-      detail:
-        dirty.length > 0
-          ? `uncommitted changes: ${dirty.slice(0, 8).join(", ")}`
-          : existsSync(join(repo, "docker/Dockerfile"))
-            ? `clean at ${head.slice(0, 12)}`
-            : "no docker/Dockerfile",
-    });
-  }
-  const websiteDirty = dirtyPaths(WEBSITE_REPO, ["docs/evidence/"]);
-  checks.push({
-    name: "Website-Bot checkout",
-    ok: websiteDirty.length === 0,
-    detail:
-      websiteDirty.length === 0
-        ? `clean at ${git(WEBSITE_REPO, "rev-parse", "--short=12", "HEAD")}`
-        : `uncommitted changes: ${websiteDirty.slice(0, 8).join(", ")}`,
-  });
-
-  const specPath = resolve(WEBSITE_REPO, args.spec);
-  let specCheck: Check;
-  try {
-    specCheck = specRequestsPaidResearch(readFileSync(specPath, "utf-8"))
-      ? {
-          name: "no paid research",
-          ok: false,
-          detail: `${args.spec} sets market_research: requested; this harness never buys DataForSEO research`,
-        }
-      : {
-          name: "no paid research",
-          ok: true,
-          detail: `${args.spec} does not request market research; no DataForSEO flag given`,
-        };
   } catch (error) {
-    specCheck = {
-      name: "no paid research",
+    return { name, ok: false, detail: errorText(error) };
+  }
+}
+
+function seoCheckoutCheck(args: HarnessArgs): Check {
+  const name = "SEO-Bot checkout";
+  if (!args.seoBotCheckout)
+    return { name, ok: false, detail: "set SEO_BOT_CHECKOUT or --seo-bot-checkout=" };
+  const repo = resolve(args.seoBotCheckout);
+  const head = git(repo, "rev-parse", "HEAD");
+  const dirty = head === "unknown" ? ["<not a git checkout>"] : dirtyPaths(repo);
+  if (dirty.length > 0)
+    return { name, ok: false, detail: `uncommitted changes: ${dirty.slice(0, 8).join(", ")}` };
+  if (!existsSync(join(repo, "docker/Dockerfile")))
+    return { name, ok: false, detail: "no docker/Dockerfile" };
+  return { name, ok: true, detail: `clean at ${head.slice(0, 12)}` };
+}
+
+function websiteCheckoutCheck(): Check {
+  const name = "Website-Bot checkout";
+  const dirty = dirtyPaths(WEBSITE_REPO, ["docs/evidence/"]);
+  if (dirty.length > 0)
+    return { name, ok: false, detail: `uncommitted changes: ${dirty.slice(0, 8).join(", ")}` };
+  return {
+    name,
+    ok: true,
+    detail: `clean at ${git(WEBSITE_REPO, "rev-parse", "--short=12", "HEAD")}`,
+  };
+}
+
+function researchCheck(args: HarnessArgs): Check {
+  const name = "no paid research";
+  let text: string;
+  try {
+    text = readFileSync(resolve(WEBSITE_REPO, args.spec), "utf-8");
+  } catch (error) {
+    return {
+      name,
       ok: false,
       detail: `spec unreadable: ${(error as NodeJS.ErrnoException).code ?? String(error)}`,
     };
   }
-  checks.push(specCheck);
+  if (specRequestsPaidResearch(text))
+    return {
+      name,
+      ok: false,
+      detail: `${args.spec} sets market_research: requested; this harness never buys DataForSEO research`,
+    };
+  return {
+    name,
+    ok: true,
+    detail: `${args.spec} does not request market research; no DataForSEO flag given`,
+  };
+}
 
-  const capRefusal = capBelowBudget(args.capUsd, configuredBudget);
-  checks.push({
+function budgetCheck(args: HarnessArgs, budget: ConfiguredBudget): Check {
+  const refusal = capBelowBudget(args.capUsd, budget.value);
+  if (refusal) return { name: "cap and budget", ok: false, detail: refusal };
+  return {
     name: "cap and budget",
-    ok: capRefusal === undefined,
-    detail:
-      capRefusal ??
-      `--cap-usd=${args.capUsd} >= LLM_BUILD_BUDGET_USD (${configuredBudget ?? "default 10"}, ${budgetSource})`,
-  });
+    ok: true,
+    detail: `--cap-usd=${args.capUsd} >= LLM_BUILD_BUDGET_USD (${budget.value ?? "default 10"}, ${budget.source})`,
+  };
+}
 
+function evidenceCheck(args: HarnessArgs): Check {
+  const name = "evidence records";
   const existing = Array.from({ length: args.runs }, (_, index) => buildSlot(args, index))
+    .map((slot) => slot.evidenceDir)
     .filter(
-      (slot) =>
-        slot.evidenceDir && existsSync(join(resolve(WEBSITE_REPO, slot.evidenceDir), "outcome.md")),
-    )
-    .map((slot) => slot.evidenceDir);
-  checks.push({
-    name: "evidence records",
-    ok: existing.length === 0,
-    detail:
-      existing.length === 0
-        ? args.evidenceDir
-          ? "no record would be overwritten"
-          : "no --evidence-dir: records stay in the work directory"
-        : `already exist (records are never edited after the fact): ${existing.join(", ")}`,
-  });
-  return checks;
+      (dir): dir is string =>
+        dir !== undefined && existsSync(join(resolve(WEBSITE_REPO, dir), "outcome.md")),
+    );
+  if (existing.length > 0)
+    return {
+      name,
+      ok: false,
+      detail: `already exist (records are never edited after the fact): ${existing.join(", ")}`,
+    };
+  const where = args.evidenceDir
+    ? "no record would be overwritten"
+    : "no --evidence-dir: records stay in the work directory";
+  return { name, ok: true, detail: where };
+}
+
+async function preconditions(args: HarnessArgs, budget: ConfiguredBudget): Promise<Check[]> {
+  return [
+    bootstrapCheck(),
+    await dockerCheck(),
+    seoCheckoutCheck(args),
+    websiteCheckoutCheck(),
+    researchCheck(args),
+    budgetCheck(args, budget),
+    evidenceCheck(args),
+  ];
 }
 
 function printChecks(checks: Check[]): void {
@@ -238,11 +244,14 @@ function printPlan(args: HarnessArgs): void {
   log(
     `plan: boot SEO-Bot once from ${args.seoBotCheckout ?? "<SEO_BOT_CHECKOUT>"} (docker/Dockerfile), redis and postgres, migrations, /health on 127.0.0.1:${SEO_BOT_PORT}`,
   );
+  const onFailure = args.resumeOnce ? "; on failure, resume once" : "";
   for (let index = 0; index < args.runs; index++) {
     const slot = buildSlot(args, index);
+    const record = slot.evidenceDir
+      ? `${slot.evidenceDir}/outcome.md`
+      : "in the work directory only";
     log(
-      `plan: build ${index + 1}/${args.runs} ${slot.buildId}: preflight-website --spec=${args.spec} --mode=local-proof --redesign --build-cap-usd=${args.capUsd} --budget-usd=${args.capUsd}` +
-        `${args.resumeOnce ? "; on failure, resume once" : ""}; record ${slot.evidenceDir ? `${slot.evidenceDir}/outcome.md` : "in the work directory only"}`,
+      `plan: build ${index + 1}/${args.runs} ${slot.buildId}: preflight-website --spec=${args.spec} --mode=local-proof --redesign --build-cap-usd=${args.capUsd} --budget-usd=${args.capUsd}${onFailure}; record ${record}`,
     );
   }
   log("plan: tear everything down and verify nothing named with the run prefix remains");
@@ -263,7 +272,7 @@ const CHILD_BASICS = [
 ];
 
 function childEnv(
-  website: Record<string, string>,
+  website: Identity,
   hostProxy: string | undefined,
   caFile: string | undefined,
 ): NodeJS.ProcessEnv {
@@ -337,263 +346,356 @@ function runPass(argv: string[], env: NodeJS.ProcessEnv, scrubber: Scrubber): Pr
 
 /* ── main ─────────────────────────────────────────────────────────────────── */
 
-let teardown: (() => Promise<void>) | undefined;
+interface Identity {
+  CLIENT_ID: string;
+  CLIENT_SECRET: string;
+  PROJECT_ID: string;
+}
 
-async function main(): Promise<number> {
-  let args: HarnessArgs;
-  try {
-    args = parseHarnessArgs(process.argv.slice(2), process.env);
-  } catch (error) {
-    if (error instanceof HarnessArgsError) {
-      console.error(`[live-local-proof] ${error.message}`);
-      return 2;
-    }
-    throw error;
-  }
+interface ConfiguredBudget {
+  value: string | undefined;
+  source: string;
+}
 
-  const identity = {
-    website: {
-      CLIENT_ID: process.env.WEBSITE_BOT_INFISICAL_CLIENT_ID ?? "",
-      CLIENT_SECRET: process.env.WEBSITE_BOT_INFISICAL_CLIENT_SECRET ?? "",
-      PROJECT_ID: process.env.WEBSITE_BOT_INFISICAL_PROJECT_ID ?? "",
-    },
-    seo: {
-      CLIENT_ID: process.env.SEO_BOT_INFISICAL_CLIENT_ID ?? "",
-      CLIENT_SECRET: process.env.SEO_BOT_INFISICAL_CLIENT_SECRET ?? "",
-      PROJECT_ID: process.env.SEO_BOT_INFISICAL_PROJECT_ID ?? "",
-    },
+function identityFor(prefix: "WEBSITE_BOT_INFISICAL_" | "SEO_BOT_INFISICAL_"): Identity {
+  return {
+    CLIENT_ID: process.env[`${prefix}CLIENT_ID`] ?? "",
+    CLIENT_SECRET: process.env[`${prefix}CLIENT_SECRET`] ?? "",
+    PROJECT_ID: process.env[`${prefix}PROJECT_ID`] ?? "",
   };
-  const scrubber = new Scrubber();
-  for (const [bot, prefix] of [
-    ["website", "WEBSITE_BOT_INFISICAL_"],
-    ["seo", "SEO_BOT_INFISICAL_"],
-  ] as const)
-    for (const key of ["CLIENT_ID", "CLIENT_SECRET", "PROJECT_ID"] as const)
-      scrubber.add(`bootstrap-${bot}`, `${prefix}${key}`, identity[bot][key]);
+}
 
-  // The configured LLM budget: the website-bot project's value when it can be read
-  // (dry-run reads it only when the identity is present), else the environment, else the default.
-  let webSecrets: Map<string, string> | undefined;
-  let budgetSource =
-    process.env.LLM_BUILD_BUDGET_USD !== undefined ? "from this environment" : "default";
-  if (missingBootstrap(process.env).length === 0) {
-    try {
-      webSecrets = await readProject({
-        clientId: identity.website.CLIENT_ID,
-        clientSecret: identity.website.CLIENT_SECRET,
-        projectId: identity.website.PROJECT_ID,
-        environment: ENVIRONMENT,
-      });
-      scrubber.addMap("website-bot-runtime", webSecrets);
-      if (webSecrets.has("LLM_BUILD_BUDGET_USD")) budgetSource = "from website-bot-runtime";
-    } catch (error) {
-      const { errorClass, status } = classifyError(error);
-      log(`FAIL website-bot-runtime read: ${errorClass} status ${status}`);
-      if (!args.dryRun) return 2;
-    }
+function readIdentity(identity: Identity): Promise<Map<string, string>> {
+  return readProject({
+    clientId: identity.CLIENT_ID,
+    clientSecret: identity.CLIENT_SECRET,
+    projectId: identity.PROJECT_ID,
+    environment: ENVIRONMENT,
+  });
+}
+
+/**
+ * The configured LLM budget: the website-bot project's value when it can be
+ * read (also in a dry run, when the identity is present), else this
+ * environment's, else the default. Registers the project's values with the
+ * scrubber. Returns undefined budget source when the read failed.
+ */
+async function configuredBudget(
+  website: Identity,
+  scrubber: Scrubber,
+): Promise<{ budget: ConfiguredBudget; webSecrets?: Map<string, string>; readFailed: boolean }> {
+  const fromEnv = process.env.LLM_BUILD_BUDGET_USD;
+  const fallback: ConfiguredBudget = {
+    value: fromEnv,
+    source: fromEnv === undefined ? "default" : "from this environment",
+  };
+  if (missingBootstrap(process.env).length > 0) return { budget: fallback, readFailed: false };
+  try {
+    const webSecrets = await readIdentity(website);
+    scrubber.addMap("website-bot-runtime", webSecrets);
+    const fromProject = webSecrets.get("LLM_BUILD_BUDGET_USD");
+    const budget =
+      fromProject === undefined
+        ? fallback
+        : { value: fromProject, source: "from website-bot-runtime" };
+    return { budget, webSecrets, readFailed: false };
+  } catch (error) {
+    const { errorClass, status } = classifyError(error);
+    log(`FAIL website-bot-runtime read: ${errorClass} status ${status}`);
+    return { budget: fallback, readFailed: true };
   }
-  const configuredBudget =
-    webSecrets?.get("LLM_BUILD_BUDGET_USD") ?? process.env.LLM_BUILD_BUDGET_USD;
+}
 
-  const checks = await preconditions(args, configuredBudget, budgetSource);
-  printChecks(checks);
-  if (args.dryRun) {
-    printPlan(args);
-    const ok = checks.every((check) => check.ok);
-    log(
-      ok
-        ? "dry run: every precondition holds; nothing was spent"
-        : "dry run: a precondition failed (above); nothing was spent",
-    );
-    return ok ? 0 : 1;
-  }
-  if (!checks.every((check) => check.ok)) return 2;
+/** Everything one real run holds while the stack is up. */
+interface RunContext {
+  args: HarnessArgs;
+  scrubber: Scrubber;
+  website: Identity;
+  seo: Identity;
+  webSecrets?: Map<string, string>;
+  seoRepo: string;
+  workdir: string;
+  prefix: string;
+  hostProxy?: string;
+  caFile?: string;
+  resources: Resources;
+  notes: string[];
+  revisions: BuildOutcome["revisions"];
+  series: SeriesOutcome;
+  outcomes: Array<{ build: BuildOutcome; evidenceDir?: string }>;
+  writePrivate: (path: string, data: string) => void;
+  saveLog: (name: string, text: string) => void;
+}
 
+function prepareRun(
+  args: HarnessArgs,
+  scrubber: Scrubber,
+  website: Identity,
+  seo: Identity,
+  webSecrets: Map<string, string> | undefined,
+): RunContext | undefined {
   const seoRepo = resolve(args.seoBotCheckout as string);
   const workParent = resolve(process.env.INFISICAL_BOOT_WORKDIR ?? tmpdir());
   if (inside(workParent, WEBSITE_REPO) || inside(workParent, seoRepo)) {
     console.error("[live-local-proof] the work directory must be outside both repositories");
-    return 2;
+    return undefined;
   }
   mkdirSync(workParent, { recursive: true, mode: 0o700 });
   const runStamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15).toLowerCase();
   const prefix = `l9live-${runStamp.replace(/[^a-z0-9]/g, "")}`;
   const workdir = mkdtempSync(join(workParent, `live-local-proof-${prefix}-`));
   const writePrivate = (path: string, data: string) => writeFileSync(path, data, { mode: 0o600 });
-  const notes: string[] = [];
-  const saveLog = (name: string, text: string) =>
-    writePrivate(join(workdir, `${name}.scrubbed.log`), scrubber.scrub(text));
   const hostProxy = process.env.HTTPS_PROXY ?? process.env.https_proxy;
   const caFile = process.env.INFISICAL_BOOT_CA_FILE ?? process.env.NODE_EXTRA_CA_CERTS;
-  const resources = new Resources(prefix);
-  const revisions = {
-    websiteBot: git(WEBSITE_REPO, "rev-parse", "--short=12", "HEAD"),
-    seoBot: git(seoRepo, "rev-parse", "--short=12", "HEAD"),
-    seoBotOriginMain: git(seoRepo, "rev-parse", "--short=12", "origin/main"),
+  return {
+    args,
+    scrubber,
+    website,
+    seo,
+    ...(webSecrets ? { webSecrets } : {}),
+    seoRepo,
+    workdir,
+    prefix,
+    ...(hostProxy ? { hostProxy } : {}),
+    ...(caFile ? { caFile } : {}),
+    resources: new Resources(prefix),
+    notes: [],
+    revisions: {
+      websiteBot: git(WEBSITE_REPO, "rev-parse", "--short=12", "HEAD"),
+      seoBot: git(seoRepo, "rev-parse", "--short=12", "HEAD"),
+      seoBotOriginMain: git(seoRepo, "rev-parse", "--short=12", "origin/main"),
+    },
+    series: { requested: args.runs, builds: [] },
+    outcomes: [],
+    writePrivate,
+    saveLog: (name, text) =>
+      writePrivate(join(workdir, `${name}.scrubbed.log`), scrubber.scrub(text)),
   };
-  const series: SeriesOutcome = { requested: args.runs, builds: [] };
-  const outcomes: Array<{ build: BuildOutcome; evidenceDir?: string }> = [];
+}
+
+/** Boot the SEO-Bot stack once: network, image, data services, migrations, healthy server. */
+async function bootStack(ctx: RunContext): Promise<SeoBotStack> {
+  const seoSecrets = await readIdentity(ctx.seo);
+  ctx.scrubber.addMap("seo-bot-runtime", seoSecrets);
+  ctx.notes.push(
+    `seo-bot-runtime supplies ${seoSecrets.size} names; website-bot-runtime supplies ${ctx.webSecrets?.size ?? 0} names (values never written)`,
+  );
+  const stack = new SeoBotStack({
+    prefix: ctx.prefix,
+    resources: ctx.resources,
+    workdir: ctx.workdir,
+    seoRepo: ctx.seoRepo,
+    ...(ctx.hostProxy ? { hostProxy: ctx.hostProxy } : {}),
+    ...(ctx.caFile ? { caFile: ctx.caFile } : {}),
+    bootstrap: {
+      INFISICAL_CLIENT_ID: ctx.seo.CLIENT_ID,
+      INFISICAL_CLIENT_SECRET: ctx.seo.CLIENT_SECRET,
+      INFISICAL_PROJECT_ID: ctx.seo.PROJECT_ID,
+      INFISICAL_ENV: ENVIRONMENT,
+    },
+    saveLog: ctx.saveLog,
+    notes: ctx.notes,
+  });
+  await stack.setupNetwork();
+  log("building SEO-Bot image");
+  const image = await stack.buildImage(git(ctx.seoRepo, "rev-parse", "HEAD"));
+  ctx.notes.push(`SEO-Bot image built in ${Math.round(image.ms / 1000)} s`);
+  await stack.startDataServices(seoSecrets);
+  await stack.migrate();
+  const boot = await stack.startServer();
+  ctx.notes.push(
+    `SEO-Bot healthy on /health ${Math.round(boot.bootMs / 1000)} s after start; one stack served every build in this series`,
+  );
+  log("SEO-Bot healthy");
+  return stack;
+}
+
+/** One build: the initial pass, and with --resume-once one resume; then its records. */
+async function runBuild(
+  ctx: RunContext,
+  stack: SeoBotStack,
+  env: NodeJS.ProcessEnv,
+  index: number,
+): Promise<boolean> {
+  const { args } = ctx;
+  const slot = buildSlot(args, index);
+  const buildDir = join(ctx.workdir, slot.buildId);
+  const evidenceDir = join(buildDir, "evidence");
+  const outputDir = join(buildDir, "site");
+  mkdirSync(buildDir, { recursive: true, mode: 0o700 });
+  const common = [
+    `--spec=${args.spec}`,
+    "--mode=local-proof",
+    "--redesign",
+    `--build-cap-usd=${args.capUsd}`,
+    `--budget-usd=${args.capUsd}`,
+    `--evidence-dir=${evidenceDir}`,
+    `--output-dir=${outputDir}`,
+  ];
+  const passes: PassRecord[] = [];
+  const runOne = async (kind: PassRecord["kind"], extra: string[]): Promise<boolean> => {
+    log(`${slot.buildId}: ${kind} pass`);
+    const startedAt = new Date().toISOString();
+    const pass = await runPass([...common, ...extra], env, ctx.scrubber);
+    ctx.saveLog(`${slot.buildId}-${kind}`, pass.output);
+    const failed = pass.code !== 0;
+    passes.push({
+      kind,
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      exitCode: pass.code,
+      wallMs: pass.ms,
+      failureLines: failed
+        ? pickLines(ctx.scrubber, pass.output.replace(ANSI, ""), FAILURE_PATTERNS, 25)
+        : [],
+    });
+    return !failed;
+  };
+  let completed = await runOne("initial", [`--build-id=${slot.buildId}`]);
+  let resumed = false;
+  if (!completed && args.resumeOnce && (await stack.healthy())) {
+    resumed = true;
+    completed = await runOne("resume", [`--resume=${slot.buildId}`]);
+  }
+  const economics = readEconomics(evidenceDir);
+  const clientId = economics.state === "read" ? economics.value.client_id : CLIENT_ID_FALLBACK;
+  const build: BuildOutcome = {
+    number: slot.number,
+    buildId: slot.buildId,
+    capUsd: args.capUsd,
+    spec: args.spec,
+    revisions: ctx.revisions,
+    passes,
+    completed,
+    economics,
+    siteQuality: readSiteQuality(evidenceDir),
+    judges: JUDGES.map((judge) => {
+      const path = judgeReportPath(WEBSITE_REPO, clientId, slot.buildId, judge);
+      return { judge, path: relative(WEBSITE_REPO, path), critique: readJudge(path) };
+    }),
+    notes: [],
+  };
+  ctx.outcomes.push({ build, ...(slot.evidenceDir ? { evidenceDir: slot.evidenceDir } : {}) });
+  ctx.series.builds.push({ buildId: slot.buildId, completed, resumed });
+  const resumedNote = resumed ? " (resumed once)" : "";
+  log(`${slot.buildId}: ${completed ? "completed" : "failed"}${resumedNote}`);
+  if (!completed && index < args.runs - 1) {
+    const after = resumed ? " after its one resume" : "";
+    ctx.series.stoppedEarly = `${slot.buildId} failed${after}; no further build was started`;
+  }
+  return completed;
+}
+
+/** Run every build against one stack; a build that still fails stops the series. */
+async function runSeries(ctx: RunContext): Promise<void> {
+  const stack = await bootStack(ctx);
+  const env = childEnv(ctx.website, ctx.hostProxy, ctx.caFile);
+  for (let index = 0; index < ctx.args.runs; index++) {
+    if (!(await stack.healthy())) {
+      ctx.series.stoppedEarly = `SEO-Bot stopped reporting healthy before ${buildSlot(ctx.args, index).buildId}`;
+      return;
+    }
+    if (!(await runBuild(ctx, stack, env, index))) return;
+  }
+}
+
+/** Records are written after teardown, so each carries the series' acceptance statement. */
+function writeRecords(ctx: RunContext, harnessError: string | undefined): void {
+  for (const { build, evidenceDir } of ctx.outcomes) {
+    build.notes = [...ctx.notes];
+    const markdown = renderOutcome(build, ctx.series);
+    writeScrubbed(join(ctx.workdir, `${build.buildId}.outcome.md`), markdown, ctx.scrubber);
+    if (evidenceDir) {
+      writeScrubbed(join(resolve(WEBSITE_REPO, evidenceDir), "outcome.md"), markdown, ctx.scrubber);
+      log(`evidence written to ${evidenceDir}/outcome.md`);
+    }
+  }
+  ctx.writePrivate(
+    join(ctx.workdir, "series.scrubbed.json"),
+    ctx.scrubber.scrub(
+      JSON.stringify({ series: ctx.series, harnessError, notes: ctx.notes }, null, 2),
+    ),
+  );
+}
+
+let teardown: (() => Promise<void>) | undefined;
+
+function installTeardown(ctx: RunContext): void {
   let tornDown = false;
   teardown = async () => {
     if (tornDown) return;
     tornDown = true;
-    const left = await resources.teardown();
+    const left = await ctx.resources.teardown();
     const clean = left.containers.length + left.networks.length + left.volumes.length === 0;
-    notes.push(
+    const leftovers = JSON.stringify(left);
+    ctx.notes.push(
       clean
-        ? `teardown verified: nothing named \`${prefix}*\` remains`
-        : `TEARDOWN LEFTOVERS: ${JSON.stringify(left)}`,
+        ? `teardown verified: nothing named \`${ctx.prefix}*\` remains`
+        : `TEARDOWN LEFTOVERS: ${leftovers}`,
     );
-    log(clean ? "teardown verified clean" : `teardown left resources: ${JSON.stringify(left)}`);
+    log(clean ? "teardown verified clean" : `teardown left resources: ${leftovers}`);
   };
+}
 
-  log(`work directory ${workdir}`);
+function parseOrExit(): HarnessArgs | undefined {
+  try {
+    return parseHarnessArgs(process.argv.slice(2), process.env);
+  } catch (error) {
+    if (!(error instanceof HarnessArgsError)) throw error;
+    console.error(`[live-local-proof] ${error.message}`);
+    return undefined;
+  }
+}
+
+async function main(): Promise<number> {
+  const args = parseOrExit();
+  if (!args) return 2;
+  const website = identityFor("WEBSITE_BOT_INFISICAL_");
+  const seo = identityFor("SEO_BOT_INFISICAL_");
+  const scrubber = new Scrubber();
+  for (const [bot, prefix, identity] of [
+    ["website", "WEBSITE_BOT_INFISICAL_", website],
+    ["seo", "SEO_BOT_INFISICAL_", seo],
+  ] as const)
+    for (const key of ["CLIENT_ID", "CLIENT_SECRET", "PROJECT_ID"] as const)
+      scrubber.add(`bootstrap-${bot}`, `${prefix}${key}`, identity[key]);
+
+  const { budget, webSecrets, readFailed } = await configuredBudget(website, scrubber);
+  if (readFailed && !args.dryRun) return 2;
+  const checks = await preconditions(args, budget);
+  printChecks(checks);
+  const allOk = checks.every((check) => check.ok);
+  if (args.dryRun) {
+    printPlan(args);
+    const outcome = allOk ? "every precondition holds" : "a precondition failed (above)";
+    log(`dry run: ${outcome}; nothing was spent`);
+    return allOk ? 0 : 1;
+  }
+  if (!allOk) return 2;
+
+  const ctx = prepareRun(args, scrubber, website, seo, webSecrets);
+  if (!ctx) return 2;
+  installTeardown(ctx);
+  log(`work directory ${ctx.workdir}`);
   let harnessError: string | undefined;
   try {
-    const seoSecrets = await readProject({
-      clientId: identity.seo.CLIENT_ID,
-      clientSecret: identity.seo.CLIENT_SECRET,
-      projectId: identity.seo.PROJECT_ID,
-      environment: ENVIRONMENT,
-    });
-    scrubber.addMap("seo-bot-runtime", seoSecrets);
-    notes.push(
-      `seo-bot-runtime supplies ${seoSecrets.size} names; website-bot-runtime supplies ${webSecrets?.size ?? 0} names (values never written)`,
-    );
-
-    const stack = new SeoBotStack({
-      prefix,
-      resources,
-      workdir,
-      seoRepo,
-      ...(hostProxy ? { hostProxy } : {}),
-      ...(caFile ? { caFile } : {}),
-      bootstrap: {
-        INFISICAL_CLIENT_ID: identity.seo.CLIENT_ID,
-        INFISICAL_CLIENT_SECRET: identity.seo.CLIENT_SECRET,
-        INFISICAL_PROJECT_ID: identity.seo.PROJECT_ID,
-        INFISICAL_ENV: ENVIRONMENT,
-      },
-      saveLog,
-      notes,
-    });
-    await stack.setupNetwork();
-    log("building SEO-Bot image");
-    const image = await stack.buildImage(git(seoRepo, "rev-parse", "HEAD"));
-    notes.push(`SEO-Bot image built in ${Math.round(image.ms / 1000)} s`);
-    await stack.startDataServices(seoSecrets);
-    await stack.migrate();
-    const boot = await stack.startServer();
-    notes.push(
-      `SEO-Bot healthy on /health ${Math.round(boot.bootMs / 1000)} s after start; one stack served every build in this series`,
-    );
-    log("SEO-Bot healthy");
-
-    const env = childEnv(identity.website, hostProxy, caFile);
-    for (let index = 0; index < args.runs; index++) {
-      const slot = buildSlot(args, index);
-      if (!(await stack.healthy())) {
-        series.stoppedEarly = `SEO-Bot stopped reporting healthy before ${slot.buildId}`;
-        break;
-      }
-      const buildDir = join(workdir, slot.buildId);
-      const evidenceDir = join(buildDir, "evidence");
-      const outputDir = join(buildDir, "site");
-      mkdirSync(buildDir, { recursive: true, mode: 0o700 });
-      const common = [
-        `--spec=${args.spec}`,
-        "--mode=local-proof",
-        "--redesign",
-        `--build-cap-usd=${args.capUsd}`,
-        `--budget-usd=${args.capUsd}`,
-        `--evidence-dir=${evidenceDir}`,
-        `--output-dir=${outputDir}`,
-      ];
-      const passes: PassRecord[] = [];
-      const runOne = async (kind: PassRecord["kind"], extra: string[]) => {
-        log(`${slot.buildId}: ${kind} pass`);
-        const startedAt = new Date().toISOString();
-        const pass = await runPass([...common, ...extra], env, scrubber);
-        saveLog(`${slot.buildId}-${kind}`, pass.output);
-        passes.push({
-          kind,
-          startedAt,
-          finishedAt: new Date().toISOString(),
-          exitCode: pass.code,
-          wallMs: pass.ms,
-          failureLines:
-            pass.code === 0
-              ? []
-              : pickLines(scrubber, pass.output.replace(ANSI, ""), FAILURE_PATTERNS, 25),
-        });
-        return pass.code === 0;
-      };
-      let completed = await runOne("initial", [`--build-id=${slot.buildId}`]);
-      let resumed = false;
-      if (!completed && args.resumeOnce && (await stack.healthy())) {
-        resumed = true;
-        completed = await runOne("resume", [`--resume=${slot.buildId}`]);
-      }
-      const economics = readEconomics(evidenceDir);
-      const clientId = economics.state === "read" ? economics.value.client_id : CLIENT_ID_FALLBACK;
-      const build: BuildOutcome = {
-        number: slot.number,
-        buildId: slot.buildId,
-        capUsd: args.capUsd,
-        spec: args.spec,
-        revisions,
-        passes,
-        completed,
-        economics,
-        siteQuality: readSiteQuality(evidenceDir),
-        judges: JUDGES.map((judge) => {
-          const path = judgeReportPath(WEBSITE_REPO, clientId, slot.buildId, judge);
-          return { judge, path: relative(WEBSITE_REPO, path), critique: readJudge(path) };
-        }),
-        notes: [...notes],
-      };
-      outcomes.push({ build, ...(slot.evidenceDir ? { evidenceDir: slot.evidenceDir } : {}) });
-      series.builds.push({ buildId: slot.buildId, completed, resumed });
-      log(
-        `${slot.buildId}: ${completed ? "completed" : "failed"}${resumed ? " (resumed once)" : ""}`,
-      );
-      if (!completed) {
-        if (index < args.runs - 1)
-          series.stoppedEarly = `${slot.buildId} failed${resumed ? " after its one resume" : ""}; no further build was started`;
-        break;
-      }
-    }
+    await runSeries(ctx);
   } catch (error) {
-    harnessError = scrubber.scrub(error instanceof Error ? error.message : String(error));
-    series.stoppedEarly = `harness error: ${harnessError}`;
+    harnessError = scrubber.scrub(errorText(error));
+    ctx.series.stoppedEarly = `harness error: ${harnessError}`;
     log(`harness error: ${harnessError}`);
   } finally {
     await teardown?.();
   }
-
-  // Records are written after teardown, so each carries the series' acceptance statement.
-  for (const { build, evidenceDir } of outcomes) {
-    build.notes = [...notes];
-    const markdown = renderOutcome(build, series);
-    writeScrubbed(join(workdir, `${build.buildId}.outcome.md`), markdown, scrubber);
-    if (evidenceDir) {
-      writeScrubbed(join(resolve(WEBSITE_REPO, evidenceDir), "outcome.md"), markdown, scrubber);
-      log(`evidence written to ${evidenceDir}/outcome.md`);
-    }
-  }
-  writePrivate(
-    join(workdir, "series.scrubbed.json"),
-    scrubber.scrub(JSON.stringify({ series, harnessError, notes }, null, 2)),
-  );
-  const met =
-    series.builds.length === args.runs &&
-    series.builds.every((build) => build.completed && !build.resumed);
+  writeRecords(ctx, harnessError);
+  const met = acceptance(ctx.series).met;
   log(
     met
       ? `acceptance target MET: ${args.runs} consecutive completed build(s), no resume`
       : "acceptance target NOT MET (see the records)",
   );
-  return harnessError ? 1 : met ? 0 : 1;
+  if (harnessError) return 1;
+  return met ? 0 : 1;
 }
 
 let interrupted = false;

@@ -34,11 +34,14 @@ export async function dockerDaemonStatus() {
 
 export async function waitFor(check, timeoutMs, intervalMs = 1_000) {
   const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
+  // Polls one check at a time, by design: each probe must finish before the next.
+  const poll = async () => {
+    if (Date.now() >= deadline) return false;
     if (await check()) return true;
     await sleep(intervalMs);
-  }
-  return false;
+    return poll();
+  };
+  return poll();
 }
 
 /**

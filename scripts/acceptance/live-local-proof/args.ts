@@ -64,6 +64,52 @@ function positiveInteger(raw: string | undefined, fallback: number, label: strin
   return parsed;
 }
 
+function refuseUnknown(argv: readonly string[]): void {
+  for (const argument of argv) {
+    const flag = argument.split("=")[0];
+    if (/dataforseo/i.test(argument))
+      throw new HarnessArgsError(
+        `refused: ${flag} would enable paid DataForSEO research; this harness never buys research`,
+      );
+    const name = /^--([^=]+)/.exec(argument)?.[1];
+    if (!name || !KNOWN.has(name)) throw new HarnessArgsError(`unknown argument: ${flag}`);
+  }
+}
+
+function parseRuns(argv: readonly string[]): number {
+  const runs = positiveInteger(value(argv, "runs"), 1, "--runs");
+  if (runs > MAX_RUNS)
+    throw new HarnessArgsError(`--runs must be at most ${MAX_RUNS} (decision D9)`);
+  return runs;
+}
+
+function parseCap(argv: readonly string[]): number {
+  const capRaw = value(argv, "cap-usd");
+  const capUsd = capRaw === undefined ? DEFAULT_CAP_USD : Number(capRaw);
+  if (!Number.isFinite(capUsd) || capUsd <= 0)
+    throw new HarnessArgsError("--cap-usd must be a positive number");
+  return capUsd;
+}
+
+function parseEvidenceDir(argv: readonly string[], runs: number): string | undefined {
+  const evidenceDir = value(argv, "evidence-dir");
+  if (evidenceDir === undefined) return undefined;
+  if (evidenceDir.trim() === "") throw new HarnessArgsError("--evidence-dir must not be empty");
+  if (runs > 1 && !evidenceDir.includes("{n}"))
+    throw new HarnessArgsError(
+      "--evidence-dir must contain {n} when --runs > 1, so each build gets its own record",
+    );
+  return evidenceDir;
+}
+
+function parsePrefix(argv: readonly string[], now: Date): string {
+  const stamp = now.toISOString().replace(/[-:T]/g, "").slice(0, 12);
+  const buildIdPrefix = value(argv, "build-id-prefix") ?? `live-${stamp}`;
+  if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(buildIdPrefix))
+    throw new HarnessArgsError("--build-id-prefix must be lower-case letters, digits and dashes");
+  return buildIdPrefix;
+}
+
 /**
  * Parse the harness arguments. Refuses unknown flags (so a forwarded pipeline
  * flag cannot slip through), any flag naming DataForSEO, a non-positive cap,
@@ -75,36 +121,13 @@ export function parseHarnessArgs(
   env: Readonly<Record<string, string | undefined>> = {},
   now: Date = new Date(),
 ): HarnessArgs {
-  for (const argument of argv) {
-    if (/dataforseo/i.test(argument)) {
-      throw new HarnessArgsError(
-        `refused: ${argument.split("=")[0]} would enable paid DataForSEO research; this harness never buys research`,
-      );
-    }
-    const name = /^--([^=]+)/.exec(argument)?.[1];
-    if (!name || !KNOWN.has(name))
-      throw new HarnessArgsError(`unknown argument: ${argument.split("=")[0]}`);
-  }
-  const runs = positiveInteger(value(argv, "runs"), 1, "--runs");
-  if (runs > MAX_RUNS)
-    throw new HarnessArgsError(`--runs must be at most ${MAX_RUNS} (decision D9)`);
-  const capRaw = value(argv, "cap-usd");
-  const capUsd = capRaw === undefined ? DEFAULT_CAP_USD : Number(capRaw);
-  if (!Number.isFinite(capUsd) || capUsd <= 0)
-    throw new HarnessArgsError("--cap-usd must be a positive number");
+  refuseUnknown(argv);
+  const runs = parseRuns(argv);
+  const capUsd = parseCap(argv);
   const firstNumber = positiveInteger(value(argv, "first-number"), 1, "--first-number");
-  const evidenceDir = value(argv, "evidence-dir");
-  if (evidenceDir !== undefined) {
-    if (evidenceDir.trim() === "") throw new HarnessArgsError("--evidence-dir must not be empty");
-    if (runs > 1 && !evidenceDir.includes("{n}"))
-      throw new HarnessArgsError(
-        "--evidence-dir must contain {n} when --runs > 1, so each build gets its own record",
-      );
-  }
-  const stamp = now.toISOString().replace(/[-:T]/g, "").slice(0, 12);
-  const buildIdPrefix = value(argv, "build-id-prefix") ?? `live-${stamp}`;
-  if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(buildIdPrefix))
-    throw new HarnessArgsError("--build-id-prefix must be lower-case letters, digits and dashes");
+  const evidenceDir = parseEvidenceDir(argv, runs);
+  const buildIdPrefix = parsePrefix(argv, now);
+  const seoBotCheckout = value(argv, "seo-bot-checkout") ?? env.SEO_BOT_CHECKOUT;
   return {
     runs,
     capUsd,
@@ -113,10 +136,8 @@ export function parseHarnessArgs(
     spec: value(argv, "spec") ?? QAP_SPEC,
     buildIdPrefix,
     firstNumber,
-    ...(evidenceDir !== undefined ? { evidenceDir } : {}),
-    ...((value(argv, "seo-bot-checkout") ?? env.SEO_BOT_CHECKOUT)
-      ? { seoBotCheckout: value(argv, "seo-bot-checkout") ?? env.SEO_BOT_CHECKOUT }
-      : {}),
+    ...(evidenceDir === undefined ? {} : { evidenceDir }),
+    ...(seoBotCheckout ? { seoBotCheckout } : {}),
   };
 }
 

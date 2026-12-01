@@ -66,7 +66,7 @@ export function acceptance(series: SeriesOutcome): { met: boolean; statement: st
 const seconds = (ms: number | undefined): string =>
   ms === undefined ? "n/a" : `${Math.round(ms / 1000)} s`;
 
-const cell = (text: string): string => text.replaceAll("|", "\\|").replaceAll("\n", " ");
+const cell = (text: string): string => text.replaceAll("|", String.raw`\|`).replaceAll("\n", " ");
 
 function readNote<T>(read: Read<T>, what: string): string | undefined {
   if (read.state === "absent") return `${what}: not written by this build`;
@@ -81,9 +81,9 @@ function resultLine(build: BuildOutcome): string {
     ? `; furthest completed stage \`${progress.furthestCompleted}\``
     : "";
   const resumed = build.passes.some((pass) => pass.kind === "resume") ? " after one resume" : "";
-  return build.completed
-    ? `**completed**${resumed}${furthest}`
-    : `failed${resumed ? " (resumed once, still failed)" : ""}${furthest}`;
+  if (build.completed) return `**completed**${resumed}${furthest}`;
+  const stillFailed = resumed ? " (resumed once, still failed)" : "";
+  return `failed${stillFailed}${furthest}`;
 }
 
 function failureLine(build: BuildOutcome): string {
@@ -93,10 +93,9 @@ function failureLine(build: BuildOutcome): string {
   const stopped =
     progress?.notCompleted.find((stage) => stage.status === "failed") ??
     progress?.notCompleted.at(-1);
-  const where = stopped
-    ? `stage \`${stopped.stage}\` ${stopped.status}${stopped.errorCode ? ` (${stopped.errorCode})` : ""}; `
-    : "";
-  return `${where}see Failure below`;
+  if (!stopped) return "see Failure below";
+  const code = stopped.errorCode ? ` (${stopped.errorCode})` : "";
+  return `stage \`${stopped.stage}\` ${stopped.status}${code}; see Failure below`;
 }
 
 function measurementsLine(build: BuildOutcome): string {
@@ -106,9 +105,11 @@ function measurementsLine(build: BuildOutcome): string {
   if (build.economics.state !== "read") return `${passes}; build economics not read (see Records)`;
   const progress = stageProgress(build.economics.value);
   const combined = build.economics.value.combined;
-  const cost = combined
-    ? `combined measured spend ${combined.total_measured_usd.toFixed(4)} USD (Website-Bot ${combined.website_bot.spend_usd.toFixed(4)}, SEO-Bot ${combined.seo_bot.measured_usd.toFixed(4)})${combined.complete ? "" : ", not complete: see the cost report"}`
-    : "no combined cost view in this record";
+  let cost = "no combined cost view in this record";
+  if (combined) {
+    const incomplete = combined.complete ? "" : ", not complete: see the cost report";
+    cost = `combined measured spend ${combined.total_measured_usd.toFixed(4)} USD (Website-Bot ${combined.website_bot.spend_usd.toFixed(4)}, SEO-Bot ${combined.seo_bot.measured_usd.toFixed(4)})${incomplete}`;
+  }
   return `${passes}; build wall time ${seconds(progress.wallTimeMs)}; ${progress.stageAttempts} stage attempts over ${progress.passes.length} pass(es); ${cost}`;
 }
 
@@ -119,10 +120,17 @@ function gatesLine(build: BuildOutcome): string {
   return `rendered-site quality checker ${summary.status}: ${summary.fail} failure(s), ${summary.warn} warning(s) over ${summary.pages} page(s) (by rule below). No waiver`;
 }
 
+function costSection(build: BuildOutcome, economicsNote: string | undefined): string {
+  if (build.economics.state !== "read") return economicsNote ?? "";
+  const fence = "```";
+  const report = costReport(build.economics.value);
+  return `From \`build-economics.json\`, as \`scripts/build-economics-report.ts\` prints it:\n\n${fence}text\n${report}\n${fence}`;
+}
+
 function judgesLine(build: BuildOutcome): string {
   const parts = build.judges.map(({ judge, critique }) => {
-    if (critique.state !== "read")
-      return `${judge}: ${critique.state === "absent" ? "no report (judge not run)" : `unreadable (${critique.reason})`}`;
+    if (critique.state === "absent") return `${judge}: no report (judge not run)`;
+    if (critique.state === "invalid") return `${judge}: unreadable (${critique.reason})`;
     const summary = judgeSummary(critique.value);
     return `${judge}: ${summary.overall} (${summary.enforcement}, ${summary.effect})`;
   });
@@ -230,7 +238,7 @@ ${passesSection(build)}
 
 ## Cost report
 
-${build.economics.state === "read" ? `From \`build-economics.json\`, as \`scripts/build-economics-report.ts\` prints it:\n\n\`\`\`text\n${costReport(build.economics.value)}\n\`\`\`` : (economicsNote ?? "")}
+${costSection(build, economicsNote)}
 
 ## Gates
 
