@@ -492,6 +492,11 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:13f3c377b9caa7dec12f9881c24c22339ad72572833236eecf8b507840f9e63c"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:8eec26a0474c318234e34ebc11e858452d9a9fac54655c6ce5da3bc54274ef1a",
+          "output_unchanged": "Sonar S7727: assertEntry is called through an explicit callback; validation behaviour and output are unchanged"
         }
       ]
     },
@@ -1178,6 +1183,11 @@
         {
           "version": "5.3.0",
           "fingerprint": "sha256:6d9d91bdc1ffb233b266cabcf14daabcc0cfb51d7b4556addcba196f98ab6646"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:ab6fff7c3eb6864d4d96306bb2db99da4d7cd06a5abec4178cc4b1b83914c0bf",
+          "output_unchanged": "Sonar S7727: assertEntry is called through an explicit callback; validation behaviour and output are unchanged"
         }
       ]
     }
