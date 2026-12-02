@@ -305,5 +305,25 @@
       "source_refs": ["domain_spec:business_facts.public_metrics_status"]
     }
   ],
+  "seo_config": {
+    "forbidden_claims": [
+      "fictional telemetry presented as real",
+      "fully autonomous closing without proof",
+      "guaranteed closed deals",
+      "guaranteed deals",
+      "guaranteed roi",
+      "invented case studies",
+      "invented clients",
+      "invented deployments",
+      "invented uplift percentages",
+      "investor pitch as homepage",
+      "l9 architecture as primary sales story",
+      "live 3d demo claim without proof",
+      "unverified 3d product screenshot",
+      "unverified autonomous execution",
+      "unverified customer logos",
+      "unverified integration claims"
+    ]
+  },
   "run_ref": "qap-replay"
 }

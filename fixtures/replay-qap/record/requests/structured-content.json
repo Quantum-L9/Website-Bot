@@ -5,19 +5,19 @@
     "protocol": "l9.website-intelligence",
     "protocol_version": "1.0",
     "artifact_type": "page_content_contract",
-    "artifact_id": "page_content_contract:fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837",
+    "artifact_id": "page_content_contract:57c51d773f938d3abd55df5b68ccdabf4b674c76b99a32ca05cf857fd9ce2ce3",
     "client_id": "quantumaipartners_com",
     "build_id": "qap-replay",
     "producer": {
       "repo": "Website-Bot",
       "version": "1.0.0"
     },
-    "produced_at": "2026-12-01T21:01:12.624Z",
+    "produced_at": "2026-12-02T20:25:23.053Z",
     "input_refs": [
       {
         "artifact_type": "seo_content_blueprint",
-        "artifact_id": "seo_content_blueprint:38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25",
-        "payload_digest": "38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25"
+        "artifact_id": "seo_content_blueprint:5aa608def399e07a086ce2b2042fa81837d3a8348e1e637b6f40ae87bd55cefa",
+        "payload_digest": "5aa608def399e07a086ce2b2042fa81837d3a8348e1e637b6f40ae87bd55cefa"
       },
       {
         "artifact_type": "website_build_blueprint",
@@ -40,8 +40,8 @@
         },
         "seo_content_blueprint": {
           "artifact_type": "seo_content_blueprint",
-          "artifact_id": "seo_content_blueprint:38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25",
-          "payload_digest": "38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25"
+          "artifact_id": "seo_content_blueprint:5aa608def399e07a086ce2b2042fa81837d3a8348e1e637b6f40ae87bd55cefa",
+          "payload_digest": "5aa608def399e07a086ce2b2042fa81837d3a8348e1e637b6f40ae87bd55cefa"
         },
         "business_facts_digest": "254b02046280e1c4eb801d6db691c00f0b4d86da87cf0bb64b8ed506e90a20e8"
       },
@@ -674,26 +674,26 @@
           "forbidden_claims": [
             "a live interactive 3D demo or a deployed customer graph",
             "customer names, logos, testimonials or case studies",
-            "fictional_telemetry_presented_as_real",
+            "fictional telemetry presented as real",
+            "fully autonomous closing without proof",
             "fully autonomous outreach or deal closing",
-            "fully_autonomous_closing_without_proof",
+            "guaranteed closed deals",
             "guaranteed closed deals or guaranteed ROI",
-            "guaranteed_closed_deals",
-            "guaranteed_deals",
-            "guaranteed_roi",
+            "guaranteed deals",
+            "guaranteed roi",
             "integrations or partnerships that are not verified",
-            "invented_case_studies",
-            "invented_clients",
-            "invented_deployments",
-            "invented_uplift_percentages",
-            "investor_pitch_as_homepage",
-            "l9_architecture_as_primary_sales_story",
-            "live_3d_demo_claim_without_proof",
+            "invented case studies",
+            "invented clients",
+            "invented deployments",
+            "invented uplift percentages",
+            "investor pitch as homepage",
+            "l9 architecture as primary sales story",
+            "live 3d demo claim without proof",
             "percentage uplift or revenue results",
-            "unverified_3d_product_screenshot",
-            "unverified_autonomous_execution",
-            "unverified_customer_logos",
-            "unverified_integration_claims"
+            "unverified 3d product screenshot",
+            "unverified autonomous execution",
+            "unverified customer logos",
+            "unverified integration claims"
           ],
           "acceptance_tests": [
             "All four steps appear, ending with Close Deals",
@@ -1274,26 +1274,26 @@
           "forbidden_claims": [
             "a live interactive 3D demo or a deployed customer graph",
             "customer names, logos, testimonials or case studies",
-            "fictional_telemetry_presented_as_real",
+            "fictional telemetry presented as real",
+            "fully autonomous closing without proof",
             "fully autonomous outreach or deal closing",
-            "fully_autonomous_closing_without_proof",
+            "guaranteed closed deals",
             "guaranteed closed deals or guaranteed ROI",
-            "guaranteed_closed_deals",
-            "guaranteed_deals",
-            "guaranteed_roi",
+            "guaranteed deals",
+            "guaranteed roi",
             "integrations or partnerships that are not verified",
-            "invented_case_studies",
-            "invented_clients",
-            "invented_deployments",
-            "invented_uplift_percentages",
-            "investor_pitch_as_homepage",
-            "l9_architecture_as_primary_sales_story",
-            "live_3d_demo_claim_without_proof",
+            "invented case studies",
+            "invented clients",
+            "invented deployments",
+            "invented uplift percentages",
+            "investor pitch as homepage",
+            "l9 architecture as primary sales story",
+            "live 3d demo claim without proof",
             "percentage uplift or revenue results",
-            "unverified_3d_product_screenshot",
-            "unverified_autonomous_execution",
-            "unverified_customer_logos",
-            "unverified_integration_claims"
+            "unverified 3d product screenshot",
+            "unverified autonomous execution",
+            "unverified customer logos",
+            "unverified integration claims"
           ],
           "acceptance_tests": [
             "Any 3D view is described as illustrative",
@@ -1878,26 +1878,26 @@
           "forbidden_claims": [
             "a live interactive 3D demo or a deployed customer graph",
             "customer names, logos, testimonials or case studies",
-            "fictional_telemetry_presented_as_real",
+            "fictional telemetry presented as real",
+            "fully autonomous closing without proof",
             "fully autonomous outreach or deal closing",
-            "fully_autonomous_closing_without_proof",
+            "guaranteed closed deals",
             "guaranteed closed deals or guaranteed ROI",
-            "guaranteed_closed_deals",
-            "guaranteed_deals",
-            "guaranteed_roi",
+            "guaranteed deals",
+            "guaranteed roi",
             "integrations or partnerships that are not verified",
-            "invented_case_studies",
-            "invented_clients",
-            "invented_deployments",
-            "invented_uplift_percentages",
-            "investor_pitch_as_homepage",
-            "l9_architecture_as_primary_sales_story",
-            "live_3d_demo_claim_without_proof",
+            "invented case studies",
+            "invented clients",
+            "invented deployments",
+            "invented uplift percentages",
+            "investor pitch as homepage",
+            "l9 architecture as primary sales story",
+            "live 3d demo claim without proof",
             "percentage uplift or revenue results",
-            "unverified_3d_product_screenshot",
-            "unverified_autonomous_execution",
-            "unverified_customer_logos",
-            "unverified_integration_claims"
+            "unverified 3d product screenshot",
+            "unverified autonomous execution",
+            "unverified customer logos",
+            "unverified integration claims"
           ],
           "acceptance_tests": [
             "Human approval is stated before consequential actions",
@@ -2474,26 +2474,26 @@
           "forbidden_claims": [
             "a live interactive 3D demo or a deployed customer graph",
             "customer names, logos, testimonials or case studies",
-            "fictional_telemetry_presented_as_real",
+            "fictional telemetry presented as real",
+            "fully autonomous closing without proof",
             "fully autonomous outreach or deal closing",
-            "fully_autonomous_closing_without_proof",
+            "guaranteed closed deals",
             "guaranteed closed deals or guaranteed ROI",
-            "guaranteed_closed_deals",
-            "guaranteed_deals",
-            "guaranteed_roi",
+            "guaranteed deals",
+            "guaranteed roi",
             "integrations or partnerships that are not verified",
-            "invented_case_studies",
-            "invented_clients",
-            "invented_deployments",
-            "invented_uplift_percentages",
-            "investor_pitch_as_homepage",
-            "l9_architecture_as_primary_sales_story",
-            "live_3d_demo_claim_without_proof",
+            "invented case studies",
+            "invented clients",
+            "invented deployments",
+            "invented uplift percentages",
+            "investor pitch as homepage",
+            "l9 architecture as primary sales story",
+            "live 3d demo claim without proof",
             "percentage uplift or revenue results",
-            "unverified_3d_product_screenshot",
-            "unverified_autonomous_execution",
-            "unverified_customer_logos",
-            "unverified_integration_claims"
+            "unverified 3d product screenshot",
+            "unverified autonomous execution",
+            "unverified customer logos",
+            "unverified integration claims"
           ],
           "acceptance_tests": [
             "All four steps appear in order",
@@ -2888,26 +2888,26 @@
           "forbidden_claims": [
             "a live interactive 3D demo or a deployed customer graph",
             "customer names, logos, testimonials or case studies",
-            "fictional_telemetry_presented_as_real",
+            "fictional telemetry presented as real",
+            "fully autonomous closing without proof",
             "fully autonomous outreach or deal closing",
-            "fully_autonomous_closing_without_proof",
+            "guaranteed closed deals",
             "guaranteed closed deals or guaranteed ROI",
-            "guaranteed_closed_deals",
-            "guaranteed_deals",
-            "guaranteed_roi",
+            "guaranteed deals",
+            "guaranteed roi",
             "integrations or partnerships that are not verified",
-            "invented_case_studies",
-            "invented_clients",
-            "invented_deployments",
-            "invented_uplift_percentages",
-            "investor_pitch_as_homepage",
-            "l9_architecture_as_primary_sales_story",
-            "live_3d_demo_claim_without_proof",
+            "invented case studies",
+            "invented clients",
+            "invented deployments",
+            "invented uplift percentages",
+            "investor pitch as homepage",
+            "l9 architecture as primary sales story",
+            "live 3d demo claim without proof",
             "percentage uplift or revenue results",
-            "unverified_3d_product_screenshot",
-            "unverified_autonomous_execution",
-            "unverified_customer_logos",
-            "unverified_integration_claims"
+            "unverified 3d product screenshot",
+            "unverified autonomous execution",
+            "unverified customer logos",
+            "unverified integration claims"
           ],
           "acceptance_tests": [
             "Engagement options are explained",
@@ -2916,7 +2916,17 @@
         }
       ],
       "quality_rules": {
-        "rules_version": "1.0.0",
+        "rules_version": "1.1.0",
+        "primary_navigation_labels": [
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation"
+        ],
+        "primary_cta": {
+          "label": "Get AI Here",
+          "action_keys": ["get_ai_here"]
+        },
         "routes": [
           {
             "route_id": "/",
@@ -3008,56 +3018,88 @@
                 "renderer": "hero",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "hidden"
+                }
               },
               {
                 "section_id": "spec-component-2",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-3",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-4",
                 "renderer": "process",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-5",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-6",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-7",
                 "renderer": "faq",
                 "functional": false,
                 "faq": true,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-8",
                 "renderer": "final_cta",
                 "functional": true,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               }
             ]
           },
@@ -3151,49 +3193,77 @@
                 "renderer": "hero",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "hidden"
+                }
               },
               {
                 "section_id": "spec-component-2",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-3",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-4",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-5",
                 "renderer": "process",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-6",
                 "renderer": "faq",
                 "functional": false,
                 "faq": true,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-7",
                 "renderer": "final_cta",
                 "functional": true,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               }
             ]
           },
@@ -3287,49 +3357,77 @@
                 "renderer": "hero",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "hidden"
+                }
               },
               {
                 "section_id": "spec-component-2",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-3",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-4",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-5",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-6",
                 "renderer": "faq",
                 "functional": false,
                 "faq": true,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-7",
                 "renderer": "final_cta",
                 "functional": true,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               }
             ]
           },
@@ -3423,49 +3521,77 @@
                 "renderer": "hero",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "hidden"
+                }
               },
               {
                 "section_id": "spec-component-2",
                 "renderer": "process",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-3",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-4",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-5",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-6",
                 "renderer": "faq",
                 "functional": false,
                 "faq": true,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-7",
                 "renderer": "final_cta",
                 "functional": true,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "hidden",
+                  "without_heading": "heading"
+                }
               }
             ]
           },
@@ -3559,21 +3685,33 @@
                 "renderer": "hero",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "hidden"
+                }
               },
               {
                 "section_id": "spec-component-2",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               },
               {
                 "section_id": "spec-component-3",
                 "renderer": "prose",
                 "functional": false,
                 "faq": false,
-                "producer_substance_min_words": 10
+                "producer_substance_min_words": 10,
+                "eyebrow_presentation": {
+                  "with_heading": "label",
+                  "without_heading": "heading"
+                }
               }
             ]
           }
@@ -3582,7 +3720,7 @@
     },
     "integrity": {
       "algorithm": "sha256",
-      "payload_digest": "fd1de2718467f316cc28e888f9cdf9f6a71979c7f2e17fef5efe495aa39ec837"
+      "payload_digest": "57c51d773f938d3abd55df5b68ccdabf4b674c76b99a32ca05cf857fd9ce2ce3"
     }
   },
   "run_ref": "qap-replay"

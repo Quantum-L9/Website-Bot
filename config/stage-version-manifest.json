@@ -738,6 +738,10 @@
         {
           "version": "1.8.0",
           "fingerprint": "sha256:0c831bb3a73824fc9df456528d4372a60fd9ae3435958cf4a9a9d87b7cf382e5"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:9865b46078a2205baf8cd928310cdee8054b2d1b519852f2800a0693e3001b4d"
         }
       ]
     },
@@ -959,6 +963,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:bdf36a78c9009d524b9ec4ec792aedc92500e84ed69a09afd1ac155830772524",
           "output_unchanged": "shared content-rules gained the primary destination field and route-action helper; rendered validation behavior is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:571b738a7860684991f801d995bf659661f4bd5d9ceb074ccfac3087d328061b",
+          "output_unchanged": "imports the shared bot-interop contract for helpers it already used; routeActionPath is new and destination_route is not read by this stage, so rendered output semantics are unchanged"
         }
       ]
     },
@@ -1170,6 +1179,10 @@
         {
           "version": "3.14.0",
           "fingerprint": "sha256:38b37e0b8452b2b85c3f1dfc5c453ac1b569935fcdaf9c0fe34c9d98aecc6f78"
+        },
+        {
+          "version": "3.14.1",
+          "fingerprint": "sha256:217171bb69487d1132f7d2f3ac55093b975470ca01c7a522f5c02536cacb36ab"
         }
       ]
     },
