@@ -747,8 +747,18 @@
           "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
         },
         {
+          "version": "1.2.0",
+          "fingerprint": "sha256:79e9cf07b03b147195598739eac6e53e3e5516921b624590a0dd1c80eca29eaa",
+          "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
           "version": "1.3.0",
           "fingerprint": "sha256:a22d53737f91f6731447d9af4def1895a4bfa8bcd4d4ef03be232a08b2720f71"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:2e4156fca1740fba7f202124f4dc3aff7697dac304392f9a64e771c1958aa21d",
+          "output_unchanged": "Merge of LIVE-F-14 and DES-1: only SiteAssemblerStage version and template output changed; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -893,6 +903,15 @@
           "version": "3.12.3",
           "fingerprint": "sha256:3ac977dbbcdb7bdbdb736da886c8da33997b61dbc0a88bee99f9e90c4811b9be",
           "output_unchanged": "LIVE-F-14: navigation derivation moved to the canonical primaryNavigationFor resolver; the same labels and order render"
+        },
+        {
+          "version": "3.13.3",
+          "fingerprint": "sha256:5b81bfa118b3efcfddca357e7d32badc25b7d28e29be900053f1fb2807b628ed"
+        },
+        {
+          "version": "3.13.3",
+          "fingerprint": "sha256:df49bf4c945eaaf0e881e03f78d34233bd8bda708996373b6e5e738708a4b697",
+          "output_unchanged": "Merge of LIVE-F-14 canonical primaryNavigationFor resolver into DES-1; the resolved labels and order are unchanged"
         }
       ]
     },

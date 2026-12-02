@@ -233,13 +233,16 @@ void test("the stage records variants, scale and contrast roles in the generated
 void test("global.css keeps the ghost button legible on primary bands and buttons in the body font", () => {
   const css = readFileSync(resolve("astro_template/src/styles/global.css"), "utf8");
   // The defect: ghost text was var(--color-primary) on the primary CTA banner.
+  // Since DES-1 (D16) the statement hero is no longer a primary band; it sits
+  // on the page background like every hero, so only true primary surfaces
+  // invert their buttons.
   assert.match(
     css,
-    /:is\(\.band, \.cta-banner, \.hero\[data-variant="statement"\]\) \.btn--ghost \{ color: var\(--ds-on-primary\); \}/,
+    /:is\(\.band, \.cta-banner\) \.btn--ghost \{ color: var\(--ds-on-primary\); \}/,
   );
   assert.match(
     css,
-    /:is\(\.band, \.cta-banner, \.hero\[data-variant="statement"\]\) \.btn:not\(\.btn--ghost\) \{[^}]*background: var\(--ds-on-primary\);[^}]*color: var\(--color-primary\);/,
+    /:is\(\.band, \.cta-banner\) \.btn:not\(\.btn--ghost\) \{[^}]*background: var\(--ds-on-primary\);[^}]*color: var\(--color-primary\);/,
   );
   assert.match(css, /\.btn \{[^}]*font: inherit;/);
   assert.match(css, /button, input, select, textarea \{ font: inherit; color: inherit; \}/);
