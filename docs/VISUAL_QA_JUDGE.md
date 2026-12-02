@@ -80,6 +80,26 @@ reason names the capture status and its error.
   verdict as `qa.visual_qa: "failed"`; its enum has no `inconclusive`. The
   critique holds the exact outcome.
 
+## Evidence: visual-qa-report.json (Campaign 9 VQA-3)
+
+Every visual QA run, pre-deploy and post-deploy, writes `visual-qa-report.json`
+(schema `website-bot.visual-qa-evidence/v1`, `src/pipeline/evidence/VisualQaEvidence.ts`)
+into the build's evidence directory and registers it in the evidence index as kind
+`visual_qa`. It is written before the verdict settles, so a run that a blocking
+verdict or the budget cap stops still leaves it. One entry per requested route x
+viewport, none dropped:
+
+- `verdict` and `reasons` (capture cause, reason code with detail, evaluator error);
+- `defects` (severity and description as the judge gave them, `unstated` when absent);
+- `inconclusive_cause` (`{code, detail}` for an inconclusive or error verdict);
+- `reply` (SHA-256 and length of the raw reply; `null` when there was none);
+- `screenshot` (digest, bytes, and PNG width and height; `null` fields when unknown).
+
+The record also carries `verdicts` and `evaluation_reasons` counts. The raw replies
+stay in the verifier report it names (`verifier_report`). The post-deploy stage writes
+over the pre-deploy record; both versions stay provable through the index's revision
+snapshots.
+
 ## Reply bound, output cap and temperature
 
 - **Prompt** (`visual-qa-findings/v2`, `FINDINGS_REQUEST`): at most 8 defects, most

@@ -61,6 +61,9 @@
         "registration_ack": {
           "$ref": "#/$defs/record"
         },
+        "visual_qa": {
+          "$ref": "#/$defs/record"
+        },
         "failure": {
           "$ref": "#/$defs/record"
         }
@@ -117,6 +120,7 @@
             "release",
             "handoff",
             "registration_ack",
+            "visual_qa",
             "failure"
           ]
         },

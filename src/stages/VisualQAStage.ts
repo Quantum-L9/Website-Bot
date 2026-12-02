@@ -22,6 +22,7 @@
 // the cause. A failure is never swallowed: the cause recorded is the one that
 // occurred. Reachability is deterministic and blocks in both modes, except an
 // auth wall, which blocks only under blocking enforcement.
+
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -30,6 +31,7 @@ import { pathToFileURL } from "node:url";
 import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import { buildVisualQaEvidence } from "../pipeline/evidence/VisualQaEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { DEEPSEEK_DEFAULT_VISION_MODEL, TASK_PROFILES, TaskType } from "../services/llm.js";
 import {
@@ -584,6 +586,33 @@ export interface Assessed {
  * Write the critique, record the verdict, and act on it under the
  * enforcement setting. The cause is always the one observed.
  */
+/**
+ * Write the run's visual-qa-report.json into the build's evidence directory and
+ * index (VQA-3): every route x viewport with its verdict, reasons, defects,
+ * inconclusive cause, reply digest and length, and screenshot size. Written
+ * before the verdict settles, so a run the verdict or the budget stops still
+ * leaves it. A write failure is a code or environment fault and fails loudly.
+ */
+export async function recordVisualQaEvidence(
+  ctx: BuildContext,
+  report: unknown,
+  run: VisualQaRun,
+  target: string,
+): Promise<void> {
+  await ctx.evidenceStore.writeVisualQa(
+    buildVisualQaEvidence({
+      buildId: ctx.buildId,
+      clientId: ctx.clientId,
+      runId: run.runId,
+      target,
+      reportPath: run.reportPath,
+      pages: run.pages,
+      viewports: run.viewports,
+      report,
+    }),
+  );
+}
+
 export function settle(
   ctx: BuildContext,
   assessed: Assessed,
@@ -775,7 +804,7 @@ export async function probeDeployment(
 
 export class VisualQAStage implements Stage {
   name = "visual-qa";
-  version = "5.2.1";
+  version = "5.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["deployment" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -908,6 +937,12 @@ export class VisualQAStage implements Stage {
     try {
       report = JSON.parse(readFileSync(reportPath, "utf-8"));
     } catch {
+      await recordVisualQaEvidence(
+        ctx,
+        undefined,
+        { runId, url, pages, viewports, reportPath, exitedZero },
+        url,
+      );
       settleWithoutReport(
         ctx,
         enforcement,
@@ -917,6 +952,7 @@ export class VisualQAStage implements Stage {
       return;
     }
     const run: VisualQaRun = { runId, url, pages, viewports, reportPath, exitedZero };
+    await recordVisualQaEvidence(ctx, report, run, url);
     settle(ctx, { report, run, ...assessVisualQaReport(report, run) }, enforcement, {
       label: url,
     });

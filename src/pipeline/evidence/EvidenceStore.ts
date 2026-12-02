@@ -21,6 +21,7 @@ import type {
   StoredEvidence,
   ValidatedReleaseBundle,
 } from "./ValidatedReleaseBundle.js";
+import type { VisualQaEvidence } from "./VisualQaEvidence.js";
 
 export interface EvidenceStore {
   readonly rootDir: string;
@@ -57,6 +58,8 @@ export interface EvidenceStore {
   readImagePlan(): Promise<StoredEvidence<ImageAssetPlan> | undefined>;
   writeImageAssets(value: ImageAssetManifest): Promise<EvidenceRecord>;
   readImageAssets(): Promise<StoredEvidence<ImageAssetManifest> | undefined>;
+  writeVisualQa(value: VisualQaEvidence): Promise<EvidenceRecord>;
+  readVisualQa(): Promise<StoredEvidence<VisualQaEvidence> | undefined>;
   writeFailure(value: StageFailureEvidence): Promise<EvidenceRecord>;
   readFailure(): Promise<StoredEvidence<StageFailureEvidence> | undefined>;
 

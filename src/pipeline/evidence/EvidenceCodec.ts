@@ -32,7 +32,13 @@ function deepConvertKeys(value: unknown, convert: (key: string) => string): unkn
 const ARTIFACT_KEYS: Record<
   Exclude<
     EvidenceKind,
-    "release" | "handoff" | "registration_ack" | "source_site" | "image_plan" | "image_assets"
+    | "release"
+    | "handoff"
+    | "registration_ack"
+    | "source_site"
+    | "image_plan"
+    | "image_assets"
+    | "visual_qa"
   >,
   Record<string, string>
 > = {
@@ -139,7 +145,13 @@ function remap(value: unknown, map: Record<string, string>, reverse = false): un
 }
 
 export function encodeEvidenceArtifact(kind: EvidenceKind, value: object): object {
-  if (kind === "release" || kind === "handoff" || kind === "registration_ack") return value;
+  if (
+    kind === "release" ||
+    kind === "handoff" ||
+    kind === "registration_ack" ||
+    kind === "visual_qa"
+  )
+    return value;
   if (isDeepSnakeKind(kind)) return deepConvertKeys(value, camelToSnake) as object;
   const encoded = remap(value, ARTIFACT_KEYS[kind]) as JsonObject;
   if (kind === "build" && Array.isArray(encoded.checks)) {
@@ -149,7 +161,13 @@ export function encodeEvidenceArtifact(kind: EvidenceKind, value: object): objec
 }
 
 export function decodeEvidenceArtifact<T>(kind: EvidenceKind, value: unknown): T {
-  if (kind === "release" || kind === "handoff" || kind === "registration_ack") return value as T;
+  if (
+    kind === "release" ||
+    kind === "handoff" ||
+    kind === "registration_ack" ||
+    kind === "visual_qa"
+  )
+    return value as T;
   if (isDeepSnakeKind(kind)) return deepConvertKeys(value, snakeToCamel) as T;
   const decoded = remap(value, ARTIFACT_KEYS[kind], true) as JsonObject;
   if (kind === "build" && Array.isArray(decoded.checks)) {

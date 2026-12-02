@@ -1,4 +1,5 @@
 // L9_META: layer=pipeline, role=file_evidence_store, status=active, version=2.1.0
+
 import { randomUUID } from "node:crypto";
 import {
   closeSync,
@@ -61,6 +62,7 @@ import type {
   StoredEvidence,
   ValidatedReleaseBundle,
 } from "./ValidatedReleaseBundle.js";
+import { type VisualQaEvidence, validateVisualQaEvidence } from "./VisualQaEvidence.js";
 
 export interface FileEvidenceStoreOptions {
   evidenceRoot?: string;
@@ -82,6 +84,7 @@ const FILES: Record<Exclude<EvidenceKind, "failure">, string> = {
   source_site: "source-site-manifest.json",
   image_plan: "image-asset-plan.json",
   image_assets: "image-asset-manifest.json",
+  visual_qa: "visual-qa-report.json",
 };
 
 const SCHEMAS: Record<EvidenceKind, string> = {
@@ -95,6 +98,7 @@ const SCHEMAS: Record<EvidenceKind, string> = {
   source_site: "website-bot.source-site-manifest/v1",
   image_plan: "website-bot.image-asset-plan/v1",
   image_assets: "website-bot.image-asset-manifest/v1",
+  visual_qa: "website-bot.visual-qa-evidence/v1",
   failure: "website-bot.stage-failure/v2",
 };
 
@@ -407,6 +411,13 @@ export class FileEvidenceStore implements EvidenceStore {
   async readImageAssets(): Promise<StoredEvidence<ImageAssetManifest> | undefined> {
     return this.read("image_assets", validateImageAssetManifest);
   }
+  async writeVisualQa(value: VisualQaEvidence): Promise<EvidenceRecord> {
+    validateVisualQaEvidence(value);
+    return this.write("visual_qa", value);
+  }
+  async readVisualQa(): Promise<StoredEvidence<VisualQaEvidence> | undefined> {
+    return this.read("visual_qa", validateVisualQaEvidence);
+  }
   async writeFailure(value: StageFailureEvidence): Promise<EvidenceRecord> {
     validateStageFailureEvidence(value);
     await this.initialize();
@@ -667,6 +678,9 @@ export class FileEvidenceStore implements EvidenceStore {
         break;
       case "image_assets":
         validateImageAssetManifest(value);
+        break;
+      case "visual_qa":
+        validateVisualQaEvidence(value);
         break;
       case "failure":
         validateStageFailureEvidence(value);

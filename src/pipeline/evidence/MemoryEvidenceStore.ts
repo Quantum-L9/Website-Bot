@@ -22,6 +22,7 @@ import type {
   StoredEvidence,
   ValidatedReleaseBundle,
 } from "./ValidatedReleaseBundle.js";
+import type { VisualQaEvidence } from "./VisualQaEvidence.js";
 
 /**
  * Non-persistent store used only for plan mode. It prevents dry-run validation
@@ -142,6 +143,12 @@ export class MemoryEvidenceStore implements EvidenceStore {
     return this.forbidden();
   }
   async readImageAssets(): Promise<StoredEvidence<ImageAssetManifest> | undefined> {
+    return undefined;
+  }
+  async writeVisualQa(_value: VisualQaEvidence): Promise<EvidenceRecord> {
+    return this.forbidden();
+  }
+  async readVisualQa(): Promise<StoredEvidence<VisualQaEvidence> | undefined> {
     return undefined;
   }
   async writeFailure(_value: StageFailureEvidence): Promise<EvidenceRecord> {
