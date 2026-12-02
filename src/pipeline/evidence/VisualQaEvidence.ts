@@ -300,5 +300,5 @@ export function validateVisualQaEvidence(value: unknown): asserts value is Visua
   assertCounts("evaluation_reasons", record.evaluation_reasons);
   if (!Array.isArray(record.evaluations))
     throw new Error("visual QA evidence evaluations must be a list");
-  record.evaluations.forEach((entry, index) => assertEntry(entry, index));
+  for (const [index, entry] of record.evaluations.entries()) assertEntry(entry, index);
 }
