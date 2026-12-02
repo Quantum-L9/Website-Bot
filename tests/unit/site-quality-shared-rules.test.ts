@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
+  CONTENT_RULES_VERSION,
   FAQ_SECTION_RENDERER,
   FUNCTIONAL_SECTION_RENDERERS,
   NO_REPEAT_RULE,
@@ -25,6 +26,7 @@ import {
   sectionQualityRules,
 } from "@quantum-l9/bot-interop";
 import {
+  checkPage,
   DEFAULT_CROSS_CLIENT_LITERALS,
   DEFAULT_INTERNAL_LABELS,
   DEFAULT_OPTIONS,
@@ -32,6 +34,7 @@ import {
   floorFor,
   isTitleCaseRunOn,
   optionsFromQualityRules,
+  type PageModel,
 } from "../../src/validation/site-quality/checks.js";
 
 const CHECKS_SOURCE = readFileSync("src/validation/site-quality/checks.ts", "utf8");
@@ -133,7 +136,7 @@ test("the run-on rule applies the shared minimum and ratio", () => {
 /** A contract's quality rules for a five-route site, as Website-Bot compiles them. */
 function qualityRulesFor(paths: string[]): PageContentQualityRules {
   return {
-    rules_version: "1.0.0",
+    rules_version: CONTENT_RULES_VERSION,
     routes: paths.map((path) =>
       routeQualityRules({
         route_id: path,
@@ -172,7 +175,35 @@ test("options built from a contract's quality_rules hold every page to the same 
 test("a contract with no quality_rules leaves the options as they are", () => {
   assert.equal(optionsFromQualityRules(DEFAULT_OPTIONS, undefined), DEFAULT_OPTIONS);
   assert.equal(
-    optionsFromQualityRules(DEFAULT_OPTIONS, { rules_version: "1.0.0", routes: [] } as never),
+    optionsFromQualityRules(DEFAULT_OPTIONS, {
+      rules_version: CONTENT_RULES_VERSION,
+      routes: [],
+    } as never),
     DEFAULT_OPTIONS,
+  );
+});
+
+test("contract primary navigation labels are recognized as page controls", () => {
+  const rules = qualityRulesFor(["/"]);
+  rules.primary_navigation_labels = ["Home", "Services", "About", "Contact"];
+  const options = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
+  assert.deepEqual(options.primaryNavigationLabels, ["Home", "Services", "About", "Contact"]);
+  const page: PageModel = {
+    path: "/",
+    status: 200,
+    title: "Harbor Light Plumbing",
+    headings: [{ level: 1, text: "Plumbing that shows up", inHero: true }],
+    paragraphs: ["Home Services About Contact"],
+    controls: [],
+    faqs: [],
+    images: [],
+    labels: [],
+    mainText: "Home Services About Contact",
+    fullText: "Home Services About Contact",
+  };
+  assert.ok(
+    checkPage(page, { ...options, businessName: "Harbor Light Plumbing" }).some(
+      (finding) => finding.check === "controls-as-body-copy",
+    ),
   );
 });

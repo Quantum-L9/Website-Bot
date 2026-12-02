@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=rendered_site_validation, status=active, version=1.1.0
+// L9_META: layer=stage, role=rendered_site_validation, status=active, version=1.3.0
 //
 // Runs after site-build in every mode that builds: the persisted build proof
 // names the dist/, every spec route is rendered at desktop and mobile widths
@@ -165,7 +165,7 @@ export function routeVisualExpectations(ctx: BuildContext): Map<string, RouteVis
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.2.0";
+  version = "1.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

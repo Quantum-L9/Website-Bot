@@ -96,6 +96,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:2eb6a7f4c3d7b71fb1e6efccbc85446f985a8a4d3ceb32594453c57b87405606",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a803f0e989f3bf6a36eab35e3a0e5165356876d9f9cb6cbe613db497d1ccd5cc",
+          "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; landscape and blueprint outputs are unchanged"
         }
       ]
     },
@@ -220,6 +225,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:d45d42784e47c46ffea2ca7aa64b79434384e2f045f113d4a1c1ff051a9c625e",
           "output_unchanged": "LIVE-F-14: only its bot-interop import graph changed (new rendered-content-rules module); nothing it reads or writes changed"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:26383024a4da6c46a4480148948db93dd7433f21849436bdcd5f801787c3c164",
+          "output_unchanged": "LIVE-F-14: shared bot-interop content-rules version bump only; spec loading output is unchanged"
         }
       ]
     },
@@ -549,6 +559,14 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:60a9227cfe67816af8264b5a1514e7885bda83da05e5220ee50d74d14526ba14"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:e9e09e187c5234ffbc22d951524c04ac62a37bf6138fa7f582b6b4bd34aea33f"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:dfbdeba51e73007bcc9e2d4160519cd500e3880306744db770aacb44e41a75f6"
         }
       ]
     },
@@ -717,6 +735,10 @@
           "version": "1.2.0",
           "fingerprint": "sha256:2cdf8506adb083c20f4d62df7ce733cddaba1eba43f311c1fa04ebb38ce9008f",
           "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a22d53737f91f6731447d9af4def1895a4bfa8bcd4d4ef03be232a08b2720f71"
         }
       ]
     },
@@ -779,6 +801,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:d379bb976be30e808ee9b673cef6a7596fbe9089851976aa2a17a3f3bdbc3d54",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:f64d5bd3c7f773c8fb10d191121b3b14ed14ddaadbfc6e2203601f6b14b0f427",
+          "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; preflight output is unchanged"
         }
       ]
     },
@@ -851,6 +878,11 @@
         {
           "version": "3.12.3",
           "fingerprint": "sha256:2c6469ffbc6c238c6911a33692e19a7830709d28758387649c8dff442431b274"
+        },
+        {
+          "version": "3.12.3",
+          "fingerprint": "sha256:3ac977dbbcdb7bdbdb736da886c8da33997b61dbc0a88bee99f9e90c4811b9be",
+          "output_unchanged": "LIVE-F-14: navigation derivation moved to the canonical primaryNavigationFor resolver; the same labels and order render"
         }
       ]
     },
@@ -923,6 +955,10 @@
           "version": "1.4.0",
           "fingerprint": "sha256:5d96f2213ceedb0f11fd4ce0aba5506917578f6ecca23b1284c1021cc7075e6a",
           "output_unchanged": "LIVE-F-14: checks.ts calls the same rendered predicates moved into bot-interop 1.7.0; every verdict is unchanged (68 checker tests and a parity test pass unchanged)"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:2bead59bfeffd6b9bd6eac088a4332e24c83ad8572f3cc88f41c5587f9644887"
         }
       ]
     },

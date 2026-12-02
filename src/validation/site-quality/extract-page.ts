@@ -190,8 +190,18 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
   // (blockquote > footer > cite) is page chrome and is never a paragraph, so a
   // quote is not compared against itself plus its cite. Separate elements
   // with similar text stay separate paragraphs.
+  const labelSelector = "[class*='eyebrow'],[class*='kicker'],[class*='overline'],[class*='badge'],[class*='label'],[class*='tag']";
+  // A short label element (an eyebrow, kicker, badge, ...) is presentation,
+  // not body prose. This is the same predicate the label collector uses.
+  const labelLike = (el) => {
+    if (!el.matches(labelSelector)) return false;
+    const words = text(el).split(/\s+/).filter(Boolean);
+    return words.length > 0 && words.length <= 6;
+  };
   const blocks = [...main.querySelectorAll("p, blockquote, dd, li")]
-    .filter((el) => visible(el) && !el.closest(chrome) && !el.closest("summary"));
+    .filter(
+      (el) => visible(el) && !el.closest(chrome) && !el.closest("summary") && !labelLike(el),
+    );
   const ownText = (el, nested) => {
     nested.forEach((child) => child.setAttribute("data-wb-nested-block", ""));
     const copy = el.cloneNode(true);
@@ -222,7 +232,6 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
   const paragraphs = paragraphEntries.map((entry) => entry.value);
   const paragraphContext = paragraphEntries.map((entry) => entry.context);
 
-  const labelSelector = "[class*='eyebrow'],[class*='kicker'],[class*='overline'],[class*='badge'],[class*='label'],[class*='tag']";
   const labels = [...document.querySelectorAll(labelSelector)]
     .filter((el) => visible(el) && !el.matches("label, input, a, button") && !el.closest("form"))
     .map(text)
@@ -368,8 +377,12 @@ export async function extractSite(
   browser: BrowserLike,
   baseUrl: string,
   routes: string[],
+  primaryNavigationLabels: readonly string[] = [],
 ): Promise<PageModel[]> {
   const pages: PageModel[] = [];
+  const expectedNav = new Set(
+    primaryNavigationLabels.map((label) => label.replace(/\s+/g, " ").trim()).filter(Boolean),
+  );
   const imageCache = new Map<string, { status: number | null; bytes: number | null }>();
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   try {
@@ -381,7 +394,17 @@ export async function extractSite(
       const images: ImageModel[] = [];
       for (const image of raw.images)
         images.push({ ...image, ...(await measureImage(image.src, imageCache)) });
-      pages.push({ ...raw, images, path: route, status });
+      const controls = raw.controls.map((control) => ({
+        ...control,
+        // A contract-known primary navigation label is recognized even when a
+        // template wraps its header links in a container the selector misses.
+        // This annotates a control the page actually rendered; it never adds
+        // one the page did not.
+        inPrimaryNav:
+          control.inPrimaryNav ||
+          expectedNav.has(control.text.replace(/\s+/g, " ").trim()),
+      }));
+      pages.push({ ...raw, controls, images, path: route, status });
     }
   } finally {
     await page.close();

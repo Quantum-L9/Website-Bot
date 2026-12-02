@@ -53,7 +53,12 @@ import {
 const QAP_SPEC_PATH = "inputs/quantum_ai_partners/domain_spec.normalized.yaml";
 
 /** Compile the committed QAP spec into a page-content contract, spec-only, as the pipeline does. */
-function compileQapContract() {
+function compileQapContract(
+  extra: {
+    primaryNavigationLabels?: string[];
+    primaryCta?: { label: string; action_keys: string[] };
+  } = {},
+) {
   const spec = validateDomainSpec(parse(readFileSync(QAP_SPEC_PATH, "utf8")), QAP_SPEC_PATH);
   const clientVision = resolveClientVision(spec);
   const firstParty = firstPartyAuthorityFromSpec(spec);
@@ -107,6 +112,7 @@ function compileQapContract() {
     seoBlueprint: seo,
     businessFacts: [],
     compilerVersion: "x1-test",
+    ...extra,
   });
 }
 
@@ -194,6 +200,41 @@ test("QAP final_cta sections resolve to the CTA renderer and are functional; pro
 test("every functional renderer is a registered template section", () => {
   for (const renderer of FUNCTIONAL_SECTION_RENDERERS)
     assert.equal(isRegisteredSection(renderer), true, renderer);
+});
+
+test("the contract records the assembled navigation, primary CTA, and eyebrow presentation", () => {
+  const contract = compileQapContract({
+    primaryNavigationLabels: ["Home", "CRM Transformation", "Contact"],
+    primaryCta: { label: "Get AI Here", action_keys: ["get_ai_here"] },
+  });
+  const rules = contract.quality_rules;
+  assert.ok(rules);
+  assert.deepEqual(rules.primary_navigation_labels, [
+    "Home",
+    "CRM Transformation",
+    "Contact",
+  ]);
+  assert.deepEqual(rules.primary_cta, {
+    label: "Get AI Here",
+    action_keys: ["get_ai_here"],
+  });
+  for (const route of rules.routes) {
+    for (const section of route.sections) {
+      assert.ok(section.eyebrow_presentation, `${route.route_id}/${section.section_id}`);
+      if (section.renderer === "hero") {
+        assert.deepEqual(section.eyebrow_presentation, {
+          with_heading: "label",
+          without_heading: "hidden",
+        });
+      }
+      if (section.renderer === "prose" || section.renderer === "layout:editorial") {
+        assert.deepEqual(section.eyebrow_presentation, {
+          with_heading: "label",
+          without_heading: "heading",
+        });
+      }
+    }
+  }
 });
 
 test("carrying the rules leaves every route object exactly as compiled before", () => {

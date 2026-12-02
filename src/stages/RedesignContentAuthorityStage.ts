@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.5.0
+// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.7.0
 //
 // Campaign 7 R6–R8: the redesign content authority chain.
 //
@@ -21,6 +21,7 @@ import {
   assertIntelligenceArtifactIntegrity,
   type ContentSlot,
   canonicalJson,
+  conversionActionKey,
   type MarketAuthority,
   type PageContentContractArtifact,
   type PageContentContractV1,
@@ -39,6 +40,7 @@ import {
   compilePageContentContract,
   PageContentContractCompileError,
 } from "../intelligence/compile-page-content-contract.js";
+import { effectiveForbiddenClaims } from "../intelligence/contentGuardrails.js";
 import { SeoBuildIntelligenceHttpClient } from "../intelligence/SeoBuildIntelligenceHttpClient.js";
 import type { SeoBuildIntelligencePort } from "../intelligence/SeoBuildIntelligencePort.js";
 import { verifiedBusinessFactsFromSpec } from "../intelligence/verified-business-facts.js";
@@ -49,6 +51,7 @@ import {
   persistRedesignArtifact,
 } from "../pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { primaryNavigationFor } from "../services/content/primaryNavigation.js";
 import type { WebsiteFactoryLLM } from "../services/llm.js";
 
 const logger = createModuleLogger("stage:redesign-content-authority");
@@ -137,7 +140,7 @@ export function seoContentBlueprintRequestRoutes(
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.5.0";
+  version = "1.7.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -223,6 +226,10 @@ export class RedesignContentAuthorityStage implements Stage {
     const availableSlots = availableSlotsByRoute(blueprint);
     const routes = seoContentBlueprintRequestRoutes(ctx.domainSpec, availableSlots);
     const businessFacts = verifiedBusinessFactsFromSpec(ctx.domainSpec);
+    const forbiddenClaims = effectiveForbiddenClaims(
+      ctx.domainSpec.content_guardrails?.forbidden_claims ?? [],
+      blueprint.payload.content_guardrails.forbidden_claims,
+    );
 
     let seoBlueprint: NonNullable<BuildContext["seoContentBlueprint"]>;
     if (reusedSeoBlueprint) {
@@ -240,6 +247,9 @@ export class RedesignContentAuthorityStage implements Stage {
           : { first_party_authority: authority.record }),
         routes,
         business_facts: businessFacts,
+        ...(forbiddenClaims.length > 0
+          ? { seo_config: { forbidden_claims: forbiddenClaims } }
+          : {}),
       });
       this.assertSeoBlueprintLineage(ctx, seoBlueprint, blueprint, authority, routes);
       ctx.seoContentBlueprint = seoBlueprint;
@@ -429,6 +439,27 @@ export class RedesignContentAuthorityStage implements Stage {
     let contract: PageContentContractArtifact;
     let digestRun1: string;
     let digestRun2: string;
+    const operatorPrimaryAction = ctx.domainSpec.conversion_authority?.primary_action?.trim();
+    const primaryActionKeys = [
+      ...new Set(
+        [operatorPrimaryAction, blueprint.payload.conversion.primary_action]
+          .filter((value): value is string => typeof value === "string" && value.trim() !== "")
+          .map(conversionActionKey)
+          .filter(Boolean),
+      ),
+    ];
+    const primaryCta =
+      operatorPrimaryAction && primaryActionKeys.length > 0
+        ? { label: operatorPrimaryAction, action_keys: primaryActionKeys }
+        : undefined;
+    const navigationLabels = primaryNavigationFor({
+      routes: ctx.domainSpec.routes,
+      sourceSiteManifest: ctx.sourceSiteManifest,
+    }).map((item) => item.label);
+    const forbiddenClaims = effectiveForbiddenClaims(
+      ctx.domainSpec.content_guardrails?.forbidden_claims ?? [],
+      blueprint.payload.content_guardrails.forbidden_claims,
+    );
     try {
       const compile = (): PageContentContractV1 =>
         compilePageContentContract({
@@ -437,6 +468,9 @@ export class RedesignContentAuthorityStage implements Stage {
           businessFacts,
           compilerVersion: COMPILER_VERSION,
           availableSlots,
+          primaryNavigationLabels: navigationLabels,
+          ...(primaryCta ? { primaryCta } : {}),
+          forbiddenClaims,
         });
       const payloadRun1 = compile();
       digestRun1 = pccPayloadDigest(payloadRun1);

@@ -208,6 +208,13 @@ export interface PageModel {
 
 export interface SiteQualityOptions {
   businessName: string;
+  /**
+   * The primary navigation labels the assembled site is expected to render.
+   * From the page-content contract when present; empty for a COPY build or the
+   * standalone CLI. Used to recognize navigation labels even when a template's
+   * DOM wrapper is not one of the extractor's known selectors.
+   */
+  primaryNavigationLabels: string[];
   /** Lower-cased literals that belong to other clients' sites. */
   crossClientLiterals: string[];
   /** Internal component/section labels that must never be visible. */
@@ -287,6 +294,7 @@ export const DEFAULT_CROSS_CLIENT_LITERALS = [...RENDERED_CROSS_CLIENT_LITERALS]
 export const DEFAULT_INTERNAL_LABELS = [...RENDERED_INTERNAL_LABELS];
 
 export const DEFAULT_OPTIONS: Omit<SiteQualityOptions, "businessName"> = {
+  primaryNavigationLabels: [],
   crossClientLiterals: DEFAULT_CROSS_CLIENT_LITERALS,
   internalLabels: DEFAULT_INTERNAL_LABELS,
   wordFloors: DEFAULT_WORD_FLOORS,
@@ -318,6 +326,7 @@ export function optionsFromQualityRules<T extends Omit<SiteQualityOptions, "busi
     ...base,
     wordFloors: { ...base.wordFloors, ...floors },
     internalLabels: [...labels],
+    primaryNavigationLabels: [...(rules.primary_navigation_labels ?? [])],
     minDuplicateWords: first.no_repeat.min_words,
     nearDuplicateThreshold: first.no_repeat.near_duplicate_similarity,
   };
@@ -645,8 +654,11 @@ function checkControl(control: ControlModel, add: Add): void {
  * The old site's buttons pasted in as body copy: a paragraph that is mostly
  * this page's own control labels (shared predicate, bot-interop).
  */
-function checkControlsAsCopy(page: PageModel, add: Add): void {
-  const labels = controlLabelsForMatching(page.controls.map((control) => control.text));
+function checkControlsAsCopy(page: PageModel, options: SiteQualityOptions, add: Add): void {
+  const labels = controlLabelsForMatching([
+    ...page.controls.map((control) => control.text),
+    ...options.primaryNavigationLabels,
+  ]);
   for (const paragraph of page.paragraphs) {
     const matched = controlsAsBodyCopyMatches(paragraph, labels);
     if (matched > 0)
@@ -664,7 +676,7 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
   for (const paragraph of page.paragraphs)
     if (isTitleCaseRunOn(paragraph))
       add("run-on-text", "fail", "body copy is a run-on of title-case labels", paragraph);
-  checkControlsAsCopy(page, add);
+  checkControlsAsCopy(page, options, add);
   for (const faq of page.faqs)
     if (!faq.answer.trim())
       add("empty-faq-answer", "fail", "FAQ question has no answer", faq.question);
