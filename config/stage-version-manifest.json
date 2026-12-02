@@ -729,6 +729,10 @@
           "version": "1.7.0",
           "fingerprint": "sha256:e078d7da6310dc6994e671305f5589c931de05a1f5354145b39a9e0236b48807",
           "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, stage outputs and checkpoints unchanged"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:0c831bb3a73824fc9df456528d4372a60fd9ae3435958cf4a9a9d87b7cf382e5"
         }
       ]
     },
@@ -945,6 +949,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:47ef6181a681b98c4d2e2a49f8d5805566d6df53b476364ce26c9e0e0eb3b099",
           "output_unchanged": "Merge of VQA-3 visual QA evidence and F12 into latest main; validation semantics and evidence shape unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:bdf36a78c9009d524b9ec4ec792aedc92500e84ed69a09afd1ac155830772524",
+          "output_unchanged": "shared content-rules gained the primary destination field and route-action helper; rendered validation behavior is unchanged"
         }
       ]
     },
@@ -1152,6 +1161,10 @@
           "version": "3.13.4",
           "fingerprint": "sha256:64c70c4dcb7d4df302f884f236acde8408955ad26dda4d8ba85799811ad8256d",
           "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, assembled site unchanged"
+        },
+        {
+          "version": "3.14.0",
+          "fingerprint": "sha256:38b37e0b8452b2b85c3f1dfc5c453ac1b569935fcdaf9c0fe34c9d98aecc6f78"
         }
       ]
     },

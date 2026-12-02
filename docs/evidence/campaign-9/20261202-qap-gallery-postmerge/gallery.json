@@ -1,0 +1,212 @@
+{
+  "schema": "website-bot.qap-visual-gallery/v1",
+  "run_id": "postmerge-20261202",
+  "captured_at": "2026-12-02 16:53:17",
+  "website_bot_revision": "651c5d770106",
+  "spec": "inputs/quantum_ai_partners/domain_spec.normalized.yaml",
+  "build_id": "qap-replay",
+  "pipeline_exit_code": 0,
+  "replayed_requests": 25,
+  "refused_requests": [],
+  "planned_routes": ["/", "/crm-transformation", "/revops", "/how-it-works", "/contact"],
+  "built_routes": ["/", "/contact", "/crm-transformation", "/how-it-works", "/revops"],
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1,
+      "isMobile": false
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 2,
+      "isMobile": true
+    }
+  ],
+  "shots": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "kind": "full",
+      "file": "home--desktop--full.png",
+      "width_px": 1440,
+      "height_px": 3617,
+      "bytes": 693202
+    },
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "kind": "fold",
+      "file": "home--desktop--fold.png",
+      "width_px": 1440,
+      "height_px": 900,
+      "bytes": 273041
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "kind": "full",
+      "file": "contact--desktop--full.png",
+      "width_px": 1440,
+      "height_px": 1679,
+      "bytes": 376172
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "kind": "fold",
+      "file": "contact--desktop--fold.png",
+      "width_px": 1440,
+      "height_px": 900,
+      "bytes": 292955
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "kind": "full",
+      "file": "crm-transformation--desktop--full.png",
+      "width_px": 1440,
+      "height_px": 2807,
+      "bytes": 680987
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "kind": "fold",
+      "file": "crm-transformation--desktop--fold.png",
+      "width_px": 1440,
+      "height_px": 900,
+      "bytes": 392541
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "kind": "full",
+      "file": "how-it-works--desktop--full.png",
+      "width_px": 1440,
+      "height_px": 2866,
+      "bytes": 686957
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "kind": "fold",
+      "file": "how-it-works--desktop--fold.png",
+      "width_px": 1440,
+      "height_px": 900,
+      "bytes": 237099
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "kind": "full",
+      "file": "revops--desktop--full.png",
+      "width_px": 1440,
+      "height_px": 2665,
+      "bytes": 624527
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "kind": "fold",
+      "file": "revops--desktop--fold.png",
+      "width_px": 1440,
+      "height_px": 900,
+      "bytes": 278667
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "kind": "full",
+      "file": "home--mobile--full.png",
+      "width_px": 780,
+      "height_px": 10744,
+      "bytes": 1364812
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "kind": "fold",
+      "file": "home--mobile--fold.png",
+      "width_px": 780,
+      "height_px": 1688,
+      "bytes": 302887
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "kind": "full",
+      "file": "contact--mobile--full.png",
+      "width_px": 780,
+      "height_px": 4190,
+      "bytes": 689280
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "kind": "fold",
+      "file": "contact--mobile--fold.png",
+      "width_px": 780,
+      "height_px": 1688,
+      "bytes": 403628
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "kind": "full",
+      "file": "crm-transformation--mobile--full.png",
+      "width_px": 780,
+      "height_px": 8016,
+      "bytes": 1370510
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "kind": "fold",
+      "file": "crm-transformation--mobile--fold.png",
+      "width_px": 780,
+      "height_px": 1688,
+      "bytes": 523343
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "kind": "full",
+      "file": "how-it-works--mobile--full.png",
+      "width_px": 780,
+      "height_px": 8266,
+      "bytes": 1409737
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "kind": "fold",
+      "file": "how-it-works--mobile--fold.png",
+      "width_px": 780,
+      "height_px": 1688,
+      "bytes": 390916
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "kind": "full",
+      "file": "revops--mobile--full.png",
+      "width_px": 780,
+      "height_px": 6882,
+      "bytes": 1172086
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "kind": "fold",
+      "file": "revops--mobile--fold.png",
+      "width_px": 780,
+      "height_px": 1688,
+      "bytes": 424981
+    }
+  ],
+  "error": null
+}

@@ -71,6 +71,8 @@ export interface CompilePageContentContractInput {
   primaryCta?: {
     label: string;
     action_keys: readonly string[];
+    /** The route the primary action resolves to, normalized ("/contact"). */
+    destination_route?: string;
   };
   /**
    * The effective operator + blueprint guardrails. The stage passes the same
@@ -642,6 +644,9 @@ export function compilePageContentContract(
           primary_cta: {
             label: input.primaryCta.label,
             action_keys: [...input.primaryCta.action_keys],
+            ...(input.primaryCta.destination_route
+              ? { destination_route: input.primaryCta.destination_route }
+              : {}),
           },
         }
       : {}),

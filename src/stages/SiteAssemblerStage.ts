@@ -343,7 +343,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.13.4";
+  version = "3.14.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -645,6 +645,8 @@ export class SiteAssemblerStage implements Stage {
         .map(actionKey),
     );
     const primaryCta = this.primaryCta(ctx);
+    const primaryDestinationRoute =
+      ctx.pageContentContract?.payload.quality_rules?.primary_cta?.destination_route;
     return joined.map((route, index) => {
       const specRoute = ctx.domainSpec.routes[index];
       const where = `route ${JSON.stringify(route.routeId)}`;
@@ -676,7 +678,13 @@ export class SiteAssemblerStage implements Stage {
           ...(structured.subheading !== undefined ? { subheading: structured.subheading } : {}),
           blocks: structured.blocks,
           cta: structured.cta
-            ? this.resolveSectionCta(structured.cta, routeSlugs, primaryActions, primaryCta)
+            ? this.resolveSectionCta(
+                structured.cta,
+                routeSlugs,
+                primaryActions,
+                primaryCta,
+                primaryDestinationRoute,
+              )
             : null,
           ...(name === "faq" && !faqsAttached && route.structured.faqs.length > 0
             ? { faqs: route.structured.faqs }
@@ -760,11 +768,13 @@ export class SiteAssemblerStage implements Stage {
     routeSlugs: Set<string>,
     primaryActions: Set<string>,
     primaryCta: { label: string; href: string } | null,
+    primaryDestinationRoute: string | undefined,
   ): { label: string; href: string } | null {
     const label = cta.label.trim();
     const action = cta.action.trim();
     if (!label || !action) return null;
-    if (action.startsWith("/")) return this.resolveRouteCta(label, action, routeSlugs, primaryCta);
+    if (action.startsWith("/"))
+      return this.resolveRouteCta(label, action, routeSlugs, primaryCta, primaryDestinationRoute);
     // The operator's conversion_authority owns the primary action's label, so
     // a content label for it ("Book a Strategy Call") never reaches the page
     // as an offer the destination does not make.
@@ -780,6 +790,7 @@ export class SiteAssemblerStage implements Stage {
     action: string,
     routeSlugs: Set<string>,
     primaryCta: { label: string; href: string } | null,
+    primaryDestinationRoute: string | undefined,
   ): { label: string; href: string } | null {
     const [path, fragment] = action.split("#", 2);
     let slug: string;
@@ -791,10 +802,15 @@ export class SiteAssemblerStage implements Stage {
     if (!routeSlugs.has(slug)) return null;
     // A fragment is kept only when it is the verified form anchor.
     const href = fragment ? `${slug}#${fragment}` : slug;
-    if (primaryCta && (primaryCta.href === href || primaryCta.href === slug)) {
+    if (
+      primaryCta &&
+      (primaryCta.href === href || primaryCta.href === slug || primaryDestinationRoute === slug)
+    ) {
       // A link to the primary action's own destination is the primary action,
       // with or without a fragment ("/contact#quote"): it carries the
       // operator's label (DES-1, D15), whatever the copy called it (AUD2-F11).
+      // The contract's destination route names that destination before lead
+      // verification, so the producer projection resolves the same CTA.
       return { label: primaryCta.label, href: primaryCta.href };
     }
     return { label, href: fragment ? slug : href };
