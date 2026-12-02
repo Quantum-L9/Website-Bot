@@ -457,6 +457,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:342678e401fa8a089a1b2f9422c939aa7ae51b2359dc51bb43e3cc57b37458b8",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:cdd7eab7123aaa9f86b81058660b793c7fac15672e748490620cf3cdf4ba0d21",
+          "output_unchanged": "AUD2-F12(b) fixes whitespace collapsing in rendered-site visual evidence labels; this stage only imports the static dist server, so its output is unchanged"
         }
       ]
     },
@@ -483,6 +488,11 @@
         {
           "version": "1.2.1",
           "fingerprint": "sha256:9181d24159fa38917625ae36efcddc3e70f41fb511661090966c2e35729a92ee"
+        },
+        {
+          "version": "1.2.1",
+          "fingerprint": "sha256:ffc24730a8b9168f8ee816da317634af4d9307cffed8f40dbc8fb4a7c9bd5d75",
+          "output_unchanged": "AUD2-F12(b) fixes whitespace collapsing in rendered-site visual evidence labels; this stage only imports the static dist server, so its output is unchanged"
         }
       ]
     },
@@ -825,6 +835,10 @@
           "output_unchanged": "template markup only (CtaBanner, ServicesGrid); no symbol rendered-site validation uses changed"
         },
         {
+          "version": "1.2.1",
+          "fingerprint": "sha256:399cd654a4368b97eaa1f72bd9895756f70bbb782be8c50ed2dabec8e5c77787"
+        },
+        {
           "version": "1.2.0",
           "fingerprint": "sha256:79e9cf07b03b147195598739eac6e53e3e5516921b624590a0dd1c80eca29eaa",
           "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
@@ -842,6 +856,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:cf34ed343501a2658f7843f4c77f9911b89ca2435af51b447611eee93e635d40",
           "output_unchanged": "Merge of LIVE-F-14 and DES-1 PR 3: only SiteAssemblerStage version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ebc55d1c983586d92d0882e7a316208de9784b54f8b648043e610b43f428d6bc",
+          "output_unchanged": "F12 tightens the visual-label regex in src/validation/rendered-site.ts and adds a unit test; stage output contract and evidence shape are unchanged"
         }
       ]
     },

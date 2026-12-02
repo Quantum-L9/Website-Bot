@@ -541,7 +541,7 @@ const PAGE_VISUAL_FACTS_FUNCTION = `async () => {
   const ctaSelector = "main a.btn, main a.cta-banner__link, main a.gallery-cta, main button";
   const main = document.querySelector("main, #main-content");
   const label = (element) => {
-    const text = (element.textContent || "").replace(/s+/g, " ").trim().slice(0, 60);
+    const text = (element.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 60);
     return element.tagName.toLowerCase() + (text ? ' "' + text + '"' : "");
   };
   const shown = (element) => {
