@@ -664,12 +664,14 @@ function checkControlsAsCopy(page: PageModel, options: SiteQualityOptions, add: 
       normalizeRenderedText(text),
     ),
   );
-  const labels = controlLabelsForMatching([
-    ...page.controls
-      .filter((control) => !semantic.has(normalizeRenderedText(control.text)))
-      .map((control) => control.text),
-    ...options.primaryNavigationLabels,
-  ]);
+  // The contract's primary navigation labels take the same exemption: a
+  // service title authored as a heading is content, whether the label reached
+  // this checker through the rendered control or through quality_rules.
+  const labels = controlLabelsForMatching(
+    [...page.controls.map((control) => control.text), ...options.primaryNavigationLabels].filter(
+      (text) => !semantic.has(normalizeRenderedText(text)),
+    ),
+  );
   for (const paragraph of page.paragraphs) {
     const matched = controlsAsBodyCopyMatches(paragraph, labels);
     if (matched > 0)
