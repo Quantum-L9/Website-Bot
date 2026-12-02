@@ -110,7 +110,8 @@ void test("a REDESIGN_IMPROVE site builds and renders structured copy semantical
     );
     assert.match(
       html,
-      /<details class="faq__item"[^>]*>\s*<summary[^>]*>Do you work weekends\?<\/summary>\s*<p[^>]*>Yes, by appointment\.<\/p>/,
+      // DES-1: every answer is visible; the question is a heading paired with its answer.
+      /<article class="faq__item"[^>]*>\s*<h3 class="faq__question"[^>]*>Do you work weekends\?<\/h3>\s*<p class="faq__answer"[^>]*>Yes, by appointment\.<\/p>/,
     );
     // Verified CTAs only; the unverified "call_now" and external actions render no link.
     assert.match(html, /href="\/contact#quote"[^>]*>[\s\S]*?Request a quote/);

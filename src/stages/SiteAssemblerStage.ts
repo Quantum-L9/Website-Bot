@@ -41,12 +41,9 @@ import { variantFileName, variantStagedPath } from "../pipeline/evidence/ImageAs
 import { staticIllustrationAssets } from "../pipeline/evidence/ImageAssetPlan.js";
 import type { IngestedImage } from "../pipeline/evidence/SourceSiteManifest.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { primaryNavigationFor } from "../services/content/primaryNavigation.js";
 import { getSection, type SectionContent } from "../services/content/sectionContent.js";
-import {
-  firstSourcePhone,
-  isTopNavHref,
-  topNavFromSource,
-} from "../services/content/sourceCopy.js";
+import { firstSourcePhone } from "../services/content/sourceCopy.js";
 import { digestDirectory } from "../services/hashing.js";
 import {
   isBrandMarkCandidate,
@@ -346,7 +343,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.12.3";
+  version = "3.13.4";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -794,10 +791,11 @@ export class SiteAssemblerStage implements Stage {
     if (!routeSlugs.has(slug)) return null;
     // A fragment is kept only when it is the verified form anchor.
     const href = fragment ? `${slug}#${fragment}` : slug;
-    if (primaryCta?.href === href) {
-      // A link to the primary action's own destination is the primary action:
-      // it carries the operator's label (DES-1, D15), whatever the copy called it.
-      return { label: primaryCta.label, href };
+    if (primaryCta && (primaryCta.href === href || primaryCta.href === slug)) {
+      // A link to the primary action's own destination is the primary action,
+      // with or without a fragment ("/contact#quote"): it carries the
+      // operator's label (DES-1, D15), whatever the copy called it (AUD2-F11).
+      return { label: primaryCta.label, href: primaryCta.href };
     }
     return { label, href: fragment ? slug : href };
   }
@@ -877,13 +875,10 @@ export class SiteAssemblerStage implements Stage {
         primaryState: ctx.domainSpec.geography.primary_state,
         states: [...ctx.domainSpec.geography.states],
       },
-      nav: (() => {
-        const fromSource = topNavFromSource(ctx.sourceSiteManifest);
-        if (fromSource.length) return fromSource;
-        return ctx.domainSpec.routes
-          .filter((route) => !route.noindex && isTopNavHref(route.slug))
-          .map((route) => ({ href: normalizeRouteSlug(route.slug), label: route.title }));
-      })(),
+      nav: primaryNavigationFor({
+        routes: ctx.domainSpec.routes,
+        sourceSiteManifest: ctx.sourceSiteManifest,
+      }),
       routes: ctx.domainSpec.routes
         .filter((route) => !route.noindex)
         .map((route) => ({ href: normalizeRouteSlug(route.slug), title: route.title })),

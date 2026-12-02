@@ -120,7 +120,7 @@ void test("the template prints a section eyebrow only from the producer's author
   for (const file of astroFiles("astro_template/src/components/sections")) {
     const source = readFileSync(file, "utf-8");
     for (const line of source.split("\n")) {
-      if (!/<p[^>]*class="[^"]*eyebrow/.test(line)) continue;
+      if (!/<(?:p|div)[^>]*class="[^"]*eyebrow/.test(line)) continue;
       checked += 1;
       assert.doesNotMatch(line, /\b(name|label|component)\b/, `${file}: ${line.trim()}`);
       if (!file.endsWith("Hero.astro"))
@@ -128,12 +128,11 @@ void test("the template prints a section eyebrow only from the producer's author
     }
   }
   assert.ok(checked >= 3, `found ${checked} eyebrow elements`);
-  // The hero's eyebrow is the authored one or the business name, never a component name.
+  // The hero's eyebrow is the authored one or none: never a component name,
+  // and never the business name the header lockup already shows (AUD2).
   const hero = readFileSync("astro_template/src/components/sections/Hero.astro", "utf-8");
-  assert.match(
-    hero,
-    /const eyebrow = \(structuredHeadline && structured\?\.eyebrow\) \|\| siteConfig\.businessName;/,
-  );
+  assert.match(hero, /const eyebrow = structuredHeadline \? structured\?\.eyebrow : undefined;/);
+  assert.doesNotMatch(hero, /eyebrow[^\n]*siteConfig\.businessName/);
 });
 
 /* ── Defect 2: spec-authored facts repeated across routes ─────────────── */
