@@ -26,10 +26,14 @@
 // bot-interop rule): sentences that reproduce a spec-authored fact verbatim.
 
 import {
+  controlLabelsForMatching,
+  controlsAsBodyCopyMatches,
   countRenderedWords,
+  crossClientLiteralsIn,
   FAQ_SECTION_RENDERER,
   FUNCTIONAL_SECTION_RENDERERS,
   internalComponentLabel,
+  isBusinessNameHeading,
   matchesPlaceholderMarker,
   NO_REPEAT_RULE,
   normalizeRenderedText,
@@ -41,13 +45,15 @@ import {
   RENDERED_INTERNAL_LABEL_SHORT_COPY_MAX_WORDS,
   RENDERED_INTERNAL_LABELS,
   RENDERED_MAIN_TEXT_WORD_FLOORS,
-  RENDERED_RUN_ON_MINOR_WORDS,
   RENDERED_UTILITY_ROUTE_PREFIXES,
   type RouteClass,
   renderedWords,
   type SpecFactIndex,
+  isTitleCaseRunOn as sharedIsTitleCaseRunOn,
   specFactIndex,
+  WORD_FLOOR_WARN_RATIO,
   withoutSpecFactSentences,
+  wordFloorVerdict,
 } from "@quantum-l9/bot-interop";
 
 import FINDING_RULES from "./finding-rules.json" with { type: "json" };
@@ -202,6 +208,13 @@ export interface PageModel {
 
 export interface SiteQualityOptions {
   businessName: string;
+  /**
+   * The primary navigation labels the assembled site is expected to render.
+   * From the page-content contract when present; empty for a COPY build or the
+   * standalone CLI. Used to recognize navigation labels even when a template's
+   * DOM wrapper is not one of the extractor's known selectors.
+   */
+  primaryNavigationLabels: string[];
   /** Lower-cased literals that belong to other clients' sites. */
   crossClientLiterals: string[];
   /** Internal component/section labels that must never be visible. */
@@ -281,13 +294,14 @@ export const DEFAULT_CROSS_CLIENT_LITERALS = [...RENDERED_CROSS_CLIENT_LITERALS]
 export const DEFAULT_INTERNAL_LABELS = [...RENDERED_INTERNAL_LABELS];
 
 export const DEFAULT_OPTIONS: Omit<SiteQualityOptions, "businessName"> = {
+  primaryNavigationLabels: [],
   crossClientLiterals: DEFAULT_CROSS_CLIENT_LITERALS,
   internalLabels: DEFAULT_INTERNAL_LABELS,
   wordFloors: DEFAULT_WORD_FLOORS,
   maxImageBytes: 1_500_000,
   minDuplicateWords: NO_REPEAT_RULE.min_words,
   nearDuplicateThreshold: NO_REPEAT_RULE.near_duplicate_similarity,
-  wordFloorWarnRatio: 0.8,
+  wordFloorWarnRatio: WORD_FLOOR_WARN_RATIO,
 };
 
 /**
@@ -312,6 +326,7 @@ export function optionsFromQualityRules<T extends Omit<SiteQualityOptions, "busi
     ...base,
     wordFloors: { ...base.wordFloors, ...floors },
     internalLabels: [...labels],
+    primaryNavigationLabels: [...(rules.primary_navigation_labels ?? [])],
     minDuplicateWords: first.no_repeat.min_words,
     nearDuplicateThreshold: first.no_repeat.near_duplicate_similarity,
   };
@@ -403,21 +418,15 @@ function excerpt(value: string, limit = 120): string {
 
 /**
  * Title-case run-on: a label sequence glued together with no sentence
- * punctuation ("Home Services About Us Contact Get A Free Quote").
+ * punctuation ("Home Services About Us Contact Get A Free Quote"). The shared
+ * predicate (bot-interop rendered-content-rules), which SEO-Bot runs on the
+ * same text before it accepts a route.
  */
 export function isTitleCaseRunOn(
   value: string,
   minWords: number = RENDERED_CONTROL_LIMITS.prose_run_on_min_words,
 ): boolean {
-  const text = value.replace(/\s+/g, " ").trim();
-  if (/[.!?,:;]/.test(text)) return false;
-  const tokens = text.split(" ").filter((token) => /\p{L}/u.test(token));
-  if (tokens.length < minWords) return false;
-  const minor = new Set(RENDERED_RUN_ON_MINOR_WORDS);
-  const capitalized = tokens.filter(
-    (token) => /^\p{Lu}/u.test(token) || minor.has(token.toLowerCase()),
-  ).length;
-  return capitalized / tokens.length >= RENDERED_CONTROL_LIMITS.run_on_capitalized_ratio;
+  return sharedIsTitleCaseRunOn(value, minWords);
 }
 
 /** Visible copy (headings, paragraphs, labels, controls). */
@@ -641,35 +650,29 @@ function checkControl(control: ControlModel, add: Add): void {
     add("run-on-text", "fail", "control text is a run-on of title-case labels", control.text);
 }
 
-/** How many control labels a paragraph is made of, and the words left over. */
-function labelCoverage(paragraph: string, labels: string[]): { matched: number; rest: string } {
-  let rest = ` ${normalizeText(paragraph)} `;
-  let matched = 0;
-  for (const label of labels) {
-    const needle = ` ${label} `;
-    while (rest.includes(needle)) {
-      rest = rest.replace(needle, " ");
-      matched += 1;
-    }
-  }
-  return { matched, rest };
-}
-
-/** The old site's buttons pasted in as body copy: a paragraph that is mostly this page's own control labels. */
-function checkControlsAsCopy(page: PageModel, add: Add): void {
-  const labels = [
-    ...new Set(
-      page.controls
-        .map((control) => normalizeText(control.text))
-        .filter((label) => label && label.split(" ").length <= 6),
+/**
+ * The old site's buttons pasted in as body copy: a paragraph that is mostly
+ * this page's own control labels (shared predicate, bot-interop).
+ */
+function checkControlsAsCopy(page: PageModel, options: SiteQualityOptions, add: Add): void {
+  // A service name or title that is also a link is authored semantic content,
+  // not pasted navigation debris. Its own heading/label is the owner's proof
+  // that the text belongs on the page; the duplicate-copy rules still judge a
+  // paragraph that repeats it.
+  const semantic = new Set(
+    [...page.headings.map((heading) => heading.text), ...page.labels].map((text) =>
+      normalizeRenderedText(text),
     ),
-  ];
-  if (labels.length < 2) return;
-  labels.sort((a, b) => b.length - a.length || a.localeCompare(b));
+  );
+  const labels = controlLabelsForMatching([
+    ...page.controls
+      .filter((control) => !semantic.has(normalizeRenderedText(control.text)))
+      .map((control) => control.text),
+    ...options.primaryNavigationLabels,
+  ]);
   for (const paragraph of page.paragraphs) {
-    const { matched, rest } = labelCoverage(paragraph, labels);
-    const total = wordCount(paragraph);
-    if (matched >= 2 && total >= 4 && wordCount(rest) / total <= 0.25)
+    const matched = controlsAsBodyCopyMatches(paragraph, labels);
+    if (matched > 0)
       add(
         "controls-as-body-copy",
         "fail",
@@ -684,7 +687,7 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
   for (const paragraph of page.paragraphs)
     if (isTitleCaseRunOn(paragraph))
       add("run-on-text", "fail", "body copy is a run-on of title-case labels", paragraph);
-  checkControlsAsCopy(page, add);
+  checkControlsAsCopy(page, options, add);
   for (const faq of page.faqs)
     if (!faq.answer.trim())
       add("empty-faq-answer", "fail", "FAQ question has no answer", faq.question);
@@ -814,14 +817,8 @@ function checkUnsectionedLabels(
 }
 
 function checkStructure(page: PageModel, options: SiteQualityOptions, add: Add): void {
-  const business = normalizeText(options.businessName);
   for (const heading of page.headings)
-    if (
-      business &&
-      heading.level <= 2 &&
-      !heading.inHero &&
-      normalizeText(heading.text) === business
-    )
+    if (isBusinessNameHeading(heading, options.businessName))
       add(
         "heading-equals-business-name",
         "fail",
@@ -831,19 +828,17 @@ function checkStructure(page: PageModel, options: SiteQualityOptions, add: Add):
   if (!page.headings.some((heading) => heading.level === 1)) add("no-h1", "fail", "page has no H1");
   const count = wordCount(page.mainText);
   const floor = floorFor(page.path, options.wordFloors, page);
-  if (count < floor)
-    add(
-      "word-count-floor",
-      count >= floor * options.wordFloorWarnRatio ? "warn" : "fail",
-      `main content has ${count} words; floor is ${floor}`,
-      { selector: "main" },
-    );
-  const fullText = ` ${normalizeText(`${page.title} ${page.fullText}`)} `;
-  for (const literal of options.crossClientLiterals) {
-    const needle = normalizeText(literal);
-    if (needle && !business.includes(needle) && fullText.includes(` ${needle} `))
-      add("cross-client-literal", "fail", `another client's literal "${literal}" is rendered`);
-  }
+  const floorVerdict = wordFloorVerdict(count, floor, options.wordFloorWarnRatio);
+  if (floorVerdict)
+    add("word-count-floor", floorVerdict, `main content has ${count} words; floor is ${floor}`, {
+      selector: "main",
+    });
+  for (const literal of crossClientLiteralsIn(
+    `${page.title} ${page.fullText}`,
+    options.crossClientLiterals,
+    options.businessName,
+  ))
+    add("cross-client-literal", "fail", `another client's literal "${literal}" is rendered`);
 }
 
 function checkImage(image: ImageModel, options: SiteQualityOptions, add: Add): void {
