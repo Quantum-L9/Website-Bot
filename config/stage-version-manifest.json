@@ -290,6 +290,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:0420ab56e04255ba394791490500b12efa7708fa5b2fb056a1233f1be239bed2",
           "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, spec outputs unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c08ad92cad3a74903882258cbea90b9bb118f1a13f0c9a9563a5607dc5b0a9f7",
+          "output_unchanged": "site-quality checker change does not touch this stage; spec output unchanged"
         }
       ]
     },
@@ -1242,6 +1247,10 @@
           "version": "1.6.0",
           "fingerprint": "sha256:4ee1b2f75b29d8716fdca64632b96ae126f69394d7f034e4a375cb71815d5a61",
           "output_unchanged": "Formatting-only changes in this stage output-shaping imports; no output semantics changed"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:7b369e82baedc3c82079fc06e0d0fc3795a896e7a0e607741b2dada47fa63682"
         }
       ]
     },

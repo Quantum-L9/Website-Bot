@@ -247,3 +247,33 @@ test("a specification-defined service title is not pasted navigation debris", ()
     false,
   );
 });
+
+test("contract navigation labels that are authored headings are not pasted debris", () => {
+  const rules = qualityRulesFor(["/"]);
+  rules.primary_navigation_labels = ["CRM Transformation", "Revenue Operations"];
+  const options = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
+  const page: PageModel = {
+    path: "/",
+    status: 200,
+    title: "Quantum AI Partners",
+    headings: [
+      { level: 2, text: "CRM Transformation", inHero: false },
+      { level: 2, text: "Revenue Operations", inHero: false },
+    ],
+    paragraphs: ["CRM Transformation Revenue Operations"],
+    controls: [],
+    faqs: [],
+    images: [],
+    labels: [],
+    mainText: "CRM Transformation Revenue Operations",
+    fullText: "CRM Transformation Revenue Operations",
+  };
+  const findings = checkPage(page, {
+    ...options,
+    businessName: "Quantum AI Partners",
+  });
+  assert.equal(
+    findings.some((finding) => finding.check === "controls-as-body-copy"),
+    false,
+  );
+});
