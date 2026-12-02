@@ -572,6 +572,11 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:dfbdeba51e73007bcc9e2d4160519cd500e3880306744db770aacb44e41a75f6"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:9004de99f0743d7473a3ee81c14c922775c8b6f0a65886eff173fc88d28af372",
+          "output_unchanged": "Formatting-only changes in this stage and its output-shaping imports; no output semantics changed"
         }
       ]
     },
@@ -968,6 +973,11 @@
         {
           "version": "1.6.0",
           "fingerprint": "sha256:6968c95a2b5c3c2e00b4c508d7574ec09655f71aeb58c2347f62188e3625f20f"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:4ee1b2f75b29d8716fdca64632b96ae126f69394d7f034e4a375cb71815d5a61",
+          "output_unchanged": "Formatting-only changes in this stage output-shaping imports; no output semantics changed"
         }
       ]
     },
