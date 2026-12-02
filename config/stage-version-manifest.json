@@ -99,8 +99,18 @@
         },
         {
           "version": "1.3.0",
+          "fingerprint": "sha256:5ebb27989457089260544161057fd6cf8b2e95bec025e12226adcdab71984b63",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.3.0",
           "fingerprint": "sha256:a803f0e989f3bf6a36eab35e3a0e5165356876d9f9cb6cbe613db497d1ccd5cc",
           "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; landscape and blueprint outputs are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:03bc013a73f97d00b5fb5212ff36746a5a4dc81db7ba24ae7b69d74834201c1e",
+          "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; landscape and blueprint outputs unchanged"
         }
       ]
     },
@@ -445,6 +455,14 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:dd8b95177036e2f078f89a49824d86debdf6efb6dc58cad8fd7ef495cacfee7e"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:dc579718d0b1fe16346d2239c8822f0e3aabc5d0ede6071d730cff0801b777a1"
+        },
+        {
+          "version": "1.2.1",
+          "fingerprint": "sha256:9181d24159fa38917625ae36efcddc3e70f41fb511661090966c2e35729a92ee"
         }
       ]
     },
@@ -494,6 +512,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:47064e978b5c478401940e2877632a13ec379d321e8dffa5cac824ad24afb199",
           "output_unchanged": "COST-1 remediation: SEO-Bot leg reservation derived from config and admission warnings while SEO-Bot spend is unknown; stage outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:2e0125a4d6d16f1aa30c554471d34738c6b51ce590fc2d00c462ecb59f765eb9",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         }
       ]
     },
@@ -566,6 +589,11 @@
           "fingerprint": "sha256:60a9227cfe67816af8264b5a1514e7885bda83da05e5220ee50d74d14526ba14"
         },
         {
+          "version": "1.5.0",
+          "fingerprint": "sha256:6834de39ac8a02f70d0ee3ff6869d9c1213f6fcc060797155a0e25d3c7fae9e8",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
           "version": "1.6.0",
           "fingerprint": "sha256:e9e09e187c5234ffbc22d951524c04ac62a37bf6138fa7f582b6b4bd34aea33f"
         },
@@ -577,6 +605,11 @@
           "version": "1.7.0",
           "fingerprint": "sha256:9004de99f0743d7473a3ee81c14c922775c8b6f0a65886eff173fc88d28af372",
           "output_unchanged": "Formatting-only changes in this stage and its output-shaping imports; no output semantics changed"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:57117d57bfa3a8112d087f9c1f3d86dac47b44a8a43d01ffda2d1d503677a53e",
+          "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; stage outputs and checkpoints unchanged"
         }
       ]
     },
@@ -829,8 +862,18 @@
         },
         {
           "version": "1.0.0",
+          "fingerprint": "sha256:4d513de7176e33143dd1933a3a6ef4eb1d51ccda474adf9160d58bbb5eca0049",
+          "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
           "fingerprint": "sha256:f64d5bd3c7f773c8fb10d191121b3b14ed14ddaadbfc6e2203601f6b14b0f427",
           "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; preflight output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:916a433b884c3486c71a78180a62a50299d72314dcde6283a8bdc555dca216e3",
+          "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; preflight output unchanged"
         }
       ]
     },
@@ -1118,6 +1161,14 @@
         {
           "version": "5.1.0",
           "fingerprint": "sha256:a3d773cfc9d851a6acbc996393b744d423c4b2e825886353be16f5abb609601f"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:d52048a6900019ada9bf4cacd356b9335f650de3292d16a6691dc94a01b47bdb"
+        },
+        {
+          "version": "5.2.1",
+          "fingerprint": "sha256:0c977b7f15e029ceec27bfdfade05d55550200d32e6ee6142ed05e5828dcff82"
         }
       ]
     }

@@ -34,7 +34,7 @@ const logger = createModuleLogger("stage:pre-deploy-visual-qa");
  */
 export class PreDeployVisualQAStage implements Stage {
   name = "pre-deploy-visual-qa";
-  version = "1.1.0";
+  version = "1.2.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -94,7 +94,6 @@ export class PreDeployVisualQAStage implements Stage {
     } finally {
       await server.close().catch(() => undefined);
     }
-    if (budgetRefusal) throw budgetRefusal;
     const run: VisualQaRun = {
       runId,
       url: server.baseUrl,
@@ -103,9 +102,22 @@ export class PreDeployVisualQAStage implements Stage {
       reportPath,
       exitedZero: (report as { status?: unknown })?.status === "PASS",
     };
-    settle(ctx, { report, run, ...assessVisualQaReport(report, run) }, enforcement, {
-      label: `local build ${build.value.distDir}`,
-      digest: build.value.distDigest,
-    });
+    const assessed = { report, run, ...assessVisualQaReport(report, run) };
+    const target = { label: `local build ${build.value.distDir}`, digest: build.value.distDigest };
+    if (budgetRefusal) {
+      // The build's cap stopped the judge mid-run. The evaluations already made
+      // are still recorded in the critique before the budget failure is raised;
+      // the budget, not a verdict, is the cause the run stops for.
+      try {
+        settle(ctx, assessed, enforcement, target, { runStopping: true });
+      } catch (error) {
+        logger.warn(
+          { error: error instanceof Error ? error.message : String(error) },
+          "Visual QA critique could not settle before the budget refusal",
+        );
+      }
+      throw budgetRefusal;
+    }
+    settle(ctx, assessed, enforcement, target);
   }
 }

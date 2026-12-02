@@ -85,7 +85,7 @@ sees SEO-Bot's typed failure (or the artifact).
   "cap_applies_to": "combined_measured",
   "website_bot": { "spend_usd": 0.05, "by_class": { "dataforseo": 0, "llm": 0.05, "images": 0 } },
   "seo_bot": {
-    "measured_usd": 0.037, "calls": 3, "repairs": 1, "attempts": 3, "unpriced_attempts": 0,
+    "measured_usd": 0.037, "calls": 3, "repairs": 1, "schema_repairs": 1, "content_regenerations": 0, "attempts": 3, "unpriced_attempts": 0,
     "by_provider":  { "deepseek": { "measured_usd": 0.037, "calls": 3, "unpriced": 0 } },
     "by_operation": { "SEO_CONTENT_BLUEPRINT": { "measured_usd": 0.037, "calls": 3, "unpriced": 0 } }
   },
@@ -107,10 +107,15 @@ The end-of-run line prints the combined figure:
 Build economics: $0.0870 total ($0.0500 Website-Bot, $0.0370 SEO-Bot, 3 calls, 1 repairs) of cap $10.00 [cap applies to combined measured spend; …]
 ```
 
-`calls` counts dispatched SEO-Bot provider attempts; `repairs` counts attempts
-SEO-Bot labels `repair` (its one bounded schema repair per call). A
-structured-content content repair is a new generation call that SEO-Bot labels
-`initial`, so it appears in `calls`, not in `repairs`.
+`calls` counts dispatched SEO-Bot provider attempts. `repairs` is
+`schema_repairs + content_regenerations`: `schema_repairs` counts attempts SEO-Bot
+labels `repair` (its one bounded schema repair per call); `content_regenerations`
+counts the second and later structured-content generations of the same route in
+the run (same purpose, transport retries and refused dispatches excluded),
+because SEO-Bot labels its bounded content repair `initial` with the draft's
+purpose. A route generated again on a resume is counted there too. Until
+Campaign 9 VQA-2 content repairs were not counted, so live runs printed
+`0 repairs` after a repair (c9-live-7).
 
 With anything unmeasured it reads `measured total (incomplete)` and
 `SEO-Bot UNRESOLVED for pass N` instead of printing a figure for the unknown part.

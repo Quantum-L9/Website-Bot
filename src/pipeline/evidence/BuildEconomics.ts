@@ -91,6 +91,9 @@ export interface BudgetFailure {
 
 /* ── SEO-Bot provider spend (source "seo_bot") ─────────────────────────────── */
 
+/** SEO-Bot's structured-content generation operation (draft and content repair). */
+const CONTENT_GENERATION_OPERATION = "STRUCTURED_CONTENT_GENERATION";
+
 export const SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA = "l9.seo-bot-provider-attempts/v1" as const;
 export const SEO_BOT_LEGS = [
   "competitive_landscape",
@@ -108,6 +111,11 @@ export interface SeoBotAttempt {
   /** The SEO-Bot leg after which it was first read. */
   observed_after: SeoBotLeg;
   operation: string;
+  /**
+   * SEO-Bot's purpose for the call, e.g. "[build-intelligence] structured-content:/revops".
+   * A route's draft and its content repair share it. Absent on older records.
+   */
+  purpose?: string;
   provider: string;
   model: string;
   attempt: "initial" | "repair";
@@ -226,8 +234,17 @@ export interface CombinedEconomics {
     measured_usd: number;
     /** Dispatched provider calls. */
     calls: number;
-    /** Attempts that were schema repairs. */
+    /** schema_repairs + content_regenerations. */
     repairs: number;
+    /** Attempts SEO-Bot labelled "repair": its one bounded schema repair per call. */
+    schema_repairs: number;
+    /**
+     * Second and later structured-content generations of the same route in the
+     * run (transport retries excluded). SEO-Bot labels its bounded content
+     * repair "initial" with the draft's purpose, so this is how it is counted.
+     * A route generated again on a resume counts here too.
+     */
+    content_regenerations: number;
     attempts: number;
     unpriced_attempts: number;
     by_provider: Record<string, SeoBotBreakdown>;
@@ -413,17 +430,30 @@ export function deriveCombinedEconomics(
   const byOperation: Record<string, SeoBotBreakdown> = {};
   let seoUsd = 0;
   let calls = 0;
-  let repairs = 0;
+  let schemaRepairs = 0;
   let unpriced = 0;
+  const generationsByRoute = new Map<string, number>();
   for (const attempt of attempts) {
     addBreakdown(byProvider, attempt.provider, attempt);
     addBreakdown(byOperation, attempt.operation, attempt);
     if (attempt.dispatched) calls += 1;
-    if (attempt.attempt === "repair") repairs += 1;
+    if (attempt.attempt === "repair") schemaRepairs += 1;
+    if (
+      attempt.operation === CONTENT_GENERATION_OPERATION &&
+      attempt.attempt === "initial" &&
+      attempt.transport_retry === 0 &&
+      attempt.dispatched &&
+      attempt.purpose
+    ) {
+      const key = `${attempt.seo_run_id}\u0000${attempt.purpose}`;
+      generationsByRoute.set(key, (generationsByRoute.get(key) ?? 0) + 1);
+    }
     if (attempt.cost_usd === null) unpriced += 1;
     else seoUsd += attempt.cost_usd;
   }
   seoUsd = round6(seoUsd);
+  let contentRegenerations = 0;
+  for (const count of generationsByRoute.values()) contentRegenerations += count - 1;
 
   const unresolved: string[] = [];
   const passes: CombinedPass[] = record.runs.map((run) => {
@@ -462,7 +492,9 @@ export function deriveCombinedEconomics(
     seo_bot: {
       measured_usd: seoUsd,
       calls,
-      repairs,
+      repairs: schemaRepairs + contentRegenerations,
+      schema_repairs: schemaRepairs,
+      content_regenerations: contentRegenerations,
       attempts: attempts.length,
       unpriced_attempts: unpriced,
       by_provider: byProvider,
@@ -558,7 +590,7 @@ export function formatEconomicsReport(record: BuildEconomics): string {
   lines.push(
     `SEO-Bot (${record.seo_bot?.seo_run_id ?? "run id not read"}; source ${SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA}):`,
     seo.attempts > 0
-      ? `  measured ${usd(seo.measured_usd)} over ${seo.attempts} attempt(s): ${seo.calls} dispatched call(s), ${seo.repairs} repair(s), ${seo.unpriced_attempts} unpriced`
+      ? `  measured ${usd(seo.measured_usd)} over ${seo.attempts} attempt(s): ${seo.calls} dispatched call(s), ${seo.repairs} repair(s) (${seo.schema_repairs} schema, ${seo.content_regenerations} content regeneration), ${seo.unpriced_attempts} unpriced`
       : "  no SEO-Bot provider attempt has been read (see Passes for whether that is measured or unresolved)",
   );
   lines.push(
