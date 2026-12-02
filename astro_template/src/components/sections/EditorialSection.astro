@@ -18,15 +18,15 @@ const heading =
 const lead = paragraphs.shift();
 // The component name is never printed as an eyebrow: an eyebrow is shown only
 // when the copy supplies one beside a heading (Campaign 8 WB-2a). A section
-// whose copy has no heading still falls back to the name as its title, which
-// the rendered-site checker reports as a leaked internal label.
-const label = name.replaceAll("_", " ");
+// whose copy has no heading renders no title: the component name is never a
+// visible title either (LIVE-F-12).
+const title = structured ? (structured.heading ?? structured.eyebrow) : heading;
 ---
 {structured ? (
 <section class="editorial" data-section={name} data-layout="editorial" data-section-id={structured.sectionId}>
   <header class="editorial__header">
-    {structured.heading && structured.eyebrow && <p class="editorial__eyebrow">{structured.eyebrow}</p>}
-    <h2 class="editorial__title">{structured.heading ?? structured.eyebrow ?? label}</h2>
+    {structured.heading && structured.eyebrow && <div class="editorial__eyebrow">{structured.eyebrow}</div>}
+    {title && <h2 class="editorial__title">{title}</h2>}
   </header>
   <div class="editorial__body">
     {structured.subheading && <p class="editorial__lead">{structured.subheading}</p>}
@@ -37,7 +37,7 @@ const label = name.replaceAll("_", " ");
 ) : (
 <section class="editorial" data-section={name} data-layout="editorial">
   <header class="editorial__header">
-    <h2 class="editorial__title">{heading ?? label}</h2>
+    {title && <h2 class="editorial__title">{title}</h2>}
   </header>
   <div class="editorial__body">
     {lead && <p class="editorial__lead">{lead}</p>}
@@ -49,7 +49,7 @@ const label = name.replaceAll("_", " ");
   .editorial {
     display: grid;
     gap: 1rem 2.5rem;
-    padding-block: 2.5rem;
+    padding-block: var(--space-section, 2.5rem);
     border-top: 2px solid var(--color-primary);
   }
   .editorial__eyebrow {
@@ -81,5 +81,25 @@ const label = name.replaceAll("_", " ");
       grid-template-columns: minmax(12rem, 1fr) 2fr;
       align-items: start;
     }
+  }
+  /* Section variety (DES-1): an editorial band that directly follows another
+     takes a different form, a lifted panel with the heading above a wide
+     body, so a page is not a stack of identical heading-left bands. */
+  .editorial + .editorial {
+    grid-template-columns: minmax(0, 1fr);
+    margin-block: var(--space-5, 1.5rem);
+    padding: clamp(1.5rem, 4vw, 2.75rem);
+    border-top: 0;
+    border-radius: var(--radius-lg, 1.25rem);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-primary) 12%, var(--ds-surface)), var(--ds-surface) 60%);
+    box-shadow: none;
+    clip-path: none;
+    outline: 1px solid var(--ds-divider);
+  }
+  .editorial + .editorial .editorial__title { font-size: var(--step-h2, 2rem); }
+  .editorial + .editorial .editorial__body { max-width: 70ch; }
+  .editorial + .editorial .editorial__body :global(p) { font-size: var(--step-lead, 1.15rem); line-height: 1.6; }
+  @media (min-width: 900px) {
+    .editorial + .editorial { grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 1rem 3rem; }
   }
 </style>

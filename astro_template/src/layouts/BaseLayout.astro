@@ -129,27 +129,29 @@ const footerGroups: Array<{ label: string; items: Array<{ href: string; title: s
     if (!segment) continue;
     const label = segment === "Home" ? "Home" : segment.replace(/-/g, " ");
     const items = bySegment.get(label) ?? [];
-    items.push(route);
+    // The home page is listed as "Home", not by its SEO title.
+    items.push(route.href === "/" ? { href: "/", title: "Home" } : route);
     bySegment.set(label, items);
   }
   // Home first, then alphabetical groups, longest titles first inside each group.
   const ordered = [...bySegment.entries()].sort(([a], [b]) =>
     a === "Home" ? -1 : b === "Home" ? 1 : a.localeCompare(b),
   );
-  // A group whose only page carries the group's own name ("Home" -> Home,
-  // "Contact" -> Contact) would render as a heading repeating its one link.
-  // Those pages are gathered into one leading, unlabelled group of top-level
-  // links; a heading is shown only where it names more than its single link.
-  const sameName = (a: string, b: string) =>
-    a.toLowerCase().replace(/[^a-z0-9]+/g, "") === b.toLowerCase().replace(/[^a-z0-9]+/g, "");
   const topLevel: Array<{ href: string; title: string }> = [];
+  // A one-page group is a top-level page: its heading would be a route key
+  // ("PRICING") over one link. A group of several pages is headed by its own
+  // index page's title when it has one ("Services"), never by the URL segment.
   for (const [label, items] of ordered) {
-    if (items.length === 1 && sameName(items[0]!.title, label)) {
+    if (items.length === 1) {
       topLevel.push(items[0]!);
       continue;
     }
+    const indexPage = items.find(
+      (item) => item.href.replace(/\/$/, "") === `/${label.replace(/ /g, "-")}`,
+    );
+    const human = indexPage?.title ?? label.replace(/\b\w/g, (letter) => letter.toUpperCase());
     footerGroups.push({
-      label: label[0]!.toUpperCase() + label.slice(1),
+      label: human,
       items: items.sort((a, b) => b.title.length - a.title.length),
     });
   }
@@ -178,7 +180,7 @@ const footerGroups: Array<{ label: string; items: Array<{ href: string; title: s
     <a href="#main-content" class="skip-link">Skip to content</a>
     <header class="site-header">
       <div class="site-header__inner">
-        {logo && <a href="/" class="site-logo"><img src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} decoding="async" data-image-slot="global:logo" /></a>}
+        {logo && <a href="/" class="site-logo"><img src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} decoding="async" data-image-slot="global:logo" /><span class="site-logo__name">{siteConfig.businessName}</span></a>}
         {!logo && <a href="/" class="site-wordmark">{siteConfig.businessName}</a>}
         {/* Mobile menu without JavaScript: the native Popover API. The button
             exposes the expanded state to assistive technology, Enter/Space open
@@ -201,7 +203,7 @@ const footerGroups: Array<{ label: string; items: Array<{ href: string; title: s
       {footerGroups.length > 0 && (
         <nav class="footer-nav" aria-label="Footer">
           {footerGroups.map(group => (
-            <div class="footer-nav__group">
+            <div class={group.label ? "footer-nav__group" : "footer-nav__group footer-nav__group--pages"}>
               {group.label && <h2>{group.label}</h2>}
               {group.items.map(item => <a href={item.href}>{item.title}</a>)}
             </div>
