@@ -759,6 +759,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:2e4156fca1740fba7f202124f4dc3aff7697dac304392f9a64e771c1958aa21d",
           "output_unchanged": "Merge of LIVE-F-14 and DES-1: only SiteAssemblerStage version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:cf34ed343501a2658f7843f4c77f9911b89ca2435af51b447611eee93e635d40",
+          "output_unchanged": "Merge of LIVE-F-14 and DES-1 PR 3: only SiteAssemblerStage version and template output changed; no symbol rendered-site validation uses changed"
         }
       ]
     },
@@ -912,6 +917,15 @@
           "version": "3.13.3",
           "fingerprint": "sha256:df49bf4c945eaaf0e881e03f78d34233bd8bda708996373b6e5e738708a4b697",
           "output_unchanged": "Merge of LIVE-F-14 canonical primaryNavigationFor resolver into DES-1; the resolved labels and order are unchanged"
+        },
+        {
+          "version": "3.13.4",
+          "fingerprint": "sha256:85395bdebd4f3a0f59794fdd14716cf3839ae89e40cc76116a5cfd32d7f614c4"
+        },
+        {
+          "version": "3.13.4",
+          "fingerprint": "sha256:c0842790110e562059f91a0babe0c7b7c54dfde587003946cfd19cb0244353d1",
+          "output_unchanged": "Merge of LIVE-F-14 canonical navigation resolver into DES-1 PR 3 fallback-chain changes; resolved labels and order unchanged"
         }
       ]
     },
