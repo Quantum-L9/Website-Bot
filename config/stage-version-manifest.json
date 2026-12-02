@@ -230,6 +230,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:26383024a4da6c46a4480148948db93dd7433f21849436bdcd5f801787c3c164",
           "output_unchanged": "LIVE-F-14: shared bot-interop content-rules version bump only; spec loading output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:dcb4b8da9e3b18e896dacde73b31e3799e3c67bcd5f55e82ceacb764db7cf6f9",
+          "output_unchanged": "the navigation-contamination predicate reads the same spec inputs and changes only rendered checker semantics"
         }
       ]
     },
@@ -959,6 +964,10 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:2bead59bfeffd6b9bd6eac088a4332e24c83ad8572f3cc88f41c5587f9644887"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:6968c95a2b5c3c2e00b4c508d7574ec09655f71aeb58c2347f62188e3625f20f"
         }
       ]
     },

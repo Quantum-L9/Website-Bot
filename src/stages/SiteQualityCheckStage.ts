@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=site_quality_check, status=active, version=1.5.0
+// L9_META: layer=stage, role=site_quality_check, status=active, version=1.6.0
 //
 // Rendered-site quality check. Runs after site-build and
 // rendered-site-validation in every mode that builds a site, on the dist the
@@ -140,7 +140,7 @@ export function specFactsFrom(
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.5.0";
+  version = "1.6.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

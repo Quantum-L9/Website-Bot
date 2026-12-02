@@ -655,8 +655,19 @@ function checkControl(control: ControlModel, add: Add): void {
  * this page's own control labels (shared predicate, bot-interop).
  */
 function checkControlsAsCopy(page: PageModel, options: SiteQualityOptions, add: Add): void {
+  // A service name or title that is also a link is authored semantic content,
+  // not pasted navigation debris. Its own heading/label is the owner's proof
+  // that the text belongs on the page; the duplicate-copy rules still judge a
+  // paragraph that repeats it.
+  const semantic = new Set(
+    [...page.headings.map((heading) => heading.text), ...page.labels].map((text) =>
+      normalizeRenderedText(text),
+    ),
+  );
   const labels = controlLabelsForMatching([
-    ...page.controls.map((control) => control.text),
+    ...page.controls
+      .filter((control) => !semantic.has(normalizeRenderedText(control.text)))
+      .map((control) => control.text),
     ...options.primaryNavigationLabels,
   ]);
   for (const paragraph of page.paragraphs) {

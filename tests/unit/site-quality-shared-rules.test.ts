@@ -207,3 +207,43 @@ test("contract primary navigation labels are recognized as page controls", () =>
     ),
   );
 });
+
+test("a specification-defined service title is not pasted navigation debris", () => {
+  const page: PageModel = {
+    path: "/",
+    status: 200,
+    title: "Quantum AI Partners",
+    headings: [
+      { level: 2, text: "CRM Transformation", inHero: false },
+      { level: 2, text: "Revenue Operations", inHero: false },
+    ],
+    paragraphs: ["CRM Transformation Revenue Operations"],
+    controls: [
+      {
+        text: "CRM Transformation",
+        accessibleName: "CRM Transformation",
+        href: "/crm-transformation",
+        inNav: false,
+      },
+      {
+        text: "Revenue Operations",
+        accessibleName: "Revenue Operations",
+        href: "/revops",
+        inNav: false,
+      },
+    ],
+    faqs: [],
+    images: [],
+    labels: [],
+    mainText: "CRM Transformation Revenue Operations",
+    fullText: "CRM Transformation Revenue Operations",
+  };
+  const findings = checkPage(page, {
+    ...DEFAULT_OPTIONS,
+    businessName: "Quantum AI Partners",
+  });
+  assert.equal(
+    findings.some((finding) => finding.check === "controls-as-body-copy"),
+    false,
+  );
+});
