@@ -109,6 +109,11 @@
         },
         {
           "version": "1.3.0",
+          "fingerprint": "sha256:2c1f1c791bf03f123db43e6f1d880b732a354abb173c2bba994b287d764b4348",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.0",
           "fingerprint": "sha256:a803f0e989f3bf6a36eab35e3a0e5165356876d9f9cb6cbe613db497d1ccd5cc",
           "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; landscape and blueprint outputs are unchanged"
         },
@@ -121,6 +126,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:849bfc9e73c4b3461231df48894afe6e6e2446421fc861c5040440c8c88c6a47",
           "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; accepted landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ee5cc71ab569d0432888281388a25fec1225dea8ba13546b14ad1a5442aa4553",
+          "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; landscape and blueprint outputs unchanged"
         }
       ]
     },
@@ -527,6 +537,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:2e0125a4d6d16f1aa30c554471d34738c6b51ce590fc2d00c462ecb59f765eb9",
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:e602be493bc042eff95080f789708bc43545973eaae6472f1649912778f8cf38",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
         }
       ]
     },
@@ -609,6 +624,11 @@
           "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
         },
         {
+          "version": "1.5.0",
+          "fingerprint": "sha256:1433b803d70464ac3d14df9d416038eee625105d3185f139805b969c36939e8c",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
           "version": "1.6.0",
           "fingerprint": "sha256:e9e09e187c5234ffbc22d951524c04ac62a37bf6138fa7f582b6b4bd34aea33f"
         },
@@ -630,6 +650,11 @@
           "version": "1.7.0",
           "fingerprint": "sha256:ca2956888f2e967af03e7f63a5abcca6ac3d060ce077da634c7701eb537459ec",
           "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; stage outputs and checkpoints unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:b36d61c1fdc52e1f941127a16cfb16e29160169d8440ab61e8786a4855b479c3",
+          "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; stage outputs and checkpoints unchanged"
         }
       ]
     },
@@ -892,6 +917,11 @@
         },
         {
           "version": "1.0.0",
+          "fingerprint": "sha256:682cfa1d45fe087beb138dfb82a85ab6da2e2499e51ad56fcd054d86aee80443",
+          "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.0",
           "fingerprint": "sha256:f64d5bd3c7f773c8fb10d191121b3b14ed14ddaadbfc6e2203601f6b14b0f427",
           "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; preflight output is unchanged"
         },
@@ -904,6 +934,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:efe824c2322264a3e28bc95a024cb5a22242a4d4c86c645f45a5421a7f1ec296",
           "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:490cba5ca1c9aca09f03fb9f1c3e6bb28ae0804b1cb8425d27826d7c63157381",
+          "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; preflight output unchanged"
         }
       ]
     },

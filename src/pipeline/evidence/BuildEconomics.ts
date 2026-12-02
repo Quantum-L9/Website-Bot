@@ -160,6 +160,14 @@ export interface SeoBotEvidenceRead {
    * and any earlier unresolved read of this run is covered by it.
    */
   covers_prior?: boolean;
+  /**
+   * An unresolved "before" read that SEO-Bot answered 404 while nothing sent
+   * to it was left unread: every earlier pass measured and no leg pending
+   * (AUD2-D4). SEO-Bot no longer holds the run (a restart or an eviction), and
+   * no spend can be missing from the record, so this read does not make its
+   * pass unknown. It stays in the record, with its reason.
+   */
+  evicted?: boolean;
 }
 
 /**
@@ -190,6 +198,14 @@ export interface SeoBotSpendRecord {
   reads: SeoBotEvidenceRead[];
   /** Legs admitted while SEO-Bot spend was unknown; absent on older records. */
   admission_warnings?: SeoBotAdmissionWarning[];
+  /**
+   * The leg admitted and not yet read after it (AUD2-D4): set before the
+   * request is sent, null once its after-read is recorded, whatever that
+   * read's outcome. A leg left here was cut off before it could be read, so
+   * its spend may be missing. Absent on records written before it existed,
+   * which are never treated as fully read.
+   */
+  pending_leg?: { pass: number; leg: SeoBotLeg; at: string } | null;
 }
 
 export interface SeoBotBreakdown {
@@ -391,7 +407,8 @@ function passSeoBotStatus(
     };
   let index = -1;
   seo.reads.forEach((read, position) => {
-    if (read.pass === pass) index = position;
+    // An evicted read (AUD2-D4) hides no spend, so it never decides the pass.
+    if (read.pass === pass && read.evicted !== true) index = position;
   });
   const last = seo.reads[index];
   if (!last) return { status: "not_called" };
@@ -687,6 +704,13 @@ function validateSeoBot(seo: unknown): void {
     if (!Array.isArray(warning.unresolved_passes))
       throw new Error(`${path}.unresolved_passes is invalid`);
   }
+  const pending = record.pending_leg;
+  if (
+    pending !== undefined &&
+    pending !== null &&
+    (!LEGS.has(pending.leg) || !Number.isInteger(pending.pass) || typeof pending.at !== "string")
+  )
+    throw new Error("seo_bot.pending_leg is invalid");
 }
 
 function validateSeoBotAttempt(attempt: SeoBotAttempt, path: string): void {
@@ -712,6 +736,11 @@ function validateSeoBotRead(read: SeoBotEvidenceRead, path: string): void {
     throw new Error(`${path} is unresolved without a reason`);
   if (read.covers_prior !== undefined && typeof read.covers_prior !== "boolean")
     throw new Error(`${path}.covers_prior is invalid`);
+  if (read.evicted !== undefined) {
+    if (read.evicted !== true) throw new Error(`${path}.evicted is invalid`);
+    if (read.status !== "unresolved" || read.phase !== "before" || read.http_status !== 404)
+      throw new Error(`${path}.evicted applies only to an unresolved before-read answered 404`);
+  }
 }
 
 /** Validate the optional SEO-Bot source and require `combined` to equal its derivation. */
