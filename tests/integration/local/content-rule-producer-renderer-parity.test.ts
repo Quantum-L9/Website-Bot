@@ -21,10 +21,7 @@ import {
   DEFAULT_OPTIONS,
   type PageModel,
 } from "../../../src/validation/site-quality/checks.js";
-import {
-  extractSite,
-  serveDirectory,
-} from "../../../src/validation/site-quality/extract-page.js";
+import { extractSite, serveDirectory } from "../../../src/validation/site-quality/extract-page.js";
 import { launchChromium } from "../../../src/validation/site-quality/run.js";
 import { redesignContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
@@ -47,7 +44,8 @@ before(
     await new SiteAssemblerStage().run(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
-    const navLabels = ctx.pageContentContract?.payload.quality_rules?.primary_navigation_labels ?? [];
+    const navLabels =
+      ctx.pageContentContract?.payload.quality_rules?.primary_navigation_labels ?? [];
     const session = await launchChromium();
     const server = await serveDirectory(ctx.distDir);
     try {
@@ -101,8 +99,7 @@ test("the real renderer presents the authored eyebrow as a label, not paragraph 
 test("the real renderer marks the contract's primary navigation labels as navigation controls", () => {
   const home = pages.find((page) => page.path === "/");
   assert.ok(home, "home was extracted");
-  const expected =
-    ctx.pageContentContract?.payload.quality_rules?.primary_navigation_labels ?? [];
+  const expected = ctx.pageContentContract?.payload.quality_rules?.primary_navigation_labels ?? [];
   assert.ok(expected.length > 0, "the fixture contract carries primary navigation labels");
   for (const label of expected) {
     assert.ok(

@@ -444,7 +444,7 @@ export class RedesignContentAuthorityStage implements Stage {
       ...new Set(
         [operatorPrimaryAction, blueprint.payload.conversion.primary_action]
           .filter((value): value is string => typeof value === "string" && value.trim() !== "")
-          .map(conversionActionKey)
+          .map((value) => conversionActionKey(value))
           .filter(Boolean),
       ),
     ];

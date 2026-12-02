@@ -211,7 +211,7 @@ function compileFixtureContract(
     ...new Set(
       [primaryAction, websiteBlueprint.payload.conversion.primary_action]
         .filter((value): value is string => Boolean(value))
-        .map(conversionActionKey)
+        .map((value) => conversionActionKey(value))
         .filter(Boolean),
     ),
   ];

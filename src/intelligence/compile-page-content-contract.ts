@@ -6,8 +6,8 @@ import {
   canonicalSlotOrder,
   type EyebrowPresentation,
   type PageContentContractV1,
-  type PageContentRouteQualityRules,
   type PageContentQualityRules,
+  type PageContentRouteQualityRules,
   refForArtifact,
   routeQualityRules,
   type SEOContentBlueprintArtifact,
@@ -205,8 +205,7 @@ function sectionRenderer(componentClass: string): string | null {
  * heading exists. `null` means no component was resolved, so nothing prints.
  */
 function eyebrowPresentationForRenderer(renderer: string | null): EyebrowPresentation {
-  if (renderer === "hero")
-    return { with_heading: "label", without_heading: "hidden" };
+  if (renderer === "hero") return { with_heading: "label", without_heading: "hidden" };
   if (renderer === "prose" || renderer === "layout:editorial")
     return { with_heading: "label", without_heading: "heading" };
   if (renderer === null) return { with_heading: "hidden", without_heading: "hidden" };

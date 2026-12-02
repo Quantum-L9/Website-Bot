@@ -209,11 +209,7 @@ test("the contract records the assembled navigation, primary CTA, and eyebrow pr
   });
   const rules = contract.quality_rules;
   assert.ok(rules);
-  assert.deepEqual(rules.primary_navigation_labels, [
-    "Home",
-    "CRM Transformation",
-    "Contact",
-  ]);
+  assert.deepEqual(rules.primary_navigation_labels, ["Home", "CRM Transformation", "Contact"]);
   assert.deepEqual(rules.primary_cta, {
     label: "Get AI Here",
     action_keys: ["get_ai_here"],

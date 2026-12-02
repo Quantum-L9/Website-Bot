@@ -70,12 +70,7 @@ export async function runSiteQuality(
     }
     if (!routes?.length || !baseUrl) throw new Error("no routes to check");
     session = await launch();
-    pages = await extractSite(
-      session.browser,
-      baseUrl,
-      routes,
-      options.primaryNavigationLabels,
-    );
+    pages = await extractSite(session.browser, baseUrl, routes, options.primaryNavigationLabels);
   } catch (error) {
     errors.push(error instanceof Error ? error.message : String(error));
   } finally {

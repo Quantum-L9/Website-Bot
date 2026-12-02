@@ -401,8 +401,7 @@ export async function extractSite(
         // This annotates a control the page actually rendered; it never adds
         // one the page did not.
         inPrimaryNav:
-          control.inPrimaryNav ||
-          expectedNav.has(control.text.replace(/\s+/g, " ").trim()),
+          control.inPrimaryNav || expectedNav.has(control.text.replace(/\s+/g, " ").trim()),
       }));
       pages.push({ ...raw, controls, images, path: route, status });
     }
