@@ -4,7 +4,9 @@ import {
   type ContentSlot,
   canonicalJson,
   canonicalSlotOrder,
+  type EyebrowPresentation,
   type PageContentContractV1,
+  type PageContentQualityRules,
   type PageContentRouteQualityRules,
   refForArtifact,
   routeQualityRules,
@@ -24,6 +26,7 @@ import {
   resolveSectionRenderer,
 } from "../../astro_template/src/components/SectionRegistry.js";
 import { normalizeComponentName } from "../validation/validate-generated-site.js";
+import { normalizedForbiddenClaims } from "./contentGuardrails.js";
 
 export type ContractCompileErrorCode =
   | "COMPETITIVE_LANDSCAPE_MISMATCH"
@@ -55,6 +58,26 @@ export interface CompilePageContentContractInput {
    * is what the request is built from.
    */
   availableSlots?: Readonly<Record<string, readonly ContentSlot[]>>;
+  /**
+   * The primary navigation labels the assembled site will render, from the
+   * same resolver SiteAssemblerStage uses. Empty when the site has none.
+   */
+  primaryNavigationLabels?: readonly string[];
+  /**
+   * The operator-approved primary CTA. Producer CTAs whose action matches one
+   * of `action_keys` are replaced at assembly, so SEO-Bot must not judge their
+   * authored labels as final presentation.
+   */
+  primaryCta?: {
+    label: string;
+    action_keys: readonly string[];
+  };
+  /**
+   * The effective operator + blueprint guardrails. The stage passes the same
+   * list to SEO-Bot's blueprint request, so both stages judge one authority.
+   * Omitted, the compiler reads the blueprint's own content_guardrails.
+   */
+  forbiddenClaims?: readonly string[];
 }
 
 /**
@@ -171,6 +194,22 @@ function sectionRenderer(componentClass: string): string | null {
   if (resolution.kind === "layout") return `layout:${resolution.layout}`;
   if (resolution.kind === "generic") return GENERIC_SECTION;
   return null;
+}
+
+/**
+ * How the resolved section component presents an authored eyebrow. This is
+ * the contract's record of the component's field use, not a second renderer:
+ * hero and prose/editorial print the eyebrow as a label beside a heading;
+ * prose/editorial fall back to it as the heading without one; every other
+ * component either uses it as the heading fallback or ignores it when a
+ * heading exists. `null` means no component was resolved, so nothing prints.
+ */
+function eyebrowPresentationForRenderer(renderer: string | null): EyebrowPresentation {
+  if (renderer === "hero") return { with_heading: "label", without_heading: "hidden" };
+  if (renderer === "prose" || renderer === "layout:editorial")
+    return { with_heading: "label", without_heading: "heading" };
+  if (renderer === null) return { with_heading: "hidden", without_heading: "hidden" };
+  return { with_heading: "hidden", without_heading: "heading" };
 }
 
 /**
@@ -570,8 +609,10 @@ export function compilePageContentContract(
         `${a.target_route_id}:${a.purpose}`.localeCompare(`${b.target_route_id}:${b.purpose}`),
       ),
       forbidden_claims: uniq([
-        ...website.content_guardrails.forbidden_claims,
-        ...seoRoute.forbidden_claims,
+        ...(input.forbiddenClaims
+          ? normalizedForbiddenClaims(input.forbiddenClaims)
+          : normalizedForbiddenClaims(website.content_guardrails.forbidden_claims)),
+        ...normalizedForbiddenClaims(seoRoute.forbidden_claims),
       ]),
       acceptance_tests: uniq([...website.acceptance_tests, ...seoRoute.acceptance_tests]),
     };
@@ -583,14 +624,29 @@ export function compilePageContentContract(
     routeQualityRules({
       route_id: route.route_id,
       path: route.path,
-      sections: route.sections.map((section) =>
-        sectionQualityRules({
+      sections: route.sections.map((section) => {
+        const renderer = sectionRenderer(section.component_class);
+        return sectionQualityRules({
           section_id: section.section_id,
-          renderer: sectionRenderer(section.component_class),
-        }),
-      ),
+          renderer,
+          eyebrow_presentation: eyebrowPresentationForRenderer(renderer),
+        });
+      }),
     }),
   );
+  const qualityRules: PageContentQualityRules = {
+    rules_version: CONTENT_RULES_VERSION,
+    primary_navigation_labels: [...(input.primaryNavigationLabels ?? [])],
+    ...(input.primaryCta
+      ? {
+          primary_cta: {
+            label: input.primaryCta.label,
+            action_keys: [...input.primaryCta.action_keys],
+          },
+        }
+      : {}),
+    routes: qualityRoutes,
+  };
 
   return {
     schema: "l9://website-intelligence/page-content-contract/v1",
@@ -606,6 +662,6 @@ export function compilePageContentContract(
       business_facts_digest: digestBusinessFacts(input.businessFacts),
     },
     routes,
-    quality_rules: { rules_version: CONTENT_RULES_VERSION, routes: qualityRoutes },
+    quality_rules: qualityRules,
   };
 }

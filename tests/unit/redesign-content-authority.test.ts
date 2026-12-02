@@ -171,6 +171,32 @@ void test("matching lineage accepts the SEOContentBlueprint and seals a PCC + SC
   assert.equal(ctx.redesignCounters?.pageContentContractLlmCalls, 0);
 });
 
+void test("the SEO request and the contract receive the same resolved guardrails", async () => {
+  const landscape = makeLandscape();
+  const blueprint = makeWebsiteBlueprint(landscape, {
+    content_guardrails: { forbidden_claims: ["guaranteed_roi", "No Hidden Fees"] },
+  });
+  const seoBlueprint = makeSeoBlueprint(landscape);
+  const ctx = makeCtx({
+    websiteBlueprint: blueprint,
+    competitiveLandscape: landscape,
+    domainSpec: {
+      ...makeCtx().domainSpec,
+      content_guardrails: { forbidden_claims: ["guaranteed_roi"] },
+    },
+  });
+  const recording = new RecordingPort(new FakePort(seoBlueprint));
+  await new RedesignContentAuthorityStage(() => recording).run(ctx);
+  assert.deepEqual(recording.requests[0]?.seo_config?.forbidden_claims, [
+    "guaranteed roi",
+    "No Hidden Fees",
+  ]);
+  assert.deepEqual(ctx.pageContentContract?.payload.routes[0]?.forbidden_claims, [
+    "guaranteed roi",
+    "No Hidden Fees",
+  ]);
+});
+
 void test("a SEOContentBlueprint from a different landscape is rejected (COMPETITIVE_LANDSCAPE_MISMATCH)", async () => {
   const landscape = makeLandscape();
   const otherLandscape = makeLandscape({ donorDomains: ["other-0.example.com"] });
@@ -480,6 +506,7 @@ function makePreflightSnapshot(): SeoBotPreflightResult {
 
 class RecordingPort implements SeoBuildIntelligencePort {
   calls: string[] = [];
+  requests: SEOContentBlueprintRequest[] = [];
   constructor(private readonly inner: FakePort) {}
   async createCompetitiveLandscape(): Promise<never> {
     throw new Error("not used in this test");
@@ -488,6 +515,7 @@ class RecordingPort implements SeoBuildIntelligencePort {
     request: SEOContentBlueprintRequest,
   ): Promise<import("@quantum-l9/bot-interop").SEOContentBlueprintArtifact> {
     this.calls.push("createSEOContentBlueprint");
+    this.requests.push(request);
     return this.inner.createSEOContentBlueprint(request);
   }
   async createStructuredContent(

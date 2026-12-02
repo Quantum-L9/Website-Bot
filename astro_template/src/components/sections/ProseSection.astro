@@ -15,7 +15,7 @@ if (!structured)
 // name is never rendered as visible text.
 ---
 <section class="prose" data-section={name} data-section-id={structured.sectionId}>
-  {structured.eyebrow && structured.heading && <p class="eyebrow">{structured.eyebrow}</p>}
+  {structured.eyebrow && structured.heading && <div class="eyebrow">{structured.eyebrow}</div>}
   {(structured.heading ?? structured.eyebrow) && <h2>{structured.heading ?? structured.eyebrow}</h2>}
   {structured.subheading && <p class="prose__subheading">{structured.subheading}</p>}
   <StructuredBlocks blocks={structured.blocks} />
