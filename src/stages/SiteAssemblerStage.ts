@@ -41,12 +41,9 @@ import { variantFileName, variantStagedPath } from "../pipeline/evidence/ImageAs
 import { staticIllustrationAssets } from "../pipeline/evidence/ImageAssetPlan.js";
 import type { IngestedImage } from "../pipeline/evidence/SourceSiteManifest.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { primaryNavigationFor } from "../services/content/primaryNavigation.js";
 import { getSection, type SectionContent } from "../services/content/sectionContent.js";
-import {
-  firstSourcePhone,
-  isTopNavHref,
-  topNavFromSource,
-} from "../services/content/sourceCopy.js";
+import { firstSourcePhone } from "../services/content/sourceCopy.js";
 import { digestDirectory } from "../services/hashing.js";
 import {
   isBrandMarkCandidate,
@@ -878,13 +875,10 @@ export class SiteAssemblerStage implements Stage {
         primaryState: ctx.domainSpec.geography.primary_state,
         states: [...ctx.domainSpec.geography.states],
       },
-      nav: (() => {
-        const fromSource = topNavFromSource(ctx.sourceSiteManifest);
-        if (fromSource.length) return fromSource;
-        return ctx.domainSpec.routes
-          .filter((route) => !route.noindex && isTopNavHref(route.slug))
-          .map((route) => ({ href: normalizeRouteSlug(route.slug), label: route.title }));
-      })(),
+      nav: primaryNavigationFor({
+        routes: ctx.domainSpec.routes,
+        sourceSiteManifest: ctx.sourceSiteManifest,
+      }),
       routes: ctx.domainSpec.routes
         .filter((route) => !route.noindex)
         .map((route) => ({ href: normalizeRouteSlug(route.slug), title: route.title })),

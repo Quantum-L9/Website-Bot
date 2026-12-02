@@ -49,6 +49,17 @@ export interface SEOContentBlueprintRequest {
    */
   routes: SEOContentBlueprintRequestRoute[];
   business_facts: VerifiedBusinessFact[];
+  /**
+   * The operator's copy guardrails, resolved to prose phrases. SEO-Bot checks
+   * blueprint requirements against the same restrictions the contract compiler
+   * later adds, so a blueprint cannot pass upstream and become unsatisfiable.
+   */
+  seo_config?: {
+    brand_voice?: string;
+    forbidden_claims?: string[];
+    aeo_geo_enabled?: boolean;
+    notes?: string;
+  };
 }
 
 export interface StructuredContentRequest {
