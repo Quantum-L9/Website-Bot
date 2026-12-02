@@ -1,0 +1,66 @@
+{
+  "assembly_manifest_sha256": "e9a13a8c6427f5c2823768719c97f9862880eadb27a01730fffe3b35d00d2666",
+  "build_command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "build_id": "qap-replay",
+  "built_routes": [
+    "/",
+    "/crm-transformation",
+    "/revops",
+    "/how-it-works",
+    "/contact"
+  ],
+  "check_command": [
+    "npm",
+    "run",
+    "check"
+  ],
+  "checks": [
+    {
+      "duration_ms": 14435,
+      "name": "install",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 6073,
+      "name": "astro-check",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 2938,
+      "name": "astro-build",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 0,
+      "name": "route-assertion",
+      "status": "passed"
+    },
+    {
+      "duration_ms": 0,
+      "name": "sitemap-assertion",
+      "status": "passed"
+    }
+  ],
+  "client_id": "quantumaipartners_com",
+  "completed_at": "2026-12-02T20:25:47.835Z",
+  "dist_digest": "d39a613aa2c3478ca51ebe752a800c4af8ede2c839319c93ae05420f51d61403",
+  "dist_dir": "/home/ubuntu/l9/worktrees/website-bot-cta/build/qap-record/run-C4YK0J/site/dist",
+  "install_command": [
+    "npm",
+    "install",
+    "--no-audit",
+    "--no-fund"
+  ],
+  "package_manager": "npm",
+  "package_manager_version": "10.9.9",
+  "proof_id": "build_8a16fcb052285b703b0d4dfaed76366b",
+  "schema": "website-bot.build-proof/v2",
+  "source_digest": "4596edd6c6ff0b6e1f9418df39b0693fd56ef7afe21940863ae661dbc635df72",
+  "source_dir": "/home/ubuntu/l9/worktrees/website-bot-cta/build/qap-record/run-C4YK0J/site",
+  "started_at": "2026-12-02T20:25:24.217Z",
+  "status": "passed"
+}
