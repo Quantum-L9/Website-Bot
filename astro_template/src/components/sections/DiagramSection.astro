@@ -15,12 +15,14 @@ const paragraphs = content
   .filter(Boolean);
 const heading =
   paragraphs.length > 1 && paragraphs[0].length <= 90 ? paragraphs.shift() : undefined;
-const label = name.replaceAll("_", " ");
+// A section whose copy has no heading renders none: the component name is an
+// internal identifier, never a visible title (LIVE-F-12).
+const title = structured ? (structured.heading ?? structured.eyebrow) : heading;
 ---
 {structured && structured.blocks.length === 1 ? (
 <section class="diagram diagram--single" data-section={name} data-layout="diagram" data-section-id={structured.sectionId}>
   <div class="diagram__callout">
-    <h2 class="diagram__title">{structured.heading ?? structured.eyebrow ?? label}</h2>
+    {title && <h2 class="diagram__title">{title}</h2>}
     {structured.subheading && <p class="diagram__lead">{structured.subheading}</p>}
     <div class="diagram__body"><StructuredBlocks blocks={structured.blocks} /></div>
     {structured.cta && <p><a class="btn btn--primary" href={structured.cta.href}>{structured.cta.label}</a></p>}
@@ -28,7 +30,7 @@ const label = name.replaceAll("_", " ");
 </section>
 ) : structured ? (
 <section class="diagram" data-section={name} data-layout="diagram" data-section-id={structured.sectionId}>
-  <h2 class="diagram__title">{structured.heading ?? structured.eyebrow ?? label}</h2>
+  {title && <h2 class="diagram__title">{title}</h2>}
   {structured.subheading && <p>{structured.subheading}</p>}
   <ol class="diagram__nodes">
     {structured.blocks.map((block, index) => (
@@ -44,12 +46,12 @@ const label = name.replaceAll("_", " ");
 <section class={paragraphs.length === 1 ? "diagram diagram--single" : "diagram"} data-section={name} data-layout="diagram">
   {paragraphs.length === 1 ? (
   <div class="diagram__callout">
-    <h2 class="diagram__title">{heading ?? label}</h2>
+    {title && <h2 class="diagram__title">{title}</h2>}
     <div class="diagram__body"><p>{paragraphs[0]}</p></div>
   </div>
   ) : (
   <>
-  <h2 class="diagram__title">{heading ?? label}</h2>
+  {title && <h2 class="diagram__title">{title}</h2>}
   <ol class="diagram__nodes">
     {paragraphs.map((paragraph, index) => (
       <li class="diagram__node">
