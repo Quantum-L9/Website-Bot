@@ -12,13 +12,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
 import {
+  conversionActionKey,
+  type PageContentContractArtifact,
+  refForArtifact,
+  type SEOContentBlueprintArtifact,
+  type SEOContentBlueprintV1,
   type StructuredContentRoute,
   sealIntelligenceArtifact,
   type VisualRequirement,
   WEBSITE_INTELLIGENCE_SCHEMAS,
 } from "@quantum-l9/bot-interop";
+import { compilePageContentContract } from "../../src/intelligence/compile-page-content-contract.js";
 import { deriveVisualRequirements } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
+import { primaryNavigationFor } from "../../src/services/content/primaryNavigation.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { StructuredContentProjectionStage } from "../../src/stages/StructuredContentProjectionStage.js";
 import { makeRedesignAuthorities, type RedesignRouteFixture } from "../unit/redesign-fixtures.js";
@@ -165,6 +172,72 @@ export function packageRoutes(): StructuredContentRoute[] {
   ];
 }
 
+/** Compile the fixture blueprint through the production contract compiler. */
+function compileFixtureContract(
+  ctx: BuildContext,
+  websiteBlueprint: NonNullable<BuildContext["websiteBlueprint"]>,
+): PageContentContractArtifact {
+  const landscapeRef = websiteBlueprint.payload.provenance.competitive_landscape_ref;
+  if (!landscapeRef) throw new Error("fixture blueprint has no market authority");
+  const seoPayload: SEOContentBlueprintV1 = {
+    schema: WEBSITE_INTELLIGENCE_SCHEMAS.seoContentBlueprint,
+    competitive_landscape_ref: landscapeRef,
+    batch_size: 4,
+    batch_count: Math.ceil(websiteBlueprint.payload.routes.length / 4),
+    routes: websiteBlueprint.payload.routes.map((route) => ({
+      route_id: route.route_id,
+      path: route.path,
+      search_intent: { primary: route.purpose, secondary: [], journey_stage: "commercial" },
+      targets: { primary_query: route.purpose, supporting_queries: [], topics: [], entities: [] },
+      requirements: [],
+      competitive_gaps: [],
+      internal_links: [],
+      aeo_geo: { answer_targets: [], schema_requirements: [] },
+      metadata: { title_requirements: [], description_requirements: [] },
+      forbidden_claims: [],
+      acceptance_tests: [],
+    })),
+  };
+  const seoBlueprint: SEOContentBlueprintArtifact = sealIntelligenceArtifact({
+    artifact_type: "seo_content_blueprint",
+    client_id: ctx.clientId,
+    build_id: ctx.buildId,
+    producer: { repo: "SEO-Bot", version: "1.0.0" },
+    produced_at: "2026-11-06T00:00:00.000Z",
+    payload: seoPayload,
+  });
+  const primaryAction = ctx.domainSpec.conversion_authority?.primary_action?.trim();
+  const actionKeys = [
+    ...new Set(
+      [primaryAction, websiteBlueprint.payload.conversion.primary_action]
+        .filter((value): value is string => Boolean(value))
+        .map((value) => conversionActionKey(value))
+        .filter(Boolean),
+    ),
+  ];
+  const payload = compilePageContentContract({
+    websiteBlueprint,
+    seoBlueprint,
+    businessFacts: [],
+    compilerVersion: "fixture-parity",
+    primaryNavigationLabels: primaryNavigationFor({ routes: ctx.domainSpec.routes }).map(
+      (item) => item.label,
+    ),
+    ...(primaryAction && actionKeys.length > 0
+      ? { primaryCta: { label: primaryAction, action_keys: actionKeys } }
+      : {}),
+  });
+  return sealIntelligenceArtifact({
+    artifact_type: "page_content_contract",
+    client_id: ctx.clientId,
+    build_id: ctx.buildId,
+    producer: { repo: "Website-Bot", version: "fixture-parity" },
+    produced_at: "2026-11-06T00:00:00.000Z",
+    input_refs: [refForArtifact(websiteBlueprint), refForArtifact(seoBlueprint)],
+    payload,
+  });
+}
+
 export function pngBytes(seed: string): Buffer {
   const base = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
@@ -197,6 +270,12 @@ export interface RedesignFixtureOptions {
   visualRequirements?: VisualRequirement[];
   /** Whether the spec allows image generation (default false). */
   generation?: boolean;
+  /**
+   * Compile the page-content contract through the real compiler instead of the
+   * hand-built fixture contract. Used by the producer-renderer parity test so
+   * the rendered page sees the same quality rules production compiles.
+   */
+  realContract?: boolean;
 }
 
 export async function redesignContext(options: RedesignFixtureOptions = {}): Promise<BuildContext> {
@@ -217,7 +296,10 @@ export async function redesignContext(options: RedesignFixtureOptions = {}): Pro
   const blueprint = options.blueprint ?? BLUEPRINT;
   const authorities = makeRedesignAuthorities(blueprint, { primaryAction: "request_quote" });
   ctx.websiteBlueprint = authorities.websiteBlueprint;
-  ctx.pageContentContract = authorities.pageContentContract;
+  const pageContentContract = options.realContract
+    ? compileFixtureContract(ctx, authorities.websiteBlueprint)
+    : authorities.pageContentContract;
+  ctx.pageContentContract = pageContentContract;
   if (options.provided) {
     const dir = mkdtempSync(join(tmpdir(), "glue-assets-"));
     const visualRequirements =
@@ -246,8 +328,8 @@ export async function redesignContext(options: RedesignFixtureOptions = {}): Pro
       schema: WEBSITE_INTELLIGENCE_SCHEMAS.structuredContentPackage,
       page_content_contract_ref: {
         artifact_type: "page_content_contract",
-        artifact_id: authorities.pageContentContract.artifact_id,
-        payload_digest: authorities.pageContentContract.integrity.payload_digest,
+        artifact_id: pageContentContract.artifact_id,
+        payload_digest: pageContentContract.integrity.payload_digest,
       },
       routes,
       validation: {

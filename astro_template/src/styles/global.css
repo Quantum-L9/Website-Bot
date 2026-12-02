@@ -1,4 +1,4 @@
-/* L9_META: layer=template, role=global_styles, status=active, version=2.0.0 */
+/* L9_META: layer=template, role=global_styles, status=active, version=2.1.0 */
 @import './tokens.css';
 
 /* ── Design system v2 ─────────────────────────────────────────────────────────
@@ -23,6 +23,16 @@
   --step-lead: clamp(1.075rem, 0.98rem + 0.45vw, 1.25rem);
   --step-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
   --step-small: 0.875rem;
+  --step-eyebrow: 0.8rem;
+  /* Weight contrast between display, heading and body type (DES-1). */
+  --weight-display: 700;
+  --weight-heading: 650;
+  --weight-strong: 600;
+  /* Brand wash behind every hero: one treatment on every page, derived from
+     the palette, so a light or dark theme keeps its own background. */
+  --hero-wash:
+    radial-gradient(60rem 28rem at 85% 0%, color-mix(in srgb, var(--color-primary) 22%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at 0% 100%, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 70%);
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -59,10 +69,12 @@ img { height: auto; }
 a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; }
 :focus-visible { outline: 3px solid var(--ds-ink); outline-offset: 3px; }
 button, input, select, textarea { font: inherit; color: inherit; }
-header, footer, main { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
+/* Page landmarks only: a section's own <header> or a quote's <footer> must not
+   shrink by 2rem and centre, which indented every editorial heading 16px. */
+body > :is(header, footer, main) { width: min(1120px, calc(100% - 2rem)); margin-inline: auto; }
 h1, h2, h3, h4 {
   font-family: var(--font-heading);
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   line-height: 1.15;
   letter-spacing: -0.015em;
   margin: 0 0 0.55em;
@@ -70,7 +82,7 @@ h1, h2, h3, h4 {
   text-wrap: balance;
   overflow-wrap: break-word;
 }
-h1 { font-size: var(--step-h1); }
+h1 { font-size: var(--step-h1); font-weight: var(--weight-display); }
 h2 { font-size: var(--step-h2); }
 h3 { font-size: var(--step-h3); }
 h4 { font-size: var(--step-h4); }
@@ -125,8 +137,20 @@ hr { border: 0; border-top: 1px solid var(--ds-divider); margin: var(--space-6) 
   gap: var(--space-3) var(--space-5);
   padding: var(--space-3) 0;
 }
-.site-logo { display: inline-flex; flex: 0 1 auto; min-width: 0; }
-.site-logo img { height: 2.5rem; width: auto; max-width: 10rem; object-fit: contain; }
+.site-logo { display: inline-flex; align-items: center; gap: var(--space-3); flex: 0 1 auto; min-width: 0; text-decoration: none; color: var(--ds-text); }
+.site-logo img { height: 3rem; width: auto; max-width: 10rem; object-fit: contain; border-radius: var(--radius-sm); }
+/* Logo lockup: the company name sits beside the mark, so the brand reads even
+   where the mark's own lettering is too small to. */
+.site-logo__name {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-display);
+  font-size: 1.15rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .site-wordmark {
   flex: 0 1 auto;
   min-width: 0;
@@ -202,6 +226,17 @@ hr { border: 0; border-top: 1px solid var(--ds-divider); margin: var(--space-6) 
   .site-header__inner { gap: var(--space-3); }
   .site-logo, .site-wordmark { margin-right: auto; }
   .site-wordmark { font-size: 1rem; }
+  .site-logo img { height: 2.5rem; }
+  /* Narrow headers also carry the primary action: the name wraps to two
+     lines instead of being cut off. */
+  .site-logo__name {
+    font-size: 0.95rem;
+    white-space: normal;
+    max-width: 8.5rem;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
   .btn.btn-phone { font-size: 0.85rem; padding: 0.5rem 0.8rem; order: 2; }
   .btn.btn-header-cta { font-size: 0.85rem; padding: 0.5rem 0.9rem; order: 2; }
   .site-menu-toggle { display: inline-flex; order: 3; }
@@ -231,6 +266,7 @@ hr { border: 0; border-top: 1px solid var(--ds-divider); margin: var(--space-6) 
   }
   .site-nav:popover-open a {
     display: flex;
+    font-size: 1rem;
     align-items: center;
     min-height: 2.75rem;
     border-bottom: 1px solid var(--ds-divider);
@@ -269,7 +305,7 @@ section > h2 { max-width: 34ch; }
   letter-spacing: 0.1em;
   font-weight: 700;
   color: var(--ds-ink);
-  font-size: 0.8rem;
+  font-size: var(--step-eyebrow);
   margin: 0 0 var(--space-3);
 }
 .page-title { margin: 0; padding-top: clamp(2rem, 5vw, 3.5rem); font-size: var(--step-h1); max-width: 30ch; }
@@ -311,9 +347,9 @@ section > h2 { max-width: 34ch; }
   color: var(--ds-ink);
   border-color: currentColor;
 }
-:is(.band, .cta-banner, .hero[data-variant="statement"]) .btn--ghost { color: var(--ds-on-primary); }
+:is(.band, .cta-banner) .btn--ghost { color: var(--ds-on-primary); }
 /* On a primary band the solid button inverts, so it never matches its background. */
-:is(.band, .cta-banner, .hero[data-variant="statement"]) .btn:not(.btn--ghost) {
+:is(.band, .cta-banner) .btn:not(.btn--ghost) {
   background: var(--ds-on-primary);
   border-color: var(--ds-on-primary);
   color: var(--color-primary);
@@ -393,38 +429,65 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 }
 
 /* ── Hero (variants: split, centered, statement, backdrop) ────────────────── */
-.hero { position: relative; display: grid; gap: var(--space-6); align-items: center; padding-block: clamp(3rem, 7vw, 6rem); }
-:where(.hero) h1 { font-size: var(--step-display); line-height: 1.06; letter-spacing: -0.025em; max-width: 20ch; }
-.hero__content > p:not(.eyebrow) { font-size: var(--step-lead); max-width: 42rem; }
+/* One hero system: every variant sits on the page background under the same
+   brand wash, with the same text colours, so the home page and inner pages
+   read as one site. The wash bleeds to the viewport edges and is clipped to
+   the hero's own height; nothing scrolls sideways. */
+.hero {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+  padding-block: clamp(3rem, 7vw, 6rem);
+  isolation: isolate;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  pointer-events: none;
+  background: var(--hero-wash), var(--color-background);
+}
+.hero .eyebrow { color: var(--ds-ink); }
+:where(.hero) h1 { font-size: var(--step-display); line-height: 1.06; letter-spacing: -0.025em; max-width: 20ch; margin-bottom: var(--space-4); }
+.hero__body > p { font-size: var(--step-lead); max-width: 42rem; }
+.hero__lead > :last-child { margin-bottom: 0; }
+.hero__body { margin-top: var(--space-5); }
+.hero__body > :last-child { margin-bottom: 0; }
 .hero__subheading { font-size: var(--step-lead); line-height: 1.5; color: var(--ds-muted); max-width: 40rem; }
 @media (min-width: 800px) {
   .hero[data-variant="split"] { grid-template-columns: 1.1fr 0.9fr; }
 }
 .hero[data-variant="centered"] { justify-items: center; text-align: center; }
 .hero[data-variant="centered"] .hero__content { max-width: 50rem; }
-.hero[data-variant="centered"] :is(h1, .hero__content > p, .hero__subheading) { margin-inline: auto; }
+.hero[data-variant="centered"] :is(h1, .hero__body > p, .hero__subheading) { margin-inline: auto; }
 .hero[data-variant="centered"] .hero__actions { justify-content: center; }
 .hero[data-variant="centered"] :is(.hero__image, .hero__illustration) { width: min(100%, 60rem); }
-/* Statement: the strong no-image hero, a full-bleed brand band with large type. */
-.hero[data-variant="statement"] {
-  background: var(--color-primary);
-  color: var(--ds-on-primary);
-  box-shadow: 0 0 0 100vmax var(--color-primary);
-  clip-path: inset(0 -100vmax);
-  padding-block: clamp(4rem, 10vw, 8rem);
-  isolation: isolate;
+/* Statement: the no-media hero. One column that owns its width: no empty
+   media half, the same wash and colours as every other hero, and an accent
+   rule under the headline in place of the missing visual. */
+.hero[data-variant="statement"] { grid-template-columns: minmax(0, 1fr); padding-block: clamp(3.5rem, 9vw, 7rem); }
+.hero[data-variant="statement"] h1 { max-width: 22ch; }
+@media (min-width: 900px) {
+  .hero[data-variant="statement"] .hero__content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: end;
+  }
+  .hero[data-variant="statement"] .hero__body { margin-top: 0; }
+  .hero[data-variant="statement"] .hero__body > p { font-size: var(--step-body); line-height: 1.7; }
 }
-.hero[data-variant="statement"]::before {
+.hero[data-variant="statement"] h1::after {
   content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 calc(50% - 50vw);
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 55%, color-mix(in srgb, var(--color-accent) 18%, transparent));
+  display: block;
+  width: 4.5rem;
+  height: 0.3rem;
+  margin-top: var(--space-5);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
 }
-.hero[data-variant="statement"] :is(.eyebrow, .hero__subheading, .hero__content > p) { color: inherit; }
-.hero[data-variant="statement"] h1 { max-width: 18ch; }
-.hero[data-variant="statement"] .hero__content { max-width: 52rem; }
 /* Backdrop: a generated image behind the copy under a legibility gradient.
    Protected photos are never used this way, which the hero component enforces. */
 .hero--image { position: relative; grid-template-columns: 1fr; overflow: hidden; border-radius: var(--radius-lg); min-height: min(36rem, 80vh); }
@@ -464,7 +527,8 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
 .hero__illustration { margin: 0; display: grid; gap: 0.5rem; justify-items: center; }
 .hero__illustration .ci { width: 100%; height: auto; max-height: 28rem; }
 .hero__illustration-label {
-  font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
+  font-size: var(--step-small);
+  font-style: italic;
   color: var(--ds-muted);
 }
 .ci-caption { fill: var(--color-text); font: 600 14px var(--font-body); }
@@ -490,25 +554,17 @@ input:focus, textarea:focus, select:focus { outline: 3px solid var(--ds-ink); ou
   border-radius: var(--radius-md);
 }
 .trust-bar__check { color: var(--ds-ink); font-weight: 800; }
-.faq { max-width: 50rem; }
-.faq p { margin: 0.5rem 0 0; }
-.faq__item { border-radius: var(--radius-md); margin-bottom: var(--space-3); }
-.faq__item summary {
-  cursor: pointer;
-  padding: var(--space-4) var(--space-5);
-  min-height: 2.75rem;
-  font-weight: 700;
-  color: var(--ds-text);
-  list-style: none;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-4);
+/* FAQ: every answer is visible. Questions are headings, so the list is
+   scannable and reachable by heading navigation; nothing hides behind a
+   collapsed state. */
+.faq > :is(h2, .faq__intro) { max-width: var(--measure); }
+.faq__list { display: grid; gap: var(--space-4); margin: var(--space-5) 0 0; }
+@media (min-width: 800px) {
+  .faq__list { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
 }
-.faq__item summary::-webkit-details-marker { display: none; }
-.faq__item summary::after { content: "+"; font-size: 1.25rem; color: var(--ds-ink); }
-.faq__item[open] summary::after { content: "\2212"; }
-.faq__item p { padding: 0 var(--space-5) var(--space-4); margin: 0; border: 0; background: transparent; }
+.faq__item { border-radius: var(--radius-md); padding: var(--space-5); border-top: 3px solid var(--color-primary); }
+.faq__question { font-size: var(--step-h4); font-weight: var(--weight-strong); margin: 0 0 var(--space-2); color: var(--ds-text); }
+.faq__answer { margin: 0; color: var(--ds-text); }
 .process__steps { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-3); }
 @media (min-width: 900px) {
   .process__steps { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
@@ -570,6 +626,13 @@ a.service-card__title:focus-visible { outline: none; }
   padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 4vw, 3rem);
   margin-block: var(--space-section);
 }
+/* A contained banner is a card on the page, never a strip: the alternating
+   full-bleed surface tint (main > :nth-child(even)) would otherwise paint a
+   band exactly the card's height and jam the card's edges onto it. */
+.cta-banner:not([data-variant="band"]) { box-shadow: none; clip-path: none; }
+/* The banner's own margin is the space after the FAQ; the FAQ's bottom padding
+   would double it. */
+.faq:has(+ .cta-banner) { padding-bottom: 0; }
 .cta-banner h2 { color: inherit; margin: 0 0 var(--space-3); font-size: var(--step-h1); max-width: 24ch; }
 .cta-banner p { margin: 0 0 var(--space-4); max-width: 40rem; }
 .cta-banner__copy > :last-child { margin-bottom: 0; }
@@ -658,8 +721,10 @@ a.service-card__title:focus-visible { outline: none; }
 /* ── Footer ───────────────────────────────────────────────────────────────── */
 .site-footer { padding: var(--space-7) 0 var(--space-8); border-top: 1px solid var(--ds-divider); color: var(--ds-muted); font-size: 0.95rem; }
 .footer-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-5) var(--space-6); margin: var(--space-5) 0; }
-.footer-nav__group h2 { font-family: var(--font-body); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ds-ink); margin: 0 0 var(--space-2); }
-.footer-nav__group a { display: block; font-size: 0.9rem; padding: 0.2rem 0; text-decoration: none; color: var(--ds-text); }
+.footer-nav__group h2 { font-family: var(--font-body); font-size: var(--step-eyebrow); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ds-ink); margin: 0 0 var(--space-2); }
+.footer-nav__group a { display: flex; align-items: center; min-height: 2.75rem; font-size: 0.95rem; text-decoration: none; color: var(--ds-text); }
+/* The unlabelled group of top-level pages reads as one row of links. */
+.footer-nav__group--pages { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 var(--space-6); }
 .footer-nav__group a:hover { color: var(--ds-ink); text-decoration: underline; }
 .footer-phone { color: var(--ds-ink); font-weight: 700; text-decoration: none; }
 /* skip link */
@@ -670,7 +735,6 @@ a:not(.btn, .btn-phone, .site-nav a, .service-card__title):hover { color: var(--
 /* Buttons keep their own foreground: a bare `.hero__content a` (0,1,1) used to
    beat `.btn` (0,1,0) and paint the hero CTA text in its own background colour. */
 :is(.prose, .lead-form, .hero__content) a:not(.btn) { color: var(--ds-ink); }
-.hero[data-variant="statement"] .hero__content a:not(.btn) { color: inherit; }
 
 /* ── Section images ───────────────────────────────────────────────────────────
    A section with a planned image renders inside a content block: image beside
@@ -702,7 +766,7 @@ a:not(.btn, .btn-phone, .site-nav a, .service-card__title):hover { color: var(--
    because the build derived it from approved design direction. :where() keeps
    the gate itself at zero specificity, so component rules above still win
    wherever they set their own size, padding or radius. */
-:where(:root[data-design~="width"]) :is(header, footer, main),
+:where(:root[data-design~="width"]) body > :is(header, footer, main),
 :where(:root[data-design~="width"]) .site-header__inner { width: min(var(--content-width), calc(100% - 2rem)); }
 :where(:root[data-design~="space"]) section { padding-block: var(--section-space); }
 :where(:root[data-design~="space"]) .hero { padding-block: var(--section-space); gap: var(--flow-gap); }
