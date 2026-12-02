@@ -104,6 +104,11 @@
         },
         {
           "version": "1.3.0",
+          "fingerprint": "sha256:960f8597592650661cab9ea2f26a28a307d07754fe4da19ff7a4516cf2e17397",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
+        },
+        {
+          "version": "1.3.0",
           "fingerprint": "sha256:a803f0e989f3bf6a36eab35e3a0e5165356876d9f9cb6cbe613db497d1ccd5cc",
           "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; landscape and blueprint outputs are unchanged"
         },
@@ -111,6 +116,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:03bc013a73f97d00b5fb5212ff36746a5a4dc81db7ba24ae7b69d74834201c1e",
           "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:849bfc9e73c4b3461231df48894afe6e6e2446421fc861c5040440c8c88c6a47",
+          "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; accepted landscape and blueprint outputs unchanged"
         }
       ]
     },
@@ -594,6 +604,11 @@
           "output_unchanged": "VQA-2 changes only the build economics record (SEO-Bot repair count); this stage's outputs and checkpoints are unchanged"
         },
         {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9a0d2442d78551b27fdfcb19c25cc57611120863461734899afcd7bf5c26cbde",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
+        },
+        {
           "version": "1.6.0",
           "fingerprint": "sha256:e9e09e187c5234ffbc22d951524c04ac62a37bf6138fa7f582b6b4bd34aea33f"
         },
@@ -610,6 +625,11 @@
           "version": "1.7.0",
           "fingerprint": "sha256:57117d57bfa3a8112d087f9c1f3d86dac47b44a8a43d01ffda2d1d503677a53e",
           "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; stage outputs and checkpoints unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:ca2956888f2e967af03e7f63a5abcca6ac3d060ce077da634c7701eb537459ec",
+          "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; stage outputs and checkpoints unchanged"
         }
       ]
     },
@@ -867,6 +887,11 @@
         },
         {
           "version": "1.0.0",
+          "fingerprint": "sha256:fad25eb689dcc4ace14c02bfb5fef0b62ae9fbdc99ee00fd198328ade4d3eac2",
+          "output_unchanged": "AUD2-F9 retries one transient SEO-Bot failure (429/502/503/504/timeout) inside the client; an accepted answer, and so this stage's output, is unchanged"
+        },
+        {
+          "version": "1.0.0",
           "fingerprint": "sha256:f64d5bd3c7f773c8fb10d191121b3b14ed14ddaadbfc6e2203601f6b14b0f427",
           "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; preflight output is unchanged"
         },
@@ -874,6 +899,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:916a433b884c3486c71a78180a62a50299d72314dcde6283a8bdc555dca216e3",
           "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:efe824c2322264a3e28bc95a024cb5a22242a4d4c86c645f45a5421a7f1ec296",
+          "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; preflight output unchanged"
         }
       ]
     },
