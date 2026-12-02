@@ -53,6 +53,10 @@ import {
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { primaryNavigationFor } from "../services/content/primaryNavigation.js";
 import type { WebsiteFactoryLLM } from "../services/llm.js";
+import {
+  normalizeComponentName,
+  normalizeRouteSlug,
+} from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:redesign-content-authority");
 
@@ -138,9 +142,28 @@ export function seoContentBlueprintRequestRoutes(
   });
 }
 
+/**
+ * The route the operator's primary action resolves to before lead
+ * verification: the route that renders a contact form. Verification can still
+ * fall back to a verified contact action or phone; this route is the
+ * destination both the assembler and the producer projection compare against,
+ * so a route-form CTA ("/contact#quote") is recognized as the primary action.
+ */
+function primaryCtaDestinationRoute(ctx: BuildContext): string | undefined {
+  const route = ctx.domainSpec.routes.find((candidate) =>
+    candidate.components.some((component) => normalizeComponentName(component) === "contact_form"),
+  );
+  if (!route) return undefined;
+  try {
+    return normalizeRouteSlug(route.slug);
+  } catch {
+    return undefined;
+  }
+}
+
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.7.0";
+  version = "1.8.1";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -448,9 +471,14 @@ export class RedesignContentAuthorityStage implements Stage {
           .filter(Boolean),
       ),
     ];
+    const primaryDestinationRoute = primaryCtaDestinationRoute(ctx);
     const primaryCta =
       operatorPrimaryAction && primaryActionKeys.length > 0
-        ? { label: operatorPrimaryAction, action_keys: primaryActionKeys }
+        ? {
+            label: operatorPrimaryAction,
+            action_keys: primaryActionKeys,
+            ...(primaryDestinationRoute ? { destination_route: primaryDestinationRoute } : {}),
+          }
         : undefined;
     const navigationLabels = primaryNavigationFor({
       routes: ctx.domainSpec.routes,

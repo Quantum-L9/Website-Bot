@@ -6,14 +6,14 @@
     "protocol": "l9.website-intelligence",
     "protocol_version": "1.0",
     "artifact_type": "seo_content_blueprint",
-    "artifact_id": "seo_content_blueprint:38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25",
+    "artifact_id": "seo_content_blueprint:5aa608def399e07a086ce2b2042fa81837d3a8348e1e637b6f40ae87bd55cefa",
     "client_id": "quantumaipartners_com",
     "build_id": "qap-replay",
     "producer": {
       "repo": "SEO-Bot",
       "version": "2.1.0"
     },
-    "produced_at": "2026-12-01T21:01:12.589Z",
+    "produced_at": "2026-12-02T20:25:23.008Z",
     "input_refs": [],
     "payload": {
       "schema": "l9://website-intelligence/seo-content-blueprint/v1",
@@ -106,10 +106,7 @@
               "requirement_id": "home-faq",
               "target_slots": ["faq"],
               "placement": "FIRST_MATCH",
-              "required_topics": [
-                "what the engagement includes",
-                "whether outcomes are guaranteed"
-              ],
+              "required_topics": ["what the engagement includes"],
               "required_entities": [],
               "questions": ["Do you guarantee closed deals?", "Do we have to replace our CRM?"],
               "proof_needed": [],
@@ -164,7 +161,8 @@
             "percentage uplift or revenue results",
             "a live interactive 3D demo or a deployed customer graph",
             "fully autonomous outreach or deal closing",
-            "integrations or partnerships that are not verified"
+            "integrations or partnerships that are not verified",
+            "guaranteed roi"
           ],
           "acceptance_tests": [
             "Both service lines are named and explained",
@@ -349,7 +347,7 @@
               "requirement_id": "rev-measure",
               "target_slots": ["faq"],
               "placement": "FIRST_MATCH",
-              "required_topics": ["measuring actual outcomes", "no guaranteed results"],
+              "required_topics": ["measuring actual outcomes"],
               "required_entities": [],
               "questions": ["Can AI RevOps guarantee more closed deals?"],
               "proof_needed": [],
@@ -404,7 +402,8 @@
             "percentage uplift or revenue results",
             "a live interactive 3D demo or a deployed customer graph",
             "fully autonomous outreach or deal closing",
-            "integrations or partnerships that are not verified"
+            "integrations or partnerships that are not verified",
+            "guaranteed roi"
           ],
           "acceptance_tests": [
             "Human approval is stated before consequential actions",
@@ -597,7 +596,7 @@
     },
     "integrity": {
       "algorithm": "sha256",
-      "payload_digest": "38d9178938b11ca33145b30bd92af5e59bce033a24ba1c8caa707e462599dd25"
+      "payload_digest": "5aa608def399e07a086ce2b2042fa81837d3a8348e1e637b6f40ae87bd55cefa"
     }
   }
 }

@@ -348,6 +348,7 @@ void test("a section CTA to the contact route carries the operator's primary lab
         routeSlugs: Set<string>,
         primaryActions: Set<string>,
         primaryCta: { label: string; href: string } | null,
+        primaryDestinationRoute: string | undefined,
       ): { label: string; href: string } | null;
     };
     const routes = new Set(["/", "/contact"]);
@@ -358,6 +359,7 @@ void test("a section CTA to the contact route carries the operator's primary lab
         routes,
         new Set(),
         primary,
+        undefined,
       ),
       primary,
     );
@@ -369,8 +371,23 @@ void test("a section CTA to the contact route carries the operator's primary lab
         routes,
         new Set(),
         primary,
+        undefined,
       ),
       primary,
+    );
+    // Before lead verification the primary destination is the contact route;
+    // a route-form CTA to it is the primary action even when the verified CTA
+    // falls back to the phone (the contract carries the destination).
+    const phonePrimary = { label: "Call (555) 010-2000", href: "tel:+15550102000" };
+    assert.deepEqual(
+      stage.resolveSectionCta(
+        { label: "Book a Strategy Call", action: "/contact#quote" },
+        routes,
+        new Set(),
+        phonePrimary,
+        "/contact",
+      ),
+      phonePrimary,
     );
     // Any other route keeps its own label.
     assert.deepEqual(
@@ -379,6 +396,7 @@ void test("a section CTA to the contact route carries the operator's primary lab
         routes,
         new Set(),
         primary,
+        undefined,
       ),
       { label: "Back to overview", href: "/" },
     );
