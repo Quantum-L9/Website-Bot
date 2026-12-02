@@ -361,6 +361,17 @@ void test("a section CTA to the contact route carries the operator's primary lab
       ),
       primary,
     );
+    // A fragment on the primary destination is still the primary action
+    // (audit AUD2-F11): the model's label never survives on "/contact#quote".
+    assert.deepEqual(
+      stage.resolveSectionCta(
+        { label: "Book a Strategy Call", action: "/contact#quote" },
+        routes,
+        new Set(),
+        primary,
+      ),
+      primary,
+    );
     // Any other route keeps its own label.
     assert.deepEqual(
       stage.resolveSectionCta(

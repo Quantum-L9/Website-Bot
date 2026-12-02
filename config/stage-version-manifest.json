@@ -119,8 +119,33 @@
         },
         {
           "version": "1.3.0",
+          "fingerprint": "sha256:a803f0e989f3bf6a36eab35e3a0e5165356876d9f9cb6cbe613db497d1ccd5cc",
+          "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; landscape and blueprint outputs are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:03bc013a73f97d00b5fb5212ff36746a5a4dc81db7ba24ae7b69d74834201c1e",
+          "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:849bfc9e73c4b3461231df48894afe6e6e2446421fc861c5040440c8c88c6a47",
+          "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; accepted landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ee5cc71ab569d0432888281388a25fec1225dea8ba13546b14ad1a5442aa4553",
+          "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.3.0",
           "fingerprint": "sha256:b68d578777072e98c63ad0baa74c023c6a354ae5d68e1d2a222699ac8084d6bb",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:91e648d98cb413aded78d966b378304f2a1ad32310ca557e361667de4da3cab9",
+          "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, landscape and blueprint outputs unchanged"
         }
       ]
     },
@@ -243,8 +268,28 @@
         },
         {
           "version": "2.3.0",
+          "fingerprint": "sha256:d45d42784e47c46ffea2ca7aa64b79434384e2f045f113d4a1c1ff051a9c625e",
+          "output_unchanged": "LIVE-F-14: only its bot-interop import graph changed (new rendered-content-rules module); nothing it reads or writes changed"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:26383024a4da6c46a4480148948db93dd7433f21849436bdcd5f801787c3c164",
+          "output_unchanged": "LIVE-F-14: shared bot-interop content-rules version bump only; spec loading output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:dcb4b8da9e3b18e896dacde73b31e3799e3c67bcd5f55e82ceacb764db7cf6f9",
+          "output_unchanged": "the navigation-contamination predicate reads the same spec inputs and changes only rendered checker semantics"
+        },
+        {
+          "version": "2.3.0",
           "fingerprint": "sha256:5543affd716ede62c907c856fa7253ca3c82b3c037b7df49ae19960e5bd8a229",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:0420ab56e04255ba394791490500b12efa7708fa5b2fb056a1233f1be239bed2",
+          "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, spec outputs unchanged"
         }
       ]
     },
@@ -648,9 +693,42 @@
           "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
         },
         {
-          "version": "1.5.0",
+          "version": "1.6.0",
+          "fingerprint": "sha256:e9e09e187c5234ffbc22d951524c04ac62a37bf6138fa7f582b6b4bd34aea33f"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:dfbdeba51e73007bcc9e2d4160519cd500e3880306744db770aacb44e41a75f6"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:9004de99f0743d7473a3ee81c14c922775c8b6f0a65886eff173fc88d28af372",
+          "output_unchanged": "Formatting-only changes in this stage and its output-shaping imports; no output semantics changed"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:57117d57bfa3a8112d087f9c1f3d86dac47b44a8a43d01ffda2d1d503677a53e",
+          "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; stage outputs and checkpoints unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:ca2956888f2e967af03e7f63a5abcca6ac3d060ce077da634c7701eb537459ec",
+          "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; stage outputs and checkpoints unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:b36d61c1fdc52e1f941127a16cfb16e29160169d8440ab61e8786a4855b479c3",
+          "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; stage outputs and checkpoints unchanged"
+        },
+        {
+          "version": "1.7.0",
           "fingerprint": "sha256:ebaf311aaba2cf62748d77767138f1d5cbb0d95a374f9532f15fe94e9bf56f20",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:e078d7da6310dc6994e671305f5589c931de05a1f5354145b39a9e0236b48807",
+          "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, stage outputs and checkpoints unchanged"
         }
       ]
     },
@@ -835,9 +913,38 @@
           "fingerprint": "sha256:399cd654a4368b97eaa1f72bd9895756f70bbb782be8c50ed2dabec8e5c77787"
         },
         {
-          "version": "1.2.1",
+          "version": "1.2.0",
+          "fingerprint": "sha256:79e9cf07b03b147195598739eac6e53e3e5516921b624590a0dd1c80eca29eaa",
+          "output_unchanged": "merge of DES-1 PR 1 into PR 2: only SiteAssemblerStage's version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a22d53737f91f6731447d9af4def1895a4bfa8bcd4d4ef03be232a08b2720f71"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:2e4156fca1740fba7f202124f4dc3aff7697dac304392f9a64e771c1958aa21d",
+          "output_unchanged": "Merge of LIVE-F-14 and DES-1: only SiteAssemblerStage version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:cf34ed343501a2658f7843f4c77f9911b89ca2435af51b447611eee93e635d40",
+          "output_unchanged": "Merge of LIVE-F-14 and DES-1 PR 3: only SiteAssemblerStage version and template output changed; no symbol rendered-site validation uses changed"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ebc55d1c983586d92d0882e7a316208de9784b54f8b648043e610b43f428d6bc",
+          "output_unchanged": "F12 tightens the visual-label regex in src/validation/rendered-site.ts and adds a unit test; stage output contract and evidence shape are unchanged"
+        },
+        {
+          "version": "1.3.0",
           "fingerprint": "sha256:0489d283dc15c9aaa298541eda70064633d63ce53183724e292cd902fc1589df",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:47ef6181a681b98c4d2e2a49f8d5805566d6df53b476364ce26c9e0e0eb3b099",
+          "output_unchanged": "Merge of VQA-3 visual QA evidence and F12 into latest main; validation semantics and evidence shape unchanged"
         }
       ]
     },
@@ -920,6 +1027,26 @@
           "version": "1.0.0",
           "fingerprint": "sha256:682cfa1d45fe087beb138dfb82a85ab6da2e2499e51ad56fcd054d86aee80443",
           "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:f64d5bd3c7f773c8fb10d191121b3b14ed14ddaadbfc6e2203601f6b14b0f427",
+          "output_unchanged": "LIVE-F-14: the SEO request type gained the existing optional seo_config field; preflight output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:916a433b884c3486c71a78180a62a50299d72314dcde6283a8bdc555dca216e3",
+          "output_unchanged": "Merge of VQA-2 build-economics record into LIVE-F-14; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:efe824c2322264a3e28bc95a024cb5a22242a4d4c86c645f45a5421a7f1ec296",
+          "output_unchanged": "Merge of AUD2-F9 retry into LIVE-F-14 and VQA-2; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:490cba5ca1c9aca09f03fb9f1c3e6bb28ae0804b1cb8425d27826d7c63157381",
+          "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; preflight output unchanged"
         }
       ]
     },
@@ -995,8 +1122,36 @@
         },
         {
           "version": "3.12.3",
+          "fingerprint": "sha256:3ac977dbbcdb7bdbdb736da886c8da33997b61dbc0a88bee99f9e90c4811b9be",
+          "output_unchanged": "LIVE-F-14: navigation derivation moved to the canonical primaryNavigationFor resolver; the same labels and order render"
+        },
+        {
+          "version": "3.13.3",
+          "fingerprint": "sha256:5b81bfa118b3efcfddca357e7d32badc25b7d28e29be900053f1fb2807b628ed"
+        },
+        {
+          "version": "3.13.3",
+          "fingerprint": "sha256:df49bf4c945eaaf0e881e03f78d34233bd8bda708996373b6e5e738708a4b697",
+          "output_unchanged": "Merge of LIVE-F-14 canonical primaryNavigationFor resolver into DES-1; the resolved labels and order are unchanged"
+        },
+        {
+          "version": "3.13.4",
+          "fingerprint": "sha256:85395bdebd4f3a0f59794fdd14716cf3839ae89e40cc76116a5cfd32d7f614c4"
+        },
+        {
+          "version": "3.13.4",
+          "fingerprint": "sha256:c0842790110e562059f91a0babe0c7b7c54dfde587003946cfd19cb0244353d1",
+          "output_unchanged": "Merge of LIVE-F-14 canonical navigation resolver into DES-1 PR 3 fallback-chain changes; resolved labels and order unchanged"
+        },
+        {
+          "version": "3.13.4",
           "fingerprint": "sha256:cf5ec3f7f3f9d94ccff33d5021cb7f13079262344871ec634b0682061b352057",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "3.13.4",
+          "fingerprint": "sha256:64c70c4dcb7d4df302f884f236acde8408955ad26dda4d8ba85799811ad8256d",
+          "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, assembled site unchanged"
         }
       ]
     },
@@ -1069,6 +1224,24 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:ba73142931281aca9fdd15351286689008a517ebcc0fc6336b3551585603185d"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:5d96f2213ceedb0f11fd4ce0aba5506917578f6ecca23b1284c1021cc7075e6a",
+          "output_unchanged": "LIVE-F-14: checks.ts calls the same rendered predicates moved into bot-interop 1.7.0; every verdict is unchanged (68 checker tests and a parity test pass unchanged)"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:2bead59bfeffd6b9bd6eac088a4332e24c83ad8572f3cc88f41c5587f9644887"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:6968c95a2b5c3c2e00b4c508d7574ec09655f71aeb58c2347f62188e3625f20f"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:4ee1b2f75b29d8716fdca64632b96ae126f69394d7f034e4a375cb71815d5a61",
+          "output_unchanged": "Formatting-only changes in this stage output-shaping imports; no output semantics changed"
         }
       ]
     },
