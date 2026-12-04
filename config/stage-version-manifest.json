@@ -158,6 +158,11 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:4581d71c625e0972a0d076018ba429d848cfcf8bb6f89ea13234b2c66a05c96f"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9abe8e7b3a30465196ebb23bef5a3775ed089c3cae5394e86ab7d4d5f5e7f202",
+          "output_unchanged": "Sonar S3358: a nested ternary in research-context stringList became if/else with identical results; research_context output unchanged"
         }
       ]
     },

@@ -36,7 +36,9 @@ export interface ResearchContext {
 }
 
 function stringList(value: unknown): string[] {
-  const items = Array.isArray(value) ? value : value === undefined ? [] : [value];
+  let items: unknown[] = [];
+  if (Array.isArray(value)) items = value;
+  else if (value !== undefined) items = [value];
   return items
     .filter((item): item is string | number | boolean =>
       ["string", "number", "boolean"].includes(typeof item),
