@@ -85,4 +85,10 @@ Passing after, on this branch:
   - `scripts/validate-contract-lock.mjs` passes.
 - `research_context` uses the package type `CompetitiveLandscapeResearchContext`.
 - Stage versions: `competitive-intelligence` is 1.6.0. `seo-build-intelligence-preflight` is 1.1.0, because the contract digest it requires changed.
-- Replay: both recorded SEO-Bot preflight replies (`fixtures/replay/seo-bot/02-preflight.json`, `fixtures/replay-qap/seo-bot/02-preflight.json`) record bot-interop 1.7.0 and digest `203fd657…`, which 1.8.0 no longer accepts. Re-recording them waits on the CTO (open question). No sealed artifact digest changed, because seals do not include the contract digest.
+- Replay preflight re-record (CTO approval 2026-12-04).
+  - **Source:** SEO-Bot #212 head `d14a93bbf94f3ed956c325e2d00a39dba475e25c`. Its `set_digest` was re-verified as `57b61604…bb8a`, and its 13 bot-interop and contract files are byte-identical to this branch's.
+  - **Tool:** `SEO_BOT_DIR=<SEO-Bot @ d14a93b> npx tsx scripts/quality/record-replay-qap.ts`, then `npx @biomejs/biome format --write fixtures/replay-qap`. It ran locally, with SEO-Bot's model calls answered only from the recorded replies, so no provider spend.
+  - **`fixtures/replay-qap/seo-bot/02-preflight.json`:** sha256 `9d948f74582d47ad1e705b269b1bc9db0072b41a8a9a5f75ffa5fff844fd5634` → `ca897b06b7d63c85af0c2a710adccfc5400ee9c0874266bf1313691d04aae565`. This is SEO-Bot's own reply, reporting bot-interop 1.8.0 and `57b61604…`.
+  - **`fixtures/replay/seo-bot/02-preflight.json`:** sha256 `539765312b6b0bcdbc6ebb2cc7719ebfd4c969254bf91146cdf1e8f677e2a5e2` → `54e85a78236e2a1d1cf0463edeec7873b2ac69faee9147ed92efa648eee200ed`. It takes the same two values from that recording by script, as precedent `da26faaf` did.
+  - **Other recorder outputs:** after formatting, `03`, `04` and `record/` differed only in `produced_at` and `pipeline_exit`, so they were restored. Every other `seo-bot` fixture keeps its sha256, and 1.8.0 forced no sealed change.
+  - **Local replay:** NOT RUN to completion. This container has Playwright Chromium build 1243, not the pinned 1255. `e2e:replay:qap` stops at `browserType.launch`, and `e2e:replay` gets 0 donor screenshots. Both pass preflight, and the recorder's `pipeline_exit: 1` has the same cause. CI, which installs the pinned browser, is the check.
