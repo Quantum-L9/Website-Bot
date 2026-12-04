@@ -1,0 +1,12 @@
+ok 1 - committed QAP fixtures hold no token-shaped value
+ok 2 - recorded SEO-Bot responses are sealed bot-interop artifacts of the current protocol
+ok 3 - (a) five-route QAP local-proof reaches a built site and a release receipt with every gate running and no overlay
+ok 4 - (b) resume after a kill following the SEO-Bot leg completes without re-buying the blueprint or regenerating routes
+ok 5 - (c) resume after a kill following site-build completes without re-buying the blueprint or regenerating routes
+ok 6 - (d) SEO-Bot returns a typed 422 CONTENT_REQUIREMENT_UNSATISFIED for one route
+ok 7 - (e) SEO-Bot returns a 502 once, then the client's next request succeeds
+ok 8 - (f) a failing, unevidenced judge verdict under advisory enforcement does not stop the run
+# tests 8
+# pass 8
+# fail 0
+# skipped 0
