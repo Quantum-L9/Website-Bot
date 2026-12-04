@@ -11,7 +11,7 @@ CTO mode was **BLOCKED** for the whole session. The projection `l9.projection/id
 | Current decision request and evidence summary | [`campaign-10/MORNING_PACKET_CONCEPT_D.md`](campaign-10/MORNING_PACKET_CONCEPT_D.md) |
 | Independent critique and verification of Concept D | [`campaign-10/INDEPENDENT_CRITIQUE_D.md`](campaign-10/INDEPENDENT_CRITIQUE_D.md) |
 | First packet (A0 baseline, blockers, A1, A2) | [`campaign-10/DECISION_PACKET_A0-A2.md`](campaign-10/DECISION_PACKET_A0-A2.md) |
-| Factory seam proof (AT1–AT3, AT6) and the prototype diff | [`campaign-10/FACTORY_PROOF.md`](campaign-10/FACTORY_PROOF.md), [`campaign-10/factory-seam.diff`](campaign-10/factory-seam.diff) |
+| Factory seam proof (AT1–AT3, AT6) and the prototype diff | [`campaign-10/FACTORY_PROOF.md`](campaign-10/FACTORY_PROOF.md); the diff is `campaign-10/factory/seam.diff` inside `evidence-source.tar.gz` (byte-exact) |
 | Build sandbox spike | [`campaign-10/SANDBOX_SPIKE.md`](campaign-10/SANDBOX_SPIKE.md) |
 | Reference evidence (A1) | [`campaign-10/A1_REFERENCE_DOSSIER.md`](campaign-10/A1_REFERENCE_DOSSIER.md), [`campaign-10/A1_SUPPLEMENT.md`](campaign-10/A1_SUPPLEMENT.md) |
 | Concept write-ups | [`CONCEPT_A.md`](campaign-10/CONCEPT_A.md), [`CONCEPT_B.md`](campaign-10/CONCEPT_B.md), [`CONCEPT_C.md`](campaign-10/CONCEPT_C.md), [`CONCEPT_D.md`](campaign-10/CONCEPT_D.md) |
@@ -44,7 +44,7 @@ The full non-media tree is archived so that repository formatters cannot rewrite
 | A1 third-party reference screenshots and videos (Palantir, Baseten, Modal, NVIDIA App, Linear, Mintlify, Vercel, supplemental Behance and others) | This repository is public, and those captures are third-party pages. The dossier text, its JSON and the capture scripts are published, so the captures can be re-acquired. |
 | Campaign pack `Website-Intelligence-Realization-v1.0` and the operator supplement `QAP-Concept-D-Overnight-Visual-Pack` | Operator-supplied inputs, held by the operator |
 | Baseline replay site and baseline gallery | Already a deployed preview artifact (`dpl_Dcg1p6L6mobh2d1zKTqb8VGBdLMG`) and reproducible from `fixtures/replay-qap` |
-| `factory/wb` and `factory/pristine` | `git archive` exports of Website-Bot `0e4b0a1`; `factory-seam.diff` is the delta |
+| `factory/wb` and `factory/pristine` | `git archive` exports of Website-Bot `0e4b0a1`; `factory/seam.diff` in the archive is the delta |
 | `review-D/work` | The critic's copy of Concept D, used for the re-run |
 | `sandbox/runs/neg-n6-oversize/dist/big.bin` | A deliberately oversized negative-control output, recorded by digest only |
 | `node_modules` | Reproducible from the lockfile digest in `SANDBOX_SPIKE.md` |
