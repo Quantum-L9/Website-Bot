@@ -32,10 +32,10 @@ import {
 
 const TRANSPORT = [
   "transport.certificate_valid",
-  "transport.https_redirect",
+  "transport.https_enforced",
   "transport.canonical_host_redirect",
   "transport.no_mixed_content",
-  "transport.hsts_recorded",
+  "transport.hsts",
 ] as const;
 const HSTS = { "strict-transport-security": "max-age=31536000; includeSubDomains" };
 
@@ -61,8 +61,10 @@ function rows(report: DiscoverabilityReport, id: string) {
   return report.checks.filter((row) => row.check_id === id);
 }
 
-function statusOf(report: DiscoverabilityReport, id: string): string[] {
-  return rows(report, id).map((row) => row.status);
+function statusOf(report: DiscoverabilityReport, id: string, subject?: string): string[] {
+  return rows(report, id)
+    .filter((row) => subject === undefined || row.subject === subject)
+    .map((row) => row.status);
 }
 
 void test("P-1: contract 1.2.0 declares the five transport checks, URL mode only", () => {
@@ -94,8 +96,12 @@ void test("P-1: URL mode with a sound transport passes every transport check", a
     urlModeSource(goodSiteFiles(), probe()),
     goodSpec({ aliases: [TWIN] }),
   );
-  for (const id of TRANSPORT) assert.deepEqual(statusOf(report, id), ["PASS"], id);
-  assert.match(rows(report, "transport.hsts_recorded")[0].detail, /max-age=31536000/);
+  for (const id of TRANSPORT)
+    assert.ok(
+      statusOf(report, id).length > 0 && statusOf(report, id).every((status) => status === "PASS"),
+      `${id}: ${JSON.stringify(rows(report, id))}`,
+    );
+  assert.match(rows(report, "transport.hsts")[0].detail, /max-age=31536000/);
   assert.equal(report.status, "PASS");
 });
 
@@ -118,14 +124,14 @@ void test("P-1: an untrusted, mismatched, expired or not-yet-valid certificate f
       goodSpec({ aliases: [TWIN] }),
     );
     assert.deepEqual(
-      statusOf(report, "transport.certificate_valid"),
+      statusOf(report, "transport.certificate_valid", HOST),
       ["FAIL"],
       JSON.stringify(certificate),
     );
   }
 });
 
-void test("P-1: http to https must be 301 or 308, end on the https origin, in at most 2 hops", async () => {
+void test("P-1: http to https must be 301 or 308, reach the https origin, no loop, at most 2 hops", async () => {
   const http = `http://${HOST}/`;
   for (const chain of [
     [
@@ -139,12 +145,21 @@ void test("P-1: http to https must be 301 or 308, end on the https origin, in at
       { url: `https://${TWIN}/`, status: 301, location: `https://${HOST}/` },
       { url: `https://${HOST}/`, status: 200 },
     ],
+    [
+      { url: http, status: 301, location: `http://${TWIN}/` },
+      { url: `http://${TWIN}/`, status: 301, location: http },
+      { url: http, status: 0 },
+    ],
   ] as RedirectHop[][]) {
     const report = await validateDiscoverability(
       urlModeSource(goodSiteFiles(), probe({ redirects: { [http]: chain } })),
       goodSpec({ aliases: [TWIN] }),
     );
-    assert.deepEqual(statusOf(report, "transport.https_redirect"), ["FAIL"], JSON.stringify(chain));
+    assert.deepEqual(
+      statusOf(report, "transport.https_enforced", http),
+      ["FAIL"],
+      JSON.stringify(chain),
+    );
   }
 });
 
@@ -160,7 +175,8 @@ void test("P-1: the non-canonical twin host must 301/308 to the canonical origin
         ],
       },
     },
-    { resolves: { [TWIN]: false } },
+    // An unreachable counterpart fails (the probe has no route to it).
+    { redirects: { [twin]: undefined as unknown as RedirectHop[] } },
   ] as ProbeShape[]) {
     const report = await validateDiscoverability(
       urlModeSource(goodSiteFiles(), probe(shape)),
@@ -186,10 +202,69 @@ void test("P-1: an http subresource on any public page is mixed content", async 
   assert.match(rows(report, "transport.no_mixed_content")[0].detail, /app\.js/);
 });
 
-void test("P-1: a missing Strict-Transport-Security header fails hsts_recorded", async () => {
+void test("P-1: a missing Strict-Transport-Security header fails transport.hsts", async () => {
   const report = await validateDiscoverability(
     urlModeSource(goodSiteFiles(), probe(), {}),
     goodSpec(),
   );
-  assert.deepEqual(statusOf(report, "transport.hsts_recorded"), ["FAIL"]);
+  assert.deepEqual(statusOf(report, "transport.hsts"), ["FAIL"]);
+});
+
+void test("P-1: every declared alias must be served by https and redirected from http", async () => {
+  const alias = "example-client.net";
+  const spec = goodSpec({ aliases: [TWIN, alias] });
+  const certificates: string[] = [];
+  const sound = probe({
+    redirects: {
+      [`http://${alias}/`]: [
+        { url: `http://${alias}/`, status: 301, location: `https://${HOST}/` },
+        { url: `https://${HOST}/`, status: 200 },
+      ],
+    },
+  });
+  const recording = {
+    ...sound,
+    certificate: (host: string) => {
+      certificates.push(host);
+      return sound.certificate(host);
+    },
+  };
+  const passing = await validateDiscoverability(urlModeSource(goodSiteFiles(), recording), spec);
+  assert.deepEqual(certificates, [HOST, TWIN, alias]);
+  assert.deepEqual(statusOf(passing, "transport.https_enforced"), ["PASS", "PASS", "PASS"]);
+  const failing = await validateDiscoverability(
+    urlModeSource(
+      goodSiteFiles(),
+      probe({ redirects: { [`http://${alias}/`]: [{ url: `http://${alias}/`, status: 200 }] } }),
+    ),
+    spec,
+  );
+  assert.deepEqual(statusOf(failing, "transport.https_enforced"), ["PASS", "PASS", "FAIL"]);
+});
+
+void test("P-1: mixed content reaches srcset, icon links and inline CSS url(), not script text", async () => {
+  for (const head of [
+    '<link rel="icon" href="http://cdn.example.net/favicon.ico">',
+    '<style>.hero{background:url("http://cdn.example.net/bg.png")}</style>',
+  ]) {
+    const files = { ...goodSiteFiles(), "services/index.html": page("/services/", { head }) };
+    const report = await validateDiscoverability(urlModeSource(files, probe()), goodSpec());
+    assert.deepEqual(statusOf(report, "transport.no_mixed_content"), ["FAIL"], head);
+  }
+  for (const body of [
+    '<main><h1>S</h1><img srcset="https://cdn.example.net/a.png 1x, http://cdn.example.net/b.png 2x"></main>',
+    '<main><h1>S</h1><div style="background-image:url(http://cdn.example.net/c.png)"></div></main>',
+  ]) {
+    const files = { ...goodSiteFiles(), "services/index.html": page("/services/", { body }) };
+    const report = await validateDiscoverability(urlModeSource(files, probe()), goodSpec());
+    assert.deepEqual(statusOf(report, "transport.no_mixed_content"), ["FAIL"], body);
+  }
+  const quoted = {
+    ...goodSiteFiles(),
+    "services/index.html": page("/services/", {
+      head: "<script>const html = '<img src=\"http://example.net/x.png\">';</script>",
+    }),
+  };
+  const report = await validateDiscoverability(urlModeSource(quoted, probe()), goodSpec());
+  assert.deepEqual(statusOf(report, "transport.no_mixed_content"), ["PASS"]);
 });

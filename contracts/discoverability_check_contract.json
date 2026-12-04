@@ -250,7 +250,7 @@
       "class": "transport",
       "scope": "site",
       "modes": ["url"],
-      "requirement": "The origin presents a TLS certificate that chains to a trusted root, matches the origin host name, and is within its validity period.",
+      "requirement": "The origin host and every declared alias present a TLS certificate that chains to a trusted root, is issued to that host, and is within its validity period.",
       "rejects": [
         "untrusted or self-signed chain",
         "certificate not issued to the origin host",
@@ -259,16 +259,17 @@
       ]
     },
     {
-      "id": "transport.https_redirect",
+      "id": "transport.https_enforced",
       "class": "transport",
       "scope": "site",
       "modes": ["url"],
-      "requirement": "An http request for the origin host reaches the https origin through permanent redirects only (301 or 308), in at most transport.max_https_redirect_hops hops, and ends in a 2xx response.",
+      "requirement": "An http request for the origin host and for every declared alias reaches https://<origin host>/ through permanent redirects only (301 or 308), with no loop and at most transport.max_https_redirect_hops hops.",
       "rejects": [
         "http served without a redirect",
         "temporary redirect (302, 303, 307)",
+        "redirect loop",
         "more redirect hops than allowed",
-        "redirect chain that does not end on the https origin"
+        "redirect chain that does not reach the https origin"
       ]
     },
     {
@@ -276,12 +277,12 @@
       "class": "transport",
       "scope": "site",
       "modes": ["url"],
-      "requirement": "The non-canonical twin of the origin host (the apex for a www origin, the www host for an apex origin) resolves and redirects permanently (301 or 308) to the canonical https origin.",
+      "requirement": "The apex/www counterpart of the origin host (the apex of a www origin; the www host of a two-label apex origin, or of any origin that declares it as an alias) redirects permanently (301 or 308) to https://<origin host>/, with no loop and at most transport.max_https_redirect_hops hops.",
       "rejects": [
-        "twin host does not resolve",
-        "twin host serves content without redirecting",
-        "temporary redirect from the twin host",
-        "twin host redirect that does not end on the canonical origin"
+        "counterpart host unreachable",
+        "counterpart host serves content without redirecting",
+        "temporary redirect from the counterpart host",
+        "counterpart redirect that does not reach the canonical origin"
       ]
     },
     {
@@ -289,18 +290,20 @@
       "class": "transport",
       "scope": "site",
       "modes": ["url"],
-      "requirement": "No public page loads a subresource (script, stylesheet, image, frame, media, object, form action) over http.",
+      "requirement": "No public page loads an http: subresource: any src attribute, a stylesheet or icon link href, a srcset or imagesrcset candidate, or a url() in an inline style attribute or style element.",
       "rejects": [
-        "http script, stylesheet, image, frame or media on an https page",
-        "form posting to an http action"
+        "http script, image, frame or media src",
+        "http stylesheet or icon",
+        "http srcset candidate",
+        "http url() in inline CSS"
       ]
     },
     {
-      "id": "transport.hsts_recorded",
+      "id": "transport.hsts",
       "class": "transport",
       "scope": "site",
       "modes": ["url"],
-      "requirement": "The origin's https response carries a Strict-Transport-Security header with a positive max-age; its value is recorded as evidence.",
+      "requirement": "The origin root's https response carries a Strict-Transport-Security header with a positive max-age; its value, or its absence, is recorded as evidence.",
       "rejects": ["missing Strict-Transport-Security header", "max-age of zero or absent"]
     }
   ],

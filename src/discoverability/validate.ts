@@ -24,10 +24,10 @@ import { parseSitemap } from "./sitemap.js";
 import {
   type ArtifactResponse,
   type ArtifactSource,
+  apexWwwTwin,
   type CertificateObservation,
   type RedirectHop,
   type TransportProbe,
-  twinHost,
 } from "./source.js";
 
 export const REPORT_SCHEMA = "l9.discoverability-report/v1";
@@ -663,12 +663,13 @@ function coverEmptyScopes(run: Run) {
 
 // ----------------------------------------------------------------- transport
 
+/** Contract 1.2.0 transport check ids, the same names as SEO-Bot's surveillance (#213). */
 const TRANSPORT_IDS = [
   "transport.certificate_valid",
-  "transport.https_redirect",
+  "transport.https_enforced",
   "transport.canonical_host_redirect",
   "transport.no_mixed_content",
-  "transport.hsts_recorded",
+  "transport.hsts",
 ] as const;
 
 function message(error: unknown): string {
@@ -680,7 +681,7 @@ function certificateProblems(observation: CertificateObservation, now: number): 
   if (!observation.authorized)
     problems.push(`untrusted chain (${observation.error ?? "unverified"})`);
   if (!observation.hostnameMatches)
-    problems.push(`not issued to the origin host (${observation.error ?? "name mismatch"})`);
+    problems.push(`not issued to the host (${observation.error ?? "name mismatch"})`);
   const from = Date.parse(observation.validFrom);
   const to = Date.parse(observation.validTo);
   if (Number.isNaN(from) || Number.isNaN(to)) problems.push("unreadable validity period");
@@ -689,71 +690,65 @@ function certificateProblems(observation: CertificateObservation, now: number): 
   return problems;
 }
 
-/** Problems with a redirect chain that must end, permanently redirected, on the origin. */
-function redirectProblems(run: Run, chain: RedirectHop[], maxHops: number): string[] {
+/**
+ * Problems with a chain that must reach `target` through permanent redirects
+ * only (contract transport.redirect_statuses), with no loop, in at most
+ * `maxHops` hops. Same rule as SEO-Bot's followTo.
+ */
+function chainProblems(run: Run, chain: RedirectHop[], target: string, maxHops: number): string[] {
   const allowed = new Set(run.contract.transport?.redirect_statuses ?? []);
-  const redirects = chain.slice(0, -1);
-  const final = chain.at(-1);
-  const problems: string[] = [];
-  if (redirects.length === 0) problems.push(`${chain[0]?.url ?? "request"} did not redirect`);
-  for (const hop of redirects)
-    if (!allowed.has(hop.status)) problems.push(`${hop.url} answered ${hop.status}, not permanent`);
-  if (redirects.length > maxHops)
-    problems.push(`${redirects.length} redirect hops, more than ${maxHops}`);
-  if (!final || onOrigin(run, final.url) === undefined)
-    problems.push(`ends on ${final?.url ?? "nothing"}, not the https origin`);
-  else if (final.status < 200 || final.status > 299)
-    problems.push(`origin answered ${final.status} at the end of the chain`);
-  return problems;
+  const seen = new Set<string>();
+  for (const [index, hop] of chain.entries()) {
+    if (hop.url === target) return [];
+    if (seen.has(hop.url)) return [`redirect loop at ${hop.url}`];
+    seen.add(hop.url);
+    if (index >= maxHops) return [`more than ${maxHops} hops before ${target}`];
+    if (!hop.location) return [`${hop.url} answered ${hop.status}, not a redirect`];
+    if (!allowed.has(hop.status)) return [`${hop.url} answered ${hop.status}, not 301 or 308`];
+  }
+  return [`does not reach ${target}`];
 }
 
 function chainText(chain: RedirectHop[]): string {
   return chain.map((hop) => `${hop.status} ${hop.url}`).join(" -> ");
 }
 
-async function checkCertificate(run: Run, probe: TransportProbe, host: string) {
+async function checkCertificates(run: Run, probe: TransportProbe, hosts: string[]) {
   const id = "transport.certificate_valid";
-  try {
-    const observation = await probe.certificate(host);
-    const problems = certificateProblems(observation, Date.now());
-    add(
-      run,
-      id,
-      host,
-      problems.length === 0,
-      problems.length === 0
-        ? `trusted, issued to ${host}, valid ${observation.validFrom} to ${observation.validTo}`
-        : problems.join("; "),
-    );
-  } catch (error) {
-    add(run, id, host, "NOT_RUN", `TLS handshake failed: ${message(error)}`);
-  }
-}
-
-async function checkHttpsRedirect(run: Run, probe: TransportProbe, host: string, maxHops: number) {
-  const id = "transport.https_redirect";
-  try {
-    const chain = await probe.redirects(`http://${host}/`, maxHops + 1);
-    const problems = redirectProblems(run, chain, maxHops);
-    add(run, id, `http://${host}/`, problems.length === 0, problems.join("; ") || chainText(chain));
-  } catch (error) {
-    add(run, id, `http://${host}/`, "NOT_RUN", `request failed: ${message(error)}`);
-  }
-}
-
-async function checkTwinHost(run: Run, probe: TransportProbe, host: string, maxHops: number) {
-  const id = "transport.canonical_host_redirect";
-  const twin = twinHost(host);
-  try {
-    if (!(await probe.resolves(twin))) {
-      add(run, id, twin, false, `${twin} does not resolve; it must redirect to the origin`);
-      return;
+  for (const host of hosts) {
+    try {
+      const observation = await probe.certificate(host);
+      const problems = certificateProblems(observation, Date.now());
+      add(
+        run,
+        id,
+        host,
+        problems.length === 0,
+        problems.length === 0
+          ? `trusted, issued to ${host}, valid ${observation.validFrom} to ${observation.validTo}`
+          : problems.join("; "),
+      );
+    } catch (error) {
+      add(run, id, host, "NOT_RUN", `TLS handshake failed: ${message(error)}`);
     }
-    const chain = await probe.redirects(`https://${twin}/`, maxHops + 1);
-    const problems = redirectProblems(run, chain, maxHops);
-    add(run, id, twin, problems.length === 0, problems.join("; ") || chainText(chain));
+  }
+}
+
+/** A redirect requirement: a failed request is a failure (SEO-Bot: an unreachable start fails). */
+async function checkRedirect(
+  run: Run,
+  probe: TransportProbe,
+  id: string,
+  start: string,
+  target: string,
+  maxHops: number,
+) {
+  try {
+    const chain = await probe.redirects(start, maxHops + 1);
+    const problems = chainProblems(run, chain, target, maxHops);
+    add(run, id, start, problems.length === 0, problems.join("; ") || chainText(chain));
   } catch (error) {
-    add(run, id, twin, "NOT_RUN", `request failed: ${message(error)}`);
+    add(run, id, start, false, `request failed: ${message(error)}`);
   }
 }
 
@@ -779,14 +774,14 @@ function checkMixedContent(run: Run, responses: Fetched[]) {
     insecure.length === 0,
     insecure.length === 0
       ? `${judged} public pages load nothing over http`
-      : `http subresources: ${listed(insecure)}`,
+      : `http: subresources: ${listed(insecure)}`,
   );
 }
 
-async function checkHsts(run: Run, responses: Fetched[]) {
-  const id = "transport.hsts_recorded";
-  const index = run.spec.pages.findIndex((page) => page.path === "/");
-  const root = index >= 0 ? responses[index] : await fetchSafely(run.source, "/");
+/** HSTS on the origin root, probed on its own whatever pages the spec declares. */
+async function checkHsts(run: Run) {
+  const id = "transport.hsts";
+  const root = await fetchSafely(run.source, "/");
   if (root instanceof Error) {
     add(run, id, "/", "NOT_RUN", `request failed: ${root.message}`);
     return;
@@ -801,7 +796,7 @@ async function checkHsts(run: Run, responses: Fetched[]) {
     seconds > 0,
     value
       ? `Strict-Transport-Security: ${value}${seconds > 0 ? "" : " (max-age is not positive)"}`
-      : "no Strict-Transport-Security header on the origin's https response",
+      : "HSTS absent: no Strict-Transport-Security header on the origin's https response",
   );
 }
 
@@ -819,13 +814,35 @@ async function checkTransport(run: Run, responses: Fetched[]) {
       if (ids.has(id)) add(run, id, "site", "NOT_RUN", "this source has no transport probe");
     return;
   }
-  const host = new URL(run.spec.origin).host;
+  const canonical = new URL(run.spec.origin).hostname.toLowerCase();
+  const aliases = [...new Set((run.spec.aliases ?? []).map((alias) => alias.toLowerCase()))].filter(
+    (alias) => alias !== canonical,
+  );
+  const target = `https://${canonical}/`;
   const maxHops = run.contract.transport?.max_https_redirect_hops ?? 0;
-  await checkCertificate(run, probe, host);
-  await checkHttpsRedirect(run, probe, host, maxHops);
-  await checkTwinHost(run, probe, host, maxHops);
+  await checkCertificates(run, probe, [canonical, ...aliases]);
+  for (const host of [canonical, ...aliases])
+    await checkRedirect(run, probe, "transport.https_enforced", `http://${host}/`, target, maxHops);
+  const twin = apexWwwTwin(canonical, aliases);
+  if (twin)
+    await checkRedirect(
+      run,
+      probe,
+      "transport.canonical_host_redirect",
+      `https://${twin}/`,
+      target,
+      maxHops,
+    );
+  else
+    add(
+      run,
+      "transport.canonical_host_redirect",
+      canonical,
+      true,
+      "no apex/www counterpart: a multi-label host declares none as an alias",
+    );
   checkMixedContent(run, responses);
-  await checkHsts(run, responses);
+  await checkHsts(run);
 }
 
 export async function validateDiscoverability(

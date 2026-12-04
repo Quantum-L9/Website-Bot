@@ -263,7 +263,6 @@ export const TRANSPORT_TWIN = "example-client.com";
 export interface TransportProbeShape {
   certificate?: Partial<Awaited<ReturnType<TransportProbe["certificate"]>>>;
   redirects?: Record<string, RedirectHop[]>;
-  resolves?: Record<string, boolean>;
 }
 
 /** A transport probe that answers from fixed observations: sound unless `shape` says otherwise. */
@@ -272,6 +271,10 @@ export function transportProbe(shape: TransportProbeShape = {}): TransportProbe 
   const redirects: Record<string, RedirectHop[]> = {
     [`http://${TRANSPORT_HOST}/`]: [
       { url: `http://${TRANSPORT_HOST}/`, status: 301, location: `https://${TRANSPORT_HOST}/` },
+      { url: `https://${TRANSPORT_HOST}/`, status: 200 },
+    ],
+    [`http://${TRANSPORT_TWIN}/`]: [
+      { url: `http://${TRANSPORT_TWIN}/`, status: 308, location: `https://${TRANSPORT_HOST}/` },
       { url: `https://${TRANSPORT_HOST}/`, status: 200 },
     ],
     [`https://${TRANSPORT_TWIN}/`]: [
@@ -293,6 +296,5 @@ export function transportProbe(shape: TransportProbeShape = {}): TransportProbe 
       const chain = redirects[url];
       return chain ? Promise.resolve(chain) : Promise.reject(new Error(`no route to ${url}`));
     },
-    resolves: (host) => Promise.resolve(shape.resolves?.[host] ?? true),
   };
 }

@@ -48,10 +48,11 @@ export interface RedirectHop {
  */
 export interface TransportProbe {
   certificate(host: string): Promise<CertificateObservation>;
-  /** Requests `url` without following, then each Location, up to `maxRedirects` redirects. */
+  /**
+   * Requests `url` without following, then each Location, until a response
+   * that is not a redirect, a repeated URL, or more than `maxRedirects` hops.
+   */
   redirects(url: string, maxRedirects: number): Promise<RedirectHop[]>;
-  /** True when the host resolves; false when DNS says it does not exist. */
-  resolves(host: string): Promise<boolean>;
 }
 
 export interface ArtifactSource {
@@ -178,10 +179,18 @@ async function guard(
     );
 }
 
-/** The www twin of an apex host, or the apex of a www host. */
-export function twinHost(host: string): string {
-  const lower = host.toLowerCase();
-  return lower.startsWith("www.") ? lower.slice(4) : `www.${lower}`;
+/**
+ * The apex/www counterpart of the canonical host, or null when it has none: the
+ * apex of a www host; the www host of an apex that declares it as an alias or
+ * has exactly two labels. A multi-label suffix is covered only through a
+ * declared alias. Same rule as SEO-Bot's transport surveillance (apexWwwTwin).
+ */
+export function apexWwwTwin(canonicalHost: string, aliases: readonly string[]): string | null {
+  const host = canonicalHost.toLowerCase();
+  if (host.startsWith("www.")) return host.slice(4);
+  const www = `www.${host}`;
+  if (aliases.map((alias) => alias.toLowerCase()).includes(www)) return www;
+  return host.split(".").length === 2 ? www : null;
 }
 
 /** Vetted addresses of a host: resolved, non-empty, none forbidden (SSRF policy). */
@@ -265,15 +274,10 @@ function networkTransport(
         if (!REDIRECT_STATUSES.has(response.status) || !location) return hops;
         if (hops.length > maxRedirects) return hops;
         url = new URL(location, url);
-      }
-    },
-    async resolves(host) {
-      try {
-        return (await (options.resolveHost ?? resolveWithDns)(host)).length > 0;
-      } catch (error) {
-        const code = (error as NodeJS.ErrnoException).code;
-        if (code === "ENOTFOUND" || code === "ENODATA") return false;
-        throw error;
+        if (hops.some((hop) => hop.url === url.href)) {
+          hops.push({ url: url.href, status: 0 });
+          return hops;
+        }
       }
     },
   };
@@ -301,7 +305,8 @@ export function urlSource(baseUrl: string, options: UrlSourceOptions = {}): Arti
   );
   const fetchImpl = options.fetchImpl ?? fetch;
   const maxRedirects = options.maxRedirects ?? MAX_REDIRECTS;
-  const transportHosts = new Set([...hosts, twinHost(baseUrlParsed.host)]);
+  const twin = apexWwwTwin(baseUrlParsed.hostname, options.allowedHosts ?? []);
+  const transportHosts = new Set([...hosts, ...(twin ? [twin] : [])]);
   return {
     mode: "url",
     target: base,

@@ -224,62 +224,88 @@ function jsonLdBlocks(html: string): string[] {
     .map((element) => html.slice(element.contentStart, element.contentEnd));
 }
 
-const SRC_ELEMENTS = [
-  "img",
-  "iframe",
-  "frame",
-  "source",
-  "video",
-  "audio",
-  "embed",
-  "track",
-  "input",
-];
-const LOADING_LINK_RELS = new Set([
-  "stylesheet",
-  "icon",
-  "shortcut",
-  "apple-touch-icon",
-  "preload",
-  "modulepreload",
-  "manifest",
-  "prefetch",
-]);
+/** Every start tag of `markup`: its lower-cased name and attributes. Linear scan. */
+function startTags(markup: string): Array<{ name: string; attributes: Attributes }> {
+  const tags: Array<{ name: string; attributes: Attributes }> = [];
+  let open = markup.indexOf("<");
+  while (open >= 0) {
+    const first = markup[open + 1] ?? "";
+    if (/[A-Za-z]/.test(first)) {
+      const nameEnd = readUntil(
+        markup,
+        open + 1,
+        (char) => SPACE.has(char) || char === ">" || char === "/",
+      );
+      const close = markup.indexOf(">", nameEnd);
+      if (close < 0) break;
+      tags.push({
+        name: markup.slice(open + 1, nameEnd).toLowerCase(),
+        attributes: parseAttributes(markup.slice(nameEnd, close)),
+      });
+      open = markup.indexOf("<", close + 1);
+    } else open = markup.indexOf("<", open + 1);
+  }
+  return tags;
+}
 
 /** URLs of a srcset value: the first token of each comma-separated candidate. */
 function srcsetUrls(value: string): string[] {
   return value
     .split(",")
-    .map((candidate) => candidate.trim().split(/\s+/)[0])
+    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
     .filter(Boolean);
 }
 
+function unquote(value: string): string {
+  const quote = value[0];
+  const quoted = (quote === "'" || quote === '"') && value.length > 1 && value.endsWith(quote);
+  return (quoted ? value.slice(1, -1) : value).trim();
+}
+
+/** Every url(...) argument in a CSS string, unquoted. Linear scan. */
+function cssUrls(css: string): string[] {
+  const urls: string[] = [];
+  const lower = asciiLower(css);
+  let from = 0;
+  for (;;) {
+    const open = lower.indexOf("url(", from);
+    if (open < 0) return urls;
+    const close = css.indexOf(")", open + 4);
+    if (close < 0) return urls;
+    const value = unquote(css.slice(open + 4, close).trim());
+    if (value) urls.push(value);
+    from = close + 1;
+  }
+}
+
 /**
- * Every URL the delivered page makes the browser load or submit to. `content`
- * has script, style and template bodies removed, so markup quoted inside a
- * script is never mistaken for an element; `delivered` keeps the script start
- * tags (only comments and inert templates removed) for their `src`.
+ * Every subresource URL the delivered page loads, with the same reach as
+ * SEO-Bot's transport surveillance (contract 1.2.0 transport.no_mixed_content):
+ * any `src`, a stylesheet or icon `<link href>`, `srcset`/`imagesrcset`
+ * candidates, and `url()` in inline style attributes and `<style>` elements.
+ * `content` has script, style and template bodies removed, so markup quoted
+ * inside a script is never read as an element; `delivered` keeps script start
+ * tags and style bodies (only comments and inert templates removed).
  */
 function subresourceUrls(content: string, delivered: string): string[] {
   const urls: string[] = [];
-  for (const { attributes } of elements(delivered, asciiLower(delivered), "script", true))
+  const deliveredLower = asciiLower(delivered);
+  for (const { attributes } of elements(delivered, deliveredLower, "script", true))
     if (attributes.src) urls.push(attributes.src);
-  const markup = content;
-  const lower = asciiLower(markup);
-  for (const name of SRC_ELEMENTS)
-    for (const { attributes } of elements(markup, lower, name, false)) {
-      if (attributes.src) urls.push(attributes.src);
-      if (attributes.srcset) urls.push(...srcsetUrls(attributes.srcset));
-      if (attributes.poster) urls.push(attributes.poster);
+  for (const style of elements(delivered, deliveredLower, "style", true))
+    urls.push(...cssUrls(delivered.slice(style.contentStart, style.contentEnd)));
+  for (const { name, attributes } of startTags(content)) {
+    if (attributes.src) urls.push(attributes.src);
+    if (name === "link" && attributes.href) {
+      const rels = relTokens(attributes);
+      if (rels.some((rel) => rel === "stylesheet" || rel.includes("icon")))
+        urls.push(attributes.href);
     }
-  for (const { attributes } of elements(markup, lower, "link", false))
-    if (attributes.href && relTokens(attributes).some((rel) => LOADING_LINK_RELS.has(rel)))
-      urls.push(attributes.href);
-  for (const { attributes } of elements(markup, lower, "object", false))
-    if (attributes.data) urls.push(attributes.data);
-  for (const { attributes } of elements(markup, lower, "form", false))
-    if (attributes.action) urls.push(attributes.action);
-  return urls.map((url) => url.trim()).filter(Boolean);
+    for (const key of ["srcset", "imagesrcset"])
+      if (attributes[key]) urls.push(...srcsetUrls(attributes[key]));
+    if (attributes.style) urls.push(...cssUrls(attributes.style));
+  }
+  return [...new Set(urls.map((url) => url.trim()).filter(Boolean))];
 }
 
 /** Meta names that carry robots directives when no crawler set is given. */
