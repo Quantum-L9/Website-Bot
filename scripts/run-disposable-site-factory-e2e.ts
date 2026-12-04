@@ -8,6 +8,7 @@ import { FileEvidenceStore } from "../src/pipeline/evidence/FileEvidenceStore.js
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
 import { ClientSourcePublishStage } from "../src/stages/ClientSourcePublishStage.js";
 import { DesignIntelligenceStage } from "../src/stages/DesignIntelligenceStage.js";
+import { DiscoverabilityGateStage } from "../src/stages/DiscoverabilityGateStage.js";
 import { PostHogSnippetStage } from "../src/stages/PostHogSnippetStage.js";
 import { ReleaseReceiptFinalizerStage } from "../src/stages/ReleaseReceiptFinalizerStage.js";
 import { ReleaseReceiptStage } from "../src/stages/ReleaseReceiptStage.js";
@@ -15,6 +16,7 @@ import { SiteAssemblerStage } from "../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../src/stages/SiteBuildStage.js";
 import { VercelDeployStage } from "../src/stages/VercelDeployStage.js";
 import { VisualQAStage } from "../src/stages/VisualQAStage.js";
+import { normalizeSiteUrl } from "../src/validation/validate-generated-site.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 
 // Infisical hydration runs before any secret is read; with a bootstrap set it fails
@@ -58,6 +60,12 @@ spec.deploy = {
   vercel_project_id: projectId,
 };
 const buildId = makeBuildId(spec.client_id);
+const siteUrl = normalizeSiteUrl(
+  required(
+    "seo_contract.site_url or SITE_URL",
+    String(spec.seo_contract?.site_url ?? process.env.SITE_URL ?? ""),
+  ),
+);
 const generatedContent = new Map<string, string>();
 for (const route of spec.routes) {
   for (const component of route.components) {
@@ -89,10 +97,27 @@ const ctx: BuildContext = {
   resume: false,
   qualityEvidence: { seoBaseline: "skipped", visualQa: "pending" },
   generatedContent,
-  generatedSchemas: new Map([
+  // The deterministic subset of what the schema authorities emit: the
+  // discoverability gate requires an Organization and a WebSite node whose
+  // facts match the site spec.
+  generatedSchemas: new Map<string, object>([
     [
       "Organization",
-      { "@context": "https://schema.org", "@type": "Organization", name: spec.business_name },
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: spec.business_name,
+        url: siteUrl,
+      },
+    ],
+    [
+      "WebSite",
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: spec.business_name,
+        url: siteUrl,
+      },
     ],
   ]),
   visualQaPassed: false,
@@ -104,6 +129,9 @@ await new DesignIntelligenceStage().run(ctx);
 await new SiteAssemblerStage().run(ctx);
 await new PostHogSnippetStage().run(ctx);
 await new SiteBuildStage().run(ctx);
+// Discoverability is a mandatory acceptance obligation of every publish path
+// (Campaign 10): the built dist/ is judged before anything is published.
+await new DiscoverabilityGateStage().run(ctx);
 await new ClientSourcePublishStage().run(ctx);
 await new VercelDeployStage().run(ctx);
 await new ReleaseReceiptStage().run(ctx);

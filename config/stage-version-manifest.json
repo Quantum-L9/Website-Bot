@@ -208,6 +208,42 @@
           "version": "1.0.0",
           "fingerprint": "sha256:4c377838ea1c5d0c8a715964842c8fb2d46ecf02dffa78c09d98534d6965459d",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7b3a88762dcd0517179c92b9345d63f0bcb8ebd7bc80c0a1b234756d21e8dc1d",
+          "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        }
+      ]
+    },
+    "discoverability-gate": {
+      "module": "src/stages/DiscoverabilityGateStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:1fb30f5a5d5d6e2c15824434f3eed218267da788c02c8009b36a2d43a01d810c"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:34b882284e9a35c3bb01bc7ac12a9b505613c7161205ed2c5ff3dc2490197da4",
+          "output_unchanged": "SonarCloud remediation in src/discoverability: linear HTML scanning, localeCompare sort, replaceAll, concurrent fetches; Concept D reports and all discoverability tests give identical verdicts"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:73b335e4fcf85dff8b8f77984f3ac9690d1689ac1a7f0f7457947d5fa97a56d9"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:e0f92974d153469d078a55fa2cc383ddd37e0a2b7b5e9e352199af1c5c49fb08",
+          "output_unchanged": "comment only: NOSONAR justification on the sitemaps.org namespace constant"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:050b44fe6bb2780b171677e3423d9edc08f2f338cc050c3318c59484f14a630a"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:450c9ee6c558259cfc651692a2986855c3d77d10e7b8be4e267974cb51fbe34b"
         }
       ]
     },
@@ -295,6 +331,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:c08ad92cad3a74903882258cbea90b9bb118f1a13f0c9a9563a5607dc5b0a9f7",
           "output_unchanged": "site-quality checker change does not touch this stage; spec output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:1b46c9732446f47ffd6fdf0465ad6e3ddf3e0688176fb0eca57b9584a0232a6b",
+          "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
         }
       ]
     },
@@ -788,6 +829,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:9f6825045a37ecbb80692e228bab3e9e53aae7f9b58bf399ffa6ee8b3a269fc5",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:26593daa16e459b23c469ea16f87b808b0f21dd772b329fda73b249156fed00f"
         }
       ]
     },
@@ -968,6 +1013,36 @@
           "version": "1.3.0",
           "fingerprint": "sha256:571b738a7860684991f801d995bf659661f4bd5d9ceb074ccfac3087d328061b",
           "output_unchanged": "imports the shared bot-interop contract for helpers it already used; routeActionPath is new and destination_route is not read by this stage, so rendered output semantics are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:0d5315802da0a635c6418b9b0fd26998985006013761782b4bfd11e700ded704",
+          "output_unchanged": "imports SiteAssemblerStage for sectionShowsBoundImage; the assembler change (robots.txt and sitemap filter from the discoverability generator) does not change rendered validation"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:4b1ca91945f0108032f300ae90bce811ae2e0e702f27ec367943ad44f6ffdccb",
+          "output_unchanged": "SonarCloud remediation in src/discoverability: linear HTML scanning, localeCompare sort, replaceAll, concurrent fetches; Concept D reports and all discoverability tests give identical verdicts; reached only through the SiteAssemblerStage import"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:fcd8669fb85bc9258b02d2a6e26e1c7408716e5ffb8393beddcf9af4270b2277",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; generator escapes < > U+2028 U+2029 in the emitted sitemap filter literal; identical output for any valid origin URL"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:f6d3573ef2d20dd7b1844a8f96bd92ffae7e35c0790d9bc017d9c4546c422b8d",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; the sitemap page set moved from an inline literal to src/lib/sitemapPages.json"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:25d7012ef05848c508cf4f6b30eae7a0aaf97ad1d523590408d71088d7076fc4",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts gained optional access and aliases fields; the factory spec sets neither, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:b16f3bdf750a4a4c3e9eddf3a415b3b7fa980e45599a0e1268811a1ec4e219c5",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
         }
       ]
     },
@@ -987,6 +1062,10 @@
           "version": "2.2.0",
           "fingerprint": "sha256:857addcc1793e5d0e545fb836c892cf31aa641f10fb141cf76dd31dd994bfd80",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:98d66b088ea442aff8ece127faa7c7b4b16297f9d4690c0e04075eb0772b359b"
         }
       ]
     },
@@ -1183,6 +1262,34 @@
         {
           "version": "3.14.1",
           "fingerprint": "sha256:217171bb69487d1132f7d2f3ac55093b975470ca01c7a522f5c02536cacb36ab"
+        },
+        {
+          "version": "3.15.0",
+          "fingerprint": "sha256:cb49704190d72dc77b526d1849dfed1d4bd5f8445cf12ee347f8e9ea9fc42e99"
+        },
+        {
+          "version": "3.15.0",
+          "fingerprint": "sha256:a8341e24cc5d0768b5ef461c24ec12ba72b17a211d942fb694cf599f5ab287e7",
+          "output_unchanged": "SonarCloud remediation in src/discoverability: linear HTML scanning, localeCompare sort, replaceAll, concurrent fetches; Concept D reports and all discoverability tests give identical verdicts; robots.txt and the sitemap filter are byte-identical for the same spec"
+        },
+        {
+          "version": "3.15.0",
+          "fingerprint": "sha256:d5088e2175c34abfb3a51a7731ab50d2ae013490d6afd5d1563e0dfaad9d91e1",
+          "output_unchanged": "generator escapes < > U+2028 U+2029 in the emitted sitemap filter literal; identical output for any valid origin URL"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:bd5b9d939b1a28921bb45d82b7a16f035f96292c224464a4f2fb907aa68c1348"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:03a3c43ddff1693e97f2d39bf2da53e0284afd102aa979cfe656572370d70b05",
+          "output_unchanged": "site-spec.ts gained optional access and aliases fields; the factory spec sets neither, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:b66358b692411ea455941bda6213395aeaa8aa828ac927f1db5ce1b5b3b1875e",
+          "output_unchanged": "site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
         }
       ]
     },
@@ -1301,6 +1408,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:c95cbfa82651fc769be8305d64840bcf47580b155307657d291cfde675a163a2",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:dbee2e95059454d9d98a15303ae991e923008b5972cb34bcb782658ceb0e9a29",
+          "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
         }
       ]
     },

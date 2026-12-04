@@ -1,0 +1,3 @@
+not ok 1 - in every plan, no stage that publishes or deploys runs before the discoverability gate
+# pass 4
+# fail 1

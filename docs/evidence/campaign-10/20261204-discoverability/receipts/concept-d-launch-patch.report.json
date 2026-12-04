@@ -1,0 +1,304 @@
+{
+  "schema": "l9.discoverability-report/v1",
+  "contract_version": "1.0.0",
+  "contract_sha256": "6c3b2c1d9d982b56b1daa66ec13efad6432250d1d83dca548ab81919fbfd6687",
+  "mode": "directory",
+  "target": "tests/fixtures/discoverability/concept-d (extracted) + launch-patch.diff",
+  "origin": "https://www.quantumaipartners.com",
+  "status": "FAIL",
+  "summary": {
+    "pass": 43,
+    "fail": 5,
+    "not_run": 0
+  },
+  "checks": [
+    {
+      "check_id": "robots.present",
+      "subject": "/robots.txt",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "robots.allows_crawlers",
+      "subject": "/robots.txt",
+      "status": "PASS",
+      "detail": "15 crawler groups may fetch 6 paths"
+    },
+    {
+      "check_id": "robots.names_sitemap",
+      "subject": "/robots.txt",
+      "status": "PASS",
+      "detail": "names https://www.quantumaipartners.com/sitemap.xml"
+    },
+    {
+      "check_id": "sitemap.present",
+      "subject": "sitemap",
+      "status": "PASS",
+      "detail": "1 sitemap(s) read"
+    },
+    {
+      "check_id": "sitemap.urls_on_origin",
+      "subject": "sitemap",
+      "status": "PASS",
+      "detail": "5 URLs on https://www.quantumaipartners.com"
+    },
+    {
+      "check_id": "sitemap.exact_indexable_set",
+      "subject": "sitemap",
+      "status": "PASS",
+      "detail": "5 indexable URLs, exactly"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "https://www.quantumaipartners.com/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "h1 \"Your CRM has the data. We bring it to life.\", 13301 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "0 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/",
+      "status": "FAIL",
+      "detail": "missing Organization, WebSite"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "https://www.quantumaipartners.com/crm-transformation/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "h1 \"CRM Transformation\", 12172 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "0 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/crm-transformation/",
+      "status": "FAIL",
+      "detail": "missing Organization, WebSite"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/crm-transformation/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "https://www.quantumaipartners.com/revops/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "h1 \"AI RevOps\", 2703 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "0 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/revops/",
+      "status": "FAIL",
+      "detail": "missing Organization, WebSite"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/revops/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "https://www.quantumaipartners.com/how-it-works/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "h1 \"How It Works\", 12281 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "0 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/how-it-works/",
+      "status": "FAIL",
+      "detail": "missing Organization, WebSite"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/how-it-works/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "https://www.quantumaipartners.com/contact/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "h1 \"Start the Conversation\", 1208 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "0 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/contact/",
+      "status": "FAIL",
+      "detail": "missing Organization, WebSite"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "site",
+      "status": "PASS",
+      "detail": "identity facts identical on every indexable page"
+    },
+    {
+      "check_id": "protected.kept",
+      "subject": "site",
+      "status": "PASS",
+      "detail": "the site spec declares no protected pages"
+    }
+  ]
+}
