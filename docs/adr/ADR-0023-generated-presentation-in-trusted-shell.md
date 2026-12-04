@@ -1,9 +1,9 @@
-<!-- L9_META: layer=architecture, role=creative_realization_adr, status=proposed, version=0.1.0 -->
+<!-- L9_META: layer=architecture, role=creative_realization_adr, status=accepted, version=1.0.0 -->
 # ADR-0023: Generated Presentation Inside a Trusted Shell
 
 ## Status
-**Proposed.** Not accepted. No creative code may be written against this ADR until the
-operator accepts it and answers the open decisions in
+**Accepted** (2026-12-04, operator), option (c). The operator's decision, verbatim: "accept OD-1 to OD-9 as proposed, approve OD-10".
+The resolution of each open decision is recorded in
 [`CREATIVE_REALIZATION_PLAN.md`](../campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md) §0.
 
 ## Date
@@ -70,7 +70,7 @@ of creative freedom (UPSTREAM_GAPS.md §0).
 | **Reuse of existing stages** | Extends `SectionRegistry`, the compiler and `SiteAssemblerStage`. | Extends `DesignIntelligenceStage`, `SiteAssemblerStage` and `SiteBuildStage`, plus the spike's runner and validators. | As (b), and keeps the existing `contact_form`, `faq`, `compliance_note` and `disclaimer` components as shell primitives. |
 | **Meets "no fixed presets"** | **No.** | Yes. | Yes. Primitives are placed and styled by the generated body; they carry function, not composition. |
 
-## Decision (proposed)
+## Decision (accepted 2026-12-04)
 
 **Adopt option (c).** Each built site is a **trusted shell** that owns every deterministic obligation, plus one **generated presentation body** per route. The body is written by a model, built in the sandbox, validated, and allowed only to arrange and style accepted content.
 

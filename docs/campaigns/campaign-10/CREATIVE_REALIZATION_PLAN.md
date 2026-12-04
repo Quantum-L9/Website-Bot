@@ -1,31 +1,38 @@
 # Campaign 10: creative realization (F-010) plan
 
-**Status:** spec and plan, docs only. Nothing has been built. No model call, paid call or deploy was
-made. The next QAP build remains on standing hold.
+**Status:** accepted plan (operator, 2026-12-04), docs only. Nothing has been built. No model call, paid call or deploy was
+made. The next QAP build remains on standing hold; OD-10 below is the only spend authority.
 
 | Field | Content |
 |---|---|
 | Lane | `c10-creative-realization` (architecture decision) |
-| Decision record | [ADR-0023](../../adr/ADR-0023-generated-presentation-in-trusted-shell.md), status **Proposed** |
+| Decision record | [ADR-0023](../../adr/ADR-0023-generated-presentation-in-trusted-shell.md), status **Accepted** (2026-12-04, operator), option (c) |
 | Revisions read | Website-Bot `origin/main` `0e4b0a1`; PR #399 (`SANDBOX_SPIKE.md`, `campaign-10-handoff.md`); PR #401 (discoverability contract 1.1.0, `DiscoverabilityGateStage`); PR #402 (`UPSTREAM_GAPS.md`) |
 | Fact or inference | A **FACT** was read in code or in a cited evidence record. An **INFERENCE** is reasoned and was not executed. Every cost below is an INFERENCE. |
 
-## 0. Open decisions the operator must make
+## 0. Operator decisions (resolved 2026-12-04)
 
-Each decision is needed before the PR shown in the last column can merge. OD-1 is needed before any creative code is written.
+Operator decision, 2026-12-04, verbatim: "accept OD-1 to OD-9 as proposed, approve OD-10". Each recommendation below is therefore the decision, as recorded in the Resolution column.
 
-| # | Decision | Recommendation | Blocks |
-|---|---|---|---|
-| OD-1 | Accept ADR-0023, option (c): a trusted shell, plus a sandboxed generated body, plus shell-owned functional primitives | Accept | all |
-| OD-2 | Registry mode. Should a spec be able to declare `presentation.mode: registry`? It would be reported and would fail creative acceptance. The alternative is to forbid it. | Allow it, declared and reported only. It is never a fallback. | PR 2 |
-| OD-3 | Interface-label list: the only non-content strings a generated body may render. Examples are "Menu" and "Step 2 of 4". This overlaps the Concept D label sign-off (handoff §5, item 4). | Approve a short, closed list kept in the presentation contract | PR 2 |
-| OD-4 | Analytics versus "no third-party script". `PostHogSnippetStage` loads `https://us.i.posthog.com/static/array.js` (FACT, `src/stages/PostHogSnippetStage.ts:132-142`). The choices are: (i) allow it as the single shell-declared CSP origin; (ii) proxy it first-party through a shell rewrite; (iii) drop client analytics. | (ii), with (i) as an interim | PR 1 |
-| OD-5 | Where the per-route composition call runs. The options are a new `presentation-generation` stage in `FactoryExecutionPlan`, after content authority and before `site-assembler`, or folding it into `DesignIntelligenceStage`. That stage runs before content in `end-to-end` (FACT, `src/pipeline/FactoryExecutionPlan.ts:107-128`), so folding would mean reordering stages. | A new stage. It reuses the `Stage` interface, capability routing, the spend ledger and replay. It is not a parallel framework. | PR 2 |
-| OD-6 | Approve a build-sandbox `Dockerfile`, which is a protected file class, and a container runtime on the factory host. Choose the runtime hardening: runc with the spike's flags now, or gVisor, rootless or userns-remap first. | runc with the spike flags, gVisor tracked as a follow-up (spike residual risk 1) | PR 1 |
-| OD-7 | Accessibility audit engine: add a pinned `@axe-core/playwright` and require WCAG 2.2 A/AA. No WCAG audit exists today (FACT, `src/validation/rendered-site.ts:286, 314-320`). | Add it | PR 3 |
-| OD-8 | Ratify the distinctness thresholds after PR 3 calibrates them (§3) | Ratify the calibrated values | PR 3 |
-| OD-9 | Spend. Set a per-build creative cap, and raise `LLM_BUILD_BUDGET_USD` for the 29-route Safe Haven acceptance run (§4). Decide whether image generation is on or off per spec. | Creative cap of $1 for QAP and $5 for Safe Haven. Images stay off for QAP. | PR 2 |
-| OD-10 | A capped spend authority for **one** recorded generation of QAP inside the sandbox, so that generator quality stops being UNKNOWN before PR 3 is calibrated (handoff decision 5) | $1 cap, recorded, no deploy | PR 3 calibration |
+| # | Decision | Recommendation | Blocks | Resolution |
+|---|---|---|---|---|
+| OD-1 | Accept ADR-0023, option (c): a trusted shell, plus a sandboxed generated body, plus shell-owned functional primitives | Accept | all | **Accepted.** ADR-0023 is Accepted, option (c). |
+| OD-2 | Registry mode. Should a spec be able to declare `presentation.mode: registry`? It would be reported and would fail creative acceptance. The alternative is to forbid it. | Allow it, declared and reported only. It is never a fallback. | PR 2 | **Accepted.** `presentation.mode: registry` may only be declared; it is reported and fails creative acceptance. It is never a fallback. |
+| OD-3 | Interface-label list: the only non-content strings a generated body may render. Examples are "Menu" and "Step 2 of 4". This overlaps the Concept D label sign-off (handoff §5, item 4). | Approve a short, closed list kept in the presentation contract | PR 2 | **Accepted.** A short, closed interface-label list lives in the presentation contract (PR 2). |
+| OD-4 | Analytics versus "no third-party script". `PostHogSnippetStage` loads `https://us.i.posthog.com/static/array.js` (FACT, `src/stages/PostHogSnippetStage.ts:132-142`). The choices are: (i) allow it as the single shell-declared CSP origin; (ii) proxy it first-party through a shell rewrite; (iii) drop client analytics. | (ii), with (i) as an interim | PR 1 | **Accepted.** PostHog is proxied first-party through a shell rewrite. Until that ships, it is allowed as the single declared CSP origin. |
+| OD-5 | Where the per-route composition call runs. The options are a new `presentation-generation` stage in `FactoryExecutionPlan`, after content authority and before `site-assembler`, or folding it into `DesignIntelligenceStage`. That stage runs before content in `end-to-end` (FACT, `src/pipeline/FactoryExecutionPlan.ts:107-128`), so folding would mean reordering stages. | A new stage. It reuses the `Stage` interface, capability routing, the spend ledger and replay. It is not a parallel framework. | PR 2 | **Accepted.** A new `presentation-generation` stage runs after content authority and before `site-assembler`. |
+| OD-6 | Approve a build-sandbox `Dockerfile`, which is a protected file class, and a container runtime on the factory host. Choose the runtime hardening: runc with the spike's flags now, or gVisor, rootless or userns-remap first. | runc with the spike flags, gVisor tracked as a follow-up (spike residual risk 1) | PR 1 | **Accepted.** The operator approves the build-sandbox `Dockerfile`, a protected file class, and a container runtime on the factory host: runc with the spike's flags now, gVisor later. |
+| OD-7 | Accessibility audit engine: add a pinned `@axe-core/playwright` and require WCAG 2.2 A/AA. No WCAG audit exists today (FACT, `src/validation/rendered-site.ts:286, 314-320`). | Add it | PR 3 | **Accepted.** A pinned `@axe-core/playwright` runs the WCAG 2.2 A/AA audit. |
+| OD-8 | Ratify the distinctness thresholds after PR 3 calibrates them (§3) | Ratify the calibrated values | PR 3 | **Accepted.** The operator ratifies the calibrated thresholds once PR 3 has measured them. |
+| OD-9 | Spend. Set a per-build creative cap, and raise `LLM_BUILD_BUDGET_USD` for the 29-route Safe Haven acceptance run (§4). Decide whether image generation is on or off per spec. | Creative cap of $1 for QAP and $5 for Safe Haven. Images stay off for QAP. | PR 2 | **Accepted.** Creative caps of $1 for QAP and $5 for Safe Haven; `LLM_BUILD_BUDGET_USD` raised for the Safe Haven run as §4 requires; images off for QAP. |
+| OD-10 | A capped spend authority for **one** recorded generation of QAP inside the sandbox, so that generator quality stops being UNKNOWN before PR 3 is calibrated (handoff decision 5) | $1 cap, recorded, no deploy | PR 3 calibration | **Approved.** A capped $1.00 spend authority for one recorded QAP presentation generation, under the conditions below. |
+
+**OD-10 conditions.** The CTO triggers this run; no agent runs it on its own initiative.
+- It runs only inside the implemented native path, after the implementation PRs it depends on have merged.
+- It uses the native budget controls, set so the run cannot exceed $1.00.
+- It runs once, with a new build ID and isolated directories.
+- It produces no deploy and changes no production alias.
+- Its spend is recorded in the build economics ledger.
 
 ## 1. Objective and non-goals
 
