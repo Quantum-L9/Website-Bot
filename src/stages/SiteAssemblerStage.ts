@@ -880,12 +880,18 @@ export class SiteAssemblerStage implements Stage {
       if (key.startsWith("FAQPage:")) {
         const slug = normalizeRouteSlug(key.slice("FAQPage:".length));
         if (!Object.hasOwn(perRoute, slug)) {
-          throw new BuildError("SITE_ASSEMBLY_FAILED", `FAQPage schema names unknown route ${slug}`);
+          throw new BuildError(
+            "SITE_ASSEMBLY_FAILED",
+            `FAQPage schema names unknown route ${slug}`,
+          );
         }
         perRoute[slug].push(schema);
       } else if (key === "FAQPage") {
         if (ctx.buildIntent === "REDESIGN_IMPROVE") {
-          throw new BuildError("SITE_ASSEMBLY_FAILED", "unscoped FAQPage in redesign schema output");
+          throw new BuildError(
+            "SITE_ASSEMBLY_FAILED",
+            "unscoped FAQPage in redesign schema output",
+          );
         }
         const faqRoute =
           ctx.domainSpec.routes.find((route) =>
