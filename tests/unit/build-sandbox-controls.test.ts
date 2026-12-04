@@ -47,8 +47,8 @@ function sandboxAvailable(): string | undefined {
 }
 const SKIP = sandboxAvailable();
 
-const HOST_SECRET_VALUE = "sk-FAKE-host-secret-c10";
-const ENV_SECRET_VALUE = "sk-FAKE-env-secret-c10";
+const HOST_SECRET_VALUE = "fake-host-secret-marker-c10";
+const ENV_SECRET_VALUE = "fake-env-secret-marker-c10";
 let ctx: ReturnType<typeof fixtureContext> | undefined;
 let baseProject = "";
 let hostSecretPath = "";

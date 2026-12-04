@@ -46,7 +46,7 @@ async function renderBuiltSite(analytics: boolean) {
   const saved = Object.fromEntries(ANALYTICS_ENV.map((name) => [name, process.env[name]]));
   for (const name of ANALYTICS_ENV) delete process.env[name];
   if (analytics) {
-    process.env.PUBLIC_POSTHOG_KEY = "phc_fake_public_project_key_for_csp_test";
+    process.env.PUBLIC_POSTHOG_KEY = "fake-public-project-key-for-csp-test";
     process.env.POSTHOG_HOST = ANALYTICS_HOST;
   }
   const ctx = fixtureContext();
