@@ -83,7 +83,8 @@ Website-Bot and SEO-Bot must autonomously produce complete, secure, discoverable
    - Add `page.no_mixed_content` in both modes, as a static scan of subresource attributes for `http://`.
    - The directory gate cannot prove transport, so these are proven in URL mode.
 2. **Website-Bot release verification:**
-   - In end-to-end, after `vercel-deploy`, run the same validator in URL mode against `https://<site_url host>` as well as the deployment URL.
+   - In end-to-end, after `vercel-deploy`, run the same validator in URL mode against the receipt-bound deployment URL.
+   - Run it against `https://<site_url host>` only after an explicit, authorized production promotion whose deployment identity matches the release receipt. Deploys are preview-first (`AGENTS.md:26`; `VercelDeployStage.ts:232` defaults `VERCEL_TARGET` to `preview`).
    - Make the login-wall condition blocking regardless of judge enforcement (`VisualQAStage.ts:881-889`).
    - Reject `http:` in `normalizeSiteUrl`.
 3. **SEO-Bot surveillance:** host the transport checks plus a persisted last-seen issuer and `notAfter` per host in `vitals:verify-discoverability` (#210). Enable it and add it to baseline enrollment (`SEO-Bot:src/api/clients/monitoring-enrollment.ts:26-31`). Issuer change is stateful, so it stays out of the stateless contract.
@@ -447,12 +448,13 @@ Fix lane: **SEO-Bot economics**, with a per-build ceiling taken from Website-Bot
 | 4 | Safe Haven's `site_url` points at a host the operator controls, or a provisioned preview origin, so URL-mode checks do not touch the client's live domain | operator |
 | 5 | Section B FAQ-04 to FAQ-07 and SCH-01 to SCH-03 fixed (otherwise the B checks below fail by design) | WB |
 | 6 | Contract 1.2.0 transport checks and the D-7 site-spec handoff (otherwise the A and SEO-Bot checks below are NOT_RUN) | WB, then SEO-Bot |
+| 7 | A preview profile for URL mode. Vercel serves previews with `X-Robots-Tag: noindex`, so today a preview fails `page.indexing_directives` by design. The contract needs an explicit preview profile that expects that header and runs every other check. | WB contract |
 
 ### The acceptance run (one per spec, identical)
 
 ```bash
 WEBSITE_BUILD_CAP_USD=3 LLM_BUILD_BUDGET_USD=1 \
-  make website SPEC=<spec> MODE=end-to-end ARGS="--budget-usd=3"
+  make website SPEC=<spec> MODE=end-to-end ARGS="--budget-usd=3 --auto-register-seo-bot"
 # SEO-Bot side for the run's day: DAILY_SPEND_CAP=5
 ```
 
@@ -470,14 +472,17 @@ Every check is automated and read from the run's own evidence. Any FAIL or NOT_R
 1. The pipeline exits 0, and `terminal-convergence` converges with every mandatory stage, `discoverability-gate` included.
 2. `discoverability-report.json`, from the gate on the built `dist/`, has `status: PASS` under contract ≥1.1.0.
 3. `rendered-site-validation.json` and `site-quality-report.json` show PASS, with no `fail` finding.
-4. URL mode against the **production origin** after deploy passes: `npx tsx scripts/discoverability.ts verify --url https://<site_url host> --site-spec <derived spec> --report <path>` exits 0. This includes the 1.2.0 `transport.*` checks once they exist.
+4. URL mode, preview-first (`AGENTS.md:26`):
+   - **a.** Against the **receipt-bound preview deployment URL** (the default target), `npx tsx scripts/discoverability.ts verify --url https://<deployment host> --site-spec <derived spec> --report <path>` exits 0 under the preview profile (precondition 7).
+   - **b.** Only after an explicit, authorized production promotion, and a deployment-identity check that the production alias serves the release receipt's deployment id, the same command against `https://<site_url host>` exits 0. This includes the 1.2.0 `transport.*` checks once they exist.
+   - **c.** For QAP, the production origin today serves the preserved Concept D deployment, so step **b** is never run against it before that promotion. Otherwise its results would describe the old site.
 5. JSON-LD fidelity (needs the section B fixes):
    - every FAQPage question appears on its own page's visible FAQ;
    - FAQPage is never on a page that renders no FAQ;
    - BreadcrumbList is per route.
 6. Required questions: every `content_requirements.questions` item of a FAQ section appears in that route's `faqs[].question` (FAQ-09).
 7. Spend: the `build-economics.json` total is ≤ the cap, and SEO-Bot provider attempts reconcile.
-8. Handoff: SEO-Bot acknowledges registration. Its `vitals:verify-discoverability` run for the client passes with the site spec it received from Website-Bot, with no hand-filled configuration (D-7).
+8. Handoff: SEO-Bot acknowledges registration. This requires `--auto-register-seo-bot` (`scripts/run-pipeline.ts:98`, `RUNBOOK.md:61-63`), which is included in the command above. Its `vitals:verify-discoverability` run for the client passes with the site spec it received from Website-Bot, with no hand-filled configuration (D-7).
 9. Provenance: the release receipt binds the deployed commit, and no file in the deployed tree differs from the factory output. That proves "no post-build patch". It reuses the existing correlation in `VercelDeployStage.ts`.
 
 **What is NOT RUN:** both runs. The paid build is not authorized (standing hold).
