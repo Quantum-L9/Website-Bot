@@ -1,0 +1,5 @@
+# npx tsx <scratch>/validate-specs.mts <spec...>: validateDomainSpec(parsed, path, { mode }) on origin/main 0e4b0a1
+PASS local-proof inputs/quantum_ai_partners/domain_spec.normalized.yaml
+PASS end-to-end inputs/quantum_ai_partners/domain_spec.normalized.yaml
+PASS local-proof tests/golden/safehaven/domain_spec.normalized.yaml
+PASS end-to-end tests/golden/safehaven/domain_spec.normalized.yaml

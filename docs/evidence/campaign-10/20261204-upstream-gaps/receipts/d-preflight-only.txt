@@ -1,0 +1,58 @@
+=== inputs/quantum_ai_partners/domain_spec.normalized.yaml local-proof
+Website preflight — spec=inputs/quantum_ai_partners/domain_spec.normalized.yaml mode=local-proof
+secrets.source             PASS    source_mode=process_env_only
+spec.load                  PASS    client_id=quantumaipartners_com build_intent=REDESIGN_IMPROVE
+spec.provided_images       PASS    1 provided image(s) present
+browser.chromium           PASS    headless Chromium launches
+memory.reachability        WARN    no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN); memory is optional for a build
+secret.DEEPSEEK_API_KEY    FAIL    not set
+llm.deepseek_model         PASS    model=deepseek-v4-pro
+llm.deepseek_vision_model  PASS    model=deepseek-flash
+budget.llm_build_budget    PASS    LLM allowance $10 <= build cap $10
+seo_bot.preflight          FAIL    SEO_BOT_URL not set
+judge.enforcement          PASS    advisory (default)
+PREFLIGHT FAIL — 2 check(s) failed; pipeline NOT started, nothing spent.
+=== inputs/quantum_ai_partners/domain_spec.normalized.yaml end-to-end
+Website preflight — spec=inputs/quantum_ai_partners/domain_spec.normalized.yaml mode=end-to-end
+secrets.source               PASS    source_mode=process_env_only
+spec.load                    PASS    client_id=quantumaipartners_com build_intent=REDESIGN_IMPROVE
+spec.provided_images         PASS    1 provided image(s) present
+browser.chromium             PASS    headless Chromium launches
+memory.reachability          WARN    no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN); memory is optional for a build
+secret.DEEPSEEK_API_KEY      FAIL    not set
+llm.deepseek_model           PASS    model=deepseek-v4-pro
+llm.deepseek_vision_model    PASS    model=deepseek-flash
+budget.llm_build_budget      PASS    LLM allowance $10 <= build cap $10
+seo_bot.preflight            FAIL    SEO_BOT_URL not set
+judge.enforcement            PASS    advisory (default)
+publish.target               FAIL    spec has neither a deploy block nor provision config
+secret.github_publish_token  FAIL    GITHUB_SITE_TOKEN not set
+=== tests/golden/safehaven/domain_spec.normalized.yaml local-proof
+Website preflight — spec=tests/golden/safehaven/domain_spec.normalized.yaml mode=local-proof
+secrets.source             PASS    source_mode=process_env_only
+spec.load                  PASS    client_id=safehavenrr_com build_intent=REDESIGN_IMPROVE
+browser.chromium           PASS    headless Chromium launches
+memory.reachability        WARN    no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN); memory is optional for a build
+secret.DEEPSEEK_API_KEY    FAIL    not set
+llm.deepseek_model         PASS    model=deepseek-v4-pro
+llm.deepseek_vision_model  PASS    model=deepseek-flash
+secret.GEMINI_API_KEY      WARN    not set; the redesign blueprint decides the image slots, and a generated slot would stop the build at image generation
+budget.llm_build_budget    PASS    LLM allowance $10 <= build cap $10
+seo_bot.preflight          FAIL    SEO_BOT_URL not set
+judge.enforcement          PASS    advisory (default)
+PREFLIGHT FAIL — 2 check(s) failed; pipeline NOT started, nothing spent.
+=== tests/golden/safehaven/domain_spec.normalized.yaml end-to-end
+Website preflight — spec=tests/golden/safehaven/domain_spec.normalized.yaml mode=end-to-end
+secrets.source               PASS    source_mode=process_env_only
+spec.load                    PASS    client_id=safehavenrr_com build_intent=REDESIGN_IMPROVE
+browser.chromium             PASS    headless Chromium launches
+memory.reachability          WARN    no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN); memory is optional for a build
+secret.DEEPSEEK_API_KEY      FAIL    not set
+llm.deepseek_model           PASS    model=deepseek-v4-pro
+llm.deepseek_vision_model    PASS    model=deepseek-flash
+secret.GEMINI_API_KEY        WARN    not set; the redesign blueprint decides the image slots, and a generated slot would stop the build at image generation
+budget.llm_build_budget      PASS    LLM allowance $10 <= build cap $10
+seo_bot.preflight            FAIL    SEO_BOT_URL not set
+judge.enforcement            PASS    advisory (default)
+publish.target               FAIL    spec has neither a deploy block nor provision config
+secret.github_publish_token  FAIL    GITHUB_SITE_TOKEN not set

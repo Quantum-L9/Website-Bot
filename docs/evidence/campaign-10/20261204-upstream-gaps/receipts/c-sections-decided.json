@@ -1,0 +1,26 @@
+{
+  "source": "scripts/quality/build-replay-site.ts --overlay tests/quality/replay-overlay on origin/main 0e4b0a1, fixtures/replay/replay-spec.yaml (Replay Plumbing Co, market_research: requested)",
+  "recorded_blueprint_call": "CompetitiveIntelligenceStage WEBSITE_BLUEPRINT",
+  "assembled_sections_per_page": {
+    "index.astro": [
+      {
+        "name": "hero",
+        "layout": null
+      },
+      {
+        "name": "services_overview",
+        "layout": null
+      },
+      {
+        "name": "faq",
+        "layout": null
+      }
+    ],
+    "contact/index.astro": [
+      {
+        "name": "contact_form",
+        "layout": null
+      }
+    ]
+  }
+}
