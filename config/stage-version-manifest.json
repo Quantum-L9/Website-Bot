@@ -336,6 +336,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:1b46c9732446f47ffd6fdf0465ad6e3ddf3e0688176fb0eca57b9584a0232a6b",
           "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:a8700969419554f7b0a3799837cd9f700e1de13a569d5b19ab5f9016539d8b05",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts, which F-008 did not change; spec validation output unchanged"
         }
       ]
     },
@@ -833,6 +838,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:26593daa16e459b23c469ea16f87b808b0f21dd772b329fda73b249156fed00f"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a5bfd5a2941da9695dc6b0f71809e6ae5f08dd11c9c5f45473c8dca66f417da9"
         }
       ]
     },
@@ -1043,6 +1052,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:b16f3bdf750a4a4c3e9eddf3a415b3b7fa980e45599a0e1268811a1ec4e219c5",
           "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:eea6b42e7a3c326659ad1f2b6e220ec326db8b6f7b2cca2e90c76abf3027851f",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts, which F-008 did not change; rendered validation output unchanged"
         }
       ]
     },
@@ -1290,6 +1304,10 @@
           "version": "3.16.0",
           "fingerprint": "sha256:b66358b692411ea455941bda6213395aeaa8aa828ac927f1db5ce1b5b3b1875e",
           "output_unchanged": "site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "3.17.0",
+          "fingerprint": "sha256:cd647c38d23f278878d7fdc4b78795afd933d9de56b705acac3c2ebfd6677e0a"
         }
       ]
     },
@@ -1384,6 +1402,10 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:7b369e82baedc3c82079fc06e0d0fc3795a896e7a0e607741b2dada47fa63682"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:3154de1c65cf69137e33a0e1aea2727c44b9742d1bd5cac6da412ce518f5cb0c"
         }
       ]
     },

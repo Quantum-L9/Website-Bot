@@ -280,6 +280,17 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     faqs.push({ question: text(dt), answer: dd && dd.tagName === "DD" ? text(dd) : "" });
   }
 
+  // Pairs the FAQ section renderer shows (Faq.astro renders complete pairs only).
+  const faqRendered = [...document.querySelectorAll(".faq__item")]
+    .filter(rendered)
+    .map((item) => ({
+      question: text(item.querySelector(".faq__question") || item),
+      answer: item.querySelector(".faq__answer") ? text(item.querySelector(".faq__answer")) : "",
+    }));
+  const jsonLd = [...document.querySelectorAll("script[type='application/ld+json' i]")].map(
+    (script) => script.textContent || "",
+  );
+
   const imageModels = images
     .filter((img) => visible(img) || img.naturalWidth === 0)
     .map((img) => ({
@@ -320,6 +331,8 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     paragraphs,
     controls,
     faqs,
+    faqRendered,
+    jsonLd,
     images: imageModels,
     labels,
     mainText,

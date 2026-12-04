@@ -165,7 +165,9 @@ void test("redesign FAQ schema is route-local and matches the visible complete p
                 ...route.sections,
                 { section_id: "drain-questions", heading: "Drain questions", blocks: [] },
               ],
-              faqs: [{ question: "What is hydro-jetting?", answer: "High-pressure water cleaning." }],
+              faqs: [
+                { question: "What is hydro-jetting?", answer: "High-pressure water cleaning." },
+              ],
               schema_content_inputs: { ...route.schema_content_inputs, faq: true },
             }
           : route,
@@ -174,7 +176,8 @@ void test("redesign FAQ schema is route-local and matches the visible complete p
   try {
     await new RedesignSchemaSerializerStage().run(ctx);
     await new SiteAssemblerStage().run(ctx);
-    const config = ctx.siteConfig!.schemas;
+    assert.ok(ctx.siteConfig);
+    const config = ctx.siteConfig.schemas;
     const faqNodes = (nodes: object[]) =>
       nodes.filter((node) => (node as { "@type"?: string })["@type"] === "FAQPage");
     assert.deepEqual(faqNodes(config.siteWide), []);

@@ -167,7 +167,9 @@ export class RedesignSchemaSerializerStage implements Stage {
 }
 
 /** Route ids whose blueprint plans a section rendered by the FAQ component. */
-export function faqRenderingRoutes(ctx: BuildContext): Set<string> {
+export function faqRenderingRoutes(
+  ctx: Partial<Pick<BuildContext, "websiteBlueprint">>,
+): Set<string> {
   const routes = ctx.websiteBlueprint?.payload.routes ?? [];
   return new Set(
     routes

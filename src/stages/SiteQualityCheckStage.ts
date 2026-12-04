@@ -49,6 +49,7 @@ import {
   type SiteQualityReport,
 } from "../validation/site-quality/checks.js";
 import { runSiteQuality } from "../validation/site-quality/run.js";
+import { faqRenderingRoutes } from "./RedesignSchemaSerializerStage.js";
 
 const logger = createModuleLogger("stage:site-quality-check");
 
@@ -96,15 +97,17 @@ export function authoredHeadingsFrom(
  */
 export function checkerOptions(
   ctx: Pick<BuildContext, "domainSpec" | "pageContentContract"> &
-    Partial<Pick<BuildContext, "structuredContentPackage">>,
+    Partial<Pick<BuildContext, "structuredContentPackage" | "websiteBlueprint" | "buildIntent">>,
 ): Partial<Omit<SiteQualityOptions, "businessName">> {
   const contactFacts = contactFactsFromSpec(ctx.domainSpec);
   const authoredHeadings = authoredHeadingsFrom(ctx.structuredContentPackage);
   const authored = authoredHeadings ? { authoredHeadings } : {};
   const facts = specFactsFrom(ctx.pageContentContract);
   const specFacts = facts.length > 0 ? { specFacts: facts } : {};
+  const faq = faqOptions(ctx);
   const rules = ctx.pageContentContract?.payload.quality_rules;
-  if (!rules || rules.routes.length === 0) return { contactFacts, ...specFacts, ...authored };
+  if (!rules || rules.routes.length === 0)
+    return { contactFacts, ...specFacts, ...authored, ...faq };
   const fromContract = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
   return {
     wordFloors: fromContract.wordFloors,
@@ -115,7 +118,27 @@ export function checkerOptions(
     contactFacts,
     ...specFacts,
     ...authored,
+    ...faq,
   };
+}
+
+/**
+ * Campaign 10 F-008. A REDESIGN_IMPROVE build's accepted blueprint is the plan
+ * of record: every route it gives an FAQ section must render a complete pair,
+ * and each page's FAQPage must match what it shows (fail). A COPY build plans
+ * no sections and its FAQPage comes from SchemaGeneratorStage, not from the
+ * rendered section copy, so its fidelity findings are warnings until that
+ * producer is route-scoped too.
+ */
+export function faqOptions(
+  ctx: Partial<Pick<BuildContext, "websiteBlueprint" | "buildIntent">>,
+): Pick<SiteQualityOptions, "requiredFaqRoutes" | "faqSchemaFidelity"> {
+  if (ctx.buildIntent === "REDESIGN_IMPROVE")
+    return {
+      requiredFaqRoutes: [...faqRenderingRoutes(ctx)],
+      faqSchemaFidelity: "fail",
+    };
+  return { requiredFaqRoutes: [], faqSchemaFidelity: "warn" };
 }
 
 /**
@@ -140,7 +163,7 @@ export function specFactsFrom(
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.7.0";
+  version = "1.8.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

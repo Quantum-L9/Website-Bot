@@ -187,7 +187,14 @@ test("without contract quality_rules the checker keeps its built-in limits", () 
   const ctx = fixtureContext({ business_name: BUSINESS });
   try {
     const builtIn = checkerOptions(ctx);
-    assert.deepEqual(Object.keys(builtIn), ["contactFacts"]);
+    assert.deepEqual(Object.keys(builtIn), [
+      "contactFacts",
+      "requiredFaqRoutes",
+      "faqSchemaFidelity",
+    ]);
+    // A COPY build plans no FAQ section; its FAQPage fidelity is reported, not fatal.
+    assert.deepEqual(builtIn.requiredFaqRoutes, []);
+    assert.equal(builtIn.faqSchemaFidelity, "warn");
     ctx.pageContentContract = contractWithRules([{ path: "/", floor: 999 }]);
     const fromContract = checkerOptions(ctx);
     assert.equal(fromContract.wordFloors?.home, 999);

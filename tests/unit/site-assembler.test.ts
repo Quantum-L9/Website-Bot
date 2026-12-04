@@ -396,7 +396,8 @@ void test("COPY assembly keeps placing the unscoped FAQPage on the FAQ route", a
   ctx.generatedSchemas.set("FAQPage", faqPage);
   try {
     await new SiteAssemblerStage().run(ctx);
-    const schemas = ctx.siteConfig!.schemas;
+    assert.ok(ctx.siteConfig);
+    const schemas = ctx.siteConfig.schemas;
     assert.deepEqual(schemas.perRoute["/faq"], [faqPage]);
     assert.deepEqual(schemas.perRoute["/"], []);
     assert.equal(
