@@ -363,7 +363,10 @@ void test("deterministic schema serialization: repeat runs produce identical JSO
   // emission for a route with an FAQ section is covered in
   // tests/unit/wb2a-slot-assignment.test.ts.
   assert.equal(first.generatedSchemas.get("FAQPage"), undefined);
-  assert.equal([...first.generatedSchemas.keys()].some((key) => key.startsWith("FAQPage:")), false);
+  assert.equal(
+    [...first.generatedSchemas.keys()].some((key) => key.startsWith("FAQPage:")),
+    false,
+  );
   assert.ok(first.generatedSchemas.size > 0);
 });
 
