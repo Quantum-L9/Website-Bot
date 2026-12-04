@@ -26,26 +26,28 @@
 
 ## Website-Bot design (lane-local)
 
-1. **Research authority, internal port field.** `CompetitiveLandscapeRequest` gains `research_authority`, built deterministically from the DomainSpec by one function:
-   - `business_name`, `vertical`, `geography` (`states`, `primary_state`);
-   - `business_facts`: the same `verifiedBusinessFactsFromSpec` output the SEO content blueprint request already sends;
-   - `value_proposition` when present: `target_customer` is the audience, and `problem`, `outcome`, `mechanism` and `differentiators` are the offers;
-   - `routes`: `{ slug, purpose }` for routes that state a purpose. Route titles and navigation labels are never included.
-2. **Seeds.** `seed_queries` carries only operator-declared `seo_contract.target_keywords`, and may be empty. The route-title fallback is deleted. Website-Bot assigns no intent.
+1. **Research context.** The competitive-landscape request carries `research_context` (`l9.research-context/v1`), approved by the CTO on 2026-12-04 as an optional additive field, typed `CompetitiveLandscapeResearchContext` in `@quantum-l9/bot-interop` 1.8.0. Until the 1.8.0 source is copied in, the type is mirrored internally in `src/intelligence/research-context.ts`. It is built from DomainSpec authority only:
+   - `offers` (1..20): `business_facts.service_lines`. With no declared offer, no context is sent and nothing is invented.
+   - `audience` (0..10): `business_facts.decision_makers` and `value_proposition.target_customer`.
+   - `business_facts` (0..50): the verified facts as key/value strings.
+   - `routes`: each route with a purpose, as `{ route_id: slug, purpose, label: title }`. SEO-Bot uses the label only to reject nav-label seeds.
+   - `service_area_model`: `business_facts.service_area_model` when it is one of `local`, `regional`, `national` or `remote_first`. It is never inferred from the niche or vertical.
+2. **Seeds.** `seed_queries` carries only operator-declared `seo_contract.target_keywords`, and may be empty. The route-title fallback is deleted. SEO-Bot derives queries from the research context.
 3. **Own-domain exclusions.** `operator_exclusions` is built only from verified identity in the spec: the host of `seo_contract.site_url` and the host of `assets.sourceSite.url`, lower-cased, with scheme, port and path removed. A leading `www.` is also stripped, as a normalization of the same host and not an invented alias. The spec has no alias field today, so no alias is sent. Nothing is hardcoded.
-4. **Wire mapping.** The HTTP adapter maps the internal fields onto SEO-Bot's request only after the CTO's interface decision (see the open question). Until then, the public request shape is unchanged.
-5. **Donor guard.** Website-Bot does not trust exclusion alone. Its existing qualification and replacement path, `qualifiedDonorCandidates`, also skips the client's own domains, including `www.` and subdomains, so an own domain is never crawled, selected or chosen as a replacement. External competitors stay eligible. Qualification is not weakened: when too few external donors remain, the build fails with `COMPETITIVE_EVIDENCE_INCOMPLETE`. This is the same filter SEO-Bot's `exclusions` already drive, not a second selection algorithm. The stage moves to version 1.4.x.
+4. **Wire mapping.** The HTTP adapter sends `operator_exclusions` (bare hosts, which SEO-Bot canonicalizes; omitted when empty; already on SEO-Bot's request as `z.array(z.string()).optional()`) and `research_context` when present. With neither declared seeds nor a research context, it refuses before any request with `COMPETITIVE_INTELLIGENCE_REQUIRED`.
+5. **Donor guard.** Website-Bot does not trust exclusion alone. Its existing qualification and replacement path, `qualifiedDonorCandidates`, also skips the client's own domains, including `www.` and subdomains, so an own domain is never crawled, selected or chosen as a replacement. External competitors stay eligible. Qualification is not weakened: when too few external donors remain, the build fails with `COMPETITIVE_EVIDENCE_INCOMPLETE`. This is the same filter SEO-Bot's `exclusions` already drive, not a second selection algorithm. The stage is at version 1.5.0.
 
-## Open interface question (CTO-QUESTION, raised 2026-12-04)
+## Interface decision (CTO ANSWER, 2026-12-04)
 
-- The exact request shape and version of SEO-Bot's `operator_exclusions`. Website-Bot `packages/bot-interop` 1.7.0 defines only the response-side `exclusions[].reason: "operator_exclusion"`.
-- Approval of `research_authority` (shape above) on the competitive-landscape request, and of `seed_queries` items without a Website-Bot-assigned intent, with the bot-interop version that carries them.
+- `operator_exclusions` already exists on SEO-Bot's competitive-landscape request (`src/api/build-intelligence.ts:192`, `competitive-landscape.ts:101`). No version change is needed.
+- `research_authority` was not approved as named. The approved field is `research_context`, `l9.research-context/v1`, typed `CompetitiveLandscapeResearchContext` in bot-interop 1.8.0, an additive minor bump. The SEO-Bot research lane owns the 1.8.0 source. Website-Bot copies its package files byte-identically once published, and updates `BOT_INTEROP_PARITY.json` and `WEBSITE_INTELLIGENCE_LOCK.json` with the repository's own tooling. **This PR is not ready until that parity is in place.**
+- gitleaks: one exact `.gitleaksignore` fingerprint for the fake fixture in commit `7b33154`. No wildcards, and no change to the gitleaks config.
 
 ## Tests
 
 | Test | Proves |
 |---|---|
-| A recorded-fixture stage run without target keywords | No route-title or nav-label seed is sent, and `research_authority` carries the spec authority. Removing the adapter's intent assignment waits on the wire decision below. |
+| A recorded-fixture stage run without target keywords | No route-title or nav-label seed is sent, and `research_context` carries the spec authority (offers, audience, facts, route purposes with labels). |
 | A recorded-fixture stage run with an own domain at rank 1 | The request carries the client's own domains, and an own domain cannot become a selected donor |
 | An exclusion builder table | Only verified spec fields contribute; no QAP literal exists in product code |
 
@@ -72,9 +74,9 @@ Passing after, on this branch:
 | Biome | clean on the changed files; one warning predates this lane, `CompetitiveIntelligenceStage.ts` unused `ctx` |
 | `stages:manifest:check` | PASS |
 
-## Status of the wire (pending the CTO's interface decision)
+## Status of the wire
 
-- The HTTP adapter's public request is unchanged. `seed_queries` still goes out as `{ query, intent: "commercial" }`, and `research_authority` and `operator_exclusions` are not yet sent to SEO-Bot.
-- Because that wire cannot carry the authority meant to replace title seeds, the adapter refuses an empty seed list before any request, with `COMPETITIVE_INTELLIGENCE_REQUIRED` (Codex review on #404). A research build without declared keywords fails closed instead of buying an unseeded landscape. A request-body test covers both cases. The stage is at 1.4.1.
-- The `fixtures/replay` and `fixtures/replay-qap` seals are untouched. Replay-qap sends no competitive-landscape request, because it has first-party authority, and the REDESIGN replay declares target keywords.
-- Once the CTO decides, the remaining work is the adapter mapping in `SeoBuildIntelligenceHttpClient.createCompetitiveLandscape`, plus a request-body test against the decided bot-interop version.
+- Sent now: declared `seed_queries`, `operator_exclusions`, and `research_context` (internal mirror type).
+- Pending: bot-interop 1.8.0 parity, which replaces the mirror with the package type.
+- Unchanged: declared seeds keep the API's `{ query, intent }` shape with `intent: "commercial"`. Whether Website-Bot may omit intent is an open question to the CTO.
+- Replay: the `fixtures/replay` and `fixtures/replay-qap` seals are untouched. The replay server matches landscape requests by path, and replay-qap sends no landscape request.

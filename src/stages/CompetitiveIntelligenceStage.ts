@@ -25,8 +25,8 @@ import {
   declaredSeedQueries,
   isOwnDomain,
   operatorExclusionsFromSpec,
-  researchAuthorityFromSpec,
-} from "../intelligence/research-authority.js";
+  researchContextFromSpec,
+} from "../intelligence/research-context.js";
 import {
   SeoBotIntelligenceError,
   SeoBuildIntelligenceHttpClient,
@@ -331,7 +331,7 @@ export async function acquireAcceptedDonors(
 
 export class CompetitiveIntelligenceStage implements Stage {
   name = "competitive-intelligence";
-  version = "1.4.1";
+  version = "1.5.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -414,14 +414,15 @@ export class CompetitiveIntelligenceStage implements Stage {
     // navigation labels never are. F-006: the client's own domains, from
     // verified spec identity only, are excluded from donor selection.
     const seedQueries = declaredSeedQueries(ctx.domainSpec).slice(0, 10);
-    const researchAuthority = researchAuthorityFromSpec(ctx.domainSpec);
+    const researchContext = researchContextFromSpec(ctx.domainSpec);
     const ownDomains = operatorExclusionsFromSpec(ctx.domainSpec);
 
     logger.info(
       {
         donors: REQUIRED_DONOR_COUNT,
         declaredQueries: seedQueries.length,
-        routePurposes: researchAuthority.routes.length,
+        researchContext: researchContext !== undefined,
+        routePurposes: researchContext?.routes.length ?? 0,
         operatorExclusions: ownDomains.length,
       },
       "Fetching competitive landscape from SEO-Bot",
@@ -437,7 +438,7 @@ export class CompetitiveIntelligenceStage implements Stage {
         location_name: canonicalLocationName(ctx.domainSpec.geography.primary_state),
       },
       seed_queries: seedQueries,
-      research_authority: researchAuthority,
+      ...(researchContext ? { research_context: researchContext } : {}),
       operator_exclusions: ownDomains,
       desired_donor_count: REQUIRED_DONOR_COUNT,
     });

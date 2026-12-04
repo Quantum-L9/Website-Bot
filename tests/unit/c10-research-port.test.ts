@@ -2,7 +2,8 @@
 //
 // Campaign 10 F-003 / F-006 (docs/campaigns/campaign-10/RESEARCH_PORT_SPEC.md).
 // F-003: Website-Bot never sends a route-title or nav-label research seed and
-// forwards the spec's client authority instead. F-006: the client's own
+// forwards the spec's client authority instead, as `research_context`
+// (l9.research-context/v1, CTO interface decision 2026-12-04). F-006: the client's own
 // domains, from verified spec identity only, travel with the request and can
 // never become a donor, selected or replacement. The stage runs against the
 // committed, sealed competitive-landscape fixture of the REDESIGN replay,
@@ -18,8 +19,9 @@ import {
   declaredSeedQueries,
   isOwnDomain,
   operatorExclusionsFromSpec,
-  researchAuthorityFromSpec,
-} from "../../src/intelligence/research-authority.js";
+  RESEARCH_CONTEXT_SCHEMA,
+  researchContextFromSpec,
+} from "../../src/intelligence/research-context.js";
 import { SeoBuildIntelligenceHttpClient } from "../../src/intelligence/SeoBuildIntelligenceHttpClient.js";
 import type {
   CompetitiveLandscapeRequest,
@@ -122,6 +124,10 @@ async function runStage(spec: DomainSpec): Promise<Run> {
 void test("F-003: with no declared keywords, no route-title or nav-label seed is sent", async () => {
   const spec = replaySpec();
   delete spec.seo_contract?.target_keywords;
+  spec.business_facts = {
+    service_lines: ["drain cleaning", "water heater repair"],
+    decision_makers: ["homeowners"],
+  };
   spec.routes = spec.routes.map((route, index) =>
     index === 0
       ? { ...route, purpose: "Show homeowners which plumbing problems we fix and how fast" }
@@ -141,18 +147,24 @@ void test("F-003: with no declared keywords, no route-title or nav-label seed is
       );
   }
   assert.deepEqual(seeds, []);
-  // The spec's client authority travels instead: facts, geography and route
-  // purposes, never titles.
-  const authority = request.research_authority;
-  assert.equal(authority.business_name, "Replay Plumbing Co");
-  assert.equal(authority.vertical, "plumbing");
-  assert.deepEqual(authority.geography, { states: ["NC"], primary_state: "NC" });
-  assert.ok(authority.business_facts.some((fact) => fact.key === "business_name"));
-  assert.deepEqual(authority.routes, [
-    { slug: "/", purpose: "Show homeowners which plumbing problems we fix and how fast" },
+  // The spec's client authority travels instead, as l9.research-context/v1.
+  const context = request.research_context;
+  assert.ok(context, "research_context is sent");
+  assert.equal(context.schema, RESEARCH_CONTEXT_SCHEMA);
+  assert.deepEqual(context.offers, ["drain cleaning", "water heater repair"]);
+  assert.deepEqual(context.audience, ["homeowners"]);
+  assert.ok(context.business_facts.some((fact) => fact.key === "business_name"));
+  // Only routes with a purpose; the title travels as `label`, for SEO-Bot to
+  // reject nav-label seeds, never as a seed.
+  assert.deepEqual(context.routes, [
+    {
+      route_id: "/",
+      purpose: "Show homeowners which plumbing problems we fix and how fast",
+      label: "Home",
+    },
   ]);
-  for (const route of authority.routes)
-    assert.deepEqual(Object.keys(route).sort(), ["purpose", "slug"]);
+  // Never inferred from the niche or vertical.
+  assert.equal(context.service_area_model, undefined);
 });
 
 void test("F-003: declared keywords are the only seeds, trimmed and de-duplicated", async () => {
@@ -253,10 +265,17 @@ void test("F-006: exclusions come from site_url and the source site only; nothin
   assert.deepEqual(operatorExclusionsFromSpec(invalid), []);
 });
 
-void test("F-003: research authority and seeds read only verified spec fields", () => {
+void test("F-003: the research context maps only DomainSpec authority", () => {
   const spec = {
     ...replaySpec(),
+    vertical: "national_enterprise_software",
     seo_contract: { target_keywords: ["  a b ", "A B", "", "c"] },
+    business_facts: {
+      service_lines: ["drain cleaning", "Drain Cleaning", " leak detection "],
+      decision_makers: ["facility_manager"],
+      warranty_years: 5,
+      licensed: true,
+    },
     value_proposition: {
       status: "draft",
       target_customer: ["homeowners"],
@@ -269,15 +288,58 @@ void test("F-003: research authority and seeds read only verified spec fields", 
     },
   } as DomainSpec;
   assert.deepEqual(declaredSeedQueries(spec), ["a b", "c"]);
-  const authority = researchAuthorityFromSpec(spec);
-  assert.deepEqual(authority.value_proposition?.target_customer, ["homeowners"]);
-  assert.deepEqual(authority.routes, []);
-  assert.ok(!JSON.stringify(authority).includes('"title"'));
+  const context = researchContextFromSpec(spec);
+  assert.ok(context);
+  assert.deepEqual(context.offers, ["drain cleaning", "leak detection"]);
+  assert.deepEqual(context.audience, ["facility_manager", "homeowners"]);
+  const facts = new Map(context.business_facts.map((fact) => [fact.key, fact.value]));
+  assert.equal(facts.get("warranty_years"), "5");
+  assert.equal(facts.get("licensed"), "true");
+  assert.equal(facts.get("service_lines"), "drain cleaning; Drain Cleaning; leak detection");
+  for (const fact of context.business_facts) assert.equal(typeof fact.value, "string");
+  // The replay routes state no purpose, so none is sent; titles never stand in.
+  assert.deepEqual(context.routes, []);
+  // A national-sounding vertical does not produce an area model.
+  assert.equal(context.service_area_model, undefined);
+});
+
+void test("F-003: service_area_model only when the spec declares a valid one", () => {
+  const base = { ...replaySpec(), business_facts: { service_lines: ["x"] } } as DomainSpec;
+  const declared = {
+    ...base,
+    business_facts: { service_lines: ["x"], service_area_model: "remote_first" },
+  } as DomainSpec;
+  assert.equal(researchContextFromSpec(declared)?.service_area_model, "remote_first");
+  const invalid = {
+    ...base,
+    business_facts: { service_lines: ["x"], service_area_model: "nationwide" },
+  } as DomainSpec;
+  assert.equal(researchContextFromSpec(invalid)?.service_area_model, undefined);
+});
+
+void test("F-003: no declared offer means no research context; nothing is invented", () => {
+  const spec = { ...replaySpec(), business_facts: { core_offer: "plumbing" } } as DomainSpec;
+  assert.equal(researchContextFromSpec(spec), undefined);
+});
+
+void test("F-003: the research context respects l9.research-context/v1 bounds", () => {
+  const many = (n: number, prefix: string) => Array.from({ length: n }, (_, i) => `${prefix}-${i}`);
+  const facts: Record<string, string> = { service_lines: "", decision_makers: "" };
+  for (const key of many(60, "fact")) facts[key] = "v";
+  const spec = {
+    ...replaySpec(),
+    business_facts: { ...facts, service_lines: many(25, "offer"), decision_makers: many(15, "dm") },
+  } as unknown as DomainSpec;
+  const context = researchContextFromSpec(spec);
+  assert.ok(context);
+  assert.equal(context.offers.length, 20);
+  assert.equal(context.audience.length, 10);
+  assert.equal(context.business_facts.length, 50);
 });
 
 void test("no client-specific literal is in the files this lane changed", () => {
   for (const file of [
-    "src/intelligence/research-authority.ts",
+    "src/intelligence/research-context.ts",
     "src/stages/CompetitiveIntelligenceStage.ts",
     "src/intelligence/SeoBuildIntelligencePort.ts",
     "src/intelligence/SeoBuildIntelligenceHttpClient.ts",
@@ -290,14 +352,18 @@ void test("no client-specific literal is in the files this lane changed", () => 
 
 /* ── HTTP adapter: the actual request body ─────────────────────────────────── */
 
-function adapterRequest(seedQueries: string[]): CompetitiveLandscapeRequest {
-  const spec = replaySpec();
+function adapterRequest(
+  seedQueries: string[],
+  businessFacts?: DomainSpec["business_facts"],
+): CompetitiveLandscapeRequest {
+  const spec = { ...replaySpec(), ...(businessFacts ? { business_facts: businessFacts } : {}) };
+  const researchContext = researchContextFromSpec(spec);
   return {
     client_id: "replay-plumbing",
     build_id: "replay-build",
     market: { niche: "plumbing", country: "US", language: "English", device: "desktop" },
     seed_queries: seedQueries,
-    research_authority: researchAuthorityFromSpec(spec),
+    ...(researchContext ? { research_context: researchContext } : {}),
     operator_exclusions: operatorExclusionsFromSpec(spec),
     desired_donor_count: 10,
   };
@@ -316,7 +382,7 @@ function capturingClient(seen: Array<{ url: string; body: unknown }>) {
   );
 }
 
-void test("adapter: without declared seeds it refuses before any request (wire carries no authority yet)", async () => {
+void test("adapter: with neither declared seeds nor a research context it refuses before any request", async () => {
   const seen: Array<{ url: string; body: unknown }> = [];
   await assert.rejects(
     capturingClient(seen).createCompetitiveLandscape(adapterRequest([])),
@@ -335,4 +401,21 @@ void test("adapter: the request body sends only declared seeds, never a route ti
     body.seed_queries.map((seed) => seed.query),
     ["plumber raleigh nc"],
   );
+});
+
+void test("adapter: the request body carries operator_exclusions and research_context", async () => {
+  const seen: Array<{ url: string; body: unknown }> = [];
+  await capturingClient(seen).createCompetitiveLandscape(
+    adapterRequest([], { service_lines: ["drain cleaning"] }),
+  );
+  assert.equal(seen.length, 1);
+  const body = seen[0]?.body as {
+    seed_queries: unknown[];
+    operator_exclusions?: string[];
+    research_context?: { schema: string; offers: string[] };
+  };
+  assert.deepEqual(body.seed_queries, []);
+  assert.deepEqual(body.operator_exclusions, ["replay-plumbing.example"]);
+  assert.equal(body.research_context?.schema, "l9.research-context/v1");
+  assert.deepEqual(body.research_context?.offers, ["drain cleaning"]);
 });

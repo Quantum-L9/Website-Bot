@@ -1,0 +1,4 @@
+# Fake test fixture, not a credential (CTO approval 2026-12-04, PR #404, c10-research-wb):
+# SEO_BOT_API_KEY = "c10-research-port-test-key" in an injected-port unit test; no request leaves the test.
+# Later commits use the repository's existing fake value. One exact fingerprint, no wildcards.
+7b331544b0e2bf5d30ef9c600006f3c052e56307:tests/unit/c10-research-port.test.ts:l9-api-key-assignment:85

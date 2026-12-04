@@ -751,19 +751,18 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   async createCompetitiveLandscape(
     request: CompetitiveLandscapeRequest,
   ): Promise<CompetitiveLandscapeArtifact> {
-    // C10 F-003/F-006: research_authority and operator_exclusions are not yet
-    // on SEO-Bot's public request (pending an interface decision), so this
-    // adapter cannot carry them. Without declared keywords SEO-Bot would get
-    // neither seeds nor the authority meant to replace them: refuse before any
-    // request instead of buying an unseeded landscape.
-    if (request.seed_queries.length === 0) {
+    // C10 F-003: SEO-Bot derives research queries from `research_context`
+    // (l9.research-context/v1). With neither declared seeds nor a context,
+    // SEO-Bot would research nothing the client stated: refuse before any
+    // request instead of buying an unseeded landscape. Route titles are never
+    // turned into seeds.
+    if (request.seed_queries.length === 0 && !request.research_context) {
       throw new BuildError(
         "COMPETITIVE_INTELLIGENCE_REQUIRED",
-        "competitive research needs seo_contract.target_keywords until SEO-Bot's landscape request carries research_authority; route titles are never used as seeds",
+        "competitive research needs seo_contract.target_keywords or business_facts.service_lines (the research context's offers); route titles are never used as seeds",
       );
     }
-    // Port carries plain seed queries; the API schema wants {query, intent} per
-    // seed. Default intent is commercial (lead-gen factory context).
+    // Declared seeds keep the API's {query, intent} shape.
     const artifact = await this.post<CompetitiveLandscapeArtifact>(
       "/api/build-intelligence/competitive-landscape",
       {
@@ -773,6 +772,12 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
         market: request.market,
         seed_queries: request.seed_queries.map((query) => ({ query, intent: "commercial" })),
         desired_donor_count: request.desired_donor_count,
+        // C10 F-006: the client's own domains (bare hosts; SEO-Bot
+        // canonicalizes each). Optional on SEO-Bot's request; omitted when empty.
+        ...(request.operator_exclusions.length > 0
+          ? { operator_exclusions: request.operator_exclusions }
+          : {}),
+        ...(request.research_context ? { research_context: request.research_context } : {}),
       },
     );
     assertIntelligenceArtifactIntegrity(artifact);
