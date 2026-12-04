@@ -1,0 +1,344 @@
+// L9_META: layer=build_sandbox, role=sandbox_runner, status=active, version=1.0.0
+//
+// Host side of the build sandbox (ADR-0023 §3; campaign-10 SANDBOX_SPIKE.md).
+// Runs `astro check` / `astro build` for an assembled project inside the
+// trusted image with the spike's isolation flags: no network, read-only root,
+// uid 65534, no capabilities, no new privileges, pids/memory/CPU limits,
+// noexec tmpfs mounts, no environment and no docker socket. The project is
+// mounted read-only; the only output is a tar stream on stdout, capped here
+// and extracted by copy-out.ts. The wall clock is enforced twice: by the
+// entrypoint's own `timeout` and by `docker kill` from this process. A reaper
+// removes sandbox containers a crashed factory left behind.
+
+import { type ChildProcess, spawn } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import {
+  chmodSync,
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+
+export const SANDBOX_CONTAINER_PREFIX = "wbsb-";
+export const DEFAULT_SANDBOX_IMAGE = "website-bot-build-sandbox:local";
+/** The committed lockfile the trusted image must be built from. */
+export const SANDBOX_LOCKFILE = resolve(
+  import.meta.dirname,
+  "..",
+  "..",
+  "build-sandbox",
+  "image",
+  "package-lock.json",
+);
+
+export interface SandboxLimits {
+  /** Host-side wall clock per step, in milliseconds. */
+  timeoutMs: number;
+  /** Largest stdout (the dist tar stream) accepted, in bytes. */
+  maxOutputBytes: number;
+  memory: string;
+  cpus: string;
+  pids: number;
+  workTmpfs: string;
+  tmpTmpfs: string;
+}
+
+export const DEFAULT_SANDBOX_LIMITS: SandboxLimits = {
+  timeoutMs: 600_000,
+  maxOutputBytes: 32 * 1024 * 1024,
+  memory: "1g",
+  cpus: "2",
+  pids: 256,
+  workTmpfs: "512m",
+  tmpTmpfs: "256m",
+};
+
+export type SandboxMode = "check" | "build";
+
+export interface SandboxStepResult {
+  mode: SandboxMode;
+  exitCode: number | null;
+  timedOut: boolean;
+  outputTruncated: boolean;
+  stdout: Buffer;
+  stderrTail: string;
+  durationMs: number;
+  container: string;
+  dockerArgs: string[];
+}
+
+export type SpawnFn = (
+  command: string,
+  args: string[],
+  options: { stdio: ["ignore", "pipe", "pipe"]; env: NodeJS.ProcessEnv },
+) => ChildProcess;
+
+const defaultSpawn: SpawnFn = (command, args, options) => spawn(command, args, options);
+
+/** The docker CLI's own environment: never the factory's secrets. */
+export function dockerEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const key of ["PATH", "HOME", "DOCKER_HOST", "DOCKER_CONFIG", "DOCKER_CONTEXT"])
+    if (env[key] !== undefined) out[key] = env[key];
+  return out;
+}
+
+/** The exact `docker run` arguments for one untrusted step. */
+export function sandboxDockerArgs(options: {
+  container: string;
+  image: string;
+  projectDir: string;
+  mode: SandboxMode;
+  limits: SandboxLimits;
+}): string[] {
+  const { container, image, projectDir, mode, limits } = options;
+  if (!/^[A-Za-z0-9][A-Za-z0-9_.@:/-]*$/.test(image)) throw new Error(`bad sandbox image ${image}`);
+  const seconds = Math.max(1, Math.ceil(limits.timeoutMs / 1000));
+  return [
+    "run",
+    "--rm",
+    "--name",
+    container,
+    "--network",
+    "none",
+    "--read-only",
+    "--user",
+    "65534:65534",
+    "--cap-drop",
+    "ALL",
+    "--security-opt",
+    "no-new-privileges",
+    "--pids-limit",
+    String(limits.pids),
+    "--memory",
+    limits.memory,
+    "--memory-swap",
+    limits.memory,
+    "--cpus",
+    limits.cpus,
+    "--ulimit",
+    "nofile=1024:1024",
+    "--ipc",
+    "private",
+    "--init",
+    "--hostname",
+    "sandbox",
+    "--log-driver",
+    "none",
+    "--tmpfs",
+    `/work:rw,noexec,nosuid,nodev,size=${limits.workTmpfs},uid=65534,gid=65534,mode=0700`,
+    "--tmpfs",
+    `/tmp:rw,noexec,nosuid,nodev,size=${limits.tmpTmpfs},mode=1777`,
+    "--mount",
+    `type=bind,src=${resolve(projectDir)},dst=/trusted,readonly`,
+    image,
+    mode,
+    String(seconds),
+  ];
+}
+
+export function sandboxContainerName(): string {
+  return `${SANDBOX_CONTAINER_PREFIX}${process.pid}-${randomBytes(4).toString("hex")}`;
+}
+
+function collect(
+  child: ChildProcess,
+  maxOutputBytes: number,
+  onOverflow: () => void,
+): Promise<{ stdout: Buffer; stderrTail: string; exitCode: number | null; truncated: boolean }> {
+  return new Promise((resolvePromise, reject) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let truncated = false;
+    let stderr = "";
+    child.stdout?.on("data", (chunk: Buffer) => {
+      if (truncated) return;
+      size += chunk.length;
+      if (size > maxOutputBytes) {
+        truncated = true;
+        onOverflow();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderr = (stderr + chunk.toString("utf8")).slice(-8_000);
+    });
+    child.once("error", reject);
+    child.once("close", (code) =>
+      resolvePromise({
+        stdout: Buffer.concat(chunks),
+        stderrTail: stderr,
+        exitCode: code,
+        truncated,
+      }),
+    );
+  });
+}
+
+export class DockerSandbox {
+  constructor(
+    readonly image: string = process.env.SITE_BUILD_SANDBOX_IMAGE?.trim() || DEFAULT_SANDBOX_IMAGE,
+    readonly limits: SandboxLimits = DEFAULT_SANDBOX_LIMITS,
+    private readonly spawnImpl: SpawnFn = defaultSpawn,
+    private readonly env: NodeJS.ProcessEnv = dockerEnvironment(),
+  ) {}
+
+  private async docker(
+    args: string[],
+    timeoutMs = 60_000,
+  ): Promise<{ code: number | null; stdout: string; stderr: string }> {
+    const child = this.spawnImpl("docker", args, {
+      stdio: ["ignore", "pipe", "pipe"],
+      env: this.env,
+    });
+    const timer = setTimeout(() => child.kill("SIGKILL"), timeoutMs);
+    timer.unref();
+    try {
+      const result = await collect(child, 4 * 1024 * 1024, () => child.kill("SIGKILL"));
+      return {
+        code: result.exitCode,
+        stdout: result.stdout.toString("utf8"),
+        stderr: result.stderrTail,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** The image id and the sha256 of the lockfile it was built from. */
+  async identity(): Promise<{ imageId: string; lockfileSha256: string }> {
+    const inspect = await this.docker(["image", "inspect", "--format", "{{.Id}}", this.image]);
+    if (inspect.code !== 0)
+      throw new Error(
+        `build sandbox image ${this.image} is not available: ${inspect.stderr.trim()}`,
+      );
+    const lock = await this.docker([
+      "run",
+      "--rm",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--entrypoint",
+      "sha256sum",
+      this.image,
+      "/opt/shell/package-lock.json",
+    ]);
+    const lockfileSha256 = lock.stdout.trim().split(/\s+/)[0] ?? "";
+    if (lock.code !== 0 || !/^[a-f0-9]{64}$/.test(lockfileSha256))
+      throw new Error(`cannot read the build sandbox lockfile digest: ${lock.stderr.trim()}`);
+    return { imageId: inspect.stdout.trim(), lockfileSha256 };
+  }
+
+  /** Removes sandbox containers a crashed run left behind. */
+  async reap(): Promise<number> {
+    const listed = await this.docker([
+      "ps",
+      "-aq",
+      "--filter",
+      `name=^${SANDBOX_CONTAINER_PREFIX}`,
+    ]);
+    const ids = listed.stdout.split(/\s+/).filter(Boolean);
+    if (ids.length > 0) await this.docker(["rm", "-f", ...ids]);
+    return ids.length;
+  }
+
+  async run(projectDir: string, mode: SandboxMode): Promise<SandboxStepResult> {
+    const container = sandboxContainerName();
+    const dockerArgs = sandboxDockerArgs({
+      container,
+      image: this.image,
+      projectDir,
+      mode,
+      limits: this.limits,
+    });
+    const started = Date.now();
+    const child = this.spawnImpl("docker", dockerArgs, {
+      stdio: ["ignore", "pipe", "pipe"],
+      env: this.env,
+    });
+    let timedOut = false;
+    const kill = () => {
+      // Killing the CLI alone does not stop the container: kill it by name.
+      void this.docker(["kill", container], 30_000).catch(() => undefined);
+      child.kill("SIGKILL");
+    };
+    const timer = setTimeout(() => {
+      timedOut = true;
+      kill();
+    }, this.limits.timeoutMs + 5_000);
+    timer.unref();
+    try {
+      const result = await collect(child, this.limits.maxOutputBytes, kill);
+      return {
+        mode,
+        exitCode: result.exitCode,
+        timedOut,
+        outputTruncated: result.truncated,
+        stdout: result.stdout,
+        stderrTail: result.stderrTail,
+        durationMs: Date.now() - started,
+        container,
+        dockerArgs,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}
+
+/** Top-level project entries never mounted into the sandbox. */
+export const STAGING_EXCLUDED: ReadonlySet<string> = new Set([
+  "node_modules",
+  "dist",
+  ".astro",
+  ".l9",
+  ".git",
+]);
+
+/**
+ * A read-only snapshot of the assembled project for the sandbox: regular
+ * files and directories only, world-readable so uid 65534 can read it, and
+ * never the factory's live directory. Links and special files are refused.
+ */
+export function stageProject(projectDir: string): { dir: string; dispose: () => void } {
+  const root = mkdtempSync(join(tmpdir(), "wbsb-project-"));
+  const dispose = () => rmSync(root, { recursive: true, force: true });
+  try {
+    const copy = (from: string, to: string, top: boolean) => {
+      for (const name of readdirSync(from)) {
+        if (top && STAGING_EXCLUDED.has(name)) continue;
+        const source = join(from, name);
+        const target = join(to, name);
+        const stat = lstatSync(source);
+        if (stat.isSymbolicLink()) throw new Error(`project contains a symbolic link: ${source}`);
+        if (stat.isDirectory()) {
+          mkdirSync(target, { mode: 0o755 });
+          chmodSync(target, 0o755);
+          copy(source, target, false);
+        } else if (stat.isFile()) {
+          copyFileSync(source, target);
+          chmodSync(target, 0o644);
+        } else throw new Error(`project contains a special file: ${source}`);
+      }
+    };
+    chmodSync(root, 0o755);
+    copy(resolve(projectDir), root, true);
+    return { dir: root, dispose };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}
+
+export function sha256File(path: string): string {
+  return createHash("sha256").update(readFileSync(path)).digest("hex");
+}

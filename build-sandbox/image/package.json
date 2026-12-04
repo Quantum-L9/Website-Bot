@@ -1,0 +1,13 @@
+{
+  "name": "website-bot-build-sandbox",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Trusted dependency set of the build sandbox: astro_template/package.json dependencies, installed from the committed lockfile.",
+  "dependencies": {
+    "@astrojs/check": "0.9.4",
+    "@astrojs/sitemap": "3.7.3",
+    "astro": "7.4.7",
+    "typescript": "5.8.3"
+  }
+}

@@ -1,0 +1,412 @@
+// L9_META: layer=build_sandbox, role=post_build_validator, status=active, version=1.0.0
+//
+// The authority on what the sandbox produced (ADR-0023 §3-§4, enforcement
+// point E4). Everything here reads the built bytes, never the generator's
+// claims, and treats dist/ as untrusted:
+//
+// - envelope: regular files only, allowed extensions, size and count caps;
+// - external references: only the site origin and the shell's declared
+//   origins (the analytics host, OD-4) may appear;
+// - inline code: no inline <script> except JSON-LD data blocks, no <style>
+//   element, no style= attribute, no on*= handler (the static CSP allows none);
+// - shell integrity: with the generated body slot removed, every page and
+//   every shell file (robots.txt, sitemaps, the logo) is byte-identical to the
+//   shell reference, so generated output cannot touch head metadata,
+//   canonical, robots, sitemap, JSON-LD, navigation, logo, CSP or the
+//   accessibility floor;
+// - text authority: every visible string and alt/aria-label/title inside the
+//   body slot is accepted content or an approved interface label.
+//
+// Scanning is linear over the markup; no regular expression here runs over
+// unbounded attacker-controlled spans with nested quantifiers.
+
+import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
+import { extname, join, relative } from "node:path";
+import { parseAttributes } from "../discoverability/html.js";
+
+export interface PostvalidateFinding {
+  file: string;
+  rule: string;
+  detail: string;
+}
+
+export interface PostvalidateReport {
+  verdict: "PASS" | "BLOCK";
+  files: number;
+  bytes: number;
+  findings: PostvalidateFinding[];
+}
+
+/** The element a generated body renders into (ADR-0023 §1). */
+export const PRESENTATION_BODY_ATTRIBUTE = "data-presentation-body";
+
+export const DIST_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".html",
+  ".css",
+  ".js",
+  ".svg",
+  ".xml",
+  ".txt",
+  ".json",
+  ".woff2",
+  ".woff",
+  ".png",
+  ".jpg",
+  ".jpeg",
+  ".webp",
+  ".avif",
+  ".gif",
+  ".ico",
+  ".webmanifest",
+]);
+
+const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".html", ".css", ".js", ".svg", ".xml"]);
+/** Namespace and vocabulary identifiers: never fetched. */
+const IDENTIFIER_ORIGINS: ReadonlySet<string> = new Set([
+  "http://www.w3.org",
+  "https://www.w3.org",
+  "https://schema.org",
+  "http://schema.org",
+  "http://www.sitemaps.org",
+  "https://www.sitemaps.org",
+  "http://www.google.com",
+]);
+
+export interface PostvalidateOptions {
+  distDir: string;
+  /** The site's canonical origin, e.g. https://www.example.com */
+  siteOrigin: string;
+  /** Extra origins the shell declares (the analytics host, OD-4). */
+  declaredOrigins?: readonly string[];
+  /** Routes that must exist as `<route>/index.html`. */
+  routes?: readonly string[];
+  maxTotalBytes?: number;
+  maxFiles?: number;
+}
+
+function originOf(url: string): string | undefined {
+  try {
+    return new URL(url, "https://relative.invalid").origin;
+  } catch {
+    return undefined;
+  }
+}
+
+function lowerAscii(value: string): string {
+  return value.replace(/[A-Z]/g, (char) => char.toLowerCase());
+}
+
+interface Tag {
+  name: string;
+  start: number;
+  end: number;
+  attributes: Record<string, string>;
+  closing: boolean;
+}
+
+/** Every start and end tag of `html`, in order (comments skipped). */
+export function scanTags(html: string): Tag[] {
+  const tags: Tag[] = [];
+  let index = 0;
+  while (index < html.length) {
+    const open = html.indexOf("<", index);
+    if (open < 0) break;
+    if (html.startsWith("<!--", open)) {
+      const close = html.indexOf("-->", open + 4);
+      index = close < 0 ? html.length : close + 3;
+      continue;
+    }
+    const end = html.indexOf(">", open + 1);
+    if (end < 0) break;
+    const closing = html[open + 1] === "/";
+    let cursor = open + (closing ? 2 : 1);
+    let name = "";
+    while (cursor < end && /[A-Za-z0-9-]/.test(html[cursor] ?? "")) {
+      name += html[cursor];
+      cursor += 1;
+    }
+    if (name) {
+      const lower = lowerAscii(name);
+      tags.push({
+        name: lower,
+        start: open,
+        end: end + 1,
+        attributes: closing ? {} : parseAttributes(html.slice(cursor, end)),
+        closing,
+      });
+      // Raw-text elements: skip to their end tag.
+      if (!closing && (lower === "script" || lower === "style")) {
+        const close = lowerAscii(html).indexOf(`</${lower}`, end + 1);
+        if (close >= 0) {
+          tags[tags.length - 1] = { ...tags[tags.length - 1], end: end + 1 };
+          index = close;
+          continue;
+        }
+      }
+    }
+    index = end + 1;
+  }
+  return tags;
+}
+
+/** [contentStart, contentEnd) of the presentation body slot, if present. */
+export function bodySlotRange(html: string): [number, number] | undefined {
+  const tags = scanTags(html);
+  const startIndex = tags.findIndex(
+    (tag) => !tag.closing && PRESENTATION_BODY_ATTRIBUTE in tag.attributes,
+  );
+  if (startIndex < 0) return undefined;
+  const opener = tags[startIndex];
+  if (!opener) return undefined;
+  let depth = 0;
+  for (let index = startIndex; index < tags.length; index++) {
+    const tag = tags[index];
+    if (!tag || tag.name !== opener.name) continue;
+    depth += tag.closing ? -1 : 1;
+    if (depth === 0) return [opener.end, tag.start];
+  }
+  return [opener.end, html.length];
+}
+
+/** The page with the generated body slot's content removed. */
+export function shellProjection(html: string): string {
+  const range = bodySlotRange(html);
+  return range ? html.slice(0, range[0]) + html.slice(range[1]) : html;
+}
+
+function walkDist(
+  distDir: string,
+  findings: PostvalidateFinding[],
+): { files: string[]; bytes: number } {
+  const files: string[] = [];
+  let bytes = 0;
+  const walk = (directory: string) => {
+    for (const name of readdirSync(directory)) {
+      const absolute = join(directory, name);
+      const file = relative(distDir, absolute);
+      const stat = lstatSync(absolute);
+      if (stat.isSymbolicLink()) {
+        findings.push({ file, rule: "symlink", detail: "symbolic link in dist" });
+        continue;
+      }
+      if (stat.isDirectory()) {
+        walk(absolute);
+        continue;
+      }
+      if (!stat.isFile()) {
+        findings.push({ file, rule: "file-type", detail: "special file in dist" });
+        continue;
+      }
+      if (!DIST_EXTENSIONS.has(extname(name).toLowerCase()))
+        findings.push({ file, rule: "extension", detail: extname(name) || "(none)" });
+      files.push(file);
+      bytes += stat.size;
+    }
+  };
+  walk(distDir);
+  return { files: files.sort(), bytes };
+}
+
+/** Inline-code findings for one HTML document (the static CSP allows none). */
+export function inlineCodeFindings(file: string, html: string): PostvalidateFinding[] {
+  const findings: PostvalidateFinding[] = [];
+  const lower = lowerAscii(html);
+  for (const tag of scanTags(html)) {
+    if (tag.closing) continue;
+    if (tag.name === "script") {
+      const type = lowerAscii(tag.attributes.type ?? "");
+      if (!("src" in tag.attributes) && type !== "application/ld+json")
+        findings.push({
+          file,
+          rule: "inline-script",
+          detail: `inline <script${type ? ` type=${type}` : ""}>`,
+        });
+    }
+    if (tag.name === "style")
+      findings.push({ file, rule: "inline-style", detail: "<style> element" });
+    if ("style" in tag.attributes)
+      findings.push({ file, rule: "style-attribute", detail: `style= on <${tag.name}>` });
+    for (const attribute of Object.keys(tag.attributes))
+      if (/^on[a-z]+$/.test(attribute))
+        findings.push({ file, rule: "event-handler", detail: `${attribute}= on <${tag.name}>` });
+  }
+  void lower;
+  return findings;
+}
+
+/** External references in a text file, outside the allowed origins. */
+export function externalReferenceFindings(
+  file: string,
+  text: string,
+  allowed: ReadonlySet<string>,
+): PostvalidateFinding[] {
+  const findings: PostvalidateFinding[] = [];
+  const stripped = text.replace(/\sxmlns(:[a-z]+)?\s*=\s*"[^"]*"/gi, "");
+  for (const match of stripped.matchAll(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) {
+    const origin = originOf(match[0].startsWith("//") ? `https:${match[0]}` : match[0]);
+    if (!origin || allowed.has(origin) || IDENTIFIER_ORIGINS.has(origin)) continue;
+    findings.push({ file, rule: "external-url", detail: match[0].slice(0, 120) });
+  }
+  return findings;
+}
+
+/** Validates a built dist/ directory. */
+export function postvalidateDist(options: PostvalidateOptions): PostvalidateReport {
+  const findings: PostvalidateFinding[] = [];
+  const { distDir } = options;
+  if (!existsSync(distDir)) {
+    return {
+      verdict: "BLOCK",
+      files: 0,
+      bytes: 0,
+      findings: [{ file: ".", rule: "missing", detail: "no dist/" }],
+    };
+  }
+  const allowed = new Set<string>([
+    new URL(options.siteOrigin).origin,
+    ...(options.declaredOrigins ?? []).map((origin) => new URL(origin).origin),
+  ]);
+  const { files, bytes } = walkDist(distDir, findings);
+  for (const file of files) {
+    const extension = extname(file).toLowerCase();
+    if (!TEXT_EXTENSIONS.has(extension)) continue;
+    const text = readFileSync(join(distDir, file), "utf8");
+    findings.push(...externalReferenceFindings(file, text, allowed));
+    if (extension === ".html") findings.push(...inlineCodeFindings(file, text));
+  }
+  for (const route of options.routes ?? []) {
+    const path = join(distDir, route.replace(/^\/+/, ""), "index.html");
+    if (!existsSync(path))
+      findings.push({ file: route, rule: "route-missing", detail: relative(distDir, path) });
+  }
+  if (bytes > (options.maxTotalBytes ?? 32 * 1024 * 1024))
+    findings.push({ file: ".", rule: "total-size", detail: `${bytes} bytes` });
+  if (files.length > (options.maxFiles ?? 5_000))
+    findings.push({ file: ".", rule: "file-count", detail: `${files.length} files` });
+  return { verdict: findings.length > 0 ? "BLOCK" : "PASS", files: files.length, bytes, findings };
+}
+
+/**
+ * Shell integrity (ADR-0023 §1, §4 E4): compares a candidate dist against the
+ * shell reference dist. Every HTML page must be identical once the generated
+ * body slot's content is removed from both, and every other file listed in
+ * `shellFiles` (robots.txt, sitemaps, the logo, the shell's own CSS and
+ * scripts) must be byte-identical.
+ */
+export function shellIntegrityFindings(options: {
+  candidateDir: string;
+  referenceDir: string;
+  shellFiles?: readonly string[];
+}): PostvalidateFinding[] {
+  const findings: PostvalidateFinding[] = [];
+  const referenceFiles = walkDist(options.referenceDir, []).files;
+  const candidateFiles = new Set(walkDist(options.candidateDir, []).files);
+  for (const file of referenceFiles) {
+    if (!file.endsWith(".html")) continue;
+    if (!candidateFiles.has(file)) {
+      findings.push({ file, rule: "shell-page-missing", detail: "a shell page is missing" });
+      continue;
+    }
+    const reference = shellProjection(readFileSync(join(options.referenceDir, file), "utf8"));
+    const candidate = shellProjection(readFileSync(join(options.candidateDir, file), "utf8"));
+    if (reference !== candidate) {
+      let at = 0;
+      while (at < reference.length && reference[at] === candidate[at]) at += 1;
+      findings.push({
+        file,
+        rule: "shell-integrity",
+        detail: `the trusted shell differs from the reference at offset ${at}: ${JSON.stringify(candidate.slice(Math.max(0, at - 20), at + 60))}`,
+      });
+    }
+  }
+  for (const file of options.shellFiles ?? []) {
+    const referencePath = join(options.referenceDir, file);
+    const candidatePath = join(options.candidateDir, file);
+    if (!existsSync(referencePath)) continue;
+    if (!existsSync(candidatePath)) {
+      findings.push({ file, rule: "shell-file-missing", detail: "a shell file is missing" });
+      continue;
+    }
+    if (!readFileSync(referencePath).equals(readFileSync(candidatePath)))
+      findings.push({
+        file,
+        rule: "shell-file",
+        detail: "a shell file differs from the reference",
+      });
+  }
+  return findings;
+}
+
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  "#39": "'",
+};
+
+export function normalizeText(value: string): string {
+  return value
+    .replace(/&(#\d+|#x[0-9a-f]+|[a-z]+);/gi, (entity, code: string) => {
+      const lower = code.toLowerCase();
+      if (ENTITIES[lower]) return ENTITIES[lower];
+      if (lower.startsWith("#x")) return String.fromCodePoint(Number.parseInt(lower.slice(2), 16));
+      if (lower.startsWith("#")) return String.fromCodePoint(Number.parseInt(lower.slice(1), 10));
+      return entity;
+    })
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Visible strings and alt/aria-label/title values inside the body slot. */
+export function bodySlotStrings(html: string): string[] {
+  const range = bodySlotRange(html);
+  if (!range) return [];
+  const slot = html.slice(range[0], range[1]);
+  const strings: string[] = [];
+  let cursor = 0;
+  for (const tag of scanTags(slot)) {
+    const text = normalizeText(slot.slice(cursor, tag.start));
+    if (text) strings.push(text);
+    cursor = tag.end;
+    if (!tag.closing && (tag.name === "script" || tag.name === "style")) {
+      const close = lowerAscii(slot).indexOf(`</${tag.name}`, tag.end);
+      cursor = close < 0 ? slot.length : close;
+    }
+    for (const attribute of ["alt", "aria-label", "title", "placeholder"]) {
+      const value = tag.attributes[attribute];
+      if (value !== undefined && normalizeText(value)) strings.push(normalizeText(value));
+    }
+  }
+  const tail = normalizeText(slot.slice(cursor));
+  if (tail) strings.push(tail);
+  return strings.filter((value) => /[\p{L}\p{N}]/u.test(value));
+}
+
+/**
+ * Text authority (ADR-0023 §2): every string in the body slot must be part of
+ * accepted content or equal an approved interface label (OD-3). Generated
+ * presentation never writes copy, FAQs or claims.
+ */
+export function textAuthorityFindings(
+  file: string,
+  html: string,
+  accepted: readonly string[],
+  labels: ReadonlySet<string>,
+): PostvalidateFinding[] {
+  const acceptedText = accepted.map(normalizeText).filter(Boolean);
+  const labelSet = new Set([...labels].map(normalizeText));
+  const findings: PostvalidateFinding[] = [];
+  for (const value of bodySlotStrings(html)) {
+    if (labelSet.has(value)) continue;
+    if (acceptedText.some((text) => text.includes(value))) continue;
+    findings.push({
+      file,
+      rule: "text-authority",
+      detail: `generated body renders text that is not accepted content or an approved label: ${JSON.stringify(value.slice(0, 120))}`,
+    });
+  }
+  return findings;
+}
