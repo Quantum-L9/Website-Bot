@@ -30,8 +30,12 @@ async function injectedLayout(): Promise<{
         await stage.run(ctx);
       },
     );
-    const layout = readFileSync(join(ctx.outputDir, "src/layouts/BaseLayout.astro"), "utf-8");
-    return { ctx, layout, cleanup: () => cleanupContext(ctx) };
+    // The bootstrap is a shell-owned static file under the CSP (ADR-0023 §1,
+    // OD-4); the layout carries only its <script src> tag. The assertions below
+    // read both together, as the browser does.
+    const layoutSource = readFileSync(join(ctx.outputDir, "src/layouts/BaseLayout.astro"), "utf-8");
+    const bootstrap = readFileSync(join(ctx.outputDir, "public/l9-shell/analytics.js"), "utf-8");
+    return { ctx, layout: `${layoutSource}\n${bootstrap}`, cleanup: () => cleanupContext(ctx) };
   } catch (error) {
     cleanupContext(ctx);
     throw error;
@@ -47,8 +51,11 @@ void test("injects one syntactically closed PostHog script and remains idempoten
   const { ctx, layout, cleanup } = await injectedLayout();
   try {
     assert.equal(layout.match(/L9:POSTHOG:INJECTED/g)?.length, 1);
+    assert.equal(layout.match(/<script src="\/l9-shell\/analytics\.js"/g)?.length, 1);
+    assert.match(layout, /data-posthog-host="https:\/\/us\.i\.posthog\.com"/);
     assert.match(layout, /<\/script>/);
     assert.doesNotMatch(layout, /<\\\/script>/);
+    assert.doesNotMatch(layout, /is:inline define:vars/, "no inline bootstrap under the CSP");
     assert.match(layout, /posthogHost/);
     validateGeneratedSite(ctx.outputDir, ctx.domainSpec.routes);
   } finally {
