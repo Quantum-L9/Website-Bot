@@ -7,7 +7,7 @@
 | Run | `20261204-discoverability-remediation`, 2026-12-04 16:25 to 17:10 UTC, Campaign 10 lane 1 coding agent |
 | Purpose | CTO REMEDIATE R1 (access protection is not noindex), R2 (URL-mode SSRF guard), R3 (real-artifact proof), R4 (out-of-band deploy rule) |
 | Revisions | Website-Bot lane branch `claude/campaign-10-discoverability` at `5e179b2` (R1, R2, R4) |
-| Check contract | `contracts/discoverability_check_contract.json` 1.1.0, git blob `ff8e54d592ac40b75cbada8169d0561bc953eb8e`, sha256 `5479e505…7515f` |
+| Check contract | `contracts/discoverability_check_contract.json` 1.1.0, git blob `c6a087eaa1a15b12f49a61907fc79c8171bedf05`, sha256 `71dffb81…50b8cd` |
 | Mode and input | Recorded fixtures and local servers only. The replay build uses the committed replay fixtures, and its only requests went to its loopback replay server; no provider, no spend. Chromium 1255 was installed in this ephemeral container only, by operator request (B2 lifted for R3); no repository change was made for it |
 
 ## R1: access protection versus indexing policy

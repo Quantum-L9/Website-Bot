@@ -1,7 +1,7 @@
 {
   "schema": "l9.discoverability-report/v1",
   "contract_version": "1.1.0",
-  "contract_sha256": "5479e505f88011315037f04125c728db4f63ac06b9659b9466f654f1bc7f515f",
+  "contract_sha256": "71dffb819e1cf4fc44618c2ace5e4c7ec5f82c046b244c6ab98d8bd65650b8cd",
   "mode": "directory",
   "target": "tests/fixtures/discoverability/concept-d (extracted) + launch-patch.diff",
   "origin": "https://www.quantumaipartners.com",
