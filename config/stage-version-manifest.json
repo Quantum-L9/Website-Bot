@@ -1010,6 +1010,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:fcd8669fb85bc9258b02d2a6e26e1c7408716e5ffb8393beddcf9af4270b2277",
           "output_unchanged": "reached only through the SiteAssemblerStage import; generator escapes < > U+2028 U+2029 in the emitted sitemap filter literal; identical output for any valid origin URL"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:f6d3573ef2d20dd7b1844a8f96bd92ffae7e35c0790d9bc017d9c4546c422b8d",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; the sitemap page set moved from an inline literal to src/lib/sitemapPages.json"
         }
       ]
     },
@@ -1243,6 +1248,10 @@
           "version": "3.15.0",
           "fingerprint": "sha256:d5088e2175c34abfb3a51a7731ab50d2ae013490d6afd5d1563e0dfaad9d91e1",
           "output_unchanged": "generator escapes < > U+2028 U+2029 in the emitted sitemap filter literal; identical output for any valid origin URL"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:bd5b9d939b1a28921bb45d82b7a16f035f96292c224464a4f2fb907aa68c1348"
         }
       ]
     },

@@ -24,7 +24,13 @@ import {
 } from "../../astro_template/src/components/SectionRegistry.js";
 import { isConceptualIllustration } from "../../astro_template/src/lib/conceptualIllustrations.js";
 import { createModuleLogger } from "../core/logger.js";
-import { astroSitemapIntegrationSource, renderRobotsTxt } from "../discoverability/generate.js";
+import {
+  ASTRO_SITEMAP_CONFIG_PRELUDE,
+  ASTRO_SITEMAP_INTEGRATION,
+  ASTRO_SITEMAP_PAGES_FILE,
+  renderRobotsTxt,
+  sitemapPagesJson,
+} from "../discoverability/generate.js";
 import { siteSpecFromDomainSpec } from "../discoverability/site-spec.js";
 import { slotsForSpecComponent } from "../intelligence/WebsiteBuildBlueprintCompiler.js";
 import type {
@@ -345,7 +351,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.15.0";
+  version = "3.16.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -1561,7 +1567,7 @@ export class SiteAssemblerStage implements Stage {
     );
     write(
       "astro.config.mjs",
-      `// L9_META: layer=generated_site, role=astro_configuration, status=generated, version=1.0.0\nimport { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n\nexport default defineConfig({\n  site: ${json(config.siteUrl)},\n  output: 'static',\n  integrations: [${astroSitemapIntegrationSource(discoverability)}],\n});\n`,
+      `// L9_META: layer=generated_site, role=astro_configuration, status=generated, version=1.0.0\nimport { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n${ASTRO_SITEMAP_CONFIG_PRELUDE}\nexport default defineConfig({\n  site: ${json(config.siteUrl)},\n  output: 'static',\n  integrations: [${ASTRO_SITEMAP_INTEGRATION}],\n});\n`,
     );
     write(
       "src/lib/siteConfig.ts",
@@ -1600,6 +1606,7 @@ export const siteConfig = {
     // robots.txt and the sitemap's page set belong to the publishing layer
     // (Campaign 10): derived from the site spec, never from generated code.
     write("public/robots.txt", renderRobotsTxt(discoverability));
+    write(ASTRO_SITEMAP_PAGES_FILE, sitemapPagesJson(discoverability));
 
     const heads = this.routeHeads(ctx);
     if (ctx.buildIntent === "REDESIGN_IMPROVE") {

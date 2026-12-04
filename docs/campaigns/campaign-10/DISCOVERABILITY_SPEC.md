@@ -51,7 +51,7 @@ Copied verbatim from the campaign brief.
 |---|---|---|
 | Check contract | `contracts/discoverability_check_contract.json` | The governing criteria: every check id, what it requires, the crawler set and the thresholds. Independent of any site and of the validator's code. |
 | Site spec | `src/discoverability/site-spec.ts` | What a site declares: production origin, pages (indexable, non-indexable, protected), identity facts, explicitly blocked crawlers. Derived from the DomainSpec for factory builds; a JSON file for any other site. |
-| Generator | `src/discoverability/generate.ts` | Deterministic `robots.txt` and sitemap filter from the site spec. Used by `SiteAssemblerStage`. |
+| Generator | `src/discoverability/generate.ts` | Deterministic `robots.txt` and the sitemap page set from the site spec. `SiteAssemblerStage` writes the page set as data (`src/lib/sitemapPages.json`), which the constant `@astrojs/sitemap` filter in the generated Astro config reads; no site data is embedded in generated code. |
 | Validator | `src/discoverability/validate.ts` | Observational. Runs every contract check against an artifact source and returns a report. It never writes to the candidate. |
 | Sources | `src/discoverability/source.ts` | `directorySource(dist)` reads a built output directory; `urlSource(base)` makes anonymous HTTP requests with redirects not followed. The checks are identical for both. |
 | Enforcement seam | `src/stages/DiscoverabilityGateStage.ts` | Mandatory in `publish-proof` and `end-to-end`. Runs on the built `dist/` after rendered validation and before the first stage that publishes or deploys. Any `FAIL` or `NOT_RUN` is `DISCOVERABILITY_FAILED`. |

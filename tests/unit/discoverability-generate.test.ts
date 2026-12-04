@@ -4,9 +4,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { loadCheckContract } from "../../src/discoverability/contract.js";
 import {
-  astroSitemapIntegrationSource,
+  ASTRO_SITEMAP_INTEGRATION,
   renderRobotsTxt,
   renderSitemapXml,
+  sitemapPagesJson,
 } from "../../src/discoverability/generate.js";
 import { isAllowed, parseRobots } from "../../src/discoverability/robots.js";
 import {
@@ -50,9 +51,12 @@ test("the sitemap and the Astro sitemap filter list exactly the indexable canoni
   const spec = goodSpec();
   const expected = [`${ORIGIN}/`, `${ORIGIN}/services/`, `${ORIGIN}/contact/`];
   assert.deepEqual(parseSitemap(renderSitemapXml(spec)), { kind: "urlset", locs: expected });
-  const source = astroSitemapIntegrationSource(spec);
-  const listed = JSON.parse(/=> (\[.*\])\.includes/.exec(source)?.[1] ?? "null") as string[];
-  assert.deepEqual(listed, expected);
+  assert.deepEqual(JSON.parse(sitemapPagesJson(spec)), expected);
+  assert.match(
+    ASTRO_SITEMAP_INTEGRATION,
+    /sitemapPages\.includes\(page\)/,
+    "data is read, not embedded",
+  );
 });
 
 test("the factory site spec comes from the DomainSpec: directory-format canonicals, noindex routes", () => {

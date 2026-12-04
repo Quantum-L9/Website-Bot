@@ -38,23 +38,21 @@ export function renderSitemapXml(spec: DiscoverabilitySiteSpec): string {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
 }
 
+/** Where a factory site keeps its sitemap page set: data, read by the Astro config at build time. */
+export const ASTRO_SITEMAP_PAGES_FILE = "src/lib/sitemapPages.json";
+
+/** The sitemap page set as a JSON data file: exactly the declared indexable canonical URLs. */
+export function sitemapPagesJson(spec: DiscoverabilitySiteSpec): string {
+  return `${JSON.stringify(sitemapUrls(spec), null, 2)}\n`;
+}
+
 /**
- * The `@astrojs/sitemap` integration call for a factory site: its `filter`
- * keeps exactly the declared indexable canonical URLs, so a noindex or
- * undeclared page never reaches the sitemap.
+ * Constant Astro config source for the `@astrojs/sitemap` integration. Its
+ * `filter` keeps exactly the URLs in ASTRO_SITEMAP_PAGES_FILE, so a noindex or
+ * undeclared page never reaches the sitemap. No site data is embedded in code.
  */
-export function astroSitemapIntegrationSource(spec: DiscoverabilitySiteSpec): string {
-  return `sitemap({ filter: (page) => ${jsLiteral(sitemapUrls(spec))}.includes(page) })`;
-}
-
-const UNSAFE_IN_SOURCE: Record<string, string> = {
-  "<": String.raw`\u003c`,
-  ">": String.raw`\u003e`,
-  "\u2028": String.raw`\u2028`,
-  "\u2029": String.raw`\u2029`,
-};
-
-/** A JSON value as a JavaScript literal that cannot close a tag or a line in generated source. */
-function jsLiteral(value: unknown): string {
-  return [...JSON.stringify(value)].map((char) => UNSAFE_IN_SOURCE[char] ?? char).join("");
-}
+export const ASTRO_SITEMAP_CONFIG_PRELUDE = `import { readFileSync } from 'node:fs';
+const sitemapPages = JSON.parse(readFileSync(new URL('./${ASTRO_SITEMAP_PAGES_FILE}', import.meta.url), 'utf-8'));
+`;
+export const ASTRO_SITEMAP_INTEGRATION =
+  "sitemap({ filter: (page) => sitemapPages.includes(page) })";
