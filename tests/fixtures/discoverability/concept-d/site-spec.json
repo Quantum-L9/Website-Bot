@@ -1,0 +1,14 @@
+{
+  "schema": "l9.discoverability-site-spec/v1",
+  "origin": "https://www.quantumaipartners.com",
+  "pages": [
+    { "path": "/", "indexable": true },
+    { "path": "/crm-transformation/", "indexable": true },
+    { "path": "/revops/", "indexable": true },
+    { "path": "/how-it-works/", "indexable": true },
+    { "path": "/contact/", "indexable": true }
+  ],
+  "organization": { "name": "Quantum AI Partners", "url": "https://www.quantumaipartners.com" },
+  "website": { "name": "Quantum AI Partners", "url": "https://www.quantumaipartners.com" },
+  "blocked_crawlers": []
+}

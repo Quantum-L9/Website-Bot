@@ -30,34 +30,42 @@ function splitLine(line: string): [string, string] | undefined {
   ];
 }
 
+interface ParseState extends ParsedRobots {
+  current?: RobotsGroup;
+  lastWasAgent: boolean;
+}
+
+function startOrExtendGroup(state: ParseState, agent: string): void {
+  if (!state.current || !state.lastWasAgent) {
+    state.current = { agents: [], rules: [] };
+    state.groups.push(state.current);
+  }
+  state.current.agents.push(agent.toLowerCase());
+}
+
+function applyLine(state: ParseState, field: string, value: string): void {
+  if (field === "user-agent") {
+    startOrExtendGroup(state, value);
+    state.lastWasAgent = true;
+    return;
+  }
+  if (field === "sitemap") {
+    if (value) state.sitemaps.push(value);
+    return;
+  }
+  state.lastWasAgent = false;
+  const isRule = field === "allow" || field === "disallow";
+  if (isRule && state.current && value)
+    state.current.rules.push({ allow: field === "allow", pattern: value });
+}
+
 export function parseRobots(text: string): ParsedRobots {
-  const groups: RobotsGroup[] = [];
-  const sitemaps: string[] = [];
-  let current: RobotsGroup | undefined;
-  let lastWasAgent = false;
+  const state: ParseState = { groups: [], sitemaps: [], lastWasAgent: false };
   for (const line of text.split(/\r\n|\r|\n/)) {
     const entry = splitLine(line);
-    if (!entry) continue;
-    const [field, value] = entry;
-    if (field === "sitemap") {
-      if (value) sitemaps.push(value);
-      continue;
-    }
-    if (field === "user-agent") {
-      if (!current || !lastWasAgent) {
-        current = { agents: [], rules: [] };
-        groups.push(current);
-      }
-      current.agents.push(value.toLowerCase());
-      lastWasAgent = true;
-      continue;
-    }
-    lastWasAgent = false;
-    if ((field === "allow" || field === "disallow") && current && value) {
-      current.rules.push({ allow: field === "allow", pattern: value });
-    }
+    if (entry) applyLine(state, entry[0], entry[1]);
   }
-  return { groups, sitemaps };
+  return { groups: state.groups, sitemaps: state.sitemaps };
 }
 
 function patternMatches(pattern: string, path: string): boolean {
