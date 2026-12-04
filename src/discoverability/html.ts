@@ -1,7 +1,9 @@
-// L9_META: layer=discoverability, role=static_html_extraction, status=active, version=1.0.0
+// L9_META: layer=discoverability, role=static_html_extraction, status=active, version=1.1.0
 //
 // What a crawler sees with no script executed: the delivered HTML only.
 // Script, style and template bodies are not content; noscript is.
+// Scanning is linear (indexOf and single-character loops): no regular
+// expression here can backtrack on hostile markup.
 
 export interface PageExtraction {
   canonicals: string[];
@@ -15,91 +17,229 @@ export interface PageExtraction {
 
 type Attributes = Record<string, string>;
 
-const ATTRIBUTE = /([^\s"'=<>/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const SPACE = new Set([" ", "\t", "\n", "\r", "\f"]);
 
-function parseAttributes(source: string): Attributes {
+function skipSpace(source: string, index: number): number {
+  let cursor = index;
+  while (cursor < source.length && SPACE.has(source[cursor])) cursor += 1;
+  return cursor;
+}
+
+function readUntil(source: string, index: number, stop: (char: string) => boolean): number {
+  let cursor = index;
+  while (cursor < source.length && !stop(source[cursor])) cursor += 1;
+  return cursor;
+}
+
+function readValue(source: string, index: number): [string, number] {
+  const quote = source[index];
+  if (quote === '"' || quote === "'") {
+    const end = source.indexOf(quote, index + 1);
+    const close = end < 0 ? source.length : end;
+    return [source.slice(index + 1, close), close + 1];
+  }
+  const end = readUntil(source, index, (char) => SPACE.has(char) || char === ">");
+  return [source.slice(index, end), end];
+}
+
+/** Attributes of one start tag's inner text (everything between the name and `>`). */
+export function parseAttributes(source: string): Attributes {
   const attributes: Attributes = {};
-  for (const match of source.matchAll(ATTRIBUTE)) {
-    attributes[match[1].toLowerCase()] = match[2] ?? match[3] ?? match[4] ?? "";
+  let cursor = skipSpace(source, 0);
+  while (cursor < source.length) {
+    const nameEnd = readUntil(
+      source,
+      cursor,
+      (char) => SPACE.has(char) || char === "=" || char === "/" || char === ">",
+    );
+    const name = source.slice(cursor, nameEnd).toLowerCase();
+    cursor = skipSpace(source, nameEnd);
+    let value = "";
+    if (source[cursor] === "=") {
+      [value, cursor] = readValue(source, skipSpace(source, cursor + 1));
+    }
+    if (name) attributes[name] = value;
+    cursor = skipSpace(source, Math.max(cursor, nameEnd + 1));
   }
   return attributes;
 }
 
-function tags(html: string, name: string): Attributes[] {
-  const pattern = new RegExp(`<${name}\\b([^>]*)>`, "gi");
-  return [...html.matchAll(pattern)].map((match) => parseAttributes(match[1]));
+interface Element {
+  start: number;
+  attributes: Attributes;
+  contentStart: number;
+  contentEnd: number;
+  end: number;
 }
 
-const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&apos;": "'",
-  "&nbsp;": " ",
-};
-
-function decodeText(value: string): string {
-  return value
-    .replace(/&#(\d+);/g, (_entity, code: string) => String.fromCodePoint(Number(code)))
-    .replace(/&(?:amp|lt|gt|quot|#39|apos|nbsp);/g, (entity) => ENTITIES[entity] ?? entity);
+/** Lower-cases ASCII only, so every index into the result is an index into the input. */
+function asciiLower(value: string): string {
+  return value.replace(/[A-Z]/g, (char) => char.toLowerCase());
 }
 
-function textOf(fragment: string): string {
-  return decodeText(fragment.replace(/<[^>]*>/g, " "))
-    .replace(/\s+/g, " ")
-    .trim();
+function isNameBoundary(char: string | undefined): boolean {
+  return char === undefined || SPACE.has(char) || char === ">" || char === "/";
 }
 
-function withoutElement(html: string, name: string): string {
-  return html.replace(new RegExp(`<${name}\\b[^>]*>[\\s\\S]*?</${name}\\s*>`, "gi"), " ");
+function findOpen(lower: string, name: string, from: number): number {
+  let index = lower.indexOf(`<${name}`, from);
+  while (index >= 0 && !isNameBoundary(lower[index + name.length + 1]))
+    index = lower.indexOf(`<${name}`, index + 1);
+  return index;
+}
+
+/** Every `<name …>` start tag, with its content up to `</name>` when `paired`. */
+function elements(html: string, lower: string, name: string, paired: boolean): Element[] {
+  const found: Element[] = [];
+  let index = findOpen(lower, name, 0);
+  while (index >= 0) {
+    const tagEnd = html.indexOf(">", index);
+    if (tagEnd < 0) break;
+    const attributes = parseAttributes(html.slice(index + name.length + 1, tagEnd));
+    let contentEnd = tagEnd + 1;
+    let end = tagEnd + 1;
+    if (paired) {
+      const close = lower.indexOf(`</${name}`, tagEnd + 1);
+      contentEnd = close < 0 ? html.length : close;
+      const closeEnd = close < 0 ? -1 : html.indexOf(">", close);
+      end = closeEnd < 0 ? html.length : closeEnd + 1;
+    }
+    found.push({ start: index, attributes, contentStart: tagEnd + 1, contentEnd, end });
+    index = findOpen(lower, name, end);
+  }
+  return found;
+}
+
+function removeRanges(html: string, ranges: Array<[number, number]>): string {
+  const sorted = [...ranges].sort((a, b) => a[0] - b[0]);
+  let result = "";
+  let cursor = 0;
+  for (const [start, end] of sorted) {
+    if (start < cursor) continue;
+    result += `${html.slice(cursor, start)} `;
+    cursor = end;
+  }
+  return result + html.slice(cursor);
+}
+
+function commentRanges(html: string): Array<[number, number]> {
+  const ranges: Array<[number, number]> = [];
+  let index = html.indexOf("<!--");
+  while (index >= 0) {
+    const close = html.indexOf("-->", index + 4);
+    const end = close < 0 ? html.length : close + 3;
+    ranges.push([index, end]);
+    index = html.indexOf("<!--", end);
+  }
+  return ranges;
 }
 
 function withoutNonContent(html: string): string {
-  const noComments = html.replace(/<!--[\s\S]*?-->/g, " ");
-  return ["script", "style", "template"].reduce(withoutElement, noComments);
+  const noComments = removeRanges(html, commentRanges(html));
+  const lower = asciiLower(noComments);
+  const ranges = ["script", "style", "template"].flatMap((name) =>
+    elements(noComments, lower, name, true).map((element): [number, number] => [
+      element.start,
+      element.end,
+    ]),
+  );
+  return removeRanges(noComments, ranges);
 }
 
-function jsonLdBlocks(html: string): string[] {
-  const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
-  return [...html.matchAll(pattern)]
-    .filter(
-      (match) => (parseAttributes(match[1]).type ?? "").toLowerCase() === "application/ld+json",
-    )
-    .map((match) => match[2]);
+const ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  "#39": "'",
+  apos: "'",
+  nbsp: " ",
+};
+
+function decodeEntity(entity: string): string | undefined {
+  if (entity in ENTITIES) return ENTITIES[entity];
+  if (!entity.startsWith("#")) return undefined;
+  const code = Number(entity.slice(1));
+  return Number.isInteger(code) && code > 0 && code <= 0x10ffff
+    ? String.fromCodePoint(code)
+    : undefined;
 }
 
-function bodyOf(html: string): string {
-  const open = /<body\b[^>]*>/i.exec(html);
-  if (!open) return html;
-  const start = open.index + open[0].length;
-  const end = html.search(/<\/body\s*>/i);
-  return html.slice(start, end > start ? end : undefined);
+function decodeText(value: string): string {
+  let result = "";
+  let cursor = 0;
+  let amp = value.indexOf("&");
+  while (amp >= 0) {
+    const semi = value.indexOf(";", amp);
+    const decoded =
+      semi > amp && semi - amp <= 8 ? decodeEntity(value.slice(amp + 1, semi)) : undefined;
+    if (decoded !== undefined) {
+      result += value.slice(cursor, amp) + decoded;
+      cursor = semi + 1;
+    }
+    amp = value.indexOf("&", amp + 1);
+  }
+  return result + value.slice(cursor);
+}
+
+function stripTags(fragment: string): string {
+  let result = "";
+  let cursor = 0;
+  let open = fragment.indexOf("<");
+  while (open >= 0) {
+    const close = fragment.indexOf(">", open);
+    if (close < 0) break;
+    result += `${fragment.slice(cursor, open)} `;
+    cursor = close + 1;
+    open = fragment.indexOf("<", cursor);
+  }
+  return result + fragment.slice(cursor);
+}
+
+function collapseSpace(value: string): string {
+  return value.split(/\s+/).filter(Boolean).join(" ");
+}
+
+function textOf(fragment: string): string {
+  return collapseSpace(decodeText(stripTags(fragment)));
+}
+
+function bodyOf(html: string, lower: string): string {
+  const [body] = elements(html, lower, "body", true);
+  return body ? html.slice(body.contentStart, body.contentEnd) : html;
 }
 
 function relTokens(attributes: Attributes): string[] {
   return (attributes.rel ?? "").toLowerCase().split(/\s+/).filter(Boolean);
 }
 
+function jsonLdBlocks(html: string): string[] {
+  return elements(html, asciiLower(html), "script", true)
+    .filter((element) => (element.attributes.type ?? "").toLowerCase() === "application/ld+json")
+    .map((element) => html.slice(element.contentStart, element.contentEnd));
+}
+
 export function extractPage(html: string): PageExtraction {
   const content = withoutNonContent(html);
-  const h1Match = /<h1\b[^>]*>([\s\S]*?)<\/h1\s*>/i.exec(content);
+  const lower = asciiLower(content);
+  const attributesOf = (name: string) =>
+    elements(content, lower, name, false).map((element) => element.attributes);
+  const [h1] = elements(content, lower, "h1", true);
   return {
-    canonicals: tags(content, "link")
+    canonicals: attributesOf("link")
       .filter((attributes) => relTokens(attributes).includes("canonical"))
       .map((attributes) => attributes.href ?? ""),
-    metaRobots: tags(content, "meta")
+    metaRobots: attributesOf("meta")
       .filter((attributes) =>
         ["robots", "googlebot"].includes((attributes.name ?? "").toLowerCase()),
       )
       .map((attributes) => (attributes.content ?? "").toLowerCase()),
-    h1: h1Match ? textOf(h1Match[1]) : "",
-    bodyText: textOf(bodyOf(content)),
-    hrefs: tags(content, "a")
+    h1: h1 ? textOf(content.slice(h1.contentStart, h1.contentEnd)) : "",
+    bodyText: textOf(bodyOf(content, lower)),
+    hrefs: attributesOf("a")
       .map((attributes) => attributes.href)
       .filter((href): href is string => typeof href === "string" && href.length > 0),
-    hasPasswordField: tags(content, "input").some(
+    hasPasswordField: attributesOf("input").some(
       (attributes) => (attributes.type ?? "").toLowerCase() === "password",
     ),
     jsonLd: jsonLdBlocks(html),

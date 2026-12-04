@@ -21,7 +21,8 @@ export interface ParsedRobots {
 }
 
 function splitLine(line: string): [string, string] | undefined {
-  const withoutComment = line.replace(/#.*$/, "").trim();
+  const hash = line.indexOf("#");
+  const withoutComment = (hash < 0 ? line : line.slice(0, hash)).trim();
   const colon = withoutComment.indexOf(":");
   if (colon < 0) return undefined;
   return [
@@ -92,7 +93,7 @@ export function isAllowed(robots: ParsedRobots, token: string, path: string): bo
   for (const rule of rulesFor(robots, token)) {
     if (!patternMatches(rule.pattern, path)) continue;
     const longer = !best || rule.pattern.length > best.pattern.length;
-    const tieAllow = best && rule.pattern.length === best.pattern.length && rule.allow;
+    const tieAllow = best?.pattern.length === rule.pattern.length && rule.allow;
     if (longer || tieAllow) best = rule;
   }
   return best ? best.allow : true;

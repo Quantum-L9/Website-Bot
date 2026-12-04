@@ -74,8 +74,8 @@ export function parseSiteSpec(value: unknown): DiscoverabilitySiteSpec {
     schema: SITE_SPEC_SCHEMA,
     origin: parseOrigin(spec.origin),
     pages,
-    organization: { ...(spec.organization ?? {}) },
-    website: { ...(spec.website ?? {}) },
+    organization: { ...spec.organization },
+    website: { ...spec.website },
     blocked_crawlers: [...(spec.blocked_crawlers ?? [])],
   };
 }

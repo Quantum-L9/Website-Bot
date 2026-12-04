@@ -12,6 +12,7 @@
 // publishing layer's deterministic files to stdout; they never write a site.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
 import { renderRobotsTxt, renderSitemapXml } from "../src/discoverability/generate.js";
 import { parseSiteSpec } from "../src/discoverability/site-spec.js";
@@ -34,11 +35,22 @@ function usage(message: string): never {
   process.exit(2);
 }
 
+/** A path argument, resolved and confined to the working directory. */
+function workspacePath(argument: string, flag: string): string {
+  const root = resolve(process.cwd());
+  const path = resolve(root, argument);
+  if (path !== root && !path.startsWith(`${root}${sep}`))
+    usage(`${flag} must be inside the working directory (${root}): ${argument}`);
+  return path;
+}
+
 async function main(): Promise<number> {
   const command = positionals[0];
   const specPath = values["site-spec"];
   if (!specPath) usage("--site-spec <json> is required");
-  const spec = parseSiteSpec(JSON.parse(readFileSync(specPath, "utf-8")));
+  const spec = parseSiteSpec(
+    JSON.parse(readFileSync(workspacePath(specPath, "--site-spec"), "utf-8")),
+  );
   if (command === "robots") {
     process.stdout.write(renderRobotsTxt(spec, values.sitemap));
     return 0;
@@ -49,20 +61,21 @@ async function main(): Promise<number> {
   }
   if (command !== "verify") usage("command must be verify, robots or sitemap");
   if (Boolean(values.dist) === Boolean(values.url)) usage("give exactly one of --dist or --url");
-  const source = values.dist ? directorySource(values.dist) : urlSource(values.url as string);
+  const source = values.dist
+    ? directorySource(workspacePath(values.dist, "--dist"))
+    : urlSource(values.url as string);
   const report = await validateDiscoverability(source, spec);
   const text = `${JSON.stringify(report, null, 2)}\n`;
-  if (values.report) writeFileSync(values.report, text, "utf-8");
+  if (values.report) writeFileSync(workspacePath(values.report, "--report"), text, "utf-8");
   else process.stdout.write(text);
   for (const line of failedRows(report)) console.error(line);
   console.error(`discoverability: ${report.status} (${JSON.stringify(report.summary)})`);
   return report.status === "PASS" ? 0 : 1;
 }
 
-main().then(
-  (code) => process.exit(code),
-  (error: unknown) => {
-    console.error(`discoverability: ${error instanceof Error ? error.message : String(error)}`);
-    process.exit(2);
-  },
-);
+try {
+  process.exitCode = await main();
+} catch (error) {
+  console.error(`discoverability: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 2;
+}

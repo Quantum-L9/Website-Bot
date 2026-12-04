@@ -18,7 +18,7 @@ export function renderRobotsTxt(
   sitemapPath: string = FACTORY_SITEMAP_PATH,
 ): string {
   const lines = ["User-agent: *", "Allow: /", ""];
-  for (const token of [...(spec.blocked_crawlers ?? [])].sort()) {
+  for (const token of [...(spec.blocked_crawlers ?? [])].sort((a, b) => a.localeCompare(b))) {
     lines.push(`User-agent: ${token}`, "Disallow: /", "");
   }
   lines.push(`Sitemap: ${canonicalUrl(spec, sitemapPath)}`);
@@ -33,7 +33,7 @@ export function sitemapUrls(spec: DiscoverabilitySiteSpec): string[] {
 /** A sitemaps.org urlset listing exactly the declared indexable pages. */
 export function renderSitemapXml(spec: DiscoverabilitySiteSpec): string {
   const entries = sitemapUrls(spec).map(
-    (url) => `  <url><loc>${url.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</loc></url>`,
+    (url) => `  <url><loc>${url.replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</loc></url>`,
   );
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join("\n")}\n</urlset>\n`;
 }

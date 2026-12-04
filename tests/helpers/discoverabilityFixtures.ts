@@ -72,10 +72,8 @@ export interface PageParts {
 }
 
 export function page(path: string, parts: PageParts = {}): string {
-  const canonical =
-    parts.canonical === null
-      ? ""
-      : `<link rel="canonical" href="${parts.canonical ?? `${ORIGIN}${path}`}">`;
+  const href = parts.canonical ?? ORIGIN + path;
+  const canonical = parts.canonical === null ? "" : `<link rel="canonical" href="${href}">`;
   const robots = parts.robots ? `<meta name="robots" content="${parts.robots}">` : "";
   const nav =
     '<nav><a href="/">Home</a> <a href="/services/">Services</a> <a href="/contact/">Contact</a></nav>';
@@ -154,7 +152,9 @@ function untar(archive: Buffer, dir: string): void {
   let offset = 0;
   while (offset + 512 <= archive.length) {
     const header = archive.subarray(offset, offset + 512);
-    const name = header.subarray(0, 100).toString("utf-8").replace(/\0.*$/s, "");
+    const rawName = header.subarray(0, 100).toString("utf-8");
+    const nul = rawName.indexOf("\0");
+    const name = nul < 0 ? rawName : rawName.slice(0, nul);
     if (!name) break;
     const size = Number.parseInt(header.subarray(124, 136).toString("utf-8").trim(), 8);
     const type = String.fromCodePoint(header[156]);
@@ -199,25 +199,35 @@ function parseDiff(diff: string): FilePatch[] {
   return patches;
 }
 
+/** Applies one diff line at `index`; returns the next index and the line-count change. */
+function applyDiffLine(
+  result: string[],
+  line: string,
+  index: number,
+  path: string,
+): [number, number] {
+  const text = line.slice(1);
+  if (line.startsWith("+")) {
+    result.splice(index, 0, text);
+    return [index + 1, 1];
+  }
+  if (result[index] !== text) throw new Error(`${path}: context mismatch at line ${index + 1}`);
+  if (line.startsWith("-")) {
+    result.splice(index, 1);
+    return [index, -1];
+  }
+  return [index + 1, 0];
+}
+
 function applyHunks(original: string[], patch: FilePatch): string[] {
   const result = [...original];
   let offset = 0;
   for (const hunk of patch.hunks) {
     let index = Math.max(hunk.oldStart - 1, 0) + offset;
     for (const line of hunk.lines) {
-      const text = line.slice(1);
-      if (line.startsWith("+")) {
-        result.splice(index, 0, text);
-        index += 1;
-        offset += 1;
-      } else {
-        if (result[index] !== text)
-          throw new Error(`${patch.path}: context mismatch at line ${index + 1}`);
-        if (line.startsWith("-")) {
-          result.splice(index, 1);
-          offset -= 1;
-        } else index += 1;
-      }
+      const [next, delta] = applyDiffLine(result, line, index, patch.path);
+      index = next;
+      offset += delta;
     }
   }
   return result;

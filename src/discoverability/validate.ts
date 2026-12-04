@@ -167,11 +167,13 @@ async function readSitemap(run: Run, url: URL, scan: SitemapScan, depth: number)
     scan.problems.push(`${url.href}: nested sitemap index`);
     return;
   }
+  const children: URL[] = [];
   for (const loc of parsed.locs) {
     const child = onOrigin(run, loc);
-    if (child) await readSitemap(run, child, scan, depth + 1);
+    if (child) children.push(child);
     else scan.offOrigin.push(loc);
   }
+  await Promise.all(children.map((child) => readSitemap(run, child, scan, depth + 1)));
 }
 
 function checkSitemapSet(run: Run, locs: string[]): void {
@@ -205,7 +207,8 @@ async function checkSitemaps(run: Run, robots: ParsedRobots | undefined): Promis
     return [];
   }
   const scan: SitemapScan = { locs: [], problems: [], offOrigin: [] };
-  for (const url of named) await readSitemap(run, url, scan, 0);
+  await Promise.all(named.map((url) => readSitemap(run, url, scan, 0)));
+  scan.problems.sort((a, b) => a.localeCompare(b));
   add(
     run,
     "sitemap.present",
@@ -310,7 +313,9 @@ function checkCanonical(run: Run, page: DiscoverabilityPage, html: PageExtractio
 }
 
 function normalizedPath(pathname: string): string {
-  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  let end = pathname.length;
+  while (end > 1 && pathname[end - 1] === "/") end -= 1;
+  return pathname.slice(0, end);
 }
 
 function linksToOtherPage(run: Run, page: DiscoverabilityPage, hrefs: string[]): boolean {
@@ -373,7 +378,7 @@ function normalizedFact(property: string, value: unknown): string {
   if (Array.isArray(value))
     return value
       .map((entry) => normalizedFact(property, entry))
-      .sort()
+      .sort((a, b) => a.localeCompare(b))
       .join("|");
   const text = typeof value === "string" ? value.trim() : JSON.stringify(value);
   if (property !== "url" && property !== "sameAs") return text;
@@ -542,8 +547,9 @@ export async function validateDiscoverability(
   const robots = await checkRobots(run);
   const sitemapLocs = await checkSitemaps(run, robots);
   const fingerprints: string[] = [];
-  for (const page of spec.pages) {
-    const response = await fetchSafely(source, page.path);
+  const responses = await Promise.all(spec.pages.map((page) => fetchSafely(source, page.path)));
+  for (const [index, page] of spec.pages.entries()) {
+    const response = responses[index];
     if (page.protected) {
       checkProtected(run, page, response, sitemapLocs);
       continue;
