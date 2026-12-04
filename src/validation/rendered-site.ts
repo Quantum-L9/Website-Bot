@@ -58,6 +58,13 @@ export interface RouteRenderResult {
    */
   console_warnings?: string[];
   failed_requests: string[];
+  /**
+   * Requests the page made to any origin other than the served site, in
+   * order (ADR-0023 §1: the trusted shell declares every origin in its CSP).
+   */
+  external_requests?: string[];
+  /** `securitypolicyviolation` events the page raised; any one fails the route. */
+  csp_violations?: string[];
   checks: RenderCheck[];
   status: "PASS" | "FAIL";
 }
@@ -100,6 +107,16 @@ export interface RenderRouteSpec {
   noindex?: boolean;
   expect?: RouteVisualExpectation;
 }
+
+/** Installed before the page's own code: records every CSP violation it raises. */
+const CSP_VIOLATION_LISTENER = `(() => {
+  const seen = [];
+  Object.defineProperty(window, "__l9CspViolations", { value: seen });
+  document.addEventListener("securitypolicyviolation", (event) => {
+    seen.push(event.effectiveDirective + " blocked " + (event.blockedURI || "inline") + (event.sourceFile ? " in " + event.sourceFile : ""));
+  });
+})();`;
+const CSP_VIOLATIONS_EXPRESSION = "Array.from(window.__l9CspViolations ?? [])";
 
 export interface RenderSiteOptions {
   buildId: string;
@@ -674,6 +691,7 @@ type Page = {
   on(event: string, handler: (payload: never) => void): void;
   goto(url: string, options?: unknown): Promise<{ status(): number } | null>;
   evaluate<T>(script: string): Promise<T>;
+  addInitScript(script: string): Promise<void>;
   screenshot(options: { path: string; fullPage?: boolean }): Promise<unknown>;
   close(): Promise<void>;
 };
@@ -789,10 +807,20 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
           failedRequests.push(`${request.url()} (${request.failure()?.errorText ?? "failed"})`);
       },
     );
+    const externalRequests: string[] = [];
+    page.on("request", (request: { url(): string }) => {
+      const requested = request.url();
+      if (!requested.startsWith(baseUrl) && /^https?:/i.test(requested))
+        externalRequests.push(requested);
+    });
+    // Collected in the page before any of its own code runs, so a violation
+    // raised while the document parses is not missed.
+    await page.addInitScript(CSP_VIOLATION_LISTENER);
     page.on("response", (response: { url(): string; status(): number }) => {
       if (response.url().startsWith(baseUrl) && response.status() >= 400)
         failedRequests.push(`${response.url()} (HTTP ${response.status()})`);
     });
+    const cspViolations: string[] = [];
     let httpStatus = 0;
     let facts: RenderedPageFacts | undefined;
     let visual: RenderedVisualFacts | undefined;
@@ -805,6 +833,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       });
       httpStatus = response?.status() ?? 0;
       await page.evaluate<number>(SETTLE_IMAGES_EXPRESSION);
+      cspViolations.push(...(await page.evaluate<string[]>(CSP_VIOLATIONS_EXPRESSION)));
       facts = await page.evaluate<RenderedPageFacts>(PAGE_FACTS_EXPRESSION);
       screenshotPath = resolve(
         options.screenshotDir,
@@ -850,6 +879,11 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
           detail: visualError ?? "visual facts unavailable",
         });
     }
+    checks.push({
+      name: "csp_violations",
+      status: cspViolations.length === 0 ? "PASS" : "FAIL",
+      detail: cspViolations.length === 0 ? "none" : cspViolations.join("; "),
+    });
     // The dist route file must exist regardless of how the server answered.
     const distFile = resolve(options.distDir, distPathForRoute(route.slug));
     checks.push({
@@ -866,6 +900,8 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       console_errors: consoleErrors,
       console_warnings: consoleWarnings,
       failed_requests: failedRequests,
+      external_requests: externalRequests,
+      csp_violations: cspViolations,
       checks,
       status: checks.some((check) => check.status === "FAIL") ? "FAIL" : "PASS",
     };

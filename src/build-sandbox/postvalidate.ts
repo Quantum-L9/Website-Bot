@@ -242,8 +242,13 @@ export function externalReferenceFindings(
 ): PostvalidateFinding[] {
   const findings: PostvalidateFinding[] = [];
   const stripped = text.replace(/\sxmlns(:[a-z]+)?\s*=\s*"[^"]*"/gi, "");
-  for (const match of stripped.matchAll(/(?:https?:)?\/\/[a-z0-9.-]+\.[a-z]{2,}[^\s"'<>)]*/gi)) {
-    const origin = originOf(match[0].startsWith("//") ? `https:${match[0]}` : match[0]);
+  // The origin is built from the captured scheme, host and port only, so a
+  // delimiter after the host (a CSP `;`, a srcset `,`) cannot make a declared
+  // origin unparseable.
+  for (const match of stripped.matchAll(
+    /(https?:)?\/\/([a-z0-9.-]+\.[a-z]{2,})(:\d{1,5})?[^\s"'<>)]*/gi,
+  )) {
+    const origin = originOf(`${match[1] ?? "https:"}//${match[2]}${match[3] ?? ""}`);
     if (!origin || allowed.has(origin) || IDENTIFIER_ORIGINS.has(origin)) continue;
     findings.push({ file, rule: "external-url", detail: match[0].slice(0, 120) });
   }

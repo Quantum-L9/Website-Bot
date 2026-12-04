@@ -218,6 +218,30 @@ void test("static CSP: inline script, <style>, style= and on*= are refused; JSON
   assert.deepEqual(rules(shellPage('<p onclick="x()">x</p>')), ["event-handler"]);
 });
 
+void test("post-validator: a declared origin inside the shell CSP meta is recognised past its delimiter", () => {
+  const policy = shellPolicy({ analyticsOrigin: "https://eu.i.posthog.com" });
+  const dir = dist({
+    "index.html": shellPage(
+      `<meta http-equiv="Content-Security-Policy" content="${policy.meta}"><img src="https://evil.example:8443/p.gif,x">`,
+    ),
+  });
+  try {
+    const report = postvalidateDist({
+      distDir: dir,
+      siteOrigin: SITE,
+      declaredOrigins: policy.declaredOrigins,
+      routes: ["/"],
+    });
+    assert.deepEqual(
+      report.findings.map((finding) => finding.detail),
+      ["https://evil.example:8443/p.gif,x"],
+      "the analytics origin before ';' is declared; an undeclared host with a port is still refused",
+    );
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 void test("post-validator: external references outside the declared origins are refused", () => {
   const dir = dist({
     "index.html": shellPage(

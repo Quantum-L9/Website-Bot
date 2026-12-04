@@ -552,6 +552,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:37e841c3d919de759d3f81b57ca15524b46ed922e0d7ed3b376064df26ee9149",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:af61b41db171a6fa92bbe8c738ce9e4fe950e52a52884d8ec1d80b7611c32a79",
+          "output_unchanged": "blind-judge.ts imports only StaticDistServer from rendered-site.ts, which is unchanged; c10-creative-pr1 adds the CSP-violation and external-request probe to PlaywrightSiteRenderer only"
         }
       ]
     },
@@ -597,6 +602,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:567ee39df9cffa8574d84b6c2b7a06b16ff3ef5c2835e4844509902cfc05df01",
           "output_unchanged": "Sonar S7727: assertEntry is called from a for-of loop; validation behaviour and output are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:3109c12bf903d5450dcddfe0c8124da420d0444c18b36fe9dac8ca81db012807",
+          "output_unchanged": "imports only StaticDistServer from rendered-site.ts, which is unchanged; c10-creative-pr1 adds the CSP-violation and external-request probe to PlaywrightSiteRenderer only"
         }
       ]
     },
@@ -1052,6 +1062,10 @@
           "version": "1.3.0",
           "fingerprint": "sha256:457a6fe6d2587580caa3c94afca19c7f5beff08048f70013095379588ec9562f",
           "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage, which is unchanged; c10-creative-pr1 changes confined to the generated CSP, astro.config inlineStylesheets and siteConfig"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:afeb82acdcea4bc1ac4e8b7e5ecc888c5a336a1a4eda9786b8c4e5dcaa906751"
         }
       ]
     },
@@ -1345,6 +1359,10 @@
         {
           "version": "4.0.0",
           "fingerprint": "sha256:843c9c54dd5b4fb0af8c3676098bd05683b6bfc1cfcd35bebcb5b16c6baf3ce5"
+        },
+        {
+          "version": "4.0.1",
+          "fingerprint": "sha256:65c982c16ae52de7e99f13380ee2536da71e7f7db9be2d6a6a5230e113466ea0"
         }
       ]
     },
