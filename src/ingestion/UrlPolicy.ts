@@ -95,9 +95,10 @@ function mappedIpv4(groups: number[]): string | null {
 }
 
 /**
- * True for IPv6 loopback, unspecified, unique-local (fc00::/7), link-local
+ * True for IPv6 loopback, unspecified, IPv4-compatible (::/96), NAT64
+ * (64:ff9b::/96), unique-local (fc00::/7), site-local (fec0::/10), link-local
  * (fe80::/10) and IPv4-mapped forbidden addresses, in any textual form
- * (compressed, expanded, dotted or hex mapped).
+ * (compressed, expanded, dotted or hex mapped). Parity with SEO-Bot's guard.
  */
 export function isForbiddenIpv6(hostname: string): boolean {
   const raw = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
@@ -105,8 +106,11 @@ export function isForbiddenIpv6(hostname: string): boolean {
   const groups = ipv6Groups(raw.toLowerCase().split("%")[0]);
   if (!groups) return true; // an unparseable IPv6 literal is never fetched
   const first = groups[0];
-  if (groups.slice(0, 7).every((group) => group === 0) && groups[7] <= 1) return true; // :: and ::1
+  if (groups.slice(0, 6).every((group) => group === 0)) return true; // ::/96 incl. :: and ::1
+  if (first === 0x64 && groups[1] === 0xff9b && groups.slice(2, 6).every((group) => group === 0))
+    return true; // NAT64 64:ff9b::/96
   if ((first & 0xffc0) === 0xfe80) return true; // link-local fe80::/10
+  if ((first & 0xffc0) === 0xfec0) return true; // site-local fec0::/10
   if ((first & 0xfe00) === 0xfc00) return true; // unique-local fc00::/7
   const mapped = mappedIpv4(groups);
   return mapped !== null && isForbiddenIpv4(mapped);
