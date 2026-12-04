@@ -20,6 +20,7 @@ import {
   operatorExclusionsFromSpec,
   researchAuthorityFromSpec,
 } from "../../src/intelligence/research-authority.js";
+import { SeoBuildIntelligenceHttpClient } from "../../src/intelligence/SeoBuildIntelligenceHttpClient.js";
 import type {
   CompetitiveLandscapeRequest,
   SeoBuildIntelligencePort,
@@ -166,7 +167,7 @@ void test("F-006: the request carries the client's own domains from spec identit
 
 void test("F-006: control — the recorded rank-1 domain is a donor when it is not the client's", async () => {
   const run = await runStage(replaySpec());
-  assert.ok(run.ingested.includes("donor-0.plumbing.example"));
+  assert.equal(new Set(run.ingested).has("donor-0.plumbing.example"), true);
   assert.equal(run.ctx.acceptedDonors?.length, 10);
   assert.match(String((run.error as Error | undefined)?.message), new RegExp(SENTINEL));
 });
@@ -182,7 +183,11 @@ void test("F-006: an own domain at rank 1 of the recorded landscape never become
     "donor-0.plumbing.example",
     "www.donor-0.plumbing.example",
   ]);
-  assert.ok(!run.ingested.includes("donor-0.plumbing.example"), "own domain was never crawled");
+  assert.equal(
+    new Set(run.ingested).has("donor-0.plumbing.example"),
+    false,
+    "own domain was never crawled",
+  );
   // The recorded pool has exactly ten domains, so excluding the client's own
   // leaves nine. Qualification is not weakened to hit the count: the build
   // reports insufficiency instead of accepting the client's site.
@@ -194,9 +199,11 @@ void test("F-006: an own domain at rank 1 of the recorded landscape never become
 void test("F-006: replacement selection skips own domains and keeps competitors eligible", async () => {
   const landscape = makeLandscape({ extraDomains: ["competitor-x.example.com"] });
   const own = ["donor-0.example.com"];
-  const pool = qualifiedDonorCandidates(landscape, own).map((candidate) => candidate.domain);
-  assert.ok(!pool.includes("donor-0.example.com"));
-  assert.ok(pool.includes("competitor-x.example.com"));
+  const pool = new Set(
+    qualifiedDonorCandidates(landscape, own).map((candidate) => candidate.domain),
+  );
+  assert.equal(pool.has("donor-0.example.com"), false);
+  assert.equal(pool.has("competitor-x.example.com"), true);
 
   const ingested: string[] = [];
   const accepted = await acquireAcceptedDonors(
@@ -213,7 +220,7 @@ void test("F-006: replacement selection skips own domains and keeps competitors 
     own,
   );
   assert.equal(accepted.length, 10);
-  assert.ok(!ingested.includes("donor-0.example.com"));
+  assert.equal(new Set(ingested).has("donor-0.example.com"), false);
   assert.ok(accepted.some((donor) => donor.domain === "competitor-x.example.com"));
 });
 
@@ -279,4 +286,53 @@ void test("no client-specific literal is in the files this lane changed", () => 
     for (const literal of ["quantumaipartners", "quantum ai partners", "qap"])
       assert.ok(!text.includes(literal), `${file} contains ${literal}`);
   }
+});
+
+/* ── HTTP adapter: the actual request body ─────────────────────────────────── */
+
+function adapterRequest(seedQueries: string[]): CompetitiveLandscapeRequest {
+  const spec = replaySpec();
+  return {
+    client_id: "replay-plumbing",
+    build_id: "replay-build",
+    market: { niche: "plumbing", country: "US", language: "English", device: "desktop" },
+    seed_queries: seedQueries,
+    research_authority: researchAuthorityFromSpec(spec),
+    operator_exclusions: operatorExclusionsFromSpec(spec),
+    desired_donor_count: 10,
+  };
+}
+
+function capturingClient(seen: Array<{ url: string; body: unknown }>) {
+  const mock = async (url: string | URL | Request, init?: RequestInit) => {
+    seen.push({ url: String(url), body: JSON.parse(String(init?.body ?? "null")) });
+    return new Response(JSON.stringify(recordedLandscape()), { status: 200 });
+  };
+  return new SeoBuildIntelligenceHttpClient(
+    "https://seo-bot.invalid",
+    "shared-test-key",
+    mock as typeof fetch,
+    mock as typeof fetch,
+  );
+}
+
+void test("adapter: without declared seeds it refuses before any request (wire carries no authority yet)", async () => {
+  const seen: Array<{ url: string; body: unknown }> = [];
+  await assert.rejects(
+    capturingClient(seen).createCompetitiveLandscape(adapterRequest([])),
+    (error: unknown) =>
+      error instanceof BuildError && error.code === "COMPETITIVE_INTELLIGENCE_REQUIRED",
+  );
+  assert.equal(seen.length, 0, "no unseeded landscape is bought");
+});
+
+void test("adapter: the request body sends only declared seeds, never a route title", async () => {
+  const seen: Array<{ url: string; body: unknown }> = [];
+  await capturingClient(seen).createCompetitiveLandscape(adapterRequest(["plumber raleigh nc"]));
+  assert.equal(seen.length, 1);
+  const body = seen[0]?.body as { seed_queries: Array<{ query: string }> };
+  assert.deepEqual(
+    body.seed_queries.map((seed) => seed.query),
+    ["plumber raleigh nc"],
+  );
 });

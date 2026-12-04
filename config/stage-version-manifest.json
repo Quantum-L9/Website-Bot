@@ -150,6 +150,10 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:a5bc41bec9260db750a3b26f0e3a9c53962791042ccb886ed09cd3fa594d589d"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:46fe1928097344b5903a439bb644868f5f8c0eb455858c06dee32c659f1936bc"
         }
       ]
     },
@@ -751,6 +755,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:773246fe2873411bc4b4f88292a733f021c7fe4b7163bdb36268250b7903f9d0",
           "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; this stage sends only the SEO content blueprint and structured content requests, which are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:08dfc2f56d3077b51d6513c54ac7c717b76777a63780ee216b6b6c3d28d2d1d2",
+          "output_unchanged": "C10 F-003 review: SeoBuildIntelligenceHttpClient.createCompetitiveLandscape refuses an empty seed list before any request; this stage's requests (SEO content blueprint, structured content, preflight) are unchanged"
         }
       ]
     },
@@ -1084,6 +1093,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:ab8fba2c3a23baa302f1a9270416e3d264b4bbd3ef8155e57773a161ad5df82d",
           "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; preflight requests and the readiness snapshot are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7f4877a7db6df1b91b0c3bfdb0a0ed77f056f6e1f6cc402213e3c15aaa4a4fb9",
+          "output_unchanged": "C10 F-003 review: SeoBuildIntelligenceHttpClient.createCompetitiveLandscape refuses an empty seed list before any request; this stage's requests (SEO content blueprint, structured content, preflight) are unchanged"
         }
       ]
     },

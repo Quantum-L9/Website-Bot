@@ -34,7 +34,7 @@
 2. **Seeds.** `seed_queries` carries only operator-declared `seo_contract.target_keywords`, and may be empty. The route-title fallback is deleted. Website-Bot assigns no intent.
 3. **Own-domain exclusions.** `operator_exclusions` is built only from verified identity in the spec: the host of `seo_contract.site_url` and the host of `assets.sourceSite.url`, lower-cased, with scheme, port and path removed. A leading `www.` is also stripped, as a normalization of the same host and not an invented alias. The spec has no alias field today, so no alias is sent. Nothing is hardcoded.
 4. **Wire mapping.** The HTTP adapter maps the internal fields onto SEO-Bot's request only after the CTO's interface decision (see the open question). Until then, the public request shape is unchanged.
-5. **Donor guard.** Website-Bot does not trust exclusion alone. Its existing qualification and replacement path, `qualifiedDonorCandidates`, also skips the client's own domains, including `www.` and subdomains, so an own domain is never crawled, selected or chosen as a replacement. External competitors stay eligible. Qualification is not weakened: when too few external donors remain, the build fails with `COMPETITIVE_EVIDENCE_INCOMPLETE`. This is the same filter SEO-Bot's `exclusions` already drive, not a second selection algorithm. The stage moves to version 1.4.0.
+5. **Donor guard.** Website-Bot does not trust exclusion alone. Its existing qualification and replacement path, `qualifiedDonorCandidates`, also skips the client's own domains, including `www.` and subdomains, so an own domain is never crawled, selected or chosen as a replacement. External competitors stay eligible. Qualification is not weakened: when too few external donors remain, the build fails with `COMPETITIVE_EVIDENCE_INCOMPLETE`. This is the same filter SEO-Bot's `exclusions` already drive, not a second selection algorithm. The stage moves to version 1.4.x.
 
 ## Open interface question (CTO-QUESTION, raised 2026-12-04)
 
@@ -75,5 +75,6 @@ Passing after, on this branch:
 ## Status of the wire (pending the CTO's interface decision)
 
 - The HTTP adapter's public request is unchanged. `seed_queries` still goes out as `{ query, intent: "commercial" }`, and `research_authority` and `operator_exclusions` are not yet sent to SEO-Bot.
+- Because that wire cannot carry the authority meant to replace title seeds, the adapter refuses an empty seed list before any request, with `COMPETITIVE_INTELLIGENCE_REQUIRED` (Codex review on #404). A research build without declared keywords fails closed instead of buying an unseeded landscape. A request-body test covers both cases. The stage is at 1.4.1.
 - The `fixtures/replay` and `fixtures/replay-qap` seals are untouched. Replay-qap sends no competitive-landscape request, because it has first-party authority, and the REDESIGN replay declares target keywords.
 - Once the CTO decides, the remaining work is the adapter mapping in `SeoBuildIntelligenceHttpClient.createCompetitiveLandscape`, plus a request-body test against the decided bot-interop version.

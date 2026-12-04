@@ -751,6 +751,17 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   async createCompetitiveLandscape(
     request: CompetitiveLandscapeRequest,
   ): Promise<CompetitiveLandscapeArtifact> {
+    // C10 F-003/F-006: research_authority and operator_exclusions are not yet
+    // on SEO-Bot's public request (pending an interface decision), so this
+    // adapter cannot carry them. Without declared keywords SEO-Bot would get
+    // neither seeds nor the authority meant to replace them: refuse before any
+    // request instead of buying an unseeded landscape.
+    if (request.seed_queries.length === 0) {
+      throw new BuildError(
+        "COMPETITIVE_INTELLIGENCE_REQUIRED",
+        "competitive research needs seo_contract.target_keywords until SEO-Bot's landscape request carries research_authority; route titles are never used as seeds",
+      );
+    }
     // Port carries plain seed queries; the API schema wants {query, intent} per
     // seed. Default intent is commercial (lead-gen factory context).
     const artifact = await this.post<CompetitiveLandscapeArtifact>(
