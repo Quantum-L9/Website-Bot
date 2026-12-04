@@ -63,3 +63,36 @@ void test("rejects IPv4-mapped IPv6 loopback", () => {
   assert.equal(isForbiddenAddress("fd00::1"), true);
   assert.equal(isForbiddenAddress("fe80::1"), true);
 });
+
+// Campaign 10 P-5: parity with SEO-Bot's guard. These ranges are never public
+// origins, in any textual form.
+void test("P-5: refuses IPv4-compatible ::/96, NAT64 64:ff9b::/96 and site-local fec0::/10", () => {
+  for (const address of [
+    "::8.8.8.8", // IPv4-compatible, dotted
+    "::808:808", // IPv4-compatible, hex
+    "0:0:0:0:0:0:a9fe:a9fe", // IPv4-compatible metadata, expanded
+    "64:ff9b::8.8.8.8", // NAT64, dotted
+    "64:ff9b::a9fe:a9fe", // NAT64 metadata, hex
+    "0064:ff9b:0000:0000:0000:0000:7f00:0001", // NAT64 loopback, expanded
+    "fec0::1", // site-local
+    "feff:ffff::1", // top of fec0::/10
+    "[fec0::abcd]",
+  ]) {
+    assert.equal(isForbiddenAddress(address), true, `${address} must be forbidden`);
+  }
+  for (const raw of ["http://[::8.8.8.8]/", "http://[64:ff9b::808:808]/", "http://[fec0::1]/"]) {
+    assert.equal(isUrlAllowed(raw), false, `${raw} must be rejected`);
+  }
+});
+
+void test("P-5: the neighbours of the new ranges stay allowed", () => {
+  for (const address of [
+    "2001:4860:4860::8888", // public
+    "64:ff9a::808:808", // next to NAT64
+    "64:ff9b:1::808:808", // NAT64 local-use 64:ff9b:1::/48 is a different prefix
+    "::ffff:8.8.8.8", // IPv4-mapped public
+    "fe7f::1", // below fe80::/10
+  ]) {
+    assert.equal(isForbiddenAddress(address), false, `${address} must stay allowed`);
+  }
+});
