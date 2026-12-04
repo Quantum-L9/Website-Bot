@@ -124,21 +124,15 @@ export function checkerOptions(
 
 /**
  * Campaign 10 F-008. A REDESIGN_IMPROVE build's accepted blueprint is the plan
- * of record: every route it gives an FAQ section must render a complete pair,
- * and each page's FAQPage must match what it shows (fail). A COPY build plans
- * no sections and its FAQPage comes from SchemaGeneratorStage, not from the
- * rendered section copy, so its fidelity findings are warnings until that
- * producer is route-scoped too.
+ * of record: every route it gives an FAQ section must render a complete pair.
+ * A COPY build plans no sections, so it names no required FAQ route. FAQPage
+ * fidelity (faq-jsonld-mismatch) fails on every build path regardless.
  */
 export function faqOptions(
   ctx: Partial<Pick<BuildContext, "websiteBlueprint" | "buildIntent">>,
-): Pick<SiteQualityOptions, "requiredFaqRoutes" | "faqSchemaFidelity"> {
-  if (ctx.buildIntent === "REDESIGN_IMPROVE")
-    return {
-      requiredFaqRoutes: [...faqRenderingRoutes(ctx)],
-      faqSchemaFidelity: "fail",
-    };
-  return { requiredFaqRoutes: [], faqSchemaFidelity: "warn" };
+): Pick<SiteQualityOptions, "requiredFaqRoutes"> {
+  if (ctx.buildIntent !== "REDESIGN_IMPROVE") return {};
+  return { requiredFaqRoutes: [...faqRenderingRoutes(ctx)] };
 }
 
 /**
@@ -163,7 +157,7 @@ export function specFactsFrom(
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.8.1";
+  version = "1.9.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

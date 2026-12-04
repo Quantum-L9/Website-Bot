@@ -28,3 +28,9 @@ The redesign serializer aggregated every rendered route's FAQ pairs into one sit
 ## Evidence
 
 `docs/evidence/campaign-10/20261204-faq-route-local/`.
+
+## Amendment (CTO ANSWER, 2026-12-04): COPY fidelity
+
+FAQ and structured-data fidelity is a product obligation on every build path. In COPY builds, a mismatch between the rendered FAQ and its FAQPage JSON-LD, or a FAQPage describing questions the page does not render, fails; it does not warn. The COPY FAQPage comes from a separate schema call. It must be grounded where the fix stays within this lane's paths. Tests must show a COPY mismatch failing and a COPY match passing, with failing-before evidence.
+
+In COPY, criterion 2's "keeps the COPY-path placement behavior" now means the grounded FAQPage is placed on the route that renders the FAQ.

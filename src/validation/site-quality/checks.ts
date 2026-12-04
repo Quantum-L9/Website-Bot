@@ -224,11 +224,6 @@ export interface SiteQualityOptions {
    */
   requiredFaqRoutes?: string[];
   /**
-   * Severity of faq-jsonld-mismatch: the page's FAQPage JSON-LD against the
-   * pairs it shows. "fail" unless the caller states otherwise.
-   */
-  faqSchemaFidelity?: "fail" | "warn";
-  /**
    * The primary navigation labels the assembled site is expected to render.
    * From the page-content contract when present; empty for a COPY build or the
    * standalone CLI. Used to recognize navigation labels even when a template's
@@ -969,7 +964,8 @@ function checkFaqFidelity(page: PageModel, options: SiteQualityOptions, add: Add
       "fail",
       "the route plans an FAQ section but renders no complete question and answer",
     );
-  const severity = options.faqSchemaFidelity ?? "fail";
+  // Fidelity is a product obligation on every build path: never a warning.
+  const severity = "fail";
   const { pages, unparseable } = faqPagesFromJsonLd(page.jsonLd);
   if (unparseable > 0)
     add(

@@ -346,6 +346,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:4e458274b92265cc3f517be6bc6a1d56bda0be79ff7f33c898c4f8fc7103bef9",
           "output_unchanged": "imports only wordCount from site-quality/checks.ts; behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c13831fe433ab124956845e834eb4b95ec5fe26202daee5063aee382054ae3c5",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts, unchanged by the COPY FAQ grounding"
         }
       ]
     },
@@ -1067,6 +1072,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:8273fceed1254b8e33d99757d806b474c81e62c0707efa0afea700726169b131",
           "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts; behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ff352ee99ddd9c4adc73adad2c5971960165b4a4214bfc353e0091526552bbf0",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts, unchanged by the COPY FAQ grounding"
         }
       ]
     },
@@ -1323,6 +1333,10 @@
           "version": "3.17.0",
           "fingerprint": "sha256:32468455a4de3aa65a875461087e316f433f7a99a4424c7934c3a98dffde703b",
           "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "3.18.0",
+          "fingerprint": "sha256:173afc662b04875feaa98dd91cb77f57e911e816539df14c6b945d7b33c4cf63"
         }
       ]
     },
@@ -1430,6 +1444,10 @@
           "version": "1.8.1",
           "fingerprint": "sha256:a11d675485c49d6342a7d00e8bd85af646a66206d3f6dae288934cfa06e3f806",
           "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:5966b5f31c843a7267b9ca59533e9e61325173a9180fa96b1e38e9b34439d5a6"
         }
       ]
     },

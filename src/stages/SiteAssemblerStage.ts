@@ -351,7 +351,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.17.0";
+  version = "3.18.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -1797,8 +1797,9 @@ export function structuredFromSection(
 /**
  * Campaign 10 F-008: a route-scoped FAQPage (`FAQPage:<route>`) goes on its own
  * route only; an unknown route, or an unscoped FAQPage in a redesign build,
- * fails assembly. COPY keeps its unscoped FAQPage on the FAQ route (else
- * site-wide). Every other schema is site-wide.
+ * fails assembly. A COPY build's unscoped FAQPage is replaced by one grounded
+ * FAQPage per rendering route (placeCopyFaqPage). Every other schema is
+ * site-wide.
  */
 function placeSchema(
   ctx: BuildContext,
@@ -1820,10 +1821,58 @@ function placeSchema(
   }
   if (ctx.buildIntent === "REDESIGN_IMPROVE")
     throw new BuildError("SITE_ASSEMBLY_FAILED", "unscoped FAQPage in redesign schema output");
-  const faqRoute =
-    ctx.domainSpec.routes.find((route) =>
-      normalizeComponentName(route.components.join("_")).includes("faq"),
-    ) ?? ctx.domainSpec.routes.find((route) => normalizeRouteSlug(route.slug) === "/faq");
-  if (faqRoute) perRoute[normalizeRouteSlug(faqRoute.slug)].push(schema);
-  else siteWide.push(schema);
+  placeCopyFaqPage(ctx, schema, perRoute);
+}
+
+/**
+ * COPY FAQPage, grounded (Campaign 10 F-008, CTO answer): the unscoped FAQPage
+ * SchemaGeneratorStage produces comes from a separate call and can describe
+ * questions no page renders. It is never placed as produced. Each route whose
+ * FAQ section renders complete pairs gets one FAQPage describing exactly those
+ * pairs, in render order (the Faq.astro criterion); a site that renders none
+ * gets no FAQPage.
+ */
+function placeCopyFaqPage(
+  ctx: BuildContext,
+  produced: object,
+  perRoute: Record<string, object[]>,
+): void {
+  let placed = 0;
+  for (const route of ctx.domainSpec.routes) {
+    const pairs = copyRenderedFaqs(ctx, route.slug, route.components);
+    if (pairs.length === 0) continue;
+    perRoute[normalizeRouteSlug(route.slug)].push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: pairs.map((pair) => ({
+        "@type": "Question",
+        name: pair.question,
+        acceptedAnswer: { "@type": "Answer", text: pair.answer },
+      })),
+    });
+    placed += 1;
+  }
+  const producedCount = Array.isArray((produced as { mainEntity?: unknown }).mainEntity)
+    ? (produced as { mainEntity: unknown[] }).mainEntity.length
+    : 0;
+  logger.info(
+    { produced: producedCount, routes: placed },
+    "COPY FAQPage grounded in the FAQ pairs each route renders; the produced FAQPage is not placed",
+  );
+}
+
+/** The complete FAQ pairs a COPY route renders, in section order (as Faq.astro shows them). */
+function copyRenderedFaqs(
+  ctx: BuildContext,
+  slug: string,
+  components: readonly string[],
+): Array<{ question: string; answer: string }> {
+  return components
+    .filter((component) => normalizeComponentName(component) === "faq")
+    .flatMap((component) => {
+      const typed =
+        getSection(ctx.generatedContent, `${slug}:${component}`) ??
+        getSection(ctx.generatedContent, `${normalizeRouteSlug(slug)}:${component}`);
+      return (typed?.faqs ?? []).filter((faq) => faq.question.trim() && faq.answer.trim());
+    });
 }
