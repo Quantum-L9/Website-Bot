@@ -6,7 +6,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { loadCheckContract } from "../../src/discoverability/contract.js";
@@ -73,9 +73,12 @@ function without(path: string): SiteFiles {
 function digestTree(dir: string): string {
   const hash = createHash("sha256");
   const walk = (current: string) => {
-    for (const name of readdirSync(current).sort()) {
-      const path = join(current, name);
-      if (statSync(path).isDirectory()) walk(path);
+    const entries = readdirSync(current, { withFileTypes: true }).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    );
+    for (const entry of entries) {
+      const path = join(current, entry.name);
+      if (entry.isDirectory()) walk(path);
       else hash.update(`${path}\0`).update(readFileSync(path));
     }
   };
@@ -401,4 +404,29 @@ test("pre-patch Concept D fails; with the launch patch it passes the canonical, 
     scoped.filter((row) => row.status !== "PASS"),
     [],
   );
+});
+
+test("rejects a malformed sitemap even when its <loc> values are right", async () => {
+  const good = goodSiteFiles()["sitemap.xml"];
+  const cases: Array<[string, string]> = [
+    ["unclosed url", good.replace("</url>", "")],
+    ["two locs in one url", good.replace("</loc></url>", `</loc><loc>${ORIGIN}/</loc></url>`)],
+    ["wrong namespace", good.replace("http://www.sitemaps.org/schemas/sitemap/0.9", "urn:x")],
+  ];
+  for (const [label, xml] of cases) {
+    const report = await directoryReport(withFile("sitemap.xml", xml));
+    assert.deepEqual(statusOf(report, "sitemap.present"), ["FAIL"], label);
+  }
+});
+
+test("JSON-LD inside a comment or an inert template is not delivered structured data", async () => {
+  for (const wrap of [
+    (block: string) => `<!-- ${block} -->`,
+    (block: string) => `<template>${block}</template>`,
+  ]) {
+    const report = await directoryReport(
+      withFile("contact/index.html", page("/contact/", { jsonld: wrap(jsonLd()) })),
+    );
+    assertFails(report, "jsonld.required_types", "/contact/");
+  }
 });

@@ -44,5 +44,17 @@ export function renderSitemapXml(spec: DiscoverabilitySiteSpec): string {
  * undeclared page never reaches the sitemap.
  */
 export function astroSitemapIntegrationSource(spec: DiscoverabilitySiteSpec): string {
-  return `sitemap({ filter: (page) => ${JSON.stringify(sitemapUrls(spec))}.includes(page) })`;
+  return `sitemap({ filter: (page) => ${jsLiteral(sitemapUrls(spec))}.includes(page) })`;
+}
+
+const UNSAFE_IN_SOURCE: Record<string, string> = {
+  "<": String.raw`\u003c`,
+  ">": String.raw`\u003e`,
+  "\u2028": String.raw`\u2028`,
+  "\u2029": String.raw`\u2029`,
+};
+
+/** A JSON value as a JavaScript literal that cannot close a tag or a line in generated source. */
+function jsLiteral(value: unknown): string {
+  return [...JSON.stringify(value)].map((char) => UNSAFE_IN_SOURCE[char] ?? char).join("");
 }

@@ -156,7 +156,7 @@ async function readSitemap(run: Run, url: URL, scan: SitemapScan, depth: number)
   }
   const parsed = parseSitemap(response.body);
   if (parsed.kind === "invalid") {
-    scan.problems.push(`${url.href}: not a urlset or sitemapindex`);
+    scan.problems.push(`${url.href}: not a valid sitemap (${parsed.reason})`);
     return;
   }
   if (parsed.kind === "urlset") {

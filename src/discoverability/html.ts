@@ -134,10 +134,13 @@ function commentRanges(html: string): Array<[number, number]> {
   return ranges;
 }
 
-function withoutNonContent(html: string): string {
-  const noComments = removeRanges(html, commentRanges(html));
+function withoutComments(html: string): string {
+  return removeRanges(html, commentRanges(html));
+}
+
+function withoutElements(noComments: string, names: string[]): string {
   const lower = asciiLower(noComments);
-  const ranges = ["script", "style", "template"].flatMap((name) =>
+  const ranges = names.flatMap((name) =>
     elements(noComments, lower, name, true).map((element): [number, number] => [
       element.start,
       element.end,
@@ -220,7 +223,8 @@ function jsonLdBlocks(html: string): string[] {
 }
 
 export function extractPage(html: string): PageExtraction {
-  const content = withoutNonContent(html);
+  const noComments = withoutComments(html);
+  const content = withoutElements(noComments, ["script", "style", "template"]);
   const lower = asciiLower(content);
   const attributesOf = (name: string) =>
     elements(content, lower, name, false).map((element) => element.attributes);
@@ -242,7 +246,8 @@ export function extractPage(html: string): PageExtraction {
     hasPasswordField: attributesOf("input").some(
       (attributes) => (attributes.type ?? "").toLowerCase() === "password",
     ),
-    jsonLd: jsonLdBlocks(html),
+    // A block inside a comment or an inert <template> is not delivered data.
+    jsonLd: jsonLdBlocks(withoutElements(noComments, ["template"])),
   };
 }
 

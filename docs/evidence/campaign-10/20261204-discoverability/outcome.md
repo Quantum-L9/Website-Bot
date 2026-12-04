@@ -58,3 +58,23 @@ Reports: `receipts/concept-d-pre-patch.report.json`, `receipts/concept-d-launch-
 
 - Lane 2 (SEO-Bot) consumes `contracts/discoverability_check_contract.json`.
 - Concept D: add Organization and WebSite JSON-LD before it can pass the obligation. That is a Concept D change and outside this lane.
+
+## Addendum: CI review remediation (same day)
+
+The first CI run on PR #401 found the following, all fixed on the lane branch:
+
+- **Stage manifest stale.** Gate 5, `validate` and Analyze (central Core) failed `stage-version-manifest` tests 108 and 115. Cause: the `parseRobots` refactor changed the gate's fingerprint after the manifest was recorded. Fixed: the manifest is re-recorded.
+- **SonarCloud** (Security C, Reliability D on new code):
+  - The CLI path arguments are now confined to the working directory.
+  - `sort()` calls take a comparator, and `reduce` no longer receives a function reference directly.
+  - HTML, robots and sitemap scanning no longer use regular expressions that can backtrack.
+- **CodeQL:**
+  - The `directorySource` path guard is simplified.
+  - The generated sitemap filter literal escapes `<`, `>`, U+2028 and U+2029.
+  - The test tree digest no longer stats a file before reading it.
+- **Codex P2 findings:**
+  - A malformed sitemap now fails `sitemap.present`: an unclosed element, more than one `<loc>` in an entry, or the wrong namespace.
+  - JSON-LD inside an HTML comment or a `<template>` no longer counts.
+  - The gate stage is now 1.1.0. `tests/unit/discoverability-validator.test.ts` is now 19/19.
+
+The Concept D receipts were re-run after these changes, and every row is identical: same check, subject, status and detail.

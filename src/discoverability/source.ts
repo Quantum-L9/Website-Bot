@@ -48,8 +48,9 @@ function fileFor(dir: string, path: string): string | undefined {
     ? [`${clean}index.html`]
     : [clean, `${clean}.html`, `${clean}/index.html`];
   for (const candidate of candidates) {
+    // Confine every request to the served directory: `..` cannot escape it.
     const file = resolve(dir, `.${candidate}`);
-    if (file !== dir && !file.startsWith(`${dir}${sep}`)) return undefined;
+    if (!file.startsWith(`${dir}${sep}`)) return undefined;
     if (existsSync(file) && statSync(file).isFile()) return file;
   }
   return undefined;
