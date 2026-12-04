@@ -1,0 +1,583 @@
+// L9_META: layer=discoverability, role=validator, status=active, version=1.0.0
+//
+// Observational discoverability validation (L9-VALIDATION-001). It reads a
+// site through an ArtifactSource, judges it against the check contract and the
+// site spec, and returns a report. It never writes to the candidate, and a
+// check it could not evaluate is NOT_RUN, never PASS (L9-UNKNOWN-001).
+
+import {
+  type DiscoverabilityContract,
+  type LoadedCheckContract,
+  loadCheckContract,
+  type SourceMode,
+} from "./contract.js";
+import { directiveNoindex, extractPage, type PageExtraction } from "./html.js";
+import { isAllowed, type ParsedRobots, parseRobots } from "./robots.js";
+import {
+  canonicalUrl,
+  type DiscoverabilityPage,
+  type DiscoverabilitySiteSpec,
+  indexablePages,
+  type SiteFacts,
+} from "./site-spec.js";
+import { parseSitemap } from "./sitemap.js";
+import type { ArtifactResponse, ArtifactSource } from "./source.js";
+
+export const REPORT_SCHEMA = "l9.discoverability-report/v1";
+
+export type RowStatus = "PASS" | "FAIL" | "NOT_RUN";
+
+export interface CheckRow {
+  check_id: string;
+  subject: string;
+  status: RowStatus;
+  detail: string;
+}
+
+export interface DiscoverabilityReport {
+  schema: typeof REPORT_SCHEMA;
+  contract_version: string;
+  contract_sha256: string;
+  mode: SourceMode;
+  target: string;
+  origin: string;
+  status: "PASS" | "FAIL";
+  summary: { pass: number; fail: number; not_run: number };
+  checks: CheckRow[];
+}
+
+interface Run {
+  source: ArtifactSource;
+  spec: DiscoverabilitySiteSpec;
+  contract: DiscoverabilityContract;
+  rows: CheckRow[];
+}
+
+type Fetched = ArtifactResponse | Error;
+
+function add(run: Run, checkId: string, subject: string, ok: boolean | RowStatus, detail: string) {
+  let status: RowStatus;
+  if (typeof ok === "boolean") status = ok ? "PASS" : "FAIL";
+  else status = ok;
+  run.rows.push({ check_id: checkId, subject, status, detail });
+}
+
+async function fetchSafely(source: ArtifactSource, path: string): Promise<Fetched> {
+  try {
+    return await source.get(path);
+  } catch (error) {
+    return error instanceof Error ? error : new Error(String(error));
+  }
+}
+
+function onOrigin(run: Run, value: string): URL | undefined {
+  try {
+    const url = new URL(value);
+    return url.origin === run.spec.origin ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function listed(values: string[], limit = 8): string {
+  const shown = values.slice(0, limit).join(", ");
+  return values.length > limit ? `${shown}, +${values.length - limit} more` : shown;
+}
+
+// ---------------------------------------------------------------- robots.txt
+
+function checkCrawlers(run: Run, robots: ParsedRobots): void {
+  const blocked = new Set((run.spec.blocked_crawlers ?? []).map((token) => token.toLowerCase()));
+  const tokens = [
+    "*",
+    ...run.contract.crawlers
+      .map((crawler) => crawler.token)
+      .filter((token) => !blocked.has(token.toLowerCase())),
+  ];
+  const paths = ["/", ...indexablePages(run.spec).map((page) => page.path)];
+  const denied = tokens.flatMap((token) =>
+    paths.filter((path) => !isAllowed(robots, token, path)).map((path) => `${token} ${path}`),
+  );
+  add(
+    run,
+    "robots.allows_crawlers",
+    "/robots.txt",
+    denied.length === 0,
+    denied.length === 0
+      ? `${tokens.length} crawler groups may fetch ${paths.length} paths`
+      : `blocked: ${listed(denied)}`,
+  );
+}
+
+async function checkRobots(run: Run): Promise<ParsedRobots | undefined> {
+  const response = await fetchSafely(run.source, "/robots.txt");
+  if (response instanceof Error) {
+    for (const id of ["robots.present", "robots.allows_crawlers", "robots.names_sitemap"])
+      add(run, id, "/robots.txt", "NOT_RUN", `request failed: ${response.message}`);
+    return undefined;
+  }
+  if (response.status !== 200) {
+    add(run, "robots.present", "/robots.txt", false, `HTTP ${response.status}`);
+    add(run, "robots.allows_crawlers", "/robots.txt", "NOT_RUN", "robots.txt is not served");
+    add(run, "robots.names_sitemap", "/robots.txt", false, "robots.txt is not served");
+    return undefined;
+  }
+  add(run, "robots.present", "/robots.txt", true, "HTTP 200");
+  const robots = parseRobots(response.body);
+  checkCrawlers(run, robots);
+  const offOrigin = robots.sitemaps.filter((sitemap) => !onOrigin(run, sitemap));
+  let detail = `names ${listed(robots.sitemaps)}`;
+  if (robots.sitemaps.length === 0) detail = "no Sitemap line";
+  else if (offOrigin.length) detail = `not absolute on ${run.spec.origin}: ${listed(offOrigin)}`;
+  add(
+    run,
+    "robots.names_sitemap",
+    "/robots.txt",
+    robots.sitemaps.length > 0 && offOrigin.length === 0,
+    detail,
+  );
+  return robots;
+}
+
+// ------------------------------------------------------------------ sitemaps
+
+interface SitemapScan {
+  locs: string[];
+  problems: string[];
+  offOrigin: string[];
+}
+
+async function readSitemap(run: Run, url: URL, scan: SitemapScan, depth: number): Promise<void> {
+  const response = await fetchSafely(run.source, `${url.pathname}${url.search}`);
+  if (response instanceof Error || response.status !== 200) {
+    const reason = response instanceof Error ? response.message : `HTTP ${response.status}`;
+    scan.problems.push(`${url.href}: ${reason}`);
+    return;
+  }
+  const parsed = parseSitemap(response.body);
+  if (parsed.kind === "invalid") {
+    scan.problems.push(`${url.href}: not a urlset or sitemapindex`);
+    return;
+  }
+  if (parsed.kind === "urlset") {
+    scan.locs.push(...parsed.locs);
+    return;
+  }
+  if (depth > 0) {
+    scan.problems.push(`${url.href}: nested sitemap index`);
+    return;
+  }
+  for (const loc of parsed.locs) {
+    const child = onOrigin(run, loc);
+    if (child) await readSitemap(run, child, scan, depth + 1);
+    else scan.offOrigin.push(loc);
+  }
+}
+
+function checkSitemapSet(run: Run, locs: string[]): void {
+  const expected = new Set(
+    indexablePages(run.spec).map((page) => canonicalUrl(run.spec, page.path)),
+  );
+  const actual = new Set(locs);
+  const missing = [...expected].filter((url) => !actual.has(url));
+  const extra = [...actual].filter((url) => !expected.has(url));
+  const problems = [
+    ...(missing.length ? [`missing ${listed(missing)}`] : []),
+    ...(extra.length ? [`not declared indexable: ${listed(extra)}`] : []),
+  ];
+  add(
+    run,
+    "sitemap.exact_indexable_set",
+    "sitemap",
+    problems.length === 0,
+    problems.length === 0 ? `${expected.size} indexable URLs, exactly` : problems.join("; "),
+  );
+}
+
+async function checkSitemaps(run: Run, robots: ParsedRobots | undefined): Promise<string[]> {
+  const named = (robots?.sitemaps ?? [])
+    .map((value) => onOrigin(run, value))
+    .filter((url): url is URL => !!url);
+  if (named.length === 0) {
+    add(run, "sitemap.present", "sitemap", false, "robots.txt names no sitemap on the origin");
+    add(run, "sitemap.urls_on_origin", "sitemap", "NOT_RUN", "no sitemap to read");
+    add(run, "sitemap.exact_indexable_set", "sitemap", "NOT_RUN", "no sitemap to read");
+    return [];
+  }
+  const scan: SitemapScan = { locs: [], problems: [], offOrigin: [] };
+  for (const url of named) await readSitemap(run, url, scan, 0);
+  add(
+    run,
+    "sitemap.present",
+    "sitemap",
+    scan.problems.length === 0,
+    scan.problems.length === 0 ? `${named.length} sitemap(s) read` : listed(scan.problems),
+  );
+  const offOrigin = [...scan.offOrigin, ...scan.locs.filter((loc) => !onOrigin(run, loc))];
+  add(
+    run,
+    "sitemap.urls_on_origin",
+    "sitemap",
+    offOrigin.length === 0,
+    offOrigin.length === 0
+      ? `${scan.locs.length} URLs on ${run.spec.origin}`
+      : `off origin: ${listed(offOrigin)}`,
+  );
+  checkSitemapSet(run, scan.locs);
+  return scan.locs;
+}
+
+// --------------------------------------------------------------------- pages
+
+const REDIRECT = new Set([301, 302, 303, 307, 308]);
+
+function noindexState(response: ArtifactResponse, page: PageExtraction) {
+  const header = response.headers["x-robots-tag"];
+  return {
+    meta: page.metaRobots.some(directiveNoindex),
+    hasMeta: page.metaRobots.length > 0,
+    header: header !== undefined && directiveNoindex(header),
+    hasHeader: header !== undefined,
+  };
+}
+
+function checkAccess(
+  run: Run,
+  page: DiscoverabilityPage,
+  response: ArtifactResponse,
+  html: PageExtraction,
+) {
+  const location = response.headers.location;
+  let detail = `HTTP ${response.status}`;
+  if (REDIRECT.has(response.status))
+    detail = `HTTP ${response.status} redirect to ${location ?? "?"}`;
+  add(run, "page.public_200", page.path, response.status === 200, detail);
+  const challenge = response.headers["www-authenticate"];
+  const walled =
+    challenge !== undefined || html.hasPasswordField || [401, 403].includes(response.status);
+  let wallDetail = "no login challenge";
+  if (challenge !== undefined) wallDetail = `WWW-Authenticate: ${challenge}`;
+  else if (html.hasPasswordField) wallDetail = "password field in the page";
+  else if (walled) wallDetail = `HTTP ${response.status}`;
+  add(run, "page.no_login_wall", page.path, !walled, wallDetail);
+}
+
+function checkDirectives(
+  run: Run,
+  page: DiscoverabilityPage,
+  response: ArtifactResponse,
+  html: PageExtraction,
+) {
+  const state = noindexState(response, html);
+  const problems: string[] = [];
+  if (state.hasMeta && state.hasHeader && state.meta !== state.header)
+    problems.push(
+      `meta robots noindex=${state.meta} disagrees with X-Robots-Tag noindex=${state.header}`,
+    );
+  if (page.indexable && state.meta) problems.push("indexable page has noindex in meta robots");
+  if (page.indexable && state.header) problems.push("indexable page has noindex in X-Robots-Tag");
+  if (!page.indexable && !state.meta && !state.header)
+    problems.push("declared non-indexable page carries no noindex");
+  add(
+    run,
+    "page.indexing_directives",
+    page.path,
+    problems.length === 0,
+    problems.length === 0
+      ? `meta noindex=${state.meta}, header noindex=${state.header}`
+      : problems.join("; "),
+  );
+}
+
+function checkCanonical(run: Run, page: DiscoverabilityPage, html: PageExtraction) {
+  const expected = canonicalUrl(run.spec, page.path);
+  const problems: string[] = [];
+  if (html.canonicals.length === 0) problems.push("no canonical");
+  if (html.canonicals.length > 1) problems.push(`${html.canonicals.length} canonicals`);
+  for (const href of html.canonicals) {
+    if (!/^https?:\/\//i.test(href)) problems.push(`relative canonical ${href || "(empty)"}`);
+    else if (!onOrigin(run, href)) problems.push(`cross-origin canonical ${href}`);
+    else if (href !== expected)
+      problems.push(`canonical ${href} is not self-referencing (${expected})`);
+  }
+  add(
+    run,
+    "page.canonical",
+    page.path,
+    problems.length === 0,
+    problems.length === 0 ? expected : problems.join("; "),
+  );
+}
+
+function normalizedPath(pathname: string): string {
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
+
+function linksToOtherPage(run: Run, page: DiscoverabilityPage, hrefs: string[]): boolean {
+  const others = new Set(
+    indexablePages(run.spec)
+      .filter((other) => other.path !== page.path)
+      .map((other) => normalizedPath(other.path)),
+  );
+  if (others.size === 0) return true;
+  const base = canonicalUrl(run.spec, page.path);
+  return hrefs.some((href) => {
+    try {
+      const url = new URL(href, base);
+      return url.origin === run.spec.origin && others.has(normalizedPath(url.pathname));
+    } catch {
+      return false;
+    }
+  });
+}
+
+function checkContent(run: Run, page: DiscoverabilityPage, html: PageExtraction) {
+  const min = run.contract.thresholds.min_body_text_chars;
+  const problems: string[] = [];
+  if (!html.h1) problems.push("no h1 text without JavaScript");
+  if (html.bodyText.length < min)
+    problems.push(`body text ${html.bodyText.length} chars without JavaScript (< ${min})`);
+  if (!linksToOtherPage(run, page, html.hrefs))
+    problems.push("no link to another declared indexable page");
+  add(
+    run,
+    "page.no_js_content",
+    page.path,
+    problems.length === 0,
+    problems.length === 0
+      ? `h1 "${html.h1.slice(0, 60)}", ${html.bodyText.length} chars`
+      : problems.join("; "),
+  );
+}
+
+// ------------------------------------------------------------------- JSON-LD
+
+type JsonNode = Record<string, unknown>;
+
+function nodesOf(value: unknown): JsonNode[] {
+  if (Array.isArray(value)) return value.flatMap(nodesOf);
+  if (!value || typeof value !== "object") return [];
+  const node = value as JsonNode;
+  const graph = Array.isArray(node["@graph"]) ? nodesOf(node["@graph"]) : [];
+  return "@type" in node ? [node, ...graph] : graph;
+}
+
+function typesOf(node: JsonNode): string[] {
+  const type = node["@type"];
+  if (Array.isArray(type))
+    return type.filter((entry): entry is string => typeof entry === "string");
+  return typeof type === "string" ? [type] : [];
+}
+
+function normalizedFact(property: string, value: unknown): string {
+  if (Array.isArray(value))
+    return value
+      .map((entry) => normalizedFact(property, entry))
+      .sort()
+      .join("|");
+  const text = typeof value === "string" ? value.trim() : JSON.stringify(value);
+  if (property !== "url" && property !== "sameAs") return text;
+  try {
+    const url = new URL(text);
+    return `${url.origin}${normalizedPath(url.pathname) === "/" ? "" : normalizedPath(url.pathname)}${url.search}`;
+  } catch {
+    return text;
+  }
+}
+
+function factProblems(run: Run, node: JsonNode, declared: SiteFacts, label: string): string[] {
+  const problems: string[] = [];
+  for (const property of run.contract.jsonld.fact_properties) {
+    if (!(property in node)) continue;
+    const expected = declared[property as keyof SiteFacts];
+    if (expected === undefined) problems.push(`${label}.${property} is not in the site spec`);
+    else if (normalizedFact(property, node[property]) !== normalizedFact(property, expected))
+      problems.push(
+        `${label}.${property} ${JSON.stringify(node[property])} differs from the site spec`,
+      );
+  }
+  return problems;
+}
+
+interface JsonLdResult {
+  fingerprint: string;
+}
+
+function checkJsonLd(run: Run, page: DiscoverabilityPage, html: PageExtraction): JsonLdResult {
+  const parsed: unknown[] = [];
+  const invalid: number[] = [];
+  html.jsonLd.forEach((block, index) => {
+    try {
+      parsed.push(JSON.parse(block));
+    } catch {
+      invalid.push(index + 1);
+    }
+  });
+  add(
+    run,
+    "jsonld.valid",
+    page.path,
+    invalid.length === 0,
+    invalid.length === 0
+      ? `${html.jsonLd.length} block(s) parse`
+      : `block(s) ${invalid.join(", ")} do not parse`,
+  );
+  const nodes = nodesOf(parsed);
+  const orgTypes = new Set(run.contract.jsonld.organization_types);
+  const orgs = nodes.filter((node) => typesOf(node).some((type) => orgTypes.has(type)));
+  const sites = nodes.filter((node) => typesOf(node).includes("WebSite"));
+  const missing = [...(orgs.length ? [] : ["Organization"]), ...(sites.length ? [] : ["WebSite"])];
+  add(
+    run,
+    "jsonld.required_types",
+    page.path,
+    missing.length === 0,
+    missing.length === 0 ? "Organization and WebSite present" : `missing ${missing.join(", ")}`,
+  );
+  const problems = [
+    ...orgs.flatMap((node) => factProblems(run, node, run.spec.organization, typesOf(node)[0])),
+    ...sites.flatMap((node) => factProblems(run, node, run.spec.website, "WebSite")),
+  ];
+  add(
+    run,
+    "jsonld.facts",
+    page.path,
+    problems.length === 0,
+    problems.length === 0 ? "facts match the site spec" : listed(problems),
+  );
+  const fingerprint = JSON.stringify(
+    [...orgs, ...sites].map((node) =>
+      run.contract.jsonld.fact_properties.map((property) =>
+        normalizedFact(property, node[property] ?? null),
+      ),
+    ),
+  );
+  return { fingerprint };
+}
+
+// ------------------------------------------------------------ protected pages
+
+function checkProtected(
+  run: Run,
+  page: DiscoverabilityPage,
+  response: Fetched,
+  sitemapLocs: string[],
+) {
+  if (response instanceof Error) {
+    add(run, "protected.kept", page.path, "NOT_RUN", `request failed: ${response.message}`);
+    return;
+  }
+  const listedInSitemap = sitemapLocs.includes(canonicalUrl(run.spec, page.path));
+  const html = extractPage(response.body);
+  const state = noindexState(response, html);
+  const shielded =
+    run.contract.protected_statuses.includes(response.status) ||
+    REDIRECT.has(response.status) ||
+    (response.status === 200 && (state.meta || state.header));
+  let detail = `HTTP ${response.status}, noindex=${state.meta || state.header}`;
+  if (listedInSitemap) detail = `${detail}; listed in the sitemap`;
+  add(run, "protected.kept", page.path, shielded && !listedInSitemap, detail);
+}
+
+const PAGE_CHECKS = [
+  "page.public_200",
+  "page.no_login_wall",
+  "page.indexing_directives",
+  "page.canonical",
+  "page.no_js_content",
+  "jsonld.valid",
+  "jsonld.required_types",
+  "jsonld.facts",
+];
+
+function checkPublicPage(
+  run: Run,
+  page: DiscoverabilityPage,
+  response: Fetched,
+): JsonLdResult | undefined {
+  const applicable = page.indexable ? PAGE_CHECKS : PAGE_CHECKS.slice(0, 3);
+  if (response instanceof Error) {
+    for (const id of applicable)
+      add(run, id, page.path, "NOT_RUN", `request failed: ${response.message}`);
+    return undefined;
+  }
+  const html = extractPage(response.body);
+  checkAccess(run, page, response, html);
+  checkDirectives(run, page, response, html);
+  if (!page.indexable) return undefined;
+  checkCanonical(run, page, html);
+  checkContent(run, page, html);
+  return checkJsonLd(run, page, html);
+}
+
+function checkConsistency(run: Run, fingerprints: string[]) {
+  const distinct = new Set(fingerprints);
+  add(
+    run,
+    "jsonld.facts",
+    "site",
+    distinct.size <= 1,
+    distinct.size <= 1
+      ? "identity facts identical on every indexable page"
+      : `${distinct.size} different identity fact sets across pages`,
+  );
+}
+
+function coverEmptyScopes(run: Run) {
+  const seen = new Set(run.rows.map((row) => row.check_id));
+  for (const check of run.contract.checks) {
+    if (seen.has(check.id)) continue;
+    if (check.id === "protected.kept")
+      add(run, check.id, "site", true, "the site spec declares no protected pages");
+    else add(run, check.id, "site", "NOT_RUN", "no declared page this check applies to");
+  }
+}
+
+export async function validateDiscoverability(
+  source: ArtifactSource,
+  spec: DiscoverabilitySiteSpec,
+  loaded: LoadedCheckContract = loadCheckContract(),
+): Promise<DiscoverabilityReport> {
+  const run: Run = { source, spec, contract: loaded.contract, rows: [] };
+  const robots = await checkRobots(run);
+  const sitemapLocs = await checkSitemaps(run, robots);
+  const fingerprints: string[] = [];
+  for (const page of spec.pages) {
+    const response = await fetchSafely(source, page.path);
+    if (page.protected) {
+      checkProtected(run, page, response, sitemapLocs);
+      continue;
+    }
+    const jsonLd = checkPublicPage(run, page, response);
+    if (jsonLd) fingerprints.push(jsonLd.fingerprint);
+  }
+  checkConsistency(run, fingerprints);
+  coverEmptyScopes(run);
+  const known = new Set(loaded.contract.checks.map((check) => check.id));
+  const unknown = run.rows.filter((row) => !known.has(row.check_id));
+  if (unknown.length)
+    throw new Error(`validator emitted checks outside the contract: ${unknown[0].check_id}`);
+  const summary = {
+    pass: run.rows.filter((row) => row.status === "PASS").length,
+    fail: run.rows.filter((row) => row.status === "FAIL").length,
+    not_run: run.rows.filter((row) => row.status === "NOT_RUN").length,
+  };
+  return {
+    schema: REPORT_SCHEMA,
+    contract_version: loaded.contract.version,
+    contract_sha256: loaded.sha256,
+    mode: source.mode,
+    target: source.target,
+    origin: spec.origin,
+    status: summary.fail === 0 && summary.not_run === 0 ? "PASS" : "FAIL",
+    summary,
+    checks: run.rows,
+  };
+}
+
+/** The checks in `ids` that did not pass, as `check_id subject: detail` lines. */
+export function failedRows(report: DiscoverabilityReport, ids?: readonly string[]): string[] {
+  return report.checks
+    .filter((row) => row.status !== "PASS" && (!ids || ids.includes(row.check_id)))
+    .map((row) => `${row.check_id} ${row.subject} [${row.status}]: ${row.detail}`);
+}

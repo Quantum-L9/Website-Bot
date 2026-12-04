@@ -17,7 +17,7 @@ const logger = createModuleLogger("stage:redesign-schema-serializer");
 
 export class RedesignSchemaSerializerStage implements Stage {
   name = "redesign-schema-serializer";
-  version = "1.1.0";
+  version = "1.2.0";
 
   async run(ctx: BuildContext): Promise<void> {
     if (ctx.buildIntent !== "REDESIGN_IMPROVE") {
@@ -84,6 +84,14 @@ export class RedesignSchemaSerializerStage implements Stage {
         contactType: "customer service",
         areaServed: geography.states,
       },
+    });
+    // Campaign 10: the discoverability contract requires a WebSite node, and
+    // it may state only facts the site spec declares (name and URL).
+    ctx.generatedSchemas.set("WebSite", {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: business_name,
+      url: siteUrl,
     });
     ctx.generatedSchemas.set("LocalBusiness", {
       "@context": "https://schema.org",
