@@ -434,6 +434,11 @@ export async function captureScreenshots(options: CaptureOptions): Promise<Captu
         colorScheme: "light",
         locale: "en-US",
         timezoneId: "UTC",
+        // The capture injects its own freeze stylesheet (addStyleTag), which a
+        // site's static CSP (style-src 'self', ADR-0023 §1) rightly refuses.
+        // The capture is the measuring instrument, not the page under test:
+        // CSP enforcement is asserted by the rendered-site probe instead.
+        bypassCSP: true,
       });
       try {
         // One page at a time on one browser: captures stay sequential by design.
