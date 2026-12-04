@@ -928,7 +928,9 @@ export function faqPagesFromJsonLd(blocks: readonly string[]): {
     for (const node of jsonLdNodes(parsed)) {
       if (!hasType(node, "FAQPage")) continue;
       const entities = node.mainEntity;
-      const list = Array.isArray(entities) ? entities : entities ? [entities] : [];
+      let list: unknown[] = [];
+      if (Array.isArray(entities)) list = entities;
+      else if (entities) list = [entities];
       pages.push(
         list.map((entity) => {
           const question = (entity ?? {}) as Record<string, unknown>;
@@ -941,6 +943,10 @@ export function faqPagesFromJsonLd(blocks: readonly string[]): {
     }
   }
   return { pages, unparseable };
+}
+
+function describePair(pair: FaqModel | undefined): string {
+  return pair ? `${pair.question} | ${pair.answer}` : "(none)";
 }
 
 /**
@@ -990,18 +996,13 @@ function checkFaqFidelity(page: PageModel, options: SiteQualityOptions, add: Add
   for (let index = 0; index < length; index += 1) {
     const visible = shown[index];
     const schema = described[index];
-    if (
-      visible &&
-      schema &&
-      visible.question === schema.question &&
-      visible.answer === schema.answer
-    )
+    if (visible?.question === schema?.question && visible?.answer === schema?.answer && visible)
       continue;
     add(
       "faq-jsonld-mismatch",
       severity,
       `FAQPage pair ${index + 1} differs from the pair the page shows (${shown.length} shown, ${described.length} described)`,
-      `shown: ${visible ? `${visible.question} | ${visible.answer}` : "(none)"} ⟷ schema: ${schema ? `${schema.question} | ${schema.answer}` : "(none)"}`,
+      `shown: ${describePair(visible)} ⟷ schema: ${describePair(schema)}`,
     );
     return;
   }

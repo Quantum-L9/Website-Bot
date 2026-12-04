@@ -876,33 +876,8 @@ export class SiteAssemblerStage implements Stage {
       routeSlugs.map((slug) => [slug, []]),
     );
     const siteWide: object[] = [];
-    for (const [key, schema] of ctx.generatedSchemas) {
-      if (key.startsWith("FAQPage:")) {
-        const slug = normalizeRouteSlug(key.slice("FAQPage:".length));
-        if (!Object.hasOwn(perRoute, slug)) {
-          throw new BuildError(
-            "SITE_ASSEMBLY_FAILED",
-            `FAQPage schema names unknown route ${slug}`,
-          );
-        }
-        perRoute[slug].push(schema);
-      } else if (key === "FAQPage") {
-        if (ctx.buildIntent === "REDESIGN_IMPROVE") {
-          throw new BuildError(
-            "SITE_ASSEMBLY_FAILED",
-            "unscoped FAQPage in redesign schema output",
-          );
-        }
-        const faqRoute =
-          ctx.domainSpec.routes.find((route) =>
-            normalizeComponentName(route.components.join("_")).includes("faq"),
-          ) ?? ctx.domainSpec.routes.find((route) => normalizeRouteSlug(route.slug) === "/faq");
-        if (faqRoute) perRoute[normalizeRouteSlug(faqRoute.slug)].push(schema);
-        else siteWide.push(schema);
-      } else {
-        siteWide.push(schema);
-      }
-    }
+    for (const [key, schema] of ctx.generatedSchemas)
+      placeSchema(ctx, key, schema, perRoute, siteWide);
 
     return {
       businessName: ctx.domainSpec.business_name,
@@ -1817,4 +1792,38 @@ export function structuredFromSection(
     ...(section.faqs.length ? { faqs: section.faqs.map((faq) => ({ ...faq })) } : {}),
     ...(trust && section.badges.length ? { badges: [...section.badges] } : {}),
   };
+}
+
+/**
+ * Campaign 10 F-008: a route-scoped FAQPage (`FAQPage:<route>`) goes on its own
+ * route only; an unknown route, or an unscoped FAQPage in a redesign build,
+ * fails assembly. COPY keeps its unscoped FAQPage on the FAQ route (else
+ * site-wide). Every other schema is site-wide.
+ */
+function placeSchema(
+  ctx: BuildContext,
+  key: string,
+  schema: object,
+  perRoute: Record<string, object[]>,
+  siteWide: object[],
+): void {
+  if (key.startsWith("FAQPage:")) {
+    const slug = normalizeRouteSlug(key.slice("FAQPage:".length));
+    if (!Object.hasOwn(perRoute, slug))
+      throw new BuildError("SITE_ASSEMBLY_FAILED", `FAQPage schema names unknown route ${slug}`);
+    perRoute[slug].push(schema);
+    return;
+  }
+  if (key !== "FAQPage") {
+    siteWide.push(schema);
+    return;
+  }
+  if (ctx.buildIntent === "REDESIGN_IMPROVE")
+    throw new BuildError("SITE_ASSEMBLY_FAILED", "unscoped FAQPage in redesign schema output");
+  const faqRoute =
+    ctx.domainSpec.routes.find((route) =>
+      normalizeComponentName(route.components.join("_")).includes("faq"),
+    ) ?? ctx.domainSpec.routes.find((route) => normalizeRouteSlug(route.slug) === "/faq");
+  if (faqRoute) perRoute[normalizeRouteSlug(faqRoute.slug)].push(schema);
+  else siteWide.push(schema);
 }
