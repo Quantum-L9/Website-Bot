@@ -1,0 +1,1015 @@
+diff -ruN -x node_modules -x build pristine/astro_template/src/components/SectionRenderer.astro wb/astro_template/src/components/SectionRenderer.astro
+--- pristine/astro_template/src/components/SectionRenderer.astro	2026-12-02 20:40:09.000000000 +0000
++++ wb/astro_template/src/components/SectionRenderer.astro	2026-12-04 04:15:35.251824916 +0000
+@@ -1,4 +1,5 @@
+ ---
++import { isSignatureSection, type SitePlacement } from "../lib/composition";
+ import { srcsetFor } from "../lib/responsiveImage";
+ import { siteConfig } from "../lib/siteConfig";
+ import { slotForSection } from "../lib/visualEnhancements";
+@@ -91,9 +92,18 @@
+ const galleryImage = name === "gallery" ? image : undefined;
+ const contentImage = name === "hero" || name === "gallery" ? undefined : image;
+ const contentSrcset = contentImage ? srcsetFor(contentImage) : undefined;
++// PROTOTYPE seam (AT2/AT3): the derived composition binds the signature visual
++// to one blueprint section. Only that section gains a placement marker, an
++// empty element its next sibling (the section root) is styled through; the
++// section's own markup, copy and CTA are unchanged.
++const placement = ((siteConfig as unknown as { composition?: SitePlacement | null }).composition ??
++  null) as SitePlacement | null;
++const routeId = Astro.url.pathname !== "/" ? Astro.url.pathname.replace(/\/$/, "") : "/";
++const signature = isSignatureSection(placement, routeId, structured?.sectionId);
+ const blockVariant =
+   name === "services_overview" ? "content-block--stacked" : "content-block--split";
+ ---
++{signature && <span class="cmp-signature-anchor" hidden data-cmp-signature={`${routeId}:${structured?.sectionId}`}></span>}
+ {contentImage ? (
+   visualSlot ? (
+     <VisualEnhancementSlot slot={visualSlot}>
+diff -ruN -x node_modules -x build pristine/astro_template/src/layouts/BaseLayout.astro wb/astro_template/src/layouts/BaseLayout.astro
+--- pristine/astro_template/src/layouts/BaseLayout.astro	2026-12-02 20:40:09.000000000 +0000
++++ wb/astro_template/src/layouts/BaseLayout.astro	2026-12-04 04:15:25.680274597 +0000
+@@ -1,6 +1,8 @@
+ ---
+ import { siteConfig } from "../lib/siteConfig";
+ import "../styles/global.css";
++import "../styles/composition.css";
++import { placementAttributes, type SitePlacement } from "../lib/composition";
+ import {
+   type CatalogFont,
+   DEFAULT_FONT_FAMILY,
+@@ -36,6 +38,13 @@
+   : "/";
+ const canonicalUrl = `${siteUrl}${pathname}`;
+ const schemas = [...siteConfig.schemas.siteWide, ...routeSchemas];
++// PROTOTYPE seam (AT2): visual placement only. The derived composition
++// (src/presentation/derive-composition.ts) arrives as siteConfig.composition;
++// it changes <html> data attributes and nothing else. Head, canonical,
++// JSON-LD, nav items, CTA and contact data below are untouched.
++const placement = ((siteConfig as unknown as { composition?: SitePlacement | null }).composition ??
++  null) as SitePlacement | null;
++const compositionAttributes = placementAttributes(placement);
+ const jsonLd = schemas.map((schema) => JSON.stringify(schema).replace(/</g, "\u003c"));
+ // Layout direction (WB-QAP-04): tokens DesignIntelligenceStage derived from
+ // approved design direction. A group is emitted only when every token in it is
+@@ -159,7 +168,7 @@
+ }
+ ---
+ <!doctype html>
+-<html lang="en" data-design={designGroups.join(" ") || undefined} style={designVars.join(";") || undefined}>
++<html lang="en" data-design={designGroups.join(" ") || undefined} style={designVars.join(";") || undefined} {...compositionAttributes}>
+   <head>
+     <meta charset="utf-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1" />
+diff -ruN -x node_modules -x build pristine/astro_template/src/lib/composition.ts wb/astro_template/src/lib/composition.ts
+--- pristine/astro_template/src/lib/composition.ts	1970-01-01 00:00:00.000000000 +0000
++++ wb/astro_template/src/lib/composition.ts	2026-12-04 04:13:40.197364966 +0000
+@@ -0,0 +1,74 @@
++// L9_META: layer=template, role=site_composition_vocabulary, status=prototype, version=0.1.0
++/**
++ * PROTOTYPE (factory-seam feasibility proof, not merged): the closed placement
++ * vocabulary the trusted shell can realize, and the pure mapping from a derived
++ * SiteComposition to the attributes BaseLayout and SectionRenderer emit.
++ *
++ * Placement only. Head, canonical, JSON-LD, navigation items, CTA labels and
++ * destinations, contact action and analytics stay with their existing owners;
++ * nothing here reads or writes them.
++ *
++ * No imports, erasable TypeScript only, so the same source runs in the Astro
++ * build and in Node (same rule as conceptualIllustrations.ts).
++ */
++
++export const COMPOSITION_AXES = {
++  brand: ["header-inline", "masthead-centered", "masthead-left"],
++  nav: ["top-bar", "bottom-dock", "side-index"],
++  rhythm: ["uniform", "alternating", "editorial-wide"],
++  chapters: ["none", "numbered"],
++} as const;
++
++export type CompositionAxis = keyof typeof COMPOSITION_AXES;
++export type BrandPlacement = (typeof COMPOSITION_AXES.brand)[number];
++export type NavPlacement = (typeof COMPOSITION_AXES.nav)[number];
++export type SectionRhythm = (typeof COMPOSITION_AXES.rhythm)[number];
++export type ChapterMarking = (typeof COMPOSITION_AXES.chapters)[number];
++
++/** The shell's current behaviour: a site with no composition renders exactly this. */
++export const DEFAULT_PLACEMENT = {
++  brand: "header-inline",
++  nav: "top-bar",
++  rhythm: "uniform",
++  chapters: "none",
++} as const;
++
++export interface SitePlacement {
++  brand: BrandPlacement;
++  nav: NavPlacement;
++  rhythm: SectionRhythm;
++  chapters: ChapterMarking;
++  /** "<route_id>:<section_id>" of the section that carries the signature visual, or null. */
++  signatureSection: string | null;
++}
++
++export function isCompositionValue(axis: CompositionAxis, value: string): boolean {
++  return (COMPOSITION_AXES[axis] as readonly string[]).includes(value);
++}
++
++/** Attributes for <html>. A default placement emits none, so legacy output is unchanged. */
++export function placementAttributes(
++  placement: SitePlacement | null | undefined,
++): Record<string, string> {
++  if (!placement) return {};
++  const attributes: Record<string, string> = {};
++  for (const axis of Object.keys(DEFAULT_PLACEMENT) as CompositionAxis[]) {
++    const value = placement[axis];
++    if (!isCompositionValue(axis, value)) {
++      throw new Error(`unsupported-composition: ${axis}=${JSON.stringify(value)}`);
++    }
++    if (value !== DEFAULT_PLACEMENT[axis]) attributes[`data-cmp-${axis}`] = value;
++  }
++  return attributes;
++}
++
++/** True when this section is the one the composition binds the signature visual to. */
++export function isSignatureSection(
++  placement: SitePlacement | null | undefined,
++  routeId: string,
++  sectionId: string | undefined,
++): boolean {
++  return Boolean(placement?.signatureSection && sectionId)
++    ? placement!.signatureSection === `${routeId}:${sectionId}`
++    : false;
++}
+diff -ruN -x node_modules -x build pristine/astro_template/src/lib/siteConfig.ts wb/astro_template/src/lib/siteConfig.ts
+--- pristine/astro_template/src/lib/siteConfig.ts	2026-12-02 20:40:09.000000000 +0000
++++ wb/astro_template/src/lib/siteConfig.ts	2026-12-04 04:16:40.135459920 +0000
+@@ -1,6 +1,7 @@
+ // L9_META: layer=template, role=generated_site_config, status=generated, version=1.2.0
+ // Placeholder only: SiteAssemblerStage overwrites this file in every generated
+ // site. The CTA keys mirror its output so the template type-checks standalone.
++import type { SitePlacement } from "./composition";
+ export interface ContactAction {
+   kind: "embedded_form" | "email";
+   route: string;
+@@ -13,6 +14,7 @@
+   phone: "" as string,
+   primaryCta: null as { label: string; href: string } | null,
+   contactAction: null as ContactAction | null,
++  composition: null as SitePlacement | null,
+   businessName: "Generated Site",
+   siteUrl: "https://example.invalid",
+   vertical: "unknown",
+diff -ruN -x node_modules -x build pristine/astro_template/src/styles/composition.css wb/astro_template/src/styles/composition.css
+--- pristine/astro_template/src/styles/composition.css	1970-01-01 00:00:00.000000000 +0000
++++ wb/astro_template/src/styles/composition.css	2026-12-04 04:19:39.062298423 +0000
+@@ -0,0 +1,114 @@
++/* L9_META: layer=template, role=site_composition_placement, status=prototype, version=0.1.0 */
++/*
++ * PROTOTYPE (factory-seam proof). Placement realized purely from <html>
++ * data-cmp-* attributes that BaseLayout emits from the derived composition.
++ * No selector here changes copy, links, CTA destinations, metadata or DOM
++ * order; a site without a composition emits no data-cmp-* attribute and every
++ * rule below is inert.
++ */
++
++/* ---------- brand: masthead-centered ---------- */
++:root[data-cmp-brand="masthead-centered"] .site-header__inner {
++  flex-direction: column; align-items: center; text-align: center; gap: var(--space-4);
++  padding-block: clamp(1.5rem, 4vw, 3rem);
++}
++:root[data-cmp-brand="masthead-centered"] :is(.site-logo, .site-wordmark) {
++  flex-direction: column; margin: 0 auto; gap: var(--space-3);
++}
++:root[data-cmp-brand="masthead-centered"] .site-logo img { height: clamp(6rem, 14vw, 11rem); max-width: none; }
++:root[data-cmp-brand="masthead-centered"] .site-logo__name,
++:root[data-cmp-brand="masthead-centered"] .site-wordmark { font-size: clamp(1.4rem, 3vw, 2.2rem); letter-spacing: 0.04em; }
++:root[data-cmp-brand="masthead-centered"] .site-nav { margin-left: 0; justify-content: center; }
++:root[data-cmp-brand="masthead-centered"] .btn-header-cta { margin-inline: auto; }
++:root[data-cmp-brand="masthead-centered"] .hero { justify-items: center; text-align: center; }
++:root[data-cmp-brand="masthead-centered"] .hero :is(h1, .hero__subheading, .hero__body > p) { margin-inline: auto; }
++:root[data-cmp-brand="masthead-centered"] .hero__actions { justify-content: center; }
++
++/* ---------- brand: masthead-left ---------- */
++:root[data-cmp-brand="masthead-left"] .site-header__inner {
++  flex-wrap: wrap; align-items: flex-end; padding-block: clamp(1.25rem, 3vw, 2.25rem);
++  border-bottom: 3px solid var(--ds-ink);
++}
++:root[data-cmp-brand="masthead-left"] :is(.site-logo, .site-wordmark) {
++  flex-basis: 100%; font-size: clamp(1.8rem, 4.5vw, 3.4rem); font-family: Georgia, "Times New Roman", serif;
++  font-weight: 700; letter-spacing: -0.02em; line-height: 1;
++}
++:root[data-cmp-brand="masthead-left"] .site-nav { margin-left: 0; }
++:root[data-cmp-brand="masthead-left"] .btn-header-cta { margin-left: auto; }
++
++/* ---------- nav: bottom-dock (all widths) ---------- */
++:root[data-cmp-nav="bottom-dock"] body { padding-bottom: 6rem; }
++:root[data-cmp-nav="bottom-dock"] .site-menu-toggle { display: none; }
++:root[data-cmp-nav="bottom-dock"] .site-nav,
++:root[data-cmp-nav="bottom-dock"] .site-nav[popover],
++:root[data-cmp-nav="bottom-dock"] .site-nav[popover]:not(:popover-open) {
++  display: flex; position: fixed; inset: auto auto 1.25rem 50%; transform: translateX(-50%);
++  z-index: 50; margin: 0; padding: 0.55rem 0.9rem; gap: 0.25rem 1.1rem; flex-wrap: nowrap;
++  max-width: calc(100vw - 1.5rem); overflow-x: auto; border-radius: 999px;
++  background: color-mix(in srgb, var(--color-background) 82%, transparent);
++  border: 1px solid color-mix(in srgb, var(--color-primary) 45%, transparent);
++  box-shadow: 0 10px 40px color-mix(in srgb, var(--color-primary) 30%, transparent);
++  backdrop-filter: blur(12px); white-space: nowrap; width: max-content; height: auto; color: inherit;
++}
++:root[data-cmp-nav="bottom-dock"] .site-nav a { font-size: 0.9rem; padding: 0.35rem 0.2rem; }
++
++/* ---------- nav: side-index (wide); bottom bar on narrow ---------- */
++@media (min-width: 900px) {
++  :root[data-cmp-nav="side-index"] body > :is(header, main, footer) { margin-left: 15rem; width: min(1040px, calc(100% - 17rem)); }
++  :root[data-cmp-nav="side-index"] .site-nav,
++  :root[data-cmp-nav="side-index"] .site-nav[popover] {
++    position: fixed; top: 0; left: 0; bottom: 0; width: 13rem; margin: 0; z-index: 40;
++    display: flex; flex-direction: column; align-items: flex-start; flex-wrap: nowrap; gap: 0.9rem;
++    padding: 7rem 1.5rem 2rem; counter-reset: idx;
++    border-right: 1px solid var(--ds-divider, color-mix(in srgb, currentColor 20%, transparent));
++    background: var(--color-background);
++  }
++  :root[data-cmp-nav="side-index"] .site-nav a { counter-increment: idx; font-size: 0.95rem; }
++  :root[data-cmp-nav="side-index"] .site-nav a::before { content: counter(idx, decimal-leading-zero) "  "; opacity: 0.55; font-variant-numeric: tabular-nums; }
++}
++@media (max-width: 899px) {
++  :root[data-cmp-nav="side-index"] body { padding-bottom: 4.5rem; }
++  :root[data-cmp-nav="side-index"] .site-menu-toggle { display: none; }
++  :root[data-cmp-nav="side-index"] .site-nav[popover],
++  :root[data-cmp-nav="side-index"] .site-nav[popover]:not(:popover-open) {
++    display: flex; position: fixed; inset: auto 0 0 0; z-index: 50; margin: 0; padding: 0.7rem 1rem;
++    gap: 1rem; overflow-x: auto; white-space: nowrap; background: var(--color-background);
++    border-top: 1px solid currentColor; width: auto; height: auto; color: inherit;
++  }
++}
++
++/* ---------- rhythm ---------- */
++:root[data-cmp-rhythm="alternating"] main > section:nth-of-type(even):not(.hero, .cta-banner) {
++  background: color-mix(in srgb, var(--color-primary) 7%, var(--color-background));
++  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-primary) 7%, var(--color-background));
++  clip-path: inset(0 -100vmax);
++}
++:root[data-cmp-rhythm="editorial-wide"] main > section:not(.hero) { padding-block: clamp(4.5rem, 10vw, 9rem); }
++@media (min-width: 900px) {
++  :root[data-cmp-rhythm="editorial-wide"] main > section.prose {
++    display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr); column-gap: clamp(2rem, 5vw, 5rem);
++  }
++  :root[data-cmp-rhythm="editorial-wide"] main > section.prose > :is(h2, .eyebrow) { grid-column: 1; grid-row: 1 / span 4; font-size: clamp(2rem, 3.6vw, 3.2rem); line-height: 1.05; }
++  :root[data-cmp-rhythm="editorial-wide"] main > section.prose > :not(h2, .eyebrow) { grid-column: 2; }
++}
++
++/* ---------- chapters ---------- */
++:root[data-cmp-chapters="numbered"] main { counter-reset: chapter; }
++:root[data-cmp-chapters="numbered"] main > section:not(.hero) { counter-increment: chapter; }
++:root[data-cmp-chapters="numbered"] main > section:not(.hero) > h2::before {
++  content: "Chapter " counter(chapter, decimal-leading-zero); display: block; margin-bottom: 0.6rem;
++  font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.7; font-weight: 600;
++}
++
++/* ---------- signature visual binding ---------- */
++.cmp-signature-anchor + * {
++  position: relative; isolation: isolate;
++  padding-block: clamp(3.5rem, 8vw, 7rem);
++}
++.cmp-signature-anchor + *::after {
++  content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); pointer-events: none;
++  background:
++    radial-gradient(60% 80% at 70% 40%, color-mix(in srgb, var(--color-accent) 30%, transparent), transparent 70%),
++    linear-gradient(160deg, color-mix(in srgb, var(--color-primary) 22%, var(--color-background)), var(--color-background));
++  border-block: 1px solid color-mix(in srgb, var(--color-accent) 40%, transparent);
++}
+diff -ruN -x node_modules -x build pristine/src/campaigns/render-proof.ts wb/src/campaigns/render-proof.ts
+--- pristine/src/campaigns/render-proof.ts	1970-01-01 00:00:00.000000000 +0000
++++ wb/src/campaigns/render-proof.ts	2026-12-04 04:20:02.297387679 +0000
+@@ -0,0 +1,117 @@
++// L9_META: layer=campaign, role=render_proof_binding, status=prototype, version=0.1.0
++/**
++ * PROTOTYPE (factory-seam proof, AT6). Binds a candidate's reviewability to the
++ * bytes it actually rendered: source tree digest, built output digest, and the
++ * screenshot-set digest, each recomputed from disk at verification time.
++ *
++ * A mutation-plan digest proves what was intended, never what was produced, so
++ * it is bound into the proof but cannot satisfy it alone. Absent, empty,
++ * foreign or swapped evidence fails closed. Machine reviewability stays
++ * separate from human creative acceptance: a verified proof only lets the
++ * existing deterministic REVIEWABLE gate run on real build evidence.
++ */
++import { createHash } from "node:crypto";
++import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
++import { join, relative } from "node:path";
++
++export const RENDER_PROOF_SCHEMA = "website-bot.render-proof/v0-prototype" as const;
++
++export interface FileDigest {
++  path: string;
++  sha256: string;
++}
++
++export interface RenderProof {
++  schema: typeof RENDER_PROOF_SCHEMA;
++  candidate_id: string;
++  mutation_plan_digest: string;
++  source_digest: string;
++  dist_digest: string;
++  dist_files: number;
++  screenshots: FileDigest[];
++  screenshot_set_digest: string;
++  digest: string;
++}
++
++export interface RenderEvidenceLocation {
++  sourceDir: string;
++  distDir: string;
++  shotsDir: string;
++}
++
++function sha256(bytes: string | Buffer): string {
++  return createHash("sha256").update(bytes).digest("hex");
++}
++
++/** Sorted per-file sha256 over a directory tree; [] when absent. */
++export function treeFiles(root: string, filter: (path: string) => boolean = () => true): FileDigest[] {
++  if (!existsSync(root) || !statSync(root).isDirectory()) return [];
++  const out: FileDigest[] = [];
++  const walk = (dir: string): void => {
++    for (const name of readdirSync(dir).sort()) {
++      const full = join(dir, name);
++      if (statSync(full).isDirectory()) walk(full);
++      else {
++        const path = relative(root, full).split("\\").join("/");
++        if (filter(path)) out.push({ path, sha256: sha256(readFileSync(full)) });
++      }
++    }
++  };
++  walk(root);
++  return out.sort((a, b) => a.path.localeCompare(b.path));
++}
++
++export function setDigest(files: FileDigest[]): string {
++  return sha256(JSON.stringify(files.map((file) => [file.path, file.sha256])));
++}
++
++const isPng = (path: string) => path.toLowerCase().endsWith(".png");
++
++export function computeRenderProof(input: {
++  candidate_id: string;
++  mutation_plan_digest: string;
++} & RenderEvidenceLocation): RenderProof {
++  const dist = treeFiles(input.distDir);
++  const screenshots = treeFiles(input.shotsDir, isPng);
++  const body = {
++    schema: RENDER_PROOF_SCHEMA,
++    candidate_id: input.candidate_id,
++    mutation_plan_digest: input.mutation_plan_digest,
++    source_digest: setDigest(treeFiles(input.sourceDir)),
++    dist_digest: setDigest(dist),
++    dist_files: dist.length,
++    screenshots,
++    screenshot_set_digest: setDigest(screenshots),
++  };
++  return { ...body, digest: sha256(JSON.stringify(body)) };
++}
++
++export interface RenderProofVerdict {
++  ok: boolean;
++  reasons: string[];
++}
++
++/** Recompute from disk and compare. Every mismatch is a reason; ok only when none. */
++export function verifyRenderProof(
++  proof: RenderProof | null | undefined,
++  expected: { candidate_id: string; mutation_plan_digest: string } & RenderEvidenceLocation,
++): RenderProofVerdict {
++  if (!proof) return { ok: false, reasons: ["render-proof-absent"] };
++  const reasons: string[] = [];
++  if (proof.schema !== RENDER_PROOF_SCHEMA) reasons.push("render-proof-schema");
++  if (proof.candidate_id !== expected.candidate_id) reasons.push("render-proof-foreign-candidate");
++  if (proof.mutation_plan_digest !== expected.mutation_plan_digest)
++    reasons.push("render-proof-plan-mismatch");
++  const actual = computeRenderProof({ ...expected });
++  if (actual.dist_files === 0) reasons.push("dist-empty");
++  if (!treeFiles(expected.distDir).some((file) => file.path.endsWith("index.html")))
++    reasons.push("dist-has-no-page");
++  if (actual.screenshots.length === 0) reasons.push("screenshots-absent");
++  if (proof.source_digest !== actual.source_digest) reasons.push("source-digest-mismatch");
++  if (proof.dist_digest !== actual.dist_digest) reasons.push("dist-digest-mismatch");
++  if (proof.screenshot_set_digest !== actual.screenshot_set_digest)
++    reasons.push("screenshot-set-digest-mismatch");
++  const { digest, ...body } = proof;
++  if (digest !== sha256(JSON.stringify(body))) reasons.push("render-proof-self-digest");
++  return { ok: reasons.length === 0, reasons };
++}
+diff -ruN -x node_modules -x build pristine/src/campaigns/runner.ts wb/src/campaigns/runner.ts
+--- pristine/src/campaigns/runner.ts	2026-12-02 20:40:09.000000000 +0000
++++ wb/src/campaigns/runner.ts	2026-12-04 04:20:10.813382220 +0000
+@@ -20,6 +20,7 @@
+ import { evaluateChampionPromotion } from "./candidate-evaluation.js";
+ import { assertFrontier } from "./invalidation-frontier.js";
+ import { assertMutationEnvelope } from "./mutation-plan.js";
++import { verifyRenderProof } from "./render-proof.js";
+ import { buildExhaustionEscalation, isReviewable } from "./reviewable.js";
+ import type {
+   CampaignDeps,
+@@ -91,13 +92,26 @@
+   watch(`CHAMPION ${championId}`);
+ 
+   const index = await config.deps.evaluateCandidate(championId);
++  // PROTOTYPE (AT6): build and lineage come from bytes recomputed on disk, not
++  // literals. No rendered output, or a proof that does not match it, fails closed.
++  const evidence = config.deps.renderEvidence
++    ? await config.deps.renderEvidence(championId)
++    : null;
++  const render = evidence
++    ? verifyRenderProof(evidence.proof, {
++        candidate_id: championId,
++        mutation_plan_digest: evidence.mutation_plan_digest,
++        ...evidence.location,
++      })
++    : { ok: false, reasons: ["render-evidence-absent"] };
++  if (!render.ok) watch(`RENDER PROOF REJECTED ${championId}: ${render.reasons.join(", ")}`);
+   if (
+     isReviewable({
+       index,
+-      build_passed: true,
++      build_passed: render.ok,
+       business_truth_passed:
+         index.aggregate.hard_gate_failures.includes("business.fact_accuracy") === false,
+-      artifact_lineage_passed: true,
++      artifact_lineage_passed: render.ok,
+       blueprint_conformance_passed:
+         !index.aggregate.hard_gate_failures.includes("architecture.route_coverage") &&
+         !index.aggregate.hard_gate_failures.includes("architecture.section_conformance"),
+diff -ruN -x node_modules -x build pristine/src/campaigns/types.ts wb/src/campaigns/types.ts
+--- pristine/src/campaigns/types.ts	2026-12-02 20:40:09.000000000 +0000
++++ wb/src/campaigns/types.ts	2026-12-04 04:20:10.812904420 +0000
+@@ -414,6 +414,16 @@
+     plan: CandidateMutationPlan,
+   ): Promise<{ buildRef: LearningArtifactRef | null }>;
+   runCheapestAdequateTests(plan: CandidateMutationPlan): Promise<{ viable: boolean }>;
++  /**
++   * PROTOTYPE (AT6): where the candidate's rendered evidence lives and the
++   * proof recorded for it. Absent dep or null result = no rendered output,
++   * which can never be REVIEWABLE.
++   */
++  renderEvidence?(candidateId: string): Promise<{
++    proof: import("./render-proof.js").RenderProof | null;
++    mutation_plan_digest: string;
++    location: import("./render-proof.js").RenderEvidenceLocation;
++  } | null>;
+   watch?: RunnerWatchSink;
+ }
+ 
+diff -ruN -x node_modules -x build pristine/src/presentation/derive-composition.ts wb/src/presentation/derive-composition.ts
+--- pristine/src/presentation/derive-composition.ts	1970-01-01 00:00:00.000000000 +0000
++++ wb/src/presentation/derive-composition.ts	2026-12-04 04:13:59.553366117 +0000
+@@ -0,0 +1,159 @@
++// L9_META: layer=presentation, role=site_composition_projection, status=prototype, version=0.1.0
++/**
++ * PROTOTYPE (factory-seam feasibility proof). A pure, deterministic projection
++ * of a sealed WebsiteBuildBlueprintV2 into the placement decisions the trusted
++ * shell realizes. It is NOT an authority: it adds no decision of its own.
++ *
++ * WBV2-020: realization may not make material design decisions the blueprint
++ * should have made. So this projection reads only:
++ *   - closed-vocabulary tokens "composition.<axis>:<value>" in
++ *     design_direction.principles or strategy.experience_attributes
++ *     (the blueprint carries them; they arrive there from client_vision /
++ *     reference intelligence under the WBV2-019 ladder);
++ *   - route/section order, component_class and objective (chapter structure);
++ *   - visual_requirements slot ids (signature visual binding target).
++ * Free-text attributes ("wide_cinematic_presentation") are never interpreted:
++ * mapping prose to placement would be a downstream design decision.
++ *
++ * Fails closed on: unknown axis, unknown value, conflicting values on one axis,
++ * a token that is also in rejected_attributes, a signature naming a slot the
++ * blueprint does not require.
++ */
++import { createHash } from "node:crypto";
++import { canonicalJson, type WebsiteBuildBlueprintV2 } from "@quantum-l9/bot-interop";
++import {
++  COMPOSITION_AXES,
++  type CompositionAxis,
++  DEFAULT_PLACEMENT,
++  isCompositionValue,
++  type SitePlacement,
++} from "../../astro_template/src/lib/composition.js";
++
++export const COMPOSITION_TOKEN = /^composition\.([a-z]+):([a-z0-9/:_-]+)$/;
++export const SITE_COMPOSITION_SCHEMA = "website-bot.site-composition/v0-prototype" as const;
++
++export class CompositionDerivationError extends Error {
++  constructor(message: string) {
++    super(`COMPOSITION_UNDERIVABLE: ${message}`);
++    this.name = "CompositionDerivationError";
++  }
++}
++
++export interface CompositionChapter {
++  ordinal: number;
++  section_id: string;
++  component_class: string;
++  objective: string;
++}
++
++export interface SiteComposition {
++  schema: typeof SITE_COMPOSITION_SCHEMA;
++  /** Digest of the blueprint payload this was projected from (lineage). */
++  blueprint_payload_digest: string;
++  /** The exact blueprint tokens consumed, in blueprint order. */
++  consumed_tokens: string[];
++  /** Axes that took the shell default because the blueprint is silent. */
++  defaulted_axes: CompositionAxis[];
++  placement: SitePlacement;
++  signature: { route_id: string; section_id: string; slot_id: string } | null;
++  routes: Array<{ route_id: string; chapters: CompositionChapter[] }>;
++  digest: string;
++}
++
++function sha256(value: unknown): string {
++  return createHash("sha256").update(canonicalJson(value)).digest("hex");
++}
++
++export function deriveComposition(blueprint: WebsiteBuildBlueprintV2): SiteComposition {
++  const sources = [
++    ...blueprint.design_direction.principles,
++    ...blueprint.strategy.experience_attributes,
++  ];
++  const rejected = new Set(blueprint.design_direction.rejected_attributes);
++  const consumed: string[] = [];
++  const chosen: Partial<Record<CompositionAxis | "signature", string>> = {};
++
++  for (const raw of sources) {
++    if (!raw.startsWith("composition.")) continue;
++    const match = COMPOSITION_TOKEN.exec(raw);
++    if (!match) throw new CompositionDerivationError(`malformed token ${JSON.stringify(raw)}`);
++    const [, axis, value] = match as unknown as [string, string, string];
++    if (rejected.has(raw)) {
++      throw new CompositionDerivationError(`token ${raw} is both desired and rejected`);
++    }
++    if (axis === "signature") {
++      // handled below against visual_requirements
++    } else if (!(axis in COMPOSITION_AXES)) {
++      throw new CompositionDerivationError(`unknown axis ${JSON.stringify(axis)} in ${raw}`);
++    } else if (!isCompositionValue(axis as CompositionAxis, value)) {
++      throw new CompositionDerivationError(
++        `unsupported value ${JSON.stringify(value)} for ${axis}; supported: ${COMPOSITION_AXES[
++          axis as CompositionAxis
++        ].join(", ")}`,
++      );
++    }
++    const key = axis as CompositionAxis | "signature";
++    if (chosen[key] !== undefined && chosen[key] !== value) {
++      throw new CompositionDerivationError(
++        `conflicting ${axis}: ${chosen[key]} vs ${value} (blueprint must decide once)`,
++      );
++    }
++    if (chosen[key] === undefined) consumed.push(raw);
++    chosen[key] = value;
++  }
++
++  let signature: SiteComposition["signature"] = null;
++  if (chosen.signature !== undefined) {
++    const requirement = blueprint.visual_requirements.find(
++      (candidate) => candidate.slot_id === chosen.signature,
++    );
++    if (!requirement || requirement.route_id === "global") {
++      throw new CompositionDerivationError(
++        `signature ${JSON.stringify(chosen.signature)} names no route visual requirement in the blueprint`,
++      );
++    }
++    signature = {
++      route_id: requirement.route_id,
++      section_id: requirement.section_id,
++      slot_id: requirement.slot_id,
++    };
++  }
++
++  const defaulted: CompositionAxis[] = [];
++  const pick = <A extends CompositionAxis>(axis: A): SitePlacement[A] => {
++    const value = chosen[axis];
++    if (value === undefined) {
++      defaulted.push(axis);
++      return DEFAULT_PLACEMENT[axis] as SitePlacement[A];
++    }
++    return value as SitePlacement[A];
++  };
++  const placement: SitePlacement = {
++    brand: pick("brand"),
++    nav: pick("nav"),
++    rhythm: pick("rhythm"),
++    chapters: pick("chapters"),
++    signatureSection: signature ? `${signature.route_id}:${signature.section_id}` : null,
++  };
++
++  const routes = blueprint.routes.map((route) => ({
++    route_id: route.route_id,
++    chapters: route.sections.map((section, index) => ({
++      ordinal: index + 1,
++      section_id: section.section_id,
++      component_class: section.component_class,
++      objective: section.objective,
++    })),
++  }));
++
++  const body = {
++    schema: SITE_COMPOSITION_SCHEMA,
++    blueprint_payload_digest: sha256(blueprint),
++    consumed_tokens: consumed,
++    defaulted_axes: defaulted,
++    placement,
++    signature,
++    routes,
++  };
++  return { ...body, digest: sha256(body) };
++}
+diff -ruN -x node_modules -x build pristine/src/stages/SiteAssemblerStage.ts wb/src/stages/SiteAssemblerStage.ts
+--- pristine/src/stages/SiteAssemblerStage.ts	2026-12-02 20:40:09.000000000 +0000
++++ wb/src/stages/SiteAssemblerStage.ts	2026-12-04 04:16:40.134726578 +0000
+@@ -1,4 +1,6 @@
+ // L9_META: layer=stage, role=site_materializer, stage_index=6, status=active, version=2.1.0
++import type { SitePlacement } from "../../astro_template/src/lib/composition.js";
++import { deriveComposition } from "../presentation/derive-composition.js";
+ import {
+   copyFileSync,
+   cpSync,
+@@ -1575,8 +1577,10 @@
+   embedUrl?: string;
+   email?: string;
+ }
++import type { SitePlacement } from "./composition";
+ export const siteConfig = {
+   ...(${json(config)} as const),
++  composition: ${json(this.compositionPlacement(ctx))} as SitePlacement | null,
+   leadFormAction: ${json(config.leadFormAction ?? "")} as string,
+   phone: ${json(config.phone ?? "")} as string,
+   primaryCta: ${json(this.primaryCta(ctx))} as { label: string; href: string } | null,
+@@ -1668,6 +1672,15 @@
+   }
+ 
+   /**
++   * PROTOTYPE seam (factory-seam proof): the blueprint-derived placement, or
++   * null when no sealed blueprint exists (COPY builds keep legacy output). A
++   * pure projection: it adds no decision the blueprint did not make (WBV2-020).
++   */
++  private compositionPlacement(ctx: BuildContext): SitePlacement | null {
++    return ctx.websiteBlueprint ? deriveComposition(ctx.websiteBlueprint.payload).placement : null;
++  }
++
++  /**
+    * REDESIGN_IMPROVE pages (WB-GLUE-01): each canonical route renders its
+    * blueprint sections in blueprint order through the existing
+    * SectionRenderer, with accepted structured copy and the image planned for
+diff -ruN -x node_modules -x build pristine/tests/unit/derive-composition.test.ts wb/tests/unit/derive-composition.test.ts
+--- pristine/tests/unit/derive-composition.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ wb/tests/unit/derive-composition.test.ts	2026-12-04 04:21:14.045391944 +0000
+@@ -0,0 +1,110 @@
++// L9_META: layer=test, role=site_composition_projection, status=prototype, version=0.1.0
++// AT1/AT2 prototype: deriveComposition is a pure, deterministic, fail-closed
++// projection of blueprint V2 fields; it never interprets free text.
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import test from "node:test";
++import { parse } from "yaml";
++import { compileWebsiteBuildBlueprint } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
++import {
++  deriveDesignReferenceIntelligence,
++  resolveClientVision,
++  resolveDesignReferenceSet,
++  resolvePaletteAuthority,
++} from "../../src/intelligence/design-authority.js";
++import { firstPartyAuthorityFromSpec } from "../../src/intelligence/first-party-authority.js";
++import { deriveComposition } from "../../src/presentation/derive-composition.js";
++import { placementAttributes } from "../../astro_template/src/lib/composition.js";
++
++const QAP = "inputs/quantum_ai_partners/domain_spec.normalized.yaml";
++
++// The recorded QAP replay's blueprint id (fixtures/replay-qap/record/requests/structured-content.json).
++const RECORDED_QAP_BLUEPRINT =
++  "website_build_blueprint:8e5664a2240b977991fc9c1220c338fd38ca8834bf8b205c6ae187ed8989c67f";
++
++function blueprintFor(tokens: string[] | null) {
++  const spec = parse(readFileSync(QAP, "utf-8"));
++  if (tokens) spec.client_vision.visual_preferences = [...spec.client_vision.visual_preferences, ...tokens];
++  const clientVision = resolveClientVision(spec);
++  return compileWebsiteBuildBlueprint({
++    clientId: spec.client_id,
++    buildId: "test",
++    producerVersion: "3.1.0",
++    specRoutes: spec.routes.map((route: any) => ({
++      route_id: route.slug,
++      path: route.slug,
++      purpose: route.purpose ?? route.title,
++      spec_components: route.components,
++    })),
++    baseline: spec.routes,
++    firstPartyAuthority: firstPartyAuthorityFromSpec(spec),
++    patternPortfolio: { patterns: [] },
++    clientVision,
++    designReferenceIntelligence: deriveDesignReferenceIntelligence(resolveDesignReferenceSet(spec)),
++    paletteAuthority: resolvePaletteAuthority({ spec, clientVision, observedCharacteristics: [] }),
++    valueProposition: spec.value_proposition,
++    conversionAuthority: spec.conversion_authority,
++    contentGuardrails: spec.content_guardrails,
++    model: {},
++  });
++}
++
++test("unmodified QAP compiles to the recorded replay blueprint and derives the legacy shell", () => {
++  const blueprint = blueprintFor(null);
++  assert.equal(blueprint.artifact_id, RECORDED_QAP_BLUEPRINT);
++  const composition = deriveComposition(blueprint.payload);
++  // Free-text preferences (wide_cinematic_presentation, ...) are not interpreted.
++  assert.deepEqual(composition.defaulted_axes, ["brand", "nav", "rhythm", "chapters"]);
++  assert.equal(composition.signature, null);
++  assert.deepEqual(placementAttributes(composition.placement), {});
++});
++
++test("tokens survive the V2 compiler and gates unchanged and drive placement", () => {
++  const tokens = [
++    "composition.brand:masthead-centered",
++    "composition.nav:bottom-dock",
++    "composition.signature:/:hero",
++  ];
++  const blueprint = blueprintFor(tokens);
++  for (const token of tokens) assert.ok(blueprint.payload.design_direction.principles.includes(token));
++  const composition = deriveComposition(blueprint.payload);
++  assert.deepEqual(placementAttributes(composition.placement), {
++    "data-cmp-brand": "masthead-centered",
++    "data-cmp-nav": "bottom-dock",
++  });
++  assert.deepEqual(composition.signature, { route_id: "/", section_id: "spec-component-1", slot_id: "/:hero" });
++  // Chapter structure is the blueprint's own section order, losslessly.
++  assert.deepEqual(
++    composition.routes[0]!.chapters.map((chapter) => chapter.section_id),
++    blueprint.payload.routes[0]!.sections.map((section) => section.section_id),
++  );
++});
++
++test("derivation is deterministic and digest-bound to the blueprint", () => {
++  const a = deriveComposition(blueprintFor(["composition.nav:side-index"]).payload);
++  const b = deriveComposition(blueprintFor(["composition.nav:side-index"]).payload);
++  const c = deriveComposition(blueprintFor(["composition.nav:bottom-dock"]).payload);
++  assert.equal(a.digest, b.digest);
++  assert.notEqual(a.digest, c.digest);
++  assert.notEqual(a.blueprint_payload_digest, c.blueprint_payload_digest);
++});
++
++test("fails closed on unknown axis, unsupported value, conflict, rejection, unknown signature", () => {
++  const base = blueprintFor(null).payload;
++  const withPrinciples = (principles: string[], rejected: string[] = []) => ({
++    ...base,
++    design_direction: { ...base.design_direction, principles, rejected_attributes: rejected },
++  });
++  assert.throws(() => deriveComposition(withPrinciples(["composition.layout:grid"])), /unknown axis/);
++  assert.throws(() => deriveComposition(withPrinciples(["composition.nav:hamburger"])), /unsupported value/);
++  assert.throws(
++    () => deriveComposition(withPrinciples(["composition.nav:top-bar", "composition.nav:bottom-dock"])),
++    /conflicting nav/,
++  );
++  assert.throws(
++    () => deriveComposition(withPrinciples(["composition.nav:bottom-dock"], ["composition.nav:bottom-dock"])),
++    /desired and rejected/,
++  );
++  assert.throws(() => deriveComposition(withPrinciples(["composition.signature:/:nowhere"])), /names no route visual/);
++  assert.throws(() => deriveComposition(withPrinciples(["composition.Nav:Top"])), /malformed/);
++});
+diff -ruN -x node_modules -x build pristine/tests/unit/learning-plane-runner.test.ts wb/tests/unit/learning-plane-runner.test.ts
+--- pristine/tests/unit/learning-plane-runner.test.ts	2026-12-02 20:40:09.000000000 +0000
++++ wb/tests/unit/learning-plane-runner.test.ts	2026-12-04 04:20:23.139079969 +0000
+@@ -3,7 +3,7 @@
+ // promotion, and resumability after process death.
+ 
+ import assert from "node:assert/strict";
+-import { mkdtempSync } from "node:fs";
++import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import test from "node:test";
+@@ -15,6 +15,7 @@
+ import { buildCandidateMutationPlan } from "../../src/campaigns/mutation-plan.js";
+ import { buildQualityDeltaIndex } from "../../src/campaigns/quality-delta-index.js";
+ import { buildQualityDimensionResult } from "../../src/campaigns/quality-dimension-result.js";
++import { computeRenderProof } from "../../src/campaigns/render-proof.js";
+ import { runCampaign } from "../../src/campaigns/runner.js";
+ import type {
+   CampaignDeps,
+@@ -123,9 +124,32 @@
+   deps(records: Record<string, QualityDeltaIndex>): CampaignDeps;
+ }
+ 
++/**
++ * Real rendered evidence on disk for a candidate (AT6 prototype): a source
++ * file, a built page and one screenshot, with the proof computed over them.
++ */
++function renderedEvidence(candidateId: string) {
++  const root = mkdtempSync(join(tmpdir(), `lp-render-${candidateId}-`));
++  const location = {
++    sourceDir: join(root, "src"),
++    distDir: join(root, "dist"),
++    shotsDir: join(root, "shots"),
++  };
++  for (const dir of Object.values(location)) mkdirSync(dir, { recursive: true });
++  writeFileSync(join(location.sourceDir, "index.astro"), `<h1>${candidateId}</h1>`);
++  writeFileSync(join(location.distDir, "index.html"), `<h1>${candidateId}</h1>`);
++  writeFileSync(join(location.shotsDir, "desktop.png"), Buffer.from(`png-${candidateId}`));
++  const mutation_plan_digest = plan(candidateId, "conversion.primary_cta").integrity.payload_digest;
++  const proof = computeRenderProof({ candidate_id: candidateId, mutation_plan_digest, ...location });
++  return { proof, mutation_plan_digest, location };
++}
++
+ /** In-memory deterministic deps: each candidate id maps to a QualityDeltaIndex. */
+ function memoryDeps(records: Record<string, QualityDeltaIndex>): CampaignDeps {
+   return {
++    async renderEvidence(candidateId: string) {
++      return renderedEvidence(candidateId);
++    },
+     async evaluateCandidate(candidateId) {
+       const index = records[candidateId];
+       if (!index) throw new Error(`no record for ${candidateId}`);
+diff -ruN -x node_modules -x build pristine/tests/unit/render-proof-binding.test.ts wb/tests/unit/render-proof-binding.test.ts
+--- pristine/tests/unit/render-proof-binding.test.ts	1970-01-01 00:00:00.000000000 +0000
++++ wb/tests/unit/render-proof-binding.test.ts	2026-12-04 04:20:49.801390503 +0000
+@@ -0,0 +1,185 @@
++// L9_META: layer=test, role=render_proof_binding, status=prototype, version=0.1.0
++// AT6 prototype: reviewability is bound to rendered bytes. Negative controls:
++// a candidate with a valid mutation-plan digest but no rendered output is never
++// REVIEWABLE; swapped, foreign or stale evidence is rejected.
++import assert from "node:assert/strict";
++import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import test from "node:test";
++import { atomicWriteManifest, buildCampaignManifest } from "../../src/campaigns/campaign-manifest.js";
++import { buildCandidateMutationPlan } from "../../src/campaigns/mutation-plan.js";
++import { buildQualityDeltaIndex } from "../../src/campaigns/quality-delta-index.js";
++import { buildQualityDimensionResult } from "../../src/campaigns/quality-dimension-result.js";
++import { computeRenderProof, verifyRenderProof } from "../../src/campaigns/render-proof.js";
++import { runCampaign } from "../../src/campaigns/runner.js";
++import type { CampaignDeps, QualityDeltaIndex } from "../../src/campaigns/types.js";
++
++const CONTEXT = {
++  vertical: "insurance_supplementing",
++  market_model: "local_service",
++  conversion_model: "lead_generation",
++  consideration_level: "high",
++  service_complexity: "medium",
++  location_strategy: "multi_location",
++  trust_dependency: "high",
++  page_archetypes: ["homepage"],
++  brand_maturity: "medium",
++  baseline_quality: "low",
++};
++
++const PLAN = buildCandidateMutationPlan({
++  candidate_id: "C0",
++  parent_candidate_id: "C0",
++  layer: "DESIGN",
++  target_paths: ["composition.placement.nav"],
++  forbidden_paths: ["WebsiteBuildBlueprint.routes"],
++  unchanged_contract: ["PageContentContract"],
++  primary_dimension: "conversion.primary_cta",
++  guardrail_dimensions: ["visual.hierarchy"],
++  expected_causal_path: ["placement change"],
++  expected_effects: { "conversion.primary_cta": "IMPROVED" },
++  confidence_before: 0.6,
++  inherited_artifacts: {},
++  experimental_control: { inherited_exact: [], changed: ["DesignArtifact"] },
++  mutation_signature: {
++    layer: "DESIGN",
++    archetype: "homepage",
++    component: "nav",
++    operation_class: "INCREASE_PRIMARY_ACTION_SALIENCE",
++    dimensions: { target: ["conversion.primary_cta"], guardrails: ["visual.hierarchy"] },
++    context: { vertical: "insurance_supplementing", conversion_model: "lead_generation", mobile_priority: "high" },
++  },
++});
++const PLAN_DIGEST = PLAN.integrity.payload_digest;
++
++function goodIndex(candidate: string): QualityDeltaIndex {
++  return buildQualityDeltaIndex({
++    campaign_id: "fixture-at6",
++    candidate_id: candidate,
++    results: (
++      [
++        ["conversion.primary_cta", "IMPROVED"],
++        ["conversion.mobile_cta", "IMPROVED"],
++        ["conversion.trust_visibility", "NON_REGRESSED"],
++        ["visual.hierarchy", "NON_REGRESSED"],
++      ] as const
++    ).map(([dimension, verdict]) =>
++      buildQualityDimensionResult({
++        dimension,
++        candidate_id: candidate,
++        campaign_id: "fixture-at6",
++        verdict_vs_baseline: verdict,
++        verdict_vs_champion: verdict,
++        hard_gate: true,
++        status: "PASS",
++      }),
++    ),
++  });
++}
++
++function location(render: boolean) {
++  const root = mkdtempSync(join(tmpdir(), "at6-"));
++  const loc = { sourceDir: join(root, "src"), distDir: join(root, "dist"), shotsDir: join(root, "shots") };
++  mkdirSync(loc.sourceDir, { recursive: true });
++  writeFileSync(join(loc.sourceDir, "index.astro"), "<h1>candidate</h1>");
++  if (render) {
++    mkdirSync(loc.distDir, { recursive: true });
++    mkdirSync(loc.shotsDir, { recursive: true });
++    writeFileSync(join(loc.distDir, "index.html"), "<h1>candidate</h1>");
++    writeFileSync(join(loc.shotsDir, "desktop-1440-fold.png"), Buffer.from("png-a"));
++  }
++  return loc;
++}
++
++async function run(renderEvidence: CampaignDeps["renderEvidence"]) {
++  const root = mkdtempSync(join(tmpdir(), "at6-campaign-"));
++  atomicWriteManifest(
++    root,
++    buildCampaignManifest({
++      campaign_id: "fixture-at6",
++      source_url: "https://supplementalinsurancepros.com",
++      site_slug: "sip",
++      context_signature: CONTEXT,
++      budget: { max_candidate_builds: 1, stop_after_no_improvement_rounds: 1 },
++    }),
++  );
++  const events: string[] = [];
++  const deps: CampaignDeps = {
++    evaluateCandidate: async (id) => goodIndex(id),
++    retrieveLearnings: async () => [],
++    proposeMutation: async () => PLAN,
++    buildIncrementally: async () => ({ buildRef: null }),
++    runCheapestAdequateTests: async () => ({ viable: true }),
++    ...(renderEvidence ? { renderEvidence } : {}),
++    watch: (event) => events.push(event),
++  };
++  const outcome = await runCampaign({ campaignRoot: root, until: "reviewable", deps });
++  return { outcome, events };
++}
++
++test("positive control: verified render proof over real bytes converges REVIEWABLE", async () => {
++  const loc = location(true);
++  const proof = computeRenderProof({ candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  const { outcome } = await run(async () => ({ proof, mutation_plan_digest: PLAN_DIGEST, location: loc }));
++  assert.equal(outcome.terminal, "REVIEWABLE");
++});
++
++test("negative control: valid mutation-plan digest, no rendered output -> never REVIEWABLE", async () => {
++  const loc = location(false);
++  // A proof computed over nothing: plan digest is valid, dist and shots are absent.
++  const proof = computeRenderProof({ candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  const verdict = verifyRenderProof(proof, { candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  assert.equal(verdict.ok, false);
++  assert.deepEqual(verdict.reasons, ["dist-empty", "dist-has-no-page", "screenshots-absent"]);
++  const { outcome, events } = await run(async () => ({ proof, mutation_plan_digest: PLAN_DIGEST, location: loc }));
++  assert.notEqual(outcome.terminal, "REVIEWABLE");
++  assert.ok(events.some((event) => event.startsWith("RENDER PROOF REJECTED C0: dist-empty")));
++});
++
++test("negative control: no render-evidence dependency at all -> never REVIEWABLE", async () => {
++  const { outcome, events } = await run(undefined);
++  assert.notEqual(outcome.terminal, "REVIEWABLE");
++  assert.ok(events.includes("RENDER PROOF REJECTED C0: render-evidence-absent"));
++});
++
++test("swapped screenshot after proof -> rejected", () => {
++  const loc = location(true);
++  const proof = computeRenderProof({ candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  writeFileSync(join(loc.shotsDir, "desktop-1440-fold.png"), Buffer.from("png-b"));
++  const verdict = verifyRenderProof(proof, { candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  assert.deepEqual(verdict.reasons, ["screenshot-set-digest-mismatch"]);
++});
++
++test("rebuilt dist after proof -> rejected; deleted dist -> rejected", () => {
++  const loc = location(true);
++  const proof = computeRenderProof({ candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  writeFileSync(join(loc.distDir, "index.html"), "<h1>other</h1>");
++  assert.deepEqual(
++    verifyRenderProof(proof, { candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc }).reasons,
++    ["dist-digest-mismatch"],
++  );
++  rmSync(loc.distDir, { recursive: true });
++  assert.ok(
++    verifyRenderProof(proof, { candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc }).reasons.includes(
++      "dist-empty",
++    ),
++  );
++});
++
++test("proof from another candidate or another plan -> rejected", () => {
++  const loc = location(true);
++  const proof = computeRenderProof({ candidate_id: "C9", mutation_plan_digest: "f".repeat(64), ...loc });
++  const verdict = verifyRenderProof(proof, { candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  assert.deepEqual(verdict.reasons, ["render-proof-foreign-candidate", "render-proof-plan-mismatch"]);
++});
++
++test("tampered proof field -> self-digest rejected", () => {
++  const loc = location(true);
++  const proof = computeRenderProof({ candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc });
++  const forged = { ...proof, dist_files: proof.dist_files + 1 };
++  assert.deepEqual(
++    verifyRenderProof(forged, { candidate_id: "C0", mutation_plan_digest: PLAN_DIGEST, ...loc }).reasons,
++    ["render-proof-self-digest"],
++  );
++});
