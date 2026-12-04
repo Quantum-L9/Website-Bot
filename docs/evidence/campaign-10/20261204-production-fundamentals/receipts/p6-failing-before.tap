@@ -1,0 +1,152 @@
+TAP version 13
+# Subtest: fenced FAQ JSON is recovered on the first attempt
+ok 1 - fenced FAQ JSON is recovered on the first attempt
+  ---
+  duration_ms: 1.751908
+  type: 'test'
+  ...
+# Subtest: corrective retry recovers after an unparseable first reply
+ok 2 - corrective retry recovers after an unparseable first reply
+  ---
+  duration_ms: 0.629761
+  type: 'test'
+  ...
+# Subtest: fails closed with SCHEMA_GENERATION_FAILED after two bad replies
+ok 3 - fails closed with SCHEMA_GENERATION_FAILED after two bad replies
+  ---
+  duration_ms: 0.602625
+  type: 'test'
+  ...
+# Subtest: site URL is normalized to https and phone flows into schemas
+ok 4 - site URL is normalized to https and phone flows into schemas
+  ---
+  duration_ms: 0.205258
+  type: 'test'
+  ...
+# Subtest: reconstructing skips generateSchema and ports crawled FAQ pairs
+ok 5 - reconstructing skips generateSchema and ports crawled FAQ pairs
+  ---
+  duration_ms: 0.396637
+  type: 'test'
+  ...
+# Subtest: reconstructing with no FAQ page omits FAQPage and does not call generateSchema
+ok 6 - reconstructing with no FAQ page omits FAQPage and does not call generateSchema
+  ---
+  duration_ms: 0.268733
+  type: 'test'
+  ...
+# Subtest: P-6: the COPY FAQPage comes only from accepted FAQ content; no LLM call
+not ok 7 - P-6: the COPY FAQPage comes only from accepted FAQ content; no LLM call
+  ---
+  duration_ms: 0.391135
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/schema-generator.test.ts:156:6'
+  failureType: 'testCodeFailure'
+  error: 'stub exhausted'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.generateSchema (/home/user/website-bot-pf/tests/unit/schema-generator.test.ts:33:39)
+    SchemaGeneratorStage.generateFaqs (/home/user/website-bot-pf/src/stages/SchemaGeneratorStage.ts:151:33)
+    async SchemaGeneratorStage.run (/home/user/website-bot-pf/src/stages/SchemaGeneratorStage.ts:108:9)
+    async TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/schema-generator.test.ts:158:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-6: with no accepted FAQ content there is no FAQPage and no LLM call
+not ok 8 - P-6: with no accepted FAQ content there is no FAQPage and no LLM call
+  ---
+  duration_ms: 0.174605
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/schema-generator.test.ts:173:6'
+  failureType: 'testCodeFailure'
+  error: 'stub exhausted'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    Object.generateSchema (/home/user/website-bot-pf/tests/unit/schema-generator.test.ts:33:39)
+    SchemaGeneratorStage.generateFaqs (/home/user/website-bot-pf/src/stages/SchemaGeneratorStage.ts:151:33)
+    async SchemaGeneratorStage.run (/home/user/website-bot-pf/src/stages/SchemaGeneratorStage.ts:108:9)
+    async TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/schema-generator.test.ts:176:3)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# [22:44:47.843] [32mINFO[39m (7822): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [22:44:47.844] [33mWARN[39m (7822): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 1
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [22:44:47.844] [33mWARN[39m (7822): [36mFAQ generation succeeded after corrective retry[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 2
+# [22:44:47.844] [32mINFO[39m (7822): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [22:44:47.845] [33mWARN[39m (7822): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 1
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [22:44:47.845] [33mWARN[39m (7822): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 2
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [22:44:47.845] [32mINFO[39m (7822): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [22:44:47.846] [32mINFO[39m (7822): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [22:44:47.846] [32mINFO[39m (7822): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+# [22:44:47.846] [33mWARN[39m (7822): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 1
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [22:44:47.847] [33mWARN[39m (7822): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 1
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+1..8
+# tests 8
+# suites 0
+# pass 6
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187.483154

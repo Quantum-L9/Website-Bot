@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { setSection } from "../../src/services/content/sectionContent.js";
 import { SchemaGeneratorStage } from "../../src/stages/SchemaGeneratorStage.js";
 
 const FAQ_JSON =
@@ -122,6 +123,56 @@ void test("reconstructing with no FAQ page omits FAQPage and does not call gener
     rejected: [],
     warnings: [],
   };
+  await new SchemaGeneratorStage().run(ctx);
+  assert.equal(prompts.length, 0);
+  assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
+});
+
+// Campaign 10 P-6 (CTO answer): FAQ content comes from the content authority,
+// never from a separate ungrounded LLM call. The COPY FAQPage describes the
+// complete pairs of the accepted typed FAQ sections and nothing else.
+function acceptedFaqContext(): { ctx: BuildContext; prompts: string[] } {
+  const { ctx, prompts } = stubContext(["should-not-run"]);
+  (ctx.domainSpec as { routes: unknown[] }).routes = [
+    { slug: "/", title: "Home", components: ["hero"] },
+    { slug: "/faq", title: "FAQ", components: ["faq"] },
+  ];
+  ctx.generatedContent = new Map<string, string>();
+  setSection(ctx.generatedContent, "/faq:faq", {
+    component: "faq",
+    heading: "Questions",
+    paragraphs: [],
+    steps: [],
+    faqs: [
+      { question: "Do you offer free inspections?", answer: "Yes, within 30 miles." },
+      { question: "An unanswered question?", answer: " " },
+    ],
+    badges: [],
+    provenance: "generated",
+  });
+  return { ctx, prompts };
+}
+
+void test("P-6: the COPY FAQPage comes only from accepted FAQ content; no LLM call", async () => {
+  const { ctx, prompts } = acceptedFaqContext();
+  await new SchemaGeneratorStage().run(ctx);
+  assert.equal(prompts.length, 0);
+  assert.deepEqual(ctx.generatedSchemas.get("FAQPage"), {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: "Do you offer free inspections?",
+        acceptedAnswer: { "@type": "Answer", text: "Yes, within 30 miles." },
+      },
+    ],
+  });
+});
+
+void test("P-6: with no accepted FAQ content there is no FAQPage and no LLM call", async () => {
+  const { ctx, prompts } = stubContext(["should-not-run"]);
+  ctx.generatedContent = new Map<string, string>();
   await new SchemaGeneratorStage().run(ctx);
   assert.equal(prompts.length, 0);
   assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
