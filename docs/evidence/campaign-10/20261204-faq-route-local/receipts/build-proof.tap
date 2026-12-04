@@ -1,0 +1,89 @@
+TAP version 13
+# [19:59:35.287] [32mINFO[39m (22123): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 11
+#     [35mlegacyCalls[39m: 0
+# [19:59:35.289] [32mINFO[39m (22123): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList",
+#       "FAQPage:/",
+#       "FAQPage:/services/drains"
+#     ]
+#     [35mllmCalls[39m: 0
+# [19:59:35.323] [32mINFO[39m (22123): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-H1k6WH"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "18692ada1ebcc8c5240f1b1e2eecd640a8d74821ac805ac589bff1eb1c532437"
+# npm warn deprecated tsconfck@3.1.6: unmaintained
+# added 370 packages in 7s
+# > ci-test-client-site@1.0.0 check
+# > astro check
+# [2m19:59:43[22m [34m[content][39m Syncing content
+# [2m19:59:43[22m [34m[content][39m Synced content
+# [2m19:59:43[22m [34m[types][39m Generated [2m134ms[22m
+# [2m19:59:43[22m [34m[check][39m Getting diagnostics for Astro files in /tmp/website-bot-site-H1k6WH...
+# Result (45 files):
+# - 0 errors
+# - 0 warnings
+# - 0 hints
+# > ci-test-client-site@1.0.0 build
+# > astro build
+# [2m19:59:46[22m [34m[content][39m Syncing content
+# [2m19:59:46[22m [34m[content][39m Synced content
+# [2m19:59:46[22m [34m[types][39m Generated [2m25ms[22m
+# [2m19:59:46[22m [34m[build][39m output: [34m"static"[39m
+# [2m19:59:46[22m [34m[build][39m mode: [34m"static"[39m
+# [2m19:59:46[22m [34m[build][39m directory: [34m/tmp/website-bot-site-H1k6WH/dist/[39m
+# [2m19:59:46[22m [34m[build][39m Collecting build info...
+# [2m19:59:46[22m [34m[build][39m [32m✓ Completed in 34ms.[39m
+# [2m19:59:46[22m [34m[build][39m Building static entrypoints...
+# [2m19:59:46[22m [34m[vite][39m [32m✓ built in 789ms[39m
+# [2m19:59:46[22m [34m[build][39m [32m✓ Completed in 813ms.[39m
+# [42m[30m building client (vite) [39m[49m
+# [2m19:59:46[22m [34m[vite][39m transforming...
+# [2m19:59:46[22m [34m[vite][39m [32m✓[39m 2 modules transformed.
+# [2m19:59:46[22m [34m[vite][39m rendering chunks...
+# [2m19:59:46[22m [34m[vite][39m [32m✓ built in 22ms[39m
+# [42m[30m generating static routes [39m[49m
+# [2m19:59:46[22m [32m▶[39m src/pages/contact/index.astro
+# [2m19:59:46[22m   [34m└─[39m [2m/contact/index.html[22m
+#  [2m(+13ms)[22m
+# [2m19:59:46[22m [32m▶[39m src/pages/index.astro
+# [2m19:59:46[22m   [34m└─[39m [2m/index.html[22m
+#  [2m(+8ms)[22m
+# [2m19:59:46[22m [32m▶[39m src/pages/services/drains/index.astro
+# [2m19:59:46[22m   [34m└─[39m [2m/services/drains/index.html[22m
+#  [2m(+4ms)[22m
+# [2m19:59:46[22m [32m✓ Completed in 35ms.
+# [39m
+# [2m19:59:46[22m [34m[@astrojs/sitemap][39m `sitemap-index.xml` created at `dist`
+# [2m19:59:46[22m [34m[build][39m 3 page(s) built in [1m931ms[22m
+# [2m19:59:46[22m [34m[build][39m [1mComplete![22m
+# 10.9.9
+# [19:59:47.087] [32mINFO[39m (22123): [36mAstro local proof passed[39m
+#     [35mmodule[39m: "stage:site-build"
+#     [35mdistDir[39m: "/tmp/website-bot-site-H1k6WH/dist"
+#     [35msourceDigest[39m: "ad59068068f3f0e5452ba07f126e5811e11cebdb2ae67932cd35c0335fdf9302"
+#     [35mdistDigest[39m: "b021fe8d9946bdd41316f2698806dc6bcaccdd4a829c7b3bddd93aee7a21c2d7"
+#     [35mroutes[39m: 3
+# Subtest: built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ
+ok 1 - built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ
+  ---
+  duration_ms: 13457.776257
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13750.8284
