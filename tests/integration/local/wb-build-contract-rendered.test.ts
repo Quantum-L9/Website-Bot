@@ -10,6 +10,7 @@
 // absence fails this test (CI provisions it), never skips it.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -88,6 +89,8 @@ function mutatedHome(name: string, edit: (html: string) => string): string {
   const edited = edit(html);
   assert.notEqual(edited, html, `${name} changed the page`);
   writeFileSync(file, edited);
+  for (const [sheet, css] of MUTATION_STYLESHEETS)
+    if (edited.includes(`href="/${sheet}"`)) writeFileSync(join(dir, sheet), css);
   return dir;
 }
 
@@ -100,8 +103,18 @@ function imgTag(html: string, slot: string): { start: number; end: number; tag: 
   return { start, end, tag: html.slice(start, end) };
 }
 
-const injectStyle = (css: string) => (html: string) =>
-  html.replace("</head>", `<style>${css}</style></head>`);
+/**
+ * Hostile CSS reaches the page as a same-origin stylesheet: the shell's static
+ * CSP (style-src 'self', style-src-attr 'none'; ADR-0023 §1) refuses inline
+ * `<style>` and `style=`, so a mutation delivered inline would be blocked and
+ * never exercise the check it targets.
+ */
+const MUTATION_STYLESHEETS = new Map<string, string>();
+const injectStyle = (css: string) => (html: string) => {
+  const sheet = `mutation-${createHash("sha256").update(css).digest("hex").slice(0, 12)}.css`;
+  MUTATION_STYLESHEETS.set(sheet, css);
+  return html.replace("</head>", `<link rel="stylesheet" href="/${sheet}"></head>`);
+};
 
 const both = (check: string): string[] => [`/@desktop:${check}`, `/@mobile:${check}`];
 
@@ -185,9 +198,8 @@ const MUTATIONS: Array<{ name: string; edit: (html: string) => string; expected:
   {
     name: "F11 mobile-overflow: a fixed-width block wider than a phone",
     edit: (html) =>
-      html.replace(
-        "</main>",
-        '<div aria-hidden="true" style="width:700px;height:1px"></div></main>',
+      injectStyle(".mutation-wide{width:700px;height:1px}")(
+        html.replace("</main>", '<div aria-hidden="true" class="mutation-wide"></div></main>'),
       ),
     expected: ["/@mobile:no_horizontal_overflow"],
   },
@@ -201,9 +213,8 @@ const MUTATIONS: Array<{ name: string; edit: (html: string) => string; expected:
   {
     name: "F11c obstructed-cta: a transparent overlay covers every call to action",
     edit: (html) =>
-      html.replace(
-        "</body>",
-        '<div aria-hidden="true" style="position:fixed;inset:0;z-index:9999"></div></body>',
+      injectStyle(".mutation-overlay{position:fixed;inset:0;z-index:9999}")(
+        html.replace("</body>", '<div aria-hidden="true" class="mutation-overlay"></div></body>'),
       ),
     expected: both("cta_not_obstructed"),
   },
