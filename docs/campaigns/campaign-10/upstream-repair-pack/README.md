@@ -9,4 +9,4 @@ These are the operator's files, copied byte-for-byte from `QAP-upstream-repair-p
 | `domain-spec.yaml` | Fresh QAP V2 client input; must pass the integrated native validator |
 | `alignment-assessment.json` | Machine-readable findings |
 | `01-website-bot-route-faq.patch` | Candidate route-local FAQ serialization. Base: Website-Bot #401 `ab9e491`; it also applies to `77743ec` (`git apply --check --unidiff-zero`) |
-| `verify-faq-patch.mjs`, `isolated-faq-test.log` | The pack's isolated proof: 8 passing cases, not a native repository test |
+| `verify-faq-patch.mjs`, `isolated-faq-test.log` | **Not committed; digest only.** The pack's isolated proof (8 passing cases), not a native repository test. The script executes code extracted from the patch dynamically, which SonarCloud rightly flags as a vulnerability (S1523), and the repository ignores `*.log`. Both are preserved byte-exact in the operator's zip, and their sha256 values remain in `SHA256SUMS`. Native tests in the FAQ lane replace them as evidence. |
