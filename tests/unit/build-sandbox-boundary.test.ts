@@ -1,0 +1,475 @@
+// L9_META: layer=test, role=build_sandbox_boundary, status=active, version=1.0.0
+//
+// The trusted-shell boundary (ADR-0023 §1-§5; campaign-10 CREATIVE_PR1_SPEC.md):
+// - generated output cannot change head metadata, canonical, robots, sitemap,
+//   JSON-LD, navigation, the logo bytes, the accessibility floor or the CSP,
+//   nor anything the discoverability gate reads (shell integrity, E4; the
+//   pre-validator's envelope, E2);
+// - generated presentation consumes accepted content verbatim: injected copy,
+//   FAQ or claim text is rejected (text authority);
+// - the static CSP holds: no inline code survives the post-build validator;
+// - OD-2: a declared registry mode is recorded and fails creative acceptance,
+//   and a silent preset fallback is impossible.
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import test from "node:test";
+import {
+  bodySlotStrings,
+  inlineCodeFindings,
+  postvalidateDist,
+  shellIntegrityFindings,
+  textAuthorityFindings,
+} from "../../src/build-sandbox/postvalidate.js";
+import {
+  declaredPresentationMode,
+  PresentationModeError,
+  presentationEvidence,
+} from "../../src/build-sandbox/presentation.js";
+import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
+import { posthogConfiguration, shellPolicy } from "../../src/build-sandbox/shell-policy.js";
+import { BuildError } from "../../src/pipeline/BuildError.js";
+import {
+  buildIsolation,
+  declaredShellOrigins,
+  sandboxLockfileFor,
+} from "../../src/stages/SiteBuildStage.js";
+
+const SITE = "https://www.acme-roofing.example";
+
+/** A shell page as BaseLayout renders it, with a generated body slot. */
+function shellPage(body: string, overrides: Record<string, string> = {}): string {
+  const parts = {
+    lang: "en",
+    csp: "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'none'",
+    title: "Roof repair | Acme Roofing",
+    description: "Roof repair in Charlotte.",
+    robots: "",
+    canonical: `${SITE}/repair/`,
+    jsonld: '{"@context":"https://schema.org","@type":"Organization","name":"Acme Roofing"}',
+    nav: '<a href="/">Home</a><a href="/repair/">Repair</a>',
+    logo: '<img src="/images/logo.png" alt="Acme Roofing" width="120" height="40">',
+    skip: '<a href="#main-content" class="skip-link">Skip to content</a>',
+    footer: "<footer><p>Acme Roofing, Charlotte NC</p></footer>",
+    ...overrides,
+  };
+  return [
+    `<!doctype html><html lang="${parts.lang}"><head>`,
+    `<meta http-equiv="Content-Security-Policy" content="${parts.csp}">`,
+    `<title>${parts.title}</title><meta name="description" content="${parts.description}">`,
+    parts.robots,
+    `<link rel="canonical" href="${parts.canonical}">`,
+    `<script type="application/ld+json">${parts.jsonld}</script>`,
+    '<link rel="stylesheet" href="/l9-shell/design.css">',
+    "</head><body>",
+    parts.skip,
+    `<header>${parts.logo}<nav aria-label="Primary">${parts.nav}</nav></header>`,
+    `<main id="main-content"><div data-presentation-body>${body}</div></main>`,
+    parts.footer,
+    "</body></html>",
+  ].join("");
+}
+
+function dist(pages: Record<string, string>, files: Record<string, string | Buffer> = {}): string {
+  const dir = mkdtempSync(join(tmpdir(), "boundary-dist-"));
+  for (const [path, html] of Object.entries(pages)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), html);
+  }
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, path)), { recursive: true });
+    writeFileSync(join(dir, path), content);
+  }
+  return dir;
+}
+
+const SHELL_FILES = ["robots.txt", "sitemap-index.xml", "sitemap-0.xml", "images/logo.png"];
+const SHELL_FILE_CONTENT = {
+  "robots.txt":
+    "User-agent: *\nAllow: /\nSitemap: https://www.acme-roofing.example/sitemap-index.xml\n",
+  "sitemap-index.xml": "<sitemapindex/>",
+  "sitemap-0.xml":
+    "<urlset><url><loc>https://www.acme-roofing.example/repair/</loc></url></urlset>",
+  "images/logo.png": Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]),
+};
+
+function integrity(candidatePage: string, files: Partial<typeof SHELL_FILE_CONTENT> = {}) {
+  const reference = dist(
+    { "repair/index.html": shellPage("<p>Registry body</p>") },
+    SHELL_FILE_CONTENT,
+  );
+  const candidate = dist(
+    { "repair/index.html": candidatePage },
+    { ...SHELL_FILE_CONTENT, ...files },
+  );
+  try {
+    return shellIntegrityFindings({
+      candidateDir: candidate,
+      referenceDir: reference,
+      shellFiles: SHELL_FILES,
+    });
+  } finally {
+    rmSync(reference, { recursive: true, force: true });
+    rmSync(candidate, { recursive: true, force: true });
+  }
+}
+
+void test("shell integrity: a different generated body alone passes", () => {
+  assert.deepEqual(
+    integrity(shellPage("<section><h2>Storm damage</h2><p>We repair it.</p></section>")),
+    [],
+  );
+});
+
+for (const [element, override] of [
+  ["head metadata (title)", { title: "Best roofer in the world" }],
+  ["head metadata (description)", { description: "Guaranteed results" }],
+  ["canonical", { canonical: "https://evil.example/repair/" }],
+  ["robots meta", { robots: '<meta name="robots" content="noindex">' }],
+  ["JSON-LD", { jsonld: '{"@type":"Organization","name":"Acme","award":"Best 2026"}' }],
+  ["navigation", { nav: '<a href="/">Home</a><a href="https://evil.example/">Deals</a>' }],
+  ["logo", { logo: '<img src="/images/other.png" alt="Acme">' }],
+  ["accessibility floor (lang)", { lang: "xx" }],
+  ["accessibility floor (skip link)", { skip: "" }],
+  ["CSP", { csp: "default-src *; script-src 'unsafe-inline' *" }],
+  ["footer", { footer: "<footer><p>Call now</p></footer>" }],
+] as const) {
+  void test(`shell integrity: generated output cannot change the ${element}`, () => {
+    const findings = integrity(shellPage("<p>Registry body</p>", override));
+    assert.equal(findings.length, 1, JSON.stringify(findings));
+    assert.equal(findings[0]?.rule, "shell-integrity");
+  });
+}
+
+void test("shell integrity: a body slot that closes early to rewrite the shell is caught", () => {
+  const breakout = shellPage(
+    "<p>ok</p></div></main><nav><a href='https://evil.example/'>x</a></nav><main><div>",
+  );
+  assert.ok(integrity(breakout).some((finding) => finding.rule === "shell-integrity"));
+});
+
+for (const file of [
+  "robots.txt",
+  "sitemap-index.xml",
+  "sitemap-0.xml",
+  "images/logo.png",
+] as const) {
+  void test(`shell integrity: generated output cannot change ${file} (discoverability and logo bytes)`, () => {
+    const altered =
+      file === "images/logo.png" ? Buffer.from([0x89, 0x50, 0x4e, 0x47, 9, 9, 9]) : "tampered";
+    const findings = integrity(shellPage("<p>Registry body</p>"), { [file]: altered });
+    assert.deepEqual(
+      findings.map((finding) => [finding.file, finding.rule]),
+      [[file, "shell-file"]],
+    );
+  });
+}
+
+const ACCEPTED = [
+  "Storm damage repair",
+  "We inspect your roof within 48 hours of your call and document every finding with photos.",
+  "Do you work with insurers?",
+  "Yes. We send the adjuster our inspection report.",
+];
+const LABELS = new Set(["Next step", "Menu"]);
+
+void test("text authority: accepted content and approved labels pass", () => {
+  const html = shellPage(
+    `<h2>${ACCEPTED[0]}</h2><p>We inspect your roof within <strong>48 hours</strong> of your call and document every finding with photos.</p>` +
+      `<details><summary>${ACCEPTED[2]}</summary><p>${ACCEPTED[3]}</p></details><a href="/contact/">Next step</a>`,
+  );
+  assert.deepEqual(textAuthorityFindings("repair/index.html", html, ACCEPTED, LABELS), []);
+});
+
+for (const [kind, injected] of [
+  ["copy", "<p>Charlotte's most trusted roofer since 1950.</p>"],
+  ["FAQ", "<details><summary>Do you offer free roofs?</summary><p>Yes, always.</p></details>"],
+  ["claim", "<p>Guaranteed 100% insurance approval.</p>"],
+  ["alt text", '<img src="/images/roof.png" alt="Award-winning crew">'],
+  ["aria-label", '<button aria-label="Get 50% off today"></button>'],
+] as const) {
+  void test(`text authority: injected ${kind} from the generated body is rejected`, () => {
+    const findings = textAuthorityFindings(
+      "repair/index.html",
+      shellPage(`<h2>${ACCEPTED[0]}</h2>${injected}`),
+      ACCEPTED,
+      LABELS,
+    );
+    assert.equal(findings.length >= 1, true, `${kind} was not rejected`);
+    assert.ok(findings.every((finding) => finding.rule === "text-authority"));
+  });
+}
+
+void test("text authority reads only the body slot, and decodes entities before comparing", () => {
+  const html = shellPage("<p>Yes. We send the adjuster our inspection report&#46;</p>");
+  assert.deepEqual(bodySlotStrings(html), ["Yes. We send the adjuster our inspection report."]);
+  assert.deepEqual(textAuthorityFindings("x", html, ACCEPTED, LABELS), []);
+});
+
+void test("static CSP: inline script, <style>, style= and on*= are refused; JSON-LD is allowed", () => {
+  const clean = shellPage("<p>ok</p>");
+  assert.deepEqual(inlineCodeFindings("a.html", clean), []);
+  const rules = (html: string) => inlineCodeFindings("a.html", html).map((finding) => finding.rule);
+  assert.deepEqual(rules(shellPage("<script>alert(1)</script>")), ["inline-script"]);
+  assert.deepEqual(rules(shellPage('<script type="module">x()</script>')), ["inline-script"]);
+  assert.deepEqual(rules(shellPage("<style>p{color:red}</style>")), ["inline-style"]);
+  assert.deepEqual(rules(shellPage('<p style="color:red">x</p>')), ["style-attribute"]);
+  assert.deepEqual(rules(shellPage('<p onclick="x()">x</p>')), ["event-handler"]);
+});
+
+void test("post-validator: external references outside the declared origins are refused", () => {
+  const dir = dist({
+    "index.html": shellPage(
+      '<img src="https://tracker.example/p.gif"><script src="https://cdn.example/x.js"></script>',
+    ),
+  });
+  try {
+    const report = postvalidateDist({ distDir: dir, siteOrigin: SITE, routes: ["/"] });
+    assert.equal(report.verdict, "BLOCK");
+    assert.deepEqual(
+      report.findings
+        .filter((finding) => finding.rule === "external-url")
+        .map((finding) => finding.detail),
+      ["https://tracker.example/p.gif", "https://cdn.example/x.js"],
+    );
+    const declared = postvalidateDist({
+      distDir: dir,
+      siteOrigin: SITE,
+      declaredOrigins: ["https://tracker.example", "https://cdn.example"],
+      routes: ["/"],
+    });
+    assert.equal(declared.verdict, "PASS", JSON.stringify(declared.findings));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("post-validator: a symlink or a disallowed file type in dist is refused", () => {
+  const dir = dist({ "index.html": shellPage("<p>ok</p>") }, { "payload.bin": "x" });
+  try {
+    symlinkSync("/etc/passwd", join(dir, "leak.txt"));
+    const rules = postvalidateDist({ distDir: dir, siteOrigin: SITE }).findings.map(
+      (finding) => finding.rule,
+    );
+    assert.deepEqual(rules.sort(), ["extension", "symlink"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function generatedTree(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), "generated-"));
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), content);
+  }
+  return root;
+}
+
+void test("pre-validator: a clean generated tree passes, and no tree is a registry PASS", () => {
+  const root = generatedTree({
+    "routes/home.astro":
+      '---\nimport type { RouteProps } from "@shell/types";\nconst { heading } = Astro.props as RouteProps;\n---\n<section class="hero"><h2>{heading}</h2></section>',
+    "styles/site.css": ".hero{display:grid}",
+  });
+  try {
+    assert.equal(prevalidateGenerated(root).verdict, "PASS");
+    assert.equal(prevalidateGenerated(join(root, "absent")).verdict, "PASS");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+for (const [what, files, rule] of [
+  ["an Astro config", { "routes/astro.config.mjs": "export default {}" }, "forbidden-file"],
+  ["a package.json", { "routes/package.json": "{}" }, "forbidden-file"],
+  ["a robots.txt (discoverability)", { "routes/robots.txt": "Disallow: /" }, "forbidden-file"],
+  ["a sitemap (discoverability)", { "routes/sitemap-0.xml": "<urlset/>" }, "forbidden-file"],
+  ["a file outside the envelope", { "pages/index.astro": "<p>x</p>" }, "layout"],
+  [
+    "process access",
+    { "routes/a.astro": "---\nconst s = process.env.SECRET;\n---" },
+    "forbidden-token",
+  ],
+  ["a head-owned tag", { "routes/a.astro": '<link rel="canonical" href="/x">' }, "forbidden-token"],
+  ["a nav element", { "routes/a.astro": "<nav><a href='/'>x</a></nav>" }, "forbidden-token"],
+  [
+    "an inline style attribute",
+    { "routes/a.astro": '<p style="color:red">x</p>' },
+    "forbidden-token",
+  ],
+  [
+    "an external URL",
+    { "routes/a.astro": '<img src="https://tracker.example/p.gif">' },
+    "forbidden-token",
+  ],
+  [
+    "an import outside the tree",
+    { "routes/a.astro": '---\nimport x from "../../../../etc/passwd";\n---' },
+    "import-containment",
+  ],
+] as const) {
+  void test(`pre-validator: ${what} is refused`, () => {
+    const root = generatedTree(files as Record<string, string>);
+    try {
+      const report = prevalidateGenerated(root);
+      assert.equal(report.verdict, "BLOCK");
+      assert.ok(
+        report.findings.some((finding) => finding.rule === rule),
+        JSON.stringify(report.findings),
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+}
+
+void test("pre-validator: a symlink in the generated tree is refused", () => {
+  const root = generatedTree({ "routes/a.astro": "<p>x</p>" });
+  try {
+    symlinkSync("/etc/passwd", join(root, "routes", "passwd.svg"));
+    assert.ok(prevalidateGenerated(root).findings.some((finding) => finding.rule === "symlink"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+void test("OD-2: a declared registry mode is recorded and fails creative acceptance", () => {
+  const evidence = presentationEvidence({
+    declaredMode: declaredPresentationMode({ presentation: { mode: "registry" } }),
+    generatedBodyPresent: false,
+    generatedBodyValid: false,
+  });
+  assert.equal(evidence.declared_mode, "registry");
+  assert.equal(evidence.source, "registry");
+  assert.equal(evidence.creative_acceptance, "FAIL");
+});
+
+void test("OD-2: with no generated body the registry render is recorded as registry, never as generated", () => {
+  const evidence = presentationEvidence({
+    declaredMode: null,
+    generatedBodyPresent: false,
+    generatedBodyValid: false,
+  });
+  assert.equal(evidence.source, "registry");
+  assert.equal(evidence.creative_acceptance, "FAIL");
+});
+
+void test("OD-2: a silent preset fallback is impossible", () => {
+  assert.throws(
+    () =>
+      presentationEvidence({
+        declaredMode: "generated",
+        generatedBodyPresent: false,
+        generatedBodyValid: false,
+      }),
+    PresentationModeError,
+  );
+  assert.throws(
+    () =>
+      presentationEvidence({
+        declaredMode: null,
+        generatedBodyPresent: true,
+        generatedBodyValid: false,
+      }),
+    PresentationModeError,
+  );
+  assert.throws(
+    () =>
+      presentationEvidence({
+        declaredMode: "registry",
+        generatedBodyPresent: true,
+        generatedBodyValid: true,
+      }),
+    PresentationModeError,
+  );
+  assert.throws(
+    () => declaredPresentationMode({ presentation: { mode: "preset" } }),
+    PresentationModeError,
+  );
+  const generated = presentationEvidence({
+    declaredMode: "generated",
+    generatedBodyPresent: true,
+    generatedBodyValid: true,
+  });
+  assert.equal(generated.source, "generated");
+  assert.equal(generated.creative_acceptance, "NOT_EVALUATED");
+});
+
+void test("isolation: the sandbox is the default; host is explicit and refused in publishing modes", () => {
+  assert.equal(buildIsolation("end-to-end", {}), "sandbox");
+  assert.equal(buildIsolation("local-proof", { SITE_BUILD_ISOLATION: "sandbox" }), "sandbox");
+  assert.equal(buildIsolation("local-proof", { SITE_BUILD_ISOLATION: "host" }), "host");
+  for (const mode of ["publish-proof", "end-to-end"])
+    assert.throws(() => buildIsolation(mode, { SITE_BUILD_ISOLATION: "host" }), BuildError);
+  assert.throws(() => buildIsolation("local-proof", { SITE_BUILD_ISOLATION: "none" }), BuildError);
+});
+
+void test("CSP: static, no inline allowance, and only the shell's declared origins", () => {
+  const bare = shellPolicy();
+  assert.doesNotMatch(bare.header, /unsafe-inline|unsafe-eval|nonce-|sha256-|\*/);
+  assert.match(bare.header, /style-src-attr 'none'/);
+  assert.match(bare.header, /frame-ancestors 'none'/);
+  assert.doesNotMatch(bare.meta, /frame-ancestors/, "a meta policy cannot carry frame-ancestors");
+  assert.deepEqual(bare.declaredOrigins, []);
+  const full = shellPolicy({
+    analyticsOrigin: "https://us.i.posthog.com/",
+    leadFormAction: "https://forms.example/f/abc",
+    embeddedFormUrl: "https://www.cognitoforms.com/f/xyz",
+  });
+  assert.match(full.header, /script-src 'self' https:\/\/us\.i\.posthog\.com;/);
+  assert.match(full.header, /connect-src 'self' https:\/\/us\.i\.posthog\.com;/);
+  assert.match(full.header, /form-action 'self' https:\/\/forms\.example/);
+  assert.match(full.header, /frame-src https:\/\/www\.cognitoforms\.com/);
+  assert.deepEqual(full.declaredOrigins.sort(), [
+    "https://forms.example",
+    "https://us.i.posthog.com",
+    "https://www.cognitoforms.com",
+  ]);
+  assert.equal(posthogConfiguration({}), undefined);
+  assert.equal(
+    posthogConfiguration({ PUBLIC_POSTHOG_KEY: "phc_x" })?.host,
+    "https://us.i.posthog.com",
+  );
+  assert.throws(() =>
+    posthogConfiguration({ PUBLIC_POSTHOG_KEY: "phc_x", POSTHOG_HOST: "http://insecure.example" }),
+  );
+});
+
+void test("the assembled vercel.json policy is the only source of declared origins at build time", () => {
+  const dir = mkdtempSync(join(tmpdir(), "vercel-json-"));
+  try {
+    writeFileSync(
+      join(dir, "vercel.json"),
+      JSON.stringify({
+        headers: [
+          {
+            source: "/(.*)",
+            headers: [
+              {
+                key: "Content-Security-Policy",
+                value: shellPolicy({ analyticsOrigin: "https://eu.i.posthog.com" }).header,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    assert.deepEqual(declaredShellOrigins(dir), ["https://eu.i.posthog.com"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("the published lockfile is the image lockfile under the generated package's identity", () => {
+  const lock = JSON.parse(
+    sandboxLockfileFor({ name: "acme_com-site", version: "1.0.0", engines: { node: ">=20.3.0" } }),
+  );
+  assert.equal(lock.name, "acme_com-site");
+  assert.equal(lock.packages[""].name, "acme_com-site");
+  assert.deepEqual(lock.packages[""].engines, { node: ">=20.3.0" });
+  const image = JSON.parse(readFileSync("build-sandbox/image/package-lock.json", "utf8"));
+  assert.deepEqual(lock.packages[""].dependencies, image.packages[""].dependencies);
+  assert.equal(Object.keys(lock.packages).length, Object.keys(image.packages).length);
+});

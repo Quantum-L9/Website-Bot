@@ -187,19 +187,24 @@ export function copyOut(
   mkdirSync(root, { recursive: true });
   let bytes = 0;
   let files = 0;
-  for (const entry of entries) {
-    const target = resolve(join(root, entry.path));
-    if (!target.startsWith(root + sep))
-      throw new CopyOutRefused("containment", entry.path, "resolves outside destination");
-    if (entry.type === "directory") {
-      mkdirSync(target, { recursive: true });
-      continue;
+  try {
+    for (const entry of entries) {
+      const target = resolve(join(root, entry.path));
+      if (!target.startsWith(root + sep))
+        throw new CopyOutRefused("containment", entry.path, "resolves outside destination");
+      if (entry.type === "directory") {
+        mkdirSync(target, { recursive: true });
+        continue;
+      }
+      mkdirSync(dirname(target), { recursive: true });
+      // `wx`: never follow or replace an existing entry.
+      writeFileSync(target, entry.data, { flag: "wx", mode: 0o644 });
+      files += 1;
+      bytes += entry.data.length;
     }
-    mkdirSync(dirname(target), { recursive: true });
-    // `wx`: never follow or replace an existing entry.
-    writeFileSync(target, entry.data, { flag: "wx", mode: 0o644 });
-    files += 1;
-    bytes += entry.data.length;
+  } catch (error) {
+    rmSync(root, { recursive: true, force: true });
+    throw error;
   }
   return { files, bytes };
 }
