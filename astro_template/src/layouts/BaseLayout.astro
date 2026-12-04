@@ -34,12 +34,15 @@ const jsonLd = schemas.map((schema) => JSON.stringify(schema).replace(/</g, "\u0
 // Design tokens and @font-face (WB-QAP-04, design system v2, fontCatalog.ts)
 // are served as the external shell stylesheet /l9-shell/design.css: the static
 // Content-Security-Policy allows no inline style (ADR-0023 §1).
-const design = shellDesign(siteConfig.designTokens as unknown as Record<string, string | undefined>);
+const design = shellDesign(
+  siteConfig.designTokens as unknown as Record<string, string | undefined>,
+);
 const designGroups = design.designGroups;
 const preloadFonts = design.preloadFonts;
 // The trusted shell's Content-Security-Policy (ADR-0023 §1), written by the
 // assembler; the same policy is also the vercel.json response header.
-const contentSecurityPolicy = (siteConfig as { contentSecurityPolicy?: string }).contentSecurityPolicy;
+const contentSecurityPolicy = (siteConfig as { contentSecurityPolicy?: string })
+  .contentSecurityPolicy;
 const phone = siteConfig.phone;
 const telHref = phone ? `tel:${phone.replace(/[^\d+]/g, "")}` : undefined;
 // The verified primary action also sits in the header (operator decision D15),

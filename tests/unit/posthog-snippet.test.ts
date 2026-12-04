@@ -23,7 +23,10 @@ async function injectedLayout(): Promise<{
   try {
     await new SiteAssemblerStage().run(ctx);
     await withEnv(
-      { PUBLIC_POSTHOG_KEY: "fixture-public-project-key", POSTHOG_HOST: "https://us.i.posthog.com" },
+      {
+        PUBLIC_POSTHOG_KEY: "fixture-public-project-key",
+        POSTHOG_HOST: "https://us.i.posthog.com",
+      },
       async () => {
         const stage = new PostHogSnippetStage();
         await stage.run(ctx);
