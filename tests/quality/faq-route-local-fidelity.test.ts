@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { faqOptions } from "../../src/stages/SiteQualityCheckStage.js";
 import {
   checkPage,
@@ -151,6 +152,27 @@ void test("fidelity findings fail on every build path, COPY included (CTO answer
     );
     assert.deepEqual(findingsOf(page(), options), [], buildIntent);
   }
+});
+
+void test("COPY: a route whose DomainSpec declares the faq component is a required FAQ route", () => {
+  const domainSpec = {
+    routes: [
+      { slug: "/", title: "Home", components: ["hero", "about"] },
+      { slug: "/help/", title: "Help", components: ["hero", "FAQ"] },
+    ],
+  } as unknown as BuildContext["domainSpec"];
+  const options = { ...OPTIONS, ...faqOptions({ buildIntent: "COPY", domainSpec }) };
+  assert.deepEqual(options.requiredFaqRoutes, ["/help"]);
+  // Declared, rendered empty: fails before publication.
+  assert.deepEqual(findingsOf(page({ path: "/help", faqRendered: [], jsonLd: [] }), options), [
+    [
+      "required-faq-missing",
+      "fail",
+      "the route plans an FAQ section but renders no complete question and answer",
+    ],
+  ]);
+  // Declared and rendered with its matching FAQPage: passes.
+  assert.deepEqual(findingsOf(page({ path: "/help" }), options), []);
 });
 
 void test("models that predate the FAQ fields are not judged", () => {
