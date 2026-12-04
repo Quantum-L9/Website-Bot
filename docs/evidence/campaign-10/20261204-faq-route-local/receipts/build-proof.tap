@@ -1,0 +1,153 @@
+TAP version 13
+# [21:19:46.464] [32mINFO[39m (9157): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 11
+#     [35mlegacyCalls[39m: 0
+# [21:19:46.465] [32mINFO[39m (9157): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList",
+#       "FAQPage:/",
+#       "FAQPage:/services/drains"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:19:46.486] [32mINFO[39m (9157): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-7gCOQL"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "18692ada1ebcc8c5240f1b1e2eecd640a8d74821ac805ac589bff1eb1c532437"
+# npm warn deprecated tsconfck@3.1.6: unmaintained
+# added 370 packages in 7s
+# > ci-test-client-site@1.0.0 check
+# > astro check
+# [2m21:19:54[22m [34m[content][39m Syncing content
+# [2m21:19:54[22m [34m[content][39m Synced content
+# [2m21:19:54[22m [34m[types][39m Generated [2m99ms[22m
+# [2m21:19:54[22m [34m[check][39m Getting diagnostics for Astro files in /tmp/website-bot-site-7gCOQL...
+# Result (45 files):
+# - 0 errors
+# - 0 warnings
+# - 0 hints
+# > ci-test-client-site@1.0.0 build
+# > astro build
+# [2m21:19:56[22m [34m[content][39m Syncing content
+# [2m21:19:56[22m [34m[content][39m Synced content
+# [2m21:19:56[22m [34m[types][39m Generated [2m27ms[22m
+# [2m21:19:56[22m [34m[build][39m output: [34m"static"[39m
+# [2m21:19:56[22m [34m[build][39m mode: [34m"static"[39m
+# [2m21:19:56[22m [34m[build][39m directory: [34m/tmp/website-bot-site-7gCOQL/dist/[39m
+# [2m21:19:56[22m [34m[build][39m Collecting build info...
+# [2m21:19:56[22m [34m[build][39m [32m✓ Completed in 38ms.[39m
+# [2m21:19:56[22m [34m[build][39m Building static entrypoints...
+# [2m21:19:57[22m [34m[vite][39m [32m✓ built in 664ms[39m
+# [2m21:19:57[22m [34m[build][39m [32m✓ Completed in 693ms.[39m
+# [42m[30m building client (vite) [39m[49m
+# [2m21:19:57[22m [34m[vite][39m transforming...
+# [2m21:19:57[22m [34m[vite][39m [32m✓[39m 2 modules transformed.
+# [2m21:19:57[22m [34m[vite][39m rendering chunks...
+# [2m21:19:57[22m [34m[vite][39m [32m✓ built in 16ms[39m
+# [42m[30m generating static routes [39m[49m
+# [2m21:19:57[22m [32m▶[39m src/pages/contact/index.astro
+# [2m21:19:57[22m   [34m└─[39m [2m/contact/index.html[22m
+#  [2m(+8ms)[22m
+# [2m21:19:57[22m [32m▶[39m src/pages/index.astro
+# [2m21:19:57[22m   [34m└─[39m [2m/index.html[22m
+#  [2m(+5ms)[22m
+# [2m21:19:57[22m [32m▶[39m src/pages/services/drains/index.astro
+# [2m21:19:57[22m   [34m└─[39m [2m/services/drains/index.html[22m
+#  [2m(+2ms)[22m
+# [2m21:19:57[22m [32m✓ Completed in 23ms.
+# [39m
+# [2m21:19:57[22m [34m[@astrojs/sitemap][39m `sitemap-index.xml` created at `dist`
+# [2m21:19:57[22m [34m[build][39m 3 page(s) built in [1m786ms[22m
+# [2m21:19:57[22m [34m[build][39m [1mComplete![22m
+# 10.9.9
+# [21:19:57.773] [32mINFO[39m (9157): [36mAstro local proof passed[39m
+#     [35mmodule[39m: "stage:site-build"
+#     [35mdistDir[39m: "/tmp/website-bot-site-7gCOQL/dist"
+#     [35msourceDigest[39m: "e1f300a48e0f89adc9ab5323b10c0ebdb2b3a0dbf6737914914139adb852b331"
+#     [35mdistDigest[39m: "b021fe8d9946bdd41316f2698806dc6bcaccdd4a829c7b3bddd93aee7a21c2d7"
+#     [35mroutes[39m: 3
+# Subtest: built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ
+ok 1 - built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ
+  ---
+  duration_ms: 12790.077754
+  type: 'test'
+  ...
+# [21:19:59.247] [32mINFO[39m (9157): [36mCOPY FAQPage grounded in the FAQ pairs each route renders; the produced FAQPage is not placed[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mproduced[39m: 1
+#     [35mroutes[39m: 1
+# [21:19:59.265] [32mINFO[39m (9157): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-ulLroL"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "f5f4091f85dc063be22acbebb6ec945061af8767b268741560eae43ef8a7a9d5"
+# npm warn deprecated tsconfck@3.1.6: unmaintained
+# added 370 packages in 8s
+# > ci-test-client-site@1.0.0 check
+# > astro check
+# [2m21:20:08[22m [34m[content][39m Syncing content
+# [2m21:20:08[22m [34m[content][39m Synced content
+# [2m21:20:08[22m [34m[types][39m Generated [2m129ms[22m
+# [2m21:20:08[22m [34m[check][39m Getting diagnostics for Astro files in /tmp/website-bot-site-ulLroL...
+# Result (44 files):
+# - 0 errors
+# - 0 warnings
+# - 0 hints
+# > ci-test-client-site@1.0.0 build
+# > astro build
+# [2m21:20:10[22m [34m[content][39m Syncing content
+# [2m21:20:10[22m [34m[content][39m Synced content
+# [2m21:20:10[22m [34m[types][39m Generated [2m38ms[22m
+# [2m21:20:10[22m [34m[build][39m output: [34m"static"[39m
+# [2m21:20:10[22m [34m[build][39m mode: [34m"static"[39m
+# [2m21:20:10[22m [34m[build][39m directory: [34m/tmp/website-bot-site-ulLroL/dist/[39m
+# [2m21:20:10[22m [34m[build][39m Collecting build info...
+# [2m21:20:10[22m [34m[build][39m [32m✓ Completed in 52ms.[39m
+# [2m21:20:10[22m [34m[build][39m Building static entrypoints...
+# [2m21:20:11[22m [34m[vite][39m [32m✓ built in 753ms[39m
+# [2m21:20:11[22m [34m[build][39m [32m✓ Completed in 776ms.[39m
+# [42m[30m building client (vite) [39m[49m
+# [2m21:20:11[22m [34m[vite][39m transforming...
+# [2m21:20:11[22m [34m[vite][39m [32m✓[39m 2 modules transformed.
+# [2m21:20:11[22m [34m[vite][39m rendering chunks...
+# [2m21:20:11[22m [34m[vite][39m [32m✓ built in 19ms[39m
+# [42m[30m generating static routes [39m[49m
+# [2m21:20:11[22m [32m▶[39m src/pages/faq/index.astro
+# [2m21:20:11[22m   [34m└─[39m [2m/faq/index.html[22m
+#  [2m(+11ms)[22m
+# [2m21:20:11[22m [32m▶[39m src/pages/index.astro
+# [2m21:20:11[22m   [34m└─[39m [2m/index.html[22m
+#  [2m(+3ms)[22m
+# [2m21:20:11[22m [32m✓ Completed in 22ms.
+# [39m
+# [2m21:20:11[22m [34m[@astrojs/sitemap][39m `sitemap-index.xml` created at `dist`
+# [2m21:20:11[22m [34m[build][39m 2 page(s) built in [1m894ms[22m
+# [2m21:20:11[22m [34m[build][39m [1mComplete![22m
+# 10.9.9
+# [21:20:11.654] [32mINFO[39m (9157): [36mAstro local proof passed[39m
+#     [35mmodule[39m: "stage:site-build"
+#     [35mdistDir[39m: "/tmp/website-bot-site-ulLroL/dist"
+#     [35msourceDigest[39m: "22d4b610550c746e1debf7f26950970811861ba17046cf3d18d6caf1a4eb530e"
+#     [35mdistDigest[39m: "040ff7c62a1c3394bfff1f56a66f368740a3b97015e50e5de1709d5ed95fa099"
+#     [35mroutes[39m: 2
+# Subtest: built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a mismatch fails
+ok 2 - built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a mismatch fails
+  ---
+  duration_ms: 13326.623706
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26345.370316

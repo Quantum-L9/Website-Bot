@@ -373,3 +373,43 @@ export function sections(source: string): EmittedSection[] {
   assert.ok(match, "generated page declares its sections");
   return JSON.parse(match[1]) as EmittedSection[];
 }
+
+/**
+ * Campaign 10 F-008: the fixture with a second FAQ section, on
+ * /services/drains, carrying `faqs`, so two routes render an FAQ (the home
+ * route's FAQ section already does).
+ */
+export function drainFaqContext(
+  faqs: StructuredContentRoute["faqs"],
+  options: Omit<RedesignFixtureOptions, "blueprint" | "routes"> = {},
+): Promise<BuildContext> {
+  const blueprint: RedesignRouteFixture[] = BLUEPRINT.map((route) =>
+    route.route_id === "/services/drains"
+      ? {
+          ...route,
+          sections: [
+            ...route.sections,
+            { section_id: "drain-questions", component_class: "faq", content_slots: ["faq"] },
+          ],
+        }
+      : route,
+  );
+  return redesignContext({
+    ...options,
+    blueprint,
+    routes: (routes) =>
+      routes.map((route) =>
+        route.route_id === "/services/drains"
+          ? {
+              ...route,
+              sections: [
+                ...route.sections,
+                { section_id: "drain-questions", heading: "Drain questions", blocks: [] },
+              ],
+              faqs,
+              schema_content_inputs: { ...route.schema_content_inputs, faq: true },
+            }
+          : route,
+      ),
+  });
+}

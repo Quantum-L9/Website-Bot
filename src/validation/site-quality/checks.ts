@@ -73,6 +73,8 @@ export type CheckId =
   | "controls-as-body-copy"
   | "empty-control-label"
   | "empty-faq-answer"
+  | "required-faq-missing"
+  | "faq-jsonld-mismatch"
   | "internal-label-visible"
   | "template-artifact-visible"
   | "heading-equals-business-name"
@@ -204,10 +206,23 @@ export interface PageModel {
   paragraphContext?: BlockContext[];
   /** True when the main content contains a form. */
   hasForm?: boolean;
+  /**
+   * Question/answer pairs the FAQ section renderer showed (`.faq__item`), in
+   * document order; absent on models that predate it.
+   */
+  faqRendered?: FaqModel[];
+  /** Raw text of each `application/ld+json` block the page delivered. */
+  jsonLd?: string[];
 }
 
 export interface SiteQualityOptions {
   businessName: string;
+  /**
+   * Routes whose accepted plan places an FAQ section (route path, trailing
+   * slash ignored). Such a route that renders no complete pair fails
+   * required-faq-missing. Empty when nothing plans one (COPY, the CLI).
+   */
+  requiredFaqRoutes?: string[];
   /**
    * The primary navigation labels the assembled site is expected to render.
    * From the page-content contract when present; empty for a COPY build or the
@@ -693,6 +708,7 @@ function checkCopy(page: PageModel, options: SiteQualityOptions, add: Add): void
   for (const faq of page.faqs)
     if (!faq.answer.trim())
       add("empty-faq-answer", "fail", "FAQ question has no answer", faq.question);
+  checkFaqFidelity(page, options, add);
   checkInternalLabels(page, options, add);
   const artifacts = options.templateArtifacts ?? DEFAULT_TEMPLATE_ARTIFACTS;
   for (const text of visibleStrings(page)) {
@@ -862,6 +878,130 @@ function checkImage(image: ImageModel, options: SiteQualityOptions, add: Add): v
       at,
     );
   if (image.alt === null) add("image-missing-alt", "warn", "img has no alt attribute", at);
+}
+
+const collapse = (value: string): string => value.replace(/\s+/g, " ").trim();
+
+function hasType(node: Record<string, unknown>, type: string): boolean {
+  const value = node["@type"];
+  return Array.isArray(value) ? value.includes(type) : value === type;
+}
+
+function jsonLdNodes(value: unknown): Record<string, unknown>[] {
+  if (Array.isArray(value)) return value.flatMap(jsonLdNodes);
+  if (!value || typeof value !== "object") return [];
+  const node = value as Record<string, unknown>;
+  return [node, ...jsonLdNodes(node["@graph"])];
+}
+
+function textField(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return textField(value[0]);
+  if (value && typeof value === "object") return textField((value as { text?: unknown }).text);
+  return "";
+}
+
+/**
+ * The FAQPage nodes a page's JSON-LD blocks describe, each as its question
+ * and answer pairs (whitespace collapsed). A block that is not JSON is
+ * reported, because what it says cannot be judged.
+ */
+export function faqPagesFromJsonLd(blocks: readonly string[]): {
+  pages: FaqModel[][];
+  unparseable: number;
+} {
+  const pages: FaqModel[][] = [];
+  let unparseable = 0;
+  for (const block of blocks) {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(block);
+    } catch {
+      unparseable += 1;
+      continue;
+    }
+    for (const node of jsonLdNodes(parsed)) {
+      if (!hasType(node, "FAQPage")) continue;
+      const entities = node.mainEntity;
+      let list: unknown[] = [];
+      if (Array.isArray(entities)) list = entities;
+      else if (entities) list = [entities];
+      pages.push(
+        list.map((entity) => {
+          const question = (entity ?? {}) as Record<string, unknown>;
+          return {
+            question: collapse(textField(question.name)),
+            answer: collapse(textField(question.acceptedAnswer)),
+          };
+        }),
+      );
+    }
+  }
+  return { pages, unparseable };
+}
+
+function describePair(pair: FaqModel | undefined): string {
+  return pair ? `${pair.question} | ${pair.answer}` : "(none)";
+}
+
+/**
+ * Campaign 10 F-008: a page's FAQPage JSON-LD describes exactly the pairs the
+ * page shows, in order, and a route the accepted plan gives an FAQ section
+ * shows at least one complete pair. A FAQPage on a page that shows no FAQ is
+ * cross-route leakage. A page that shows pairs and carries no FAQPage is not
+ * judged here: a route may opt out of the schema.
+ */
+function checkFaqFidelity(page: PageModel, options: SiteQualityOptions, add: Add): void {
+  if (page.faqRendered === undefined || page.jsonLd === undefined) return;
+  const shown = page.faqRendered.map((faq) => ({
+    question: collapse(faq.question),
+    answer: collapse(faq.answer),
+  }));
+  const required = new Set((options.requiredFaqRoutes ?? []).map(authoredHeadingKey));
+  if (required.has(authoredHeadingKey(page.path)) && shown.length === 0)
+    add(
+      "required-faq-missing",
+      "fail",
+      "the route plans an FAQ section but renders no complete question and answer",
+    );
+  // Fidelity is a product obligation on every build path: never a warning.
+  const severity = "fail";
+  const { pages, unparseable } = faqPagesFromJsonLd(page.jsonLd);
+  if (unparseable > 0)
+    add(
+      "faq-jsonld-mismatch",
+      severity,
+      `${unparseable} JSON-LD block(s) are not valid JSON; FAQ structured data cannot be judged`,
+    );
+  if (pages.length === 0) return;
+  if (pages.length > 1) {
+    add("faq-jsonld-mismatch", severity, `${pages.length} FAQPage nodes on one page`);
+    return;
+  }
+  const [described] = pages;
+  if (shown.length === 0) {
+    add(
+      "faq-jsonld-mismatch",
+      severity,
+      "FAQPage JSON-LD on a page that shows no FAQ (cross-route leakage)",
+      described[0]?.question ?? "",
+    );
+    return;
+  }
+  const length = Math.max(shown.length, described.length);
+  for (let index = 0; index < length; index += 1) {
+    const visible = shown[index];
+    const schema = described[index];
+    if (visible?.question === schema?.question && visible?.answer === schema?.answer && visible)
+      continue;
+    add(
+      "faq-jsonld-mismatch",
+      severity,
+      `FAQPage pair ${index + 1} differs from the pair the page shows (${shown.length} shown, ${described.length} described)`,
+      `shown: ${describePair(visible)} ⟷ schema: ${describePair(schema)}`,
+    );
+    return;
+  }
 }
 
 export function checkPage(page: PageModel, options: SiteQualityOptions): Finding[] {
