@@ -281,12 +281,13 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
   }
 
   // Pairs the FAQ section renderer shows (Faq.astro renders complete pairs only).
+  // A pair counts only when its question and answer are both visible: an
+  // ancestor hidden by display:none collapses them to an empty box, and
+  // innerText of an unrendered element would still return its text.
   const faqRendered = [...document.querySelectorAll(".faq__item")]
-    .filter(rendered)
-    .map((item) => ({
-      question: text(item.querySelector(".faq__question") || item),
-      answer: item.querySelector(".faq__answer") ? text(item.querySelector(".faq__answer")) : "",
-    }));
+    .map((item) => [item.querySelector(".faq__question"), item.querySelector(".faq__answer")])
+    .filter(([question, answer]) => visible(question) && visible(answer))
+    .map(([question, answer]) => ({ question: text(question), answer: text(answer) }));
   const jsonLd = [...document.querySelectorAll("script[type='application/ld+json' i]")].map(
     (script) => script.textContent || "",
   );

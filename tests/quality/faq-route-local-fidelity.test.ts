@@ -62,6 +62,8 @@ function page(overrides: Partial<PageModel> = {}): PageModel {
   };
 }
 
+const FAQ_CHECK_IDS = new Set(["faq-jsonld-mismatch", "required-faq-missing"]);
+
 const findingsOf = (model: PageModel, options: SiteQualityOptions = OPTIONS) =>
   checkPage(model, options)
     .filter(
@@ -154,7 +156,12 @@ void test("models that predate the FAQ fields are not judged", () => {
   assert.deepEqual(findingsOf(legacy, { ...OPTIONS, requiredFaqRoutes: ["/services/drains"] }), []);
 });
 
-function html(title: string, pairs: Array<{ question: string; answer: string }>, schema: string[]) {
+function html(
+  title: string,
+  pairs: Array<{ question: string; answer: string }>,
+  schema: string[],
+  faqStyle = "",
+) {
   const items = pairs
     .map(
       (pair) =>
@@ -162,7 +169,7 @@ function html(title: string, pairs: Array<{ question: string; answer: string }>,
     )
     .join("");
   const faq = pairs.length
-    ? `<section class="faq" data-section="faq" data-section-id="drain-questions"><h2>Drain questions</h2><div class="faq__list">${items}</div></section>`
+    ? `<section class="faq"${faqStyle ? ` style="${faqStyle}"` : ""} data-section="faq" data-section-id="drain-questions"><h2>Drain questions</h2><div class="faq__list">${items}</div></section>`
     : "";
   return `<!doctype html><html lang="en"><head><title>${title}</title>${schema
     .map((value) => `<script type="application/ld+json">${value.replace(/</g, "\\u003c")}</script>`)
@@ -201,6 +208,26 @@ void test("rendered: the extractor reads Faq.astro pairs and JSON-LD; leakage an
     assert.equal(report.status, "FAIL");
     const written = JSON.parse(readFileSync(reportPath, "utf-8")) as { status: string };
     assert.equal(written.status, "FAIL");
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+void test("rendered: FAQ pairs hidden by an ancestor are not shown, so a required FAQ fails", async () => {
+  const dist = mkdtempSync(join(tmpdir(), "faq-hidden-"));
+  try {
+    writeFileSync(join(dist, "index.html"), html("Home", PAIRS, [faqPage(PAIRS)], "display:none"));
+    const report = await runSiteQuality({
+      dist,
+      businessName: "Harbor Light Plumbing",
+      reportPath: join(dist, "_report", "site-quality.json"),
+      options: { requiredFaqRoutes: ["/"] },
+    });
+    const faqFindings = report.findings
+      .filter((finding) => FAQ_CHECK_IDS.has(finding.check))
+      .map((finding) => finding.check)
+      .sort();
+    assert.deepEqual(faqFindings, ["faq-jsonld-mismatch", "required-faq-missing"]);
   } finally {
     rmSync(dist, { recursive: true, force: true });
   }
