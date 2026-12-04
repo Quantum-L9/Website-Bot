@@ -21,7 +21,14 @@ import {
   type SiteFacts,
 } from "./site-spec.js";
 import { parseSitemap } from "./sitemap.js";
-import type { ArtifactResponse, ArtifactSource } from "./source.js";
+import {
+  type ArtifactResponse,
+  type ArtifactSource,
+  type CertificateObservation,
+  type RedirectHop,
+  type TransportProbe,
+  twinHost,
+} from "./source.js";
 
 export const REPORT_SCHEMA = "l9.discoverability-report/v1";
 
@@ -32,6 +39,12 @@ export interface CheckRow {
   subject: string;
   status: RowStatus;
   detail: string;
+  /**
+   * Set on a NOT_RUN row for a check this source's mode cannot prove (the
+   * contract's `modes` exclude it, e.g. transport in directory mode). Such a
+   * row is reported, never PASS, and does not decide the run's status.
+   */
+  out_of_mode?: true;
 }
 
 export interface DiscoverabilityReport {
@@ -42,7 +55,7 @@ export interface DiscoverabilityReport {
   target: string;
   origin: string;
   status: "PASS" | "FAIL";
-  summary: { pass: number; fail: number; not_run: number };
+  summary: { pass: number; fail: number; not_run: number; not_run_out_of_mode: number };
   checks: CheckRow[];
 }
 
@@ -630,12 +643,189 @@ function coverEmptyScopes(run: Run) {
   const seen = new Set(run.rows.map((row) => row.check_id));
   for (const check of run.contract.checks) {
     if (seen.has(check.id)) continue;
+    if (!check.modes.includes(run.source.mode)) {
+      run.rows.push({
+        check_id: check.id,
+        subject: "site",
+        status: "NOT_RUN",
+        detail: `runs in ${check.modes.join(" and ")} mode only; a ${run.source.mode} run cannot prove it`,
+        out_of_mode: true,
+      });
+      continue;
+    }
     if (check.id.startsWith("protected."))
       add(run, check.id, "site", true, "the site spec declares no private pages");
     else if (check.id === "noindex.respected")
       add(run, check.id, "site", true, "the site spec declares no public non-indexable pages");
     else add(run, check.id, "site", "NOT_RUN", "no declared page this check applies to");
   }
+}
+
+// ----------------------------------------------------------------- transport
+
+const TRANSPORT_IDS = [
+  "transport.certificate_valid",
+  "transport.https_redirect",
+  "transport.canonical_host_redirect",
+  "transport.no_mixed_content",
+  "transport.hsts_recorded",
+] as const;
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function certificateProblems(observation: CertificateObservation, now: number): string[] {
+  const problems: string[] = [];
+  if (!observation.authorized)
+    problems.push(`untrusted chain (${observation.error ?? "unverified"})`);
+  if (!observation.hostnameMatches)
+    problems.push(`not issued to the origin host (${observation.error ?? "name mismatch"})`);
+  const from = Date.parse(observation.validFrom);
+  const to = Date.parse(observation.validTo);
+  if (Number.isNaN(from) || Number.isNaN(to)) problems.push("unreadable validity period");
+  else if (now < from) problems.push(`not valid before ${observation.validFrom}`);
+  else if (now > to) problems.push(`expired ${observation.validTo}`);
+  return problems;
+}
+
+/** Problems with a redirect chain that must end, permanently redirected, on the origin. */
+function redirectProblems(run: Run, chain: RedirectHop[], maxHops: number): string[] {
+  const allowed = new Set(run.contract.transport?.redirect_statuses ?? []);
+  const redirects = chain.slice(0, -1);
+  const final = chain.at(-1);
+  const problems: string[] = [];
+  if (redirects.length === 0) problems.push(`${chain[0]?.url ?? "request"} did not redirect`);
+  for (const hop of redirects)
+    if (!allowed.has(hop.status)) problems.push(`${hop.url} answered ${hop.status}, not permanent`);
+  if (redirects.length > maxHops)
+    problems.push(`${redirects.length} redirect hops, more than ${maxHops}`);
+  if (!final || onOrigin(run, final.url) === undefined)
+    problems.push(`ends on ${final?.url ?? "nothing"}, not the https origin`);
+  else if (final.status < 200 || final.status > 299)
+    problems.push(`origin answered ${final.status} at the end of the chain`);
+  return problems;
+}
+
+function chainText(chain: RedirectHop[]): string {
+  return chain.map((hop) => `${hop.status} ${hop.url}`).join(" -> ");
+}
+
+async function checkCertificate(run: Run, probe: TransportProbe, host: string) {
+  const id = "transport.certificate_valid";
+  try {
+    const observation = await probe.certificate(host);
+    const problems = certificateProblems(observation, Date.now());
+    add(
+      run,
+      id,
+      host,
+      problems.length === 0,
+      problems.length === 0
+        ? `trusted, issued to ${host}, valid ${observation.validFrom} to ${observation.validTo}`
+        : problems.join("; "),
+    );
+  } catch (error) {
+    add(run, id, host, "NOT_RUN", `TLS handshake failed: ${message(error)}`);
+  }
+}
+
+async function checkHttpsRedirect(run: Run, probe: TransportProbe, host: string, maxHops: number) {
+  const id = "transport.https_redirect";
+  try {
+    const chain = await probe.redirects(`http://${host}/`, maxHops + 1);
+    const problems = redirectProblems(run, chain, maxHops);
+    add(run, id, `http://${host}/`, problems.length === 0, problems.join("; ") || chainText(chain));
+  } catch (error) {
+    add(run, id, `http://${host}/`, "NOT_RUN", `request failed: ${message(error)}`);
+  }
+}
+
+async function checkTwinHost(run: Run, probe: TransportProbe, host: string, maxHops: number) {
+  const id = "transport.canonical_host_redirect";
+  const twin = twinHost(host);
+  try {
+    if (!(await probe.resolves(twin))) {
+      add(run, id, twin, false, `${twin} does not resolve; it must redirect to the origin`);
+      return;
+    }
+    const chain = await probe.redirects(`https://${twin}/`, maxHops + 1);
+    const problems = redirectProblems(run, chain, maxHops);
+    add(run, id, twin, problems.length === 0, problems.join("; ") || chainText(chain));
+  } catch (error) {
+    add(run, id, twin, "NOT_RUN", `request failed: ${message(error)}`);
+  }
+}
+
+function checkMixedContent(run: Run, responses: Fetched[]) {
+  const id = "transport.no_mixed_content";
+  const insecure: string[] = [];
+  let judged = 0;
+  for (const [index, page] of run.spec.pages.entries()) {
+    const response = responses[index];
+    if (page.protected || response instanceof Error || response.status !== 200) continue;
+    judged += 1;
+    for (const url of extractPage(response.body).subresources)
+      if (/^http:/i.test(url)) insecure.push(`${page.path} ${url}`);
+  }
+  if (judged === 0) {
+    add(run, id, "site", "NOT_RUN", "no public page was served to inspect");
+    return;
+  }
+  add(
+    run,
+    id,
+    "site",
+    insecure.length === 0,
+    insecure.length === 0
+      ? `${judged} public pages load nothing over http`
+      : `http subresources: ${listed(insecure)}`,
+  );
+}
+
+async function checkHsts(run: Run, responses: Fetched[]) {
+  const id = "transport.hsts_recorded";
+  const index = run.spec.pages.findIndex((page) => page.path === "/");
+  const root = index >= 0 ? responses[index] : await fetchSafely(run.source, "/");
+  if (root instanceof Error) {
+    add(run, id, "/", "NOT_RUN", `request failed: ${root.message}`);
+    return;
+  }
+  const value = root.headers["strict-transport-security"];
+  const maxAge = /max-age\s*=\s*"?(\d+)"?/i.exec(value ?? "");
+  const seconds = maxAge ? Number(maxAge[1]) : 0;
+  add(
+    run,
+    id,
+    "/",
+    seconds > 0,
+    value
+      ? `Strict-Transport-Security: ${value}${seconds > 0 ? "" : " (max-age is not positive)"}`
+      : "no Strict-Transport-Security header on the origin's https response",
+  );
+}
+
+/**
+ * Contract 1.2.0 transport checks, URL mode only. Without a probe the source
+ * cannot prove transport: every transport check is NOT_RUN (in mode), so the
+ * run does not pass.
+ */
+async function checkTransport(run: Run, responses: Fetched[]) {
+  const ids = new Set(run.contract.checks.map((check) => check.id));
+  if (!TRANSPORT_IDS.some((id) => ids.has(id))) return;
+  const probe = run.source.transport;
+  if (!probe) {
+    for (const id of TRANSPORT_IDS)
+      if (ids.has(id)) add(run, id, "site", "NOT_RUN", "this source has no transport probe");
+    return;
+  }
+  const host = new URL(run.spec.origin).host;
+  const maxHops = run.contract.transport?.max_https_redirect_hops ?? 0;
+  await checkCertificate(run, probe, host);
+  await checkHttpsRedirect(run, probe, host, maxHops);
+  await checkTwinHost(run, probe, host, maxHops);
+  checkMixedContent(run, responses);
+  await checkHsts(run, responses);
 }
 
 export async function validateDiscoverability(
@@ -658,6 +848,7 @@ export async function validateDiscoverability(
     if (jsonLd) fingerprints.push(jsonLd.fingerprint);
   }
   checkConsistency(run, fingerprints);
+  if (source.mode === "url") await checkTransport(run, responses);
   coverEmptyScopes(run);
   const known = new Set(loaded.contract.checks.map((check) => check.id));
   const unknown = run.rows.filter((row) => !known.has(row.check_id));
@@ -667,6 +858,7 @@ export async function validateDiscoverability(
     pass: run.rows.filter((row) => row.status === "PASS").length,
     fail: run.rows.filter((row) => row.status === "FAIL").length,
     not_run: run.rows.filter((row) => row.status === "NOT_RUN").length,
+    not_run_out_of_mode: run.rows.filter((row) => row.out_of_mode === true).length,
   };
   return {
     schema: REPORT_SCHEMA,
@@ -675,7 +867,9 @@ export async function validateDiscoverability(
     mode: source.mode,
     target: source.target,
     origin: spec.origin,
-    status: summary.fail === 0 && summary.not_run === 0 ? "PASS" : "FAIL",
+    // A check the source can prove must PASS; one it cannot (out of mode) is
+    // reported NOT_RUN and does not decide the status.
+    status: summary.fail === 0 && summary.not_run === summary.not_run_out_of_mode ? "PASS" : "FAIL",
     summary,
     checks: run.rows,
   };

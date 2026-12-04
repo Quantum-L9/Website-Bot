@@ -7,6 +7,7 @@
 import { lookup } from "node:dns/promises";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
+import { checkServerIdentity, connect as tlsConnect } from "node:tls";
 import { assertUrlAllowed, isForbiddenAddress, UrlPolicyError } from "../ingestion/UrlPolicy.js";
 import type { SourceMode } from "./contract.js";
 
@@ -22,10 +23,43 @@ export interface GetOptions {
   follow?: boolean;
 }
 
+/** What the origin's TLS handshake proved (contract 1.2.0 transport). */
+export interface CertificateObservation {
+  /** The chain verified against the trusted roots. */
+  authorized: boolean;
+  /** The certificate is issued to the host name (tls.checkServerIdentity). */
+  hostnameMatches: boolean;
+  validFrom: string;
+  validTo: string;
+  /** Why verification or the host name check failed, when it did. */
+  error?: string;
+}
+
+/** One response of a redirect chain; the last entry is the response that ended it. */
+export interface RedirectHop {
+  url: string;
+  status: number;
+  location?: string;
+}
+
+/**
+ * Transport facts only a served site has (contract 1.2.0, URL mode only). A
+ * built directory has none, so its transport checks are NOT_RUN.
+ */
+export interface TransportProbe {
+  certificate(host: string): Promise<CertificateObservation>;
+  /** Requests `url` without following, then each Location, up to `maxRedirects` redirects. */
+  redirects(url: string, maxRedirects: number): Promise<RedirectHop[]>;
+  /** True when the host resolves; false when DNS says it does not exist. */
+  resolves(host: string): Promise<boolean>;
+}
+
 export interface ArtifactSource {
   mode: SourceMode;
   target: string;
   get(path: string, options?: GetOptions): Promise<ArtifactResponse>;
+  /** URL mode: the transport probe. Absent: transport is not judged (NOT_RUN). */
+  transport?: TransportProbe;
 }
 
 interface StaticHeaderRule {
@@ -96,6 +130,10 @@ export interface UrlSourceOptions {
   allowLoopbackForTests?: boolean;
   resolveHost?: ResolveHost;
   maxRedirects?: number;
+  /** Replaces the network transport probe (tests). */
+  transport?: TransportProbe;
+  /** Handshake timeout for the certificate probe, in milliseconds. */
+  tlsTimeoutMs?: number;
 }
 
 export const MAX_REDIRECTS = 5;
@@ -140,6 +178,107 @@ async function guard(
     );
 }
 
+/** The www twin of an apex host, or the apex of a www host. */
+export function twinHost(host: string): string {
+  const lower = host.toLowerCase();
+  return lower.startsWith("www.") ? lower.slice(4) : `www.${lower}`;
+}
+
+/** Vetted addresses of a host: resolved, non-empty, none forbidden (SSRF policy). */
+async function vettedAddresses(hostname: string, options: UrlSourceOptions): Promise<string[]> {
+  const addresses = await (options.resolveHost ?? resolveWithDns)(hostname);
+  const forbidden = addresses.filter((address) => isForbiddenAddress(address));
+  if (addresses.length === 0 || forbidden.length > 0)
+    throw new UrlPolicyError(
+      `${hostname} resolves to a forbidden or no address: ${forbidden.join(", ") || "none"}`,
+      "forbidden-address",
+    );
+  return addresses;
+}
+
+/**
+ * The network transport probe of a URL-mode source. Every request stays on the
+ * site's hosts (origin, declared aliases and the origin's www/apex twin) and
+ * passes the SSRF policy; http is allowed here only, to observe the upgrade.
+ * The TLS handshake is made to the vetted address with the host as SNI.
+ */
+function networkTransport(
+  hosts: ReadonlySet<string>,
+  fetchImpl: FetchLike,
+  options: UrlSourceOptions,
+): TransportProbe {
+  const onSite = (url: URL) => {
+    assertUrlAllowed(url.href);
+    if (!hosts.has(url.host.toLowerCase()))
+      throw new UrlPolicyError(
+        `Host is not the origin or a declared alias: ${url.host}`,
+        "off-site",
+      );
+  };
+  return {
+    async certificate(host) {
+      const [address] = await vettedAddresses(host, options);
+      return new Promise<CertificateObservation>((resolveObservation, reject) => {
+        const socket = tlsConnect({
+          host: address,
+          port: 443,
+          servername: host,
+          rejectUnauthorized: false,
+          timeout: options.tlsTimeoutMs ?? 10_000,
+        });
+        socket.once("secureConnect", () => {
+          const cert = socket.getPeerCertificate();
+          const identity = checkServerIdentity(host, cert);
+          resolveObservation({
+            authorized: socket.authorized,
+            hostnameMatches: identity === undefined,
+            validFrom: cert.valid_from,
+            validTo: cert.valid_to,
+            ...(socket.authorizationError || identity
+              ? { error: String(socket.authorizationError ?? identity?.message) }
+              : {}),
+          });
+          socket.end();
+        });
+        socket.once("timeout", () => {
+          socket.destroy();
+          reject(new Error(`TLS handshake with ${host} timed out`));
+        });
+        socket.once("error", reject);
+      });
+    },
+    async redirects(start, maxRedirects) {
+      const hops: RedirectHop[] = [];
+      let url = new URL(start);
+      for (;;) {
+        onSite(url);
+        await vettedAddresses(url.hostname, options);
+        const response = await fetchImpl(url.href, {
+          method: "GET",
+          redirect: "manual",
+          credentials: "omit",
+          headers: { "user-agent": "L9-Discoverability-Verifier/1.0" },
+        });
+        await response.body?.cancel();
+        const location = response.headers.get("location") ?? undefined;
+        hops.push({ url: url.href, status: response.status, ...(location ? { location } : {}) });
+        if (!REDIRECT_STATUSES.has(response.status) || !location) return hops;
+        if (hops.length > maxRedirects) return hops;
+        url = new URL(location, url);
+      }
+    },
+    async resolves(host) {
+      try {
+        return (await (options.resolveHost ?? resolveWithDns)(host)).length > 0;
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOTFOUND" || code === "ENODATA") return false;
+        throw error;
+      }
+    },
+  };
+}
+
 async function toArtifactResponse(response: Response): Promise<ArtifactResponse> {
   const headers: Record<string, string> = {};
   response.headers.forEach((value, key) => {
@@ -162,9 +301,11 @@ export function urlSource(baseUrl: string, options: UrlSourceOptions = {}): Arti
   );
   const fetchImpl = options.fetchImpl ?? fetch;
   const maxRedirects = options.maxRedirects ?? MAX_REDIRECTS;
+  const transportHosts = new Set([...hosts, twinHost(baseUrlParsed.host)]);
   return {
     mode: "url",
     target: base,
+    transport: options.transport ?? networkTransport(transportHosts, fetchImpl, options),
     async get(path, getOptions = {}) {
       let url = new URL(path, base);
       for (let hop = 0; ; hop += 1) {

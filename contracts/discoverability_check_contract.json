@@ -1,6 +1,6 @@
 {
   "schema": "l9.discoverability-check-contract/v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "owner": "Quantum-L9/Website-Bot",
   "spec": "docs/campaigns/campaign-10/DISCOVERABILITY_SPEC.md",
   "consumers": ["Quantum-L9/Website-Bot", "Quantum-L9/SEO-Bot"],
@@ -244,6 +244,68 @@
       "modes": ["directory", "url"],
       "requirement": "A declared private page is not in the sitemap.",
       "rejects": ["private page listed in the sitemap"]
+    },
+    {
+      "id": "transport.certificate_valid",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["url"],
+      "requirement": "The origin presents a TLS certificate that chains to a trusted root, matches the origin host name, and is within its validity period.",
+      "rejects": [
+        "untrusted or self-signed chain",
+        "certificate not issued to the origin host",
+        "expired certificate",
+        "certificate not yet valid"
+      ]
+    },
+    {
+      "id": "transport.https_redirect",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["url"],
+      "requirement": "An http request for the origin host reaches the https origin through permanent redirects only (301 or 308), in at most transport.max_https_redirect_hops hops, and ends in a 2xx response.",
+      "rejects": [
+        "http served without a redirect",
+        "temporary redirect (302, 303, 307)",
+        "more redirect hops than allowed",
+        "redirect chain that does not end on the https origin"
+      ]
+    },
+    {
+      "id": "transport.canonical_host_redirect",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["url"],
+      "requirement": "The non-canonical twin of the origin host (the apex for a www origin, the www host for an apex origin) resolves and redirects permanently (301 or 308) to the canonical https origin.",
+      "rejects": [
+        "twin host does not resolve",
+        "twin host serves content without redirecting",
+        "temporary redirect from the twin host",
+        "twin host redirect that does not end on the canonical origin"
+      ]
+    },
+    {
+      "id": "transport.no_mixed_content",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["url"],
+      "requirement": "No public page loads a subresource (script, stylesheet, image, frame, media, object, form action) over http.",
+      "rejects": [
+        "http script, stylesheet, image, frame or media on an https page",
+        "form posting to an http action"
+      ]
+    },
+    {
+      "id": "transport.hsts_recorded",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["url"],
+      "requirement": "The origin's https response carries a Strict-Transport-Security header with a positive max-age; its value is recorded as evidence.",
+      "rejects": ["missing Strict-Transport-Security header", "max-age of zero or absent"]
     }
-  ]
+  ],
+  "transport": {
+    "redirect_statuses": [301, 308],
+    "max_https_redirect_hops": 2
+  }
 }

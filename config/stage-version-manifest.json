@@ -254,6 +254,10 @@
           "version": "1.3.0",
           "fingerprint": "sha256:123d17d77321e3dcded01db81e04f629298e73effb9ed6d3ebc37109bfeac1a1",
           "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:62c2ab089e8f178f29ca1bdf4329398378cbff70128355132fb6875139043fa1"
         }
       ]
     },

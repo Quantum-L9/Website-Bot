@@ -18,7 +18,17 @@ import {
   type DiscoverabilityReport,
   validateDiscoverability,
 } from "../../src/discoverability/validate.js";
-import { goodSiteFiles, goodSpec, page, writeSite } from "../helpers/discoverabilityFixtures.js";
+import {
+  DAY,
+  goodSiteFiles,
+  goodSpec,
+  TRANSPORT_HOST as HOST,
+  type TransportProbeShape as ProbeShape,
+  page,
+  transportProbe as probe,
+  TRANSPORT_TWIN as TWIN,
+  writeSite,
+} from "../helpers/discoverabilityFixtures.js";
 
 const TRANSPORT = [
   "transport.certificate_valid",
@@ -27,46 +37,6 @@ const TRANSPORT = [
   "transport.no_mixed_content",
   "transport.hsts_recorded",
 ] as const;
-const HOST = "www.example-client.com";
-const TWIN = "example-client.com";
-const DAY = 86_400_000;
-
-interface ProbeShape {
-  certificate?: Partial<Awaited<ReturnType<TransportProbe["certificate"]>>>;
-  redirects?: Record<string, RedirectHop[]>;
-  resolves?: Record<string, boolean>;
-}
-
-function probe(shape: ProbeShape = {}): TransportProbe {
-  const now = Date.now();
-  const redirects: Record<string, RedirectHop[]> = {
-    [`http://${HOST}/`]: [
-      { url: `http://${HOST}/`, status: 301, location: `https://${HOST}/` },
-      { url: `https://${HOST}/`, status: 200 },
-    ],
-    [`https://${TWIN}/`]: [
-      { url: `https://${TWIN}/`, status: 308, location: `https://${HOST}/` },
-      { url: `https://${HOST}/`, status: 200 },
-    ],
-    ...shape.redirects,
-  };
-  return {
-    certificate: () =>
-      Promise.resolve({
-        authorized: true,
-        hostnameMatches: true,
-        validFrom: new Date(now - 30 * DAY).toUTCString(),
-        validTo: new Date(now + 60 * DAY).toUTCString(),
-        ...shape.certificate,
-      }),
-    redirects: (url) => {
-      const chain = redirects[url];
-      return chain ? Promise.resolve(chain) : Promise.reject(new Error(`no route to ${url}`));
-    },
-    resolves: (host) => Promise.resolve(shape.resolves?.[host] ?? true),
-  };
-}
-
 const HSTS = { "strict-transport-security": "max-age=31536000; includeSubDomains" };
 
 /** A URL-mode source serving the files, with response headers per path and a probe. */
@@ -174,11 +144,7 @@ void test("P-1: http to https must be 301 or 308, end on the https origin, in at
       urlModeSource(goodSiteFiles(), probe({ redirects: { [http]: chain } })),
       goodSpec({ aliases: [TWIN] }),
     );
-    assert.deepEqual(
-      statusOf(report, "transport.https_redirect"),
-      ["FAIL"],
-      JSON.stringify(chain),
-    );
+    assert.deepEqual(statusOf(report, "transport.https_redirect"), ["FAIL"], JSON.stringify(chain));
   }
 });
 
