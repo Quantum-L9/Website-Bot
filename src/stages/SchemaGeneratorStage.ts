@@ -3,39 +3,45 @@ import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import { faqsFromManifest } from "../services/content/sourceCopy.js";
-import { extractJson } from "../services/extractJson.js";
-import { normalizeSiteUrl } from "../validation/validate-generated-site.js";
+import { getSection } from "../services/content/sectionContent.js";
+import {
+  normalizeComponentName,
+  normalizeRouteSlug,
+  normalizeSiteUrl,
+} from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:schema-generator");
 
-type FaqEntry = { question: string; answer: string };
-
-function coerceFaqs(parsed: unknown): FaqEntry[] {
-  let values: unknown[];
-  if (Array.isArray(parsed)) {
-    values = parsed;
-  } else if (
-    parsed &&
-    typeof parsed === "object" &&
-    Array.isArray((parsed as { faqs?: unknown }).faqs)
-  ) {
-    values = (parsed as { faqs: unknown[] }).faqs;
-  } else {
-    values = [];
+/**
+ * Campaign 10 P-6: the complete FAQ pairs of the accepted typed FAQ sections
+ * (ContentGenerationStage output: ported source copy or generated copy the
+ * content authority accepted), in route and component order, first occurrence
+ * of a question kept. Only complete pairs render (Faq.astro), so only those are
+ * described. No other source feeds FAQPage.
+ */
+export function acceptedFaqPairs(ctx: BuildContext): Array<{ question: string; answer: string }> {
+  const pairs: Array<{ question: string; answer: string }> = [];
+  const seen = new Set<string>();
+  for (const route of ctx.domainSpec.routes) {
+    for (const component of route.components) {
+      if (normalizeComponentName(component) !== "faq") continue;
+      const section =
+        getSection(ctx.generatedContent, `${route.slug}:${component}`) ??
+        getSection(ctx.generatedContent, `${normalizeRouteSlug(route.slug)}:${component}`);
+      for (const faq of section?.faqs ?? []) {
+        const key = faq.question.trim().toLowerCase();
+        if (!key || !faq.answer.trim() || seen.has(key)) continue;
+        seen.add(key);
+        pairs.push({ question: faq.question, answer: faq.answer });
+      }
+    }
   }
-  return values.filter(
-    (item): item is FaqEntry =>
-      Boolean(item) &&
-      typeof item === "object" &&
-      typeof (item as { question?: unknown }).question === "string" &&
-      typeof (item as { answer?: unknown }).answer === "string",
-  );
+  return pairs;
 }
 
 export class SchemaGeneratorStage implements Stage {
   name = "schema-generator";
-  version = "2.3.0";
+  version = "3.0.0";
 
   async run(ctx: BuildContext): Promise<void> {
     // Campaign 7 R10 tripwire: the LLM-backed schema generator must never
@@ -51,9 +57,6 @@ export class SchemaGeneratorStage implements Stage {
       logger.info("[dry-run] Would generate JSON-LD schemas");
       return;
     }
-    const reconstructing =
-      Boolean(ctx.sourceSiteManifest?.pages.length) ||
-      ctx.domainSpec.assets?.sourceSite?.enabled === true;
     const { business_name, vertical, geography } = ctx.domainSpec;
     const seo = ctx.domainSpec.seo_contract ?? {};
     const siteUrl =
@@ -103,9 +106,9 @@ export class SchemaGeneratorStage implements Stage {
       serviceType: vertical,
       areaServed: geography.states.map((state) => ({ "@type": "AdministrativeArea", name: state })),
     });
-    const faqs = reconstructing
-      ? faqsFromManifest(ctx.sourceSiteManifest)
-      : await this.generateFaqs(ctx, vertical, geography.states);
+    // P-6: FAQ content comes from the content authority only, never from a
+    // separate LLM call or crawled pairs the accepted content does not render.
+    const faqs = acceptedFaqPairs(ctx);
     if (faqs.length > 0) {
       ctx.generatedSchemas.set("FAQPage", {
         "@context": "https://schema.org",
@@ -128,45 +131,5 @@ export class SchemaGeneratorStage implements Stage {
       })),
     });
     logger.info({ schemas: [...ctx.generatedSchemas.keys()] }, "Schema generation complete");
-  }
-
-  /**
-   * Generate FAQ pairs with fence-tolerant JSON extraction and a single
-   * corrective retry before failing closed. The second attempt feeds the
-   * parse failure back to the model so it can self-correct.
-   */
-  private async generateFaqs(
-    ctx: BuildContext,
-    vertical: string,
-    states: string[],
-  ): Promise<FaqEntry[]> {
-    const basePrompt = `Generate 5 FAQ pairs for a ${vertical} company serving ${states.join(", ")}. Return a JSON array of {"question","answer"}.`;
-    const maxAttempts = 2;
-    let lastFailure = "";
-    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
-      const prompt =
-        attempt === 1
-          ? basePrompt
-          : `${basePrompt}\n\nYour previous reply was rejected (${lastFailure}). Reply with ONLY the raw JSON array — no prose, no markdown fences.`;
-      const raw = await ctx.llm.generateSchema(prompt);
-      try {
-        const faqs = coerceFaqs(extractJson(raw));
-        if (faqs.length === 0) throw new Error("no valid FAQ entries in parsed JSON");
-        if (attempt > 1)
-          logger.warn({ attempt }, "FAQ generation succeeded after corrective retry");
-        return faqs;
-      } catch (error) {
-        lastFailure = error instanceof Error ? error.message : String(error);
-        logger.warn({ attempt, failure: lastFailure }, "FAQ JSON parse or shape failed");
-      }
-    }
-    throw new BuildError(
-      "SCHEMA_GENERATION_FAILED",
-      `FAQ JSON parse or shape failed after ${maxAttempts} attempts: ${lastFailure}`,
-      // Retryable evidence, not `recoverable`: schema-generator is mandatory, and
-      // a run that continued past it published and deployed before failing.
-      false,
-      { retryable: true },
-    );
   }
 }

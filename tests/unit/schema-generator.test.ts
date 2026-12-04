@@ -3,7 +3,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
-import { BuildError } from "../../src/pipeline/BuildError.js";
 import { setSection } from "../../src/services/content/sectionContent.js";
 import { SchemaGeneratorStage } from "../../src/stages/SchemaGeneratorStage.js";
 
@@ -38,31 +37,6 @@ function stubContext(responses: string[]): { ctx: BuildContext; prompts: string[
   return { ctx, prompts };
 }
 
-void test("fenced FAQ JSON is recovered on the first attempt", async () => {
-  const { ctx, prompts } = stubContext([`\`\`\`json\n${FAQ_JSON}\n\`\`\``]);
-  await new SchemaGeneratorStage().run(ctx);
-  assert.equal(prompts.length, 1);
-  const faq = ctx.generatedSchemas.get("FAQPage") as { mainEntity: unknown[] };
-  assert.equal(faq.mainEntity.length, 2);
-});
-
-void test("corrective retry recovers after an unparseable first reply", async () => {
-  const { ctx, prompts } = stubContext(["Sorry, here you go later.", FAQ_JSON]);
-  await new SchemaGeneratorStage().run(ctx);
-  assert.equal(prompts.length, 2);
-  assert.match(prompts[1], /previous reply was rejected/);
-  const faq = ctx.generatedSchemas.get("FAQPage") as { mainEntity: unknown[] };
-  assert.equal(faq.mainEntity.length, 2);
-});
-
-void test("fails closed with SCHEMA_GENERATION_FAILED after two bad replies", async () => {
-  const { ctx } = stubContext(["nope", "still nope"]);
-  await assert.rejects(
-    () => new SchemaGeneratorStage().run(ctx),
-    (error: unknown) => error instanceof BuildError && error.code === "SCHEMA_GENERATION_FAILED",
-  );
-});
-
 void test("site URL is normalized to https and phone flows into schemas", async () => {
   const { ctx } = stubContext([FAQ_JSON]);
   await new SchemaGeneratorStage().run(ctx);
@@ -75,7 +49,7 @@ void test("site URL is normalized to https and phone flows into schemas", async 
   assert.equal(crumbs.itemListElement[0].item, "https://safehavenrr.com/");
 });
 
-void test("reconstructing skips generateSchema and ports crawled FAQ pairs", async () => {
+void test("P-6: crawled FAQ pairs the accepted content does not render are not described", async () => {
   const { ctx, prompts } = stubContext(["should-not-run"]);
   ctx.sourceSiteManifest = {
     schema: "website-bot.source-site-manifest/v1",
@@ -97,9 +71,8 @@ void test("reconstructing skips generateSchema and ports crawled FAQ pairs", asy
   };
   await new SchemaGeneratorStage().run(ctx);
   assert.equal(prompts.length, 0);
-  const faq = ctx.generatedSchemas.get("FAQPage") as { mainEntity: Array<{ name: string }> };
-  assert.equal(faq.mainEntity.length, 2);
-  assert.match(faq.mainEntity[0].name, /roof last/);
+  // No accepted FAQ section renders these pairs, so FAQPage does not describe them.
+  assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
   assert.ok(ctx.generatedSchemas.get("Organization"));
   assert.ok(ctx.generatedSchemas.get("LocalBusiness"));
 });

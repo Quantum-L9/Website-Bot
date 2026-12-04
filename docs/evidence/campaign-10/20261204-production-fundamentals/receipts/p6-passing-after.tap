@@ -1,0 +1,86 @@
+TAP version 13
+# Subtest: site URL is normalized to https and phone flows into schemas
+ok 1 - site URL is normalized to https and phone flows into schemas
+  ---
+  duration_ms: 1.26844
+  type: 'test'
+  ...
+# Subtest: P-6: crawled FAQ pairs the accepted content does not render are not described
+ok 2 - P-6: crawled FAQ pairs the accepted content does not render are not described
+  ---
+  duration_ms: 0.225946
+  type: 'test'
+  ...
+# Subtest: reconstructing with no FAQ page omits FAQPage and does not call generateSchema
+ok 3 - reconstructing with no FAQ page omits FAQPage and does not call generateSchema
+  ---
+  duration_ms: 0.179444
+  type: 'test'
+  ...
+# Subtest: P-6: the COPY FAQPage comes only from accepted FAQ content; no LLM call
+ok 4 - P-6: the COPY FAQPage comes only from accepted FAQ content; no LLM call
+  ---
+  duration_ms: 0.636725
+  type: 'test'
+  ...
+# Subtest: P-6: with no accepted FAQ content there is no FAQPage and no LLM call
+ok 5 - P-6: with no accepted FAQ content there is no FAQPage and no LLM call
+  ---
+  duration_ms: 0.239954
+  type: 'test'
+  ...
+# [22:45:32.357] [32mINFO[39m (9517): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+# [22:45:32.358] [32mINFO[39m (9517): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+# [22:45:32.358] [32mINFO[39m (9517): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+# [22:45:32.359] [32mINFO[39m (9517): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [22:45:32.359] [32mINFO[39m (9517): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163.886001
