@@ -10,7 +10,12 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import test from "node:test";
-import { canonicalUrl } from "../../src/discoverability/site-spec.js";
+import {
+  canonicalUrl,
+  parseSiteSpec,
+  SITE_SPEC_SCHEMA,
+  siteSpecFromDomainSpec,
+} from "../../src/discoverability/site-spec.js";
 import {
   type ArtifactResponse,
   type ArtifactSource,
@@ -171,4 +176,39 @@ test("AUDIT-401-4: a host resolving into IPv6 link-local fe80::/10 is refused", 
 test("AUDIT-401-5: a host resolving to IPv4-mapped loopback or metadata in hex form is refused", async () => {
   for (const address of ["::ffff:7f00:1", "::ffff:a9fe:a9fe", "::ffff:a00:1"])
     assert.deepEqual(await fetchedFor(address), [], `${address} was fetched`);
+});
+
+// ------------------------------------------------------------------- HTTPS
+
+// AUDIT-401-6 (CTO DIRECTIVE: discoverability fundamentals, HTTPS included,
+// are automatic product behavior and never depend on an operator-set value).
+// validateDomainSpec requires seo_contract.site_url to be https, but the
+// SITE_URL fallback is accepted as-is, and both siteSpecFromDomainSpec (the
+// factory gate) and parseSiteSpec (the CLI) accept an http: origin. The gate
+// then judges canonicals, the sitemap and JSON-LD against http URLs and
+// passes a production site that is not served over HTTPS.
+test("AUDIT-401-6: a production origin that is not https is refused by the gate's site spec", () => {
+  const saved = process.env.SITE_URL;
+  try {
+    process.env.SITE_URL = "http://www.example-client.com";
+    assert.throws(() =>
+      siteSpecFromDomainSpec({
+        business_name: "Example Client",
+        routes: [{ slug: "/", title: "Home", components: [] }],
+      } as unknown as Parameters<typeof siteSpecFromDomainSpec>[0]),
+    );
+  } finally {
+    if (saved === undefined) delete process.env.SITE_URL;
+    else process.env.SITE_URL = saved;
+  }
+  assert.throws(() =>
+    parseSiteSpec({
+      schema: SITE_SPEC_SCHEMA,
+      origin: "http://www.example-client.com",
+      pages: [{ path: "/", indexable: true }],
+      organization: { name: "Example Client", url: "http://www.example-client.com" },
+      website: { name: "Example Client", url: "http://www.example-client.com" },
+      blocked_crawlers: [],
+    }),
+  );
 });
