@@ -82,7 +82,7 @@ async function runStage(spec: DomainSpec): Promise<Run> {
   rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
   // The port is injected; these only satisfy the stage's configuration guard.
   process.env.SEO_BOT_URL = "https://seo-bot.invalid";
-  process.env.SEO_BOT_API_KEY = "c10-research-port-test-key";
+  process.env.SEO_BOT_API_KEY = "shared-test-key";
   const run: Run = { ingested: [], ctx };
   const port: SeoBuildIntelligencePort = {
     async preflight() {
