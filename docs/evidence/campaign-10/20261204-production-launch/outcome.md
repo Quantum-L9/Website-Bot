@@ -55,7 +55,7 @@ The records must be **DNS only**, not proxied. Under the Cloudflare proxy, Verce
 
 ## 4. Anonymous-access verification
 
-The test ran in a fresh Playwright Chromium context with no cookies, no auth and no Vercel session, at 1440×900 and at 390×844 with mobile touch, against the production deployment. Script: `receipts/anonymous-access.js`. Output: `receipts/anonymous-access.json`.
+The test ran in a fresh Playwright Chromium context with no cookies, no auth and no Vercel session, at 1440×900 and at 390×844 with mobile touch, against the production deployment. Output: `receipts/anonymous-access.json` (first run, 13:42 UTC). After review, the script was rewritten as an ES module, `receipts/anonymous-access.mjs`, because this repository sets `"type": "module"` and the first CommonJS version could not run here. The rewrite also checks the logo after scrolling. It was re-run against the same deployment, and the results match: `receipts/anonymous-access-rerun.json`. To run it with the repository's pinned Playwright, Chromium 1255 is needed (blocker B2). Otherwise set `CHROMIUM_PATH` to an installed Chromium.
 
 | Check | Result |
 |---|---|
@@ -67,7 +67,7 @@ The test ran in a fresh Playwright Chromium context with no cookies, no auth and
 | Contact | `mailto:` link present on `/contact/` |
 | Canonicals | All 5 point to `https://www.quantumaipartners.com/<route>` |
 | Indexing | No `meta robots`, no `X-Robots-Tag`. `robots.txt` allows `/` and names the sitemap. The sitemap lists the 5 routes. |
-| Console errors / failed responses | 0 / 0 |
+| Console errors / failed responses | First run 0 / 0. Re-run: one desktop console 404 and 0 failed page responses. The 404 is the browser's automatic `/favicon.ico` request; the site has no favicon (defect 8). |
 | Official hostname, HTTPS and apex→www redirect, observed on the public internet | **NOT RUN.** DNS is not cut over. This container's egress resolves every host through a proxy, so the Vercel edge cannot be reached under the official hostname before cutover. |
 
 ## 5. Rollback coordinates
@@ -90,6 +90,10 @@ These are the seven open defects in `docs/campaigns/campaign-10-handoff.md` §4 
 6. There are three typefaces, an arc line through the RevOps invite, and a translucent mobile menu.
 7. There are 10 interface strings that are not from the baseline and lack sign-off.
 
+Found during this launch:
+
+8. There is no favicon: `/favicon.ico` returns 404 and no page declares `rel="icon"`. It is cosmetic and not launch-blocking.
+
 ## Follow-up
 
-Apply §3 DNS (operator in Cloudflare, or issue a token with `Zone:DNS:Edit` on `quantumaipartners.com`). Then re-run `receipts/anonymous-access.js` against `https://www.quantumaipartners.com` and check `http://`, apex and `www` redirects and TLS.
+Apply §3 DNS (operator in Cloudflare, or issue a token with `Zone:DNS:Edit` on `quantumaipartners.com`). Then re-run `receipts/anonymous-access.mjs` against `https://www.quantumaipartners.com` and check `http://`, apex and `www` redirects and TLS.
