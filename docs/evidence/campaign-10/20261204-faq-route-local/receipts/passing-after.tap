@@ -1,0 +1,2161 @@
+TAP version 13
+# Subtest: routes are discovered from the built dist
+ok 1 - routes are discovered from the built dist
+  ---
+  duration_ms: 6.351298
+  type: 'test'
+  ...
+# Subtest: the static resolver serves index.html for directories and refuses traversal
+ok 2 - the static resolver serves index.html for directories and refuses traversal
+  ---
+  duration_ms: 0.617079
+  type: 'test'
+  ...
+# Subtest: argument parsing requires one target and a business name
+ok 3 - argument parsing requires one target and a business name
+  ---
+  duration_ms: 12.81073
+  type: 'test'
+  ...
+# Subtest: a clean built site PASSES
+ok 4 - a clean built site PASSES
+  ---
+  duration_ms: 809.402124
+  type: 'test'
+  ...
+# Subtest: a SafeHaven-style site FAILS on every reproduced live defect
+ok 5 - a SafeHaven-style site FAILS on every reproduced live defect
+  ---
+  duration_ms: 289.426083
+  type: 'test'
+  ...
+# Subtest: a missing dist is BLOCKED, not PASS
+ok 6 - a missing dist is BLOCKED, not PASS
+  ---
+  duration_ms: 0.360424
+  type: 'test'
+  ...
+# Subtest: a browser that cannot launch is BLOCKED
+ok 7 - a browser that cannot launch is BLOCKED
+  ---
+  duration_ms: 0.686767
+  type: 'test'
+  ...
+# Subtest: a rendered site with two form routes passes; the shared CTA line is a recorded warning (WB-2a)
+ok 8 - a rendered site with two form routes passes; the shared CTA line is a recorded warning (WB-2a)
+  ---
+  duration_ms: 406.097525
+  type: 'test'
+  ...
+# Subtest: a blockquote with a paragraph and a cited footer is one paragraph, not a near-duplicate
+ok 9 - a blockquote with a paragraph and a cited footer is one paragraph, not a near-duplicate
+  ---
+  duration_ms: 1078.491957
+  type: 'test'
+  ...
+# Subtest: li > p and dd > p each yield their text once
+ok 10 - li > p and dd > p each yield their text once
+  ---
+  duration_ms: 0.776245
+  type: 'test'
+  ...
+# Subtest: two separate paragraphs with the same text still fail as duplicates
+ok 11 - two separate paragraphs with the same text still fail as duplicates
+  ---
+  duration_ms: 0.575695
+  type: 'test'
+  ...
+# Subtest: two separate paragraphs with similar text still fail as near-duplicates
+ok 12 - two separate paragraphs with similar text still fail as near-duplicates
+  ---
+  duration_ms: 0.753719
+  type: 'test'
+  ...
+# Subtest: a quote and a separate similar paragraph elsewhere are still compared
+ok 13 - a quote and a separate similar paragraph elsewhere are still compared
+  ---
+  duration_ms: 0.639687
+  type: 'test'
+  ...
+# Subtest: a container's own text is kept once when a nested block is collected separately
+ok 14 - a container's own text is kept once when a nested block is collected separately
+  ---
+  duration_ms: 2.438376
+  type: 'test'
+  ...
+# Subtest: FAQPage that matches the shown pairs exactly passes, whitespace collapsed
+ok 15 - FAQPage that matches the shown pairs exactly passes, whitespace collapsed
+  ---
+  duration_ms: 3.515408
+  type: 'test'
+  ...
+# Subtest: a seeded mismatch between the DOM and the JSON-LD fails
+ok 16 - a seeded mismatch between the DOM and the JSON-LD fails
+  ---
+  duration_ms: 10.583028
+  type: 'test'
+  ...
+# Subtest: a FAQPage on a page that shows no FAQ is cross-route leakage
+ok 17 - a FAQPage on a page that shows no FAQ is cross-route leakage
+  ---
+  duration_ms: 0.534535
+  type: 'test'
+  ...
+# Subtest: two FAQPage nodes on one page fail, including one inside @graph
+ok 18 - two FAQPage nodes on one page fail, including one inside @graph
+  ---
+  duration_ms: 0.34618
+  type: 'test'
+  ...
+# Subtest: an unparseable JSON-LD block cannot be judged and fails
+ok 19 - an unparseable JSON-LD block cannot be judged and fails
+  ---
+  duration_ms: 0.511774
+  type: 'test'
+  ...
+# Subtest: a page with pairs and no FAQPage is not judged (a route may opt out)
+ok 20 - a page with pairs and no FAQPage is not judged (a route may opt out)
+  ---
+  duration_ms: 0.326324
+  type: 'test'
+  ...
+# Subtest: a required FAQ section that renders no complete pair fails
+ok 21 - a required FAQ section that renders no complete pair fails
+  ---
+  duration_ms: 1.15393
+  type: 'test'
+  ...
+# Subtest: fidelity findings fail on every build path, COPY included (CTO answer)
+ok 22 - fidelity findings fail on every build path, COPY included (CTO answer)
+  ---
+  duration_ms: 6.001321
+  type: 'test'
+  ...
+# Subtest: models that predate the FAQ fields are not judged
+ok 23 - models that predate the FAQ fields are not judged
+  ---
+  duration_ms: 0.506594
+  type: 'test'
+  ...
+# Subtest: rendered: the extractor reads Faq.astro pairs and JSON-LD; leakage and mismatch fail
+ok 24 - rendered: the extractor reads Faq.astro pairs and JSON-LD; leakage and mismatch fail
+  ---
+  duration_ms: 796.747963
+  type: 'test'
+  ...
+# Subtest: rendered: FAQ pairs hidden by an ancestor are not shown, so a required FAQ fails
+ok 25 - rendered: FAQ pairs hidden by an ancestor are not shown, so a required FAQ fails
+  ---
+  duration_ms: 182.358523
+  type: 'test'
+  ...
+# Subtest: a clean page has no findings
+ok 26 - a clean page has no findings
+  ---
+  duration_ms: 3.156006
+  type: 'test'
+  ...
+# Subtest: an exact paragraph repeated on a page fails; short repeats are ignored
+ok 27 - an exact paragraph repeated on a page fails; short repeats are ignored
+  ---
+  duration_ms: 0.95893
+  type: 'test'
+  ...
+# Subtest: near-duplicate paragraphs fail
+ok 28 - near-duplicate paragraphs fail
+  ---
+  duration_ms: 6.222845
+  type: 'test'
+  ...
+# Subtest: title-case run-ons are detected; sentences and short labels are not
+ok 29 - title-case run-ons are detected; sentences and short labels are not
+  ---
+  duration_ms: 0.702317
+  type: 'test'
+  ...
+# Subtest: long navigation and button labels fail
+ok 30 - long navigation and button labels fail
+  ---
+  duration_ms: 0.732946
+  type: 'test'
+  ...
+# Subtest: controls without text or accessible name fail; aria-label satisfies
+ok 31 - controls without text or accessible name fail; aria-label satisfies
+  ---
+  duration_ms: 0.852173
+  type: 'test'
+  ...
+# Subtest: body copy made of the page's own button labels fails
+ok 32 - body copy made of the page's own button labels fails
+  ---
+  duration_ms: 1.133487
+  type: 'test'
+  ...
+# Subtest: an FAQ question without an answer fails
+ok 33 - an FAQ question without an answer fails
+  ---
+  duration_ms: 1.70241
+  type: 'test'
+  ...
+# Subtest: internal component labels fail in headings, eyebrows and short copy
+ok 34 - internal component labels fail in headings, eyebrows and short copy
+  ---
+  duration_ms: 1.14341
+  type: 'test'
+  ...
+# Subtest: template artifacts and validator filler fail
+ok 35 - template artifacts and validator filler fail
+  ---
+  duration_ms: 3.494659
+  type: 'test'
+  ...
+# Subtest: an H1/H2 that is only the business name fails outside the hero
+ok 36 - an H1/H2 that is only the business name fails outside the hero
+  ---
+  duration_ms: 0.535993
+  type: 'test'
+  ...
+# Subtest: a page without an H1 fails
+ok 37 - a page without an H1 fails
+  ---
+  duration_ms: 0.269521
+  type: 'test'
+  ...
+# Subtest: word floors depend on the route kind
+ok 38 - word floors depend on the route kind
+  ---
+  duration_ms: 0.277639
+  type: 'test'
+  ...
+# Subtest: another client's literal fails unless it is this client's own name
+ok 39 - another client's literal fails unless it is this client's own name
+  ---
+  duration_ms: 0.654286
+  type: 'test'
+  ...
+# Subtest: missing, broken and oversized images fail; a missing alt warns
+ok 40 - missing, broken and oversized images fail; a missing alt warns
+  ---
+  duration_ms: 1.545566
+  type: 'test'
+  ...
+# Subtest: a non-2xx document fails and is not otherwise judged
+ok 41 - a non-2xx document fails and is not otherwise judged
+  ---
+  duration_ms: 0.077122
+  type: 'test'
+  ...
+# Subtest: the same paragraph on several pages fails across the site
+ok 42 - the same paragraph on several pages fails across the site
+  ---
+  duration_ms: 5.858709
+  type: 'test'
+  ...
+# Subtest: report status: PASS clean, FAIL on a fail finding, PASS with only warnings, BLOCKED on error or no pages
+ok 43 - report status: PASS clean, FAIL on a fail finding, PASS with only warnings, BLOCKED on error or no pages
+  ---
+  duration_ms: 1.842449
+  type: 'test'
+  ...
+# Subtest: AUDIT-401-1: every file that runs a publishing stage runs the discoverability gate before it
+ok 44 - AUDIT-401-1: every file that runs a publishing stage runs the discoverability gate before it
+  ---
+  duration_ms: 9.970373
+  type: 'test'
+  ...
+# Subtest: AUDIT-401-2: a private page that redirects to itself on an alias host is not access-protected
+ok 45 - AUDIT-401-2: a private page that redirects to itself on an alias host is not access-protected
+  ---
+  duration_ms: 5.572134
+  type: 'test'
+  ...
+# Subtest: AUDIT-401-3: a crawler-specific meta noindex on an indexable page fails
+ok 46 - AUDIT-401-3: a crawler-specific meta noindex on an indexable page fails
+  ---
+  duration_ms: 1.931075
+  type: 'test'
+  ...
+# Subtest: AUDIT-401-4: a host resolving into IPv6 link-local fe80::/10 is refused
+ok 47 - AUDIT-401-4: a host resolving into IPv6 link-local fe80::/10 is refused
+  ---
+  duration_ms: 1.032078
+  type: 'test'
+  ...
+# Subtest: AUDIT-401-5: a host resolving to IPv4-mapped loopback or metadata in hex form is refused
+ok 48 - AUDIT-401-5: a host resolving to IPv4-mapped loopback or metadata in hex form is refused
+  ---
+  duration_ms: 0.521612
+  type: 'test'
+  ...
+# Subtest: AUDIT-401-6: a production origin that is not https is refused by the gate's site spec
+ok 49 - AUDIT-401-6: a production origin that is not https is refused by the gate's site spec
+  ---
+  duration_ms: 0.345688
+  type: 'test'
+  ...
+# Subtest: a site that meets the obligation passes every contract check, and the validator writes nothing
+ok 50 - a site that meets the obligation passes every contract check, and the validator writes nothing
+  ---
+  duration_ms: 12.051485
+  type: 'test'
+  ...
+# Subtest: the same checks give the same verdicts against a directory and a served URL
+ok 51 - the same checks give the same verdicts against a directory and a served URL
+  ---
+  duration_ms: 41.211086
+  type: 'test'
+  ...
+# Subtest: rejects a missing robots.txt and a missing sitemap
+ok 52 - rejects a missing robots.txt and a missing sitemap
+  ---
+  duration_ms: 7.602067
+  type: 'test'
+  ...
+# Subtest: rejects a wrong domain in a canonical or in the sitemap
+ok 53 - rejects a wrong domain in a canonical or in the sitemap
+  ---
+  duration_ms: 7.573855
+  type: 'test'
+  ...
+# Subtest: rejects a blocked crawler: Disallow: / for everyone, or a blocked AI bot
+ok 54 - rejects a blocked crawler: Disallow: / for everyone, or a blocked AI bot
+  ---
+  duration_ms: 20.278657
+  type: 'test'
+  ...
+# Subtest: rejects an accidental noindex in meta or in the X-Robots-Tag header
+ok 55 - rejects an accidental noindex in meta or in the X-Robots-Tag header
+  ---
+  duration_ms: 44.061742
+  type: 'test'
+  ...
+# Subtest: rejects meta robots and X-Robots-Tag that disagree, and a non-indexable page with no noindex
+ok 56 - rejects meta robots and X-Robots-Tag that disagree, and a non-indexable page with no noindex
+  ---
+  duration_ms: 12.36622
+  type: 'test'
+  ...
+# Subtest: rejects every invalid canonical: missing, relative, cross-origin, not self-referencing, more than one
+ok 57 - rejects every invalid canonical: missing, relative, cross-origin, not self-referencing, more than one
+  ---
+  duration_ms: 16.631934
+  type: 'test'
+  ...
+# Subtest: rejects an incomplete sitemap and a sitemap listing a noindex page
+ok 58 - rejects an incomplete sitemap and a sitemap listing a noindex page
+  ---
+  duration_ms: 6.044906
+  type: 'test'
+  ...
+# Subtest: follows a sitemap index to its child sitemaps
+ok 59 - follows a sitemap index to its child sitemaps
+  ---
+  duration_ms: 3.685146
+  type: 'test'
+  ...
+# Subtest: rejects JavaScript-only content
+ok 60 - rejects JavaScript-only content
+  ---
+  duration_ms: 4.541038
+  type: 'test'
+  ...
+# Subtest: rejects invalid, incomplete, undeclared or inconsistent JSON-LD
+ok 61 - rejects invalid, incomplete, undeclared or inconsistent JSON-LD
+  ---
+  duration_ms: 18.049662
+  type: 'test'
+  ...
+# Subtest: rejects a login wall on a public page: auth challenge, login redirect, password form
+ok 62 - rejects a login wall on a public page: auth challenge, login redirect, password form
+  ---
+  duration_ms: 31.662906
+  type: 'test'
+  ...
+# Subtest: noindex is not access protection: a private page must be denied, never served with noindex
+ok 63 - noindex is not access protection: a private page must be denied, never served with noindex
+  ---
+  duration_ms: 77.086527
+  type: 'test'
+  ...
+# Subtest: built-directory mode: a private route in the artifact fails unless its access mechanism is declared
+ok 64 - built-directory mode: a private route in the artifact fails unless its access mechanism is declared
+  ---
+  duration_ms: 9.090816
+  type: 'test'
+  ...
+# Subtest: private and public non-indexable pages stay out of the sitemap
+ok 65 - private and public non-indexable pages stay out of the sitemap
+  ---
+  duration_ms: 20.749092
+  type: 'test'
+  ...
+# Subtest: an unreachable site is NOT_RUN and fails, never passes
+ok 66 - an unreachable site is NOT_RUN and fails, never passes
+  ---
+  duration_ms: 0.374377
+  type: 'test'
+  ...
+# Subtest: Concept D fixture is byte-identical to the PR \#399 archive and the PR \#400 patch
+ok 67 - Concept D fixture is byte-identical to the PR \#399 archive and the PR \#400 patch
+  ---
+  duration_ms: 6.941695
+  type: 'test'
+  ...
+# Subtest: pre-patch Concept D fails; with the launch patch it passes the canonical, robots and sitemap checks
+ok 68 - pre-patch Concept D fails; with the launch patch it passes the canonical, robots and sitemap checks
+  ---
+  duration_ms: 51.09321
+  type: 'test'
+  ...
+# Subtest: rejects a malformed sitemap even when its <loc> values are right
+ok 69 - rejects a malformed sitemap even when its <loc> values are right
+  ---
+  duration_ms: 14.230776
+  type: 'test'
+  ...
+# Subtest: JSON-LD inside a comment or an inert template is not delivered structured data
+ok 70 - JSON-LD inside a comment or an inert template is not delivered structured data
+  ---
+  duration_ms: 16.749968
+  type: 'test'
+  ...
+# Subtest: URL mode never follows a redirect to a metadata, private or undeclared host
+ok 71 - URL mode never follows a redirect to a metadata, private or undeclared host
+  ---
+  duration_ms: 63.344367
+  type: 'test'
+  ...
+# Subtest: URL mode stops after the redirect hop limit and re-checks every hop
+ok 72 - URL mode stops after the redirect hop limit and re-checks every hop
+  ---
+  duration_ms: 15.390562
+  type: 'test'
+  ...
+# Subtest: URL mode follows a redirect to a declared alias host, and only then
+ok 73 - URL mode follows a redirect to a declared alias host, and only then
+  ---
+  duration_ms: 24.860797
+  type: 'test'
+  ...
+# Subtest: URL mode refuses plain http and forbidden addresses outside the loopback test allowance
+ok 74 - URL mode refuses plain http and forbidden addresses outside the loopback test allowance
+  ---
+  duration_ms: 0.655568
+  type: 'test'
+  ...
+# Subtest: terminal convergence accepts a resume-skipped mandatory stage (valid checkpoint)
+ok 75 - terminal convergence accepts a resume-skipped mandatory stage (valid checkpoint)
+  ---
+  duration_ms: 0.703497
+  type: 'test'
+  ...
+# Subtest: terminal convergence rejects a failed mandatory stage
+ok 76 - terminal convergence rejects a failed mandatory stage
+  ---
+  duration_ms: 0.37834
+  type: 'test'
+  ...
+# Subtest: end-to-end plan owns the complete proof-gated topology
+ok 77 - end-to-end plan owns the complete proof-gated topology
+  ---
+  duration_ms: 1.043197
+  type: 'test'
+  ...
+# Subtest: every mode that builds a site runs the quality checker right after rendered validation, and cannot skip it
+ok 78 - every mode that builds a site runs the quality checker right after rendered validation, and cannot skip it
+  ---
+  duration_ms: 0.267585
+  type: 'test'
+  ...
+# Subtest: mandatory evidence stages cannot be skipped
+ok 79 - mandatory evidence stages cannot be skipped
+  ---
+  duration_ms: 0.147978
+  type: 'test'
+  ...
+# Subtest: plan mode contains no provider mutation stages
+ok 80 - plan mode contains no provider mutation stages
+  ---
+  duration_ms: 0.086206
+  type: 'test'
+  ...
+# Subtest: REDESIGN_IMPROVE inserts competitive-intelligence before design generation
+ok 81 - REDESIGN_IMPROVE inserts competitive-intelligence before design generation
+  ---
+  duration_ms: 0.255278
+  type: 'test'
+  ...
+# Subtest: REDESIGN preflight precedes competitive intelligence
+ok 82 - REDESIGN preflight precedes competitive intelligence
+  ---
+  duration_ms: 0.216458
+  type: 'test'
+  ...
+# Subtest: redesign integrity gate runs before success finalization and handoff
+ok 83 - redesign integrity gate runs before success finalization and handoff
+  ---
+  duration_ms: 0.661752
+  type: 'test'
+  ...
+# Subtest: COPY intent (legacy default) keeps the original stage topology
+ok 84 - COPY intent (legacy default) keeps the original stage topology
+  ---
+  duration_ms: 0.294263
+  type: 'test'
+  ...
+# Subtest: lead capture is verified after inputs exist and before assembly and the receipt
+ok 85 - lead capture is verified after inputs exist and before assembly and the receipt
+  ---
+  duration_ms: 2.228155
+  type: 'test'
+  ...
+# Subtest: publish-proof deploys a preview only when a Vercel token is present
+ok 86 - publish-proof deploys a preview only when a Vercel token is present
+  ---
+  duration_ms: 0.23703
+  type: 'test'
+  ...
+# Subtest: ADR-0021: every building mode runs visual QA on the local build before publish
+ok 87 - ADR-0021: every building mode runs visual QA on the local build before publish
+  ---
+  duration_ms: 0.225693
+  type: 'test'
+  ...
+# Subtest: live c8-live-1: an eyebrow equal to its component name fails internal-label-visible
+ok 88 - live c8-live-1: an eyebrow equal to its component name fails internal-label-visible
+  ---
+  duration_ms: 3.580442
+  type: 'test'
+  ...
+# Subtest: an authored eyebrow on the same sections passes the label rule
+ok 89 - an authored eyebrow on the same sections passes the label rule
+  ---
+  duration_ms: 0.560847
+  type: 'test'
+  ...
+# Subtest: the template prints a section eyebrow only from the producer's authored eyebrow
+ok 90 - the template prints a section eyebrow only from the producer's authored eyebrow
+  ---
+  duration_ms: 0.94435
+  type: 'test'
+  ...
+# Subtest: live c8-live-1: the four verbatim stage definitions may repeat across routes
+ok 91 - live c8-live-1: the four verbatim stage definitions may repeat across routes
+  ---
+  duration_ms: 9.501645
+  type: 'test'
+  ...
+# Subtest: a model-written sentence repeated across routes still fails, beside the facts
+ok 92 - a model-written sentence repeated across routes still fails, beside the facts
+  ---
+  duration_ms: 1.773477
+  type: 'test'
+  ...
+# Subtest: the checker's spec facts are the string facts the content request carried
+ok 93 - the checker's spec facts are the string facts the content request carried
+  ---
+  duration_ms: 0.432711
+  type: 'test'
+  ...
+# Subtest: the QAP contract carries quality rules for every route and every section
+ok 94 - the QAP contract carries quality rules for every route and every section
+  ---
+  duration_ms: 61.626053
+  type: 'test'
+  ...
+# Subtest: QAP route classes and floors are the rendered checker's
+ok 95 - QAP route classes and floors are the rendered checker's
+  ---
+  duration_ms: 20.623351
+  type: 'test'
+  ...
+# Subtest: QAP final_cta sections resolve to the CTA renderer and are functional; prose is not
+ok 96 - QAP final_cta sections resolve to the CTA renderer and are functional; prose is not
+  ---
+  duration_ms: 12.863838
+  type: 'test'
+  ...
+# Subtest: every functional renderer is a registered template section
+ok 97 - every functional renderer is a registered template section
+  ---
+  duration_ms: 0.17529
+  type: 'test'
+  ...
+# Subtest: the contract records the assembled navigation, primary CTA, and eyebrow presentation
+ok 98 - the contract records the assembled navigation, primary CTA, and eyebrow presentation
+  ---
+  duration_ms: 10.298921
+  type: 'test'
+  ...
+# Subtest: carrying the rules leaves every route object exactly as compiled before
+ok 99 - carrying the rules leaves every route object exactly as compiled before
+  ---
+  duration_ms: 21.761777
+  type: 'test'
+  ...
+# Subtest: the rendered checker's rule constants equal the shared rule set
+ok 100 - the rendered checker's rule constants equal the shared rule set
+  ---
+  duration_ms: 0.152586
+  type: 'test'
+  ...
+# Subtest: matching lineage accepts the SEOContentBlueprint and seals a PCC + SCP
+ok 101 - matching lineage accepts the SEOContentBlueprint and seals a PCC + SCP
+  ---
+  duration_ms: 24.900039
+  type: 'test'
+  ...
+# Subtest: the SEO request and the contract receive the same resolved guardrails
+ok 102 - the SEO request and the contract receive the same resolved guardrails
+  ---
+  duration_ms: 7.140181
+  type: 'test'
+  ...
+# Subtest: a SEOContentBlueprint from a different landscape is rejected (COMPETITIVE_LANDSCAPE_MISMATCH)
+ok 103 - a SEOContentBlueprint from a different landscape is rejected (COMPETITIVE_LANDSCAPE_MISMATCH)
+  ---
+  duration_ms: 0.852505
+  type: 'test'
+  ...
+# Subtest: a tampered SEOContentBlueprint fails integrity (SEO_CONTENT_BLUEPRINT_INVALID)
+ok 104 - a tampered SEOContentBlueprint fails integrity (SEO_CONTENT_BLUEPRINT_INVALID)
+  ---
+  duration_ms: 0.574667
+  type: 'test'
+  ...
+# Subtest: a SEOContentBlueprint with a different route set is rejected (ROUTE_SET_MISMATCH)
+ok 105 - a SEOContentBlueprint with a different route set is rejected (ROUTE_SET_MISMATCH)
+  ---
+  duration_ms: 0.403582
+  type: 'test'
+  ...
+# Subtest: PCC compilation is deterministic: identical inputs produce identical digests
+ok 106 - PCC compilation is deterministic: identical inputs produce identical digests
+  ---
+  duration_ms: 1.565073
+  type: 'test'
+  ...
+# Subtest: an SCP referencing a different PCC is rejected (STRUCTURED_CONTENT_LINEAGE_MISMATCH)
+ok 107 - an SCP referencing a different PCC is rejected (STRUCTURED_CONTENT_LINEAGE_MISMATCH)
+  ---
+  duration_ms: 4.733319
+  type: 'test'
+  ...
+# Subtest: an SCP that failed its own validation is rejected
+ok 108 - an SCP that failed its own validation is rejected
+  ---
+  duration_ms: 4.653904
+  type: 'test'
+  ...
+# Subtest: SCP prose is projected verbatim; no legacy generation, zero LLM schema calls
+ok 109 - SCP prose is projected verbatim; no legacy generation, zero LLM schema calls
+  ---
+  duration_ms: 7.262352
+  type: 'test'
+  ...
+# Subtest: deterministic schema serialization: repeat runs produce identical JSON-LD
+ok 110 - deterministic schema serialization: repeat runs produce identical JSON-LD
+  ---
+  duration_ms: 24.498231
+  type: 'test'
+  ...
+# Subtest: absent phone serializes schemas without empty telephone values (quantumaipartners_com live run)
+ok 111 - absent phone serializes schemas without empty telephone values (quantumaipartners_com live run)
+  ---
+  duration_ms: 7.80057
+  type: 'test'
+  ...
+# Subtest: legacy ContentGenerationStage trips LEGACY_CONTENT_AUTHORITY_USED under REDESIGN_IMPROVE
+ok 112 - legacy ContentGenerationStage trips LEGACY_CONTENT_AUTHORITY_USED under REDESIGN_IMPROVE
+  ---
+  duration_ms: 0.244827
+  type: 'test'
+  ...
+# Subtest: legacy SchemaGeneratorStage trips FORBIDDEN_LLM_OPERATION under REDESIGN_IMPROVE
+ok 113 - legacy SchemaGeneratorStage trips FORBIDDEN_LLM_OPERATION under REDESIGN_IMPROVE
+  ---
+  duration_ms: 0.232128
+  type: 'test'
+  ...
+# Subtest: assignContentSlots accounts for every canonical slot from an empty LLM section list
+ok 114 - assignContentSlots accounts for every canonical slot from an empty LLM section list
+  ---
+  duration_ms: 0.484112
+  type: 'test'
+  ...
+# Subtest: assignContentSlots pads sections to spec-component parity (golden run \#51)
+ok 115 - assignContentSlots pads sections to spec-component parity (golden run \#51)
+  ---
+  duration_ms: 0.132102
+  type: 'test'
+  ...
+# Subtest: projection fails closed when the SCP is missing a spec route
+ok 116 - projection fails closed when the SCP is missing a spec route
+  ---
+  duration_ms: 6.15982
+  type: 'test'
+  ...
+# Subtest: this stage consumes preflight evidence instead of re-probing SEO-Bot
+ok 117 - this stage consumes preflight evidence instead of re-probing SEO-Bot
+  ---
+  duration_ms: 6.049226
+  type: 'test'
+  ...
+# Subtest: missing preflight evidence fails closed before any SEO-Bot call
+ok 118 - missing preflight evidence fails closed before any SEO-Bot call
+  ---
+  duration_ms: 0.482243
+  type: 'test'
+  ...
+# Subtest: shuffling the content package's section array cannot move copy between sections
+ok 119 - shuffling the content package's section array cannot move copy between sections
+  ---
+  duration_ms: 15.424129
+  type: 'test'
+  ...
+# Subtest: a missing section_id in the content package is a deterministic contract error
+ok 120 - a missing section_id in the content package is a deterministic contract error
+  ---
+  duration_ms: 6.327804
+  type: 'test'
+  ...
+# Subtest: a duplicated section_id in the content package is a deterministic contract error
+ok 121 - a duplicated section_id in the content package is a deterministic contract error
+  ---
+  duration_ms: 6.462391
+  type: 'test'
+  ...
+# Subtest: an unexpected section_id in the content package is a deterministic contract error
+ok 122 - an unexpected section_id in the content package is a deterministic contract error
+  ---
+  duration_ms: 6.24209
+  type: 'test'
+  ...
+# Subtest: blueprint and page content contract section identities must agree
+ok 123 - blueprint and page content contract section identities must agree
+  ---
+  duration_ms: 6.743102
+  type: 'test'
+  ...
+# Subtest: projection without the accepted blueprint fails typed instead of falling back to positions
+ok 124 - projection without the accepted blueprint fails typed instead of falling back to positions
+  ---
+  duration_ms: 5.792602
+  type: 'test'
+  ...
+# Subtest: the SEO content blueprint request carries each route's available slots from the website blueprint
+ok 125 - the SEO content blueprint request carries each route's available slots from the website blueprint
+  ---
+  duration_ms: 5.758201
+  type: 'test'
+  ...
+# [21:20:24.899] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.899] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.902] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "b41ddcd70452501bbdd2ad4b351aef9f00720ac7af0b36801232a02fb78f718d"
+# [21:20:24.903] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.903] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.905] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.905] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.905] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.908] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.908] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.909] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "c5916bc61d42e49b7e0b054d33b679750ca29bab693a3e70ee198a5afe60e659"
+# [21:20:24.910] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "3004572eba4fee398f3330fa02fb47b6f1eedeb6586349820cf724fb77431616"
+# [21:20:24.911] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:77f6097aa116dba9cc0c8e7f4fe81baf0043ba6cd04e53ee44751791d7ebc3ca"
+#     [35mllmCalls[39m: 0
+# [21:20:24.912] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "a18c983787fbd474ef8c646fa5ec55cb69c1ac0710ad4629c646b218a9924ef6"
+# [21:20:24.913] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.913] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:545c067eb3b4439bcf4f797d6247368d38ec7e9e10c9fb2b9d99ee43788f2b32"
+#     [35mroutes[39m: 1
+# [21:20:24.918] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.918] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.920] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "56f6e44afa3ef75bbd1d6785ee1ec32a29c6782865d6089c2aaf8b568f5e8418"
+# [21:20:24.921] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.921] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.923] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.923] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.925] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "2ce772ac6e0c5ca37e99c6f6c4e74395fbaeb7b323060d8bca9e7487b5887c9a"
+# [21:20:24.926] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.926] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.928] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.928] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.929] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "1aa5ab611688bfa645ba00cb49c50a5435ca25f5309052e7b8b5a0ee7d1bda68"
+# [21:20:24.930] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.930] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.931] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.932] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.932] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.933] [32mINFO[39m (10568): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 2
+#     [35mlegacyCalls[39m: 0
+# [21:20:24.933] [33mWARN[39m (10568): [36mroute FAQs are not rendered (no FAQ section); omitted from FAQPage[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mroute_id[39m: "/"
+#     [35mfaqs[39m: 1
+# [21:20:24.933] [32mINFO[39m (10568): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:20:24.935] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.935] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.937] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "8ec97cb2c594fba6a4b92d887371166cb46f4135f63b93bda07557694f241bf5"
+# [21:20:24.943] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.943] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.944] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.945] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.945] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.946] [32mINFO[39m (10568): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 2
+#     [35mlegacyCalls[39m: 0
+# [21:20:24.946] [33mWARN[39m (10568): [36mroute FAQs are not rendered (no FAQ section); omitted from FAQPage[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mroute_id[39m: "/"
+#     [35mfaqs[39m: 1
+# [21:20:24.946] [32mINFO[39m (10568): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:20:24.950] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.950] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.953] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "e353fedb9bb78277bdbc2e6e85513048781e1f3de5a29f446242269b2a0780be"
+# [21:20:24.954] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.954] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.955] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.958] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.958] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.958] [32mINFO[39m (10568): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 2
+#     [35mlegacyCalls[39m: 0
+# [21:20:24.958] [33mWARN[39m (10568): [36mroute FAQs are not rendered (no FAQ section); omitted from FAQPage[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mroute_id[39m: "/"
+#     [35mfaqs[39m: 1
+# [21:20:24.958] [32mINFO[39m (10568): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:20:24.960] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.960] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.962] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "36301d29edd780578133484ca0893065267186dcce1c51f7482e258b6b2ad858"
+# [21:20:24.963] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "31b15203fda33366cd3ba1e1affd4ea72d64d804357aa81353e6587ca0f24572"
+# [21:20:24.964] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:116ab59790cfcf37237d86282abad2030f7989f53dc5312fec9b60b11179bf64"
+#     [35mllmCalls[39m: 0
+# [21:20:24.965] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "5c32037dd3a058664d7176577b31242e203ebff06ccca96717284d24f5c89800"
+# [21:20:24.965] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.965] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:8935476af223c9f74629f4448a40c055911f17600556280d3e718528e5a92b30"
+#     [35mroutes[39m: 1
+# [21:20:24.966] [32mINFO[39m (10568): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 2
+#     [35mlegacyCalls[39m: 0
+# [21:20:24.966] [33mWARN[39m (10568): [36mroute FAQs are not rendered (no FAQ section); omitted from FAQPage[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mroute_id[39m: "/"
+#     [35mfaqs[39m: 1
+# [21:20:24.966] [32mINFO[39m (10568): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:20:24.968] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.968] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.970] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "b67e930bbfe6720505b47d1938bce7b995894e23def07288b7adb518acca318c"
+# [21:20:24.971] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.971] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.972] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.973] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.973] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.974] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.974] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.976] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "b459e937df8a32b7156d7b361c3c7ad5145c41f31a65becbf8dd21048d3819ed"
+# [21:20:24.977] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.977] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.978] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.979] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.979] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.981] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.981] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.982] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "7f1ab56d2066a442e66cf09b9e6bf6564445dc1d48a25354d2a0f5b9b189db09"
+# [21:20:24.983] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.984] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.985] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.986] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.986] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.986] [32mINFO[39m (10568): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 2
+#     [35mlegacyCalls[39m: 0
+# [21:20:24.987] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.987] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.989] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "bc31df586e73ff58bc0c390958580292210001b1d5fd480b3621a4f27694583e"
+# [21:20:24.993] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.993] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:24.994] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:24.995] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:24.995] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:24.995] [32mINFO[39m (10568): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 2
+#     [35mlegacyCalls[39m: 0
+# [21:20:24.997] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:24.997] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:24.998] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "ee1e2f0d86c5ff9b63d584a2c67edb1b7a4629d42016edccc23edce81a3566f8"
+# [21:20:24.999] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:24.999] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:25.000] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:25.001] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:25.001] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:25.003] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:25.003] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:25.004] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "d6d757b4911b28ba6e99e78af903e9073220c147a32dc947f417fdebf1bc8c9e"
+# [21:20:25.005] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:25.005] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:25.007] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:25.008] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:25.008] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:25.009] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:25.009] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:25.011] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "bbb75758854a364c7f323595a7ddd5ee1742d27da3ae5f5a1454959bd9488fb6"
+# [21:20:25.012] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:25.012] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:25.013] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:25.014] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:25.014] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:25.016] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:25.016] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:25.018] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "455e821722c251ea1963dcef565c278f6144b98a402db5c92778efdd08f11583"
+# [21:20:25.019] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:25.019] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:25.020] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:25.021] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:25.021] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:25.022] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:25.022] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:25.024] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "f189f9f88977d93868b8f63285527dc4cb8866f6b664e7421fbfa0936b8ae3d8"
+# [21:20:25.025] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:25.025] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:25.026] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:25.027] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:25.027] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# [21:20:25.028] [32mINFO[39m (seo-content-blueprint/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "efdf3b08a5cc89fe8bf911e3151c0d50e6b5b5c99787fbae33c42422c06269a7"
+# [21:20:25.028] [32mINFO[39m (10568): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [21:20:25.029] [32mINFO[39m (page-content-contract/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "09d5c64faa87c3ec53c44cdafc4cd337783524b661dafdb047174851a3146ef8"
+# [21:20:25.030] [32mINFO[39m (pcc-determinism/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "f913fe284f820032c59a251abdd4c3f5300e50dac4d2c91bc67aafdc9905c567"
+# [21:20:25.031] [32mINFO[39m (10568): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:78d34c49feafac8c98328165427d6227f52d2a638f15a1e5bad0ceda9d4f6d36"
+#     [35mllmCalls[39m: 0
+# [21:20:25.032] [32mINFO[39m (structured-content-package/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/structured-content-package.json"
+#     [35msha256[39m: "bd4c5123920eeddf21ec1775789440848b68dbc1315a938958722956aaf3b561"
+# [21:20:25.032] [32mINFO[39m (redesign-counters/10568): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-faq/build/assets/redesign-test-client/redesign-test-build-10568/redesign-intelligence/redesign-counters.json"
+#     [35msha256[39m: "e3e1eb3695171d3748fc4a91af64498f6b52ccb677b9912dc2b47192fd8f6d27"
+# [21:20:25.032] [32mINFO[39m (10568): [36mStructuredContentPackage accepted as final page prose authority[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "structured_content_package:9820a39b7599e7d577555d7aedf87c7dcf35004a7f02cb3b2000fba395eb700d"
+#     [35mroutes[39m: 1
+# Subtest: fenced FAQ JSON is recovered on the first attempt
+ok 126 - fenced FAQ JSON is recovered on the first attempt
+  ---
+  duration_ms: 1.757545
+  type: 'test'
+  ...
+# Subtest: corrective retry recovers after an unparseable first reply
+ok 127 - corrective retry recovers after an unparseable first reply
+  ---
+  duration_ms: 0.381602
+  type: 'test'
+  ...
+# Subtest: fails closed with SCHEMA_GENERATION_FAILED after two bad replies
+ok 128 - fails closed with SCHEMA_GENERATION_FAILED after two bad replies
+  ---
+  duration_ms: 0.539308
+  type: 'test'
+  ...
+# Subtest: site URL is normalized to https and phone flows into schemas
+ok 129 - site URL is normalized to https and phone flows into schemas
+  ---
+  duration_ms: 0.163243
+  type: 'test'
+  ...
+# Subtest: reconstructing skips generateSchema and ports crawled FAQ pairs
+ok 130 - reconstructing skips generateSchema and ports crawled FAQ pairs
+  ---
+  duration_ms: 0.410293
+  type: 'test'
+  ...
+# Subtest: reconstructing with no FAQ page omits FAQPage and does not call generateSchema
+ok 131 - reconstructing with no FAQ page omits FAQPage and does not call generateSchema
+  ---
+  duration_ms: 0.311788
+  type: 'test'
+  ...
+# [21:20:24.792] [32mINFO[39m (10580): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [21:20:24.793] [33mWARN[39m (10580): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 1
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [21:20:24.793] [33mWARN[39m (10580): [36mFAQ generation succeeded after corrective retry[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 2
+# [21:20:24.793] [32mINFO[39m (10580): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [21:20:24.793] [33mWARN[39m (10580): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 1
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [21:20:24.793] [33mWARN[39m (10580): [36mFAQ JSON parse or shape failed[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mattempt[39m: 2
+#     [35mfailure[39m: "No parseable JSON found in LLM response (1 extraction strategies failed)"
+# [21:20:24.794] [32mINFO[39m (10580): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [21:20:24.794] [32mINFO[39m (10580): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "FAQPage",
+#       "BreadcrumbList"
+#     ]
+# [21:20:24.795] [32mINFO[39m (10580): [36mSchema generation complete[39m
+#     [35mmodule[39m: "stage:schema-generator"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+# Subtest: materializes the fixture into a client-specific Astro project
+ok 132 - materializes the fixture into a client-specific Astro project
+  ---
+  duration_ms: 89.795652
+  type: 'test'
+  ...
+# Subtest: restores the prior site and cleans temp/backup state when the atomic swap fails
+ok 133 - restores the prior site and cleans temp/backup state when the atomic swap fails
+  ---
+  duration_ms: 38.785499
+  type: 'test'
+  ...
+# Subtest: serializes route data through Astro expressions instead of raw HTML attributes
+ok 134 - serializes route data through Astro expressions instead of raw HTML attributes
+  ---
+  duration_ms: 54.644456
+  type: 'test'
+  ...
+# Subtest: the assembler stage version moves past the release that emitted headered route pages
+ok 135 - the assembler stage version moves past the release that emitted headered route pages
+  ---
+  duration_ms: 0.18851
+  type: 'test'
+  ...
+# Subtest: binds each published placement to the section it was planned for
+ok 136 - binds each published placement to the section it was planned for
+  ---
+  duration_ms: 63.145358
+  type: 'test'
+  ...
+# Subtest: gives each section at most one image and binds required placements first
+ok 137 - gives each section at most one image and binds required placements first
+  ---
+  duration_ms: 52.30351
+  type: 'test'
+  ...
+# Subtest: a required placement with no image-eligible section fails assembly
+ok 138 - a required placement with no image-eligible section fails assembly
+  ---
+  duration_ms: 42.987656
+  type: 'test'
+  ...
+# Subtest: an optional placement with no image-eligible section is omitted, not rendered elsewhere
+ok 139 - an optional placement with no image-eligible section is omitted, not rendered elsewhere
+  ---
+  duration_ms: 44.136481
+  type: 'test'
+  ...
+# Subtest: a published placement that names no spec route fails assembly
+ok 140 - a published placement that names no spec route fails assembly
+  ---
+  duration_ms: 47.056138
+  type: 'test'
+  ...
+# Subtest: assembly depends on image evidence whenever the resolved image plan has assets
+ok 141 - assembly depends on image evidence whenever the resolved image plan has assets
+  ---
+  duration_ms: 3.190819
+  type: 'test'
+  ...
+# Subtest: an optional role match never takes the only section a required placement can use
+ok 142 - an optional role match never takes the only section a required placement can use
+  ---
+  duration_ms: 37.688324
+  type: 'test'
+  ...
+# Subtest: COPY grounds FAQPage in the complete pairs the FAQ route renders (F-008)
+ok 143 - COPY grounds FAQPage in the complete pairs the FAQ route renders (F-008)
+  ---
+  duration_ms: 37.956108
+  type: 'test'
+  ...
+# Subtest: COPY drops a FAQPage when no route renders an FAQ pair (no leakage)
+ok 144 - COPY drops a FAQPage when no route renders an FAQ pair (no leakage)
+  ---
+  duration_ms: 33.322701
+  type: 'test'
+  ...
+# [21:20:25.191] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-c7gjTo"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "243bb564af733c44fda9dfc9d765ab94570392d808fdb3e0add806543fb794a8"
+# [21:20:25.297] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-Fdrnxm"
+#     [35mroutes[39m: 1
+#     [35msourceDigest[39m: "6fe28b32d411e4675e50cdda39817b314f2d645b372528ff0ea2e447b8a477c8"
+# [21:20:25.340] [32mINFO[39m (10598): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "hero": "/:hero",
+#         "services_overview": "/:service",
+#         "trust_signals": "/:trust"
+#       },
+#       "/services": {
+#         "service_list": "/services:hero"
+#       }
+#     }
+# [21:20:25.359] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-GrjZsq"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "8cccedbd2add9bca27247adc33c0ad936de438966708d98d2884e25df1351370"
+# [21:20:25.398] [32mINFO[39m (10598): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "about": "/:project_proof",
+#         "process_steps": "/:team"
+#       }
+#     }
+# [21:20:25.412] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-7ZvGfb"
+#     [35mroutes[39m: 1
+#     [35msourceDigest[39m: "b0363f4649ac7a659f3ef97d08973801790a980af4cf5f6df466e968607d7302"
+# [21:20:25.484] [33mWARN[39m (10598): [36mOptional image placement not rendered[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mplacement[39m: "/faq:trust"
+#     [35mroute[39m: "/faq"
+#     [35mrole[39m: "trust"
+#     [35mreason[39m: "no image-eligible section"
+# [21:20:25.485] [32mINFO[39m (10598): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {}
+# [21:20:25.499] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-SaVEbF"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "7ab4edd7cb3762cf6ac7da523ee2a3ecc01270493389683100270369a4bddc2a"
+# [21:20:25.567] [33mWARN[39m (10598): [36mOptional image placement not rendered[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mplacement[39m: "/:service"
+#     [35mroute[39m: "/"
+#     [35mrole[39m: "service"
+#     [35mreason[39m: "no image-eligible section"
+# [21:20:25.567] [32mINFO[39m (10598): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "service_detail": "/:team"
+#       }
+#     }
+# [21:20:25.588] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-4WpTeN"
+#     [35mroutes[39m: 1
+#     [35msourceDigest[39m: "f36d9762430dbe3121e80cd395e752b333f1754428b0aa2891df637f17e5640c"
+# [21:20:25.592] [32mINFO[39m (10598): [36mCOPY FAQPage grounded in the FAQ pairs each route renders; the produced FAQPage is not placed[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mproduced[39m: 1
+#     [35mroutes[39m: 1
+# [21:20:25.623] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-9uZqtn"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "b19259b42bdcd4ea5c5db77ec300ad4e57cfbd6421b407a010cf546e859ab6fc"
+# [21:20:25.630] [32mINFO[39m (10598): [36mCOPY FAQPage grounded in the FAQ pairs each route renders; the produced FAQPage is not placed[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mproduced[39m: 1
+#     [35mroutes[39m: 0
+# [21:20:25.656] [32mINFO[39m (10598): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-1DlQPr"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "8144ecfe0107b8fc7628cea54023391108ec3f572899cc71c2483281464ab803"
+# Subtest: a clean built site passes and records the report as PASS evidence
+ok 145 - a clean built site passes and records the report as PASS evidence
+  ---
+  duration_ms: 902.861628
+  type: 'test'
+  ...
+# [21:20:25.977] [32mINFO[39m (10604): [36mBuilt site passed the rendered-site quality checker[39m
+#     [35mmodule[39m: "stage:site-quality-check"
+#     [35mreportPath[39m: "/tmp/website-bot-site-GPsUA8.evidence/site-quality-report.json"
+#     [35mpages[39m: 3
+#     [35mwarnings[39m: 0
+# Subtest: a duplicate paragraph fails the build, naming the finding, and the ladder records FAIL
+ok 146 - a duplicate paragraph fails the build, naming the finding, and the ladder records FAIL
+  ---
+  duration_ms: 452.718094
+  type: 'test'
+  ...
+# Subtest: a checker that cannot judge the site stops the build as BLOCKED, never PASS
+ok 147 - a checker that cannot judge the site stops the build as BLOCKED, never PASS
+  ---
+  duration_ms: 12.52338
+  type: 'test'
+  ...
+# Subtest: dry runs check nothing and record nothing
+ok 148 - dry runs check nothing and record nothing
+  ---
+  duration_ms: 10.619933
+  type: 'test'
+  ...
+# [21:20:26.457] [32mINFO[39m (10604): [36m[dry-run] Would run the rendered-site quality checker on the built site[39m
+#     [35mmodule[39m: "stage:site-quality-check"
+# [21:20:26.797] [32mINFO[39m (10604): [36mBuilt site passed the rendered-site quality checker[39m
+#     [35mmodule[39m: "stage:site-quality-check"
+#     [35mreportPath[39m: "/tmp/website-bot-site-2KDcX7.evidence/site-quality-report.json"
+#     [35mpages[39m: 3
+#     [35mwarnings[39m: 0
+# Subtest: a contract's word floor changes the checker's verdict on the same built site
+ok 149 - a contract's word floor changes the checker's verdict on the same built site
+  ---
+  duration_ms: 664.022183
+  type: 'test'
+  ...
+# Subtest: without contract quality_rules the checker keeps its built-in limits
+ok 150 - without contract quality_rules the checker keeps its built-in limits
+  ---
+  duration_ms: 2.058139
+  type: 'test'
+  ...
+# Subtest: the checker is told each section heading the structured content package authored
+ok 151 - the checker is told each section heading the structured content package authored
+  ---
+  duration_ms: 1.06191
+  type: 'test'
+  ...
+# Subtest: the checker source restates no shared vocabulary as a literal
+ok 152 - the checker source restates no shared vocabulary as a literal
+  ---
+  duration_ms: 1.561454
+  type: 'test'
+  ...
+# Subtest: the checker source restates no shared numeric limit
+ok 153 - the checker source restates no shared numeric limit
+  ---
+  duration_ms: 0.507893
+  type: 'test'
+  ...
+# Subtest: every default the checker uses is the shared value, unchanged
+ok 154 - every default the checker uses is the shared value, unchanged
+  ---
+  duration_ms: 0.607908
+  type: 'test'
+  ...
+# Subtest: the run-on rule applies the shared minimum and ratio
+ok 155 - the run-on rule applies the shared minimum and ratio
+  ---
+  duration_ms: 0.777162
+  type: 'test'
+  ...
+# Subtest: options built from a contract's quality_rules hold every page to the same values
+ok 156 - options built from a contract's quality_rules hold every page to the same values
+  ---
+  duration_ms: 0.510844
+  type: 'test'
+  ...
+# Subtest: a contract with no quality_rules leaves the options as they are
+ok 157 - a contract with no quality_rules leaves the options as they are
+  ---
+  duration_ms: 0.068968
+  type: 'test'
+  ...
+# Subtest: contract primary navigation labels are recognized as page controls
+ok 158 - contract primary navigation labels are recognized as page controls
+  ---
+  duration_ms: 1.753774
+  type: 'test'
+  ...
+# Subtest: a specification-defined service title is not pasted navigation debris
+ok 159 - a specification-defined service title is not pasted navigation debris
+  ---
+  duration_ms: 0.357287
+  type: 'test'
+  ...
+# Subtest: contract navigation labels that are authored headings are not pasted debris
+ok 160 - contract navigation labels that are authored headings are not pasted debris
+  ---
+  duration_ms: 0.355039
+  type: 'test'
+  ...
+# Subtest: the committed manifest describes every stage at its current source
+ok 161 - the committed manifest describes every stage at its current source
+  ---
+  duration_ms: 59.495603
+  type: 'test'
+  ...
+# Subtest: every stage declares a version, so resume can key on it
+ok 162 - every stage declares a version, so resume can key on it
+  ---
+  duration_ms: 2.075501
+  type: 'test'
+  ...
+# Subtest: output-shaping sources follow non-type imports and declared extras
+ok 163 - output-shaping sources follow non-type imports and declared extras
+  ---
+  duration_ms: 2.589174
+  type: 'test'
+  ...
+# Subtest: a changed output-shaping dependency fails until the version is bumped
+ok 164 - a changed output-shaping dependency fails until the version is bumped
+  ---
+  duration_ms: 6.729039
+  type: 'test'
+  ...
+# Subtest: an explicit output_unchanged reason records a change at the same version
+ok 165 - an explicit output_unchanged reason records a change at the same version
+  ---
+  duration_ms: 5.281175
+  type: 'test'
+  ...
+# Subtest: non-output-shaping and type-only imports do not move the fingerprint
+ok 166 - non-output-shaping and type-only imports do not move the fingerprint
+  ---
+  duration_ms: 5.315607
+  type: 'test'
+  ...
+# Subtest: a stage without a version, a stale entry and a hand-edited history all fail
+ok 167 - a stage without a version, a stale entry and a hand-edited history all fail
+  ---
+  duration_ms: 4.400199
+  type: 'test'
+  ...
+# Subtest: the repository's own manifest refuses an unversioned source change
+ok 168 - the repository's own manifest refuses an unversioned source change
+  ---
+  duration_ms: 97.605661
+  type: 'test'
+  ...
+# Subtest: pages render the blueprint's sections in blueprint order with their own structured copy
+ok 169 - pages render the blueprint's sections in blueprint order with their own structured copy
+  ---
+  duration_ms: 75.7528
+  type: 'test'
+  ...
+# Subtest: CTAs resolve only to verified destinations; nothing is manufactured
+ok 170 - CTAs resolve only to verified destinations; nothing is manufactured
+  ---
+  duration_ms: 39.300491
+  type: 'test'
+  ...
+# Subtest: a planned FAQ section carries the route's FAQ data; internal links resolve only to real routes
+ok 171 - a planned FAQ section carries the route's FAQ data; internal links resolve only to real routes
+  ---
+  duration_ms: 38.048392
+  type: 'test'
+  ...
+# Subtest: redesign FAQ schema is route-local and matches the visible complete pairs
+ok 172 - redesign FAQ schema is route-local and matches the visible complete pairs
+  ---
+  duration_ms: 73.565193
+  type: 'test'
+  ...
+# Subtest: redesign assembly refuses an unscoped FAQPage left in the schema output
+ok 173 - redesign assembly refuses an unscoped FAQPage left in the schema output
+  ---
+  duration_ms: 7.9508
+  type: 'test'
+  ...
+# Subtest: redesign assembly refuses a FAQPage scoped to a route the site does not have
+ok 174 - redesign assembly refuses a FAQPage scoped to a route the site does not have
+  ---
+  duration_ms: 2.077648
+  type: 'test'
+  ...
+# Subtest: an unsupported required section renderer fails source-bound instead of becoming prose
+ok 175 - an unsupported required section renderer fails source-bound instead of becoming prose
+  ---
+  duration_ms: 1.743785
+  type: 'test'
+  ...
+# Subtest: an ambiguous component class fails with route, section, class and candidate renderers
+ok 176 - an ambiguous component class fails with route, section, class and candidate renderers
+  ---
+  duration_ms: 1.802134
+  type: 'test'
+  ...
+# Subtest: REDESIGN_IMPROVE without the accepted blueprint fails explicitly instead of using the COPY path
+ok 177 - REDESIGN_IMPROVE without the accepted blueprint fails explicitly instead of using the COPY path
+  ---
+  duration_ms: 2.184053
+  type: 'test'
+  ...
+# Subtest: planned images bind to their intended sections and client bytes are published unchanged
+ok 178 - planned images bind to their intended sections and client bytes are published unchanged
+  ---
+  duration_ms: 115.832529
+  type: 'test'
+  ...
+# Subtest: a rebuild after the accepted copy changes reassembles instead of reusing stale pages
+ok 179 - a rebuild after the accepted copy changes reassembles instead of reusing stale pages
+  ---
+  duration_ms: 94.254784
+  type: 'test'
+  ...
+# Subtest: PipelineRunner re-runs a local stage that declines its checkpoint (REDESIGN assembly)
+ok 180 - PipelineRunner re-runs a local stage that declines its checkpoint (REDESIGN assembly)
+  ---
+  duration_ms: 281.450967
+  type: 'test'
+  ...
+# [21:20:25.777] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:25.833] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-LfgOea"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "85a3ba19d97a7110dd950fca3081fca72e789b15887622bd7d0b201c65b1c870"
+# [21:20:25.846] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:25.879] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-HtRUCV"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "85a3ba19d97a7110dd950fca3081fca72e789b15887622bd7d0b201c65b1c870"
+# [21:20:25.886] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:25.918] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-PCaeQz"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "85a3ba19d97a7110dd950fca3081fca72e789b15887622bd7d0b201c65b1c870"
+# [21:20:25.924] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 11
+#     [35mlegacyCalls[39m: 0
+# [21:20:25.924] [32mINFO[39m (10640): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList",
+#       "FAQPage:/",
+#       "FAQPage:/services/drains"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:20:25.988] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-Nh4wgr"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "ecdecf8e3546928428e0db566b7e7c99a5107635cc6aa00755399fdede96c9b0"
+# [21:20:25.998] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.005] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.007] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 4
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.008] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 3
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.010] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.016] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.045] [32mINFO[39m (10640): [36mSource asset reuse ledger complete (no unexplained loss)[39m
+#     [35mmodule[39m: "stage:image-asset-planning"
+#     [35mdiscovered[39m: 0
+#     [35mselected[39m: 0
+#     [35mrejected[39m: 0
+# [21:20:26.045] [32mINFO[39m (10640): [36mImage asset plan resolved[39m
+#     [35mmodule[39m: "stage:image-asset-planning"
+#     [35mslots[39m: 6
+#     [35mresolved[39m: 5
+#     [35mgenerated[39m: 0
+#     [35mstaticIllustrations[39m: 0
+# [21:20:26.091] [32mINFO[39m (10640): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "hero": "/:hero",
+#         "repairs": "/:service\#repairs",
+#         "installs": "/:service\#installs",
+#         "story": "/:team\#story"
+#       }
+#     }
+# [21:20:26.116] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-uW8XGB"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "eabb8971ee4b1e1dd94069e72548efe48003212cc0e439dd27d478af5286c056"
+# [21:20:26.128] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.173] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-CeSr7A"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "85a3ba19d97a7110dd950fca3081fca72e789b15887622bd7d0b201c65b1c870"
+# [21:20:26.174] [32mINFO[39m (10640): [36mStructuredContentPackage projected verbatim by section identity (legacy content authority bypassed)[39m
+#     [35mmodule[39m: "stage:structured-content-projection"
+#     [35msections[39m: 10
+#     [35mlegacyCalls[39m: 0
+# [21:20:26.218] [32mINFO[39m (10640): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-CeSr7A"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "6c4d7f5ded524dadcb7e6e026bd2bcaa492b659e1771d4b97883e839301475b5"
+# Subtest: a site with two form routes passes: template-owned consent is not a cross-page duplicate
+ok 181 - a site with two form routes passes: template-owned consent is not a cross-page duplicate
+  ---
+  duration_ms: 19.038744
+  type: 'test'
+  ...
+# Subtest: a shared call-to-action line on two routes is a warning
+ok 182 - a shared call-to-action line on two routes is a warning
+  ---
+  duration_ms: 0.513374
+  type: 'test'
+  ...
+# Subtest: a shared FAQ answer is a warning only where it renders in the FAQ section
+ok 183 - a shared FAQ answer is a warning only where it renders in the FAQ section
+  ---
+  duration_ms: 0.570827
+  type: 'test'
+  ...
+# Subtest: an identical filler paragraph on two routes still fails
+ok 184 - an identical filler paragraph on two routes still fails
+  ---
+  duration_ms: 0.274077
+  type: 'test'
+  ...
+# Subtest: /contact-us is a utility route when it is a form page, like /contact
+ok 185 - /contact-us is a utility route when it is a form page, like /contact
+  ---
+  duration_ms: 1.25133
+  type: 'test'
+  ...
+# Subtest: 'Our Service Area' and the default ServiceArea heading pass; a raw component-name heading fails
+ok 186 - 'Our Service Area' and the default ServiceArea heading pass; a raw component-name heading fails
+  ---
+  duration_ms: 2.488879
+  type: 'test'
+  ...
+# Subtest: a heading the content contract authored for its section passes even when it reads as the component name
+ok 187 - a heading the content contract authored for its section passes even when it reads as the component name
+  ---
+  duration_ms: 4.259687
+  type: 'test'
+  ...
+# Subtest: a component-name eyebrow fails even beside an authored heading
+ok 188 - a component-name eyebrow fails even beside an authored heading
+  ---
+  duration_ms: 0.940667
+  type: 'test'
+  ...
+# Subtest: 'null and void' passes; a rendered bare undefined fails
+ok 189 - 'null and void' passes; a rendered bare undefined fails
+  ---
+  duration_ms: 1.34829
+  type: 'test'
+  ...
+# Subtest: the nav-label length rule applies to the primary navigation, not related links
+ok 190 - the nav-label length rule applies to the primary navigation, not related links
+  ---
+  duration_ms: 1.081624
+  type: 'test'
+  ...
+# Subtest: severity tiers: near-duplicates on a page fail, across routes warn; a page just under its floor warns
+ok 191 - severity tiers: near-duplicates on a page fail, across routes warn; a page just under its floor warns
+  ---
+  duration_ms: 1.850265
+  type: 'test'
+  ...
+# Subtest: a sentence that only restates verified contact facts is not a duplicate; filler beside them still is
+ok 192 - a sentence that only restates verified contact facts is not a duplicate; filler beside them still is
+  ---
+  duration_ms: 0.759529
+  type: 'test'
+  ...
+# Subtest: template artifacts come from the shared marker list (or a swapped one), matched as whole tokens or whole values
+ok 193 - template artifacts come from the shared marker list (or a swapped one), matched as whole tokens or whole values
+  ---
+  duration_ms: 1.418034
+  type: 'test'
+  ...
+# Subtest: every finding is reported for every route with route, location, observation, rule, severity and direction
+ok 194 - every finding is reported for every route with route, location, observation, rule, severity and direction
+  ---
+  duration_ms: 0.856776
+  type: 'test'
+  ...
+# Subtest: the finding rule table covers every check with a reason and a direction
+ok 195 - the finding rule table covers every check with a reason and a direction
+  ---
+  duration_ms: 0.261762
+  type: 'test'
+  ...
+# Subtest: QAP: every section carries a slot or is reported as having none
+ok 196 - QAP: every section carries a slot or is reported as having none
+  ---
+  duration_ms: 5.444921
+  type: 'test'
+  ...
+# Subtest: QAP: every hero owns only hero slots; slots no section presents are reported
+ok 197 - QAP: every hero owns only hero slots; slots no section presents are reported
+  ---
+  duration_ms: 1.351815
+  type: 'test'
+  ...
+# Subtest: faq is assigned only to a section rendered by the FAQ component
+ok 198 - faq is assigned only to a section rendered by the FAQ component
+  ---
+  duration_ms: 0.384202
+  type: 'test'
+  ...
+# Subtest: QAP home: offering and differentiation slots belong to the sections that present them
+ok 199 - QAP home: offering and differentiation slots belong to the sections that present them
+  ---
+  duration_ms: 0.304854
+  type: 'test'
+  ...
+# Subtest: component tokens match whole words only; existing substring rules are unchanged
+ok 200 - component tokens match whole words only; existing substring rules are unchanged
+  ---
+  duration_ms: 0.249972
+  type: 'test'
+  ...
+# Subtest: FAQPage is emitted for a route whose FAQ section renders the answers
+ok 201 - FAQPage is emitted for a route whose FAQ section renders the answers
+  ---
+  duration_ms: 12.343516
+  type: 'test'
+  ...
+# Subtest: FAQPage is not emitted for FAQs on a route with no FAQ section (they are never shown)
+ok 202 - FAQPage is not emitted for FAQs on a route with no FAQ section (they are never shown)
+  ---
+  duration_ms: 3.193843
+  type: 'test'
+  ...
+# [21:20:26.097] [32mINFO[39m (10728): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList",
+#       "FAQPage:/"
+#     ]
+#     [35mllmCalls[39m: 0
+# [21:20:26.101] [33mWARN[39m (10728): [36mroute FAQs are not rendered (no FAQ section); omitted from FAQPage[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mroute_id[39m: "/"
+#     [35mfaqs[39m: 1
+# [21:20:26.101] [32mINFO[39m (10728): [36mDeterministic schema serialization complete (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-schema-serializer"
+#     [35mschemas[39m: [
+#       "Organization",
+#       "WebSite",
+#       "LocalBusiness",
+#       "ServiceArea",
+#       "BreadcrumbList"
+#     ]
+#     [35mllmCalls[39m: 0
+1..202
+# tests 202
+# suites 0
+# pass 202
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4597.313061

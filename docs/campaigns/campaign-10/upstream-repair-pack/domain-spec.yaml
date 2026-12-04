@@ -1,0 +1,216 @@
+# Quantum AI Partners | Fresh researched-build input, v2
+# Replaces qap-fresh-researched-domain-spec.candidate.yaml. 2026-12-04.
+# Client authority only: verified facts, page purposes, identity, brand and design intent.
+# No previous generated site, copy, keywords, question list, layout preset or content package.
+# Native DomainSpec-shaped candidate; must pass the final integrated native validator.
+# The component names are required semantic slots in today's schema, NOT a layout prescription.
+# See QAP-fresh-build-v2.acceptance.md for product-wide prerequisites and proof.
+# Research and image generation require separately approved combined spending limits.
+client_id: quantumaipartners_com
+business_name: Quantum AI Partners
+vertical: ai_revops_crm_transformation
+build_intent: REDESIGN_IMPROVE
+market_research: requested
+geography:
+  primary_state: US
+  states: [US]
+design:
+  status: resolved
+  palette:
+    primary: '#A56BFA'
+    secondary: '#7C44D6'
+    accent: '#D0B0FF'
+    background: '#08060D'
+    text: '#F4F0FA'
+routes:
+  - slug: /
+    title: CRM Transformation & AI RevOps
+    purpose: >-
+      Own the brand and commercial proposition: why underused CRM relationships matter,
+      why the two offerings belong together, and why a revenue leader should explore them.
+      Provide orientation and links rather than reproducing the specialist pages.
+      Retain the approved prominent-logo, cinematic brand direction; devise the actual
+      composition from this brief and design research. The overview FAQ is for broad
+      buyer intent, not a collection of the specialist FAQs.
+    components: [hero, commercial_difference, offering_relationship, faq, overview_inquiry]
+    priority: 1
+  - slug: /crm-transformation
+    title: CRM Transformation
+    purpose: >-
+      Own understanding of the data and relationship problem. Explain how enrichment,
+      evidence and dimensional representation help a buyer understand accounts,
+      contacts and opportunities. Distinguish observed facts, supported inference and
+      uncertainty, and explain the practical limits. Make the records-to-spatial-graph
+      idea intelligible through an original, clearly conceptual visual explanation.
+      Answer research-discovered questions about this service only; link to RevOps for action.
+    components: [hero, relationship_graph, enrichment_evidence, transformation_risks, faq, transformation_inquiry]
+    priority: 2
+  - slug: /revops
+    title: AI RevOps
+    purpose: >-
+      Own the commercial decision and execution problem: identifying opportunities,
+      choosing where to focus, explaining the proposed action, retaining human control,
+      following through and measuring outcomes. Explain what a revenue team gains and
+      what remains a human decision. Use a visually distinct explanation of prioritized
+      opportunities and their supporting evidence; do not replay the CRM visualization.
+      Answer research-discovered questions about revenue operations and action only.
+    components: [hero, opportunity_discovery, governed_actions, outcome_measurement, faq, revops_inquiry]
+    priority: 3
+  - slug: /how-it-works
+    title: How It Works
+    purpose: >-
+      Own the engagement journey from Connect through Enrich & Transform, Activate RevOps
+      and Close Deals. Explain the inputs, decisions, outputs and evaluation criteria at
+      each step, without asserting undocumented delivery commitments. A coherent,
+      clearly labeled hypothetical example may demonstrate the journey. Link to the
+      specialist pages for underlying mechanisms. Answer research-discovered questions
+      about preparation, implementation, evaluation and engagement expectations.
+    components: [hero, process, engagement_risks, implementation_outcomes, faq, engagement_inquiry]
+    priority: 4
+  - slug: /contact
+    title: Start the Conversation
+    purpose: >-
+      Own the next step: help a relevant buyer decide whether to get in touch and
+      what to discuss. Provide the verified public email and a working contact action.
+      Do not duplicate the sales pitch, fabricate a form or booking service, promise
+      response times, or add unsupported qualification criteria.
+    components: [hero, qualified_inquiry]
+    priority: 5
+seo_contract:
+  site_url: https://www.quantumaipartners.com
+  contact_email: ib@quantumaipartners.com
+  contact_route: /contact
+business_facts:
+  service_lines: [CRM Transformation, AI RevOps]
+  offer_type: enterprise_platform_and_services
+  service_area_model: remote_first
+  pricing_visibility: consultative
+  decision_makers: [chief_revenue_officer, head_of_sales, vp_sales, founder, chief_operating_officer, crm_owner]
+  pain_points:
+    - Disconnected records and incomplete contact intelligence.
+    - Commercially relevant relationships and opportunities are hard to identify.
+    - Poor prioritization and difficulty turning insight into sales activity.
+  existing_crm_policy: The customer CRM remains the system of record; integration is scoped per engagement.
+  stage_1_connect: Connect existing CRM and relevant enterprise records for analysis.
+  stage_2_enrich_and_transform: Enrich records, infer evidence-supported relationships and represent them dimensionally.
+  stage_3_activate_revops: Prioritize opportunities, explain proposed actions and retain human approval before consequential action.
+  stage_4_close_deals: Support opportunity progression, follow-through and measurement of actual outcomes; no guaranteed win.
+  graph_illustration_status: Website graph illustrations are conceptual and use fictional records, not proof of a deployed customer product.
+  public_metrics_status: No customer-specific quantified uplift, closed-deal results or references are verified for publication.
+value_proposition:
+  status: draft
+  target_customer:
+    - B2B revenue leaders and high-value sales organizations with valuable but underused CRM and enterprise data.
+  problem:
+    - Fragmented records obscure commercially useful relationships and make it difficult to turn insight into prioritized action.
+  outcome:
+    - Better account and opportunity understanding, evidence-aware prioritization and supported deal progression.
+  mechanism:
+    - Connect, enrich and model existing records; explain relationship evidence and support human-approved revenue actions.
+  differentiators:
+    - A dimensional relationship experience linked to governed commercial action, while preserving the CRM system of record.
+  reasons_to_believe:
+    - First-party product direction and the four-stage commercial journey are documented; public implementation and customer results require separate proof.
+  boundaries:
+    - No unverified customer, integration, autonomous execution, security certification, delivery-time or quantified outcome claims.
+    - Conceptual illustrations are not customer results or a live product demonstration.
+conversion_authority:
+  primary_action: Get AI Here
+  secondary_actions: [Explore CRM Transformation, Explore RevOps, See How It Works]
+  cta_library: [Get AI Here, Explore CRM Transformation, Explore RevOps, See How It Works]
+content_guardrails:
+  forbidden_claims:
+    - fictional_telemetry_presented_as_real
+    - fully_autonomous_closing_without_proof
+    - guaranteed_closed_deals
+    - guaranteed_deals
+    - guaranteed_roi
+    - invented_case_studies
+    - invented_clients
+    - invented_deployments
+    - invented_uplift_percentages
+    - investor_pitch_as_homepage
+    - l9_architecture_as_primary_sales_story
+    - live_3d_demo_claim_without_proof
+    - unverified_3d_product_screenshot
+    - unverified_autonomous_execution
+    - unverified_customer_logos
+    - unverified_integration_claims
+    - unverified_security_certifications
+    - unverified_delivery_commitments
+assets:
+  providedImages:
+    - id: locked-quantum-logo
+      path: inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
+      altText: Quantum AI Partners official orbital globe and wordmark
+      intendedPlacement: global:logo
+  imageSlots:
+    - id: locked-quantum-logo
+      placement: global:logo
+      required: true
+      preferredSources: [provided]
+      altText: Quantum AI Partners official logo
+  # Allow the native planner to propose fresh assets. No paid call is authorized by this field.
+  generation:
+    enabled: true
+client_vision:
+  desired_outcomes:
+    - Qualified commercial conversations, not investor interest.
+    - A premium site whose pages each teach the visitor something different and useful.
+    - An immediately understandable transformation from data to relationship intelligence to governed commercial action.
+  brand_attributes: [premium, distinctive, commercially_grounded, dimensional, credible, confident]
+  visual_preferences:
+    - Prominent full official logo integrated into a cinematic opening, not a tiny top-left badge.
+    - Obsidian-violet gradients, purposeful visual depth, generous space and strong editorial typography.
+    - Floating lower navigation with responsive, accessible operation.
+    - Scroll-driven spatial explanation where it clarifies the CRM transformation; distinguish the other pages visually.
+    - Original page-specific compositions, chosen for their own information objectives.
+  preserve:
+    - Official uncropped logo, violet brand identity and prominent homepage brand direction.
+    - Human authorization of consequential business actions.
+  change:
+    - Repeated homepage narrative, repeated graph story and repeated closing sections.
+    - Generic SaaS card grids, canned layouts and decorative technical graphics.
+  conversion_priorities: [qualified_strategy_conversation, crm_transformation_inquiry, revops_inquiry]
+  explicit_constraints:
+    - Keep official logo bytes unchanged; never copy a reference site's expression or assets.
+    - Use no previous generated QAP copy, layout, HTML or FAQs as an input.
+    - Research-driven content, route-specific questions and meaningful distinct compositions; no repeated substantive blocks.
+    - Core information and navigation work without JavaScript or WebGL; support reduced motion and WCAG 2.2 AA target.
+    - Use fictional, clearly identified graph illustrations, not fake product screenshots or live-demo claims.
+    - Contact action must use verified contact information; no fake forms, booking links or response-time promises.
+  palette:
+    primary: '#A56BFA'
+    secondary: '#7C44D6'
+    accent: '#D0B0FF'
+    background: '#08060D'
+    text: '#F4F0FA'
+design_references:
+  - reference_id: palantir
+    url: https://www.palantir.com/
+    accepted: true
+    selection_reason: Editorial composition and technically meaningful visual storytelling.
+  - reference_id: baseten
+    url: https://www.baseten.co/
+    accepted: true
+    selection_reason: Layered technical graphics that explain systems.
+  - reference_id: modal
+    url: https://modal.com/
+    accepted: true
+    selection_reason: Crisp product explanations; retain QAP's own palette.
+  - reference_id: nvidia-app
+    url: https://www.nvidia.com/en-us/software/nvidia-app/
+    accepted: true
+    selection_reason: Polished navigation and interaction transitions.
+  - reference_id: linear
+    url: https://linear.app/
+    accepted: true
+    selection_reason: Visual restraint and hierarchy only; not a generic SaaS composition.
+  - reference_id: mintlify
+    url: https://www.mintlify.com/
+    accepted: false
+    rejection_reason: Negative marketing-design reference; do not reproduce its aesthetic.
+  - reference_id: vercel-marketing
+    url: https://vercel.com/
+    accepted: false
+    rejection_reason: Negative marketing-design reference; hosting does not determine brand design.

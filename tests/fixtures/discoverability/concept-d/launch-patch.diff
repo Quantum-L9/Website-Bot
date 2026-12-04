@@ -1,0 +1,75 @@
+diff -ruN x/campaign-10/concepts/D/site/contact/index.html launch/contact/index.html
+--- x/campaign-10/concepts/D/site/contact/index.html	1970-01-01 00:00:00.000000000 +0000
++++ launch/contact/index.html	2026-12-04 13:41:00.502666444 +0000
+@@ -6,6 +6,7 @@
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>Start the Conversation | Quantum AI Partners</title>
+ <meta name="description" content="Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.">
++<link rel="canonical" href="https://www.quantumaipartners.com/contact/">
+ <meta name="theme-color" content="#07050C">
+ <link rel="preload" href="/assets/fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+diff -ruN x/campaign-10/concepts/D/site/crm-transformation/index.html launch/crm-transformation/index.html
+--- x/campaign-10/concepts/D/site/crm-transformation/index.html	1970-01-01 00:00:00.000000000 +0000
++++ launch/crm-transformation/index.html	2026-12-04 13:41:00.491338062 +0000
+@@ -6,6 +6,7 @@
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>CRM Transformation | Quantum AI Partners</title>
+ <meta name="description" content="CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.">
++<link rel="canonical" href="https://www.quantumaipartners.com/crm-transformation/">
+ <meta name="theme-color" content="#07050C">
+ <link rel="preload" href="/assets/fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+diff -ruN x/campaign-10/concepts/D/site/how-it-works/index.html launch/how-it-works/index.html
+--- x/campaign-10/concepts/D/site/how-it-works/index.html	1970-01-01 00:00:00.000000000 +0000
++++ launch/how-it-works/index.html	2026-12-04 13:41:00.496745837 +0000
+@@ -6,6 +6,7 @@
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>How It Works | Quantum AI Partners</title>
+ <meta name="description" content="How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich &#38; Transform, Activate RevOps and Close Deals.">
++<link rel="canonical" href="https://www.quantumaipartners.com/how-it-works/">
+ <meta name="theme-color" content="#07050C">
+ <link rel="preload" href="/assets/fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+diff -ruN x/campaign-10/concepts/D/site/index.html launch/index.html
+--- x/campaign-10/concepts/D/site/index.html	1970-01-01 00:00:00.000000000 +0000
++++ launch/index.html	2026-12-04 13:41:00.480575440 +0000
+@@ -6,6 +6,7 @@
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>CRM Transformation &amp; AI RevOps | Quantum AI Partners</title>
+ <meta name="description" content="Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.">
++<link rel="canonical" href="https://www.quantumaipartners.com/">
+ <meta name="theme-color" content="#07050C">
+ <link rel="preload" href="/assets/fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+diff -ruN x/campaign-10/concepts/D/site/revops/index.html launch/revops/index.html
+--- x/campaign-10/concepts/D/site/revops/index.html	1970-01-01 00:00:00.000000000 +0000
++++ launch/revops/index.html	2026-12-04 13:41:00.482434572 +0000
+@@ -6,6 +6,7 @@
+ <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+ <title>AI RevOps | Quantum AI Partners</title>
+ <meta name="description" content="AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.">
++<link rel="canonical" href="https://www.quantumaipartners.com/revops/">
+ <meta name="theme-color" content="#07050C">
+ <link rel="preload" href="/assets/fonts/space-grotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+ <link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+diff -ruN x/campaign-10/concepts/D/site/robots.txt launch/robots.txt
+--- x/campaign-10/concepts/D/site/robots.txt	1970-01-01 00:00:00.000000000 +0000
++++ launch/robots.txt	2026-12-04 13:41:00.502666444 +0000
+@@ -0,0 +1,4 @@
++User-agent: *
++Allow: /
++
++Sitemap: https://www.quantumaipartners.com/sitemap.xml
+diff -ruN x/campaign-10/concepts/D/site/sitemap.xml launch/sitemap.xml
+--- x/campaign-10/concepts/D/site/sitemap.xml	1970-01-01 00:00:00.000000000 +0000
++++ launch/sitemap.xml	2026-12-04 13:41:00.502666444 +0000
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
++  <url><loc>https://www.quantumaipartners.com/</loc></url>
++  <url><loc>https://www.quantumaipartners.com/crm-transformation/</loc></url>
++  <url><loc>https://www.quantumaipartners.com/revops/</loc></url>
++  <url><loc>https://www.quantumaipartners.com/how-it-works/</loc></url>
++  <url><loc>https://www.quantumaipartners.com/contact/</loc></url>
++</urlset>

@@ -66,6 +66,7 @@
     "verify:analytics": "npx tsx scripts/validation-executor.ts run --profile analytics",
     "verify:crm": "npx tsx scripts/validation-executor.ts run --profile crm",
     "verify:seo": "npx tsx scripts/validation-executor.ts run --profile seo",
+    "verify:discoverability": "npx tsx scripts/discoverability.ts verify",
     "verify:rollback": "npx tsx scripts/validation-executor.ts run --profile rollback",
     "verify:launch-env": "node scripts/verify-launch-env.mjs --client-launch",
     "verify:deploy-secrets": "node scripts/verify-deploy-secrets.mjs",

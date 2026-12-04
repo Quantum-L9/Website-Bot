@@ -18,6 +18,7 @@ import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import type { ResolvedImageAsset } from "../../src/pipeline/evidence/ImageAssetManifest.js";
 import type { ImageAssetPlan } from "../../src/pipeline/evidence/ImageAssetPlan.js";
+import { setSection } from "../../src/services/content/sectionContent.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
@@ -380,6 +381,86 @@ void test("an optional role match never takes the only section a required placem
       emittedSections(home).map((section) => [section.name, section.imagePlacement]),
       [["service_detail", "/:team"]],
     );
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+const FAQ_SECTION = {
+  component: "faq",
+  heading: "Questions",
+  paragraphs: [],
+  steps: [],
+  faqs: [
+    { question: "Do you offer a warranty?", answer: "Yes, one year on parts and labor." },
+    { question: "Is an unanswered question shown?", answer: " " },
+  ],
+  badges: [],
+  provenance: "source" as const,
+};
+
+const UNGROUNDED_FAQ_PAGE = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "An invented question the page never shows?",
+      acceptedAnswer: { "@type": "Answer", text: "An invented answer." },
+    },
+  ],
+};
+
+const faqNodes = (nodes: readonly object[]) =>
+  nodes.filter((node) => (node as { "@type"?: string })["@type"] === "FAQPage");
+
+void test("COPY grounds FAQPage in the complete pairs the FAQ route renders (F-008)", async () => {
+  const ctx = fixtureContext({
+    routes: [
+      { slug: "/", title: "Home", components: ["hero"] },
+      { slug: "/faq", title: "FAQ", components: ["faq"] },
+    ],
+  });
+  setSection(ctx.generatedContent, "/faq:faq", FAQ_SECTION);
+  ctx.generatedSchemas.set("FAQPage", UNGROUNDED_FAQ_PAGE);
+  try {
+    await new SiteAssemblerStage().run(ctx);
+    assert.ok(ctx.siteConfig);
+    const schemas = ctx.siteConfig.schemas;
+    assert.deepEqual(faqNodes(schemas.perRoute["/faq"]), [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Do you offer a warranty?",
+            acceptedAnswer: { "@type": "Answer", text: "Yes, one year on parts and labor." },
+          },
+        ],
+      },
+    ]);
+    assert.deepEqual(faqNodes(schemas.perRoute["/"]), []);
+    assert.deepEqual(faqNodes(schemas.siteWide), []);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("COPY drops a FAQPage when no route renders an FAQ pair (no leakage)", async () => {
+  const ctx = fixtureContext({
+    routes: [
+      { slug: "/", title: "Home", components: ["hero"] },
+      { slug: "/about", title: "About", components: ["about"] },
+    ],
+  });
+  ctx.generatedSchemas.set("FAQPage", UNGROUNDED_FAQ_PAGE);
+  try {
+    await new SiteAssemblerStage().run(ctx);
+    assert.ok(ctx.siteConfig);
+    const schemas = ctx.siteConfig.schemas;
+    assert.deepEqual(faqNodes(schemas.siteWide), []);
+    for (const nodes of Object.values(schemas.perRoute)) assert.deepEqual(faqNodes(nodes), []);
   } finally {
     cleanupContext(ctx);
   }
