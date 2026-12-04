@@ -1,0 +1,12 @@
+{
+  "schema": "website-bot.site-quality-replay-build/v1",
+  "status": "built",
+  "spec": "<repo>/fixtures/replay/replay-spec.yaml",
+  "fixtures": "<scratch>/gaps-replay-ov/fixtures",
+  "overlaid_fixtures": ["seo-bot/05-structured-content.json"],
+  "client_id": "replay-plumbing",
+  "build_id": "replay-build",
+  "pipeline_exit_code": 0,
+  "refused_requests": [],
+  "dist_dir": "<scratch>/gaps-replay-ov/site/dist"
+}
