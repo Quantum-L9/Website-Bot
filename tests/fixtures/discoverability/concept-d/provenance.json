@@ -1,0 +1,26 @@
+{
+  "schema": "l9.fixture-provenance/v1",
+  "purpose": "Campaign 10 discoverability regression fixture: Concept D as it shipped before and after the launch patch.",
+  "source_archive": {
+    "path": "docs/campaigns/campaign-10/evidence-source.tar.gz",
+    "pull_request": 399,
+    "head": "2363ed480510ca1ac17ae6fd3de33dda37734600",
+    "sha256": "f8289cbc48c59277a24bed2845c830ed3dfbc6676e6675ad17efb60919158ed0",
+    "subtree": "campaign-10/concepts/D/site"
+  },
+  "files": {
+    "site/index.html": "885d921dc89970795775b938065d7f2809df727438248aed27446663c7f65c6b",
+    "site/contact/index.html": "1c19b906bf39591f222d587a8d0efd0f0bf17c26470e1ff5485ac4041e995157",
+    "site/crm-transformation/index.html": "68de99fe53267fa4cbe352f2d4518a4e140338feb2e0cd4d4f3180f1d85332b8",
+    "site/how-it-works/index.html": "bf9c9632ec44af43425f710b885a218083ed2f3e0c3863f3d40e8ed794f1c301",
+    "site/revops/index.html": "73536ccc941a55c2d601f1f68aae8163cbec3a2c54cca3ae1e96743e5087c7d2"
+  },
+  "files_note": "Only the five HTML pages are vendored (site-pre-patch.tar.gz); scripts, styles and fonts are not read by the validator. Each digest equals the archive's MANIFEST-originals.sha256 entry.",
+  "patch": {
+    "path": "docs/evidence/campaign-10/20261204-production-launch/receipts/launch-patch.diff",
+    "pull_request": 400,
+    "head": "f134395964aff29f52bc1da0f65dbceabece6d6c",
+    "sha256": "20d47576d5d0a7b98080451d78516536d12472cfcf0cd07f8c992e6854d5a27f",
+    "vendored_as": "launch-patch.diff"
+  }
+}

@@ -79,6 +79,7 @@ export type BuildErrorCode =
   | "PRE_DEPLOY_JUDGE_BLOCKED"
   | "PRODUCTION_DEPLOY_JUDGE_UNMET"
   | "SITE_QUALITY_CHECK_FAILED"
+  | "DISCOVERABILITY_FAILED"
   | "HANDOFF_EMIT_FAILED"
   | "LLM_CALL_FAILED"
   | "MEMORY_UNAVAILABLE"
@@ -100,6 +101,13 @@ const DEFAULT_POLICY: BuildErrorPolicy = {
 };
 
 export const BUILD_ERROR_POLICIES: Partial<Record<BuildErrorCode, BuildErrorPolicy>> = {
+  DISCOVERABILITY_FAILED: {
+    owner: "discoverability-gate",
+    retry: "after-input-fix",
+    redactEvidence: false,
+    remediation:
+      "Read discoverability-report.json, fix the site spec or the generated site so every contract check passes, then rebuild.",
+  },
   BUILD_FAILED: {
     owner: "site-build",
     retry: "after-input-fix",
