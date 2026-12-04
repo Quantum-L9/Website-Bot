@@ -213,7 +213,7 @@ export class DockerSandbox {
   }
 
   /** The image id and the sha256 of the lockfile it was built from. */
-  async identity(): Promise<{ imageId: string; lockfileSha256: string }> {
+  async identity(): Promise<{ imageId: string; lockfileSha256: string; npmVersion: string }> {
     const inspect = await this.docker(["image", "inspect", "--format", "{{.Id}}", this.image]);
     if (inspect.code !== 0)
       throw new Error(
@@ -235,7 +235,24 @@ export class DockerSandbox {
     const lockfileSha256 = lock.stdout.trim().split(/\s+/)[0] ?? "";
     if (lock.code !== 0 || !/^[a-f0-9]{64}$/.test(lockfileSha256))
       throw new Error(`cannot read the build sandbox lockfile digest: ${lock.stderr.trim()}`);
-    return { imageId: inspect.stdout.trim(), lockfileSha256 };
+    const npm = await this.docker([
+      "run",
+      "--rm",
+      "--network",
+      "none",
+      "--read-only",
+      "--cap-drop",
+      "ALL",
+      "--entrypoint",
+      "node",
+      this.image,
+      "-p",
+      "require('/usr/local/lib/node_modules/npm/package.json').version",
+    ]);
+    const npmVersion = npm.code === 0 ? npm.stdout.trim() : "";
+    if (!/^\d+\.\d+\.\d+/.test(npmVersion))
+      throw new Error(`cannot read the build sandbox npm version: ${npm.stderr.trim()}`);
+    return { imageId: inspect.stdout.trim(), lockfileSha256, npmVersion };
   }
 
   /** Removes sandbox containers a crashed run left behind. */

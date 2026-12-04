@@ -36,7 +36,7 @@ mkdir -p "$WORK/node_modules/.astro" "$WORK/node_modules/.vite"
 
 cd "$WORK"
 # The container-side clock (the host also kills the container on its own timer).
-timeout -s KILL "$LIMIT" node /opt/shell/node_modules/astro/bin/astro.mjs "$MODE" 1>&2
+timeout -s KILL "$LIMIT" /opt/shell/node_modules/.bin/astro "$MODE" 1>&2
 
 if [ "$MODE" = build ]; then
   [ -d "$WORK/dist" ] || { echo "entrypoint: astro build produced no dist/" >&2; exit 3; }
