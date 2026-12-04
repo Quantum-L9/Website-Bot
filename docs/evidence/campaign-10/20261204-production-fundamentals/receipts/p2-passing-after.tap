@@ -1,0 +1,128 @@
+TAP version 13
+# Subtest: P-2: local-proof runs the discoverability gate on the built dist, mandatory
+ok 1 - P-2: local-proof runs the discoverability gate on the built dist, mandatory
+  ---
+  duration_ms: 1.08513
+  type: 'test'
+  ...
+# Subtest: in every plan, no stage that publishes or deploys runs before the discoverability gate
+ok 2 - in every plan, no stage that publishes or deploys runs before the discoverability gate
+  ---
+  duration_ms: 2.520104
+  type: 'test'
+  ...
+# Subtest: the bypass guard fails a plan whose publish path skips the gate (phase 3 proof)
+ok 3 - the bypass guard fails a plan whose publish path skips the gate (phase 3 proof)
+  ---
+  duration_ms: 0.320554
+  type: 'test'
+  ...
+# Subtest: the gate cannot be skipped in a publishing mode
+ok 4 - the gate cannot be skipped in a publishing mode
+  ---
+  duration_ms: 0.377795
+  type: 'test'
+  ...
+# Subtest: every source file that can publish or deploy is a reviewed, gated path
+ok 5 - every source file that can publish or deploy is a reviewed, gated path
+  ---
+  duration_ms: 7.949461
+  type: 'test'
+  ...
+# Subtest: the gate stage fails closed on a violation and passes a discoverable build
+ok 6 - the gate stage fails closed on a violation and passes a discoverable build
+  ---
+  duration_ms: 7.375456
+  type: 'test'
+  ...
+# [22:51:14.117] [32mINFO[39m (28042): [36mDiscoverability gate passed on the built site[39m
+#     [35mmodule[39m: "stage:discoverability-gate"
+#     [35mreportPath[39m: "/tmp/discoverability-site-CFxELZ/discoverability-report.json"
+#     [35mchecks[39m: 37
+# Subtest: terminal convergence accepts a resume-skipped mandatory stage (valid checkpoint)
+ok 7 - terminal convergence accepts a resume-skipped mandatory stage (valid checkpoint)
+  ---
+  duration_ms: 0.733437
+  type: 'test'
+  ...
+# Subtest: terminal convergence rejects a failed mandatory stage
+ok 8 - terminal convergence rejects a failed mandatory stage
+  ---
+  duration_ms: 0.373988
+  type: 'test'
+  ...
+# Subtest: end-to-end plan owns the complete proof-gated topology
+ok 9 - end-to-end plan owns the complete proof-gated topology
+  ---
+  duration_ms: 1.2568
+  type: 'test'
+  ...
+# Subtest: every mode that builds a site runs the quality checker right after rendered validation, and cannot skip it
+ok 10 - every mode that builds a site runs the quality checker right after rendered validation, and cannot skip it
+  ---
+  duration_ms: 0.399139
+  type: 'test'
+  ...
+# Subtest: mandatory evidence stages cannot be skipped
+ok 11 - mandatory evidence stages cannot be skipped
+  ---
+  duration_ms: 0.238126
+  type: 'test'
+  ...
+# Subtest: plan mode contains no provider mutation stages
+ok 12 - plan mode contains no provider mutation stages
+  ---
+  duration_ms: 0.249847
+  type: 'test'
+  ...
+# Subtest: REDESIGN_IMPROVE inserts competitive-intelligence before design generation
+ok 13 - REDESIGN_IMPROVE inserts competitive-intelligence before design generation
+  ---
+  duration_ms: 0.447516
+  type: 'test'
+  ...
+# Subtest: REDESIGN preflight precedes competitive intelligence
+ok 14 - REDESIGN preflight precedes competitive intelligence
+  ---
+  duration_ms: 0.349499
+  type: 'test'
+  ...
+# Subtest: redesign integrity gate runs before success finalization and handoff
+ok 15 - redesign integrity gate runs before success finalization and handoff
+  ---
+  duration_ms: 0.659537
+  type: 'test'
+  ...
+# Subtest: COPY intent (legacy default) keeps the original stage topology
+ok 16 - COPY intent (legacy default) keeps the original stage topology
+  ---
+  duration_ms: 0.525079
+  type: 'test'
+  ...
+# Subtest: lead capture is verified after inputs exist and before assembly and the receipt
+ok 17 - lead capture is verified after inputs exist and before assembly and the receipt
+  ---
+  duration_ms: 0.454408
+  type: 'test'
+  ...
+# Subtest: publish-proof deploys a preview only when a Vercel token is present
+ok 18 - publish-proof deploys a preview only when a Vercel token is present
+  ---
+  duration_ms: 0.392526
+  type: 'test'
+  ...
+# Subtest: ADR-0021: every building mode runs visual QA on the local build before publish
+ok 19 - ADR-0021: every building mode runs visual QA on the local build before publish
+  ---
+  duration_ms: 0.356678
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 804.003471

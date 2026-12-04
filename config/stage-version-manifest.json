@@ -213,6 +213,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:7b3a88762dcd0517179c92b9345d63f0bcb8ebd7bc80c0a1b234756d21e8dc1d",
           "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a702a02242793e9acd307fe14651798063f47b4578fa8510a3389357fe1ea915",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
         }
       ]
     },
@@ -244,6 +249,11 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:450c9ee6c558259cfc651692a2986855c3d77d10e7b8be4e267974cb51fbe34b"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:123d17d77321e3dcded01db81e04f629298e73effb9ed6d3ebc37109bfeac1a1",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
         }
       ]
     },
@@ -336,6 +346,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:1b46c9732446f47ffd6fdf0465ad6e3ddf3e0688176fb0eca57b9584a0232a6b",
           "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:ffa0e9371ae065cc1fd24853cc12d69f4583249626b9d04d331cd92df12b12aa",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
         }
       ]
     },
@@ -1066,6 +1081,10 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:98d66b088ea442aff8ece127faa7c7b4b16297f9d4690c0e04075eb0772b359b"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:5ab71384b7a2a5ceddd40d75761d96a3e9633713c4176481d73b8355b5d843b5"
         }
       ]
     },
@@ -1413,6 +1432,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:dbee2e95059454d9d98a15303ae991e923008b5972cb34bcb782658ceb0e9a29",
           "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:48e8bb438bda5c828be72d0e44820b45c0f05f241ae615943baa4c64f60042c2",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
         }
       ]
     },
