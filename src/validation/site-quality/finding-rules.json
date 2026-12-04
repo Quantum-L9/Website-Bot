@@ -39,6 +39,14 @@
     "reason": "a question with no answer is a broken FAQ",
     "direction": "content"
   },
+  "required-faq-missing": {
+    "reason": "a route planned with an FAQ section that shows no complete question and answer ships an empty FAQ",
+    "direction": "content"
+  },
+  "faq-jsonld-mismatch": {
+    "reason": "FAQPage structured data must describe exactly the questions and answers the page shows, on that page only",
+    "direction": "template"
+  },
   "internal-label-visible": {
     "reason": "a section printing its own component name shows bookkeeping instead of copy",
     "direction": "template"

@@ -180,13 +180,16 @@ void test("FAQPage is emitted for a route whose FAQ section renders the answers"
   const ctx = faqCtx(true);
   assert.deepEqual([...faqRenderingRoutes(ctx)], ["/"]);
   await new RedesignSchemaSerializerStage().run(ctx);
-  const faq = ctx.generatedSchemas.get("FAQPage") as { mainEntity: unknown[] } | undefined;
+  const faq = ctx.generatedSchemas.get("FAQPage:/") as { mainEntity: unknown[] } | undefined;
   assert.equal(faq?.mainEntity.length, 1);
 });
 
 void test("FAQPage is not emitted for FAQs on a route with no FAQ section (they are never shown)", async () => {
   const ctx = faqCtx(false);
   assert.equal(faqRenderingRoutes(ctx).size, 0);
+  ctx.generatedSchemas.set("FAQPage", { "@type": "FAQPage" });
+  ctx.generatedSchemas.set("FAQPage:/", { "@type": "FAQPage" });
   await new RedesignSchemaSerializerStage().run(ctx);
   assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
+  assert.equal(ctx.generatedSchemas.get("FAQPage:/"), undefined);
 });

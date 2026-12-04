@@ -1,0 +1,186 @@
+diff --git a/src/stages/RedesignSchemaSerializerStage.ts b/src/stages/RedesignSchemaSerializerStage.ts
+--- a/src/stages/RedesignSchemaSerializerStage.ts
++++ b/src/stages/RedesignSchemaSerializerStage.ts
+@@ -14,1 +14,5 @@
+-import { normalizeComponentName, normalizeSiteUrl } from "../validation/validate-generated-site.js";
++import {
++  normalizeComponentName,
++  normalizeRouteSlug,
++  normalizeSiteUrl,
++} from "../validation/validate-generated-site.js";
+@@ -20,1 +24,1 @@
+-  version = "1.2.0";
++  version = "1.3.0";
+@@ -134,35 +138,28 @@
+-    // FAQPage from the StructuredContentPackage — SEO-Bot content authority,
+-    // deterministic serialization here. Stable route order, stable dedupe.
+-    // Only FAQs the site renders are described (Campaign 8 WB-2a): site
+-    // assembly attaches a route's faqs to its FAQ-component section alone, so
+-    // a route without one shows no answers and contributes none here.
+-    const visible = faqRenderingRoutes(ctx);
+-    const faqs: Array<{ question: string; answer: string }> = [];
+-    const seenQuestions = new Set<string>();
+-    for (const route of contentPackage.payload.routes) {
+-      if (route.schema_content_inputs.faq === false) continue;
+-      if (!visible.has(route.route_id)) {
+-        if (route.faqs.length > 0)
+-          logger.warn(
+-            { route_id: route.route_id, faqs: route.faqs.length },
+-            "route FAQs are not rendered (no FAQ section); omitted from FAQPage",
+-          );
+-        continue;
+-      }
+-      for (const faq of route.faqs) {
+-        const key = faq.question.trim().toLowerCase();
+-        if (!key || seenQuestions.has(key)) continue;
+-        seenQuestions.add(key);
+-        faqs.push({ question: faq.question, answer: faq.answer });
+-      }
+-    }
+-    if (faqs.length === 0) return;
+-    ctx.generatedSchemas.set("FAQPage", {
+-      "@context": "https://schema.org",
+-      "@type": "FAQPage",
+-      mainEntity: faqs.map((faq) => ({
+-        "@type": "Question",
+-        name: faq.question,
+-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+-      })),
+-    });
++    // Only the complete pairs actually rendered by each route belong in its JSON-LD.
++    // Remove stale entries before rebuilding from the current accepted package.
++    for (const key of ctx.generatedSchemas.keys()) {
++      if (key === "FAQPage" || key.startsWith("FAQPage:")) ctx.generatedSchemas.delete(key);
++    }
++    const visible = faqRenderingRoutes(ctx);
++    for (const route of contentPackage.payload.routes) {
++      if (route.schema_content_inputs.faq === false) continue;
++      if (!visible.has(route.route_id)) {
++        if (route.faqs.length > 0)
++          logger.warn(
++            { route_id: route.route_id, faqs: route.faqs.length },
++            "route FAQs are not rendered (no FAQ section); omitted from FAQPage",
++          );
++        continue;
++      }
++      const faqs = route.faqs.filter((faq) => faq.question.trim() && faq.answer.trim());
++      if (faqs.length === 0) continue;
++      ctx.generatedSchemas.set(`FAQPage:${normalizeRouteSlug(route.route_id)}`, {
++        "@context": "https://schema.org",
++        "@type": "FAQPage",
++        mainEntity: faqs.map((faq) => ({
++          "@type": "Question",
++          name: faq.question,
++          acceptedAnswer: { "@type": "Answer", text: faq.answer },
++        })),
++      });
++    }
+diff --git a/src/stages/SiteAssemblerStage.ts b/src/stages/SiteAssemblerStage.ts
+--- a/src/stages/SiteAssemblerStage.ts
++++ b/src/stages/SiteAssemblerStage.ts
+@@ -354,1 +354,1 @@
+-  version = "3.16.0";
++  version = "3.17.0";
+@@ -880,2 +880,11 @@
+-      if (key === "FAQPage") {
+-        const faqRoute =
++      if (key.startsWith("FAQPage:")) {
++        const slug = normalizeRouteSlug(key.slice("FAQPage:".length));
++        if (!Object.hasOwn(perRoute, slug)) {
++          throw new BuildError("SITE_ASSEMBLY_FAILED", `FAQPage schema names unknown route ${slug}`);
++        }
++        perRoute[slug].push(schema);
++      } else if (key === "FAQPage") {
++        if (ctx.buildIntent === "REDESIGN_IMPROVE") {
++          throw new BuildError("SITE_ASSEMBLY_FAILED", "unscoped FAQPage in redesign schema output");
++        }
++        const faqRoute =
+diff --git a/tests/unit/wb2a-slot-assignment.test.ts b/tests/unit/wb2a-slot-assignment.test.ts
+--- a/tests/unit/wb2a-slot-assignment.test.ts
++++ b/tests/unit/wb2a-slot-assignment.test.ts
+@@ -183,1 +183,1 @@
+-  const faq = ctx.generatedSchemas.get("FAQPage") as { mainEntity: unknown[] } | undefined;
++  const faq = ctx.generatedSchemas.get("FAQPage:/") as { mainEntity: unknown[] } | undefined;
+@@ -189,4 +189,7 @@
+   assert.equal(faqRenderingRoutes(ctx).size, 0);
++  ctx.generatedSchemas.set("FAQPage", { "@type": "FAQPage" });
++  ctx.generatedSchemas.set("FAQPage:/", { "@type": "FAQPage" });
+   await new RedesignSchemaSerializerStage().run(ctx);
+   assert.equal(ctx.generatedSchemas.get("FAQPage"), undefined);
++  assert.equal(ctx.generatedSchemas.get("FAQPage:/"), undefined);
+ });
+diff --git a/tests/unit/wb-glue-01-redesign-assembly.test.ts b/tests/unit/wb-glue-01-redesign-assembly.test.ts
+--- a/tests/unit/wb-glue-01-redesign-assembly.test.ts
++++ b/tests/unit/wb-glue-01-redesign-assembly.test.ts
+@@ -15,1 +15,2 @@
+-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
++import { RedesignSchemaSerializerStage } from "../../src/stages/RedesignSchemaSerializerStage.js";
++import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+@@ -144,1 +145,60 @@
+-void test("an unsupported required section renderer fails source-bound instead of becoming prose", async () => {
++void test("redesign FAQ schema is route-local and matches the visible complete pairs", async () => {
++  const blueprint: RedesignRouteFixture[] = BLUEPRINT.map((route) =>
++    route.route_id === "/services/drains"
++      ? {
++          ...route,
++          sections: [
++            ...route.sections,
++            { section_id: "drain-questions", component_class: "faq", content_slots: ["faq"] },
++          ],
++        }
++      : route,
++  );
++  const ctx = await redesignContext({
++    blueprint,
++    routes: (routes) =>
++      routes.map((route) =>
++        route.route_id === "/services/drains"
++          ? {
++              ...route,
++              sections: [
++                ...route.sections,
++                { section_id: "drain-questions", heading: "Drain questions", blocks: [] },
++              ],
++              faqs: [{ question: "What is hydro-jetting?", answer: "High-pressure water cleaning." }],
++              schema_content_inputs: { ...route.schema_content_inputs, faq: true },
++            }
++          : route,
++      ),
++  });
++  try {
++    await new RedesignSchemaSerializerStage().run(ctx);
++    await new SiteAssemblerStage().run(ctx);
++    const config = ctx.siteConfig!.schemas;
++    const faqNodes = (nodes: object[]) =>
++      nodes.filter((node) => (node as { "@type"?: string })["@type"] === "FAQPage");
++    assert.deepEqual(faqNodes(config.siteWide), []);
++    assert.deepEqual(faqNodes(config.perRoute["/contact"]), []);
++    for (const slug of ["/", "/services/drains"]) {
++      const visible = sections(page(ctx, slug))
++        .flatMap((section) => section.structured.faqs ?? [])
++        .filter((faq) => faq.question.trim() && faq.answer.trim());
++      assert.ok(visible.length > 0);
++      assert.deepEqual(faqNodes(config.perRoute[slug]), [
++        {
++          "@context": "https://schema.org",
++          "@type": "FAQPage",
++          mainEntity: visible.map((faq) => ({
++            "@type": "Question",
++            name: faq.question,
++            acceptedAnswer: { "@type": "Answer", text: faq.answer },
++          })),
++        },
++      ]);
++    }
++  } finally {
++    cleanupContext(ctx);
++  }
++});
++
++void test("an unsupported required section renderer fails source-bound instead of becoming prose", async () => {
+diff --git a/tests/unit/redesign-content-authority.test.ts b/tests/unit/redesign-content-authority.test.ts
+--- a/tests/unit/redesign-content-authority.test.ts
++++ b/tests/unit/redesign-content-authority.test.ts
+@@ -365,1 +365,2 @@
+   assert.equal(first.generatedSchemas.get("FAQPage"), undefined);
++  assert.equal([...first.generatedSchemas.keys()].some((key) => key.startsWith("FAQPage:")), false);

@@ -146,6 +146,27 @@
           "version": "1.3.0",
           "fingerprint": "sha256:91e648d98cb413aded78d966b378304f2a1ad32310ca557e361667de4da3cab9",
           "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:a5bc41bec9260db750a3b26f0e3a9c53962791042ccb886ed09cd3fa594d589d"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:46fe1928097344b5903a439bb644868f5f8c0eb455858c06dee32c659f1936bc"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:4581d71c625e0972a0d076018ba429d848cfcf8bb6f89ea13234b2c66a05c96f"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9abe8e7b3a30465196ebb23bef5a3775ed089c3cae5394e86ab7d4d5f5e7f202",
+          "output_unchanged": "Sonar S3358: a nested ternary in research-context stringList became if/else with identical results; research_context output unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:4f1bd0aec48fc39a877fb9c10fd2468d462f72bec949f44a5f16fd4d66a63ef9"
         }
       ]
     },
@@ -251,11 +272,6 @@
           "fingerprint": "sha256:450c9ee6c558259cfc651692a2986855c3d77d10e7b8be4e267974cb51fbe34b"
         },
         {
-          "version": "1.3.0",
-          "fingerprint": "sha256:123d17d77321e3dcded01db81e04f629298e73effb9ed6d3ebc37109bfeac1a1",
-          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
-        },
-        {
           "version": "1.4.0",
           "fingerprint": "sha256:62c2ab089e8f178f29ca1bdf4329398378cbff70128355132fb6875139043fa1"
         }
@@ -353,7 +369,22 @@
         },
         {
           "version": "2.3.0",
-          "fingerprint": "sha256:ffa0e9371ae065cc1fd24853cc12d69f4583249626b9d04d331cd92df12b12aa",
+          "fingerprint": "sha256:a8700969419554f7b0a3799837cd9f700e1de13a569d5b19ab5f9016539d8b05",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts, which F-008 did not change; spec validation output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:4e458274b92265cc3f517be6bc6a1d56bda0be79ff7f33c898c4f8fc7103bef9",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts; behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c13831fe433ab124956845e834eb4b95ec5fe26202daee5063aee382054ae3c5",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts, unchanged by the COPY FAQ grounding"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c2cc276dd2404a1983c22f3372db368776de8430ecb35086cd7852e841c83049",
           "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
         }
       ]
@@ -802,6 +833,26 @@
         {
           "version": "1.8.1",
           "fingerprint": "sha256:9865b46078a2205baf8cd928310cdee8054b2d1b519852f2800a0693e3001b4d"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:773246fe2873411bc4b4f88292a733f021c7fe4b7163bdb36268250b7903f9d0",
+          "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; this stage sends only the SEO content blueprint and structured content requests, which are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:08dfc2f56d3077b51d6513c54ac7c717b76777a63780ee216b6b6c3d28d2d1d2",
+          "output_unchanged": "C10 F-003 review: SeoBuildIntelligenceHttpClient.createCompetitiveLandscape refuses an empty seed list before any request; this stage's requests (SEO content blueprint, structured content, preflight) are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:81239f061c6cd185c60b4fa5685b3d84a22783c140466a49d203b4291d981d65",
+          "output_unchanged": "C10 F-003/F-006 interface decision: the competitive-landscape request now carries research_context (l9.research-context/v1) and operator_exclusions; this stage's preflight, SEO content blueprint and structured content requests are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:f094b229de2468d16e675ef2ac954a0d430c495b217a3cc6e73271a3c6f0db52",
+          "output_unchanged": "bot-interop 1.8.0 adds optional research_context and question_evidence types; this stage's requests and outputs are unchanged"
         }
       ]
     },
@@ -852,6 +903,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:26593daa16e459b23c469ea16f87b808b0f21dd772b329fda73b249156fed00f"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a5bfd5a2941da9695dc6b0f71809e6ae5f08dd11c9c5f45473c8dca66f417da9"
         }
       ]
     },
@@ -1062,6 +1117,21 @@
           "version": "1.3.0",
           "fingerprint": "sha256:b16f3bdf750a4a4c3e9eddf3a415b3b7fa980e45599a0e1268811a1ec4e219c5",
           "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:eea6b42e7a3c326659ad1f2b6e220ec326db8b6f7b2cca2e90c76abf3027851f",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts, which F-008 did not change; rendered validation output unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:8273fceed1254b8e33d99757d806b474c81e62c0707efa0afea700726169b131",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts; behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ff352ee99ddd9c4adc73adad2c5971960165b4a4214bfc353e0091526552bbf0",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts, unchanged by the COPY FAQ grounding"
         }
       ]
     },
@@ -1172,6 +1242,25 @@
           "version": "1.0.0",
           "fingerprint": "sha256:490cba5ca1c9aca09f03fb9f1c3e6bb28ae0804b1cb8425d27826d7c63157381",
           "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:ab8fba2c3a23baa302f1a9270416e3d264b4bbd3ef8155e57773a161ad5df82d",
+          "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; preflight requests and the readiness snapshot are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7f4877a7db6df1b91b0c3bfdb0a0ed77f056f6e1f6cc402213e3c15aaa4a4fb9",
+          "output_unchanged": "C10 F-003 review: SeoBuildIntelligenceHttpClient.createCompetitiveLandscape refuses an empty seed list before any request; this stage's requests (SEO content blueprint, structured content, preflight) are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:70e14aa0f676e21c94392e1baf056059fe11165e63f355a2c006299336000fea",
+          "output_unchanged": "C10 F-003/F-006 interface decision: the competitive-landscape request now carries research_context (l9.research-context/v1) and operator_exclusions; this stage's preflight, SEO content blueprint and structured content requests are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:a8a9ecd5348b421680b12fd4134e74ad5e5f8047efee32d1532f30b5e226a399"
         }
       ]
     },
@@ -1313,6 +1402,19 @@
           "version": "3.16.0",
           "fingerprint": "sha256:b66358b692411ea455941bda6213395aeaa8aa828ac927f1db5ce1b5b3b1875e",
           "output_unchanged": "site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "3.17.0",
+          "fingerprint": "sha256:cd647c38d23f278878d7fdc4b78795afd933d9de56b705acac3c2ebfd6677e0a"
+        },
+        {
+          "version": "3.17.0",
+          "fingerprint": "sha256:32468455a4de3aa65a875461087e316f433f7a99a4424c7934c3a98dffde703b",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "3.18.0",
+          "fingerprint": "sha256:173afc662b04875feaa98dd91cb77f57e911e816539df14c6b945d7b33c4cf63"
         }
       ]
     },
@@ -1407,6 +1509,27 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:7b369e82baedc3c82079fc06e0d0fc3795a896e7a0e607741b2dada47fa63682"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:3154de1c65cf69137e33a0e1aea2727c44b9742d1bd5cac6da412ce518f5cb0c"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:4f89e0e6ee848c2250346e71887ee438c718743994e4a5d3315df39ade14ca3d"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:a11d675485c49d6342a7d00e8bd85af646a66206d3f6dae288934cfa06e3f806",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:5966b5f31c843a7267b9ca59533e9e61325173a9180fa96b1e38e9b34439d5a6"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:254c90280e5486a406b28f35f99ad26d35ccdabce56a5a59e02c1cde8efe0d29"
         }
       ]
     },

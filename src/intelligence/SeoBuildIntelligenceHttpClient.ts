@@ -751,8 +751,22 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   async createCompetitiveLandscape(
     request: CompetitiveLandscapeRequest,
   ): Promise<CompetitiveLandscapeArtifact> {
-    // Port carries plain seed queries; the API schema wants {query, intent} per
-    // seed. Default intent is commercial (lead-gen factory context).
+    // C10 F-003: SEO-Bot derives research queries from `research_context`
+    // (l9.research-context/v1). With neither declared seeds nor a context,
+    // SEO-Bot would research nothing the client stated: refuse before any
+    // request instead of buying an unseeded landscape. Route titles are never
+    // turned into seeds.
+    const seeds = request.seed_queries ?? [];
+    if (!request.research_context && seeds.length === 0) {
+      throw new BuildError(
+        "COMPETITIVE_INTELLIGENCE_REQUIRED",
+        "competitive research needs seo_contract.target_keywords or business_facts.service_lines (the research context's offers); route titles are never used as seeds",
+      );
+    }
+    // With a research context no seed_queries are sent and no intent is
+    // assigned: SEO-Bot derives both (CTO decision 2026-12-04). Only the
+    // legacy path, where no context can be built, sends the operator's
+    // declared keywords in the API's {query, intent} shape.
     const artifact = await this.post<CompetitiveLandscapeArtifact>(
       "/api/build-intelligence/competitive-landscape",
       {
@@ -760,8 +774,16 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
         build_id: request.build_id,
         run_ref: request.run_ref ?? request.build_id,
         market: request.market,
-        seed_queries: request.seed_queries.map((query) => ({ query, intent: "commercial" })),
+        ...(request.research_context
+          ? {}
+          : { seed_queries: seeds.map((query) => ({ query, intent: "commercial" })) }),
         desired_donor_count: request.desired_donor_count,
+        // C10 F-006: the client's own domains (bare hosts; SEO-Bot
+        // canonicalizes each). Optional on SEO-Bot's request; omitted when empty.
+        ...(request.operator_exclusions.length > 0
+          ? { operator_exclusions: request.operator_exclusions }
+          : {}),
+        ...(request.research_context ? { research_context: request.research_context } : {}),
       },
     );
     assertIntelligenceArtifactIntegrity(artifact);

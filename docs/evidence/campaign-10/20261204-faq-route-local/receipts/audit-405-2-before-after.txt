@@ -1,0 +1,23 @@
+## at a91a9be (SiteQualityCheckStage before AUDIT-405-2 fix)
+not ok 9 - COPY: a route whose DomainSpec declares the faq component is a required FAQ route
+not ok 15 - AUDIT-405-2: a COPY route that declares an FAQ component but renders none fails
+# pass 13
+# fail 2
+## at HEAD (SiteQualityCheckStage 1.10.0)
+ok 1 - FAQPage that matches the shown pairs exactly passes, whitespace collapsed
+ok 2 - a seeded mismatch between the DOM and the JSON-LD fails
+ok 3 - a FAQPage on a page that shows no FAQ is cross-route leakage
+ok 4 - two FAQPage nodes on one page fail, including one inside @graph
+ok 5 - an unparseable JSON-LD block cannot be judged and fails
+ok 6 - a page with pairs and no FAQPage is not judged (a route may opt out)
+ok 7 - a required FAQ section that renders no complete pair fails
+ok 8 - fidelity findings fail on every build path, COPY included (CTO answer)
+ok 9 - COPY: a route whose DomainSpec declares the faq component is a required FAQ route
+ok 10 - models that predate the FAQ fields are not judged
+ok 11 - rendered: the extractor reads Faq.astro pairs and JSON-LD; leakage and mismatch fail
+ok 12 - rendered: FAQ pairs hidden by an ancestor are not shown, so a required FAQ fails
+ok 13 - AUDIT-405-1: a COPY page whose FAQPage differs from the shown pairs fails the gate
+ok 14 - AUDIT-405-1b: FAQPage JSON-LD leaking onto a COPY page that shows no FAQ fails the gate
+ok 15 - AUDIT-405-2: a COPY route that declares an FAQ component but renders none fails
+# pass 15
+# fail 0

@@ -410,6 +410,8 @@ void test("the finding rule table covers every check with a reason and a directi
     "controls-as-body-copy",
     "empty-control-label",
     "empty-faq-answer",
+    "required-faq-missing",
+    "faq-jsonld-mismatch",
     "internal-label-visible",
     "template-artifact-visible",
     "heading-equals-business-name",
