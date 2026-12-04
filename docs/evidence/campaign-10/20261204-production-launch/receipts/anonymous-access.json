@@ -1,0 +1,233 @@
+{
+ "base": "https://quantum-ai-partners.vercel.app",
+ "routes": {
+  "desktop /": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/",
+   "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 1,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": {
+    "changed": true,
+    "before": "null|connect,|#0.0000",
+    "after": "null|close,|#1.0000"
+   }
+  },
+  "desktop /crm-transformation/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/crm-transformation/",
+   "title": "CRM Transformation | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 1,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": {
+    "changed": true,
+    "before": "null|connect,|#0.0000",
+    "after": "null|close,|#1.0000"
+   }
+  },
+  "desktop /revops/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/revops/",
+   "title": "AI RevOps | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/revops/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 0,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": null
+  },
+  "desktop /how-it-works/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/how-it-works/",
+   "title": "How It Works | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/how-it-works/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 0,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": null
+  },
+  "desktop /contact/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/contact/",
+   "title": "Start the Conversation | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/contact/",
+   "metaRobots": null,
+   "logoOk": true,
+   "logos": 2,
+   "scenes": 0,
+   "vercelLogin": false,
+   "getAi": [
+    "#contact",
+    "#contact"
+   ],
+   "mailto": [
+    "mailto:ib@quantumaipartners.com",
+    "mailto:ib@quantumaipartners.com"
+   ],
+   "scroll": null
+  },
+  "mobile /": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/",
+   "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 1,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": {
+    "changed": true,
+    "before": "null|connect,|#0.0000",
+    "after": "null|close,|#1.0000"
+   }
+  },
+  "mobile /crm-transformation/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/crm-transformation/",
+   "title": "CRM Transformation | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 1,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": {
+    "changed": true,
+    "before": "null|connect,|#0.0000",
+    "after": "null|close,|#1.0000"
+   }
+  },
+  "mobile /revops/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/revops/",
+   "title": "AI RevOps | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/revops/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 0,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": null
+  },
+  "mobile /how-it-works/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/how-it-works/",
+   "title": "How It Works | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/how-it-works/",
+   "metaRobots": null,
+   "logoOk": false,
+   "logos": 2,
+   "scenes": 0,
+   "vercelLogin": false,
+   "getAi": [
+    "/contact/",
+    "/contact/",
+    "/contact/"
+   ],
+   "mailto": [],
+   "scroll": null
+  },
+  "mobile /contact/": {
+   "status": 200,
+   "finalUrl": "https://quantum-ai-partners.vercel.app/contact/",
+   "title": "Start the Conversation | Quantum AI Partners",
+   "h1": 1,
+   "canonical": "https://www.quantumaipartners.com/contact/",
+   "metaRobots": null,
+   "logoOk": true,
+   "logos": 2,
+   "scenes": 0,
+   "vercelLogin": false,
+   "getAi": [
+    "#contact",
+    "#contact"
+   ],
+   "mailto": [
+    "mailto:ib@quantumaipartners.com",
+    "mailto:ib@quantumaipartners.com"
+   ],
+   "scroll": null
+  }
+ },
+ "nav": {
+  "desktop /crm-transformation/": true,
+  "desktop /revops/": true,
+  "desktop /how-it-works/": true,
+  "desktop /contact/": true,
+  "mobile /crm-transformation/": true,
+  "mobile /revops/": true,
+  "mobile /how-it-works/": true,
+  "mobile /contact/": true
+ },
+ "ctas": {
+  "desktop": "https://quantum-ai-partners.vercel.app/contact/",
+  "mobile": "https://quantum-ai-partners.vercel.app/contact/"
+ },
+ "desktop consoleErrors": [],
+ "desktop failedResponses": [],
+ "mobile consoleErrors": [],
+ "mobile failedResponses": []
+}
