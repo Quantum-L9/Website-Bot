@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { faqOptions } from "../../src/stages/SiteQualityCheckStage.js";
 import {
   checkPage,
   DEFAULT_OPTIONS,
@@ -139,14 +140,17 @@ void test("a required FAQ section that renders no complete pair fails", () => {
   assert.deepEqual(findingsOf(page({ faqRendered: [], jsonLd: [] })), []);
 });
 
-void test("the caller can make fidelity findings warnings (COPY)", () => {
+void test("fidelity findings fail on every build path, COPY included (CTO answer)", () => {
   const seeded = [PAIRS[0]];
-  assert.deepEqual(
-    findingsOf(page({ jsonLd: [faqPage(seeded)] }), { ...OPTIONS, faqSchemaFidelity: "warn" }).map(
-      (finding) => finding[1],
-    ),
-    ["warn"],
-  );
+  for (const buildIntent of ["COPY", "REDESIGN_IMPROVE"] as const) {
+    const options = { ...OPTIONS, ...faqOptions({ buildIntent }) };
+    assert.deepEqual(
+      findingsOf(page({ jsonLd: [faqPage(seeded)] }), options).map((finding) => finding[1]),
+      ["fail"],
+      buildIntent,
+    );
+    assert.deepEqual(findingsOf(page(), options), [], buildIntent);
+  }
 });
 
 void test("models that predate the FAQ fields are not judged", () => {
