@@ -7,12 +7,23 @@
 // CTO interface decision 2026-12-04). Nothing here derives a search query,
 // assigns search intent, infers a service-area model, or invents a domain alias.
 
+import {
+  type CompetitiveLandscapeResearchContext,
+  RESEARCH_CONTEXT_SCHEMA,
+  type ServiceAreaModel,
+} from "@quantum-l9/bot-interop";
 import type { DomainSpec } from "../pipeline/BuildContext.js";
 import { verifiedBusinessFactsFromSpec } from "./verified-business-facts.js";
 
-export const RESEARCH_CONTEXT_SCHEMA = "l9.research-context/v1" as const;
-export const SERVICE_AREA_MODELS = ["local", "regional", "national", "remote_first"] as const;
-export type ServiceAreaModel = (typeof SERVICE_AREA_MODELS)[number];
+export { RESEARCH_CONTEXT_SCHEMA };
+
+/** The values bot-interop 1.8.0 `ServiceAreaModel` allows. */
+export const SERVICE_AREA_MODELS: readonly ServiceAreaModel[] = [
+  "local",
+  "regional",
+  "national",
+  "remote_first",
+];
 
 /** Bounds of l9.research-context/v1. */
 export const RESEARCH_CONTEXT_LIMITS = {
@@ -21,19 +32,8 @@ export const RESEARCH_CONTEXT_LIMITS = {
   business_facts: { max: 50 },
 } as const;
 
-/**
- * Internal mirror of bot-interop 1.8.0 `CompetitiveLandscapeResearchContext`.
- * Replaced by the package type once the 1.8.0 source is copied in.
- */
-export interface ResearchContext {
-  schema: typeof RESEARCH_CONTEXT_SCHEMA;
-  offers: string[];
-  audience: string[];
-  business_facts: Array<{ key: string; value: string }>;
-  /** `label` is sent only so SEO-Bot can reject nav-label seeds; it is never a seed. */
-  routes: Array<{ route_id: string; purpose: string; label?: string }>;
-  service_area_model?: ServiceAreaModel;
-}
+/** bot-interop 1.8.0 `CompetitiveLandscapeResearchContext`. */
+export type ResearchContext = CompetitiveLandscapeResearchContext;
 
 function stringList(value: unknown): string[] {
   let items: unknown[] = [];

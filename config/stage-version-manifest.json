@@ -163,6 +163,10 @@
           "version": "1.5.0",
           "fingerprint": "sha256:9abe8e7b3a30465196ebb23bef5a3775ed089c3cae5394e86ab7d4d5f5e7f202",
           "output_unchanged": "Sonar S3358: a nested ternary in research-context stringList became if/else with identical results; research_context output unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:4f1bd0aec48fc39a877fb9c10fd2468d462f72bec949f44a5f16fd4d66a63ef9"
         }
       ]
     },
@@ -815,6 +819,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:81239f061c6cd185c60b4fa5685b3d84a22783c140466a49d203b4291d981d65",
           "output_unchanged": "C10 F-003/F-006 interface decision: the competitive-landscape request now carries research_context (l9.research-context/v1) and operator_exclusions; this stage's preflight, SEO content blueprint and structured content requests are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:f094b229de2468d16e675ef2ac954a0d430c495b217a3cc6e73271a3c6f0db52",
+          "output_unchanged": "bot-interop 1.8.0 adds optional research_context and question_evidence types; this stage's requests and outputs are unchanged"
         }
       ]
     },
@@ -1196,6 +1205,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:70e14aa0f676e21c94392e1baf056059fe11165e63f355a2c006299336000fea",
           "output_unchanged": "C10 F-003/F-006 interface decision: the competitive-landscape request now carries research_context (l9.research-context/v1) and operator_exclusions; this stage's preflight, SEO content blueprint and structured content requests are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:a8a9ecd5348b421680b12fd4134e74ad5e5f8047efee32d1532f30b5e226a399"
         }
       ]
     },

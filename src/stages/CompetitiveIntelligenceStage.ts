@@ -331,7 +331,7 @@ export async function acquireAcceptedDonors(
 
 export class CompetitiveIntelligenceStage implements Stage {
   name = "competitive-intelligence";
-  version = "1.5.0";
+  version = "1.6.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -413,8 +413,10 @@ export class CompetitiveIntelligenceStage implements Stage {
     // operator's declared keywords are forwarded as seeds; route titles and
     // navigation labels never are. F-006: the client's own domains, from
     // verified spec identity only, are excluded from donor selection.
-    const seedQueries = declaredSeedQueries(ctx.domainSpec).slice(0, 10);
     const researchContext = researchContextFromSpec(ctx.domainSpec);
+    // With a research context SEO-Bot derives seeds and intent itself; the
+    // operator's declared keywords are sent only on the legacy path.
+    const seedQueries = researchContext ? [] : declaredSeedQueries(ctx.domainSpec).slice(0, 10);
     const ownDomains = operatorExclusionsFromSpec(ctx.domainSpec);
 
     logger.info(
@@ -437,7 +439,7 @@ export class CompetitiveIntelligenceStage implements Stage {
         device: "desktop" as const,
         location_name: canonicalLocationName(ctx.domainSpec.geography.primary_state),
       },
-      seed_queries: seedQueries,
+      ...(seedQueries.length > 0 ? { seed_queries: seedQueries } : {}),
       ...(researchContext ? { research_context: researchContext } : {}),
       operator_exclusions: ownDomains,
       desired_donor_count: REQUIRED_DONOR_COUNT,

@@ -76,7 +76,13 @@ Passing after, on this branch:
 
 ## Status of the wire
 
-- Sent now: declared `seed_queries`, `operator_exclusions`, and `research_context` (internal mirror type).
-- Pending: bot-interop 1.8.0 parity, which replaces the mirror with the package type.
-- Unchanged: declared seeds keep the API's `{ query, intent }` shape with `intent: "commercial"`. Whether Website-Bot may omit intent is an open question to the CTO.
-- Replay: the `fixtures/replay` and `fixtures/replay-qap` seals are untouched. The replay server matches landscape requests by path, and replay-qap sends no landscape request.
+- With `research_context` present, Website-Bot sends no `seed_queries` and assigns no intent (CTO decision 2026-12-04). SEO-Bot derives both.
+- On the legacy path, where no context can be built because the spec declares no `service_lines`, the operator's declared `target_keywords` are sent as `{ query, intent: "commercial" }`, never titles or nav labels. With neither, the adapter refuses before any request.
+- `operator_exclusions` is sent whenever the spec has verified own domains.
+- bot-interop 1.8.0 is copied byte-for-byte from SEO-Bot #212 head `207d0d3f209a24d48cfa68905346ff596e8023e6`: `packages/bot-interop/src/*.ts`, `package.json`, `package-lock.json` and `contracts/BOT_INTEROP_PARITY.json`.
+  - `scripts/validate-interop-parity.mjs` reports `set_digest` `57b61604b472d2c8f150ac8241a465ad401895d4d38a8916bacff2a0b3b5bb8a`, the relayed digest.
+  - `contracts/WEBSITE_INTELLIGENCE_LOCK.json` is byte-identical with SEO-Bot's at that head; it pins no package version, so it needed no change.
+  - `scripts/validate-contract-lock.mjs` passes.
+- `research_context` uses the package type `CompetitiveLandscapeResearchContext`.
+- Stage versions: `competitive-intelligence` is 1.6.0. `seo-build-intelligence-preflight` is 1.1.0, because the contract digest it requires changed.
+- Replay: both recorded SEO-Bot preflight replies (`fixtures/replay/seo-bot/02-preflight.json`, `fixtures/replay-qap/seo-bot/02-preflight.json`) record bot-interop 1.7.0 and digest `203fd657…`, which 1.8.0 no longer accepts. Re-recording them waits on the CTO (open question). No sealed artifact digest changed, because seals do not include the contract digest.

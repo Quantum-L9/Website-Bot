@@ -137,7 +137,9 @@ void test("F-003: with no declared keywords, no route-title or nav-label seed is
 
   const request = run.request;
   assert.ok(request, "the landscape request was sent");
-  const seeds: readonly string[] = request.seed_queries;
+  // With a research context, no seed_queries are sent at all.
+  assert.equal(request.seed_queries, undefined);
+  const seeds: readonly string[] = request.seed_queries ?? [];
   const navLabels = spec.routes.map((route) => route.title.toLowerCase());
   for (const seed of seeds) {
     for (const label of navLabels)
@@ -167,7 +169,15 @@ void test("F-003: with no declared keywords, no route-title or nav-label seed is
   assert.equal(context.service_area_model, undefined);
 });
 
-void test("F-003: declared keywords are the only seeds, trimmed and de-duplicated", async () => {
+void test("F-003: with a research context, declared keywords are not sent as seeds", async () => {
+  const spec = replaySpec();
+  spec.business_facts = { service_lines: ["drain cleaning"] };
+  const run = await runStage(spec);
+  assert.ok(run.request?.research_context);
+  assert.equal(run.request?.seed_queries, undefined);
+});
+
+void test("F-003: legacy path — without a research context, declared keywords are the only seeds", async () => {
   const run = await runStage(replaySpec());
   assert.deepEqual(run.request?.seed_queries, ["plumber raleigh nc", "drain cleaning raleigh"]);
 });
@@ -414,7 +424,7 @@ void test("adapter: the request body carries operator_exclusions and research_co
     operator_exclusions?: string[];
     research_context?: { schema: string; offers: string[] };
   };
-  assert.deepEqual(body.seed_queries, []);
+  assert.equal(body.seed_queries, undefined, "no seed_queries and no intent with a context");
   assert.deepEqual(body.operator_exclusions, ["replay-plumbing.example"]);
   assert.equal(body.research_context?.schema, "l9.research-context/v1");
   assert.deepEqual(body.research_context?.offers, ["drain cleaning"]);

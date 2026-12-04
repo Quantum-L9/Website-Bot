@@ -27,11 +27,12 @@ export interface CompetitiveLandscapeRequest {
     location_name?: string;
   };
   /**
-   * Operator-declared `seo_contract.target_keywords` only, possibly empty.
-   * Website-Bot never derives a query from a route title or navigation label
-   * and never assigns search intent: SEO-Bot owns query derivation (F-003).
+   * Legacy path only: operator-declared `seo_contract.target_keywords`, sent
+   * when no `research_context` can be built. Absent whenever
+   * `research_context` is present: SEO-Bot then derives the seeds and their
+   * intent (F-003). Never a route title or navigation label.
    */
-  seed_queries: string[];
+  seed_queries?: string[];
   /**
    * Client authority SEO-Bot derives research queries from (F-003),
    * `l9.research-context/v1`. Absent when the spec declares no offer.

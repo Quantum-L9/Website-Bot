@@ -756,13 +756,17 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     // SEO-Bot would research nothing the client stated: refuse before any
     // request instead of buying an unseeded landscape. Route titles are never
     // turned into seeds.
-    if (request.seed_queries.length === 0 && !request.research_context) {
+    const seeds = request.seed_queries ?? [];
+    if (!request.research_context && seeds.length === 0) {
       throw new BuildError(
         "COMPETITIVE_INTELLIGENCE_REQUIRED",
         "competitive research needs seo_contract.target_keywords or business_facts.service_lines (the research context's offers); route titles are never used as seeds",
       );
     }
-    // Declared seeds keep the API's {query, intent} shape.
+    // With a research context no seed_queries are sent and no intent is
+    // assigned: SEO-Bot derives both (CTO decision 2026-12-04). Only the
+    // legacy path, where no context can be built, sends the operator's
+    // declared keywords in the API's {query, intent} shape.
     const artifact = await this.post<CompetitiveLandscapeArtifact>(
       "/api/build-intelligence/competitive-landscape",
       {
@@ -770,7 +774,9 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
         build_id: request.build_id,
         run_ref: request.run_ref ?? request.build_id,
         market: request.market,
-        seed_queries: request.seed_queries.map((query) => ({ query, intent: "commercial" })),
+        ...(request.research_context
+          ? {}
+          : { seed_queries: seeds.map((query) => ({ query, intent: "commercial" })) }),
         desired_donor_count: request.desired_donor_count,
         // C10 F-006: the client's own domains (bare hosts; SEO-Bot
         // canonicalizes each). Optional on SEO-Bot's request; omitted when empty.
