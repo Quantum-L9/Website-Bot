@@ -12,6 +12,7 @@ import { join } from "node:path";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { RedesignSchemaSerializerStage } from "../../src/stages/RedesignSchemaSerializerStage.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   BLUEPRINT,
@@ -136,6 +137,65 @@ void test("a planned FAQ section carries the route's FAQ data; internal links re
     );
     assert.doesNotMatch(source, /\/nowhere|Unpublished page/);
     assert.match(source, /<nav class="related-links" aria-label="Related pages">/);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("redesign FAQ schema is route-local and matches the visible complete pairs", async () => {
+  const blueprint: RedesignRouteFixture[] = BLUEPRINT.map((route) =>
+    route.route_id === "/services/drains"
+      ? {
+          ...route,
+          sections: [
+            ...route.sections,
+            { section_id: "drain-questions", component_class: "faq", content_slots: ["faq"] },
+          ],
+        }
+      : route,
+  );
+  const ctx = await redesignContext({
+    blueprint,
+    routes: (routes) =>
+      routes.map((route) =>
+        route.route_id === "/services/drains"
+          ? {
+              ...route,
+              sections: [
+                ...route.sections,
+                { section_id: "drain-questions", heading: "Drain questions", blocks: [] },
+              ],
+              faqs: [{ question: "What is hydro-jetting?", answer: "High-pressure water cleaning." }],
+              schema_content_inputs: { ...route.schema_content_inputs, faq: true },
+            }
+          : route,
+      ),
+  });
+  try {
+    await new RedesignSchemaSerializerStage().run(ctx);
+    await new SiteAssemblerStage().run(ctx);
+    const config = ctx.siteConfig!.schemas;
+    const faqNodes = (nodes: object[]) =>
+      nodes.filter((node) => (node as { "@type"?: string })["@type"] === "FAQPage");
+    assert.deepEqual(faqNodes(config.siteWide), []);
+    assert.deepEqual(faqNodes(config.perRoute["/contact"]), []);
+    for (const slug of ["/", "/services/drains"]) {
+      const visible = sections(page(ctx, slug))
+        .flatMap((section) => section.structured.faqs ?? [])
+        .filter((faq) => faq.question.trim() && faq.answer.trim());
+      assert.ok(visible.length > 0);
+      assert.deepEqual(faqNodes(config.perRoute[slug]), [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: visible.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          })),
+        },
+      ]);
+    }
   } finally {
     cleanupContext(ctx);
   }
