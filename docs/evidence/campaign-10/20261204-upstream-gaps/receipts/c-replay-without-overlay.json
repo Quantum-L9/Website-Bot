@@ -1,0 +1,22 @@
+{
+  "schema": "website-bot.site-quality-replay-build/v1",
+  "status": "failed",
+  "spec": "<repo>/fixtures/replay/replay-spec.yaml",
+  "fixtures": "<repo>/fixtures/replay",
+  "overlaid_fixtures": [],
+  "client_id": "replay-plumbing",
+  "build_id": "replay-build",
+  "pipeline_exit_code": 1,
+  "refused_requests": [],
+  "dist_dir": "<scratch>/gaps-replay/site/dist",
+  "site_quality_findings": [
+    {
+      "rule": "word-count-floor",
+      "detail": "main content has 74 words; floor is 300"
+    },
+    {
+      "rule": "word-count-floor",
+      "detail": "main content has 52 words; floor is 60"
+    }
+  ]
+}

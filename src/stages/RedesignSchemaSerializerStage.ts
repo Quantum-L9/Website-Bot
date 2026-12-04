@@ -11,13 +11,17 @@ import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import { normalizeComponentName, normalizeSiteUrl } from "../validation/validate-generated-site.js";
+import {
+  normalizeComponentName,
+  normalizeRouteSlug,
+  normalizeSiteUrl,
+} from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:redesign-schema-serializer");
 
 export class RedesignSchemaSerializerStage implements Stage {
   name = "redesign-schema-serializer";
-  version = "1.2.0";
+  version = "1.3.0";
 
   async run(ctx: BuildContext): Promise<void> {
     if (ctx.buildIntent !== "REDESIGN_IMPROVE") {
@@ -131,14 +135,12 @@ export class RedesignSchemaSerializerStage implements Stage {
     ctx: BuildContext,
     contentPackage: NonNullable<BuildContext["structuredContentPackage"]>,
   ): void {
-    // FAQPage from the StructuredContentPackage — SEO-Bot content authority,
-    // deterministic serialization here. Stable route order, stable dedupe.
-    // Only FAQs the site renders are described (Campaign 8 WB-2a): site
-    // assembly attaches a route's faqs to its FAQ-component section alone, so
-    // a route without one shows no answers and contributes none here.
+    // Only the complete pairs actually rendered by each route belong in its JSON-LD.
+    // Remove stale entries before rebuilding from the current accepted package.
+    for (const key of ctx.generatedSchemas.keys()) {
+      if (key === "FAQPage" || key.startsWith("FAQPage:")) ctx.generatedSchemas.delete(key);
+    }
     const visible = faqRenderingRoutes(ctx);
-    const faqs: Array<{ question: string; answer: string }> = [];
-    const seenQuestions = new Set<string>();
     for (const route of contentPackage.payload.routes) {
       if (route.schema_content_inputs.faq === false) continue;
       if (!visible.has(route.route_id)) {
@@ -149,28 +151,25 @@ export class RedesignSchemaSerializerStage implements Stage {
           );
         continue;
       }
-      for (const faq of route.faqs) {
-        const key = faq.question.trim().toLowerCase();
-        if (!key || seenQuestions.has(key)) continue;
-        seenQuestions.add(key);
-        faqs.push({ question: faq.question, answer: faq.answer });
-      }
+      const faqs = route.faqs.filter((faq) => faq.question.trim() && faq.answer.trim());
+      if (faqs.length === 0) continue;
+      ctx.generatedSchemas.set(`FAQPage:${normalizeRouteSlug(route.route_id)}`, {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      });
     }
-    if (faqs.length === 0) return;
-    ctx.generatedSchemas.set("FAQPage", {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
-      })),
-    });
   }
 }
 
 /** Route ids whose blueprint plans a section rendered by the FAQ component. */
-export function faqRenderingRoutes(ctx: BuildContext): Set<string> {
+export function faqRenderingRoutes(
+  ctx: Partial<Pick<BuildContext, "websiteBlueprint">>,
+): Set<string> {
   const routes = ctx.websiteBlueprint?.payload.routes ?? [];
   return new Set(
     routes

@@ -12,9 +12,11 @@ import { join } from "node:path";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { RedesignSchemaSerializerStage } from "../../src/stages/RedesignSchemaSerializerStage.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   BLUEPRINT,
+  drainFaqContext,
   page,
   redesignContext,
   sections,
@@ -139,6 +141,56 @@ void test("a planned FAQ section carries the route's FAQ data; internal links re
   } finally {
     cleanupContext(ctx);
   }
+});
+
+void test("redesign FAQ schema is route-local and matches the visible complete pairs", async () => {
+  const ctx = await drainFaqContext([
+    { question: "What is hydro-jetting?", answer: "High-pressure water cleaning." },
+  ]);
+  try {
+    await new RedesignSchemaSerializerStage().run(ctx);
+    await new SiteAssemblerStage().run(ctx);
+    assert.ok(ctx.siteConfig);
+    const config = ctx.siteConfig.schemas;
+    const faqNodes = (nodes: object[]) =>
+      nodes.filter((node) => (node as { "@type"?: string })["@type"] === "FAQPage");
+    assert.deepEqual(faqNodes(config.siteWide), []);
+    assert.deepEqual(faqNodes(config.perRoute["/contact"]), []);
+    for (const slug of ["/", "/services/drains"]) {
+      const visible = sections(page(ctx, slug))
+        .flatMap((section) => section.structured.faqs ?? [])
+        .filter((faq) => faq.question.trim() && faq.answer.trim());
+      assert.ok(visible.length > 0);
+      assert.deepEqual(faqNodes(config.perRoute[slug]), [
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: visible.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          })),
+        },
+      ]);
+    }
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("redesign assembly refuses an unscoped FAQPage left in the schema output", async () => {
+  const ctx = await redesignContext();
+  ctx.generatedSchemas.set("FAQPage", { "@context": "https://schema.org", "@type": "FAQPage" });
+  await assertAssemblyRejects(ctx, "SITE_ASSEMBLY_FAILED", /unscoped FAQPage in redesign/);
+});
+
+void test("redesign assembly refuses a FAQPage scoped to a route the site does not have", async () => {
+  const ctx = await redesignContext();
+  ctx.generatedSchemas.set("FAQPage:/nowhere", {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+  });
+  await assertAssemblyRejects(ctx, "SITE_ASSEMBLY_FAILED", /unknown route \/nowhere/);
 });
 
 void test("an unsupported required section renderer fails source-bound instead of becoming prose", async () => {

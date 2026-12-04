@@ -8,6 +8,7 @@ import type {
   VerifiedBusinessFact,
   WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
+import type { ResearchContext } from "./research-context.js";
 
 export interface CompetitiveLandscapeRequest {
   client_id: string;
@@ -25,7 +26,23 @@ export interface CompetitiveLandscapeRequest {
     device: "desktop" | "mobile";
     location_name?: string;
   };
-  seed_queries: string[];
+  /**
+   * Legacy path only: operator-declared `seo_contract.target_keywords`, sent
+   * when no `research_context` can be built. Absent whenever
+   * `research_context` is present: SEO-Bot then derives the seeds and their
+   * intent (F-003). Never a route title or navigation label.
+   */
+  seed_queries?: string[];
+  /**
+   * Client authority SEO-Bot derives research queries from (F-003),
+   * `l9.research-context/v1`. Absent when the spec declares no offer.
+   */
+  research_context?: ResearchContext;
+  /**
+   * The client's own domains from verified spec identity, which must never
+   * become competitive donors (F-006).
+   */
+  operator_exclusions: string[];
   desired_donor_count: number;
 }
 

@@ -1,0 +1,541 @@
+TAP version 13
+# Subtest: FAQPage that matches the shown pairs exactly passes, whitespace collapsed
+ok 1 - FAQPage that matches the shown pairs exactly passes, whitespace collapsed
+  ---
+  duration_ms: 4.259939
+  type: 'test'
+  ...
+# Subtest: a seeded mismatch between the DOM and the JSON-LD fails
+ok 2 - a seeded mismatch between the DOM and the JSON-LD fails
+  ---
+  duration_ms: 9.61472
+  type: 'test'
+  ...
+# Subtest: a FAQPage on a page that shows no FAQ is cross-route leakage
+ok 3 - a FAQPage on a page that shows no FAQ is cross-route leakage
+  ---
+  duration_ms: 0.574047
+  type: 'test'
+  ...
+# Subtest: two FAQPage nodes on one page fail, including one inside @graph
+ok 4 - two FAQPage nodes on one page fail, including one inside @graph
+  ---
+  duration_ms: 0.44105
+  type: 'test'
+  ...
+# Subtest: an unparseable JSON-LD block cannot be judged and fails
+ok 5 - an unparseable JSON-LD block cannot be judged and fails
+  ---
+  duration_ms: 0.675892
+  type: 'test'
+  ...
+# Subtest: a page with pairs and no FAQPage is not judged (a route may opt out)
+ok 6 - a page with pairs and no FAQPage is not judged (a route may opt out)
+  ---
+  duration_ms: 0.373014
+  type: 'test'
+  ...
+# Subtest: a required FAQ section that renders no complete pair fails
+ok 7 - a required FAQ section that renders no complete pair fails
+  ---
+  duration_ms: 1.536496
+  type: 'test'
+  ...
+# Subtest: fidelity findings fail on every build path, COPY included (CTO answer)
+not ok 8 - fidelity findings fail on every build path, COPY included (CTO answer)
+  ---
+  duration_ms: 2.533925
+  type: 'test'
+  location: '/home/user/website-bot-faq/tests/quality/faq-route-local-fidelity.test.ts:143:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    COPY
+    + actual - expected
+
+      [
+    +   'warn'
+    -   'fail'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'fail'
+  actual:
+    0: 'warn'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-faq/tests/quality/faq-route-local-fidelity.test.ts:147:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: models that predate the FAQ fields are not judged
+ok 9 - models that predate the FAQ fields are not judged
+  ---
+  duration_ms: 0.551743
+  type: 'test'
+  ...
+# Subtest: rendered: the extractor reads Faq.astro pairs and JSON-LD; leakage and mismatch fail
+ok 10 - rendered: the extractor reads Faq.astro pairs and JSON-LD; leakage and mismatch fail
+  ---
+  duration_ms: 750.034029
+  type: 'test'
+  ...
+# Subtest: rendered: FAQ pairs hidden by an ancestor are not shown, so a required FAQ fails
+ok 11 - rendered: FAQ pairs hidden by an ancestor are not shown, so a required FAQ fails
+  ---
+  duration_ms: 175.273804
+  type: 'test'
+  ...
+# Subtest: materializes the fixture into a client-specific Astro project
+ok 12 - materializes the fixture into a client-specific Astro project
+  ---
+  duration_ms: 47.382528
+  type: 'test'
+  ...
+# Subtest: restores the prior site and cleans temp/backup state when the atomic swap fails
+ok 13 - restores the prior site and cleans temp/backup state when the atomic swap fails
+  ---
+  duration_ms: 43.011986
+  type: 'test'
+  ...
+# Subtest: serializes route data through Astro expressions instead of raw HTML attributes
+ok 14 - serializes route data through Astro expressions instead of raw HTML attributes
+  ---
+  duration_ms: 28.317481
+  type: 'test'
+  ...
+# Subtest: the assembler stage version moves past the release that emitted headered route pages
+ok 15 - the assembler stage version moves past the release that emitted headered route pages
+  ---
+  duration_ms: 0.171165
+  type: 'test'
+  ...
+# Subtest: binds each published placement to the section it was planned for
+ok 16 - binds each published placement to the section it was planned for
+  ---
+  duration_ms: 24.779929
+  type: 'test'
+  ...
+# Subtest: gives each section at most one image and binds required placements first
+ok 17 - gives each section at most one image and binds required placements first
+  ---
+  duration_ms: 16.057008
+  type: 'test'
+  ...
+# Subtest: a required placement with no image-eligible section fails assembly
+ok 18 - a required placement with no image-eligible section fails assembly
+  ---
+  duration_ms: 6.76174
+  type: 'test'
+  ...
+# Subtest: an optional placement with no image-eligible section is omitted, not rendered elsewhere
+ok 19 - an optional placement with no image-eligible section is omitted, not rendered elsewhere
+  ---
+  duration_ms: 13.377859
+  type: 'test'
+  ...
+# Subtest: a published placement that names no spec route fails assembly
+ok 20 - a published placement that names no spec route fails assembly
+  ---
+  duration_ms: 6.933867
+  type: 'test'
+  ...
+# Subtest: assembly depends on image evidence whenever the resolved image plan has assets
+ok 21 - assembly depends on image evidence whenever the resolved image plan has assets
+  ---
+  duration_ms: 0.965099
+  type: 'test'
+  ...
+# Subtest: an optional role match never takes the only section a required placement can use
+ok 22 - an optional role match never takes the only section a required placement can use
+  ---
+  duration_ms: 15.308326
+  type: 'test'
+  ...
+# Subtest: COPY grounds FAQPage in the complete pairs the FAQ route renders (F-008)
+not ok 23 - COPY grounds FAQPage in the complete pairs the FAQ route renders (F-008)
+  ---
+  duration_ms: 27.4909
+  type: 'test'
+  location: '/home/user/website-bot-faq/tests/unit/site-assembler.test.ts:417:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    ... Skipped lines
+
+      [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+    ...
+                '@type': 'Answer',
+    +           text: 'An invented answer.'
+    -           text: 'Yes, one year on parts and labor.'
+              },
+    +         name: 'An invented question the page never shows?'
+    -         name: 'Do you offer a warranty?'
+            }
+          ]
+        }
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      @context: 'https://schema.org'
+      @type: 'FAQPage'
+      mainEntity:
+        0:
+          @type: 'Question'
+          name: 'Do you offer a warranty?'
+          acceptedAnswer:
+            @type: 'Answer'
+            text: 'Yes, one year on parts and labor.'
+  actual:
+    0:
+      @context: 'https://schema.org'
+      @type: 'FAQPage'
+      mainEntity:
+        0:
+          @type: 'Question'
+          name: 'An invented question the page never shows?'
+          acceptedAnswer:
+            @type: 'Answer'
+            text: 'An invented answer.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-faq/tests/unit/site-assembler.test.ts:430:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: COPY drops a FAQPage when no route renders an FAQ pair (no leakage)
+not ok 24 - COPY drops a FAQPage when no route renders an FAQ pair (no leakage)
+  ---
+  duration_ms: 21.650639
+  type: 'test'
+  location: '/home/user/website-bot-faq/tests/unit/site-assembler.test.ts:450:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   {
+    +     '@context': 'https://schema.org',
+    +     '@type': 'FAQPage',
+    +     mainEntity: [
+    +       {
+    +         '@type': 'Question',
+    +         acceptedAnswer: {
+    +           '@type': 'Answer',
+    +           text: 'An invented answer.'
+    +         },
+    +         name: 'An invented question the page never shows?'
+    +       }
+    +     ]
+    +   }
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      @context: 'https://schema.org'
+      @type: 'FAQPage'
+      mainEntity:
+        0:
+          @type: 'Question'
+          name: 'An invented question the page never shows?'
+          acceptedAnswer:
+            @type: 'Answer'
+            text: 'An invented answer.'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-faq/tests/unit/site-assembler.test.ts:462:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# [21:19:08.683] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-3yfHuy"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "243bb564af733c44fda9dfc9d765ab94570392d808fdb3e0add806543fb794a8"
+# [21:19:08.751] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-nTHOrR"
+#     [35mroutes[39m: 1
+#     [35msourceDigest[39m: "6fe28b32d411e4675e50cdda39817b314f2d645b372528ff0ea2e447b8a477c8"
+# [21:19:08.765] [32mINFO[39m (7368): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "hero": "/:hero",
+#         "services_overview": "/:service",
+#         "trust_signals": "/:trust"
+#       },
+#       "/services": {
+#         "service_list": "/services:hero"
+#       }
+#     }
+# [21:19:08.778] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-7GRYUK"
+#     [35mroutes[39m: 3
+#     [35msourceDigest[39m: "8cccedbd2add9bca27247adc33c0ad936de438966708d98d2884e25df1351370"
+# [21:19:08.789] [32mINFO[39m (7368): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "about": "/:project_proof",
+#         "process_steps": "/:team"
+#       }
+#     }
+# [21:19:08.797] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-TA1UUx"
+#     [35mroutes[39m: 1
+#     [35msourceDigest[39m: "b0363f4649ac7a659f3ef97d08973801790a980af4cf5f6df466e968607d7302"
+# [21:19:08.811] [33mWARN[39m (7368): [36mOptional image placement not rendered[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mplacement[39m: "/faq:trust"
+#     [35mroute[39m: "/faq"
+#     [35mrole[39m: "trust"
+#     [35mreason[39m: "no image-eligible section"
+# [21:19:08.811] [32mINFO[39m (7368): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {}
+# [21:19:08.818] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-vgjQaS"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "7ab4edd7cb3762cf6ac7da523ee2a3ecc01270493389683100270369a4bddc2a"
+# [21:19:08.833] [33mWARN[39m (7368): [36mOptional image placement not rendered[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mplacement[39m: "/:service"
+#     [35mroute[39m: "/"
+#     [35mrole[39m: "service"
+#     [35mreason[39m: "no image-eligible section"
+# [21:19:08.833] [32mINFO[39m (7368): [36mSection image placements bound[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35mbindings[39m: {
+#       "/": {
+#         "service_detail": "/:team"
+#       }
+#     }
+# [21:19:08.841] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-XH4aVF"
+#     [35mroutes[39m: 1
+#     [35msourceDigest[39m: "f36d9762430dbe3121e80cd395e752b333f1754428b0aa2891df637f17e5640c"
+# [21:19:08.867] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-1kQDXl"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "fbeb33eba0136bbca07822066f76d85609cd0d4e1888d9da4b1ebe5f01d6e144"
+# [21:19:08.889] [32mINFO[39m (7368): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-WY6vnh"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "7704fc5de81e9616a6807314fc9f2e1957a3547542dfdd272610f4722217c031"
+# Subtest: a clean built site passes and records the report as PASS evidence
+ok 25 - a clean built site passes and records the report as PASS evidence
+  ---
+  duration_ms: 824.295645
+  type: 'test'
+  ...
+# [21:19:09.504] [32mINFO[39m (7374): [36mBuilt site passed the rendered-site quality checker[39m
+#     [35mmodule[39m: "stage:site-quality-check"
+#     [35mreportPath[39m: "/tmp/website-bot-site-kcQ5qX.evidence/site-quality-report.json"
+#     [35mpages[39m: 3
+#     [35mwarnings[39m: 0
+# Subtest: a duplicate paragraph fails the build, naming the finding, and the ladder records FAIL
+ok 26 - a duplicate paragraph fails the build, naming the finding, and the ladder records FAIL
+  ---
+  duration_ms: 352.848575
+  type: 'test'
+  ...
+# Subtest: a checker that cannot judge the site stops the build as BLOCKED, never PASS
+ok 27 - a checker that cannot judge the site stops the build as BLOCKED, never PASS
+  ---
+  duration_ms: 9.646927
+  type: 'test'
+  ...
+# Subtest: dry runs check nothing and record nothing
+ok 28 - dry runs check nothing and record nothing
+  ---
+  duration_ms: 7.697319
+  type: 'test'
+  ...
+# [21:19:09.876] [32mINFO[39m (7374): [36m[dry-run] Would run the rendered-site quality checker on the built site[39m
+#     [35mmodule[39m: "stage:site-quality-check"
+# [21:19:10.224] [32mINFO[39m (7374): [36mBuilt site passed the rendered-site quality checker[39m
+#     [35mmodule[39m: "stage:site-quality-check"
+#     [35mreportPath[39m: "/tmp/website-bot-site-qgJhpz.evidence/site-quality-report.json"
+#     [35mpages[39m: 3
+#     [35mwarnings[39m: 0
+# Subtest: a contract's word floor changes the checker's verdict on the same built site
+ok 29 - a contract's word floor changes the checker's verdict on the same built site
+  ---
+  duration_ms: 679.427892
+  type: 'test'
+  ...
+# Subtest: without contract quality_rules the checker keeps its built-in limits
+not ok 30 - without contract quality_rules the checker keeps its built-in limits
+  ---
+  duration_ms: 2.323422
+  type: 'test'
+  location: '/home/user/website-bot-faq/tests/unit/site-quality-check-stage.test.ts:186:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+        'contactFacts',
+    +   'requiredFaqRoutes',
+    +   'faqSchemaFidelity'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'contactFacts'
+  actual:
+    0: 'contactFacts'
+    1: 'requiredFaqRoutes'
+    2: 'faqSchemaFidelity'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-faq/tests/unit/site-quality-check-stage.test.ts:190:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: the checker is told each section heading the structured content package authored
+ok 31 - the checker is told each section heading the structured content package authored
+  ---
+  duration_ms: 0.828946
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 27
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2169.22081
+TAP version 13
+# [21:18:47.755] [32mINFO[39m (6946): [36mAstro site materialized[39m
+#     [35mmodule[39m: "stage:site-assembler"
+#     [35moutputDir[39m: "/tmp/website-bot-site-gyy0Rh"
+#     [35mroutes[39m: 2
+#     [35msourceDigest[39m: "b8773654e0a28678cef0f7ee6bed00b98101bef25fdc6c723b5ebd8dc18b049b"
+# npm warn deprecated tsconfck@3.1.6: unmaintained
+# added 370 packages in 8s
+# > ci-test-client-site@1.0.0 check
+# > astro check
+# [2m21:18:57[22m [34m[content][39m Syncing content
+# [2m21:18:57[22m [34m[content][39m Synced content
+# [2m21:18:57[22m [34m[types][39m Generated [2m99ms[22m
+# [2m21:18:57[22m [34m[check][39m Getting diagnostics for Astro files in /tmp/website-bot-site-gyy0Rh...
+# Result (44 files):
+# - 0 errors
+# - 0 warnings
+# - 0 hints
+# > ci-test-client-site@1.0.0 build
+# > astro build
+# [2m21:18:59[22m [34m[content][39m Syncing content
+# [2m21:18:59[22m [34m[content][39m Synced content
+# [2m21:18:59[22m [34m[types][39m Generated [2m27ms[22m
+# [2m21:18:59[22m [34m[build][39m output: [34m"static"[39m
+# [2m21:18:59[22m [34m[build][39m mode: [34m"static"[39m
+# [2m21:18:59[22m [34m[build][39m directory: [34m/tmp/website-bot-site-gyy0Rh/dist/[39m
+# [2m21:18:59[22m [34m[build][39m Collecting build info...
+# [2m21:18:59[22m [34m[build][39m [32m✓ Completed in 36ms.[39m
+# [2m21:18:59[22m [34m[build][39m Building static entrypoints...
+# [2m21:19:00[22m [34m[vite][39m [32m✓ built in 624ms[39m
+# [2m21:19:00[22m [34m[build][39m [32m✓ Completed in 650ms.[39m
+# [42m[30m building client (vite) [39m[49m
+# [2m21:19:00[22m [34m[vite][39m transforming...
+# [2m21:19:00[22m [34m[vite][39m [32m✓[39m 2 modules transformed.
+# [2m21:19:00[22m [34m[vite][39m rendering chunks...
+# [2m21:19:00[22m [34m[vite][39m [32m✓ built in 15ms[39m
+# [42m[30m generating static routes [39m[49m
+# [2m21:19:00[22m [32m▶[39m src/pages/faq/index.astro
+# [2m21:19:00[22m   [34m└─[39m [2m/faq/index.html[22m
+#  [2m(+8ms)[22m
+# [2m21:19:00[22m [32m▶[39m src/pages/index.astro
+# [2m21:19:00[22m   [34m└─[39m [2m/index.html[22m
+#  [2m(+2ms)[22m
+# [2m21:19:00[22m [32m✓ Completed in 16ms.
+# [39m
+# [2m21:19:00[22m [34m[@astrojs/sitemap][39m `sitemap-index.xml` created at `dist`
+# [2m21:19:00[22m [34m[build][39m 2 page(s) built in [1m735ms[22m
+# [2m21:19:00[22m [34m[build][39m [1mComplete![22m
+# 10.9.9
+# [21:19:00.233] [32mINFO[39m (6946): [36mAstro local proof passed[39m
+#     [35mmodule[39m: "stage:site-build"
+#     [35mdistDir[39m: "/tmp/website-bot-site-gyy0Rh/dist"
+#     [35msourceDigest[39m: "9062221fd86126494d5877000e693f27c06070eb1815b807811d7e173433b2ad"
+#     [35mdistDigest[39m: "010de6b8a4a21779b2512c1d41cd5583dc860985ea1d500678dad572cadc2f1f"
+#     [35mroutes[39m: 2
+# Subtest: built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a mismatch fails
+not ok 1 - built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a mismatch fails
+  ---
+  duration_ms: 13489.061675
+  type: 'test'
+  location: '/home/user/website-bot-faq/tests/integration/local/faq-route-local-build.test.ts:74:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + [
+    +   [
+    +     '/faq',
+    +     'faq-jsonld-mismatch',
+    +     'warn'
+    +   ]
+    + ]
+    - []
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0:
+      0: '/faq'
+      1: 'faq-jsonld-mismatch'
+      2: 'warn'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-faq/tests/integration/local/faq-route-local-build.test.ts:122:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13765.708361
