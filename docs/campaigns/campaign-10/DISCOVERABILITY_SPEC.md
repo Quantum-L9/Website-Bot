@@ -119,6 +119,6 @@ A page path is the page's canonical path. Factory builds use the Astro `director
 ### Decisions
 
 - **One seam, before publication.** The factory publishes source and Vercel builds it, so the seam judges the local build of the exact source that is published. It is placed before `pre-deploy-blind-judge`, the first stage that leaves the process. Production verification of the deployed URL is SEO-Bot's scheduled verifier (lane 2), which consumes this contract. The same validator runs against a URL through the CLI.
-- **Bypass test.** `tests/unit/discoverability-seam.test.ts` fails when any stage with `externalMutation: true` after `site-build` is not preceded by the gate in any publishing mode, and when any source file calls a Vercel deployment endpoint without being on the gated list.
+- **Bypass test.** `tests/unit/discoverability-seam.test.ts` fails when any stage with `externalMutation: true` after `site-build` is not preceded by the gate in any publishing mode, and when any source file under `src/` or `scripts/` contains a publication primitive (a Vercel deployment or deploy-hook call, or a GitHub git-data write) without being on the reviewed list in that test.
 - **JSON-LD facts.** "States only facts present in the site spec" is checked for the identity and contact properties listed in `jsonld.fact_properties`, on every node of an Organization type or WebSite type. Other properties are not judged by this contract.
 - **Generators emit WebSite.** Both schema authorities emit a `WebSite` node, because the obligation requires one.
