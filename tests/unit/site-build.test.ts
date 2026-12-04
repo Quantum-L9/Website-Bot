@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
+  BUILD_ISOLATION_ENV,
   type CommandResult,
   type CommandRunner,
   SiteBuildStage,
@@ -34,9 +35,12 @@ class FakeRunner implements CommandRunner {
   }
 }
 
-void test("requires check and build before producing immutable local proof", async () => {
+void test("host isolation: requires check and build before producing immutable local proof", async () => {
   const ctx = fixtureContext();
   const runner = new FakeRunner(ctx.domainSpec.routes.map((route) => route.slug));
+  const previous = process.env[BUILD_ISOLATION_ENV];
+  // The factory's own npm runs only when SITE_BUILD_ISOLATION=host is explicit (ADR-0023 §3).
+  process.env[BUILD_ISOLATION_ENV] = "host";
   try {
     await new SiteAssemblerStage().run(ctx);
     await new SiteBuildStage(runner).run(ctx);
@@ -52,6 +56,31 @@ void test("requires check and build before producing immutable local proof", asy
     assert.equal(ctx.buildProof?.sourceDigest, ctx.assemblyManifest?.sourceDigest);
     assert.match(ctx.buildProof?.distDigest ?? "", /^[0-9a-f]{64}$/);
   } finally {
+    if (previous === undefined) delete process.env[BUILD_ISOLATION_ENV];
+    else process.env[BUILD_ISOLATION_ENV] = previous;
+    cleanupContext(ctx);
+  }
+});
+
+void test("default isolation never runs the factory's own npm", async () => {
+  const ctx = fixtureContext();
+  const runner = new FakeRunner(ctx.domainSpec.routes.map((route) => route.slug));
+  const previous = process.env[BUILD_ISOLATION_ENV];
+  delete process.env[BUILD_ISOLATION_ENV];
+  try {
+    await new SiteAssemblerStage().run(ctx);
+    await new SiteBuildStage(runner, 60_000, () => {
+      throw new Error("sandbox requested");
+    })
+      .run(ctx)
+      .then(
+        () => assert.fail("a default build must go to the sandbox"),
+        (error: unknown) => assert.match(String(error), /sandbox requested/),
+      );
+    assert.deepEqual(runner.commands, [], "no host npm command ran");
+    assert.equal(ctx.buildProof, undefined);
+  } finally {
+    if (previous !== undefined) process.env[BUILD_ISOLATION_ENV] = previous;
     cleanupContext(ctx);
   }
 });

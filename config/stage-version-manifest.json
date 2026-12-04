@@ -497,6 +497,10 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:e971b9ce587cfe667bad127d0b1d0539f6434be647a846f29250c094798fe4fe"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:0e508610347e786a8015c4ba2a4d63a32a20f2f7f97d4d625011537bf5cb8b4a"
         }
       ]
     },
@@ -1043,6 +1047,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:b16f3bdf750a4a4c3e9eddf3a415b3b7fa980e45599a0e1268811a1ec4e219c5",
           "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:457a6fe6d2587580caa3c94afca19c7f5beff08048f70013095379588ec9562f",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage, which is unchanged; c10-creative-pr1 changes confined to the generated CSP, astro.config inlineStylesheets and siteConfig"
         }
       ]
     },
@@ -1290,6 +1299,10 @@
           "version": "3.16.0",
           "fingerprint": "sha256:b66358b692411ea455941bda6213395aeaa8aa828ac927f1db5ce1b5b3b1875e",
           "output_unchanged": "site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "3.17.0",
+          "fingerprint": "sha256:b9593625080bcb5e1d49b93b9d61ae12941c752cd497485bae4492e7d5504a90"
         }
       ]
     },
@@ -1328,6 +1341,10 @@
           "version": "3.1.0",
           "fingerprint": "sha256:5b4c3d46c0bcc1b267ee846ce838bd00772f7c683354f2fca6918ee46e08aeda",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:843c9c54dd5b4fb0af8c3676098bd05683b6bfc1cfcd35bebcb5b16c6baf3ce5"
         }
       ]
     },
