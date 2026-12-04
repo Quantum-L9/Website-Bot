@@ -234,6 +234,15 @@ async function checkSitemaps(run: Run, robots: ParsedRobots | undefined): Promis
 
 const REDIRECT = new Set([301, 302, 303, 307, 308]);
 
+/** `robots` plus every crawler the contract judges: a crawler-specific meta noindex counts. */
+function robotsMetaNames(run: Run): ReadonlySet<string> {
+  return new Set([
+    "robots",
+    "googlebot",
+    ...run.contract.crawlers.map((crawler) => crawler.token.toLowerCase()),
+  ]);
+}
+
 function noindexState(response: ArtifactResponse, page: PageExtraction) {
   const header = response.headers["x-robots-tag"];
   return {
@@ -478,8 +487,14 @@ function redirectsAway(run: Run, page: DiscoverabilityPage, response: ArtifactRe
   try {
     const target = new URL(location, canonicalUrl(run.spec, page.path));
     const self = new URL(canonicalUrl(run.spec, page.path));
-    const sameHost = target.host === self.host || target.origin === run.source.target;
-    return !(sameHost && normalizedPath(target.pathname) === normalizedPath(self.pathname));
+    // The same page on any host of this site (origin, the served base, a declared
+    // alias) is the page itself, not a gate in front of it.
+    const siteHosts = new Set(
+      [self.host, ...(run.spec.aliases ?? [])].map((host) => host.toLowerCase()),
+    );
+    if (run.source.mode === "url") siteHosts.add(new URL(run.source.target).host.toLowerCase());
+    const sameSite = siteHosts.has(target.host.toLowerCase());
+    return !(sameSite && normalizedPath(target.pathname) === normalizedPath(self.pathname));
   } catch {
     return false;
   }
@@ -586,7 +601,7 @@ function checkPublicPage(
       add(run, id, page.path, "NOT_RUN", `request failed: ${response.message}`);
     return undefined;
   }
-  const html = extractPage(response.body);
+  const html = extractPage(response.body, robotsMetaNames(run));
   checkAccess(run, page, response, html);
   checkDirectives(run, page, response, html);
   if (!page.indexable) {

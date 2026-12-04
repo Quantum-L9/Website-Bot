@@ -132,13 +132,17 @@ Indexing policy and access protection are separate. `noindex` controls indexing 
 
 Contract 1.1.0 replaces 1.0.0's `protected.kept` with `protected.access_denied` and `protected.not_listed`, and adds `noindex.respected`. It also moves the "non-indexable page carries noindex" rule out of `page.indexing_directives`.
 
+### Robots directives in meta
+
+`noindex` counts in `<meta name="robots">` and in a crawler-specific meta tag for any contract crawler (`googlebot`, `bingbot`, …). A crawler-specific noindex on an indexable page fails `page.indexing_directives`.
+
 ### URL mode network policy
 
 URL mode takes an operator-supplied base URL, so every outbound request passes the ingestion SSRF policy, `src/ingestion/UrlPolicy.ts` (`assertUrlAllowed`, `isForbiddenAddress`). There is no second guard.
 
 - **https only.** The one exception is loopback in tests, through the explicit `allowLoopbackForTests` flag.
 - **Host:** the host must be the base URL's host, the site's origin host, or a declared `aliases` entry.
-- **DNS:** the host's DNS answers are resolved, and any forbidden address (private, loopback, link-local or metadata) refuses the request.
+- **DNS:** the host's DNS answers are resolved, and any forbidden address (private, loopback, link-local or metadata) refuses the request. IPv6 literals and answers are parsed in full: all of `fe80::/10`, `fc00::/7`, loopback, and IPv4-mapped forbidden addresses in dotted or hex form are refused.
 - **Redirects:** only `robots.txt` and sitemap requests follow redirects. They follow by hand, at most 5 hops, and the guard runs again on every hop. A page's own redirect is observed, never followed.
 - **Refusal:** a refused request is `NOT_RUN`, so the report fails closed.
 
@@ -160,7 +164,7 @@ npx tsx scripts/discoverability.ts verify \
 - The deployment host differs from the production origin. Declare it in the site spec's `aliases` when a robots or sitemap redirect goes through it.
 - A preview deployment that Vercel serves with `X-Robots-Tag: noindex` fails `page.indexing_directives`. That is correct: verify the deployment that will receive the production alias, with its production headers.
 
-A page path is the page's canonical path. Factory builds use the Astro `directory` format, so a route `/contact` is the canonical path `/contact/`.
+`origin` must be `https://`; an http origin is refused (a public production site is served over HTTPS). A page path is the page's canonical path. Factory builds use the Astro `directory` format, so a route `/contact` is the canonical path `/contact/`.
 
 ### Decisions
 

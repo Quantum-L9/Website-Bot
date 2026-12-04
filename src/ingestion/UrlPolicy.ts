@@ -57,18 +57,59 @@ export function isForbiddenIpv4(hostname: string): boolean {
   return false;
 }
 
-/** True for IPv6 loopback, unspecified, unique-local, and link-local addresses. */
+/** The eight 16-bit groups of an IPv6 literal, or null when it is not one. */
+function ipv6Groups(literal: string): number[] | null {
+  let text = literal;
+  let tail: number[] = [];
+  const dotted = /(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/.exec(text);
+  if (dotted) {
+    const octets = ipv4Octets(dotted[1]);
+    if (!octets) return null;
+    tail = [(octets[0] << 8) | octets[1], (octets[2] << 8) | octets[3]];
+    text = text.slice(0, -dotted[1].length);
+    if (text.endsWith(":") && !text.endsWith("::")) text = text.slice(0, -1);
+  }
+  const halves = text.split("::");
+  if (halves.length > 2) return null;
+  const parse = (part: string): number[] | null => {
+    if (part === "") return [];
+    const groups = part
+      .split(":")
+      .map((group) => (/^[0-9a-f]{1,4}$/.test(group) ? Number.parseInt(group, 16) : Number.NaN));
+    return groups.some(Number.isNaN) ? null : groups;
+  };
+  const head = parse(halves[0]);
+  const rest = halves.length === 2 ? parse(halves[1]) : [];
+  if (!head || !rest) return null;
+  const known = head.length + rest.length + tail.length;
+  if (halves.length === 1) return known === 8 ? [...head, ...tail] : null;
+  if (known > 7) return null;
+  return [...head, ...new Array<number>(8 - known).fill(0), ...rest, ...tail];
+}
+
+/** The embedded IPv4 literal of an IPv4-mapped (::ffff:a.b.c.d) address. */
+function mappedIpv4(groups: number[]): string | null {
+  if (groups.slice(0, 5).some((group) => group !== 0) || groups[5] !== 0xffff) return null;
+  const [high, low] = [groups[6], groups[7]];
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join(".");
+}
+
+/**
+ * True for IPv6 loopback, unspecified, unique-local (fc00::/7), link-local
+ * (fe80::/10) and IPv4-mapped forbidden addresses, in any textual form
+ * (compressed, expanded, dotted or hex mapped).
+ */
 export function isForbiddenIpv6(hostname: string): boolean {
   const raw = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
   if (!raw.includes(":")) return false;
-  const lower = raw.toLowerCase();
-  if (lower === "::1" || lower === "::") return true; // loopback / unspecified
-  if (lower.startsWith("fe80")) return true; // link-local
-  if (lower.startsWith("fc") || lower.startsWith("fd")) return true; // unique-local fc00::/7
-  // IPv4-mapped (::ffff:127.0.0.1) — inspect the embedded literal.
-  const mapped = /::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/i.exec(lower);
-  if (mapped && isForbiddenIpv4(mapped[1])) return true;
-  return false;
+  const groups = ipv6Groups(raw.toLowerCase().split("%")[0]);
+  if (!groups) return true; // an unparseable IPv6 literal is never fetched
+  const first = groups[0];
+  if (groups.slice(0, 7).every((group) => group === 0) && groups[7] <= 1) return true; // :: and ::1
+  if ((first & 0xffc0) === 0xfe80) return true; // link-local fe80::/10
+  if ((first & 0xfe00) === 0xfc00) return true; // unique-local fc00::/7
+  const mapped = mappedIpv4(groups);
+  return mapped !== null && isForbiddenIpv4(mapped);
 }
 
 export function isForbiddenHostname(hostname: string): boolean {

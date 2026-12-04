@@ -222,7 +222,18 @@ function jsonLdBlocks(html: string): string[] {
     .map((element) => html.slice(element.contentStart, element.contentEnd));
 }
 
-export function extractPage(html: string): PageExtraction {
+/** Meta names that carry robots directives when no crawler set is given. */
+export const DEFAULT_ROBOTS_META_NAMES: ReadonlySet<string> = new Set(["robots", "googlebot"]);
+
+/**
+ * `robotsMetaNames` are the meta names whose content is a robots directive:
+ * `robots` plus every crawler-specific name the caller judges (for example
+ * `bingbot`), lower-cased.
+ */
+export function extractPage(
+  html: string,
+  robotsMetaNames: ReadonlySet<string> = DEFAULT_ROBOTS_META_NAMES,
+): PageExtraction {
   const noComments = withoutComments(html);
   const content = withoutElements(noComments, ["script", "style", "template"]);
   const lower = asciiLower(content);
@@ -234,9 +245,7 @@ export function extractPage(html: string): PageExtraction {
       .filter((attributes) => relTokens(attributes).includes("canonical"))
       .map((attributes) => attributes.href ?? ""),
     metaRobots: attributesOf("meta")
-      .filter((attributes) =>
-        ["robots", "googlebot"].includes((attributes.name ?? "").toLowerCase()),
-      )
+      .filter((attributes) => robotsMetaNames.has((attributes.name ?? "").toLowerCase()))
       .map((attributes) => (attributes.content ?? "").toLowerCase()),
     h1: h1 ? textOf(content.slice(h1.contentStart, h1.contentEnd)) : "",
     bodyText: textOf(bodyOf(content, lower)),

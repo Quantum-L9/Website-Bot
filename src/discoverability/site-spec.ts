@@ -61,8 +61,8 @@ function parseOrigin(value: unknown): string {
   } catch {
     fail(`origin is not an absolute URL: ${value}`);
   }
-  if (url.protocol !== "https:" && url.protocol !== "http:")
-    fail(`origin must be http(s): ${value}`);
+  // A public production origin is served over HTTPS; http is never a valid origin.
+  if (url.protocol !== "https:") fail(`origin must be https: ${value}`);
   if (url.origin !== value.replace(/\/$/, "")) fail(`origin must have no path: ${value}`);
   return url.origin;
 }

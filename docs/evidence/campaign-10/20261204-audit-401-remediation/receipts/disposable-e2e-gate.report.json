@@ -1,0 +1,220 @@
+{
+  "schema": "l9.discoverability-report/v1",
+  "contract_version": "1.1.0",
+  "contract_sha256": "71dffb819e1cf4fc44618c2ace5e4c7ec5f82c046b244c6ab98d8bd65650b8cd",
+  "mode": "directory",
+  "target": "disposable e2e fixture dist/ (fixtures/ci-test-spec.yaml), real astro build",
+  "origin": "https://ci-test.example.com",
+  "status": "PASS",
+  "summary": {
+    "pass": 34,
+    "fail": 0,
+    "not_run": 0
+  },
+  "checks": [
+    {
+      "check_id": "robots.present",
+      "subject": "/robots.txt",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "robots.allows_crawlers",
+      "subject": "/robots.txt",
+      "status": "PASS",
+      "detail": "15 crawler groups may fetch 4 paths"
+    },
+    {
+      "check_id": "robots.names_sitemap",
+      "subject": "/robots.txt",
+      "status": "PASS",
+      "detail": "names https://ci-test.example.com/sitemap-index.xml"
+    },
+    {
+      "check_id": "sitemap.present",
+      "subject": "sitemap",
+      "status": "PASS",
+      "detail": "1 sitemap(s) read"
+    },
+    {
+      "check_id": "sitemap.urls_on_origin",
+      "subject": "sitemap",
+      "status": "PASS",
+      "detail": "3 URLs on https://ci-test.example.com"
+    },
+    {
+      "check_id": "sitemap.exact_indexable_set",
+      "subject": "sitemap",
+      "status": "PASS",
+      "detail": "3 indexable URLs, exactly"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "https://ci-test.example.com/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "h1 \"Disposable end-to-end verification content for Home and hero\", 805 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "2 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "Organization and WebSite present"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "https://ci-test.example.com/services/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "h1 \"Services\", 594 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "2 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "Organization and WebSite present"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/services/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "page.public_200",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "HTTP 200"
+    },
+    {
+      "check_id": "page.no_login_wall",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "no login challenge"
+    },
+    {
+      "check_id": "page.indexing_directives",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "meta noindex=false, header noindex=false"
+    },
+    {
+      "check_id": "page.canonical",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "https://ci-test.example.com/contact/"
+    },
+    {
+      "check_id": "page.no_js_content",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "h1 \"Contact\", 645 chars"
+    },
+    {
+      "check_id": "jsonld.valid",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "2 block(s) parse"
+    },
+    {
+      "check_id": "jsonld.required_types",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "Organization and WebSite present"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "/contact/",
+      "status": "PASS",
+      "detail": "facts match the site spec"
+    },
+    {
+      "check_id": "jsonld.facts",
+      "subject": "site",
+      "status": "PASS",
+      "detail": "identity facts identical on every indexable page"
+    },
+    {
+      "check_id": "noindex.respected",
+      "subject": "site",
+      "status": "PASS",
+      "detail": "the site spec declares no public non-indexable pages"
+    },
+    {
+      "check_id": "protected.access_denied",
+      "subject": "site",
+      "status": "PASS",
+      "detail": "the site spec declares no private pages"
+    },
+    {
+      "check_id": "protected.not_listed",
+      "subject": "site",
+      "status": "PASS",
+      "detail": "the site spec declares no private pages"
+    }
+  ]
+}
