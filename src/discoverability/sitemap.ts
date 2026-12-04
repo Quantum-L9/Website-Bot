@@ -11,7 +11,7 @@ export type ParsedSitemap =
   | { kind: "sitemapindex"; locs: string[] }
   | { kind: "invalid"; locs: []; reason: string };
 
-const NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
+const NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"; // NOSONAR typescript:S5332 -- the sitemaps.org XML namespace identifier is fixed by the protocol; it is compared, never fetched
 const ENTRY: Record<string, string> = { urlset: "url", sitemapindex: "sitemap" };
 
 const XML_ENTITIES: Record<string, string> = {

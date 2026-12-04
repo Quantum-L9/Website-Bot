@@ -39,8 +39,8 @@ function usage(message: string): never {
 function workspacePath(argument: string, flag: string): string {
   const root = resolve(process.cwd());
   const path = resolve(root, argument);
-  if (path !== root && !path.startsWith(`${root}${sep}`))
-    usage(`${flag} must be inside the working directory (${root}): ${argument}`);
+  if (!path.startsWith(`${root}${sep}`))
+    throw new Error(`${flag} must be inside the working directory (${root}): ${argument}`);
   return path;
 }
 
