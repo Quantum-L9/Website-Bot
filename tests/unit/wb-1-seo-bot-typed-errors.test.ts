@@ -317,6 +317,14 @@ void test("WB-1: every build-intelligence request carries run_ref (the build id 
       build_id: BUILD_ID,
       market: { niche: "n", country: "US", language: "en", device: "desktop" },
       seed_queries: ["q"],
+      research_authority: {
+        business_name: "n",
+        vertical: "n",
+        geography: { states: ["NC"], primary_state: "NC" },
+        business_facts: [],
+        routes: [],
+      },
+      operator_exclusions: [],
       desired_donor_count: 10,
     })
     .catch(ignore);

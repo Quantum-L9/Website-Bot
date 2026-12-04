@@ -127,6 +127,14 @@ test("client sends the machine credential on build-intelligence routes only", as
     build_id: "build-1",
     market: { niche: "scrap-metal", country: "US", language: "en", device: "desktop" },
     seed_queries: ["metal recycling"],
+    research_authority: {
+      business_name: "Client One",
+      vertical: "scrap-metal",
+      geography: { states: ["NC"], primary_state: "NC" },
+      business_facts: [],
+      routes: [],
+    },
+    operator_exclusions: [],
     desired_donor_count: 10,
   });
 

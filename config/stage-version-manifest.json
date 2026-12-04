@@ -146,6 +146,10 @@
           "version": "1.3.0",
           "fingerprint": "sha256:91e648d98cb413aded78d966b378304f2a1ad32310ca557e361667de4da3cab9",
           "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:a5bc41bec9260db750a3b26f0e3a9c53962791042ccb886ed09cd3fa594d589d"
         }
       ]
     },
@@ -742,6 +746,11 @@
         {
           "version": "1.8.1",
           "fingerprint": "sha256:9865b46078a2205baf8cd928310cdee8054b2d1b519852f2800a0693e3001b4d"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:773246fe2873411bc4b4f88292a733f021c7fe4b7163bdb36268250b7903f9d0",
+          "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; this stage sends only the SEO content blueprint and structured content requests, which are unchanged"
         }
       ]
     },
@@ -1070,6 +1079,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:490cba5ca1c9aca09f03fb9f1c3e6bb28ae0804b1cb8425d27826d7c63157381",
           "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:ab8fba2c3a23baa302f1a9270416e3d264b4bbd3ef8155e57773a161ad5df82d",
+          "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; preflight requests and the readiness snapshot are unchanged"
         }
       ]
     },

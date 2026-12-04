@@ -8,6 +8,7 @@ import type {
   VerifiedBusinessFact,
   WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
+import type { ResearchAuthority } from "./research-authority.js";
 
 export interface CompetitiveLandscapeRequest {
   client_id: string;
@@ -25,7 +26,19 @@ export interface CompetitiveLandscapeRequest {
     device: "desktop" | "mobile";
     location_name?: string;
   };
+  /**
+   * Operator-declared `seo_contract.target_keywords` only, possibly empty.
+   * Website-Bot never derives a query from a route title or navigation label
+   * and never assigns search intent: SEO-Bot owns query derivation (F-003).
+   */
   seed_queries: string[];
+  /** Client authority SEO-Bot derives research queries from (F-003). */
+  research_authority: ResearchAuthority;
+  /**
+   * The client's own domains from verified spec identity, which must never
+   * become competitive donors (F-006).
+   */
+  operator_exclusions: string[];
   desired_donor_count: number;
 }
 

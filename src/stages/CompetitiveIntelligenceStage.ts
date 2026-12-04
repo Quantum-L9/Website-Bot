@@ -22,6 +22,12 @@ import {
 } from "../intelligence/first-party-authority.js";
 import { websiteImproveTask } from "../intelligence/improve-llm-policy.js";
 import {
+  declaredSeedQueries,
+  isOwnDomain,
+  operatorExclusionsFromSpec,
+  researchAuthorityFromSpec,
+} from "../intelligence/research-authority.js";
+import {
   SeoBotIntelligenceError,
   SeoBuildIntelligenceHttpClient,
 } from "../intelligence/SeoBuildIntelligenceHttpClient.js";
@@ -228,14 +234,23 @@ interface DonorCandidate {
   observation_ids: string[];
 }
 
+/**
+ * Selected donors first, then replacements by visibility. SEO-Bot's own
+ * exclusions and the client's own domains (F-006: verified spec identity,
+ * subdomains included) never enter the pool, so an own domain cannot be
+ * selected or chosen as a replacement even when SEO-Bot ranked it first.
+ */
 export function qualifiedDonorCandidates(
   landscape: CompetitiveLandscapeArtifact,
+  ownDomains: readonly string[] = [],
 ): DonorCandidate[] {
-  const excluded = new Set(landscape.payload.exclusions.map((entry) => entry.domain));
+  const landscapeExcluded = new Set(landscape.payload.exclusions.map((entry) => entry.domain));
+  const isExcluded = (domain: string) =>
+    landscapeExcluded.has(domain) || isOwnDomain(domain, ownDomains);
   const seen = new Set<string>();
   const pool: DonorCandidate[] = [];
   for (const donor of landscape.payload.selected_donors) {
-    if (excluded.has(donor.domain) || seen.has(donor.domain)) continue;
+    if (isExcluded(donor.domain) || seen.has(donor.domain)) continue;
     seen.add(donor.domain);
     pool.push({ domain: donor.domain, observation_ids: donor.observation_ids });
   }
@@ -243,7 +258,7 @@ export function qualifiedDonorCandidates(
     (a, b) => b.aggregate_visibility - a.aggregate_visibility,
   );
   for (const domain of ranked) {
-    if (excluded.has(domain.domain) || seen.has(domain.domain)) continue;
+    if (isExcluded(domain.domain) || seen.has(domain.domain)) continue;
     seen.add(domain.domain);
     pool.push({ domain: domain.domain, observation_ids: domain.observation_ids });
   }
@@ -276,8 +291,9 @@ export async function acquireAcceptedDonors(
   ingestor: DonorIngestor,
   outputDir: string,
   maxPagesPerDonor = 3,
+  ownDomains: readonly string[] = [],
 ): Promise<AcceptedDonorEvidence[]> {
-  const pool = qualifiedDonorCandidates(landscape);
+  const pool = qualifiedDonorCandidates(landscape, ownDomains);
   const accepted: AcceptedDonorEvidence[] = [];
   for (const candidate of pool) {
     if (accepted.length === REQUIRED_DONOR_COUNT) break;
@@ -315,7 +331,7 @@ export async function acquireAcceptedDonors(
 
 export class CompetitiveIntelligenceStage implements Stage {
   name = "competitive-intelligence";
-  version = "1.3.0";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -393,23 +409,21 @@ export class CompetitiveIntelligenceStage implements Stage {
       landscape_produced_at: "",
     };
 
-    const keywords = (ctx.domainSpec.seo_contract?.target_keywords ?? []).filter((keyword) =>
-      keyword.trim(),
-    );
-    const seedQueries =
-      keywords.length > 0
-        ? keywords.slice(0, 10)
-        : ctx.domainSpec.routes
-            .slice(0, 10)
-            .map((route) => `${route.title} ${ctx.domainSpec.geography.primary_state}`);
-    if (seedQueries.length === 0)
-      throw new BuildError(
-        "COMPETITIVE_INTELLIGENCE_REQUIRED",
-        "REDESIGN_IMPROVE requires target keywords or routes to seed competitive research",
-      );
+    // F-003: SEO-Bot derives research queries from client authority. Only the
+    // operator's declared keywords are forwarded as seeds; route titles and
+    // navigation labels never are. F-006: the client's own domains, from
+    // verified spec identity only, are excluded from donor selection.
+    const seedQueries = declaredSeedQueries(ctx.domainSpec).slice(0, 10);
+    const researchAuthority = researchAuthorityFromSpec(ctx.domainSpec);
+    const ownDomains = operatorExclusionsFromSpec(ctx.domainSpec);
 
     logger.info(
-      { donors: REQUIRED_DONOR_COUNT, queries: seedQueries.length },
+      {
+        donors: REQUIRED_DONOR_COUNT,
+        declaredQueries: seedQueries.length,
+        routePurposes: researchAuthority.routes.length,
+        operatorExclusions: ownDomains.length,
+      },
       "Fetching competitive landscape from SEO-Bot",
     );
     const landscape = await requestCompetitiveLandscape(port, {
@@ -423,6 +437,8 @@ export class CompetitiveIntelligenceStage implements Stage {
         location_name: canonicalLocationName(ctx.domainSpec.geography.primary_state),
       },
       seed_queries: seedQueries,
+      research_authority: researchAuthority,
+      operator_exclusions: ownDomains,
       desired_donor_count: REQUIRED_DONOR_COUNT,
     });
     ctx.competitiveLandscape = landscape;
@@ -447,6 +463,8 @@ export class CompetitiveIntelligenceStage implements Stage {
         landscape,
         ingestor,
         resolve(clientAssetRoot(ctx), "donor-evidence"),
+        3,
+        ownDomains,
       );
     } finally {
       await ingestor.close();

@@ -34,7 +34,7 @@
 2. **Seeds.** `seed_queries` carries only operator-declared `seo_contract.target_keywords`, and may be empty. The route-title fallback is deleted. Website-Bot assigns no intent.
 3. **Own-domain exclusions.** `operator_exclusions` is built only from verified identity in the spec: the host of `seo_contract.site_url` and the host of `assets.sourceSite.url`, lower-cased, with scheme, port and path removed. A leading `www.` is also stripped, as a normalization of the same host and not an invented alias. The spec has no alias field today, so no alias is sent. Nothing is hardcoded.
 4. **Wire mapping.** The HTTP adapter maps the internal fields onto SEO-Bot's request only after the CTO's interface decision (see the open question). Until then, the public request shape is unchanged.
-5. **Donor guard.** Website-Bot does not trust exclusion alone. `CompetitiveIntelligenceStage` refuses a landscape whose `selected_donors` contains an own domain, with `COMPETITIVE_INTELLIGENCE_REQUIRED`. This guard is a check on SEO-Bot's output, not a second donor-selection algorithm.
+5. **Donor guard.** Website-Bot does not trust exclusion alone. Its existing qualification and replacement path, `qualifiedDonorCandidates`, also skips the client's own domains, including `www.` and subdomains, so an own domain is never crawled, selected or chosen as a replacement. External competitors stay eligible. Qualification is not weakened: when too few external donors remain, the build fails with `COMPETITIVE_EVIDENCE_INCOMPLETE`. This is the same filter SEO-Bot's `exclusions` already drive, not a second selection algorithm. The stage moves to version 1.4.0.
 
 ## Open interface question (CTO-QUESTION, raised 2026-12-04)
 
@@ -45,6 +45,35 @@
 
 | Test | Proves |
 |---|---|
-| A recorded-fixture stage run without target keywords | No route-title or nav-label seed is sent, no Website-Bot intent is assigned, and `research_authority` carries the spec authority |
+| A recorded-fixture stage run without target keywords | No route-title or nav-label seed is sent, and `research_authority` carries the spec authority. Removing the adapter's intent assignment waits on the wire decision below. |
 | A recorded-fixture stage run with an own domain at rank 1 | The request carries the client's own domains, and an own domain cannot become a selected donor |
 | An exclusion builder table | Only verified spec fields contribute; no QAP literal exists in product code |
+
+All of these are in `tests/unit/c10-research-port.test.ts`. The recorded fixture is `fixtures/replay/seo-bot/03-competitive-landscape.json`, loaded unchanged. Only the spec, the stage's input, varies: the client's `site_url` is set to the domain the recorded SERP ranks first.
+
+## Evidence
+
+Failing before: the same test file run against `origin/main` `0e4b0a1`'s stage, port and adapter, in a `git archive` copy with only the new builder module and the test added. It gives 6 pass and 4 fail.
+
+| Test | Result on `origin/main` |
+|---|---|
+| F-003, no title seeds | FAIL: `seed Home NC derives from nav label home` |
+| F-006, the request carries own domains | FAIL: `operator_exclusions` is `undefined` |
+| F-006, own domain at rank 1 | FAIL: no exclusions sent |
+| F-006, replacement selection | FAIL: the own domain is admitted to the pool |
+
+Passing after, on this branch:
+
+| Check | Result |
+|---|---|
+| `tests/unit/c10-research-port.test.ts` | 10/10 |
+| Affected group | 83/83: `seo-build-intelligence-port`, `wb-1-seo-bot-typed-errors`, `redesign-intelligence-artifacts`, `donor-acquisition`, `spec-only-redesign`, `seo-build-intelligence-preflight`, `redesign-integrity-receipt` and the new file |
+| `tsc --noEmit` | clean |
+| Biome | clean on the changed files; one warning predates this lane, `CompetitiveIntelligenceStage.ts` unused `ctx` |
+| `stages:manifest:check` | PASS |
+
+## Status of the wire (pending the CTO's interface decision)
+
+- The HTTP adapter's public request is unchanged. `seed_queries` still goes out as `{ query, intent: "commercial" }`, and `research_authority` and `operator_exclusions` are not yet sent to SEO-Bot.
+- The `fixtures/replay` and `fixtures/replay-qap` seals are untouched. Replay-qap sends no competitive-landscape request, because it has first-party authority, and the REDESIGN replay declares target keywords.
+- Once the CTO decides, the remaining work is the adapter mapping in `SeoBuildIntelligenceHttpClient.createCompetitiveLandscape`, plus a request-body test against the decided bot-interop version.
