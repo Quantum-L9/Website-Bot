@@ -83,3 +83,12 @@ Receipts:
 - [`receipts/passing-after.tap`](receipts/passing-after.tap): 202/202.
 - [`receipts/build-proof.tap`](receipts/build-proof.tap): 2/2 real builds, REDESIGN and COPY.
 - COPY integration suites `site-factory-local-proof`, `content-rule-producer-renderer-parity` and `des-1-headingless-sections`: 6/6.
+
+## Independent audit (`134a430`, `tests/unit/faq-audit-405.test.ts`, sha256 `96efd70d…`, unchanged by the builder)
+
+| Finding | Root cause | Fix |
+|---|---|---|
+| AUDIT-405-1 / 1b: COPY FAQPage mismatch and cross-route leakage must fail | Already fixed at `a91a9be` (CTO answer) | Passes |
+| AUDIT-405-2: a COPY route that declares the `faq` component but renders no complete pair published | `faqOptions` named no required FAQ route for COPY | `SiteQualityCheckStage` 1.10.0: in COPY, every DomainSpec route declaring a `faq` component is a required FAQ route. That is the name the COPY renderer resolves to `Faq.astro`. |
+
+Afterwards, the auditor file passes 3/3. The `site-quality-check-stage` and `faq-route-local-fidelity` tests pass, and the build proofs, `site-factory-local-proof` and `content-rule-producer-renderer-parity` pass 6/6.

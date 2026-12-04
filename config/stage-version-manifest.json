@@ -1448,6 +1448,10 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:5966b5f31c843a7267b9ca59533e9e61325173a9180fa96b1e38e9b34439d5a6"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:254c90280e5486a406b28f35f99ad26d35ccdabce56a5a59e02c1cde8efe0d29"
         }
       ]
     },
