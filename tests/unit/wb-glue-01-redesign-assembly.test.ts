@@ -16,6 +16,7 @@ import { RedesignSchemaSerializerStage } from "../../src/stages/RedesignSchemaSe
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   BLUEPRINT,
+  drainFaqContext,
   page,
   redesignContext,
   sections,
@@ -143,36 +144,9 @@ void test("a planned FAQ section carries the route's FAQ data; internal links re
 });
 
 void test("redesign FAQ schema is route-local and matches the visible complete pairs", async () => {
-  const blueprint: RedesignRouteFixture[] = BLUEPRINT.map((route) =>
-    route.route_id === "/services/drains"
-      ? {
-          ...route,
-          sections: [
-            ...route.sections,
-            { section_id: "drain-questions", component_class: "faq", content_slots: ["faq"] },
-          ],
-        }
-      : route,
-  );
-  const ctx = await redesignContext({
-    blueprint,
-    routes: (routes) =>
-      routes.map((route) =>
-        route.route_id === "/services/drains"
-          ? {
-              ...route,
-              sections: [
-                ...route.sections,
-                { section_id: "drain-questions", heading: "Drain questions", blocks: [] },
-              ],
-              faqs: [
-                { question: "What is hydro-jetting?", answer: "High-pressure water cleaning." },
-              ],
-              schema_content_inputs: { ...route.schema_content_inputs, faq: true },
-            }
-          : route,
-      ),
-  });
+  const ctx = await drainFaqContext([
+    { question: "What is hydro-jetting?", answer: "High-pressure water cleaning." },
+  ]);
   try {
     await new RedesignSchemaSerializerStage().run(ctx);
     await new SiteAssemblerStage().run(ctx);

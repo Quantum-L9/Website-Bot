@@ -17,46 +17,18 @@ import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { faqOptions } from "../../../src/stages/SiteQualityCheckStage.js";
 import { runSiteQuality } from "../../../src/validation/site-quality/run.js";
-import { BLUEPRINT, redesignContext } from "../../helpers/redesignAssemblyFixture.js";
+import { drainFaqContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
-import type { RedesignRouteFixture } from "../../unit/redesign-fixtures.js";
 
 const FAQ_CHECKS = new Set(["faq-jsonld-mismatch", "required-faq-missing"]);
 
 void test("built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ", {
   timeout: 900_000,
 }, async () => {
-  const blueprint: RedesignRouteFixture[] = BLUEPRINT.map((route) =>
-    route.route_id === "/services/drains"
-      ? {
-          ...route,
-          sections: [
-            ...route.sections,
-            { section_id: "drain-questions", component_class: "faq", content_slots: ["faq"] },
-          ],
-        }
-      : route,
-  );
-  const ctx = await redesignContext({
-    blueprint,
-    routes: (routes) =>
-      routes.map((route) =>
-        route.route_id === "/services/drains"
-          ? {
-              ...route,
-              sections: [
-                ...route.sections,
-                { section_id: "drain-questions", heading: "Drain questions", blocks: [] },
-              ],
-              faqs: [
-                { question: "What is hydro-jetting?", answer: "High-pressure water cleaning." },
-                { question: "Is a question without an answer shown?", answer: " " },
-              ],
-              schema_content_inputs: { ...route.schema_content_inputs, faq: true },
-            }
-          : route,
-      ),
-  });
+  const ctx = await drainFaqContext([
+    { question: "What is hydro-jetting?", answer: "High-pressure water cleaning." },
+    { question: "Is a question without an answer shown?", answer: " " },
+  ]);
   try {
     await new RedesignSchemaSerializerStage().run(ctx);
     await new SiteAssemblerStage().run(ctx);
