@@ -105,6 +105,11 @@ ADR-0020 means there are no automatic transport retries on the Website-Bot side.
 - `src/build-sandbox/runner.ts`, `prevalidate.ts`, `postvalidate.ts` and `copy-out.ts`;
 - `src/stages/SiteBuildStage.ts`;
 - `src/stages/SiteAssemblerStage.ts` (CSP header and meta, generated `vercel.json`, per OD-4);
+- `astro_template/src/layouts/BaseLayout.astro`, `astro_template/astro.config.mjs` and the shell stylesheets. They externalize:
+  - the design-token `style` attribute (`:161`);
+  - the inline `@font-face` block (`:177`);
+  - `inlineStylesheets: "never"`.
+- `src/stages/PostHogSnippetStage.ts`: its inline bootstrap becomes a shell-owned static script configured by `data-` attributes (ADR-0023 §1, CSP);
 - `config/stage-version-manifest.json`.
 
 **Change**
@@ -123,6 +128,8 @@ ADR-0020 means there are no automatic transport retries on the Website-Bot side.
 - `tests/unit/build-sandbox-copy-out.test.ts` covers symlinks, devices and FIFOs.
 - `tests/integration/build-sandbox-replay.test.ts` builds the replay fixture with the overlay and checks the digest twice.
 - The CSP is asserted through `externalRequests` in `rendered-site.ts`.
+- The registry build records zero `securitypolicyviolation` events, with analytics configured and without it.
+- The post-validator rejects an inline `<script>` that is not JSON-LD, an inline `<style>`, and a `style=` attribute.
 
 **Cost per build:** $0. It removes the per-build `npm install` and the network exposure.
 

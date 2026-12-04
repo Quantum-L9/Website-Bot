@@ -94,8 +94,26 @@ body slot. The shell owns:
 - **CSP:** emitted as a response header in the generated `vercel.json` and as a meta tag:
   `default-src 'self'`, `script-src 'self'` plus the shell-declared analytics origin (OD-4),
   `connect-src 'self'` plus that origin, `img-src 'self' data:`, `font-src 'self'`,
-  `frame-ancestors 'none'`, `base-uri 'self'`, `form-action` set to the shell's lead endpoint only.
-  The body can add no origin.
+  `style-src 'self'`, `style-src-attr 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`,
+  `form-action` set to the shell's lead endpoint only. The body can add no origin.
+  The policy is static: it carries no `'unsafe-inline'`, no nonce and no hash. That works only
+  if the built site has **no executable inline code**, so the shell externalizes what is
+  inline today (FACT):
+  - the design-token `style` attribute on `<html>`
+    (`astro_template/src/layouts/BaseLayout.astro:161`) becomes a generated `:root { … }`
+    rule in a shell stylesheet;
+  - the inline `@font-face` `<style>` (`BaseLayout.astro:177`) becomes a shell stylesheet file;
+  - the inline PostHog bootstrap (`src/stages/PostHogSnippetStage.ts:142`, which uses
+    `define:vars`) becomes a shell-owned static script. It reads its key and host from `data-`
+    attributes on its own `<script src>` tag. Allowing or proxying the remote `array.js` alone
+    would not authorize an inline bootstrap.
+
+  Astro is configured with `build.inlineStylesheets: "never"`. JSON-LD stays inline, because a
+  `type="application/ld+json"` data block is not executed and `script-src` does not govern it.
+  The post-validator (E4) rejects any other inline `<script>`, `<style>` or `style=` attribute,
+  in the shell or the body. A browser check (E5) records zero `securitypolicyviolation` events.
+  Hash-based authorization is rejected: hashes would have to be computed over the built bytes
+  and written back after the build, which changes the digested source.
 - **Transport and access rules:** HTTPS-only `site_url`, redirects, HSTS and the protected-route rules
   stay in the deploy configuration and the contract 1.2.0 `transport.*` checks (UPSTREAM_GAPS.md §A).
   The body has no access to them.
