@@ -1,0 +1,368 @@
+{
+  "schema": "evidence.assessment/v1",
+  "target": {
+    "locator": "qap-fresh-researched-domain-spec.candidate.yaml; comparison to pinned Website-Bot and SEO-Bot source",
+    "artifact_type": "mixed",
+    "revision": "WB:0e4b0a1d7d28fa6864a624bc15380b32b37e1a45;SB:3605abc15459ff8d320771f111bcd5375f947370",
+    "sha256": "9dfb8d60fa0169d1820f837cf594bd102f2094e4c3a94434d2295385d656028e"
+  },
+  "review_mode": "full_audit",
+  "authority_basis": [],
+  "adapters": [
+    "Exact mounted candidate YAML inspected in full; strict YAML comparison and local structural checks of replacement",
+    "GitHub connector main and open PR inventory; pinned source files and execution-path reads",
+    "Earlier exact-revision discoverability assessment used only as historical corroboration, not current runtime proof"
+  ],
+  "findings": [
+    {
+      "finding_id": "F-001",
+      "finding_fingerprint": "e745ee6728f9ef6b72ee549fca8162bb9eb23b46bb016d2c511eea2aa0ce1563",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "qap-fresh-researched-domain-spec.candidate.yaml#routes[*].components",
+        "finding_type": "risk",
+        "rule_key": "repeated-structure"
+      },
+      "title": "Repeated closing sections in original candidate",
+      "artifact_type": "spec",
+      "finding_type": "risk",
+      "basis_class": "observational",
+      "severity": 2,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "qap-fresh-researched-domain-spec.candidate.yaml",
+        "location": "routes[*].components",
+        "support_type": "direct",
+        "excerpt_or_summary": "Four routes declare the same final_cta along with hero and FAQ; the current blueprint compiler pads planned sections to component parity. New candidate shares only hero and faq component IDs.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "A repeated component can encourage repetitive presentation, though it does not prove duplicate prose.",
+      "status": "superseded"
+    },
+    {
+      "finding_id": "F-002",
+      "finding_fingerprint": "97fce238d892155d98737d82bd3dd0c29bc841a7866ecf9ecbce3b1f7d8e42e6",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "qap-fresh-researched-domain-spec.candidate.yaml#assets.generation.enabled",
+        "finding_type": "risk",
+        "rule_key": "visual-generation"
+      },
+      "title": "Original candidate disabled generated imagery",
+      "artifact_type": "spec",
+      "finding_type": "risk",
+      "basis_class": "observational",
+      "severity": 2,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "qap-fresh-researched-domain-spec.candidate.yaml",
+        "location": "assets.generation.enabled",
+        "support_type": "direct",
+        "excerpt_or_summary": "The old file explicitly sets generation.enabled false; the revised file allows native planning under separate spending authorization.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "The previous setting restricts generated image choices. It does not by itself explain all visual repetition.",
+      "status": "superseded"
+    },
+    {
+      "finding_id": "F-003",
+      "finding_fingerprint": "4cfa19d72915b2787f1d6e6e3af242adfecf41b232abd7c6f9acea13d6d1c818",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/CompetitiveIntelligenceStage.ts#394-425",
+        "finding_type": "gap",
+        "rule_key": "query-seed"
+      },
+      "title": "Research seeded from route titles without explicit keywords",
+      "artifact_type": "repo",
+      "finding_type": "gap",
+      "basis_class": "observational",
+      "severity": 4,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/CompetitiveIntelligenceStage.ts",
+        "location": "394-425",
+        "support_type": "direct",
+        "excerpt_or_summary": "If no target_keywords are supplied, seedQueries derives from route.title + primary_state. The new spec intentionally omits target_keywords.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "Navigation labels are not reliably meaningful commercial queries; research relevance remains unproven.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-004",
+      "finding_fingerprint": "89a84221b7814f1c7cd6591a6200e317148b47075f755fd6a6ec5af705e5c99d",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/SEO-Bot/blob/3605abc15459ff8d320771f111bcd5375f947370/src/build-intelligence/query-portfolio.ts#118-145",
+        "finding_type": "risk",
+        "rule_key": "local-expansion"
+      },
+      "title": "Local contractor expansions applied to portfolio",
+      "artifact_type": "repo",
+      "finding_type": "risk",
+      "basis_class": "observational",
+      "severity": 3,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/SEO-Bot/blob/3605abc15459ff8d320771f111bcd5375f947370/src/build-intelligence/query-portfolio.ts",
+        "location": "118-145",
+        "support_type": "direct",
+        "excerpt_or_summary": "Rules append company, contractor, services, location, near me, cost and quote, with no observed enterprise-specific conditional in these rules.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "Can introduce irrelevant queries for a remote-first B2B offer if expansion triggers.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-005",
+      "finding_fingerprint": "1e09f40aae5cdd46ad5abf20f8a8eee0b8a52ef7006df4b4980ace7d37d945ec",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/SEO-Bot/blob/3605abc15459ff8d320771f111bcd5375f947370/src/services/dataforseo.ts#367-438",
+        "finding_type": "gap",
+        "rule_key": "question-evidence"
+      },
+      "title": "Organic observation adapter discards non-organic item content",
+      "artifact_type": "repo",
+      "finding_type": "gap",
+      "basis_class": "observational",
+      "severity": 4,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/SEO-Bot/blob/3605abc15459ff8d320771f111bcd5375f947370/src/services/dataforseo.ts",
+        "location": "367-438",
+        "support_type": "direct",
+        "excerpt_or_summary": "getOrganicSerp retains only organic items and feature type labels. SEO blueprint donor evidence collects metrics and headings, not a dedicated question observation set.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "No source-backed proof of actual PAA/related-question content from this path. A generated FAQ is not equivalent to an observed buyer question.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-006",
+      "finding_fingerprint": "a98212206bda6a285795d06fe8de1c2f8343cba24a34de9714e26adc04c65c0c",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/CompetitiveIntelligenceStage.ts#394-425",
+        "finding_type": "risk",
+        "rule_key": "own-site-donor"
+      },
+      "title": "No explicit client domain exclusion in inspected landscape request",
+      "artifact_type": "repo",
+      "finding_type": "risk",
+      "basis_class": "observational",
+      "severity": 3,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/CompetitiveIntelligenceStage.ts",
+        "location": "394-425",
+        "support_type": "direct",
+        "excerpt_or_summary": "Request includes niche, location, seed queries and desired donor count. No explicit operator_exclusions field was observed at this caller; SEO-Bot request type supports it.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "A public client domain could enter candidate donor research unless downstream eligibility independently excludes it; actual self-selection unproven.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-007",
+      "finding_fingerprint": "cca36349992763104d88e519b004f0ca1f896cf403d02189c2bcde4adbc30735",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/scripts/acceptance/live-local-proof/run.ts#172-193",
+        "finding_type": "gap",
+        "rule_key": "research-harness"
+      },
+      "title": "Existing acceptance harness explicitly refuses paid market research",
+      "artifact_type": "repo",
+      "finding_type": "gap",
+      "basis_class": "observational",
+      "severity": 4,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/scripts/acceptance/live-local-proof/run.ts",
+        "location": "172-193",
+        "support_type": "direct",
+        "excerpt_or_summary": "researchCheck fails when specRequestsPaidResearch is true. Revised spec requires research.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "The advertised old live-local-proof workflow cannot execute the intended test unchanged.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-008",
+      "finding_fingerprint": "4c0e3e05727d89992a98d4dc6b3a90ca25312dbac46d0802bab90df67cec9188",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/RedesignSchemaSerializerStage.ts#130-160; SiteAssemblerStage.ts:865-884",
+        "finding_type": "defect",
+        "rule_key": "faq-locality"
+      },
+      "title": "FAQ schema aggregates across routes and is assigned to first route",
+      "artifact_type": "repo",
+      "finding_type": "defect",
+      "basis_class": "observational",
+      "severity": 4,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/RedesignSchemaSerializerStage.ts",
+        "location": "130-160; SiteAssemblerStage.ts:865-884",
+        "support_type": "direct",
+        "excerpt_or_summary": "Serializer merges FAQ question/answer pairs from all visible FAQ routes. Assembler places single FAQPage on first route declaring FAQ.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "Schema does not reliably match same-route visible questions; missing FAQ rendering may not be exposed by schema presence alone.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-009",
+      "finding_fingerprint": "19583ab44b02c5a693f55ef664d87a739946117e208969ea4e0b3d93697745df",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/validation/site-quality/checks.ts#892-970",
+        "finding_type": "gap",
+        "rule_key": "semantic-duplication"
+      },
+      "title": "Cross-route near duplicates and some exact FAQ repeats only warn",
+      "artifact_type": "repo",
+      "finding_type": "gap",
+      "basis_class": "observational",
+      "severity": 3,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/validation/site-quality/checks.ts",
+        "location": "892-970",
+        "support_type": "direct",
+        "excerpt_or_summary": "Checker exempts legitimate common facts and treats cross-page near duplicates and functional/FAQ exact repeats as warnings; SEO-Bot content-duplication.ts:486-545 uses equivalent scope.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "A green quality verdict does not by itself prove each page contributes different information.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-010",
+      "finding_fingerprint": "33458f0ecc5a97c01ce448bc08ff3e5847127d1b18eeccce483aa4ef9dda6bc2",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/astro_template/src/components/SectionRegistry.ts#1-142; WebsiteBuildBlueprintCompiler.ts:270-330",
+        "finding_type": "gap",
+        "rule_key": "creative-realization"
+      },
+      "title": "Current rendering vocabulary is restricted",
+      "artifact_type": "repo",
+      "finding_type": "gap",
+      "basis_class": "observational",
+      "severity": 4,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/astro_template/src/components/SectionRegistry.ts",
+        "location": "1-142; WebsiteBuildBlueprintCompiler.ts:270-330",
+        "support_type": "direct",
+        "excerpt_or_summary": "Registry provides named renderers, editorial/diagram variants and generic fallback. Compiler pads section count to spec component parity. PR #399 is evidence, not a generated frontend implementation.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "Client preferences cannot alone establish genuine generated Concept-D-quality composition.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-011",
+      "finding_fingerprint": "821c7e9c3a1127134c1b71b1379d8d2ede16dce040701bb7389b38e29e225551",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/SourceSiteIngestionStage.ts#47-100",
+        "finding_type": "risk",
+        "rule_key": "old-cache"
+      },
+      "title": "Source ingestion can reuse cached client source",
+      "artifact_type": "repo",
+      "finding_type": "risk",
+      "basis_class": "observational",
+      "severity": 3,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/blob/0e4b0a1d7d28fa6864a624bc15380b32b37e1a45/src/stages/SourceSiteIngestionStage.ts",
+        "location": "47-100",
+        "support_type": "direct",
+        "excerpt_or_summary": "Only enabled when assets.sourceSite.enabled is true; if enabled it may reuse cached client manifest. Candidate omits this field.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "Freshness requires avoiding old source site and generated artifact reuse; no execution lineage has been tested.",
+      "status": "open"
+    },
+    {
+      "finding_id": "F-012",
+      "finding_fingerprint": "3fc40131ffc50923b1d6f2bddedbfdde3eae29ba67f668b9b427bd2fe0f04296",
+      "fingerprint_basis": {
+        "subject": "QAP fresh-build input alignment",
+        "location": "https://github.com/Quantum-L9/Website-Bot/pull/401#WB401:1149be4823aa57bf833c6bdd3ea4d7d45dafce47; SB210:fcb2c95c14b185113c3e1ee2395bfda2a65845c6",
+        "finding_type": "gap",
+        "rule_key": "unmerged-prerequisites"
+      },
+      "title": "Discoverability changes remain unmerged",
+      "artifact_type": "mixed",
+      "finding_type": "gap",
+      "basis_class": "observational",
+      "severity": 4,
+      "blast_radius": "Unknown",
+      "recurrence": "Unknown",
+      "confidence": "confirmed",
+      "evidence": {
+        "source": "https://github.com/Quantum-L9/Website-Bot/pull/401",
+        "location": "WB401:1149be4823aa57bf833c6bdd3ea4d7d45dafce47; SB210:fcb2c95c14b185113c3e1ee2395bfda2a65845c6",
+        "support_type": "direct",
+        "excerpt_or_summary": "Current PR inventory and main trees rechecked; #401 and #210 remain open. Prior source assessment documents transport gap and ledger gap.",
+        "fact_or_inference": "fact"
+      },
+      "impact": "Fresh run against current main cannot demonstrate these product prerequisites.",
+      "status": "open"
+    }
+  ],
+  "unknowns": [
+    {
+      "item": "Native schema validator and final integrated revisions",
+      "reason": "Local YAML checks are not the native validator; no checkout of final integrated code or native runtime validation executed.",
+      "material": true
+    },
+    {
+      "item": "Live question evidence and relevant donor quality, generated copy, visual fidelity and fresh artifact lineage",
+      "reason": "No live paid research or build executed; source review does not establish output behavior.",
+      "material": true
+    },
+    {
+      "item": "All provider budgets, credential readiness and creative generation execution mechanism",
+      "reason": "No actual runtime inspection or spending authorization in this turn.",
+      "material": true
+    }
+  ],
+  "convergence": {
+    "status": "partial",
+    "passes": 2,
+    "material_changes_after_final_pass": false,
+    "improvement_estimate_remaining_percent": "Unknown",
+    "final_confidence": "Unknown",
+    "stop_condition": "Exact candidate read, two-bot source alignment and revised spec structural checks complete; native and runtime verification remain blocked."
+  },
+  "assessment_status": "partial"
+}
