@@ -63,7 +63,9 @@ async function main(): Promise<number> {
   if (Boolean(values.dist) === Boolean(values.url)) usage("give exactly one of --dist or --url");
   const source = values.dist
     ? directorySource(workspacePath(values.dist, "--dist"))
-    : urlSource(values.url as string);
+    : urlSource(values.url as string, {
+        allowedHosts: [new URL(spec.origin).host, ...(spec.aliases ?? [])],
+      });
   const report = await validateDiscoverability(source, spec);
   const text = `${JSON.stringify(report, null, 2)}\n`;
   if (values.report) writeFileSync(workspacePath(values.report, "--report"), text, "utf-8");

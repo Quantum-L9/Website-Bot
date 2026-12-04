@@ -54,7 +54,11 @@ async function directoryReport(files: SiteFiles, spec = goodSpec()) {
 async function urlReport(files: SiteFiles, override?: Override, spec = goodSpec()) {
   const server = await serveSite(writeSite(files), override);
   try {
-    return await validateDiscoverability(urlSource(server.url), spec, contract);
+    return await validateDiscoverability(
+      urlSource(server.url, { allowLoopbackForTests: true }),
+      spec,
+      contract,
+    );
   } finally {
     await server.close();
   }
@@ -204,7 +208,7 @@ test("rejects meta robots and X-Robots-Tag that disagree, and a non-indexable pa
   );
   assertFails(
     await directoryReport(withFile("thank-you/index.html", page("/thank-you/"))),
-    "page.indexing_directives",
+    "noindex.respected",
     "/thank-you/",
   );
 });
@@ -331,29 +335,78 @@ test("rejects a login wall on a public page: auth challenge, login redirect, pas
   );
 });
 
-test("private routes keep their protection and stay out of the sitemap", async () => {
-  const protectedPass = await directoryReport(goodSiteFiles());
-  assert.deepEqual(statusOf(protectedPass, "protected.kept", "/account/"), ["PASS"]);
-  const login: Override = (path) => (path === "/account/" ? { status: 401 } : undefined);
+test("noindex is not access protection: a private page must be denied, never served with noindex", async () => {
+  const serve =
+    (status: number, robots?: string): Override =>
+    (path) =>
+      path === "/account/" ? { status, body: page("/account/", { robots }) } : undefined;
+  const toItself: Override = (path) =>
+    path === "/account/" ? { status: 308, headers: { location: "/account/" } } : undefined;
+  const exposed: Array<[string, Override]> = [
+    ["200 with noindex", serve(200, "noindex")],
+    ["200 without noindex", serve(200)],
+    ["redirect to itself", toItself],
+  ];
+  for (const [label, override] of exposed) {
+    const report = await urlReport(goodSiteFiles(), override);
+    assertFails(report, "protected.access_denied", "/account/");
+    assert.ok(
+      report.checks.some((row) => row.check_id === "protected.access_denied"),
+      label,
+    );
+  }
+  for (const status of [401, 403, 404, 410]) {
+    const report = await urlReport(goodSiteFiles(), serve(status));
+    assert.deepEqual(
+      statusOf(report, "protected.access_denied", "/account/"),
+      ["PASS"],
+      `${status}`,
+    );
+  }
+  const toLogin: Override = (path) =>
+    path === "/account/"
+      ? { status: 302, headers: { location: "/login?next=/account/" } }
+      : undefined;
   assert.deepEqual(
-    statusOf(await urlReport(goodSiteFiles(), login), "protected.kept", "/account/"),
+    statusOf(await urlReport(goodSiteFiles(), toLogin), "protected.access_denied", "/account/"),
     ["PASS"],
   );
-  const exposed = await directoryReport(withFile("account/index.html", page("/account/")));
-  assertFails(exposed, "protected.kept", "/account/");
-  const sitemap = goodSiteFiles()["sitemap.xml"].replace(
-    "</urlset>",
-    `  <url><loc>${ORIGIN}/account/</loc></url>\n</urlset>`,
+});
+
+test("built-directory mode: a private route in the artifact fails unless its access mechanism is declared", async () => {
+  const absent = await directoryReport(goodSiteFiles());
+  assert.deepEqual(statusOf(absent, "protected.access_denied", "/account/"), ["PASS"]);
+  assert.deepEqual(statusOf(absent, "protected.not_listed", "/account/"), ["PASS"]);
+  const shipped = withFile("account/index.html", page("/account/", { robots: "noindex" }));
+  assertFails(await directoryReport(shipped), "protected.access_denied", "/account/");
+  const declared = goodSpec();
+  declared.pages = declared.pages.map((entry) =>
+    entry.protected ? { ...entry, access: "vercel-password" } : entry,
   );
-  const listed = await directoryReport(withFile("sitemap.xml", sitemap));
-  assertFails(listed, "protected.kept", "/account/");
-  assertFails(listed, "sitemap.exact_indexable_set");
+  const deferred = await directoryReport(shipped, declared);
+  assert.deepEqual(statusOf(deferred, "protected.access_denied", "/account/"), ["NOT_RUN"]);
+  assert.equal(deferred.status, "FAIL", "NOT_RUN never passes the gate");
+});
+
+test("private and public non-indexable pages stay out of the sitemap", async () => {
+  const add = (path: string) =>
+    goodSiteFiles()["sitemap.xml"].replace(
+      "</urlset>",
+      `  <url><loc>${ORIGIN}${path}</loc></url>\n</urlset>`,
+    );
+  const privateListed = await directoryReport(withFile("sitemap.xml", add("/account/")));
+  assertFails(privateListed, "protected.not_listed", "/account/");
+  const good = await directoryReport(goodSiteFiles());
+  assert.deepEqual(statusOf(good, "noindex.respected", "/thank-you/"), ["PASS"]);
+  const publicListed = await directoryReport(withFile("sitemap.xml", add("/thank-you/")));
+  assertFails(publicListed, "noindex.respected", "/thank-you/");
 });
 
 test("an unreachable site is NOT_RUN and fails, never passes", async () => {
-  const offline = urlSource("http://127.0.0.1:9", () =>
-    Promise.reject(new Error("connect ECONNREFUSED")),
-  );
+  const offline = urlSource("http://127.0.0.1:9", {
+    allowLoopbackForTests: true,
+    fetchImpl: () => Promise.reject(new Error("connect ECONNREFUSED")),
+  });
   const report = await validateDiscoverability(offline, goodSpec(), contract);
   assert.equal(report.status, "FAIL");
   assert.ok(report.summary.not_run > 0);
@@ -429,4 +482,100 @@ test("JSON-LD inside a comment or an inert template is not delivered structured 
     );
     assertFails(report, "jsonld.required_types", "/contact/");
   }
+});
+
+async function guardedRobots(
+  location: (base: string) => string,
+  aliases?: (base: string) => string[],
+) {
+  const requested: string[] = [];
+  let base = "";
+  const files = { ...goodSiteFiles(), "robots-alias.txt": goodSiteFiles()["robots.txt"] };
+  const server = await serveSite(writeSite(files), (path) =>
+    path === "/robots.txt" ? { status: 302, headers: { location: location(base) } } : undefined,
+  );
+  base = server.url;
+  try {
+    const recording = (input: string, init?: RequestInit) => {
+      requested.push(input);
+      return fetch(input, init);
+    };
+    const report = await validateDiscoverability(
+      urlSource(server.url, {
+        allowLoopbackForTests: true,
+        fetchImpl: recording,
+        allowedHosts: aliases?.(base) ?? [],
+        resolveHost: () => Promise.resolve(["93.184.216.34"]),
+      }),
+      goodSpec(),
+      contract,
+    );
+    return { report, requested };
+  } finally {
+    await server.close();
+  }
+}
+
+test("URL mode never follows a redirect to a metadata, private or undeclared host", async () => {
+  for (const target of [
+    "http://169.254.169.254/latest/meta-data/",
+    "http://10.0.0.5/robots.txt",
+    "https://attacker.example/robots.txt",
+  ]) {
+    const { report, requested } = await guardedRobots(() => target);
+    assert.deepEqual(statusOf(report, "robots.present"), ["NOT_RUN"], target);
+    assert.equal(report.status, "FAIL", target);
+    assert.ok(
+      !requested.some((url) => url.startsWith(target.slice(0, 20))),
+      `${target} was requested`,
+    );
+  }
+});
+
+test("URL mode stops after the redirect hop limit and re-checks every hop", async () => {
+  const { report, requested } = await guardedRobots(() => "/robots.txt");
+  assert.deepEqual(statusOf(report, "robots.present"), ["NOT_RUN"]);
+  assert.match(
+    report.checks.find((row) => row.check_id === "robots.present")?.detail ?? "",
+    /more than 5 redirects/,
+  );
+  assert.equal(requested.filter((url) => url.endsWith("/robots.txt")).length, 6);
+});
+
+test("URL mode follows a redirect to a declared alias host, and only then", async () => {
+  const toAlias = (base: string) => `${base.replace("127.0.0.1", "localhost")}/robots-alias.txt`;
+  const undeclared = await guardedRobots(toAlias);
+  assert.deepEqual(statusOf(undeclared.report, "robots.present"), ["NOT_RUN"]);
+  assert.match(
+    undeclared.report.checks.find((row) => row.check_id === "robots.present")?.detail ?? "",
+    /not the origin or a declared alias/,
+  );
+  const declared = await guardedRobots(toAlias, (base) => [new URL(toAlias(base)).host]);
+  assert.deepEqual(statusOf(declared.report, "robots.present"), ["PASS"]);
+  assert.ok(declared.requested.some((url) => url.includes("localhost")));
+});
+
+test("URL mode refuses plain http and forbidden addresses outside the loopback test allowance", async () => {
+  const report = await validateDiscoverability(
+    urlSource("http://www.example-client.com", {
+      resolveHost: () => Promise.resolve(["93.184.216.34"]),
+    }),
+    goodSpec(),
+    contract,
+  );
+  assert.match(
+    report.checks.find((row) => row.check_id === "robots.present")?.detail ?? "",
+    /https only/,
+  );
+  const rebinding = await validateDiscoverability(
+    urlSource("https://www.example-client.com", {
+      resolveHost: () => Promise.resolve(["10.1.2.3"]),
+    }),
+    goodSpec(),
+    contract,
+  );
+  assert.match(
+    rebinding.checks.find((row) => row.check_id === "robots.present")?.detail ?? "",
+    /forbidden/,
+  );
 });

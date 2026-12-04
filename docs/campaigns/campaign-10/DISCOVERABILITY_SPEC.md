@@ -50,7 +50,7 @@ Copied verbatim from the campaign brief.
 | Part | Path | Role |
 |---|---|---|
 | Check contract | `contracts/discoverability_check_contract.json` | The governing criteria: every check id, what it requires, the crawler set and the thresholds. Independent of any site and of the validator's code. |
-| Site spec | `src/discoverability/site-spec.ts` | What a site declares: production origin, pages (indexable, non-indexable, protected), identity facts, explicitly blocked crawlers. Derived from the DomainSpec for factory builds; a JSON file for any other site. |
+| Site spec | `src/discoverability/site-spec.ts` | What a site declares: production origin, pages (indexable, public non-indexable, private with an optional access mechanism), identity facts, explicitly blocked crawlers, host aliases. Derived from the DomainSpec for factory builds; a JSON file for any other site. |
 | Generator | `src/discoverability/generate.ts` | Deterministic `robots.txt` and the sitemap page set from the site spec. `SiteAssemblerStage` writes the page set as data (`src/lib/sitemapPages.json`), which the constant `@astrojs/sitemap` filter in the generated Astro config reads; no site data is embedded in generated code. |
 | Validator | `src/discoverability/validate.ts` | Observational. Runs every contract check against an artifact source and returns a report. It never writes to the candidate. |
 | Sources | `src/discoverability/source.ts` | `directorySource(dist)` reads a built output directory; `urlSource(base)` makes anonymous HTTP requests with redirects not followed. The checks are identical for both. |
@@ -66,7 +66,7 @@ SEO-Bot consumes this file as data. It must not copy the logic or the thresholds
 ```json
 {
   "schema": "l9.discoverability-check-contract/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "owner": "Quantum-L9/Website-Bot",
   "crawlers": [{ "token": "Googlebot", "operator": "Google", "kind": "search" }],
   "jsonld": { "required_types": ["Organization", "WebSite"], "organization_types": ["Organization", "..."], "fact_properties": ["name", "url", "email", "telephone", "sameAs"] },
@@ -106,13 +106,59 @@ SEO-Bot consumes this file as data. It must not copy the logic or the thresholds
   "pages": [
     { "path": "/", "indexable": true },
     { "path": "/thank-you/", "indexable": false },
-    { "path": "/account/", "indexable": false, "protected": true }
+    { "path": "/account/", "indexable": false, "protected": true, "access": "vercel-password" }
   ],
   "organization": { "name": "Example Co", "url": "https://www.example.com", "email": "hello@example.com" },
   "website": { "name": "Example Co", "url": "https://www.example.com" },
-  "blocked_crawlers": []
+  "blocked_crawlers": [],
+  "aliases": ["example.com"]
 }
 ```
+
+### Page classes (contract 1.1.0)
+
+Indexing policy and access protection are separate. `noindex` controls indexing and never counts as access protection.
+
+| Class | Site spec | Requirement | Checks |
+|---|---|---|---|
+| Indexable | `indexable: true` | 200, one self-referencing canonical, no noindex, crawlable content, JSON-LD, listed in the sitemap | `page.*`, `jsonld.*`, `sitemap.exact_indexable_set` |
+| Public non-indexable | `indexable: false` | May answer 200. Carries noindex in meta robots or `X-Robots-Tag`, and is not in the sitemap | `page.public_200`, `page.no_login_wall`, `page.indexing_directives`, `noindex.respected` |
+| Private | `protected: true`, optional `access` | Never 200 to an anonymous request, and not in the sitemap | `protected.access_denied`, `protected.not_listed` |
+
+`protected.access_denied`:
+
+- **URL mode:** the status is one of `protected_statuses` (401, 403, 404, 410), or a redirect whose target is not the page itself. A 200 fails, with or without noindex.
+- **Built-directory mode:** the route must not be in the artifact. A route that is in the artifact fails, unless the site spec names the access mechanism that enforces it at serve time (`access`). For such a route the check is `NOT_RUN`, which fails the gate, and URL mode against the deployment is the proof.
+
+Contract 1.1.0 replaces 1.0.0's `protected.kept` with `protected.access_denied` and `protected.not_listed`, and adds `noindex.respected`. It also moves the "non-indexable page carries noindex" rule out of `page.indexing_directives`.
+
+### URL mode network policy
+
+URL mode takes an operator-supplied base URL, so every outbound request passes the ingestion SSRF policy, `src/ingestion/UrlPolicy.ts` (`assertUrlAllowed`, `isForbiddenAddress`). There is no second guard.
+
+- **https only.** The one exception is loopback in tests, through the explicit `allowLoopbackForTests` flag.
+- **Host:** the host must be the base URL's host, the site's origin host, or a declared `aliases` entry.
+- **DNS:** the host's DNS answers are resolved, and any forbidden address (private, loopback, link-local or metadata) refuses the request.
+- **Redirects:** only `robots.txt` and sitemap requests follow redirects. They follow by hand, at most 5 hops, and the guard runs again on every hop. A page's own redirect is observed, never followed.
+- **Refusal:** a refused request is `NOT_RUN`, so the report fails closed.
+
+### Out-of-band deploys
+
+The factory gate covers every pipeline publish path. A deploy outside the pipeline (for example a direct Vercel upload, the way Concept D reached production) bypasses that stage.
+
+Any out-of-band deploy must therefore run the validator CLI in URL mode against the deployment, and pass, before a production alias or domain is assigned to it:
+
+```bash
+npx tsx scripts/discoverability.ts verify \
+  --url https://<deployment-host> \
+  --site-spec <path/to/site-spec.json> \
+  --report <path/to/discoverability-report.json>
+```
+
+- `--site-spec` and `--report` must be inside the working directory.
+- The command exits 0 only when every check passes. 1 means a violation or `NOT_RUN`, including a request the network policy refused; 2 means a usage error, such as a path outside the working directory.
+- The deployment host differs from the production origin. Declare it in the site spec's `aliases` when a robots or sitemap redirect goes through it.
+- A preview deployment that Vercel serves with `X-Robots-Tag: noindex` fails `page.indexing_directives`. That is correct: verify the deployment that will receive the production alias, with its production headers.
 
 A page path is the page's canonical path. Factory builds use the Astro `directory` format, so a route `/contact` is the canonical path `/contact/`.
 

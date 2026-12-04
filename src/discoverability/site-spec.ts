@@ -13,8 +13,20 @@ export interface DiscoverabilityPage {
   /** Canonical path of the page, as served (for example `/contact/`). */
   path: string;
   indexable: boolean;
-  /** Private route or protected resource: must not be publicly served or indexed. */
+  /**
+   * Private route or protected resource. Access protection, not indexing
+   * policy: an anonymous request must never get 200, and noindex never
+   * stands in for it. Public non-indexable pages are `indexable: false`
+   * without `protected`.
+   */
   protected?: boolean;
+  /**
+   * For a private page that ships in the built artifact: the mechanism that
+   * enforces access at serve time (for example `vercel-password`). The built
+   * directory cannot prove it, so its access check is NOT_RUN there and URL
+   * mode is the proof.
+   */
+  access?: string;
 }
 
 export interface SiteFacts {
@@ -33,6 +45,8 @@ export interface DiscoverabilitySiteSpec {
   website: SiteFacts;
   /** Crawler tokens the site explicitly declares blocked. Empty by default. */
   blocked_crawlers?: string[];
+  /** Other hosts the site legitimately serves or redirects through (URL mode). */
+  aliases?: string[];
 }
 
 function fail(message: string): never {
@@ -59,7 +73,17 @@ function parsePage(value: unknown): DiscoverabilityPage {
     fail("every page needs a path starting with /");
   if (typeof page.indexable !== "boolean") fail(`page ${page.path} needs indexable: boolean`);
   if (page.protected && page.indexable) fail(`protected page ${page.path} cannot be indexable`);
-  return { path: page.path, indexable: page.indexable, protected: page.protected === true };
+  if (
+    page.access !== undefined &&
+    (!page.protected || typeof page.access !== "string" || !page.access)
+  )
+    fail(`page ${page.path}: access names the mechanism of a protected page`);
+  return {
+    path: page.path,
+    indexable: page.indexable,
+    protected: page.protected === true,
+    ...(page.access ? { access: page.access } : {}),
+  };
 }
 
 /** Validates a parsed JSON site spec. Throws on any missing or malformed field. */
@@ -77,7 +101,14 @@ export function parseSiteSpec(value: unknown): DiscoverabilitySiteSpec {
     organization: { ...spec.organization },
     website: { ...spec.website },
     blocked_crawlers: [...(spec.blocked_crawlers ?? [])],
+    aliases: (spec.aliases ?? []).map(parseAlias),
   };
+}
+
+function parseAlias(value: unknown): string {
+  if (typeof value !== "string" || !/^[a-z0-9.-]+(:\d+)?$/i.test(value))
+    fail(`alias must be a host name: ${String(value)}`);
+  return value.toLowerCase();
 }
 
 /** Astro `directory` build format: a route `/contact` is served and canonical at `/contact/`. */

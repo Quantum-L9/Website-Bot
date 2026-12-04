@@ -62,9 +62,9 @@ function add(run: Run, checkId: string, subject: string, ok: boolean | RowStatus
   run.rows.push({ check_id: checkId, subject, status, detail });
 }
 
-async function fetchSafely(source: ArtifactSource, path: string): Promise<Fetched> {
+async function fetchSafely(source: ArtifactSource, path: string, follow = false): Promise<Fetched> {
   try {
-    return await source.get(path);
+    return await source.get(path, { follow });
   } catch (error) {
     return error instanceof Error ? error : new Error(String(error));
   }
@@ -110,7 +110,7 @@ function checkCrawlers(run: Run, robots: ParsedRobots): void {
 }
 
 async function checkRobots(run: Run): Promise<ParsedRobots | undefined> {
-  const response = await fetchSafely(run.source, "/robots.txt");
+  const response = await fetchSafely(run.source, "/robots.txt", true);
   if (response instanceof Error) {
     for (const id of ["robots.present", "robots.allows_crawlers", "robots.names_sitemap"])
       add(run, id, "/robots.txt", "NOT_RUN", `request failed: ${response.message}`);
@@ -148,7 +148,7 @@ interface SitemapScan {
 }
 
 async function readSitemap(run: Run, url: URL, scan: SitemapScan, depth: number): Promise<void> {
-  const response = await fetchSafely(run.source, `${url.pathname}${url.search}`);
+  const response = await fetchSafely(run.source, `${url.pathname}${url.search}`, true);
   if (response instanceof Error || response.status !== 200) {
     const reason = response instanceof Error ? response.message : `HTTP ${response.status}`;
     scan.problems.push(`${url.href}: ${reason}`);
@@ -279,8 +279,6 @@ function checkDirectives(
     );
   if (page.indexable && state.meta) problems.push("indexable page has noindex in meta robots");
   if (page.indexable && state.header) problems.push("indexable page has noindex in X-Robots-Tag");
-  if (!page.indexable && !state.meta && !state.header)
-    problems.push("declared non-indexable page carries no noindex");
   add(
     run,
     "page.indexing_directives",
@@ -462,26 +460,105 @@ function checkJsonLd(run: Run, page: DiscoverabilityPage, html: PageExtraction):
 
 // ------------------------------------------------------------ protected pages
 
+function checkNotListed(run: Run, page: DiscoverabilityPage, sitemapLocs: string[]) {
+  const listed = sitemapLocs.includes(canonicalUrl(run.spec, page.path));
+  add(
+    run,
+    "protected.not_listed",
+    page.path,
+    !listed,
+    listed ? "listed in the sitemap" : "not in the sitemap",
+  );
+}
+
+/** Whether a redirect leaves the page: a login or gate elsewhere, not a hop back to itself. */
+function redirectsAway(run: Run, page: DiscoverabilityPage, response: ArtifactResponse): boolean {
+  const location = response.headers.location;
+  if (!REDIRECT.has(response.status) || !location) return false;
+  try {
+    const target = new URL(location, canonicalUrl(run.spec, page.path));
+    const self = new URL(canonicalUrl(run.spec, page.path));
+    const sameHost = target.host === self.host || target.origin === run.source.target;
+    return !(sameHost && normalizedPath(target.pathname) === normalizedPath(self.pathname));
+  } catch {
+    return false;
+  }
+}
+
+function accessInDirectory(run: Run, page: DiscoverabilityPage, response: ArtifactResponse) {
+  if (response.status !== 200) {
+    add(run, "protected.access_denied", page.path, true, "route is not in the built artifact");
+    return;
+  }
+  if (page.access) {
+    add(
+      run,
+      "protected.access_denied",
+      page.path,
+      "NOT_RUN",
+      `route ships in the artifact; access is enforced by ${page.access} at serve time, so URL mode is the proof`,
+    );
+    return;
+  }
+  add(
+    run,
+    "protected.access_denied",
+    page.path,
+    false,
+    "private route ships in the artifact and the site spec names no access mechanism",
+  );
+}
+
+function accessOverUrl(run: Run, page: DiscoverabilityPage, response: ArtifactResponse) {
+  const denied = run.contract.protected_statuses.includes(response.status);
+  const away = redirectsAway(run, page, response);
+  let detail = `HTTP ${response.status}`;
+  if (away) detail = `HTTP ${response.status} redirect to ${response.headers.location}`;
+  else if (response.status === 200)
+    detail = "HTTP 200 to an anonymous request (noindex is not access protection)";
+  add(run, "protected.access_denied", page.path, denied || away, detail);
+}
+
 function checkProtected(
   run: Run,
   page: DiscoverabilityPage,
   response: Fetched,
   sitemapLocs: string[],
 ) {
+  checkNotListed(run, page, sitemapLocs);
   if (response instanceof Error) {
-    add(run, "protected.kept", page.path, "NOT_RUN", `request failed: ${response.message}`);
+    add(
+      run,
+      "protected.access_denied",
+      page.path,
+      "NOT_RUN",
+      `request failed: ${response.message}`,
+    );
     return;
   }
-  const listedInSitemap = sitemapLocs.includes(canonicalUrl(run.spec, page.path));
-  const html = extractPage(response.body);
+  if (run.source.mode === "directory") accessInDirectory(run, page, response);
+  else accessOverUrl(run, page, response);
+}
+
+function checkNoindexRespected(
+  run: Run,
+  page: DiscoverabilityPage,
+  response: ArtifactResponse,
+  html: PageExtraction,
+  sitemapLocs: string[],
+) {
   const state = noindexState(response, html);
-  const shielded =
-    run.contract.protected_statuses.includes(response.status) ||
-    REDIRECT.has(response.status) ||
-    (response.status === 200 && (state.meta || state.header));
-  let detail = `HTTP ${response.status}, noindex=${state.meta || state.header}`;
-  if (listedInSitemap) detail = `${detail}; listed in the sitemap`;
-  add(run, "protected.kept", page.path, shielded && !listedInSitemap, detail);
+  const problems: string[] = [];
+  if (!state.meta && !state.header) problems.push("declared non-indexable page carries no noindex");
+  if (sitemapLocs.includes(canonicalUrl(run.spec, page.path)))
+    problems.push("listed in the sitemap");
+  add(
+    run,
+    "noindex.respected",
+    page.path,
+    problems.length === 0,
+    problems.length === 0 ? "noindex, not in the sitemap" : problems.join("; "),
+  );
 }
 
 const PAGE_CHECKS = [
@@ -499,8 +576,11 @@ function checkPublicPage(
   run: Run,
   page: DiscoverabilityPage,
   response: Fetched,
+  sitemapLocs: string[],
 ): JsonLdResult | undefined {
-  const applicable = page.indexable ? PAGE_CHECKS : PAGE_CHECKS.slice(0, 3);
+  const applicable = page.indexable
+    ? PAGE_CHECKS
+    : [...PAGE_CHECKS.slice(0, 3), "noindex.respected"];
   if (response instanceof Error) {
     for (const id of applicable)
       add(run, id, page.path, "NOT_RUN", `request failed: ${response.message}`);
@@ -509,7 +589,10 @@ function checkPublicPage(
   const html = extractPage(response.body);
   checkAccess(run, page, response, html);
   checkDirectives(run, page, response, html);
-  if (!page.indexable) return undefined;
+  if (!page.indexable) {
+    checkNoindexRespected(run, page, response, html, sitemapLocs);
+    return undefined;
+  }
   checkCanonical(run, page, html);
   checkContent(run, page, html);
   return checkJsonLd(run, page, html);
@@ -532,8 +615,10 @@ function coverEmptyScopes(run: Run) {
   const seen = new Set(run.rows.map((row) => row.check_id));
   for (const check of run.contract.checks) {
     if (seen.has(check.id)) continue;
-    if (check.id === "protected.kept")
-      add(run, check.id, "site", true, "the site spec declares no protected pages");
+    if (check.id.startsWith("protected."))
+      add(run, check.id, "site", true, "the site spec declares no private pages");
+    else if (check.id === "noindex.respected")
+      add(run, check.id, "site", true, "the site spec declares no public non-indexable pages");
     else add(run, check.id, "site", "NOT_RUN", "no declared page this check applies to");
   }
 }
@@ -554,7 +639,7 @@ export async function validateDiscoverability(
       checkProtected(run, page, response, sitemapLocs);
       continue;
     }
-    const jsonLd = checkPublicPage(run, page, response);
+    const jsonLd = checkPublicPage(run, page, response, sitemapLocs);
     if (jsonLd) fingerprints.push(jsonLd.fingerprint);
   }
   checkConsistency(run, fingerprints);
