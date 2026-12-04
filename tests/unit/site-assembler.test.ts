@@ -384,3 +384,26 @@ void test("an optional role match never takes the only section a required placem
     cleanupContext(ctx);
   }
 });
+
+void test("COPY assembly keeps placing the unscoped FAQPage on the FAQ route", async () => {
+  const ctx = fixtureContext({
+    routes: [
+      { slug: "/", title: "Home", components: ["hero"] },
+      { slug: "/faq", title: "FAQ", components: ["faq"] },
+    ],
+  });
+  const faqPage = { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: [] };
+  ctx.generatedSchemas.set("FAQPage", faqPage);
+  try {
+    await new SiteAssemblerStage().run(ctx);
+    const schemas = ctx.siteConfig!.schemas;
+    assert.deepEqual(schemas.perRoute["/faq"], [faqPage]);
+    assert.deepEqual(schemas.perRoute["/"], []);
+    assert.equal(
+      schemas.siteWide.some((node) => (node as { "@type"?: string })["@type"] === "FAQPage"),
+      false,
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+});

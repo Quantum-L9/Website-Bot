@@ -201,6 +201,21 @@ void test("redesign FAQ schema is route-local and matches the visible complete p
   }
 });
 
+void test("redesign assembly refuses an unscoped FAQPage left in the schema output", async () => {
+  const ctx = await redesignContext();
+  ctx.generatedSchemas.set("FAQPage", { "@context": "https://schema.org", "@type": "FAQPage" });
+  await assertAssemblyRejects(ctx, "SITE_ASSEMBLY_FAILED", /unscoped FAQPage in redesign/);
+});
+
+void test("redesign assembly refuses a FAQPage scoped to a route the site does not have", async () => {
+  const ctx = await redesignContext();
+  ctx.generatedSchemas.set("FAQPage:/nowhere", {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+  });
+  await assertAssemblyRejects(ctx, "SITE_ASSEMBLY_FAILED", /unknown route \/nowhere/);
+});
+
 void test("an unsupported required section renderer fails source-bound instead of becoming prose", async () => {
   const blueprint: RedesignRouteFixture[] = [
     {
