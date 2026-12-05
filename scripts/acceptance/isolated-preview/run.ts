@@ -37,11 +37,11 @@ function argValue(args: readonly string[], name: string): string | undefined {
   return args.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 }
 
-export async function runIsolatedPreview(
+export function runIsolatedPreview(
   argv: readonly string[],
   env: Record<string, string | undefined>,
   deps: RunDeps,
-): Promise<{ exitCode: number; plan: IsolatedPreviewPlan }> {
+): { exitCode: number; plan: IsolatedPreviewPlan } {
   const specPath = argValue(argv, "spec");
   if (!specPath) throw new IsolatedPreviewRefusal(["missing: --spec=<path>"]);
   const mode = (argValue(argv, "mode") ?? "publish-proof") as IsolatedPreviewMode;
@@ -76,7 +76,7 @@ export async function runIsolatedPreview(
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   try {
-    const { exitCode } = await runIsolatedPreview(process.argv.slice(2), process.env, {
+    const { exitCode } = runIsolatedPreview(process.argv.slice(2), process.env, {
       spawn: (args, env) =>
         spawnSync(process.execPath, ["--import", "tsx", "scripts/preflight-website.ts", ...args], {
           stdio: "inherit",

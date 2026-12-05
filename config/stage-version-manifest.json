@@ -172,6 +172,11 @@
           "version": "1.6.0",
           "fingerprint": "sha256:9058fa19ac94e5bdd21c904aab06d10b0ed35daa3a9e9a753de04f7af87fe421",
           "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:6cfef7585be2e474bfbf95fa3a63f02b5aab852e0c0b888c0960a34bf927ea44",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
         }
       ]
     },
@@ -287,6 +292,15 @@
         {
           "version": "1.6.0",
           "fingerprint": "sha256:ed997fdcf7a3473036012466d731bdb15b7ebf9403d34742733cc99471d4dffe"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:0cee5cde1b0bb46c7de7da4add829c3a55951c7eed08ba446287f9906b79b0e4",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (transport probes run concurrently and are reported in the same order; subresource extraction split into helpers); verdicts unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:a166797c9b8d2451021c4cffcb5ae993825515e38878fe2af4e1dad3c26ccf14"
         }
       ]
     },
@@ -875,6 +889,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:8da72b535b6914b562543358912cc465be6dc81e87c4d248fabe95767bee4bad",
           "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:c6be02b5535c80f27aa34a9e98f79308687c77b357b03220a774bf35ecfddd3e",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
         }
       ]
     },
@@ -1288,6 +1307,11 @@
           "version": "1.1.0",
           "fingerprint": "sha256:3c6f79d617099f796f3c2b867568311689ae0d219ec7ef16d55504593908f44b",
           "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:08b1b86467f0098c5909c6b5f38c9f493417ae4a355e554ac19bc0194dcbf467",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
         }
       ]
     },

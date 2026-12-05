@@ -450,7 +450,9 @@ export function formatBuildCeilingUsd(reserveUsd: number): string {
       "VALIDATION_FAILED",
       `SEO-Bot build ceiling must be a positive USD amount with at most 4 decimal places (reserve ${reserveUsd})`,
     );
-  return truncated.toFixed(4).replace(/\.?0+$/, "");
+  let value = truncated.toFixed(4);
+  while (value.endsWith("0")) value = value.slice(0, -1);
+  return value.endsWith(".") ? value.slice(0, -1) : value;
 }
 
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {

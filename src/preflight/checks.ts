@@ -541,11 +541,11 @@ function publishTarget(spec: DomainSpec, provisions: boolean): PreflightCheckRes
   }
   if (provisions) {
     const owner = spec.provision?.github?.owner?.trim();
+    const project = spec.provision?.vercel?.project;
+    const named = [`provision.github.owner=${owner}`];
+    if (project) named.push(`provision.vercel.project=${project}`);
     return owner
-      ? pass(
-          "publish.target",
-          `provisioning enabled: provision.github.owner=${owner}${spec.provision?.vercel?.project ? `, provision.vercel.project=${spec.provision.vercel.project}` : ""}`,
-        )
+      ? pass("publish.target", `provisioning enabled: ${named.join(", ")}`)
       : fail(
           "publish.target",
           "missing: provision.github.owner (the provision block names no GitHub owner)",

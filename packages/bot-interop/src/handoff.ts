@@ -255,28 +255,32 @@ function isPlainRecord(value: unknown): boolean {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function assertSiteSpecPage(page: Record<string, unknown>): void {
+  if (typeof page?.path !== "string" || !page.path.startsWith("/"))
+    throw new Error("discoverability_site_spec.pages[].path must start with /");
+  if (typeof page.indexable !== "boolean")
+    throw new Error(`discoverability_site_spec page ${page.path} needs indexable: boolean`);
+  if (page.protected !== undefined && typeof page.protected !== "boolean")
+    throw new Error(`discoverability_site_spec page ${page.path} protected must be boolean`);
+  if (page.protected && page.indexable)
+    throw new Error(
+      `discoverability_site_spec page ${page.path} cannot be protected and indexable`,
+    );
+  if (page.access !== undefined && (typeof page.access !== "string" || !page.access))
+    throw new Error(
+      `discoverability_site_spec page ${page.path} access must be a non-empty string`,
+    );
+}
+
 function assertSiteSpecPages(pages: unknown): void {
   if (!Array.isArray(pages) || pages.length === 0)
     throw new Error("discoverability_site_spec.pages must be a non-empty array");
   const paths = new Set<string>();
   for (const page of pages as Array<Record<string, unknown>>) {
-    if (typeof page?.path !== "string" || !page.path.startsWith("/"))
-      throw new Error("discoverability_site_spec.pages[].path must start with /");
-    if (typeof page.indexable !== "boolean")
-      throw new Error(`discoverability_site_spec page ${page.path} needs indexable: boolean`);
-    if (page.protected !== undefined && typeof page.protected !== "boolean")
-      throw new Error(`discoverability_site_spec page ${page.path} protected must be boolean`);
-    if (page.protected && page.indexable)
-      throw new Error(
-        `discoverability_site_spec page ${page.path} cannot be protected and indexable`,
-      );
-    if (page.access !== undefined && (typeof page.access !== "string" || !page.access))
-      throw new Error(
-        `discoverability_site_spec page ${page.path} access must be a non-empty string`,
-      );
-    if (paths.has(page.path))
-      throw new Error(`discoverability_site_spec has a duplicate page ${page.path}`);
-    paths.add(page.path);
+    assertSiteSpecPage(page);
+    const path = page.path as string;
+    if (paths.has(path)) throw new Error(`discoverability_site_spec has a duplicate page ${path}`);
+    paths.add(path);
   }
 }
 

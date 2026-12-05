@@ -80,8 +80,8 @@ function assertContract(value: unknown, path: string): asserts value is Discover
     // only a served site shows, or surveillance for stateful checks only the
     // recurring monitor judges (transport, 1.2.0). Never an empty set.
     const modes = Array.isArray(check.modes) ? check.modes : [];
-    const known: readonly string[] = ["directory", "url", "surveillance"];
-    if (modes.length === 0 || modes.some((mode) => !known.includes(mode)))
+    const known: ReadonlySet<string> = new Set(["directory", "url", "surveillance"]);
+    if (modes.length === 0 || modes.some((mode) => !known.has(mode)))
       problems.push(`checks.${check.id}.modes`);
   }
   const transportChecks = (candidate?.checks ?? []).some((check) => check.class === "transport");

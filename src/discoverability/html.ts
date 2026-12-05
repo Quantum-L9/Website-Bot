@@ -288,24 +288,37 @@ function cssUrls(css: string): string[] {
  * tags and style bodies (only comments and inert templates removed).
  */
 function subresourceUrls(content: string, delivered: string): string[] {
-  const urls: string[] = [];
-  const deliveredLower = asciiLower(delivered);
-  for (const { attributes } of elements(delivered, deliveredLower, "script", true))
-    if (attributes.src) urls.push(attributes.src);
-  for (const style of elements(delivered, deliveredLower, "style", true))
-    urls.push(...cssUrls(delivered.slice(style.contentStart, style.contentEnd)));
-  for (const { name, attributes } of startTags(content)) {
-    if (attributes.src) urls.push(attributes.src);
-    if (name === "link" && attributes.href) {
-      const rels = relTokens(attributes);
-      if (rels.some((rel) => rel === "stylesheet" || rel.includes("icon")))
-        urls.push(attributes.href);
-    }
-    for (const key of ["srcset", "imagesrcset"])
-      if (attributes[key]) urls.push(...srcsetUrls(attributes[key]));
-    if (attributes.style) urls.push(...cssUrls(attributes.style));
-  }
+  const urls = [
+    ...deliveredSubresources(delivered),
+    ...startTags(content).flatMap(({ name, attributes }) => tagSubresources(name, attributes)),
+  ];
   return [...new Set(urls.map((url) => url.trim()).filter(Boolean))];
+}
+
+/** Script `src` and `<style>` url()s, read from the markup that keeps them. */
+function deliveredSubresources(delivered: string): string[] {
+  const lower = asciiLower(delivered);
+  const scripts = elements(delivered, lower, "script", true)
+    .map(({ attributes }) => attributes.src)
+    .filter((src): src is string => Boolean(src));
+  const styles = elements(delivered, lower, "style", true).flatMap((style) =>
+    cssUrls(delivered.slice(style.contentStart, style.contentEnd)),
+  );
+  return [...scripts, ...styles];
+}
+
+/** The URLs one start tag makes the browser load. */
+function tagSubresources(name: string, attributes: Attributes): string[] {
+  const urls: string[] = [];
+  if (attributes.src) urls.push(attributes.src);
+  const loadsLink = relTokens(attributes).some(
+    (rel) => rel === "stylesheet" || rel.includes("icon"),
+  );
+  if (name === "link" && attributes.href && loadsLink) urls.push(attributes.href);
+  for (const key of ["srcset", "imagesrcset"])
+    if (attributes[key]) urls.push(...srcsetUrls(attributes[key]));
+  if (attributes.style) urls.push(...cssUrls(attributes.style));
+  return urls;
 }
 
 /** Meta names that carry robots directives when no crawler set is given. */

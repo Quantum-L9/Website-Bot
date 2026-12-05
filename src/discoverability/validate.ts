@@ -694,8 +694,10 @@ function certificateProblems(observation: CertificateObservation, now: number): 
     problems.push(`untrusted chain (${observation.error ?? "unverified"})`);
   if (!observation.hostnameMatches)
     problems.push(`not issued to the host (${observation.error ?? "name mismatch"})`);
-  const from = Date.parse(observation.validFrom);
-  const to = Date.parse(observation.validTo);
+  // A refused certificate already failed; its validity period is not read.
+  if (problems.length > 0) return problems;
+  const from = Date.parse(observation.validFrom ?? "");
+  const to = Date.parse(observation.validTo ?? "");
   if (Number.isNaN(from) || Number.isNaN(to)) problems.push("unreadable validity period");
   else if (now < from) problems.push(`not valid before ${observation.validFrom}`);
   else if (now > to) problems.push(`expired ${observation.validTo}`);
@@ -727,41 +729,64 @@ function chainText(chain: RedirectHop[]): string {
 
 async function checkCertificates(run: Run, probe: TransportProbe, hosts: string[]) {
   const id = "transport.certificate_valid";
-  for (const host of hosts) {
-    try {
-      const observation = await probe.certificate(host);
-      const problems = certificateProblems(observation, Date.now());
-      add(
-        run,
-        id,
-        host,
-        problems.length === 0,
-        problems.length === 0
-          ? `trusted, issued to ${host}, valid ${observation.validFrom} to ${observation.validTo}`
-          : problems.join("; "),
-      );
-    } catch (error) {
-      add(run, id, host, "NOT_RUN", `TLS handshake failed: ${message(error)}`);
+  const observed = await Promise.all(
+    hosts.map((host) =>
+      probe.certificate(host).then(
+        (observation) => ({ host, observation }),
+        (error: unknown) => ({ host, error }),
+      ),
+    ),
+  );
+  for (const result of observed) {
+    if ("error" in result) {
+      add(run, id, result.host, "NOT_RUN", `TLS handshake failed: ${message(result.error)}`);
+      continue;
     }
+    const { host, observation } = result;
+    const problems = certificateProblems(observation, Date.now());
+    add(
+      run,
+      id,
+      host,
+      problems.length === 0,
+      problems.length === 0
+        ? `trusted, issued to ${host}, valid ${observation.validFrom} to ${observation.validTo}`
+        : problems.join("; "),
+    );
   }
 }
 
-/** A redirect requirement: a failed request is a failure (SEO-Bot: an unreachable start fails). */
-async function checkRedirect(
+/** A redirect requirement's verdict: a failed request is a failure (SEO-Bot: an unreachable start fails). */
+async function redirectVerdict(
   run: Run,
   probe: TransportProbe,
-  id: string,
   start: string,
   target: string,
   maxHops: number,
-) {
+): Promise<{ ok: boolean; detail: string }> {
   try {
     const chain = await probe.redirects(start, maxHops + 1);
     const problems = chainProblems(run, chain, target, maxHops);
-    add(run, id, start, problems.length === 0, problems.join("; ") || chainText(chain));
+    return { ok: problems.length === 0, detail: problems.join("; ") || chainText(chain) };
   } catch (error) {
-    add(run, id, start, false, `request failed: ${message(error)}`);
+    return { ok: false, detail: `request failed: ${message(error)}` };
   }
+}
+
+/** Every start's redirect requirement, probed together and reported in order. */
+async function checkRedirects(
+  run: Run,
+  probe: TransportProbe,
+  id: string,
+  starts: string[],
+  target: string,
+  maxHops: number,
+) {
+  const verdicts = await Promise.all(
+    starts.map((start) => redirectVerdict(run, probe, start, target, maxHops)),
+  );
+  for (const [index, verdict] of verdicts.entries())
+    add(run, id, starts[index], verdict.ok, verdict.detail);
 }
 
 function checkMixedContent(run: Run, responses: Fetched[]) {
@@ -832,16 +857,23 @@ async function checkTransport(run: Run, responses: Fetched[]) {
   );
   const target = `https://${canonical}/`;
   const maxHops = run.contract.transport?.max_https_redirect_hops ?? 0;
-  await checkCertificates(run, probe, [canonical, ...aliases]);
-  for (const host of [canonical, ...aliases])
-    await checkRedirect(run, probe, "transport.https_enforced", `http://${host}/`, target, maxHops);
+  const hosts = [canonical, ...aliases];
+  await checkCertificates(run, probe, hosts);
+  await checkRedirects(
+    run,
+    probe,
+    "transport.https_enforced",
+    hosts.map((host) => `http://${host}/`),
+    target,
+    maxHops,
+  );
   const twin = apexWwwTwin(canonical, aliases);
   if (twin)
-    await checkRedirect(
+    await checkRedirects(
       run,
       probe,
       "transport.canonical_host_redirect",
-      `https://${twin}/`,
+      [`https://${twin}/`],
       target,
       maxHops,
     );

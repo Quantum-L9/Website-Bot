@@ -7,7 +7,7 @@
 import { lookup } from "node:dns/promises";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join, resolve, sep } from "node:path";
-import { checkServerIdentity, connect as tlsConnect } from "node:tls";
+import { connect as tlsConnect } from "node:tls";
 import { assertUrlAllowed, isForbiddenAddress, UrlPolicyError } from "../ingestion/UrlPolicy.js";
 import type { SourceMode } from "./contract.js";
 
@@ -29,8 +29,9 @@ export interface CertificateObservation {
   authorized: boolean;
   /** The certificate is issued to the host name (tls.checkServerIdentity). */
   hostnameMatches: boolean;
-  validFrom: string;
-  validTo: string;
+  /** Read from a verified connection; absent when verification refused the certificate. */
+  validFrom?: string;
+  validTo?: string;
   /** Why verification or the host name check failed, when it did. */
   error?: string;
 }
@@ -193,6 +194,22 @@ export function apexWwwTwin(canonicalHost: string, aliases: readonly string[]): 
   return host.split(".").length === 2 ? www : null;
 }
 
+/** OpenSSL verification codes Node reports when it refuses a certificate. */
+const CERTIFICATE_ERROR_CODES: ReadonlySet<string> = new Set([
+  "CERT_HAS_EXPIRED",
+  "CERT_NOT_YET_VALID",
+  "DEPTH_ZERO_SELF_SIGNED_CERT",
+  "SELF_SIGNED_CERT_IN_CHAIN",
+  "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
+  "UNABLE_TO_GET_ISSUER_CERT",
+  "UNABLE_TO_GET_ISSUER_CERT_LOCALLY",
+  "CERT_REVOKED",
+  "CERT_UNTRUSTED",
+  "CERT_REJECTED",
+  "CERT_SIGNATURE_FAILURE",
+  "HOSTNAME_MISMATCH",
+]);
+
 /** Vetted addresses of a host: resolved, non-empty, none forbidden (SSRF policy). */
 async function vettedAddresses(hostname: string, options: UrlSourceOptions): Promise<string[]> {
   const addresses = await (options.resolveHost ?? resolveWithDns)(hostname);
@@ -227,25 +244,23 @@ function networkTransport(
   return {
     async certificate(host) {
       const [address] = await vettedAddresses(host, options);
+      // Verification is never disabled (SEO-Bot #213 rule): Node checks the
+      // chain against the trust store and the name against the SNI host. A
+      // refusal is the verdict; only a network failure leaves it unjudged.
       return new Promise<CertificateObservation>((resolveObservation, reject) => {
         const socket = tlsConnect({
           host: address,
           port: 443,
           servername: host,
-          rejectUnauthorized: false,
           timeout: options.tlsTimeoutMs ?? 10_000,
         });
         socket.once("secureConnect", () => {
           const cert = socket.getPeerCertificate();
-          const identity = checkServerIdentity(host, cert);
           resolveObservation({
             authorized: socket.authorized,
-            hostnameMatches: identity === undefined,
+            hostnameMatches: true,
             validFrom: cert.valid_from,
             validTo: cert.valid_to,
-            ...(socket.authorizationError || identity
-              ? { error: String(socket.authorizationError ?? identity?.message) }
-              : {}),
           });
           socket.end();
         });
@@ -253,7 +268,19 @@ function networkTransport(
           socket.destroy();
           reject(new Error(`TLS handshake with ${host} timed out`));
         });
-        socket.once("error", reject);
+        socket.once("error", (error: NodeJS.ErrnoException) => {
+          const code = error.code ?? "";
+          if (!CERTIFICATE_ERROR_CODES.has(code) && !code.startsWith("ERR_TLS_CERT")) {
+            reject(error);
+            return;
+          }
+          const nameMismatch = code === "ERR_TLS_CERT_ALTNAME_INVALID";
+          resolveObservation({
+            authorized: nameMismatch,
+            hostnameMatches: !nameMismatch,
+            error: `${code}: ${error.message}`,
+          });
+        });
       });
     },
     async redirects(start, maxRedirects) {
