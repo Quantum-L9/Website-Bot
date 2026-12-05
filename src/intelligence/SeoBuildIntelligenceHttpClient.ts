@@ -425,6 +425,34 @@ export function providerAttemptsViolation(
   return undefined;
 }
 
+/**
+ * Campaign 10 P-7: build-economics headers on the SEO-Bot seam, by the names
+ * SEO-Bot defines (#214, docs/campaign-10/BUILD_ECONOMICS_SPEC.md). The one
+ * table every use reads, so a rename is one line. The build is identified by
+ * the request body's client_id and build_id; there is no build-id header.
+ */
+export const SEO_BOT_BUILD_ECONOMICS_HEADERS = {
+  /** Request: the per-leg spend ceiling in USD, decimal, > 0, at most 4 places. */
+  buildCeilingUsd: "x-l9-build-ceiling-usd",
+  /** Response: SEO-Bot's l9.build-spend-summary/v1 for the build, compact JSON. */
+  buildSpend: "x-l9-build-spend",
+} as const;
+
+/**
+ * The ceiling header value for an admitted reserve: truncated (never rounded
+ * up) to 4 decimal places, so it never exceeds the reserve. A reserve that
+ * truncates to zero cannot be expressed and is refused, never sent as 0.
+ */
+export function formatBuildCeilingUsd(reserveUsd: number): string {
+  const truncated = Math.floor(reserveUsd * 10_000) / 10_000;
+  if (!Number.isFinite(truncated) || truncated <= 0)
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `SEO-Bot build ceiling must be a positive USD amount with at most 4 decimal places (reserve ${reserveUsd})`,
+    );
+  return truncated.toFixed(4).replace(/\.?0+$/, "");
+}
+
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {
   constructor(
     private readonly baseUrl: string,
@@ -495,8 +523,14 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     if (!ledger || !leg || !clientId || !buildId) return this.send<T>(path, body);
     const read = () => this.readProviderAttempts(clientId, buildId);
     await ledger.beforeSeoBotLeg(leg, read);
+    // P-7: the ceiling is the reserve beforeSeoBotLeg just admitted for this leg.
+    const economics = {
+      [SEO_BOT_BUILD_ECONOMICS_HEADERS.buildCeilingUsd]: formatBuildCeilingUsd(
+        ledger.reserve.seo_bot,
+      ),
+    };
     try {
-      return await this.send<T>(path, body);
+      return await this.send<T>(path, body, economics);
     } finally {
       await ledger.afterSeoBotLeg(leg, read);
     }
@@ -560,6 +594,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   private async send<T>(
     path: string,
     body: { run_ref?: string } & Record<string, unknown>,
+    extraHeaders: Record<string, string> = {},
   ): Promise<T> {
     // The two heavyweight endpoints generate content for the whole contract
     // in one request (blueprint: 8 batched strategy calls; structured
@@ -592,6 +627,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
         "Content-Type": "application/json",
+        ...extraHeaders,
       },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),

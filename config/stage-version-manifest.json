@@ -167,6 +167,11 @@
         {
           "version": "1.6.0",
           "fingerprint": "sha256:4f1bd0aec48fc39a877fb9c10fd2468d462f72bec949f44a5f16fd4d66a63ef9"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:9058fa19ac94e5bdd21c904aab06d10b0ed35daa3a9e9a753de04f7af87fe421",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
         }
       ]
     },
@@ -861,6 +866,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:f094b229de2468d16e675ef2ac954a0d430c495b217a3cc6e73271a3c6f0db52",
           "output_unchanged": "bot-interop 1.8.0 adds optional research_context and question_evidence types; this stage's requests and outputs are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:8da72b535b6914b562543358912cc465be6dc81e87c4d248fabe95767bee4bad",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
         }
       ]
     },
@@ -1269,6 +1279,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:a8a9ecd5348b421680b12fd4134e74ad5e5f8047efee32d1532f30b5e226a399"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:3c6f79d617099f796f3c2b867568311689ae0d219ec7ef16d55504593908f44b",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
         }
       ]
     },
