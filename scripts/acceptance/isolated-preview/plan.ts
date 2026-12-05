@@ -110,10 +110,10 @@ function effectiveProvisionProject(spec: Record_): string | undefined {
   }
 }
 
-function targetRefusals(spec: Record_, env: IsolatedPreviewInput["env"]): string[] {
+/** Refusals from the environment: production settings and the missing protected list. */
+function environmentRefusals(env: IsolatedPreviewInput["env"]): string[] {
   const reasons: string[] = [];
-  const protectedSet = protectedProjects(env);
-  if (protectedSet.size === 0)
+  if (protectedProjects(env).size === 0)
     reasons.push(
       "missing: WEBSITE_BOT_PROTECTED_VERCEL_PROJECTS (the production Vercel project ids and names this run must never target)",
     );
@@ -123,28 +123,42 @@ function targetRefusals(spec: Record_, env: IsolatedPreviewInput["env"]): string
     );
   if (env.WEBSITE_BOT_ALLOW_PRODUCTION === "true")
     reasons.push("WEBSITE_BOT_ALLOW_PRODUCTION=true: production is never allowed in this run");
+  return reasons;
+}
+
+/** Refusals for the target itself: protected projects, deploy hooks, missing target fields. */
+function targetSpecRefusals(spec: Record_, env: IsolatedPreviewInput["env"]): string[] {
+  const reasons: string[] = [];
+  const protectedSet = protectedProjects(env);
   const deploy = record(spec.deploy);
-  const provision = record(spec.provision);
   const projects = [
     text(deploy?.vercel_project_id),
     deploy ? undefined : effectiveProvisionProject(spec),
     text(env.CLIENT_VERCEL_PROJECT_ID),
   ].filter((value): value is string => value !== undefined);
-  for (const project of projects)
-    if (protectedSet.has(project))
-      reasons.push(`protected Vercel project ${project} is never a target`);
+  for (const project of projects.filter((name) => protectedSet.has(name)))
+    reasons.push(`protected Vercel project ${project} is never a target`);
   if (text(deploy?.vercel_deploy_hook) || text(env.CLIENT_VERCEL_DEPLOY_HOOK))
     reasons.push(
       "a deploy hook cannot prove a preview target; use a project id or a provision block",
     );
-  if (!deploy && !(provision && provision.enabled !== false))
-    reasons.push(
-      "missing: deploy.github_repo (no deploy block) and provision.github.owner (no enabled provision block)",
-    );
-  else if (deploy && !text(deploy.github_repo)) reasons.push("missing: deploy.github_repo");
-  else if (!deploy && !text(record(provision?.github)?.owner))
-    reasons.push("missing: provision.github.owner");
+  const missing = missingTarget(spec);
+  if (missing) reasons.push(missing);
   return reasons;
+}
+
+/** What the spec lacks to name a publish target, or undefined when it names one. */
+function missingTarget(spec: Record_): string | undefined {
+  const deploy = record(spec.deploy);
+  const provision = record(spec.provision);
+  if (deploy) return text(deploy.github_repo) ? undefined : "missing: deploy.github_repo";
+  if (!provision || provision.enabled === false)
+    return "missing: deploy.github_repo (no deploy block) and provision.github.owner (no enabled provision block)";
+  return text(record(provision.github)?.owner) ? undefined : "missing: provision.github.owner";
+}
+
+function targetRefusals(spec: Record_, env: IsolatedPreviewInput["env"]): string[] {
+  return [...environmentRefusals(env), ...targetSpecRefusals(spec, env)];
 }
 
 export function planIsolatedPreview(input: IsolatedPreviewInput): IsolatedPreviewPlan {
