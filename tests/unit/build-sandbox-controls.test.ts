@@ -33,6 +33,7 @@ import {
   stageProject,
 } from "../../src/build-sandbox/runner.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const IMAGE = process.env.SITE_BUILD_SANDBOX_IMAGE?.trim() || DEFAULT_SANDBOX_IMAGE;
@@ -447,4 +448,26 @@ void test("the registry build of the same project is accepted and byte-identical
     "PASS",
   );
   assert.equal(execFileSync("diff", ["-r", a, b]).toString(), "", "deterministic dist");
+});
+
+void test("a generated tree that renders on no route fails the build; the registry is never recorded as generated", {
+  skip: SKIP,
+  timeout: 300_000,
+}, async () => {
+  const build = fixtureContext();
+  try {
+    await new SiteAssemblerStage().run(build);
+    mkdirSync(join(build.outputDir, "src", "generated", "parts"), { recursive: true });
+    writeFileSync(
+      join(build.outputDir, "src", "generated", "parts", "mark.svg"),
+      '<svg viewBox="0 0 1 1"><rect width="1" height="1"/></svg>',
+    );
+    await assert.rejects(
+      new SiteBuildStage(undefined, 600_000, () => new DockerSandbox(IMAGE)).run(build),
+      /a preset is never substituted/,
+    );
+    assert.equal(build.buildProof, undefined, "no build proof for a body that never rendered");
+  } finally {
+    cleanupContext(build);
+  }
 });

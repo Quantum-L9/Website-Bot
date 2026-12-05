@@ -413,3 +413,61 @@ export function textAuthorityFindings(
   }
   return findings;
 }
+
+export interface PresentationBoundaryReport {
+  verdict: "PASS" | "BLOCK";
+  findings: PostvalidateFinding[];
+  /** Routes whose built page renders a non-empty generated body slot. */
+  renderedRoutes: string[];
+  /** Routes whose built page renders no generated body. */
+  unrenderedRoutes: string[];
+}
+
+/**
+ * The trusted-shell and content-authority boundary of a build that carried a
+ * generated body (ADR-0023 §1, §4). The candidate is compared with a reference
+ * built from the same project without the generated tree:
+ *
+ * - every page's shell (the page with the generated slot's content removed)
+ *   equals the reference, and every non-page file the reference ships
+ *   (robots.txt, sitemaps, the logo, shell scripts and styles) is
+ *   byte-identical;
+ * - every string the generated slot renders is accepted content or an
+ *   approved label;
+ * - every route renders a non-empty generated slot, so a generated build can
+ *   never be a registry render recorded as generated.
+ */
+export function presentationBoundary(options: {
+  candidateDir: string;
+  referenceDir: string;
+  routes: readonly string[];
+  accepted: readonly string[];
+  labels: ReadonlySet<string>;
+}): PresentationBoundaryReport {
+  const referenceFiles = walkDist(options.referenceDir, []).files;
+  const findings = shellIntegrityFindings({
+    candidateDir: options.candidateDir,
+    referenceDir: options.referenceDir,
+    shellFiles: referenceFiles.filter((file) => !file.endsWith(".html")),
+  });
+  for (const file of walkDist(options.candidateDir, []).files) {
+    if (!file.endsWith(".html")) continue;
+    const html = readFileSync(join(options.candidateDir, file), "utf8");
+    findings.push(...textAuthorityFindings(file, html, options.accepted, options.labels));
+  }
+  const renderedRoutes: string[] = [];
+  const unrenderedRoutes: string[] = [];
+  for (const route of options.routes) {
+    const path = join(options.candidateDir, route.replace(/^\/+/, ""), "index.html");
+    const html = existsSync(path) ? readFileSync(path, "utf8") : "";
+    const range = bodySlotRange(html);
+    if (range && html.slice(range[0], range[1]).trim()) renderedRoutes.push(route);
+    else unrenderedRoutes.push(route);
+  }
+  return {
+    verdict: findings.length > 0 ? "BLOCK" : "PASS",
+    findings,
+    renderedRoutes,
+    unrenderedRoutes,
+  };
+}

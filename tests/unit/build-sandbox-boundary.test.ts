@@ -19,6 +19,7 @@ import {
   bodySlotStrings,
   inlineCodeFindings,
   postvalidateDist,
+  presentationBoundary,
   shellIntegrityFindings,
   textAuthorityFindings,
 } from "../../src/build-sandbox/postvalidate.js";
@@ -512,4 +513,58 @@ void test("the published lockfile is the image lockfile under the generated pack
   const image = JSON.parse(readFileSync("build-sandbox/image/package-lock.json", "utf8"));
   assert.deepEqual(lock.packages[""].dependencies, image.packages[""].dependencies);
   assert.equal(Object.keys(lock.packages).length, Object.keys(image.packages).length);
+});
+
+// Codex P1/P2 on #406: the boundary is enforced in the build path, and a
+// generated build is accepted only when every route rendered its body.
+void test("presentation boundary: the build-path check enforces shell, text authority and rendering", () => {
+  const accepted = ["We repair storm-damaged roofs across Charlotte within 48 hours."];
+  const labels = new Set(["Request a quote"]);
+  const reference = dist({ "repair/index.html": shellPage("") }, SHELL_FILE_CONTENT);
+  const run = (page: string, files: Partial<typeof SHELL_FILE_CONTENT> = {}) => {
+    const candidate = dist({ "repair/index.html": page }, { ...SHELL_FILE_CONTENT, ...files });
+    try {
+      return presentationBoundary({
+        candidateDir: candidate,
+        referenceDir: reference,
+        routes: ["/repair"],
+        accepted,
+        labels,
+      });
+    } finally {
+      rmSync(candidate, { recursive: true, force: true });
+    }
+  };
+  try {
+    const good = run(
+      shellPage(`<section><p>${accepted[0]}</p><a href="/contact/">Request a quote</a></section>`),
+    );
+    assert.equal(good.verdict, "PASS", JSON.stringify(good.findings));
+    assert.deepEqual(good.renderedRoutes, ["/repair"]);
+
+    const retitled = run(shellPage("<p>x</p>", { title: "Cheap roofs | Acme Roofing" }));
+    assert.ok(retitled.findings.some((finding) => finding.rule === "shell-integrity"));
+    const noindex = run(
+      shellPage("<p>x</p>", { robots: '<meta name="robots" content="noindex">' }),
+    );
+    assert.ok(noindex.findings.some((finding) => finding.rule === "shell-integrity"));
+    const noCsp = run(shellPage("<p>x</p>", { csp: "default-src *" }));
+    assert.ok(noCsp.findings.some((finding) => finding.rule === "shell-integrity"));
+    const robots = run(shellPage(""), { "robots.txt": "User-agent: *\nDisallow: /\n" });
+    assert.ok(
+      robots.findings.some(
+        (finding) => finding.rule === "shell-file" && finding.file === "robots.txt",
+      ),
+    );
+
+    const claim = run(shellPage(`<p>${accepted[0]}</p><p>Rated #1 roofer in North Carolina.</p>`));
+    assert.equal(claim.verdict, "BLOCK");
+    assert.ok(claim.findings.some((finding) => finding.rule === "text-authority"));
+
+    const empty = run(shellPage("   "));
+    assert.equal(empty.verdict, "PASS");
+    assert.deepEqual(empty.unrenderedRoutes, ["/repair"], "an empty slot is not a rendered body");
+  } finally {
+    rmSync(reference, { recursive: true, force: true });
+  }
 });

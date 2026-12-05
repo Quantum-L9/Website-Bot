@@ -1475,6 +1475,10 @@
         {
           "version": "4.0.2",
           "fingerprint": "sha256:addebe88c3ff43b80ad7488edd91bcf7e1ef44777d13f74b8ffec33a604eec5c"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:4313551e3b5916bc2fa02b59f52f827f1718fb5bb0f5bbb2bd1b6a39af772e02"
         }
       ]
     },

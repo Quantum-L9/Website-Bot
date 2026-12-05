@@ -1,9 +1,22 @@
 // L9_META: layer=stage, role=local_site_build_gate, stage_index=8, status=active, version=2.1.0
 import { spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { CopyOutRefused, copyOut } from "../build-sandbox/copy-out.js";
-import { postvalidateDist } from "../build-sandbox/postvalidate.js";
+import {
+  type PresentationBoundaryReport,
+  postvalidateDist,
+  presentationBoundary,
+} from "../build-sandbox/postvalidate.js";
 import {
   declaredPresentationMode,
   PresentationModeError,
@@ -178,7 +191,7 @@ export class SpawnCommandRunner implements CommandRunner {
 
 export class SiteBuildStage implements Stage {
   name = "site-build";
-  version = "4.0.2";
+  version = "4.0.3";
   evidence = {
     inputs: (_ctx: BuildContext) => ["assembly" as const],
     // The build refreshes the assembly manifest (install adds the lockfile) and
@@ -420,12 +433,32 @@ export class SiteBuildStage implements Stage {
           .join("; ")}`,
       );
 
+    // A generated body is valid only when the shell it lands in is unchanged,
+    // its text is accepted content, and it actually rendered on every route
+    // (ADR-0023 §1, §4, §5). Directory presence proves nothing.
+    let boundary: PresentationBoundaryReport | undefined;
+    if (generatedBodyPresent) {
+      boundary = await this.presentationBoundaryOf(ctx, sandbox, distDir);
+      if (boundary.verdict === "BLOCK")
+        throw new BuildError(
+          "BUILD_FAILED",
+          `generated presentation refused by the trusted-shell boundary: ${boundary.findings
+            .slice(0, 5)
+            .map((finding) => `${finding.file} ${finding.rule} (${finding.detail})`)
+            .join("; ")}`,
+        );
+    }
+
     let presentation: ReturnType<typeof presentationEvidence>;
     try {
       presentation = presentationEvidence({
         declaredMode,
         generatedBodyPresent,
-        generatedBodyValid: generatedBodyPresent,
+        generatedBodyValid:
+          boundary !== undefined &&
+          boundary.verdict === "PASS" &&
+          boundary.renderedRoutes.length > 0 &&
+          boundary.unrenderedRoutes.length === 0,
       });
     } catch (error) {
       if (error instanceof PresentationModeError)
@@ -451,6 +484,45 @@ export class SiteBuildStage implements Stage {
       },
       presentation,
     });
+  }
+
+  /**
+   * Builds the reference (the same project without its generated tree) in the
+   * sandbox and compares the candidate dist with it.
+   */
+  private async presentationBoundaryOf(
+    ctx: BuildContext,
+    sandbox: DockerSandbox,
+    candidateDir: string,
+  ): Promise<PresentationBoundaryReport> {
+    const staged = stageProject(ctx.outputDir);
+    const referenceRoot = mkdtempSync(join(tmpdir(), "website-bot-reference-"));
+    try {
+      rmSync(join(staged.dir, "src", "generated"), { recursive: true, force: true });
+      const reference = await sandbox.run(staged.dir, "build");
+      const failure = stepFailure(reference);
+      if (failure)
+        throw new BuildError(
+          "BUILD_FAILED",
+          `reference build without the generated body: ${failure}`,
+        );
+      const referenceDir = join(referenceRoot, "dist");
+      copyOut(reference.stdout, referenceDir);
+      const labels = new Set<string>([
+        ctx.domainSpec.business_name,
+        ...ctx.domainSpec.routes.map((route) => route.title),
+      ]);
+      return presentationBoundary({
+        candidateDir,
+        referenceDir,
+        routes: ctx.domainSpec.routes.map((route) => route.slug),
+        accepted: [...ctx.generatedContent.values()],
+        labels,
+      });
+    } finally {
+      staged.dispose();
+      rmSync(referenceRoot, { recursive: true, force: true });
+    }
   }
 
   /** Route and sitemap assertions, digests, the build proof and its evidence. */
