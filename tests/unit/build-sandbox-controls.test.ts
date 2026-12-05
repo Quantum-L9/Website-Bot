@@ -38,7 +38,7 @@ import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js
 
 const IMAGE = SANDBOX_IMAGE;
 
-const SKIP = sandboxSkipReason();
+const SKIP = await sandboxSkipReason();
 
 const HOST_SECRET_VALUE = "fake-host-secret-marker-c10";
 const ENV_SECRET_VALUE = "fake-env-secret-marker-c10";

@@ -1484,6 +1484,11 @@
           "version": "4.0.3",
           "fingerprint": "sha256:0fba7c53fff0a763e3fc2cc0ba0b0088f56611d402b335949b11de0c26bc9cac",
           "output_unchanged": "runner.ts builds the default sandbox image on demand from the same in-repo source (source-digest label); the image, the build steps and the dist are unchanged"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:35849006a7d796452189609f6cc0e0c29abbec4e289d2c56cbe9630fd74d693e",
+          "output_unchanged": "runner.ts gains daemonReachable() for the test harness; build steps, image and dist unchanged"
         }
       ]
     },

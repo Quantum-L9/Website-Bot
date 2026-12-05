@@ -70,8 +70,10 @@ function runPipeline(
   });
 }
 
+const SKIP = await sandboxSkipReason();
+
 before(async () => {
-  if (!sandboxSkipReason()) await ensureSandboxImage();
+  if (!SKIP) await ensureSandboxImage();
 });
 
 interface SandboxRecord {
@@ -131,7 +133,7 @@ async function replayBuild(run: string): Promise<{ digest: string; record: Sandb
 }
 
 void test("the replay fixture with the quality overlay builds in the sandbox to the same dist digest twice", {
-  skip: sandboxSkipReason(),
+  skip: SKIP,
   timeout: 1_200_000,
 }, async () => {
   const first = await replayBuild("a");

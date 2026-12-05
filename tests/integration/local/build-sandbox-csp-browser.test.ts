@@ -28,7 +28,7 @@ import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture
 
 const ANALYTICS_HOST = "https://eu.i.posthog.com";
 
-const SKIP = sandboxSkipReason();
+const SKIP = await sandboxSkipReason();
 
 before(async () => {
   if (!SKIP) await ensureSandboxImage();

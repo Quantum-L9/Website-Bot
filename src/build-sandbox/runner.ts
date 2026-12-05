@@ -263,6 +263,16 @@ export class DockerSandbox {
     }
   }
 
+  /** True when a Docker daemon answers (the CLI alone is not enough). */
+  async daemonReachable(): Promise<boolean> {
+    try {
+      const info = await this.docker(["info", "--format", "{{.ServerVersion}}"], 20_000);
+      return info.code === 0 && info.stdout.trim() !== "";
+    } catch {
+      return false;
+    }
+  }
+
   private async sourceLabel(): Promise<string | undefined> {
     const inspect = await this.docker([
       "image",
