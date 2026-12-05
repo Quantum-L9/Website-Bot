@@ -118,7 +118,12 @@ export function sandboxLockfileFor(packageJson: {
 function stepFailure(step: SandboxStepResult): string | undefined {
   if (step.timedOut) return `sandbox ${step.mode} timed out`;
   if (step.outputTruncated) return `sandbox ${step.mode} output exceeded its cap`;
-  if (step.exitCode !== 0) return `sandbox ${step.mode} failed (exit ${String(step.exitCode)})`;
+  if (step.oomKilled) return `sandbox ${step.mode} was killed for exceeding its memory limit`;
+  if (step.exitCode !== 0) {
+    // The last lines of the build's own output name the cause in the error itself.
+    const tail = step.stderrTail.trim().split("\n").slice(-4).join(" | ").slice(-400);
+    return `sandbox ${step.mode} failed (exit ${String(step.exitCode)})${tail ? `: ${tail}` : ""}`;
+  }
   return undefined;
 }
 export interface CommandResult {

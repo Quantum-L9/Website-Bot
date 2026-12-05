@@ -363,6 +363,7 @@ void test("N5d: native memory growth passes the pre-validator and is contained b
   assert.equal(run.prevalidate.verdict, "PASS");
   assert.notEqual(run.build.exitCode, 0);
   assert.equal(run.report.kept, undefined, "the allocation never completed");
+  assert.equal(run.build.oomKilled, true, "the kernel killed the container at its memory limit");
 });
 
 void test("N6: oversized output is cut off by the output cap", { skip: SKIP }, async () => {

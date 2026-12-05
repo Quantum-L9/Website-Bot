@@ -120,6 +120,8 @@ export interface SandboxStepResult {
   durationMs: number;
   container: string;
   dockerArgs: string[];
+  /** The kernel killed the container for exceeding its memory limit. */
+  oomKilled: boolean;
 }
 
 export type SpawnFn = (
@@ -151,9 +153,10 @@ export function sandboxDockerArgs(options: {
   const { container, image, projectDir, mode, limits } = options;
   if (!/^[A-Za-z0-9][A-Za-z0-9_.@:/-]*$/.test(image)) throw new Error(`bad sandbox image ${image}`);
   const seconds = Math.max(1, Math.ceil(limits.timeoutMs / 1000));
+  // No --rm: the runner reads the container's exit state (out-of-memory kill
+  // or not) before removing it, and the reaper removes any it left behind.
   return [
     "run",
-    "--rm",
     "--name",
     container,
     "--network",
@@ -430,6 +433,10 @@ export class DockerSandbox {
     timer.unref();
     try {
       const result = await collect(child, this.limits.maxOutputBytes, kill);
+      const state = await this.docker(
+        ["inspect", "--format", "{{.State.OOMKilled}}", container],
+        30_000,
+      ).catch(() => undefined);
       return {
         mode,
         exitCode: result.exitCode,
@@ -440,9 +447,11 @@ export class DockerSandbox {
         durationMs: Date.now() - started,
         container,
         dockerArgs,
+        oomKilled: state?.code === 0 && state.stdout.trim() === "true",
       };
     } finally {
       clearTimeout(timer);
+      await this.docker(["rm", "--force", container], 30_000).catch(() => undefined);
     }
   }
 }

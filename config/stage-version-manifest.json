@@ -1489,6 +1489,11 @@
           "version": "4.0.3",
           "fingerprint": "sha256:35849006a7d796452189609f6cc0e0c29abbec4e289d2c56cbe9630fd74d693e",
           "output_unchanged": "runner.ts gains daemonReachable() for the test harness; build steps, image and dist unchanged"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:5479e24d3e2e11ebc832f863108bf75f59e1c3005020a1030c3a352e739341e4",
+          "output_unchanged": "sandbox failure diagnostics only: out-of-memory kills are reported and the error carries the build's last output lines; build steps, image and dist unchanged"
         }
       ]
     },
