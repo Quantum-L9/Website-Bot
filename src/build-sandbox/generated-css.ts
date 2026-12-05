@@ -13,10 +13,13 @@
 // - only layout and spacing declarations, with values that cannot hide text:
 //   no colour, size, visibility, position, transform, overflow, content, list
 //   style or animation;
-// - spacing is bounded (0, small absolute lengths or shell tokens; never %, a
-//   viewport unit or a negative value), so nothing moves past the clipped edge;
-// - no explicit grid placement, and grid tracks cannot exceed a phone screen,
-//   so two items never share a cell and nothing is painted over text;
+// - nothing can move past the clipped horizontal edge of a 320px phone:
+//   spacing is literal (no var(), %, viewport unit or negative value),
+//   horizontal spacing is at most 16px per side, the slot nests at most 6
+//   levels, and flex containers wrap or stack;
+// - no explicit grid placement and no zero-size or minmax(0, …) tracks, and
+//   multi-column grids only inside @media (min-width >= 48rem), so two items
+//   never share a cell and nothing is painted over text;
 // - @media is the only at-rule; anything the parser cannot read is refused.
 
 export interface CssFinding {
@@ -25,60 +28,101 @@ export interface CssFinding {
   detail: string;
 }
 
+/** Narrowest screen the bounds are computed for, in px. */
+const PHONE_PX = 320;
+/** Deepest element nesting the generated slot may render (see slotElementFindings). */
+export const SLOT_MAX_DEPTH = 6;
+/** Per-level horizontal spacing cap: margin + padding + gap at the cap, times the depth, stays on a phone. */
+const HORIZONTAL_CAP_PX = 16;
+const VERTICAL_CAP_PX = 96;
+// Worst-case horizontal displacement: every level at the cap for margin, padding and gap.
+if (SLOT_MAX_DEPTH * 3 * HORIZONTAL_CAP_PX >= PHONE_PX)
+  throw new Error("generated-css bounds no longer fit a phone screen");
+
 /**
- * A spacing length that cannot move content out of view (AUDIT-406-6): 0, a
- * small absolute length, or a shell design token. Never %, a viewport unit or
- * fr, which scale with the page and can push a word past the clipped edge.
+ * A literal length in px (rem/em at 16px, ch at 8px), or undefined. Never a
+ * variable (AUDIT-406-8: a shell token such as --measure is wider than a
+ * phone), a percentage, a viewport unit or fr.
  */
-function boundedLength(token: string): boolean {
-  if (token === "0" || /^var\(--[\w-]+\)$/.test(token)) return true;
+function lengthPx(token: string): number | undefined {
+  if (token === "0") return 0;
   const match = /^(\d+(?:\.\d+)?)(px|rem|em|ch)$/.exec(token);
-  if (!match) return false;
-  const value = Number(match[1]);
-  const cap = { px: 96, rem: 6, em: 6, ch: 8 }[match[2] as "px" | "rem" | "em" | "ch"];
-  return value <= cap;
+  if (!match) return undefined;
+  const scale = { px: 1, rem: 16, em: 16, ch: 8 }[match[2] as "px" | "rem" | "em" | "ch"];
+  return Number(match[1]) * scale;
 }
 
-/** 1-4 space-separated bounded lengths; `auto` too where `allowAuto`. */
-function spacing(allowAuto: boolean): (value: string) => boolean {
+const withinPx = (cap: number) => (token: string) => {
+  const px = lengthPx(token);
+  return px !== undefined && px <= cap;
+};
+const horizontal = withinPx(HORIZONTAL_CAP_PX);
+const vertical = withinPx(VERTICAL_CAP_PX);
+
+/**
+ * Box shorthand (margin, padding): vertical sides up to 96px, horizontal sides
+ * up to 16px (AUDIT-406-6/9: horizontal offsets add up across nesting and the
+ * shell clips horizontal overflow). `auto` is allowed on margins.
+ */
+function box(allowAuto: boolean): (value: string) => boolean {
   return (value) => {
     const tokens = value.split(/\s+/).filter(Boolean);
-    return (
-      tokens.length >= 1 &&
-      tokens.length <= 4 &&
-      tokens.every((token) => (allowAuto && token === "auto") || boundedLength(token))
-    );
+    if (tokens.length < 1 || tokens.length > 4) return false;
+    const [top, right = top, bottom = top, left = right] = tokens;
+    const side = (check: (token: string) => boolean) => (token: string | undefined) =>
+      token !== undefined && ((allowAuto && token === "auto") || check(token));
+    return [top, bottom].every(side(vertical)) && [right, left].every(side(horizontal));
   };
 }
+const oneSide = (allowAuto: boolean, check: (token: string) => boolean) => (value: string) =>
+  (allowAuto && value === "auto") || check(value);
+/** The block/inline logical shorthands take one or two values on one axis. */
+const axis = (allowAuto: boolean, check: (token: string) => boolean) => (value: string) => {
+  const tokens = value.split(/\s+/).filter(Boolean);
+  return tokens.length >= 1 && tokens.length <= 2 && tokens.every(oneSide(allowAuto, check));
+};
 
 /**
- * Grid tracks that never overflow the page or overlap (AUDIT-406-7): fr, auto,
- * min-/max-content and minmax(0, Nfr), repeated a fixed number of times; or a
- * wrapping repeat(auto-fit|auto-fill, minmax(<= 16rem, 1fr)). Explicit placement
- * (grid-area, grid-row, grid-column, template areas) is not allowed at all, so
- * two items never share a cell.
+ * Grid tracks that never overlap or overflow a phone (AUDIT-406-7/10): no
+ * zero-size or minmax(0, …) tracks. Without a wide @media condition, columns
+ * are one track or a wrapping repeat(auto-fit|auto-fill, minmax(<= 16rem, 1fr));
+ * inside @media (min-width >= 48rem), at most 4 tracks of 1-4fr, auto,
+ * min-content or max-content.
  */
-function gridTracks(value: string): boolean {
-  const track = String.raw`(?:\d{1,2}fr|auto|min-content|max-content|minmax\(\s*0\s*,\s*\d{1,2}fr\s*\))`;
-  const fixed = new RegExp(
-    String.raw`^(?:none|(?:${track}|repeat\(\s*\d{1,2}\s*,\s*${track}\s*\))(?:\s+(?:${track}|repeat\(\s*\d{1,2}\s*,\s*${track}\s*\)))*)$`,
-  );
-  if (fixed.test(value)) return true;
+const TRACK = String.raw`(?:[1-4]fr|auto|min-content|max-content)`;
+function columns(value: string, wide: boolean): boolean {
+  if (new RegExp(`^(?:none|${TRACK})$`).test(value)) return true;
   const wrap = /^repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(\s*([^,]+?)\s*,\s*1fr\s*\)\s*\)$/.exec(
     value,
   );
-  if (!wrap) return false;
-  const min = wrap[1] ?? "";
-  if (min === "0") return true;
-  const length = /^(\d+(?:\.\d+)?)(rem|px)$/.exec(min);
-  return length !== null && Number(length[1]) <= (length[2] === "rem" ? 16 : 256);
+  if (wrap) {
+    const min = lengthPx(wrap[1] ?? "");
+    return min !== undefined && min > 0 && min <= 256;
+  }
+  if (!wide) return false;
+  const tracks = value.split(/\s+/).filter(Boolean);
+  const repeat = /^repeat\(\s*([1-4])\s*,\s*([^)]+?)\s*\)$/.exec(value);
+  if (repeat) return new RegExp(`^${TRACK}$`).test(repeat[2] ?? "");
+  return tracks.length <= 4 && tracks.every((track) => new RegExp(`^${TRACK}$`).test(track));
+}
+function rows(value: string): boolean {
+  const tracks = value.split(/\s+/).filter(Boolean);
+  return (
+    value === "none" ||
+    (tracks.length <= 12 &&
+      tracks.every((track) => /^(?:auto|min-content|max-content|(?:[1-9]|1[0-2])fr)$/.test(track)))
+  );
 }
 
 const ALIGN =
   /^(?:normal|stretch|start|end|center|flex-start|flex-end|baseline|space-between|space-around|space-evenly|left|right)$/;
-type Check = RegExp | ((value: string) => boolean);
-const ok = (check: Check, value: string) =>
-  typeof check === "function" ? check(value) : check.test(value);
+interface Context {
+  /** The rule sits inside @media (min-width >= 48rem). */
+  wide: boolean;
+}
+type Check = RegExp | ((value: string, context: Context) => boolean);
+const ok = (check: Check, value: string, context: Context) =>
+  typeof check === "function" ? check(value, context) : check.test(value);
 
 /** Property -> accepted value check. Anything else is refused. */
 const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
@@ -87,43 +131,54 @@ const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
     /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|flow-root|list-item|contents)$/,
   ],
   ["flex", /^(?:none|auto|\d{1,2}(?:\s+\d{1,2})?)$/],
-  ["flex-direction", /^(?:row|row-reverse|column|column-reverse)$/],
-  ["flex-wrap", /^(?:nowrap|wrap|wrap-reverse)$/],
+  // Rows never: a non-wrapping row of items can exceed a phone and be clipped.
+  ["flex-direction", /^(?:column|column-reverse)$/],
+  ["flex-wrap", /^(?:wrap|wrap-reverse)$/],
   ["flex-grow", /^\d{1,2}$/],
   ["flex-shrink", /^\d{1,2}$/],
-  ["flex-basis", (value) => value === "auto" || boundedLength(value)],
+  ["flex-basis", (value) => value === "auto" || withinPx(256)(value)],
   ["align-items", ALIGN],
   ["align-self", ALIGN],
   ["align-content", ALIGN],
   ["justify-content", ALIGN],
   ["justify-items", ALIGN],
   ["justify-self", ALIGN],
-  ["gap", spacing(false)],
-  ["row-gap", spacing(false)],
-  ["column-gap", spacing(false)],
-  ["grid-template-columns", gridTracks],
-  ["grid-template-rows", gridTracks],
+  [
+    "gap",
+    (value) => {
+      const [row, column = row] = value.split(/\s+/).filter(Boolean);
+      return (
+        row !== undefined &&
+        vertical(row) &&
+        horizontal(column ?? "") &&
+        value.split(/\s+/).length <= 2
+      );
+    },
+  ],
+  ["row-gap", vertical],
+  ["column-gap", horizontal],
+  ["grid-template-columns", (value, context) => columns(value, context.wide)],
+  ["grid-template-rows", rows],
   ["grid-auto-flow", /^(?:row|column|dense|row dense|column dense)$/],
-  ...[
-    "margin",
-    "margin-top",
-    "margin-right",
-    "margin-bottom",
-    "margin-left",
-    "margin-block",
-    "margin-inline",
-  ].map((property) => [property, spacing(true)] as [string, Check]),
-  ...[
-    "padding",
-    "padding-top",
-    "padding-right",
-    "padding-bottom",
-    "padding-left",
-    "padding-block",
-    "padding-inline",
-  ].map((property) => [property, spacing(false)] as [string, Check]),
-  ["max-width", (value) => value === "none" || boundedLength(value) || /^\d{1,3}ch$/.test(value)],
-  ["border-radius", spacing(false)],
+  ["margin", box(true)],
+  ["margin-top", oneSide(true, vertical)],
+  ["margin-bottom", oneSide(true, vertical)],
+  ["margin-block", axis(true, vertical)],
+  ["margin-right", oneSide(true, horizontal)],
+  ["margin-left", oneSide(true, horizontal)],
+  ["margin-inline", axis(true, horizontal)],
+  ["padding", box(false)],
+  ["padding-top", vertical],
+  ["padding-bottom", vertical],
+  ["padding-block", axis(false, vertical)],
+  ["padding-right", horizontal],
+  ["padding-left", horizontal],
+  ["padding-inline", axis(false, horizontal)],
+  [
+    "max-width",
+    (value) => value === "none" || /^\d{1,3}ch$/.test(value) || lengthPx(value) !== undefined,
+  ],
+  ["border-radius", (value) => value.split(/\s+/).filter(Boolean).every(withinPx(VERTICAL_CAP_PX))],
   ["aspect-ratio", /^(?:auto|\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)$/],
   ["object-fit", /^(?:contain|cover|fill|none|scale-down)$/],
   ["object-position", /^(?:center|top|bottom|left|right)(?:\s+(?:center|top|bottom|left|right))?$/],
@@ -151,10 +206,23 @@ export function classNamesIn(text: string, kind: "css" | "html"): Set<string> {
 interface CssRule {
   selector: string;
   body: string;
+  /** Inside @media (min-width >= 48rem). */
+  wide: boolean;
+}
+
+/** True for a media query that only matches at least 48rem (768px) wide. */
+function wideMedia(prelude: string): boolean {
+  const match =
+    /^@media\s+(?:screen\s+and\s+)?\(\s*min-width\s*:\s*(\d+(?:\.\d+)?)(px|rem|em)\s*\)\s*$/i.exec(
+      prelude,
+    );
+  if (!match) return false;
+  const px = Number(match[1]) * (match[2]?.toLowerCase() === "px" ? 1 : 16);
+  return px >= 768;
 }
 
 /** Splits a stylesheet into rules, descending into @media; anything else is an error. */
-function parseRules(css: string, errors: string[]): CssRule[] {
+function parseRules(css: string, errors: string[], wide = false): CssRule[] {
   const rules: CssRule[] = [];
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
   let index = 0;
@@ -179,10 +247,11 @@ function parseRules(css: string, errors: string[]): CssRule[] {
     }
     const body = text.slice(open + 1, close - 1);
     if (prelude.startsWith("@")) {
-      if (/^@media\b/i.test(prelude)) rules.push(...parseRules(body, errors));
+      if (/^@media\b/i.test(prelude))
+        rules.push(...parseRules(body, errors, wide || wideMedia(prelude)));
       else errors.push(`at-rule not allowed: ${prelude.slice(0, 60)}`);
     } else if (body.includes("{")) errors.push(`nested rule not allowed: ${prelude.slice(0, 60)}`);
-    else rules.push({ selector: prelude, body });
+    else rules.push({ selector: prelude, body, wide });
     index = close;
   }
   return rules;
@@ -221,7 +290,19 @@ export function generatedCssFindings(
   const errors: string[] = [];
   const rules = parseRules(css, errors);
   for (const error of errors) findings.push({ file, rule: "css-parse", detail: error });
-  for (const { selector, body } of rules) {
+  for (const { selector, body, wide } of rules) {
+    // A flex container must wrap or stack: a non-wrapping row can exceed a
+    // phone and be clipped (flex-wrap defaults to nowrap, direction to row).
+    if (
+      /(?:^|;)\s*display\s*:\s*(?:inline-)?flex\b/i.test(body) &&
+      !/(?:^|;)\s*flex-wrap\s*:\s*wrap/i.test(body) &&
+      !/(?:^|;)\s*flex-direction\s*:\s*column/i.test(body)
+    )
+      findings.push({
+        file,
+        rule: "css-declaration",
+        detail: `${selector.trim().slice(0, 60)}: display: flex needs flex-wrap: wrap or a column direction`,
+      });
     for (const part of selector.split(",")) {
       const problem = selectorProblem(part, shellClasses);
       if (problem)
@@ -247,7 +328,7 @@ export function generatedCssFindings(
           rule: "css-declaration",
           detail: `${property || declaration.trim()} is not allowed`,
         });
-      else if (!ok(allowed, value))
+      else if (!ok(allowed, value, { wide }))
         findings.push({
           file,
           rule: "css-declaration",

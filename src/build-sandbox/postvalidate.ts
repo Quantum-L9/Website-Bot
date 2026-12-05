@@ -23,7 +23,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
-import { classNamesIn, generatedCssFindings } from "./generated-css.js";
+import { classNamesIn, generatedCssFindings, SLOT_MAX_DEPTH } from "./generated-css.js";
 
 export interface PostvalidateFinding {
   file: string;
@@ -512,6 +512,8 @@ const SLOT_ALLOWED: ReadonlySet<string> = new Set([
   "use",
   "symbol",
 ]);
+/** Elements with no content: they never add a nesting level. */
+const SLOT_VOID: ReadonlySet<string> = new Set(["img", "br", "hr", "source", "wbr"]);
 const TEXT_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder"];
 
 /**
@@ -609,7 +611,27 @@ export function slotElementFindings(
   const range = bodySlotRange(html);
   if (!range) return [];
   const findings: PostvalidateFinding[] = [];
-  for (const tag of scanTags(html.slice(range[0], range[1]))) {
+  const slot = html.slice(range[0], range[1]);
+  // Nesting depth (AUDIT-406-9): horizontal spacing is bounded per level, so the
+  // depth bounds the total offset a word can be moved by. An inline SVG is one leaf.
+  let depth = 0;
+  let deepest = 0;
+  let insideSvg = 0;
+  for (const tag of scanTags(slot)) {
+    const selfClosing = slot.slice(tag.start, tag.end).endsWith("/>");
+    if (tag.name === "svg") insideSvg += tag.closing ? -1 : selfClosing ? 0 : 1;
+    if (!SLOT_VOID.has(tag.name) && !selfClosing && (tag.name === "svg" || insideSvg === 0)) {
+      depth += tag.closing ? -1 : 1;
+      deepest = Math.max(deepest, depth);
+    }
+  }
+  if (deepest > SLOT_MAX_DEPTH)
+    findings.push({
+      file,
+      rule: "slot-depth",
+      detail: `generated body nests ${deepest} levels deep; at most ${SLOT_MAX_DEPTH}`,
+    });
+  for (const tag of scanTags(slot)) {
     if (tag.closing) continue;
     if (!SLOT_ALLOWED.has(tag.name))
       findings.push({

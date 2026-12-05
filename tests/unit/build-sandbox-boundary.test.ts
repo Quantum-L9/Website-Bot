@@ -681,7 +681,7 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
   assert.deepEqual(
     generatedCssFindings(
       "g.css",
-      ".gx-grid{display:grid;gap:1rem;grid-template-columns:repeat(2, minmax(0, 1fr))}@media (min-width: 40rem){.gx-grid > p{margin:0 auto}}",
+      ".gx-grid{display:grid;gap:1rem}@media (min-width: 48rem){.gx-grid{grid-template-columns:repeat(2, 1fr)}.gx-grid > p{margin:0 auto}}",
       shell,
     ),
     [],
@@ -776,24 +776,55 @@ void test("no generated JavaScript: refused before the build and at the boundary
 void test("generated CSS: bounded spacing, no explicit grid placement, tracks that cannot overflow", () => {
   const rules = (css: string) => generatedCssFindings("g.css", css, new Set()).map((f) => f.rule);
   for (const css of [
-    ".gx{margin-left:96px;padding:6rem 1ch;gap:var(--space-4)}",
-    ".gx{grid-template-columns:repeat(3, minmax(0, 1fr))}",
+    ".gx{margin:96px 16px;padding:6rem 1rem;gap:2rem 1rem}",
+    ".gx{margin-left:auto;margin-right:auto;padding-inline:1rem 8px}",
     ".gx{grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr))}",
-    ".gx{grid-template-columns:2fr 1fr auto;max-width:65ch}",
+    ".gx{display:flex;flex-wrap:wrap}",
+    ".gx{display:flex;flex-direction:column}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto;max-width:65ch}}",
+    "@media (min-width: 768px){.gx{grid-template-columns:repeat(3, 1fr)}}",
   ])
     assert.deepEqual(rules(css), [], css);
   for (const css of [
     ".gx{margin-left:200vw}",
     ".gx{margin-left:100%}",
-    ".gx{margin-left:97px}",
-    ".gx{padding-left:7rem}",
+    ".gx{margin-left:17px}",
+    ".gx{margin:0 2rem}",
+    ".gx{padding-left:2rem}",
+    ".gx{margin-left:var(--measure)}",
+    ".gx{gap:1rem 2rem}",
+    ".gx{column-gap:2rem}",
     ".gx{gap:50vh}",
     ".gx{grid-area:a}",
     ".gx{grid-row:1}",
     '.gx{grid-template-areas:"a"}',
-    ".gx{grid-template-columns:repeat(2, minmax(24rem, 1fr))}",
+    ".gx{grid-template-columns:repeat(2, 1fr)}",
+    ".gx{grid-template-columns:minmax(0,0fr) minmax(0,0fr)}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:repeat(3, minmax(0, 1fr))}}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:repeat(5, 1fr)}}",
+    "@media (min-width: 40rem){.gx{grid-template-columns:1fr 1fr}}",
     ".gx{grid-template-columns:repeat(auto-fit, minmax(20rem, 1fr))}",
     ".gx{grid-template-columns:100vw 100vw}",
+    ".gx{grid-template-rows:minmax(0, 0fr)}",
+    ".gx{flex-wrap:nowrap}",
+    ".gx{flex-direction:row}",
+    ".gx{display:flex}",
   ])
     assert.deepEqual(rules(css), ["css-declaration"], css);
+  const deep = (levels: number) =>
+    slotElementFindings("a.html", shellPage(`${"<div>".repeat(levels)}x${"</div>".repeat(levels)}`))
+      .map((finding) => finding.rule)
+      .filter((rule) => rule === "slot-depth");
+  assert.deepEqual(deep(6), []);
+  assert.deepEqual(deep(7), ["slot-depth"]);
+  assert.deepEqual(
+    slotElementFindings(
+      "a.html",
+      shellPage(
+        '<div><svg viewBox="0 0 1 1"><g><g><g><g><g><path d="M0 0"/></g></g></g></g></g></svg></div>',
+      ),
+    ).filter((finding) => finding.rule === "slot-depth"),
+    [],
+    "an inline SVG is one leaf",
+  );
 });
