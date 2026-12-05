@@ -31,3 +31,10 @@
 ## Evidence
 
 `docs/evidence/campaign-10/<date>-production-fundamentals/`.
+
+## Amendments (CTO DIRECTIVE and CTO ANSWER, 2026-12-04/05)
+
+- **P-1 ids:** exactly SEO-Bot #213's `TRANSPORT_CHECK_IDS` (SEO-Bot main `51ef2c1`). `transport.certificate_expiry` and `transport.certificate_changed` are in the contract with mode `surveillance`; Website-Bot reports them `NOT_RUN` (`surveillance_only`) and they never fail the gate. `transport.hsts` is record-only in 1.2.0. Out-of-mode rule confirmed: built-directory runs report URL-only transport checks `NOT_RUN` (`not_applicable_offline`), which do not fail the gate. URL-mode runs must pass every non-surveillance transport check. Production acceptance is a URL-mode run against the production host itself.
+- **P-3 approved:** an optional additive `discoverability_site_spec` field on the handoff, bot-interop 1.9.0. Its shape is exactly SEO-Bot's `l9.discoverability-site-spec/v1`, filled from `siteSpecFromDomainSpec`.
+- **P-4 approved,** widened to `src/preflight/`. The publish target is a separate preview Vercel project, never a production project, alias or custom domain. Configuration comes from the spec's deploy or provision block and the environment, with no hard-coded project id. Source-site ingestion is disabled. Every run gets a new build ID and isolated directories. No deploy is executed in this lane.
+- **P-7, build economics headers (added):** every build-intelligence call to SEO-Bot carries the spend ceiling, equal to the per-leg reserve `SpendLedger.reserve.seo_bot` that `beforeSeoBotLeg` admits. The header names come from one constant table and follow SEO-Bot #214's `docs/campaign-10/BUILD_ECONOMICS_SPEC.md`. Paths widened to `src/intelligence/SeoBuildIntelligenceHttpClient.ts` and the three stages that construct it.

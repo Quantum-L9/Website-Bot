@@ -1,0 +1,45 @@
+# Campaign 10: production fundamentals, Website-Bot (2026-12-04/05)
+
+**Result: completed.** All seven items (P-1 to P-7) are implemented with failing-before and passing-after evidence. No paid call, deploy, provisioning or live origin request was made.
+
+| Field | Content |
+|---|---|
+| Lane | `c10-production-fundamentals-wb` (CTO ASSIGN, builder), branch `claude/campaign-10-production-fundamentals` |
+| Base | `origin/main` `96eaea7`; `origin/main` `331aeb0` merged in (`1bd8632`) |
+| Spec | [`docs/campaigns/campaign-10/PRODUCTION_FUNDAMENTALS_SPEC.md`](../../../campaigns/campaign-10/PRODUCTION_FUNDAMENTALS_SPEC.md), committed first (`468b2c9`), with the CTO amendments appended |
+| Shared versions | Discoverability contract 1.2.0 (additive). bot-interop 1.9.0 (additive), parity set digest `f937934a72a14107ef1d2106981a972ea14a5903b9111fdfc05df2e8de400a2a` |
+
+## Items
+
+| Item | What changed | Failing before | Passing after |
+|---|---|---|---|
+| P-1 | Contract 1.2.0 adds the `transport` block and seven `transport.*` checks, with SEO-Bot #213's ids: five `url`, two `surveillance`. The validator judges certificates (origin and aliases), https enforcement (origin and aliases, 301/308, no loop, at most 2 hops), the apex/www counterpart redirect, mixed content (any `src`, stylesheet and icon links, `srcset`/`imagesrcset`, inline CSS `url()`), and records HSTS. Out-of-mode rows are `NOT_RUN` with `out_of_mode` and a reason (`not_applicable_offline` or `surveillance_only`) and do not decide status. DiscoverabilityGateStage 1.6.0 | `p1-failing-before.tap` (`eac9207`) | `p1-passing-after.tap`: 52/52 discoverability, including the auditor's #401 file, unchanged |
+| P-2 | The discoverability gate is mandatory in local-proof, after the build and quality checks and before the release receipt | `p2-failing-before.tap` (`bd52863`) | `p2-passing-after.tap`. The REDESIGN e2e replay converges with the gate |
+| P-3 | bot-interop 1.9.0: the handoff can carry `discoverability_site_spec`, exactly `l9.discoverability-site-spec/v1`, inside the payload digest, and it is validated. HandoffEmitterStage 5.1.0 fills it from `siteSpecFromDomainSpec` | `p3-failing-before.txt` (`cbbc3fe`) | `p3-passing-after.txt`. Interop `verify:all` 62/62; parity verified |
+| P-4 | Preflight names each missing publish-target item. A new isolated-preview harness (`scripts/acceptance/isolated-preview/`) covers publish-proof and end-to-end with research as written, a preview-only target, protected projects from the environment, no source-site ingestion, a new build id and directories per run, and a dry run by default | `p4-preflight-failing-before.tap` (`fcfc084`), `p4-harness-failing-before.tap` (`69b4994`) | `p4-passing-after.tap` (10/10); QAP V2 dry run through the real front door: `p4-isolated-preview-dryrun-qapv2.txt` |
+| P-5 | `UrlPolicy` refuses `::/96`, `64:ff9b::/96` and `fec0::/10`; their neighbours stay allowed | `p5-failing-before.tap` (`1f18b00`) | `url-policy` 9/9 plus the UrlPolicy consumers |
+| P-6 | SchemaGeneratorStage 3.0.0: the COPY FAQPage comes only from the accepted typed FAQ sections. The LLM FAQ call is removed, and crawled pairs the site does not render are not described | `p6-failing-before.tap` (`93ca678`) | `p6-passing-after.tap` |
+| P-7 | Every admitted SEO-Bot leg carries `x-l9-build-ceiling-usd`, equal to the per-leg admitted reserve (`SpendLedger.reserve.seo_bot`), truncated to 4 decimal places. The names live in one table, `SEO_BOT_BUILD_ECONOMICS_HEADERS`, as SEO-Bot #214 defines them (no build-id header there) | `p7-failing-before.tap` (`ef2df87`) | `p7-passing-after.tap`; 83/83 SEO-Bot client tests |
+
+## Found and fixed along the way
+
+- **`required-faq-missing` had no producer counterpart.** It is a content rule that #405 added; my own #405. It failed `content-rule-producer-parity` on main and at #405's head (`faq-counterpart-failing-before.tap`). bot-interop 1.9.0 now names SEO-Bot's claim-grounding substance check (`faq-counterpart-passing-after.tap`).
+- **Recorded SEO-Bot preflight replies.** They were re-recorded at bot-interop 1.9.0 and the new digest, as `tests/unit/seo-build-intelligence-port.test.ts` requires.
+
+## Checks
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` (tsc) | pass |
+| Biome on every changed file | pass |
+| `scripts/stage-version-manifest.ts` | PASS (versions bumped, or output-unchanged with reasons) |
+| `npm run site:test:local` | 1462/1462 |
+| `npm run e2e:replay` (REDESIGN local-proof, gated) | 1/1 |
+| `npm run quality:test` | 56/56 |
+| Interop `verify:all`, `interop:parity` | 62/62, ok |
+| Full repository suite | NOT RUN in chat (gate); CI is the authority |
+
+## Coordination
+
+- Until SEO-Bot copies bot-interop 1.9.0 byte for byte, a live Website-Bot 1.9.0 build stops at SEO-Bot preflight with `SEO_BOT_CAPABILITY_MISMATCH`, because the bot-interop version and contract digest must be equal. The recorded replies are already at 1.9.0.
+- SEO-Bot consumes contract 1.2.0 through its vendored fixture in a later step.
