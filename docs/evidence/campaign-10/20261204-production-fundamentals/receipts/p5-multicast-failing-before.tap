@@ -62,9 +62,9 @@ not ok 10 - P-5: refuses IPv6 multicast ff00::/8, matching SEO-Bot's guard
   failureType: 'testCodeFailure'
   error: |-
     ff00::1 must be forbidden
-    
+
     false !== true
-    
+
   code: 'ERR_ASSERTION'
   name: 'AssertionError'
   expected: true
