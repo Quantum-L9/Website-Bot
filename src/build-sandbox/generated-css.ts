@@ -13,7 +13,8 @@
 // - only layout and spacing declarations, with values that cannot hide text:
 //   no colour, size, visibility, position, transform, overflow, content, list
 //   style or animation;
-// - nothing can move past the clipped horizontal edge of a 320px phone:
+// - nothing can move past the edge of the shell's content column on a 320px
+//   phone (288px: main is calc(100% - 2rem), astro_template global.css):
 //   spacing is literal px (rem only vertically; never var(), em, ch, %,
 //   a viewport unit or a negative value),
 //   horizontal spacing is at most 16px per side, the slot nests at most 6
@@ -22,7 +23,8 @@
 //   no grid auto-flow (dense or column), no order property (AUDIT-406-12);
 // - no explicit grid placement and no zero-size or minmax(0, …) tracks, and
 //   multi-column grids only inside @media (min-width >= 48rem); no
-//   max-content track, wrapping minimums clamped to the container and flex
+//   intrinsic (min-, max- or fit-content) track, wrapping minimums clamped to
+//   the container and flex
 //   items always able to shrink (AUDIT-406-13/14), so two items
 //   never share a cell and nothing is painted over text;
 // - @media is the only at-rule; anything the parser cannot read is refused.
@@ -34,15 +36,26 @@ export interface CssFinding {
 }
 
 /** Narrowest screen the bounds are computed for, in px. */
-const PHONE_PX = 320;
+export const PHONE_PX = 320;
+/**
+ * The width the generated slot actually gets on that phone (AUDIT-406-14): the
+ * shell's <main> is `min(1120px, calc(100% - 2rem))`, so 320 - 32 = 288px, not
+ * the viewport width. A test reads the shell stylesheet to keep this honest.
+ */
+export const SHELL_CONTENT_PX = PHONE_PX - 2 * 16;
 /** Deepest element nesting the generated slot may render (see slotElementFindings). */
 export const SLOT_MAX_DEPTH = 6;
-/** Per-level horizontal spacing cap: margin + padding + gap at the cap, times the depth, stays on a phone. */
-const HORIZONTAL_CAP_PX = 16;
+/** Per-level horizontal spacing cap, per side, for margin, padding and gap. */
+export const HORIZONTAL_CAP_PX = 16;
 const VERTICAL_CAP_PX = 96;
-// Worst-case horizontal displacement: every level at the cap for margin, padding and gap.
-if (SLOT_MAX_DEPTH * 3 * HORIZONTAL_CAP_PX >= PHONE_PX)
-  throw new Error("generated-css bounds no longer fit a phone screen");
+/** Room the deepest level keeps in the content column for its text, in px. */
+export const MIN_TEXT_MEASURE_PX = 96;
+// Worst case: every level indents its content by margin-left + padding-left at
+// the cap. The deepest line still starts far enough inside the 288px column to
+// keep a text measure there. Gap only separates items of one line; a wrapping
+// container restarts each line at that same inset.
+if (SLOT_MAX_DEPTH * 2 * HORIZONTAL_CAP_PX + MIN_TEXT_MEASURE_PX > SHELL_CONTENT_PX)
+  throw new Error("generated-css bounds no longer fit the shell content column on a phone");
 
 /**
  * A literal length in px, or undefined. Never a variable (AUDIT-406-8: a shell
@@ -95,16 +108,17 @@ const axis = (allowAuto: boolean, check: (token: string) => boolean) => (value: 
  * Grid tracks that never overlap or overflow a phone (AUDIT-406-7/10): no
  * zero-size or minmax(0, …) tracks. Without a wide @media condition, columns
  * are one track or a wrapping repeat(auto-fit|auto-fill, minmax(<= 16rem, 1fr));
- * inside @media (min-width >= 48rem), at most 4 tracks of 1-4fr, auto,
- * or min-content.
+ * inside @media (min-width >= 48rem), at most 4 tracks of 1-4fr or auto.
  */
-// No max-content track (AUDIT-406-13): a sentence's max-content width is its
-// unwrapped length, wider than a phone.
-const TRACK = String.raw`(?:[1-4]fr|auto|min-content)`;
+// No intrinsic track (AUDIT-406-13): a sentence's max-content width is its
+// unwrapped length, wider than a phone, and min-content and fit-content tracks
+// size from the same content instead of the container.
+const TRACK = "(?:[1-4]fr|auto)";
 function columns(value: string, wide: boolean): boolean {
   if (new RegExp(`^(?:none|${TRACK})$`).test(value)) return true;
   // A wrapping minimum is clamped to the container (AUDIT-406-14): min(Npx, 100%)
-  // can never be wider than the box it sits in, however deep it is nested.
+  // can never be wider than the box it sits in, however deep it is nested, so
+  // a 256px minimum never exceeds the 288px content column or a nested box.
   const wrap =
     /^repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(\s*min\(\s*(\d+(?:\.\d+)?)px\s*,\s*100%\s*\)\s*,\s*1fr\s*\)\s*\)$/.exec(
       value,
@@ -123,8 +137,7 @@ function rows(value: string): boolean {
   const tracks = value.split(/\s+/).filter(Boolean);
   return (
     value === "none" ||
-    (tracks.length <= 12 &&
-      tracks.every((track) => /^(?:auto|min-content|max-content|(?:[1-9]|1[0-2])fr)$/.test(track)))
+    (tracks.length <= 12 && tracks.every((track) => /^(?:auto|(?:[1-9]|1[0-2])fr)$/.test(track)))
   );
 }
 

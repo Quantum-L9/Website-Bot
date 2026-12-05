@@ -23,7 +23,14 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { generatedCssFindings } from "../../src/build-sandbox/generated-css.js";
+import {
+  generatedCssFindings,
+  HORIZONTAL_CAP_PX,
+  MIN_TEXT_MEASURE_PX,
+  PHONE_PX,
+  SHELL_CONTENT_PX,
+  SLOT_MAX_DEPTH,
+} from "../../src/build-sandbox/generated-css.js";
 import {
   bodySlotStrings,
   inlineCodeFindings,
@@ -782,7 +789,8 @@ void test("generated CSS: bounded spacing, no explicit grid placement, tracks th
     ".gx{display:flex;flex-wrap:wrap}",
     ".gx{flex:1;flex-shrink:1;flex-basis:auto}",
     ".gx{display:flex;flex-direction:column}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto min-content;max-width:65ch}}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto 1fr;max-width:65ch}}",
+    ".gx{grid-template-rows:auto 2fr}",
     "@media (min-width: 768px){.gx{grid-template-columns:repeat(3, 1fr)}}",
   ])
     assert.deepEqual(rules(css), [], css);
@@ -822,6 +830,12 @@ void test("generated CSS: bounded spacing, no explicit grid placement, tracks th
     ".gx{order:-1}",
     ".gx{grid-template-columns:max-content}",
     "@media (min-width: 48rem){.gx{grid-template-columns:max-content 1fr}}",
+    ".gx{grid-template-columns:min-content}",
+    ".gx{grid-template-columns:fit-content(256px)}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:1fr min-content}}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:repeat(2, fit-content(200px))}}",
+    ".gx{grid-template-rows:max-content}",
+    ".gx{grid-template-rows:min-content auto}",
     ".gx{grid-template-columns:repeat(auto-fit, minmax(256px, 1fr))}",
     ".gx{grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr))}",
     ".gx{flex:none}",
@@ -846,4 +860,21 @@ void test("generated CSS: bounded spacing, no explicit grid placement, tracks th
     [],
     "an inline SVG is one leaf",
   );
+});
+
+// AUDIT-406-14: the horizontal budget is sized against the shell's content
+// column on a 320px phone, read from the shell stylesheet, not the viewport.
+void test("generated CSS: the horizontal budget fits the shell's content column on a phone", () => {
+  const css = readFileSync(
+    join(import.meta.dirname, "..", "..", "astro_template", "src", "styles", "global.css"),
+    "utf-8",
+  );
+  const rule =
+    /body > :is\([^)]*\bmain\b[^)]*\)\s*\{[^}]*\bwidth:\s*min\(\s*(\d+)px\s*,\s*calc\(100%\s*-\s*(\d+(?:\.\d+)?)rem\)\s*\)/.exec(
+      css,
+    );
+  assert.ok(rule, "the shell no longer sizes <main> as min(Npx, calc(100% - Nrem))");
+  const content = Math.min(Number(rule[1]), PHONE_PX - Number(rule[2]) * 16);
+  assert.equal(SHELL_CONTENT_PX, content);
+  assert.ok(SLOT_MAX_DEPTH * 2 * HORIZONTAL_CAP_PX + MIN_TEXT_MEASURE_PX <= content);
 });
