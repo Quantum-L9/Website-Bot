@@ -284,3 +284,12 @@ void test("P-1: mixed content reaches srcset, icon links and inline CSS url(), n
   const report = await validateDiscoverability(urlModeSource(quoted, probe()), goodSpec());
   assert.deepEqual(statusOf(report, "transport.no_mixed_content"), ["PASS"]);
 });
+
+void test("P-1 (Codex #407): a quoted > inside an attribute does not hide later attributes", async () => {
+  const body =
+    '<main><h1>S</h1><img alt="a > b" src="http://cdn.example.net/a.png"><a title="x > y" href="/contact/">c</a></main>';
+  const files = { ...goodSiteFiles(), "services/index.html": page("/services/", { body }) };
+  const report = await validateDiscoverability(urlModeSource(files, probe()), goodSpec());
+  assert.deepEqual(statusOf(report, "transport.no_mixed_content"), ["FAIL"]);
+  assert.match(rows(report, "transport.no_mixed_content")[0].detail, /a\.png/);
+});

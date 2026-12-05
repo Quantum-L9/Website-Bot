@@ -194,3 +194,27 @@ void test("P-4: dry run (the default) runs preflight only, in the isolated run d
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+void test("P-4 (Codex #407): the effective provisioning project is checked, defaults included", () => {
+  // No vercel.project: provisioning uses the repository name as the project.
+  assert.match(
+    refusals(() =>
+      plan({
+        specText: specText({
+          provision: { github: { owner: "o", repository: "live-client-site" }, vercel: {} },
+        }),
+      }),
+    ).join("\n"),
+    /protected Vercel project live-client-site/,
+  );
+  // No repository either: the default is <client_id slug>-site.
+  assert.match(
+    refusals(() =>
+      plan({
+        specText: specText({ provision: { github: { owner: "o" } } }),
+        env: { WEBSITE_BOT_PROTECTED_VERCEL_PROJECTS: "example-client-site" },
+      }),
+    ).join("\n"),
+    /protected Vercel project example-client-site/,
+  );
+});
