@@ -1,4 +1,4 @@
-// L9_META: layer=ingestion, role=ssrf_url_policy, status=active, version=1.0.0
+// L9_META: layer=ingestion, role=ssrf_url_policy, status=active, version=1.1.0
 //
 // Source-site ingestion accepts a URL from spec input, so every fetch target
 // must be validated before a request is made and re-validated after any
@@ -97,7 +97,7 @@ function mappedIpv4(groups: number[]): string | null {
 /**
  * True for IPv6 loopback, unspecified, IPv4-compatible (::/96), NAT64
  * (64:ff9b::/96), unique-local (fc00::/7), site-local (fec0::/10), link-local
- * (fe80::/10) and IPv4-mapped forbidden addresses, in any textual form
+ * (fe80::/10), multicast (ff00::/8) and IPv4-mapped forbidden addresses, in any textual form
  * (compressed, expanded, dotted or hex mapped). Parity with SEO-Bot's guard.
  */
 export function isForbiddenIpv6(hostname: string): boolean {
@@ -112,6 +112,7 @@ export function isForbiddenIpv6(hostname: string): boolean {
   if ((first & 0xffc0) === 0xfe80) return true; // link-local fe80::/10
   if ((first & 0xffc0) === 0xfec0) return true; // site-local fec0::/10
   if ((first & 0xfe00) === 0xfc00) return true; // unique-local fc00::/7
+  if ((first & 0xff00) === 0xff00) return true; // multicast ff00::/8 (SEO-Bot parity)
   const mapped = mappedIpv4(groups);
   return mapped !== null && isForbiddenIpv4(mapped);
 }

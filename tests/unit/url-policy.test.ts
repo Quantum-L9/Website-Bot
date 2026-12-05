@@ -96,3 +96,20 @@ void test("P-5: the neighbours of the new ranges stay allowed", () => {
     assert.equal(isForbiddenAddress(address), false, `${address} must stay allowed`);
   }
 });
+
+void test("P-5: refuses IPv6 multicast ff00::/8, matching SEO-Bot's guard", () => {
+  for (const address of [
+    "ff00::1", // bottom of ff00::/8
+    "ff02::1", // link-local all-nodes
+    "ff05::2", // site-local all-routers
+    "ff0e::101", // global scope
+    "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", // top of ff00::/8
+    "[ff02::fb]",
+  ]) {
+    assert.equal(isForbiddenAddress(address), true, `${address} must be forbidden`);
+  }
+  for (const raw of ["http://[ff02::1]/", "https://[ff0e::101]:8443/x"]) {
+    assert.equal(isUrlAllowed(raw), false, `${raw} must be rejected`);
+    assert.throws(() => assertUrlAllowed(raw), UrlPolicyError);
+  }
+});
