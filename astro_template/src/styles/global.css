@@ -841,3 +841,18 @@ a:not(.btn, .btn-phone, .site-nav a, .service-card__title):hover { color: var(--
   color: var(--ds-ink);
   overflow-wrap: anywhere;
 }
+
+/* Visual enhancement slot (WB-QAP-02). Formerly an inline <style> emitted by
+   VisualEnhancementSlot.astro; the static Content-Security-Policy allows no
+   inline style (ADR-0023 §1). */
+.visual-slot {
+  position: relative;
+  isolation: isolate;
+}
+.visual-slot__layer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}

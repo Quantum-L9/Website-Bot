@@ -1,0 +1,98 @@
+// L9_META: layer=build_sandbox, role=presentation_evidence, status=active, version=1.0.0
+//
+// Presentation source and creative acceptance (ADR-0023 §5; operator decision
+// OD-2, 2026-12-04). Every build records where its presentation came from:
+//
+// - `generated`: a model-generated body passed the sandbox and validators.
+//   Creative acceptance is decided later by the distinctness and
+//   accessibility gates (plan PR 3), so it is NOT_EVALUATED here.
+// - `registry`: the fixed SectionRegistry rendered the routes. A spec may
+//   declare `presentation.mode: registry`; the build then succeeds, is
+//   recorded as `registry`, and fails creative acceptance by definition.
+//
+// There is no silent fallback: a spec that declares `generated` and has no
+// valid generated body fails the build. Nothing here can turn a registry
+// render into a `generated` record.
+
+export const PRESENTATION_EVIDENCE_SCHEMA = "website-bot.presentation-evidence/v1" as const;
+export const PRESENTATION_MODES = ["generated", "registry"] as const;
+export type PresentationMode = (typeof PRESENTATION_MODES)[number];
+
+export interface PresentationEvidence {
+  schema: typeof PRESENTATION_EVIDENCE_SCHEMA;
+  /** What the spec declared, or null when it declared nothing. */
+  declared_mode: PresentationMode | null;
+  source: PresentationMode;
+  creative_acceptance: "FAIL" | "NOT_EVALUATED";
+  reason: string;
+}
+
+export class PresentationModeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "PresentationModeError";
+  }
+}
+
+/** The spec's declared `presentation.mode`, validated. */
+export function declaredPresentationMode(spec: unknown): PresentationMode | null {
+  const presentation = (spec as { presentation?: unknown } | null)?.presentation;
+  if (presentation === undefined) return null;
+  const mode = (presentation as { mode?: unknown } | null)?.mode;
+  if (mode === undefined) return null;
+  if (typeof mode !== "string" || !(PRESENTATION_MODES as readonly string[]).includes(mode))
+    throw new PresentationModeError(
+      `presentation.mode must be one of ${PRESENTATION_MODES.join(", ")}; received ${JSON.stringify(mode)}`,
+    );
+  return mode as PresentationMode;
+}
+
+/**
+ * Decides the presentation record. `generatedBodyValid` is true only when a
+ * generated tree was present AND passed the pre- and post-validators.
+ */
+export function presentationEvidence(input: {
+  declaredMode: PresentationMode | null;
+  generatedBodyPresent: boolean;
+  generatedBodyValid: boolean;
+}): PresentationEvidence {
+  const { declaredMode, generatedBodyPresent, generatedBodyValid } = input;
+  if (declaredMode === "registry") {
+    if (generatedBodyPresent)
+      throw new PresentationModeError(
+        "presentation.mode is registry but the project carries a generated body; refusing an ambiguous build",
+      );
+    return {
+      schema: PRESENTATION_EVIDENCE_SCHEMA,
+      declared_mode: "registry",
+      source: "registry",
+      creative_acceptance: "FAIL",
+      reason: "declared registry mode (OD-2): reported, and fails creative acceptance",
+    };
+  }
+  if (generatedBodyPresent || declaredMode === "generated") {
+    if (!generatedBodyPresent)
+      throw new PresentationModeError(
+        "presentation.mode is generated but no generated body exists; a preset is never substituted",
+      );
+    if (!generatedBodyValid)
+      throw new PresentationModeError(
+        "the generated body failed validation; a preset is never substituted",
+      );
+    return {
+      schema: PRESENTATION_EVIDENCE_SCHEMA,
+      declared_mode: declaredMode,
+      source: "generated",
+      creative_acceptance: "NOT_EVALUATED",
+      reason: "generated body built in the sandbox and passed the validators",
+    };
+  }
+  return {
+    schema: PRESENTATION_EVIDENCE_SCHEMA,
+    declared_mode: null,
+    source: "registry",
+    creative_acceptance: "FAIL",
+    reason:
+      "no generated body: the registry rendered the routes, recorded as such; fails creative acceptance",
+  };
+}

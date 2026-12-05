@@ -1,11 +1,12 @@
 // L9_META: layer=stage, role=posthog_injection, stage_index=7, status=active, version=3.1.0
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import {
   POSTHOG_EVENTS,
   POSTHOG_LEGACY_EVENT_ALIASES,
   type PostHogEventName,
 } from "@quantum-l9/bot-interop";
+import { posthogConfiguration } from "../build-sandbox/shell-policy.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
@@ -85,12 +86,42 @@ function eventWiringScript(): string {
   ].join("\n");
 }
 
+/** The shell-owned analytics bootstrap, served from the site's own origin. */
+export const POSTHOG_BOOTSTRAP_PATH = "/l9-shell/analytics.js";
+
+function escapeAttribute(value: string): string {
+  return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+}
+
+/**
+ * The bootstrap file: PostHog's loader, initialized from the data- attributes
+ * of the script tag that loaded it, then the event wiring. It is the same file
+ * for every client; nothing client-specific is written into it.
+ */
+export function posthogBootstrapScript(): string {
+  return [
+    "/* L9_META: layer=generated_site, role=analytics_bootstrap, status=generated, version=1.0.0 */",
+    "(function () {",
+    "  var self = document.currentScript;",
+    "  if (!self) return;",
+    "  var posthogKey = self.getAttribute('data-posthog-key');",
+    "  var posthogHost = self.getAttribute('data-posthog-host');",
+    "  if (!posthogKey || !posthogHost) return;",
+    '  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]);t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a=u._i.push([i,s,a]),u.prefix=a,u.peopleProperties={},u._i=[],u.identify=function(t,e,o){u.push(["identify",t,e,o])},u.capture=function(t,e){u.push(["capture",t,e])},o=0;o<u._i.length;o++)n=u._i[o],g(u,n[0]);e.__SV=1})}(document,window.posthog||[]);',
+    "  posthog.init(posthogKey, { api_host: posthogHost, autocapture: true });",
+    eventWiringScript(),
+    "})();",
+    "",
+  ].join("\n");
+}
+
 export class PostHogSnippetStage implements Stage {
   name = "posthog-snippet";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.0.0";
+  version = "2.0.0";
 
   async run(ctx: BuildContext): Promise<void> {
+    // One resolution, shared with SiteAssemblerStage's CSP (OD-4).
     const legacyKey = process.env.POSTHOG_KEY;
     const posthogKey =
       process.env.PUBLIC_POSTHOG_KEY ?? (legacyKey?.startsWith("phc_") ? legacyKey : undefined);
@@ -129,17 +160,23 @@ export class PostHogSnippetStage implements Stage {
         "Generated layout does not contain a </head> anchor",
       );
 
-    const host = process.env.POSTHOG_HOST ?? "https://us.i.posthog.com";
-    let parsedHost: URL;
+    let configuration: ReturnType<typeof posthogConfiguration>;
     try {
-      parsedHost = new URL(host);
+      configuration = posthogConfiguration();
     } catch {
       throw new BuildError("POSTHOG_INJECT_FAILED", "POSTHOG_HOST must be a valid HTTPS URL");
     }
-    if (parsedHost.protocol !== "https:")
-      throw new BuildError("POSTHOG_INJECT_FAILED", "POSTHOG_HOST must use HTTPS");
+    if (!configuration)
+      throw new BuildError("POSTHOG_INJECT_FAILED", "PostHog configuration did not resolve");
 
-    const snippet = `${MARKER}\n<script is:inline define:vars={{ posthogKey: ${JSON.stringify(posthogKey)}, posthogHost: ${JSON.stringify(parsedHost.toString().replace(/\/$/, ""))} }}>\n  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]);t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a=u._i.push([i,s,a]),u.prefix=a,u.peopleProperties={},u._i=[],u.identify=function(t,e,o){u.push(["identify",t,e,o])},u.capture=function(t,e){u.push(["capture",t,e])},o=0;o<u._i.length;o++)n=u._i[o],g(u,n[0]);e.__SV=1})}(document,window.posthog||[]);\n  posthog.init(posthogKey, { api_host: posthogHost, autocapture: true });\n${eventWiringScript()}\n</script>`;
+    // The static CSP allows no inline script (ADR-0023 §1, OD-4): the bootstrap
+    // is a shell-owned static file, configured by data- attributes on its own
+    // tag. Attribute values are escaped; the key's shape is validated above and
+    // the host is an https origin.
+    const scriptPath = join(ctx.outputDir, "public", POSTHOG_BOOTSTRAP_PATH.replace(/^\//, ""));
+    mkdirSync(dirname(scriptPath), { recursive: true });
+    writeFileSync(scriptPath, posthogBootstrapScript(), "utf-8");
+    const snippet = `${MARKER}\n<script src="${POSTHOG_BOOTSTRAP_PATH}" defer data-posthog-key="${escapeAttribute(configuration.key)}" data-posthog-host="${escapeAttribute(configuration.host)}"></script>`;
     layout = layout.replace("</head>", `${snippet}\n</head>`);
     writeFileSync(layoutPath, layout, "utf-8");
     logger.info({ layoutPath }, "PostHog analytics injected");

@@ -23,6 +23,7 @@ import {
   type StructuredSectionView,
 } from "../../astro_template/src/components/SectionRegistry.js";
 import { isConceptualIllustration } from "../../astro_template/src/lib/conceptualIllustrations.js";
+import { posthogConfiguration, shellPolicy } from "../build-sandbox/shell-policy.js";
 import { createModuleLogger } from "../core/logger.js";
 import {
   ASTRO_SITEMAP_CONFIG_PRELUDE,
@@ -351,7 +352,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.18.0";
+  version = "3.19.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -1536,6 +1537,39 @@ export class SiteAssemblerStage implements Stage {
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, content, "utf-8");
     };
+    // The trusted shell's Content-Security-Policy (ADR-0023 §1, OD-4): written
+    // here, as a response header and a meta tag, from verified configuration
+    // only. Nothing generated can add an origin to it.
+    let analytics: ReturnType<typeof posthogConfiguration>;
+    try {
+      analytics = posthogConfiguration();
+    } catch (error) {
+      throw new BuildError("SITE_ASSEMBLY_FAILED", `analytics configuration: ${String(error)}`);
+    }
+    const contactAction = this.contactAction(ctx);
+    const policy = shellPolicy({
+      analyticsOrigin: analytics?.host,
+      leadFormAction: config.leadFormAction,
+      embeddedFormUrl: contactAction?.kind === "embedded_form" ? contactAction.embedUrl : undefined,
+    });
+    write(
+      "vercel.json",
+      `${JSON.stringify(
+        {
+          framework: "astro",
+          buildCommand: "npm run build",
+          outputDirectory: "dist",
+          headers: [
+            {
+              source: "/(.*)",
+              headers: [{ key: "Content-Security-Policy", value: policy.header }],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
     const discoverability = siteSpecFromDomainSpec(ctx.domainSpec);
 
     write(
@@ -1557,7 +1591,7 @@ export class SiteAssemblerStage implements Stage {
     );
     write(
       "astro.config.mjs",
-      `// L9_META: layer=generated_site, role=astro_configuration, status=generated, version=1.0.0\nimport { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n${ASTRO_SITEMAP_CONFIG_PRELUDE}\nexport default defineConfig({\n  site: ${json(config.siteUrl)},\n  output: 'static',\n  integrations: [${ASTRO_SITEMAP_INTEGRATION}],\n});\n`,
+      `// L9_META: layer=generated_site, role=astro_configuration, status=generated, version=1.0.0\nimport { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n${ASTRO_SITEMAP_CONFIG_PRELUDE}\nexport default defineConfig({\n  site: ${json(config.siteUrl)},\n  output: 'static',\n  build: { inlineStylesheets: 'never' },\n  integrations: [${ASTRO_SITEMAP_INTEGRATION}],\n});\n`,
     );
     write(
       "src/lib/siteConfig.ts",
@@ -1581,6 +1615,7 @@ export const siteConfig = {
   primaryCta: ${json(this.primaryCta(ctx))} as { label: string; href: string } | null,
   contactAction: ${json(this.contactAction(ctx))} as ContactAction | null,
   illustrations: ${json(config.illustrations ?? {})} as Record<string, { illustrationId: string; source: string }>,
+  contentSecurityPolicy: ${json(policy.meta)} as string,
 };
 `,
     );

@@ -258,8 +258,15 @@ void test("styling differs only through tokens the native design stage derived f
   const tokens = (entry: Built) => entry.ctx.designTokens ?? {};
   assert.notDeepEqual(tokens(editorial), tokens(industrial));
   for (const entry of [editorial, industrial]) {
+    // The design tokens ship in the shell's external stylesheet, never in a
+    // `style` attribute the static CSP refuses (ADR-0023 §1).
     const page = html(entry, "/");
-    const style = page.match(/<html[^>]*style="([^"]*)"/)?.[1] ?? "";
+    assert.match(page, /<link rel="stylesheet" href="\/l9-shell\/design\.css"/);
+    assert.doesNotMatch(page, /<html[^>]*\sstyle=/);
+    const style = readFileSync(join(entry.distDir, "l9-shell", "design.css"), "utf-8").replace(
+      /\s+/g,
+      "",
+    );
     for (const [token, cssVar] of [
       ["layout_radius", "--radius"],
       ["layout_content_width", "--content-width"],
@@ -369,7 +376,8 @@ void test("NEGATIVE render seam: a broken link, missing description and mobile o
     );
     edit("/workshops", (page) => page.replace(/<meta name="description" content="[^"]*">/, ""));
     edit("/contact", (page) =>
-      page.replace("</main>", '<div style="width:3000px;height:4px"></div></main>'),
+      // Overflow without an inline style, which the shell CSP would refuse.
+      page.replace("</main>", '<table width="3000"><tr><td>wide</td></tr></table></main>'),
     );
     const report = await new PlaywrightSiteRenderer().render({
       buildId: "wb07-mutated",
