@@ -1,0 +1,802 @@
+TAP version 13
+# Subtest: a 404 before-read after a fully read pass is an eviction: no warning, cap fully enforced
+ok 1 - a 404 before-read after a fully read pass is an eviction: no warning, cap fully enforced
+  ---
+  duration_ms: 18.740464
+  type: 'test'
+  ...
+# Subtest: a leg cut off before its after-read keeps the warning: its spend may be missing
+ok 2 - a leg cut off before its after-read keeps the warning: its spend may be missing
+  ---
+  duration_ms: 15.241155
+  type: 'test'
+  ...
+# Subtest: an earlier unresolved pass keeps the warning
+ok 3 - an earlier unresolved pass keeps the warning
+  ---
+  duration_ms: 12.737091
+  type: 'test'
+  ...
+# Subtest: an outage (503) is not an eviction, even after a fully read pass
+ok 4 - an outage (503) is not an eviction, even after a fully read pass
+  ---
+  duration_ms: 11.165628
+  type: 'test'
+  ...
+# Subtest: a record from before pending_leg existed is never treated as fully read
+ok 5 - a record from before pending_leg existed is never treated as fully read
+  ---
+  duration_ms: 9.452184
+  type: 'test'
+  ...
+# Subtest: a build with a failed pass and a resumed pass reports both passes and both bots
+ok 6 - a build with a failed pass and a resumed pass reports both passes and both bots
+  ---
+  duration_ms: 55.216562
+  type: 'test'
+  ...
+# Subtest: unreadable SEO-Bot evidence is recorded as unresolved with its reason, never as zero
+    # Subtest: 404 from the run-evidence route
+    ok 1 - 404 from the run-evidence route
+      ---
+      duration_ms: 22.306506
+      type: 'test'
+      ...
+    # Subtest: a document whose spend contradicts its receipts
+    ok 2 - a document whose spend contradicts its receipts
+      ---
+      duration_ms: 12.127994
+      type: 'test'
+      ...
+    # Subtest: a transport failure
+    ok 3 - a transport failure
+      ---
+      duration_ms: 10.170259
+      type: 'test'
+      ...
+    1..3
+ok 7 - unreadable SEO-Bot evidence is recorded as unresolved with its reason, never as zero
+  ---
+  duration_ms: 45.245629
+  type: 'test'
+  ...
+# Subtest: an unpriced SEO-Bot attempt keeps the report incomplete instead of counting as zero
+ok 8 - an unpriced SEO-Bot attempt keeps the report incomplete instead of counting as zero
+  ---
+  duration_ms: 15.567321
+  type: 'test'
+  ...
+# Subtest: the cap check trips on the combined measured figure before the next SEO-Bot leg
+ok 9 - the cap check trips on the combined measured figure before the next SEO-Bot leg
+  ---
+  duration_ms: 13.322218
+  type: 'test'
+  ...
+# Subtest: an unresolved read is re-read before the next leg; if still unresolved the leg is admitted with a warning
+ok 10 - an unresolved read is re-read before the next leg; if still unresolved the leg is admitted with a warning
+  ---
+  duration_ms: 29.678996
+  type: 'test'
+  ...
+# Subtest: a re-read that recovers the unresolved evidence admits the next leg without a warning
+ok 11 - a re-read that recovers the unresolved evidence admits the next leg without a warning
+  ---
+  duration_ms: 27.564303
+  type: 'test'
+  ...
+# Subtest: an unresolved pass is recovered by a later read of the same run that still holds its attempts
+ok 12 - an unresolved pass is recovered by a later read of the same run that still holds its attempts
+  ---
+  duration_ms: 16.42862
+  type: 'test'
+  ...
+# Subtest: a record written before SEO-Bot recording reports its earlier passes as not recorded
+ok 13 - a record written before SEO-Bot recording reports its earlier passes as not recorded
+  ---
+  duration_ms: 3.579223
+  type: 'test'
+  ...
+# Subtest: a hand-edited combined figure is rejected as corrupt
+ok 14 - a hand-edited combined figure is rejected as corrupt
+  ---
+  duration_ms: 2.405646
+  type: 'test'
+  ...
+# Subtest: with no open pass for the build, an SEO-Bot leg makes no evidence read
+ok 15 - with no open pass for the build, an SEO-Bot leg makes no evidence read
+  ---
+  duration_ms: 0.505449
+  type: 'test'
+  ...
+# Subtest: P-7: header names live in one constant table (SEO-Bot \#214)
+ok 16 - P-7: header names live in one constant table (SEO-Bot \#214)
+  ---
+  duration_ms: 0.991829
+  type: 'test'
+  ...
+# Subtest: P-7: per-leg bounds mirror SEO-Bot \#214's published worst case for a 5-route build
+ok 17 - P-7: per-leg bounds mirror SEO-Bot \#214's published worst case for a 5-route build
+  ---
+  duration_ms: 0.611766
+  type: 'test'
+  ...
+# Subtest: P-7: a 5-route recorded build is admitted end to end under the cumulative header, never refused, under the combined cap
+ok 18 - P-7: a 5-route recorded build is admitted end to end under the cumulative header, never refused, under the combined cap
+  ---
+  duration_ms: 52.946984
+  type: 'test'
+  ...
+# Subtest: P-7: the header increases monotonically, across a retried leg and a resumed pass
+ok 19 - P-7: the header increases monotonically, across a retried leg and a resumed pass
+  ---
+  duration_ms: 29.968989
+  type: 'test'
+  ...
+# Subtest: P-7: a leg whose worst case exceeds the remaining cap is refused BEFORE dispatch
+ok 20 - P-7: a leg whose worst case exceeds the remaining cap is refused BEFORE dispatch
+  ---
+  duration_ms: 15.344088
+  type: 'test'
+  ...
+# Subtest: P-7: the next leg's admission uses SEO-Bot's reported actual spend where known
+ok 21 - P-7: the next leg's admission uses SEO-Bot's reported actual spend where known
+  ---
+  duration_ms: 18.119975
+  type: 'test'
+  ...
+# Subtest: P-7: an absent or malformed x-l9-build-spend is recorded, never counted
+ok 22 - P-7: an absent or malformed x-l9-build-spend is recorded, never counted
+  ---
+  duration_ms: 18.417262
+  type: 'test'
+  ...
+# Subtest: P-7: a structured-content leg with no readable route count is refused before dispatch
+ok 23 - P-7: a structured-content leg with no readable route count is refused before dispatch
+  ---
+  duration_ms: 2.700563
+  type: 'test'
+  ...
+# Subtest: P-7: the ceiling is a decimal with at most 4 places, truncated, never rounded up
+ok 24 - P-7: the ceiling is a decimal with at most 4 places, truncated, never rounded up
+  ---
+  duration_ms: 0.299097
+  type: 'test'
+  ...
+# Subtest: assertWebsiteBlueprintLandscape passes when the blueprint cites the same landscape
+ok 25 - assertWebsiteBlueprintLandscape passes when the blueprint cites the same landscape
+  ---
+  duration_ms: 6.633521
+  type: 'test'
+  ...
+# Subtest: assertWebsiteBlueprintLandscape fails closed on a different landscape
+ok 26 - assertWebsiteBlueprintLandscape fails closed on a different landscape
+  ---
+  duration_ms: 0.543304
+  type: 'test'
+  ...
+# Subtest: client sends the machine credential on build-intelligence routes only
+ok 27 - client sends the machine credential on build-intelligence routes only
+  ---
+  duration_ms: 8.513436
+  type: 'test'
+  ...
+# Subtest: client fails closed when the machine key is absent
+ok 28 - client fails closed when the machine key is absent
+  ---
+  duration_ms: 0.187938
+  type: 'test'
+  ...
+# Subtest: client fails closed when the SEO-Bot URL is absent
+ok 29 - client fails closed when the SEO-Bot URL is absent
+  ---
+  duration_ms: 1.152699
+  type: 'test'
+  ...
+# Subtest: preflight passes when health and the readiness snapshot are clean
+ok 30 - preflight passes when health and the readiness snapshot are clean
+  ---
+  duration_ms: 1.286458
+  type: 'test'
+  ...
+# Subtest: preflight maps a network failure to SEO_BOT_UNREACHABLE
+ok 31 - preflight maps a network failure to SEO_BOT_UNREACHABLE
+  ---
+  duration_ms: 0.253849
+  type: 'test'
+  ...
+# Subtest: preflight maps an unhealthy service to SEO_BOT_UNREACHABLE
+ok 32 - preflight maps an unhealthy service to SEO_BOT_UNREACHABLE
+  ---
+  duration_ms: 0.30091
+  type: 'test'
+  ...
+# Subtest: preflight maps 401 to SEO_BOT_AUTH_FAILED
+ok 33 - preflight maps 401 to SEO_BOT_AUTH_FAILED
+  ---
+  duration_ms: 0.368236
+  type: 'test'
+  ...
+# Subtest: preflight rejects a snapshot whose producer status is "not_ready"
+ok 34 - preflight rejects a snapshot whose producer status is "not_ready"
+  ---
+  duration_ms: 0.72733
+  type: 'test'
+  ...
+# Subtest: preflight rejects a snapshot whose producer status is "degraded"
+ok 35 - preflight rejects a snapshot whose producer status is "degraded"
+  ---
+  duration_ms: 0.678094
+  type: 'test'
+  ...
+# Subtest: preflight rejects a snapshot whose producer status is "ok"
+ok 36 - preflight rejects a snapshot whose producer status is "ok"
+  ---
+  duration_ms: 0.315432
+  type: 'test'
+  ...
+# Subtest: preflight maps a missing capability to SEO_BOT_CAPABILITY_MISMATCH
+ok 37 - preflight maps a missing capability to SEO_BOT_CAPABILITY_MISMATCH
+  ---
+  duration_ms: 0.324537
+  type: 'test'
+  ...
+# Subtest: a spec that did not request research does not require DataForSEO
+ok 38 - a spec that did not request research does not require DataForSEO
+  ---
+  duration_ms: 0.432019
+  type: 'test'
+  ...
+# Subtest: preflight maps incomplete provider configuration to SEO_BOT_CAPABILITY_MISMATCH
+ok 39 - preflight maps incomplete provider configuration to SEO_BOT_CAPABILITY_MISMATCH
+  ---
+  duration_ms: 0.58295
+  type: 'test'
+  ...
+# Subtest: preflight maps a bot-interop mismatch to SEO_BOT_CAPABILITY_MISMATCH
+ok 40 - preflight maps a bot-interop mismatch to SEO_BOT_CAPABILITY_MISMATCH
+  ---
+  duration_ms: 0.64979
+  type: 'test'
+  ...
+# Subtest: preflight rejects a producer built from a different bot-interop contract
+ok 41 - preflight rejects a producer built from a different bot-interop contract
+  ---
+  duration_ms: 12.070763
+  type: 'test'
+  ...
+# Subtest: preflight rejects a producer that reports no bot-interop contract digest
+ok 42 - preflight rejects a producer that reports no bot-interop contract digest
+  ---
+  duration_ms: 0.756553
+  type: 'test'
+  ...
+# Subtest: the recorded replay SEO-Bot reports this build's bot-interop version and contract digest
+ok 43 - the recorded replay SEO-Bot reports this build's bot-interop version and contract digest
+  ---
+  duration_ms: 0.130437
+  type: 'test'
+  ...
+# Subtest: preflight admits a ready producer when the informational router version differs
+ok 44 - preflight admits a ready producer when the informational router version differs
+  ---
+  duration_ms: 2.619041
+  type: 'test'
+  ...
+# Subtest: WB-1: a 422 CONTENT_REQUIREMENT_UNSATISFIED is recorded with its own code, run id and no-retry
+ok 45 - WB-1: a 422 CONTENT_REQUIREMENT_UNSATISFIED is recorded with its own code, run id and no-retry
+  ---
+  duration_ms: 62.859738
+  type: 'test'
+  ...
+# [01:53:16.567] [32mINFO[39m (24672): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mversion[39m: "1.8.1"
+#     [35mattempt[39m: 1
+# [01:53:16.585] [32mINFO[39m (seo-content-blueprint/24672): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-pf/build/assets/redesign-test-client/redesign-test-build-24672/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "0c9461c4da21886347295ecaf9f3253a5d915c963e8f2895412328248bf35e0a"
+# [01:53:16.585] [32mINFO[39m (24672): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [01:53:16.588] [32mINFO[39m (page-content-contract/24672): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-pf/build/assets/redesign-test-client/redesign-test-build-24672/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "c27448566b8a79963290839c4540e7c6187564a879f708ac44f7b415b6d7f498"
+# [01:53:16.588] [32mINFO[39m (pcc-determinism/24672): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-pf/build/assets/redesign-test-client/redesign-test-build-24672/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "513f969e02e4dd0122c34a11344195b247f541ef311a79d93986e5449d21ccba"
+# [01:53:16.588] [32mINFO[39m (24672): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:812e081e018da737f8016e80ab170e1bcf80080e7a52ac441c7248ff680ec821"
+#     [35mllmCalls[39m: 0
+# [01:53:16.606] [31mERROR[39m (24672): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mdurationMs[39m: 28
+#     error: "SEO-Bot /api/build-intelligence/structured-content failed (422 CONTENT_REQUIREMENT_UNSATISFIED) [run seo-run-7f3a]: route /services left 2 required content slots unsatisfied"
+# [01:53:16.620] [32mINFO[39m (24672): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mversion[39m: "1.8.1"
+#     [35mattempt[39m: 1
+# [01:53:16.627] [32mINFO[39m (seo-content-blueprint/24672): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-pf/build/assets/redesign-test-client/redesign-test-build-24672/redesign-intelligence/seo-content-blueprint.json"
+#     [35msha256[39m: "0c9461c4da21886347295ecaf9f3253a5d915c963e8f2895412328248bf35e0a"
+# [01:53:16.627] [32mINFO[39m (24672): [36mSEOContentBlueprint accepted (lineage verified)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "seo_content_blueprint:55801d36a1f28639ae39bcd11ceea7c6445d376f38aea46d13a2047ce79ef862"
+#     [35mroutes[39m: 1
+# [01:53:16.628] [32mINFO[39m (page-content-contract/24672): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-pf/build/assets/redesign-test-client/redesign-test-build-24672/redesign-intelligence/page-content-contract.json"
+#     [35msha256[39m: "95d1d178a63afb18486bad7d9e1fd8f83698129f212414a868163db1e472427e"
+# [01:53:16.628] [32mINFO[39m (pcc-determinism/24672): [36mredesign artifact persisted[39m
+#     [35mmodule[39m: "evidence:redesign-intelligence"
+#     [35mfile[39m: "/home/user/website-bot-pf/build/assets/redesign-test-client/redesign-test-build-24672/redesign-intelligence/pcc-determinism.json"
+#     [35msha256[39m: "513f969e02e4dd0122c34a11344195b247f541ef311a79d93986e5449d21ccba"
+# [01:53:16.629] [32mINFO[39m (24672): [36mPageContentContract sealed deterministically (0 LLM calls)[39m
+#     [35mmodule[39m: "stage:redesign-content-authority"
+#     [35martifactId[39m: "page_content_contract:812e081e018da737f8016e80ab170e1bcf80080e7a52ac441c7248ff680ec821"
+#     [35mllmCalls[39m: 0
+# Subtest: WB-1: a 502 from SEO-Bot is recorded with its code, attempt path, run id and retryable
+ok 46 - WB-1: a 502 from SEO-Bot is recorded with its code, attempt path, run id and retryable
+  ---
+  duration_ms: 2046.613272
+  type: 'test'
+  ...
+# [01:53:18.655] [31mERROR[39m (24672): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mdurationMs[39m: 2025
+#     error: "SEO-Bot /api/build-intelligence/structured-content failed (502 DEEPSEEK_OUTPUT_TRUNCATED) at structured_content/routes-3/initial [run seo-run-7f3a] (retryable): structured_content route batch 3 stopped at its output cap [after one retry: SEO-Bot /api/build-intelligence/structured-content failed (502 DEEPSEEK_OUTPUT_TRUNCATED) at structured_content/routes-3/initial [run seo-run-7f3a] (retryable): structured_content route batch 3 stopped at its output cap]"
+# Subtest: WB-1: status classification: retryable transport and provider failures, not content or budget
+ok 47 - WB-1: status classification: retryable transport and provider failures, not content or budget
+  ---
+  duration_ms: 8015.544359
+  type: 'test'
+  ...
+# Subtest: WB-1: the truncation measurements survive evidence sanitization
+ok 48 - WB-1: the truncation measurements survive evidence sanitization
+  ---
+  duration_ms: 0.232966
+  type: 'test'
+  ...
+# Subtest: WB-1: network failures and timeouts name the endpoint and are retryable
+ok 49 - WB-1: network failures and timeouts name the endpoint and are retryable
+  ---
+  duration_ms: 2002.70602
+  type: 'test'
+  ...
+# Subtest: WB-1: every build-intelligence request carries run_ref (the build id unless given)
+ok 50 - WB-1: every build-intelligence request carries run_ref (the build id unless given)
+  ---
+  duration_ms: 1.15496
+  type: 'test'
+  ...
+# Subtest: resume continues from the failed stage without re-executing or re-paying completed stages
+ok 51 - resume continues from the failed stage without re-executing or re-paying completed stages
+  ---
+  duration_ms: 67.881937
+  type: 'test'
+  ...
+# Subtest: resume fails closed when a completed stage's checkpoint is missing or corrupt
+ok 52 - resume fails closed when a completed stage's checkpoint is missing or corrupt
+  ---
+  duration_ms: 34.79839
+  type: 'test'
+  ...
+# Subtest: resume refuses reuse of a stage whose version changed and names it
+ok 53 - resume refuses reuse of a stage whose version changed and names it
+  ---
+  duration_ms: 26.163355
+  type: 'test'
+  ...
+# Subtest: resume refuses a checkpoint recorded before the stage declared a version
+ok 54 - resume refuses a checkpoint recorded before the stage declared a version
+  ---
+  duration_ms: 27.078455
+  type: 'test'
+  ...
+# Subtest: resume refuses a changed spec, naming the completed stages bound to it
+ok 55 - resume refuses a changed spec, naming the completed stages bound to it
+  ---
+  duration_ms: 14.861962
+  type: 'test'
+  ...
+# Subtest: the cap is enforced across resumes and stops before the call with a typed failure
+ok 56 - the cap is enforced across resumes and stops before the call with a typed failure
+  ---
+  duration_ms: 44.957638
+  type: 'test'
+  ...
+# Subtest: a stage that re-wraps the denial still fails BUDGET_EXCEEDED
+ok 57 - a stage that re-wraps the denial still fails BUDGET_EXCEEDED
+  ---
+  duration_ms: 12.614279
+  type: 'test'
+  ...
+# Subtest: SEO-Bot paid stages are admitted at the DataForSEO reserve before they run
+ok 58 - SEO-Bot paid stages are admitted at the DataForSEO reserve before they run
+  ---
+  duration_ms: 21.975066
+  type: 'test'
+  ...
+# Subtest: a redesign that did not request research does not reserve DataForSEO
+ok 59 - a redesign that did not request research does not reserve DataForSEO
+  ---
+  duration_ms: 10.969331
+  type: 'test'
+  ...
+# Subtest: a requested redesign still reserves DataForSEO for content authority
+ok 60 - a requested redesign still reserves DataForSEO for content authority
+  ---
+  duration_ms: 9.501402
+  type: 'test'
+  ...
+# Subtest: --resume argument forms and evidence-root resolution
+ok 61 - --resume argument forms and evidence-root resolution
+  ---
+  duration_ms: 2.293436
+  type: 'test'
+  ...
+# [01:53:16.582] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.587] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 4
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.588] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.596] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     error: "transient upstream failure"
+# [01:53:16.605] [32mINFO[39m (24679): [36mResume frontier[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mbuildId[39m: "ci-test-client-1796435596563-5e275437"
+# [01:53:16.605] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.608] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     [35mevidenceRevision[39m: 4
+# [01:53:16.609] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "assemble"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.613] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "assemble"
+#     [35mdurationMs[39m: 3
+#     [35mevidenceRevision[39m: 5
+# [01:53:16.621] [32mINFO[39m (24679): [36mPipeline complete[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mbuildId[39m: "ci-test-client-1796435596563-5e275437"
+#     [35mstatus[39m: "success"
+#     [35mevidenceRoot[39m: "/tmp/website-bot-site-Vnlx2a.evidence"
+# [01:53:16.633] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.637] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 3
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.637] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.642] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     error: "transient upstream failure"
+# [01:53:16.651] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.654] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.654] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.658] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     error: "transient upstream failure"
+# [01:53:16.668] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.671] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.672] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.677] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     error: "transient upstream failure"
+# [01:53:16.681] [33mWARN[39m (24679): [36mResume refused for stage; re-executing[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mreason[39m: "stage version changed 1.0.0 -> 2.0.0"
+# [01:53:16.681] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "2.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.685] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 3
+#     [35mevidenceRevision[39m: 4
+# [01:53:16.685] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.688] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 5
+# [01:53:16.690] [32mINFO[39m (24679): [36mPipeline complete[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mbuildId[39m: "ci-test-client-1796435596666-5e27543a"
+#     [35mstatus[39m: "success"
+#     [35mevidenceRoot[39m: "/tmp/website-bot-site-tdiu6T.evidence"
+# [01:53:16.695] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mattempt[39m: 1
+# [01:53:16.698] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.699] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.704] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 0
+#     error: "transient upstream failure"
+# [01:53:16.708] [33mWARN[39m (24679): [36mResume refused for stage; re-executing[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mreason[39m: "stage version changed unrecorded -> 1.0.0"
+# [01:53:16.708] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.711] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 4
+# [01:53:16.712] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.715] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 5
+# [01:53:16.718] [32mINFO[39m (24679): [36mPipeline complete[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mbuildId[39m: "ci-test-client-1796435596692-5e27543b"
+#     [35mstatus[39m: "success"
+#     [35mevidenceRoot[39m: "/tmp/website-bot-site-c1iLUs.evidence"
+# [01:53:16.722] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.725] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.725] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.730] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     error: "transient upstream failure"
+# [01:53:16.737] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.740] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "research"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.740] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.745] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 1
+#     error: "transient upstream failure"
+# [01:53:16.750] [32mINFO[39m (24679): [36mResume frontier[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mbuildId[39m: "ci-test-client-1796435596734-5e27543d"
+# [01:53:16.750] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.753] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "authority"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 4
+# [01:53:16.754] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "assemble"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.756] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "assemble"
+#     [35mdurationMs[39m: 1
+#     [35mevidenceRevision[39m: 5
+# [01:53:16.757] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "polish"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 1
+# [01:53:16.764] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "polish"
+#     [35mdurationMs[39m: 1
+#     error: "Build budget exceeded at polish: class llm spent $1.2000 + requested $0.0500; build spent $1.2000 of cap $1.0000 (remaining $0.0000)"
+# [01:53:16.771] [32mINFO[39m (24679): [36mResume frontier[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "polish"
+#     [35mbuildId[39m: "ci-test-client-1796435596734-5e27543d"
+# [01:53:16.771] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "polish"
+#     [35mversion[39m: "1.0.0"
+#     [35mattempt[39m: 2
+# [01:53:16.774] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "polish"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 7
+# [01:53:16.777] [32mINFO[39m (24679): [36mPipeline complete[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mbuildId[39m: "ci-test-client-1796435596734-5e27543d"
+#     [35mstatus[39m: "success"
+#     [35mevidenceRoot[39m: "/tmp/website-bot-site-9MOkVn.evidence"
+# [01:53:16.782] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "wrapper"
+#     [35mattempt[39m: 1
+# [01:53:16.789] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "wrapper"
+#     [35mdurationMs[39m: 1
+#     error: "Build budget exceeded at wrapper: class llm spent $0.0000 + requested $0.0500; build spent $0.0000 of cap $0.0100 (remaining $0.0100)"
+# [01:53:16.795] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mattempt[39m: 1
+# [01:53:16.800] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mdurationMs[39m: 1
+#     error: "upstream failed after billing"
+# [01:53:16.804] [32mINFO[39m (24679): [36mResume frontier[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mbuildId[39m: "ci-test-client-1796435596792-5e27543f"
+# [01:53:16.804] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mattempt[39m: 2
+# [01:53:16.811] [31mERROR[39m (24679): [36mStage FAILED[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mdurationMs[39m: 2
+#     error: "Build budget exceeded at competitive-intelligence: class dataforseo spent $2.0000 + requested $2.0000; build spent $2.0000 of cap $3.0000 (remaining $1.0000)"
+# [01:53:16.816] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mattempt[39m: 1
+# [01:53:16.819] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "competitive-intelligence"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.819] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mattempt[39m: 1
+# [01:53:16.821] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mdurationMs[39m: 2
+#     [35mevidenceRevision[39m: 3
+# [01:53:16.824] [32mINFO[39m (24679): [36mPipeline complete[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mbuildId[39m: "ci-test-client-1796435596814-5e275440"
+#     [35mstatus[39m: "success"
+#     [35mevidenceRoot[39m: "/tmp/website-bot-site-wA7kwt.evidence"
+# [01:53:16.828] [32mINFO[39m (24679): [36mStage start[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mattempt[39m: 1
+# [01:53:16.831] [32mINFO[39m (24679): [36mStage OK[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mstage[39m: "redesign-content-authority"
+#     [35mdurationMs[39m: 1
+#     [35mevidenceRevision[39m: 2
+# [01:53:16.833] [32mINFO[39m (24679): [36mPipeline complete[39m
+#     [35mmodule[39m: "pipeline:runner"
+#     [35mbuildId[39m: "ci-test-client-1796435596825-5e275441"
+#     [35mstatus[39m: "success"
+#     [35mevidenceRoot[39m: "/tmp/website-bot-site-DAnlrJ.evidence"
+1..61
+# tests 64
+# suites 0
+# pass 64
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13103.695613

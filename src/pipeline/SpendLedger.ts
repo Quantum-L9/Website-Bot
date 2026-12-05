@@ -1,4 +1,4 @@
-// L9_META: layer=pipeline, role=build_spend_ledger, status=active, version=1.2.0
+// L9_META: layer=pipeline, role=build_spend_ledger, status=active, version=1.3.0
 //
 // One persisted spend ledger per build, enforced across resumes. Every paid
 // call or paid stage is admitted against the remaining cap BEFORE it starts;
@@ -9,6 +9,14 @@
 // own charges plus the SEO-Bot provider spend read from SEO-Bot's run evidence
 // after every SEO-Bot leg (see recordSeoBotEvidence). SEO-Bot spend that could
 // not be read is recorded as unresolved, never as zero, and cannot be counted.
+//
+// P-7 (SEO-Bot #214): each SEO-Bot leg is admitted at SEO-Bot's published
+// worst case for that leg (config/seo-bot-spend-bounds.json), against the
+// combined spend with SEO-Bot's part taken as the larger of the measured run
+// evidence and the counted_usd SEO-Bot last returned in x-l9-build-spend. The
+// leg then carries x-l9-build-ceiling-usd: the CUMULATIVE admitted SEO-Bot
+// allowance of the build (every admitted per-leg reserve, this one included,
+// persisted across resumes), truncated to 4 places, so it never decreases.
 
 import {
   closeSync,
@@ -38,8 +46,10 @@ import {
   type EconomicsRunStatus,
   type RunEconomics,
   SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA,
+  type SeoBotBuildSpendReport,
   type SeoBotEvidenceRead,
   type SeoBotLeg,
+  type SeoBotLegAdmission,
   type SeoBotSpendRecord,
   SPEND_CLASSES,
   type SpendClass,
@@ -49,7 +59,12 @@ import {
   validateBuildEconomics,
   zeroSpend,
 } from "./evidence/BuildEconomics.js";
-import { loadSeoBotSpendBounds, seoBotCallUpperBoundUsd } from "./SeoBotSpendBounds.js";
+import {
+  formatBuildCeilingUsd,
+  loadSeoBotSpendBounds,
+  type SeoBotSpendBounds,
+  seoBotLegUpperBoundUsd,
+} from "./SeoBotSpendBounds.js";
 
 export const DEFAULT_BUILD_CAP_USD = 10;
 
@@ -61,11 +76,6 @@ export interface SpendReserves {
   dataforseo: number;
   /** Reserved before image generation when the spec sets no generation budget. */
   images: number;
-  /**
-   * Reservation required to remain under the cap before each SEO-Bot leg:
-   * one worst-case SEO-Bot provider call (config/seo-bot-spend-bounds.json).
-   */
-  seo_bot: number;
 }
 
 export const DEFAULT_SPEND_RESERVES: SpendReserves = {
@@ -74,10 +84,10 @@ export const DEFAULT_SPEND_RESERVES: SpendReserves = {
   // $0.05 exceeds $2"). Charged in full because no billed figure is returned.
   dataforseo: 2,
   images: 0.05,
-  // One worst-case SEO-Bot provider call, derived from SEO-Bot's own bounds in
-  // config/seo-bot-spend-bounds.json (see SeoBotSpendBounds.ts for the formula).
-  seo_bot: seoBotCallUpperBoundUsd(loadSeoBotSpendBounds()),
 };
+
+/** The l9.build-spend-summary/v1 schema SEO-Bot returns in x-l9-build-spend. */
+export const SEO_BOT_BUILD_SPEND_SUMMARY_SCHEMA = "l9.build-spend-summary/v1" as const;
 
 export interface SpendLedgerIdentity {
   buildId: string;
@@ -95,6 +105,8 @@ export interface OpenSpendLedgerOptions extends SpendLedgerIdentity {
   capUsd?: number;
   resume: boolean;
   reserves?: Partial<SpendReserves>;
+  /** SEO-Bot's per-leg bounds; omitted loads config/seo-bot-spend-bounds.json. */
+  seoBotBounds?: SeoBotSpendBounds;
   now?: () => Date;
 }
 
@@ -127,6 +139,7 @@ export function readBuildEconomics(rootDir: string): BuildEconomics | undefined 
 
 export class SpendLedger {
   private readonly reserves: SpendReserves;
+  private readonly seoBotBounds: SeoBotSpendBounds;
   private readonly now: () => Date;
   private runStartedMs = 0;
   private activeStage: string | undefined;
@@ -136,9 +149,11 @@ export class SpendLedger {
     private record: BuildEconomics,
     private readonly rootDir: string | undefined,
     reserves: SpendReserves,
+    seoBotBounds: SeoBotSpendBounds,
     now: () => Date,
   ) {
     this.reserves = reserves;
+    this.seoBotBounds = seoBotBounds;
     this.now = now;
   }
 
@@ -150,6 +165,7 @@ export class SpendLedger {
         throw new BuildError("VALIDATION_FAILED", `spend reserve ${key} must be non-negative`);
     if (options.capUsd !== undefined && (!Number.isFinite(options.capUsd) || options.capUsd <= 0))
       throw new BuildError("VALIDATION_FAILED", "build budget cap must be a positive number");
+    const seoBotBounds = options.seoBotBounds ?? loadSeoBotSpendBounds();
     const existing = options.rootDir ? readBuildEconomics(options.rootDir) : undefined;
     if (options.resume) {
       if (!existing)
@@ -161,7 +177,7 @@ export class SpendLedger {
       // A record written before SEO-Bot spend was recorded starts recording
       // from the next pass; the passes before it stay "not_recorded".
       existing.seo_bot ??= emptySeoBotRecord((existing.runs.at(-1)?.run ?? 0) + 1);
-      const ledger = new SpendLedger(existing, options.rootDir, reserves, now);
+      const ledger = new SpendLedger(existing, options.rootDir, reserves, seoBotBounds, now);
       if (options.capUsd !== undefined) ledger.record.cap_usd = options.capUsd;
       return ledger;
     }
@@ -189,7 +205,7 @@ export class SpendLedger {
       created_at: timestamp,
       updated_at: timestamp,
     };
-    return new SpendLedger(record, options.rootDir, reserves, now);
+    return new SpendLedger(record, options.rootDir, reserves, seoBotBounds, now);
   }
 
   private static assertSameBuild(existing: BuildEconomics, options: SpendLedgerIdentity): void {
@@ -303,6 +319,28 @@ export class SpendLedger {
     return seoBotMeasuredUsd(this.record);
   }
 
+  /**
+   * SEO-Bot spend known now: the larger of the measured run evidence and the
+   * counted_usd SEO-Bot last returned in x-l9-build-spend (P-7 reconciliation).
+   */
+  get seoBotKnownSpendUsd(): number {
+    const reported = (this.record.seo_bot?.build_spend ?? []).filter(
+      (entry) => entry.status === "reported",
+    );
+    const counted = reported.at(-1)?.counted_usd ?? 0;
+    return round(Math.max(this.seoBotSpentUsd, counted));
+  }
+
+  /** Sum of every per-leg SEO-Bot reserve admitted for this build, across passes. */
+  get seoBotAdmittedUsd(): number {
+    return this.record.seo_bot?.leg_admissions?.at(-1)?.cumulative_usd ?? 0;
+  }
+
+  /** The SEO-Bot bound of `leg` for `routes` routes (config/seo-bot-spend-bounds.json). */
+  seoBotLegReserveUsd(leg: SeoBotLeg, routes: number | null): number {
+    return seoBotLegUpperBoundUsd(this.seoBotBounds, leg, routes ?? 0);
+  }
+
   get remainingUsd(): number {
     return round(Math.max(0, this.record.cap_usd - this.spentUsd));
   }
@@ -407,10 +445,12 @@ export class SpendLedger {
     amountUsd: number,
     stage = this.activeStage ?? "pipeline",
   ): void {
-    const spent = this.spentUsd;
+    // Admission counts SEO-Bot's spend at the larger of its measured evidence
+    // and what SEO-Bot last reported counting for this build (P-7).
+    const seoBot = this.seoBotKnownSpendUsd;
+    const spent = round(this.record.totals.spend_usd + seoBot);
     const remaining = this.record.cap_usd - spent;
     if (amountUsd <= remaining + EPSILON && remaining > EPSILON) return;
-    const seoBot = this.seoBotSpentUsd;
     this.denial = {
       spend_class: spendClass,
       stage,
@@ -465,8 +505,11 @@ export class SpendLedger {
   }
 
   /**
-   * Before an SEO-Bot leg is requested, admit it against the combined measured
-   * spend plus the SEO-Bot reservation (config/seo-bot-spend-bounds.json).
+   * Before an SEO-Bot leg is requested, admit it at SEO-Bot's published worst
+   * case for that leg (config/seo-bot-spend-bounds.json; `routes` is the
+   * number of routes the leg covers, null where the bound ignores it) against
+   * the combined spend, SEO-Bot's part taken at the larger of its measured
+   * evidence and the counted_usd it last reported.
    *
    * The evidence is read once first when the build's SEO-Bot spend may be
    * stale: on the first leg of a resumed pass, or whenever an earlier read of
@@ -475,13 +518,15 @@ export class SpendLedger {
    * refused for it — an evidence outage must not stop a build — but the
    * admission is recorded as a warning: the cap could not be fully enforced.
    *
-   * Throws BUDGET_EXCEEDED before the request is sent. A request already in
-   * flight is bounded only by SEO-Bot's own budget controls.
+   * Throws BUDGET_EXCEEDED before the request is sent, and records nothing
+   * else for the refused leg. Returns the admission, whose ceiling_usd is the
+   * x-l9-build-ceiling-usd to send: the build's cumulative admitted allowance.
    */
   async beforeSeoBotLeg(
     leg: SeoBotLeg,
     read: () => Promise<SeoBotProviderAttemptsRead>,
-  ): Promise<void> {
+    routes: number | null = null,
+  ): Promise<SeoBotLegAdmission> {
     const pass = this.currentRun;
     const seo = this.seoBotRecord();
     const run = this.record.runs.at(-1);
@@ -493,13 +538,14 @@ export class SpendLedger {
       seo.pending_leg === null && before.unresolved.length === 0 && before.notRecorded.length === 0;
     if (firstLegOfResume || before.unresolved.length > 0)
       await this.recordSeoBotEvidence(leg, "before", read, { evictable: fullyRead });
-    const reserved = this.reserves.seo_bot;
+    const reserved = this.seoBotLegReserveUsd(leg, routes);
     this.admit("seo_bot", reserved);
+    const admission = this.recordLegAdmission(leg, routes, reserved);
     this.markPending(leg);
     const unknown = unknownSeoBotPasses(this.record);
     const unresolvedPasses = [...unknown.notRecorded, ...unknown.unresolved].sort((a, b) => a - b);
     const unpriced = seo.attempts.filter((attempt) => attempt.cost_usd === null).length;
-    if (unresolvedPasses.length === 0 && unpriced === 0) return;
+    if (unresolvedPasses.length === 0 && unpriced === 0) return admission;
     seo.admission_warnings ??= [];
     seo.admission_warnings.push({
       pass,
@@ -510,6 +556,62 @@ export class SpendLedger {
       reserved_usd: reserved,
       measured_spend_usd: this.spentUsd,
     });
+    this.persist();
+    return admission;
+  }
+
+  /**
+   * Add an admitted leg's reserve to the build's cumulative SEO-Bot allowance
+   * and fix the ceiling it is sent with: truncated to 4 places, never lower
+   * than a ceiling sent earlier in the build.
+   */
+  private recordLegAdmission(
+    leg: SeoBotLeg,
+    routes: number | null,
+    reserved: number,
+  ): SeoBotLegAdmission {
+    const seo = this.seoBotRecord();
+    const previous = seo.leg_admissions?.at(-1);
+    const cumulative = round((previous?.cumulative_usd ?? 0) + reserved);
+    const ceiling = formatBuildCeilingUsd(cumulative);
+    if (previous && Number(ceiling) < Number(previous.ceiling_usd))
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `SEO-Bot build ceiling would fall from ${previous.ceiling_usd} to ${ceiling}`,
+      );
+    const admission: SeoBotLegAdmission = {
+      pass: this.currentRun,
+      leg,
+      at: this.now().toISOString(),
+      routes,
+      reserved_usd: reserved,
+      cumulative_usd: cumulative,
+      ceiling_usd: ceiling,
+      known_seo_bot_usd: this.seoBotKnownSpendUsd,
+    };
+    seo.leg_admissions ??= [];
+    seo.leg_admissions.push(admission);
+    this.persist();
+    return admission;
+  }
+
+  /**
+   * Record SEO-Bot's x-l9-build-spend (l9.build-spend-summary/v1) returned
+   * with a leg's response, whatever its status. A missing or unreadable
+   * summary is recorded as such and never counted.
+   */
+  recordSeoBotBuildSpend(leg: SeoBotLeg, httpStatus: number, header: string | null): void {
+    const entry: SeoBotBuildSpendReport = {
+      pass: this.currentRun,
+      leg,
+      at: this.now().toISOString(),
+      status: "absent",
+      http_status: httpStatus,
+    };
+    if (header !== null) Object.assign(entry, parseBuildSpendSummary(header, this));
+    const seo = this.seoBotRecord();
+    seo.build_spend ??= [];
+    seo.build_spend.push(entry);
     this.persist();
   }
 
@@ -707,6 +809,43 @@ export class SpendLedger {
       rmSync(temporary, { force: true });
     }
   }
+}
+
+/** Read one x-l9-build-spend value; anything but a usable summary of this build is invalid. */
+function parseBuildSpendSummary(
+  header: string,
+  ledger: SpendLedger,
+): Pick<
+  SeoBotBuildSpendReport,
+  "status" | "counted_usd" | "ceiling_usd" | "exhausted" | "overshoots" | "reason"
+> {
+  let summary: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(header);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+      return { status: "invalid", reason: "x-l9-build-spend is not a JSON object" };
+    summary = parsed as Record<string, unknown>;
+  } catch (error) {
+    return {
+      status: "invalid",
+      reason: `x-l9-build-spend is not JSON: ${(error as Error).message}`,
+    };
+  }
+  if (summary.schema !== SEO_BOT_BUILD_SPEND_SUMMARY_SCHEMA)
+    return { status: "invalid", reason: `schema is not ${SEO_BOT_BUILD_SPEND_SUMMARY_SCHEMA}` };
+  if (summary.client_id !== ledger.clientId || summary.build_id !== ledger.buildId)
+    return { status: "invalid", reason: "summary belongs to another build" };
+  const counted = summary.counted_usd;
+  if (typeof counted !== "number" || !Number.isFinite(counted) || counted < 0)
+    return { status: "invalid", reason: "counted_usd is not a non-negative number" };
+  const ceiling = summary.ceiling_usd;
+  return {
+    status: "reported",
+    counted_usd: round(counted),
+    ceiling_usd: typeof ceiling === "number" && Number.isFinite(ceiling) ? ceiling : null,
+    exhausted: summary.exhausted === true,
+    overshoots: Array.isArray(summary.overshoots) ? summary.overshoots.length : 0,
+  };
 }
 
 function emptySeoBotRecord(fromPass: number): SeoBotSpendRecord {

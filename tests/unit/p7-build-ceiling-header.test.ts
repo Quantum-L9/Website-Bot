@@ -224,12 +224,20 @@ void test("P-7: header names live in one constant table (SEO-Bot #214)", () => {
 void test("P-7: per-leg bounds mirror SEO-Bot #214's published worst case for a 5-route build", () => {
   const bounds = loadSeoBotSpendBounds();
   assert.equal(bounds.source.head, "4d68b4724dc40749dd54a0f96e601d17f57f5bdd");
-  assert.equal(seoBotLegUpperBoundUsd(bounds, "preflight", 5), 0, "preflight makes no provider call");
+  assert.equal(
+    seoBotLegUpperBoundUsd(bounds, "preflight", 5),
+    0,
+    "preflight makes no provider call",
+  );
   const landscape = seoBotLegUpperBoundUsd(bounds, "competitive_landscape", 5);
   const blueprint = seoBotLegUpperBoundUsd(bounds, "seo_content_blueprint", 5);
   const content = seoBotLegUpperBoundUsd(bounds, "structured_content", 5);
   assert.equal(landscape, 0.288, "72 SERPs x $0.004");
-  assert.equal(blueprint, 1.023924, "global intent + 4-route batch + 1-route batch + 12 donor pages");
+  assert.equal(
+    blueprint,
+    1.023924,
+    "global intent + 4-route batch + 1-route batch + 12 donor pages",
+  );
   assert.equal(content, 7.389677, "5 routes x (40/5 generation + 120/5 judge dispatches)");
   assert.equal(
     truncate4(landscape + blueprint + content),
@@ -251,7 +259,11 @@ void test("P-7: a 5-route recorded build is admitted end to end under the cumula
     const ledger = open(root, build);
     const sent: Sent[] = [];
     // What SEO-Bot counts for each leg of the recorded build (its reservations).
-    const counted: Record<string, number> = { [LANDSCAPE]: 0.008, [BLUEPRINT]: 0.21, [CONTENT]: 0.62 };
+    const counted: Record<string, number> = {
+      [LANDSCAPE]: 0.008,
+      [BLUEPRINT]: 0.21,
+      [CONTENT]: 0.62,
+    };
     const client = seoBot(sent, build, { spendFor: (path) => counted[path] ?? 0 });
     await client.createCompetitiveLandscape(landscapeRequest(build));
     ledger.beginStage("redesign-content-authority");
@@ -279,7 +291,11 @@ void test("P-7: a 5-route recorded build is admitted end to end under the cumula
     assert.equal(admissions.at(-1)?.cumulative_usd, 8.701601);
     // SEO-Bot's x-l9-build-spend summary is recorded per leg.
     assert.deepEqual(
-      (record.seo_bot?.build_spend ?? []).map((entry) => [entry.leg, entry.status, entry.counted_usd]),
+      (record.seo_bot?.build_spend ?? []).map((entry) => [
+        entry.leg,
+        entry.status,
+        entry.counted_usd,
+      ]),
       [
         ["competitive_landscape", "reported", 0.008],
         ["seo_content_blueprint", "reported", 0.218],
@@ -350,7 +366,11 @@ void test("P-7: a leg whose worst case exceeds the remaining cap is refused BEFO
       !sent.some((entry) => entry.path === CONTENT),
       "the refused leg was never sent to SEO-Bot",
     );
-    assert.deepEqual(ceilings(sent), ["0.288", "1.3119"], "no ceiling was raised for the refused leg");
+    assert.deepEqual(
+      ceilings(sent),
+      ["0.288", "1.3119"],
+      "no ceiling was raised for the refused leg",
+    );
     const record = readBuildEconomics(root) as BuildEconomics;
     assert.equal(record.seo_bot?.leg_admissions?.length, 2, "the refused leg was not admitted");
     assert.equal(record.budget_failure?.requested_usd, 7.389677);

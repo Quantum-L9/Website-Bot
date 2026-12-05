@@ -1,4 +1,4 @@
-// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.0.0
+// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.1.0
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,6 +14,7 @@ import { Agent, fetch as undiciFetch } from "undici";
 import { stripTrailingSlashes } from "../lib/text-trim.mjs";
 import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
 import type { SeoBotLeg } from "../pipeline/evidence/BuildEconomics.js";
+import { formatBuildCeilingUsd } from "../pipeline/SeoBotSpendBounds.js";
 import { seoBotSpendLedgerFor } from "../pipeline/SpendLedger.js";
 import {
   type CompetitiveLandscapeRequest,
@@ -432,27 +433,37 @@ export function providerAttemptsViolation(
  * the request body's client_id and build_id; there is no build-id header.
  */
 export const SEO_BOT_BUILD_ECONOMICS_HEADERS = {
-  /** Request: the per-leg spend ceiling in USD, decimal, > 0, at most 4 places. */
+  /**
+   * Request: the build's cumulative admitted SEO-Bot allowance in USD, decimal,
+   * > 0, at most 4 places, non-decreasing across the build's legs.
+   */
   buildCeilingUsd: "x-l9-build-ceiling-usd",
   /** Response: SEO-Bot's l9.build-spend-summary/v1 for the build, compact JSON. */
   buildSpend: "x-l9-build-spend",
 } as const;
 
+/** The ceiling header formatter, defined beside the bounds it formats. */
+export { formatBuildCeilingUsd };
+
 /**
- * The ceiling header value for an admitted reserve: truncated (never rounded
- * up) to 4 decimal places, so it never exceeds the reserve. A reserve that
- * truncates to zero cannot be expressed and is refused, never sent as 0.
+ * Routes a leg covers, for its per-leg bound: the blueprint's requested
+ * routes, or the routes of the PageContentContract sent for structured
+ * content. The landscape's bound ignores routes (null). Unreadable is a
+ * refusal before dispatch, never a guess.
  */
-export function formatBuildCeilingUsd(reserveUsd: number): string {
-  const truncated = Math.floor(reserveUsd * 10_000) / 10_000;
-  if (!Number.isFinite(truncated) || truncated <= 0)
+function legRouteCount(leg: SeoBotLeg, body: Record<string, unknown>): number | null {
+  if (leg === "competitive_landscape") return null;
+  const routes =
+    leg === "seo_content_blueprint"
+      ? body.routes
+      : (body.page_content_contract as { payload?: { routes?: unknown } } | undefined)?.payload
+          ?.routes;
+  if (!Array.isArray(routes))
     throw new BuildError(
       "VALIDATION_FAILED",
-      `SEO-Bot build ceiling must be a positive USD amount with at most 4 decimal places (reserve ${reserveUsd})`,
+      `SEO-Bot ${leg} request carries no route list, so its worst case cannot be reserved`,
     );
-  let value = truncated.toFixed(4);
-  while (value.endsWith("0")) value = value.slice(0, -1);
-  return value.endsWith(".") ? value.slice(0, -1) : value;
+  return routes.length;
 }
 
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {
@@ -524,15 +535,19 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     const ledger = leg && clientId && buildId ? seoBotSpendLedgerFor(clientId, buildId) : undefined;
     if (!ledger || !leg || !clientId || !buildId) return this.send<T>(path, body);
     const read = () => this.readProviderAttempts(clientId, buildId);
-    await ledger.beforeSeoBotLeg(leg, read);
-    // P-7: the ceiling is the reserve beforeSeoBotLeg just admitted for this leg.
-    const economics = {
-      [SEO_BOT_BUILD_ECONOMICS_HEADERS.buildCeilingUsd]: formatBuildCeilingUsd(
-        ledger.reserve.seo_bot,
-      ),
-    };
+    const routes = legRouteCount(leg, body);
+    // P-7: admitted at the leg's worst case; the ceiling sent is the build's
+    // cumulative admitted SEO-Bot allowance (never lower than one sent before).
+    const admission = await ledger.beforeSeoBotLeg(leg, read, routes);
+    const economics = { [SEO_BOT_BUILD_ECONOMICS_HEADERS.buildCeilingUsd]: admission.ceiling_usd };
+    const onResponse = (response: Response) =>
+      ledger.recordSeoBotBuildSpend(
+        leg,
+        response.status,
+        response.headers.get(SEO_BOT_BUILD_ECONOMICS_HEADERS.buildSpend),
+      );
     try {
-      return await this.send<T>(path, body, economics);
+      return await this.send<T>(path, body, economics, onResponse);
     } finally {
       await ledger.afterSeoBotLeg(leg, read);
     }
@@ -597,6 +612,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     path: string,
     body: { run_ref?: string } & Record<string, unknown>,
     extraHeaders: Record<string, string> = {},
+    onResponse?: (response: Response) => void,
   ): Promise<T> {
     // The two heavyweight endpoints generate content for the whole contract
     // in one request (blueprint: 8 batched strategy calls; structured
@@ -650,6 +666,8 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     } catch (error) {
       throw SeoBotIntelligenceError.fromTransport(path, error, timeoutMs, body.run_ref);
     }
+    // Whatever the status, SEO-Bot may have spent: record its build-spend summary.
+    onResponse?.(response);
     if (!response.ok) {
       throw SeoBotIntelligenceError.fromResponse(
         path,
