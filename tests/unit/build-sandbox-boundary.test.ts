@@ -778,10 +778,11 @@ void test("generated CSS: bounded spacing, no explicit grid placement, tracks th
   for (const css of [
     ".gx{margin:96px 16px;padding:6rem 16px;gap:2rem 16px}",
     ".gx{margin-left:auto;margin-right:auto;padding-inline:16px 8px}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(256px, 1fr))}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(min(256px, 100%), 1fr))}",
     ".gx{display:flex;flex-wrap:wrap}",
+    ".gx{flex:1;flex-shrink:1;flex-basis:auto}",
     ".gx{display:flex;flex-direction:column}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto;max-width:65ch}}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto min-content;max-width:65ch}}",
     "@media (min-width: 768px){.gx{grid-template-columns:repeat(3, 1fr)}}",
   ])
     assert.deepEqual(rules(css), [], css);
@@ -819,6 +820,14 @@ void test("generated CSS: bounded spacing, no explicit grid placement, tracks th
     ".gx{grid-auto-flow:dense}",
     ".gx{grid-auto-flow:column}",
     ".gx{order:-1}",
+    ".gx{grid-template-columns:max-content}",
+    "@media (min-width: 48rem){.gx{grid-template-columns:max-content 1fr}}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(256px, 1fr))}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr))}",
+    ".gx{flex:none}",
+    ".gx{flex:0 0}",
+    ".gx{flex-shrink:0}",
+    ".gx{flex-basis:256px}",
   ])
     assert.deepEqual(rules(css), ["css-declaration"], css);
   const deep = (levels: number) =>

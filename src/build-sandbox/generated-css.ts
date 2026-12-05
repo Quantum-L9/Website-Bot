@@ -21,7 +21,9 @@
 // - visual order always equals source order: no reversed direction or wrap,
 //   no grid auto-flow (dense or column), no order property (AUDIT-406-12);
 // - no explicit grid placement and no zero-size or minmax(0, …) tracks, and
-//   multi-column grids only inside @media (min-width >= 48rem), so two items
+//   multi-column grids only inside @media (min-width >= 48rem); no
+//   max-content track, wrapping minimums clamped to the container and flex
+//   items always able to shrink (AUDIT-406-13/14), so two items
 //   never share a cell and nothing is painted over text;
 // - @media is the only at-rule; anything the parser cannot read is refused.
 
@@ -94,17 +96,22 @@ const axis = (allowAuto: boolean, check: (token: string) => boolean) => (value: 
  * zero-size or minmax(0, …) tracks. Without a wide @media condition, columns
  * are one track or a wrapping repeat(auto-fit|auto-fill, minmax(<= 16rem, 1fr));
  * inside @media (min-width >= 48rem), at most 4 tracks of 1-4fr, auto,
- * min-content or max-content.
+ * or min-content.
  */
-const TRACK = String.raw`(?:[1-4]fr|auto|min-content|max-content)`;
+// No max-content track (AUDIT-406-13): a sentence's max-content width is its
+// unwrapped length, wider than a phone.
+const TRACK = String.raw`(?:[1-4]fr|auto|min-content)`;
 function columns(value: string, wide: boolean): boolean {
   if (new RegExp(`^(?:none|${TRACK})$`).test(value)) return true;
-  const wrap = /^repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(\s*([^,]+?)\s*,\s*1fr\s*\)\s*\)$/.exec(
-    value,
-  );
+  // A wrapping minimum is clamped to the container (AUDIT-406-14): min(Npx, 100%)
+  // can never be wider than the box it sits in, however deep it is nested.
+  const wrap =
+    /^repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(\s*min\(\s*(\d+(?:\.\d+)?)px\s*,\s*100%\s*\)\s*,\s*1fr\s*\)\s*\)$/.exec(
+      value,
+    );
   if (wrap) {
-    const min = lengthPx(wrap[1] ?? "");
-    return min !== undefined && min > 0 && min <= 256;
+    const min = Number(wrap[1]);
+    return min > 0 && min <= 256;
   }
   if (!wide) return false;
   const tracks = value.split(/\s+/).filter(Boolean);
@@ -137,15 +144,17 @@ const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
     "display",
     /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|flow-root|list-item|contents)$/,
   ],
-  ["flex", /^(?:none|auto|\d{1,2}(?:\s+\d{1,2})?)$/],
+  // Flex items always shrink to their container (AUDIT-406-14): no rigid
+  // basis, no zero shrink, no flex: none (0 0 auto).
+  ["flex", /^(?:auto|\d{1,2}(?:\s+(?:[1-9]|[1-9]\d))?)$/],
   // Rows never (a non-wrapping row can exceed a phone and be clipped), and
   // nothing reversed (AUDIT-406-12): visual order always equals source order,
   // so a question stays above its own answer.
   ["flex-direction", /^column$/],
   ["flex-wrap", /^wrap$/],
   ["flex-grow", /^\d{1,2}$/],
-  ["flex-shrink", /^\d{1,2}$/],
-  ["flex-basis", (value) => value === "auto" || withinPx(256)(value)],
+  ["flex-shrink", /^(?:[1-9]|[1-9]\d)$/],
+  ["flex-basis", /^auto$/],
   ["align-items", ALIGN],
   ["align-self", ALIGN],
   ["align-content", ALIGN],
