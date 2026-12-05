@@ -36,6 +36,19 @@ const FAQ = [
   "Do you charge for inspections?",
   "Yes. Every inspection is billed at a flat rate.",
 ];
+const CARDS = [
+  "Roof repair",
+  "We fix leaks, flashing and storm damage on every roof type.",
+  "Inspections",
+  "Every inspection ends with a written report and photos.",
+  "Replacement",
+  "We replace roofs with a ten-year workmanship warranty.",
+];
+const cards = (cls: string) =>
+  `<div class="${cls}">${[0, 2, 4]
+    .map((i) => `<article class="gx-card"><h3>${CARDS[i]}</h3><p>${CARDS[i + 1]}</p></article>`)
+    .join("")}</div>`;
+const ACTIONS = ["Request an inspection", "Call the office", "See our service area"];
 const IMG = '<img src="/images/roof.webp" alt="" width="1200" height="800">';
 
 interface Fixture {
@@ -45,6 +58,8 @@ interface Fixture {
   slot: string;
   css: string;
   accepted?: string[];
+  /** Over-refusal check: distinct column positions of `selector` at each width. */
+  columns?: { selector: string; at: Record<number, number> };
 }
 
 /** Wraps `inner` in `levels` nested generated rows. */
@@ -87,44 +102,48 @@ const FIXTURES: Fixture[] = [
     slot: `<div class="gx-grid"><p>${ACCEPTED[1]}</p>${IMG}</div>`,
     css: ".gx-grid{display:grid;grid-template-columns:1fr;gap:16px}",
   },
-  // AUDIT-406-13. A lone max-content column is accepted on a phone, and a
-  // sentence's max-content width is its unwrapped length (~550px): the end of
-  // the sentence is past the clipped edge of a 320px screen.
+  // AUDIT-406-14, as repaired: wrapping minimums clamped to the container
+  // must still be accepted and fit a nested box on a phone.
   {
-    id: "AUDIT-406-13",
-    name: "single max-content track",
-    slot: `<div class="gx-grid"><p>${ACCEPTED[1]}</p></div>`,
-    css: ".gx-grid{display:grid;grid-template-columns:max-content}",
-  },
-  // AUDIT-406-14. Fixed minimum widths up to 256px (grid minmax, flex-basis)
-  // are accepted beside nesting that already spends the horizontal budget. The
-  // budget is sized against the 320px viewport, but the shell's <main> is
-  // 100% - 2rem (288px): four padded levels (128px) leave 160px, and the 256px
-  // item runs past the clipped edge.
-  {
-    id: "AUDIT-406-14",
-    name: "wrapping 256px tracks inside nested padding",
+    name: "clamped wrapping tracks inside nested padding",
     slot: nest(
       4,
       "gx-pad",
       `<div class="gx-grid"><p>${ACCEPTED[0]}</p><p>${ACCEPTED[1]}</p></div>`,
     ),
-    css: ".gx-pad{padding:0 16px;margin:0 16px}.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(256px,1fr))}",
+    css: ".gx-pad{padding:0 16px;margin:0 16px}.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(256px,100%),1fr))}",
+  },
+  // Over-refusal: ordinary layouts a generated page needs must stay accepted
+  // and render correctly (CTO DIRECTIVE, originality goal).
+  {
+    name: "card grid: auto-fit clamped tracks, three columns wide, one on a phone",
+    slot: cards("gx-cards"),
+    css: ".gx-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:24px 16px}.gx-card{padding:16px;border-radius:12px}",
+    accepted: CARDS,
+    columns: { selector: ".gx-card", at: { 320: 1, 1280: 3 } },
   },
   {
-    name: "four max-content tracks on a wide screen",
-    slot: `<div class="gx-grid"><p>${ACCEPTED[0]}</p><p>${ACCEPTED[1]}</p>${IMG}${IMG}</div>`,
-    css: "@media (min-width:48rem){.gx-grid{display:grid;grid-template-columns:max-content max-content max-content max-content;gap:16px}}",
+    name: "card grid: three columns from 48rem, one below",
+    slot: cards("gx-cards"),
+    css: ".gx-cards{display:grid;gap:16px}@media (min-width:48rem){.gx-cards{grid-template-columns:repeat(3,1fr)}}",
+    accepted: CARDS,
+    columns: { selector: ".gx-card", at: { 320: 1, 1280: 3 } },
   },
   {
-    id: "AUDIT-406-14",
-    name: "rigid 256px flex items inside nested padding",
-    slot: nest(
-      4,
-      "gx-pad",
-      `<div class="gx-f"><p class="gx-i">${ACCEPTED[0]}</p><p class="gx-i">${ACCEPTED[1]}</p></div>`,
-    ),
-    css: ".gx-pad{padding:0 16px;margin:0 16px}.gx-f{display:flex;flex-wrap:wrap}.gx-i{flex:0 0;flex-basis:256px}",
+    // Adjacent sibling links read as one text run to the boundary; a list of
+    // links is the accepted form of a button row.
+    name: "a flex row of buttons that wraps",
+    slot: `<ul class="gx-actions">${ACTIONS.map((label) => `<li><a class="gx-btn" href="/contact/">${label}</a></li>`).join("")}</ul>`,
+    css: ".gx-actions{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center}.gx-btn{display:inline-block;padding:12px 16px;border-radius:24px}",
+    accepted: ACTIONS,
+    columns: { selector: ".gx-btn", at: { 1280: 3 } },
+  },
+  {
+    name: "two-column text and image split from 48rem, stacked below",
+    slot: `<div class="gx-split"><div class="gx-copy"><h2>${CARDS[2]}</h2><p>${CARDS[3]}</p></div>${IMG}</div>`,
+    css: ".gx-split{display:grid;gap:24px 16px}@media (min-width:48rem){.gx-split{grid-template-columns:1fr 1fr;align-items:center}}",
+    accepted: CARDS,
+    columns: { selector: ".gx-split > *", at: { 320: 1, 1280: 2 } },
   },
   {
     name: "aspect-ratio box around a sentence",
@@ -155,6 +174,52 @@ const FIXTURES: Fixture[] = [
   })),
 ];
 
+// Layouts the render check found unsafe (AUDIT-406-13/14). Once refused they
+// never ship, so they are not rendered; the assertion is that the boundary
+// refuses each of them.
+const REFUSED: Fixture[] = [
+  // AUDIT-406-13. A lone max-content column is accepted on a phone, and a
+  // sentence's max-content width is its unwrapped length (~550px): the end of
+  // the sentence is past the clipped edge of a 320px screen.
+  {
+    id: "AUDIT-406-13",
+    name: "single max-content track",
+    slot: `<div class="gx-grid"><p>${ACCEPTED[1]}</p></div>`,
+    css: ".gx-grid{display:grid;grid-template-columns:max-content}",
+  },
+  // AUDIT-406-14. Fixed minimum widths up to 256px (grid minmax, flex-basis)
+  // are accepted beside nesting that already spends the horizontal budget. The
+  // budget is sized against the 320px viewport, but the shell's <main> is
+  // 100% - 2rem (288px): four padded levels (128px) leave 160px, and the 256px
+  // item runs past the clipped edge.
+  {
+    id: "AUDIT-406-14",
+    name: "wrapping 256px tracks inside nested padding",
+    slot: nest(
+      4,
+      "gx-pad",
+      `<div class="gx-grid"><p>${ACCEPTED[0]}</p><p>${ACCEPTED[1]}</p></div>`,
+    ),
+    css: ".gx-pad{padding:0 16px;margin:0 16px}.gx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(256px,1fr))}",
+  },
+  {
+    id: "AUDIT-406-13",
+    name: "four max-content tracks on a wide screen",
+    slot: `<div class="gx-grid"><p>${ACCEPTED[0]}</p><p>${ACCEPTED[1]}</p>${IMG}${IMG}</div>`,
+    css: "@media (min-width:48rem){.gx-grid{display:grid;grid-template-columns:max-content max-content max-content max-content;gap:16px}}",
+  },
+  {
+    id: "AUDIT-406-14",
+    name: "rigid 256px flex items inside nested padding",
+    slot: nest(
+      4,
+      "gx-pad",
+      `<div class="gx-f"><p class="gx-i">${ACCEPTED[0]}</p><p class="gx-i">${ACCEPTED[1]}</p></div>`,
+    ),
+    css: ".gx-pad{padding:0 16px;margin:0 16px}.gx-f{display:flex;flex-wrap:wrap}.gx-i{flex:0 0;flex-basis:256px}",
+  },
+];
+
 function validatorVerdict(fixture: Fixture): string {
   const reference = dist({ ...SHELL_FILES, "repair/index.html": page("") });
   const candidate = dist({
@@ -177,6 +242,11 @@ function validatorVerdict(fixture: Fixture): string {
     rmSync(reference, { recursive: true, force: true });
   }
 }
+
+for (const fixture of REFUSED)
+  void test(`${fixture.id}: the boundary refuses a layout that rendered text off-screen: ${fixture.name}`, () => {
+    assert.match(validatorVerdict(fixture), /^BLOCK /, `refused layout accepted: ${fixture.name}`);
+  });
 
 void test("render fixtures are accepted by the trusted-shell boundary", () => {
   for (const fixture of FIXTURES)
@@ -333,6 +403,15 @@ async function renderProblems(fixture: Fixture, width: number): Promise<string[]
       .trim()
       .split(/\s+/).length;
     const found = problems(words, width);
+    const columns = fixture.columns?.at[width];
+    if (fixture.columns && columns !== undefined) {
+      const lefts = (await tab.evaluate(
+        `[...document.querySelectorAll(${JSON.stringify(fixture.columns.selector)})].map((e) => Math.round(e.getBoundingClientRect().left))`,
+      )) as number[];
+      const seen = new Set(lefts).size;
+      if (seen !== columns)
+        found.push(`${seen} columns of ${fixture.columns.selector}, expected ${columns}`);
+    }
     if (words.length < expected) found.unshift(`${words.length} of ${expected} words rendered`);
     return found.map((problem) => `${width}px: ${problem}`);
   } finally {
