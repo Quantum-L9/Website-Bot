@@ -12,7 +12,11 @@
 // - no pseudo-elements, and only structural pseudo-classes;
 // - only layout and spacing declarations, with values that cannot hide text:
 //   no colour, size, visibility, position, transform, overflow, content, list
-//   style or animation; margins are never negative;
+//   style or animation;
+// - spacing is bounded (0, small absolute lengths or shell tokens; never %, a
+//   viewport unit or a negative value), so nothing moves past the clipped edge;
+// - no explicit grid placement, and grid tracks cannot exceed a phone screen,
+//   so two items never share a cell and nothing is painted over text;
 // - @media is the only at-rule; anything the parser cannot read is refused.
 
 export interface CssFinding {
@@ -21,64 +25,108 @@ export interface CssFinding {
   detail: string;
 }
 
-const LENGTH = String.raw`(?:0|\d+(?:\.\d+)?(?:px|rem|em|%|ch|vw|vh|fr)?)`;
-const SPACING = new RegExp(
-  String.raw`^(?:auto|${LENGTH}|var\(--[\w-]+\))(?:\s+(?:auto|${LENGTH}|var\(--[\w-]+\))){0,3}$`,
-);
+/**
+ * A spacing length that cannot move content out of view (AUDIT-406-6): 0, a
+ * small absolute length, or a shell design token. Never %, a viewport unit or
+ * fr, which scale with the page and can push a word past the clipped edge.
+ */
+function boundedLength(token: string): boolean {
+  if (token === "0" || /^var\(--[\w-]+\)$/.test(token)) return true;
+  const match = /^(\d+(?:\.\d+)?)(px|rem|em|ch)$/.exec(token);
+  if (!match) return false;
+  const value = Number(match[1]);
+  const cap = { px: 96, rem: 6, em: 6, ch: 8 }[match[2] as "px" | "rem" | "em" | "ch"];
+  return value <= cap;
+}
+
+/** 1-4 space-separated bounded lengths; `auto` too where `allowAuto`. */
+function spacing(allowAuto: boolean): (value: string) => boolean {
+  return (value) => {
+    const tokens = value.split(/\s+/).filter(Boolean);
+    return (
+      tokens.length >= 1 &&
+      tokens.length <= 4 &&
+      tokens.every((token) => (allowAuto && token === "auto") || boundedLength(token))
+    );
+  };
+}
+
+/**
+ * Grid tracks that never overflow the page or overlap (AUDIT-406-7): fr, auto,
+ * min-/max-content and minmax(0, Nfr), repeated a fixed number of times; or a
+ * wrapping repeat(auto-fit|auto-fill, minmax(<= 16rem, 1fr)). Explicit placement
+ * (grid-area, grid-row, grid-column, template areas) is not allowed at all, so
+ * two items never share a cell.
+ */
+function gridTracks(value: string): boolean {
+  const track = String.raw`(?:\d{1,2}fr|auto|min-content|max-content|minmax\(\s*0\s*,\s*\d{1,2}fr\s*\))`;
+  const fixed = new RegExp(
+    String.raw`^(?:none|(?:${track}|repeat\(\s*\d{1,2}\s*,\s*${track}\s*\))(?:\s+(?:${track}|repeat\(\s*\d{1,2}\s*,\s*${track}\s*\)))*)$`,
+  );
+  if (fixed.test(value)) return true;
+  const wrap = /^repeat\(\s*auto-(?:fit|fill)\s*,\s*minmax\(\s*([^,]+?)\s*,\s*1fr\s*\)\s*\)$/.exec(
+    value,
+  );
+  if (!wrap) return false;
+  const min = wrap[1] ?? "";
+  if (min === "0") return true;
+  const length = /^(\d+(?:\.\d+)?)(rem|px)$/.exec(min);
+  return length !== null && Number(length[1]) <= (length[2] === "rem" ? 16 : 256);
+}
+
 const ALIGN =
   /^(?:normal|stretch|start|end|center|flex-start|flex-end|baseline|space-between|space-around|space-evenly|left|right)$/;
+type Check = RegExp | ((value: string) => boolean);
+const ok = (check: Check, value: string) =>
+  typeof check === "function" ? check(value) : check.test(value);
 
-/** Property -> accepted value pattern. Anything else is refused. */
-const DECLARATIONS: ReadonlyMap<string, RegExp> = new Map<string, RegExp>([
+/** Property -> accepted value check. Anything else is refused. */
+const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
   [
     "display",
     /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|flow-root|list-item|contents)$/,
   ],
-  ["flex", /^[\d.\s]*(?:auto|none|[\d.]+(?:px|rem|em|%)?)?$/],
+  ["flex", /^(?:none|auto|\d{1,2}(?:\s+\d{1,2})?)$/],
   ["flex-direction", /^(?:row|row-reverse|column|column-reverse)$/],
   ["flex-wrap", /^(?:nowrap|wrap|wrap-reverse)$/],
-  ["flex-grow", /^\d+(?:\.\d+)?$/],
-  ["flex-shrink", /^\d+(?:\.\d+)?$/],
-  ["flex-basis", new RegExp(`^(?:auto|${LENGTH})$`)],
+  ["flex-grow", /^\d{1,2}$/],
+  ["flex-shrink", /^\d{1,2}$/],
+  ["flex-basis", (value) => value === "auto" || boundedLength(value)],
   ["align-items", ALIGN],
   ["align-self", ALIGN],
   ["align-content", ALIGN],
   ["justify-content", ALIGN],
   ["justify-items", ALIGN],
   ["justify-self", ALIGN],
-  ["place-items", /^[a-z-]+(?:\s+[a-z-]+)?$/],
-  ["place-content", /^[a-z-]+(?:\s+[a-z-]+)?$/],
-  ["gap", SPACING],
-  ["row-gap", SPACING],
-  ["column-gap", SPACING],
-  ["grid-template-columns", /^[\w\s().,%-]+$/],
-  ["grid-template-rows", /^[\w\s().,%-]+$/],
-  ["grid-template-areas", /^(?:"[\w\s.]+"\s*)+$/],
-  ["grid-area", /^[\w\s/-]+$/],
-  ["grid-column", /^[\w\s/-]+$/],
-  ["grid-row", /^[\w\s/-]+$/],
+  ["gap", spacing(false)],
+  ["row-gap", spacing(false)],
+  ["column-gap", spacing(false)],
+  ["grid-template-columns", gridTracks],
+  ["grid-template-rows", gridTracks],
   ["grid-auto-flow", /^(?:row|column|dense|row dense|column dense)$/],
-  ["grid-auto-columns", /^[\w\s().,%-]+$/],
-  ["grid-auto-rows", /^[\w\s().,%-]+$/],
-  ["margin", SPACING],
-  ["margin-top", SPACING],
-  ["margin-right", SPACING],
-  ["margin-bottom", SPACING],
-  ["margin-left", SPACING],
-  ["margin-block", SPACING],
-  ["margin-inline", SPACING],
-  ["padding", SPACING],
-  ["padding-top", SPACING],
-  ["padding-right", SPACING],
-  ["padding-bottom", SPACING],
-  ["padding-left", SPACING],
-  ["padding-block", SPACING],
-  ["padding-inline", SPACING],
-  ["max-width", new RegExp(`^(?:none|${LENGTH}|var\\(--[\\w-]+\\))$`)],
-  ["border-radius", SPACING],
+  ...[
+    "margin",
+    "margin-top",
+    "margin-right",
+    "margin-bottom",
+    "margin-left",
+    "margin-block",
+    "margin-inline",
+  ].map((property) => [property, spacing(true)] as [string, Check]),
+  ...[
+    "padding",
+    "padding-top",
+    "padding-right",
+    "padding-bottom",
+    "padding-left",
+    "padding-block",
+    "padding-inline",
+  ].map((property) => [property, spacing(false)] as [string, Check]),
+  ["max-width", (value) => value === "none" || boundedLength(value) || /^\d{1,3}ch$/.test(value)],
+  ["border-radius", spacing(false)],
   ["aspect-ratio", /^(?:auto|\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)$/],
   ["object-fit", /^(?:contain|cover|fill|none|scale-down)$/],
-  ["object-position", /^[\w\s%.-]+$/],
+  ["object-position", /^(?:center|top|bottom|left|right)(?:\s+(?:center|top|bottom|left|right))?$/],
   ["text-align", /^(?:start|end|left|right|center|justify)$/],
 ]);
 
@@ -199,7 +247,7 @@ export function generatedCssFindings(
           rule: "css-declaration",
           detail: `${property || declaration.trim()} is not allowed`,
         });
-      else if (!allowed.test(value))
+      else if (!ok(allowed, value))
         findings.push({
           file,
           rule: "css-declaration",

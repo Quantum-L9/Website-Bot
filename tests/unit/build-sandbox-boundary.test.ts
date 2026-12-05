@@ -771,3 +771,29 @@ void test("no generated JavaScript: refused before the build and at the boundary
     rmSync(reference, { recursive: true, force: true });
   }
 });
+
+// AUDIT-406-6/7 edges: spacing is bounded and grid placement never overlaps.
+void test("generated CSS: bounded spacing, no explicit grid placement, tracks that cannot overflow", () => {
+  const rules = (css: string) => generatedCssFindings("g.css", css, new Set()).map((f) => f.rule);
+  for (const css of [
+    ".gx{margin-left:96px;padding:6rem 1ch;gap:var(--space-4)}",
+    ".gx{grid-template-columns:repeat(3, minmax(0, 1fr))}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr))}",
+    ".gx{grid-template-columns:2fr 1fr auto;max-width:65ch}",
+  ])
+    assert.deepEqual(rules(css), [], css);
+  for (const css of [
+    ".gx{margin-left:200vw}",
+    ".gx{margin-left:100%}",
+    ".gx{margin-left:97px}",
+    ".gx{padding-left:7rem}",
+    ".gx{gap:50vh}",
+    ".gx{grid-area:a}",
+    ".gx{grid-row:1}",
+    '.gx{grid-template-areas:"a"}',
+    ".gx{grid-template-columns:repeat(2, minmax(24rem, 1fr))}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(20rem, 1fr))}",
+    ".gx{grid-template-columns:100vw 100vw}",
+  ])
+    assert.deepEqual(rules(css), ["css-declaration"], css);
+});
