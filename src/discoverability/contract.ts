@@ -16,12 +16,17 @@ export const DEFAULT_CHECK_CONTRACT_PATH = fileURLToPath(
 
 export type CheckScope = "site" | "page";
 export type SourceMode = "directory" | "url";
+/**
+ * Where a check is judged: a built directory, a served URL, or `surveillance`,
+ * stateful checks only SEO-Bot's recurring monitor can judge (contract 1.2.0).
+ */
+export type CheckMode = SourceMode | "surveillance";
 
 export interface DiscoverabilityCheck {
   id: string;
   class: string;
   scope: CheckScope;
-  modes: SourceMode[];
+  modes: CheckMode[];
   requirement: string;
   rejects: string[];
 }
@@ -44,6 +49,13 @@ export interface DiscoverabilityContract {
   };
   thresholds: { min_body_text_chars: number };
   protected_statuses: number[];
+  /** Transport criteria (1.2.0): judged in URL mode only. */
+  transport?: {
+    redirect_statuses: number[];
+    max_https_redirect_hops: number;
+    certificate_expiry_warn_days?: number;
+    certificate_expiry_critical_days?: number;
+  };
   checks: DiscoverabilityCheck[];
 }
 
@@ -64,9 +76,23 @@ function assertContract(value: unknown, path: string): asserts value is Discover
   if (typeof candidate?.thresholds?.min_body_text_chars !== "number") problems.push("thresholds");
   if (!Array.isArray(candidate?.jsonld?.required_types)) problems.push("jsonld");
   for (const check of candidate?.checks ?? []) {
-    const modes = new Set(check.modes);
-    if (!modes.has("directory") || !modes.has("url")) problems.push(`checks.${check.id}.modes`);
+    // A check names the modes that can prove it: both, URL mode alone for what
+    // only a served site shows, or surveillance for stateful checks only the
+    // recurring monitor judges (transport, 1.2.0). Never an empty set.
+    const modes = Array.isArray(check.modes) ? check.modes : [];
+    const known: ReadonlySet<string> = new Set(["directory", "url", "surveillance"]);
+    if (modes.length === 0 || modes.some((mode) => !known.has(mode)))
+      problems.push(`checks.${check.id}.modes`);
   }
+  const transportChecks = (candidate?.checks ?? []).some((check) => check.class === "transport");
+  const transport = candidate?.transport;
+  if (
+    transportChecks &&
+    (!Array.isArray(transport?.redirect_statuses) ||
+      transport.redirect_statuses.length === 0 ||
+      typeof transport.max_https_redirect_hops !== "number")
+  )
+    problems.push("transport");
   if (problems.length)
     throw new Error(`discoverability check contract ${path} is invalid: ${problems.join(", ")}`);
 }

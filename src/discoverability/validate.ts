@@ -21,7 +21,14 @@ import {
   type SiteFacts,
 } from "./site-spec.js";
 import { parseSitemap } from "./sitemap.js";
-import type { ArtifactResponse, ArtifactSource } from "./source.js";
+import {
+  type ArtifactResponse,
+  type ArtifactSource,
+  apexWwwTwin,
+  type CertificateObservation,
+  type RedirectHop,
+  type TransportProbe,
+} from "./source.js";
 
 export const REPORT_SCHEMA = "l9.discoverability-report/v1";
 
@@ -32,6 +39,20 @@ export interface CheckRow {
   subject: string;
   status: RowStatus;
   detail: string;
+  /**
+   * Set on a NOT_RUN row for a check this source's mode cannot prove (the
+   * contract's `modes` exclude it, e.g. transport in directory mode). Such a
+   * row is reported, never PASS, and does not decide the run's status.
+   */
+  out_of_mode?: true;
+  /**
+   * Why an out-of-mode row is NOT_RUN: `not_applicable_offline` for a URL-mode
+   * check in a built-directory run, `surveillance_only` for a stateful check
+   * only SEO-Bot's recurring monitor judges.
+   */
+  reason?: "not_applicable_offline" | "surveillance_only";
+  /** A PASS row that records an observation without a pass/fail criterion (HSTS in 1.2.0). */
+  informational?: true;
 }
 
 export interface DiscoverabilityReport {
@@ -42,7 +63,7 @@ export interface DiscoverabilityReport {
   target: string;
   origin: string;
   status: "PASS" | "FAIL";
-  summary: { pass: number; fail: number; not_run: number };
+  summary: { pass: number; fail: number; not_run: number; not_run_out_of_mode: number };
   checks: CheckRow[];
 }
 
@@ -630,12 +651,242 @@ function coverEmptyScopes(run: Run) {
   const seen = new Set(run.rows.map((row) => row.check_id));
   for (const check of run.contract.checks) {
     if (seen.has(check.id)) continue;
+    if (!check.modes.includes(run.source.mode)) {
+      const surveillance = check.modes.includes("surveillance");
+      run.rows.push({
+        check_id: check.id,
+        subject: "site",
+        status: "NOT_RUN",
+        detail: surveillance
+          ? "stateful surveillance check: judged only by SEO-Bot's recurring monitor"
+          : `runs in ${check.modes.join(" and ")} mode only; a ${run.source.mode} run cannot prove it`,
+        out_of_mode: true,
+        reason: surveillance ? "surveillance_only" : "not_applicable_offline",
+      });
+      continue;
+    }
     if (check.id.startsWith("protected."))
       add(run, check.id, "site", true, "the site spec declares no private pages");
     else if (check.id === "noindex.respected")
       add(run, check.id, "site", true, "the site spec declares no public non-indexable pages");
     else add(run, check.id, "site", "NOT_RUN", "no declared page this check applies to");
   }
+}
+
+// ----------------------------------------------------------------- transport
+
+/** Contract 1.2.0 transport check ids, the same names as SEO-Bot's surveillance (#213). */
+const TRANSPORT_IDS = [
+  "transport.certificate_valid",
+  "transport.https_enforced",
+  "transport.canonical_host_redirect",
+  "transport.no_mixed_content",
+  "transport.hsts",
+] as const;
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function certificateProblems(observation: CertificateObservation, now: number): string[] {
+  const problems: string[] = [];
+  if (!observation.authorized)
+    problems.push(`untrusted chain (${observation.error ?? "unverified"})`);
+  if (!observation.hostnameMatches)
+    problems.push(`not issued to the host (${observation.error ?? "name mismatch"})`);
+  // A refused certificate already failed; its validity period is not read.
+  if (problems.length > 0) return problems;
+  const from = Date.parse(observation.validFrom ?? "");
+  const to = Date.parse(observation.validTo ?? "");
+  if (Number.isNaN(from) || Number.isNaN(to)) problems.push("unreadable validity period");
+  else if (now < from) problems.push(`not valid before ${observation.validFrom}`);
+  else if (now > to) problems.push(`expired ${observation.validTo}`);
+  return problems;
+}
+
+/**
+ * Problems with a chain that must reach `target` through permanent redirects
+ * only (contract transport.redirect_statuses), with no loop, in at most
+ * `maxHops` hops. Same rule as SEO-Bot's followTo.
+ */
+function chainProblems(run: Run, chain: RedirectHop[], target: string, maxHops: number): string[] {
+  const allowed = new Set(run.contract.transport?.redirect_statuses ?? []);
+  const seen = new Set<string>();
+  for (const [index, hop] of chain.entries()) {
+    if (hop.url === target) return [];
+    if (seen.has(hop.url)) return [`redirect loop at ${hop.url}`];
+    seen.add(hop.url);
+    if (index >= maxHops) return [`more than ${maxHops} hops before ${target}`];
+    if (!hop.location) return [`${hop.url} answered ${hop.status}, not a redirect`];
+    if (!allowed.has(hop.status)) return [`${hop.url} answered ${hop.status}, not 301 or 308`];
+  }
+  return [`does not reach ${target}`];
+}
+
+function chainText(chain: RedirectHop[]): string {
+  return chain.map((hop) => `${hop.status} ${hop.url}`).join(" -> ");
+}
+
+async function checkCertificates(run: Run, probe: TransportProbe, hosts: string[]) {
+  const id = "transport.certificate_valid";
+  const observed = await Promise.all(
+    hosts.map((host) =>
+      probe.certificate(host).then(
+        (observation) => ({ host, observation }),
+        (error: unknown) => ({ host, error }),
+      ),
+    ),
+  );
+  for (const result of observed) {
+    if ("error" in result) {
+      add(run, id, result.host, "NOT_RUN", `TLS handshake failed: ${message(result.error)}`);
+      continue;
+    }
+    const { host, observation } = result;
+    const problems = certificateProblems(observation, Date.now());
+    add(
+      run,
+      id,
+      host,
+      problems.length === 0,
+      problems.length === 0
+        ? `trusted, issued to ${host}, valid ${observation.validFrom} to ${observation.validTo}`
+        : problems.join("; "),
+    );
+  }
+}
+
+/** A redirect requirement's verdict: a failed request is a failure (SEO-Bot: an unreachable start fails). */
+async function redirectVerdict(
+  run: Run,
+  probe: TransportProbe,
+  start: string,
+  target: string,
+  maxHops: number,
+): Promise<{ ok: boolean; detail: string }> {
+  try {
+    const chain = await probe.redirects(start, maxHops + 1);
+    const problems = chainProblems(run, chain, target, maxHops);
+    return { ok: problems.length === 0, detail: problems.join("; ") || chainText(chain) };
+  } catch (error) {
+    return { ok: false, detail: `request failed: ${message(error)}` };
+  }
+}
+
+/** Every start's redirect requirement, probed together and reported in order. */
+async function checkRedirects(
+  run: Run,
+  probe: TransportProbe,
+  id: string,
+  starts: string[],
+  target: string,
+  maxHops: number,
+) {
+  const verdicts = await Promise.all(
+    starts.map((start) => redirectVerdict(run, probe, start, target, maxHops)),
+  );
+  for (const [index, verdict] of verdicts.entries())
+    add(run, id, starts[index], verdict.ok, verdict.detail);
+}
+
+function checkMixedContent(run: Run, responses: Fetched[]) {
+  const id = "transport.no_mixed_content";
+  const insecure: string[] = [];
+  let judged = 0;
+  for (const [index, page] of run.spec.pages.entries()) {
+    const response = responses[index];
+    if (page.protected || response instanceof Error || response.status !== 200) continue;
+    judged += 1;
+    for (const url of extractPage(response.body).subresources)
+      if (/^http:/i.test(url)) insecure.push(`${page.path} ${url}`);
+  }
+  if (judged === 0) {
+    add(run, id, "site", "NOT_RUN", "no public page was served to inspect");
+    return;
+  }
+  add(
+    run,
+    id,
+    "site",
+    insecure.length === 0,
+    insecure.length === 0
+      ? `${judged} public pages load nothing over http`
+      : `http: subresources: ${listed(insecure)}`,
+  );
+}
+
+/** HSTS on the origin root, probed on its own whatever pages the spec declares. Record-only. */
+async function checkHsts(run: Run) {
+  const id = "transport.hsts";
+  const root = await fetchSafely(run.source, "/");
+  if (root instanceof Error) {
+    add(run, id, "/", "NOT_RUN", `request failed: ${root.message}`);
+    return;
+  }
+  // 1.2.0: record-only (aligned with SEO-Bot #213). Presence and value, or
+  // absence, are evidence; raising absence to FAIL is a later contract change.
+  const value = root.headers["strict-transport-security"];
+  run.rows.push({
+    check_id: id,
+    subject: "/",
+    status: "PASS",
+    detail: value
+      ? `Strict-Transport-Security: ${value}`
+      : "HSTS absent: no Strict-Transport-Security header on the origin's https response (informational)",
+    informational: true,
+  });
+}
+
+/**
+ * Contract 1.2.0 transport checks, URL mode only. Without a probe the source
+ * cannot prove transport: every transport check is NOT_RUN (in mode), so the
+ * run does not pass.
+ */
+async function checkTransport(run: Run, responses: Fetched[]) {
+  const ids = new Set(run.contract.checks.map((check) => check.id));
+  if (!TRANSPORT_IDS.some((id) => ids.has(id))) return;
+  const probe = run.source.transport;
+  if (!probe) {
+    for (const id of TRANSPORT_IDS)
+      if (ids.has(id)) add(run, id, "site", "NOT_RUN", "this source has no transport probe");
+    return;
+  }
+  const canonical = new URL(run.spec.origin).hostname.toLowerCase();
+  const aliases = [...new Set((run.spec.aliases ?? []).map((alias) => alias.toLowerCase()))].filter(
+    (alias) => alias !== canonical,
+  );
+  const target = `https://${canonical}/`;
+  const maxHops = run.contract.transport?.max_https_redirect_hops ?? 0;
+  const hosts = [canonical, ...aliases];
+  await checkCertificates(run, probe, hosts);
+  await checkRedirects(
+    run,
+    probe,
+    "transport.https_enforced",
+    hosts.map((host) => `http://${host}/`),
+    target,
+    maxHops,
+  );
+  const twin = apexWwwTwin(canonical, aliases);
+  if (twin)
+    await checkRedirects(
+      run,
+      probe,
+      "transport.canonical_host_redirect",
+      [`https://${twin}/`],
+      target,
+      maxHops,
+    );
+  else
+    add(
+      run,
+      "transport.canonical_host_redirect",
+      canonical,
+      true,
+      "no apex/www counterpart: a multi-label host declares none as an alias",
+    );
+  checkMixedContent(run, responses);
+  await checkHsts(run);
 }
 
 export async function validateDiscoverability(
@@ -658,6 +909,7 @@ export async function validateDiscoverability(
     if (jsonLd) fingerprints.push(jsonLd.fingerprint);
   }
   checkConsistency(run, fingerprints);
+  if (source.mode === "url") await checkTransport(run, responses);
   coverEmptyScopes(run);
   const known = new Set(loaded.contract.checks.map((check) => check.id));
   const unknown = run.rows.filter((row) => !known.has(row.check_id));
@@ -667,6 +919,7 @@ export async function validateDiscoverability(
     pass: run.rows.filter((row) => row.status === "PASS").length,
     fail: run.rows.filter((row) => row.status === "FAIL").length,
     not_run: run.rows.filter((row) => row.status === "NOT_RUN").length,
+    not_run_out_of_mode: run.rows.filter((row) => row.out_of_mode === true).length,
   };
   return {
     schema: REPORT_SCHEMA,
@@ -675,7 +928,9 @@ export async function validateDiscoverability(
     mode: source.mode,
     target: source.target,
     origin: spec.origin,
-    status: summary.fail === 0 && summary.not_run === 0 ? "PASS" : "FAIL",
+    // A check the source can prove must PASS; one it cannot (out of mode) is
+    // reported NOT_RUN and does not decide the status.
+    status: summary.fail === 0 && summary.not_run === summary.not_run_out_of_mode ? "PASS" : "FAIL",
     summary,
     checks: run.rows,
   };

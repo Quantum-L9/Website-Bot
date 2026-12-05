@@ -13,6 +13,8 @@ export interface PageExtraction {
   hrefs: string[];
   hasPasswordField: boolean;
   jsonLd: string[];
+  /** URLs the page loads or submits to (scripts, styles, images, frames, media, forms). */
+  subresources: string[];
 }
 
 type Attributes = Record<string, string>;
@@ -64,6 +66,28 @@ export function parseAttributes(source: string): Attributes {
   return attributes;
 }
 
+/**
+ * The `>` that ends the start tag opened before `from`, skipping quoted
+ * attribute values. As in HTML, a quote opens a value only right after `=`
+ * (spaces allowed), so an apostrophe inside an unquoted value does not.
+ */
+function tagEnd(source: string, from: number): number {
+  let quote = "";
+  let afterEquals = false;
+  for (let cursor = from; cursor < source.length; cursor += 1) {
+    const char = source[cursor];
+    if (quote) {
+      if (char === quote) quote = "";
+      continue;
+    }
+    if (char === ">") return cursor;
+    if (afterEquals && (char === '"' || char === "'")) quote = char;
+    if (char === "=") afterEquals = true;
+    else if (!SPACE.has(char)) afterEquals = false;
+  }
+  return -1;
+}
+
 interface Element {
   start: number;
   attributes: Attributes;
@@ -93,18 +117,18 @@ function elements(html: string, lower: string, name: string, paired: boolean): E
   const found: Element[] = [];
   let index = findOpen(lower, name, 0);
   while (index >= 0) {
-    const tagEnd = html.indexOf(">", index);
-    if (tagEnd < 0) break;
-    const attributes = parseAttributes(html.slice(index + name.length + 1, tagEnd));
-    let contentEnd = tagEnd + 1;
-    let end = tagEnd + 1;
+    const openEnd = tagEnd(html, index + name.length + 1);
+    if (openEnd < 0) break;
+    const attributes = parseAttributes(html.slice(index + name.length + 1, openEnd));
+    let contentEnd = openEnd + 1;
+    let end = openEnd + 1;
     if (paired) {
-      const close = lower.indexOf(`</${name}`, tagEnd + 1);
+      const close = lower.indexOf(`</${name}`, openEnd + 1);
       contentEnd = close < 0 ? html.length : close;
       const closeEnd = close < 0 ? -1 : html.indexOf(">", close);
       end = closeEnd < 0 ? html.length : closeEnd + 1;
     }
-    found.push({ start: index, attributes, contentStart: tagEnd + 1, contentEnd, end });
+    found.push({ start: index, attributes, contentStart: openEnd + 1, contentEnd, end });
     index = findOpen(lower, name, end);
   }
   return found;
@@ -222,6 +246,103 @@ function jsonLdBlocks(html: string): string[] {
     .map((element) => html.slice(element.contentStart, element.contentEnd));
 }
 
+/** Every start tag of `markup`: its lower-cased name and attributes. Linear scan. */
+function startTags(markup: string): Array<{ name: string; attributes: Attributes }> {
+  const tags: Array<{ name: string; attributes: Attributes }> = [];
+  let open = markup.indexOf("<");
+  while (open >= 0) {
+    const first = markup[open + 1] ?? "";
+    if (/[A-Za-z]/.test(first)) {
+      const nameEnd = readUntil(
+        markup,
+        open + 1,
+        (char) => SPACE.has(char) || char === ">" || char === "/",
+      );
+      const close = tagEnd(markup, nameEnd);
+      if (close < 0) break;
+      tags.push({
+        name: markup.slice(open + 1, nameEnd).toLowerCase(),
+        attributes: parseAttributes(markup.slice(nameEnd, close)),
+      });
+      open = markup.indexOf("<", close + 1);
+    } else open = markup.indexOf("<", open + 1);
+  }
+  return tags;
+}
+
+/** URLs of a srcset value: the first token of each comma-separated candidate. */
+function srcsetUrls(value: string): string[] {
+  return value
+    .split(",")
+    .map((candidate) => candidate.trim().split(/\s+/)[0] ?? "")
+    .filter(Boolean);
+}
+
+function unquote(value: string): string {
+  const quote = value[0];
+  const quoted = (quote === "'" || quote === '"') && value.length > 1 && value.endsWith(quote);
+  return (quoted ? value.slice(1, -1) : value).trim();
+}
+
+/** Every url(...) argument in a CSS string, unquoted. Linear scan. */
+function cssUrls(css: string): string[] {
+  const urls: string[] = [];
+  const lower = asciiLower(css);
+  let from = 0;
+  for (;;) {
+    const open = lower.indexOf("url(", from);
+    if (open < 0) return urls;
+    const close = css.indexOf(")", open + 4);
+    if (close < 0) return urls;
+    const value = unquote(css.slice(open + 4, close).trim());
+    if (value) urls.push(value);
+    from = close + 1;
+  }
+}
+
+/**
+ * Every subresource URL the delivered page loads, with the same reach as
+ * SEO-Bot's transport surveillance (contract 1.2.0 transport.no_mixed_content):
+ * any `src`, a stylesheet or icon `<link href>`, `srcset`/`imagesrcset`
+ * candidates, and `url()` in inline style attributes and `<style>` elements.
+ * `content` has script, style and template bodies removed, so markup quoted
+ * inside a script is never read as an element; `delivered` keeps script start
+ * tags and style bodies (only comments and inert templates removed).
+ */
+function subresourceUrls(content: string, delivered: string): string[] {
+  const urls = [
+    ...deliveredSubresources(delivered),
+    ...startTags(content).flatMap(({ name, attributes }) => tagSubresources(name, attributes)),
+  ];
+  return [...new Set(urls.map((url) => url.trim()).filter(Boolean))];
+}
+
+/** Script `src` and `<style>` url()s, read from the markup that keeps them. */
+function deliveredSubresources(delivered: string): string[] {
+  const lower = asciiLower(delivered);
+  const scripts = elements(delivered, lower, "script", true)
+    .map(({ attributes }) => attributes.src)
+    .filter((src): src is string => Boolean(src));
+  const styles = elements(delivered, lower, "style", true).flatMap((style) =>
+    cssUrls(delivered.slice(style.contentStart, style.contentEnd)),
+  );
+  return [...scripts, ...styles];
+}
+
+/** The URLs one start tag makes the browser load. */
+function tagSubresources(name: string, attributes: Attributes): string[] {
+  const urls: string[] = [];
+  if (attributes.src) urls.push(attributes.src);
+  const loadsLink = relTokens(attributes).some(
+    (rel) => rel === "stylesheet" || rel.includes("icon"),
+  );
+  if (name === "link" && attributes.href && loadsLink) urls.push(attributes.href);
+  for (const key of ["srcset", "imagesrcset"])
+    if (attributes[key]) urls.push(...srcsetUrls(attributes[key]));
+  if (attributes.style) urls.push(...cssUrls(attributes.style));
+  return urls;
+}
+
 /** Meta names that carry robots directives when no crawler set is given. */
 export const DEFAULT_ROBOTS_META_NAMES: ReadonlySet<string> = new Set(["robots", "googlebot"]);
 
@@ -257,6 +378,7 @@ export function extractPage(
     ),
     // A block inside a comment or an inert <template> is not delivered data.
     jsonLd: jsonLdBlocks(withoutElements(noComments, ["template"])),
+    subresources: subresourceUrls(content, withoutElements(noComments, ["template"])),
   };
 }
 

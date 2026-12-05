@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import { siteSpecFromDomainSpec } from "../../src/discoverability/site-spec.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { HandoffEmitterStage } from "../../src/stages/HandoffEmitterStage.js";
 import { ReleaseReceiptFinalizerStage } from "../../src/stages/ReleaseReceiptFinalizerStage.js";
@@ -181,6 +182,30 @@ void test("rejects an acknowledgement for a different commit", async () => {
   } finally {
     delete process.env.SEO_BOT_URL;
     delete process.env.SEO_BOT_API_KEY;
+    cleanupContext(ctx);
+    rmSync(outputRoot, { recursive: true, force: true });
+  }
+});
+
+// Campaign 10 P-3: the handoff carries the discoverability site spec the gate
+// judged (siteSpecFromDomainSpec), so SEO-Bot onboards with no hand-written
+// client config and its verifier judges the same spec.
+void test("P-3: the handoff carries the gate's discoverability site spec, inside the digest", async () => {
+  const ctx = fixtureContext();
+  const outputRoot = mkdtempSync(join(tmpdir(), "handoff-output-"));
+  try {
+    await prepareSucceededRelease(ctx);
+    await new HandoffEmitterStage(
+      fetch,
+      join(outputRoot, "handoff.yaml"),
+      join(outputRoot, "ack.json"),
+    ).run(ctx);
+    const stored = await ctx.evidenceStore.readHandoff();
+    assert.ok(stored);
+    const expected = JSON.parse(JSON.stringify(siteSpecFromDomainSpec(ctx.domainSpec)));
+    assert.deepEqual(stored.discoverability_site_spec, expected);
+    assert.equal(stored.discoverability_site_spec?.schema, "l9.discoverability-site-spec/v1");
+  } finally {
     cleanupContext(ctx);
     rmSync(outputRoot, { recursive: true, force: true });
   }

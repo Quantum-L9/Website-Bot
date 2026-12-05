@@ -86,6 +86,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
+    "discoverability-gate",
     "release-receipt",
   ],
   "publish-proof": [
@@ -338,6 +339,11 @@ export function buildFactoryExecutionPlan(
   // before the first stage that leaves the process. It is the single seam;
   // tests/unit/discoverability-seam.test.ts fails if a publishing stage is
   // added that does not follow it.
+  //
+  // Campaign 10 P-2: local-proof is gated too (gap D-2). It publishes nothing,
+  // but its verdict is the local proof that the built site is discoverable, so
+  // the gate judges the same built dist/ and fails closed there as well.
+  if (options.mode === "local-proof") stages.push(new DiscoverabilityGateStage());
   if (options.mode === "publish-proof" || options.mode === "end-to-end")
     stages.push(
       new DiscoverabilityGateStage(),

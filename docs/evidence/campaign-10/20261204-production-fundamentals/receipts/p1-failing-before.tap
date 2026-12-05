@@ -1,0 +1,250 @@
+TAP version 13
+# Subtest: P-1: contract 1.2.0 declares the five transport checks, URL mode only
+not ok 1 - P-1: contract 1.2.0 declares the five transport checks, URL mode only
+  ---
+  duration_ms: 1.474954
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:98:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '1.1.0' !== '1.2.0'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '1.2.0'
+  actual: '1.1.0'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:100:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes
+not ok 2 - P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes
+  ---
+  duration_ms: 5.116437
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:109:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    transport.certificate_valid
+    + actual - expected
+
+    + []
+    - [
+    -   'NOT_RUN'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'NOT_RUN'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:115:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: URL mode with a sound transport passes every transport check
+not ok 3 - P-1: URL mode with a sound transport passes every transport check
+  ---
+  duration_ms: 2.118386
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:122:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    transport.certificate_valid
+    + actual - expected
+
+    + []
+    - [
+    -   'PASS'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'PASS'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:127:38)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: URL mode without a transport probe cannot judge transport and does not pass
+not ok 4 - P-1: URL mode without a transport probe cannot judge transport and does not pass
+  ---
+  duration_ms: 1.763531
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:132:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    transport.certificate_valid
+    + actual - expected
+
+    + []
+    - [
+    -   'NOT_RUN'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'NOT_RUN'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:134:38)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: an untrusted, mismatched, expired or not-yet-valid certificate fails
+not ok 5 - P-1: an untrusted, mismatched, expired or not-yet-valid certificate fails
+  ---
+  duration_ms: 1.893906
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:138:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"authorized":false,"error":"SELF_SIGNED_CERT_IN_CHAIN"}
+    + actual - expected
+
+    + []
+    - [
+    -   'FAIL'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FAIL'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:150:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: http to https must be 301 or 308, end on the https origin, in at most 2 hops
+not ok 6 - P-1: http to https must be 301 or 308, end on the https origin, in at most 2 hops
+  ---
+  duration_ms: 1.776369
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:158:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    [{"url":"http://www.example-client.com/","status":302,"location":"https://www.example-client.com/"},{"url":"https://www.example-client.com/","status":200}]
+    + actual - expected
+
+    + []
+    - [
+    -   'FAIL'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FAIL'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:177:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: the non-canonical twin host must 301/308 to the canonical origin
+not ok 7 - P-1: the non-canonical twin host must 301/308 to the canonical origin
+  ---
+  duration_ms: 1.456277
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:185:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"redirects":{"https://example-client.com/":[{"url":"https://example-client.com/","status":200}]}}
+    + actual - expected
+
+    + []
+    - [
+    -   'FAIL'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FAIL'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:203:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: an http subresource on any public page is mixed content
+not ok 8 - P-1: an http subresource on any public page is mixed content
+  ---
+  duration_ms: 1.491867
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:211:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   'FAIL'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FAIL'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:219:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-1: a missing Strict-Transport-Security header fails hsts_recorded
+not ok 9 - P-1: a missing Strict-Transport-Security header fails hsts_recorded
+  ---
+  duration_ms: 2.694718
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:223:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + []
+    - [
+    -   'FAIL'
+    - ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FAIL'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:228:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 0
+# fail 9
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 134.339658

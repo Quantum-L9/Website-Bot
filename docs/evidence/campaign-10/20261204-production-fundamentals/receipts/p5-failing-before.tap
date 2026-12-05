@@ -1,0 +1,84 @@
+TAP version 13
+# Subtest: accepts a valid public HTTPS URL
+ok 1 - accepts a valid public HTTPS URL
+  ---
+  duration_ms: 0.854908
+  type: 'test'
+  ...
+# Subtest: rejects loopback and localhost targets
+ok 2 - rejects loopback and localhost targets
+  ---
+  duration_ms: 0.623511
+  type: 'test'
+  ...
+# Subtest: rejects private RFC1918, CGNAT and link-local ranges
+ok 3 - rejects private RFC1918, CGNAT and link-local ranges
+  ---
+  duration_ms: 0.112882
+  type: 'test'
+  ...
+# Subtest: rejects the cloud metadata endpoint
+ok 4 - rejects the cloud metadata endpoint
+  ---
+  duration_ms: 0.171046
+  type: 'test'
+  ...
+# Subtest: rejects non-HTTP protocols
+ok 5 - rejects non-HTTP protocols
+  ---
+  duration_ms: 0.311372
+  type: 'test'
+  ...
+# Subtest: enforces same-site scope unless subdomains are allowed
+ok 6 - enforces same-site scope unless subdomains are allowed
+  ---
+  duration_ms: 0.179561
+  type: 'test'
+  ...
+# Subtest: rejects IPv4-mapped IPv6 loopback
+ok 7 - rejects IPv4-mapped IPv6 loopback
+  ---
+  duration_ms: 0.19627
+  type: 'test'
+  ...
+# Subtest: P-5: refuses IPv4-compatible ::/96, NAT64 64:ff9b::/96 and site-local fec0::/10
+not ok 8 - P-5: refuses IPv4-compatible ::/96, NAT64 64:ff9b::/96 and site-local fec0::/10
+  ---
+  duration_ms: 0.77046
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/url-policy.test.ts:69:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    ::8.8.8.8 must be forbidden
+
+    false !== true
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/url-policy.test.ts:81:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-5: the neighbours of the new ranges stay allowed
+ok 9 - P-5: the neighbours of the new ranges stay allowed
+  ---
+  duration_ms: 0.390828
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 8
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 100.083064

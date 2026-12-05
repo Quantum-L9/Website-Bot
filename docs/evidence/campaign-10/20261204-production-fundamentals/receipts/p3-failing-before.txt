@@ -1,0 +1,197 @@
+tests/contracts.test.ts(6,3): error TS2305: Module '"../src/index.js"' has no exported member 'DISCOVERABILITY_SITE_SPEC_SCHEMA'.
+tests/contracts.test.ts(129,29): error TS2339: Property 'discoverability_site_spec' does not exist on type 'WebsiteFactoryHandoffV3'.
+TAP version 13
+# Subtest: emits handoff only from a succeeded persisted release bundle
+ok 1 - emits handoff only from a succeeded persisted release bundle
+  ---
+  duration_ms: 47.805473
+  type: 'test'
+  ...
+# Subtest: persists only an identity-matching SEO-Bot maintenance acknowledgement
+ok 2 - persists only an identity-matching SEO-Bot maintenance acknowledgement
+  ---
+  duration_ms: 41.573428
+  type: 'test'
+  ...
+# Subtest: rejects an acknowledgement for a different commit
+ok 3 - rejects an acknowledgement for a different commit
+  ---
+  duration_ms: 20.28106
+  type: 'test'
+  ...
+# Subtest: P-3: the handoff carries the gate's discoverability site spec, inside the digest
+not ok 4 - P-3: the handoff carries the gate's discoverability site spec, inside the digest
+  ---
+  duration_ms: 20.892289
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/handoff-emitter-v3.test.ts:193:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+    + undefined
+    - {
+    -   aliases: [],
+    -   blocked_crawlers: [],
+    -   organization: {
+    -     name: 'CI Test Business',
+    -     url: 'https://ci-test.example.com'
+    -   },
+    -   origin: 'https://ci-test.example.com',
+    -   pages: [
+    -     {
+    -       indexable: true,
+    -       path: '/',
+    -       protected: false
+    -     },
+    -     {
+    -       indexable: true,
+    -       path: '/services/',
+    -       protected: false
+    -     },
+    -     {
+    -       indexable: true,
+    -       path: '/contact/',
+    -       protected: false
+    -     }
+    -   ],
+    -   schema: 'l9.discoverability-site-spec/v1',
+    -   website: {
+    -     name: 'CI Test Business',
+    -     url: 'https://ci-test.example.com'
+    -   }
+    - }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    schema: 'l9.discoverability-site-spec/v1'
+    origin: 'https://ci-test.example.com'
+    pages:
+      0:
+        path: '/'
+        indexable: true
+        protected: false
+      1:
+        path: '/services/'
+        indexable: true
+        protected: false
+      2:
+        path: '/contact/'
+        indexable: true
+        protected: false
+    organization:
+      name: 'CI Test Business'
+      url: 'https://ci-test.example.com'
+    website:
+      name: 'CI Test Business'
+      url: 'https://ci-test.example.com'
+    blocked_crawlers:
+    aliases:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/handoff-emitter-v3.test.ts:206:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# [00:08:43.309] [32mINFO[39m (14799): [36mPartial release receipt persisted[39m
+#     [35mmodule[39m: "stage:release-receipt"
+#     [35mreceiptId[39m: "receipt_15261213e6491a596529bc5fe7fe9acc"
+#     [35mmissingGates[39m: [
+#       "visual_qa"
+#     ]
+#     [35mleadCapture[39m: "not_configured"
+# [00:08:43.313] [32mINFO[39m (14799): [36mRelease receipt finalized and chain revalidated[39m
+#     [35mmodule[39m: "stage:release-receipt-finalizer"
+#     [35mreceiptId[39m: "receipt_15261213e6491a596529bc5fe7fe9acc"
+#     [35mqa[39m: {
+#       "seo_baseline": "skipped",
+#       "visual_qa": "passed",
+#       "judge_enforcement": "advisory",
+#       "deployment_target": "preview"
+#     }
+# [00:08:43.321] [32mINFO[39m (14799): [36mCanonical v3 handoff persisted[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+#     [35mcontractId[39m: "ci-test-client:ci-test-client-1796429323286-82e955d8:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+#     [35mevidencePath[39m: "handoff-v3.json"
+# [00:08:43.321] [33mWARN[39m (14799): [36mGoverned memory is not configured; continuing without hydration or promotion (recorded in memory-outcome.json)[39m
+#     [35mmodule[39m: "service:memory"
+# [00:08:43.321] [32mINFO[39m (14799): [36mSEO-Bot auto-registration disabled; handoff evidence emitted without activation[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+# [00:08:43.345] [32mINFO[39m (14799): [36mPartial release receipt persisted[39m
+#     [35mmodule[39m: "stage:release-receipt"
+#     [35mreceiptId[39m: "receipt_069d4f7b9c7aec4ed0075a839f1c8b08"
+#     [35mmissingGates[39m: [
+#       "visual_qa"
+#     ]
+#     [35mleadCapture[39m: "not_configured"
+# [00:08:43.348] [32mINFO[39m (14799): [36mRelease receipt finalized and chain revalidated[39m
+#     [35mmodule[39m: "stage:release-receipt-finalizer"
+#     [35mreceiptId[39m: "receipt_069d4f7b9c7aec4ed0075a839f1c8b08"
+#     [35mqa[39m: {
+#       "seo_baseline": "skipped",
+#       "visual_qa": "passed",
+#       "judge_enforcement": "advisory",
+#       "deployment_target": "preview"
+#     }
+# [00:08:43.351] [32mINFO[39m (14799): [36mCanonical v3 handoff persisted[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+#     [35mcontractId[39m: "ci-test-client:ci-test-client-1796429323334-82e955d9:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+#     [35mevidencePath[39m: "handoff-v3.json"
+# [00:08:43.371] [32mINFO[39m (14799): [36mSEO-Bot maintenance readiness confirmed[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+#     [35mclientId[39m: "ci-test-client"
+#     [35mcontractId[39m: "ci-test-client:ci-test-client-1796429323334-82e955d9:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+#     [35mcommitSha[39m: "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+# [00:08:43.386] [32mINFO[39m (14799): [36mPartial release receipt persisted[39m
+#     [35mmodule[39m: "stage:release-receipt"
+#     [35mreceiptId[39m: "receipt_659518d8081168eacbf8fd79f6398489"
+#     [35mmissingGates[39m: [
+#       "visual_qa"
+#     ]
+#     [35mleadCapture[39m: "not_configured"
+# [00:08:43.389] [32mINFO[39m (14799): [36mRelease receipt finalized and chain revalidated[39m
+#     [35mmodule[39m: "stage:release-receipt-finalizer"
+#     [35mreceiptId[39m: "receipt_659518d8081168eacbf8fd79f6398489"
+#     [35mqa[39m: {
+#       "seo_baseline": "skipped",
+#       "visual_qa": "passed",
+#       "judge_enforcement": "advisory",
+#       "deployment_target": "preview"
+#     }
+# [00:08:43.392] [32mINFO[39m (14799): [36mCanonical v3 handoff persisted[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+#     [35mcontractId[39m: "ci-test-client:ci-test-client-1796429323376-82e955da:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+#     [35mevidencePath[39m: "handoff-v3.json"
+# [00:08:43.406] [32mINFO[39m (14799): [36mPartial release receipt persisted[39m
+#     [35mmodule[39m: "stage:release-receipt"
+#     [35mreceiptId[39m: "receipt_67534b3cc1c775f205ca98bc863b0d3d"
+#     [35mmissingGates[39m: [
+#       "visual_qa"
+#     ]
+#     [35mleadCapture[39m: "not_configured"
+# [00:08:43.409] [32mINFO[39m (14799): [36mRelease receipt finalized and chain revalidated[39m
+#     [35mmodule[39m: "stage:release-receipt-finalizer"
+#     [35mreceiptId[39m: "receipt_67534b3cc1c775f205ca98bc863b0d3d"
+#     [35mqa[39m: {
+#       "seo_baseline": "skipped",
+#       "visual_qa": "passed",
+#       "judge_enforcement": "advisory",
+#       "deployment_target": "preview"
+#     }
+# [00:08:43.412] [32mINFO[39m (14799): [36mCanonical v3 handoff persisted[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+#     [35mcontractId[39m: "ci-test-client:ci-test-client-1796429323396-82e955db:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+#     [35mevidencePath[39m: "handoff-v3.json"
+# [00:08:43.412] [32mINFO[39m (14799): [36mSEO-Bot auto-registration disabled; handoff evidence emitted without activation[39m
+#     [35mmodule[39m: "stage:handoff-emitter"
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 296.39949
