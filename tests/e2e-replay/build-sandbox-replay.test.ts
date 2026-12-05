@@ -1,4 +1,8 @@
-// L9_META: layer=test, role=build_sandbox_replay_determinism, status=active, version=1.0.0
+// L9_META: layer=test, role=build_sandbox_replay_determinism, status=active, version=1.1.0
+//
+// Runs in CI as part of `npm run e2e:replay` (workflow e2e-replay.yml, job
+// "E2E replay — REDESIGN local-proof"), which provides the replay harness and
+// Chromium; the sandbox image is built on demand.
 //
 // Plan PR 1 oracle (CREATIVE_REALIZATION_PLAN.md; ADR-0023 §3): the replay
 // fixture, with the quality overlay, builds through the sandbox twice to an
@@ -18,14 +22,15 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test, { before } from "node:test";
 import { digestDirectory } from "../../src/services/hashing.js";
-import { fixtureTree, QUALITY_OVERLAY } from "../e2e-replay/replay-fixture-tree.js";
-import { startSeoBotReplayServer } from "../e2e-replay/seo-bot-replay-server.js";
 import { ensureSandboxImage, sandboxSkipReason } from "../helpers/buildSandbox.js";
+import { fixtureTree, QUALITY_OVERLAY } from "./replay-fixture-tree.js";
+import { startSeoBotReplayServer } from "./seo-bot-replay-server.js";
 
 const REPO = resolve(import.meta.dirname, "..", "..");
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
 const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const API_KEY = "replay-machine-key";
+const CLIENT_ID = "replay-plumbing";
 
 /** Passed through from the runner; nothing credential-bearing. */
 const PASSTHROUGH = [
@@ -86,9 +91,10 @@ interface SandboxRecord {
 }
 
 async function replayBuild(run: string): Promise<{ digest: string; record: SandboxRecord }> {
-  const clientId = `replay-sandbox-${run}`;
   const work = mkdtempSync(join(tmpdir(), `wb-sandbox-replay-${run}-`));
-  rmSync(join(REPO, "build", "assets", clientId), { recursive: true, force: true });
+  // build/assets/<client>/ is cwd-relative pipeline state (the replay spec's
+  // client): start each run from none so the two builds are independent.
+  rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
   const replay = fixtureTree(work, QUALITY_OVERLAY);
   const seoBot = await startSeoBotReplayServer(join(replay.dir, "seo-bot"), API_KEY);
   try {

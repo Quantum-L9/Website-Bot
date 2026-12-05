@@ -619,6 +619,22 @@ export function slotElementFindings(
       });
     if ("hidden" in tag.attributes)
       findings.push({ file, rule: "slot-hidden", detail: `hidden attribute on <${tag.name}>` });
+    // No generated JavaScript in any form (CTO decision on #406): event
+    // handlers, and script-bearing URLs in any attribute.
+    for (const [attribute, value] of Object.entries(tag.attributes)) {
+      if (/^on/i.test(attribute))
+        findings.push({ file, rule: "slot-script", detail: `${attribute}= on <${tag.name}>` });
+      // Browsers ignore whitespace and control characters inside a scheme.
+      const url = [...normalizeText(value)]
+        .filter((character) => (character.codePointAt(0) ?? 0) > 0x20)
+        .join("");
+      if (/^(?:javascript|vbscript):|^data:text\/html/i.test(url))
+        findings.push({
+          file,
+          rule: "slot-script",
+          detail: `script URL in ${attribute}= on <${tag.name}>`,
+        });
+    }
     for (const name of (tag.attributes.class ?? "").split(/\s+/))
       if (name && shellClasses.has(name))
         findings.push({
@@ -698,6 +714,12 @@ export function presentationBoundary(options: {
       readFileSync(referencePath).equals(readFileSync(candidatePath))
     )
       continue;
+    if (/\.(?:m?js|cjs)$/.test(file))
+      findings.push({
+        file,
+        rule: "generated-script",
+        detail: "the generated body added or changed JavaScript; it ships none",
+      });
     if (file.endsWith(".css"))
       findings.push(
         ...generatedCssFindings(file, readFileSync(candidatePath, "utf8"), shellClasses),

@@ -38,7 +38,7 @@
 **Tests**
 - `tests/unit/build-sandbox-controls.test.ts` covers the 15 spike controls plus N3'. Each must be blocked or contained.
 - `tests/unit/build-sandbox-copy-out.test.ts` covers symlinks, devices and FIFOs.
-- `tests/integration/build-sandbox-replay.test.ts` builds the replay fixture with the overlay and checks the digest twice.
+- `tests/e2e-replay/build-sandbox-replay.test.ts` builds the replay fixture with the overlay and checks the digest twice. It runs in CI in `npm run e2e:replay` (job "E2E replay — REDESIGN local-proof").
 - The CSP is asserted through `externalRequests` in `rendered-site.ts`.
 - The registry build records zero `securitypolicyviolation` events, with analytics configured and without it.
 - The post-validator rejects an inline `<script>` that is not JSON-LD, an inline `<style>`, and a `style=` attribute.
@@ -83,3 +83,8 @@
 1. Editing the CI workflows that run `SiteBuildStage`, so they build the trusted image and have Docker.
 2. An explicit `SITE_BUILD_ISOLATION=host` for non-publishing modes, recorded loudly and never automatic. The alternative is to fail closed everywhere without Docker.
 3. Minimal additive evidence fields outside the PR 1 path list: `AssemblyManifest.ts`, and a `presentation.mode` DomainSpec field in `BuildContext.ts`.
+
+## Decisions during review (2026-12-05)
+
+- **No generated JavaScript** (CTO answer on #406). The envelope drops `scripts/` and `.js`. The pre-validator refuses `<script>` of any kind, `client:` directives, event handlers and `javascript:` URLs. The trusted-shell boundary refuses any JavaScript file the generated body adds or changes, and any event handler or script URL in the slot.
+- **Allowlists, not denylists** (audit findings AUDIT-406-1 to 406-5). These cover visible-text units, slot elements, generated CSS declarations and selectors, and SVG without text. Recorded as PR 2 requirements in `CREATIVE_REALIZATION_PLAN.md`.

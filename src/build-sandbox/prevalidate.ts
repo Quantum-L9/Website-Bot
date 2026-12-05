@@ -31,15 +31,19 @@ export const PREVALIDATE_LIMITS = {
   depth: 6,
 } as const;
 
-/** The output envelope (ADR-0023 §3): `src/generated/<top>/...`. */
+/**
+ * The output envelope (ADR-0023 §3): `src/generated/<top>/...`. A generated
+ * body ships no JavaScript of any kind (CTO decision on #406, 2026-12-05): all
+ * interactivity comes from shell-owned primitives, so every visible text stays
+ * checkable at build time. There is no `scripts/` directory and no `.js` file.
+ */
 export const GENERATED_TOP_LEVEL: ReadonlySet<string> = new Set([
   "routes",
   "parts",
   "styles",
-  "scripts",
   "art",
 ]);
-export const GENERATED_EXTENSIONS: ReadonlySet<string> = new Set([".astro", ".css", ".js", ".svg"]);
+export const GENERATED_EXTENSIONS: ReadonlySet<string> = new Set([".astro", ".css", ".svg"]);
 /** Shell modules a generated file may import. */
 export const SHELL_IMPORTS: ReadonlySet<string> = new Set(["@shell/types", "@shell/primitives"]);
 
@@ -70,7 +74,8 @@ const FORBIDDEN_TOKENS: ReadonlyArray<readonly [string, RegExp]> = [
   ["set:html", /set:html/],
   ["is:inline", /is:inline/],
   ["define:vars", /define:vars/],
-  ["<script src", /<script[^>]*\bsrc\s*=/i],
+  ["<script> (no generated JavaScript)", /<\s*script\b/i],
+  ["client: hydration directive", /\bclient:[a-z]/i],
   [
     "head-owned / embedding tag",
     /<\s*(head|title|link|meta|base|iframe|object|embed|form|frame|portal|nav|header|footer)\b/i,

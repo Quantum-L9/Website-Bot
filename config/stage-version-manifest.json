@@ -1507,6 +1507,15 @@
         {
           "version": "4.0.5",
           "fingerprint": "sha256:bdab0f5c7cf54141991a6d1b409ba3b85e112f1d68c9e9dd94edb2ff69d2f32e"
+        },
+        {
+          "version": "4.0.6",
+          "fingerprint": "sha256:9475dd561b25a04b661967f669cd0669638bd85a7bc8b278de497361d6d9e7be"
+        },
+        {
+          "version": "4.0.6",
+          "fingerprint": "sha256:6ceeb5adf0684b7a9240e14745266ea24b8b619b85201e6241c3cc7a2bf2b599",
+          "output_unchanged": "script-URL scheme check strips control characters by code point instead of a regex range (lint); identical behaviour"
         }
       ]
     },

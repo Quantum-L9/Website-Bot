@@ -133,7 +133,7 @@ ADR-0020 means there are no automatic transport retries on the Website-Bot side.
 **Tests**
 - `tests/unit/build-sandbox-controls.test.ts` covers the 15 spike controls plus N3'. Each must be blocked or contained.
 - `tests/unit/build-sandbox-copy-out.test.ts` covers symlinks, devices and FIFOs.
-- `tests/integration/build-sandbox-replay.test.ts` builds the replay fixture with the overlay and checks the digest twice.
+- `tests/e2e-replay/build-sandbox-replay.test.ts` builds the replay fixture with the overlay and checks the digest twice. It runs in CI in `npm run e2e:replay` (job "E2E replay — REDESIGN local-proof").
 - The CSP is asserted through `externalRequests` in `rendered-site.ts`.
 - The registry build records zero `securitypolicyviolation` events, with analytics configured and without it.
 - The post-validator rejects an inline `<script>` that is not JSON-LD, an inline `<style>`, and a `style=` attribute.
@@ -153,7 +153,14 @@ ADR-0020 means there are no automatic transport retries on the Website-Bot side.
 - `src/build-sandbox/postvalidate.ts` (the text-authority and shell-integrity rules);
 - `src/pipeline/SpendLedger.ts` admission.
 
+**Requirements decided during PR 1 (#406 audit, CTO 2026-12-05)**
+- **No generated JavaScript of any kind:** no `scripts/` directory, no `.js` file, no `<script>` (inline, `src` or module), no `client:` hydration directive, no event-handler attribute and no `javascript:` URL. All interactivity comes from shell-owned functional primitives (option (c)), so every visible text stays checkable at build time. PR 1 already refuses all of it, in the pre-validator and at the trusted-shell boundary. The ADR-0023 §3 envelope table still lists `scripts/*.js`; it needs an amendment to match.
+- **Generated CSS stays within the PR 1 allowlist** (`src/build-sandbox/generated-css.ts`): layout and spacing only, with selectors scoped to classes the generated body owns. It ships as its own stylesheet, never merged into the shell's bundle.
+- **Slot markup stays within the PR 1 element allowlist.** No `hidden` attribute, and no shell class.
+- **Generated SVG carries no text.**
+
 **Tests**
+- Any generated script is refused: a `.js` file, `<script>`, `client:`, an event handler or a `javascript:` URL.
 - A text-authority rejection: an injected literal claim fails.
 - A shell-integrity rejection: a body that alters nav or head fails.
 - The primitive placement rule.

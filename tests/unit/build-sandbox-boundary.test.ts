@@ -714,3 +714,60 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
     "slot-element",
   ]);
 });
+
+// CTO decision on #406 (2026-12-05): a generated body ships no JavaScript of any kind.
+void test("no generated JavaScript: refused before the build and at the boundary", () => {
+  const generated = mkdtempSync(join(tmpdir(), "no-js-"));
+  try {
+    const write = (path: string, text: string) => {
+      mkdirSync(dirname(join(generated, path)), { recursive: true });
+      writeFileSync(join(generated, path), text);
+    };
+    write("scripts/menu.js", "export const x = 1;");
+    write("parts/a.astro", "<div>x</div><script>document.title = 'x'</script>");
+    write("parts/b.astro", "<Widget client:load />");
+    write("parts/c.astro", '<a href="javascript:void(0)">x</a>');
+    write("parts/d.astro", '<button onclick="x()">x</button>');
+    const rules = prevalidateGenerated(generated).findings.map(
+      (f) => `${f.file} ${f.rule} ${f.detail}`,
+    );
+    for (const expected of [
+      /^scripts\/menu\.js (top-level|extension)/,
+      /^parts\/a\.astro forbidden-token <script>/,
+      /^parts\/b\.astro forbidden-token client: hydration/,
+      /^parts\/c\.astro forbidden-token javascript: URL/,
+      /^parts\/d\.astro forbidden-token inline event handler/,
+    ])
+      assert.ok(
+        rules.some((rule) => expected.test(rule)),
+        `${expected}: ${rules.join("; ")}`,
+      );
+  } finally {
+    rmSync(generated, { recursive: true, force: true });
+  }
+  const slot = (inner: string) =>
+    slotElementFindings("a.html", shellPage(inner)).map((f) => f.rule);
+  assert.deepEqual(slot('<a href="java&#9;script:alert(1)">x</a>'), ["slot-script"]);
+  assert.deepEqual(slot('<img src="/a.png" alt="" onerror="x()">'), ["slot-script"]);
+  assert.deepEqual(slot('<a href="data:text/html,<b>x</b>">x</a>'), ["slot-script"]);
+  const reference = dist({ "repair/index.html": shellPage("") }, SHELL_FILE_CONTENT);
+  const candidate = dist(
+    { "repair/index.html": shellPage("<p>x</p>") },
+    { ...SHELL_FILE_CONTENT, "_astro/island.js": "document.body.append('Rated #1')" },
+  );
+  try {
+    const report = presentationBoundary({
+      candidateDir: candidate,
+      referenceDir: reference,
+      routes: ["/repair"],
+      accepted: ["x"],
+      labels: new Set(),
+    });
+    assert.ok(
+      report.findings.some((f) => f.rule === "generated-script" && f.file === "_astro/island.js"),
+    );
+  } finally {
+    rmSync(candidate, { recursive: true, force: true });
+    rmSync(reference, { recursive: true, force: true });
+  }
+});
