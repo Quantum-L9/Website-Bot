@@ -26,7 +26,6 @@ import { CopyOutRefused, copyOut } from "../../src/build-sandbox/copy-out.js";
 import { postvalidateDist } from "../../src/build-sandbox/postvalidate.js";
 import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
 import {
-  DEFAULT_SANDBOX_IMAGE,
   DEFAULT_SANDBOX_LIMITS,
   DockerSandbox,
   type SandboxStepResult,
@@ -34,19 +33,12 @@ import {
 } from "../../src/build-sandbox/runner.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
+import { ensureSandboxImage, SANDBOX_IMAGE, sandboxSkipReason } from "../helpers/buildSandbox.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
-const IMAGE = process.env.SITE_BUILD_SANDBOX_IMAGE?.trim() || DEFAULT_SANDBOX_IMAGE;
+const IMAGE = SANDBOX_IMAGE;
 
-function sandboxAvailable(): string | undefined {
-  try {
-    execFileSync("docker", ["image", "inspect", IMAGE], { stdio: "ignore" });
-    return undefined;
-  } catch {
-    return `Docker or the build sandbox image ${IMAGE} is not available on this host`;
-  }
-}
-const SKIP = sandboxAvailable();
+const SKIP = sandboxSkipReason();
 
 const HOST_SECRET_VALUE = "fake-host-secret-marker-c10";
 const ENV_SECRET_VALUE = "fake-env-secret-marker-c10";
@@ -57,6 +49,7 @@ const cleanups: Array<() => void> = [];
 
 before(async () => {
   if (SKIP) return;
+  await ensureSandboxImage();
   ctx = fixtureContext();
   await new SiteAssemblerStage().run(ctx);
   const staged = stageProject(ctx.outputDir);
@@ -470,4 +463,13 @@ void test("a generated tree that renders on no route fails the build; the regist
   } finally {
     cleanupContext(build);
   }
+});
+
+void test("an explicitly configured image is never built on demand: absent means refused", {
+  skip: SKIP,
+}, async () => {
+  await assert.rejects(
+    new DockerSandbox("website-bot-build-sandbox:absent-explicit").ensureImage(),
+    /only website-bot-build-sandbox:local is built on demand/,
+  );
 });

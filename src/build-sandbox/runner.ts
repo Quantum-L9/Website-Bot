@@ -15,12 +15,14 @@ import { createHash, randomBytes } from "node:crypto";
 import {
   chmodSync,
   copyFileSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -36,6 +38,53 @@ export const SANDBOX_LOCKFILE = resolve(
   "image",
   "package-lock.json",
 );
+
+/** The approved image source (OD-6): Dockerfile, entrypoint, package and lockfile. */
+export const SANDBOX_IMAGE_SOURCE = resolve(
+  import.meta.dirname,
+  "..",
+  "..",
+  "build-sandbox",
+  "image",
+);
+/** Image label carrying the digest of the source the image was built from. */
+export const SANDBOX_SOURCE_LABEL = "website-bot.build-sandbox.source";
+/** Wall-clock budget for building the image on demand. */
+export const SANDBOX_IMAGE_BUILD_TIMEOUT_MS = 15 * 60_000;
+
+/** sha256 over the image source tree: every file's relative path and bytes, in order. */
+export function sandboxSourceDigest(root: string = SANDBOX_IMAGE_SOURCE): string {
+  const hash = createHash("sha256");
+  const walk = (dir: string, prefix: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) =>
+      a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+    )) {
+      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path, relativePath);
+      else if (entry.isFile()) {
+        hash.update(`${relativePath}\0`);
+        hash.update(readFileSync(path));
+        hash.update("\0");
+      } else throw new Error(`build sandbox image source holds a non-file: ${relativePath}`);
+    }
+  };
+  walk(root, "");
+  return hash.digest("hex");
+}
+
+/**
+ * An extra CA bundle for `npm ci` inside the image build, passed as a BuildKit
+ * secret (never baked into the image). Only a path is read from the
+ * environment; the file holds public certificates.
+ */
+export function sandboxBuildCaFile(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  for (const key of ["SITE_BUILD_SANDBOX_NPM_CA", "NODE_EXTRA_CA_CERTS"]) {
+    const path = env[key]?.trim();
+    if (path && existsSync(path)) return path;
+  }
+  return undefined;
+}
 
 export interface SandboxLimits {
   /** Host-side wall clock per step, in milliseconds. */
@@ -86,6 +135,8 @@ export function dockerEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.
   const out: NodeJS.ProcessEnv = {};
   for (const key of ["PATH", "HOME", "DOCKER_HOST", "DOCKER_CONFIG", "DOCKER_CONTEXT"])
     if (env[key] !== undefined) out[key] = env[key];
+  // The image build mounts its CA as a BuildKit secret.
+  out.DOCKER_BUILDKIT = "1";
   return out;
 }
 
@@ -212,8 +263,82 @@ export class DockerSandbox {
     }
   }
 
+  private async sourceLabel(): Promise<string | undefined> {
+    const inspect = await this.docker([
+      "image",
+      "inspect",
+      "--format",
+      `{{index .Config.Labels "${SANDBOX_SOURCE_LABEL}"}}`,
+      this.image,
+    ]);
+    return inspect.code === 0 ? inspect.stdout.trim() : undefined;
+  }
+
+  /**
+   * Makes the trusted image present and current. The default local tag is
+   * built on demand from the approved in-repo source (OD-6): pinned base
+   * digest, `npm ci` from the committed lockfile, no registry push, no
+   * secrets. An image whose source label differs from the current source is
+   * rebuilt, never trusted. An explicitly configured image is the operator's
+   * and is only checked, never built.
+   */
+  async ensureImage(): Promise<"present" | "built"> {
+    const digest = sandboxSourceDigest();
+    if ((await this.sourceLabel()) === digest) return "present";
+    if (this.image !== DEFAULT_SANDBOX_IMAGE) {
+      if ((await this.sourceLabel()) !== undefined) return "present";
+      throw new Error(
+        `build sandbox image ${this.image} is not available; only ${DEFAULT_SANDBOX_IMAGE} is built on demand`,
+      );
+    }
+    const lock = join(tmpdir(), "website-bot-build-sandbox.build.lock");
+    const deadline = Date.now() + SANDBOX_IMAGE_BUILD_TIMEOUT_MS;
+    for (;;) {
+      try {
+        mkdirSync(lock);
+        break;
+      } catch {
+        if (Date.now() > deadline)
+          throw new Error(`timed out waiting for another build of ${this.image}`);
+        try {
+          if (Date.now() - statSync(lock).mtimeMs > SANDBOX_IMAGE_BUILD_TIMEOUT_MS)
+            rmSync(lock, { recursive: true, force: true });
+        } catch {
+          // The holder released it between the two calls.
+        }
+        await new Promise((done) => setTimeout(done, 2_000));
+      }
+    }
+    try {
+      if ((await this.sourceLabel()) === digest) return "present";
+      const ca = sandboxBuildCaFile();
+      const build = await this.docker(
+        [
+          "build",
+          "--label",
+          `${SANDBOX_SOURCE_LABEL}=${digest}`,
+          "--tag",
+          this.image,
+          ...(ca ? ["--secret", `id=npm_ca,src=${ca}`] : []),
+          SANDBOX_IMAGE_SOURCE,
+        ],
+        SANDBOX_IMAGE_BUILD_TIMEOUT_MS,
+      );
+      if (build.code !== 0)
+        throw new Error(
+          `building the build sandbox image ${this.image} failed: ${build.stderr.trim().slice(-1_500)}`,
+        );
+      if ((await this.sourceLabel()) !== digest)
+        throw new Error(`the built image ${this.image} does not carry the current source label`);
+      return "built";
+    } finally {
+      rmSync(lock, { recursive: true, force: true });
+    }
+  }
+
   /** The image id and the sha256 of the lockfile it was built from. */
   async identity(): Promise<{ imageId: string; lockfileSha256: string; npmVersion: string }> {
+    await this.ensureImage();
     const inspect = await this.docker(["image", "inspect", "--format", "{{.Id}}", this.image]);
     if (inspect.code !== 0)
       throw new Error(

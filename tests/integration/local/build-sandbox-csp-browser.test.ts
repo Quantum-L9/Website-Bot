@@ -14,31 +14,25 @@
 // (SITE_BUILD_SANDBOX_IMAGE, default website-bot-build-sandbox:local) and are
 // skipped with that reason without them.
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import test from "node:test";
-import { DEFAULT_SANDBOX_IMAGE } from "../../../src/build-sandbox/runner.js";
+import test, { before } from "node:test";
 import { shellPolicy } from "../../../src/build-sandbox/shell-policy.js";
 import { PostHogSnippetStage } from "../../../src/stages/PostHogSnippetStage.js";
 import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { PlaywrightSiteRenderer } from "../../../src/validation/rendered-site.js";
+import { ensureSandboxImage, sandboxSkipReason } from "../../helpers/buildSandbox.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
 
-const IMAGE = process.env.SITE_BUILD_SANDBOX_IMAGE?.trim() || DEFAULT_SANDBOX_IMAGE;
 const ANALYTICS_HOST = "https://eu.i.posthog.com";
 
-function skipReason(): string | undefined {
-  try {
-    execFileSync("docker", ["image", "inspect", IMAGE], { stdio: "ignore" });
-    return undefined;
-  } catch {
-    return `Docker or the build sandbox image ${IMAGE} is not available on this host`;
-  }
-}
-const SKIP = skipReason();
+const SKIP = sandboxSkipReason();
+
+before(async () => {
+  if (!SKIP) await ensureSandboxImage();
+});
 
 const ANALYTICS_ENV = ["PUBLIC_POSTHOG_KEY", "POSTHOG_KEY", "POSTHOG_HOST", "POSTHOG_REQUIRED"];
 

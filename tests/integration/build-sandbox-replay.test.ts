@@ -12,21 +12,20 @@
 // donor and rendered-site stages use. Without Docker or the image the test is
 // skipped with that reason; it cannot be replaced by a mock.
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import test from "node:test";
-import { DEFAULT_SANDBOX_IMAGE } from "../../src/build-sandbox/runner.js";
+import test, { before } from "node:test";
 import { digestDirectory } from "../../src/services/hashing.js";
 import { fixtureTree, QUALITY_OVERLAY } from "../e2e-replay/replay-fixture-tree.js";
 import { startSeoBotReplayServer } from "../e2e-replay/seo-bot-replay-server.js";
+import { ensureSandboxImage, sandboxSkipReason } from "../helpers/buildSandbox.js";
 
 const REPO = resolve(import.meta.dirname, "..", "..");
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
 const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const API_KEY = "replay-machine-key";
-const IMAGE = process.env.SITE_BUILD_SANDBOX_IMAGE?.trim() || DEFAULT_SANDBOX_IMAGE;
 
 /** Passed through from the runner; nothing credential-bearing. */
 const PASSTHROUGH = [
@@ -49,15 +48,6 @@ const PASSTHROUGH = [
   "SSL_CERT_FILE",
 ];
 
-function skipReason(): string | undefined {
-  try {
-    execFileSync("docker", ["image", "inspect", IMAGE], { stdio: "ignore" });
-    return undefined;
-  } catch {
-    return `Docker or the build sandbox image ${IMAGE} is not available on this host`;
-  }
-}
-
 function runPipeline(
   env: NodeJS.ProcessEnv,
   args: string[],
@@ -79,6 +69,10 @@ function runPipeline(
     child.on("close", (code) => resolvePromise({ code, output }));
   });
 }
+
+before(async () => {
+  if (!sandboxSkipReason()) await ensureSandboxImage();
+});
 
 interface SandboxRecord {
   isolation: string;
@@ -137,7 +131,7 @@ async function replayBuild(run: string): Promise<{ digest: string; record: Sandb
 }
 
 void test("the replay fixture with the quality overlay builds in the sandbox to the same dist digest twice", {
-  skip: skipReason(),
+  skip: sandboxSkipReason(),
   timeout: 1_200_000,
 }, async () => {
   const first = await replayBuild("a");

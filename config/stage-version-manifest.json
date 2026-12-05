@@ -1479,6 +1479,11 @@
         {
           "version": "4.0.3",
           "fingerprint": "sha256:4313551e3b5916bc2fa02b59f52f827f1718fb5bb0f5bbb2bd1b6a39af772e02"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:0fba7c53fff0a763e3fc2cc0ba0b0088f56611d402b335949b11de0c26bc9cac",
+          "output_unchanged": "runner.ts builds the default sandbox image on demand from the same in-repo source (source-digest label); the image, the build steps and the dist are unchanged"
         }
       ]
     },

@@ -11,7 +11,15 @@
 // - OD-2: a declared registry mode is recorded and fails creative acceptance,
 //   and a silent preset fallback is impossible.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -29,6 +37,7 @@ import {
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
 import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
+import { SANDBOX_IMAGE_SOURCE, sandboxSourceDigest } from "../../src/build-sandbox/runner.js";
 import { posthogConfiguration, shellPolicy } from "../../src/build-sandbox/shell-policy.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
@@ -566,5 +575,23 @@ void test("presentation boundary: the build-path check enforces shell, text auth
     assert.deepEqual(empty.unrenderedRoutes, ["/repair"], "an empty slot is not a rendered body");
   } finally {
     rmSync(reference, { recursive: true, force: true });
+  }
+});
+
+void test("sandbox image source digest: deterministic, and any source change forces a rebuild", () => {
+  const source = mkdtempSync(join(tmpdir(), "sandbox-source-"));
+  try {
+    cpSync(SANDBOX_IMAGE_SOURCE, source, { recursive: true });
+    const first = sandboxSourceDigest(source);
+    assert.match(first, /^[0-9a-f]{64}$/);
+    assert.equal(sandboxSourceDigest(source), first, "deterministic");
+    assert.equal(first, sandboxSourceDigest(SANDBOX_IMAGE_SOURCE), "a copy has the same digest");
+    writeFileSync(
+      join(source, "entrypoint.sh"),
+      `${readFileSync(join(source, "entrypoint.sh"), "utf8")}#\n`,
+    );
+    assert.notEqual(sandboxSourceDigest(source), first, "an entrypoint edit changes the digest");
+  } finally {
+    rmSync(source, { recursive: true, force: true });
   }
 });
