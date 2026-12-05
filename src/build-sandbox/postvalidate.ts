@@ -23,6 +23,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
+import { classNamesIn, generatedCssFindings } from "./generated-css.js";
 
 export interface PostvalidateFinding {
   file: string;
@@ -442,20 +443,74 @@ const BLOCK_TAGS: ReadonlySet<string> = new Set([
   "tr",
   "ul",
 ]);
-/** Elements a generated body never renders: code, structured data, document metadata. */
-const SLOT_FORBIDDEN: ReadonlySet<string> = new Set([
-  "script",
-  "style",
-  "meta",
-  "link",
-  "base",
-  "noscript",
-  "template",
-  "iframe",
-  "object",
-  "embed",
-  "frame",
-  "frameset",
+/**
+ * The only elements a generated body may render (AUDIT-406-2/4): content,
+ * structure and images. No code, structured data, metadata, form controls,
+ * disclosure widgets (details, dialog) or inline SVG text, all of which can
+ * carry or hide text the content-authority check would not see as a reader does.
+ */
+const SLOT_ALLOWED: ReadonlySet<string> = new Set([
+  "a",
+  "abbr",
+  "article",
+  "aside",
+  "b",
+  "blockquote",
+  "br",
+  "cite",
+  "dd",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "figcaption",
+  "figure",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "i",
+  "img",
+  "li",
+  "ol",
+  "p",
+  "picture",
+  "q",
+  "section",
+  "small",
+  "source",
+  "span",
+  "strong",
+  "sub",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "ul",
+  "svg",
+  "g",
+  "path",
+  "circle",
+  "ellipse",
+  "line",
+  "polyline",
+  "polygon",
+  "rect",
+  "defs",
+  "lineargradient",
+  "radialgradient",
+  "stop",
+  "clippath",
+  "use",
+  "symbol",
 ]);
 const TEXT_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder"];
 
@@ -541,37 +596,36 @@ function textUnitFindings(
     }));
 }
 
-/** AUDIT-406-2: the body slot renders no script (JSON-LD included), style or metadata. */
-export function slotElementFindings(file: string, html: string): PostvalidateFinding[] {
+/**
+ * AUDIT-406-2/4: the body slot renders only allowlisted elements, never the
+ * `hidden` attribute, and never a class the trusted shell defines or uses (its
+ * utility classes, such as a visually-hidden one, would hide words).
+ */
+export function slotElementFindings(
+  file: string,
+  html: string,
+  shellClasses: ReadonlySet<string> = new Set(),
+): PostvalidateFinding[] {
   const range = bodySlotRange(html);
   if (!range) return [];
-  return scanTags(html.slice(range[0], range[1]))
-    .filter((tag) => !tag.closing && SLOT_FORBIDDEN.has(tag.name))
-    .map((tag) => ({
-      file,
-      rule: "slot-element",
-      detail: `generated body renders <${tag.name}${tag.attributes.type ? ` type=${tag.attributes.type}` : ""}>`,
-    }));
-}
-
-/**
- * AUDIT-406-3: CSS the reference does not ship byte for byte may not render
- * text: a `content` declaration other than none, normal or an empty string.
- */
-export function cssContentFindings(file: string, css: string): PostvalidateFinding[] {
   const findings: PostvalidateFinding[] = [];
-  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const match of stripped.matchAll(/(?:^|[;{\s])content\s*:\s*([^;}]*)/gi)) {
-    const value = (match[1] ?? "")
-      .replace(/!important/gi, "")
-      .trim()
-      .toLowerCase();
-    if (["none", "normal", '""', "''", ""].includes(value)) continue;
-    findings.push({
-      file,
-      rule: "css-content",
-      detail: `generated CSS renders text: content: ${value.slice(0, 80)}`,
-    });
+  for (const tag of scanTags(html.slice(range[0], range[1]))) {
+    if (tag.closing) continue;
+    if (!SLOT_ALLOWED.has(tag.name))
+      findings.push({
+        file,
+        rule: "slot-element",
+        detail: `generated body renders <${tag.name}${tag.attributes.type ? ` type=${tag.attributes.type}` : ""}>`,
+      });
+    if ("hidden" in tag.attributes)
+      findings.push({ file, rule: "slot-hidden", detail: `hidden attribute on <${tag.name}>` });
+    for (const name of (tag.attributes.class ?? "").split(/\s+/))
+      if (name && shellClasses.has(name))
+        findings.push({
+          file,
+          rule: "slot-shell-class",
+          detail: `uses the shell class ${name} on <${tag.name}>`,
+        });
   }
   return findings;
 }
@@ -612,11 +666,28 @@ export function presentationBoundary(options: {
     referenceDir: options.referenceDir,
     shellFiles: referenceFiles.filter((file) => !file.endsWith(".html")),
   });
+  // Every class the trusted shell defines or uses: the generated body may not
+  // borrow one, and generated CSS may not restyle one.
+  const shellClasses = new Set<string>();
+  for (const file of referenceFiles) {
+    if (file.endsWith(".css"))
+      for (const name of classNamesIn(
+        readFileSync(join(options.referenceDir, file), "utf8"),
+        "css",
+      ))
+        shellClasses.add(name);
+    if (file.endsWith(".html"))
+      for (const name of classNamesIn(
+        readFileSync(join(options.referenceDir, file), "utf8"),
+        "html",
+      ))
+        shellClasses.add(name);
+  }
   for (const file of walkDist(options.candidateDir, []).files) {
     const candidatePath = join(options.candidateDir, file);
     if (file.endsWith(".html")) {
       const html = readFileSync(candidatePath, "utf8");
-      findings.push(...slotElementFindings(file, html));
+      findings.push(...slotElementFindings(file, html, shellClasses));
       findings.push(...textAuthorityFindings(file, html, options.accepted, options.labels));
       continue;
     }
@@ -628,16 +699,16 @@ export function presentationBoundary(options: {
     )
       continue;
     if (file.endsWith(".css"))
-      findings.push(...cssContentFindings(file, readFileSync(candidatePath, "utf8")));
-    if (file.endsWith(".svg"))
       findings.push(
-        ...textUnitFindings(
-          file,
-          visibleTextUnits(readFileSync(candidatePath, "utf8")),
-          options.accepted,
-          options.labels,
-        ),
+        ...generatedCssFindings(file, readFileSync(candidatePath, "utf8"), shellClasses),
       );
+    // Generated artwork carries no text at all: words in an image are claims
+    // the content-authority check cannot read as a viewer does.
+    if (
+      file.endsWith(".svg") &&
+      /<(?:text|tspan|textpath)\b/i.test(readFileSync(candidatePath, "utf8"))
+    )
+      findings.push({ file, rule: "svg-text", detail: "generated SVG renders text" });
   }
   const renderedRoutes: string[] = [];
   const unrenderedRoutes: string[] = [];

@@ -23,9 +23,9 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { generatedCssFindings } from "../../src/build-sandbox/generated-css.js";
 import {
   bodySlotStrings,
-  cssContentFindings,
   inlineCodeFindings,
   postvalidateDist,
   presentationBoundary,
@@ -669,9 +669,7 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
     "art/x.svg": '<svg xmlns="http://www.w3.org/2000/svg"><text x="0" y="9">Rated #1</text></svg>',
   });
   assert.ok(
-    svg.findings.some(
-      (finding) => finding.rule === "text-authority" && finding.file === "art/x.svg",
-    ),
+    svg.findings.some((finding) => finding.rule === "svg-text" && finding.file === "art/x.svg"),
   );
   assert.deepEqual(
     slotElementFindings("a.html", shellPage("<style>p{color:red}</style><p>x</p>")).map(
@@ -679,9 +677,40 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
     ),
     ["slot-element"],
   );
+  const shell = new Set(["sr-only", "site-nav"]);
   assert.deepEqual(
-    cssContentFindings("a.css", '.a::before{content:""}.b::after{content: none !important}'),
+    generatedCssFindings(
+      "g.css",
+      ".gx-grid{display:grid;gap:1rem;grid-template-columns:repeat(2, minmax(0, 1fr))}@media (min-width: 40rem){.gx-grid > p{margin:0 auto}}",
+      shell,
+    ),
     [],
+    "layout and spacing on the generated subtree",
   );
-  assert.equal(cssContentFindings("a.css", ".a::after{content:attr(data-claim)}").length, 1);
+  const rules = (css: string) =>
+    generatedCssFindings("g.css", css, shell).map((finding) => finding.rule);
+  assert.deepEqual(rules(".gx a::after{content:attr(data-claim)}"), [
+    "css-selector",
+    "css-declaration",
+  ]);
+  assert.deepEqual(rules(".gx{display:none}"), ["css-declaration"]);
+  assert.deepEqual(rules(".gx{font-size:0}"), ["css-declaration"]);
+  assert.deepEqual(rules(".gx{color:transparent}"), ["css-declaration"]);
+  assert.deepEqual(rules(".gx{margin-left:-9999px}"), ["css-declaration"]);
+  assert.deepEqual(rules('.gx{list-style-type:"#1 "}'), ["css-declaration"]);
+  assert.deepEqual(rules("p{margin:0}"), ["css-selector"], "an element selector reaches the shell");
+  assert.deepEqual(
+    rules(".sr-only{display:block}"),
+    ["css-selector"],
+    "a shell class is never restyled",
+  );
+  assert.deepEqual(rules("@font-face{font-family:x}"), ["css-parse"]);
+  const slot = (inner: string) =>
+    slotElementFindings("a.html", shellPage(inner), shell).map((finding) => finding.rule);
+  assert.deepEqual(slot('<span class="sr-only">not</span>'), ["slot-shell-class"]);
+  assert.deepEqual(slot("<span hidden>not</span>"), ["slot-hidden"]);
+  assert.deepEqual(slot("<details><summary>a</summary>b</details>"), [
+    "slot-element",
+    "slot-element",
+  ]);
 });
