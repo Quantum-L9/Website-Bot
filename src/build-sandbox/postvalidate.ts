@@ -62,15 +62,13 @@ export const DIST_EXTENSIONS: ReadonlySet<string> = new Set([
 
 const TEXT_EXTENSIONS: ReadonlySet<string> = new Set([".html", ".css", ".js", ".svg", ".xml"]);
 /** Namespace and vocabulary identifiers: never fetched. */
-const IDENTIFIER_ORIGINS: ReadonlySet<string> = new Set([
-  "http://www.w3.org",
-  "https://www.w3.org",
-  "https://schema.org",
-  "http://schema.org",
-  "http://www.sitemaps.org",
-  "https://www.sitemaps.org",
-  "http://www.google.com",
-]);
+// XML namespace and vocabulary URIs name a host under either scheme
+// (`xmlns="http://www.w3.org/2000/svg"`, sitemap and schema.org vocabularies);
+// they are identifiers, compared as strings, and nothing ever requests them.
+const IDENTIFIER_HOSTS = ["www.w3.org", "schema.org", "www.sitemaps.org", "www.google.com"];
+const IDENTIFIER_ORIGINS: ReadonlySet<string> = new Set(
+  IDENTIFIER_HOSTS.flatMap((host) => ["https", "http"].map((scheme) => `${scheme}://${host}`)),
+);
 
 export interface PostvalidateOptions {
   distDir: string;
@@ -204,13 +202,14 @@ function walkDist(
     }
   };
   walk(distDir);
-  return { files: files.sort(), bytes };
+  // Code-unit order: deterministic and independent of the host locale.
+  files.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return { files, bytes };
 }
 
 /** Inline-code findings for one HTML document (the static CSP allows none). */
 export function inlineCodeFindings(file: string, html: string): PostvalidateFinding[] {
   const findings: PostvalidateFinding[] = [];
-  const lower = lowerAscii(html);
   for (const tag of scanTags(html)) {
     if (tag.closing) continue;
     if (tag.name === "script") {
@@ -230,7 +229,6 @@ export function inlineCodeFindings(file: string, html: string): PostvalidateFind
       if (/^on[a-z]+$/.test(attribute))
         findings.push({ file, rule: "event-handler", detail: `${attribute}= on <${tag.name}>` });
   }
-  void lower;
   return findings;
 }
 

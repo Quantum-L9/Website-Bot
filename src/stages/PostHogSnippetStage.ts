@@ -90,7 +90,7 @@ function eventWiringScript(): string {
 export const POSTHOG_BOOTSTRAP_PATH = "/l9-shell/analytics.js";
 
 function escapeAttribute(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 }
 
 /**

@@ -126,7 +126,7 @@ export function parseTar(
     const label = pendingName ?? (prefix ? `${prefix}/${rawName}` : rawName);
     if (!checksumOk(header)) throw new CopyOutRefused("header", label, "checksum mismatch");
     const size = octal(header, 124, 12, label);
-    const typeflag = String.fromCharCode(header[156] ?? 0);
+    const typeflag = String.fromCodePoint(header[156] ?? 0);
     const dataStart = offset + BLOCK;
     const dataEnd = dataStart + size;
     if (dataEnd > archive.length) throw new CopyOutRefused("truncated", label, "data past end");

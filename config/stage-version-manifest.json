@@ -537,6 +537,11 @@
         {
           "version": "2.0.0",
           "fingerprint": "sha256:0e508610347e786a8015c4ba2a4d63a32a20f2f7f97d4d625011537bf5cb8b4a"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:4670d85f325d94b670576a43408a909a9455e80fa766ed2354c2462b58c80635",
+          "output_unchanged": "escapeAttribute uses replaceAll with string literals instead of global regexes; identical escaping and output"
         }
       ]
     },
@@ -1419,6 +1424,11 @@
         {
           "version": "3.19.0",
           "fingerprint": "sha256:440ad5925e2575c5cf903d24bd40cac9ee0a217811adf568529240c50dd1a4f7"
+        },
+        {
+          "version": "3.19.0",
+          "fingerprint": "sha256:751bf5fea3122b373aaed385bb3ade3bfeccaafd617d74dfba5919dc49a2421e",
+          "output_unchanged": "imports posthogConfiguration/POSTHOG paths from PostHogSnippetStage, whose only change is replaceAll in escapeAttribute with identical output"
         }
       ]
     },
@@ -1461,6 +1471,10 @@
         {
           "version": "4.0.1",
           "fingerprint": "sha256:65c982c16ae52de7e99f13380ee2536da71e7f7db9be2d6a6a5230e113466ea0"
+        },
+        {
+          "version": "4.0.2",
+          "fingerprint": "sha256:addebe88c3ff43b80ad7488edd91bcf7e1ef44777d13f74b8ffec33a604eec5c"
         }
       ]
     },

@@ -18,7 +18,7 @@ set -eu
 MODE="${1:-build}"
 LIMIT="${2:-600}"
 case "$MODE" in check | build) ;; *) echo "entrypoint: unknown mode $MODE" >&2; exit 2 ;; esac
-case "$LIMIT" in '' | *[!0-9]*) echo "entrypoint: bad timeout $LIMIT" >&2; exit 2 ;; esac
+case "$LIMIT" in '' | *[!0-9]*) echo "entrypoint: bad timeout $LIMIT" >&2; exit 2 ;; *) ;; esac
 
 WORK=/work
 # Copy the project without anything a previous build left behind; the image's

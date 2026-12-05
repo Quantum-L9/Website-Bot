@@ -103,20 +103,24 @@ export function prevalidateGenerated(generatedDir: string): PrevalidateReport {
   let files = 0;
   let bytes = 0;
 
-  const scan = (absolute: string, file: string, extension: string) => {
+  const scan = (absolute: string, file: string) => {
     const text = readFileSync(absolute, "utf8").replace(SVG_NAMESPACE, "SVGNS");
     for (const [rule, pattern] of FORBIDDEN_TOKENS) {
       const match = text.match(pattern);
       if (match) block(file, "forbidden-token", `${rule}: ${JSON.stringify(match[0])}`);
     }
     const specifiers: string[] = [];
-    for (const match of text.matchAll(
-      /\b(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\sfrom\s*)?["'`]([^"'`]+)["'`]/g,
-    ))
+    // Specifiers are matched where they occur, never through the clause before
+    // them: `from "x"` (static import and re-export), `import "x"` and
+    // `import("x")`. Neither pattern backtracks across the file, and anything
+    // shaped like a specifier is checked, so the scan stays linear and fails closed.
+    for (const match of text.matchAll(/\bfrom\s*["'`]([^"'`]+)["'`]/g))
       specifiers.push(match[1] ?? "");
-    for (const match of text.matchAll(/@import\s+(?:url\()?\s*["']?([^"')\s;]+)/g))
+    for (const match of text.matchAll(/\bimport\s*\(?\s*["'`]([^"'`]+)["'`]/g))
       specifiers.push(match[1] ?? "");
-    for (const match of text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
+    for (const match of text.matchAll(/@import\s+(?:url\(\s*)?["']?([^"')\s;]+)/g))
+      specifiers.push(match[1] ?? "");
+    for (const match of text.matchAll(/url\(\s*["']?([^"')\s]+)/g)) {
       const target = (match[1] ?? "").trim();
       if (!target.startsWith("#")) specifiers.push(target);
     }
@@ -137,7 +141,6 @@ export function prevalidateGenerated(generatedDir: string): PrevalidateReport {
       else if (!GENERATED_EXTENSIONS.has(extname(target).toLowerCase()))
         block(file, "import", `target type: ${specifier}`);
     }
-    void extension;
   };
 
   const walk = (directory: string, depth: number) => {
@@ -184,7 +187,7 @@ export function prevalidateGenerated(generatedDir: string): PrevalidateReport {
       files += 1;
       bytes += stat.size;
       if (stat.size > PREVALIDATE_LIMITS.fileBytes) block(file, "file-size", `${stat.size} bytes`);
-      scan(absolute, file, extension);
+      scan(absolute, file);
     }
   };
 

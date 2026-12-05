@@ -218,6 +218,22 @@ void test("static CSP: inline script, <style>, style= and on*= are refused; JSON
   assert.deepEqual(rules(shellPage('<p onclick="x()">x</p>')), ["event-handler"]);
 });
 
+void test("pre-validator: adversarial import and url() text is scanned in linear time", () => {
+  const dir = mkdtempSync(join(tmpdir(), "prevalidate-redos-"));
+  try {
+    mkdirSync(join(dir, "parts"));
+    // 60 KiB of clauses that never reach a quote: a backtracking scan is quadratic here.
+    writeFileSync(join(dir, "parts", "a.astro"), `---\n${"import x ".repeat(6_500)}\n---`);
+    writeFileSync(join(dir, "parts", "b.css"), `a{background:url(${" ".repeat(60_000)}x`);
+    const started = performance.now();
+    const report = prevalidateGenerated(dir);
+    assert.ok(performance.now() - started < 1_000, "pre-validation stays linear");
+    assert.equal(report.verdict, "BLOCK");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 void test("post-validator: a declared origin inside the shell CSP meta is recognised past its delimiter", () => {
   const policy = shellPolicy({ analyticsOrigin: "https://eu.i.posthog.com" });
   const dir = dist({
