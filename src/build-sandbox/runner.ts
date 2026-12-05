@@ -24,7 +24,7 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { hostname, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 export const SANDBOX_CONTAINER_PREFIX = "wbsb-";
@@ -143,14 +143,59 @@ export function dockerEnvironment(env: NodeJS.ProcessEnv = process.env): NodeJS.
 }
 
 /** The exact `docker run` arguments for one untrusted step. */
+/** Container labels the reaper reads: who started it and when it must be gone. */
+export const SANDBOX_OWNER_LABEL = "website-bot.sandbox.owner";
+export const SANDBOX_DEADLINE_LABEL = "website-bot.sandbox.deadline";
+/** Grace after a step's own time limit before its container counts as abandoned. */
+const REAP_GRACE_MS = 120_000;
+
+/** This process, as recorded on the containers it starts: `<hostname>:<pid>`. */
+export function sandboxOwner(): string {
+  return `${hostname()}:${process.pid}`;
+}
+
+function ownerAlive(owner: string): boolean {
+  const separator = owner.lastIndexOf(":");
+  const host = owner.slice(0, separator);
+  const pid = Number(owner.slice(separator + 1));
+  // A process on another host cannot be probed: only its deadline decides.
+  if (host !== hostname() || !Number.isInteger(pid) || pid <= 0) return host !== hostname();
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
+}
+
+/**
+ * Whether the reaper may remove a sandbox container: its owner process is gone,
+ * or it outlived its deadline. A container another live build is running is
+ * never removed (concurrent builds share one daemon).
+ */
+export function sandboxContainerAbandoned(
+  owner: string,
+  deadline: string,
+  now: number = Date.now(),
+): boolean {
+  const expires = Number(deadline);
+  if (!owner || !Number.isFinite(expires)) return true;
+  if (now > expires) return true;
+  return !ownerAlive(owner);
+}
+
 export function sandboxDockerArgs(options: {
   container: string;
   image: string;
   projectDir: string;
   mode: SandboxMode;
   limits: SandboxLimits;
+  owner?: string;
+  deadline?: number;
 }): string[] {
   const { container, image, projectDir, mode, limits } = options;
+  const owner = options.owner ?? sandboxOwner();
+  const deadline = options.deadline ?? Date.now() + limits.timeoutMs + REAP_GRACE_MS;
   if (!/^[A-Za-z0-9][A-Za-z0-9_.@:/-]*$/.test(image)) throw new Error(`bad sandbox image ${image}`);
   const seconds = Math.max(1, Math.ceil(limits.timeoutMs / 1000));
   // No --rm: the runner reads the container's exit state (out-of-memory kill
@@ -159,6 +204,10 @@ export function sandboxDockerArgs(options: {
     "run",
     "--name",
     container,
+    "--label",
+    `${SANDBOX_OWNER_LABEL}=${owner}`,
+    "--label",
+    `${SANDBOX_DEADLINE_LABEL}=${deadline}`,
     "--network",
     "none",
     "--read-only",
@@ -393,15 +442,23 @@ export class DockerSandbox {
     return { imageId: inspect.stdout.trim(), lockfileSha256, npmVersion };
   }
 
-  /** Removes sandbox containers a crashed run left behind. */
-  async reap(): Promise<number> {
+  /** Removes sandbox containers a crashed or abandoned run left behind. */
+  async reap(now: number = Date.now()): Promise<number> {
     const listed = await this.docker([
       "ps",
-      "-aq",
+      "-a",
       "--filter",
       `name=^${SANDBOX_CONTAINER_PREFIX}`,
+      "--format",
+      `{{.ID}}\t{{.Label "${SANDBOX_OWNER_LABEL}"}}\t{{.Label "${SANDBOX_DEADLINE_LABEL}"}}`,
     ]);
-    const ids = listed.stdout.split(/\s+/).filter(Boolean);
+    const ids = listed.stdout
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => line.split("\t"))
+      .filter(([, owner = "", deadline = ""]) => sandboxContainerAbandoned(owner, deadline, now))
+      .map(([id = ""]) => id)
+      .filter(Boolean);
     if (ids.length > 0) await this.docker(["rm", "-f", ...ids]);
     return ids.length;
   }

@@ -1494,6 +1494,11 @@
           "version": "4.0.3",
           "fingerprint": "sha256:5479e24d3e2e11ebc832f863108bf75f59e1c3005020a1030c3a352e739341e4",
           "output_unchanged": "sandbox failure diagnostics only: out-of-memory kills are reported and the error carries the build's last output lines; build steps, image and dist unchanged"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:7c661d7f6b226080d9f6221494242d29de8ad99ab6313dbd3db1c04e08357047",
+          "output_unchanged": "the reaper removes only abandoned sandbox containers (owner gone or past deadline); build steps, image and dist unchanged"
         }
       ]
     },

@@ -37,7 +37,12 @@ import {
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
 import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
-import { SANDBOX_IMAGE_SOURCE, sandboxSourceDigest } from "../../src/build-sandbox/runner.js";
+import {
+  SANDBOX_IMAGE_SOURCE,
+  sandboxContainerAbandoned,
+  sandboxOwner,
+  sandboxSourceDigest,
+} from "../../src/build-sandbox/runner.js";
 import { posthogConfiguration, shellPolicy } from "../../src/build-sandbox/shell-policy.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
@@ -594,4 +599,27 @@ void test("sandbox image source digest: deterministic, and any source change for
   } finally {
     rmSync(source, { recursive: true, force: true });
   }
+});
+
+void test("reaper rule: a live build's container is never abandoned; a dead owner's or an expired one is", () => {
+  const now = 1_000_000;
+  const future = String(now + 60_000);
+  assert.equal(sandboxContainerAbandoned(sandboxOwner(), future, now), false, "this live process");
+  const host = sandboxOwner().slice(0, sandboxOwner().lastIndexOf(":"));
+  assert.equal(
+    sandboxContainerAbandoned(`${host}:2147483646`, future, now),
+    true,
+    "owner pid gone",
+  );
+  assert.equal(
+    sandboxContainerAbandoned(sandboxOwner(), String(now - 1), now),
+    true,
+    "past its deadline",
+  );
+  assert.equal(
+    sandboxContainerAbandoned("other-host:1", future, now),
+    false,
+    "another host decides by deadline only",
+  );
+  assert.equal(sandboxContainerAbandoned("", "", now), true, "unlabelled: a pre-label leftover");
 });

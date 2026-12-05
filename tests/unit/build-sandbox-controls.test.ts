@@ -28,7 +28,10 @@ import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
 import {
   DEFAULT_SANDBOX_LIMITS,
   DockerSandbox,
+  SANDBOX_DEADLINE_LABEL,
+  SANDBOX_OWNER_LABEL,
   type SandboxStepResult,
+  sandboxOwner,
   stageProject,
 } from "../../src/build-sandbox/runner.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
@@ -473,4 +476,44 @@ void test("an explicitly configured image is never built on demand: absent means
     new DockerSandbox("website-bot-build-sandbox:absent-explicit").ensureImage(),
     /only website-bot-build-sandbox:local is built on demand/,
   );
+});
+
+void test("concurrent builds share one daemon: a reap never kills another live build", {
+  skip: SKIP,
+  timeout: 300_000,
+}, async () => {
+  const sandbox = new DockerSandbox(IMAGE);
+  const running = sandbox.run(baseProject, "check");
+  // Another build starting while this one runs reaps first, exactly as SiteBuildStage does.
+  await new Promise((done) => setTimeout(done, 1_500));
+  await new DockerSandbox(IMAGE).reap();
+  const result = await running;
+  assert.equal(result.exitCode, 0, result.stderrTail.slice(-500));
+
+  const orphan = `wbsb-orphan-${process.pid}`;
+  const live = `wbsb-live-${process.pid}`;
+  const host = sandboxOwner().slice(0, sandboxOwner().lastIndexOf(":"));
+  const future = String(Date.now() + 600_000);
+  try {
+    for (const [name, owner] of [
+      [orphan, `${host}:2147483646`],
+      [live, sandboxOwner()],
+    ] as const)
+      execFileSync("docker", [
+        "create",
+        "--name",
+        name,
+        "--label",
+        `${SANDBOX_OWNER_LABEL}=${owner}`,
+        "--label",
+        `${SANDBOX_DEADLINE_LABEL}=${future}`,
+        IMAGE,
+      ]);
+    await new DockerSandbox(IMAGE).reap();
+    const left = execFileSync("docker", ["ps", "-a", "--format", "{{.Names}}"]).toString();
+    assert.ok(!left.includes(orphan), "a container whose owner process is gone is reaped");
+    assert.ok(left.includes(live), "a container owned by a live build is kept");
+  } finally {
+    execFileSync("docker", ["rm", "-f", orphan, live], { stdio: "ignore" });
+  }
 });
