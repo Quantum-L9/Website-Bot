@@ -77,6 +77,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts tests/unit/wb2a-slot-assignment.test.ts
 
+	# Build sandbox and trusted-shell boundary (ADR-0023): Docker and Chromium are provisioned by the Gate 5 job; the sandbox image is built on demand.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 $(sort $(wildcard tests/unit/build-sandbox-*.test.ts)) tests/integration/local/build-sandbox-csp-browser.test.ts
+
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
 
