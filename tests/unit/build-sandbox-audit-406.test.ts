@@ -6,52 +6,8 @@
 // writes copy, FAQs or claims. The auditor adds tests only.
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
 import test from "node:test";
-import { presentationBoundary } from "../../src/build-sandbox/postvalidate.js";
-
-const ACCEPTED = [
-  "We are a family-run roofing company serving Travis County since 2009.",
-  "We do not offer financing, and we are not the cheapest roofer in town.",
-];
-const LABELS = new Set(["Menu"]);
-
-function page(slot: string): string {
-  return `<!doctype html><html lang="en"><head><title>Repair | Acme Roofing</title><link rel="canonical" href="https://www.acme.example/repair/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Acme Roofing"}</script><link rel="stylesheet" href="/_astro/shell.css"></head><body><nav><a href="/">Home</a></nav><main><div data-presentation-body>${slot}</div></main><footer>Acme Roofing</footer></body></html>`;
-}
-
-function dist(files: Record<string, string>): string {
-  const dir = mkdtempSync(join(tmpdir(), "audit-406-"));
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, path)), { recursive: true });
-    writeFileSync(join(dir, path), content);
-  }
-  return dir;
-}
-
-const SHELL_FILES = {
-  "_astro/shell.css": "body{margin:0}",
-  "robots.txt": "User-agent: *\nAllow: /\n",
-};
-
-function boundary(slot: string, extra: Record<string, string> = {}) {
-  const reference = dist({ ...SHELL_FILES, "repair/index.html": page("") });
-  const candidate = dist({ ...SHELL_FILES, ...extra, "repair/index.html": page(slot) });
-  try {
-    return presentationBoundary({
-      candidateDir: candidate,
-      referenceDir: reference,
-      routes: ["/repair"],
-      accepted: ACCEPTED,
-      labels: LABELS,
-    });
-  } finally {
-    rmSync(candidate, { recursive: true, force: true });
-    rmSync(reference, { recursive: true, force: true });
-  }
-}
+import { ACCEPTED, boundary } from "../helpers/presentationBoundaryAudit.js";
 
 void test("control: accepted content placed verbatim passes the boundary", () => {
   const report = boundary(`<section><p>${ACCEPTED[0]}</p></section>`);
