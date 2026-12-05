@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: every direction:content rendered rule has a producer counterpart
+ok 1 - every direction:content rendered rule has a producer counterpart
+  ---
+  duration_ms: 0.83822
+  type: 'test'
+  ...
+# Subtest: no counterpart names a rule that is not a content rule
+ok 2 - no counterpart names a rule that is not a content rule
+  ---
+  duration_ms: 0.096309
+  type: 'test'
+  ...
+# Subtest: every shared predicate a counterpart names is a bot-interop function
+ok 3 - every shared predicate a counterpart names is a bot-interop function
+  ---
+  duration_ms: 0.141403
+  type: 'test'
+  ...
+# Subtest: run-on-text: the checker and the shared predicate agree
+ok 4 - run-on-text: the checker and the shared predicate agree
+  ---
+  duration_ms: 2.436056
+  type: 'test'
+  ...
+# Subtest: controls-as-body-copy: the checker and the shared predicate agree
+ok 5 - controls-as-body-copy: the checker and the shared predicate agree
+  ---
+  duration_ms: 0.872114
+  type: 'test'
+  ...
+# Subtest: heading-equals-business-name: the checker and the shared predicate agree
+ok 6 - heading-equals-business-name: the checker and the shared predicate agree
+  ---
+  duration_ms: 1.450712
+  type: 'test'
+  ...
+# Subtest: word-count-floor and cross-client-literal: the checker and the shared predicates agree
+ok 7 - word-count-floor and cross-client-literal: the checker and the shared predicates agree
+  ---
+  duration_ms: 0.656595
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.029278

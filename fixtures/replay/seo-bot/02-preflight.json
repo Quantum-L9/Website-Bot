@@ -7,7 +7,7 @@
     "service": "seo-bot",
     "version": "2.1.0",
     "bot_interop_version": "1.9.0",
-    "bot_interop_contract_digest": "d96c0a680488d1ae76a04e127bc6a729d22b4ef3516a190204c681bb7aab10ef",
+    "bot_interop_contract_digest": "f937934a72a14107ef1d2106981a972ea14a5903b9111fdfc05df2e8de400a2a",
     "llm_router_version": "1.3.1",
     "produced_at": "2026-11-17T00:00:00.000Z",
     "preflight_id": "replay-preflight-0001",
