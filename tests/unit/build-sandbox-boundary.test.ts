@@ -681,7 +681,7 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
   assert.deepEqual(
     generatedCssFindings(
       "g.css",
-      ".gx-grid{display:grid;gap:1rem}@media (min-width: 48rem){.gx-grid{grid-template-columns:repeat(2, 1fr)}.gx-grid > p{margin:0 auto}}",
+      ".gx-grid{display:grid;gap:16px}@media (min-width: 48rem){.gx-grid{grid-template-columns:repeat(2, 1fr)}.gx-grid > p{margin:0 auto}}",
       shell,
     ),
     [],
@@ -776,9 +776,9 @@ void test("no generated JavaScript: refused before the build and at the boundary
 void test("generated CSS: bounded spacing, no explicit grid placement, tracks that cannot overflow", () => {
   const rules = (css: string) => generatedCssFindings("g.css", css, new Set()).map((f) => f.rule);
   for (const css of [
-    ".gx{margin:96px 16px;padding:6rem 1rem;gap:2rem 1rem}",
-    ".gx{margin-left:auto;margin-right:auto;padding-inline:1rem 8px}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr))}",
+    ".gx{margin:96px 16px;padding:6rem 16px;gap:2rem 16px}",
+    ".gx{margin-left:auto;margin-right:auto;padding-inline:16px 8px}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(256px, 1fr))}",
     ".gx{display:flex;flex-wrap:wrap}",
     ".gx{display:flex;flex-direction:column}",
     "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto;max-width:65ch}}",
@@ -809,6 +809,16 @@ void test("generated CSS: bounded spacing, no explicit grid placement, tracks th
     ".gx{flex-wrap:nowrap}",
     ".gx{flex-direction:row}",
     ".gx{display:flex}",
+    ".gx{margin-left:1em}",
+    ".gx{padding-left:1ch}",
+    ".gx{margin-left:1rem}",
+    ".gx{column-gap:1rem}",
+    ".gx{grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr))}",
+    ".gx{flex-direction:column-reverse}",
+    ".gx{flex-wrap:wrap-reverse}",
+    ".gx{grid-auto-flow:dense}",
+    ".gx{grid-auto-flow:column}",
+    ".gx{order:-1}",
   ])
     assert.deepEqual(rules(css), ["css-declaration"], css);
   const deep = (levels: number) =>

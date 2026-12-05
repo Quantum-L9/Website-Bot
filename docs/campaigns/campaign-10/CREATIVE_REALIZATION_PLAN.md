@@ -155,7 +155,7 @@ ADR-0020 means there are no automatic transport retries on the Website-Bot side.
 
 **Requirements decided during PR 1 (#406 audit, CTO 2026-12-05)**
 - **No generated JavaScript of any kind:** no `scripts/` directory, no `.js` file, no `<script>` (inline, `src` or module), no `client:` hydration directive, no event-handler attribute and no `javascript:` URL. All interactivity comes from shell-owned functional primitives (option (c)), so every visible text stays checkable at build time. PR 1 already refuses all of it, in the pre-validator and at the trusted-shell boundary. The ADR-0023 §3 envelope table still lists `scripts/*.js`; it needs an amendment to match.
-- **Generated CSS stays within the PR 1 allowlist** (`src/build-sandbox/generated-css.ts`): layout and spacing only, with selectors scoped to classes the generated body owns. It ships as its own stylesheet, never merged into the shell's bundle.
+- **Generated CSS stays within the PR 1 allowlist** (`src/build-sandbox/generated-css.ts`): layout and spacing only, with selectors scoped to classes the generated body owns. Horizontal spacing is literal `px`, at most 16px per side, and the slot nests at most 6 levels. Visual order always follows source order: no reversed flex, no `grid-auto-flow` and no `order`. Grids have one column on phones and up to 4 above 48rem. It ships as its own stylesheet, never merged into the shell's bundle.
 - **Slot markup stays within the PR 1 element allowlist.** No `hidden` attribute, and no shell class.
 - **Generated SVG carries no text.**
 

@@ -14,9 +14,12 @@
 //   no colour, size, visibility, position, transform, overflow, content, list
 //   style or animation;
 // - nothing can move past the clipped horizontal edge of a 320px phone:
-//   spacing is literal (no var(), %, viewport unit or negative value),
+//   spacing is literal px (rem only vertically; never var(), em, ch, %,
+//   a viewport unit or a negative value),
 //   horizontal spacing is at most 16px per side, the slot nests at most 6
 //   levels, and flex containers wrap or stack;
+// - visual order always equals source order: no reversed direction or wrap,
+//   no grid auto-flow (dense or column), no order property (AUDIT-406-12);
 // - no explicit grid placement and no zero-size or minmax(0, …) tracks, and
 //   multi-column grids only inside @media (min-width >= 48rem), so two items
 //   never share a cell and nothing is painted over text;
@@ -40,24 +43,28 @@ if (SLOT_MAX_DEPTH * 3 * HORIZONTAL_CAP_PX >= PHONE_PX)
   throw new Error("generated-css bounds no longer fit a phone screen");
 
 /**
- * A literal length in px (rem/em at 16px, ch at 8px), or undefined. Never a
- * variable (AUDIT-406-8: a shell token such as --measure is wider than a
- * phone), a percentage, a viewport unit or fr.
+ * A literal length in px, or undefined. Never a variable (AUDIT-406-8: a shell
+ * token such as --measure is wider than a phone), a percentage, a viewport unit
+ * or fr. `em` and `ch` are never accepted (AUDIT-406-11: they scale with the
+ * shell's text size, 24-31px per em inside a heading). `rem` only where
+ * `allowRem` (vertical spacing): it scales with the reader's default font size
+ * while a phone's width does not, which only matters horizontally.
  */
-function lengthPx(token: string): number | undefined {
+function lengthPx(token: string, allowRem = false): number | undefined {
   if (token === "0") return 0;
-  const match = /^(\d+(?:\.\d+)?)(px|rem|em|ch)$/.exec(token);
-  if (!match) return undefined;
-  const scale = { px: 1, rem: 16, em: 16, ch: 8 }[match[2] as "px" | "rem" | "em" | "ch"];
-  return Number(match[1]) * scale;
+  const match = /^(\d+(?:\.\d+)?)(px|rem)$/.exec(token);
+  if (!match || (match[2] === "rem" && !allowRem)) return undefined;
+  return Number(match[1]) * (match[2] === "rem" ? 16 : 1);
 }
 
-const withinPx = (cap: number) => (token: string) => {
-  const px = lengthPx(token);
-  return px !== undefined && px <= cap;
-};
+const withinPx =
+  (cap: number, allowRem = false) =>
+  (token: string) => {
+    const px = lengthPx(token, allowRem);
+    return px !== undefined && px <= cap;
+  };
 const horizontal = withinPx(HORIZONTAL_CAP_PX);
-const vertical = withinPx(VERTICAL_CAP_PX);
+const vertical = withinPx(VERTICAL_CAP_PX, true);
 
 /**
  * Box shorthand (margin, padding): vertical sides up to 96px, horizontal sides
@@ -131,9 +138,11 @@ const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
     /^(?:block|inline|inline-block|flex|inline-flex|grid|inline-grid|flow-root|list-item|contents)$/,
   ],
   ["flex", /^(?:none|auto|\d{1,2}(?:\s+\d{1,2})?)$/],
-  // Rows never: a non-wrapping row of items can exceed a phone and be clipped.
-  ["flex-direction", /^(?:column|column-reverse)$/],
-  ["flex-wrap", /^(?:wrap|wrap-reverse)$/],
+  // Rows never (a non-wrapping row can exceed a phone and be clipped), and
+  // nothing reversed (AUDIT-406-12): visual order always equals source order,
+  // so a question stays above its own answer.
+  ["flex-direction", /^column$/],
+  ["flex-wrap", /^wrap$/],
   ["flex-grow", /^\d{1,2}$/],
   ["flex-shrink", /^\d{1,2}$/],
   ["flex-basis", (value) => value === "auto" || withinPx(256)(value)],
@@ -159,7 +168,6 @@ const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
   ["column-gap", horizontal],
   ["grid-template-columns", (value, context) => columns(value, context.wide)],
   ["grid-template-rows", rows],
-  ["grid-auto-flow", /^(?:row|column|dense|row dense|column dense)$/],
   ["margin", box(true)],
   ["margin-top", oneSide(true, vertical)],
   ["margin-bottom", oneSide(true, vertical)],
@@ -178,7 +186,10 @@ const DECLARATIONS: ReadonlyMap<string, Check> = new Map<string, Check>([
     "max-width",
     (value) => value === "none" || /^\d{1,3}ch$/.test(value) || lengthPx(value) !== undefined,
   ],
-  ["border-radius", (value) => value.split(/\s+/).filter(Boolean).every(withinPx(VERTICAL_CAP_PX))],
+  [
+    "border-radius",
+    (value) => value.split(/\s+/).filter(Boolean).every(withinPx(VERTICAL_CAP_PX, true)),
+  ],
   ["aspect-ratio", /^(?:auto|\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?)$/],
   ["object-fit", /^(?:contain|cover|fill|none|scale-down)$/],
   ["object-position", /^(?:center|top|bottom|left|right)(?:\s+(?:center|top|bottom|left|right))?$/],
@@ -296,7 +307,7 @@ export function generatedCssFindings(
     if (
       /(?:^|;)\s*display\s*:\s*(?:inline-)?flex\b/i.test(body) &&
       !/(?:^|;)\s*flex-wrap\s*:\s*wrap/i.test(body) &&
-      !/(?:^|;)\s*flex-direction\s*:\s*column/i.test(body)
+      !/(?:^|;)\s*flex-direction\s*:\s*column\s*(?:;|$)/i.test(body)
     )
       findings.push({
         file,
