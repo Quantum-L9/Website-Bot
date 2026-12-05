@@ -1,6 +1,7 @@
 // L9_META: layer=stage, role=handoff_emitter, stage_index=16, status=active, version=5.0.0
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { type DiscoverabilitySiteSpecV1, sealWebsiteFactoryHandoff } from "@quantum-l9/bot-interop";
 import { stringify } from "yaml";
 import {
   type SeoBotRegistrationAck,
@@ -11,6 +12,10 @@ import {
   type WebsiteFactoryHandoffV3,
 } from "../contracts/WebsiteFactoryHandoffV3.js";
 import { createModuleLogger } from "../core/logger.js";
+import {
+  type DiscoverabilitySiteSpec,
+  siteSpecFromDomainSpec,
+} from "../discoverability/site-spec.js";
 import { stripTrailingSlashes } from "../lib/text-trim.mjs";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
@@ -20,6 +25,19 @@ import { recordWebsiteRelease } from "../services/memory.js";
 import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:handoff-emitter");
+
+/** The gate's site spec in the bot-interop 1.9.0 handoff shape (l9.discoverability-site-spec/v1). */
+function handoffSiteSpec(spec: DiscoverabilitySiteSpec): DiscoverabilitySiteSpecV1 {
+  return {
+    schema: spec.schema,
+    origin: spec.origin,
+    pages: spec.pages.map((page) => ({ ...page })),
+    organization: { ...spec.organization },
+    website: { ...spec.website },
+    ...(spec.blocked_crawlers ? { blocked_crawlers: [...spec.blocked_crawlers] } : {}),
+    ...(spec.aliases ? { aliases: [...spec.aliases] } : {}),
+  };
+}
 const CONVENIENCE_OUTPUT_PATH = "contracts/website_factory_integration.yaml";
 const CONVENIENCE_ACK_PATH = "contracts/website_factory_registration_ack.json";
 
@@ -46,7 +64,7 @@ function assertAcknowledgement(
 
 export class HandoffEmitterStage implements Stage {
   name = "handoff-emitter";
-  version = "5.0.0";
+  version = "5.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -146,7 +164,7 @@ export class HandoffEmitterStage implements Stage {
     deployTarget: NonNullable<BuildContext["deployTarget"]>,
   ): WebsiteFactoryHandoffV3 {
     try {
-      return buildWebsiteFactoryHandoffV3({
+      const built = buildWebsiteFactoryHandoffV3({
         domainSpec: ctx.domainSpec,
         clientId: ctx.clientId,
         buildId: ctx.buildId,
@@ -156,6 +174,15 @@ export class HandoffEmitterStage implements Stage {
           seoBaseline: bundle.releaseReceipt.qa.seo_baseline,
           visualQa: bundle.releaseReceipt.qa.visual_qa,
         },
+      });
+      // Campaign 10 P-3 (bot-interop 1.9.0): the handoff carries the site spec
+      // the discoverability gate judged, from the same derivation, inside the
+      // payload digest, so SEO-Bot's verifier judges the same spec and needs no
+      // hand-written client config.
+      const { integrity: _integrity, ...payload } = built;
+      return sealWebsiteFactoryHandoff({
+        ...payload,
+        discoverability_site_spec: handoffSiteSpec(siteSpecFromDomainSpec(ctx.domainSpec)),
       });
     } catch (error) {
       throw new BuildError(

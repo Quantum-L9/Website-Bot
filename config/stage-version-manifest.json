@@ -418,6 +418,10 @@
           "version": "5.0.0",
           "fingerprint": "sha256:0508aa31ba5ed46503bdcebc59adcf8c237a26c7768f335c48d7576b4da271c0",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:477d9abcaa590252e1be5f4c5c5b10e6c27dd104f0e91efea133abc3e9b0cf0b"
         }
       ]
     },

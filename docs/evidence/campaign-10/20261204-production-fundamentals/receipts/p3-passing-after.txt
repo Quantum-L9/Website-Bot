@@ -1,0 +1,29 @@
+# pass 62
+# fail 0
+ok 1 - emits handoff only from a succeeded persisted release bundle
+ok 2 - persists only an identity-matching SEO-Bot maintenance acknowledgement
+ok 3 - rejects an acknowledgement for a different commit
+ok 4 - P-3: the handoff carries the gate's discoverability site spec, inside the digest
+ok 5 - assertWebsiteBlueprintLandscape passes when the blueprint cites the same landscape
+ok 6 - assertWebsiteBlueprintLandscape fails closed on a different landscape
+ok 7 - client sends the machine credential on build-intelligence routes only
+ok 8 - client fails closed when the machine key is absent
+ok 9 - client fails closed when the SEO-Bot URL is absent
+ok 10 - preflight passes when health and the readiness snapshot are clean
+ok 11 - preflight maps a network failure to SEO_BOT_UNREACHABLE
+ok 12 - preflight maps an unhealthy service to SEO_BOT_UNREACHABLE
+ok 13 - preflight maps 401 to SEO_BOT_AUTH_FAILED
+ok 14 - preflight rejects a snapshot whose producer status is "not_ready"
+ok 15 - preflight rejects a snapshot whose producer status is "degraded"
+ok 16 - preflight rejects a snapshot whose producer status is "ok"
+ok 17 - preflight maps a missing capability to SEO_BOT_CAPABILITY_MISMATCH
+ok 18 - a spec that did not request research does not require DataForSEO
+ok 19 - preflight maps incomplete provider configuration to SEO_BOT_CAPABILITY_MISMATCH
+ok 20 - preflight maps a bot-interop mismatch to SEO_BOT_CAPABILITY_MISMATCH
+ok 21 - preflight rejects a producer built from a different bot-interop contract
+ok 22 - preflight rejects a producer that reports no bot-interop contract digest
+ok 23 - the recorded replay SEO-Bot reports this build's bot-interop version and contract digest
+ok 24 - preflight admits a ready producer when the informational router version differs
+# pass 24
+# fail 0
+{"ok":true,"invariant":"WBV2-014","set_digest":"d96c0a680488d1ae76a04e127bc6a729d22b4ef3516a190204c681bb7aab10ef","files":10,"shared_contracts":1,"peers":["Quantum-L9/Website-Bot","Quantum-L9/SEO-Bot"]}
