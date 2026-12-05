@@ -388,10 +388,130 @@ export function bodySlotStrings(html: string): string[] {
   return strings.filter((value) => /[\p{L}\p{N}]/u.test(value));
 }
 
+/** Elements that start a new line of text: inline text never joins across them. */
+const BLOCK_TAGS: ReadonlySet<string> = new Set([
+  "address",
+  "article",
+  "aside",
+  "blockquote",
+  "br",
+  "button",
+  "caption",
+  "dd",
+  "details",
+  "dialog",
+  "div",
+  "dl",
+  "dt",
+  "fieldset",
+  "figcaption",
+  "figure",
+  "footer",
+  "form",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "img",
+  "input",
+  "label",
+  "legend",
+  "li",
+  "main",
+  "nav",
+  "ol",
+  "option",
+  "p",
+  "picture",
+  "pre",
+  "section",
+  "select",
+  "summary",
+  "svg",
+  "table",
+  "tbody",
+  "td",
+  "textarea",
+  "tfoot",
+  "th",
+  "thead",
+  "tr",
+  "ul",
+]);
+/** Elements a generated body never renders: code, structured data, document metadata. */
+const SLOT_FORBIDDEN: ReadonlySet<string> = new Set([
+  "script",
+  "style",
+  "meta",
+  "link",
+  "base",
+  "noscript",
+  "template",
+  "iframe",
+  "object",
+  "embed",
+  "frame",
+  "frameset",
+]);
+const TEXT_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder"];
+
 /**
- * Text authority (ADR-0023 §2): every string in the body slot must be part of
- * accepted content or equal an approved interface label (OD-3). Generated
- * presentation never writes copy, FAQs or claims.
+ * The text a reader sees in a fragment, as units: inline text is joined across
+ * elements exactly as it renders (`<span>We are</span> <span>…</span>` is one
+ * unit), a block boundary starts a new unit, and each text attribute is a unit.
+ */
+export function visibleTextUnits(fragment: string): string[] {
+  const units: string[] = [];
+  let buffer = "";
+  const flush = () => {
+    const text = normalizeText(buffer);
+    if (text) units.push(text);
+    buffer = "";
+  };
+  let cursor = 0;
+  for (const tag of scanTags(fragment)) {
+    buffer += fragment.slice(cursor, tag.start);
+    cursor = tag.end;
+    if (BLOCK_TAGS.has(tag.name)) flush();
+    if (!tag.closing && (tag.name === "script" || tag.name === "style")) {
+      const close = lowerAscii(fragment).indexOf(`</${tag.name}`, tag.end);
+      cursor = close < 0 ? fragment.length : close;
+    }
+    if (!tag.closing)
+      for (const attribute of TEXT_ATTRIBUTES) {
+        const value = tag.attributes[attribute];
+        if (value !== undefined && normalizeText(value)) units.push(normalizeText(value));
+      }
+  }
+  buffer += fragment.slice(cursor);
+  flush();
+  return units.filter((value) => /[\p{L}\p{N}]/u.test(value));
+}
+
+/** Accepted content as whole sentences: a unit may quote whole sentences, never fragments. */
+function acceptedSentenceRuns(accepted: readonly string[]): Set<string> {
+  const runs = new Set<string>();
+  for (const entry of accepted) {
+    const text = normalizeText(entry);
+    if (!text) continue;
+    runs.add(text);
+    const sentences = text.split(/(?<=[.!?])\s+/);
+    for (let first = 0; first < sentences.length; first++)
+      for (let last = first; last < sentences.length; last++)
+        runs.add(sentences.slice(first, last + 1).join(" "));
+  }
+  return runs;
+}
+
+/**
+ * Text authority (ADR-0023 §2; AUDIT-406-1): every unit of visible text the body
+ * slot renders must be an approved interface label (OD-3), a whole accepted
+ * entry, or a run of whole consecutive sentences of one. A fragment, a
+ * recombination of fragments, or text spelled across elements is refused.
  */
 export function textAuthorityFindings(
   file: string,
@@ -399,16 +519,58 @@ export function textAuthorityFindings(
   accepted: readonly string[],
   labels: ReadonlySet<string>,
 ): PostvalidateFinding[] {
-  const acceptedText = accepted.map(normalizeText).filter(Boolean);
+  const range = bodySlotRange(html);
+  if (!range) return [];
+  return textUnitFindings(file, visibleTextUnits(html.slice(range[0], range[1])), accepted, labels);
+}
+
+function textUnitFindings(
+  file: string,
+  units: readonly string[],
+  accepted: readonly string[],
+  labels: ReadonlySet<string>,
+): PostvalidateFinding[] {
+  const runs = acceptedSentenceRuns(accepted);
   const labelSet = new Set([...labels].map(normalizeText));
-  const findings: PostvalidateFinding[] = [];
-  for (const value of bodySlotStrings(html)) {
-    if (labelSet.has(value)) continue;
-    if (acceptedText.some((text) => text.includes(value))) continue;
-    findings.push({
+  return units
+    .filter((value) => !labelSet.has(value) && !runs.has(value))
+    .map((value) => ({
       file,
       rule: "text-authority",
       detail: `generated body renders text that is not accepted content or an approved label: ${JSON.stringify(value.slice(0, 120))}`,
+    }));
+}
+
+/** AUDIT-406-2: the body slot renders no script (JSON-LD included), style or metadata. */
+export function slotElementFindings(file: string, html: string): PostvalidateFinding[] {
+  const range = bodySlotRange(html);
+  if (!range) return [];
+  return scanTags(html.slice(range[0], range[1]))
+    .filter((tag) => !tag.closing && SLOT_FORBIDDEN.has(tag.name))
+    .map((tag) => ({
+      file,
+      rule: "slot-element",
+      detail: `generated body renders <${tag.name}${tag.attributes.type ? ` type=${tag.attributes.type}` : ""}>`,
+    }));
+}
+
+/**
+ * AUDIT-406-3: CSS the reference does not ship byte for byte may not render
+ * text: a `content` declaration other than none, normal or an empty string.
+ */
+export function cssContentFindings(file: string, css: string): PostvalidateFinding[] {
+  const findings: PostvalidateFinding[] = [];
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const match of stripped.matchAll(/(?:^|[;{\s])content\s*:\s*([^;}]*)/gi)) {
+    const value = (match[1] ?? "")
+      .replace(/!important/gi, "")
+      .trim()
+      .toLowerCase();
+    if (["none", "normal", '""', "''", ""].includes(value)) continue;
+    findings.push({
+      file,
+      rule: "css-content",
+      detail: `generated CSS renders text: content: ${value.slice(0, 80)}`,
     });
   }
   return findings;
@@ -451,9 +613,31 @@ export function presentationBoundary(options: {
     shellFiles: referenceFiles.filter((file) => !file.endsWith(".html")),
   });
   for (const file of walkDist(options.candidateDir, []).files) {
-    if (!file.endsWith(".html")) continue;
-    const html = readFileSync(join(options.candidateDir, file), "utf8");
-    findings.push(...textAuthorityFindings(file, html, options.accepted, options.labels));
+    const candidatePath = join(options.candidateDir, file);
+    if (file.endsWith(".html")) {
+      const html = readFileSync(candidatePath, "utf8");
+      findings.push(...slotElementFindings(file, html));
+      findings.push(...textAuthorityFindings(file, html, options.accepted, options.labels));
+      continue;
+    }
+    // Every other file the generated body added or changed is inspected too.
+    const referencePath = join(options.referenceDir, file);
+    if (
+      existsSync(referencePath) &&
+      readFileSync(referencePath).equals(readFileSync(candidatePath))
+    )
+      continue;
+    if (file.endsWith(".css"))
+      findings.push(...cssContentFindings(file, readFileSync(candidatePath, "utf8")));
+    if (file.endsWith(".svg"))
+      findings.push(
+        ...textUnitFindings(
+          file,
+          visibleTextUnits(readFileSync(candidatePath, "utf8")),
+          options.accepted,
+          options.labels,
+        ),
+      );
   }
   const renderedRoutes: string[] = [];
   const unrenderedRoutes: string[] = [];

@@ -25,11 +25,14 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import {
   bodySlotStrings,
+  cssContentFindings,
   inlineCodeFindings,
   postvalidateDist,
   presentationBoundary,
   shellIntegrityFindings,
+  slotElementFindings,
   textAuthorityFindings,
+  visibleTextUnits,
 } from "../../src/build-sandbox/postvalidate.js";
 import {
   declaredPresentationMode,
@@ -622,4 +625,63 @@ void test("reaper rule: a live build's container is never abandoned; a dead owne
     "another host decides by deadline only",
   );
   assert.equal(sandboxContainerAbandoned("", "", now), true, "unlabelled: a pre-label leftover");
+});
+
+void test("text authority edges: whole sentences only; SVG text, slot styles and CSS content are judged", () => {
+  assert.deepEqual(visibleTextUnits("<h2><span>We</span> <b>are</b></h2><p>x</p>"), [
+    "We are",
+    "x",
+  ]);
+  const accepted = ["We are not the cheapest roofer in town. We serve Travis County."];
+  const labels = new Set<string>();
+  const run = (slot: string, files: Record<string, string> = {}) => {
+    const reference = dist({ "repair/index.html": shellPage("") }, SHELL_FILE_CONTENT);
+    const candidate = dist(
+      { "repair/index.html": shellPage(slot) },
+      { ...SHELL_FILE_CONTENT, ...files },
+    );
+    try {
+      return presentationBoundary({
+        candidateDir: candidate,
+        referenceDir: reference,
+        routes: ["/repair"],
+        accepted,
+        labels,
+      });
+    } finally {
+      rmSync(candidate, { recursive: true, force: true });
+      rmSync(reference, { recursive: true, force: true });
+    }
+  };
+  assert.equal(run("<p>We serve Travis County.</p>").verdict, "PASS", "a whole accepted sentence");
+  assert.equal(run(`<p>${accepted[0]}</p>`).verdict, "PASS", "the whole entry");
+  assert.equal(
+    run("<p>the cheapest roofer in town</p>").verdict,
+    "BLOCK",
+    "a fragment that drops 'not'",
+  );
+  assert.equal(
+    run("<p>We are the cheapest roofer in town.</p>").verdict,
+    "BLOCK",
+    "an edited sentence",
+  );
+  const svg = run('<img src="/art/x.svg" alt="">', {
+    "art/x.svg": '<svg xmlns="http://www.w3.org/2000/svg"><text x="0" y="9">Rated #1</text></svg>',
+  });
+  assert.ok(
+    svg.findings.some(
+      (finding) => finding.rule === "text-authority" && finding.file === "art/x.svg",
+    ),
+  );
+  assert.deepEqual(
+    slotElementFindings("a.html", shellPage("<style>p{color:red}</style><p>x</p>")).map(
+      (f) => f.rule,
+    ),
+    ["slot-element"],
+  );
+  assert.deepEqual(
+    cssContentFindings("a.css", '.a::before{content:""}.b::after{content: none !important}'),
+    [],
+  );
+  assert.equal(cssContentFindings("a.css", ".a::after{content:attr(data-claim)}").length, 1);
 });

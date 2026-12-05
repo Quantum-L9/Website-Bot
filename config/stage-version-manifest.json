@@ -1499,6 +1499,10 @@
           "version": "4.0.3",
           "fingerprint": "sha256:7c661d7f6b226080d9f6221494242d29de8ad99ab6313dbd3db1c04e08357047",
           "output_unchanged": "the reaper removes only abandoned sandbox containers (owner gone or past deadline); build steps, image and dist unchanged"
+        },
+        {
+          "version": "4.0.4",
+          "fingerprint": "sha256:3040c94e2eae9a896544c984c98d1b87ab80b8b110924b1b752ca8888f0db8cb"
         }
       ]
     },
