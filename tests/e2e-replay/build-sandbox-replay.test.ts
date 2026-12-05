@@ -16,64 +16,19 @@
 // donor and rendered-site stages use. Without Docker or the image the test is
 // skipped with that reason; it cannot be replaced by a mock.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import test, { before } from "node:test";
 import { digestDirectory } from "../../src/services/hashing.js";
 import { ensureSandboxImage, sandboxSkipReason } from "../helpers/buildSandbox.js";
 import { fixtureTree, QUALITY_OVERLAY } from "./replay-fixture-tree.js";
+import { passthroughEnv, REPO, runPipeline } from "./replay-harness.js";
 import { startSeoBotReplayServer } from "./seo-bot-replay-server.js";
 
-const REPO = resolve(import.meta.dirname, "..", "..");
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
-const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const API_KEY = "replay-machine-key";
 const CLIENT_ID = "replay-plumbing";
-
-/** Passed through from the runner; nothing credential-bearing. */
-const PASSTHROUGH = [
-  "PATH",
-  "HOME",
-  "TMPDIR",
-  "LANG",
-  "PLAYWRIGHT_BROWSERS_PATH",
-  "DOCKER_HOST",
-  "SITE_BUILD_SANDBOX_IMAGE",
-  "npm_config_cache",
-  "NPM_CONFIG_CACHE",
-  "HTTPS_PROXY",
-  "HTTP_PROXY",
-  "NO_PROXY",
-  "https_proxy",
-  "http_proxy",
-  "no_proxy",
-  "NODE_EXTRA_CA_CERTS",
-  "SSL_CERT_FILE",
-];
-
-function runPipeline(
-  env: NodeJS.ProcessEnv,
-  args: string[],
-): Promise<{ code: number | null; output: string }> {
-  return new Promise((resolvePromise, reject) => {
-    const child = spawn(
-      process.execPath,
-      ["--import", "tsx", "--import", PRELOAD, "scripts/run-pipeline.ts", ...args],
-      { cwd: REPO, env, stdio: ["ignore", "pipe", "pipe"] },
-    );
-    let output = "";
-    child.stdout.on("data", (chunk: Buffer) => {
-      output += chunk.toString("utf-8");
-    });
-    child.stderr.on("data", (chunk: Buffer) => {
-      output += chunk.toString("utf-8");
-    });
-    child.on("error", reject);
-    child.on("close", (code) => resolvePromise({ code, output }));
-  });
-}
 
 const SKIP = await sandboxSkipReason();
 
@@ -98,8 +53,7 @@ async function replayBuild(run: string): Promise<{ digest: string; record: Sandb
   const replay = fixtureTree(work, QUALITY_OVERLAY);
   const seoBot = await startSeoBotReplayServer(join(replay.dir, "seo-bot"), API_KEY);
   try {
-    const env: NodeJS.ProcessEnv = {};
-    for (const name of PASSTHROUGH) if (process.env[name]) env[name] = process.env[name];
+    const env: NodeJS.ProcessEnv = passthroughEnv();
     Object.assign(env, {
       REPLAY_FIXTURES_DIR: replay.dir,
       REPLAY_LOG: join(work, "replay.jsonl"),
