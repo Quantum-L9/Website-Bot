@@ -182,6 +182,11 @@
           "version": "1.6.0",
           "fingerprint": "sha256:315e0ec20feae3b031d14ffd0d2e5f8d14606462d84864246c39a7459d922dbb",
           "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:43457443d0a579b0519cd7e69978d9bd7db070547b79418ab793ac0be2a2b5df",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -762,6 +767,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:f57920dceb72f692667c99c0d54b000fb19778af7fc922bf0715d636d39c2632",
           "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:c881d41f088dd98103d642d397aeacb8feeb4348f7b53107826719385a1d92a4",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -928,6 +938,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:877352c5e20d37cea177bb83ee31259ca5838c3eca5ed1c123656224ac457ce2",
           "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:e4b5354ceac72bfe55b3b8da77e6bef42224e8f5abed095452840676a72bcc69",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -1351,6 +1366,11 @@
           "version": "1.1.0",
           "fingerprint": "sha256:967c063d30e2f967fa68a59b435e0c36945a216621ca5cbe55494a015fa03c16",
           "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:7a34eedb155da502229f7d0bb7806a8698c1d56eeb491c590062e68d2c34765c",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },

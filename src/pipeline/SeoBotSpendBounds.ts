@@ -151,6 +151,19 @@ function dispatchProfileUsd(bounds: SeoBotSpendBounds, entry: SeoBotDispatchProf
   return entry.dispatches * perDispatch;
 }
 
+/**
+ * The blueprint's last, partial batch of `remainder` routes. A remainder of one
+ * route is the published single-route batch; a larger remainder is reserved at
+ * the full batch, the larger published bound.
+ */
+function remainderBatchUsd(bounds: SeoBotSpendBounds, remainder: number): number {
+  const blueprint = bounds.legs.seo_content_blueprint;
+  if (remainder === 0) return 0;
+  if (remainder <= blueprint.single_route_batch.routes)
+    return dispatchProfileUsd(bounds, blueprint.single_route_batch);
+  return dispatchProfileUsd(bounds, blueprint.full_batch);
+}
+
 /** Leg names SEO-Bot publishes a bound for: the admitted legs plus preflight. */
 export type SeoBotBoundedLeg = SeoBotLeg | "preflight";
 
@@ -176,14 +189,7 @@ export function seoBotLegUpperBoundUsd(
     const blueprint = bounds.legs.seo_content_blueprint;
     const fullBatches = Math.floor(routes / blueprint.full_batch.routes);
     const remainder = routes % blueprint.full_batch.routes;
-    // A remainder of one route is the published single-route batch; a larger
-    // remainder is reserved at the full batch, the larger published bound.
-    const remainderBatch =
-      remainder === 0
-        ? 0
-        : remainder <= blueprint.single_route_batch.routes
-          ? dispatchProfileUsd(bounds, blueprint.single_route_batch)
-          : dispatchProfileUsd(bounds, blueprint.full_batch);
+    const remainderBatch = remainderBatchUsd(bounds, remainder);
     return round(
       dispatchProfileUsd(bounds, blueprint.global_intent) +
         fullBatches * dispatchProfileUsd(bounds, blueprint.full_batch) +

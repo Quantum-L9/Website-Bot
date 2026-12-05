@@ -542,13 +542,20 @@ export class SpendLedger {
     this.admit("seo_bot", reserved);
     const admission = this.recordLegAdmission(leg, routes, reserved);
     this.markPending(leg);
+    this.warnIfSpendUnknown(leg, reserved);
+    return admission;
+  }
+
+  /** Record an admission warning when part of the build's SEO-Bot spend is unknown. */
+  private warnIfSpendUnknown(leg: SeoBotLeg, reserved: number): void {
+    const seo = this.seoBotRecord();
     const unknown = unknownSeoBotPasses(this.record);
     const unresolvedPasses = [...unknown.notRecorded, ...unknown.unresolved].sort((a, b) => a - b);
     const unpriced = seo.attempts.filter((attempt) => attempt.cost_usd === null).length;
-    if (unresolvedPasses.length === 0 && unpriced === 0) return admission;
+    if (unresolvedPasses.length === 0 && unpriced === 0) return;
     seo.admission_warnings ??= [];
     seo.admission_warnings.push({
-      pass,
+      pass: this.currentRun,
       leg,
       at: this.now().toISOString(),
       unresolved_passes: unresolvedPasses,
@@ -557,7 +564,6 @@ export class SpendLedger {
       measured_spend_usd: this.spentUsd,
     });
     this.persist();
-    return admission;
   }
 
   /**

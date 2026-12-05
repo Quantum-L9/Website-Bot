@@ -14,7 +14,6 @@ import { Agent, fetch as undiciFetch } from "undici";
 import { stripTrailingSlashes } from "../lib/text-trim.mjs";
 import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
 import type { SeoBotLeg } from "../pipeline/evidence/BuildEconomics.js";
-import { formatBuildCeilingUsd } from "../pipeline/SeoBotSpendBounds.js";
 import { seoBotSpendLedgerFor } from "../pipeline/SpendLedger.js";
 import {
   type CompetitiveLandscapeRequest,
@@ -443,7 +442,7 @@ export const SEO_BOT_BUILD_ECONOMICS_HEADERS = {
 } as const;
 
 /** The ceiling header formatter, defined beside the bounds it formats. */
-export { formatBuildCeilingUsd };
+export { formatBuildCeilingUsd } from "../pipeline/SeoBotSpendBounds.js";
 
 /**
  * Routes a leg covers, for its per-leg bound: the blueprint's requested
