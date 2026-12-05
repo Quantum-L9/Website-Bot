@@ -17,6 +17,7 @@
 
 import { join } from "node:path";
 import { parse } from "yaml";
+import { buildProvisioningRequest } from "../../../src/provisioning/request.js";
 
 export type IsolatedPreviewMode = "publish-proof" | "end-to-end";
 
@@ -83,6 +84,32 @@ function protectedProjects(env: IsolatedPreviewInput["env"]): Set<string> {
   );
 }
 
+/**
+ * The Vercel project provisioning will create or reuse, resolved with the
+ * provisioner's own defaults (buildProvisioningRequest): provision.vercel.project,
+ * else the repository, else `<client_id slug>-site`. Checking only the declared
+ * field would let a default name reach a protected project.
+ */
+function effectiveProvisionProject(spec: Record_): string | undefined {
+  const provision = record(spec.provision);
+  if (!provision || provision.enabled === false || !text(record(provision.github)?.owner))
+    return text(record(provision?.vercel)?.project);
+  // The provisioner reads provision.vercel unconditionally; an absent block means defaults.
+  const withDefaults = {
+    ...spec,
+    provision: { ...provision, vercel: record(provision.vercel) ?? {} },
+  };
+  try {
+    return buildProvisioningRequest(
+      withDefaults as unknown as Parameters<typeof buildProvisioningRequest>[0],
+      "isolated-preview",
+      { planOnly: true },
+    ).vercel.project;
+  } catch {
+    return text(record(provision.vercel)?.project);
+  }
+}
+
 function targetRefusals(spec: Record_, env: IsolatedPreviewInput["env"]): string[] {
   const reasons: string[] = [];
   const protectedSet = protectedProjects(env);
@@ -100,7 +127,7 @@ function targetRefusals(spec: Record_, env: IsolatedPreviewInput["env"]): string
   const provision = record(spec.provision);
   const projects = [
     text(deploy?.vercel_project_id),
-    text(record(provision?.vercel)?.project),
+    deploy ? undefined : effectiveProvisionProject(spec),
     text(env.CLIENT_VERCEL_PROJECT_ID),
   ].filter((value): value is string => value !== undefined);
   for (const project of projects)

@@ -301,6 +301,10 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:a166797c9b8d2451021c4cffcb5ae993825515e38878fe2af4e1dad3c26ccf14"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:d2458115d3bd703856bde3b2b8d430b584bcc3bf25f9ef5340183d46ac3ab123"
         }
       ]
     },

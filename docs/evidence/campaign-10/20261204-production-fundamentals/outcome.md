@@ -46,7 +46,7 @@
 
 ## Review remediation on #407
 
-- **CodeQL "Disabling certificate validation"** in the URL-mode TLS probe. Fixed: the probe uses Node's default verification (trust store, plus the name against the SNI host). A refused certificate (`CERT_HAS_EXPIRED`, self-signed, `ERR_TLS_CERT_ALTNAME_INVALID` and the like) is the FAIL verdict; only a network failure leaves the check NOT_RUN. This is SEO-Bot #213's rule ("never disables verification for the verdict"). DiscoverabilityGateStage is now 1.7.0. The probe's network path is not exercised against a local TLS server here: URL-mode tests inject a probe, and the SSRF policy refuses loopback addresses.
+- **CodeQL "Disabling certificate validation"** in the URL-mode TLS probe. Fixed: the probe uses Node's default verification (trust store, plus the name against the SNI host). A refused certificate (`CERT_HAS_EXPIRED`, self-signed, `ERR_TLS_CERT_ALTNAME_INVALID` and the like) is the FAIL verdict; only a network failure leaves the check NOT_RUN. This is SEO-Bot #213's rule ("never disables verification for the verdict"). DiscoverabilityGateStage is now 1.7.0 (1.8.0 after the Codex fixes below). The probe's network path is not exercised against a local TLS server here: URL-mode tests inject a probe, and the SSRF policy refuses loopback addresses.
 - **SonarCloud new-code findings,** all fixed without behavior changes:
   - the validator, HTML extraction and bot-interop handoff checks are below the cognitive-complexity limit;
   - transport probes run concurrently and are reported in host order;
@@ -55,3 +55,5 @@
   - the contract mode list is a Set;
   - the harness runner is synchronous.
 - **bot-interop 1.9.0 parity digest** after the bot-interop refactor: `5dde96283df44bdff9227ee0f5ef2a6c7bc93606c6eafe8653a5044d753e6a25`. The recorded preflight replies were re-recorded with it.
+- **Codex P1: the isolated-preview harness checked only the declared `provision.vercel.project`.** Fixed: the protected-project check now uses the project provisioning will actually create or reuse. That comes from `buildProvisioningRequest`'s defaults: the declared project, else the repository, else `<client_id slug>-site`. Receipts: `codex-407-failing-before.tap` and `codex-407-passing-after.tap`.
+- **Codex P2: a quoted `>` inside an attribute ended the start-tag scan early.** Fixed: the HTML extractor finds the closing `>` outside quoted attribute values. As in HTML, a quote opens a value only right after `=`. DiscoverabilityGateStage is now 1.8.0. Same receipts.

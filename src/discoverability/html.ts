@@ -66,6 +66,28 @@ export function parseAttributes(source: string): Attributes {
   return attributes;
 }
 
+/**
+ * The `>` that ends the start tag opened before `from`, skipping quoted
+ * attribute values. As in HTML, a quote opens a value only right after `=`
+ * (spaces allowed), so an apostrophe inside an unquoted value does not.
+ */
+function tagEnd(source: string, from: number): number {
+  let quote = "";
+  let afterEquals = false;
+  for (let cursor = from; cursor < source.length; cursor += 1) {
+    const char = source[cursor];
+    if (quote) {
+      if (char === quote) quote = "";
+      continue;
+    }
+    if (char === ">") return cursor;
+    if (afterEquals && (char === '"' || char === "'")) quote = char;
+    if (char === "=") afterEquals = true;
+    else if (!SPACE.has(char)) afterEquals = false;
+  }
+  return -1;
+}
+
 interface Element {
   start: number;
   attributes: Attributes;
@@ -95,18 +117,18 @@ function elements(html: string, lower: string, name: string, paired: boolean): E
   const found: Element[] = [];
   let index = findOpen(lower, name, 0);
   while (index >= 0) {
-    const tagEnd = html.indexOf(">", index);
-    if (tagEnd < 0) break;
-    const attributes = parseAttributes(html.slice(index + name.length + 1, tagEnd));
-    let contentEnd = tagEnd + 1;
-    let end = tagEnd + 1;
+    const openEnd = tagEnd(html, index + name.length + 1);
+    if (openEnd < 0) break;
+    const attributes = parseAttributes(html.slice(index + name.length + 1, openEnd));
+    let contentEnd = openEnd + 1;
+    let end = openEnd + 1;
     if (paired) {
-      const close = lower.indexOf(`</${name}`, tagEnd + 1);
+      const close = lower.indexOf(`</${name}`, openEnd + 1);
       contentEnd = close < 0 ? html.length : close;
       const closeEnd = close < 0 ? -1 : html.indexOf(">", close);
       end = closeEnd < 0 ? html.length : closeEnd + 1;
     }
-    found.push({ start: index, attributes, contentStart: tagEnd + 1, contentEnd, end });
+    found.push({ start: index, attributes, contentStart: openEnd + 1, contentEnd, end });
     index = findOpen(lower, name, end);
   }
   return found;
@@ -236,7 +258,7 @@ function startTags(markup: string): Array<{ name: string; attributes: Attributes
         open + 1,
         (char) => SPACE.has(char) || char === ">" || char === "/",
       );
-      const close = markup.indexOf(">", nameEnd);
+      const close = tagEnd(markup, nameEnd);
       if (close < 0) break;
       tags.push({
         name: markup.slice(open + 1, nameEnd).toLowerCase(),
