@@ -259,6 +259,22 @@
       ]
     },
     {
+      "id": "transport.certificate_expiry",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["surveillance"],
+      "requirement": "Surveillance (stateful, SEO-Bot only): every monitored certificate expires more than transport.certificate_expiry_warn_days days away; inside that window it is a warning, and at transport.certificate_expiry_critical_days days or fewer it is critical.",
+      "rejects": ["certificate inside the warning window", "certificate inside the critical window"]
+    },
+    {
+      "id": "transport.certificate_changed",
+      "class": "transport",
+      "scope": "site",
+      "modes": ["surveillance"],
+      "requirement": "Surveillance (stateful, SEO-Bot only): a change of certificate or issuer since the last recorded run is reported as an informational finding with the old and new fingerprint, issuer and expiry.",
+      "rejects": []
+    },
+    {
       "id": "transport.https_enforced",
       "class": "transport",
       "scope": "site",
@@ -303,12 +319,14 @@
       "class": "transport",
       "scope": "site",
       "modes": ["url"],
-      "requirement": "The origin root's https response carries a Strict-Transport-Security header with a positive max-age; its value, or its absence, is recorded as evidence.",
-      "rejects": ["missing Strict-Transport-Security header", "max-age of zero or absent"]
+      "requirement": "The origin root's https response is inspected for a Strict-Transport-Security header and its value, or its absence, is recorded as evidence. In 1.2.0 an absent header is informational (record-only), never a failure.",
+      "rejects": []
     }
   ],
   "transport": {
     "redirect_statuses": [301, 308],
-    "max_https_redirect_hops": 2
+    "max_https_redirect_hops": 2,
+    "certificate_expiry_warn_days": 21,
+    "certificate_expiry_critical_days": 7
   }
 }

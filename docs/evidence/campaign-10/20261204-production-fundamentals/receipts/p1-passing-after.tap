@@ -2,317 +2,317 @@ TAP version 13
 # Subtest: AUDIT-401-1: every file that runs a publishing stage runs the discoverability gate before it
 ok 1 - AUDIT-401-1: every file that runs a publishing stage runs the discoverability gate before it
   ---
-  duration_ms: 10.966683
+  duration_ms: 9.484098
   type: 'test'
   ...
 # Subtest: AUDIT-401-2: a private page that redirects to itself on an alias host is not access-protected
 ok 2 - AUDIT-401-2: a private page that redirects to itself on an alias host is not access-protected
   ---
-  duration_ms: 6.244108
+  duration_ms: 5.254116
   type: 'test'
   ...
 # Subtest: AUDIT-401-3: a crawler-specific meta noindex on an indexable page fails
 ok 3 - AUDIT-401-3: a crawler-specific meta noindex on an indexable page fails
   ---
-  duration_ms: 1.902712
+  duration_ms: 1.834938
   type: 'test'
   ...
 # Subtest: AUDIT-401-4: a host resolving into IPv6 link-local fe80::/10 is refused
 ok 4 - AUDIT-401-4: a host resolving into IPv6 link-local fe80::/10 is refused
   ---
-  duration_ms: 1.273473
+  duration_ms: 1.069935
   type: 'test'
   ...
 # Subtest: AUDIT-401-5: a host resolving to IPv4-mapped loopback or metadata in hex form is refused
 ok 5 - AUDIT-401-5: a host resolving to IPv4-mapped loopback or metadata in hex form is refused
   ---
-  duration_ms: 0.406577
+  duration_ms: 0.43849
   type: 'test'
   ...
 # Subtest: AUDIT-401-6: a production origin that is not https is refused by the gate's site spec
 ok 6 - AUDIT-401-6: a production origin that is not https is refused by the gate's site spec
   ---
-  duration_ms: 0.421018
+  duration_ms: 0.360737
   type: 'test'
   ...
 # Subtest: robots.txt allows every crawler, blocks only declared ones, and names the absolute sitemap
 ok 7 - robots.txt allows every crawler, blocks only declared ones, and names the absolute sitemap
   ---
-  duration_ms: 7.517545
+  duration_ms: 8.053048
   type: 'test'
   ...
 # Subtest: RFC 9309: the longest rule wins and Allow wins a tie
 ok 8 - RFC 9309: the longest rule wins and Allow wins a tie
   ---
-  duration_ms: 0.288187
+  duration_ms: 0.231861
   type: 'test'
   ...
 # Subtest: the sitemap and the Astro sitemap filter list exactly the indexable canonical URLs
 ok 9 - the sitemap and the Astro sitemap filter list exactly the indexable canonical URLs
   ---
-  duration_ms: 0.590622
+  duration_ms: 0.501915
   type: 'test'
   ...
 # Subtest: the factory site spec comes from the DomainSpec: directory-format canonicals, noindex routes
 ok 10 - the factory site spec comes from the DomainSpec: directory-format canonicals, noindex routes
   ---
-  duration_ms: 0.312037
+  duration_ms: 0.266848
   type: 'test'
   ...
 # Subtest: P-2: local-proof runs the discoverability gate on the built dist, mandatory
 ok 11 - P-2: local-proof runs the discoverability gate on the built dist, mandatory
   ---
-  duration_ms: 1.050825
+  duration_ms: 1.541045
   type: 'test'
   ...
 # Subtest: in every plan, no stage that publishes or deploys runs before the discoverability gate
 ok 12 - in every plan, no stage that publishes or deploys runs before the discoverability gate
   ---
-  duration_ms: 3.335913
+  duration_ms: 2.575255
   type: 'test'
   ...
 # Subtest: the bypass guard fails a plan whose publish path skips the gate (phase 3 proof)
 ok 13 - the bypass guard fails a plan whose publish path skips the gate (phase 3 proof)
   ---
-  duration_ms: 0.358555
+  duration_ms: 0.323001
   type: 'test'
   ...
 # Subtest: the gate cannot be skipped in a publishing mode
 ok 14 - the gate cannot be skipped in a publishing mode
   ---
-  duration_ms: 0.315134
+  duration_ms: 0.302587
   type: 'test'
   ...
 # Subtest: every source file that can publish or deploy is a reviewed, gated path
 ok 15 - every source file that can publish or deploy is a reviewed, gated path
   ---
-  duration_ms: 8.316494
+  duration_ms: 7.765931
   type: 'test'
   ...
 # Subtest: the gate stage fails closed on a violation and passes a discoverable build
 ok 16 - the gate stage fails closed on a violation and passes a discoverable build
   ---
-  duration_ms: 8.132924
+  duration_ms: 8.579687
   type: 'test'
   ...
-# [23:20:13.383] [32mINFO[39m (11555): [36mDiscoverability gate passed on the built site[39m
+# [00:02:15.302] [32mINFO[39m (5704): [36mDiscoverability gate passed on the built site[39m
 #     [35mmodule[39m: "stage:discoverability-gate"
-#     [35mreportPath[39m: "/tmp/discoverability-site-6h8cTI/discoverability-report.json"
-#     [35mchecks[39m: 42
-# Subtest: P-1: contract 1.2.0 declares the five transport checks, URL mode only
-ok 17 - P-1: contract 1.2.0 declares the five transport checks, URL mode only
+#     [35mreportPath[39m: "/tmp/discoverability-site-PIoZ17/discoverability-report.json"
+#     [35mchecks[39m: 44
+# Subtest: P-1: contract 1.2.0 declares five URL-mode and two surveillance transport checks
+ok 17 - P-1: contract 1.2.0 declares five URL-mode and two surveillance transport checks
   ---
-  duration_ms: 1.865338
+  duration_ms: 2.206878
   type: 'test'
   ...
 # Subtest: P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes
 ok 18 - P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes
   ---
-  duration_ms: 5.079373
+  duration_ms: 4.836893
   type: 'test'
   ...
 # Subtest: P-1: URL mode with a sound transport passes every transport check
 ok 19 - P-1: URL mode with a sound transport passes every transport check
   ---
-  duration_ms: 3.536452
+  duration_ms: 3.423293
   type: 'test'
   ...
 # Subtest: P-1: URL mode without a transport probe cannot judge transport and does not pass
 ok 20 - P-1: URL mode without a transport probe cannot judge transport and does not pass
   ---
-  duration_ms: 1.714131
+  duration_ms: 1.81047
   type: 'test'
   ...
 # Subtest: P-1: an untrusted, mismatched, expired or not-yet-valid certificate fails
 ok 21 - P-1: an untrusted, mismatched, expired or not-yet-valid certificate fails
   ---
-  duration_ms: 9.435518
+  duration_ms: 9.012662
   type: 'test'
   ...
 # Subtest: P-1: http to https must be 301 or 308, reach the https origin, no loop, at most 2 hops
 ok 22 - P-1: http to https must be 301 or 308, reach the https origin, no loop, at most 2 hops
   ---
-  duration_ms: 10.998061
+  duration_ms: 9.753559
   type: 'test'
   ...
 # Subtest: P-1: the non-canonical twin host must 301/308 to the canonical origin
 ok 23 - P-1: the non-canonical twin host must 301/308 to the canonical origin
   ---
-  duration_ms: 8.130798
+  duration_ms: 11.92092
   type: 'test'
   ...
 # Subtest: P-1: an http subresource on any public page is mixed content
 ok 24 - P-1: an http subresource on any public page is mixed content
   ---
-  duration_ms: 1.513997
+  duration_ms: 4.394267
   type: 'test'
   ...
-# Subtest: P-1: a missing Strict-Transport-Security header fails transport.hsts
-ok 25 - P-1: a missing Strict-Transport-Security header fails transport.hsts
+# Subtest: P-1: a missing Strict-Transport-Security header is recorded, not failed (1.2.0)
+ok 25 - P-1: a missing Strict-Transport-Security header is recorded, not failed (1.2.0)
   ---
-  duration_ms: 2.225712
+  duration_ms: 2.482142
   type: 'test'
   ...
 # Subtest: P-1: every declared alias must be served by https and redirected from http
 ok 26 - P-1: every declared alias must be served by https and redirected from http
   ---
-  duration_ms: 8.824905
+  duration_ms: 5.103431
   type: 'test'
   ...
 # Subtest: P-1: mixed content reaches srcset, icon links and inline CSS url(), not script text
 ok 27 - P-1: mixed content reaches srcset, icon links and inline CSS url(), not script text
   ---
-  duration_ms: 7.022398
+  duration_ms: 13.414463
   type: 'test'
   ...
 # Subtest: a site that meets the obligation passes every contract check, and the validator writes nothing
 ok 28 - a site that meets the obligation passes every contract check, and the validator writes nothing
   ---
-  duration_ms: 11.90688
+  duration_ms: 14.333696
   type: 'test'
   ...
 # Subtest: the same checks give the same verdicts against a directory and a served URL
 ok 29 - the same checks give the same verdicts against a directory and a served URL
   ---
-  duration_ms: 46.912501
+  duration_ms: 60.905197
   type: 'test'
   ...
 # Subtest: rejects a missing robots.txt and a missing sitemap
 ok 30 - rejects a missing robots.txt and a missing sitemap
   ---
-  duration_ms: 7.691276
+  duration_ms: 17.377122
   type: 'test'
   ...
 # Subtest: rejects a wrong domain in a canonical or in the sitemap
 ok 31 - rejects a wrong domain in a canonical or in the sitemap
   ---
-  duration_ms: 4.859618
+  duration_ms: 22.784658
   type: 'test'
   ...
 # Subtest: rejects a blocked crawler: Disallow: / for everyone, or a blocked AI bot
 ok 32 - rejects a blocked crawler: Disallow: / for everyone, or a blocked AI bot
   ---
-  duration_ms: 4.269154
+  duration_ms: 17.202876
   type: 'test'
   ...
 # Subtest: rejects an accidental noindex in meta or in the X-Robots-Tag header
 ok 33 - rejects an accidental noindex in meta or in the X-Robots-Tag header
   ---
-  duration_ms: 41.985656
+  duration_ms: 24.97358
   type: 'test'
   ...
 # Subtest: rejects meta robots and X-Robots-Tag that disagree, and a non-indexable page with no noindex
 ok 34 - rejects meta robots and X-Robots-Tag that disagree, and a non-indexable page with no noindex
   ---
-  duration_ms: 29.618115
+  duration_ms: 22.712618
   type: 'test'
   ...
 # Subtest: rejects every invalid canonical: missing, relative, cross-origin, not self-referencing, more than one
 ok 35 - rejects every invalid canonical: missing, relative, cross-origin, not self-referencing, more than one
   ---
-  duration_ms: 4.306879
+  duration_ms: 6.352137
   type: 'test'
   ...
 # Subtest: rejects an incomplete sitemap and a sitemap listing a noindex page
 ok 36 - rejects an incomplete sitemap and a sitemap listing a noindex page
   ---
-  duration_ms: 1.953139
+  duration_ms: 2.901863
   type: 'test'
   ...
 # Subtest: follows a sitemap index to its child sitemaps
 ok 37 - follows a sitemap index to its child sitemaps
   ---
-  duration_ms: 1.82798
+  duration_ms: 2.09679
   type: 'test'
   ...
 # Subtest: rejects JavaScript-only content
 ok 38 - rejects JavaScript-only content
   ---
-  duration_ms: 1.349424
+  duration_ms: 2.130868
   type: 'test'
   ...
 # Subtest: rejects invalid, incomplete, undeclared or inconsistent JSON-LD
 ok 39 - rejects invalid, incomplete, undeclared or inconsistent JSON-LD
   ---
-  duration_ms: 3.897548
+  duration_ms: 5.374647
   type: 'test'
   ...
 # Subtest: rejects a login wall on a public page: auth challenge, login redirect, password form
 ok 40 - rejects a login wall on a public page: auth challenge, login redirect, password form
   ---
-  duration_ms: 26.70966
+  duration_ms: 28.063603
   type: 'test'
   ...
 # Subtest: noindex is not access protection: a private page must be denied, never served with noindex
 ok 41 - noindex is not access protection: a private page must be denied, never served with noindex
   ---
-  duration_ms: 100.177041
+  duration_ms: 93.650478
   type: 'test'
   ...
 # Subtest: built-directory mode: a private route in the artifact fails unless its access mechanism is declared
 ok 42 - built-directory mode: a private route in the artifact fails unless its access mechanism is declared
   ---
-  duration_ms: 3.17716
+  duration_ms: 4.05041
   type: 'test'
   ...
 # Subtest: private and public non-indexable pages stay out of the sitemap
 ok 43 - private and public non-indexable pages stay out of the sitemap
   ---
-  duration_ms: 4.291475
+  duration_ms: 3.635841
   type: 'test'
   ...
 # Subtest: an unreachable site is NOT_RUN and fails, never passes
 ok 44 - an unreachable site is NOT_RUN and fails, never passes
   ---
-  duration_ms: 20.319245
+  duration_ms: 18.113923
   type: 'test'
   ...
 # Subtest: Concept D fixture is byte-identical to the PR \#399 archive and the PR \#400 patch
 ok 45 - Concept D fixture is byte-identical to the PR \#399 archive and the PR \#400 patch
   ---
-  duration_ms: 5.051051
+  duration_ms: 3.767851
   type: 'test'
   ...
 # Subtest: pre-patch Concept D fails; with the launch patch it passes the canonical, robots and sitemap checks
 ok 46 - pre-patch Concept D fails; with the launch patch it passes the canonical, robots and sitemap checks
   ---
-  duration_ms: 72.161622
+  duration_ms: 56.95935
   type: 'test'
   ...
 # Subtest: rejects a malformed sitemap even when its <loc> values are right
 ok 47 - rejects a malformed sitemap even when its <loc> values are right
   ---
-  duration_ms: 2.984304
+  duration_ms: 5.531166
   type: 'test'
   ...
 # Subtest: JSON-LD inside a comment or an inert template is not delivered structured data
 ok 48 - JSON-LD inside a comment or an inert template is not delivered structured data
   ---
-  duration_ms: 2.004656
+  duration_ms: 2.794633
   type: 'test'
   ...
 # Subtest: URL mode never follows a redirect to a metadata, private or undeclared host
 ok 49 - URL mode never follows a redirect to a metadata, private or undeclared host
   ---
-  duration_ms: 38.06321
+  duration_ms: 30.592589
   type: 'test'
   ...
 # Subtest: URL mode stops after the redirect hop limit and re-checks every hop
 ok 50 - URL mode stops after the redirect hop limit and re-checks every hop
   ---
-  duration_ms: 11.811865
+  duration_ms: 11.381833
   type: 'test'
   ...
 # Subtest: URL mode follows a redirect to a declared alias host, and only then
 ok 51 - URL mode follows a redirect to a declared alias host, and only then
   ---
-  duration_ms: 20.482499
+  duration_ms: 20.86952
   type: 'test'
   ...
 # Subtest: URL mode refuses plain http and forbidden addresses outside the loopback test allowance
 ok 52 - URL mode refuses plain http and forbidden addresses outside the loopback test allowance
   ---
-  duration_ms: 686.642735
+  duration_ms: 683.63707
   type: 'test'
   ...
 1..52
@@ -323,4 +323,4 @@ ok 52 - URL mode refuses plain http and forbidden addresses outside the loopback
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1726.30984
+# duration_ms 1662.201748

@@ -278,6 +278,10 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:8c884a8b47227d44ab2a8edd763a5df6b59012c094e937c7c849bf214e97d362"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:ed997fdcf7a3473036012466d731bdb15b7ebf9403d34742733cc99471d4dffe"
         }
       ]
     },

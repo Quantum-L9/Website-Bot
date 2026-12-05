@@ -37,6 +37,8 @@ const TRANSPORT = [
   "transport.no_mixed_content",
   "transport.hsts",
 ] as const;
+// Stateful checks only SEO-Bot's recurring monitor judges (CTO answer, 1.2.0).
+const SURVEILLANCE = ["transport.certificate_expiry", "transport.certificate_changed"] as const;
 const HSTS = { "strict-transport-security": "max-age=31536000; includeSubDomains" };
 
 /** A URL-mode source serving the files, with response headers per path and a probe. */
@@ -67,7 +69,7 @@ function statusOf(report: DiscoverabilityReport, id: string, subject?: string): 
     .map((row) => row.status);
 }
 
-void test("P-1: contract 1.2.0 declares the five transport checks, URL mode only", () => {
+void test("P-1: contract 1.2.0 declares five URL-mode and two surveillance transport checks", () => {
   const { contract } = loadCheckContract();
   assert.equal(contract.version, "1.2.0");
   for (const id of TRANSPORT) {
@@ -76,8 +78,12 @@ void test("P-1: contract 1.2.0 declares the five transport checks, URL mode only
     assert.deepEqual(check.modes, ["url"], id);
     assert.equal(check.class, "transport", id);
   }
+  for (const id of SURVEILLANCE) {
+    const check = contract.checks.find((candidate) => candidate.id === id);
+    assert.ok(check, id);
+    assert.deepEqual(check.modes, ["surveillance"], id);
+  }
 });
-
 void test("P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes", async () => {
   const report = await validateDiscoverability(
     directorySource(writeSite(goodSiteFiles())),
@@ -86,9 +92,14 @@ void test("P-1: a built-directory run reports transport NOT_RUN, never PASS, and
   for (const id of TRANSPORT) {
     assert.deepEqual(statusOf(report, id), ["NOT_RUN"], id);
     assert.equal(rows(report, id)[0].out_of_mode, true, id);
+    assert.equal(rows(report, id)[0].reason, "not_applicable_offline", id);
+  }
+  for (const id of SURVEILLANCE) {
+    assert.deepEqual(statusOf(report, id), ["NOT_RUN"], id);
+    assert.equal(rows(report, id)[0].reason, "surveillance_only", id);
   }
   assert.equal(report.status, "PASS");
-  assert.equal(report.summary.not_run_out_of_mode, TRANSPORT.length);
+  assert.equal(report.summary.not_run_out_of_mode, TRANSPORT.length + SURVEILLANCE.length);
 });
 
 void test("P-1: URL mode with a sound transport passes every transport check", async () => {
@@ -102,6 +113,8 @@ void test("P-1: URL mode with a sound transport passes every transport check", a
       `${id}: ${JSON.stringify(rows(report, id))}`,
     );
   assert.match(rows(report, "transport.hsts")[0].detail, /max-age=31536000/);
+  // Surveillance checks are never judged by Website-Bot and never fail its gate.
+  for (const id of SURVEILLANCE) assert.equal(rows(report, id)[0].reason, "surveillance_only", id);
   assert.equal(report.status, "PASS");
 });
 
@@ -202,14 +215,17 @@ void test("P-1: an http subresource on any public page is mixed content", async 
   assert.match(rows(report, "transport.no_mixed_content")[0].detail, /app\.js/);
 });
 
-void test("P-1: a missing Strict-Transport-Security header fails transport.hsts", async () => {
+void test("P-1: a missing Strict-Transport-Security header is recorded, not failed (1.2.0)", async () => {
   const report = await validateDiscoverability(
     urlModeSource(goodSiteFiles(), probe(), {}),
-    goodSpec(),
+    goodSpec({ aliases: [TWIN] }),
   );
-  assert.deepEqual(statusOf(report, "transport.hsts"), ["FAIL"]);
+  assert.deepEqual(statusOf(report, "transport.hsts"), ["PASS"]);
+  const [row] = rows(report, "transport.hsts");
+  assert.equal(row.informational, true);
+  assert.match(row.detail, /HSTS absent/);
+  assert.equal(report.status, "PASS");
 });
-
 void test("P-1: every declared alias must be served by https and redirected from http", async () => {
   const alias = "example-client.net";
   const spec = goodSpec({ aliases: [TWIN, alias] });

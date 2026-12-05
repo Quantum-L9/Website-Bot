@@ -45,6 +45,14 @@ export interface CheckRow {
    * row is reported, never PASS, and does not decide the run's status.
    */
   out_of_mode?: true;
+  /**
+   * Why an out-of-mode row is NOT_RUN: `not_applicable_offline` for a URL-mode
+   * check in a built-directory run, `surveillance_only` for a stateful check
+   * only SEO-Bot's recurring monitor judges.
+   */
+  reason?: "not_applicable_offline" | "surveillance_only";
+  /** A PASS row that records an observation without a pass/fail criterion (HSTS in 1.2.0). */
+  informational?: true;
 }
 
 export interface DiscoverabilityReport {
@@ -644,12 +652,16 @@ function coverEmptyScopes(run: Run) {
   for (const check of run.contract.checks) {
     if (seen.has(check.id)) continue;
     if (!check.modes.includes(run.source.mode)) {
+      const surveillance = check.modes.includes("surveillance");
       run.rows.push({
         check_id: check.id,
         subject: "site",
         status: "NOT_RUN",
-        detail: `runs in ${check.modes.join(" and ")} mode only; a ${run.source.mode} run cannot prove it`,
+        detail: surveillance
+          ? "stateful surveillance check: judged only by SEO-Bot's recurring monitor"
+          : `runs in ${check.modes.join(" and ")} mode only; a ${run.source.mode} run cannot prove it`,
         out_of_mode: true,
+        reason: surveillance ? "surveillance_only" : "not_applicable_offline",
       });
       continue;
     }
@@ -778,7 +790,7 @@ function checkMixedContent(run: Run, responses: Fetched[]) {
   );
 }
 
-/** HSTS on the origin root, probed on its own whatever pages the spec declares. */
+/** HSTS on the origin root, probed on its own whatever pages the spec declares. Record-only. */
 async function checkHsts(run: Run) {
   const id = "transport.hsts";
   const root = await fetchSafely(run.source, "/");
@@ -786,18 +798,18 @@ async function checkHsts(run: Run) {
     add(run, id, "/", "NOT_RUN", `request failed: ${root.message}`);
     return;
   }
+  // 1.2.0: record-only (aligned with SEO-Bot #213). Presence and value, or
+  // absence, are evidence; raising absence to FAIL is a later contract change.
   const value = root.headers["strict-transport-security"];
-  const maxAge = /max-age\s*=\s*"?(\d+)"?/i.exec(value ?? "");
-  const seconds = maxAge ? Number(maxAge[1]) : 0;
-  add(
-    run,
-    id,
-    "/",
-    seconds > 0,
-    value
-      ? `Strict-Transport-Security: ${value}${seconds > 0 ? "" : " (max-age is not positive)"}`
-      : "HSTS absent: no Strict-Transport-Security header on the origin's https response",
-  );
+  run.rows.push({
+    check_id: id,
+    subject: "/",
+    status: "PASS",
+    detail: value
+      ? `Strict-Transport-Security: ${value}`
+      : "HSTS absent: no Strict-Transport-Security header on the origin's https response (informational)",
+    informational: true,
+  });
 }
 
 /**

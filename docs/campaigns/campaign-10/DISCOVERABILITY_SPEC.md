@@ -89,13 +89,13 @@ SEO-Bot consumes this file as data. It must not copy the logic or the thresholds
 | `crawlers[].token` | RFC 9309 product token. Each one must be allowed `/` and every indexable page unless the site spec lists it in `blocked_crawlers`. |
 | `checks[].id` | Stable identifier. A report row names it. A new check is a new id; a changed requirement is a contract version bump. |
 | `checks[].scope` | `site` (evaluated once) or `page` (evaluated per declared page). |
-| `checks[].modes` | The sources the check runs against. Every check runs in both, so a check in only one mode is a contract error. |
+| `checks[].modes` | Where the check is judged: `directory`, `url`, or `surveillance`. Up to 1.1.0 every check ran in both `directory` and `url`. Since 1.2.0, transport checks are `url` only, and two stateful transport checks are `surveillance` only (see "Contract 1.2.0" below). An empty or unknown mode is a contract error. |
 | `checks[].requirement` | The criterion, in words. |
 | `checks[].rejects` | The regression classes the check rejects. |
 
 ### Report format (`l9.discoverability-report/v1`)
 
-`{ schema, contract_version, contract_sha256, mode, target, origin, status, summary, checks: [{ check_id, subject, status, detail }] }`. `status` is `PASS` only when every row is `PASS`. A row is `FAIL` (criterion violated) or `NOT_RUN` (could not be evaluated, for example an unreadable response). `NOT_RUN` never counts as success.
+`{ schema, contract_version, contract_sha256, mode, target, origin, status, summary, checks: [{ check_id, subject, status, detail }] }`. `status` is `PASS` only when every row is `PASS`, except out-of-mode `NOT_RUN` rows (contract 1.2.0, see "Out-of-mode report rule"). A row is `FAIL` (criterion violated) or `NOT_RUN` (could not be evaluated, for example an unreadable response). `NOT_RUN` never counts as success.
 
 ### Site spec format (`l9.discoverability-site-spec/v1`)
 
@@ -172,3 +172,28 @@ npx tsx scripts/discoverability.ts verify \
 - **Bypass test.** `tests/unit/discoverability-seam.test.ts` fails when any stage with `externalMutation: true` after `site-build` is not preceded by the gate in any publishing mode, and when any source file under `src/` or `scripts/` contains a publication primitive (a Vercel deployment or deploy-hook call, or a GitHub git-data write) without being on the reviewed list in that test.
 - **JSON-LD facts.** "States only facts present in the site spec" is checked for the identity and contact properties listed in `jsonld.fact_properties`, on every node of an Organization type or WebSite type. Other properties are not judged by this contract.
 - **Generators emit WebSite.** Both schema authorities emit a `WebSite` node, because the obligation requires one.
+
+## Contract 1.2.0: transport and the mode field (Campaign 10 P-1)
+
+Contract 1.2.0 is additive. It adds a `transport` block (`redirect_statuses` [301, 308], `max_https_redirect_hops` 2, `certificate_expiry_warn_days` 21, `certificate_expiry_critical_days` 7) and seven `transport` checks. Their ids are SEO-Bot's (#213, `TRANSPORT_CHECK_IDS`), so both repositories use one name per check.
+
+| Check | Modes | Judged by |
+|---|---|---|
+| `transport.certificate_valid` | `url` | The origin host and every declared alias present a trusted certificate, issued to that host, within its validity period |
+| `transport.https_enforced` | `url` | `http://<host>/` for the origin and each alias reaches `https://<origin host>/` by 301/308 only, with no loop, in at most 2 hops |
+| `transport.canonical_host_redirect` | `url` | The apex/www counterpart (SEO-Bot's `apexWwwTwin` rule) redirects by 301/308 to the canonical origin |
+| `transport.no_mixed_content` | `url` | No public page loads an `http:` subresource: any `src`, stylesheet or icon links, `srcset` and `imagesrcset`, inline CSS `url()` |
+| `transport.hsts` | `url` | Record-only: the Strict-Transport-Security value, or its absence, is recorded. Absence is informational in 1.2.0 |
+| `transport.certificate_expiry` | `surveillance` | SEO-Bot's recurring monitor only: the warning window at 21 days, critical at 7 |
+| `transport.certificate_changed` | `surveillance` | SEO-Bot's recurring monitor only: a certificate or issuer change since the last run, informational |
+
+### Out-of-mode report rule
+
+- A check whose `modes` exclude the run's source is reported `NOT_RUN` with `out_of_mode: true` and a `reason`, and it does not decide `status`:
+  - `not_applicable_offline` for a `url` check in a built-directory run (the factory gate in local-proof, publish-proof and end-to-end);
+  - `surveillance_only` for a `surveillance` check in any Website-Bot run.
+
+  `summary.not_run_out_of_mode` counts them.
+- Every other `NOT_RUN` still fails, as before.
+- A URL-mode run (against the deployed preview in publish-proof and end-to-end) must PASS every non-surveillance transport check, or the gate fails. A URL-mode source without a transport probe reports them `NOT_RUN` and does not pass.
+- Production acceptance always means a URL-mode run against the production host itself.

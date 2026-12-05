@@ -29,7 +29,7 @@ export const DISCOVERABILITY_REPORT_FILE = "discoverability-report.json";
 
 export class DiscoverabilityGateStage implements Stage {
   name = "discoverability-gate";
-  version = "1.5.0";
+  version = "1.6.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
