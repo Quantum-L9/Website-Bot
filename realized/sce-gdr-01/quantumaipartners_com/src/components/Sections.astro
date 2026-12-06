@@ -1,0 +1,50 @@
+---
+// L9_META: layer=generated_site, role=sections, status=generated (SCE-GDR-01 GDR-E4).
+// biome-ignore-all format: compiler output (SCE-GDR-01); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+import type { ContentRoute } from "../lib/types";
+
+interface Props {
+  page: ContentRoute;
+}
+
+const { page } = Astro.props;
+---
+{page.sections.map((section, index) => (
+  <section class="section" id={section.section_id}>
+    {index === 0 ? <h1>{section.heading}</h1> : <h2>{section.heading}</h2>}
+    {section.subheading && <p class="subheading">{section.subheading}</p>}
+    {section.blocks.map((block) =>
+      block.kind === 'paragraph' ? (
+        <p>{block.text}</p>
+      ) : block.kind === 'steps' ? (
+        <ol>{(block.items ?? []).map((item) => <li>{item}</li>)}</ol>
+      ) : (
+        <ul>{(block.items ?? []).map((item) => <li>{item}</li>)}</ul>
+      ),
+    )}
+    {section.cta && <a class="button" href={section.cta.action}>{section.cta.label}</a>}
+  </section>
+))}
+{page.faqs.length > 0 && (
+  <section class="section" id="faqs" aria-label="FAQ">
+    <dl>
+      {page.faqs.map((faq) => (
+        <>
+          <dt>{faq.question}</dt>
+          <dd>{faq.answer}</dd>
+        </>
+      ))}
+    </dl>
+  </section>
+)}
+{page.internal_links.length > 0 && (
+  <nav class="section" aria-label="Related">
+    <ul>
+      {page.internal_links.map((link) => (
+        <li><a href={link.target_route_id}>{link.anchor_text}</a></li>
+      ))}
+    </ul>
+  </nav>
+)}

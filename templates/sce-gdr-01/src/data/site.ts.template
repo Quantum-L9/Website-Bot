@@ -1,0 +1,10 @@
+// L9_META: layer=generated_site, role=site_data, status=generated (SCE-GDR-01 GDR-E4).
+// Rendered by the L9 semantic compiler from pinned inputs; never edit by hand.
+// biome-ignore-all format: compiler output (SCE-GDR-01); canonical JSON on one line, pinned by digest
+import type { ContentRoute, ProvidedImage, SiteSpec } from "../lib/types";
+
+const specData = <<l9:json:spec>>;
+
+export const spec: SiteSpec = specData;
+export const content: ContentRoute[] = <<l9:json:content>>;
+export const images: ProvidedImage[] = <<l9:json:images>>;
