@@ -206,3 +206,38 @@ test("W5: regenerating each site twice is byte-identical to the committed tree",
     }
   }
 });
+
+// GDR-ASTRO (security): the highest first_patched_version among the 28 Dependabot alerts on the
+// realized package.json files (astro <= 5.16.9) is 7.4.7 (GHSA-r3h5-4585-7x3w).
+const ASTRO_MIN_PATCHED = [7, 4, 7];
+const versionAtLeast = (version: string, floor: number[]) => {
+  const parts = version.split(".").map(Number);
+  for (const [index, bound] of floor.entries()) {
+    if (parts[index] !== bound) return parts[index] > bound;
+  }
+  return true;
+};
+
+for (const client of [QAP, SIP]) {
+  test(`${client}: astro is pinned at or above every patched version, static output, no image service`, () => {
+    const root = join(ROOT, request(client).output_root);
+    const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
+    const astro: string = pkg.dependencies.astro;
+    assert.match(astro, /^\d+\.\d+\.\d+$/, "astro is pinned to an exact version");
+    assert.ok(versionAtLeast(astro, ASTRO_MIN_PATCHED), `astro ${astro} < 7.4.7`);
+    assert.equal(pkg.engines.node, ">=22.23.4");
+    // No adapter or integration: GHSA-2pvr (Host-header SSRF) needs on-demand rendering.
+    assert.deepEqual(Object.keys(pkg.dependencies).sort(), [
+      "@astrojs/check",
+      "astro",
+      "typescript",
+    ]);
+    assert.match(readFileSync(join(root, "astro.config.mjs"), "utf8"), /output: "static"/);
+    // No image service: GHSA-26w7 (AVIF RCE) needs astro image optimization.
+    for (const [path, bytes] of files(root)) {
+      if (/\.(astro|ts|mjs)$/.test(path)) {
+        assert.doesNotMatch(bytes.toString("utf8"), /astro:assets|getImage|<Image|<Picture/, path);
+      }
+    }
+  });
+}
