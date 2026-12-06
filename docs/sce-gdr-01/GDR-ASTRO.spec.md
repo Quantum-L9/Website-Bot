@@ -95,6 +95,8 @@ Observed by this lane, not a W4 verdict:
 
 For QAP, a Chromium probe found: all five routes return 200 with 0 console errors, the CTA reads "Get AI Here", the logo loaded, and the package's `h1` is present on each.
 
+For supplemental-insurance-pros, a Chromium probe found: all nine routes return 200 with 0 console errors. The CTA reads the spec's "Request a Claim Review", and each `h1` is the route's title.
+
 ## Tests
 
 The new test in `tests/unit/sce-gdr-01-e4-realization.test.ts` is `<client>: astro is pinned at or above every patched version, static output, no image service`. It asserts, for both clients:
