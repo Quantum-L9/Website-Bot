@@ -1,0 +1,979 @@
+provenance:
+  authority_revision: assumed-admitted-semantic-compiler-foundation@1
+  binding_chains:
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
+  incremental:
+    affected_outputs:
+    - package.json
+    - astro.config.mjs
+    - tsconfig.json
+    - src/lib/types.ts
+    - src/data/site.ts
+    - src/layouts/Base.astro
+    - src/components/Sections.astro
+    - src/pages/index.astro
+    - src/pages/insurance-supplementing.astro
+    - src/pages/homeowners.astro
+    - src/pages/contractors.astro
+    - src/pages/service-area.astro
+    - src/pages/about.astro
+    - src/pages/faq.astro
+    - src/pages/contact.astro
+    - src/pages/thank-you.astro
+    byte_preserved_outputs: []
+    changed_dependency_refs: []
+    reason: no_prior_receipt
+    reused_outputs: []
+    reused_stage_refs: []
+    rewritten_outputs:
+    - package.json
+    - astro.config.mjs
+    - tsconfig.json
+    - src/lib/types.ts
+    - src/data/site.ts
+    - src/layouts/Base.astro
+    - src/components/Sections.astro
+    - src/pages/index.astro
+    - src/pages/insurance-supplementing.astro
+    - src/pages/homeowners.astro
+    - src/pages/contractors.astro
+    - src/pages/service-area.astro
+    - src/pages/about.astro
+    - src/pages/faq.astro
+    - src/pages/contact.astro
+    - src/pages/thank-you.astro
+    snapshot:
+      dependency_coordinates: {}
+      dependency_set_digest: sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+      output_content_digests:
+        astro.config.mjs: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+        package.json: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        src/components/Sections.astro: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+        src/data/site.ts: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+        src/layouts/Base.astro: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+        src/lib/types.ts: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+        src/pages/about.astro: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+        src/pages/contact.astro: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+        src/pages/contractors.astro: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+        src/pages/faq.astro: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+        src/pages/homeowners.astro: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+        src/pages/index.astro: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+        src/pages/insurance-supplementing.astro: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+        src/pages/service-area.astro: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+        src/pages/thank-you.astro: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+        tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+      output_fingerprints:
+        astro.config.mjs: sha256:73bc33d3ce881045c4488ee5b691fd9c289d640c383ecc67ccf26320c4efdd05
+        package.json: sha256:836a2de6d9e0b2a1e71e52c3914310c6a47d850619ff14c8c6b729b17514dd70
+        src/components/Sections.astro: sha256:12ca306ec39f5dda31f67bb355ca0db97c5826de0f2de9ea1ef06978f8d7db15
+        src/data/site.ts: sha256:c6083c46c082bc4d66bcc727cd1265ac271e1797e826bdba05f4e6e056d1396d
+        src/layouts/Base.astro: sha256:1df3ecfe746e16127567ee06b4ab7cc1742b549dacca6cda8fca168bf82dc16f
+        src/lib/types.ts: sha256:8e48391d19127aadaf3350691b945c839315e4affe7832a309bab37056fb288e
+        src/pages/about.astro: sha256:2f00550f51925769d13ccfb48f94bcc0eee0228c9dd49bd0029457bbc50e8e94
+        src/pages/contact.astro: sha256:31a8482ef56c70a34f3c08fdf3e4ed39fe884a4bdb7a3e16368c431f0cd7b86d
+        src/pages/contractors.astro: sha256:61e8aabb83a1594320b5b26d62d6f5b99afad762166a48847ad48d3a231bc388
+        src/pages/faq.astro: sha256:14188e958418a0dcebd5568990ce313e5c09bbe890a50d86121b935822388863
+        src/pages/homeowners.astro: sha256:5740b95e7cccb33b35922e2e22105b29d87c5121eb62cd3f71535a0b127313aa
+        src/pages/index.astro: sha256:23496ee9129cf35816d2c6b24f4abdc3bcc0f16e0e306c0070bcf54377fd112b
+        src/pages/insurance-supplementing.astro: sha256:93089c4dab811f723de0be4478a9958a159bb7cc528475cd2f4d498243a33df7
+        src/pages/service-area.astro: sha256:248f867ccf0108af061405a7312e3e1086516952bcee830760dd9892cab97e07
+        src/pages/thank-you.astro: sha256:d9c565c18021999f02862935c5546db5736dc96571ddb94c9d4be0804c8cd26b
+        tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
+      semantic_inputs_digest: sha256:d0f92c04eeedda9c8ae17e9264b1a7d34d16cc5d5a4b01f3acd858cf17552f9f
+      verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
+    stage_reuse: false
+    stage_reuse_count: 0
+  output_digest: sha256:37a036bab9453ac11c5aa666a05e5722069ee4e1c8188114123352f6fb9cb201
+  pinned_inputs:
+  - digest: sha256:f225677030be2be17343cea4f3bd25a5dad792b8d86dabe115f7ebef1764a373
+    path: templates/sce-gdr-01/package.json.template
+    ref: l9.pinned-input/package.json/template
+    role: template
+  - digest: sha256:ee9fb8e2257442019702ab9aa21734dede4c802d09d4cdfeca3544cbac427b3d
+    path: templates/sce-gdr-01/astro.config.mjs.template
+    ref: l9.pinned-input/astro.config.mjs/template
+    role: template
+  - digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+    path: templates/sce-gdr-01/tsconfig.json.template
+    ref: l9.pinned-input/tsconfig.json/template
+    role: template
+  - digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+    path: templates/sce-gdr-01/src/lib/types.ts.template
+    ref: l9.pinned-input/src/lib/types.ts/template
+    role: template
+  - digest: sha256:d2277f477523babf0f574b0b29c052dfed6bbb2039eccf2da881ddd05577c917
+    path: templates/sce-gdr-01/src/data/site.ts.template
+    ref: l9.pinned-input/src/data/site.ts/template
+    role: template
+  - digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+    path: templates/sce-gdr-01/src/layouts/Base.astro.template
+    ref: l9.pinned-input/src/layouts/Base.astro/template
+    role: template
+  - digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+    path: templates/sce-gdr-01/src/components/Sections.astro.template
+    ref: l9.pinned-input/src/components/Sections.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/index.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/insurance-supplementing.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/homeowners.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/contractors.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/service-area.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/about.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/faq.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/contact.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/thank-you.astro/template
+    role: template
+  profile:
+    digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
+    ref: website-bot.compilation/sce-gdr-01-site@1
+    revision: version:1
+  recovery:
+    enabled: false
+    mode: disabled
+    stage_reuse: false
+  semantic_spec:
+    digest: sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c
+    path: semantic/supplementalinsurancepros_com.semantic-spec.yaml
+    ref: website-bot.domain-spec/supplementalinsurancepros_com
+    revision: sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f
+  target_observation:
+    blocker: exact_target_observation_contract_unresolved
+    mode: structural_or_projected_semantics
+    observations:
+    - artifact_ref: package.json
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+      profile_digest: null
+      profile_ref: null
+      relative_path: package.json
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: astro.config.mjs
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+      profile_digest: null
+      profile_ref: null
+      relative_path: astro.config.mjs
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: tsconfig.json
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+      profile_digest: null
+      profile_ref: null
+      relative_path: tsconfig.json
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/lib/types.ts
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/lib/types.ts
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/data/site.ts
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/data/site.ts
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/layouts/Base.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/layouts/Base.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/components/Sections.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/components/Sections.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/index.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/index.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/insurance-supplementing.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/insurance-supplementing.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/homeowners.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/homeowners.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/contractors.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/contractors.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/service-area.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/service-area.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/about.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/about.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/faq.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/faq.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/contact.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/contact.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/pages/thank-you.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/pages/thank-you.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    profile_digest: null
+    profile_ref: null
+    runtime_observation_executed: false
+receipt:
+  claim: declared semantic compilation executed against exact inputs and profile
+  diagnostics: []
+  exact_subject_ref: website-bot.domain-spec/supplementalinsurancepros_com
+  governing_coordinates:
+    authority_revision: assumed-admitted-semantic-compiler-foundation@1
+    binding_chains:
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
+    incremental:
+      dependency_coordinates: {}
+      dependency_set_digest: sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
+      output_content_digests:
+        astro.config.mjs: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+        package.json: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        src/components/Sections.astro: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+        src/data/site.ts: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+        src/layouts/Base.astro: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+        src/lib/types.ts: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+        src/pages/about.astro: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+        src/pages/contact.astro: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+        src/pages/contractors.astro: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+        src/pages/faq.astro: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+        src/pages/homeowners.astro: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+        src/pages/index.astro: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+        src/pages/insurance-supplementing.astro: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+        src/pages/service-area.astro: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+        src/pages/thank-you.astro: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+        tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+      output_fingerprints:
+        astro.config.mjs: sha256:73bc33d3ce881045c4488ee5b691fd9c289d640c383ecc67ccf26320c4efdd05
+        package.json: sha256:836a2de6d9e0b2a1e71e52c3914310c6a47d850619ff14c8c6b729b17514dd70
+        src/components/Sections.astro: sha256:12ca306ec39f5dda31f67bb355ca0db97c5826de0f2de9ea1ef06978f8d7db15
+        src/data/site.ts: sha256:c6083c46c082bc4d66bcc727cd1265ac271e1797e826bdba05f4e6e056d1396d
+        src/layouts/Base.astro: sha256:1df3ecfe746e16127567ee06b4ab7cc1742b549dacca6cda8fca168bf82dc16f
+        src/lib/types.ts: sha256:8e48391d19127aadaf3350691b945c839315e4affe7832a309bab37056fb288e
+        src/pages/about.astro: sha256:2f00550f51925769d13ccfb48f94bcc0eee0228c9dd49bd0029457bbc50e8e94
+        src/pages/contact.astro: sha256:31a8482ef56c70a34f3c08fdf3e4ed39fe884a4bdb7a3e16368c431f0cd7b86d
+        src/pages/contractors.astro: sha256:61e8aabb83a1594320b5b26d62d6f5b99afad762166a48847ad48d3a231bc388
+        src/pages/faq.astro: sha256:14188e958418a0dcebd5568990ce313e5c09bbe890a50d86121b935822388863
+        src/pages/homeowners.astro: sha256:5740b95e7cccb33b35922e2e22105b29d87c5121eb62cd3f71535a0b127313aa
+        src/pages/index.astro: sha256:23496ee9129cf35816d2c6b24f4abdc3bcc0f16e0e306c0070bcf54377fd112b
+        src/pages/insurance-supplementing.astro: sha256:93089c4dab811f723de0be4478a9958a159bb7cc528475cd2f4d498243a33df7
+        src/pages/service-area.astro: sha256:248f867ccf0108af061405a7312e3e1086516952bcee830760dd9892cab97e07
+        src/pages/thank-you.astro: sha256:d9c565c18021999f02862935c5546db5736dc96571ddb94c9d4be0804c8cd26b
+        tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
+      semantic_inputs_digest: sha256:d0f92c04eeedda9c8ae17e9264b1a7d34d16cc5d5a4b01f3acd858cf17552f9f
+      verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
+  inputs:
+  - digest: sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c
+    ref: website-bot.domain-spec/supplementalinsurancepros_com
+    revision: sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f
+  - digest: sha256:f225677030be2be17343cea4f3bd25a5dad792b8d86dabe115f7ebef1764a373
+    path: templates/sce-gdr-01/package.json.template
+    ref: l9.pinned-input/package.json/template
+    role: template
+  - digest: sha256:ee9fb8e2257442019702ab9aa21734dede4c802d09d4cdfeca3544cbac427b3d
+    path: templates/sce-gdr-01/astro.config.mjs.template
+    ref: l9.pinned-input/astro.config.mjs/template
+    role: template
+  - digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+    path: templates/sce-gdr-01/tsconfig.json.template
+    ref: l9.pinned-input/tsconfig.json/template
+    role: template
+  - digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+    path: templates/sce-gdr-01/src/lib/types.ts.template
+    ref: l9.pinned-input/src/lib/types.ts/template
+    role: template
+  - digest: sha256:d2277f477523babf0f574b0b29c052dfed6bbb2039eccf2da881ddd05577c917
+    path: templates/sce-gdr-01/src/data/site.ts.template
+    ref: l9.pinned-input/src/data/site.ts/template
+    role: template
+  - digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+    path: templates/sce-gdr-01/src/layouts/Base.astro.template
+    ref: l9.pinned-input/src/layouts/Base.astro/template
+    role: template
+  - digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+    path: templates/sce-gdr-01/src/components/Sections.astro.template
+    ref: l9.pinned-input/src/components/Sections.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/index.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/insurance-supplementing.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/homeowners.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/contractors.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/service-area.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/about.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/faq.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/contact.astro/template
+    role: template
+  - digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    ref: l9.pinned-input/src/pages/thank-you.astro/template
+    role: template
+  - digest: sha256:b6ed1b0ce666a5c0daaf74f227b4e390c38af49042bcbe90fafb18da21d7a6a2
+    ref: l9.binding/templated-text@1
+  - digest: sha256:69088d76d1799fa0b1510653ad20fa70956f77acaf07e45dacfad6cef92c2922
+    ref: l9.requested-output/package.json
+  - digest: sha256:29c9a25b8644d4e195c9531e433f50ef4dec9e220f2a6608d4e2affab04a3996
+    ref: l9.requested-output/astro.config.mjs
+  - digest: sha256:bdf63ee35f4555faba8c3501cd7f27c973aa3f8d5354d04b4497a5b138f933a0
+    ref: l9.requested-output/tsconfig.json
+  - digest: sha256:1d564220aa82a0dab1e9e855ec92ba2f6d4b9fc24238ba682789c7c852cdc8c5
+    ref: l9.requested-output/src/lib/types.ts
+  - digest: sha256:60ea9f1232306f2c96795a3209aded3ba8e25c72c97e8fe9e7d8acc05f38a088
+    ref: l9.requested-output/src/data/site.ts
+  - digest: sha256:eaaa8d76f8af62ef02e369ee7fffdd0a7b7eb0208b8586e4551cc5ee8974143c
+    ref: l9.requested-output/src/layouts/Base.astro
+  - digest: sha256:3d19790c24a1faf60d0575cd77992ea964278a8f905493ccfaa77e8b143fa111
+    ref: l9.requested-output/src/components/Sections.astro
+  - digest: sha256:303787eb591661e4831a4de03e40464b4f321d78be4e95390c993f5c7e496ca2
+    ref: l9.requested-output/src/pages/index.astro
+  - digest: sha256:9a3c494b11bb952ab8e02e4a88a5ebf8ee9656daf39e80414fd9b1af947be100
+    ref: l9.requested-output/src/pages/insurance-supplementing.astro
+  - digest: sha256:3028fbe3317248866b7d78ff4b017c615b901cd4f24f66f0124df25a05be4d9d
+    ref: l9.requested-output/src/pages/homeowners.astro
+  - digest: sha256:9c251a46805337e869b1a5e89ad5524d173766ae313ef8f053f7563205411828
+    ref: l9.requested-output/src/pages/contractors.astro
+  - digest: sha256:664dcbbf8a95ce98c4d407d3688e22802d78d868acd137b98402fd534c709e0d
+    ref: l9.requested-output/src/pages/service-area.astro
+  - digest: sha256:976b4a0440e45885aaa0a746e8fcab4bde7b8f048e6bb90541f4e3f8ff31929b
+    ref: l9.requested-output/src/pages/about.astro
+  - digest: sha256:26ea10d66037e6665b3e6c834affffb11ba2eff7cc178a408d7db9058aaf2277
+    ref: l9.requested-output/src/pages/faq.astro
+  - digest: sha256:b250ca2bb67d2556430c67505f4a02217e05ba85add931592f577c80369ebc33
+    ref: l9.requested-output/src/pages/contact.astro
+  - digest: sha256:d5d484f40724b9de6c82d58d23c6690a70839de2442c66bb5683aa561d9a0eb1
+    ref: l9.requested-output/src/pages/thank-you.astro
+  operation: rendering
+  output:
+    digest: sha256:37a036bab9453ac11c5aa666a05e5722069ee4e1c8188114123352f6fb9cb201
+    ref: l9.compiled-artifact-set/website-bot.domain-spec/supplementalinsurancepros_com
+  producer_identity:
+    compiler: l9-semantic-compiler
+    version: 0.19.0
+  profile:
+    digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
+    ref: website-bot.compilation/sce-gdr-01-site@1
+    revision: version:1
+  receipt_digest: sha256:da4df866f07e4bc776e89ca380da939df1a5696ec5a075d2d417d1d20ea2fdac
+  receipt_identity: l9.receipt-instance/16d4e2130d0300962a16b08deccd5cc9b3c33605d7fe7fe4a5636dc0aa2f6d97
+  receipt_type: l9.receipt/compilation@1
+  result: pass
+  schema: l9.compiler-receipt/v1
+  verification_basis:
+    affected_outputs:
+    - package.json
+    - astro.config.mjs
+    - tsconfig.json
+    - src/lib/types.ts
+    - src/data/site.ts
+    - src/layouts/Base.astro
+    - src/components/Sections.astro
+    - src/pages/index.astro
+    - src/pages/insurance-supplementing.astro
+    - src/pages/homeowners.astro
+    - src/pages/contractors.astro
+    - src/pages/service-area.astro
+    - src/pages/about.astro
+    - src/pages/faq.astro
+    - src/pages/contact.astro
+    - src/pages/thank-you.astro
+    incremental_reason: no_prior_receipt
+    rewritten_outputs:
+    - package.json
+    - astro.config.mjs
+    - tsconfig.json
+    - src/lib/types.ts
+    - src/data/site.ts
+    - src/layouts/Base.astro
+    - src/components/Sections.astro
+    - src/pages/index.astro
+    - src/pages/insurance-supplementing.astro
+    - src/pages/homeowners.astro
+    - src/pages/contractors.astro
+    - src/pages/service-area.astro
+    - src/pages/about.astro
+    - src/pages/faq.astro
+    - src/pages/contact.astro
+    - src/pages/thank-you.astro
+    semantic_equivalence:
+      equivalence_mode: STRUCTURAL
+      evaluated_artifacts: []
+      observation_mode: structural_or_projected_semantics
+      result: PASS
+      runtime_observation_executed: false
+      skipped_artifacts:
+      - artifact_ref: package.json
+        observed_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        reason: target_semantic_projection_unavailable
+        relative_path: package.json
+        target: templated-text
+      - artifact_ref: astro.config.mjs
+        observed_content_digest: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+        reason: target_semantic_projection_unavailable
+        relative_path: astro.config.mjs
+        target: templated-text
+      - artifact_ref: tsconfig.json
+        observed_content_digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+        reason: target_semantic_projection_unavailable
+        relative_path: tsconfig.json
+        target: templated-text
+      - artifact_ref: src/lib/types.ts
+        observed_content_digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+        reason: target_semantic_projection_unavailable
+        relative_path: src/lib/types.ts
+        target: templated-text
+      - artifact_ref: src/data/site.ts
+        observed_content_digest: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+        reason: target_semantic_projection_unavailable
+        relative_path: src/data/site.ts
+        target: templated-text
+      - artifact_ref: src/layouts/Base.astro
+        observed_content_digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+        reason: target_semantic_projection_unavailable
+        relative_path: src/layouts/Base.astro
+        target: templated-text
+      - artifact_ref: src/components/Sections.astro
+        observed_content_digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+        reason: target_semantic_projection_unavailable
+        relative_path: src/components/Sections.astro
+        target: templated-text
+      - artifact_ref: src/pages/index.astro
+        observed_content_digest: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/index.astro
+        target: templated-text
+      - artifact_ref: src/pages/insurance-supplementing.astro
+        observed_content_digest: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/insurance-supplementing.astro
+        target: templated-text
+      - artifact_ref: src/pages/homeowners.astro
+        observed_content_digest: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/homeowners.astro
+        target: templated-text
+      - artifact_ref: src/pages/contractors.astro
+        observed_content_digest: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/contractors.astro
+        target: templated-text
+      - artifact_ref: src/pages/service-area.astro
+        observed_content_digest: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/service-area.astro
+        target: templated-text
+      - artifact_ref: src/pages/about.astro
+        observed_content_digest: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/about.astro
+        target: templated-text
+      - artifact_ref: src/pages/faq.astro
+        observed_content_digest: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/faq.astro
+        target: templated-text
+      - artifact_ref: src/pages/contact.astro
+        observed_content_digest: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/contact.astro
+        target: templated-text
+      - artifact_ref: src/pages/thank-you.astro
+        observed_content_digest: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+        reason: target_semantic_projection_unavailable
+        relative_path: src/pages/thank-you.astro
+        target: templated-text
+    structural_validation: pass
+    target_observation:
+      blocker: exact_target_observation_contract_unresolved
+      mode: structural_or_projected_semantics
+      observations:
+      - artifact_ref: package.json
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        profile_digest: null
+        profile_ref: null
+        relative_path: package.json
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: astro.config.mjs
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:326c7afab410b8e9080a1cf29c960bf0f1f87b2a5424f51f22bbf97e63d31f0e
+        profile_digest: null
+        profile_ref: null
+        relative_path: astro.config.mjs
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: tsconfig.json
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+        profile_digest: null
+        profile_ref: null
+        relative_path: tsconfig.json
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/lib/types.ts
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/lib/types.ts
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/data/site.ts
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:3df5dfa4aa28cb2178d825772daaeba84e04e0a850b85e9b097a231328fda644
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/data/site.ts
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/layouts/Base.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/layouts/Base.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/components/Sections.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/components/Sections.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/index.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:eddeaaa3015653a73132cd13f39a427a5736c63e325b457a25e67dd5d4e64686
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/index.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/insurance-supplementing.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:51eb37ec4f65353c5f36e41b3058ddb30b7c9db84886c545070377ab39ce5923
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/insurance-supplementing.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/homeowners.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:3f71f4e4fcd7490fb6d85f4f22f15629ad549b44c58d3ce428eae12d995ee4f8
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/homeowners.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/contractors.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:8da0d4713df45e3c6b4b34b75c4bd44c59b0e2b608181927b579b9330a888860
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/contractors.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/service-area.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:7c840347005df2d9e6a1ace97a61876c6cf14476a54380801a41ea1998167993
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/service-area.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/about.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:3ef389418f1f1c40ffc66fbc546a58643bb8303c20c1a0153ae94aa72bbf0e98
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/about.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/faq.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:d38e570bd4ff3e3bfa45f3a3397f7a14126c0bda5b873b532b188c9774388a3d
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/faq.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/contact.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:a7db178e044d0c6e8b08dc3c41885ed2bcb42478999c4bc7ecf9f402533f91a6
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/contact.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/pages/thank-you.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:eada196244aa7523ac591cf6a43b08e9767ce4a6d1eb3e4c9938a8d163f3f506
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/pages/thank-you.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      profile_digest: null
+      profile_ref: null
+      runtime_observation_executed: false
+status: succeeded
+

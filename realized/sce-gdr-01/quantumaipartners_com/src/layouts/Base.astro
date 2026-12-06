@@ -1,0 +1,92 @@
+---
+// L9_META: layer=generated_site, role=layout, status=generated (SCE-GDR-01 GDR-E4).
+import { images, spec } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath: string;
+}
+
+const { title, description, currentPath } = Astro.props;
+const palette = spec.design?.palette ?? {};
+const fonts = spec.design?.fonts ?? {};
+const colors = {
+  primary: palette.primary ?? '#17324d',
+  secondary: palette.secondary ?? '#eef4f8',
+  accent: palette.accent ?? '#1677ff',
+  background: palette.background ?? '#ffffff',
+  text: palette.text ?? '#17212b',
+};
+const fontStack = (name: string | undefined) =>
+  `${name ? `'${name.replace(/["'\;]/g, '')}', ` : ''}system-ui, sans-serif`;
+const style = [
+  `--color-primary: ${colors.primary}`,
+  `--color-secondary: ${colors.secondary}`,
+  `--color-accent: ${colors.accent}`,
+  `--color-background: ${colors.background}`,
+  `--color-text: ${colors.text}`,
+  `--font-heading: ${fontStack(fonts.font_heading)}`,
+  `--font-body: ${fontStack(fonts.font_body)}`,
+].join('; ');
+const logoImage = images.find((image) => image.intendedPlacement === 'global:logo');
+const logo = logoImage
+  ? { src: `/images/${logoImage.path.split('/').pop()}`, alt: logoImage.altText }
+  : null;
+const contactRoute = spec.seo_contract?.contact_route ?? '/contact';
+const primaryAction = spec.conversion_authority?.primary_action;
+const contactEmail = spec.seo_contract?.contact_email;
+const canonical = spec.seo_contract?.site_url
+  ? new URL(currentPath, spec.seo_contract.site_url).href
+  : undefined;
+---
+<!doctype html>
+<html lang="en" style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">
+        {logo ? <img src={logo.src} alt={logo.alt} height="48" /> : <span>{spec.business_name}</span>}
+      </a>
+      <nav aria-label="Primary">
+        <ul>
+          {spec.routes.map((route) => (
+            <li>
+              <a href={route.slug} aria-current={route.slug === currentPath ? 'page' : undefined}>
+                {route.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {primaryAction && <a class="button" href={contactRoute}>{primaryAction}</a>}
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>{spec.business_name}</p>
+      {contactEmail && <p><a href={`mailto:${contactEmail}`}>{contactEmail}</a></p>}
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  html { background: var(--color-background); color: var(--color-text); font-family: var(--font-body); }
+  body { margin: 0; line-height: 1.6; }
+  h1, h2, h3 { font-family: var(--font-heading); line-height: 1.2; }
+  a { color: var(--color-accent); }
+  .site-header, .site-footer { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; padding: 1rem clamp(1rem, 4vw, 3rem); }
+  .site-header nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+  .site-header nav a[aria-current='page'] { font-weight: 700; }
+  .brand img { display: block; }
+  .button { background: var(--color-primary); color: var(--color-background); padding: 0.6rem 1.1rem; border-radius: 0.4rem; text-decoration: none; font-weight: 600; }
+  main { max-width: 64rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); }
+  .section { padding: 2.5rem 0; border-bottom: 1px solid var(--color-secondary); }
+</style>

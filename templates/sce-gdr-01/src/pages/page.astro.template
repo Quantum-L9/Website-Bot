@@ -1,0 +1,25 @@
+---
+// L9_META: layer=generated_site, role=route_page, status=generated (SCE-GDR-01 GDR-E4).
+import Base from '../layouts/Base.astro';
+import Sections from '../components/Sections.astro';
+import { content, spec } from '../data/site';
+
+const routePath = <<l9:json:route_path>>;
+const route = spec.routes.find((candidate) => candidate.slug === routePath);
+if (!route) {
+  throw new Error(`route ${routePath} is not declared in the site spec`);
+}
+const page = content.find((candidate) => candidate.path === routePath) ?? null;
+const title = page?.metadata.title ?? `${route.title} | ${spec.business_name}`;
+const description = page?.metadata.description ?? route.purpose ?? '';
+---
+<Base title={title} description={description} currentPath={routePath}>
+  {page ? (
+    <Sections page={page} />
+  ) : (
+    <section class="section">
+      <h1>{route.title}</h1>
+      {route.purpose && <p>{route.purpose}</p>}
+    </section>
+  )}
+</Base>

@@ -1,0 +1,8 @@
+# SCE-GDR-01 GDR-E4: the compilation profile Website-Bot's site realization requests name.
+# Pinned by sha256 in every request under semantic/sce-gdr-01/.
+schema: website-bot.compilation-profile/v1
+id: website-bot.compilation/sce-gdr-01-site@1
+revision: version:1
+purpose: Realize a client website from its l9.semantic-spec/v1 DomainSpec envelope through the
+  compiler's generic templated-text and opaque-asset targets, with Website-Bot-owned templates.
+templates: templates/sce-gdr-01/
