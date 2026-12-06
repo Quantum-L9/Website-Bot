@@ -1,0 +1,185 @@
+// L9_META: layer=cli, role=semantic_spec_envelope_generator, status=active, version=1.0.0
+//
+// SCE-GDR-01 W2(a) (lane GDR-E2): publish a normalized DomainSpec as an
+// `l9.semantic-spec/v1` document, the input the L9 semantic compiler's generic
+// `compile` path consumes. The envelope is a derived artifact: the normalized
+// spec stays the authority, validateDomainSpec stays its gate, and the envelope
+// only wraps the spec's own data with an identity, a content-addressed revision
+// and the provenance needed to resolve its inputs. It adds, reconciles and
+// reinterprets nothing.
+//
+//   npx tsx scripts/generate-semantic-spec.ts --spec <normalized.yaml> --out <envelope.yaml>
+//   npx tsx scripts/generate-semantic-spec.ts --spec <normalized.yaml> --out <envelope.yaml> --check
+//
+// --check regenerates in memory and fails unless the file on disk is
+// byte-identical, so a committed envelope cannot drift from its source.
+
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse, stringify } from "yaml";
+import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
+
+export const SEMANTIC_SPEC_SCHEMA = "l9.semantic-spec/v1";
+export const ENVELOPE_GENERATOR = "scripts/generate-semantic-spec.ts";
+export const BODY_SCHEMA_PATH = "schemas/domain-spec.schema.json";
+export const BODY_VALIDATOR = "src/pipeline/validateDomainSpec.ts#validateDomainSpec";
+
+const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+export class SemanticSpecEnvelopeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SemanticSpecEnvelopeError";
+  }
+}
+
+function sha256(bytes: Uint8Array | string): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** A repository-relative POSIX path; the envelope never records a machine path. */
+function repositoryPath(path: string): string {
+  const absolute = isAbsolute(path) ? path : resolve(REPOSITORY_ROOT, path);
+  const relativePath = relative(REPOSITORY_ROOT, absolute).split("\\").join("/");
+  if (relativePath.startsWith("../") || relativePath === ".." || isAbsolute(relativePath))
+    throw new SemanticSpecEnvelopeError(`${path} is outside the repository`);
+  return relativePath;
+}
+
+export interface EnvelopeInputs {
+  /** Exact bytes of the normalized DomainSpec. */
+  readonly sourceBytes: Uint8Array;
+  /** Repository-relative path of the normalized DomainSpec. */
+  readonly sourcePath: string;
+  /** Exact bytes of the DomainSpec body schema. */
+  readonly schemaBytes: Uint8Array;
+}
+
+/**
+ * The envelope bytes for one normalized DomainSpec. Pure: the same inputs
+ * always give the same bytes, and nothing is read from the clock, the
+ * environment or git.
+ *
+ * Fails closed: a source validateDomainSpec rejects (in its mode-free form,
+ * as the spec loader applies it) is never enveloped.
+ */
+export function renderSemanticSpecEnvelope(inputs: EnvelopeInputs): string {
+  const text = new TextDecoder("utf-8", { fatal: true }).decode(inputs.sourceBytes);
+  let parsed: unknown;
+  try {
+    parsed = parse(text);
+  } catch (error) {
+    throw new SemanticSpecEnvelopeError(
+      `${inputs.sourcePath} is not parseable YAML: ${(error as Error).message}`,
+    );
+  }
+  try {
+    validateDomainSpec(parsed, inputs.sourcePath);
+  } catch (error) {
+    throw new SemanticSpecEnvelopeError(
+      `${inputs.sourcePath} is not a valid DomainSpec; it is not enveloped: ${(error as Error).message}`,
+    );
+  }
+  // validateDomainSpec accepts the flat spec or the flat spec wrapped as
+  // { domain_spec: <spec> }. The envelope body is always the flat spec.
+  const body = isObject(parsed) && "domain_spec" in parsed ? parsed.domain_spec : parsed;
+  if (!isObject(body)) throw new SemanticSpecEnvelopeError(`${inputs.sourcePath} has no body`);
+  const clientId = body.client_id as string;
+  const sourceDigest = sha256(inputs.sourceBytes);
+  const envelope = {
+    schema: SEMANTIC_SPEC_SCHEMA,
+    id: `website-bot.domain-spec/${clientId}`,
+    // Content-addressed: the revision names the exact source bytes, so it is
+    // the same on every checkout and changes exactly when the source changes.
+    revision: `sha256:${sourceDigest}`,
+    body,
+    dimensions: {},
+    semantic_inputs: [],
+    provenance: {
+      authority: "derived",
+      generator: ENVELOPE_GENERATOR,
+      source: { path: inputs.sourcePath, sha256: sourceDigest },
+      body_schema: { path: BODY_SCHEMA_PATH, sha256: sha256(inputs.schemaBytes) },
+      body_validator: BODY_VALIDATOR,
+    },
+  };
+  const header =
+    `# Generated by ${ENVELOPE_GENERATOR} from ${inputs.sourcePath}. Do not edit:\n` +
+    `# regenerate with npx tsx ${ENVELOPE_GENERATOR} --spec ${inputs.sourcePath} --out <this file>.\n`;
+  // lineWidth: 0 disables folding, as scripts/normalize-spec.ts does, so the
+  // bytes do not depend on string length.
+  return header + stringify(envelope, { lineWidth: 0 });
+}
+
+/** Read the inputs from the repository and render the envelope. */
+export function generateSemanticSpecEnvelope(specPath: string): string {
+  const sourcePath = repositoryPath(specPath);
+  return renderSemanticSpecEnvelope({
+    sourceBytes: readFileSync(resolve(REPOSITORY_ROOT, sourcePath)),
+    sourcePath,
+    schemaBytes: readFileSync(resolve(REPOSITORY_ROOT, BODY_SCHEMA_PATH)),
+  });
+}
+
+function argument(args: string[], name: string): string | undefined {
+  const inline = args.find((arg) => arg.startsWith(`${name}=`));
+  if (inline) return inline.slice(name.length + 1);
+  const index = args.indexOf(name);
+  if (index !== -1 && index + 1 < args.length && !args[index + 1].startsWith("--"))
+    return args[index + 1];
+  return undefined;
+}
+
+function main(): void {
+  const args = process.argv.slice(2);
+  const spec = argument(args, "--spec");
+  const out = argument(args, "--out");
+  if (spec === undefined || out === undefined)
+    throw new SemanticSpecEnvelopeError(
+      "usage: generate-semantic-spec.ts --spec <normalized.yaml> --out <envelope.yaml> [--check]",
+    );
+  const rendered = generateSemanticSpecEnvelope(spec);
+  const target = resolve(REPOSITORY_ROOT, repositoryPath(out));
+  if (args.includes("--check")) {
+    let current: string;
+    try {
+      current = readFileSync(target, "utf8");
+    } catch {
+      throw new SemanticSpecEnvelopeError(`${out} does not exist; generate it first`);
+    }
+    if (current !== rendered)
+      throw new SemanticSpecEnvelopeError(`${out} is stale: regenerate it from ${spec}`);
+    console.log(`${out}: up to date`);
+    return;
+  }
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, rendered);
+  console.log(`${out}: written`);
+}
+
+/** True only when this file is the process entry point (see scripts/normalize-spec.ts). */
+function invokedAsCli(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (invokedAsCli()) {
+  try {
+    main();
+  } catch (error) {
+    if (!(error instanceof SemanticSpecEnvelopeError)) throw error;
+    console.error(error.message);
+    process.exit(1);
+  }
+}
