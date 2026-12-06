@@ -62,7 +62,7 @@ provenance:
       dependency_set_digest: sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
       output_content_digests:
         astro.config.mjs: sha256:67d3096d6c32cfc57bcf663642554eca214da40c0e5d5847bdec731504a39e1c
-        package.json: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        package.json: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
         src/components/Sections.astro: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
         src/data/site.ts: sha256:c5e26266a3a5aef61f5586dad57d49df989850b41b8c3a384bda7b776d73550c
         src/layouts/Base.astro: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
@@ -98,9 +98,9 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:9c3638d8cd5ccd2a1492508361af356cd8d2da03583f0787079ef00f1bfb44e4
+  output_digest: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1
   pinned_inputs:
-  - digest: sha256:f225677030be2be17343cea4f3bd25a5dad792b8d86dabe115f7ebef1764a373
+  - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-01/package.json.template
     ref: l9.pinned-input/package.json/template
     role: template
@@ -186,10 +186,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+      observed_content_digest: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+      planned_content_digest: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
       profile_digest: null
       profile_ref: null
       relative_path: package.json
@@ -452,7 +452,7 @@ receipt:
       dependency_set_digest: sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a
       output_content_digests:
         astro.config.mjs: sha256:67d3096d6c32cfc57bcf663642554eca214da40c0e5d5847bdec731504a39e1c
-        package.json: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        package.json: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
         src/components/Sections.astro: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
         src/data/site.ts: sha256:c5e26266a3a5aef61f5586dad57d49df989850b41b8c3a384bda7b776d73550c
         src/layouts/Base.astro: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
@@ -490,7 +490,7 @@ receipt:
   - digest: sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c
     ref: website-bot.domain-spec/supplementalinsurancepros_com
     revision: sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f
-  - digest: sha256:f225677030be2be17343cea4f3bd25a5dad792b8d86dabe115f7ebef1764a373
+  - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-01/package.json.template
     ref: l9.pinned-input/package.json/template
     role: template
@@ -556,7 +556,7 @@ receipt:
     role: template
   - digest: sha256:b6ed1b0ce666a5c0daaf74f227b4e390c38af49042bcbe90fafb18da21d7a6a2
     ref: l9.binding/templated-text@1
-  - digest: sha256:69088d76d1799fa0b1510653ad20fa70956f77acaf07e45dacfad6cef92c2922
+  - digest: sha256:fa89c127d9d3760dc0fe5b1d23d7576f68fc4dc52b9024a56416db9becdbd8a4
     ref: l9.requested-output/package.json
   - digest: sha256:a93cc9facad1da516ceda60a6f82690fd2b4e3a86bb41cd274ade70ab07c484a
     ref: l9.requested-output/astro.config.mjs
@@ -590,7 +590,7 @@ receipt:
     ref: l9.requested-output/src/pages/thank-you.astro
   operation: rendering
   output:
-    digest: sha256:9c3638d8cd5ccd2a1492508361af356cd8d2da03583f0787079ef00f1bfb44e4
+    digest: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1
     ref: l9.compiled-artifact-set/website-bot.domain-spec/supplementalinsurancepros_com
   producer_identity:
     compiler: l9-semantic-compiler
@@ -599,8 +599,8 @@ receipt:
     digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
     ref: website-bot.compilation/sce-gdr-01-site@1
     revision: version:1
-  receipt_digest: sha256:2b82a8b1cfca68421ebf8f15d68577471dbd60ca7d4165f00966eca28c0074a4
-  receipt_identity: l9.receipt-instance/a1b09460b1018965109d3f7318ce07cebcc959e66ef04e255705e148a1bd64dd
+  receipt_digest: sha256:82fc68d3a453b16fc39be122f153e8612594ed3967d2e722f8ff570236c8b828
+  receipt_identity: l9.receipt-instance/1d4ca04c16a4e19198dc963ae450473c2805a0487616dfd384b5b84afb08d6ff
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -648,7 +648,7 @@ receipt:
       runtime_observation_executed: false
       skipped_artifacts:
       - artifact_ref: package.json
-        observed_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        observed_content_digest: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
         reason: target_semantic_projection_unavailable
         relative_path: package.json
         target: templated-text
@@ -737,10 +737,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        observed_content_digest: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:7ef13c6a80fbad6aa6895c6aca0112d56a19258d488fe5dabce4d5e6b33b0341
+        planned_content_digest: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
         profile_digest: null
         profile_ref: null
         relative_path: package.json

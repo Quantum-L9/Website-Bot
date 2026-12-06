@@ -54,7 +54,7 @@ provenance:
       dependency_set_digest: sha256:3841dbb62b32af0d3f0604cafb97816f0e089824deed1746ca1f210b17b72993
       output_content_digests:
         astro.config.mjs: sha256:25f073a4d974f3bcfe456e3e178397acb8b92e115c118adb3b81f131cb5eca73
-        package.json: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+        package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
         public/images/quantum-ai-partners-logo-LOCKED.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
         src/components/Sections.astro: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
         src/data/site.ts: sha256:88266b9813bc2888ff46c5c4e9a36c361f16a41db5eee31dc10366f92ff50db6
@@ -84,9 +84,9 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:d970e24019aae7093b231ecfcfc0b192c5679083f2510c9dcac25e2b9af3fe2a
+  output_digest: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f
   pinned_inputs:
-  - digest: sha256:f225677030be2be17343cea4f3bd25a5dad792b8d86dabe115f7ebef1764a373
+  - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-01/package.json.template
     ref: l9.pinned-input/package.json/template
     role: template
@@ -160,10 +160,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+      observed_content_digest: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+      planned_content_digest: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
       profile_digest: null
       profile_ref: null
       relative_path: package.json
@@ -379,7 +379,7 @@ receipt:
       dependency_set_digest: sha256:3841dbb62b32af0d3f0604cafb97816f0e089824deed1746ca1f210b17b72993
       output_content_digests:
         astro.config.mjs: sha256:25f073a4d974f3bcfe456e3e178397acb8b92e115c118adb3b81f131cb5eca73
-        package.json: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+        package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
         public/images/quantum-ai-partners-logo-LOCKED.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
         src/components/Sections.astro: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
         src/data/site.ts: sha256:88266b9813bc2888ff46c5c4e9a36c361f16a41db5eee31dc10366f92ff50db6
@@ -415,7 +415,7 @@ receipt:
     ref: seo-bot.structured-content-package/quantumaipartners_com
     revision: seo-bot@35cdf1f/qap-replay
     semantic_owner: Quantum-L9/SEO-Bot
-  - digest: sha256:f225677030be2be17343cea4f3bd25a5dad792b8d86dabe115f7ebef1764a373
+  - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-01/package.json.template
     ref: l9.pinned-input/package.json/template
     role: template
@@ -471,7 +471,7 @@ receipt:
     ref: l9.binding/templated-text@1
   - digest: sha256:9487b7a682bfa38e8a43bd778d9289bd1b2a36b62e0b92c82b205853cca96ec1
     ref: l9.binding/opaque-asset@1
-  - digest: sha256:69088d76d1799fa0b1510653ad20fa70956f77acaf07e45dacfad6cef92c2922
+  - digest: sha256:fa89c127d9d3760dc0fe5b1d23d7576f68fc4dc52b9024a56416db9becdbd8a4
     ref: l9.requested-output/package.json
   - digest: sha256:a93cc9facad1da516ceda60a6f82690fd2b4e3a86bb41cd274ade70ab07c484a
     ref: l9.requested-output/astro.config.mjs
@@ -499,7 +499,7 @@ receipt:
     ref: l9.requested-output/public/images/quantum-ai-partners-logo-LOCKED.jpg
   operation: rendering
   output:
-    digest: sha256:d970e24019aae7093b231ecfcfc0b192c5679083f2510c9dcac25e2b9af3fe2a
+    digest: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f
     ref: l9.compiled-artifact-set/website-bot.domain-spec/quantumaipartners_com
   producer_identity:
     compiler: l9-semantic-compiler
@@ -508,8 +508,8 @@ receipt:
     digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
     ref: website-bot.compilation/sce-gdr-01-site@1
     revision: version:1
-  receipt_digest: sha256:e911a6cbba50333feb2ff3571c837df1b0ec2c6af4bc494858025b0dc503e84b
-  receipt_identity: l9.receipt-instance/6127abe8669cf7b00ee010d8fc52a4c334aee542721189845ad4cbf5bb78b140
+  receipt_digest: sha256:95e9c6e3c6331ae1af537b1b9d92fb8df34d5ca5d6839967a91c53287f08be98
+  receipt_identity: l9.receipt-instance/cca42a1426d42cf4c90b705f4f549d3a97d1bdf34a61991f86bbe4f800a7d00a
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -551,7 +551,7 @@ receipt:
       runtime_observation_executed: false
       skipped_artifacts:
       - artifact_ref: package.json
-        observed_content_digest: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+        observed_content_digest: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
         reason: target_semantic_projection_unavailable
         relative_path: package.json
         target: templated-text
@@ -625,10 +625,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+        observed_content_digest: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:427ffe47f0e07129176b8dfd0970f679c2146a034403bf10cf702418c50767f1
+        planned_content_digest: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
         profile_digest: null
         profile_ref: null
         relative_path: package.json
