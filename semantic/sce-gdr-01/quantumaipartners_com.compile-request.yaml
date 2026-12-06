@@ -38,7 +38,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/astro.config.mjs.template
-    digest: sha256:ee9fb8e2257442019702ab9aa21734dede4c802d09d4cdfeca3544cbac427b3d
+    digest: sha256:07237e45800e4f2ba1dbb2ff63a035a36d1a3f14c11a439a55fa102efe2e9ab4
   values:
     site_url:
       $select:
@@ -69,7 +69,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/data/site.ts.template
-    digest: sha256:d2277f477523babf0f574b0b29c052dfed6bbb2039eccf2da881ddd05577c917
+    digest: sha256:040563952837d0dc94fcb9304c598d85e8e27b1586b6ce84a83bf7e432938fed
   values:
     spec:
       $select:
@@ -90,7 +90,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/layouts/Base.astro.template
-    digest: sha256:535f49d63e56da41fac7ca59c43f5de9f1182befdd72410a6cd4a3ace217b100
+    digest: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
   values: {}
 - id: src/components/Sections.astro
   path: src/components/Sections.astro
@@ -99,7 +99,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/components/Sections.astro.template
-    digest: sha256:0de5d890b6ac7ae93bcdac5fcaca2195804886ff5f809b9903b924f79e86ad06
+    digest: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
   values: {}
 - id: src/pages/index.astro
   path: src/pages/index.astro
@@ -108,7 +108,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/pages/page.astro.template
-    digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
   values:
     route_path:
       $literal: /
@@ -119,7 +119,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/pages/page.astro.template
-    digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
   values:
     route_path:
       $literal: /crm-transformation
@@ -130,7 +130,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/pages/page.astro.template
-    digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
   values:
     route_path:
       $literal: /revops
@@ -141,7 +141,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/pages/page.astro.template
-    digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
   values:
     route_path:
       $literal: /how-it-works
@@ -152,7 +152,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-01/src/pages/page.astro.template
-    digest: sha256:60d504ffbb7955492f6a888473e51ef36294d0e489baa890b80b239226ab2fa9
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
   values:
     route_path:
       $literal: /contact

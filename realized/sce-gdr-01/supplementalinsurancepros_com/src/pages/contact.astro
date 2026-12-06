@@ -1,8 +1,11 @@
 ---
 // L9_META: layer=generated_site, role=route_page, status=generated (SCE-GDR-01 GDR-E4).
-import Base from '../layouts/Base.astro';
-import Sections from '../components/Sections.astro';
-import { content, spec } from '../data/site';
+// biome-ignore-all format: compiler output (SCE-GDR-01); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+import Sections from "../components/Sections.astro";
+import { content, spec } from "../data/site";
+import Base from "../layouts/Base.astro";
 
 const routePath = "/contact";
 const route = spec.routes.find((candidate) => candidate.slug === routePath);

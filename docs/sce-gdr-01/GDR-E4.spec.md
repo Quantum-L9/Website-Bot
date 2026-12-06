@@ -132,4 +132,10 @@ Each page without a content route renders the spec's own route title and purpose
 
 - **Self-contained Astro project.** The templates render one, rather than reusing `astro_template/`. That template's components expect the `siteConfig` that `SiteAssemblerStage` computes in code, and the compiler's `$select` only selects. The page and layout logic therefore lives in the Website-Bot templates themselves, the website semantics.
 - **No `@astrojs/sitemap` dependency.** The realized `package.json` pins the same `astro`, `@astrojs/check` and `typescript` versions as `SiteAssemblerStage`, without the sitemap integration.
+- **Biome on compiler output.** The realized files are new changed files, so the repository's Biome check judges them. They are made Biome-clean at the source, the templates:
+  - double quotes and sorted imports;
+  - `biome-ignore-all format` where the compiler's bytes are canonical and pinned: the one-line canonical JSON in `site.ts`, and the Astro files;
+  - in `.astro` frontmatter, `biome-ignore-all lint/correctness/noUnusedVariables` and `noUnusedImports`. Biome lints only the frontmatter, so variables and imports the markup uses look unused to it.
+
+  `npx biome ci realized templates semantic` is clean. A realized file is never formatted by hand; a formatting change is a template change and a regeneration.
 - **No copy invented by the templates.** Text that does not come from the spec or the package is limited to structural labels: the `FAQ` and `Primary` / `Related` ARIA labels.

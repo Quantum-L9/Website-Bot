@@ -1,6 +1,9 @@
 ---
 // L9_META: layer=generated_site, role=layout, status=generated (SCE-GDR-01 GDR-E4).
-import { images, spec } from '../data/site';
+// biome-ignore-all format: compiler output (SCE-GDR-01); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+import { images, spec } from "../data/site";
 
 interface Props {
   title: string;
@@ -19,7 +22,7 @@ const colors = {
   text: palette.text ?? '#17212b',
 };
 const fontStack = (name: string | undefined) =>
-  `${name ? `'${name.replace(/["'\;]/g, '')}', ` : ''}system-ui, sans-serif`;
+  `${name ? `'${name.replace(/["'\\;]/g, "")}', ` : ''}system-ui, sans-serif`;
 const style = [
   `--color-primary: ${colors.primary}`,
   `--color-secondary: ${colors.secondary}`,
