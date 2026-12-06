@@ -62,8 +62,10 @@ From the Website-Bot root, with a compiler checkout at the pinned commit (`<comp
 rm -r realized/sce-gdr-01/quantumaipartners_com
 <compiler>/.venv/bin/python -m l9_semantic_compiler compile \
   semantic/sce-gdr-01/quantumaipartners_com.compile-request.yaml \
-  > realized/sce-gdr-01/quantumaipartners_com.compile-result.yaml
+  | sed -e '${/^$/d}' > realized/sce-gdr-01/quantumaipartners_com.compile-result.yaml
 ```
+
+The CLI's `print` adds a blank line after YAML that already ends in a newline. `sed` drops that one trailing blank line, which the repository's `end-of-file-fixer` hook requires; nothing else of the stdout changes.
 
 Run the same commands for `supplementalinsurancepros_com`. The output root is removed first because the compiler's result records incremental state against what is already there. Output bytes are identical either way; the committed result is the clean-root one, which is reproducible.
 
