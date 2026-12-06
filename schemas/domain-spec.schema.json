@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:quantum-l9:website-bot:domain-spec:v1",
+  "title": "Website-Bot flat DomainSpec (body of the l9.semantic-spec/v1 envelope)",
+  "description": "Derived from validateDomainSpec (src/pipeline/validateDomainSpec.ts), which stays the authority: this schema is a machine-readable projection of the checks JSON Schema can state, and it never rejects a spec the validator accepts. Checks that need code (route-slug and component normalization, template registry resolution, URL parsing, the forbidden-host policy, duplicate detection, cross-references between fields, and the mode/SITE_URL requirement) are validator-only and listed in docs/sce-gdr-01/GDR-E2.spec.md. Objects are open, as the validator's are. This is the flat body; the validator also accepts it wrapped as { domain_spec: <body> }.",
+  "type": "object",
+  "required": ["client_id", "business_name", "vertical", "geography", "routes", "design"],
+  "properties": {
+    "client_id": {
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "business_name": {
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "vertical": {
+      "$ref": "#/$defs/non_empty_string"
+    },
+    "market_research": {
+      "enum": ["requested", "not_requested"]
+    },
+    "geography": {
+      "type": "object",
+      "description": "validateGeography.",
+      "required": ["states", "primary_state"],
+      "properties": {
+        "states": {
+          "$ref": "#/$defs/non_empty_string_list"
+        },
+        "primary_state": {
+          "$ref": "#/$defs/non_empty_string"
+        }
+      }
+    },
+    "routes": {
+      "description": "validateRoutes. Nav-label word count, slug normalization and uniqueness, and component resolution are validator-only.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["slug", "title", "components"],
+        "properties": {
+          "slug": {
+            "description": "checkRouteShape: a non-empty string (not trimmed). Slug normalization and uniqueness are validator-only.",
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          "components": {
+            "description": "checkRouteShape: non-empty strings, at least one (empty-components). Component resolution against the template registry is validator-only.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          },
+          "noindex": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "design": {
+      "type": "object",
+      "description": "validateDesign.",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["resolved", "pending"]
+        },
+        "palette": {
+          "type": "object"
+        },
+        "fonts": {
+          "type": "object"
+        }
+      }
+    },
+    "seo_contract": {
+      "type": "object",
+      "description": "validateSeoContract. Required with lead_form_action when a route uses the contact_form component and no unresolved lead-form wom_flag is declared: validator-only (it needs the component normalizer).",
+      "properties": {
+        "site_url": {
+          "description": "validateSeoContract: a non-empty string. HTTPS-normalizable URL parsing is validator-only.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ]
+        },
+        "phone": {
+          "description": "isValidPhone(phone.trim()): characters +0-9 whitespace ( ) . - with an optional leading +, and 7 to 15 digits.",
+          "type": "string",
+          "pattern": "^\\s*\\+?(?:[\\s().-]*[0-9]){7,15}[\\s().-]*$"
+        },
+        "lead_form_action": {
+          "description": "validateLeadFormAction: a non-empty string. Absolute HTTPS URL parsing is validator-only.",
+          "allOf": [
+            {
+              "$ref": "#/$defs/non_empty_string"
+            }
+          ]
+        },
+        "target_keywords": {
+          "$ref": "#/$defs/non_empty_string_list"
+        },
+        "route_targets": {
+          "description": "validateRouteTargets. Duplicate cluster names and target_page resolution against the route slugs are validator-only.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["cluster_name", "intent", "keywords", "target_page"],
+            "properties": {
+              "cluster_name": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "intent": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "keywords": {
+                "$ref": "#/$defs/non_empty_string_list"
+              },
+              "target_page": {
+                "$ref": "#/$defs/non_empty_string"
+              }
+            }
+          }
+        },
+        "contact_email": {
+          "description": "validateContactAction: a string. contactEmailProblem is validator-only.",
+          "type": "string"
+        },
+        "contact_route": {
+          "description": "validateContactAction: a string. Resolution to a declared route is validator-only.",
+          "type": "string"
+        },
+        "contact_form": {
+          "type": "object",
+          "required": ["provider"],
+          "properties": {
+            "provider": {
+              "const": "cognito_forms"
+            },
+            "embed_url": {
+              "description": "cognitoFormsEmbedProblem is validator-only.",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "contact_form": ["contact_route"]
+      }
+    },
+    "business_facts": {
+      "description": "validateBusinessFacts: a key must not become a generated fact id (GENERATED_FACT_IDS), and a value is a non-empty string, a number, a boolean or a list of strings. Finiteness of a number is validator-only (YAML .inf/.nan).",
+      "type": "object",
+      "propertyNames": {
+        "not": {
+          "enum": [
+            "business-name",
+            "vertical",
+            "states-served",
+            "primary-state",
+            "phone",
+            "contact-email",
+            "site-url"
+          ]
+        }
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "value_proposition": {
+      "type": "object",
+      "description": "validateValueProposition.",
+      "required": [
+        "status",
+        "target_customer",
+        "problem",
+        "outcome",
+        "mechanism",
+        "differentiators",
+        "reasons_to_believe",
+        "boundaries"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["locked", "draft"]
+        },
+        "target_customer": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        },
+        "problem": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        },
+        "outcome": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        },
+        "mechanism": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        },
+        "differentiators": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        },
+        "reasons_to_believe": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        },
+        "boundaries": {
+          "$ref": "#/$defs/non_empty_string_list_without_placeholder"
+        }
+      }
+    },
+    "conversion_authority": {
+      "type": "object",
+      "description": "validateConversionAuthority.",
+      "required": ["primary_action", "secondary_actions", "cta_library"],
+      "properties": {
+        "primary_action": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            {
+              "$ref": "#/$defs/no_placeholder"
+            }
+          ]
+        },
+        "secondary_actions": {
+          "$ref": "#/$defs/string_list_without_placeholder"
+        },
+        "cta_library": {
+          "$ref": "#/$defs/string_list_without_placeholder"
+        }
+      }
+    },
+    "content_guardrails": {
+      "type": "object",
+      "description": "validateContentGuardrails.",
+      "required": ["forbidden_claims"],
+      "properties": {
+        "forbidden_claims": {
+          "$ref": "#/$defs/non_empty_string_list"
+        }
+      }
+    },
+    "semantic_provenance": {
+      "type": "object",
+      "description": "validateSemanticProvenance.",
+      "required": [
+        "source_spec_version",
+        "compiler_version",
+        "runtime_authority_paths",
+        "gate_paths",
+        "provenance_paths"
+      ],
+      "properties": {
+        "source_spec_version": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "compiler_version": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "runtime_authority_paths": {
+          "$ref": "#/$defs/string_list"
+        },
+        "gate_paths": {
+          "$ref": "#/$defs/string_list"
+        },
+        "provenance_paths": {
+          "$ref": "#/$defs/string_list"
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "description": "validateAssets.",
+      "properties": {
+        "sourceSite": {
+          "type": "object",
+          "required": ["url"],
+          "properties": {
+            "url": {
+              "description": "validateSourceSite: a non-empty string. Absolute http(s) URL parsing and the forbidden-host (SSRF) policy are validator-only.",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/non_empty_string"
+                }
+              ]
+            },
+            "enabled": {
+              "type": "boolean"
+            },
+            "maxPages": {
+              "$ref": "#/$defs/positive_integer"
+            },
+            "maxDepth": {
+              "$ref": "#/$defs/positive_integer"
+            },
+            "allowSubdomains": {
+              "type": "boolean"
+            },
+            "captureScreenshots": {
+              "type": "boolean"
+            },
+            "downloadImages": {
+              "type": "boolean"
+            }
+          }
+        },
+        "providedImages": {
+          "description": "validateProvidedImages. Duplicate ids are validator-only.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "path"],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "path": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "altText": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "intendedPlacement": {
+                "$ref": "#/$defs/non_empty_string"
+              }
+            }
+          }
+        },
+        "imageSlots": {
+          "description": "validateImageSlots. Duplicate ids and placements are validator-only.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "placement", "required"],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "placement": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "preferredSources": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/image_source"
+                }
+              },
+              "altText": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "aspectRatio": {
+                "type": "string",
+                "pattern": "^\\d+(?:\\.\\d+)?\\s*[:x/]\\s*\\d+(?:\\.\\d+)?$"
+              },
+              "imageSize": {
+                "$ref": "#/$defs/image_size"
+              },
+              "generation": {
+                "type": "object",
+                "required": ["intent"],
+                "properties": {
+                  "intent": {
+                    "$ref": "#/$defs/non_empty_string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "generation": {
+          "type": "object",
+          "required": ["enabled"],
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "model": {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            "budgetUsd": {
+              "type": "number",
+              "minimum": 0
+            },
+            "promptCompiler": {
+              "enum": ["default", "igor-motif"]
+            }
+          }
+        }
+      }
+    },
+    "deploy": {
+      "type": "object",
+      "description": "validateDeploy.",
+      "required": ["github_repo"],
+      "properties": {
+        "github_repo": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+$"
+        },
+        "github_repo_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "source_branch": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "publish_credential_ref": {
+          "$ref": "#/$defs/env_ref"
+        },
+        "vercel_project_id": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "seo_bot_github_credential_ref": {
+          "$ref": "#/$defs/env_ref"
+        },
+        "seo_bot_vercel_deploy_hook_ref": {
+          "$ref": "#/$defs/env_ref"
+        },
+        "vercel_deploy_hook": {
+          "description": "validateVercelDeployHook: a string. HTTPS URL parsing is validator-only.",
+          "type": "string"
+        }
+      }
+    },
+    "provision": {
+      "type": "object",
+      "description": "validateProvision.",
+      "required": ["github", "vercel"],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "github": {
+          "type": "object",
+          "required": ["owner"],
+          "properties": {
+            "owner": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,39}$"
+            },
+            "repository": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+            },
+            "visibility": {
+              "enum": ["private", "public"]
+            },
+            "description": {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            "source_branch": {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            "publish_credential_ref": {
+              "$ref": "#/$defs/env_ref"
+            }
+          }
+        },
+        "vercel": {
+          "type": "object",
+          "properties": {
+            "project": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+            },
+            "team_id": {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            "environment": {
+              "description": "validateVercelEnvironment. Duplicate keys are validator-only.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["key", "value_ref"],
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9_]*$"
+                  },
+                  "value_ref": {
+                    "$ref": "#/$defs/env_ref"
+                  },
+                  "type": {
+                    "enum": ["plain", "encrypted", "sensitive"]
+                  },
+                  "targets": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/vercel_target"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "maintenance": {
+          "type": "object",
+          "properties": {
+            "github_credential_ref": {
+              "$ref": "#/$defs/env_ref"
+            },
+            "vercel_deploy_hook_ref": {
+              "$ref": "#/$defs/env_ref"
+            }
+          }
+        },
+        "persist_deploy_block": {
+          "type": "boolean"
+        },
+        "rollback_created_resources": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "non_empty_string": {
+      "description": "isNonEmptyString: a string with at least one non-whitespace character (trim().length > 0).",
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "non_empty_string_list": {
+      "description": "isNonEmptyStringList.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      }
+    },
+    "string_list": {
+      "description": "isStringList: possibly empty.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/non_empty_string"
+      }
+    },
+    "no_placeholder": {
+      "description": "hasPlaceholder: a string containing both '{{' and '}}' is an unresolved authoring placeholder.",
+      "not": {
+        "type": "string",
+        "allOf": [
+          {
+            "pattern": "\\{\\{"
+          },
+          {
+            "pattern": "\\}\\}"
+          }
+        ]
+      }
+    },
+    "non_empty_string_list_without_placeholder": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          {
+            "$ref": "#/$defs/no_placeholder"
+          }
+        ]
+      }
+    },
+    "string_list_without_placeholder": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/non_empty_string"
+          },
+          {
+            "$ref": "#/$defs/no_placeholder"
+          }
+        ]
+      }
+    },
+    "env_ref": {
+      "description": "validOptionalEnvRef.",
+      "type": "string",
+      "pattern": "^env:\\/\\/[A-Z][A-Z0-9_]*$"
+    },
+    "positive_integer": {
+      "description": "validatePositiveInt.",
+      "type": "integer",
+      "exclusiveMinimum": 0
+    },
+    "image_source": {
+      "description": "validateImageSlot preferredSources: String(source) is one of provided|source-site|generated; a single-element array of such a value has the same String() form.",
+      "anyOf": [
+        {
+          "enum": ["provided", "source-site", "generated"]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/image_source"
+          }
+        }
+      ]
+    },
+    "image_size": {
+      "description": "validateImageSlot imageSize: textField(value) is one of 1K|2K|4K; a single-element array of such a value has the same textField() form.",
+      "anyOf": [
+        {
+          "enum": ["1K", "2K", "4K"]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/image_size"
+          }
+        }
+      ]
+    },
+    "vercel_target": {
+      "description": "validateVercelEnvironment targets: String(target) is one of production|preview|development; a single-element array of such a value has the same String() form.",
+      "anyOf": [
+        {
+          "enum": ["production", "preview", "development"]
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "$ref": "#/$defs/vercel_target"
+          }
+        }
+      ]
+    }
+  }
+}
