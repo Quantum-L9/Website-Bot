@@ -22,7 +22,7 @@ The packets cite paths under `/tmp/claude-0/s/252369128677/scratchpad/`, which w
 
 ## 2. Evidence archive (byte-preserving, no media)
 
-The full non-media tree is archived so that repository formatters cannot rewrite it. To verify the archive, compare its digest with [`campaign-10/ARCHIVES.sha256`](campaign-10/ARCHIVES.sha256), then extract it with `tar xf evidence-source.tar.gz`.
+The full non-media tree is archived so that repository formatters cannot rewrite it. To verify the archive, compare its digest with [`campaign-10/ARCHIVES.sha256`](campaign-10/ARCHIVES.sha256), then extract it with `tar xf evidence-source.tar.gz` outside this repository. The capture scripts cannot run inside this tree; the regeneration bullet below says where to extract them and how Playwright resolves.
 
 `evidence-source.tar.gz` contains:
 - concepts A, B, C and D plus the slice: site code, tools (build, capture and prove scripts), `proof/` JSON (results, traceability, static-SVG reports) and JS-off evidence as JSON;
@@ -35,7 +35,7 @@ The full non-media tree is archived so that repository formatters cannot rewrite
 - Concept D is live at https://quantum-ai-partners.vercel.app (section 7). Its served bytes were read back and match the source.
 - [`campaign-10/MANIFEST-originals.sha256`](campaign-10/MANIFEST-originals.sha256) lists the sha256 of all 1,432 original scratch files, every image and video included.
 - [`campaign-10/image-map.tsv`](campaign-10/image-map.tsv) lists the original path and digest of each of the 402 screenshots.
-- The screenshots and recordings can be regenerated: `node campaign-10/concepts/D/tools/capture.js` and `prove.js` against a served site. They need Playwright with Chromium, and the logo JPG copied from the live site or from the baseline.
+- The screenshots and recordings can be regenerated only from an extraction outside this repository. The root `package.json` declares `"type": "module"`, and `campaign-10/concepts/D/tools/capture.js`, `prove.js`, and their helpers use CommonJS `require` with no `package.json` of their own. Running them inside this tree fails with `ReferenceError: require is not defined in ES module scope` before Playwright or Chromium starts. Extract `evidence-source.tar.gz` into its own directory. From the extracted `campaign-10/concepts/D`, install Playwright so `require('playwright')` resolves there (`npm install playwright`, then `npx playwright install chromium`), copy the logo JPG from the live site or from the baseline, and run `node tools/capture.js` and `node tools/prove.js` (both scripts say to run from `concepts/D`). To extract inside this repository instead, add `{"type":"commonjs"}` as `campaign-10/concepts/D/package.json` before those commands and install Playwright in that same directory. Do not add that file to the byte-exact archive.
 
 ### Deliberately not published, recorded by digest in the manifest
 
