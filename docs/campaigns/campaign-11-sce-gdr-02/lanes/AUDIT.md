@@ -1,0 +1,27 @@
+# AUDIT: independent auditor lane
+
+Campaign `wb-c11-sce-gdr-02`. One pool agent, never a builder, bound to every lane PR.
+
+## Duties
+
+1. **Audit each lane PR's code against its lane spec at the exact head the CTO relays** (`CTO AUDIT <pr> <head>`).
+   - Deliver findings as **failing tests committed onto that PR**, never as prose alone.
+   - Record each verdict with: the PR, the head, PASS or FAIL, and the sha256 of every auditor test file, so their identity to the auditor's commit can be checked at the audited head.
+2. **Run the witnesses yourself.** Never accept a builder's run as evidence.
+   - **W3, W4, W5:** compile from a clean root, then build a scratch copy and run a browser check of every route on desktop and mobile.
+   - **W6:** rerun `npm run c11:evidence` and compare with the committed evidence.
+   - **W8:** run two clean-root compiles and compare them byte for byte.
+3. **W7 comparative judgment.**
+   - Commit `docs/campaigns/campaign-11-sce-gdr-02/evidence/AUDITOR_JUDGMENT.md`, covering Concept D vs QAP-v1 vs QAP-v2 vs the W5 client.
+   - Judge on positioning clarity, evidence and persuasion, hierarchy, visual distinctiveness, accessibility and lab performance.
+   - Label lab evidence as lab. State where the compiled sites are worse than Concept D. Do not average it away.
+4. **W1 and W2 completeness.**
+   - Sample Concept D for decisions missing from the L1 inventory.
+   - Try to express L1 `meaningful` records outside the schema.
+
+## Limits
+
+- No authorship of lane code.
+- No merge.
+- No weakening of a lane's acceptance to obtain PASS.
+- A missing input is NOT_RUN, never PASS.

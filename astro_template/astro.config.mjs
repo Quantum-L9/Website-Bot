@@ -6,5 +6,7 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://example.invalid",
   output: "static",
+  // The static Content-Security-Policy allows no inline <style> (ADR-0023 §1).
+  build: { inlineStylesheets: "never" },
   integrations: [sitemap()],
 });

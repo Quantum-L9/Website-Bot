@@ -5,6 +5,7 @@ import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceS
 import { ContentGenerationStage } from "../stages/ContentGenerationStage.js";
 import { DesignIntelligenceStage } from "../stages/DesignIntelligenceStage.js";
 import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquisitionStage.js";
+import { DiscoverabilityGateStage } from "../stages/DiscoverabilityGateStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
 import { HandoffEmitterStage } from "../stages/HandoffEmitterStage.js";
 import { ImageAssetPlanningStage } from "../stages/ImageAssetPlanningStage.js";
@@ -85,6 +86,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
+    "discoverability-gate",
     "release-receipt",
   ],
   "publish-proof": [
@@ -100,6 +102,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
+    "discoverability-gate",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "release-receipt",
@@ -117,6 +120,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
+    "discoverability-gate",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "vercel-deploy",
@@ -329,8 +333,23 @@ export function buildFactoryExecutionPlan(
   // The blind judge gates every mode that publishes or deploys: it runs on the
   // built candidate before anything leaves the process (readiness level
   // blind_judge_vs_baseline). local-proof records that level as NOT_RUN.
+  //
+  // Discoverability (Campaign 10) is a mandatory acceptance obligation of every
+  // public site: the gate judges the built dist/ against the check contract
+  // before the first stage that leaves the process. It is the single seam;
+  // tests/unit/discoverability-seam.test.ts fails if a publishing stage is
+  // added that does not follow it.
+  //
+  // Campaign 10 P-2: local-proof is gated too (gap D-2). It publishes nothing,
+  // but its verdict is the local proof that the built site is discoverable, so
+  // the gate judges the same built dist/ and fails closed there as well.
+  if (options.mode === "local-proof") stages.push(new DiscoverabilityGateStage());
   if (options.mode === "publish-proof" || options.mode === "end-to-end")
-    stages.push(new PreDeployBlindJudgeStage(), new ClientSourcePublishStage());
+    stages.push(
+      new DiscoverabilityGateStage(),
+      new PreDeployBlindJudgeStage(),
+      new ClientSourcePublishStage(),
+    );
   // publish-proof reaches a Vercel PREVIEW when credentials are present, so the
   // receipt can bind real deployment evidence; VercelDeployStage itself refuses
   // production without WEBSITE_BOT_ALLOW_PRODUCTION=true. Without a token the

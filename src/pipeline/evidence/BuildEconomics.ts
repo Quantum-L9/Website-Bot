@@ -1,4 +1,4 @@
-// L9_META: layer=pipeline, role=build_economics_evidence, status=active, version=1.1.0
+// L9_META: layer=pipeline, role=build_economics_evidence, status=active, version=1.2.0
 //
 // Per-build unit economics: cumulative spend by class, wall time and attempts
 // per stage, persisted beside the build's evidence so it survives resumes. It
@@ -187,6 +187,41 @@ export interface SeoBotAdmissionWarning {
   measured_spend_usd: number;
 }
 
+/**
+ * One SEO-Bot leg admitted at its published per-leg worst case (P-7). The
+ * ceiling sent with the leg is the build's cumulative admitted allowance.
+ */
+export interface SeoBotLegAdmission {
+  pass: number;
+  leg: SeoBotLeg;
+  at: string;
+  /** Routes the leg covers; null for a leg whose bound does not depend on them. */
+  routes: number | null;
+  /** That leg's worst case (config/seo-bot-spend-bounds.json). */
+  reserved_usd: number;
+  /** Sum of every per-leg reserve admitted for this build so far, this one included. */
+  cumulative_usd: number;
+  /** The x-l9-build-ceiling-usd sent: cumulative_usd truncated to 4 places. */
+  ceiling_usd: string;
+  /** SEO-Bot spend known at admission: max(measured evidence, latest counted_usd). */
+  known_seo_bot_usd: number;
+}
+
+/** SEO-Bot's x-l9-build-spend (l9.build-spend-summary/v1) as returned after one leg. */
+export interface SeoBotBuildSpendReport {
+  pass: number;
+  leg: SeoBotLeg;
+  at: string;
+  /** reported: a valid summary; absent: no header; invalid: unreadable (never counted). */
+  status: "reported" | "absent" | "invalid";
+  http_status: number;
+  counted_usd?: number;
+  ceiling_usd?: number | null;
+  exhausted?: boolean;
+  overshoots?: number;
+  reason?: string;
+}
+
 export interface SeoBotSpendRecord {
   source: "seo_bot";
   evidence_schema: typeof SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA;
@@ -198,6 +233,10 @@ export interface SeoBotSpendRecord {
   reads: SeoBotEvidenceRead[];
   /** Legs admitted while SEO-Bot spend was unknown; absent on older records. */
   admission_warnings?: SeoBotAdmissionWarning[];
+  /** Per-leg admissions and the cumulative ceiling sent (P-7); absent on older records. */
+  leg_admissions?: SeoBotLegAdmission[];
+  /** SEO-Bot's build-spend summary after each leg (P-7); absent on older records. */
+  build_spend?: SeoBotBuildSpendReport[];
   /**
    * The leg admitted and not yet read after it (AUD2-D4): set before the
    * request is sent, null once its after-read is recorded, whatever that
@@ -704,6 +743,8 @@ function validateSeoBot(seo: unknown): void {
     if (!Array.isArray(warning.unresolved_passes))
       throw new Error(`${path}.unresolved_passes is invalid`);
   }
+  validateLegAdmissions(record.leg_admissions);
+  validateBuildSpendReports(record.build_spend);
   const pending = record.pending_leg;
   if (
     pending !== undefined &&
@@ -711,6 +752,44 @@ function validateSeoBot(seo: unknown): void {
     (!LEGS.has(pending.leg) || !Number.isInteger(pending.pass) || typeof pending.at !== "string")
   )
     throw new Error("seo_bot.pending_leg is invalid");
+}
+
+const CEILING_TEXT = /^\d+(\.\d{1,4})?$/;
+
+function validateLegAdmissions(admissions: SeoBotLegAdmission[] | undefined): void {
+  if (admissions === undefined) return;
+  if (!Array.isArray(admissions)) throw new Error("seo_bot.leg_admissions must be a list");
+  let cumulative = 0;
+  for (const [i, entry] of admissions.entries()) {
+    const path = `seo_bot.leg_admissions[${i}]`;
+    if (!LEGS.has(entry?.leg)) throw new Error(`${path}.leg is invalid`);
+    if (entry.routes !== null) nullableCount(entry.routes, `${path}.routes`);
+    nonNegative(entry.reserved_usd, `${path}.reserved_usd`);
+    nonNegative(entry.cumulative_usd, `${path}.cumulative_usd`);
+    nonNegative(entry.known_seo_bot_usd, `${path}.known_seo_bot_usd`);
+    // The cumulative allowance never falls: it only ever adds an admitted reserve.
+    if (entry.cumulative_usd + 1e-9 < cumulative)
+      throw new Error(`${path}.cumulative_usd fell below an earlier admission`);
+    cumulative = entry.cumulative_usd;
+    if (typeof entry.ceiling_usd !== "string" || !CEILING_TEXT.test(entry.ceiling_usd))
+      throw new Error(`${path}.ceiling_usd is not a decimal with at most 4 places`);
+  }
+}
+
+function validateBuildSpendReports(reports: SeoBotBuildSpendReport[] | undefined): void {
+  if (reports === undefined) return;
+  if (!Array.isArray(reports)) throw new Error("seo_bot.build_spend must be a list");
+  for (const [i, entry] of reports.entries()) {
+    const path = `seo_bot.build_spend[${i}]`;
+    if (!LEGS.has(entry?.leg)) throw new Error(`${path}.leg is invalid`);
+    if (!["reported", "absent", "invalid"].includes(entry.status))
+      throw new Error(`${path}.status is invalid`);
+    if (entry.status === "reported") nonNegative(entry.counted_usd, `${path}.counted_usd`);
+    else if (entry.counted_usd !== undefined)
+      throw new Error(`${path} counts spend from an ${entry.status} summary`);
+    if (entry.status === "invalid" && (typeof entry.reason !== "string" || entry.reason === ""))
+      throw new Error(`${path} is invalid without a reason`);
+  }
 }
 
 function validateSeoBotAttempt(attempt: SeoBotAttempt, path: string): void {

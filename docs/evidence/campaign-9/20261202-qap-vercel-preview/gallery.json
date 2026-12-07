@@ -1,0 +1,165 @@
+{
+  "deployment": "https://quantum-ai-partners-52oasb8y5-igor-beylins-projects.vercel.app",
+  "capturedAt": "2026-12-02T21:28:54.791Z",
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "scale": 1,
+      "mobile": false
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "mobile": true
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "slug": "home"
+    },
+    {
+      "route": "/crm-transformation",
+      "slug": "crm-transformation"
+    },
+    {
+      "route": "/revops",
+      "slug": "revops"
+    },
+    {
+      "route": "/how-it-works",
+      "slug": "how-it-works"
+    },
+    {
+      "route": "/contact",
+      "slug": "contact"
+    }
+  ],
+  "entries": [
+    {
+      "route": "/",
+      "slug": "home",
+      "viewport": "desktop",
+      "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+      "cta": 3,
+      "full": "home--desktop--full.png",
+      "fold": "home--desktop--fold.png",
+      "width": 1440,
+      "height": 3617,
+      "bodyChars": 3200
+    },
+    {
+      "route": "/crm-transformation",
+      "slug": "crm-transformation",
+      "viewport": "desktop",
+      "title": "CRM Transformation | Quantum AI Partners",
+      "cta": 3,
+      "full": "crm-transformation--desktop--full.png",
+      "fold": "crm-transformation--desktop--fold.png",
+      "width": 1440,
+      "height": 2807,
+      "bodyChars": 2135
+    },
+    {
+      "route": "/revops",
+      "slug": "revops",
+      "viewport": "desktop",
+      "title": "AI RevOps | Quantum AI Partners",
+      "cta": 3,
+      "full": "revops--desktop--full.png",
+      "fold": "revops--desktop--fold.png",
+      "width": 1440,
+      "height": 2665,
+      "bodyChars": 2028
+    },
+    {
+      "route": "/how-it-works",
+      "slug": "how-it-works",
+      "viewport": "desktop",
+      "title": "How It Works | Quantum AI Partners",
+      "cta": 3,
+      "full": "how-it-works--desktop--full.png",
+      "fold": "how-it-works--desktop--fold.png",
+      "width": 1440,
+      "height": 2866,
+      "bodyChars": 2220
+    },
+    {
+      "route": "/contact",
+      "slug": "contact",
+      "viewport": "desktop",
+      "title": "Start the Conversation | Quantum AI Partners",
+      "cta": 2,
+      "full": "contact--desktop--full.png",
+      "fold": "contact--desktop--fold.png",
+      "width": 1440,
+      "height": 1679,
+      "bodyChars": 1111
+    },
+    {
+      "route": "/",
+      "slug": "home",
+      "viewport": "mobile",
+      "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+      "cta": 3,
+      "full": "home--mobile--full.png",
+      "fold": "home--mobile--fold.png",
+      "width": 390,
+      "height": 5372,
+      "bodyChars": 3140
+    },
+    {
+      "route": "/crm-transformation",
+      "slug": "crm-transformation",
+      "viewport": "mobile",
+      "title": "CRM Transformation | Quantum AI Partners",
+      "cta": 3,
+      "full": "crm-transformation--mobile--full.png",
+      "fold": "crm-transformation--mobile--fold.png",
+      "width": 390,
+      "height": 4008,
+      "bodyChars": 2075
+    },
+    {
+      "route": "/revops",
+      "slug": "revops",
+      "viewport": "mobile",
+      "title": "AI RevOps | Quantum AI Partners",
+      "cta": 3,
+      "full": "revops--mobile--full.png",
+      "fold": "revops--mobile--fold.png",
+      "width": 390,
+      "height": 3441,
+      "bodyChars": 1968
+    },
+    {
+      "route": "/how-it-works",
+      "slug": "how-it-works",
+      "viewport": "mobile",
+      "title": "How It Works | Quantum AI Partners",
+      "cta": 3,
+      "full": "how-it-works--mobile--full.png",
+      "fold": "how-it-works--mobile--fold.png",
+      "width": 390,
+      "height": 4133,
+      "bodyChars": 2160
+    },
+    {
+      "route": "/contact",
+      "slug": "contact",
+      "viewport": "mobile",
+      "title": "Start the Conversation | Quantum AI Partners",
+      "cta": 2,
+      "full": "contact--mobile--full.png",
+      "fold": "contact--mobile--fold.png",
+      "width": 390,
+      "height": 2095,
+      "bodyChars": 1051
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,20 @@
+# Public DNS snapshot before any change, via dns.google, 2026-12-04T13:45:17Z
+quantumaipartners.com	NS	21188	alexandra.ns.cloudflare.com.
+quantumaipartners.com	NS	21188	thaddeus.ns.cloudflare.com.
+quantumaipartners.com	A	300	104.21.16.1
+quantumaipartners.com	A	300	104.21.32.1
+quantumaipartners.com	AAAA	300	2606:4700:3030::6815:1001
+quantumaipartners.com	AAAA	300	2606:4700:3030::6815:2001
+quantumaipartners.com	MX	300	5 alt1.aspmx.l.google.com.
+quantumaipartners.com	MX	300	1 aspmx.l.google.com.
+quantumaipartners.com	MX	300	10 alt4.aspmx.l.google.com.
+quantumaipartners.com	MX	300	5 alt2.aspmx.l.google.com.
+quantumaipartners.com	MX	300	10 alt3.aspmx.l.google.com.
+quantumaipartners.com	TXT	300	google-site-verification=dtWmlKULh_8hKynyEMwVyUn1IpORtEfE2TJeaq001o4
+quantumaipartners.com	TXT	300	v=spf1 include:dc-aa8e722993._spfm.quantumaipartners.com ~all
+www.quantumaipartners.com	A	300	104.21.16.1
+www.quantumaipartners.com	A	300	104.21.32.1
+www.quantumaipartners.com	AAAA	300	2606:4700:3030::6815:2001
+www.quantumaipartners.com	AAAA	300	2606:4700:3030::6815:1001
+_dmarc.quantumaipartners.com.	TXT	300	v=DMARC1; p=reject; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;
+google._domainkey.quantumaipartners.com.	TXT	300	v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAxFofGWvqF00fqlzaBJdPhEjeRi/HXF2Zgx26KsKuG/zsP2UZsLpVjSPYi9FyHUrPqLeMcyQls421XLZ3KwiDoIXElGPtoE3O03dJAU24FFfQebR9ceKzgDFi9rBcdKhXLe+5Cci/8fvEbQbQRvJARgzkoYIcnDr+bEP1ejUNJLvUZQGtZsgI1FNerpGC/V90lfK8Dg4qFOTISQcvUwi7HEh+94e1vCSKzifE3lQW1ShvItKdxIdOQyENADlXTfLjIR7kQodHm/Mu6DGSxBfj3tn8K97jh7id0mpQvuxYFfPQKD1AVxHptGgJy3kbvtRlQYniEzq51+zFtXcDsRHBDQIDAQAB

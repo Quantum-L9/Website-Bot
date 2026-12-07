@@ -15,9 +15,6 @@ if (plan.status === "unknown-slot") {
   throw new Error(`Unknown visual enhancement slot ${JSON.stringify(slot)}`);
 }
 const active = plan.status === "enabled";
-const SLOT_CSS =
-  ".visual-slot{position:relative;isolation:isolate}" +
-  ".visual-slot__layer{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}";
 ---
 {active ? (
   <div class="visual-slot" data-visual-slot={slot} data-enhancement="pending">
@@ -27,7 +24,6 @@ const SLOT_CSS =
 ) : (
   <slot />
 )}
-{active && <style is:inline set:html={SLOT_CSS} />}
 {active && (
   <script>
     import { activateSlot, browserEnvironment } from "../lib/visualEnhancements";

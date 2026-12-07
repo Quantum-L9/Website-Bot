@@ -1,4 +1,4 @@
-// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.0.0
+// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.1.0
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -425,6 +425,46 @@ export function providerAttemptsViolation(
   return undefined;
 }
 
+/**
+ * Campaign 10 P-7: build-economics headers on the SEO-Bot seam, by the names
+ * SEO-Bot defines (#214, docs/campaign-10/BUILD_ECONOMICS_SPEC.md). The one
+ * table every use reads, so a rename is one line. The build is identified by
+ * the request body's client_id and build_id; there is no build-id header.
+ */
+export const SEO_BOT_BUILD_ECONOMICS_HEADERS = {
+  /**
+   * Request: the build's cumulative admitted SEO-Bot allowance in USD, decimal,
+   * > 0, at most 4 places, non-decreasing across the build's legs.
+   */
+  buildCeilingUsd: "x-l9-build-ceiling-usd",
+  /** Response: SEO-Bot's l9.build-spend-summary/v1 for the build, compact JSON. */
+  buildSpend: "x-l9-build-spend",
+} as const;
+
+/** The ceiling header formatter, defined beside the bounds it formats. */
+export { formatBuildCeilingUsd } from "../pipeline/SeoBotSpendBounds.js";
+
+/**
+ * Routes a leg covers, for its per-leg bound: the blueprint's requested
+ * routes, or the routes of the PageContentContract sent for structured
+ * content. The landscape's bound ignores routes (null). Unreadable is a
+ * refusal before dispatch, never a guess.
+ */
+function legRouteCount(leg: SeoBotLeg, body: Record<string, unknown>): number | null {
+  if (leg === "competitive_landscape") return null;
+  const routes =
+    leg === "seo_content_blueprint"
+      ? body.routes
+      : (body.page_content_contract as { payload?: { routes?: unknown } } | undefined)?.payload
+          ?.routes;
+  if (!Array.isArray(routes))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `SEO-Bot ${leg} request carries no route list, so its worst case cannot be reserved`,
+    );
+  return routes.length;
+}
+
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {
   constructor(
     private readonly baseUrl: string,
@@ -494,9 +534,19 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     const ledger = leg && clientId && buildId ? seoBotSpendLedgerFor(clientId, buildId) : undefined;
     if (!ledger || !leg || !clientId || !buildId) return this.send<T>(path, body);
     const read = () => this.readProviderAttempts(clientId, buildId);
-    await ledger.beforeSeoBotLeg(leg, read);
+    const routes = legRouteCount(leg, body);
+    // P-7: admitted at the leg's worst case; the ceiling sent is the build's
+    // cumulative admitted SEO-Bot allowance (never lower than one sent before).
+    const admission = await ledger.beforeSeoBotLeg(leg, read, routes);
+    const economics = { [SEO_BOT_BUILD_ECONOMICS_HEADERS.buildCeilingUsd]: admission.ceiling_usd };
+    const onResponse = (response: Response) =>
+      ledger.recordSeoBotBuildSpend(
+        leg,
+        response.status,
+        response.headers.get(SEO_BOT_BUILD_ECONOMICS_HEADERS.buildSpend),
+      );
     try {
-      return await this.send<T>(path, body);
+      return await this.send<T>(path, body, economics, onResponse);
     } finally {
       await ledger.afterSeoBotLeg(leg, read);
     }
@@ -560,6 +610,8 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   private async send<T>(
     path: string,
     body: { run_ref?: string } & Record<string, unknown>,
+    extraHeaders: Record<string, string> = {},
+    onResponse?: (response: Response) => void,
   ): Promise<T> {
     // The two heavyweight endpoints generate content for the whole contract
     // in one request (blueprint: 8 batched strategy calls; structured
@@ -592,6 +644,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
         "Content-Type": "application/json",
+        ...extraHeaders,
       },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
@@ -612,6 +665,8 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     } catch (error) {
       throw SeoBotIntelligenceError.fromTransport(path, error, timeoutMs, body.run_ref);
     }
+    // Whatever the status, SEO-Bot may have spent: record its build-spend summary.
+    onResponse?.(response);
     if (!response.ok) {
       throw SeoBotIntelligenceError.fromResponse(
         path,
@@ -751,8 +806,22 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   async createCompetitiveLandscape(
     request: CompetitiveLandscapeRequest,
   ): Promise<CompetitiveLandscapeArtifact> {
-    // Port carries plain seed queries; the API schema wants {query, intent} per
-    // seed. Default intent is commercial (lead-gen factory context).
+    // C10 F-003: SEO-Bot derives research queries from `research_context`
+    // (l9.research-context/v1). With neither declared seeds nor a context,
+    // SEO-Bot would research nothing the client stated: refuse before any
+    // request instead of buying an unseeded landscape. Route titles are never
+    // turned into seeds.
+    const seeds = request.seed_queries ?? [];
+    if (!request.research_context && seeds.length === 0) {
+      throw new BuildError(
+        "COMPETITIVE_INTELLIGENCE_REQUIRED",
+        "competitive research needs seo_contract.target_keywords or business_facts.service_lines (the research context's offers); route titles are never used as seeds",
+      );
+    }
+    // With a research context no seed_queries are sent and no intent is
+    // assigned: SEO-Bot derives both (CTO decision 2026-12-04). Only the
+    // legacy path, where no context can be built, sends the operator's
+    // declared keywords in the API's {query, intent} shape.
     const artifact = await this.post<CompetitiveLandscapeArtifact>(
       "/api/build-intelligence/competitive-landscape",
       {
@@ -760,8 +829,16 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
         build_id: request.build_id,
         run_ref: request.run_ref ?? request.build_id,
         market: request.market,
-        seed_queries: request.seed_queries.map((query) => ({ query, intent: "commercial" })),
+        ...(request.research_context
+          ? {}
+          : { seed_queries: seeds.map((query) => ({ query, intent: "commercial" })) }),
         desired_donor_count: request.desired_donor_count,
+        // C10 F-006: the client's own domains (bare hosts; SEO-Bot
+        // canonicalizes each). Optional on SEO-Bot's request; omitted when empty.
+        ...(request.operator_exclusions.length > 0
+          ? { operator_exclusions: request.operator_exclusions }
+          : {}),
+        ...(request.research_context ? { research_context: request.research_context } : {}),
       },
     );
     assertIntelligenceArtifactIntegrity(artifact);

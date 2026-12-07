@@ -146,6 +146,47 @@
           "version": "1.3.0",
           "fingerprint": "sha256:91e648d98cb413aded78d966b378304f2a1ad32310ca557e361667de4da3cab9",
           "output_unchanged": "Merge of VQA-3 visual QA evidence into latest main; only the shared evidence store gained a kind, landscape and blueprint outputs unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:a5bc41bec9260db750a3b26f0e3a9c53962791042ccb886ed09cd3fa594d589d"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:46fe1928097344b5903a439bb644868f5f8c0eb455858c06dee32c659f1936bc"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:4581d71c625e0972a0d076018ba429d848cfcf8bb6f89ea13234b2c66a05c96f"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9abe8e7b3a30465196ebb23bef5a3775ed089c3cae5394e86ab7d4d5f5e7f202",
+          "output_unchanged": "Sonar S3358: a nested ternary in research-context stringList became if/else with identical results; research_context output unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:4f1bd0aec48fc39a877fb9c10fd2468d462f72bec949f44a5f16fd4d66a63ef9"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:9058fa19ac94e5bdd21c904aab06d10b0ed35daa3a9e9a753de04f7af87fe421",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:6cfef7585be2e474bfbf95fa3a63f02b5aab852e0c0b888c0960a34bf927ea44",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:315e0ec20feae3b031d14ffd0d2e5f8d14606462d84864246c39a7459d922dbb",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:43457443d0a579b0519cd7e69978d9bd7db070547b79418ab793ac0be2a2b5df",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -208,6 +249,82 @@
           "version": "1.0.0",
           "fingerprint": "sha256:4c377838ea1c5d0c8a715964842c8fb2d46ecf02dffa78c09d98534d6965459d",
           "output_unchanged": "VQA-1 touches the shared LLM adapter only for the layout_validation profile (output cap, temperature) and adds truncation context to an error; this stage's outputs are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7b3a88762dcd0517179c92b9345d63f0bcb8ebd7bc80c0a1b234756d21e8dc1d",
+          "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a702a02242793e9acd307fe14651798063f47b4578fa8510a3389357fe1ea915",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:737e15c1b3f86950ff9c35b2ba12de8c63b9a05ad799186744e9f8146e486427",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        }
+      ]
+    },
+    "discoverability-gate": {
+      "module": "src/stages/DiscoverabilityGateStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:1fb30f5a5d5d6e2c15824434f3eed218267da788c02c8009b36a2d43a01d810c"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:34b882284e9a35c3bb01bc7ac12a9b505613c7161205ed2c5ff3dc2490197da4",
+          "output_unchanged": "SonarCloud remediation in src/discoverability: linear HTML scanning, localeCompare sort, replaceAll, concurrent fetches; Concept D reports and all discoverability tests give identical verdicts"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:73b335e4fcf85dff8b8f77984f3ac9690d1689ac1a7f0f7457947d5fa97a56d9"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:e0f92974d153469d078a55fa2cc383ddd37e0a2b7b5e9e352199af1c5c49fb08",
+          "output_unchanged": "comment only: NOSONAR justification on the sitemaps.org namespace constant"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:050b44fe6bb2780b171677e3423d9edc08f2f338cc050c3318c59484f14a630a"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:450c9ee6c558259cfc651692a2986855c3d77d10e7b8be4e267974cb51fbe34b"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:62c2ab089e8f178f29ca1bdf4329398378cbff70128355132fb6875139043fa1"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:8c884a8b47227d44ab2a8edd763a5df6b59012c094e937c7c849bf214e97d362"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:ed997fdcf7a3473036012466d731bdb15b7ebf9403d34742733cc99471d4dffe"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:0cee5cde1b0bb46c7de7da4add829c3a55951c7eed08ba446287f9906b79b0e4",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (transport probes run concurrently and are reported in the same order; subresource extraction split into helpers); verdicts unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:a166797c9b8d2451021c4cffcb5ae993825515e38878fe2af4e1dad3c26ccf14"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:d2458115d3bd703856bde3b2b8d430b584bcc3bf25f9ef5340183d46ac3ab123"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:ecfe875ca699cc7e1bfbe07245e6b52cbc54899cd1fea22297d6a719b24762e6",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },
@@ -295,6 +412,36 @@
           "version": "2.3.0",
           "fingerprint": "sha256:c08ad92cad3a74903882258cbea90b9bb118f1a13f0c9a9563a5607dc5b0a9f7",
           "output_unchanged": "site-quality checker change does not touch this stage; spec output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:1b46c9732446f47ffd6fdf0465ad6e3ddf3e0688176fb0eca57b9584a0232a6b",
+          "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:a8700969419554f7b0a3799837cd9f700e1de13a569d5b19ab5f9016539d8b05",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts, which F-008 did not change; spec validation output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:4e458274b92265cc3f517be6bc6a1d56bda0be79ff7f33c898c4f8fc7103bef9",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts; behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c13831fe433ab124956845e834eb4b95ec5fe26202daee5063aee382054ae3c5",
+          "output_unchanged": "imports only wordCount from site-quality/checks.ts, unchanged by the COPY FAQ grounding"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c2cc276dd2404a1983c22f3372db368776de8430ecb35086cd7852e841c83049",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:2a120c493d57ffa5e1dfada0e53f3627bf72291ee71460b10495bf827ad33add",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },
@@ -314,6 +461,10 @@
           "version": "5.0.0",
           "fingerprint": "sha256:0508aa31ba5ed46503bdcebc59adcf8c237a26c7768f335c48d7576b4da271c0",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:477d9abcaa590252e1be5f4c5c5b10e6c27dd104f0e91efea133abc3e9b0cf0b"
         }
       ]
     },
@@ -456,6 +607,15 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:e971b9ce587cfe667bad127d0b1d0539f6434be647a846f29250c094798fe4fe"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:0e508610347e786a8015c4ba2a4d63a32a20f2f7f97d4d625011537bf5cb8b4a"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:4670d85f325d94b670576a43408a909a9455e80fa766ed2354c2462b58c80635",
+          "output_unchanged": "escapeAttribute uses replaceAll with string literals instead of global regexes; identical escaping and output"
         }
       ]
     },
@@ -507,6 +667,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:37e841c3d919de759d3f81b57ca15524b46ed922e0d7ed3b376064df26ee9149",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:af61b41db171a6fa92bbe8c738ce9e4fe950e52a52884d8ec1d80b7611c32a79",
+          "output_unchanged": "blind-judge.ts imports only StaticDistServer from rendered-site.ts, which is unchanged; c10-creative-pr1 adds the CSP-violation and external-request probe to PlaywrightSiteRenderer only"
         }
       ]
     },
@@ -552,6 +717,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:567ee39df9cffa8574d84b6c2b7a06b16ff3ef5c2835e4844509902cfc05df01",
           "output_unchanged": "Sonar S7727: assertEntry is called from a for-of loop; validation behaviour and output are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:3109c12bf903d5450dcddfe0c8124da420d0444c18b36fe9dac8ca81db012807",
+          "output_unchanged": "imports only StaticDistServer from rendered-site.ts, which is unchanged; c10-creative-pr1 adds the CSP-violation and external-request probe to PlaywrightSiteRenderer only"
         }
       ]
     },
@@ -611,6 +781,16 @@
           "version": "1.0.0",
           "fingerprint": "sha256:e602be493bc042eff95080f789708bc43545973eaae6472f1649912778f8cf38",
           "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:f57920dceb72f692667c99c0d54b000fb19778af7fc922bf0715d636d39c2632",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:c881d41f088dd98103d642d397aeacb8feeb4348f7b53107826719385a1d92a4",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -742,6 +922,46 @@
         {
           "version": "1.8.1",
           "fingerprint": "sha256:9865b46078a2205baf8cd928310cdee8054b2d1b519852f2800a0693e3001b4d"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:773246fe2873411bc4b4f88292a733f021c7fe4b7163bdb36268250b7903f9d0",
+          "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; this stage sends only the SEO content blueprint and structured content requests, which are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:08dfc2f56d3077b51d6513c54ac7c717b76777a63780ee216b6b6c3d28d2d1d2",
+          "output_unchanged": "C10 F-003 review: SeoBuildIntelligenceHttpClient.createCompetitiveLandscape refuses an empty seed list before any request; this stage's requests (SEO content blueprint, structured content, preflight) are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:81239f061c6cd185c60b4fa5685b3d84a22783c140466a49d203b4291d981d65",
+          "output_unchanged": "C10 F-003/F-006 interface decision: the competitive-landscape request now carries research_context (l9.research-context/v1) and operator_exclusions; this stage's preflight, SEO content blueprint and structured content requests are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:f094b229de2468d16e675ef2ac954a0d430c495b217a3cc6e73271a3c6f0db52",
+          "output_unchanged": "bot-interop 1.8.0 adds optional research_context and question_evidence types; this stage's requests and outputs are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:8da72b535b6914b562543358912cc465be6dc81e87c4d248fabe95767bee4bad",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:c6be02b5535c80f27aa34a9e98f79308687c77b357b03220a774bf35ecfddd3e",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:877352c5e20d37cea177bb83ee31259ca5838c3eca5ed1c123656224ac457ce2",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:e4b5354ceac72bfe55b3b8da77e6bef42224e8f5abed095452840676a72bcc69",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -788,6 +1008,14 @@
           "version": "1.1.0",
           "fingerprint": "sha256:9f6825045a37ecbb80692e228bab3e9e53aae7f9b58bf399ffa6ee8b3a269fc5",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:26593daa16e459b23c469ea16f87b808b0f21dd772b329fda73b249156fed00f"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a5bfd5a2941da9695dc6b0f71809e6ae5f08dd11c9c5f45473c8dca66f417da9"
         }
       ]
     },
@@ -968,6 +1196,55 @@
           "version": "1.3.0",
           "fingerprint": "sha256:571b738a7860684991f801d995bf659661f4bd5d9ceb074ccfac3087d328061b",
           "output_unchanged": "imports the shared bot-interop contract for helpers it already used; routeActionPath is new and destination_route is not read by this stage, so rendered output semantics are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:0d5315802da0a635c6418b9b0fd26998985006013761782b4bfd11e700ded704",
+          "output_unchanged": "imports SiteAssemblerStage for sectionShowsBoundImage; the assembler change (robots.txt and sitemap filter from the discoverability generator) does not change rendered validation"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:4b1ca91945f0108032f300ae90bce811ae2e0e702f27ec367943ad44f6ffdccb",
+          "output_unchanged": "SonarCloud remediation in src/discoverability: linear HTML scanning, localeCompare sort, replaceAll, concurrent fetches; Concept D reports and all discoverability tests give identical verdicts; reached only through the SiteAssemblerStage import"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:fcd8669fb85bc9258b02d2a6e26e1c7408716e5ffb8393beddcf9af4270b2277",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; generator escapes < > U+2028 U+2029 in the emitted sitemap filter literal; identical output for any valid origin URL"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:f6d3573ef2d20dd7b1844a8f96bd92ffae7e35c0790d9bc017d9c4546c422b8d",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; the sitemap page set moved from an inline literal to src/lib/sitemapPages.json"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:25d7012ef05848c508cf4f6b30eae7a0aaf97ad1d523590408d71088d7076fc4",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts gained optional access and aliases fields; the factory spec sets neither, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:b16f3bdf750a4a4c3e9eddf3a415b3b7fa980e45599a0e1268811a1ec4e219c5",
+          "output_unchanged": "reached only through the SiteAssemblerStage import; site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:eea6b42e7a3c326659ad1f2b6e220ec326db8b6f7b2cca2e90c76abf3027851f",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts, which F-008 did not change; rendered validation output unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:8273fceed1254b8e33d99757d806b474c81e62c0707efa0afea700726169b131",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts; behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:ff352ee99ddd9c4adc73adad2c5971960165b4a4214bfc353e0091526552bbf0",
+          "output_unchanged": "imports only sectionShowsBoundImage from SiteAssemblerStage.ts, unchanged by the COPY FAQ grounding"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:2d52d4ea3dc07dc1896e8892c34212b8dd11e43ec72e892da72421787e0122a6"
         }
       ]
     },
@@ -987,6 +1264,14 @@
           "version": "2.2.0",
           "fingerprint": "sha256:857addcc1793e5d0e545fb836c892cf31aa641f10fb141cf76dd31dd994bfd80",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:98d66b088ea442aff8ece127faa7c7b4b16297f9d4690c0e04075eb0772b359b"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:5ab71384b7a2a5ceddd40d75761d96a3e9633713c4176481d73b8355b5d843b5"
         }
       ]
     },
@@ -1070,6 +1355,45 @@
           "version": "1.0.0",
           "fingerprint": "sha256:490cba5ca1c9aca09f03fb9f1c3e6bb28ae0804b1cb8425d27826d7c63157381",
           "output_unchanged": "Merge of AUD2-D4 eviction accounting into LIVE-F-14, VQA-2 and AUD2-F9; preflight output unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:ab8fba2c3a23baa302f1a9270416e3d264b4bbd3ef8155e57773a161ad5df82d",
+          "output_unchanged": "C10 F-003/F-006: SeoBuildIntelligencePort's competitive-landscape request type gained research_authority and operator_exclusions; preflight requests and the readiness snapshot are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:7f4877a7db6df1b91b0c3bfdb0a0ed77f056f6e1f6cc402213e3c15aaa4a4fb9",
+          "output_unchanged": "C10 F-003 review: SeoBuildIntelligenceHttpClient.createCompetitiveLandscape refuses an empty seed list before any request; this stage's requests (SEO content blueprint, structured content, preflight) are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:70e14aa0f676e21c94392e1baf056059fe11165e63f355a2c006299336000fea",
+          "output_unchanged": "C10 F-003/F-006 interface decision: the competitive-landscape request now carries research_context (l9.research-context/v1) and operator_exclusions; this stage's preflight, SEO content blueprint and structured content requests are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:a8a9ecd5348b421680b12fd4134e74ad5e5f8047efee32d1532f30b5e226a399"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:3c6f79d617099f796f3c2b867568311689ae0d219ec7ef16d55504593908f44b",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:08b1b86467f0098c5909c6b5f38c9f493417ae4a355e554ac19bc0194dcbf467",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:967c063d30e2f967fa68a59b435e0c36945a216621ca5cbe55494a015fa03c16",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:7a34eedb155da502229f7d0bb7806a8698c1d56eeb491c590062e68d2c34765c",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -1183,6 +1507,56 @@
         {
           "version": "3.14.1",
           "fingerprint": "sha256:217171bb69487d1132f7d2f3ac55093b975470ca01c7a522f5c02536cacb36ab"
+        },
+        {
+          "version": "3.15.0",
+          "fingerprint": "sha256:cb49704190d72dc77b526d1849dfed1d4bd5f8445cf12ee347f8e9ea9fc42e99"
+        },
+        {
+          "version": "3.15.0",
+          "fingerprint": "sha256:a8341e24cc5d0768b5ef461c24ec12ba72b17a211d942fb694cf599f5ab287e7",
+          "output_unchanged": "SonarCloud remediation in src/discoverability: linear HTML scanning, localeCompare sort, replaceAll, concurrent fetches; Concept D reports and all discoverability tests give identical verdicts; robots.txt and the sitemap filter are byte-identical for the same spec"
+        },
+        {
+          "version": "3.15.0",
+          "fingerprint": "sha256:d5088e2175c34abfb3a51a7731ab50d2ae013490d6afd5d1563e0dfaad9d91e1",
+          "output_unchanged": "generator escapes < > U+2028 U+2029 in the emitted sitemap filter literal; identical output for any valid origin URL"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:bd5b9d939b1a28921bb45d82b7a16f035f96292c224464a4f2fb907aa68c1348"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:03a3c43ddff1693e97f2d39bf2da53e0284afd102aa979cfe656572370d70b05",
+          "output_unchanged": "site-spec.ts gained optional access and aliases fields; the factory spec sets neither, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "3.16.0",
+          "fingerprint": "sha256:b66358b692411ea455941bda6213395aeaa8aa828ac927f1db5ce1b5b3b1875e",
+          "output_unchanged": "site-spec.ts now refuses a non-https origin; the factory derives an https origin from normalizeSiteUrl, so robots.txt and src/lib/sitemapPages.json are unchanged"
+        },
+        {
+          "version": "3.17.0",
+          "fingerprint": "sha256:cd647c38d23f278878d7fdc4b78795afd933d9de56b705acac3c2ebfd6677e0a"
+        },
+        {
+          "version": "3.17.0",
+          "fingerprint": "sha256:32468455a4de3aa65a875461087e316f433f7a99a4424c7934c3a98dffde703b",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "3.18.0",
+          "fingerprint": "sha256:173afc662b04875feaa98dd91cb77f57e911e816539df14c6b945d7b33c4cf63"
+        },
+        {
+          "version": "3.19.0",
+          "fingerprint": "sha256:440ad5925e2575c5cf903d24bd40cac9ee0a217811adf568529240c50dd1a4f7"
+        },
+        {
+          "version": "3.19.0",
+          "fingerprint": "sha256:751bf5fea3122b373aaed385bb3ade3bfeccaafd617d74dfba5919dc49a2421e",
+          "output_unchanged": "imports posthogConfiguration/POSTHOG paths from PostHogSnippetStage, whose only change is replaceAll in escapeAttribute with identical output"
         }
       ]
     },
@@ -1221,6 +1595,75 @@
           "version": "3.1.0",
           "fingerprint": "sha256:5b4c3d46c0bcc1b267ee846ce838bd00772f7c683354f2fca6918ee46e08aeda",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "4.0.1",
+          "fingerprint": "sha256:65c982c16ae52de7e99f13380ee2536da71e7f7db9be2d6a6a5230e113466ea0"
+        },
+        {
+          "version": "4.0.2",
+          "fingerprint": "sha256:addebe88c3ff43b80ad7488edd91bcf7e1ef44777d13f74b8ffec33a604eec5c"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:4313551e3b5916bc2fa02b59f52f827f1718fb5bb0f5bbb2bd1b6a39af772e02"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:0fba7c53fff0a763e3fc2cc0ba0b0088f56611d402b335949b11de0c26bc9cac",
+          "output_unchanged": "runner.ts builds the default sandbox image on demand from the same in-repo source (source-digest label); the image, the build steps and the dist are unchanged"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:35849006a7d796452189609f6cc0e0c29abbec4e289d2c56cbe9630fd74d693e",
+          "output_unchanged": "runner.ts gains daemonReachable() for the test harness; build steps, image and dist unchanged"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:5479e24d3e2e11ebc832f863108bf75f59e1c3005020a1030c3a352e739341e4",
+          "output_unchanged": "sandbox failure diagnostics only: out-of-memory kills are reported and the error carries the build's last output lines; build steps, image and dist unchanged"
+        },
+        {
+          "version": "4.0.3",
+          "fingerprint": "sha256:7c661d7f6b226080d9f6221494242d29de8ad99ab6313dbd3db1c04e08357047",
+          "output_unchanged": "the reaper removes only abandoned sandbox containers (owner gone or past deadline); build steps, image and dist unchanged"
+        },
+        {
+          "version": "4.0.4",
+          "fingerprint": "sha256:3040c94e2eae9a896544c984c98d1b87ab80b8b110924b1b752ca8888f0db8cb"
+        },
+        {
+          "version": "4.0.5",
+          "fingerprint": "sha256:bdab0f5c7cf54141991a6d1b409ba3b85e112f1d68c9e9dd94edb2ff69d2f32e"
+        },
+        {
+          "version": "4.0.6",
+          "fingerprint": "sha256:9475dd561b25a04b661967f669cd0669638bd85a7bc8b278de497361d6d9e7be"
+        },
+        {
+          "version": "4.0.6",
+          "fingerprint": "sha256:6ceeb5adf0684b7a9240e14745266ea24b8b619b85201e6241c3cc7a2bf2b599",
+          "output_unchanged": "script-URL scheme check strips control characters by code point instead of a regex range (lint); identical behaviour"
+        },
+        {
+          "version": "4.0.7",
+          "fingerprint": "sha256:808d10e415948690854f53a6522c0ad107ac77ccf9c7a954727995f4091b377b"
+        },
+        {
+          "version": "4.0.8",
+          "fingerprint": "sha256:bbc8dfddf83202632bfbe9346cbe90d79570d83356094499d728fb2f59039a65"
+        },
+        {
+          "version": "4.0.9",
+          "fingerprint": "sha256:20b544b2f049c4af901dd19ff06b33d4a0a6164dd4f2de22f1bfd27fe2aae0e6"
+        },
+        {
+          "version": "4.0.10",
+          "fingerprint": "sha256:f095f83a3f84933cbd8f5351c18a903d64b5ebf263ebc02f91b5d1498b382312"
+        },
+        {
+          "version": "4.0.11",
+          "fingerprint": "sha256:c337471a72f3b345a9cb57b027ed9cae70ca3e80ea88545480129c7b678f7893"
         }
       ]
     },
@@ -1277,6 +1720,27 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:7b369e82baedc3c82079fc06e0d0fc3795a896e7a0e607741b2dada47fa63682"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:3154de1c65cf69137e33a0e1aea2727c44b9742d1bd5cac6da412ce518f5cb0c"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:4f89e0e6ee848c2250346e71887ee438c718743994e4a5d3315df39ade14ca3d"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:a11d675485c49d6342a7d00e8bd85af646a66206d3f6dae288934cfa06e3f806",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #405 (nested ternary/template literals; FAQ schema placement extracted into placeSchema); output unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:5966b5f31c843a7267b9ca59533e9e61325173a9180fa96b1e38e9b34439d5a6"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:254c90280e5486a406b28f35f99ad26d35ccdabce56a5a59e02c1cde8efe0d29"
         }
       ]
     },
@@ -1301,6 +1765,21 @@
           "version": "2.0.0",
           "fingerprint": "sha256:c95cbfa82651fc769be8305d64840bcf47580b155307657d291cfde675a163a2",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:dbee2e95059454d9d98a15303ae991e923008b5972cb34bcb782658ceb0e9a29",
+          "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:48e8bb438bda5c828be72d0e44820b45c0f05f241ae615943baa4c64f60042c2",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:a7c208700e1ad7dd89b82bcb2bb503a2f878f09b5778e6df7c113e686a83e4ca",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },

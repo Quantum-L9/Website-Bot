@@ -165,7 +165,7 @@ export function routeVisualExpectations(ctx: BuildContext): Map<string, RouteVis
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.3.0";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

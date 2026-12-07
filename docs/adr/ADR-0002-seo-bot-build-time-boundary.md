@@ -78,3 +78,21 @@ assemble → build → validate → deploy
 - `src/intelligence/compile-page-content-contract.ts`
 - `contracts/WEBSITE_INTELLIGENCE_LOCK.json`
 - SEO-Bot ADR-0010 (Build-Time Website Intelligence Interface)
+
+## Amendment (2026-12-04, Campaign 10): discoverability is a mandatory acceptance obligation
+
+### Context
+Concept D shipped to Vercel production with no canonical links, no `robots.txt` and no sitemap while every existing check passed (Website-Bot PR #400). The checks tested whether source files existed, not what the built and served site said to a crawler, and a static upload bypassed the factory entirely.
+
+### Decision
+- Discoverability is a product acceptance obligation of every public production website Website-Bot publishes, not a per-client option. A site that fails it is not published.
+- The criteria live in one machine-readable contract, `contracts/discoverability_check_contract.json` (`l9.discoverability-check-contract/v1`), owned by Website-Bot. SEO-Bot reads it as data and copies neither the logic nor the thresholds.
+- Enforcement is in the trusted publishing layer, outside generated creative code. `DiscoverabilityGateStage` is a mandatory stage of `publish-proof` and `end-to-end`, placed after rendered validation and before the first stage that leaves the process. Any `FAIL` or `NOT_RUN` is `DISCOVERABILITY_FAILED`.
+- The validator is observational (`src/discoverability/validate.ts`). It judges built or served bytes: the no-JavaScript HTML, HTTP status and headers, `robots.txt` and the sitemaps it names. The same checks run against a built directory and a deployed base URL. `scripts/discoverability.ts verify` covers publish paths outside the pipeline.
+- The publishing layer, not generated code, owns `robots.txt` and the sitemap's page set (`src/discoverability/generate.ts`), derived from the site spec.
+- After deployment, SEO-Bot owns continued verification, search-engine submission, and ranking and AI-citation monitoring (Campaign 10 lane 2). This keeps the boundary above: Website-Bot gates what it publishes, and SEO-Bot observes what is live.
+
+### Consequences
+- A new publishing stage or deployment call that does not follow the gate fails `tests/unit/discoverability-seam.test.ts`.
+- Both schema authorities emit a `WebSite` node, and JSON-LD identity facts must match the site spec.
+- Spec: `docs/campaigns/campaign-10/DISCOVERABILITY_SPEC.md`.

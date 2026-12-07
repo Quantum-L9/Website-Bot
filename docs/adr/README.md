@@ -11,7 +11,7 @@ These decisions remain authoritative until superseded by a numbered ADR.
 | ADR | Topic | Status | Date |
 |-----|-------|--------|------|
 | [ADR-0001](ADR-0001-explicit-build-modes.md) | Explicit Copy and Redesign-Improve Build Modes | accepted | 2026-08-14 |
-| [ADR-0002](ADR-0002-seo-bot-build-time-boundary.md) | SEO-Bot Build-Time Intelligence Boundary | accepted | 2026-08-14 |
+| [ADR-0002](ADR-0002-seo-bot-build-time-boundary.md) | SEO-Bot Build-Time Intelligence Boundary; amended 2026-12-04: discoverability is a mandatory acceptance obligation | accepted | 2026-08-14 |
 | [ADR-0003](ADR-0003-llm-capability-routing.md) | Capability-Based LLM Routing and Provider Isolation | accepted | 2026-08-14 |
 | [ADR-0004](ADR-0004-competitive-pattern-harvest-and-blueprint-gate.md) | Competitive Pattern Harvest and Blueprint Gate | accepted | 2026-08-14 |
 | [ADR-0005](ADR-0005-quality-delta-and-bounded-repair.md) | Quality Delta Gate and Bounded Repair | accepted | 2026-08-14 |
@@ -31,7 +31,9 @@ These decisions remain authoritative until superseded by a numbered ADR.
 | [ADR-0019](ADR-0019-retire-five-push-campaign-pack.md) | Retire the Five-Push Campaign Pack | accepted | 2026-09-02 |
 | [ADR-0019](ADR-0019-client-design-reference-acquisition-and-run-bound-intelligence-persistence.md) | Client Design Reference Acquisition, Run-Bound Intelligence Persistence, and Rendered-Site Validation | accepted | 2026-09-03 |
 | [ADR-0020](ADR-0020-direct-deepseek-llm-provider.md) | Direct DeepSeek LLM Provider (LLM-Router Retired From the Execution Path) | accepted | 2026-11-06 |
+| [ADR-0021](ADR-0021-llm-judge-enforcement-and-critique-reports.md) | LLM Judge Enforcement Setting and Critique Reports | accepted | 2026-11-29 |
 | [ADR-0022](ADR-0022-retire-inngest-launcher.md) | Retire the Inngest Launcher | accepted | 2026-11-29 |
+| [ADR-0023](ADR-0023-generated-presentation-in-trusted-shell.md) | Generated Presentation Inside a Trusted Shell | accepted | 2026-12-04 |
 
 > **Number collision — needs a human decision.** Two accepted ADRs both
 > self-title `ADR-0019`. The second was absent from this index entirely, so it

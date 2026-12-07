@@ -1,0 +1,195 @@
+# SCE-GDR-01 GDR-E4 compile request (Website-Bot input). Every template, asset, spec and
+# content input is pinned by sha256; regenerate the pins whenever an input changes.
+schema: l9.semantic-compile-request/v1
+authorized: true
+semantic_spec:
+  path: semantic/supplementalinsurancepros_com.semantic-spec.yaml
+  ref: website-bot.domain-spec/supplementalinsurancepros_com
+  revision: sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f
+  digest: sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c
+semantic_inputs: []
+compilation_profile:
+  ref: website-bot.compilation/sce-gdr-01-site@1
+  revision: version:1
+  digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
+outputs:
+- id: package.json
+  path: package.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/package.json.template
+    digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+  values:
+    package_name:
+      $select:
+        source: $root
+        selector: $.body.client_id
+- id: astro.config.mjs
+  path: astro.config.mjs
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/astro.config.mjs.template
+    digest: sha256:07237e45800e4f2ba1dbb2ff63a035a36d1a3f14c11a439a55fa102efe2e9ab4
+  values:
+    site_url:
+      $select:
+        source: $root
+        selector: $.body.seo_contract.site_url
+- id: tsconfig.json
+  path: tsconfig.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/tsconfig.json.template
+    digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+  values: {}
+- id: src/lib/types.ts
+  path: src/lib/types.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/lib/types.ts.template
+    digest: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+  values: {}
+- id: src/data/site.ts
+  path: src/data/site.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/data/site.ts.template
+    digest: sha256:040563952837d0dc94fcb9304c598d85e8e27b1586b6ce84a83bf7e432938fed
+  values:
+    spec:
+      $select:
+        source: $root
+        selector: $.body
+    content:
+      $literal: []
+    images:
+      $literal: []
+- id: src/layouts/Base.astro
+  path: src/layouts/Base.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/layouts/Base.astro.template
+    digest: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
+  values: {}
+- id: src/components/Sections.astro
+  path: src/components/Sections.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/components/Sections.astro.template
+    digest: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
+  values: {}
+- id: src/pages/index.astro
+  path: src/pages/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /
+- id: src/pages/insurance-supplementing.astro
+  path: src/pages/insurance-supplementing.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /insurance-supplementing
+- id: src/pages/homeowners.astro
+  path: src/pages/homeowners.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /homeowners
+- id: src/pages/contractors.astro
+  path: src/pages/contractors.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /contractors
+- id: src/pages/service-area.astro
+  path: src/pages/service-area.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /service-area
+- id: src/pages/about.astro
+  path: src/pages/about.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /about
+- id: src/pages/faq.astro
+  path: src/pages/faq.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /faq
+- id: src/pages/contact.astro
+  path: src/pages/contact.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /contact
+- id: src/pages/thank-you.astro
+  path: src/pages/thank-you.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-01/src/pages/page.astro.template
+    digest: sha256:def491bc6e4c4549bba02037bdc0d280a03fb6eccc971f5aec2a3ec0f68321ed
+  values:
+    route_path:
+      $literal: /thank-you
+equivalence_mode: STRUCTURAL
+output_root: realized/sce-gdr-01/supplementalinsurancepros_com

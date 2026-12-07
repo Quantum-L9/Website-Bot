@@ -1,0 +1,103 @@
+{
+  "schema": "qap.vercel-preview/v1",
+  "captured_at": "2026-12-02T21:30:00Z",
+  "project": {
+    "id": "prj_lFpETpP7YTEw418Qpqpi34cvsfIB",
+    "name": "quantum-ai-partners",
+    "scope": "igor-beylins-projects",
+    "team_id": "team_SXOgC8vBypRPqoE3GrT6GRB6"
+  },
+  "deployment": {
+    "id": "dpl_Dcg1p6L6mobh2d1zKTqb8VGBdLMG",
+    "url": "https://quantum-ai-partners-52oasb8y5-igor-beylins-projects.vercel.app",
+    "target": "preview",
+    "ready_state": "READY",
+    "sso_protection": null
+  },
+  "artifact": {
+    "build_id": "qap-replay",
+    "source_digest": "4596edd6c6ff0b6e1f9418df39b0693fd56ef7afe21940863ae661dbc635df72",
+    "dist_digest": "d39a613aa2c3478ca51ebe752a800c4af8ede2c839319c93ae05420f51d61403",
+    "build_proof": "evidence/build-proof.json",
+    "release_receipt": "evidence/release-receipt.json",
+    "manifest": "artifact-manifest.sha256"
+  },
+  "routes": [
+    {
+      "route": "/",
+      "slug": "home",
+      "http_status": 200,
+      "title": "CRM Transformation &amp; AI RevOps | Quantum AI Partners",
+      "local_sha256": "114e3f995f6fc77d9af0b398a821364913b6a670d170fed1a1a26c26af800a68",
+      "deployed_sha256": "114e3f995f6fc77d9af0b398a821364913b6a670d170fed1a1a26c26af800a68",
+      "exact_match": true,
+      "note": "exact match"
+    },
+    {
+      "route": "/crm-transformation",
+      "slug": "crm-transformation",
+      "http_status": 200,
+      "title": "CRM Transformation | Quantum AI Partners",
+      "local_sha256": "f052048a63181f9a507224c865025548804c34d7b1b384b03807dc9c0f2341ed",
+      "deployed_sha256": "f052048a63181f9a507224c865025548804c34d7b1b384b03807dc9c0f2341ed",
+      "exact_match": true,
+      "note": "exact match"
+    },
+    {
+      "route": "/revops",
+      "slug": "revops",
+      "http_status": 200,
+      "title": "AI RevOps | Quantum AI Partners",
+      "local_sha256": "c2ae2f87d85773838ee3e4fb4005fab64ff1822318e62f4482144e28556581f2",
+      "deployed_sha256": "c2ae2f87d85773838ee3e4fb4005fab64ff1822318e62f4482144e28556581f2",
+      "exact_match": true,
+      "note": "exact match"
+    },
+    {
+      "route": "/how-it-works",
+      "slug": "how-it-works",
+      "http_status": 200,
+      "title": "How It Works | Quantum AI Partners",
+      "local_sha256": "39b6e2d56a6f4db6de14a6c517a21ef5f7961a370ac4234760a1f98cc89a303d",
+      "deployed_sha256": "39b6e2d56a6f4db6de14a6c517a21ef5f7961a370ac4234760a1f98cc89a303d",
+      "exact_match": true,
+      "note": "exact match"
+    },
+    {
+      "route": "/contact",
+      "slug": "contact",
+      "http_status": 200,
+      "title": "Start the Conversation | Quantum AI Partners",
+      "local_sha256": "911b7d76d09a8c1d59ad261c594d19b1e1a22f511547fdbb2cc1309769816bed",
+      "deployed_sha256": "911b7d76d09a8c1d59ad261c594d19b1e1a22f511547fdbb2cc1309769816bed",
+      "exact_match": true,
+      "note": "exact match"
+    }
+  ],
+  "deployments_considered": [
+    {
+      "id": "dpl_Dcg1p6L6mobh2d1zKTqb8VGBdLMG",
+      "url": "quantum-ai-partners-52oasb8y5-igor-beylins-projects.vercel.app",
+      "target": null,
+      "state": "READY",
+      "role": "final preview"
+    }
+  ],
+  "production_note": "The first direct deployment was auto-promoted to production by Vercel (first-deployment rule) and was deleted. The final remaining deployment is a preview (target null); no production alias remains.",
+  "visual_qa": {
+    "screenshots": 20,
+    "gallery": "gallery.html",
+    "findings": [
+      "P1 How It Works promises an illustrative graph but renders no graph",
+      "P2 inner pages carry no imagery and leave right-side empty space at desktop width",
+      "P3 contact page is email-only, no form"
+    ]
+  },
+  "spending": {
+    "preview_deployment_usd": 0.0,
+    "artifact_recorded_build_usd": 0.0132,
+    "dataforseo_usd": 0.0,
+    "images_usd": 0.0,
+    "cap_usd": 10.0
+  }
+}

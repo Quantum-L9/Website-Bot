@@ -1,18 +1,73 @@
 {
-  "schema": "website-bot.seo-bot-spend-bounds/v1",
-  "description": "SEO-Bot's own per-provider-call bounds, from which Website-Bot derives the reservation it requires to remain under the build cap before each SEO-Bot leg. Mirror of SEO-Bot's configuration; update it when SEO-Bot's model, prices, output ceiling or retry policy change.",
-  "sources": {
-    "model_and_prices": "SEO-Bot src/build-intelligence/deepseek-provider-config.ts DEFAULT_DEEPSEEK_PROVIDER_CONFIG (default_model, models)",
-    "max_output_tokens": "SEO-Bot src/build-intelligence/deepseek-llm.ts OUTPUT_CEILING",
-    "max_schema_repairs": "SEO-Bot src/build-intelligence/deepseek-llm.ts schemaRepairAttempts default (?? 1)",
-    "max_transport_retries": "SEO-Bot src/build-intelligence/deepseek-provider-config.ts transport_retry.max_retries",
-    "assumed_max_input_tokens": "assumption: SEO-Bot sets no input ceiling; it reserves the prompt's byte length, which is at least its token count"
+  "schema": "website-bot.seo-bot-spend-bounds/v2",
+  "description": "SEO-Bot's published per-leg worst case, mirrored from SEO-Bot. Website-Bot admits each SEO-Bot leg at that leg's bound before it is sent (SpendLedger.beforeSeoBotLeg) and sends SEO-Bot the cumulative admitted allowance as x-l9-build-ceiling-usd. Mirror of SEO-Bot's configuration: update it when SEO-Bot's model, prices, output caps, retry policy, prompt sizes or price table change.",
+  "source": {
+    "repository": "Quantum-L9/seo-bot",
+    "pull_request": 214,
+    "head": "4d68b4724dc40749dd54a0f96e601d17f57f5bdd",
+    "documents": [
+      "docs/campaign-10/BUILD_ECONOMICS_SPEC.md (Worst case for one 5-route QAP build: assumed prompt sizes, dispatches, cost)",
+      "docs/campaign-10/BUILD_ECONOMICS_EVIDENCE.md (DataForSEO price table; uncapped bound per stage: dispatches and output tokens reserved per dispatch)"
+    ],
+    "published_worst_case_usd": {
+      "five_route_build_with_landscape": 8.7016,
+      "five_route_build_without_landscape": 8.4136
+    }
   },
   "model": "deepseek-v4-pro",
   "input_per_mtok": 1.32,
   "output_per_mtok": 3.96,
-  "max_output_tokens": 16000,
-  "assumed_max_input_tokens": 32000,
-  "max_schema_repairs": 1,
-  "max_transport_retries": 3
+  "chat_template_tokens_per_dispatch": 64,
+  "bytes_per_kb": 1000,
+  "dataforseo": {
+    "serp_live_advanced_depth_20_usd": 0.004,
+    "on_page_instant_page_usd": 0.00015
+  },
+  "legs": {
+    "preflight": {
+      "note": "SEO-Bot's preflight makes no provider call and records no ceiling: bound 0, never admitted, no ceiling header."
+    },
+    "competitive_landscape": {
+      "serp_calls": 72,
+      "note": "<= 24 queries x <= 3 billable calls, depth 20, keywords without search operators."
+    },
+    "seo_content_blueprint": {
+      "global_intent": {
+        "dispatches": 8,
+        "prompt_kb": 3.9,
+        "output_tokens": 5000
+      },
+      "full_batch": {
+        "routes": 4,
+        "dispatches": 8,
+        "prompt_kb": 11.3,
+        "output_tokens": 14500
+      },
+      "single_route_batch": {
+        "routes": 1,
+        "dispatches": 8,
+        "prompt_kb": 10.9,
+        "output_tokens": 4000
+      },
+      "donor_page_fetches": 12,
+      "note": "One batch per 4 routes. A remainder of 1 route is the published single-route batch; a remainder of 2 or 3 routes is reserved at the full 4-route batch, the larger published bound."
+    },
+    "structured_content": {
+      "per_route": [
+        {
+          "stage": "generation",
+          "dispatches": 8,
+          "prompt_kb": 28.4,
+          "output_tokens": 12000
+        },
+        {
+          "stage": "content_validation",
+          "dispatches": 24,
+          "prompt_kb": 7.1,
+          "output_tokens": 6000
+        }
+      ],
+      "note": "Per route: generation 2 (1 + 1 repair) x 4 (1 + 3 transport retries); validation 3 judges x 2 (1 + 1 schema repair) x 4."
+    }
+  }
 }

@@ -1,0 +1,6 @@
+# Fake test fixture values, not credentials (CTO approvals 2026-12-04, PR #404, c10-research-wb).
+# 1) a fake SEO_BOT_API_KEY test fixture in an injected-port unit test; no request leaves the test.
+# 2) the first version of this file, whose comment quoted that same fake fixture value.
+# Later commits use the repository's existing fake value. Exact fingerprints only, no wildcards.
+7b331544b0e2bf5d30ef9c600006f3c052e56307:tests/unit/c10-research-port.test.ts:l9-api-key-assignment:85
+b068823f04f8b888730dab70f4b24339901125c3:.gitleaksignore:l9-api-key-assignment:2

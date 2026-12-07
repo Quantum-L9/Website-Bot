@@ -23,7 +23,16 @@ import {
   type StructuredSectionView,
 } from "../../astro_template/src/components/SectionRegistry.js";
 import { isConceptualIllustration } from "../../astro_template/src/lib/conceptualIllustrations.js";
+import { posthogConfiguration, shellPolicy } from "../build-sandbox/shell-policy.js";
 import { createModuleLogger } from "../core/logger.js";
+import {
+  ASTRO_SITEMAP_CONFIG_PRELUDE,
+  ASTRO_SITEMAP_INTEGRATION,
+  ASTRO_SITEMAP_PAGES_FILE,
+  renderRobotsTxt,
+  sitemapPagesJson,
+} from "../discoverability/generate.js";
+import { siteSpecFromDomainSpec } from "../discoverability/site-spec.js";
 import { slotsForSpecComponent } from "../intelligence/WebsiteBuildBlueprintCompiler.js";
 import type {
   BuildContext,
@@ -343,7 +352,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.14.1";
+  version = "3.19.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -868,18 +877,8 @@ export class SiteAssemblerStage implements Stage {
       routeSlugs.map((slug) => [slug, []]),
     );
     const siteWide: object[] = [];
-    for (const [key, schema] of ctx.generatedSchemas) {
-      if (key === "FAQPage") {
-        const faqRoute =
-          ctx.domainSpec.routes.find((route) =>
-            normalizeComponentName(route.components.join("_")).includes("faq"),
-          ) ?? ctx.domainSpec.routes.find((route) => normalizeRouteSlug(route.slug) === "/faq");
-        if (faqRoute) perRoute[normalizeRouteSlug(faqRoute.slug)].push(schema);
-        else siteWide.push(schema);
-      } else {
-        siteWide.push(schema);
-      }
-    }
+    for (const [key, schema] of ctx.generatedSchemas)
+      placeSchema(ctx, key, schema, perRoute, siteWide);
 
     return {
       businessName: ctx.domainSpec.business_name,
@@ -1538,6 +1537,40 @@ export class SiteAssemblerStage implements Stage {
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(target, content, "utf-8");
     };
+    // The trusted shell's Content-Security-Policy (ADR-0023 §1, OD-4): written
+    // here, as a response header and a meta tag, from verified configuration
+    // only. Nothing generated can add an origin to it.
+    let analytics: ReturnType<typeof posthogConfiguration>;
+    try {
+      analytics = posthogConfiguration();
+    } catch (error) {
+      throw new BuildError("SITE_ASSEMBLY_FAILED", `analytics configuration: ${String(error)}`);
+    }
+    const contactAction = this.contactAction(ctx);
+    const policy = shellPolicy({
+      analyticsOrigin: analytics?.host,
+      leadFormAction: config.leadFormAction,
+      embeddedFormUrl: contactAction?.kind === "embedded_form" ? contactAction.embedUrl : undefined,
+    });
+    write(
+      "vercel.json",
+      `${JSON.stringify(
+        {
+          framework: "astro",
+          buildCommand: "npm run build",
+          outputDirectory: "dist",
+          headers: [
+            {
+              source: "/(.*)",
+              headers: [{ key: "Content-Security-Policy", value: policy.header }],
+            },
+          ],
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const discoverability = siteSpecFromDomainSpec(ctx.domainSpec);
 
     write(
       "package.json",
@@ -1558,7 +1591,7 @@ export class SiteAssemblerStage implements Stage {
     );
     write(
       "astro.config.mjs",
-      `// L9_META: layer=generated_site, role=astro_configuration, status=generated, version=1.0.0\nimport { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n\nexport default defineConfig({\n  site: ${json(config.siteUrl)},\n  output: 'static',\n  integrations: [sitemap()],\n});\n`,
+      `// L9_META: layer=generated_site, role=astro_configuration, status=generated, version=1.0.0\nimport { defineConfig } from 'astro/config';\nimport sitemap from '@astrojs/sitemap';\n${ASTRO_SITEMAP_CONFIG_PRELUDE}\nexport default defineConfig({\n  site: ${json(config.siteUrl)},\n  output: 'static',\n  build: { inlineStylesheets: 'never' },\n  integrations: [${ASTRO_SITEMAP_INTEGRATION}],\n});\n`,
     );
     write(
       "src/lib/siteConfig.ts",
@@ -1582,6 +1615,7 @@ export const siteConfig = {
   primaryCta: ${json(this.primaryCta(ctx))} as { label: string; href: string } | null,
   contactAction: ${json(this.contactAction(ctx))} as ContactAction | null,
   illustrations: ${json(config.illustrations ?? {})} as Record<string, { illustrationId: string; source: string }>,
+  contentSecurityPolicy: ${json(policy.meta)} as string,
 };
 `,
     );
@@ -1594,10 +1628,10 @@ export const siteConfig = {
       "src/styles/tokens.css",
       `/* L9_META: layer=generated_site, role=design_tokens, status=generated, version=1.0.0 */\n:root {\n  color-scheme: ${scheme};\n  --color-primary: ${tokens.primary ?? "#17324d"};\n  --color-secondary: ${tokens.secondary ?? "#eef4f8"};\n  --color-accent: ${tokens.accent ?? "#1677ff"};\n  --color-background: ${tokens.background ?? "#ffffff"};\n  --color-text: ${tokens.text ?? "#17212b"};\n  --font-heading: ${cleanFont(tokens.font_heading, "Inter")};\n  --font-body: ${cleanFont(tokens.font_body, "Inter")};\n}\n`,
     );
-    write(
-      "public/robots.txt",
-      `User-agent: *\nAllow: /\nSitemap: ${config.siteUrl}/sitemap-index.xml\n`,
-    );
+    // robots.txt and the sitemap's page set belong to the publishing layer
+    // (Campaign 10): derived from the site spec, never from generated code.
+    write("public/robots.txt", renderRobotsTxt(discoverability));
+    write(ASTRO_SITEMAP_PAGES_FILE, sitemapPagesJson(discoverability));
 
     const heads = this.routeHeads(ctx);
     if (ctx.buildIntent === "REDESIGN_IMPROVE") {
@@ -1793,4 +1827,87 @@ export function structuredFromSection(
     ...(section.faqs.length ? { faqs: section.faqs.map((faq) => ({ ...faq })) } : {}),
     ...(trust && section.badges.length ? { badges: [...section.badges] } : {}),
   };
+}
+
+/**
+ * Campaign 10 F-008: a route-scoped FAQPage (`FAQPage:<route>`) goes on its own
+ * route only; an unknown route, or an unscoped FAQPage in a redesign build,
+ * fails assembly. A COPY build's unscoped FAQPage is replaced by one grounded
+ * FAQPage per rendering route (placeCopyFaqPage). Every other schema is
+ * site-wide.
+ */
+function placeSchema(
+  ctx: BuildContext,
+  key: string,
+  schema: object,
+  perRoute: Record<string, object[]>,
+  siteWide: object[],
+): void {
+  if (key.startsWith("FAQPage:")) {
+    const slug = normalizeRouteSlug(key.slice("FAQPage:".length));
+    if (!Object.hasOwn(perRoute, slug))
+      throw new BuildError("SITE_ASSEMBLY_FAILED", `FAQPage schema names unknown route ${slug}`);
+    perRoute[slug].push(schema);
+    return;
+  }
+  if (key !== "FAQPage") {
+    siteWide.push(schema);
+    return;
+  }
+  if (ctx.buildIntent === "REDESIGN_IMPROVE")
+    throw new BuildError("SITE_ASSEMBLY_FAILED", "unscoped FAQPage in redesign schema output");
+  placeCopyFaqPage(ctx, schema, perRoute);
+}
+
+/**
+ * COPY FAQPage, grounded (Campaign 10 F-008, CTO answer): the unscoped FAQPage
+ * SchemaGeneratorStage produces comes from a separate call and can describe
+ * questions no page renders. It is never placed as produced. Each route whose
+ * FAQ section renders complete pairs gets one FAQPage describing exactly those
+ * pairs, in render order (the Faq.astro criterion); a site that renders none
+ * gets no FAQPage.
+ */
+function placeCopyFaqPage(
+  ctx: BuildContext,
+  produced: object,
+  perRoute: Record<string, object[]>,
+): void {
+  let placed = 0;
+  for (const route of ctx.domainSpec.routes) {
+    const pairs = copyRenderedFaqs(ctx, route.slug, route.components);
+    if (pairs.length === 0) continue;
+    perRoute[normalizeRouteSlug(route.slug)].push({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: pairs.map((pair) => ({
+        "@type": "Question",
+        name: pair.question,
+        acceptedAnswer: { "@type": "Answer", text: pair.answer },
+      })),
+    });
+    placed += 1;
+  }
+  const producedCount = Array.isArray((produced as { mainEntity?: unknown }).mainEntity)
+    ? (produced as { mainEntity: unknown[] }).mainEntity.length
+    : 0;
+  logger.info(
+    { produced: producedCount, routes: placed },
+    "COPY FAQPage grounded in the FAQ pairs each route renders; the produced FAQPage is not placed",
+  );
+}
+
+/** The complete FAQ pairs a COPY route renders, in section order (as Faq.astro shows them). */
+function copyRenderedFaqs(
+  ctx: BuildContext,
+  slug: string,
+  components: readonly string[],
+): Array<{ question: string; answer: string }> {
+  return components
+    .filter((component) => normalizeComponentName(component) === "faq")
+    .flatMap((component) => {
+      const typed =
+        getSection(ctx.generatedContent, `${slug}:${component}`) ??
+        getSection(ctx.generatedContent, `${normalizeRouteSlug(slug)}:${component}`);
+      return (typed?.faqs ?? []).filter((faq) => faq.question.trim() && faq.answer.trim());
+    });
 }

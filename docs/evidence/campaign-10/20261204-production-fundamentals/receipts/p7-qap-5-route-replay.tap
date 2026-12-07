@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: committed QAP fixtures hold no token-shaped value
+ok 1 - committed QAP fixtures hold no token-shaped value
+  ---
+  duration_ms: 5.845295
+  type: 'test'
+  ...
+# Subtest: recorded SEO-Bot responses are sealed bot-interop artifacts of the current protocol
+ok 2 - recorded SEO-Bot responses are sealed bot-interop artifacts of the current protocol
+  ---
+  duration_ms: 6.830914
+  type: 'test'
+  ...
+# Subtest: (a) five-route QAP local-proof reaches a built site and a release receipt with every gate running and no overlay
+ok 3 - (a) five-route QAP local-proof reaches a built site and a release receipt with every gate running and no overlay
+  ---
+  duration_ms: 44171.00882
+  type: 'test'
+  ...
+# Subtest: (b) resume after a kill following the SEO-Bot leg completes without re-buying the blueprint or regenerating routes
+ok 4 - (b) resume after a kill following the SEO-Bot leg completes without re-buying the blueprint or regenerating routes
+  ---
+  duration_ms: 37626.594399
+  type: 'test'
+  ...
+# Subtest: (c) resume after a kill following site-build completes without re-buying the blueprint or regenerating routes
+ok 5 - (c) resume after a kill following site-build completes without re-buying the blueprint or regenerating routes
+  ---
+  duration_ms: 49989.541862
+  type: 'test'
+  ...
+# Subtest: (d) SEO-Bot returns a typed 422 CONTENT_REQUIREMENT_UNSATISFIED for one route
+ok 6 - (d) SEO-Bot returns a typed 422 CONTENT_REQUIREMENT_UNSATISFIED for one route
+  ---
+  duration_ms: 1083.842275
+  type: 'test'
+  ...
+# Subtest: (e) SEO-Bot returns a 502 once, then the client's next request succeeds
+ok 7 - (e) SEO-Bot returns a 502 once, then the client's next request succeeds
+  ---
+  duration_ms: 39118.415932
+  type: 'test'
+  ...
+# Subtest: (f) a failing, unevidenced judge verdict under advisory enforcement does not stop the run
+ok 8 - (f) a failing, unevidenced judge verdict under advisory enforcement does not stop the run
+  ---
+  duration_ms: 35925.860533
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 208402.230975

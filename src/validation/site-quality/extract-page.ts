@@ -280,6 +280,18 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     faqs.push({ question: text(dt), answer: dd && dd.tagName === "DD" ? text(dd) : "" });
   }
 
+  // Pairs the FAQ section renderer shows (Faq.astro renders complete pairs only).
+  // A pair counts only when its question and answer are both visible: an
+  // ancestor hidden by display:none collapses them to an empty box, and
+  // innerText of an unrendered element would still return its text.
+  const faqRendered = [...document.querySelectorAll(".faq__item")]
+    .map((item) => [item.querySelector(".faq__question"), item.querySelector(".faq__answer")])
+    .filter(([question, answer]) => visible(question) && visible(answer))
+    .map(([question, answer]) => ({ question: text(question), answer: text(answer) }));
+  const jsonLd = [...document.querySelectorAll("script[type='application/ld+json' i]")].map(
+    (script) => script.textContent || "",
+  );
+
   const imageModels = images
     .filter((img) => visible(img) || img.naturalWidth === 0)
     .map((img) => ({
@@ -320,6 +332,8 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     paragraphs,
     controls,
     faqs,
+    faqRendered,
+    jsonLd,
     images: imageModels,
     labels,
     mainText,

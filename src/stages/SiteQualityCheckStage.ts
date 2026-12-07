@@ -49,6 +49,11 @@ import {
   type SiteQualityReport,
 } from "../validation/site-quality/checks.js";
 import { runSiteQuality } from "../validation/site-quality/run.js";
+import {
+  normalizeComponentName,
+  normalizeRouteSlug,
+} from "../validation/validate-generated-site.js";
+import { faqRenderingRoutes } from "./RedesignSchemaSerializerStage.js";
 
 const logger = createModuleLogger("stage:site-quality-check");
 
@@ -96,15 +101,17 @@ export function authoredHeadingsFrom(
  */
 export function checkerOptions(
   ctx: Pick<BuildContext, "domainSpec" | "pageContentContract"> &
-    Partial<Pick<BuildContext, "structuredContentPackage">>,
+    Partial<Pick<BuildContext, "structuredContentPackage" | "websiteBlueprint" | "buildIntent">>,
 ): Partial<Omit<SiteQualityOptions, "businessName">> {
   const contactFacts = contactFactsFromSpec(ctx.domainSpec);
   const authoredHeadings = authoredHeadingsFrom(ctx.structuredContentPackage);
   const authored = authoredHeadings ? { authoredHeadings } : {};
   const facts = specFactsFrom(ctx.pageContentContract);
   const specFacts = facts.length > 0 ? { specFacts: facts } : {};
+  const faq = faqOptions(ctx);
   const rules = ctx.pageContentContract?.payload.quality_rules;
-  if (!rules || rules.routes.length === 0) return { contactFacts, ...specFacts, ...authored };
+  if (!rules || rules.routes.length === 0)
+    return { contactFacts, ...specFacts, ...authored, ...faq };
   const fromContract = optionsFromQualityRules(DEFAULT_OPTIONS, rules);
   return {
     wordFloors: fromContract.wordFloors,
@@ -115,7 +122,29 @@ export function checkerOptions(
     contactFacts,
     ...specFacts,
     ...authored,
+    ...faq,
   };
+}
+
+/**
+ * Campaign 10 F-008: the routes that must render a complete FAQ pair.
+ * REDESIGN_IMPROVE: every route the accepted blueprint gives an FAQ-renderer
+ * section. COPY: every DomainSpec route that declares the `faq` component, the
+ * same name the COPY renderer resolves to Faq.astro (AUDIT-405-2). FAQPage
+ * fidelity (faq-jsonld-mismatch) fails on every build path regardless.
+ */
+export function faqOptions(
+  ctx: Partial<Pick<BuildContext, "websiteBlueprint" | "buildIntent" | "domainSpec">>,
+): Pick<SiteQualityOptions, "requiredFaqRoutes"> {
+  const routes =
+    ctx.buildIntent === "REDESIGN_IMPROVE"
+      ? [...faqRenderingRoutes(ctx)]
+      : (ctx.domainSpec?.routes ?? [])
+          .filter((route) =>
+            route.components.some((component) => normalizeComponentName(component) === "faq"),
+          )
+          .map((route) => normalizeRouteSlug(route.slug));
+  return routes.length > 0 ? { requiredFaqRoutes: routes } : {};
 }
 
 /**
@@ -140,7 +169,7 @@ export function specFactsFrom(
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.7.0";
+  version = "1.10.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

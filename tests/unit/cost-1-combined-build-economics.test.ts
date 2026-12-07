@@ -28,7 +28,7 @@ import {
 import { specDigest } from "../../src/pipeline/ResumeTarget.js";
 import {
   loadSeoBotSpendBounds,
-  seoBotCallUpperBoundUsd,
+  seoBotLegUpperBoundUsd,
 } from "../../src/pipeline/SeoBotSpendBounds.js";
 import {
   readBuildEconomics,
@@ -42,6 +42,11 @@ const BLUEPRINT = "/api/build-intelligence/seo-content-blueprint";
 const CONTENT = "/api/build-intelligence/structured-content";
 const SEO_RUN = "seo-run:cost1";
 const SPEC = specDigest({ spec: "cost-1" });
+/**
+ * A one-route PageContentContract stand-in: since P-7 a structured-content
+ * leg is reserved per route, so the request must carry its route list.
+ */
+const ONE_ROUTE_CONTRACT = { payload: { routes: [{ route_id: "/", path: "/" }] } } as never;
 
 let buildSeq = 0;
 function buildId(): string {
@@ -379,7 +384,7 @@ void test("an unpriced SEO-Bot attempt keeps the report incomplete instead of co
       client.createStructuredContent({
         client_id: CLIENT,
         build_id: build,
-        page_content_contract: {} as never,
+        page_content_contract: ONE_ROUTE_CONTRACT,
       }),
     );
     ledger.finishRun("failed");
@@ -411,13 +416,13 @@ void test("the cap check trips on the combined measured figure before the next S
       seen,
     );
     const ledger = open(root, build, false, 2);
-    const reserve = ledger.reserve.seo_bot;
+    const reserve = ledger.seoBotLegReserveUsd("structured_content", 1);
     assert.equal(
       reserve,
-      seoBotCallUpperBoundUsd(loadSeoBotSpendBounds()),
+      seoBotLegUpperBoundUsd(loadSeoBotSpendBounds(), "structured_content", 1),
       "the SEO-Bot leg reservation is derived from config/seo-bot-spend-bounds.json",
     );
-    assert.equal(reserve, 0.8448, "(32000 x $1.32/M + 16000 x $3.96/M) x 2 x 4");
+    assert.equal(reserve, 1.477935, "one route: 8 generation + 24 judge dispatches (SEO-Bot #214)");
     ledger.beginRun(false);
     ledger.beginStage("redesign-content-authority");
     ledger.charge("llm", 0.03, "provider_reported");
@@ -431,12 +436,12 @@ void test("the cap check trips on the combined measured figure before the next S
       client.createStructuredContent({
         client_id: CLIENT,
         build_id: build,
-        page_content_contract: {} as never,
+        page_content_contract: ONE_ROUTE_CONTRACT,
       }),
       (error: unknown) =>
         error instanceof BuildError &&
         error.code === "BUDGET_EXCEEDED" &&
-        /class seo_bot spent \$1\.2000 \+ requested \$0\.8448; build spent \$1\.2300 \(SEO-Bot \$1\.2000 measured\) of cap \$2\.0000/.test(
+        /class seo_bot spent \$1\.2000 \+ requested \$1\.4779; build spent \$1\.2300 \(SEO-Bot \$1\.2000 measured\) of cap \$2\.0000/.test(
           error.message,
         ),
     );
@@ -480,7 +485,7 @@ void test("an unresolved read is re-read before the next leg; if still unresolve
       client.createStructuredContent({
         client_id: CLIENT,
         build_id: build,
-        page_content_contract: {} as never,
+        page_content_contract: ONE_ROUTE_CONTRACT,
       }),
       (error: unknown) => error instanceof BuildError && error.code === "SEO_BOT_PROVIDER_FAILED",
       "an evidence outage does not stop the build: the leg itself was sent",
@@ -517,7 +522,7 @@ void test("an unresolved read is re-read before the next leg; if still unresolve
     assert.equal(warnings.length, 2);
     assert.deepEqual(warnings[0]?.unresolved_passes, [1]);
     assert.equal(warnings[0]?.leg, "structured_content");
-    assert.equal(warnings[0]?.reserved_usd, ledger.reserve.seo_bot);
+    assert.equal(warnings[0]?.reserved_usd, ledger.seoBotLegReserveUsd("structured_content", 1));
     assert.equal(record.combined?.cap_enforcement, "partial");
     assert.match(String(record.combined?.cap_warnings[0]), /SEO-Bot spend unresolved for pass 1/);
     assert.match(
@@ -552,7 +557,7 @@ void test("a re-read that recovers the unresolved evidence admits the next leg w
       client.createStructuredContent({
         client_id: CLIENT,
         build_id: build,
-        page_content_contract: {} as never,
+        page_content_contract: ONE_ROUTE_CONTRACT,
       }),
     );
     ledger.finishRun("failed");
