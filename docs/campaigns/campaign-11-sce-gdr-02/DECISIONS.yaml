@@ -1,0 +1,108 @@
+# Campaign 11 (SCE-GDR-02) decision ledger. CTO pack, compiled 2026-12-07.
+# decided_by: cto_evidence = resolved from evidence or policy inside existing authority;
+#             operator      = genuinely the operator's; status pending until answered.
+schema: website-bot.campaign-decisions/v1
+campaign: wb-c11-sce-gdr-02
+decisions:
+  - id: D-01
+    question: Which Website-Bot campaign has the highest strategic value to run next?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      SCE-GDR-02, website presentation semantics realized through the unchanged generic
+      semantic-compiler path (README section 1, options A-D).
+    evidence:
+      - Cursor-Governance#1518 docs/roadmap/website-bot/04 section 10 (steps 01, 02, 04 not yet discharged)
+      - templates/sce-gdr-01/src/components/Sections.astro.template (one fixed section renderer)
+      - docs/campaigns/campaign-10/UPSTREAM_GAPS.md section C (14-component ceiling)
+
+  - id: D-02
+    question: >-
+      Creative PR 2 (CREATIVE_REALIZATION_PLAN OD-5, a direct LLM-to-Astro
+      PresentationGenerationStage) is accepted but unbuilt. What happens to it while
+      SCE-GDR-02 runs?
+    decided_by: operator
+    status: pending
+    options:
+      - id: A
+        label: Pause Creative PR 2 until SCE-GDR-02 W4 and W7 report (recommended)
+        effect: >-
+          PR 1 (#406 sandbox and trusted shell) and PR 3 (acceptance, axe) are kept. If W1 or
+          W3 shows that the presentation language cannot express Concept D, PR 2 resumes with
+          that evidence. If W4 holds, PR 2 is re-scoped to having a model author presentation
+          semantics, not markup.
+      - id: B
+        label: Build Creative PR 2 in parallel
+        effect: Two competing presentation mechanisms in flight; the paid OD-10 calibration still applies.
+      - id: C
+        label: Cancel Creative PR 2 now
+        effect: Decides before the evidence exists. Not recommended.
+    recommended: A
+    blocks: launch of the pool (the scope of L3 and L4 depends on it)
+
+  - id: D-03
+    question: Paid model calls or image generation in this campaign?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      None. Presentation specs are authored from the L1 closure as declared inputs, and
+      content comes from committed packages. Any proposal to spend money is a CTO-QUESTION
+      escalated to the operator.
+    evidence:
+      - AGENTS.md Locked Decisions (evidence-backed readiness; preview-first)
+      - docs/campaigns/campaign-10/UPSTREAM_GAPS.md section E (spend requires an operator cap)
+
+  - id: D-04
+    question: Deploys, previews or production changes?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      None. Every witness runs on local builds. The production QAP deployment (Concept D)
+      is untouched. Deploy authority stays with the operator.
+
+  - id: D-05
+    question: Who owns a generic gap the compiler shows during realization?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      The compiler owner. The lane records the typed failure (failing pass, typed_failure,
+      reproduction) as a finding, and the CTO routes it through the master CTO's compiler
+      lane. Website-Bot never patches around it, never vendors the compiler, and never puts
+      Website-Bot logic into the compiler core.
+    evidence:
+      - l9-semantic-compiler-engine docs/campaigns/sce-gdr-01/SCE-GDR-01-W1.spec.md (owner taxonomy)
+
+  - id: D-06
+    question: Do Campaign 10 closeout PRs #406 and #407 block this campaign?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      No. They touch the production pipeline (SiteBuildStage, discoverability and economics),
+      and SCE-GDR-02 writes only templates/sce-gdr-02/, semantic/sce-gdr-02/,
+      realized/sce-gdr-02/, schemas/, scripts/ and tests/ paths. The trusted-shell boundary
+      from ADR-0023 is re-used as a design principle, not as #406's code.
+
+  - id: D-07
+    question: Which dissimilar client proves W5?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      Replay Plumbing Co (fixtures/replay/replay-spec.yaml), with the content package
+      tests/quality/replay-overlay/seo-bot/05-structured-content.json. It is local-trades B2C
+      against QAP's B2B consulting, and its content package already exists, so no paid call
+      is needed. L4 records the package's provenance as found. If L4 finds the package
+      unusable as a pinned semantic input, the fallback is supplementalinsurancepros_com
+      (already enveloped in SCE-GDR-01; content-less). That fallback is reported, not silent.
+    rejected:
+      - Safe Haven (tests/golden/safehaven): no committed content package, so it would need a paid run.
+
+  - id: D-08
+    question: Is there a numeric distinctness or visual-quality gate?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      No. Difference metrics are recorded as diagnostics only. Visual excellence is an
+      auditor-written comparative judgment over W7 evidence. CREATIVE_REALIZATION_PLAN OD-8
+      (ratify calibrated thresholds) is untouched and belongs to PR 3.
+    evidence:
+      - Cursor-Governance#1518 docs/roadmap/website-bot/01 section 2 (difference is not excellence)
