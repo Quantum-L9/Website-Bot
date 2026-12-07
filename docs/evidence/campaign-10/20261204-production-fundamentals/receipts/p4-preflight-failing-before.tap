@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: P-4: no deploy and no provision block names both ways to supply a target
+not ok 1 - P-4: no deploy and no provision block names both ways to supply a target
+  ---
+  duration_ms: 1.76093
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/p4-preflight-publish-target.test.ts:29:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /deploy\.github_repo/. Input:
+
+    'spec has neither a deploy block nor provision config'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: 'spec has neither a deploy block nor provision config'
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/p4-preflight-publish-target.test.ts:32:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: P-4: an incomplete provision or deploy block names the exact missing field
+not ok 2 - P-4: an incomplete provision or deploy block names the exact missing field
+  ---
+  duration_ms: 0.53689
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/p4-preflight-publish-target.test.ts:36:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    'PASS' !== 'FAIL'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'FAIL'
+  actual: 'PASS'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/p4-preflight-publish-target.test.ts:44:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P-4: a complete provision block passes the target check
+ok 3 - P-4: a complete provision block passes the target check
+  ---
+  duration_ms: 0.247079
+  type: 'test'
+  ...
+# Subtest: P-4: end-to-end without a Vercel project lists every accepted source
+not ok 4 - P-4: end-to-end without a Vercel project lists every accepted source
+  ---
+  duration_ms: 0.257625
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/p4-preflight-publish-target.test.ts:70:6'
+  failureType: 'testCodeFailure'
+  error: 'deploy.vercel_project_id in: no Vercel project id or deploy hook'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/p4-preflight-publish-target.test.ts:84:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 1
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 236.47238

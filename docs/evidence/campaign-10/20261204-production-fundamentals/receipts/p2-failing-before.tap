@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: P-2: local-proof runs the discoverability gate on the built dist, mandatory
+not ok 1 - P-2: local-proof runs the discoverability gate on the built dist, mandatory
+  ---
+  duration_ms: 1.442078
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-local-proof.test.ts:14:6'
+  failureType: 'testCodeFailure'
+  error: 'COPY: local-proof has no discoverability gate'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-local-proof.test.ts:23:12)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 597.672079

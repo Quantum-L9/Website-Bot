@@ -522,6 +522,43 @@ async function checkSeoBotReadiness(
 
 const ENV_REF = /^env:\/\/([A-Z][A-Z0-9_]*)$/;
 
+/**
+ * The publish target, item by item (Campaign 10 P-4): a deploy block needs
+ * deploy.github_repo; a provision block needs provision.github.owner (the
+ * repository and Vercel project names default from the client). A spec with
+ * neither names both ways to supply one.
+ */
+function publishTarget(spec: DomainSpec, provisions: boolean): PreflightCheckResult {
+  if (spec.deploy) {
+    const repo = spec.deploy.github_repo?.trim();
+    return repo
+      ? pass("publish.target", `deploy.github_repo=${repo}`)
+      : fail(
+          "publish.target",
+          "missing: deploy.github_repo (the deploy block has no repository)",
+          "Set deploy.github_repo to owner/repo, or remove the deploy block and add a provision block.",
+        );
+  }
+  if (provisions) {
+    const owner = spec.provision?.github?.owner?.trim();
+    const project = spec.provision?.vercel?.project;
+    const named = [`provision.github.owner=${owner}`];
+    if (project) named.push(`provision.vercel.project=${project}`);
+    return owner
+      ? pass("publish.target", `provisioning enabled: ${named.join(", ")}`)
+      : fail(
+          "publish.target",
+          "missing: provision.github.owner (the provision block names no GitHub owner)",
+          "Set provision.github.owner (and optionally provision.vercel.project for a separate preview project).",
+        );
+  }
+  return fail(
+    "publish.target",
+    "missing: deploy.github_repo (no deploy block) and provision.github.owner (no enabled provision block)",
+    "Add deploy.github_repo (and Vercel ids) to the spec, or a provision block with provision.github.owner, or run MODE=local-proof.",
+  );
+}
+
 /** Publish/deploy credentials, resolved the way the publish stages resolve them. */
 export function checkPublish(
   spec: DomainSpec | undefined,
@@ -533,21 +570,7 @@ export function checkPublish(
   const results: PreflightCheckResult[] = [];
   const provisions =
     !spec.deploy && spec.provision !== undefined && spec.provision.enabled !== false;
-  if (!spec.deploy && !provisions)
-    results.push(
-      fail(
-        "publish.target",
-        "spec has neither a deploy block nor provision config",
-        "Add deploy.github_repo (and Vercel ids) to the spec, or a provision block, or run MODE=local-proof.",
-      ),
-    );
-  else
-    results.push(
-      pass(
-        "publish.target",
-        spec.deploy ? `deploy.github_repo=${spec.deploy.github_repo}` : "provisioning enabled",
-      ),
-    );
+  results.push(publishTarget(spec, provisions));
 
   const ref = spec.deploy?.publish_credential_ref ?? "env://GITHUB_SITE_TOKEN";
   const match = ENV_REF.exec(ref);
@@ -591,8 +614,8 @@ export function checkPublish(
         ? pass("vercel.project", "project id, deploy hook or provisioning available")
         : fail(
             "vercel.project",
-            "no Vercel project id or deploy hook",
-            "Set deploy.vercel_project_id (or deploy.vercel_deploy_hook) in the spec, or CLIENT_VERCEL_PROJECT_ID / CLIENT_VERCEL_DEPLOY_HOOK.",
+            "missing: none of deploy.vercel_project_id, deploy.vercel_deploy_hook, CLIENT_VERCEL_PROJECT_ID, CLIENT_VERCEL_DEPLOY_HOOK or a provision block is set",
+            "Set deploy.vercel_project_id (or deploy.vercel_deploy_hook) in the spec, or CLIENT_VERCEL_PROJECT_ID / CLIENT_VERCEL_DEPLOY_HOOK, or add a provision block.",
           ),
     );
   }

@@ -152,33 +152,51 @@ A refusal is the typed `BUDGET_EXCEEDED` failure; for an SEO-Bot leg it names
 class `seo_bot` and the request is never sent. `budget_failure.spent_total_usd`
 is the combined figure and `spent_seo_bot_usd` its SEO-Bot part.
 
-### The SEO-Bot reservation
+### The SEO-Bot reservation (per leg, P-7)
 
-An SEO-Bot leg is admitted only when the combined measured spend plus the
-reservation stays within the cap. The reservation is derived, not a literal,
-from SEO-Bot's own per-call bounds kept in
-[`config/seo-bot-spend-bounds.json`](../config/seo-bot-spend-bounds.json)
-(`src/pipeline/SeoBotSpendBounds.ts`):
+An SEO-Bot leg is admitted only when the combined spend plus **that leg's
+worst case** stays within the cap. The worst case is SEO-Bot's own published
+bound (SEO-Bot #214 `docs/campaign-10/BUILD_ECONOMICS_SPEC.md` and
+`BUILD_ECONOMICS_EVIDENCE.md`, head `4d68b47`), mirrored in
+[`config/seo-bot-spend-bounds.json`](../config/seo-bot-spend-bounds.json) and
+computed by `seoBotLegUpperBoundUsd` (`src/pipeline/SeoBotSpendBounds.ts`):
 
 ```
-one dispatch = (assumed_max_input_tokens × input_per_mtok + max_output_tokens × output_per_mtok) / 1e6
-reservation  = one dispatch × (1 + max_schema_repairs) × (1 + max_transport_retries)
-             = (32,000 × $1.32 + 16,000 × $3.96) / 1e6 × 2 × 4 = $0.1056 × 8 = $0.8448
+DeepSeek profile      = dispatches × ((prompt_kb × 1000 + 64) × $1.32 + output_tokens × $3.96) / 1e6
+competitive_landscape = 72 SERPs × $0.004                                         = $0.2880
+seo_content_blueprint = global intent + one batch per 4 routes + 12 donor pages   (5 routes: $1.0239)
+structured_content    = routes × (generation 8 + validation 24 dispatches)        (5 routes: $7.3897)
+preflight             = 0 (no provider call; never admitted, no ceiling sent)
 ```
 
-`deepseek-v4-pro` at $1.32 / $3.96 per million tokens, the 16,000-token output
-ceiling, one schema repair and three transport retries are SEO-Bot's configured
-values. SEO-Bot sets no input ceiling, so 32,000 input tokens is an assumption,
-stated as such in the file. Update the file when SEO-Bot's model, prices or
-bounds change.
+For five routes the legs sum to $8.7016, SEO-Bot's published worst case
+($8.4136 without a landscape). A remainder blueprint batch of two or three
+routes is reserved at the full four-route batch, the larger published bound.
+The route count comes from the request (the blueprint's routes, the
+PageContentContract's routes); a structured-content or blueprint request with
+no route list is refused before it is sent.
 
-This is the worst case of **one** SEO-Bot provider call, not of a whole leg. A
-leg makes several calls (blueprint: one global-intent call plus one per four
-routes; structured content: a draft, a possible content repair and a judge call
-per route). Reserving a five-route structured-content leg at its full worst
-case (about 15 calls, roughly $12.67) would exceed the default $10 cap before
-anything was spent, so it is not reserved. The leg's in-flight spend stays
-bounded by SEO-Bot's own controls (below).
+SEO-Bot's part of the combined spend is the larger of the spend measured from
+its run evidence and the `counted_usd` of the last `x-l9-build-spend` summary
+SEO-Bot returned (`SpendLedger.seoBotKnownSpendUsd`), so the next leg's
+admission uses actual spend where it is known. Every summary is recorded per
+leg in `seo_bot.build_spend[]` (`reported`, or `absent` / `invalid` and never
+counted).
+
+### The build ceiling sent to SEO-Bot
+
+SEO-Bot keeps the latest `x-l9-build-ceiling-usd` of a build and enforces it on
+all spend recorded for that build id. Each admitted leg therefore carries the
+build's **cumulative** admitted SEO-Bot allowance: the sum of every per-leg
+reserve admitted so far, the current leg included, persisted across resumes in
+`seo_bot.leg_admissions[]`. It is truncated (never rounded up) to 4 decimal
+places and never decreases; a retried leg is admitted again and raises it. A
+five-route build sends 0.288, 1.3119 and 8.7016. A leg refused for the cap is
+not admitted, so no ceiling is raised for it and nothing is sent.
+
+At the default $10 cap a build can therefore admit a structured-content leg of
+at most six routes (6 × $1.4779 = $8.87) after its blueprint; a larger build
+needs a higher cap (`--budget-usd` or `BUILD_BUDGET_USD`) or is refused before the leg is sent.
 
 ### When SEO-Bot spend is unknown at admission
 

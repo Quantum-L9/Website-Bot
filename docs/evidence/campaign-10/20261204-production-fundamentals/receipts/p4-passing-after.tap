@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: P-4: a new build id and isolated directories on every run
+ok 1 - P-4: a new build id and isolated directories on every run
+  ---
+  duration_ms: 9.725951
+  type: 'test'
+  ...
+# Subtest: P-4: research stays as written; source-site ingestion is disabled for the run
+ok 2 - P-4: research stays as written; source-site ingestion is disabled for the run
+  ---
+  duration_ms: 1.090293
+  type: 'test'
+  ...
+# Subtest: P-4: the target is a preview through the spec's provision block, never production
+ok 3 - P-4: the target is a preview through the spec's provision block, never production
+  ---
+  duration_ms: 2.700847
+  type: 'test'
+  ...
+# Subtest: P-4: refuses a protected project, a deploy hook and any production setting
+ok 4 - P-4: refuses a protected project, a deploy hook and any production setting
+  ---
+  duration_ms: 8.690037
+  type: 'test'
+  ...
+# Subtest: P-4: names exactly what is missing instead of guessing a target
+ok 5 - P-4: names exactly what is missing instead of guessing a target
+  ---
+  duration_ms: 1.105337
+  type: 'test'
+  ...
+# Subtest: P-4: dry run (the default) runs preflight only, in the isolated run directory
+ok 6 - P-4: dry run (the default) runs preflight only, in the isolated run directory
+  ---
+  duration_ms: 5.458545
+  type: 'test'
+  ...
+# Subtest: P-4: no deploy and no provision block names both ways to supply a target
+ok 7 - P-4: no deploy and no provision block names both ways to supply a target
+  ---
+  duration_ms: 0.819466
+  type: 'test'
+  ...
+# Subtest: P-4: an incomplete provision or deploy block names the exact missing field
+ok 8 - P-4: an incomplete provision or deploy block names the exact missing field
+  ---
+  duration_ms: 0.307062
+  type: 'test'
+  ...
+# Subtest: P-4: a complete provision block passes the target check
+ok 9 - P-4: a complete provision block passes the target check
+  ---
+  duration_ms: 0.13407
+  type: 'test'
+  ...
+# Subtest: P-4: end-to-end without a Vercel project lists every accepted source
+ok 10 - P-4: end-to-end without a Vercel project lists every accepted source
+  ---
+  duration_ms: 0.146753
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 211.975478

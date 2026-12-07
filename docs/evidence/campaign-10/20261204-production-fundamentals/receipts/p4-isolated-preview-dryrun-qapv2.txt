@@ -1,0 +1,27 @@
+isolated-preview: build c10-preview-20261205001339-f2c8bb (end-to-end, dry run) in <scratch>/isolated-runs/c10-preview-20261205001339-f2c8bb
+isolated-preview: changed: provision.persist_deploy_block set to false (the spec is never rewritten)
+isolated-preview: kept: market_research: requested (as written)
+Website preflight — spec=<scratch>/isolated-runs/c10-preview-20261205001339-f2c8bb/spec.yaml mode=end-to-end
+CHECK                        STATUS  DETAIL
+secrets.source               PASS    source_mode=process_env_only
+spec.load                    PASS    client_id=quantumaipartners_com build_intent=REDESIGN_IMPROVE
+spec.provided_images         PASS    1 provided image(s) present
+browser.chromium             PASS    headless Chromium launches
+memory.reachability          WARN    no memory token configured (L9_MEMORY_TOKEN / GRAPHITI_MCP_TOKEN); memory is optional for a build
+secret.DEEPSEEK_API_KEY      FAIL    not set
+                                     -> FIX: Add DEEPSEEK_API_KEY to the Infisical project Website-Bot hydrates from (INFISICAL_* bootstrap), or to .env.local for a local run; then re-run make website.
+llm.deepseek_model           PASS    model=deepseek-v4-pro
+llm.deepseek_vision_model    PASS    model=deepseek-flash
+secret.GEMINI_API_KEY        WARN    not set; the redesign blueprint decides the image slots, and a generated slot would stop the build at image generation
+budget.llm_build_budget      PASS    LLM allowance $10 <= build cap $10
+budget.spend_ledger          SKIP    SPEND_LEDGER_PATH unset; in-process LLM_BUILD_BUDGET_USD bounds this build
+seo_bot.preflight            FAIL    SEO_BOT_URL not set
+                                     -> FIX: Start SEO-Bot (operator Mac, e.g. http://127.0.0.1:3100) and set SEO_BOT_URL to its base URL.
+judge.enforcement            PASS    advisory (default)
+publish.target               PASS    provisioning enabled: provision.github.owner=example-preview-org, provision.vercel.project=qap-acceptance-preview
+secret.github_publish_token  FAIL    GITHUB_SITE_TOKEN not set
+                                     -> FIX: Add GITHUB_SITE_TOKEN to the Infisical project Website-Bot hydrates from (INFISICAL_* bootstrap), or to .env.local for a local run; then re-run make website.
+secret.VERCEL_TOKEN          FAIL    not set (required to deploy and observe deployment state)
+                                     -> FIX: Add VERCEL_TOKEN to the Infisical project Website-Bot hydrates from (INFISICAL_* bootstrap), or to .env.local for a local run; then re-run make website.
+vercel.project               PASS    project id, deploy hook or provisioning available
+PREFLIGHT FAIL — 4 check(s) failed; pipeline NOT started, nothing spent.

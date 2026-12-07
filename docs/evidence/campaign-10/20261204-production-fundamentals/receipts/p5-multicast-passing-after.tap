@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: accepts a valid public HTTPS URL
+ok 1 - accepts a valid public HTTPS URL
+  ---
+  duration_ms: 0.949262
+  type: 'test'
+  ...
+# Subtest: rejects loopback and localhost targets
+ok 2 - rejects loopback and localhost targets
+  ---
+  duration_ms: 0.493211
+  type: 'test'
+  ...
+# Subtest: rejects private RFC1918, CGNAT and link-local ranges
+ok 3 - rejects private RFC1918, CGNAT and link-local ranges
+  ---
+  duration_ms: 0.138165
+  type: 'test'
+  ...
+# Subtest: rejects the cloud metadata endpoint
+ok 4 - rejects the cloud metadata endpoint
+  ---
+  duration_ms: 0.073712
+  type: 'test'
+  ...
+# Subtest: rejects non-HTTP protocols
+ok 5 - rejects non-HTTP protocols
+  ---
+  duration_ms: 0.303167
+  type: 'test'
+  ...
+# Subtest: enforces same-site scope unless subdomains are allowed
+ok 6 - enforces same-site scope unless subdomains are allowed
+  ---
+  duration_ms: 0.116207
+  type: 'test'
+  ...
+# Subtest: rejects IPv4-mapped IPv6 loopback
+ok 7 - rejects IPv4-mapped IPv6 loopback
+  ---
+  duration_ms: 0.253325
+  type: 'test'
+  ...
+# Subtest: P-5: refuses IPv4-compatible ::/96, NAT64 64:ff9b::/96 and site-local fec0::/10
+ok 8 - P-5: refuses IPv4-compatible ::/96, NAT64 64:ff9b::/96 and site-local fec0::/10
+  ---
+  duration_ms: 0.296297
+  type: 'test'
+  ...
+# Subtest: P-5: the neighbours of the new ranges stay allowed
+ok 9 - P-5: the neighbours of the new ranges stay allowed
+  ---
+  duration_ms: 0.230094
+  type: 'test'
+  ...
+# Subtest: P-5: refuses IPv6 multicast ff00::/8, matching SEO-Bot's guard
+ok 10 - P-5: refuses IPv6 multicast ff00::/8, matching SEO-Bot's guard
+  ---
+  duration_ms: 0.385261
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.854388

@@ -17,7 +17,11 @@ import {
   parseSiteSpec,
   SITE_SPEC_SCHEMA,
 } from "../../src/discoverability/site-spec.js";
-import { directorySource } from "../../src/discoverability/source.js";
+import {
+  directorySource,
+  type RedirectHop,
+  type TransportProbe,
+} from "../../src/discoverability/source.js";
 
 export const ORIGIN = "https://www.example-client.com";
 
@@ -248,4 +252,49 @@ export function applyUnifiedDiff(root: string, diff: string): void {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, created ? `${lines.join("\n")}\n` : lines.join("\n"), "utf-8");
   }
+}
+
+/** One day in milliseconds. */
+export const DAY = 86_400_000;
+/** Host and www/apex twin of ORIGIN, for transport probes. */
+export const TRANSPORT_HOST = "www.example-client.com";
+export const TRANSPORT_TWIN = "example-client.com";
+
+export interface TransportProbeShape {
+  certificate?: Partial<Awaited<ReturnType<TransportProbe["certificate"]>>>;
+  redirects?: Record<string, RedirectHop[]>;
+}
+
+/** A transport probe that answers from fixed observations: sound unless `shape` says otherwise. */
+export function transportProbe(shape: TransportProbeShape = {}): TransportProbe {
+  const now = Date.now();
+  const redirects: Record<string, RedirectHop[]> = {
+    [`http://${TRANSPORT_HOST}/`]: [
+      { url: `http://${TRANSPORT_HOST}/`, status: 301, location: `https://${TRANSPORT_HOST}/` },
+      { url: `https://${TRANSPORT_HOST}/`, status: 200 },
+    ],
+    [`http://${TRANSPORT_TWIN}/`]: [
+      { url: `http://${TRANSPORT_TWIN}/`, status: 308, location: `https://${TRANSPORT_HOST}/` },
+      { url: `https://${TRANSPORT_HOST}/`, status: 200 },
+    ],
+    [`https://${TRANSPORT_TWIN}/`]: [
+      { url: `https://${TRANSPORT_TWIN}/`, status: 308, location: `https://${TRANSPORT_HOST}/` },
+      { url: `https://${TRANSPORT_HOST}/`, status: 200 },
+    ],
+    ...shape.redirects,
+  };
+  return {
+    certificate: () =>
+      Promise.resolve({
+        authorized: true,
+        hostnameMatches: true,
+        validFrom: new Date(now - 30 * DAY).toUTCString(),
+        validTo: new Date(now + 60 * DAY).toUTCString(),
+        ...shape.certificate,
+      }),
+    redirects: (url) => {
+      const chain = redirects[url];
+      return chain ? Promise.resolve(chain) : Promise.reject(new Error(`no route to ${url}`));
+    },
+  };
 }

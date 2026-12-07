@@ -1,0 +1,161 @@
+TAP version 13
+# Subtest: P-1: contract 1.2.0 declares five URL-mode and two surveillance transport checks
+ok 1 - P-1: contract 1.2.0 declares five URL-mode and two surveillance transport checks
+  ---
+  duration_ms: 1.316331
+  type: 'test'
+  ...
+# Subtest: P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes
+ok 2 - P-1: a built-directory run reports transport NOT_RUN, never PASS, and still passes
+  ---
+  duration_ms: 5.118669
+  type: 'test'
+  ...
+# Subtest: P-1: URL mode with a sound transport passes every transport check
+ok 3 - P-1: URL mode with a sound transport passes every transport check
+  ---
+  duration_ms: 3.690606
+  type: 'test'
+  ...
+# Subtest: P-1: URL mode without a transport probe cannot judge transport and does not pass
+ok 4 - P-1: URL mode without a transport probe cannot judge transport and does not pass
+  ---
+  duration_ms: 1.829857
+  type: 'test'
+  ...
+# Subtest: P-1: an untrusted, mismatched, expired or not-yet-valid certificate fails
+ok 5 - P-1: an untrusted, mismatched, expired or not-yet-valid certificate fails
+  ---
+  duration_ms: 8.356441
+  type: 'test'
+  ...
+# Subtest: P-1: http to https must be 301 or 308, reach the https origin, no loop, at most 2 hops
+ok 6 - P-1: http to https must be 301 or 308, reach the https origin, no loop, at most 2 hops
+  ---
+  duration_ms: 7.790859
+  type: 'test'
+  ...
+# Subtest: P-1: the non-canonical twin host must 301/308 to the canonical origin
+ok 7 - P-1: the non-canonical twin host must 301/308 to the canonical origin
+  ---
+  duration_ms: 4.59923
+  type: 'test'
+  ...
+# Subtest: P-1: an http subresource on any public page is mixed content
+ok 8 - P-1: an http subresource on any public page is mixed content
+  ---
+  duration_ms: 2.124042
+  type: 'test'
+  ...
+# Subtest: P-1: a missing Strict-Transport-Security header is recorded, not failed (1.2.0)
+ok 9 - P-1: a missing Strict-Transport-Security header is recorded, not failed (1.2.0)
+  ---
+  duration_ms: 1.752266
+  type: 'test'
+  ...
+# Subtest: P-1: every declared alias must be served by https and redirected from http
+ok 10 - P-1: every declared alias must be served by https and redirected from http
+  ---
+  duration_ms: 5.718056
+  type: 'test'
+  ...
+# Subtest: P-1: mixed content reaches srcset, icon links and inline CSS url(), not script text
+ok 11 - P-1: mixed content reaches srcset, icon links and inline CSS url(), not script text
+  ---
+  duration_ms: 8.443354
+  type: 'test'
+  ...
+# Subtest: P-1 (Codex \#407): a quoted > inside an attribute does not hide later attributes
+not ok 12 - P-1 (Codex \#407): a quoted > inside an attribute does not hide later attributes
+  ---
+  duration_ms: 2.681402
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:288:6'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   'PASS'
+    -   'FAIL'
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'FAIL'
+  actual:
+    0: 'PASS'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/discoverability-transport.test.ts:293:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P-4: a new build id and isolated directories on every run
+ok 13 - P-4: a new build id and isolated directories on every run
+  ---
+  duration_ms: 9.332214
+  type: 'test'
+  ...
+# Subtest: P-4: research stays as written; source-site ingestion is disabled for the run
+ok 14 - P-4: research stays as written; source-site ingestion is disabled for the run
+  ---
+  duration_ms: 1.042014
+  type: 'test'
+  ...
+# Subtest: P-4: the target is a preview through the spec's provision block, never production
+ok 15 - P-4: the target is a preview through the spec's provision block, never production
+  ---
+  duration_ms: 2.519326
+  type: 'test'
+  ...
+# Subtest: P-4: refuses a protected project, a deploy hook and any production setting
+ok 16 - P-4: refuses a protected project, a deploy hook and any production setting
+  ---
+  duration_ms: 7.016925
+  type: 'test'
+  ...
+# Subtest: P-4: names exactly what is missing instead of guessing a target
+ok 17 - P-4: names exactly what is missing instead of guessing a target
+  ---
+  duration_ms: 1.072051
+  type: 'test'
+  ...
+# Subtest: P-4: dry run (the default) runs preflight only, in the isolated run directory
+ok 18 - P-4: dry run (the default) runs preflight only, in the isolated run directory
+  ---
+  duration_ms: 8.724283
+  type: 'test'
+  ...
+# Subtest: P-4 (Codex \#407): the effective provisioning project is checked, defaults included
+not ok 19 - P-4 (Codex \#407): the effective provisioning project is checked, defaults included
+  ---
+  duration_ms: 2.174866
+  type: 'test'
+  location: '/home/user/website-bot-pf/tests/unit/isolated-preview-harness.test.ts:198:6'
+  failureType: 'testCodeFailure'
+  error: 'expected a refusal'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'fail'
+  stack: |-
+    refusals (/home/user/website-bot-pf/tests/unit/isolated-preview-harness.test.ts:57:10)
+    TestContext.<anonymous> (/home/user/website-bot-pf/tests/unit/isolated-preview-harness.test.ts:201:5)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 17
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 186.721567

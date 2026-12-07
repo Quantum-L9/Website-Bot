@@ -28,6 +28,7 @@ import {
   page,
   type SiteFiles,
   serveSite,
+  transportProbe,
   writeSite,
 } from "../helpers/discoverabilityFixtures.js";
 
@@ -55,7 +56,7 @@ async function urlReport(files: SiteFiles, override?: Override, spec = goodSpec(
   const server = await serveSite(writeSite(files), override);
   try {
     return await validateDiscoverability(
-      urlSource(server.url, { allowLoopbackForTests: true }),
+      urlSource(server.url, { allowLoopbackForTests: true, transport: transportProbe() }),
       spec,
       contract,
     );
@@ -94,9 +95,15 @@ test("a site that meets the obligation passes every contract check, and the vali
   const dir = writeSite(goodSiteFiles());
   const before = digestTree(dir);
   const report = await validateDiscoverability(directorySource(dir), goodSpec(), contract);
+  // Transport (contract 1.2.0) is URL mode only: reported NOT_RUN out of mode here.
   assert.deepEqual(
-    report.checks.filter((row) => row.status !== "PASS"),
+    report.checks.filter((row) => row.status !== "PASS" && !row.out_of_mode),
     [],
+  );
+  assert.ok(
+    report.checks
+      .filter((row) => row.out_of_mode)
+      .every((row) => row.status === "NOT_RUN" && row.check_id.startsWith("transport.")),
   );
   assert.equal(report.status, "PASS");
   assert.equal(report.schema, "l9.discoverability-report/v1");
@@ -110,10 +117,17 @@ test("the same checks give the same verdicts against a directory and a served UR
   const files = goodSiteFiles();
   const fromDir = await directoryReport(files);
   const fromUrl = await urlReport(files);
+  // Every check both modes can prove gives the same verdict; transport
+  // (contract 1.2.0) is URL mode only and is compared in its own suite.
   const shape = (report: DiscoverabilityReport) =>
-    report.checks.map((row) => `${row.check_id}|${row.subject}|${row.status}`);
-  assert.equal(fromUrl.status, "PASS");
+    report.checks
+      .filter((row) => !row.check_id.startsWith("transport."))
+      .map((row) => `${row.check_id}|${row.subject}|${row.status}`);
   assert.equal(fromUrl.mode, "url");
+  assert.deepEqual(
+    fromUrl.checks.filter((row) => row.status !== "PASS" && !row.check_id.startsWith("transport.")),
+    [],
+  );
   assert.deepEqual(shape(fromUrl), shape(fromDir));
 });
 

@@ -167,6 +167,26 @@
         {
           "version": "1.6.0",
           "fingerprint": "sha256:4f1bd0aec48fc39a877fb9c10fd2468d462f72bec949f44a5f16fd4d66a63ef9"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:9058fa19ac94e5bdd21c904aab06d10b0ed35daa3a9e9a753de04f7af87fe421",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:6cfef7585be2e474bfbf95fa3a63f02b5aab852e0c0b888c0960a34bf927ea44",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:315e0ec20feae3b031d14ffd0d2e5f8d14606462d84864246c39a7459d922dbb",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:43457443d0a579b0519cd7e69978d9bd7db070547b79418ab793ac0be2a2b5df",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -234,6 +254,16 @@
           "version": "1.0.0",
           "fingerprint": "sha256:7b3a88762dcd0517179c92b9345d63f0bcb8ebd7bc80c0a1b234756d21e8dc1d",
           "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a702a02242793e9acd307fe14651798063f47b4578fa8510a3389357fe1ea915",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:737e15c1b3f86950ff9c35b2ba12de8c63b9a05ad799186744e9f8146e486427",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },
@@ -265,6 +295,36 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:450c9ee6c558259cfc651692a2986855c3d77d10e7b8be4e267974cb51fbe34b"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:62c2ab089e8f178f29ca1bdf4329398378cbff70128355132fb6875139043fa1"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:8c884a8b47227d44ab2a8edd763a5df6b59012c094e937c7c849bf214e97d362"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:ed997fdcf7a3473036012466d731bdb15b7ebf9403d34742733cc99471d4dffe"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:0cee5cde1b0bb46c7de7da4add829c3a55951c7eed08ba446287f9906b79b0e4",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (transport probes run concurrently and are reported in the same order; subresource extraction split into helpers); verdicts unchanged"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:a166797c9b8d2451021c4cffcb5ae993825515e38878fe2af4e1dad3c26ccf14"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:d2458115d3bd703856bde3b2b8d430b584bcc3bf25f9ef5340183d46ac3ab123"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:ecfe875ca699cc7e1bfbe07245e6b52cbc54899cd1fea22297d6a719b24762e6",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },
@@ -372,6 +432,16 @@
           "version": "2.3.0",
           "fingerprint": "sha256:c13831fe433ab124956845e834eb4b95ec5fe26202daee5063aee382054ae3c5",
           "output_unchanged": "imports only wordCount from site-quality/checks.ts, unchanged by the COPY FAQ grounding"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:c2cc276dd2404a1983c22f3372db368776de8430ecb35086cd7852e841c83049",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:2a120c493d57ffa5e1dfada0e53f3627bf72291ee71460b10495bf827ad33add",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },
@@ -391,6 +461,10 @@
           "version": "5.0.0",
           "fingerprint": "sha256:0508aa31ba5ed46503bdcebc59adcf8c237a26c7768f335c48d7576b4da271c0",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:477d9abcaa590252e1be5f4c5c5b10e6c27dd104f0e91efea133abc3e9b0cf0b"
         }
       ]
     },
@@ -707,6 +781,16 @@
           "version": "1.0.0",
           "fingerprint": "sha256:e602be493bc042eff95080f789708bc43545973eaae6472f1649912778f8cf38",
           "output_unchanged": "AUD2-D4 changes only the build economics record (an evicted before-read, a pending leg marker); this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:f57920dceb72f692667c99c0d54b000fb19778af7fc922bf0715d636d39c2632",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:c881d41f088dd98103d642d397aeacb8feeb4348f7b53107826719385a1d92a4",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -858,6 +942,26 @@
           "version": "1.8.1",
           "fingerprint": "sha256:f094b229de2468d16e675ef2ac954a0d430c495b217a3cc6e73271a3c6f0db52",
           "output_unchanged": "bot-interop 1.8.0 adds optional research_context and question_evidence types; this stage's requests and outputs are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:8da72b535b6914b562543358912cc465be6dc81e87c4d248fabe95767bee4bad",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:c6be02b5535c80f27aa34a9e98f79308687c77b357b03220a774bf35ecfddd3e",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:877352c5e20d37cea177bb83ee31259ca5838c3eca5ed1c123656224ac457ce2",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:e4b5354ceac72bfe55b3b8da77e6bef42224e8f5abed095452840676a72bcc69",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -1164,6 +1268,10 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:98d66b088ea442aff8ece127faa7c7b4b16297f9d4690c0e04075eb0772b359b"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:5ab71384b7a2a5ceddd40d75761d96a3e9633713c4176481d73b8355b5d843b5"
         }
       ]
     },
@@ -1266,6 +1374,26 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:a8a9ecd5348b421680b12fd4134e74ad5e5f8047efee32d1532f30b5e226a399"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:3c6f79d617099f796f3c2b867568311689ae0d219ec7ef16d55504593908f44b",
+          "output_unchanged": "imports SeoBuildIntelligenceHttpClient.ts; P-7 adds only the x-l9-build-ceiling-usd request header on admitted legs, the response artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:08b1b86467f0098c5909c6b5f38c9f493417ae4a355e554ac19bc0194dcbf467",
+          "output_unchanged": "behavior-preserving refactor for SonarCloud findings on #407 (no regex in the ceiling formatter); outputs unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:967c063d30e2f967fa68a59b435e0c36945a216621ca5cbe55494a015fa03c16",
+          "output_unchanged": "P-7 (CTO REMEDIATE #407): SEO-Bot legs are admitted at SEO-Bot's published per-leg worst case and carry the cumulative admitted allowance as x-l9-build-ceiling-usd; the build-economics record gains leg_admissions and build_spend, and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:7a34eedb155da502229f7d0bb7806a8698c1d56eeb491c590062e68d2c34765c",
+          "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
         }
       ]
     },
@@ -1642,6 +1770,16 @@
           "version": "2.0.0",
           "fingerprint": "sha256:dbee2e95059454d9d98a15303ae991e923008b5972cb34bcb782658ceb0e9a29",
           "output_unchanged": "src/ingestion/UrlPolicy.ts parses IPv6 fully and refuses all of fe80::/10 and hex-form IPv4-mapped forbidden addresses; every URL allowed before is still allowed, so output for an admitted fetch is unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:48e8bb438bda5c828be72d0e44820b45c0f05f241ae615943baa4c64f60042c2",
+          "output_unchanged": "imports UrlPolicy.ts; P-5 adds refusals only for ::/96, 64:ff9b::/96 and fec0::/10, never public origins, so every URL a valid build fetched is still allowed"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:a7c208700e1ad7dd89b82bcb2bb503a2f878f09b5778e6df7c113e686a83e4ca",
+          "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         }
       ]
     },
