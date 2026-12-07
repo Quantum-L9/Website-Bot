@@ -1,0 +1,132 @@
+# Campaign 11 (SCE-GDR-02) machine form. CTO pack, compiled 2026-12-07.
+# Human form: README.md. Decisions: DECISIONS.yaml. Digests: SHA256SUMS, MANIFEST.json.
+schema: website-bot.campaign-pack/v1
+id: wb-c11-sce-gdr-02
+title: Website presentation semantics through the semantic compiler
+status: compiled_awaiting_operator_decision
+launch_blocked_by: [D-02]
+cto:
+  session: session_013kCcgPZVUuZAK3LKqtTMxQ
+  mode: lcto
+  projection_digests:
+    technical_coordination: sha256:231031f207763b69a36be2b6fe6534462c57c0750c1959a8e85e95debec7411c
+    architecture: sha256:4075cd805a499f2268c4d58fea10da84d9b88d4b45c61aaa08c559261f713af6
+    governance: sha256:3d34af4fce70b122615dc969c0b4b28ea4e0f83ec0a9fde539f3393e40256c36
+    evidence_provenance: sha256:4e3a8cced489b403280690f667d42e52104cf470f02b89cc058b42a1bff917e7
+    contracts_conformance: sha256:70a1dbcaf67db5f5740a5e26e0722e104736ba91679e76f1d3d3f9aab4dcf519
+    capabilities_dependencies: sha256:15557ed645cd6dce238d19b0326b772df9fb57777a3780574277910cdba91be7
+    identity_attribution: sha256:efc32353fa1a177ac78f21e2c087a32d9e85566009b568ae860c1f87c0906d9d
+    strategic_value: sha256:d7134b03277e9301f88940c4c5bba49c990ebed7b3cd0fd5c29014c13b2b55db
+
+repositories:
+  write: [Quantum-L9/Website-Bot]
+  read_only:
+    - Quantum-L9/l9-semantic-compiler-engine
+    - Quantum-L9/SEO-Bot
+    - Quantum-L9/.github
+    - Quantum-L9/Cursor-Governance
+
+base:
+  website_bot_main: 7380d985b52d80e77a3ccb3ee0b66249ec1d6f39
+  compiler_main: 09d1c372f03850d60443cec2c6399961e904d81f
+  compiler_realization_pin: 064cbf9e79e5fb0f6759abe520441228d7a184af
+  compiler_version: 0.19.0
+
+sources:
+  roadmap:
+    repository: Quantum-L9/Cursor-Governance
+    pull_request: 1518
+    head: 574659cda7d6e9a6d61eb194f65819394d84675a
+    files:
+      docs/roadmap/website-bot/01-first-two-nodes-prioritization.md: sha256:7551fb5c1d282f9ab982b34c91b3738516fd72598c9fa6a68d99dde5e2bf9d8a
+      docs/roadmap/website-bot/02-campaign-8-root-causes-and-transferable-principles.md: sha256:2ce8c54a378da672d9a775be9ab951e63fb637c487b9ccf0a262fd85e213a548
+      docs/roadmap/website-bot/03-autonomous-frontend-authoring-gap.md: sha256:efe197edd3bbdb595fe1ec230a7f13a6c9942a945c5c44f37d569c40e5d6e8c0
+      docs/roadmap/website-bot/04-domain-semantic-authoring-and-realization.md: sha256:0d07933bb9cb5cb1e10b348b9dc2f2d2c04d426a4ef85f10b65b09f7364d9963
+      docs/roadmap/website-bot/05-industrializing-software-production.md: sha256:f36539a8b4d05350c828d022380852234768b205bf7eb94d644d0a9af2706756
+  other_open_prs_checked:
+    repository: Quantum-L9/Cursor-Governance
+    numbers: [1522, 1552, 1553, 1558, 1559, 1560, 1563, 1565, 1566]
+    website_bot_material: none
+  website_bot_at_base:
+    docs/campaigns/campaign-10/UPSTREAM_GAPS.md: sha256:b541a6653110a8f4cfc984169f57d500e68095cfb512401726f59a7cd4c79eba
+    docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md: sha256:8d805e4e87c3443a3da1342a5f831ebccff5a6ed36ad25efa4f52fb6ce834d63
+    docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md: sha256:7498c88e255bf69510a0812c8b31f3d5547402c3993ede4bdc7180603c2c1dd0
+    templates/sce-gdr-01/src/components/Sections.astro.template: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
+    fixtures/replay/replay-spec.yaml: sha256:7c9732a555141fa525b1791cb68b69598d5f91e27c7810da40e7359929010d0a
+    tests/quality/replay-overlay/seo-bot/05-structured-content.json: sha256:c6d24375b90db6e825ae7f672fb667a2173f56a6157de4d510c48f3c9a36065c
+  concept_d_source:
+    pull_request: 399
+    head: 2363ed480510ca1ac17ae6fd3de33dda37734600
+    path: docs/campaigns/campaign-10/evidence-source.tar.gz
+    sha256: f8289cbc48c59277a24bed2845c830ed3dfbc6676e6675ad17efb60919158ed0
+
+witnesses: [W1, W2, W3, W4, W5, W6, W7, W8]   # defined in README.md section 3
+
+lanes:
+  - id: L1
+    name: closure
+    spec: lanes/L1-closure.md
+    witnesses: [W1]
+    depends_on: []
+    pool_slot: builder-1
+    paths: [docs/campaigns/campaign-11-sce-gdr-02/closure/**, tests/unit/c11-concept-d-closure.test.ts]
+  - id: L2
+    name: presentation-spec
+    spec: lanes/L2-presentation-spec.md
+    witnesses: [W2]
+    depends_on: [L1]
+    pool_slot: builder-2
+    paths: [schemas/presentation-spec.schema.json, scripts/generate-presentation-envelope.ts, semantic/sce-gdr-02/presentation/**, docs/campaigns/campaign-11-sce-gdr-02/closure/coverage.yaml, tests/unit/c11-presentation-spec.test.ts]
+  - id: L3
+    name: realize
+    spec: lanes/L3-realize.md
+    witnesses: [W3, W8]
+    depends_on: [L2]
+    pool_slot: builder-3
+    paths: [templates/sce-gdr-02/**, semantic/sce-gdr-02/*.yaml, realized/sce-gdr-02/quantumaipartners_com.v1/**, realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml, docs/campaigns/campaign-11-sce-gdr-02/findings/**, tests/unit/c11-realize.test.ts]
+  - id: L4
+    name: variation-cross-client
+    spec: lanes/L4-variation-cross-client.md
+    witnesses: [W4, W5]
+    depends_on: [L3]
+    pool_slot: builder-1
+    paths: [semantic/sce-gdr-02/**, semantic/*.semantic-spec.yaml, realized/sce-gdr-02/**, docs/campaigns/campaign-11-sce-gdr-02/findings/**, docs/campaigns/campaign-11-sce-gdr-02/evidence/variation-diagnostics.json, tests/unit/c11-variation.test.ts]
+    frozen_paths: [templates/sce-gdr-02/**, semantic/sce-gdr-02/compilation-profile.yaml]
+  - id: L5
+    name: fundamentals-evidence
+    spec: lanes/L5-fundamentals-evidence.md
+    witnesses: [W6, W7]
+    depends_on: []
+    reruns_after: [L3, L4]
+    pool_slot: builder-4
+    paths: [scripts/c11/**, package.json, package-lock.json, docs/campaigns/campaign-11-sce-gdr-02/evidence/**, tests/unit/c11-evidence.test.ts]
+  - id: AUDIT
+    spec: lanes/AUDIT.md
+    pool_slot: auditor
+    binds_to: every lane PR
+
+forbidden:
+  - compiler source, vendoring or forking (D-05)
+  - Quantum-L9/.github, SEO-Bot writes
+  - realized/sce-gdr-01/** and templates/sce-gdr-01/** (closed SCE-GDR-01 witness)
+  - inputs/** bytes
+  - src/pipeline/FactoryExecutionPlan.ts and production pipeline stages
+  - Dockerfile*, docker-compose*, .env*, .github/dependabot.yml
+  - paid model or image calls (D-03); deploy, preview, production (D-04)
+  - PRs 366, 398, 399, 406, 407
+
+pool:
+  size: 5
+  builders: 4
+  auditors: 1
+  launch: once, through cto_mode.py launch-spec; child-prompt verbatim
+  publication: one PR per lane through make pr (governance Makefile, WS=Website-Bot)
+  required_check: Analyze (central Core)
+  merge_ready: required CI green and AUDIT PASS at the same live head, mergeable_state not behind or blocked
+  merge_tool: stack_safe_merge.py --run
+  close: cto_integrate.py run --purpose campaign_close (pass receipt naming the proven heads)
+
+follow_on_candidates:   # not commissioned by this pack
+  - model authoring of presentation semantics (schema-constrained), if D-02 option A and W4 hold
+  - wiring the compiled path into FactoryExecutionPlan behind the ADR-0023 shell
+  - learning-plane champion/challenger over presentation specs (docs/architecture/learning-plane.v1.design.md)
