@@ -1,0 +1,347 @@
+// L9_META: layer=stage, role=compiler_realization, status=active, version=1.0.0
+//
+// Campaign 11 lane L6 6c (docs/campaigns/campaign-11-sce-gdr-02/integration/seam-design.md).
+// Realizes the client site by an actual run of the pinned L9 semantic compiler, in place of
+// SiteAssemblerStage when the plan selects `realization: "semantic-compiler"`. It produces the
+// same downstream contract as the assembler (ctx.outputDir, the `assembly` evidence) plus the
+// `realization` evidence record. Downstream stages read nothing else.
+//
+// Fail closed (COMPILER_NATIVE_INVARIANTS I05): a stale pin, an unverifiable compiler, a compiler
+// refusal or a realized tree that differs from the compiler's recorded output is a typed stage
+// failure. Nothing here can reach the legacy assembler.
+
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { parse, stringify } from "yaml";
+import { createModuleLogger } from "../core/logger.js";
+import type { BuildContext } from "../pipeline/BuildContext.js";
+import { BuildError } from "../pipeline/BuildError.js";
+import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
+import {
+  REALIZATION_EVIDENCE_SCHEMA,
+  type RealizationEvidence,
+  type RealizationInputDigest,
+} from "../pipeline/evidence/RealizationEvidence.js";
+import type { Stage } from "../pipeline/PipelineRunner.js";
+import {
+  COMPILER_ROOT_ENV,
+  type CompileResultDocument,
+  type CompilerPin,
+  ExecFileProcessRunner,
+  type ProcessRunner,
+  readCompilerPin,
+  runCompile,
+  verifyCompilerInstallation,
+  verifyRealizedTree,
+} from "../realization/semanticCompiler.js";
+import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
+import {
+  buildAssemblyManifest,
+  safePathSegment,
+  writeAssemblyManifest,
+} from "../validation/validate-generated-site.js";
+
+const logger = createModuleLogger("stage:compiler-realization");
+const SHA256 = /^sha256:[a-f0-9]{64}$/;
+
+interface Pin {
+  path: string;
+  digest: string;
+  ref?: string;
+  revision?: string;
+}
+
+/** The l9.semantic-compile-request/v1 fields this stage reads; everything else is passed through. */
+export interface CompileRequest {
+  schema: string;
+  semantic_spec: Pin & { ref: string; revision: string };
+  semantic_inputs?: (Pin & { ref: string })[];
+  compilation_profile: { ref: string; revision: string; digest: string; path?: string };
+  outputs: { id: string; path: string; template?: Pin; asset?: Pin }[];
+  output_root: string;
+  [key: string]: unknown;
+}
+
+export interface CompilerRealizationOptions {
+  /** The compile request, relative to `workspaceRoot`. It pins the five versioned inputs. */
+  requestPath: string;
+  /** Where request paths resolve and the compiler runs. Default: the process cwd. */
+  workspaceRoot?: string;
+  /** Compiler git checkout at the pin. Default: $L9_SEMANTIC_COMPILER_ROOT. */
+  compilerRoot?: string;
+  runner?: ProcessRunner;
+  now?: () => Date;
+  /** Test seam only: the pin to verify against. Default: config/semantic-compiler.json. */
+  pin?: CompilerPin;
+}
+
+const sha256Of = (bytes: Buffer | string) =>
+  `sha256:${sha256Bytes(typeof bytes === "string" ? Buffer.from(bytes) : bytes)}`;
+
+export class CompilerRealizationStage implements Stage {
+  name = "compiler-realization";
+  version = "1.1.0";
+  evidence = {
+    // Same image-evidence dependency as the assembler it replaces.
+    inputs: (ctx: BuildContext): EvidenceKind[] =>
+      ctx.dryRun ||
+      ((ctx.imageAssetPlan?.assets.length ?? 0) === 0 &&
+        (ctx.domainSpec.assets?.imageSlots ?? []).length === 0)
+        ? []
+        : ["image_assets"],
+    outputs: (_ctx: BuildContext): EvidenceKind[] => ["realization", "assembly"],
+    resumable: true,
+    externalMutation: false,
+  };
+
+  private readonly workspaceRoot: string;
+  private readonly runner: ProcessRunner;
+  private readonly now: () => Date;
+
+  constructor(private readonly options: CompilerRealizationOptions) {
+    this.workspaceRoot = resolve(options.workspaceRoot ?? process.cwd());
+    this.runner = options.runner ?? new ExecFileProcessRunner();
+    this.now = options.now ?? (() => new Date());
+  }
+
+  /**
+   * Reuse a checkpoint only when the stored realization was made from this exact request and
+   * every pin still matches its file (I04: changed material input invalidates the evidence).
+   */
+  async canResume(ctx: BuildContext): Promise<boolean> {
+    const stored = await ctx.evidenceStore.readRealization();
+    if (!stored) return false;
+    const requestText = readFileSync(
+      resolve(this.workspaceRoot, this.options.requestPath),
+      "utf-8",
+    );
+    if (stored.value.request_digest !== sha256Of(requestText)) return false;
+    try {
+      this.verifyPins(parse(requestText) as CompileRequest);
+    } catch {
+      return false;
+    }
+    return true;
+  }
+
+  async run(ctx: BuildContext): Promise<void> {
+    if (ctx.domainSpec.client_id !== ctx.clientId)
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `BuildContext clientId (${ctx.clientId}) does not match DomainSpec (${ctx.domainSpec.client_id})`,
+      );
+    const requestPath = resolve(this.workspaceRoot, this.options.requestPath);
+    const requestText = readFileSync(requestPath, "utf-8");
+    const request = parse(requestText) as CompileRequest;
+    this.assertRequestForClient(request, ctx.clientId);
+    const inputs = this.verifyPins(request);
+
+    if (ctx.dryRun) {
+      logger.info(
+        { requestPath, inputs: inputs.length },
+        "[dry-run] Would realize the site with the pinned semantic compiler",
+      );
+      return;
+    }
+
+    const pin = this.options.pin ?? readCompilerPin(this.workspaceRoot);
+    const installation = await verifyCompilerInstallation(
+      pin,
+      this.options.compilerRoot ?? process.env[COMPILER_ROOT_ENV],
+      this.runner,
+    );
+
+    safePathSegment(ctx.clientId, "clientId");
+    const outputDir = resolve(ctx.outputDir.trim() || join("build", "sites", ctx.clientId));
+    const temporaryParent = resolve(dirname(outputDir), ".tmp");
+    mkdirSync(temporaryParent, { recursive: true });
+    const work = mkdtempSync(join(temporaryParent, `${safePathSegment(ctx.buildId, "buildId")}-`));
+    const backupRoot = `${outputDir}.backup-${safePathSegment(ctx.buildId, "buildId")}`;
+    try {
+      // A clean output root per run: the compiler records incremental state against an
+      // existing root (qualification 6a), and the committed request's root is never written.
+      const realized = join(work, "out");
+      const runRequest = join(work, "request.yaml");
+      writeFileSync(runRequest, stringify({ ...request, output_root: realized }), "utf-8");
+      const outcome = await runCompile(
+        installation,
+        pin,
+        runRequest,
+        this.workspaceRoot,
+        this.runner,
+      );
+      if (outcome.status === "refused") {
+        const failure = outcome.failure;
+        const pass = failure.failing_pass_ref ? ` at ${failure.failing_pass_ref}` : "";
+        const subject = JSON.stringify(failure.exact_subject_coordinates ?? {}).slice(0, 400);
+        throw new BuildError(
+          "COMPILER_REALIZATION_FAILED",
+          `compiler refused: ${failure.typed_failure}${pass} (${subject})`,
+        );
+      }
+      verifyRealizedTree(realized, outcome.result);
+
+      const manifest = buildAssemblyManifest(
+        realized,
+        ctx.buildId,
+        ctx.clientId,
+        `l9-semantic-compiler@${installation.version}+${installation.sha.slice(0, 12)}`,
+        ctx.domainSpec.routes,
+        request.compilation_profile.revision,
+        request.compilation_profile.digest.replace(/^sha256:/, ""),
+      );
+      writeAssemblyManifest(realized, manifest);
+      const record = this.realizationRecord(
+        ctx,
+        request,
+        requestText,
+        inputs,
+        installation,
+        outcome,
+        realized,
+      );
+
+      mkdirSync(dirname(outputDir), { recursive: true });
+      rmSync(backupRoot, { recursive: true, force: true });
+      let swapped = false;
+      try {
+        try {
+          renameSync(outputDir, backupRoot);
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        }
+        renameSync(realized, outputDir);
+        swapped = true;
+      } finally {
+        if (!swapped) {
+          try {
+            renameSync(backupRoot, outputDir);
+          } catch {
+            // nothing was moved aside
+          }
+        }
+      }
+      rmSync(backupRoot, { recursive: true, force: true });
+
+      manifest.generatedAt = this.now().toISOString();
+      manifest.outputDir = outputDir;
+      await ctx.evidenceStore.writeRealization(record);
+      await ctx.evidenceStore.writeAssembly(manifest);
+      ctx.outputDir = outputDir;
+      ctx.assemblyManifest = manifest;
+      ctx.realizationEvidence = record;
+      logger.info(
+        {
+          outputDir,
+          compiler: installation.sha,
+          outputDigest: record.output_digest,
+          sourceDigest: manifest.sourceDigest,
+        },
+        "Site realized by the semantic compiler",
+      );
+    } finally {
+      rmSync(work, { recursive: true, force: true });
+    }
+  }
+
+  /** The request names this client's DomainSpec, so another client's pins cannot be realized. */
+  private assertRequestForClient(request: CompileRequest, clientId: string): void {
+    if (request?.schema !== "l9.semantic-compile-request/v1")
+      throw new BuildError(
+        "COMPILER_REALIZATION_FAILED",
+        `compile request schema is ${String(request?.schema)}, not l9.semantic-compile-request/v1`,
+      );
+    const ref = request.semantic_spec?.ref ?? "";
+    if (!ref.endsWith(`/${clientId}`))
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `compile request realizes ${ref || "no DomainSpec"}, not client ${clientId}`,
+      );
+  }
+
+  /** Every pinned input is the current file's sha256 (I04): a stale pin is refused, not rerun. */
+  private verifyPins(request: CompileRequest): RealizationInputDigest[] {
+    const out: RealizationInputDigest[] = [];
+    const check = (role: RealizationInputDigest["role"], ref: string, pin: Pin) => {
+      if (!pin?.path || !SHA256.test(String(pin.digest)))
+        throw new BuildError(
+          "COMPILER_REALIZATION_FAILED",
+          `${ref}: pin needs a path and a sha256`,
+        );
+      const actual = sha256Of(readFileSync(resolve(this.workspaceRoot, pin.path)));
+      if (actual !== pin.digest)
+        throw new BuildError(
+          "COMPILER_REALIZATION_FAILED",
+          `${ref}: ${pin.path} is ${actual}, but the request pins ${pin.digest}`,
+        );
+      out.push({ role, ref, path: pin.path, digest: pin.digest });
+    };
+    check("semantic_spec", request.semantic_spec.ref, request.semantic_spec);
+    for (const input of request.semantic_inputs ?? []) check("semantic_input", input.ref, input);
+    const profile = request.compilation_profile;
+    if (!profile?.ref || !SHA256.test(String(profile.digest)))
+      throw new BuildError("COMPILER_REALIZATION_FAILED", "compile request has no pinned profile");
+    if (profile.path)
+      check("compilation_profile", profile.ref, { path: profile.path, digest: profile.digest });
+    for (const output of request.outputs ?? []) {
+      if (output.template) check("template", `${output.id}/template`, output.template);
+      else if (output.asset) check("asset", `${output.id}/asset`, output.asset);
+      else
+        throw new BuildError(
+          "COMPILER_REALIZATION_FAILED",
+          `output ${output.id} names neither a pinned template nor a pinned asset`,
+        );
+    }
+    return out;
+  }
+
+  private realizationRecord(
+    ctx: BuildContext,
+    request: CompileRequest,
+    requestText: string,
+    inputs: RealizationInputDigest[],
+    installation: Awaited<ReturnType<typeof verifyCompilerInstallation>>,
+    outcome: { stdout: string; result: CompileResultDocument },
+    realized: string,
+  ): RealizationEvidence {
+    const { result } = outcome;
+    const tree = digestDirectory(realized, {
+      exclude: (path) => path.split("/")[0] === ".l9",
+    });
+    // At the qualified pin this reads producer_self_check (finding F-6A-01); copied, never upgraded.
+    const independence = String(
+      result.receipt?.verification_basis?.semantic_equivalence?.independence ?? "not_recorded",
+    );
+    return {
+      schema: REALIZATION_EVIDENCE_SCHEMA,
+      build_id: ctx.buildId,
+      client_id: ctx.clientId,
+      compiler: {
+        repository: installation.repository,
+        sha: installation.sha,
+        version: installation.version,
+        executable_digest: installation.executableDigest,
+      },
+      request_digest: sha256Of(requestText),
+      inputs,
+      profile: {
+        ref: request.compilation_profile.ref,
+        revision: request.compilation_profile.revision,
+        digest: request.compilation_profile.digest,
+      },
+      status: "succeeded",
+      output_digest: result.provenance.output_digest,
+      output_tree_digest: `sha256:${tree.digest}`,
+      output_files: tree.files.map((file) => ({
+        path: file.path,
+        digest: `sha256:${file.sha256}`,
+      })),
+      receipt_digest: result.receipt.receipt_digest,
+      receipt_identity: result.receipt.receipt_identity,
+      semantic_equivalence_independence: independence,
+      compile_result_sha256: `sha256:${sha256Text(outcome.stdout)}`,
+      post_realization_transformations: [],
+      recorded_at: this.now().toISOString(),
+    };
+  }
+}

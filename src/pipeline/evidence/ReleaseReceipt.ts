@@ -50,12 +50,16 @@ export interface ReleaseReceipt {
     publication?: EvidenceReference;
     deployment?: EvidenceReference;
     failure?: EvidenceReference;
+    /** C11 L6 6c: the compiler run that realized this source (I01, I09). */
+    realization?: EvidenceReference;
   };
   correlation: {
     source_digest: string;
     dist_digest?: string;
     commit_sha?: string;
     deployment_id?: string;
+    /** The compiler's own output digest, present exactly when `evidence.realization` is. */
+    realization_output_digest?: string;
     all_required_identities_match: boolean;
   };
   qa: {
@@ -142,6 +146,10 @@ function validateReceiptCorrelation(receipt: Partial<ReleaseReceipt>): void {
     throw new Error("release receipt dist digest is invalid");
   if (receipt.correlation.commit_sha && !SHA1.test(receipt.correlation.commit_sha))
     throw new Error("release receipt commit is invalid");
+  const realized = Boolean(receipt.evidence?.realization);
+  const digest = receipt.correlation.realization_output_digest;
+  if (realized !== (digest !== undefined) || (digest && !/^sha256:[a-f0-9]{64}$/.test(digest)))
+    throw new Error("release receipt realization correlation is invalid");
 }
 
 function validateReceiptQa(receipt: Partial<ReleaseReceipt>): void {

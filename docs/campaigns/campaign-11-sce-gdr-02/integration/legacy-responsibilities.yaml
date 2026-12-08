@@ -28,6 +28,9 @@ campaign: wb-c11-sce-gdr-02
 lane: L6
 part: 6b
 code_revision: 56502e8b2273488a581fa86d63cb590d8324f023
+citations_rebased: >-
+  L6 6c re-anchored every citation to the tree that carries CompilerRealizationStage (remapped from
+  main 555f37f2 by line-level diff; anchors re-verified by tests/unit/c11-integration-inventory.test.ts).
 classifications: [retain, migrate, replace, retire]
 common_retirement_precondition: >-
   D-10 and D-13: parity witness PASS on compiler-path output; independent acceptance recorded; rollback
@@ -55,7 +58,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1366, anchor: "private primaryCta(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1403, anchor: "private contactAction(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1426, anchor: "private assertNoPretendInquiry(ctx: BuildContext)"}
-      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 313, line_end: 315, anchor: "Lead capture is proven before assembly"}
+      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 351, line_end: 353, anchor: "Lead capture is proven before assembly"}
     classification: retain
     compiler_path: >-
       The verified values enter the compile request as a pinned semantic input derived from

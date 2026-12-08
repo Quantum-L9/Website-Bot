@@ -12,6 +12,7 @@ import type { EvidenceKind, EvidenceRecord, EvidenceReference } from "./Evidence
 import type { ImageAssetManifest } from "./ImageAssetManifest.js";
 import type { ImageAssetPlan } from "./ImageAssetPlan.js";
 import type { PublicationEvidence } from "./PublicationEvidence.js";
+import type { RealizationEvidence } from "./RealizationEvidence.js";
 import type { ReleaseReceipt } from "./ReleaseReceipt.js";
 import type { SourceSiteManifest } from "./SourceSiteManifest.js";
 import type { StageFailureEvidence } from "./StageFailureEvidence.js";
@@ -60,6 +61,8 @@ export interface EvidenceStore {
   readImageAssets(): Promise<StoredEvidence<ImageAssetManifest> | undefined>;
   writeVisualQa(value: VisualQaEvidence): Promise<EvidenceRecord>;
   readVisualQa(): Promise<StoredEvidence<VisualQaEvidence> | undefined>;
+  writeRealization(value: RealizationEvidence): Promise<EvidenceRecord>;
+  readRealization(): Promise<StoredEvidence<RealizationEvidence> | undefined>;
   writeFailure(value: StageFailureEvidence): Promise<EvidenceRecord>;
   readFailure(): Promise<StoredEvidence<StageFailureEvidence> | undefined>;
 

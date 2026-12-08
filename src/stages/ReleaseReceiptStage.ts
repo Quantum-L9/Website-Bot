@@ -5,6 +5,10 @@ import { BuildError } from "../pipeline/BuildError.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import { recordToReference } from "../pipeline/evidence/EvidenceReference.js";
 import { buildReadinessLadder } from "../pipeline/evidence/ReadinessLadder.js";
+import {
+  isCompilerRealizedGenerator,
+  realizationDrift,
+} from "../pipeline/evidence/RealizationEvidence.js";
 import type {
   LeadCaptureReceipt,
   ReleaseGate,
@@ -16,7 +20,7 @@ const logger = createModuleLogger("stage:release-receipt");
 
 export class ReleaseReceiptStage implements Stage {
   name = "release-receipt";
-  version = "2.3.0";
+  version = "2.4.0";
   evidence = {
     inputs: (ctx: BuildContext) => {
       if (ctx.mode === "end-to-end")
@@ -57,6 +61,23 @@ export class ReleaseReceiptStage implements Stage {
     const build = await ctx.evidenceStore.readBuild();
     const publication = await ctx.evidenceStore.readPublication();
     const deployment = await ctx.evidenceStore.readDeployment();
+    // C11 L6 6c (I01, I09): a compiler-realized source is released only with the record of the
+    // actual compiler run, and only while every realized file is unchanged or changed through a
+    // recorded transformation (I03).
+    const realization = await ctx.evidenceStore.readRealization();
+    if (isCompilerRealizedGenerator(assembly.value.generatorVersion) && !realization)
+      throw new BuildError(
+        "EVIDENCE_REFERENCE_MISSING",
+        "Release receipt for a compiler-realized source requires realization evidence",
+      );
+    const drift = realization
+      ? realizationDrift(realization.value, assembly.value.files)
+      : { unrecorded: [], added: [] };
+    if (drift.unrecorded.length > 0)
+      logger.warn(
+        { unrecorded: drift.unrecorded },
+        "Realized files changed after realization without a recorded transformation",
+      );
 
     // Gates are derived from persisted evidence, never from the mode alone: a
     // publish-proof run that published and reached a READY preview satisfies
@@ -70,7 +91,11 @@ export class ReleaseReceiptStage implements Stage {
     if (leadCaptureGateMissing(ctx, leadCapture)) missingGates.push("lead_capture");
 
     const identitiesMatch = Boolean(
-      build?.value.buildId === assembly.value.buildId &&
+      (!realization ||
+        (realization.value.build_id === assembly.value.buildId &&
+          realization.value.client_id === assembly.value.clientId &&
+          drift.unrecorded.length === 0)) &&
+        build?.value.buildId === assembly.value.buildId &&
         build.value.clientId === assembly.value.clientId &&
         build.value.sourceDigest === assembly.value.sourceDigest &&
         build.value.assemblyManifestSha256 === assembly.record.sha256 &&
@@ -103,12 +128,14 @@ export class ReleaseReceiptStage implements Stage {
       missing_gates: [...new Set(missingGates)],
       evidence: {
         assembly: recordToReference(assembly.record),
+        ...(realization ? { realization: recordToReference(realization.record) } : {}),
         ...(build ? { build: recordToReference(build.record) } : {}),
         ...(publication ? { publication: recordToReference(publication.record) } : {}),
         ...(deployment ? { deployment: recordToReference(deployment.record) } : {}),
       },
       correlation: {
         source_digest: assembly.value.sourceDigest,
+        ...(realization ? { realization_output_digest: realization.value.output_digest } : {}),
         ...(build ? { dist_digest: build.value.distDigest } : {}),
         ...(publication ? { commit_sha: publication.value.commitSha } : {}),
         ...(deployment ? { deployment_id: deployment.value.deploymentId } : {}),
