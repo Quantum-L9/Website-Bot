@@ -641,7 +641,7 @@ const RETRYABLE = { retryable: true } as const;
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.1.0";
+  version = "1.1.1";
 
   /**
    * Schema-constrained presentation authoring (Campaign 11 L8, ADR-0024) runs only

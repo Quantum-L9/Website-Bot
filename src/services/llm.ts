@@ -8,6 +8,7 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
+import { stripTrailingSlashes } from "../lib/text-trim.mjs";
 import { BuildError } from "../pipeline/BuildError.js";
 import {
   LlmConfigError,
@@ -284,9 +285,8 @@ export function createWebsiteFactoryLLM(
       if (error instanceof LlmConfigError) fail(error.message);
       throw error;
     }
-    const baseUrl = (env.DEEPSEEK_BASE_URL?.trim() || DEEPSEEK_DEFAULT_BASE_URL).replace(
-      /\/+$/,
-      "",
+    const baseUrl = stripTrailingSlashes(
+      env.DEEPSEEK_BASE_URL?.trim() || DEEPSEEK_DEFAULT_BASE_URL,
     );
     if (!baseUrl.startsWith("https://")) fail("DEEPSEEK_BASE_URL must be an https:// URL");
     const resolved: ResolvedConfig = {

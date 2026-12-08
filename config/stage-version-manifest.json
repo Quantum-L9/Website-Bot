@@ -33,7 +33,7 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:b23a5ed80fc5c9a3dfe2fe5c2e184ce97ec2e5b9a621a48f1ebb862128120ca9",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -209,9 +209,13 @@
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         },
         {
-          "version": "1.6.0",
-          "fingerprint": "sha256:7fbeb8bb2cd36298d962f1bc2864a37a1f266c9fbc3561517349a8a06c7771fe",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "1.6.1",
+          "fingerprint": "sha256:46023b0471d334ed6f04770b060a7f97e37b867599ef17695b0476af407fe0fc"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:eddbf18131070c7b3c16a797bbabaf8e31c386d728014c98f30b67ba6a31db5d",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -232,16 +236,8 @@
           "fingerprint": "sha256:ef097f2ccf2bd21ac64b3c9274da9f9732e169ebc9377a2488cb4e0a635b2d14"
         },
         {
-          "version": "2.0.0",
-          "fingerprint": "sha256:c55aa65abfbf1ba362e0354ff0b690cd8d9d16335872d655e732d5e27cff5736"
-        },
-        {
-          "version": "2.1.0",
-          "fingerprint": "sha256:ec57239fe60bf726e3bdd6080de709b5f0ea8d6cab885b1d3ebbd263eacb87df"
-        },
-        {
           "version": "2.2.0",
-          "fingerprint": "sha256:161565af9d1a701cdb7938368e2a097866b38967c00ffc4f1ef3bd498114d4ba"
+          "fingerprint": "sha256:c47fd909500972de7ac470e4a7c51fbb1690997325ce53b406e04bfecd203b66"
         }
       ]
     },
@@ -251,6 +247,10 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:79f9fd12b7f7eb36ea6bb1c03941997d0fddac208b9ed839eb5bfbf423b66c3f"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:1423a9917f8577f2d9086c3f3bcbef48132cb6e7805bbe496eaf968e25a46ce3"
         }
       ]
     },
@@ -274,6 +274,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:6f0edea1468bc8e8c456d0f05437aa0bc4fb56a12be54067fba0f40c895a9108",
           "output_unchanged": "audit L8-P1: the shared presentation-spec gate now refuses prototype-reaching keys; admitted specs and their output are unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:2abcff554a89eff11ea4aafd546db07edca14afd51d63f9e256fa9f3f4ad8d9f"
         }
       ]
     },
@@ -333,6 +337,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:9132dc644f3b0114edc20b59cbf3eccc7e12bc7cb88e36d253d4b1ce752990e4",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:5e9e90a1b3fec98a93573d6c0a95179f757f77a62a78a9c750c5adfcbec90aef"
         }
       ]
     },
@@ -403,7 +411,7 @@
         {
           "version": "1.8.0",
           "fingerprint": "sha256:7a83839e984f7d509d45d386f207d971d56b9e749fb71e36a3fbe9d98517a3c9",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -528,13 +536,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "2.3.0",
-          "fingerprint": "sha256:f0a9facafafd269565e8f0c67d41d8b6a8eb013f9ab4ade495f6f9ce29a5f775",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "2.3.1",
+          "fingerprint": "sha256:115a78acb273d6bc3c4f6c54938f4b7242f48eb094e2829e18638438edab79d4"
         },
         {
           "version": "2.4.0",
-          "fingerprint": "sha256:95c831ecd4bfb270ec135112afeaaebefad4901b664770fde562d99eec3a7e7e"
+          "fingerprint": "sha256:9eb29f0f58ef1c2d05662f986980a5b8696ae33c70ab27eedd4d6df169262c60"
         }
       ]
     },
@@ -567,7 +574,7 @@
         {
           "version": "5.1.0",
           "fingerprint": "sha256:e203bc2f3ddf58cb989835df50cd91429a91cd106c53411e1b8ad1abf4c9d4f9",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -647,9 +654,13 @@
           "fingerprint": "sha256:b7dc63b20fc88262a0ac099b9820fc01d6ec12d68e8548e3e8c11972100a729f"
         },
         {
-          "version": "2.3.0",
-          "fingerprint": "sha256:382c85f547245189b58c7708209d9898374f765aa620eb0d70258e64e67dea10",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "2.3.1",
+          "fingerprint": "sha256:898f9da2d65238678460efb5b1d6f0f263c4778b024f9ef96198775266cc8596"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:ae1ba58b7fb19fb31d03ac4e515041d57359126e32cef7b0f50e9f62b2d97a43",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -667,7 +678,7 @@
         {
           "version": "2.2.1",
           "fingerprint": "sha256:a1cedfbaaa3c11648679351cf0c06b2fd7acbfcfc0f680ea26e30689c30ee0f3",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -715,7 +726,7 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:6db01e33e956dbf9ae7a5f23494fe1d8f333b007cb99d8a068849f2426321cff",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -811,9 +822,13 @@
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         },
         {
-          "version": "2.2.0",
-          "fingerprint": "sha256:445764c0fe53c22ecc6175e7d0ebada5a2b8451bf10e2077a5c703bf44d7e1a9",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "2.2.1",
+          "fingerprint": "sha256:3764e9cbb5a1fae451808b84490bff655dc3a2cb570358fedf5b5e36a20907e9"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:0d9c3cda223627fa001de028dbd7f8de861b82720fd86ec162a44510cbcde3ec",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -876,9 +891,13 @@
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         },
         {
-          "version": "1.3.0",
-          "fingerprint": "sha256:4a93350debe46a0a88344accb51a29653be27619284a07ce7c4fc0f75b656313",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "1.3.1",
+          "fingerprint": "sha256:72ef316a9cb43568e2bd6df081b0e48919b99d49de8f98aceea4757a1be8dd00"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:81ab8ede7f2da8a7b659b51cb6ffaa0b4077d530abca1c2215b861658eb3b956",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -948,6 +967,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:c881d41f088dd98103d642d397aeacb8feeb4348f7b53107826719385a1d92a4",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:9a856fc5fb515e1f6f3a09f4dbbc97026236887ab4e7d0c85a4ac2fb9d66b30c"
         }
       ]
     },
@@ -1126,9 +1149,13 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "1.8.1",
-          "fingerprint": "sha256:3f00a670513b297d41b087d6dd5677f60d43fd6f645a7068bc2a2cd722352e80",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "1.8.2",
+          "fingerprint": "sha256:cbbe7bb2ddaa2aec0b1e30c208e0501c564eaf5d1dfaeab7c0720e6877d28353"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:42d7bfc5641a808314b2fb046a28ef1ad933a9c937d5a1ceaed4b10627d0ea32",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -1192,7 +1219,7 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:b783345014c655e68d270f46dfdc19e2bf7d082a7883580d1cf2222f8a1410ee",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -1239,7 +1266,7 @@
         {
           "version": "2.4.0",
           "fingerprint": "sha256:c6d7ac587963bd80f4cdbd6ebbcba91a0c804f4d65c9cee4e86b8ff15e9209bb",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -1270,7 +1297,7 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:0c54232b194da9d7b44b732134bf25bc40ff1755cc06a43348296961f6b4a797",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -1457,8 +1484,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
+          "version": "1.4.1",
+          "fingerprint": "sha256:9f6187b12707a299e324b2a8af8b17ffde10e989e3a93a8bbfb74a1556e20e01"
+        },
+        {
           "version": "1.5.0",
-          "fingerprint": "sha256:b1f6c82f4b24efdb3b2b63300b5489b4bb7bffe867c0fda29a6af448cda33f55"
+          "fingerprint": "sha256:b099fbf1cac22b4d30bca3d5f2686f219126fc677a18ebf81ce815486c3c3900"
         }
       ]
     },
@@ -1493,9 +1524,13 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "3.0.0",
-          "fingerprint": "sha256:c1dc9b2c7259154e0b2f360cb2984e6ef4a84bbef9e095ed4c29fcb79c698494",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "3.0.1",
+          "fingerprint": "sha256:93c67970ac223b49cb243cdc21f30c3a9d95570878229d521ef5c8ce31d00ef3"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:876c6e0ea1f456b4e0808a11931188cd526f90b090ae594594fee76de1572993",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -1618,6 +1653,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:7a34eedb155da502229f7d0bb7806a8698c1d56eeb491c590062e68d2c34765c",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
         }
       ]
     },
@@ -1788,8 +1827,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "3.19.0",
-          "fingerprint": "sha256:48b9147e3365f46a74284a4912226c21bb2416322dc0960ed80b942a7c500937",
+          "version": "3.19.1",
+          "fingerprint": "sha256:036e142136a721926e89e920cc2cc3047e4b1d82407cb88b5fa53a66284962c7"
+        },
+        {
+          "version": "3.19.1",
+          "fingerprint": "sha256:27ad27d5e5cc561f87cbc1cd68d110d1297839a9bd87d77d171e204866343de9",
           "output_unchanged": "refactor only: resolveDeployTarget and normalizeHttpsUrl moved unchanged to src/pipeline/deployTarget.ts (shared with compiler realization); validate-generated-site accepts a robots endpoint as an alternative, and the assembler still writes public/robots.txt; output unchanged"
         }
       ]
@@ -1913,9 +1956,13 @@
           "fingerprint": "sha256:914d9f12885516a3833dc2026d5418bde472509ee219f347c7d7455e53ca41ba"
         },
         {
-          "version": "4.1.0",
-          "fingerprint": "sha256:bfbed7a7939ae2d56b0544ef5a18a4483d7c4b4e8a6f1768b6df6be7781e0639",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "4.1.1",
+          "fingerprint": "sha256:e6b7bbe6a6b2ba5c98f6a873b39a09de79e2bb7d33b1e9b6abd402cfed5e3a1f"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:9c5dcafbf07835a9bbb8ba405d0afa936e50a01bf6e83414ae93651ec22e2b30",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -2002,7 +2049,7 @@
         {
           "version": "1.10.0",
           "fingerprint": "sha256:d3b636f024378da7a27e78ce0b26ba0f42fd5f437114e7f030b8b1054ee36dd8",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -2070,9 +2117,13 @@
           "fingerprint": "sha256:039b9ebc589036b984966e679c73cf68e94dbbc51f45af9862ef32aba19dae64"
         },
         {
-          "version": "4.1.0",
-          "fingerprint": "sha256:fc081203c902e73dbe41deb369853b1e9fa262707a69a5dac418d2e0be861b7c",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "4.1.1",
+          "fingerprint": "sha256:37f057a02eb21bb8b40de65fee29750be06cdd939b08b1e1f057bad2b44ab18a"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:814bf8fb3db6b1cb3a8236be13fd30c2633122dcb5f3c765be627ad55ed41c6c",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     },
@@ -2172,9 +2223,13 @@
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         },
         {
-          "version": "5.3.0",
-          "fingerprint": "sha256:5b6536c2ede1203812f4ca349770b0581af159e960c8097c158893c54611bae8",
-          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+          "version": "5.3.1",
+          "fingerprint": "sha256:1cada98b6228a5237df09d89df68676ff4464b399858e6b6efde839cb56d6a9f"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:acf066b75ed7b8b22f23aa58b3c7033ee44823cf8205b6b2384c05f6987f3ffb",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
         }
       ]
     }
