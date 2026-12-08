@@ -252,7 +252,7 @@ obligations:
       - {attack: a fabricated value, file: lifecycle, title: "E14 negative (fabricated value)", status: RUN, finding: C11-L7-F03}
       - {attack: a fabricated value behind an embedded, unconventional or error-severity placeholder, file: lifecycle, title: "E14 negative (fabricated value, any placeholder shape and severity)", status: RUN, finding: C11-L7-F03}
       - {attack: an unauthorized default, file: lifecycle, title: "E14 negative (unauthorized default)", status: OPEN_FINDING, finding: C11-L7-F06}
-      - {attack: a local workaround, file: lifecycle, title: "E14 negative (local workaround)", status: OPEN_FINDING, finding: C11-L7-F02}
+      - {attack: a local workaround, file: lifecycle, title: "E14 negative (local workaround)", status: RUN, finding: C11-L7-F02}
 
   - id: E15
     statement: Mandatory regeneration at the qualification boundary.
@@ -273,6 +273,8 @@ findings:
     subject: "scripts/run-disposable-site-factory-e2e.ts and scripts/validate-site-factory.ts construct SiteAssemblerStage and SiteBuildStage outside FactoryExecutionPlan and fabricate content (run-disposable-site-factory-e2e.ts:72-75, validate-site-factory.ts:48-50)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: Route both through the plan on recorded fixtures, or retire them; remove them from RECORDED_REALIZER_BYPASSES in the boundary validator.
+    status: closed
+    closed_by: "M5-F02B (D-23): both scripts, their package scripts (site:validate, site:validate:build, site:disposable-e2e), the CI steps that ran them and site-factory-disposable-e2e.yml are retired, after every pull-request assertion moved into make test-fast (F02 obligation map, tests/unit/c11-f02-assertion-move.test.ts, M5-F02A); RECORDED_REALIZER_BYPASSES is empty and the E14 local-workaround witness runs"
   - id: C11-L7-F03
     obligations: [E14]
     record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F03.md

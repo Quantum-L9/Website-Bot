@@ -55,8 +55,6 @@ jobs:
         run: npm run evidence:contract-parity
       - name: Release evidence subsystem tests
         run: npm run evidence:test
-      - name: Site-factory structural proof
-        run: npm run site:validate
       # The local suite drives a real browser
       # (tests/integration/local/rendered-site-browser.test.ts). A missing
       # browser is a gate failure, not a skip, so the binary is provisioned
@@ -85,7 +83,7 @@ jobs:
           else
             echo "verify-launch-env.mjs not present; skipping"
           fi
-      # The ci profile re-runs site:validate, evidence:test, site:test:local,
+      # The ci profile re-runs evidence:test, site:test:local,
       # provision:test, pipeline:plan and alignment:boundaries; every one except
       # the whole local suite also runs on pull_request (above, or in make
       # validate under Analyze (central Core)).

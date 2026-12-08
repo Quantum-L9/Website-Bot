@@ -875,8 +875,14 @@ void test("E14 negative (unauthorized default): a reusable template substitutes 
   assert.deepEqual(offenders, []);
 });
 
-void test("E14 negative (local workaround): a script that fabricates content and realizes a site outside the plan is not a factory path (open finding C11-L7-F02)", {
-  todo: "C11-L7-F02: scripts/run-disposable-site-factory-e2e.ts and scripts/validate-site-factory.ts fabricate content and construct the assembler directly; owner: Website-Bot pipeline (L6 routing)",
-}, () => {
-  assert.equal(RECORDED_REALIZER_BYPASSES.size, 0);
+void test("E14 negative (local workaround): a script that fabricates content and realizes a site outside the plan is not a factory path (C11-L7-F02 closed by retirement)", () => {
+  assert.equal(RECORDED_REALIZER_BYPASSES.size, 0, "no realization bypass is tolerated");
+  const { findings, open } = realizerEntryFindings(ROOT);
+  assert.deepEqual(findings, []);
+  assert.deepEqual(open, [], "no recorded bypass remains to report");
+  for (const retired of [
+    "scripts/run-disposable-site-factory-e2e.ts",
+    "scripts/validate-site-factory.ts",
+  ])
+    assert.equal(existsSync(join(ROOT, retired)), false, `${retired} is retired (D-23, M5-F02B)`);
 });
