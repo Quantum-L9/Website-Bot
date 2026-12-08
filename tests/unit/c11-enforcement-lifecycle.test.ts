@@ -875,16 +875,30 @@ void test("E14 negative (unauthorized default): a reusable template substitutes 
   assert.deepEqual(offenders, []);
 });
 
-void test("E14 negative (local workaround): a script that fabricates content and realizes a site outside the plan is not a factory path (C11-L7-F02 closed by retirement)", () => {
-  assert.equal(RECORDED_REALIZER_BYPASSES.size, 0, "no realization bypass is tolerated");
+// E14 "local workaround" witness, split under [M5-A17] (decision M5D-6). Authored by the M5 auditor at
+// the CTO's direction (CTO DIRECTIVE to #450): the role gate refuses builder edits to this file while it
+// carries the auditor's AUDIT-D1 criterion.
+// (1) Retired by M5-F02B: run-disposable-site-factory-e2e.ts is gone and is no recorded bypass.
+void test("E14 negative (local workaround, retired): run-disposable-site-factory-e2e.ts is absent and is no recorded realization bypass (M5-F02B, M5D-6)", () => {
+  const retired = "scripts/run-disposable-site-factory-e2e.ts";
+  assert.equal(existsSync(join(ROOT, retired)), false, `${retired} is retired (D-23, M5-F02B)`);
+  assert.equal(RECORDED_REALIZER_BYPASSES.has(retired), false, `${retired} is no recorded bypass`);
   const { findings, open } = realizerEntryFindings(ROOT);
-  assert.deepEqual(findings, []);
-  assert.deepEqual(open, [], "no recorded bypass remains to report");
-  for (const retired of [
-    "scripts/run-disposable-site-factory-e2e.ts",
-    "scripts/validate-site-factory.ts",
-  ])
-    assert.equal(existsSync(join(ROOT, retired)), false, `${retired} is retired (D-23, M5-F02B)`);
+  assert.deepEqual(findings, [], "no unrecorded realization entry point");
+  assert.deepEqual(
+    open.filter((line) => line.startsWith(`${retired}:`)),
+    [],
+    `${retired} is not reported as an open bypass`,
+  );
+});
+
+// (2) Still open: validate-site-factory.ts retires with M5-RET-ASM once F02-V2b closes (E13, M5D-6).
+void test("E14 negative (local workaround, open): validate-site-factory.ts fabricates content and realizes a site outside the plan (open finding C11-L7-F02)", {
+  todo: "C11-L7-F02: scripts/validate-site-factory.ts fabricates content and constructs the assembler directly; it stays a recorded bypass until it retires. Owner: M5-RET-ASM (E13, decision M5D-6; F02 map row F02-V2b)",
+}, () => {
+  const validator = "scripts/validate-site-factory.ts";
+  assert.equal(RECORDED_REALIZER_BYPASSES.size, 0, "no realization bypass is tolerated");
+  assert.equal(existsSync(join(ROOT, validator)), false, `${validator} is retired`);
 });
 
 // AUDIT-D1 BEGIN: audit-contributed correctness criterion (L9-AUDIT-001), contributed by the M5
