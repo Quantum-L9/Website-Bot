@@ -1,0 +1,245 @@
+// L9_META: layer=test, role=c11_m2_compiler_path, status=active, version=1.0.0
+//
+// Campaign 11 6c, CTO decision D-23 (#439). Unit witnesses for the compiler-native path the M2
+// replay witness (tests/e2e-replay/qap-replay.test.ts, case m2) exercises end to end:
+//   Q1  rendered-site validation expects the presentation spec's section order on the compiler
+//       path, and fails typed unless every blueprint section appears in it exactly once;
+//   Q2  with compiler realization selected the image planner never plans the static home-hero
+//       illustration, and plans only spec-declared slots;
+//   Q3  the compile request is built from the run's own evidence (DomainSpec, accepted content,
+//       delivered images), never the committed inputs, and a missing run input is a typed failure.
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import test from "node:test";
+import { parse } from "yaml";
+import type { BuildContext, ImageSlotSpec } from "../../src/pipeline/BuildContext.js";
+import { BuildError } from "../../src/pipeline/BuildError.js";
+import type { ResolvedImageAsset } from "../../src/pipeline/evidence/ImageAssetManifest.js";
+import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
+import { deliveredImages, siteImageRegistry } from "../../src/realization/deliveredImages.js";
+import {
+  buildRunRequest,
+  type RunRequestTemplate,
+} from "../../src/realization/runCompileRequest.js";
+import { planImageAssets } from "../../src/services/images/ImageAssetPlanner.js";
+import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
+import { presentationSectionOrder } from "../../src/stages/RenderedSiteValidationStage.js";
+import { QAP_SPEC, qapContentPackage } from "../fixtures/c11-compiler-realization/runInputs.js";
+
+const ROOT = process.cwd();
+const CLIENT = "quantumaipartners_com";
+const REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
+const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
+
+// ── Q1 ──────────────────────────────────────────────────────────────────────────────────────
+
+const BLUEPRINT = ["s1", "s2", "s3", "s4"];
+
+void test("Q1 positive: the expected order is the presentation spec's, presentation-only units dropped", () => {
+  const presented = {
+    sections: [{ content: ["s1", "s2"] }, { content: ["s4", "s3"] }, { content: ["faqs"] }],
+  };
+  assert.deepEqual(presentationSectionOrder("/", presented, BLUEPRINT), ["s1", "s2", "s4", "s3"]);
+});
+
+void test("Q1 negative: a presentation spec that drops, repeats or omits the route is a typed failure", () => {
+  const typed = (pattern: RegExp) => (error: unknown) =>
+    error instanceof BuildError &&
+    error.code === "RENDERED_SITE_VALIDATION_FAILED" &&
+    pattern.test(error.message);
+  assert.throws(
+    () => presentationSectionOrder("/", { sections: [{ content: ["s1", "s2", "s4"] }] }, BLUEPRINT),
+    typed(/s3 appears 0 times/),
+  );
+  assert.throws(
+    () =>
+      presentationSectionOrder(
+        "/",
+        { sections: [{ content: ["s1", "s2", "s3", "s4"] }, { content: ["s2"] }] },
+        BLUEPRINT,
+      ),
+    typed(/s2 appears 2 times/),
+  );
+  assert.throws(() => presentationSectionOrder("/x", undefined, BLUEPRINT), typed(/no route \/x/));
+});
+
+// ── Q2 ──────────────────────────────────────────────────────────────────────────────────────
+
+const HERO: ImageSlotSpec = {
+  id: "/:hero",
+  placement: "/:hero",
+  required: true,
+  preferredSources: ["provided", "generated"],
+};
+const plan = (staticIllustration?: boolean) =>
+  planImageAssets({
+    slots: [HERO],
+    provided: [],
+    sourceCandidates: [],
+    generationEnabled: false,
+    vertical: "ai_revops_crm_transformation",
+    ...(staticIllustration === undefined ? {} : { staticIllustration }),
+  });
+
+void test("Q2 positive: the legacy path still fills an eligible hero with the static illustration", () => {
+  assert.equal(plan().assets[0]?.resolution.source, "static-illustration");
+});
+
+void test("Q2 negative: with compiler realization the hero is never filled by a static illustration", () => {
+  assert.equal(plan(false).assets[0]?.resolution.source, "unresolved");
+});
+
+void test("Q2: the plan gives the image planner the compiler selection exactly when realization is selected", () => {
+  const plannerOf = (realization?: { mode: "semantic-compiler"; requestPath: string }) =>
+    buildFactoryExecutionPlan({
+      mode: "local-proof",
+      buildIntent: "REDESIGN_IMPROVE",
+      specPath: QAP_SPEC,
+      ...(realization ? { realization } : {}),
+    }).stages.find((stage) => stage instanceof ImageAssetPlanningStage) as unknown as {
+      options: { compilerRealization?: boolean };
+    };
+  assert.equal(plannerOf().options.compilerRealization, false);
+  assert.equal(
+    plannerOf({ mode: "semantic-compiler", requestPath: REQUEST }).options.compilerRealization,
+    true,
+  );
+});
+
+// ── Q3 ──────────────────────────────────────────────────────────────────────────────────────
+
+function runContext(scratch: string, overrides: Partial<BuildContext> = {}): BuildContext {
+  const logo = join(scratch, "locked-quantum-logo.jpg");
+  writeFileSync(logo, "logo bytes");
+  const asset = {
+    slotId: "locked-quantum-logo",
+    placement: "global:logo",
+    source: "provided",
+    absolutePath: logo,
+    outputFileName: "locked-quantum-logo.jpg",
+    altText: "Quantum AI Partners official logo",
+    mimeType: "image/jpeg",
+    width: 10,
+    height: 10,
+    byteLength: 10,
+    sha256: sha256("logo bytes"),
+    disposition: "approved-client-owned",
+  } as ResolvedImageAsset;
+  const reference = { ...asset, placement: "/:gallery", disposition: "reference-only" };
+  return {
+    clientId: CLIENT,
+    buildId: `m2-unit-${process.pid}`,
+    domainSpecPath: QAP_SPEC,
+    structuredContentPackage: qapContentPackage(),
+    resolvedImages: new Map([
+      ["global:logo", asset],
+      ["/:gallery", reference as ResolvedImageAsset],
+    ]),
+    ...overrides,
+  } as unknown as BuildContext;
+}
+
+function withScratch(check: (scratch: string) => void): void {
+  // Under build/ so every run input stays inside the compiler workspace.
+  mkdirSync(join(ROOT, "build"), { recursive: true });
+  const scratch = mkdtempSync(join(ROOT, "build", "c11-m2-unit-"));
+  try {
+    check(scratch);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+    rmSync(join(ROOT, "build", "realization-inputs", CLIENT, `m2-unit-${process.pid}`), {
+      recursive: true,
+      force: true,
+    });
+  }
+}
+
+const template = () => parse(readFileSync(join(ROOT, REQUEST), "utf-8")) as RunRequestTemplate;
+
+void test("Q3 positive: the run's request pins the run's DomainSpec, content and approved images, not the committed files", () => {
+  withScratch((scratch) => {
+    const ctx = runContext(scratch);
+    const committed = template();
+    const run = buildRunRequest(committed, ctx, { workspaceRoot: ROOT, specPath: QAP_SPEC });
+    const inputsDir = `build/realization-inputs/${CLIENT}/${ctx.buildId}`;
+    assert.equal(run.inputsDir, inputsDir);
+    const pinned = [run.request.semantic_spec, ...(run.request.semantic_inputs ?? [])];
+    for (const pin of pinned) {
+      if (pin.ref.startsWith("website-bot.presentation-spec/")) continue;
+      assert.ok(String(pin.path).startsWith(`${inputsDir}/`), `${pin.ref} is a run input`);
+      assert.equal(pin.digest, `sha256:${sha256(readFileSync(join(ROOT, String(pin.path))))}`);
+    }
+    const content = JSON.parse(
+      readFileSync(join(ROOT, inputsDir, "structured-content-package.json"), "utf-8"),
+    );
+    assert.deepEqual(content.payload, qapContentPackage().payload);
+    // Only the approved, client-owned image is delivered, and only as the run named it.
+    const delivered = JSON.parse(
+      readFileSync(join(ROOT, inputsDir, "delivered-images.json"), "utf-8"),
+    );
+    assert.deepEqual(
+      delivered.images.map((image: { placement: string; src: string }) => [
+        image.placement,
+        image.src,
+      ]),
+      [["global:logo", "/images/locked-quantum-logo.jpg"]],
+    );
+    const assets = run.request.outputs.filter((output) => output.path.startsWith("public/images/"));
+    assert.deepEqual(
+      assets.map((output) => [output.path, output.asset?.path]),
+      [
+        [
+          "public/images/locked-quantum-logo.jpg",
+          relative(ROOT, join(scratch, "locked-quantum-logo.jpg")),
+        ],
+      ],
+    );
+    // The committed template is untouched.
+    assert.deepEqual(committed, template());
+    // The same evidence rebuilds the same request bytes (resume, I04).
+    const again = buildRunRequest(template(), ctx, { workspaceRoot: ROOT, specPath: QAP_SPEC });
+    assert.deepEqual(again.request, run.request);
+    assert.deepEqual(siteImageRegistry(deliveredImages(ctx.resolvedImages?.values() ?? [])), {
+      "global:logo": {
+        src: "/images/locked-quantum-logo.jpg",
+        alt: "Quantum AI Partners official logo",
+        width: 10,
+        height: 10,
+        source: "provided",
+      },
+    });
+  });
+});
+
+void test("Q3 negative: a missing run input or a changed image is a typed failure, never the committed file", () => {
+  withScratch((scratch) => {
+    const typed = (pattern: RegExp) => (error: unknown) =>
+      error instanceof BuildError &&
+      error.code === "COMPILER_REALIZATION_FAILED" &&
+      pattern.test(error.message);
+    assert.throws(
+      () =>
+        buildRunRequest(template(), runContext(scratch, { structuredContentPackage: undefined }), {
+          workspaceRoot: ROOT,
+          specPath: QAP_SPEC,
+        }),
+      typed(/accepted no SEO-Bot structured content package/),
+    );
+    assert.throws(
+      () =>
+        buildRunRequest(template(), runContext(scratch), {
+          workspaceRoot: ROOT,
+          specPath: undefined,
+        }),
+      typed(/needs the run's DomainSpec path/),
+    );
+    const ctx = runContext(scratch);
+    writeFileSync(join(scratch, "locked-quantum-logo.jpg"), "different bytes");
+    assert.throws(
+      () => buildRunRequest(template(), ctx, { workspaceRoot: ROOT, specPath: QAP_SPEC }),
+      typed(/global:logo: .* but the run recorded/),
+    );
+  });
+});

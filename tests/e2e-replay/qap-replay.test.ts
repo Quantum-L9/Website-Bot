@@ -664,13 +664,21 @@ function evidenceFiles(dir: string): string[] {
 
 const COMPILE_REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
 const COMPILER_ROOT = process.env.L9_SEMANTIC_COMPILER_ROOT;
+// Set by `make repo-c11-m2` (the Gate 5 pull-request path, D-23): there the witness must run, so
+// a missing compiler is a failure, never a skip.
+const M2_REQUIRED = process.env.C11_M2_REQUIRED === "1";
 
 void test("(m2) five-route QAP local-proof realized by the pinned semantic compiler reaches a release receipt carrying the realization evidence", {
-  skip: COMPILER_ROOT
-    ? false
-    : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
+  skip:
+    COMPILER_ROOT || M2_REQUIRED
+      ? false
+      : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
   timeout: 900_000,
 }, async () => {
+  assert.ok(
+    COMPILER_ROOT,
+    "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
+  );
   const ws = workspace();
   try {
     await withSeoBot([], async (seoBot) => {

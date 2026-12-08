@@ -21,6 +21,7 @@ import {
 } from "../../../src/realization/semanticCompiler.js";
 import { CompilerRealizationStage } from "../../../src/stages/CompilerRealizationStage.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
+import { withRunInputs } from "../c11-compiler-realization/runInputs.js";
 
 export const ROOT = process.cwd();
 export const REQUEST = "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml";
@@ -32,10 +33,12 @@ export const sha256 = (bytes: Buffer | string) =>
   `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
 export const qapContext = (): BuildContext =>
-  fixtureContext({
-    client_id: QAP,
-    routes: QAP_ROUTES.map((slug) => ({ slug, title: slug, components: [] })),
-  } as never);
+  withRunInputs(
+    fixtureContext({
+      client_id: QAP,
+      routes: QAP_ROUTES.map((slug) => ({ slug, title: slug, components: [] })),
+    } as never),
+  );
 
 /** A compiler checkout stand-in: a .git dir, an interpreter path and the package source. */
 export function fakeCompilerRoot(): string {

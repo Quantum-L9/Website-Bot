@@ -29,6 +29,11 @@
           "version": "3.0.0",
           "fingerprint": "sha256:8a128dc93f35f0205c23dd3bd7a992de5d36e6792ab73a223f9fc01317757d37",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:b23a5ed80fc5c9a3dfe2fe5c2e184ce97ec2e5b9a621a48f1ebb862128120ca9",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -202,6 +207,11 @@
           "version": "1.6.0",
           "fingerprint": "sha256:a45c1c8dfd39af0fd87506b27c840af65a6847cf742f9d063de61b7e344b7c77",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:7fbeb8bb2cd36298d962f1bc2864a37a1f266c9fbc3561517349a8a06c7771fe",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -220,6 +230,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:ef097f2ccf2bd21ac64b3c9274da9f9732e169ebc9377a2488cb4e0a635b2d14"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:c55aa65abfbf1ba362e0354ff0b690cd8d9d16335872d655e732d5e27cff5736"
         }
       ]
     },
@@ -377,6 +391,11 @@
           "version": "1.8.0",
           "fingerprint": "sha256:15bd0aef585dc2685bfb9bce8d0316d800e6c38cb5852665ab933569a7d47045",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:7a83839e984f7d509d45d386f207d971d56b9e749fb71e36a3fbe9d98517a3c9",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -499,6 +518,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:be5ff5241a18ffb4ea8df79f828840120be5ea2653baa93a50286649b3db1294",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:f0a9facafafd269565e8f0c67d41d8b6a8eb013f9ab4ade495f6f9ce29a5f775",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -527,6 +551,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:c95c73f2a9a85a01bf6fdc25be016ae330f2d5435257a0c67aa221dd047b23a7",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:e203bc2f3ddf58cb989835df50cd91429a91cd106c53411e1b8ad1abf4c9d4f9",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -559,6 +588,10 @@
           "version": "2.4.0",
           "fingerprint": "sha256:5ee01fb5c5d2eab3c90235cec9e54f0cba7a3a3be283484f5c6d7a508442c046",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:4aaa4addc5d3fb3896bbc7de76bdf6dea3fad9b94cf6cf2c626feff27eaa67cc"
         }
       ]
     },
@@ -600,6 +633,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:b7dc63b20fc88262a0ac099b9820fc01d6ec12d68e8548e3e8c11972100a729f"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:382c85f547245189b58c7708209d9898374f765aa620eb0d70258e64e67dea10",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -613,6 +651,11 @@
         {
           "version": "2.2.1",
           "fingerprint": "sha256:39bb67a833460ea6657c4dc6c18cd1d969dad003d9ae24526427e796a53f8714"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:a1cedfbaaa3c11648679351cf0c06b2fd7acbfcfc0f680ea26e30689c30ee0f3",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -656,6 +699,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:5f75db91bf7abfa4a90b4b5295bade4bba1bd8229dafd447fb2d181c19639bc9",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:6db01e33e956dbf9ae7a5f23494fe1d8f333b007cb99d8a068849f2426321cff",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -749,6 +797,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:a0e2bb90035ce03e0844418704775d175db4b044ff0406438ae2d616b3ee1877",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:445764c0fe53c22ecc6175e7d0ebada5a2b8451bf10e2077a5c703bf44d7e1a9",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -809,6 +862,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:a9e30d6b76e5af7e0d0efe671f8699a8d860943ad51a049002bed601593c564c",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:4a93350debe46a0a88344accb51a29653be27619284a07ce7c4fc0f75b656313",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1054,6 +1112,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:1d8583e42b99cc8444c241b241db5c151b63d42c9812c440b63a5082569cd4b1",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:3f00a670513b297d41b087d6dd5677f60d43fd6f645a7068bc2a2cd722352e80",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1113,6 +1176,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:3c6df8b9c55ac580a5e00318db09304916ee239d049fe82eddc70fba4e84e061",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:b783345014c655e68d270f46dfdc19e2bf7d082a7883580d1cf2222f8a1410ee",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1155,6 +1223,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:4ad101f974e7523b0862b550b9c16e695f544b8eb93b1d24f93a883c9c96d710",
           "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:c6d7ac587963bd80f4cdbd6ebbcba91a0c804f4d65c9cee4e86b8ff15e9209bb",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1181,6 +1254,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:98b8d3128d1efeb140f2635db7bee4cecb43007f264b0bfb8dd048f4bd9b0a90",
           "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:0c54232b194da9d7b44b732134bf25bc40ff1755cc06a43348296961f6b4a797",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1365,6 +1443,10 @@
           "version": "1.4.0",
           "fingerprint": "sha256:e9b6fa87f506333d33c4b75192114a5103e2df50a81efd5fdc2266ee28f3b949",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:b1f6c82f4b24efdb3b2b63300b5489b4bb7bffe867c0fda29a6af448cda33f55"
         }
       ]
     },
@@ -1397,6 +1479,11 @@
           "version": "3.0.0",
           "fingerprint": "sha256:3c9388cec32ead2dbb779970b0cbbd10ff7f790ee4f1848c53931d71c758503f",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:c1dc9b2c7259154e0b2f360cb2984e6ef4a84bbef9e095ed4c29fcb79c698494",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1687,6 +1774,11 @@
           "version": "3.19.0",
           "fingerprint": "sha256:6217336f9722acaa800a82789a7400de5b8ff6249f6ce36eea6b96240079e06c",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "3.19.0",
+          "fingerprint": "sha256:48b9147e3365f46a74284a4912226c21bb2416322dc0960ed80b942a7c500937",
+          "output_unchanged": "refactor only: resolveDeployTarget and normalizeHttpsUrl moved unchanged to src/pipeline/deployTarget.ts (shared with compiler realization); validate-generated-site accepts a robots endpoint as an alternative, and the assembler still writes public/robots.txt; output unchanged"
         }
       ]
     },
@@ -1807,6 +1899,11 @@
         {
           "version": "4.1.0",
           "fingerprint": "sha256:914d9f12885516a3833dc2026d5418bde472509ee219f347c7d7455e53ca41ba"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:bfbed7a7939ae2d56b0544ef5a18a4483d7c4b4e8a6f1768b6df6be7781e0639",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1889,6 +1986,11 @@
           "version": "1.10.0",
           "fingerprint": "sha256:be4928d04d5fef8df45ad19eeda004655f10a80f2e34c9199e8a800546f451cb",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:d3b636f024378da7a27e78ce0b26ba0f42fd5f437114e7f030b8b1054ee36dd8",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -1954,6 +2056,11 @@
         {
           "version": "4.1.0",
           "fingerprint": "sha256:039b9ebc589036b984966e679c73cf68e94dbbc51f45af9862ef32aba19dae64"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:fc081203c902e73dbe41deb369853b1e9fa262707a69a5dac418d2e0be861b7c",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     },
@@ -2051,6 +2158,11 @@
           "version": "5.3.0",
           "fingerprint": "sha256:0e50994f3bcebd4d9ffd92866141c2bb70c620a6e3eab43766be29e7294a9666",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:5b6536c2ede1203812f4ca349770b0581af159e960c8097c158893c54611bae8",
+          "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
         }
       ]
     }

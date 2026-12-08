@@ -83,3 +83,5 @@ reports/test-runs/**/*credential*
 pnpm-lock.yaml
 yarn.lock
 bun.lockb
+# The pinned semantic compiler checkout (scripts/c11/install-semantic-compiler.sh).
+.cache/

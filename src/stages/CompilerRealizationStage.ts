@@ -155,16 +155,16 @@ export class CompilerRealizationStage implements Stage {
       return;
     }
 
-    // D-23 Q3: the compile runs on this run's own content, images and DomainSpec.
-    const run = this.runRequest(request, ctx);
-    const inputs = this.verifyPins(run.request as unknown as CompileRequest);
-
     const pin = this.options.pin ?? readCompilerPin(this.workspaceRoot);
     const installation = await verifyCompilerInstallation(
       pin,
       this.options.compilerRoot ?? process.env[COMPILER_ROOT_ENV],
       this.runner,
     );
+
+    // D-23 Q3: the compile runs on this run's own content, images and DomainSpec.
+    const run = this.runRequest(request, ctx);
+    const inputs = this.verifyPins(run.request as unknown as CompileRequest);
 
     safePathSegment(ctx.clientId, "clientId");
     const outputDir = resolve(ctx.outputDir.trim() || join("build", "sites", ctx.clientId));
@@ -281,7 +281,7 @@ export class CompilerRealizationStage implements Stage {
   private runRequest(template: CompileRequest, ctx: BuildContext) {
     const run = buildRunRequest(template as unknown as RunRequestTemplate, ctx, {
       workspaceRoot: this.workspaceRoot,
-      specPath: this.options.specPath,
+      specPath: this.options.specPath ?? ctx.domainSpecPath,
     });
     return { ...run, text: stringify(run.request) };
   }

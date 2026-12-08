@@ -93,7 +93,17 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-audit-406.test.ts tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-bounds-audit-406.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-em-order-audit-406.test.ts tests/unit/build-sandbox-layout-audit-406.test.ts tests/unit/build-sandbox-reaudit-406.test.ts tests/unit/build-sandbox-render-audit-406.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
 
 	# Compiler-native realization (Campaign 11 L6 6c): the stage, evidence, receipts and rollback. Its real-compiler test runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at config/semantic-compiler.json's sha.
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts tests/unit/c11-m2-compiler-path.test.ts
+
+# Campaign 11 milestone M2 (D-20 Q-2, D-23): install the semantic compiler from git at the pin,
+# verify its sha and executable digest, then run the integrated compiler-native factory witness:
+# the five-route QAP replay through every stage to a release receipt carrying the realization
+# evidence. No paid call, no deploy. A missing compiler credential is a typed failure, never a skip.
+# The compiled templates hold the GDR-ASTRO floor the sandbox image lacks, so the witness builds
+# under host isolation (D-20 Q-1, gap G-04). Run by the Gate 5 job (ci.yml) on every pull request.
+repo-c11-m2: ## M2: install the pinned semantic compiler, then run the compiler-native replay witness
+	bash scripts/c11/install-semantic-compiler.sh
+	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$(CURDIR)/.cache/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
