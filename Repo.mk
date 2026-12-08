@@ -80,6 +80,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts tests/unit/wb2a-slot-assignment.test.ts tests/unit/c11-realize.test.ts
 
+	# M1 shell fixes (Campaign 11): binds the committed W6 evidence to the re-realized QAP-v1 tree and compile result by digest.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m1-shell.test.ts
+
 	# Compiler-only realization enforcement (Campaign 11 L7, E1-E15 over I01-I10; enforcement/obligations.yaml). Literal list, also in --scope=local.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-enforcement-realization.test.ts tests/unit/c11-enforcement-authoring.test.ts tests/unit/c11-enforcement-lifecycle.test.ts tests/unit/c11-enforcement-coverage.test.ts
 
