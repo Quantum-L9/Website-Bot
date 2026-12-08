@@ -478,3 +478,34 @@ test("the generator reads and writes only known presentation sources under seman
     assert.throws(() => knownSource(requested), PresentationSpecError, requested);
   }
 });
+
+// Audit L8-P1 (#430): an own prototype-reaching key passed the closed schema,
+// because the evaluator looked keys up with `in`, which follows the prototype
+// chain. Keys are built by JSON.parse, as a provider reply is, so they are own
+// properties, not object-literal prototypes.
+test("own __proto__, constructor and prototype keys are refused at any depth", () => {
+  const base = JSON.stringify(spec());
+  const cases: Array<[string, string]> = [
+    ["top-level __proto__", base.replace(/^\{/, '{"__proto__":{"polluted":true},')],
+    [
+      "nested constructor",
+      base.replace('"visual_system":{', '"visual_system":{"constructor":{"x":1},'),
+    ],
+    ["nested prototype in a route", base.replace('"routes":[{', '"routes":[{"prototype":{},')],
+  ];
+  for (const [name, text] of cases) {
+    const parsed = JSON.parse(text) as Obj;
+    const errors = validatePresentationSpec(parsed, schema());
+    assert.ok(
+      errors.some((e) => /forbidden prototype key/.test(e)),
+      `${name} must be refused: ${errors.join("; ") || "no error"}`,
+    );
+  }
+  // An inherited name that is not a prototype key is still an unknown key.
+  const inherited = JSON.parse(base.replace(/^\{/, '{"toString":1,')) as Obj;
+  assert.ok(
+    schemaErrors(schema(), inherited).some((e) => /unknown key "toString"/.test(e)),
+    "inherited names are not declared properties",
+  );
+  assert.deepEqual(validatePresentationSpec(JSON.parse(base) as Obj, schema()), []);
+});

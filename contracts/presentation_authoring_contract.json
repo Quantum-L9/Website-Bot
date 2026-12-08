@@ -1,0 +1,62 @@
+{
+  "schema": "website-bot.presentation-authoring-contract/v1",
+  "contract": "website-bot.presentation-authoring/v1",
+  "version": "1.0.0",
+  "owner": "Quantum-L9/Website-Bot",
+  "authority": [
+    "docs/adr/ADR-0024-compiler-only-website-realization.md",
+    "docs/architecture/compiler-native-invariants.yaml#I02",
+    "docs/campaigns/campaign-11-sce-gdr-02/DECISIONS.yaml#D-14"
+  ],
+  "spec": "docs/campaigns/campaign-11-sce-gdr-02/lanes/L8-semantic-authoring.md",
+  "implementation": "src/stages/DesignIntelligenceStage.ts#authorPresentationSpec",
+  "selection": "explicit: DesignIntelligenceStage({ presentationAuthoring }); off by default (D-13)",
+  "provider": {
+    "client": "src/services/llm.ts (ADR-0020, direct DeepSeek)",
+    "method": "strategize",
+    "task_type": "strategic_reasoning",
+    "requires_reasoning": true,
+    "retry": "none",
+    "escalation": "none",
+    "spend": "reserved and recorded by the client's per-build allowance (LLM_BUILD_BUDGET_USD); no paid call without an operator cap (D-03)"
+  },
+  "input": {
+    "domain_spec": "pinned { ref, revision } of the DomainSpec envelope",
+    "content_package": "pinned { ref, path, sha256 } of the accepted SEO-Bot structured content package, with its routes and section_ids; a route's non-empty FAQ list is the section id faqs",
+    "design_references": "digest-pinned design-reference evidence; abstract statements only, never values to copy",
+    "schema": "exact bytes of schemas/presentation-spec.schema.json",
+    "revision": "optional: the accepted prior spec and the acceptance findings (axe, discoverability, auditor, judge) a targeted edit must address"
+  },
+  "output": {
+    "kind": "website-bot.presentation-spec/v1 only",
+    "envelope": "l9.semantic-spec/v1, rendered by scripts/generate-presentation-envelope.ts",
+    "compile_input": "pinned into a compile request by the envelope's sha256 (presentationCompileInput)",
+    "forbidden": [
+      "site implementation source of any kind",
+      "copy, headings, labels or claims",
+      "shell obligations: head, canonical, robots, sitemap, structured data, forms, CSP, analytics"
+    ]
+  },
+  "admission_order": [
+    "one bare JSON object",
+    "opaque-code scan (executableFragments; I02, L7 E4)",
+    "pinned identity: client_id, spec_id, domain_spec",
+    "closed schema and cross-field rules (validatePresentationSpec)",
+    "content references inside the pinned content package",
+    "envelope rendered by the L2 generator"
+  ],
+  "failure": {
+    "code": "DESIGN_REASONING_FAILED",
+    "recoverable": false,
+    "classes": [
+      "provider_failure",
+      "truncated",
+      "malformed",
+      "opaque_code",
+      "identity_mismatch",
+      "schema_violation",
+      "unknown_content_reference"
+    ],
+    "never": ["repair by free text", "retry with escalation", "default spec", "legacy fallback"]
+  }
+}

@@ -161,10 +161,12 @@ function objectErrors(
   const errors: string[] = [];
   const properties = (schema.properties ?? {}) as Record<string, Schema>;
   for (const key of (schema.required ?? []) as string[]) {
-    if (!(key in value)) errors.push(`${at}: missing required ${key}`);
+    if (!Object.hasOwn(value, key)) errors.push(`${at}: missing required ${key}`);
   }
   for (const [key, child] of Object.entries(value)) {
-    if (key in properties)
+    // Own properties only: `key in properties` would also accept inherited
+    // names such as __proto__, constructor or toString as declared keys.
+    if (Object.hasOwn(properties, key))
       errors.push(...schemaErrors(properties[key], child, root, `${path}/${key}`));
     else if (schema.additionalProperties === false)
       errors.push(`${at}: unknown key ${JSON.stringify(key)}`);
@@ -375,8 +377,29 @@ export function crossFieldErrors(spec: Record<string, unknown>): string[] {
 }
 
 /** The gate. Returns every violation; an empty list means the spec is valid. */
+/** Keys that reach or rebind an object's prototype; never valid in a spec (audit L8-P1). */
+const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
+
+/** Every own prototype-reaching key, at any depth, as `<path>: reason`. */
+export function prototypeKeyErrors(value: unknown, path = ""): string[] {
+  if (Array.isArray(value))
+    return value.flatMap((item, index) => prototypeKeyErrors(item, `${path}/${index}`));
+  if (!isObject(value)) return [];
+  const errors: string[] = [];
+  for (const key of Object.keys(value)) {
+    if (PROTOTYPE_KEYS.has(key))
+      errors.push(`${path || "/"}: forbidden prototype key ${JSON.stringify(key)}`);
+    errors.push(...prototypeKeyErrors(value[key], `${path}/${key}`));
+  }
+  return errors;
+}
+
 export function validatePresentationSpec(spec: unknown, schema: Schema): string[] {
-  const errors = [...executableFragments(spec), ...schemaErrors(schema, spec)];
+  const errors = [
+    ...prototypeKeyErrors(spec),
+    ...executableFragments(spec),
+    ...schemaErrors(schema, spec),
+  ];
   if (errors.length === 0 && isObject(spec)) errors.push(...crossFieldErrors(spec));
   return errors;
 }
