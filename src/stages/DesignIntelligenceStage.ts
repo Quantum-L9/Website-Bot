@@ -1,11 +1,21 @@
-// L9_META: layer=stage, role=design_intelligence, stage_index=3, status=active, version=3.0.0
+// L9_META: layer=stage, role=design_intelligence, stage_index=3, status=active, version=3.1.0
 
+import { createHash } from "node:crypto";
+import { stringify as stringifyYaml } from "yaml";
 import { FONT_CATALOG, findCatalogFont } from "../../astro_template/src/styles/fontCatalog.js";
 import { SECTION_VARIANT_OPTIONS } from "../../astro_template/src/styles/variants.js";
+import {
+  executableFragments,
+  PRESENTATION_SPEC_SCHEMA,
+  PresentationSpecError,
+  renderPresentationEnvelope,
+  validatePresentationSpec,
+} from "../../scripts/generate-presentation-envelope.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { TaskComplexity, TaskType } from "../services/llm.js";
 
 const logger = createModuleLogger("stage:design-intelligence");
 
@@ -631,7 +641,14 @@ const RETRYABLE = { retryable: true } as const;
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.0.0";
+  version = "1.1.1";
+
+  /**
+   * Schema-constrained presentation authoring (Campaign 11 L8, ADR-0024) runs only
+   * when it is explicitly selected with its pinned inputs. It is off by default, so
+   * the default path is unchanged until the compiler path is selected (D-13).
+   */
+  constructor(private readonly options: DesignIntelligenceOptions = {}) {}
 
   /**
    * Approved layout evidence only: the sealed design direction under
@@ -709,6 +726,13 @@ export class DesignIntelligenceStage implements Stage {
     if (ctx.buildIntent === "REDESIGN_IMPROVE") await this.runRedesign(ctx);
     else await this.runCopy(ctx);
     this.applyLayoutDirection(ctx);
+    const authoring = this.options.presentationAuthoring;
+    if (!authoring) return;
+    if (ctx.dryRun) {
+      logger.info("[dry-run] Would author a presentation spec through the semantic contract");
+      return;
+    }
+    AUTHORED_PRESENTATIONS.set(ctx, await authorPresentationSpec(ctx, authoring));
   }
 
   /**
@@ -899,4 +923,399 @@ export class DesignIntelligenceStage implements Stage {
     };
     logger.info({ tokens: Object.keys(tokens) }, "Design tokens retained in BuildContext");
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Schema-constrained presentation authoring (Campaign 11 L8; ADR-0024; contract
+// contracts/presentation_authoring_contract.json).
+//
+// The model authors a website-bot.presentation-spec/v1 document: intent,
+// storytelling, hierarchy, composition, responsive presentation, UX and
+// conversion, expressed only in the schema's closed vocabularies. It never
+// authors site code. The reply is admitted only when it is one JSON object that
+// passes, in order: the opaque-code scan, the pinned identity, the closed schema
+// with its cross-field rules (the same gate the envelope generator uses), and the
+// content-package references. Anything else is a typed stage failure: never
+// repaired, never retried with escalation (ADR-0020), never replaced by a default.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const PRESENTATION_AUTHORING_CONTRACT = "website-bot.presentation-authoring/v1" as const;
+
+export type AuthoringFailureClass =
+  | "provider_failure"
+  | "truncated"
+  | "malformed"
+  | "opaque_code"
+  | "identity_mismatch"
+  | "schema_violation"
+  | "unknown_content_reference";
+
+/** A semantic input pinned by id and content-addressed revision. */
+export interface PinnedSemanticRef {
+  readonly ref: string;
+  readonly revision: string;
+}
+
+/** The accepted SEO-Bot content package the spec may reference, by route and section_id. */
+export interface AuthoringContentPackage {
+  readonly ref: string;
+  readonly path: string;
+  readonly sha256: string;
+  readonly routes: ReadonlyArray<{
+    readonly route: string;
+    readonly section_ids: readonly string[];
+  }>;
+}
+
+/** Design-reference evidence: abstract, digest-pinned statements, never values to copy. */
+export interface DesignReferenceEvidence {
+  readonly ref: string;
+  readonly sha256: string;
+  readonly summary: readonly string[];
+}
+
+/** An acceptance finding the revision loop maps to a targeted spec edit. */
+export interface AcceptanceFinding {
+  readonly source: "axe" | "discoverability" | "auditor" | "judge";
+  readonly route: string;
+  readonly finding: string;
+}
+
+export interface PresentationAuthoringInput {
+  readonly clientId: string;
+  /** The spec's variant; the authored spec_id is `<clientId>.<variant>`. */
+  readonly variant: string;
+  readonly domainSpec: PinnedSemanticRef;
+  readonly contentPackage: AuthoringContentPackage;
+  readonly designReferences: readonly DesignReferenceEvidence[];
+  /** Exact bytes of schemas/presentation-spec.schema.json. */
+  readonly schemaBytes: Uint8Array;
+  /** Repository-relative path the authored spec is published at (envelope provenance). */
+  readonly specPath: string;
+  /** Revision loop: the accepted spec to edit and the findings the edit must address. */
+  readonly revision?: {
+    readonly prior: Record<string, unknown>;
+    readonly findings: readonly AcceptanceFinding[];
+  };
+}
+
+export interface DesignIntelligenceOptions {
+  readonly presentationAuthoring?: PresentationAuthoringInput;
+}
+
+export interface AuthoredPresentation {
+  readonly contract: typeof PRESENTATION_AUTHORING_CONTRACT;
+  readonly specId: string;
+  readonly spec: Record<string, unknown>;
+  /** Canonical YAML bytes of the spec: what is published at specPath. */
+  readonly specBytes: Uint8Array;
+  readonly specSha256: string;
+  readonly specPath: string;
+  /** The l9.semantic-spec/v1 envelope, rendered by the L2 generator. */
+  readonly envelope: string;
+  readonly envelopeSha256: string;
+  /** Content-addressed revision named by the envelope (sha256 of specBytes). */
+  readonly revision: string;
+  readonly inputs: {
+    readonly domainSpec: PinnedSemanticRef;
+    readonly contentPackage: {
+      readonly ref: string;
+      readonly path: string;
+      readonly sha256: string;
+    };
+    readonly designReferences: ReadonlyArray<{ readonly ref: string; readonly sha256: string }>;
+    readonly schemaSha256: string;
+    readonly revisedFrom?: string;
+  };
+}
+
+const AUTHORED_PRESENTATIONS = new WeakMap<BuildContext, AuthoredPresentation>();
+
+/** The presentation spec this build's design-intelligence stage authored, if it was selected. */
+export function authoredPresentationOf(ctx: BuildContext): AuthoredPresentation | undefined {
+  return AUTHORED_PRESENTATIONS.get(ctx);
+}
+
+const sha256Hex = (bytes: Uint8Array | string): string =>
+  createHash("sha256").update(bytes).digest("hex");
+
+function authoringFailure(
+  failureClass: AuthoringFailureClass,
+  message: string,
+  errors: readonly string[] = [],
+): BuildError {
+  return new BuildError(
+    "DESIGN_REASONING_FAILED",
+    `Presentation authoring refused (${failureClass}): ${message}`,
+    false,
+    {
+      contract: PRESENTATION_AUTHORING_CONTRACT,
+      failure_class: failureClass,
+      errors: errors.slice(0, 20),
+    },
+  );
+}
+
+const AUTHORING_SYSTEM_PROMPT = [
+  "You author website presentation semantics for Website-Bot.",
+  "Respond with exactly one JSON object that conforms to the website-bot.presentation-spec/v1 JSON Schema in the request, and nothing else: no prose, no code fences.",
+  "The object decides intent, storytelling, hierarchy, composition, responsive presentation, user experience and conversion, using only the schema's closed vocabularies, scales and token patterns.",
+  "Reference content only by route and section_id from the content package. Never write copy, headings, labels or claims.",
+  "Every value must be one the schema allows. Never emit implementation source of any kind, URLs or template syntax.",
+  "Use the client_id, spec_id and domain_spec exactly as given.",
+].join(" ");
+
+function authoringUserPrompt(
+  ctx: BuildContext,
+  input: PresentationAuthoringInput,
+  specId: string,
+): string {
+  const request: Record<string, unknown> = {
+    contract: PRESENTATION_AUTHORING_CONTRACT,
+    client_id: input.clientId,
+    spec_id: specId,
+    domain_spec: input.domainSpec,
+    business: {
+      name: ctx.domainSpec.business_name,
+      vertical: ctx.domainSpec.vertical,
+    },
+    content_package: {
+      ref: input.contentPackage.ref,
+      sha256: input.contentPackage.sha256,
+      routes: input.contentPackage.routes,
+    },
+    design_references: input.designReferences,
+    presentation_spec_schema: JSON.parse(new TextDecoder().decode(input.schemaBytes)),
+  };
+  if (input.revision) {
+    request.revision = {
+      instruction:
+        "Edit the prior spec only where a finding requires it. Keep every other decision unchanged.",
+      prior_spec: input.revision.prior,
+      findings: input.revision.findings,
+    };
+  }
+  return JSON.stringify(request);
+}
+
+/** Every section reference in a spec: section content lists and block-role sections. */
+function sectionReferences(
+  spec: Record<string, unknown>,
+): Array<{ route: string; section: string }> {
+  const refs: Array<{ route: string; section: string }> = [];
+  for (const route of spec.routes as Array<{
+    route: string;
+    sections: Array<Record<string, unknown>>;
+  }>) {
+    for (const section of route.sections) {
+      for (const id of (section.content as string[] | undefined) ?? [])
+        refs.push({ route: route.route, section: id });
+      for (const role of (section.block_roles as Array<{ section: string }> | undefined) ?? [])
+        refs.push({ route: route.route, section: role.section });
+    }
+  }
+  return refs;
+}
+
+function contentReferenceErrors(
+  spec: Record<string, unknown>,
+  pkg: AuthoringContentPackage,
+): string[] {
+  const known = new Map(pkg.routes.map((r) => [r.route, new Set(r.section_ids)]));
+  const errors: string[] = [];
+  const specRoutes = (spec.routes as Array<{ route: string }>).map((r) => r.route);
+  for (const route of specRoutes)
+    if (!known.has(route)) errors.push(`route ${route} is not in the content package`);
+  for (const route of known.keys())
+    if (!specRoutes.includes(route))
+      errors.push(`content-package route ${route} has no presentation`);
+  for (const { route, section } of sectionReferences(spec))
+    if (known.has(route) && !known.get(route)?.has(section))
+      errors.push(`${route}: section ${section} is not in the content package`);
+  return errors;
+}
+
+/** One authoring call through the existing client; provider errors become typed failures. */
+async function requestAuthoring(
+  ctx: BuildContext,
+  input: PresentationAuthoringInput,
+  specId: string,
+): Promise<string> {
+  try {
+    return await ctx.llm.strategize(
+      {
+        type: TaskType.STRATEGIC_REASONING,
+        complexity: TaskComplexity.HIGH,
+        requiresReasoning: true,
+        expectedOutputTokens: 12_000,
+        description: "[design-intelligence] presentation_spec",
+        stage: "design-intelligence",
+      },
+      AUTHORING_SYSTEM_PROMPT,
+      authoringUserPrompt(ctx, input, specId),
+    );
+  } catch (error) {
+    const finish = error instanceof BuildError ? error.context?.finish_reason : undefined;
+    if (finish === "length")
+      throw authoringFailure("truncated", "the provider reply was cut off at its output cap");
+    throw authoringFailure(
+      "provider_failure",
+      error instanceof Error ? error.message : String(error),
+    );
+  }
+}
+
+/** The reply as one bare JSON object, or a `malformed` failure. */
+function parseAuthoredReply(raw: string): Record<string, unknown> {
+  const text = raw.trim();
+  let parsed: unknown;
+  try {
+    if (!text.startsWith("{") || !text.endsWith("}")) throw new Error("not a bare JSON object");
+    parsed = JSON.parse(text);
+  } catch (error) {
+    throw authoringFailure(
+      "malformed",
+      `the reply is not one JSON object (${(error as Error).message})`,
+    );
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
+    throw authoringFailure("malformed", "the reply is not one JSON object");
+  return parsed as Record<string, unknown>;
+}
+
+function identityErrors(
+  spec: Record<string, unknown>,
+  input: PresentationAuthoringInput,
+  specId: string,
+): string[] {
+  const domainSpec = spec.domain_spec as { ref?: unknown; revision?: unknown } | undefined;
+  const errors: string[] = [];
+  if (spec.client_id !== input.clientId) errors.push(`client_id must be ${input.clientId}`);
+  if (spec.spec_id !== specId) errors.push(`spec_id must be ${specId}`);
+  const pinned = input.domainSpec;
+  if (domainSpec?.ref !== pinned.ref || domainSpec?.revision !== pinned.revision)
+    errors.push(`domain_spec must be ${pinned.ref}@${pinned.revision}`);
+  return errors;
+}
+
+/**
+ * The admission gates, in order. The opaque-code scan is classified on its own,
+ * before identity and schema, so a disguised implementation fragment is never
+ * reported as a mere schema error.
+ */
+function admitAuthoredSpec(
+  spec: Record<string, unknown>,
+  input: PresentationAuthoringInput,
+  specId: string,
+): void {
+  const fragments = executableFragments(spec);
+  if (fragments.length > 0)
+    throw authoringFailure("opaque_code", "the reply carries implementation fragments", fragments);
+  const identity = identityErrors(spec, input, specId);
+  if (identity.length > 0)
+    throw authoringFailure(
+      "identity_mismatch",
+      "the reply does not name its pinned inputs",
+      identity,
+    );
+  const schema = JSON.parse(new TextDecoder().decode(input.schemaBytes)) as Record<string, unknown>;
+  const gateErrors = validatePresentationSpec(spec, schema);
+  if (gateErrors.length > 0)
+    throw authoringFailure(
+      "schema_violation",
+      `the reply is not a valid ${PRESENTATION_SPEC_SCHEMA}`,
+      gateErrors,
+    );
+  const references = contentReferenceErrors(spec, input.contentPackage);
+  if (references.length > 0)
+    throw authoringFailure(
+      "unknown_content_reference",
+      "the reply references content outside the package",
+      references,
+    );
+}
+
+/** Canonical bytes and the L2 envelope of an admitted spec. */
+function envelopeAuthoredSpec(
+  spec: Record<string, unknown>,
+  input: PresentationAuthoringInput,
+  specId: string,
+): AuthoredPresentation {
+  const specBytes = new TextEncoder().encode(stringifyYaml(spec, { lineWidth: 0 }));
+  let envelope: string;
+  try {
+    envelope = renderPresentationEnvelope({
+      sourceBytes: specBytes,
+      sourcePath: input.specPath,
+      schemaBytes: input.schemaBytes,
+    });
+  } catch (error) {
+    if (error instanceof PresentationSpecError)
+      throw authoringFailure("schema_violation", "the envelope generator refused the spec", [
+        error.message,
+      ]);
+    throw error;
+  }
+  const specSha256 = sha256Hex(specBytes);
+  const { contentPackage } = input;
+  return {
+    contract: PRESENTATION_AUTHORING_CONTRACT,
+    specId,
+    spec,
+    specBytes,
+    specSha256,
+    specPath: input.specPath,
+    envelope,
+    envelopeSha256: sha256Hex(envelope),
+    revision: `sha256:${specSha256}`,
+    inputs: {
+      domainSpec: input.domainSpec,
+      contentPackage: {
+        ref: contentPackage.ref,
+        path: contentPackage.path,
+        sha256: contentPackage.sha256,
+      },
+      designReferences: input.designReferences.map(({ ref, sha256 }) => ({ ref, sha256 })),
+      schemaSha256: sha256Hex(input.schemaBytes),
+      ...(input.revision ? { revisedFrom: String(input.revision.prior.spec_id) } : {}),
+    },
+  };
+}
+
+/**
+ * Author one presentation spec through the existing DeepSeek client (ADR-0020) and
+ * admit it only through the closed gates above. Returns the spec, its canonical
+ * bytes and its l9.semantic-spec/v1 envelope; throws a typed BuildError otherwise.
+ */
+export async function authorPresentationSpec(
+  ctx: BuildContext,
+  input: PresentationAuthoringInput,
+): Promise<AuthoredPresentation> {
+  const specId = `${input.clientId}.${input.variant}`;
+  const spec = parseAuthoredReply(await requestAuthoring(ctx, input, specId));
+  admitAuthoredSpec(spec, input, specId);
+  const authored = envelopeAuthoredSpec(spec, input, specId);
+  logger.info(
+    { specId, revision: authored.revision, envelopeSha256: authored.envelopeSha256 },
+    "Presentation spec authored and admitted",
+  );
+  return authored;
+}
+
+/**
+ * The compile-request input entry that pins an authored presentation envelope
+ * (l9.semantic-compile-request/v1 `semantic_inputs` shape, as in semantic/sce-gdr-01/).
+ * `envelopePath` is where the caller published `authored.envelope`.
+ */
+export function presentationCompileInput(
+  authored: AuthoredPresentation,
+  envelopePath: string,
+): { ref: string; path: string; revision: string; semantic_owner: string; digest: string } {
+  return {
+    ref: `website-bot.presentation-spec/${authored.specId}`,
+    path: envelopePath,
+    revision: authored.revision,
+    semantic_owner: "Quantum-L9/Website-Bot",
+    digest: `sha256:${authored.envelopeSha256}`,
+  };
 }

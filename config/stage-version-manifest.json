@@ -199,8 +199,13 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
+          "version": "1.6.0",
+          "fingerprint": "sha256:a45c1c8dfd39af0fd87506b27c840af65a6847cf742f9d063de61b7e344b7c77",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
           "version": "1.6.1",
-          "fingerprint": "sha256:12181369600522fb3511384022633daa1840bd62dcfba3937acbda05d67053ef"
+          "fingerprint": "sha256:46023b0471d334ed6f04770b060a7f97e37b867599ef17695b0476af407fe0fc"
         }
       ]
     },
@@ -246,6 +251,19 @@
           "version": "1.0.0",
           "fingerprint": "sha256:eb62b261cb808e9aad37ee6977abaa793a84514d6c6d9584df4425b1c992c6c0",
           "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:b29dad5ac753b5b1c1e99f7f11b7674d2519e1fb3ff8b13913a33b80cbedfb4b"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:6f0edea1468bc8e8c456d0f05437aa0bc4fb56a12be54067fba0f40c895a9108",
+          "output_unchanged": "audit L8-P1: the shared presentation-spec gate now refuses prototype-reaching keys; admitted specs and their output are unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:2abcff554a89eff11ea4aafd546db07edca14afd51d63f9e256fa9f3f4ad8d9f"
         }
       ]
     },
@@ -302,8 +320,13 @@
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
         },
         {
+          "version": "1.0.0",
+          "fingerprint": "sha256:9132dc644f3b0114edc20b59cbf3eccc7e12bc7cb88e36d253d4b1ce752990e4",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
           "version": "1.0.1",
-          "fingerprint": "sha256:217f6557c8975b091b5251ca12de4f020f1513c0931482737a98832be1384756"
+          "fingerprint": "sha256:5e9e90a1b3fec98a93573d6c0a95179f757f77a62a78a9c750c5adfcbec90aef"
         }
       ]
     },
@@ -747,8 +770,13 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
+          "version": "2.2.0",
+          "fingerprint": "sha256:a0e2bb90035ce03e0844418704775d175db4b044ff0406438ae2d616b3ee1877",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
           "version": "2.2.1",
-          "fingerprint": "sha256:d503c1057be5689218cbb8c6141b59b469fe1be09822eb5a894df3ba9b1a3693"
+          "fingerprint": "sha256:3764e9cbb5a1fae451808b84490bff655dc3a2cb570358fedf5b5e36a20907e9"
         }
       ]
     },
@@ -806,8 +834,13 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a9e30d6b76e5af7e0d0efe671f8699a8d860943ad51a049002bed601593c564c",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
           "version": "1.3.1",
-          "fingerprint": "sha256:606054d60f425eaf88a5f80ccc254dbf482e287fc798ce79e3ca81c9db880860"
+          "fingerprint": "sha256:72ef316a9cb43568e2bd6df081b0e48919b99d49de8f98aceea4757a1be8dd00"
         }
       ]
     },
@@ -2079,8 +2112,13 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
+          "version": "5.3.0",
+          "fingerprint": "sha256:0e50994f3bcebd4d9ffd92866141c2bb70c620a6e3eab43766be29e7294a9666",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
           "version": "5.3.1",
-          "fingerprint": "sha256:3bf81af34e82684679e46ff6514a1ed3338255c7b8b75940f968b9b50b5fbb3d"
+          "fingerprint": "sha256:1cada98b6228a5237df09d89df68676ff4464b399858e6b6efde839cb56d6a9f"
         }
       ]
     }
