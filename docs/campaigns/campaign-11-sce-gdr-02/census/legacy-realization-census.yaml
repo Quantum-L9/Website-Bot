@@ -26,7 +26,7 @@ method:
     - "OD-5"
     - "OD-10"
     - "PR 2"
-  roots: [AGENTS.md, docs/adr, docs/campaigns, docs/sce-gdr-01, src, astro_template/src, build-sandbox, config, contracts, schemas, scripts, packages, tests]
+  roots: [AGENTS.md, DEPLOYMENT.md, MANIFEST.md, examples, docs/adr, docs/architecture, docs/site-preview-handoff.md, docs/sonarcloud-remediation, docs/campaigns, docs/sce-gdr-01, src, astro_template/src, build-sandbox, config, contracts, schemas, scripts, packages, tests]
   excluded:
     - {path: realized/sce-gdr-01, reason: compiler output; forbidden to this campaign}
     - {path: templates/sce-gdr-01, reason: compiler templates; forbidden to this campaign}
@@ -42,7 +42,7 @@ method:
     fixtures and unrelated tests) are not recorded; rerunning the terms shows them.
   dispositions:
     superseded: the record's authorizing provision is superseded by ADR-0024 and the file links ADR-0024
-    retained_obligation: the record carries an obligation ADR-0024 retains, or a legacy path kept as rollback-only (D-10)
+    retained_obligation: the record carries an obligation ADR-0024 retains, or a legacy assembly responsibility retained only until verified retirement (D-10). Legacy assembly is never a rollback path and realizes no new commercial site (D-13); rollback restores accepted, digest-verified artifacts only
     unaffected: the record authorizes neither direct generation nor legacy realization of a new site
 records:
   - id: C11-L0-001
@@ -132,7 +132,7 @@ records:
     class: pipeline_definition
     authorizes: "Stage order per execution mode, including design-intelligence and site-assembler (legacy assembly)."
     disposition: retained_obligation
-    note: "Legacy assembly is rollback-only for accepted releases (D-10). Compiler selection and legacy classification belong to L6."
+    note: "The legacy site-assembler stage is retained only until verified retirement (D-10); it realizes no new commercial site (D-13). Compiler selection and legacy classification belong to L6."
   - id: C11-L0-012
     path: config/stage-version-manifest.json
     lines: "1-1896"
@@ -148,7 +148,7 @@ records:
     class: code
     authorizes: "Legacy assembly: renders routes from the fixed SectionRegistry; emits the trusted shell and CSP."
     disposition: retained_obligation
-    note: "Shell and CSP emission retained. New-site realization by registry assembly is classified retain/migrate/replace/retire by L6 (D-10)."
+    note: "Shell and CSP emission retained. Legacy assembly is retained only until verified retirement (D-10) and realizes no new commercial site (D-13); L6 classifies each responsibility retain/migrate/replace/retire."
   - id: C11-L0-014
     path: astro_template/src/components/SectionRegistry.ts
     lines: "1-151"
@@ -156,7 +156,7 @@ records:
     class: code
     authorizes: "The fixed 14-component section registry plus two layout variants (legacy assembly)."
     disposition: retained_obligation
-    note: "Rollback-only for accepted releases (D-10); never grown into a preset catalogue (ADR-0024). Classification belongs to L6."
+    note: "Retained only until verified retirement (D-10); realizes no new commercial site (D-13); never grown into a preset catalogue (ADR-0024). Classification belongs to L6."
   - id: C11-L0-015
     path: src/stages/SiteBuildStage.ts
     lines: "1-633"
@@ -268,7 +268,7 @@ records:
     class: test
     authorizes: "Legacy assembly tests."
     disposition: retained_obligation
-    note: "Rollback-only legacy path (D-10); L6 classification."
+    note: "Guard the legacy assembler while it is retained until verified retirement (D-10); L6 classification."
   - id: C11-L0-029
     path: tests/unit/wb-qap-01-layout.test.ts
     lines: "1-195"
@@ -276,7 +276,7 @@ records:
     class: test
     authorizes: "QAP layout over the legacy registry."
     disposition: retained_obligation
-    note: "Rollback-only legacy path (D-10); L6 classification."
+    note: "Guard the legacy registry while it is retained until verified retirement (D-10); L6 classification."
   - id: C11-L0-030
     path: docs/campaigns/campaign-10-handoff.md
     lines: "80-101"
@@ -341,3 +341,91 @@ records:
     authorizes: "SEO-Bot build-time boundary; discoverability as mandatory acceptance."
     disposition: retained_obligation
     note: "Content-authority and discoverability obligations."
+  - id: C11-L0-038
+    path: docs/adr/ADR-0007-per-client-factory-topology.md
+    lines: "18-21,27-31,34-36"
+    sha256: 40019503117b75cec7e469791640e7e39496795d02c3b36a5998ca6827f5cdb8
+    class: adr
+    authorizes: "Decision 1: SEO-Bot edits the client site source after realization. Decisions 3 and 4: the assembler emits registry-driven route pages. Decision 6: PostHogSnippetStage writes the realized tree after assembly."
+    disposition: superseded
+    note: "Superseded by ADR-0024 under I03 (derived artifact immutability) and I01: realized source is derived and changes originate at semantic inputs, templates, qualified bindings or the compiler; SEO maintenance flows through the SEO-Bot content package and the compiler (E9). Append-only notice added."
+  - id: C11-L0-039
+    path: docs/adr/ADR-0007-per-client-factory-topology.md
+    lines: "19,22-26,30-33,37-42"
+    sha256: 40019503117b75cec7e469791640e7e39496795d02c3b36a5998ca6827f5cdb8
+    class: adr
+    authorizes: "One repository per client as the publication target; deploy materialized source, not dist/; dir-per-route URL layout; client-neutral template; provisioning last; site_deployment handoff."
+    disposition: retained_obligation
+    note: "Retained: publication target, deploy artifact, URL layout and template neutrality (I07) apply to compiler-realized output."
+  - id: C11-L0-040
+    path: docs/adr/ADR-0015-image-and-source-ingestion.md
+    lines: "16-43"
+    sha256: 1c42dc25b2e05e56cf1cd0b76e0fe03c97a4281f6ff71fe3ea28e86e690f159e
+    class: adr
+    authorizes: "Image pipeline: optional assets, placement keys, provider isolation, SSRF policy; SiteAssemblerStage copies resolved images into the realized tree (Decision 3)."
+    disposition: retained_obligation
+    note: "Image intelligence, provider isolation and SSRF retained. Delivering images into the realized tree becomes a compiler asset input or qualified binding; that migration belongs to L6 (D-10)."
+  - id: C11-L0-041
+    path: docs/campaigns/campaign-10/DISCOVERABILITY_SPEC.md
+    lines: "50-60"
+    sha256: d2cc8464e3eb5a6c391e1be6870ed009aeb859ff098d125607728a1ff8fc2a0b
+    class: campaign_plan
+    authorizes: "Discoverability contract; SiteAssemblerStage writes the sitemap page set as data for the generated Astro config."
+    disposition: retained_obligation
+    note: "Discoverability is a retained acceptance and shell obligation; the compiler path must realize the same page set (L6)."
+  - id: C11-L0-042
+    path: docs/campaigns/campaign-10/upstream-repair-pack/fresh-build-acceptance.md
+    lines: "16-20"
+    sha256: 44161ab78c99dcb900b4006019dd9d0c5d545caafe548835b2ee0d3954e7df77
+    class: campaign_handoff
+    authorizes: "Acceptance requirement 3: use the admitted creative frontend realization mechanism, never an unreported fallback."
+    disposition: retained_obligation
+    note: "Retained acceptance obligation; under ADR-0024 the admitted mechanism is the semantic compiler. The document itself authorizes no execution."
+  - id: C11-L0-043
+    path: docs/campaigns/campaign-10/DECISION_PACKET_A0-A2.md
+    lines: "60-75"
+    sha256: 80230744fdfe3ef5bcbe705e4a5dff686e4abf4b5dfe462ecb98102a4629b704
+    class: campaign_decision
+    authorizes: "Proposed a PresentationPlanningStage and SiteAssemblerStage changes; states nothing was admitted."
+    disposition: unaffected
+    note: "A proposal, never admitted; authorizes nothing. Historical."
+  - id: C11-L0-044
+    path: docs/campaigns/campaign-8-spec-to-site-completion.md
+    lines: "75-125"
+    sha256: 5e3e1b36198e82d0b2fb0a6fec0146455eaad5f1d7eeffaa39e65153d25660b8
+    class: campaign_plan
+    authorizes: "Work units that change legacy section assignment and assembly (RC3, WB-2)."
+    disposition: retained_obligation
+    note: "Closed by campaign-8-closeout.md. The legacy-assembly behaviour it delivered is retained only until verified retirement (D-10), classified by L6."
+  - id: C11-L0-045
+    path: docs/campaigns/campaign-7-redesign-runtime-convergence.md
+    lines: "1-122"
+    sha256: 0b942898d1ff21a25b8f5679dc02e88ffaa33d922be6e1f33e4cb04228e9a65b
+    class: campaign_plan
+    authorizes: "Historical V1-era runtime convergence plan naming the stage order including SiteAssembler."
+    disposition: unaffected
+    note: "Self-declared historical record (ADR-0018 supersession); authorizes nothing."
+  - id: C11-L0-046
+    path: DEPLOYMENT.md
+    lines: "28-36,180-190"
+    sha256: 2013c05e9be174b3b13ec8dde5e2697d16960ce810e26c9c029ecdccae922068
+    class: agent_instruction
+    authorizes: "Deploy identity: SiteAssemblerStage and VercelDeployStage read the per-client Vercel identity and deploy hook."
+    disposition: retained_obligation
+    note: "Deploy obligations retained; the deploy-hook responsibility moves with legacy classification (L6). Deploys stay operator-authorized."
+  - id: C11-L0-047
+    path: docs/campaigns/campaign-10/FACTORY_PROOF.md
+    lines: "1-149"
+    sha256: 8e64e294249888ccce2ff13973cf3fec4abb5d71c2d07d3b7b91c4a185d49141
+    class: evidence
+    authorizes: "Factory-seam proof evidence over the legacy route layout."
+    disposition: unaffected
+    note: "Evidence, authorizes nothing."
+  - id: C11-L0-048
+    path: examples/quantum-ai-partners/QUANTUM_AI_PARTNERS_FULL_BUILD_BRIEF.md
+    lines: "1-174"
+    sha256: f17e9addd8e3341d08fa32432d798631b709343935d41881014d40d4ab5b52fb
+    class: campaign_plan
+    authorizes: "Example build brief naming the legacy stage order."
+    disposition: unaffected
+    note: "Example, authorizes nothing."

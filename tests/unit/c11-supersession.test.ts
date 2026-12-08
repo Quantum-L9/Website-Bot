@@ -15,6 +15,8 @@ import { parse } from "yaml";
 const ROOT = join(import.meta.dirname, "..", "..");
 const ADR_0024 = "docs/adr/ADR-0024-compiler-only-website-realization.md";
 const ADR_0023 = "docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md";
+const ADR_0007 = "docs/adr/ADR-0007-per-client-factory-topology.md";
+const ADR_0015 = "docs/adr/ADR-0015-image-and-source-ingestion.md";
 const PLAN = "docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md";
 const CENSUS = "docs/campaigns/campaign-11-sce-gdr-02/census/legacy-realization-census.yaml";
 const ADR_0024_FILE = "ADR-0024-compiler-only-website-realization.md";
@@ -165,7 +167,12 @@ test("C11-L0-7: the census is reproducible and every record has a disposition", 
   }
   // The records ADR-0024 supersedes are all classified superseded.
   const superseded = census.records.filter((r) => r.disposition === "superseded");
-  for (const path of [ADR_0023, PLAN, "docs/campaigns/campaign-11-sce-gdr-02/DECISIONS.yaml"]) {
+  for (const path of [
+    ADR_0023,
+    ADR_0007,
+    PLAN,
+    "docs/campaigns/campaign-11-sce-gdr-02/DECISIONS.yaml",
+  ]) {
     assert.ok(
       superseded.some((r) => r.path === path),
       `census does not record ${path} as superseded`,
@@ -316,4 +323,36 @@ test("C11-L0-11: ADR-0024 and the AGENTS.md lock cite the invariants file", () =
     section(read("AGENTS.md"), "Locked Decisions").includes(`\`${INVARIANTS}\``),
     "AGENTS.md Locked Decisions does not cite the invariants file",
   );
+});
+
+// Audit #423 at d407aaf (A1, A1b, A2): accepted ADRs that depend on legacy
+// assembly carry dispositions, ADR-0007's conflicting decisions are superseded
+// with an append-only notice, and legacy assembly is never called a rollback.
+test("C11-L0-12: ADR-0007 and ADR-0015 are disposed; ADR-0007 carries the notice", () => {
+  const census = parse(read(CENSUS)) as Census;
+  for (const path of [ADR_0007, ADR_0015]) {
+    assert.ok(
+      census.records.some((r) => r.path === path),
+      `census has no record for ${path}`,
+    );
+  }
+  assert.ok(
+    census.records.some((r) => r.path === ADR_0007 && r.disposition === "superseded"),
+    "ADR-0007's conflicting decisions are not recorded as superseded",
+  );
+  const notice = leadingBlock(section(read(ADR_0007), "Status"));
+  assert.match(notice, /^> \*\*Superseded in part \(2026-12-08, operator\)\*\*/);
+  assert.ok(notice.includes(`(${ADR_0024_FILE})`), "ADR-0007 notice does not link ADR-0024");
+  assert.ok(
+    read(ADR_0007).includes("Website-Bot writes it initially; SEO-Bot edits it thereafter"),
+  );
+  const supersedes = section(read(ADR_0024), "Supersedes");
+  assert.ok(supersedes.includes("ADR-0007"), "ADR-0024 Supersedes does not name ADR-0007");
+});
+
+test("C11-L0-13: legacy assembly is never described as a rollback path", () => {
+  const census = read(CENSUS);
+  assert.doesNotMatch(census, /rollback[- ]only/i, "census calls a legacy path rollback-only");
+  const adr = section(read(ADR_0024), "Decision");
+  assert.match(adr, /never regenerates/);
 });

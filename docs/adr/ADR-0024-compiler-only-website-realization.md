@@ -33,6 +33,7 @@ each superseded record carries an append-only notice that links here.
 | CREATIVE_REALIZATION_PLAN OD-5 | The `presentation-generation` stage between content authority and `site-assembler`. | same, §0 |
 | CREATIVE_REALIZATION_PLAN OD-10 | Its only object is one recorded run of the PR 2 generator, so it cannot be exercised. The spend authority is **not** transferred to semantic authoring: any spend is a new operator decision (Campaign 11 `D-03`). | same, §0 |
 | Campaign 11 `D-02` options A–C (2026-12-07) | Option A's "PR 2 resumes with that evidence" and option B's parallel build. Kept as unrewritten history in the decision ledger. | `DECISIONS.yaml` `D-02` |
+| ADR-0007 Decisions 1, 3, 4 and 6, in part | Decision 1's SEO-Bot edits to the realized client source; Decisions 3 and 4's assembler-emitted, registry-driven route pages; Decision 6's `PostHogSnippetStage` write to the realized tree after assembly. These conflict with I01 and I03 ([invariants](../architecture/compiler-native-invariants.yaml)). The per-client publication target, materialized-source deploy, dir-per-route URL layout, client-neutral template and provisioning order are retained. | [ADR-0007](ADR-0007-per-client-factory-topology.md) |
 
 ## Decision
 

@@ -2,6 +2,16 @@
 # ADR-0007: Per-Client Factory Topology
 
 ## Status
+> **Superseded in part (2026-12-08, operator)** by
+> [ADR-0024](ADR-0024-compiler-only-website-realization.md) under invariants I01 and I03:
+> Decision 1's SEO-Bot edits to the client site source, Decisions 3 and 4's
+> assembler-emitted registry pages, and Decision 6's post-assembly writes to the
+> realized tree are superseded. Realized source is derived; changes originate at
+> semantic inputs, templates, qualified bindings or the compiler. The per-client
+> publication target, materialized-source deploy, dir-per-route URL layout,
+> client-neutral template and provisioning order are retained. The text below is
+> unchanged history.
+
 Accepted.
 
 ## Date
