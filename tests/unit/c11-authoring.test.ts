@@ -152,6 +152,12 @@ test("C11-L8-1: a valid recorded reply becomes a schema-valid presentation spec"
   const authored = await authorPresentationSpec(ctx, qapInput());
 
   assert.equal(requests.length, 1, "exactly one provider call: no retry, no escalation");
+  // Spend is attributed to the stage that authored (retained economics obligation).
+  const usage = ctx.llm.flushUsage();
+  assert.deepEqual(
+    usage.map((u) => [u.stage, u.taskType, u.status]),
+    [["design-intelligence", "strategic_reasoning", "success"]],
+  );
   assert.equal(authored.specId, "quantumaipartners_com.authored-replay");
   const schema = JSON.parse(readBytes(SCHEMA_PATH).toString("utf-8"));
   assert.deepEqual(

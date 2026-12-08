@@ -36,7 +36,13 @@ A refused reply is `BuildError("DESIGN_REASONING_FAILED")` with `recoverable: fa
 | `LlmTransport` (`createWebsiteFactoryLLM(…, { transport })`) | This is the client's existing lowest seam. Replay swaps only the HTTP call, so request building, the budget reservation, usage, the `finish_reason` checks and the stage's admission code all run unchanged. `llm.ts` is not edited. |
 | `strategic_reasoning` profile | It is reused as is (`llm-profiles.json` unchanged). The call declares `requiresReasoning` and `expectedOutputTokens: 12000`, so the client reserves the worst case before dispatch. |
 
-**Known limitation.** `strategize` records its usage under stage `competitive-intelligence`. Labelling authoring usage `design-intelligence` needs a one-line change to `llm.ts` beyond the transport seam, so it is reported, not made.
+**Spend attribution.** `strategize` used to record every call under stage `competitive-intelligence`. A minimal `llm.ts` change, authorized by the CTO as a path expansion, adds an optional `TaskDescriptor.stage`. Authoring sets it to `design-intelligence`, so its spend is attributed to the stage that made the call; that is part of the retained economics obligation. Other callers are unchanged. C11-L8-1 asserts the recorded usage.
+
+**Path expansions (CTO-authorized on #430):**
+
+- `src/services/llm.ts`: the optional `stage` on `TaskDescriptor` described above.
+- `tests/unit/stage-version-manifest.test.ts`: its copy of the real stages now includes `scripts/generate-presentation-envelope.ts`, because `design-intelligence` imports the L2 validator.
+- `config/stage-version-manifest.json`: `design-intelligence` moves to 1.1.0. The other stages that import the client are recorded output-unchanged.
 
 ## Replay fixtures
 

@@ -187,6 +187,11 @@
           "version": "1.6.0",
           "fingerprint": "sha256:43457443d0a579b0519cd7e69978d9bd7db070547b79418ab793ac0be2a2b5df",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:3e8870622a14bbf49b12ffad5b24415588174deea25b9e418d89c43e6c9aedee",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
     },
@@ -219,6 +224,11 @@
           "version": "1.1.0",
           "fingerprint": "sha256:73aba09320c8cc9638fe20c5d9c60dde005732558dc9064b3fb9d9365f436800",
           "output_unchanged": "L8: authoring split into helpers for cognitive complexity (Sonar S3776); output unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:b29dad5ac753b5b1c1e99f7f11b7674d2519e1fb3ff8b13913a33b80cbedfb4b",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
     },
@@ -273,6 +283,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:737e15c1b3f86950ff9c35b2ba12de8c63b9a05ad799186744e9f8146e486427",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:9132dc644f3b0114edc20b59cbf3eccc7e12bc7cb88e36d253d4b1ce752990e4",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
     },
@@ -681,6 +696,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:af61b41db171a6fa92bbe8c738ce9e4fe950e52a52884d8ec1d80b7611c32a79",
           "output_unchanged": "blind-judge.ts imports only StaticDistServer from rendered-site.ts, which is unchanged; c10-creative-pr1 adds the CSP-violation and external-request probe to PlaywrightSiteRenderer only"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:e2d74b00a53dd929a20b95a0e3b323c84a846bfc1a1023a96314f16b19919770",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
     },
@@ -731,6 +751,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:3109c12bf903d5450dcddfe0c8124da420d0444c18b36fe9dac8ca81db012807",
           "output_unchanged": "imports only StaticDistServer from rendered-site.ts, which is unchanged; c10-creative-pr1 adds the CSP-violation and external-request probe to PlaywrightSiteRenderer only"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:138204c471679f59e9c0707665a14e40b99e7dbc99d1d19c2847c6ec87920a6c",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
     },
@@ -1898,6 +1923,11 @@
           "version": "5.3.0",
           "fingerprint": "sha256:5f8f1709252c64623aebc4778926c7690107b04f4730d019ff5276879a960eb7",
           "output_unchanged": "Sonar S7727: assertEntry is called from a for-of loop; validation behaviour and output are unchanged"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:5dbc9580abbe6196374464b7a09c1413b51268fe65ddfd711720b9030c637645",
+          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
     }

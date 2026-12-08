@@ -1149,6 +1149,7 @@ async function requestAuthoring(
         requiresReasoning: true,
         expectedOutputTokens: 12_000,
         description: "[design-intelligence] presentation_spec",
+        stage: "design-intelligence",
       },
       AUTHORING_SYSTEM_PROMPT,
       authoringUserPrompt(ctx, input, specId),
