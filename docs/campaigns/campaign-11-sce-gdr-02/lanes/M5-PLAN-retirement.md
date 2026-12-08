@@ -25,7 +25,8 @@ Milestone M5 ([README](../README.md) §9): superseded legacy entry points are re
 
 - Every entry that retires anything (entry disposition `retire`, or any responsibility `retire`) carries at least one parity, one acceptance and one rollback requirement.
 - A requirement names a test file and title, or an auditor check and the record it lands in. Prose alone fails the test.
-- `EXISTS` requirements must resolve to a file that contains the title. `NOT_BUILT` requirements name the lane that builds them: `M5-WIT` for parity and rollback witnesses (`tests/unit/c11-m5-retirement-witnesses.test.ts`), `AUDIT` for acceptance records under `retirement/acceptance/`.
+- `EXISTS` requirements must resolve to a file on main that contains the title. `NOT_BUILT` requirements name the lane that builds them, and cite that lane's real files and titles (CTO ANSWER [M5-A3]): `M5-WIT` builds `tests/unit/c11-m5-parity-witness.test.ts` and `tests/unit/c11-m5-rollback-witness.test.ts` (#447, spec `lanes/M5-WIT-parity-rollback.md`), and `M5-F02A` builds `tests/unit/c11-f02-assertion-move.test.ts` (#446). `witness_status` copies that lane's own status for the witness: RUN, TODO(gap) or WAITS_ON. Each cited title was checked verbatim against those PR heads before publishing.
+- Acceptance is always an auditor check. Its evidence is the auditor's AUDIT PASS comment on the retirement PR at its live head (`audit_verdict.py`), never a file. An acceptance requirement may be marked `EXISTS` only with `verdict_ref` naming that comment.
 - No rollback requirement invokes the legacy assembler (`invokes_legacy_assembler: false`; E10, `D-13`). Rollback restores an accepted, digest-verified release.
 
 ## Blockers
@@ -37,8 +38,8 @@ Declared once in the plan and referenced per entry: `#439` (M2, `D-23`), M4 (ope
 - Entry disposition names the fate of the legacy part the entry describes, not the whole file. For example `FactoryExecutionPlan` is `retire` for its site-assembler planning while its stage topology is retained.
 - The generated-body validators (`prevalidate.ts`, `generated-css.ts`, `presentationBoundary` in `postvalidate.ts`) serve only a `src/generated` body. They retire. Their obligations migrate to the closed presentation-spec schema and the E4/E12 witnesses. `postvalidateDist` is retained.
 - `SiteBuildStage` keeps its sandboxed build, dependency parity and compiled-presentation evidence. Its `presentation.mode` and generated-body branch retires.
-- `M5-WIT` witness names are proposed in the plan and confirmed through the CTO (`CTO-QUESTION [M5-Q2]`). Renaming one is a plan edit and does not break the test.
+- The `Repo.mk` line sits in `repo-test-fast` directly after the L7 enforcement line, as its own hunk, so it stays disjoint from #446 and #444 (CTO ANSWER [M5-A3]).
 
 ## Non-goals
 
-This lane does not build witnesses (M5-WIT does), delete anything, or edit the census, `SHA256SUMS` or `MANIFEST.json`. It does not edit `Repo.mk` before CTO ANSWER [M5-Q1].
+This lane does not build witnesses (M5-WIT does), delete anything, or edit the census, `SHA256SUMS` or `MANIFEST.json`. It adds one line to `Repo.mk` and nothing else there.

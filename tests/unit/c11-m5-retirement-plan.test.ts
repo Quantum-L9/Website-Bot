@@ -10,7 +10,8 @@
 // - every SiteAssemblerStage responsibility of the L6 inventory (R-01..R-26) is carried with its
 //   L6 classification unchanged;
 // - an entry that retires anything carries parity, acceptance and rollback requirements, each naming
-//   a test file and title or an auditor check and record; EXISTS requirements resolve, NOT_BUILT
+//   a test file and title or an auditor check; acceptance is always the auditor's AUDIT PASS comment
+//   on the retirement PR (audit_verdict.py), never a file; EXISTS requirements resolve, NOT_BUILT
 //   requirements name a declared lane;
 // - no rollback requirement invokes the legacy assembler (E10, D-13);
 // - every blocker an entry names is declared.
@@ -37,7 +38,8 @@ type Requirement = {
   file?: string;
   title?: string;
   check?: string;
-  record?: string;
+  verdict?: string;
+  verdict_ref?: string;
   compares?: string;
   restores?: string;
   invokes_legacy_assembler?: boolean;
@@ -91,10 +93,12 @@ function requirementFindings(entry: Entry, kind: string, req: Requirement, plan:
   if (req.kind === "test") {
     if (!req.file || !req.title) findings.push(`${at}: a test requirement names no file or title`);
   } else if (req.kind === "auditor_check") {
-    if (!req.check || !req.record)
-      findings.push(`${at}: an auditor check names no check or record`);
+    if (!req.check || !/^AUDIT PASS comment on the retirement PR/.test(req.verdict ?? ""))
+      findings.push(`${at}: an auditor check names no check or no AUDIT PASS verdict`);
   } else
     findings.push(`${at}: requirement kind ${String(req.kind)} is neither test nor auditor_check`);
+  if (kind === "acceptance" && req.kind !== "auditor_check")
+    findings.push(`${at}: acceptance is an auditor check, not a ${String(req.kind)}`);
   if (kind === "parity" && req.kind === "test" && !req.compares)
     findings.push(`${at}: a parity witness does not say what it compares`);
   if (kind === "rollback") {
@@ -102,8 +106,11 @@ function requirementFindings(entry: Entry, kind: string, req: Requirement, plan:
       findings.push(`${at}: a rollback requirement must not invoke the legacy assembler (E10)`);
     if (!req.restores) findings.push(`${at}: a rollback requirement does not say what it restores`);
   }
-  if (req.status === "EXISTS") {
-    const file = req.kind === "test" ? req.file : req.record;
+  if (req.status === "EXISTS" && req.kind === "auditor_check") {
+    if (!/^https:\/\/github\.com\/.+#issuecomment-\d+$/.test(req.verdict_ref ?? ""))
+      findings.push(`${at}: an EXISTS auditor check names no AUDIT PASS comment (verdict_ref)`);
+  } else if (req.status === "EXISTS") {
+    const file = req.file;
     if (!file || !existsSync(join(ROOT, file)))
       findings.push(`${at}: EXISTS names a missing file ${String(file)}`);
     else if (
@@ -278,7 +285,7 @@ void test("M5 plan negative: an entry that retires only one responsibility still
     assert.ok(findings.includes(`M5-BSB: retires without a ${kind} requirement`), kind);
 });
 
-void test("M5 plan negative: a requirement in prose alone, with no test title or auditor record, is a finding", () => {
+void test("M5 plan negative: a requirement in prose alone, with no test title or AUDIT PASS verdict, is a finding", () => {
   const copy = altered((p) => {
     const sa = entry(p, "M5-SA");
     sa.evidence = {
@@ -299,7 +306,9 @@ void test("M5 plan negative: a requirement in prose alone, with no test title or
   });
   const findings = planFindings(copy);
   assert.ok(findings.includes("M5-SA parity: a test requirement names no file or title"));
-  assert.ok(findings.includes("M5-SA acceptance: an auditor check names no check or record"));
+  assert.ok(
+    findings.includes("M5-SA acceptance: an auditor check names no check or no AUDIT PASS verdict"),
+  );
 });
 
 void test("M5 plan negative: an EXISTS witness whose title is not in its file, or a NOT_BUILT one with no lane, is a finding", () => {
@@ -355,4 +364,26 @@ void test("M5 plan negative: a surviving responsibility with no compiler-path ow
     ),
   );
   assert.ok(findings.includes("M5-FEP: undeclared blocker B-NOWHERE"));
+});
+
+void test("M5 plan negative: acceptance as a test or a file, or a claimed verdict without its comment, is a finding", () => {
+  const copy = altered((p) => {
+    const sa = entry(p, "M5-SA");
+    const acceptance = sa.evidence?.acceptance ?? [];
+    acceptance[0] = { ...acceptance[0], status: "EXISTS" };
+    acceptance.push({
+      kind: "test",
+      file: "tests/unit/c11-m5-retirement-plan.test.ts",
+      title: "M5 plan",
+      compares: "x",
+      status: "EXISTS",
+    });
+  });
+  const findings = planFindings(copy);
+  assert.ok(
+    findings.includes(
+      "M5-SA acceptance: an EXISTS auditor check names no AUDIT PASS comment (verdict_ref)",
+    ),
+  );
+  assert.ok(findings.includes("M5-SA acceptance: acceptance is an auditor check, not a test"));
 });
