@@ -105,6 +105,9 @@ repo-c11-m2: ## M2: install the pinned semantic compiler, then run the compiler-
 	bash scripts/c11/install-semantic-compiler.sh
 	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$(CURDIR)/.cache/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
 
+	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
+
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
 
