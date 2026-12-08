@@ -41,7 +41,7 @@
     "built_site_digest": "sha256:fb88d91b4bf516bf47787fe7e7bf8de6c70399210f981eb5b78124337fc28a15",
     "network": "npm registry at install time only (CTO answer recorded in evidence/README.md)",
     "measured_on_realized_tree_digest": "sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf",
-    "status_note": "STALE: this build section and the resolved dependencies were measured on the previous v2 tree (sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf), before #437's shell templates and #438's L4-G6/G7 fixes were merged. The rebuild of the current tree is pending: a scratch npm install and astro build was denied by this session's auto-mode classifier (CTO-BLOCKER)."
+    "status_note": "STALE: this build section and the resolved dependencies were measured on the previous v2 tree (sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf). Per the CTO decision of 2026-12-08, the build of the current tree, its W6 checks and axe run in CI: tests/unit/c11-variation.test.ts ('W4 build in CI') in make test-fast under Analyze (central Core), which prints a C11-L4-CI-EVIDENCE line. This section is replaced with that run's id, job and digests once it has passed; until then it is not current, and the W6 axe rerun on v2 is NOT_RUN here."
   },
   "resolved_dependencies": {
     "source": "npm ls --all --json",

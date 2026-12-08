@@ -17,11 +17,12 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import test from "node:test";
 import { parse, stringify } from "yaml";
+import { runEvidence } from "../../scripts/c11/evidence.js";
 import {
   generatePresentationEnvelope,
   validatePresentationSpec,
@@ -259,6 +260,108 @@ test("W4: a clean-root compile of v2 is byte-identical to the committed tree", {
       stdio: "pipe",
     });
     assert.deepEqual(files(join(work, "out")), files(join(ROOT, request(V2).output_root)));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
+// ── W4 build evidence, produced in CI (CTO decision 2026-12-08) ──────────────────────────
+// The authoring session may not build a realized tree, so this build, the W6 checks and axe run
+// in CI: Analyze (central Core) runs this file in make test-fast with Playwright's Chromium and
+// npm registry access. Outside CI it is NOT_RUN, never PASS. Removal trigger: none; it is the
+// evidence path for QAP-v2's build. The run.json build section cites the CI run that passed it.
+
+const IN_CI = process.env.CI === "true";
+const V2_ACCEPTANCE_OUT = "build/c11-l4-ci-evidence/quantumaipartners_com.v2";
+
+function runTool(tool: string, args: string[], cwd: string): string {
+  return execFileSync(tool, args, {
+    cwd,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+    maxBuffer: 64 * 1024 * 1024,
+  });
+}
+
+test("W4 build in CI: QAP-v2 builds, renders the fictional disclosure, and passes W6 and axe", {
+  skip: IN_CI
+    ? false
+    : "NOT_RUN outside CI: the QAP-v2 build and W6/axe evidence are produced in CI (CTO decision 2026-12-08)",
+  timeout: 540_000,
+}, async () => {
+  const req = request(V2);
+  const work = mkdtempSync(join(tmpdir(), "c11-l4-v2-build-"));
+  try {
+    const site = join(work, "site");
+    cpSync(join(ROOT, req.output_root), site, { recursive: true });
+    runTool("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"], site);
+    let tree = "";
+    try {
+      tree = runTool("npm", ["ls", "--all", "--json"], site);
+    } catch (error) {
+      tree = String((error as { stdout?: string }).stdout ?? "");
+    }
+    const packages = new Set<string>();
+    const walk = (node: { dependencies?: Record<string, { version?: string }> }) => {
+      for (const [name, child] of Object.entries(node.dependencies ?? {})) {
+        packages.add(`${name}@${child.version ?? "?"}`);
+        walk(child as typeof node);
+      }
+    };
+    walk(JSON.parse(tree));
+    assert.ok(packages.size > 0, "npm resolved the realized tree's dependencies");
+    runTool("npx", ["--no-install", "astro", "build"], site);
+    const dist = join(site, "dist");
+
+    // The fictional disclosure (L4-G7, #438) and the primary action (L4-G6) are rendered.
+    const crm = readFileSync(join(dist, "crm-transformation/index.html"), "utf8");
+    assert.match(crm, /class="caption-detail"[^>]*>\s*\(fictional illustrative example\)/);
+    for (const page of [
+      "index.html",
+      "crm-transformation/index.html",
+      "how-it-works/index.html",
+      "revops/index.html",
+      "contact/index.html",
+    ])
+      assert.match(readFileSync(join(dist, page), "utf8"), /class="[^"]*action-primary/, page);
+
+    const summary = await runEvidence({
+      site: "sce-gdr-02-quantumaipartners_com.v2",
+      outDir: join(ROOT, V2_ACCEPTANCE_OUT),
+      dist,
+      semanticSpec: req.semantic_spec.path,
+    });
+    const axe = JSON.parse(readFileSync(join(ROOT, V2_ACCEPTANCE_OUT, "axe.json"), "utf8"));
+    const contrastViolations = (
+      axe.results as { route: string; viewport: string; violations: { id: string }[] }[]
+    ).flatMap((result) =>
+      result.violations
+        .filter((v) => v.id === "color-contrast")
+        .map(() => `${result.route} ${result.viewport}`),
+    );
+    // One line the run.json build section cites, with the CI run that printed it.
+    console.log(
+      `C11-L4-CI-EVIDENCE ${JSON.stringify({
+        realized_tree_digest: treeDigest(join(ROOT, req.output_root)),
+        request_digest: sha256(read(V2)),
+        built_site_digest: treeDigest(dist),
+        resolved_dependencies: {
+          count: packages.size,
+          sha256: sha256([...packages].sort().join("\n")),
+        },
+        gates: summary.gates,
+        status: summary.status,
+        lab_vitals: summary.lab_vitals,
+        axe_summary: axe.summary,
+        color_contrast_violations: contrastViolations,
+      })}`,
+    );
+    assert.deepEqual(contrastViolations, [], "no colour-contrast violation on any route (L4-G6)");
+    assert.deepEqual(summary.gates, {
+      discoverability: "PASS",
+      rendered_site: "PASS",
+      axe: "PASS",
+    });
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

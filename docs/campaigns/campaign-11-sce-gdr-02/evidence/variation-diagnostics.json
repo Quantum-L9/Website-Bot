@@ -226,5 +226,5 @@
       }
     }
   },
-  "status_note": "STALE: measured on the v1 and v2 builds before #437's shell templates (and #438's L4-G6/G7 fixes) reached the realized trees. Recomputing needs fresh builds of both trees; the scratch npm install and astro build was denied by this session's auto-mode classifier (CTO-BLOCKER). These remain diagnostics only (D-08)."
+  "status_note": "STALE: measured on the v1 and v2 builds before #437's shell templates and #438's L4-G6/G7 fixes reached the realized trees. Not recomputed: the CI build evidence (tests/unit/c11-variation.test.ts, 'W4 build in CI') covers W6, axe and the fictional disclosure, not these DOM-distance diagnostics. They remain diagnostics only (D-08)."
 }
