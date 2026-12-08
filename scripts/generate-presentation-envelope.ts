@@ -24,7 +24,8 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import { parse, stringify } from "yaml";
 
 export const SEMANTIC_SPEC_SCHEMA = "l9.semantic-spec/v1";
@@ -416,59 +417,57 @@ export function generatePresentationEnvelope(specPath: string): string {
   });
 }
 
-function argument(args: string[], name: string): string | undefined {
-  const inline = args.find((arg) => arg.startsWith(`${name}=`));
-  if (inline) return inline.slice(name.length + 1);
-  const index = args.indexOf(name);
-  if (index !== -1 && index + 1 < args.length && !args[index + 1].startsWith("--"))
-    return args[index + 1];
-  return undefined;
-}
+const USAGE =
+  "usage: generate-presentation-envelope.ts --spec <presentation.yaml> --out <envelope.yaml> [--check]";
 
-function main(): void {
-  const args = process.argv.slice(2);
-  const spec = argument(args, "--spec");
-  const out = argument(args, "--out");
-  if (spec === undefined || out === undefined)
-    throw new PresentationSpecError(
-      "usage: generate-presentation-envelope.ts --spec <presentation.yaml> --out <envelope.yaml> [--check]",
-    );
-  const rendered = generatePresentationEnvelope(spec);
-  const target = resolve(REPOSITORY_ROOT, repositoryPath(out));
-  if (args.includes("--check")) {
-    let current: string;
+/**
+ * Writes the envelope, or with `check` compares it byte for byte with the
+ * committed file. Returns the status line; throws on a stale or missing file.
+ */
+export function writeOrCheckEnvelope(specPath: string, outPath: string, check: boolean): string {
+  const rendered = generatePresentationEnvelope(specPath);
+  const target = resolve(REPOSITORY_ROOT, repositoryPath(outPath));
+  if (!check) {
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, rendered);
+    return `${outPath}: written`;
+  }
+  const committed = (() => {
     try {
-      current = readFileSync(target, "utf8");
+      return readFileSync(target, "utf8");
     } catch {
-      throw new PresentationSpecError(`${out} does not exist; generate it first`);
+      throw new PresentationSpecError(`${outPath} does not exist; generate it first`);
     }
-    if (current !== rendered)
-      throw new PresentationSpecError(`${out} is stale: regenerate it from ${spec}`);
-    console.log(`${out}: up to date`);
-    return;
-  }
-  mkdirSync(dirname(target), { recursive: true });
-  writeFileSync(target, rendered);
-  console.log(`${out}: written`);
+  })();
+  if (committed === rendered) return `${outPath}: up to date`;
+  throw new PresentationSpecError(`${outPath} is stale: regenerate it from ${specPath}`);
 }
 
-/** True only when this file is the process entry point (see scripts/generate-semantic-spec.ts). */
-function invokedAsCli(): boolean {
-  const entry = process.argv[1];
-  if (entry === undefined) return false;
+function runCli(argv: readonly string[]): number {
   try {
-    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
-
-if (invokedAsCli()) {
-  try {
-    main();
+    const { values } = parseArgs({
+      args: [...argv],
+      options: {
+        spec: { type: "string" },
+        out: { type: "string" },
+        check: { type: "boolean", default: false },
+      },
+      strict: true,
+    });
+    if (!values.spec || !values.out) throw new PresentationSpecError(USAGE);
+    console.log(writeOrCheckEnvelope(values.spec, values.out, values.check === true));
+    return 0;
   } catch (error) {
-    if (!(error instanceof PresentationSpecError)) throw error;
-    console.error(error.message);
-    process.exit(1);
+    if (error instanceof PresentationSpecError) console.error(error.message);
+    else if (error instanceof TypeError && "code" in error)
+      console.error(`${error.message}\n${USAGE}`);
+    else throw error;
+    return 1;
   }
+}
+
+// Entry point only when run directly (`npx tsx scripts/generate-presentation-envelope.ts …`), never on import.
+const entryUrl = process.argv[1] ? pathToFileURL(realpathSync(process.argv[1])).href : "";
+if (entryUrl === pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href) {
+  process.exitCode = runCli(process.argv.slice(2));
 }
