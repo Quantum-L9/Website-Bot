@@ -1,0 +1,949 @@
+# Campaign 11 (SCE-GDR-02) lane L1, witness W1: the semantic closure inventory of Concept D.
+# Human summary: concept-d-closure.md. Test: tests/unit/c11-concept-d-closure.test.ts.
+#
+# One record per Concept D presentation decision. Every record carries exactly one class:
+#   meaningful  - the presentation language must express it (input to L2);
+#   incidental  - dropped, with a reason naming where its intent is kept or why it has none;
+#   shell       - owned by the trusted shell (ADR-0023): inventoried, never presentation;
+#   unresolved  - a typed gap with an owner; never defaulted.
+# Evidence paths are relative to the pinned Concept D subtree `campaign-10/concepts/D/`
+# of the source archive below. `match` is a literal substring of that file, found within
+# `lines` when lines are given. site/**/*.html is also vendored on main
+# (tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz) and is checked there in CI;
+# every other file is checked against the archive when C11_CONCEPT_D_ARCHIVE names it.
+# `covers` names HTML section classes a record accounts for when its evidence does not quote them.
+schema: website-bot.concept-d-closure/v1
+campaign: wb-c11-sce-gdr-02
+lane: L1
+witness: W1
+generated_from: manual reading of the pinned source (no tool executed from the archive)
+
+inputs:
+  concept_d_source:
+    repository: Quantum-L9/Website-Bot
+    pull_request: 399
+    head: 2363ed480510ca1ac17ae6fd3de33dda37734600
+    path: docs/campaigns/campaign-10/evidence-source.tar.gz
+    sha256: f8289cbc48c59277a24bed2845c830ed3dfbc6676e6675ad17efb60919158ed0
+    subtree: campaign-10/concepts/D/
+    contains_styles_and_scripts: true   # resolves README section 7 unknown: qap.css, graph.js, dock.js, boot.js are present
+  concept_d_docs:   # same head, docs/campaigns/campaign-10/
+    CONCEPT_D.md: sha256:b3e4e75875cad9e08167463f680889b6790ad21b748ed83968ffa653e52caf4c
+    CONCEPT_D_BRIEF.md: sha256:ac6791c84228ed6b4ded3d2a0dd2ac7ef3edb563d660969cc03ae684c9b82849
+    INDEPENDENT_CRITIQUE_D.md: sha256:c6f26742a1d4474fe50c53bf135f52ca5d34f7240b1e777b6006abad05499f1a
+    MORNING_PACKET_CONCEPT_D.md: sha256:56128c1af1ba81890e654da7d29e096fc5ff4d54023b258737d152e0cca507e9
+  vendored_on_main:
+    tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz: sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f
+    tests/fixtures/discoverability/concept-d/launch-patch.diff: sha256:20d47576d5d0a7b98080451d78516536d12472cfcf0cd07f8c992e6854d5a27f
+  qap_domain_and_content:
+    inputs/quantum_ai_partners/domain_spec.normalized.yaml: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+    fixtures/replay-qap/seo-bot/04-structured-content.json: sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed
+  current_realization:
+    templates/sce-gdr-01/src/components/Sections.astro.template: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
+    templates/sce-gdr-01/src/layouts/Base.astro.template: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
+
+# sha256 of every Concept D file an evidence entry cites, read from the archive above.
+sources:
+  CONCEPT.md: sha256:b3e4e75875cad9e08167463f680889b6790ad21b748ed83968ffa653e52caf4c
+  site/assets/qap.css: sha256:3ed584588b90a63da55b55e54a349b182440802e3294952db3e2bed083786f8a
+  site/assets/graph.js: sha256:3a8a69b9858813ae1b1f00d5cde9dd2855a06ddcf253ca5323577ffd16ff9996
+  site/assets/dock.js: sha256:53df31c43ef5d0ae5604636a91ea3fe241cf841a19af888071c149d5eb6b2a7b
+  site/assets/boot.js: sha256:8fece0e175b473670cb49fa0a758c3c319775bf3fad42031554bba67b0f29afc
+  tools/build.js: sha256:6da6d4d259f986ee85ec0afda1f366d5260c87ca1e2fb10a8e6090a41493c33d
+  site/index.html: sha256:885d921dc89970795775b938065d7f2809df727438248aed27446663c7f65c6b
+  site/crm-transformation/index.html: sha256:68de99fe53267fa4cbe352f2d4518a4e140338feb2e0cd4d4f3180f1d85332b8
+  site/revops/index.html: sha256:73536ccc941a55c2d601f1f68aae8163cbec3a2c54cca3ae1e96743e5087c7d2
+  site/how-it-works/index.html: sha256:bf9c9632ec44af43425f710b885a218083ed2f3e0c3863f3d40e8ed794f1c301
+  site/contact/index.html: sha256:1c19b906bf39591f222d587a8d0efd0f0bf17c26470e1ff5485ac4041e995157
+
+aspects: [composition, hierarchy, rhythm_spacing, typography, colour, imagery_graphic, motion_interaction, responsive_behaviour, navigation, conversion_placement]
+classes: [meaningful, incidental, shell, unresolved]
+
+records:
+  # ------------------------------------------------------------------ site-wide brand system
+  - id: SITE-COL-01
+    route: site
+    aspect: colour
+    decision: 'Dark obsidian ground (ink #07050C, obsidian #0D0916) for the whole site; light text on dark.'
+    evidence: [{file: site/assets/qap.css, lines: [6, 19], match: '--ink: #07050C; --obsidian: #0D0916'}]
+    class: meaningful
+    reason: Brand atmosphere; the site's single colour scheme is dark, which inverts the SCE-GDR-01 light default.
+    primitive: palette.scheme (dark | light) with ground and surface roles
+    sce_gdr_01: partial   # Base.astro exposes background/text colour tokens only
+  - id: SITE-COL-02
+    route: site
+    aspect: colour
+    decision: 'Violet accent family (violet #A56BFA, violet-2 #7C44D6, lilac #D0B0FF) for emphasis, rules and active states.'
+    evidence: [{file: site/assets/qap.css, lines: [7, 7], match: '--violet: #A56BFA; --violet-2: #7C44D6; --lilac: #D0B0FF'}]
+    class: meaningful
+    reason: Brand accent roles (accent, accent-deep, accent-soft) are used consistently across every route.
+    primitive: palette roles accent / accent_strong / accent_soft
+    sce_gdr_01: partial
+  - id: SITE-COL-03
+    route: site
+    aspect: colour
+    decision: Three text emphasis levels (text, muted .74, faint .5) and a hairline colour (lilac .14).
+    evidence: [{file: site/assets/qap.css, lines: [8, 9], match: '--muted: rgba(244, 240, 250, .74); --faint: rgba(244, 240, 250, .5)'}]
+    class: meaningful
+    reason: Emphasis hierarchy of copy (primary, secondary, tertiary) and the hairline rule are semantic roles.
+    primitive: text emphasis levels (primary | muted | faint); rule tone
+    sce_gdr_01: none
+  - id: SITE-COL-04
+    route: site
+    aspect: colour
+    decision: Exact rgba alpha values of individual glows, borders and shadows (e.g. .55, .62, .85).
+    evidence: [{file: site/assets/qap.css, lines: [70, 80], match: 'rgba(165, 107, 250, .62)'}]
+    class: incidental
+    reason: Hand-tuned values whose intent (soft violet glow at a stated intensity step) is captured by the palette roles in SITE-COL-02 and an intensity scale.
+  - id: SITE-TYP-01
+    route: site
+    aspect: typography
+    decision: Three type families by role - Space Grotesk display, Inter body, Source Serif 4 statement/editorial.
+    evidence:
+      - {file: site/assets/qap.css, lines: [2, 4], match: 'font-family: "Space Grotesk"'}
+      - {file: site/assets/qap.css, lines: [10, 12], match: '--serif: "Source Serif 4", Georgia, serif;'}
+    class: meaningful
+    reason: Type roles (display, body, statement) are part of the voice; SCE-GDR-01 has only heading and body. The independent critique flags the serif as drift (INDEPENDENT_CRITIQUE_D defect 5); the role must still be expressible so a spec can choose it or not.
+    primitive: type roles display / body / statement
+    sce_gdr_01: partial
+  - id: SITE-TYP-02
+    route: site
+    aspect: typography
+    decision: Self-hosted variable woff2 fonts with font-display swap; display and body fonts preloaded.
+    evidence:
+      - {file: site/assets/qap.css, lines: [2, 2], match: 'font-display: swap'}
+      - {file: site/index.html, match: '<link rel="preload" href="/assets/fonts/space-grotesk-latin-wght.woff2"'}
+    class: shell
+    reason: Font asset delivery, preload and the font-src CSP are trusted-shell asset obligations; presentation names the family role only (SITE-TYP-01).
+  - id: SITE-TYP-03
+    route: site
+    aspect: typography
+    decision: Fluid type scale via clamp() per role (body 17px/1.62, display h1 up to 168px, statement up to 116px).
+    evidence:
+      - {file: site/assets/qap.css, lines: [20, 20], match: 'font: 400 17px/1.62 var(--sans)'}
+      - {file: site/assets/qap.css, lines: [182, 182], match: 'font: 600 clamp(56px, 9vw, 168px)/.9 var(--display)'}
+    class: meaningful
+    reason: Relative scale steps (body, lede, section heading, display, monumental) carry hierarchy; the language needs a scale step per text role, not pixel values.
+    primitive: type scale steps (body | lede | h3 | h2 | display | monumental)
+    sce_gdr_01: none
+  - id: SITE-TYP-04
+    route: site
+    aspect: typography
+    decision: Exact clamp() bounds and letter-spacing per selector (e.g. -.028em, -.045em, .22em).
+    evidence: [{file: site/assets/qap.css, lines: [88, 88], match: 'letter-spacing: -.028em'}]
+    class: incidental
+    reason: Hand-tuned values whose intent is captured by the scale step (SITE-TYP-03) and tracking style (tight display, wide caps) in SITE-TYP-05.
+  - id: SITE-TYP-05
+    route: site
+    aspect: typography
+    decision: Small-caps uppercase wide-tracked eyebrows and figure captions in lilac.
+    evidence:
+      - {file: site/assets/qap.css, lines: [31, 31], match: '.eyebrow { font: 600 12px/1.5 var(--display); letter-spacing: .22em; text-transform: uppercase'}
+      - {file: site/assets/qap.css, lines: [116, 116], match: '.stage-cap {'}
+    class: meaningful
+    reason: Eyebrow and caption are distinct text roles (annotation discipline carried from Concept B, CONCEPT.md fusion table).
+    primitive: text roles eyebrow / caption
+    sce_gdr_01: none
+  - id: SITE-TYP-06
+    route: site
+    aspect: typography
+    decision: Gradient-filled headline text (white to lilac) on the home h1 right half and CRM h1.
+    evidence:
+      - {file: site/assets/qap.css, lines: [90, 90], match: 'background: linear-gradient(100deg, #FFFFFF 10%, #DCC3FF 60%, #B486FF)'}
+      - {file: site/assets/qap.css, lines: [187, 187], match: '.hero-crm h1 { max-width: 7.2em; background: linear-gradient'}
+    class: meaningful
+    reason: Emphasis treatment on the proposition headline; the language needs a headline emphasis option (plain | luminous).
+    primitive: heading emphasis treatment
+    sce_gdr_01: none
+  - id: SITE-TYP-07
+    route: site
+    aspect: typography
+    decision: Balanced headline wrapping (text-wrap balance) and measure limits in em/ch per text block.
+    evidence:
+      - {file: site/assets/qap.css, lines: [89, 89], match: 'text-wrap: balance'}
+      - {file: site/assets/qap.css, lines: [91, 91], match: 'max-width: 70ch'}
+    class: meaningful
+    reason: Line measure is a readability decision; the language needs a measure step (narrow | normal | wide) per text block.
+    primitive: measure (narrow | normal | wide)
+    sce_gdr_01: none
+  - id: SITE-SPC-01
+    route: site
+    aspect: rhythm_spacing
+    decision: Fluid page gutter clamp(20px, 6vw, 112px) and max content width ~1560-1600px.
+    evidence:
+      - {file: site/assets/qap.css, lines: [15, 15], match: '--gut: clamp(20px, 6vw, 112px)'}
+      - {file: site/assets/qap.css, lines: [95, 95], match: 'max-width: 1560px'}
+    class: meaningful
+    reason: Page frame (gutter and content width) is a layout primitive every section uses.
+    primitive: page frame (gutter, content width)
+    sce_gdr_01: none
+  - id: SITE-SPC-02
+    route: site
+    aspect: rhythm_spacing
+    decision: Generous viewport-relative chapter spacing (section padding 10-20vh) creating a slow chapter rhythm.
+    evidence: [{file: site/assets/qap.css, lines: [95, 95], match: 'padding: 20vh var(--gut) 14vh'}]
+    class: meaningful
+    reason: Chapter rhythm per route (carried from Concept C) is a narrative-pacing decision; the language needs a section spacing step (tight | normal | chapter).
+    primitive: section rhythm step
+    sce_gdr_01: none
+  - id: SITE-SPC-03
+    route: site
+    aspect: rhythm_spacing
+    decision: Exact vh/px paddings and gaps per selector (e.g. 7vh, 26px, gap 6vh 7vw).
+    evidence: [{file: site/assets/qap.css, lines: [166, 166], match: 'gap: 6vh 7vw; padding: 12vh var(--gut)'}]
+    class: incidental
+    reason: Hand-tuned values whose intent is captured by the section rhythm step (SITE-SPC-02) and page frame (SITE-SPC-01).
+  - id: SITE-SPC-04
+    route: site
+    aspect: rhythm_spacing
+    decision: Hairline rules separate chapters and list items (1px lilac .14 border-top/bottom).
+    evidence: [{file: site/assets/qap.css, lines: [99, 100], match: 'border-top: 1px solid var(--hair)'}]
+    class: meaningful
+    reason: Restraint principle (Linear reference, CONCEPT.md) - divisions are hairlines, never boxes; the language needs a separator style.
+    primitive: separator (none | hairline)
+    sce_gdr_01: none
+  - id: SITE-IMG-01
+    route: site
+    aspect: imagery_graphic
+    decision: Locked logo bitmap (global-logo.jpg, bytes unchanged) used as the brand focal object, never as a top-left badge on desktop.
+    evidence: [{file: site/index.html, match: '<img class="emblem-logo" src="/assets/global-logo.jpg"'}]
+    class: meaningful
+    reason: Logo prominence and placement per route is the operator's stated like (CONCEPT_D_BRIEF non-negotiables); the language needs a brand-mark placement with a role (focal | seal | footer).
+    primitive: brand mark placement and role
+    sce_gdr_01: partial   # Base.astro places the logo in the header only
+  - id: SITE-IMG-02
+    route: site
+    aspect: imagery_graphic
+    decision: Black aperture behind the logo (radial black ground, heavy black box-shadow) so the JPG's black square never shows.
+    evidence:
+      - {file: site/assets/qap.css, lines: [84, 86], match: 'black aperture'}
+      - {file: site/assets/qap.css, lines: [40, 40], match: 'box-shadow: 0 0 36px 22px #000'}
+    class: meaningful
+    reason: A property of the logo asset (opaque black ground) that every placement must honour; the critique found it missing on seal and footer placements (defect 3). The language needs a mark ground treatment tied to the asset, not per page.
+    primitive: brand mark ground (aperture) bound to the asset declaration
+    sce_gdr_01: none
+  - id: SITE-IMG-03
+    route: site
+    aspect: imagery_graphic
+    decision: Sculpted atmospheric gradient field (layered radial gradients) as the hero ground of every route, varied per route.
+    evidence:
+      - {file: site/assets/qap.css, lines: [69, 76], match: '.hero-home .field {'}
+      - {file: site/assets/qap.css, lines: [185, 185], match: '.hero-crm .field { background: radial-gradient(48% 60% at 86% 78%'}
+    class: meaningful
+    reason: Atmosphere is a brand decision; per-route variation of the light source position is part of route identity. The language needs a field primitive with a light-source position and intensity.
+    primitive: atmospheric field (light position, intensity, tone)
+    sce_gdr_01: none
+  - id: SITE-IMG-04
+    route: site
+    aspect: imagery_graphic
+    decision: Arched horizon rim (ellipse with a lit top edge) under the home and contact heroes and the invite band.
+    evidence:
+      - {file: site/assets/qap.css, lines: [77, 80], match: '.rim { position: absolute; left: 50%; bottom: -76vh'}
+      - {file: site/assets/qap.css, lines: [174, 175], match: '.invite::before'}
+    class: meaningful
+    reason: A recurring signature graphic; the critique says reuse as every closing band dilutes it (section 3) and that it collides with invite text on RevOps (defect 6), so use and placement must be a spec choice.
+    primitive: horizon graphic (on | off) per section
+    sce_gdr_01: none
+  - id: SITE-IMG-05
+    route: site
+    aspect: imagery_graphic
+    decision: Conic sheen overlay on the home field.
+    evidence: [{file: site/assets/qap.css, lines: [81, 81], match: '.sheen { position: absolute; inset: 0; background: conic-gradient'}]
+    class: incidental
+    reason: A 5%-alpha texture whose intent (field depth) is captured by the field intensity in SITE-IMG-03.
+  - id: SITE-IMG-06
+    route: site
+    aspect: imagery_graphic
+    decision: Glyph micro-primitive - shaded violet sphere dots (radial-gradient discs) reused in dock, fractures, duo axis and track.
+    evidence:
+      - {file: site/assets/qap.css, lines: [52, 52], match: '.dot { width: 8px; height: 8px; border-radius: 50%'}
+      - {file: site/assets/qap.css, lines: [102, 102], match: '.frag i {'}
+    class: meaningful
+    reason: One consistent micro-primitive per concept (Modal reference, CONCEPT.md); the language needs a glyph vocabulary bound to the brand (node glyph, lit and dim states).
+    primitive: glyph (node) with lit | dim state
+    sce_gdr_01: none
+  - id: SITE-IMG-07
+    route: site
+    aspect: imagery_graphic
+    decision: No card grids, no UI screenshots, no logo walls, no chat chip, no repeated CTA band.
+    evidence: [{file: CONCEPT.md, match: 'Per-route identity (no card grids, no repeated CTA band)'}]
+    class: meaningful
+    reason: Negative constraints from the dossier (Mintlify, Vercel) define the style; the language must be able to state forbidden compositions so a spec can exclude them.
+    primitive: composition exclusions
+    sce_gdr_01: none
+  - id: SITE-COMP-01
+    route: site
+    aspect: composition
+    decision: Five routes share one brand system but each has a distinct fold composition (aperture, room, lane and gate, spine, email).
+    evidence: [{file: CONCEPT.md, match: 'Five routes'}, {file: site/assets/qap.css, lines: [1, 1], match: 'One brand system, five route identities.'}]
+    class: meaningful
+    reason: Route identity is the central composition claim (CONCEPT_D_BRIEF); the language needs per-route composition selection, not one section renderer for all routes.
+    primitive: route composition archetype
+    sce_gdr_01: none   # Sections.astro renders every section identically
+  - id: SITE-COMP-02
+    route: site
+    aspect: composition
+    decision: Shared closing sequence (closing statement, FAQ, invite, footer) at the bottom of home, RevOps and How It Works.
+    evidence:
+      - {file: site/revops/index.html, match: '<section class="closing-statement measure"'}
+      - {file: site/how-it-works/index.html, match: 'id="end-h"'}
+    class: meaningful
+    reason: The critique ranks this convergence as defect 1 ("the bottom half of three routes is one template"). The language must express section order per route so a spec can vary or keep it; the closure records it as found.
+    primitive: section sequence per route
+    sce_gdr_01: partial   # section order follows content order only
+  - id: SITE-HIER-01
+    route: site
+    aspect: hierarchy
+    decision: Exactly one h1 per route; section h2s; FAQ questions h3.
+    evidence: [{file: site/index.html, match: '<h1'}, {file: site/assets/qap.css, lines: [171, 171], match: '.qa h3'}]
+    class: meaningful
+    reason: Document outline is a hierarchy decision the realized site must keep; SCE-GDR-01 already emits it (first section h1, others h2).
+    primitive: heading level by section role
+    sce_gdr_01: expressed
+  - id: SITE-HIER-02
+    route: site
+    aspect: hierarchy
+    decision: One dominant focal object per chapter; everything else recedes (dimming, faint text).
+    evidence: [{file: CONCEPT.md, match: 'One dominant focal plane per chapter'}]
+    class: meaningful
+    reason: Palantir principle as expressed in D; the language needs a focal designation per section.
+    primitive: focal element per section
+    sce_gdr_01: none
+  - id: SITE-MOT-01
+    route: site
+    aspect: motion_interaction
+    decision: Micro-interactions - primary button lifts 1px with stronger glow on hover; links change underline colour.
+    evidence: [{file: site/assets/qap.css, lines: [37, 39], match: '.btn:hover { transform: translateY(-1px)'}]
+    class: incidental
+    reason: Hover affordance is captured by the button and link styles (SITE-CONV-01); exact transform and shadow values are hand-tuned.
+  - id: SITE-MOT-02
+    route: site
+    aspect: motion_interaction
+    decision: Reduced motion removes every transition and animation.
+    evidence: [{file: site/assets/qap.css, lines: [373, 375], match: '@media (prefers-reduced-motion: reduce)'}]
+    class: shell
+    reason: Reduced-motion compliance is an accessibility obligation of the shell for every site; presentation may only add motion that the shell can switch off.
+  - id: SITE-MOT-03
+    route: site
+    aspect: motion_interaction
+    decision: Visible lilac focus ring on every focusable element.
+    evidence: [{file: site/assets/qap.css, lines: [25, 25], match: ':focus-visible { outline: 2px solid var(--lilac)'}]
+    class: meaningful
+    reason: Focus visibility is a shell obligation, but its colour is a brand decision; the language names the focus tone, the shell guarantees presence and contrast.
+    primitive: focus tone (from palette)
+    sce_gdr_01: none
+  - id: SITE-RESP-01
+    route: site
+    aspect: responsive_behaviour
+    decision: Two breakpoints - 1100px (tighter dock) and 900px (single column, mobile dock, stacked heroes); 360px and short-viewport refinements.
+    evidence:
+      - {file: site/assets/qap.css, lines: [284, 288], match: '@media (max-width: 900px)'}
+      - {file: site/assets/qap.css, lines: [365, 365], match: '@media (max-width: 900px) and (max-height: 700px)'}
+    class: meaningful
+    reason: Each composition declares a narrow-viewport behaviour (stack, collapse, hide); the language needs responsive intent per composition, not breakpoint pixels.
+    primitive: responsive intent per composition (stack | collapse | hide | keep)
+    sce_gdr_01: none
+  - id: SITE-RESP-02
+    route: site
+    aspect: responsive_behaviour
+    decision: Exact breakpoint pixel values (1100, 900, 360, 700 height).
+    evidence: [{file: site/assets/qap.css, lines: [284, 284], match: '@media (max-width: 1100px)'}]
+    class: incidental
+    reason: Values follow from the content widths; intent is captured by the responsive intent in SITE-RESP-01 and a template-owned breakpoint set.
+  - id: SITE-RESP-03
+    route: site
+    aspect: responsive_behaviour
+    decision: No horizontal overflow at any width (overflow-x clip on body).
+    evidence: [{file: site/assets/qap.css, lines: [20, 20], match: 'overflow-x: clip'}]
+    class: shell
+    reason: A fundamentals invariant every site must hold (rendered-site validation); not a presentation choice.
+  - id: SITE-NAV-01
+    route: site
+    aspect: navigation
+    decision: Skip-to-content link, hidden until focused.
+    evidence: [{file: site/assets/qap.css, lines: [27, 28], match: '.skip:focus { top: 12px; }'}, {file: site/index.html, match: '<a class="skip"'}]
+    class: shell
+    reason: Accessibility obligation of the trusted shell on every page.
+  - id: SITE-NAV-02
+    route: site
+    aspect: navigation
+    decision: Footer with centred logo mark and the five route links (44px targets); no sitemap columns.
+    evidence: [{file: site/assets/qap.css, lines: [277, 281], match: '.foot { display: flex; flex-direction: column; align-items: center'}]
+    class: meaningful
+    reason: Footer composition (centred mark plus route links) is a presentation choice; SCE-GDR-01 footer has business name and email only.
+    primitive: footer composition
+    sce_gdr_01: partial
+  - id: SITE-CONV-01
+    route: site
+    aspect: conversion_placement
+    decision: Primary action "Get AI Here" as a violet gradient pill button; secondary actions as underlined text links.
+    evidence:
+      - {file: site/assets/qap.css, lines: [34, 36], match: '.btn { display: inline-flex; align-items: center; min-height: 50px'}
+      - {file: site/assets/qap.css, lines: [38, 38], match: '.link { color: #E6D6FF'}
+    class: meaningful
+    reason: Primary versus secondary action weight is a conversion hierarchy; the label itself is content authority (DomainSpec conversion_authority).
+    primitive: action weight (primary | secondary)
+    sce_gdr_01: partial   # one .button class, no secondary style
+  - id: SITE-CONV-02
+    route: site
+    aspect: conversion_placement
+    decision: The primary action is always visible in the dock; heroes and the invite repeat it.
+    evidence: [{file: site/index.html, match: '<a class="dock-cta" href="/contact/">Get AI Here'}]
+    class: meaningful
+    reason: Persistent primary action is a conversion placement; the critique notes the repetition in hero and invite "adds noise, not paths" (section 3 Conversion), so repetition must be a spec choice.
+    primitive: persistent action placement; per-section action on | off
+    sce_gdr_01: partial   # header button only
+
+  # ------------------------------------------------------------------ dock (site-wide navigation)
+  - id: DOCK-01
+    route: site
+    aspect: navigation
+    decision: Primary navigation is a low, fixed, centred translucent pill dock near the viewport bottom, not a top bar.
+    evidence:
+      - {file: site/assets/qap.css, lines: [43, 46], match: '.dock { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom))'}
+      - {file: site/index.html, match: '<nav class="dock" aria-label="Site">'}
+    class: meaningful
+    reason: The operator's low floating dock reference (CONCEPT_D_BRIEF); the language needs a navigation placement (top bar | low dock).
+    primitive: navigation placement (top | dock)
+    sce_gdr_01: none   # Base.astro renders a header nav
+  - id: DOCK-02
+    route: site
+    aspect: imagery_graphic
+    decision: Dock material - backdrop blur(18px) saturate(150%), violet tinted translucent surface, hairline border.
+    evidence: [{file: site/assets/qap.css, lines: [45, 45], match: 'backdrop-filter: blur(18px) saturate(150%)'}]
+    class: meaningful
+    reason: Surface material (glass) is a brand decision distinct from opaque surfaces; the language needs a surface material role.
+    primitive: surface material (solid | glass)
+    sce_gdr_01: none
+  - id: DOCK-03
+    route: site
+    aspect: navigation
+    decision: Active route shown by an inner pill and a lit dot, with aria-current="page".
+    evidence: [{file: site/assets/qap.css, lines: [53, 54], match: '.dock a[aria-current="page"]'}]
+    class: meaningful
+    reason: Active-state treatment is presentation; aria-current itself is already emitted by SCE-GDR-01.
+    primitive: active state treatment
+    sce_gdr_01: partial
+  - id: DOCK-04
+    route: site
+    aspect: motion_interaction
+    decision: Scroll-progress ring in the dock driven by --sp, set on rAF from scroll events; a chevron scroll cue that hides after 40px.
+    evidence:
+      - {file: site/assets/qap.css, lines: [57, 63], match: '.dock-progress .bar'}
+      - {file: site/assets/dock.js, lines: [7, 13], match: "root.style.setProperty('--sp', sp.toFixed(4));"}
+    class: meaningful
+    reason: A scroll cue and page progress indicator are navigation affordances the operator asked for; the language needs a progress-indicator option. Event-driven only, no timers.
+    primitive: page progress indicator (on | off)
+    sce_gdr_01: none
+  - id: DOCK-05
+    route: site
+    aspect: responsive_behaviour
+    decision: At 900px and below the dock becomes a full-width bottom bar with a no-JS details "Menu" disclosure, the current route name, and the primary action.
+    evidence:
+      - {file: site/assets/qap.css, lines: [291, 301], match: '.dock-menu { display: block; }'}
+      - {file: site/index.html, match: '<details class="dock-menu">'}
+    class: meaningful
+    reason: Mobile navigation pattern (disclosure plus current-route label) is a presentation decision; it must work without JS, which is a shell obligation the language must not break.
+    primitive: narrow navigation pattern (disclosure)
+    sce_gdr_01: none
+  - id: DOCK-06
+    route: site
+    aspect: motion_interaction
+    decision: Escape closes the mobile menu with focus returned to its summary; an outside tap closes it.
+    evidence: [{file: site/assets/dock.js, lines: [22, 27], match: "if (e.key === 'Escape' && menu.open) { menu.open = false; summary.focus(); }"}]
+    class: shell
+    reason: Keyboard and focus-management behaviour of a disclosure is an accessibility obligation; it ships with the template's navigation component, not per spec.
+  - id: DOCK-07
+    route: site
+    aspect: rhythm_spacing
+    decision: Body reserves bottom padding equal to the dock band so the dock never covers content; dock targets are at least 44px.
+    evidence: [{file: site/assets/qap.css, lines: [14, 14], match: '--dock-space: calc(var(--dock-h) + 40px + env(safe-area-inset-bottom));'}]
+    class: shell
+    reason: Non-occlusion and target size are fundamentals the template must guarantee whenever navigation is a dock (proved in proof/results.json, all routes x 4 viewports).
+  - id: DOCK-08
+    route: site
+    aspect: navigation
+    decision: Keyboard order is Skip to content, the five routes, then the primary action; only one aria-current is exposed per viewport.
+    evidence: [{file: CONCEPT.md, match: 'Only one `aria-current` is exposed per viewport.'}]
+    class: shell
+    reason: Accessibility ordering is a shell obligation on the navigation component.
+
+  # ------------------------------------------------------------------ home /
+  - id: HOME-COMP-01
+    route: /
+    aspect: composition
+    decision: Aperture hero - logo centred in the first viewport with the h1 split either side of it ("Your CRM has the data." | "We bring it to life."), lede and two actions beneath.
+    evidence:
+      - {file: site/assets/qap.css, lines: [82, 90], match: '.emblem h1 { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr var(--logo) 1fr;'}
+      - {file: site/index.html, match: '<div class="emblem">'}
+    class: meaningful
+    reason: The home fold's identity; the critique rates it the top strength. The language needs a hero archetype that splits a headline around a brand mark.
+    primitive: hero archetype "aperture" (headline split around mark)
+    sce_gdr_01: none
+  - id: HOME-COMP-02
+    route: /
+    aspect: hierarchy
+    decision: The proposition (h1 + lede) and the primary action are in the first viewport at 1440x900 and 390x844; no intro gate.
+    evidence: [{file: CONCEPT.md, match: 'h1 and "Get AI Here" fully visible above the dock in the first viewport'}]
+    class: meaningful
+    reason: Above-the-fold content is a conversion and hierarchy requirement; the language must let a spec require it and the realization must be checkable.
+    primitive: fold requirement (elements that must be in first viewport)
+    sce_gdr_01: none
+  - id: HOME-COMP-03
+    route: /
+    aspect: imagery_graphic
+    decision: Logo area is about 14.4% of the 1440x900 fold (12.5% at 390), sized clamp(280px, min(30vw, 50vh), 500px).
+    evidence: [{file: site/assets/qap.css, lines: [82, 82], match: '--logo: clamp(280px, min(30vw, 50vh), 500px)'}]
+    class: meaningful
+    reason: Mark prominence is a decision (dossier I03 asks >=3%); expressed as a prominence step, not pixels.
+    primitive: brand mark prominence (seal | prominent | monumental)
+    sce_gdr_01: none
+  - id: HOME-COMP-04
+    route: /
+    aspect: composition
+    decision: Problem chapter - editorial two-column (serif statement h2 left, body right), then a full-width list of three "fracture" items each with a glyph, then a right-aligned italic serif pull quote.
+    evidence:
+      - {file: site/assets/qap.css, lines: [95, 107], match: '.problem { padding: 20vh var(--gut) 14vh; display: grid; grid-template-columns: 1.05fr 1fr'}
+      - {file: site/index.html, match: '<section class="problem"'}
+    class: meaningful
+    reason: Editorial statement composition with a pull quote; the language needs an editorial-split composition and a pull-quote role.
+    primitive: composition "editorial split"; text role pull_quote; glyph list
+    sce_gdr_01: none
+  - id: HOME-IMG-01
+    route: /
+    aspect: imagery_graphic
+    decision: Fracture glyphs - three dots with broken connectors, progressively dimmed (f2, f3) to signal fragmentation.
+    evidence: [{file: site/assets/qap.css, lines: [101, 106], match: '.f2 i:nth-child(2) { top: -2px; opacity: .55; }'}]
+    class: meaningful
+    reason: A glyph that encodes meaning (disconnected data) per list item; expressible as glyph variant on list items.
+    primitive: glyph variant (connected | fractured | lit)
+    sce_gdr_01: none
+  - id: HOME-COMP-05
+    route: /
+    aspect: composition
+    decision: Signature scene section on home (connect, enrich, activate, close) - copy column left, sticky stage right.
+    evidence:
+      - {file: site/assets/qap.css, lines: [143, 146], match: '.qap-scene-live .scene--home .scene-body { display: grid; grid-template-columns: minmax(340px, 34%) 1fr; }'}
+      - {file: site/index.html, match: '<section class="scene scene--home"'}
+    class: meaningful
+    reason: Scroll-told story with a sticky illustration beside stepped copy is a composition; the step copy is content, the layout is presentation.
+    primitive: composition "scrollytelling" (steps beside a sticky stage)
+    sce_gdr_01: partial   # steps blocks exist as ordered lists only
+  - id: HOME-COMP-06
+    route: /
+    aspect: composition
+    decision: Duo chapter - two columns (CRM Transformation | AI RevOps) separated by a lit vertical axis with a glowing node; the second column is offset downward.
+    evidence:
+      - {file: site/assets/qap.css, lines: [155, 161], match: '.duo { display: grid; grid-template-columns: 1fr 80px 1fr'}
+      - {file: site/index.html, match: '<section class="duo" aria-label="CRM Transformation and AI RevOps">'}
+    class: meaningful
+    reason: A paired-offering composition that avoids a card grid; the language needs a pair composition with a divider and a stagger option.
+    primitive: composition "pair" (divider axis, stagger)
+    sce_gdr_01: none
+  - id: HOME-COMP-07
+    route: /
+    aspect: hierarchy
+    decision: Closing statement - one oversized centred serif line with a soft violet bloom behind it.
+    evidence: [{file: site/assets/qap.css, lines: [162, 165], match: '.closing-statement h2 { font: 400 clamp(44px, 6.4vw, 116px)/.98 var(--serif)'}]
+    class: meaningful
+    reason: Editorial statement owning the viewport (Palantir principle); the language needs a "statement" section role at monumental scale.
+    primitive: section role "statement"
+    sce_gdr_01: none
+  - id: HOME-COMP-08
+    route: /
+    aspect: composition
+    decision: FAQ as a two-column block (heading and intro left, Q&A list right with hairline separators), not an accordion.
+    evidence: [{file: site/assets/qap.css, lines: [166, 172], match: '.faq { display: grid; grid-template-columns: 1fr 1.5fr'}]
+    class: meaningful
+    reason: FAQ presentation (open list vs disclosure) is a choice; SCE-GDR-01 renders FAQs as a dl without layout.
+    primitive: FAQ presentation (list | disclosure), layout split
+    sce_gdr_01: partial
+  - id: HOME-CONV-01
+    route: /
+    aspect: conversion_placement
+    decision: Single invitation band at the bottom (centred heading, body, primary action plus secondary link) under an arched horizon.
+    evidence: [{file: site/assets/qap.css, lines: [173, 178], match: '.invite { position: relative; isolation: isolate; text-align: center; padding: 20vh var(--gut) 16vh'}]
+    class: meaningful
+    reason: Closing conversion placement; the language needs an invitation section role.
+    primitive: section role "invite"
+    sce_gdr_01: partial   # section cta renders inline only
+
+  # ------------------------------------------------------------------ signature scene (home, CRM; stills on HIW)
+  - id: SCN-01
+    route: site
+    aspect: imagery_graphic
+    decision: Signature illustration - a spatial relationship graph where flat CRM rows (accounts, contacts, opportunities) lift onto a dotted floor and become a graph; one evidence path lights; a proposed introduction appears and is approved.
+    evidence:
+      - {file: site/assets/graph.js, lines: [1, 14], match: 'shaded sphere nodes, dotted spatial plane, rows that lift on an arc.'}
+      - {file: CONCEPT.md, match: 'The signature scene is not the logo.'}
+    class: unresolved
+    reason: The graph is a bespoke 811-line Canvas2D engine. The presentation language can name an illustration slot, but nothing in Website-Bot today declares a pinned, qualified illustration component that the compiler can bind. Expressing it as generated code is forbidden (D-02); dropping it loses the site's main explanation (Baseten principle). Typed gap - illustration-component binding.
+    owner: 'L2 (vocabulary: illustration slot and its declared story states) with L3 (qualified template binding); a generic binding gap goes to the compiler owner (D-05)'
+    gap_type: illustration_component_binding
+  - id: SCN-02
+    route: site
+    aspect: imagery_graphic
+    decision: Fictional illustration dataset (12 accounts, 14 contacts, 6 opportunities, 26 evidence edges, 1 proposed action), labelled "Conceptual illustration".
+    evidence: [{file: site/assets/graph.js, lines: [23, 93], match: "{ id: 'A01', name: 'Halden Logistics', field: 'Customer', angle: 0.35, m: 1 }"}]
+    class: unresolved
+    reason: The records are content (names, evidence strings), not presentation, and are neither in the DomainSpec nor in the SEO-Bot content package. Their content authority and pinning are undecided. Typed gap - illustration data authority.
+    owner: CTO (content authority decision; cross-lane, touches the content contract)
+    gap_type: illustration_data_authority
+  - id: SCN-03
+    route: site
+    aspect: motion_interaction
+    decision: Four narrative stages (connect, enrich, activate, close) at scroll thresholds .25/.5/.75; scene state is a pure, reversible function of scroll progress; no scroll hijack, no wheel/touch interception.
+    evidence: [{file: site/assets/graph.js, lines: [177, 183], match: 'var stageIndex = raw < 0.25 ? 0 : raw < 0.5 ? 1 : raw < 0.75 ? 2 : 3;'}]
+    class: meaningful
+    reason: The story states and their order are semantics (what the illustration says at each step); the mapping to scroll is a presentation choice. The language needs declared story states bound to step copy.
+    primitive: illustration story states bound to steps; scroll-linked (on | off)
+    sce_gdr_01: none
+  - id: SCN-04
+    route: site
+    aspect: motion_interaction
+    decision: Camera choreography per scene (yaw, pitch, distance, focus and close offsets) eased by smoothstep.
+    evidence: [{file: site/assets/graph.js, lines: [171, 175], match: 'home: [-0.22, 0.62, 0.16, 0.5, 6.6, 5.9, -0.28, -0.06, -0.55, 0.1, -0.05],'}]
+    class: incidental
+    reason: Eleven hand-tuned numbers per scene; the intent (the camera turns toward the lit path as the story advances) is captured by the story states in SCN-03 and belongs to the illustration component's implementation, not to the spec.
+  - id: SCN-05
+    route: site
+    aspect: hierarchy
+    decision: Only the evidence path (A02, P05, A06, O04) is lit from "activate"; everything else dims.
+    evidence: [{file: site/assets/graph.js, lines: [86, 86], match: "path: { nodes: ['A02', 'P05', 'A06', 'O04'], edges: ['E05', 'E26', 'E17'] },"}]
+    class: meaningful
+    reason: Highlight one element against a quiet field (Modal principle); the language needs a "highlight" designation within an illustration.
+    primitive: illustration highlight designation
+    sce_gdr_01: none
+  - id: SCN-06
+    route: site
+    aspect: imagery_graphic
+    decision: In-place annotation chips ("EVIDENCE-SUPPORTED LINK", "PROPOSES AN INTRODUCTION", "For human approval", "A rep approves") and row headers.
+    evidence: [{file: site/assets/graph.js, lines: [95, 105], match: "evidenceHead: 'EVIDENCE-SUPPORTED LINK',"}]
+    class: meaningful
+    reason: Annotated-in-place explanation (Baseten principle). The chip strings are content fragments; that the illustration is annotated at each state is presentation.
+    primitive: illustration annotations per story state
+    sce_gdr_01: none
+  - id: SCN-07
+    route: site
+    aspect: imagery_graphic
+    decision: Label collision avoidance - chips first (4 candidates then grid search), node labels (8 candidates); a label with no free slot is dropped, never overlapped.
+    evidence: [{file: site/assets/graph.js, lines: [429, 463], match: 'placement: chips first, then labels; zero overlap by construction'}]
+    class: incidental
+    reason: An implementation quality guarantee of the illustration component (zero label overlap), not a spec choice; it becomes an acceptance property of whatever component SCN-01 binds.
+  - id: SCN-08
+    route: site
+    aspect: responsive_behaviour
+    decision: Mobile illustration variant (canvas narrower than 560px) - fewer labels, larger discs, stage 54svh sticky above the step copy.
+    evidence:
+      - {file: site/assets/graph.js, lines: [738, 738], match: '< 560 ? '}
+      - {file: site/assets/qap.css, lines: [325, 330], match: 'height: 54vh; height: 54svh; z-index: 2;'}
+    class: meaningful
+    reason: The narrow-viewport story layout (stage above copy, simplified graph) is responsive intent for the scrollytelling composition.
+    primitive: scrollytelling narrow layout (stage above copy); illustration density (full | reduced)
+    sce_gdr_01: none
+  - id: SCN-09
+    route: site
+    aspect: motion_interaction
+    decision: Reduced motion snaps the scene to four discrete stills (p = 0, .5, .74, 1) with no interpolation.
+    evidence: [{file: site/assets/graph.js, lines: [108, 108], match: 'var STILLS = [0.0, 0.5, 0.74, 1.0];'}]
+    class: shell
+    reason: Reduced-motion behaviour is an accessibility obligation; the illustration component must honour it whatever the spec says.
+  - id: SCN-10
+    route: site
+    aspect: imagery_graphic
+    decision: No-JS and no-canvas fallback - each step shows its own static SVG still (desktop 760x480, mobile 360x320) generated at build time from the same display list.
+    evidence:
+      - {file: tools/build.js, lines: [84, 86], match: ':760:480:'}
+      - {file: site/assets/qap.css, lines: [133, 135], match: 'static (no JS / no canvas): every step with its still, normal flow'}
+    class: unresolved
+    reason: Progressive enhancement is required, but the stills were produced by running the Concept D engine in headless Chromium at build time. Under compiler-only realization the producer of the stills (a qualified build step, or committed pinned assets) is undecided. Typed gap - illustration fallback realization.
+    owner: L3 (realization of stills through templates or qualified bindings); compiler owner if a generic build-time asset pass is needed (D-05)
+    gap_type: illustration_fallback_realization
+  - id: SCN-11
+    route: site
+    aspect: navigation
+    decision: '"Skip illustration" link past every scene to #after-<scene>.'
+    evidence: [{file: tools/build.js, lines: [92, 92], match: '<a class="skip-scene" href="#after-${name}">Skip illustration</a>'}]
+    class: shell
+    reason: A bypass for a long scroll-driven region is an accessibility obligation of the illustration component; the label is one of the four non-baseline strings needing operator sign-off (CONCEPT.md traceability).
+  - id: SCN-12
+    route: site
+    aspect: navigation
+    decision: Stage caption "Conceptual illustration" and a four-item stage rail showing the active stage.
+    evidence:
+      - {file: tools/build.js, lines: [97, 98], match: '<p class="stage-cap">Conceptual illustration<span class="cap-x"> · fictional illustrative example</span></p>'}
+      - {file: site/assets/qap.css, lines: [117, 119], match: '[data-stage="connect"] [data-rail="0"]'}
+    class: meaningful
+    reason: Required labelling of fiction (brief non-negotiable) plus a stage indicator; the caption obligation is content-truthfulness, the rail is presentation.
+    primitive: illustration caption (required when fictional); stage indicator (on | off)
+    sce_gdr_01: none
+  - id: SCN-13
+    route: site
+    aspect: motion_interaction
+    decision: Rendering on rAF only for scroll and resize, gated by IntersectionObserver offscreen, device pixel ratio capped at 2; zero idle renders.
+    evidence:
+      - {file: site/assets/graph.js, lines: [774, 774], match: 'var dpr = Math.min(window.devicePixelRatio || 1, 2);'}
+      - {file: site/assets/graph.js, lines: [796, 801], match: "if ('IntersectionObserver' in window) {"}
+    class: incidental
+    reason: Performance engineering of the illustration component; its intent is a performance budget, which is a W6/W7 acceptance property, not presentation.
+  - id: SCN-14
+    route: site
+    aspect: imagery_graphic
+    decision: Visual language of the graph - shaded sphere nodes by kind, opportunity ring ellipse, dashed unmatched contact, violet bloom, dotted floor grid with dashed border.
+    evidence:
+      - {file: site/assets/graph.js, lines: [323, 330], match: 'dotted spatial plane'}
+      - {file: site/assets/graph.js, lines: [562, 562], match: "n.unmatched ? '150,140,170' : '208,176,255'"}
+    class: incidental
+    reason: Implementation styling of the illustration component; its intent is captured by the glyph primitive (SITE-IMG-06) and palette roles, which the component must consume.
+  - id: SCN-15
+    route: site
+    aspect: rhythm_spacing
+    decision: Step copy dims to .32 opacity when inactive and is full opacity when its stage is active; each step takes 80-100vh of scroll.
+    evidence: [{file: site/assets/qap.css, lines: [141, 146], match: '.qap-scene-live .step .step-copy { transition: opacity .35s ease; opacity: .32; }'}]
+    class: meaningful
+    reason: Step pacing (scroll length per step) and active-step emphasis are scrollytelling presentation parameters.
+    primitive: scrollytelling pacing step; active-step emphasis
+    sce_gdr_01: none
+
+  # ------------------------------------------------------------------ /crm-transformation
+  - id: CRM-COMP-01
+    route: /crm-transformation
+    aspect: composition
+    decision: '"The room itself" - full-bleed scene is the page; the four baseline h2 sections are the four camera steps, overlaid in a left text column on the full-width stage.'
+    evidence:
+      - {file: site/assets/qap.css, lines: [147, 151], match: '.qap-scene-live .scene--crm .stage { grid-column: 1 / -1; grid-row: 1; }'}
+      - {file: site/crm-transformation/index.html, match: '<section class="scene scene--crm"'}
+    class: meaningful
+    reason: Route identity; a scrollytelling variant where copy overlays a full-bleed stage instead of sitting beside it.
+    primitive: scrollytelling variant (beside | overlay)
+    sce_gdr_01: none
+  - id: CRM-COMP-02
+    route: /crm-transformation
+    aspect: composition
+    decision: Hero - left-aligned h1 at display scale with a luminous gradient, seal logo top-right, lede and action in a two-column row beneath.
+    evidence:
+      - {file: site/assets/qap.css, lines: [184, 188], match: '.hero-crm .seal { position: absolute; right: var(--gut); top: 12vh;'}
+      - {file: site/crm-transformation/index.html, match: '<section class="hero-route hero-crm">'}
+    class: meaningful
+    reason: Hero archetype "display headline with seal"; mark placement top-right.
+    primitive: hero archetype "display" with mark position
+    sce_gdr_01: none
+  - id: CRM-COMP-03
+    route: /crm-transformation
+    aspect: composition
+    decision: Last step "Where CRM Transformation fits" carries a numbered "fits" list with small-caps numerals and hairlines.
+    evidence: [{file: site/assets/qap.css, lines: [125, 127], match: '.fits li { display: grid; grid-template-columns: 40px 1fr;'}]
+    class: meaningful
+    reason: Numbered list styling (small-caps numerals, hairlines) is a list presentation option.
+    primitive: list style (numbered-caps | bullet | plain)
+    sce_gdr_01: partial   # steps/list blocks render as ol/ul only
+  - id: CRM-RESP-01
+    route: /crm-transformation
+    aspect: imagery_graphic
+    decision: On mobile the CRM seal sits top-left above the h1 at about 3.1% of the fold, failing the dossier I03 corner test.
+    evidence: [{file: site/assets/qap.css, lines: [341, 341], match: '.hero-crm .seal { position: static; width: clamp(92px, 26vw, 150px); margin: 0 0 22px; }'}]
+    class: unresolved
+    reason: A known failure of the reference's own criterion (CONCEPT.md logo-area table; critique defect 8). Whether the narrow seal placement is accepted or must move is an operator design choice, not one to default.
+    owner: operator (design acceptance; recorded for L2 so the vocabulary can express either choice)
+    gap_type: design_choice_open
+
+  # ------------------------------------------------------------------ /revops
+  - id: REV-COMP-01
+    route: /revops
+    aspect: composition
+    decision: Centred hero with a vertical lit beam descending from below the action toward the lane.
+    evidence:
+      - {file: site/assets/qap.css, lines: [189, 193], match: '.hero-revops::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 2px; height: 16vh;'}
+    class: meaningful
+    reason: Route identity ("a lane and a gate"); a connector graphic leading into the next chapter.
+    primitive: hero archetype "centred" with lead-in connector
+    sce_gdr_01: none
+  - id: REV-COMP-02
+    route: /revops
+    aspect: imagery_graphic
+    decision: RevOps hero logo is 1.1% of the desktop fold (2.6% mobile), below the dossier I03 3% bar, deliberately.
+    evidence: [{file: CONCEPT.md, match: '**RevOps is 1.1% on desktop (2.6% on'}]
+    class: unresolved
+    reason: The builder records it as "an open choice for the operator"; the critique ranks RevOps the least distinctive fold. Not defaulted.
+    owner: operator (design acceptance)
+    gap_type: design_choice_open
+  - id: REV-COMP-03
+    route: /revops
+    aspect: composition
+    decision: Prioritised lane - three fictional opportunities in descending priority (top item highlighted, others at .82 and .64 opacity) on a vertical axis, each with an evidence glyph chain; no scores.
+    evidence:
+      - {file: site/assets/qap.css, lines: [205, 215], match: '.lane-item.top { background: linear-gradient(90deg, rgba(165, 107, 250, .2)'}
+      - {file: site/revops/index.html, match: '<li class="lane-item top">'}
+    class: meaningful
+    reason: 'Priority expressed by order and emphasis, never by numeric score (brief: "no fake scores"); the language needs a ranked-list composition with emphasis decay.'
+    primitive: composition "ranked lane" (emphasis by rank, no scores)
+    sce_gdr_01: none
+  - id: REV-COMP-04
+    route: /revops
+    aspect: imagery_graphic
+    decision: Approval-gate diagram - proposed card, dashed gate line with a "For human approval" pill, approved card; rotates to vertical on mobile.
+    evidence:
+      - {file: site/assets/qap.css, lines: [221, 230], match: '.gate { display: grid; grid-template-columns: 1fr auto 1fr;'}
+      - {file: site/revops/index.html, match: 'aria-label="Conceptual illustration: a proposed introduction waits for human approval, then a rep approves it"'}
+    class: meaningful
+    reason: A before/gate/after diagram explains human-in-the-loop approval; expressible as a "transition diagram" with states.
+    primitive: diagram "gate" (from state, gate label, to state)
+    sce_gdr_01: none
+  - id: REV-COMP-05
+    route: /revops
+    aspect: imagery_graphic
+    decision: Stage track (Qualification, Discovery, Proposal, Negotiation) with the previous stage struck through and the current stage lit.
+    evidence: [{file: site/assets/qap.css, lines: [231, 238], match: '.track li.was { color: var(--muted); text-decoration: line-through;'}]
+    class: meaningful
+    reason: Progress through ordered stages is a diagram primitive with was/now/next states.
+    primitive: diagram "stage track" (was | now | next)
+    sce_gdr_01: none
+  - id: REV-COMP-06
+    route: /revops
+    aspect: hierarchy
+    decision: '"Measure" closing statement uses the statement role with a narrower measure (12em).'
+    evidence: [{file: site/assets/qap.css, lines: [239, 239], match: '.measure h2 { max-width: 12em; }'}]
+    class: incidental
+    reason: A per-route measure tweak whose intent is captured by the statement role (HOME-COMP-07) and the measure step (SITE-TYP-07).
+  - id: REV-COMP-07
+    route: /revops
+    aspect: composition
+    decision: Each RevOps chapter (lane, gate, track) is a two-column split - copy left (.8fr), figure right (1.6fr) - separated by hairlines.
+    evidence: [{file: site/assets/qap.css, lines: [200, 202], match: '.lane-sec, .gate-sec, .track-sec { display: grid; grid-template-columns: minmax(280px, .8fr) 1.6fr;'}]
+    class: meaningful
+    reason: Copy-beside-figure is a composition with a ratio; the language needs a "figure split" composition.
+    primitive: composition "figure split" (copy side, ratio)
+    sce_gdr_01: none
+
+  # ------------------------------------------------------------------ /how-it-works
+  - id: HIW-COMP-01
+    route: /how-it-works
+    aspect: composition
+    decision: Hero as a grid - eyebrow, h1, lede, action left; large seal right.
+    evidence: [{file: site/assets/qap.css, lines: [194, 197], match: 'grid-template-areas: "eye seal" "h1 seal" "lede seal" "act seal"'}]
+    class: meaningful
+    covers: [hero-hiw]
+    reason: Hero archetype "display with side mark"; mark position right.
+    primitive: hero archetype "display" with mark position
+    sce_gdr_01: none
+  - id: HIW-COMP-02
+    route: /how-it-works
+    aspect: composition
+    decision: '"A spine" - four numbered steps down a vertical line, each with a sticky outlined serif numeral and its own static graph still read beside the step copy.'
+    evidence:
+      - {file: site/assets/qap.css, lines: [242, 251], match: '.spine-n { grid-area: n; position: sticky; top: 8vh;'}
+      - {file: site/how-it-works/index.html, match: '<section class="spine"'}
+    class: meaningful
+    reason: Route identity; a process composition distinct from scrollytelling. The critique notes the framed stills read as a vertical card stack (defect 7), so the figure treatment must be a spec choice.
+    primitive: composition "process spine" (numeral style, figure per step)
+    sce_gdr_01: partial   # steps block renders as ol
+  - id: HIW-IMG-01
+    route: /how-it-works
+    aspect: imagery_graphic
+    decision: Step stills rendered at 1000x560 desktop and 360x330 mobile from the same graph engine, framed with radius 18px and a hairline border.
+    evidence:
+      - {file: tools/build.js, lines: [317, 318], match: ':1000:560:'}
+      - {file: site/assets/qap.css, lines: [129, 129], match: '.still svg, .spine-fig svg { display: block; width: 100%; height: auto; border-radius: 18px;'}
+    class: unresolved
+    reason: Same producer gap as SCN-10 - static illustrations generated by running the engine at build time; no compiler-path producer exists.
+    owner: L3 (with SCN-10)
+    gap_type: illustration_fallback_realization
+  - id: HIW-COMP-03
+    route: /how-it-works
+    aspect: composition
+    decision: '"About the illustration" notes as a two-column section.'
+    evidence: [{file: site/how-it-works/index.html, match: 'aria-label="About the illustration"'}]
+    class: meaningful
+    covers: [notes]
+    reason: Disclosure of fiction near the illustration is a placement decision; the language needs a notes/aside section role.
+    primitive: section role "notes"
+    sce_gdr_01: none
+
+  # ------------------------------------------------------------------ /contact
+  - id: CON-COMP-01
+    route: /contact
+    aspect: composition
+    decision: Truthful, email-first contact - large logo, h1, lede, then the email address set at display scale as a mailto link; no form.
+    evidence:
+      - {file: site/assets/qap.css, lines: [266, 267], match: '.mail-big a { font: 400 clamp(24px, 4vw, 64px)/1.1 var(--serif)'}
+      - {file: site/contact/index.html, match: '<p class="mail-big">'}
+    class: meaningful
+    covers: [hero-contact]
+    reason: Route identity and conversion placement; the contact channel itself is DomainSpec content authority, its display-scale treatment is presentation.
+    primitive: hero archetype "contact" with channel at display scale
+    sce_gdr_01: partial   # footer mailto only
+  - id: CON-CONV-01
+    route: /contact
+    aspect: conversion_placement
+    decision: No contact form; email is the only channel.
+    evidence: [{file: CONCEPT.md, match: 'There is no form, so there is nothing to fake.'}]
+    class: shell
+    reason: Forms (and form-action none in CSP) are trusted-shell obligations; whether a form exists is a DomainSpec/shell capability, not presentation.
+  - id: CON-COMP-02
+    route: /contact
+    aspect: composition
+    decision: Engagement options and "How to get in touch" as two notes, then a centred mailto section with links back to the overview.
+    evidence: [{file: site/assets/qap.css, lines: [269, 274], match: '.contact-body { display: grid; grid-template-columns: 1fr 1fr;'}]
+    class: meaningful
+    covers: [contact-body, mailto]
+    reason: Uses the notes role and a centred closing section; composition reuse, no new primitive beyond HIW-COMP-03 and HOME-CONV-01.
+    primitive: section role "notes"; section role "invite"
+    sce_gdr_01: none
+  - id: CON-COMP-03
+    route: /contact
+    aspect: typography
+    decision: The contact email is set in the serif statement face.
+    evidence: [{file: site/assets/qap.css, lines: [267, 267], match: 'clamp(24px, 4vw, 64px)/1.1 var(--serif)'}]
+    class: incidental
+    reason: A face choice whose intent (statement scale) is captured by the type role in SITE-TYP-01; the critique singles it out as the clearest type drift (defect 5).
+
+  # ------------------------------------------------------------------ trusted shell (inventoried, not presentation)
+  - id: SHELL-01
+    route: site
+    aspect: navigation
+    decision: Per-route title and meta description.
+    evidence: [{file: site/index.html, match: '<title>CRM Transformation &amp; AI RevOps | Quantum AI Partners</title>'}]
+    class: shell
+    reason: Head metadata is shell-owned and fed by content authority (ADR-0023).
+  - id: SHELL-02
+    route: site
+    aspect: imagery_graphic
+    decision: Content-Security-Policy meta - self-only sources, connect-src none, form-action none.
+    evidence: [{file: site/index.html, match: "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'"}]
+    class: shell
+    reason: CSP is a trusted-shell obligation that presentation semantics cannot address (README W6).
+  - id: SHELL-03
+    route: site
+    aspect: navigation
+    decision: Canonical links, robots.txt and sitemap.xml are absent from the build and were added by the post-build launch patch.
+    evidence: [{file: site/index.html, match: '<meta name="theme-color" content="#07050C">'}]
+    class: shell
+    reason: Discoverability obligations (canonical, robots, sitemap, schema) belong to the shell; their absence in Concept D is the patched gap recorded in UPSTREAM_GAPS section 0 and tests/fixtures/discoverability/concept-d/launch-patch.diff.
+  - id: SHELL-04
+    route: site
+    aspect: colour
+    decision: theme-color meta set to the ink colour.
+    evidence: [{file: site/index.html, match: '<meta name="theme-color" content="#07050C">'}]
+    class: shell
+    reason: Head metadata emitted by the shell; its value derives from the palette ground role (SITE-COL-01), so no separate presentation primitive.
+  - id: SHELL-05
+    route: site
+    aspect: responsive_behaviour
+    decision: Viewport meta with viewport-fit=cover and safe-area insets on the dock.
+    evidence: [{file: site/index.html, match: '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'}]
+    class: shell
+    reason: Viewport and safe-area handling is a shell/template obligation; unobserved on a real notch (CONCEPT.md known limits).
+  - id: SHELL-06
+    route: site
+    aspect: motion_interaction
+    decision: no-js class swapped to js by a blocking boot script so CSS can branch on JS availability.
+    evidence: [{file: site/assets/boot.js, lines: [1, 1], match: "replace('no-js', 'js')"}]
+    class: shell
+    reason: Progressive-enhancement plumbing of the template; no presentation meaning.
+  - id: SHELL-07
+    route: site
+    aspect: imagery_graphic
+    decision: All assets same-origin; no third-party runtime, no external URLs.
+    evidence: [{file: CONCEPT.md, match: 'No third-party runtime code, no external URLs.'}]
+    class: shell
+    reason: Asset provenance and network policy are trusted-shell obligations.
