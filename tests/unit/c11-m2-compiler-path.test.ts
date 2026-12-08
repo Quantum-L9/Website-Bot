@@ -10,7 +10,16 @@
 //       delivered images), never the committed inputs, and a missing run input is a typed failure.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
@@ -26,11 +35,18 @@ import {
 import { planImageAssets } from "../../src/services/images/ImageAssetPlanner.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { presentationSectionOrder } from "../../src/stages/RenderedSiteValidationStage.js";
+import { validateGeneratedSite } from "../../src/validation/validate-generated-site.js";
 import { QAP_SPEC, qapContentPackage } from "../fixtures/c11-compiler-realization/runInputs.js";
 
 const ROOT = process.cwd();
 const CLIENT = "quantumaipartners_com";
 const REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
+/** The QAP DomainSpec's routes, as the validator's route contracts. */
+const QAP_ROUTE_CONTRACTS = (
+  parse(readFileSync(join(ROOT, QAP_SPEC), "utf-8")) as {
+    routes: Array<{ slug: string; title: string; components: string[] }>;
+  }
+).routes;
 const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
 // ── Q1 ──────────────────────────────────────────────────────────────────────────────────────
@@ -242,4 +258,37 @@ void test("Q3 negative: a missing run input or a changed image is a typed failur
       typed(/global:logo: .* but the run recorded/),
     );
   });
+});
+
+// ── G02 (M5 finding): the compiler-realized robots route ─────────────────────────────────────
+
+void test("G02: validateGeneratedSite accepts the recorded QAP-v1 output, whose robots is the compiler's route", () => {
+  const recorded = join(ROOT, "realized/sce-gdr-02/quantumaipartners_com.v1");
+  assert.ok(
+    existsSync(join(recorded, "src/pages/robots.txt.ts")),
+    "the shell realizes robots as a route",
+  );
+  assert.ok(
+    !existsSync(join(recorded, "public/robots.txt")),
+    "no robots file outside the compiler",
+  );
+  validateGeneratedSite(recorded, QAP_ROUTE_CONTRACTS);
+});
+
+void test("G02 negative: a site with neither robots source is refused, naming both", () => {
+  const recorded = join(ROOT, "realized/sce-gdr-02/quantumaipartners_com.v1");
+  const copy = mkdtempSync(join(tmpdir(), "c11-g02-"));
+  try {
+    cpSync(recorded, copy, { recursive: true });
+    rmSync(join(copy, "src/pages/robots.txt.ts"));
+    assert.throws(
+      () => validateGeneratedSite(copy, QAP_ROUTE_CONTRACTS),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        error.code === "SITE_ASSEMBLY_FAILED" &&
+        /public\/robots\.txt or src\/pages\/robots\.txt\.ts/.test(error.message),
+    );
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
 });
