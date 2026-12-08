@@ -1,0 +1,99 @@
+---
+// L9_META: layer=generated_site, role=section_interpreter, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Renders one presentation section: its semantics choose the arrangement, hierarchy, ground,
+// mark, figure, list style and actions; the bound content supplies every word.
+import {
+  blockRole,
+  headingClasses,
+  primaryAction,
+  type ResolvedSection,
+  secondaryAction,
+  sectionClasses,
+} from "../lib/presentation";
+import Figure from "./Figure.astro";
+import Mark from "./Mark.astro";
+
+interface Props {
+  resolved: ResolvedSection;
+  index: number;
+}
+
+const { resolved, index } = Astro.props;
+const { semantics, sections, faqs } = resolved;
+const lead = sections[0];
+const HeadingTag = index === 0 ? "h1" : "h2";
+const primary = semantics.actions?.startsWith("primary") ? primaryAction() : null;
+const secondary =
+  semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
+    ? secondaryAction(sections)
+    : null;
+const groundStyle = semantics.ground
+  ? `--light-x: ${semantics.ground.light_x ?? "center"}; --light-y: ${semantics.ground.light_y ?? "middle"}`
+  : undefined;
+const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-plain";
+---
+<section
+  class={sectionClasses(semantics).join(" ")}
+  style={groundStyle}
+  data-intent={semantics.intent}
+  aria-label={semantics.label}
+>
+  {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
+  {semantics.mark && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} />}
+  <div class="section-body">
+    <div class="copy">
+      {semantics.label && <p class="eyebrow">{semantics.label}</p>}
+      {semantics.hierarchy.eyebrow && lead?.subheading && <p class="eyebrow">{lead.subheading}</p>}
+      {sections.map((section, position) => (
+        <div class="content-unit" data-section={section.section_id}>
+          {position === 0 ? (
+            <HeadingTag class={headingClasses(semantics).join(" ")}>{section.heading}</HeadingTag>
+          ) : (
+            <h3 class="heading scale-h3">{section.heading}</h3>
+          )}
+          {!semantics.hierarchy.eyebrow && section.subheading && <p class="subheading">{section.subheading}</p>}
+          {section.blocks.map((block, blockIndex) => {
+            const role = blockRole(semantics, section.section_id, blockIndex);
+            if (block.kind === "paragraph")
+              return role === "pull_quote" ? (
+                <blockquote class="pull-quote">{block.text}</blockquote>
+              ) : (
+                <p class={role ? `block role-${role.replaceAll("_", "-")}` : "block"}>{block.text}</p>
+              );
+            if (block.kind === "steps")
+              return (
+                <ol class={`block steps ${listClass}`}>
+                  {(block.items ?? []).map((item) => <li>{item}</li>)}
+                </ol>
+              );
+            return (
+              <ul class={`block bullets ${listClass}`}>
+                {(block.items ?? []).map((item) => <li>{item}</li>)}
+              </ul>
+            );
+          })}
+        </div>
+      ))}
+      {faqs.length > 0 && (
+        <dl class={`faqs faq-${semantics.faq_presentation ?? "list"}`}>
+          {faqs.map((faq) => (
+            <div class="faq">
+              <dt>{faq.question}</dt>
+              <dd>{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {(primary || secondary) && (
+        <div class="actions">
+          {primary && <a class="action action-primary" data-cta href={primary.href}>{primary.label}</a>}
+          {secondary && <a class="action action-secondary" data-cta href={secondary.href}>{secondary.label}</a>}
+        </div>
+      )}
+    </div>
+    {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
+  </div>
+</section>

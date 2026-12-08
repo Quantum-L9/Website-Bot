@@ -1,0 +1,13 @@
+{
+  "name": "<<l9:package_name>>-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": { "check": "astro check", "build": "astro build" },
+  "dependencies": {
+    "@astrojs/check": "0.9.12",
+    "astro": "7.4.14",
+    "typescript": "5.8.3"
+  }
+}

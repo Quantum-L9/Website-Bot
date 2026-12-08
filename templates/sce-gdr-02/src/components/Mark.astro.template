@@ -1,0 +1,32 @@
+---
+// L9_META: layer=generated_site, role=brand_mark, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The brand mark named by visual_system.brand_mark.asset, placed and scaled by the section's mark
+// semantics. The image and its alt text come from the DomainSpec's provided images.
+import { images, presentation } from "../data/site";
+
+interface Props {
+  placement: string;
+  prominence: string;
+  narrow?: string;
+}
+
+const { placement, prominence, narrow } = Astro.props;
+const markAsset = presentation.visual_system.brand_mark?.asset;
+const image = images.find((candidate) => candidate.intendedPlacement === markAsset);
+const ground = presentation.visual_system.brand_mark?.ground;
+const classes = [
+  "mark",
+  `mark-${placement.replaceAll("_", "-")}`,
+  `mark-${prominence}`,
+  narrow ? `mark-narrow-${narrow.replaceAll("_", "-")}` : "",
+  ground ? `mark-ground-${ground}` : "",
+].filter(Boolean);
+---
+{image && (
+  <div class={classes.join(" ")}>
+    <img src={`/images/${image.path.split("/").pop()}`} alt={image.altText} loading="eager" decoding="async" />
+  </div>
+)}
