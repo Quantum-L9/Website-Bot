@@ -559,7 +559,7 @@ void test("A-01 parity (analytics): PostHogSnippetStage injects the shell-owned 
     cpSync(join(ROOT, RECORDED_TREE), ctx.outputDir, { recursive: true });
     await withEnv(
       {
-        PUBLIC_POSTHOG_KEY: "phc_fixturekey123",
+        PUBLIC_POSTHOG_KEY: "fixture-public-project-key",
         POSTHOG_KEY: undefined,
         POSTHOG_HOST: "https://eu.i.posthog.com",
         POSTHOG_REQUIRED: "true",
@@ -570,7 +570,7 @@ void test("A-01 parity (analytics): PostHogSnippetStage injects the shell-owned 
     assert.match(
       layout,
       new RegExp(
-        `<script src="${POSTHOG_BOOTSTRAP_PATH}" defer data-posthog-key="phc_fixturekey123"`,
+        `<script src="${POSTHOG_BOOTSTRAP_PATH}" defer data-posthog-key="fixture-public-project-key"`,
       ),
     );
     assert.ok(layout.indexOf(POSTHOG_BOOTSTRAP_PATH) < layout.indexOf("</head>"));

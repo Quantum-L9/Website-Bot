@@ -124,6 +124,8 @@ Each gap is typed, has an owner, and is open until its `todo` witness passes. M5
 ## Commands
 
 ```bash
-L9_MEMORY_MODE=disabled node --import tsx --test tests/unit/c11-m5-rollback-witness.test.ts
-L9_MEMORY_MODE=disabled node --import tsx --test tests/unit/c11-m5-parity-witness.test.ts
+LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test tests/unit/c11-m5-rollback-witness.test.ts
+LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test tests/unit/c11-m5-parity-witness.test.ts
 ```
+
+`LOG_LEVEL=warn` works around the open logger flake (D-23, #444): the info-level stage logging that pino-pretty writes to stdout corrupts the `node --test` child protocol (`Unable to deserialize cloned data`), and these suites run several stages. With it, 10 of 10 runs were clean; without it, 2 of 5 failed. No assertion changes. Drop it once #444 merges.
