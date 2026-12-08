@@ -83,6 +83,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	# M1 shell fixes (Campaign 11): binds the committed W6 evidence to the re-realized QAP-v1 tree and compile result by digest.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m1-shell.test.ts
 
+	# Compiler-native path decisions (Campaign 11 6c, D-23 Q1-Q3): presentation order, no static hero illustration, run-built compile request.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m2-compiler-path.test.ts
+
 	# On-accent contrast and fictional-figure disclosure (Campaign 11, L4-G6 and L4-G7 fixed at the L3 templates).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-l4-on-accent-disclosure.test.ts
 
@@ -93,7 +96,10 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-audit-406.test.ts tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-bounds-audit-406.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-em-order-audit-406.test.ts tests/unit/build-sandbox-layout-audit-406.test.ts tests/unit/build-sandbox-reaudit-406.test.ts tests/unit/build-sandbox-render-audit-406.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
 
 	# Compiler-native realization (Campaign 11 L6 6c): the stage, evidence, receipts and rollback. Its real-compiler test runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at config/semantic-compiler.json's sha.
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts tests/unit/c11-m2-compiler-path.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
+
+	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
 
 # Campaign 11 milestone M2 (D-20 Q-2, D-23): install the semantic compiler from git at the pin,
 # verify its sha and executable digest, then run the integrated compiler-native factory witness:
@@ -104,9 +110,6 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 repo-c11-m2: ## M2: install the pinned semantic compiler, then run the compiler-native replay witness
 	bash scripts/c11/install-semantic-compiler.sh
 	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$(CURDIR)/.cache/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
-
-	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
