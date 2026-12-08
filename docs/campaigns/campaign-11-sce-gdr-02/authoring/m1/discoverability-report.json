@@ -1,0 +1,411 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "discoverability",
+  "site": "c11-m1-quantumaipartners_com-authored-replay",
+  "label": "M1: compiled from a replayed authored presentation spec (lab evidence)",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "build/c11-m1/realized",
+      "sha256": "sha256:d10499ae8f92fc8d48b58052259ba1c7b6f9709a6b5e9d3d3271edf8f472a29b",
+      "files": 21
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
+    },
+    "check_contract": {
+      "kind": "discoverability-check-contract",
+      "path": "contracts/discoverability_check_contract.json",
+      "sha256": "sha256:49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
+      "version": "1.2.0"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:528c87a3a3e6bb6b059543711d2b7f6f7eed4ce257327f46faeaaea2f0809d91",
+    "files": 8
+  },
+  "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
+  "report": {
+    "schema": "l9.discoverability-report/v1",
+    "contract_version": "1.2.0",
+    "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
+    "mode": "directory",
+    "target": "/tmp/c11-evidence-pxCzsg/site/dist",
+    "origin": "https://www.quantumaipartners.com",
+    "status": "FAIL",
+    "summary": {
+      "pass": 39,
+      "fail": 11,
+      "not_run": 7,
+      "not_run_out_of_mode": 7
+    },
+    "checks": [
+      {
+        "check_id": "robots.present",
+        "subject": "/robots.txt",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "robots.allows_crawlers",
+        "subject": "/robots.txt",
+        "status": "PASS",
+        "detail": "15 crawler groups may fetch 6 paths"
+      },
+      {
+        "check_id": "robots.names_sitemap",
+        "subject": "/robots.txt",
+        "status": "PASS",
+        "detail": "names https://www.quantumaipartners.com/sitemap-index.xml"
+      },
+      {
+        "check_id": "sitemap.present",
+        "subject": "sitemap",
+        "status": "FAIL",
+        "detail": "https://www.quantumaipartners.com/sitemap-index.xml: HTTP 404"
+      },
+      {
+        "check_id": "sitemap.urls_on_origin",
+        "subject": "sitemap",
+        "status": "PASS",
+        "detail": "0 URLs on https://www.quantumaipartners.com"
+      },
+      {
+        "check_id": "sitemap.exact_indexable_set",
+        "subject": "sitemap",
+        "status": "FAIL",
+        "detail": "missing https://www.quantumaipartners.com/, https://www.quantumaipartners.com/crm-transformation/, https://www.quantumaipartners.com/revops/, https://www.quantumaipartners.com/how-it-works/, https://www.quantumaipartners.com/contact/"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "https://www.quantumaipartners.com/"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3800 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/crm-transformation/",
+        "status": "FAIL",
+        "detail": "canonical https://www.quantumaipartners.com/crm-transformation is not self-referencing (https://www.quantumaipartners.com/crm-transformation/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "h1 \"CRM Transformation\", 2509 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/crm-transformation/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/revops/",
+        "status": "FAIL",
+        "detail": "canonical https://www.quantumaipartners.com/revops is not self-referencing (https://www.quantumaipartners.com/revops/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "h1 \"AI RevOps\", 2302 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/revops/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/how-it-works/",
+        "status": "FAIL",
+        "detail": "canonical https://www.quantumaipartners.com/how-it-works is not self-referencing (https://www.quantumaipartners.com/how-it-works/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "h1 \"How It Works\", 2441 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/how-it-works/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/contact/",
+        "status": "FAIL",
+        "detail": "canonical https://www.quantumaipartners.com/contact is not self-referencing (https://www.quantumaipartners.com/contact/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "h1 \"Start the Conversation\", 1204 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/contact/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "identity facts identical on every indexable page"
+      },
+      {
+        "check_id": "noindex.respected",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no public non-indexable pages"
+      },
+      {
+        "check_id": "protected.access_denied",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no private pages"
+      },
+      {
+        "check_id": "protected.not_listed",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no private pages"
+      },
+      {
+        "check_id": "transport.certificate_valid",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.certificate_expiry",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "stateful surveillance check: judged only by SEO-Bot's recurring monitor",
+        "out_of_mode": true,
+        "reason": "surveillance_only"
+      },
+      {
+        "check_id": "transport.certificate_changed",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "stateful surveillance check: judged only by SEO-Bot's recurring monitor",
+        "out_of_mode": true,
+        "reason": "surveillance_only"
+      },
+      {
+        "check_id": "transport.https_enforced",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.canonical_host_redirect",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.no_mixed_content",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.hsts",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      }
+    ]
+  }
+}

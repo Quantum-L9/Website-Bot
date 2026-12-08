@@ -8,132 +8,32 @@
 // invalid reply fails closed with a typed failure and yields no compile input.
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { validatePresentationSpec } from "../../scripts/generate-presentation-envelope.js";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
-import { createWebsiteFactoryLLM, type LlmTransport } from "../../src/services/llm.js";
 import {
   type AuthoringFailureClass,
   authoredPresentationOf,
   authorPresentationSpec,
   DesignIntelligenceStage,
   PRESENTATION_AUTHORING_CONTRACT,
-  type PresentationAuthoringInput,
   presentationCompileInput,
 } from "../../src/stages/DesignIntelligenceStage.js";
 
-process.env.L9_MEMORY_MODE ??= "disabled";
-
-const ROOT = join(import.meta.dirname, "..", "..");
-const FIXTURES = join(ROOT, "tests", "fixtures", "c11-authoring");
-const SCHEMA_PATH = "schemas/presentation-spec.schema.json";
-const CONTENT_PATH = "fixtures/replay-qap/seo-bot/04-structured-content.json";
-const CLOSURE_PATH = "docs/campaigns/campaign-11-sce-gdr-02/closure/concept-d-closure.yaml";
-const QAP_V1 = "semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.presentation.yaml";
-
-const sha256 = (bytes: Uint8Array | string): string =>
-  createHash("sha256").update(bytes).digest("hex");
-const readBytes = (path: string): Buffer => readFileSync(join(ROOT, path));
-
-/** Pinned authoring inputs for QAP, read from the committed artifacts. */
-function qapInput(over: Partial<PresentationAuthoringInput> = {}): PresentationAuthoringInput {
-  const content = JSON.parse(readBytes(CONTENT_PATH).toString("utf-8")) as {
-    payload: {
-      routes: Array<{
-        route_id: string;
-        sections: Array<{ section_id: string }>;
-        faqs?: unknown[];
-      }>;
-    };
-  };
-  const qap = parse(readBytes(QAP_V1).toString("utf-8")) as {
-    domain_spec: { ref: string; revision: string };
-  };
-  return {
-    clientId: "quantumaipartners_com",
-    variant: "authored-replay",
-    domainSpec: qap.domain_spec,
-    contentPackage: {
-      ref: "seo-bot.structured-content-package/quantumaipartners_com",
-      path: CONTENT_PATH,
-      sha256: sha256(readBytes(CONTENT_PATH)),
-      routes: content.payload.routes.map((route) => ({
-        route: route.route_id,
-        // The schema addresses a route's FAQ list as the section id `faqs`.
-        section_ids: [
-          ...route.sections.map((section) => section.section_id),
-          ...((route.faqs?.length ?? 0) > 0 ? ["faqs"] : []),
-        ],
-      })),
-    },
-    designReferences: [
-      {
-        ref: "website-bot.concept-d-closure/c11-l1",
-        sha256: sha256(readBytes(CLOSURE_PATH)),
-        summary: [
-          "dark atmospheric grounds with one luminous accent",
-          "display headings carry the story; statements break the rhythm",
-        ],
-      },
-    ],
-    schemaBytes: readBytes(SCHEMA_PATH),
-    specPath:
-      "semantic/sce-gdr-02/presentation/authored/quantumaipartners_com.authored-replay.presentation.yaml",
-    ...over,
-  };
-}
-
-interface Replay {
-  transport: LlmTransport;
-  requests: Array<Record<string, unknown>>;
-}
-
-/** Replays recorded provider replies, in order, through the client's transport seam. */
-function replay(...fixtures: string[]): Replay {
-  const requests: Array<Record<string, unknown>> = [];
-  const transport: LlmTransport = async (_url, init) => {
-    requests.push(JSON.parse(String(init.body)) as Record<string, unknown>);
-    const fixture = fixtures[requests.length - 1];
-    assert.ok(fixture, `unexpected provider call #${requests.length}`);
-    return new Response(readFileSync(join(FIXTURES, fixture)), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    });
-  };
-  return { transport, requests };
-}
-
-function makeCtx(transport: LlmTransport): BuildContext {
-  return {
-    buildId: "c11-l8-replay",
-    clientId: "quantumaipartners_com",
-    buildIntent: "COPY",
-    dryRun: false,
-    outputDir: mkdtempSync(join(tmpdir(), "c11-l8-")),
-    domainSpec: {
-      business_name: "Quantum AI Partners",
-      vertical: "b2b_consulting",
-      geography: { primary_state: "NY" },
-      // Resolved design: the token path makes no model call, so every provider
-      // call in these tests is the authoring call.
-      design: {
-        status: "resolved",
-        palette: { primary: "#A56BFA", secondary: "#7C44D6" },
-        fonts: { font_heading: "Inter", font_body: "Inter" },
-      },
-    },
-    llm: createWebsiteFactoryLLM("quantumaipartners_com", {
-      env: { DEEPSEEK_API_KEY: "replay-no-spend" } as NodeJS.ProcessEnv,
-      transport,
-    }),
-  } as unknown as BuildContext;
-}
+import {
+  authoredCompileRequest,
+  CONTENT_PATH,
+  makeCtx,
+  qapInput,
+  readBytes,
+  replay,
+  SCHEMA_PATH,
+  sha256,
+} from "../fixtures/c11-authoring/m1.js";
 
 const failsWith =
   (failureClass: AuthoringFailureClass) =>
@@ -307,4 +207,92 @@ test("C11-L8-7: the contract names every failure class the stage can raise", () 
   assert.equal(contract.failure.code, "DESIGN_REASONING_FAILED");
   const raised = new Set<string>(["provider_failure", ...REFUSALS.map(([, c]) => c)]);
   assert.deepEqual(new Set(contract.failure.classes), raised);
+});
+
+// ── M1: the authored spec compiled at the pin, then W6 ─────────────────────────────────────
+// The committed evidence is written by `tests/fixtures/c11-authoring/m1.ts` with the pinned
+// compiler (config/semantic-compiler.json). These tests bind that evidence to the current code;
+// they never turn a stored receipt into a pass (I09, E15).
+
+const M1_DIR = "docs/campaigns/campaign-11-sce-gdr-02/authoring/m1";
+const m1Receipt = () =>
+  JSON.parse(readBytes(`${M1_DIR}/m1-receipt.json`).toString("utf-8")) as {
+    status: string;
+    authored: { spec_sha256: string; envelope_sha256: string; revision: string };
+    compile_request: { sha256: string; presentation_input: { path: string; digest: string } };
+    compiler: { sha: string; executable_digest: string };
+    compile: { status: string; output_digest?: string };
+    w6?: { status: string; gates: Record<string, string> };
+  };
+
+test("C11-L8-8: the committed M1 evidence is bound to what the stage authors now", async () => {
+  const receipt = m1Receipt();
+  const { transport } = replay("valid.response.json");
+  const ctx = makeCtx(transport);
+  await new DesignIntelligenceStage({ presentationAuthoring: qapInput() }).run(ctx);
+  const authored = authoredPresentationOf(ctx);
+  assert.ok(authored);
+  assert.equal(receipt.authored.spec_sha256, `sha256:${sha256(authored.specBytes)}`);
+  assert.equal(receipt.authored.envelope_sha256, `sha256:${sha256(authored.envelope)}`);
+  // The committed envelope and request are exactly what this code produces.
+  const envelopeName = `${authored.specId}.semantic-spec.yaml`;
+  assert.equal(readBytes(`${M1_DIR}/${envelopeName}`).toString("utf-8"), authored.envelope);
+  const request = authoredCompileRequest(
+    authored,
+    receipt.compile_request.presentation_input.path,
+    "build/c11-m1/realized",
+  );
+  const committedRequest = parse(
+    readBytes(`${M1_DIR}/${authored.specId}.compile-request.yaml`).toString("utf-8"),
+  );
+  assert.deepEqual(committedRequest, request);
+  assert.equal(
+    receipt.compile_request.sha256,
+    `sha256:${sha256(readBytes(`${M1_DIR}/${authored.specId}.compile-request.yaml`))}`,
+  );
+  // Only the presentation input differs from L3's frozen request: same templates, profile, inputs.
+  const l3 = parse(
+    readBytes("semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml").toString(
+      "utf-8",
+    ),
+  ) as {
+    compilation_profile: unknown;
+    semantic_spec: unknown;
+    outputs: Array<{ template?: unknown }>;
+  };
+  const mine = request as typeof l3;
+  assert.deepEqual(mine.compilation_profile, l3.compilation_profile);
+  assert.deepEqual(mine.semantic_spec, l3.semantic_spec);
+  assert.deepEqual(
+    mine.outputs.map((o) => o.template),
+    l3.outputs.map((o) => o.template),
+  );
+  // The compiler that ran is the pin, and the receipt never claims more than W6 shows.
+  const pin = JSON.parse(readBytes("config/semantic-compiler.json").toString("utf-8")) as {
+    sha: string;
+    package_digest: string;
+  };
+  assert.equal(receipt.compiler.sha, pin.sha);
+  assert.equal(receipt.compiler.executable_digest, pin.package_digest);
+  assert.equal(receipt.compile.status, "succeeded");
+  assert.equal(receipt.status, receipt.w6?.status === "PASS" ? "PASS" : "FAIL");
+});
+
+const compilerRoot = process.env.L9_SEMANTIC_COMPILER_ROOT;
+test("C11-L8-9: a fresh compile of the authored spec at the pin reproduces the recorded output", {
+  skip:
+    compilerRoot && existsSync(compilerRoot)
+      ? false
+      : "NOT_RUN: set L9_SEMANTIC_COMPILER_ROOT to a compiler checkout at config/semantic-compiler.json's sha",
+  timeout: 600_000,
+}, async () => {
+  const { realizeAuthored, authorFromRecording } = await import("../fixtures/c11-authoring/m1.js");
+  const authored = await authorFromRecording("valid.response.json");
+  const realization = await realizeAuthored(authored, "build/c11-m1-test", compilerRoot);
+  assert.equal(realization.outcome.status, "succeeded", realization.outcome.stdout.slice(0, 800));
+  if (realization.outcome.status === "succeeded")
+    assert.equal(
+      realization.outcome.result.provenance.output_digest,
+      m1Receipt().compile.output_digest,
+    );
 });
