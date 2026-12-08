@@ -271,15 +271,15 @@ invariants:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
-    witnesses: 3
-    run: 3
+    witnesses: 4
+    run: 4
     not_run: 0
   negative_witness:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
-    witnesses: 11
-    run: 7
+    witnesses: 12
+    run: 8
     not_run: 1
     open_findings: [C11-L7-F02, C11-L7-F04, C11-L7-F06]
   independent_acceptance_evidence:
