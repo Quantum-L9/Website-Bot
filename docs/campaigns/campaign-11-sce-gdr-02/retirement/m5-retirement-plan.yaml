@@ -1,0 +1,846 @@
+# Campaign 11 (SCE-GDR-02) sub-campaign M5: retirement plan for every superseded legacy entry point.
+# Spec: ../lanes/M5-PLAN-retirement.md. Milestone M5 (README §9): superseded entry points are removed
+# only after parity, acceptance and rollback are independently shown (I10, E13, D-10).
+#
+# This plan deletes nothing and changes no code. It says, per legacy entry point, what each
+# responsibility becomes (D-10: retain / migrate / replace / retire), which compiler-path owner takes
+# each responsibility that survives, and the exact evidence each retirement requires.
+#
+# Machine-checked by tests/unit/c11-m5-retirement-plan.test.ts:
+# - every census record of class code, pipeline_definition or test has an entry (census_ids);
+# - every census_id names a census record whose path is the entry's path;
+# - every SiteAssemblerStage responsibility R-01..R-26 (integration/legacy-responsibilities.yaml) is
+#   carried with the L6 classification unchanged;
+# - every entry that retires anything (entry disposition retire, or any responsibility retire) carries
+#   at least one parity, one acceptance and one rollback requirement;
+# - each requirement names a test file and title or an auditor check and record; EXISTS requirements
+#   resolve to a real file containing that title, NOT_BUILT ones name the lane that builds them;
+# - no rollback requirement invokes the legacy assembler (E10, D-13);
+# - every blocker named by an entry is declared below.
+schema: website-bot.c11-m5-retirement-plan/v1
+campaign: wb-c11-sce-gdr-02
+sub_campaign: M5
+record: wb-c11-sce-gdr-02-m5
+lane: M5-PLAN
+spec: docs/campaigns/campaign-11-sce-gdr-02/lanes/M5-PLAN-retirement.md
+census: docs/campaigns/campaign-11-sce-gdr-02/census/legacy-realization-census.yaml
+responsibilities_source: docs/campaigns/campaign-11-sce-gdr-02/integration/legacy-responsibilities.yaml
+code_revision: 096265e940cbdc6d40479fe7b55140de655c60aa
+census_classes_covered: [code, pipeline_definition, test]
+dispositions:
+  retain: stays a Website-Bot trusted responsibility on the compiler path, under the named owner
+  migrate: the same observable result, produced on the compiler path by the named owner
+  replace: superseded by a different mechanism (presentation-spec/v1 plus templates/sce-gdr-02)
+  retire: no compiler-path equivalent; removed once its evidence below holds
+evidence_status:
+  EXISTS: the named test or record is on main; the test resolves the file and the title
+  NOT_BUILT: required, not yet built; built_by names the lane that builds it
+lanes:
+  M5-WIT: builds the M5 parity and rollback witnesses (tests/unit/c11-m5-retirement-witnesses.test.ts)
+  AUDIT: the independent auditor (lanes/AUDIT.md); records each acceptance verdict under retirement/acceptance/
+  L6: integration seam (6c) and the plan topology
+  L7: enforcement witnesses (E1-E15)
+  CTO: cutover routing, findings, merge order
+common_retirement_precondition: >-
+  D-10 and D-13 for every retirement: the parity witness passes on compiler-path output; independent
+  acceptance is recorded by the auditor at the head that removes the entry point; rollback is shown as a
+  restore of an accepted, digest-verified release artifact that never invokes the legacy assembler (E10);
+  the operator has flipped the default to the compiler path (M4). Deployed websites are preserved.
+blockers:
+  B-M2:
+    ref: Quantum-L9/website-bot#439
+    what: M2 integrated compiler-native factory witness (README §9). Retirement work lands only after it merges (D-23).
+  B-M4:
+    ref: README §9 M4
+    what: Operator flips the production default to the compiler path. M5 follows M4; no retirement before it.
+  B-F02:
+    ref: C11-L7-F02
+    what: Two scripts realize a site outside FactoryExecutionPlan with fabricated content; retired under D-23 after every PR assertion they make moves into make test-fast.
+  B-F07:
+    ref: C11-L7-F07
+    what: Without --compile-request every execution mode still plans SiteAssemblerStage for a new site (D-13).
+  B-F04:
+    ref: C11-L7-F04
+    what: WebsiteFactoryHandoffV3 grants SEO-Bot page-source writes; the legacy grant stays only for already-deployed legacy-realized sites until their verified retirement (D-22).
+  B-G04:
+    ref: integration/legacy-responsibilities.yaml R-10
+    what: Compiled template pins astro 7.4.14 while the sandbox image pins 5.16.9; SiteBuildStage refuses the mismatch.
+  B-PR442:
+    ref: Quantum-L9/website-bot#442
+    what: Open PR editing config/stage-version-manifest.json and src/stages/*.ts; no retirement edit of those files before it merges.
+  B-PR440:
+    ref: Quantum-L9/website-bot#440
+    what: L4 W4/W5 QAP-v2 semantic variation through the compiler; the expression of the legacy QAP layouts on the compiler path.
+  B-W:
+    ref: README W3, W4, W6, W7
+    what: Replace-classified composition responsibilities retire only after W3, W4, W6 and W7 pass (legacy-responsibilities.yaml R-14, R-15, R-16).
+
+entries:
+  # ── pipeline definitions ───────────────────────────────────────────────────
+  - id: M5-FEP
+    path: src/pipeline/FactoryExecutionPlan.ts
+    census_ids: [C11-L0-011]
+    class: pipeline_definition
+    subject: >-
+      The legacy site-assembler planning: the "site-assembler" slot in every MANDATORY mode list
+      (lines 80-140), the REALIZATION_REPLACED_LEGACY default (272-276) and the
+      `: new SiteAssemblerStage()` branch of buildFactoryExecutionPlan (351-359).
+    disposition: retire
+    responsibilities:
+      - id: M5-FEP-1
+        responsibility: One realization slot per execution mode, between lead verification and image validation
+        disposition: retain
+        owner: FactoryExecutionPlan (the slot names compiler-realization directly)
+      - id: M5-FEP-2
+        responsibility: With no realization selection, plan SiteAssemblerStage for a new site
+        disposition: retire
+        owner: null
+      - id: M5-FEP-3
+        responsibility: Map site-assembler to compiler-realization when the compiler path is selected (REALIZATION_REPLACED_LEGACY)
+        disposition: replace
+        owner: FactoryExecutionPlan MANDATORY lists naming compiler-realization
+      - id: M5-FEP-4
+        responsibility: Require realization evidence only when the compiler path is selected (requiredEvidenceFor)
+        disposition: migrate
+        owner: FactoryExecutionPlan.requiredEvidenceFor, on every building mode
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E13 positive (selection): selecting the compiler path removes the legacy assembler from every mode"
+          compares: the realization stage set of every execution mode with the compiler path selected
+          status: EXISTS
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-FEP): the default plan of every mode and build intent equals today's compiler-selected plan stage for stage"
+          compares: stage names and order of the post-retirement default plan against the compiler-selected plan before retirement, per mode and build intent
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: >-
+            At the retiring head, E13 negative (before cutover) in tests/unit/c11-enforcement-lifecycle.test.ts
+            runs without todo and passes, no MANDATORY list names site-assembler, and buildFactoryExecutionPlan
+            has no import of SiteAssemblerStage.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-FEP.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E10 positive: no rollback path in this repository reaches a realizer or the plan"
+          restores: nothing; proves no rollback path reaches a realizer or the plan
+          invokes_legacy_assembler: false
+          status: EXISTS
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-FEP): an accepted, digest-verified release is restored with no site-assembler stage in any plan"
+          restores: an accepted release artifact verified by source_digest, dist_digest and its realization reference
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-F07, B-M4]
+
+  - id: M5-SVM
+    path: config/stage-version-manifest.json
+    census_ids: [C11-L0-012]
+    class: pipeline_definition
+    subject: >-
+      The stages.site-assembler entry and extra_sources.site-assembler (astro_template/src,
+      astro_template/package.json, astro_template/astro.config.mjs). Historical output_unchanged
+      reasons on other stages that mention SiteAssemblerStage are history and stay.
+    disposition: retire
+    responsibilities:
+      - id: M5-SVM-1
+        responsibility: Version and fingerprint history of site-assembler, so a checkpoint cannot resume across an assembler change
+        disposition: retire
+        owner: null
+      - id: M5-SVM-2
+        responsibility: extra_sources binding astro_template into the site-assembler fingerprint
+        disposition: retire
+        owner: null
+      - id: M5-SVM-3
+        responsibility: Version and fingerprint of compiler-realization and every other stage
+        disposition: retain
+        owner: config/stage-version-manifest.json (stage-version-manifest.test.ts)
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/stage-version-manifest.test.ts
+          title: the committed manifest describes every stage at its current source
+          compares: the committed manifest against every stage's current source after the site-assembler entry is removed
+          status: EXISTS
+      acceptance:
+        - kind: auditor_check
+          check: >-
+            At the retiring head the manifest has no site-assembler stage or extra_sources entry, no stage
+            source imports SiteAssemblerStage, and the manifest test passes.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-SVM.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-SVM): a release realized under site-assembler restores from its receipt without the manifest entry"
+          restores: an accepted legacy-realized release, verified against the stage versions its own receipt records
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-PR442, B-M2, B-M4]
+    note: Removed in the same change that removes SiteAssemblerStage (M5-SA), after #442 merges.
+
+  # ── code ───────────────────────────────────────────────────────────────────
+  - id: M5-SA
+    path: src/stages/SiteAssemblerStage.ts
+    census_ids: [C11-L0-013]
+    class: code
+    subject: The legacy assembler stage and everything it carries, including the astro_template files it copies (writeProject).
+    disposition: retire
+    responsibilities:
+      - {id: M5-SA-R01, l6_ref: R-01, responsibility: "Input validation before assembly", disposition: retain, owner: "CompilerRealizationStage (pre-compile input gate)"}
+      - {id: M5-SA-R02, l6_ref: R-02, responsibility: "Lead capture from verified endpoint evidence", disposition: retain, owner: "LeadEndpointVerificationStage evidence entering the compile request as a pinned semantic input (CompilerRealizationStage request builder, D-23 Q3)"}
+      - {id: M5-SA-R03, l6_ref: R-03, responsibility: "Trusted-shell CSP header and meta", disposition: retain, owner: "src/build-sandbox/shell-policy.ts as a pinned shell input"}
+      - {id: M5-SA-R04, l6_ref: R-04, responsibility: "robots.txt and sitemap page set", disposition: retain, owner: "src/discoverability generator as pinned shell outputs"}
+      - {id: M5-SA-R05, l6_ref: R-05, responsibility: "JSON-LD placement", disposition: retain, owner: "SchemaGeneratorStage / RedesignSchemaSerializerStage as a pinned input; shell layout emits"}
+      - {id: M5-SA-R06, l6_ref: R-06, responsibility: "Deploy target resolution", disposition: retain, owner: "CompilerRealizationStage"}
+      - {id: M5-SA-R07, l6_ref: R-07, responsibility: "Atomic materialization with backup and rollback on failure", disposition: retain, owner: "CompilerRealizationStage"}
+      - {id: M5-SA-R08, l6_ref: R-08, responsibility: "Assembly manifest as assembly evidence", disposition: retain, owner: "CompilerRealizationStage plus website-bot.realization-evidence/v1"}
+      - {id: M5-SA-R09, l6_ref: R-09, responsibility: "Template identity", disposition: replace, owner: "compilation profile ref and digest in the compile request"}
+      - {id: M5-SA-R10, l6_ref: R-10, responsibility: "Project scaffold with pinned dependency versions", disposition: migrate, owner: "templates/sce-gdr-02 scaffold templates realized by the compiler"}
+      - {id: M5-SA-R11, l6_ref: R-11, responsibility: "Site configuration module", disposition: migrate, owner: "templates/sce-gdr-02 templated-text output; CompilerRealizationStage sets ctx.siteConfig (G-02)"}
+      - {id: M5-SA-R12, l6_ref: R-12, responsibility: "Route head per route", disposition: migrate, owner: "templates/sce-gdr-02 route templates selecting content-package metadata"}
+      - {id: M5-SA-R13, l6_ref: R-13, responsibility: "Route page files", disposition: migrate, owner: "templates/sce-gdr-02 per-route templated output"}
+      - {id: M5-SA-R14, l6_ref: R-14, responsibility: "Section composition through the 14-section registry", disposition: replace, owner: "website-bot.presentation-spec/v1 (L2) plus templates/sce-gdr-02 (L3)"}
+      - {id: M5-SA-R15, l6_ref: R-15, responsibility: "Section variants and layout direction tokens", disposition: replace, owner: "presentation-spec semantics authored through DesignIntelligenceStage (L8)"}
+      - {id: M5-SA-R16, l6_ref: R-16, responsibility: "Design tokens stylesheet", disposition: replace, owner: "presentation-spec design semantics realized through pinned templates"}
+      - {id: M5-SA-R17, l6_ref: R-17, responsibility: "Delivered image registry and binding", disposition: migrate, owner: "l9.binding/opaque-asset@1 outputs pinned in the compile request"}
+      - {id: M5-SA-R18, l6_ref: R-18, responsibility: "Gallery extras", disposition: migrate, owner: "pre-compile deterministic optimization emitting pinned assets"}
+      - {id: M5-SA-R19, l6_ref: R-19, responsibility: "Conceptual illustration registry", disposition: replace, owner: "presentation-spec imagery slots with pinned assets (D-23 Q2)"}
+      - {id: M5-SA-R20, l6_ref: R-20, responsibility: "Visual enhancement slots and structured blocks", disposition: replace, owner: "presentation-spec composition through templates/sce-gdr-02"}
+      - {id: M5-SA-R21, l6_ref: R-21, responsibility: "REDESIGN_IMPROVE planning and pages", disposition: replace, owner: "accepted blueprint and content package as compile inputs"}
+      - {id: M5-SA-R22, l6_ref: R-22, responsibility: "COPY content lookup and legacy structured view", disposition: retire, owner: null}
+      - {id: M5-SA-R23, l6_ref: R-23, responsibility: "Base layout shell", disposition: retain, owner: "pinned shell template src/layouts/BaseLayout.astro"}
+      - {id: M5-SA-R24, l6_ref: R-24, responsibility: "Shell stylesheet, fonts and global CSS", disposition: retain, owner: "pinned shell inputs"}
+      - {id: M5-SA-R25, l6_ref: R-25, responsibility: "Lead form and contact action components", disposition: retain, owner: "pinned shell components"}
+      - {id: M5-SA-R26, l6_ref: R-26, responsibility: "Template-shipped verification scripts", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-compiler-realization.test.ts
+          title: "realizes the pinned request, verifies the tree, and writes realization + assembly"
+          compares: the compiler-path stage's assembly and realization evidence (R-07, R-08)
+          status: EXISTS
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-SA): every retained and migrated responsibility R-01..R-26 holds on compiler-path output"
+          compares: per row, the parity_witness named in integration/legacy-responsibilities.yaml run against compiler-path output instead of the assembler
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: >-
+            At the retiring head, the M5-SA parity witness passes on every row, E13 negative (retirement) runs
+            and passes, no source file imports SiteAssemblerStage, and the auditor re-runs the M2 witness (#439)
+            on the same head.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-SA.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-compiler-realization.test.ts
+          title: rollback restores accepted releases only and never reaches a realizer
+          restores: an accepted release through resolveRollbackTarget
+          invokes_legacy_assembler: false
+          status: EXISTS
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-SA): a legacy-realized accepted release restores, digest-verified, with SiteAssemblerStage absent"
+          restores: an accepted release realized by the legacy assembler before cutover, verified by source_digest and dist_digest, from a tree that no longer contains SiteAssemblerStage
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-F07, B-F02, B-G04, B-W, B-PR442, B-M4]
+
+  - id: M5-SR
+    path: astro_template/src/components/SectionRegistry.ts
+    census_ids: [C11-L0-014]
+    class: code
+    subject: The fixed 14-component section registry and its two layout variants.
+    disposition: retire
+    responsibilities:
+      - {id: M5-SR-R14, l6_ref: R-14, responsibility: "Section composition through the 14-section registry", disposition: replace, owner: "website-bot.presentation-spec/v1 (L2) plus templates/sce-gdr-02 (L3)"}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-realize.test.ts
+          title: every content section of every route is placed by the presentation spec (W3)
+          compares: every content section of every route against its placement in the presentation spec
+          status: EXISTS
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-SR): every legacy section kind and layout variant has a W1 closure row expressed on the compiler path"
+          compares: the SECTION_COMPONENTS keys and layout variants against W1 closure rows realized by templates/sce-gdr-02
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: At the retiring head W3, W4 and W7 are PASS and no source or template imports SectionRegistry or SectionRenderer.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-SR.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-SR): a release rendered from the legacy registry restores from its accepted artifact without the registry"
+          restores: an accepted registry-rendered release as its digest-verified built artifact
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-W, B-M4]
+    note: Retired with M5-SA; never grown into a preset catalogue (ADR-0024).
+
+  - id: M5-SBS
+    path: src/stages/SiteBuildStage.ts
+    census_ids: [C11-L0-015]
+    class: code
+    subject: >-
+      The legacy presentation branch: src/generated body detection, presentation.mode generated|registry
+      handling, the generated-body prevalidation (line 396) and trusted-shell boundary (presentationBoundaryOf,
+      line 530). The sandboxed build itself is retained.
+    disposition: retire
+    responsibilities:
+      - id: M5-SBS-1
+        responsibility: Sandboxed build of the realized tree, with copy-out and postvalidateDist
+        disposition: retain
+        owner: SiteBuildStage
+      - id: M5-SBS-2
+        responsibility: Dependency parity between the generated package.json and the sandbox image
+        disposition: retain
+        owner: SiteBuildStage
+      - id: M5-SBS-3
+        responsibility: Generated-body detection, prevalidation and trusted-shell boundary over src/generated
+        disposition: retire
+        owner: null
+      - id: M5-SBS-4
+        responsibility: Declared registry mode recorded as failing creative acceptance (OD-2)
+        disposition: retire
+        owner: null
+      - id: M5-SBS-5
+        responsibility: Presentation evidence for a compiler-realized source (source compiled, bound to the compiler run)
+        disposition: retain
+        owner: SiteBuildStage via presentationEvidence({realization})
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-compiler-realization.test.ts
+          title: a compiler-realized build records a compiled presentation bound to the compiler run
+          compares: the presentation evidence of a compiler-realized build
+          status: EXISTS
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-SBS): a compiler-realized tree builds in the sandbox with identical postvalidation after the generated branch is removed"
+          compares: postvalidateDist findings and dist digest of the same compiler-realized tree before and after removing the generated-body branch
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: At the retiring head SiteBuildStage reads no src/generated directory and no presentation.mode, and the sandbox CSP browser test passes on compiler output.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-SBS.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-SBS): restoring an accepted release runs no SiteBuildStage and no generated-body path"
+          restores: an accepted, digest-verified release artifact
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-PR442, B-M4]
+
+  - id: M5-PRES
+    path: src/build-sandbox/presentation.ts
+    census_ids: [C11-L0-016]
+    class: code
+    subject: The presentation.mode generated|registry modes and their evidence branches.
+    disposition: retire
+    responsibilities:
+      - id: M5-PRES-1
+        responsibility: No silent fallback; a failed or absent presentation is a typed failure, never a substituted preset
+        disposition: retain
+        owner: presentation.ts compiled-source branch (E2 positive)
+      - id: M5-PRES-2
+        responsibility: Declared presentation source recorded in evidence (OD-2)
+        disposition: replace
+        owner: "presentation evidence source: compiled, bound to the realization record"
+      - id: M5-PRES-3
+        responsibility: presentation.mode generated and registry values
+        disposition: retire
+        owner: null
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E2 positive: a failed or absent presentation is a typed failure, never a substituted preset"
+          compares: the typed failure for a failed or absent presentation
+          status: EXISTS
+        - kind: test
+          file: tests/unit/build-sandbox-boundary.test.ts
+          title: "OD-2: a silent preset fallback is impossible"
+          compares: the evidence for an absent presentation, before retirement
+          status: EXISTS
+      acceptance:
+        - kind: auditor_check
+          check: At the retiring head PRESENTATION_MODES holds no generated or registry value, a spec declaring either is refused, and E2 positive passes.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-PRES.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-PRES): an accepted release whose evidence records a legacy presentation mode restores without re-deciding presentation"
+          restores: an accepted release; its recorded presentation evidence is read, not recomputed
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-M4]
+
+  - id: M5-PREV
+    path: src/build-sandbox/prevalidate.ts
+    census_ids: [C11-L0-017]
+    class: code
+    subject: prevalidateGenerated, the pre-validator over a model-generated src/generated tree.
+    disposition: retire
+    responsibilities:
+      - id: M5-PREV-1
+        responsibility: Refuse executable code, symlinks and disallowed imports in presentation source before the sandbox
+        disposition: migrate
+        owner: website-bot.presentation-spec/v1 closed schema and the E4 adversarial-input witnesses (L2, L7)
+      - id: M5-PREV-2
+        responsibility: Scan of a src/generated tree
+        disposition: retire
+        owner: null
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-PREV): every prevalidator refusal class is refused at the semantic channel"
+          compares: each refusal class of prevalidateGenerated against the E4 negative that refuses the same construct in a presentation spec
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: At the retiring head nothing imports prevalidate.ts and every E4 negative in tests/unit/c11-enforcement-authoring.test.ts passes.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-PREV.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-PREV): restoring an accepted release runs no prevalidation"
+          restores: an accepted, digest-verified release artifact
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-M4]
+
+  - id: M5-POSTV
+    path: src/build-sandbox/postvalidate.ts
+    census_ids: [C11-L0-018]
+    class: code
+    subject: The generated-body boundary (presentationBoundary, shell integrity, text authority and slot checks over a body slot); postvalidateDist is retained.
+    disposition: retain
+    responsibilities:
+      - id: M5-POSTV-1
+        responsibility: postvalidateDist over every sandbox build (inline code, external references, file types)
+        disposition: retain
+        owner: SiteBuildStage via postvalidateDist
+      - id: M5-POSTV-2
+        responsibility: Shell integrity and text authority of a generated body slot (presentationBoundary)
+        disposition: retire
+        owner: null
+      - id: M5-POSTV-3
+        responsibility: Shell integrity of the realized site
+        disposition: migrate
+        owner: E12 shell witnesses over compiler output (tests/unit/c11-enforcement-lifecycle.test.ts)
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E12 positive: a different presentation inside the body slot keeps the shell identical"
+          compares: shell identity across presentations on the compiler path
+          status: EXISTS
+      acceptance:
+        - kind: auditor_check
+          check: At the retiring head nothing calls presentationBoundary, and every E12 witness passes.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-POSTV.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-POSTV): restoring an accepted release needs no presentation boundary"
+          restores: an accepted, digest-verified release artifact
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-M4]
+
+  - id: M5-GCSS
+    path: src/build-sandbox/generated-css.ts
+    census_ids: [C11-L0-019]
+    class: code
+    subject: The CSS allowlist for a generated presentation body (reached only through presentationBoundary).
+    disposition: retire
+    responsibilities:
+      - id: M5-GCSS-1
+        responsibility: Presentation CSS restricted to an allowlist
+        disposition: migrate
+        owner: closed colour and font types in website-bot.presentation-spec/v1 (L2, C11-L7-F05) and templates/sce-gdr-02 (L3)
+      - id: M5-GCSS-2
+        responsibility: Class-name allowlist over a generated body
+        disposition: retire
+        owner: null
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-GCSS): each CSS refusal class is refused at the semantic channel"
+          compares: each generatedCssFindings refusal class against the E4 negative refusing the same value in a presentation spec
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: At the retiring head nothing imports generated-css.ts and E4 negative (CSS expression) passes.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-GCSS.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-GCSS): restoring an accepted release runs no CSS allowlist"
+          restores: an accepted, digest-verified release artifact
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-M4]
+
+  - id: M5-SHELL
+    path: src/build-sandbox/shell-policy.ts
+    census_ids: [C11-L0-020]
+    class: code
+    subject: Trusted-shell CSP policy.
+    disposition: retain
+    responsibilities:
+      - {id: M5-SHELL-1, responsibility: "Trusted-shell CSP policy", disposition: retain, owner: "src/build-sandbox/shell-policy.ts (R-03 compiler-path owner)"}
+    blockers: []
+
+  - id: M5-RUNNER
+    path: src/build-sandbox/runner.ts
+    census_ids: [C11-L0-021]
+    class: code
+    subject: Sandbox container runner.
+    disposition: retain
+    responsibilities:
+      - {id: M5-RUNNER-1, responsibility: "Sandbox container runner", disposition: retain, owner: "src/build-sandbox/runner.ts"}
+    blockers: []
+
+  - id: M5-COPYOUT
+    path: src/build-sandbox/copy-out.ts
+    census_ids: [C11-L0-022]
+    class: code
+    subject: Symlink-refusing copy-out.
+    disposition: retain
+    responsibilities:
+      - {id: M5-COPYOUT-1, responsibility: "Symlink-refusing copy-out", disposition: retain, owner: "src/build-sandbox/copy-out.ts"}
+    blockers: []
+
+  - id: M5-DOCKER
+    path: build-sandbox/image/Dockerfile
+    census_ids: [C11-L0-023]
+    class: code
+    protected: true
+    subject: Trusted build-sandbox image (OD-6). Protected file; inventoried only, never edited by this sub-campaign.
+    disposition: retain
+    responsibilities:
+      - {id: M5-DOCKER-1, responsibility: "Trusted build-sandbox image", disposition: retain, owner: "build-sandbox/image/Dockerfile (operator-approved change only; G-04 resolution is a separate protected-file decision)"}
+    blockers: []
+
+  # ── tests ──────────────────────────────────────────────────────────────────
+  - id: M5-PBA
+    path: tests/helpers/presentationBoundaryAudit.ts
+    census_ids: [C11-L0-026]
+    class: test
+    subject: Audit helper over a generated body slot (presentationBoundary), used by the build-sandbox *audit-406 tests.
+    disposition: retire
+    responsibilities:
+      - {id: M5-PBA-1, responsibility: "Fixtures for the generated-body boundary audit", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-PBA): every audit-406 obligation over the shell is witnessed on compiler output"
+          compares: each obligation asserted through this helper against an E12 or sandbox witness on compiler output
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: Retired with M5-POSTV; the auditor confirms the obligation map before the helper and its audit-406 callers are removed.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-PBA.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-POSTV): restoring an accepted release needs no presentation boundary"
+          restores: an accepted, digest-verified release artifact
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-M4]
+
+  - id: M5-BSB
+    path: tests/unit/build-sandbox-boundary.test.ts
+    census_ids: [C11-L0-027]
+    class: test
+    subject: Sandbox and trusted-shell boundary tests; the generated-body and OD-2 cases retire, the sandbox and CSP cases stay.
+    disposition: retain
+    responsibilities:
+      - {id: M5-BSB-1, responsibility: "Static CSP and post-validator cases over dist", disposition: retain, owner: "tests/unit/build-sandbox-boundary.test.ts"}
+      - {id: M5-BSB-2, responsibility: "Generated-body shell integrity, text authority and pre-validator cases", disposition: retire, owner: null}
+      - {id: M5-BSB-3, responsibility: "OD-2 registry and silent-fallback cases", disposition: replace, owner: "E2 positive and E13 negatives in tests/unit/c11-enforcement-lifecycle.test.ts"}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E2 positive: a failed or absent presentation is a typed failure, never a substituted preset"
+          compares: the no-silent-fallback obligation the OD-2 cases assert
+          status: EXISTS
+      acceptance:
+        - kind: auditor_check
+          check: Every removed case maps to a retained witness or to a retired mechanism, recorded case by case.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-BSB.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E10 negative (unverified restore)"
+          restores: refuses any restore that does not verify source_digest, dist_digest and the realization reference
+          invokes_legacy_assembler: false
+          status: EXISTS
+    blockers: [B-M2, B-M4]
+
+  - id: M5-SAT
+    path: tests/unit/site-assembler.test.ts
+    census_ids: [C11-L0-028]
+    class: test
+    subject: Legacy assembler tests.
+    disposition: retire
+    responsibilities:
+      - {id: M5-SAT-1, responsibility: "Atomic swap and rollback cases", disposition: migrate, owner: "tests/unit/c11-compiler-realization.test.ts against CompilerRealizationStage"}
+      - {id: M5-SAT-2, responsibility: "Image placement binding cases", disposition: migrate, owner: "tests/unit/image-validation.test.ts against a compiler-path tree"}
+      - {id: M5-SAT-3, responsibility: "COPY FAQPage grounding cases", disposition: migrate, owner: "tests/unit/schema-generator.test.ts plus rendered-site schema checks on compiler output"}
+      - {id: M5-SAT-4, responsibility: "Assembler stage-version and route-serialization cases", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-SAT): every site-assembler test case maps to a compiler-path witness or a retired mechanism"
+          compares: each test title in site-assembler.test.ts against its replacement witness or retirement reason
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: The auditor reads the case map and runs every replacement witness at the retiring head.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-SAT.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-compiler-realization.test.ts
+          title: rollback restores accepted releases only and never reaches a realizer
+          restores: an accepted release through resolveRollbackTarget
+          invokes_legacy_assembler: false
+          status: EXISTS
+    blockers: [B-M2, B-M4]
+    note: Removed in the same change as M5-SA, never before.
+
+  - id: M5-QAP
+    path: tests/unit/wb-qap-01-layout.test.ts
+    census_ids: [C11-L0-029]
+    class: test
+    subject: QAP layout over the legacy registry.
+    disposition: retire
+    responsibilities:
+      - {id: M5-QAP-1, responsibility: "Distinct layouts over identical content", disposition: replace, owner: "L4 W4 semantic variation through the compiler (tests/unit/c11-realize.test.ts and #440)"}
+      - {id: M5-QAP-2, responsibility: "Unknown or unrealizable layout fails visibly", disposition: replace, owner: "presentation-spec schema refusal and compiler typed failure (E2)"}
+      - {id: M5-QAP-3, responsibility: "Assembler stage-version bump for layout checkpoints", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-QAP): every QAP layout case has a compiler-path W4 or E2 witness"
+          compares: each test title in wb-qap-01-layout.test.ts against its compiler-path witness
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: W4 is PASS at the retiring head and the auditor confirms the case map.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-QAP.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-compiler-realization.test.ts
+          title: rollback restores accepted releases only and never reaches a realizer
+          restores: an accepted release through resolveRollbackTarget
+          invokes_legacy_assembler: false
+          status: EXISTS
+    blockers: [B-PR440, B-M2, B-W, B-M4]
+
+  # ── outside the census classes, named by the brief ─────────────────────────
+  - id: M5-F02-E2E
+    path: scripts/run-disposable-site-factory-e2e.ts
+    census_ids: []
+    source: C11-L7-F02
+    class: code
+    subject: >-
+      Constructs SiteAssemblerStage and SiteBuildStage outside FactoryExecutionPlan with fabricated route
+      content. Callers: package.json site:disposable-e2e, .github/workflows/site-factory-disposable-e2e.yml:72.
+    disposition: retire
+    responsibilities:
+      - {id: M5-F02-E2E-1, responsibility: "End-to-end assembly plus build smoke on pull requests", disposition: replace, owner: "the M2 witness in make test-fast (#439, D-23)"}
+      - {id: M5-F02-E2E-2, responsibility: "Fabricated route content and direct stage construction", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-F02-E2E): every pull-request assertion of the disposable e2e is made in make test-fast"
+          compares: the obligation map in C11-L7-F02.md (retired check, replacement test, CI job) against make test-fast
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: >-
+            The F02 obligation map is complete, E14 negative (local workaround) passes without todo,
+            RECORDED_REALIZER_BYPASSES is empty, and no CI step calls the script.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-F02-E2E.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E10 positive: no rollback path in this repository reaches a realizer or the plan"
+          restores: nothing; the script is not a rollback path and none replaces it
+          invokes_legacy_assembler: false
+          status: EXISTS
+    blockers: [B-M2, B-F02]
+
+  - id: M5-F02-VALIDATE
+    path: scripts/validate-site-factory.ts
+    census_ids: []
+    source: C11-L7-F02
+    class: code
+    subject: >-
+      Constructs the assembler outside the plan with "Validated fixture content". Callers: package.json
+      site:validate and site:validate:build, .github/workflows/build-and-validate.yml:59, .github/workflows/ci.yml:96.
+    disposition: retire
+    responsibilities:
+      - {id: M5-F02-VALIDATE-1, responsibility: "Fixture-spec assembly and optional build on pull requests", disposition: replace, owner: "the M2 witness in make test-fast (#439, D-23)"}
+      - {id: M5-F02-VALIDATE-2, responsibility: "Fabricated fixture content and direct stage construction", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-F02-VALIDATE): every pull-request assertion of site:validate is made in make test-fast"
+          compares: the obligation map in C11-L7-F02.md (retired check, replacement test, CI job) against make test-fast
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: >-
+            The F02 obligation map is complete, E14 negative (local workaround) passes without todo,
+            RECORDED_REALIZER_BYPASSES is empty, and no CI step calls the script.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-F02-VALIDATE.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E10 positive: no rollback path in this repository reaches a realizer or the plan"
+          restores: nothing; the script is not a rollback path and none replaces it
+          invokes_legacy_assembler: false
+          status: EXISTS
+    blockers: [B-M2, B-F02]
+
+  - id: M5-DEPLOY
+    path: DEPLOYMENT.md
+    census_ids: [C11-L0-046]
+    class: agent_instruction
+    subject: >-
+      Deploy identity (lines 28-36, 180-190): SiteAssemblerStage reads CLIENT_VERCEL_DEPLOY_HOOK
+      (SiteAssemblerStage.ts:1460) through resolveDeployTarget.
+    disposition: migrate
+    responsibilities:
+      - {id: M5-DEPLOY-1, responsibility: "Per-client Vercel identity and deploy-hook resolution", disposition: migrate, owner: "CompilerRealizationStage deploy-target resolution (R-06)"}
+      - {id: M5-DEPLOY-2, responsibility: "Operator-authorized deploys only", disposition: retain, owner: "DEPLOYMENT.md and VercelDeployStage"}
+      - {id: M5-DEPLOY-3, responsibility: "The SiteAssemblerStage consumer named in the deploy-identity text", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 parity (M5-DEPLOY): the compiler-path stage resolves the same deploy target from spec and environment"
+          compares: ctx.deployTarget from the compiler-path stage against resolveDeployTarget for the same spec and CLIENT_VERCEL_DEPLOY_HOOK
+          status: NOT_BUILT
+          built_by: M5-WIT
+      acceptance:
+        - kind: auditor_check
+          check: DEPLOYMENT.md names the compiler-path consumer of the deploy identity and no retired stage; preflight checks still name every identity source.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-DEPLOY.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-SA): a legacy-realized accepted release restores, digest-verified, with SiteAssemblerStage absent"
+          restores: an accepted release, redeployed only on operator authorization
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-M2, B-M4]
+
+  - id: M5-HANDOFF
+    path: src/contracts/WebsiteFactoryHandoffV3.ts
+    census_ids: []
+    source: C11-L7-F04
+    class: code
+    subject: The legacy SEO-Bot page-source write grant (editable_root src/pages, maintenance over github-contents-api, lines 160-181).
+    disposition: retire
+    responsibilities:
+      - {id: M5-HANDOFF-1, responsibility: "Maintenance content for a compiler-realized site", disposition: replace, owner: "SEO-Bot content package followed by a fresh compile (D-22, E9)"}
+      - {id: M5-HANDOFF-2, responsibility: "Page-source write grant for already-deployed legacy-realized sites", disposition: retire, owner: null}
+    evidence:
+      parity:
+        - kind: test
+          file: tests/unit/c11-enforcement-lifecycle.test.ts
+          title: "E9 negative (maintenance channel): the SEO-Bot handoff grants no direct write into realized page source"
+          compares: the handoff grant (runs as todo until C11-L7-F04 closes)
+          status: EXISTS
+      acceptance:
+        - kind: auditor_check
+          check: >-
+            E9 negative (maintenance channel) passes without todo, SEO-Bot's adoption of the package-only
+            channel is recorded, and no deployed legacy-realized site still relies on the grant.
+          record: docs/campaigns/campaign-11-sce-gdr-02/retirement/acceptance/M5-HANDOFF.md
+          status: NOT_BUILT
+          built_by: AUDIT
+      rollback:
+        - kind: test
+          file: tests/unit/c11-m5-retirement-witnesses.test.ts
+          title: "M5 rollback (M5-HANDOFF): restoring an accepted legacy-realized release issues no page-source write grant"
+          restores: an accepted, digest-verified release; its handoff is re-issued in the package-only form
+          invokes_legacy_assembler: false
+          status: NOT_BUILT
+          built_by: M5-WIT
+    blockers: [B-F04, B-M4]
