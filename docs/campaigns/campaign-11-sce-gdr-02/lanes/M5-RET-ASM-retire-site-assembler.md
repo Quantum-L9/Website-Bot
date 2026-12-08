@@ -51,6 +51,26 @@ sites stays until their verified retirement (D-22) and is not part of this PR.
   moved resolver recorded output-unchanged.
 - `scripts/validate-l9-boundaries.mjs`: the assembler is no longer a reviewed site-tree writer.
 
+## Validator retirement (decision M5D-6, CTO ANSWER M5-A13)
+
+`scripts/validate-site-factory.ts`, `site:validate` and `site:validate:build` retire together with
+legacy assembly. M5-F02A (#446, merged) moved every pull-request assertion they made into
+`make test-fast` (`tests/unit/c11-f02-assertion-move.test.ts`; obligation map in
+`enforcement/findings/C11-L7-F02.md`).
+
+| Caller                                                                       | Disposition                                                                                                                                       |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| package.json `site:validate`, `site:validate:build`                          | retired; removed from `verify:all`                                                                                                                |
+| .github/workflows/build-and-validate.yml "Site-factory structural proof"     | retired step                                                                                                                                      |
+| .github/workflows/ci.yml "Real generated Astro build and browser validation" | retired step; `ci-gate5-test-fast-dedupe` asserts Gate 5 no longer runs it                                                                        |
+| scripts/validation-executor.ts `source`, `build`, `ci` profiles              | `npm run site:validate` replaced by `make test-fast`                                                                                              |
+| packages/validation-executor WebsiteBotAdapter core E2E list                 | the `site:validate` entry removed (it already ran only when the script existed)                                                                   |
+| scripts/validate-site-factory.ts                                             | WAITS_ON the site-preview answer: `scripts/site-preview.mjs` (WB-FACTORY-08) and `tests/integration/local/wb-factory-08-preview.test.ts` drive it |
+| scripts/validate-l9-boundaries.mjs `RECORDED_REALIZER_BYPASSES` entry        | removed after #450 (M5-F02B) merges: #450 deletes the adjacent entry, and both edits in one hunk would conflict                                   |
+
+`tests/unit/c11-f02-assertion-move.test.ts` runs `run-pipeline.ts` local-proof without a compile
+request, so it joins the tree-producer suites that WAIT_ON #439.
+
 ## Decisions (lane-local, recorded)
 
 1. **Tombstone, not deletion, of `SiteAssemblerStage.ts`.** The M5-WIT witnesses (#447) import it
