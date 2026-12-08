@@ -27,6 +27,7 @@ import {
 import {
   authoredCompileRequest,
   CONTENT_PATH,
+  confinedEvidenceDir,
   makeCtx,
   qapInput,
   readBytes,
@@ -295,4 +296,19 @@ test("C11-L8-9: a fresh compile of the authored spec at the pin reproduces the r
       realization.outcome.result.provenance.output_digest,
       m1Receipt().compile.output_digest,
     );
+});
+
+test("C11-L8-10: the M1 runner writes evidence only under its declared roots", () => {
+  for (const bad of [
+    "../outside",
+    "/tmp/m1",
+    "docs/campaigns/campaign-11-sce-gdr-02/authoring/../evidence",
+    "src/stages",
+  ])
+    assert.throws(() => confinedEvidenceDir(bad), /--evidence/, bad);
+  assert.match(
+    confinedEvidenceDir("docs/campaigns/campaign-11-sce-gdr-02/authoring/m1"),
+    /authoring\/m1$/,
+  );
+  assert.match(confinedEvidenceDir("build/c11-m1/w6"), /build\/c11-m1\/w6$/);
 });

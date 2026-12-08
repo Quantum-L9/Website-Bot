@@ -35,7 +35,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { parse, stringify } from "yaml";
-import { type EvidenceSummary, runEvidence } from "../../../scripts/c11/evidence.js";
+import { type EvidenceSummary, runEvidence, withinRoot } from "../../../scripts/c11/evidence.js";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
 import {
   COMPILER_ROOT_ENV,
@@ -258,6 +258,21 @@ export async function realizeAuthored(
   return { authored, envelopePath, requestPath, outputRoot, resultPath, installation, outcome };
 }
 
+/** Where M1 evidence may be written: the lane's authoring evidence, or the gitignored scratch. */
+const EVIDENCE_ROOTS = ["docs/campaigns/campaign-11-sce-gdr-02/authoring", M1_SCRATCH] as const;
+
+/**
+ * The absolute evidence directory for a requested path, confined to the repository (L5's
+ * withinRoot) and to EVIDENCE_ROOTS. Anything else, including a traversal, is refused.
+ */
+export function confinedEvidenceDir(requested: string): string {
+  const absolute = withinRoot(ROOT, requested, "--evidence");
+  const rel = relative(ROOT, absolute).replaceAll("\\", "/");
+  if (!EVIDENCE_ROOTS.some((root) => rel === root || rel.startsWith(`${root}/`)))
+    throw new Error(`--evidence must be under ${EVIDENCE_ROOTS.join(" or ")}; got ${requested}`);
+  return absolute;
+}
+
 export interface M1Receipt {
   schema: "website-bot.c11-m1-receipt/v1";
   status: "PASS" | "FAIL";
@@ -278,6 +293,7 @@ export async function runM1(options: {
   fixture?: string;
 }): Promise<M1Receipt> {
   const fixture = options.fixture ?? "valid.response.json";
+  const evidenceDir = confinedEvidenceDir(options.evidenceDir ?? `${M1_SCRATCH}/w6`);
   const authored = await authorFromRecording(fixture);
   const realization = await realizeAuthored(authored, M1_SCRATCH, options.compilerRoot);
   const { outcome, installation } = realization;
@@ -321,10 +337,9 @@ export async function runM1(options: {
           },
   };
   if (outcome.status === "succeeded") {
-    const out = options.evidenceDir ?? `${M1_SCRATCH}/w6`;
     const summary = await runEvidence({
       site: "c11-m1-quantumaipartners_com-authored-replay",
-      outDir: join(ROOT, out),
+      outDir: evidenceDir,
       realized: join(ROOT, realization.outputRoot),
       semanticSpec: join(ROOT, DOMAIN_SPEC),
       label: "M1: compiled from a replayed authored presentation spec (lab evidence)",
@@ -332,13 +347,10 @@ export async function runM1(options: {
     receipt.w6 = { status: summary.status, gates: summary.gates, lab_vitals: summary.lab_vitals };
     receipt.status = summary.status === "PASS" ? "PASS" : "FAIL";
   }
-  if (options.evidenceDir) {
-    const dir = join(ROOT, options.evidenceDir);
-    mkdirSync(dir, { recursive: true });
-    for (const path of [realization.requestPath, realization.envelopePath, realization.resultPath])
-      cpSync(join(ROOT, path), join(dir, path.split("/").pop() ?? path));
-    writeFileSync(join(dir, "m1-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
-  }
+  mkdirSync(evidenceDir, { recursive: true });
+  for (const path of [realization.requestPath, realization.envelopePath, realization.resultPath])
+    cpSync(join(ROOT, path), join(evidenceDir, path.split("/").pop() ?? path));
+  writeFileSync(join(evidenceDir, "m1-receipt.json"), `${JSON.stringify(receipt, null, 2)}\n`);
   return receipt;
 }
 
