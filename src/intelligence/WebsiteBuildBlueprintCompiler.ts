@@ -27,8 +27,8 @@ import {
   type WebsiteBuildBlueprintArtifact,
   type WebsiteBuildBlueprintV2,
 } from "@quantum-l9/bot-interop";
-import { rendersRouteFaqs } from "../../astro_template/src/components/SectionRegistry.js";
 import { textField } from "../lib/coerce-text.js";
+import { rendersRouteFaqs } from "../pipeline/sectionClasses.js";
 import { normalizeComponentName } from "../validation/validate-generated-site.js";
 import {
   type ClientVision,

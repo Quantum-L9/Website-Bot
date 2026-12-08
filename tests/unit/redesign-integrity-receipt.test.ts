@@ -30,6 +30,12 @@ import {
   makeWebsiteBlueprint,
 } from "./redesign-fixtures.js";
 
+// Legacy assembly is retired (M5-RET-ASM): every plan names its compiler realization.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+};
+
 function completeCtx(overrides?: Partial<BuildContext>): BuildContext {
   const landscape = makeLandscape();
   const blueprint = makeWebsiteBlueprint(landscape);
@@ -261,6 +267,7 @@ void test("REDESIGN_IMPROVE plans replace legacy content/schema stages and add t
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
     buildIntent: "REDESIGN_IMPROVE",
   });
   const names = plan.stages.map((stage) => stage.name);
@@ -286,6 +293,7 @@ void test("COPY plans are unchanged: legacy stages present, redesign stages abse
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
     buildIntent: "COPY",
   });
   const names = plan.stages.map((stage) => stage.name);
@@ -302,6 +310,7 @@ void test("mandatory redesign stages cannot be skipped", () => {
         buildFactoryExecutionPlan({
           mode: "end-to-end",
           specPath: "fixtures/ci-test-spec.yaml",
+          realization: REALIZATION,
           buildIntent: "REDESIGN_IMPROVE",
           skipStages: [stage],
         }),

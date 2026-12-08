@@ -115,7 +115,7 @@ const STAGE_CONTEXT: Record<
   // Campaign 11 L6 6c. The compile request file is not context; its digest is re-checked by the
   // stage's canResume against the stored realization record, so a changed pin recompiles.
   "compiler-realization": {
-    produces: ["outputDir"],
+    produces: ["outputDir", "deployTarget"],
     consumes: ["domainSpec", "buildIntent", "imageAssetPlan", "resolvedImages"],
   },
 };

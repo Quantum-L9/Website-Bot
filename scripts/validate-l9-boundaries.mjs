@@ -730,10 +730,6 @@ export function secondCompilerFindings(root) {
 export const SITE_TREE_WRITERS = new Map([
   ["src/pipeline/PipelineRunner.ts", "runner: resolves and resumes the output directory"],
   [
-    "src/stages/SiteAssemblerStage.ts",
-    "legacy assembly; rollback-only for accepted releases (D-10)",
-  ],
-  [
     "src/stages/PostHogSnippetStage.ts",
     "analytics shell transformation (L6 post-assembly-mutations)",
   ],

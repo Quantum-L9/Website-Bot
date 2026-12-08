@@ -13,10 +13,15 @@
 // - legacy-responsibilities.yaml covers every private method of SiteAssemblerStage and every file
 //   under astro_template/;
 // - every `path:line` citation in seam-design.md resolves;
+// - a citation into a file M5-RET-ASM retired (tombstoned SiteAssemblerStage, deleted
+//   SectionRegistry and the components only it reached) is checked against the frozen citation
+//   ledger in lanes/M5-RET-ASM-retire-site-assembler.md: the cited span recorded at the base
+//   revision must carry the anchor, and where git still has that blob the span must equal it;
 // - compiler-qualification.yaml records the D-09 pin, a verdict, and per-file digests that still
 //   equal the committed realized/sce-gdr-01 tree, so its "identical bytes" claim stays reproducible.
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -30,6 +35,8 @@ const BASELINE_PIN = "064cbf9e79e5fb0f6759abe520441228d7a184af";
 const PLAN = "src/pipeline/FactoryExecutionPlan.ts";
 const ASSEMBLER = "src/stages/SiteAssemblerStage.ts";
 const REALIZERS = new Set(["SiteAssemblerStage.ts", "CompilerRealizationStage.ts"]);
+const RETIREMENT =
+  "docs/campaigns/campaign-11-sce-gdr-02/lanes/M5-RET-ASM-retire-site-assembler.md";
 
 type Citation = { path: string; line: number; line_end?: number; anchor: string };
 type Mutation = {
@@ -68,8 +75,76 @@ const legacy = doc<{
   responsibilities: Responsibility[];
 }>("legacy-responsibilities.yaml");
 
+type LedgerCitation = Citation & { row: string; span: string };
+type Ledger = {
+  schema: string;
+  base_revision: string;
+  retired_paths: Record<
+    string,
+    { blob: string; disposition: "tombstoned" | "deleted"; lines: number }
+  >;
+  assembler_private_methods: string[];
+  citations: LedgerCitation[];
+};
+
+/** The M5-RET-ASM citation ledger: the fenced JSON block after its marker comment. */
+const ledger = ((): Ledger => {
+  const text = read(RETIREMENT);
+  const at = text.indexOf("<!-- m5-ret-asm:citation-ledger -->");
+  assert.ok(at >= 0, `${RETIREMENT} carries the citation ledger`);
+  const block = /```json\n([\s\S]*?)\n```/.exec(text.slice(at));
+  assert.ok(block, "the ledger is a fenced json block");
+  return JSON.parse(block[1] as string) as Ledger;
+})();
+
+/** The blob's text when this clone still has it (a shallow CI clone does not). */
+function blobText(blob: string): string | undefined {
+  try {
+    return execFileSync("git", ["cat-file", "-p", blob], { cwd: ROOT, encoding: "utf8" });
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A citation into a retired file is a claim about code at the retirement base. It must match a
+ * ledger entry exactly, the recorded span must carry the anchor, the live file must be gone or
+ * the tombstone, and when git still has the base blob the recorded span must equal its lines.
+ */
+function checkRetiredCitation(where: string, citation: Citation): void {
+  const retired = ledger.retired_paths[citation.path];
+  assert.ok(retired, `${where}: ${citation.path} is not a retired path`);
+  const live = join(ROOT, citation.path);
+  if (retired.disposition === "deleted")
+    assert.ok(!existsSync(live), `${citation.path} is deleted`);
+  else assert.match(read(citation.path), /status=retired/, `${citation.path} is the tombstone`);
+  const entry = ledger.citations.find(
+    (row) =>
+      row.path === citation.path &&
+      row.line === citation.line &&
+      row.line_end === citation.line_end &&
+      row.anchor === citation.anchor,
+  );
+  assert.ok(entry, `${where}: ${citation.path}:${citation.line} is in the citation ledger`);
+  assert.ok(entry.span.includes(citation.anchor), `${where}: the recorded span carries the anchor`);
+  const base = blobText(retired.blob);
+  if (base !== undefined)
+    assert.equal(
+      base
+        .split("\n")
+        .slice(citation.line - 1, citation.line_end ?? citation.line)
+        .join("\n"),
+      entry.span,
+      `${where}: the recorded span equals ${citation.path} at ${ledger.base_revision}`,
+    );
+}
+
 function checkCitation(where: string, citation: Citation): void {
   assert.ok(citation && typeof citation.path === "string", `${where}: citation needs a path`);
+  if (ledger.retired_paths[citation.path]) {
+    checkRetiredCitation(where, citation);
+    return;
+  }
   assert.ok(existsSync(join(ROOT, citation.path)), `${where}: ${citation.path} does not exist`);
   const text = lines(citation.path);
   const end = citation.line_end ?? citation.line;
@@ -135,12 +210,14 @@ test("post-assembly-mutations: starts with PostHogSnippetStage, lists ImageValid
   assert.equal(mutations.mutations[0]?.class, "PostHogSnippetStage");
   assert.ok(mutations.mutations.some((row) => row.class === "ImageValidationStage"));
   const plan = lines(PLAN);
-  const assemblerLine = plan.findIndex((line) => line.includes("new SiteAssemblerStage()")) + 1;
-  assert.ok(assemblerLine > 0, "SiteAssemblerStage is in the plan");
+  // M5-RET-ASM: the plan's one realization stage is the compiler stage.
+  const assemblerLine =
+    plan.findIndex((line) => line.includes("new CompilerRealizationStage(")) + 1;
+  assert.ok(assemblerLine > 0, "CompilerRealizationStage is in the plan");
   for (const row of mutations.mutations)
     assert.ok(
       row.plan_position.line > assemblerLine,
-      `${row.id}: ${row.class} is planned after SiteAssemblerStage (line ${assemblerLine})`,
+      `${row.id}: ${row.class} is planned after realization (line ${assemblerLine})`,
     );
 });
 
@@ -192,9 +269,14 @@ test("legacy-responsibilities: shape, classification and citations", () => {
 });
 
 test("legacy-responsibilities: covers every SiteAssemblerStage private method", () => {
-  const declared = [...read(ASSEMBLER).matchAll(/^ {2}private (?:async )?([A-Za-z_]\w*)\(/gm)].map(
-    (match) => match[1],
-  );
+  // M5-RET-ASM: the assembler is a tombstone; its methods are the ones recorded at the
+  // retirement base, re-derived from the base blob whenever git still has it.
+  const scan = (text: string) =>
+    [...text.matchAll(/^ {2}private (?:async )?([A-Za-z_]\w*)\(/gm)].map((match) => match[1]);
+  const declared = ledger.assembler_private_methods;
+  const base = blobText(ledger.retired_paths[ASSEMBLER]?.blob ?? "");
+  if (base !== undefined) assert.deepEqual(scan(base), declared, "the ledger matches the base");
+  assert.deepEqual(scan(read(ASSEMBLER)), [], "the tombstone declares no private method");
   assert.ok(declared.length > 20, "the scan finds the assembler's methods");
   const covered = new Set(legacy.responsibilities.flatMap((row) => row.helpers ?? []));
   for (const helper of covered) assert.ok(declared.includes(helper), `${helper} is not a method`);
@@ -204,7 +286,13 @@ test("legacy-responsibilities: covers every SiteAssemblerStage private method", 
 
 test("legacy-responsibilities: covers every astro_template file", () => {
   const prefixes = legacy.responsibilities.flatMap((row) => row.template_paths ?? []);
-  for (const prefix of prefixes) assert.ok(existsSync(join(ROOT, prefix)), `${prefix} exists`);
+  // A prefix naming files M5-RET-ASM retired is accounted for by the ledger, not the tree.
+  const retired = Object.keys(ledger.retired_paths);
+  for (const prefix of prefixes)
+    assert.ok(
+      existsSync(join(ROOT, prefix)) || retired.some((path) => path.startsWith(prefix)),
+      `${prefix} exists or was retired by M5-RET-ASM`,
+    );
   const missing = filesUnder("astro_template").filter(
     (file) =>
       !prefixes.some((prefix) =>
@@ -223,8 +311,10 @@ test("seam-design: every path:line citation resolves", () => {
   ];
   assert.ok(cited.length >= 30, `seam-design cites code (${cited.length} citations)`);
   for (const [, path, start, end] of cited) {
-    assert.ok(existsSync(join(ROOT, path)), `${path} exists`);
-    const count = lines(path).length;
+    // A file M5-RET-ASM retired is measured as it was at the retirement base (the ledger).
+    const retired = ledger.retired_paths[path as string];
+    assert.ok(retired || existsSync(join(ROOT, path as string)), `${path} exists`);
+    const count = retired ? retired.lines : lines(path as string).length;
     const last = Number(end ?? start);
     assert.ok(
       Number(start) >= 1 && last >= Number(start) && last <= count,

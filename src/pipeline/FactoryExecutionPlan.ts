@@ -27,7 +27,6 @@ import { RenderedSiteValidationStage } from "../stages/RenderedSiteValidationSta
 import { SchemaGeneratorStage } from "../stages/SchemaGeneratorStage.js";
 import { SEOBaselineStage } from "../stages/SEOBaselineStage.js";
 import { SeoBuildIntelligencePreflightStage } from "../stages/SeoBuildIntelligencePreflightStage.js";
-import { SiteAssemblerStage } from "../stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../stages/SiteBuildStage.js";
 import { SiteQualityCheckStage } from "../stages/SiteQualityCheckStage.js";
 import { SourceSiteIngestionStage } from "../stages/SourceSiteIngestionStage.js";
@@ -53,11 +52,11 @@ export interface FactoryExecutionPlanOptions {
   persistDeployBlock?: boolean;
   rollbackCreatedResources?: boolean;
   /**
-   * Campaign 11 L6 6c: explicit, default-off selection of the compiler-native realization path.
-   * When present, CompilerRealizationStage replaces SiteAssemblerStage in the plan (the assembler
-   * is absent, not downgraded), and a compiler failure fails the run: there is no fallback.
-   * Absence keeps today's plan for qualification only; it is not authority to realize a new
-   * commercial website through legacy assembly (D-13).
+   * The compiler-native realization selection (Campaign 11 L6 6c; legacy assembly retired by
+   * M5-RET-ASM). CompilerRealizationStage is the only realization stage in every execution
+   * mode, and a compiler failure fails the run: there is no fallback. A plan without a
+   * selection is refused with LEGACY_REALIZATION_REFUSED; it never falls back to legacy
+   * assembly (D-13, ADR-0024).
    */
   realization?: CompilerRealizationSelection;
 }
@@ -86,7 +85,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "release-receipt",
   ],
@@ -97,7 +96,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "rendered-site-validation",
@@ -113,7 +112,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "rendered-site-validation",
@@ -131,7 +130,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "rendered-site-validation",
@@ -269,36 +268,53 @@ const REDESIGN_REPLACED_LEGACY: Record<string, string> = {
   "schema-generator": "redesign-schema-serializer",
 };
 
-/** Compiler-native realization replaces the legacy assembler under the same mandatory slot. */
-const REALIZATION_REPLACED_LEGACY: Record<string, string> = {
-  "site-assembler": "compiler-realization",
-};
-
+/**
+ * The mandatory stages of a mode. compiler-realization holds the one realization slot in every
+ * mode; the retired legacy assembler is in none (M5-RET-ASM). The realization argument is kept
+ * for callers that pass their selection; it no longer changes the list.
+ */
 export function mandatoryStagesFor(
   mode: ExecutionMode,
   buildIntent?: BuildIntent,
-  realization?: CompilerRealizationSelection,
+  _realization?: CompilerRealizationSelection,
 ): string[] {
-  const base = realization
-    ? MANDATORY[mode].map((stage) => REALIZATION_REPLACED_LEGACY[stage] ?? stage)
-    : MANDATORY[mode];
+  const base = MANDATORY[mode];
   if (buildIntent !== "REDESIGN_IMPROVE") return [...base];
   const replaced = base.map((stage) => REDESIGN_REPLACED_LEGACY[stage] ?? stage);
   return [...new Set([...replaced, ...REDESIGN_ADDED_MANDATORY])];
 }
 
-/** A compiler-path run converges only with the realization record of an actual compiler run (I09). */
+/**
+ * Every building mode converges only with the realization record of an actual compiler run
+ * (I09); legacy assembly evidence alone never suffices. The realization argument no longer
+ * changes the list.
+ */
 export function requiredEvidenceFor(
   mode: ExecutionMode,
-  realization?: CompilerRealizationSelection,
+  _realization?: CompilerRealizationSelection,
 ): string[] {
   const base = REQUIRED_EVIDENCE[mode];
-  return realization && base.length > 0 ? [...base, "realization"] : [...base];
+  return base.length > 0 ? [...base, "realization"] : [...base];
+}
+
+/**
+ * The realization selection, or the one typed refusal: with legacy assembly retired there is
+ * nothing to fall back to (D-13, ADR-0024 Decision 5).
+ */
+function requireRealization(options: FactoryExecutionPlanOptions): CompilerRealizationSelection {
+  const realization = options.realization;
+  if (realization?.mode === "semantic-compiler" && realization.requestPath?.trim())
+    return realization;
+  throw new BuildError(
+    "LEGACY_REALIZATION_REFUSED",
+    `${options.mode}: no compiler realization selected (pass --compile-request); legacy assembly is retired and realizes no website (D-13)`,
+  );
 }
 
 export function buildFactoryExecutionPlan(
   options: FactoryExecutionPlanOptions,
 ): FactoryExecutionPlan {
+  const realization = requireRealization(options);
   const redesign = options.buildIntent === "REDESIGN_IMPROVE";
   const skips = [...new Set(options.skipStages ?? [])];
   const mandatory = mandatoryStagesFor(options.mode, options.buildIntent, options.realization);
@@ -348,15 +364,13 @@ export function buildFactoryExecutionPlan(
     new ImageAssetPlanningStage(),
     new ImageGenerationStage(),
     new PlaceholderScanStage(),
-    // Lead capture is proven before assembly: SiteAssemblerStage renders the
-    // primary CTA and contact form only from this stage's passing evidence.
+    // Lead capture is proven before assembly: its passing evidence is the only source
+    // of the primary CTA and contact action (R-02, a pinned compile input).
     new LeadEndpointVerificationStage(),
-    options.realization
-      ? new CompilerRealizationStage({
-          requestPath: options.realization.requestPath,
-          compilerRoot: options.realization.compilerRoot,
-        })
-      : new SiteAssemblerStage(),
+    new CompilerRealizationStage({
+      requestPath: realization.requestPath,
+      compilerRoot: realization.compilerRoot,
+    }),
     new ImageValidationStage(),
     new PostHogSnippetStage(),
   );

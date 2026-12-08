@@ -48,7 +48,15 @@ function withLedger(ctx: BuildContext): BuildContext {
 
 /** Every stage of the real end-to-end plan, recording that it started; one fails recoverably. */
 function recordingPlan(failing: string, started: string[]) {
-  const plan = buildFactoryExecutionPlan({ mode: "end-to-end", specPath: "fixtures/spec.yaml" });
+  const plan = buildFactoryExecutionPlan({
+    mode: "end-to-end",
+    specPath: "fixtures/spec.yaml",
+    // Legacy assembly is retired (M5-RET-ASM): the plan realizes through the compiler stage.
+    realization: {
+      mode: "semantic-compiler",
+      requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+    },
+  });
   const stages: Stage[] = plan.stages.map((stage) => ({
     name: stage.name,
     version: stage.version,

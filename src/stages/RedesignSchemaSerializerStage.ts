@@ -6,11 +6,11 @@
 // Zero LLM calls — the legacy LLM-backed SchemaGeneratorStage is NOT in the
 // redesign execution plan.
 
-import { rendersRouteFaqs } from "../../astro_template/src/components/SectionRegistry.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { rendersRouteFaqs } from "../pipeline/sectionClasses.js";
 import {
   normalizeComponentName,
   normalizeRouteSlug,

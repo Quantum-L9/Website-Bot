@@ -58,7 +58,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1366, anchor: "private primaryCta(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1403, anchor: "private contactAction(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1426, anchor: "private assertNoPretendInquiry(ctx: BuildContext)"}
-      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 351, line_end: 353, anchor: "Lead capture is proven before assembly"}
+      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 367, line_end: 369, anchor: "Lead capture is proven before assembly"}
     classification: retain
     compiler_path: >-
       The verified values enter the compile request as a pinned semantic input derived from
@@ -231,7 +231,7 @@ responsibilities:
     template_paths: [astro_template/src/styles/variants.ts]
     citations:
       - {path: astro_template/src/styles/variants.ts, line: 3, anchor: "Section variants chosen by DesignIntelligenceStage"}
-      - {path: src/stages/DesignIntelligenceStage.ts, line: 657, anchor: "ctx.designTokens = { ...ctx.designTokens, ...layout }"}
+      - {path: src/stages/DesignIntelligenceStage.ts, line: 674, anchor: "ctx.designTokens = { ...ctx.designTokens, ...layout }"}
     classification: replace
     compiler_path: Presentation-spec semantics (hierarchy, composition, responsive presentation) authored by L8, not variant tokens.
     parity_witness: W1 closure rows for layout direction; W4 semantic variation
@@ -243,7 +243,7 @@ responsibilities:
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1623, line_end: 1630, anchor: "\"src/styles/tokens.css\""}
       - {path: src/stages/SiteAssemblerStage.ts, line: 89, anchor: "function colorSchemeFromBackground"}
-      - {path: src/stages/DesignIntelligenceStage.ts, line: 834, anchor: "private async generateTokens("}
+      - {path: src/stages/DesignIntelligenceStage.ts, line: 858, anchor: "private async generateTokens("}
     classification: replace
     compiler_path: Design semantics carried by the presentation spec and realized through pinned templates; no colours-and-fonts-only call (UPSTREAM_GAPS §C).
     parity_witness: contrast and axe WCAG 2.2 A/AA (W6) on compiler output

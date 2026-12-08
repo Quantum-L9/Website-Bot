@@ -43,6 +43,7 @@ import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPl
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { refuseLegacyRealization, resolveRollbackTarget } from "../../src/realization/rollback.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
+import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   DOMAIN_SPEC_INPUT_OWNER,
   UnknownResolverStage,
@@ -660,13 +661,17 @@ function realizersIn(stages: readonly string[]): string[] {
 void test("E13 positive: every execution mode and build intent has exactly one realization stage", () => {
   for (const mode of MODES)
     for (const buildIntent of ["COPY", "REDESIGN_IMPROVE"] as const) {
-      const plan = buildFactoryExecutionPlan({ mode, buildIntent } as Parameters<
-        typeof buildFactoryExecutionPlan
-      >[0]);
+      // M5-RET-ASM: a plan exists only with a compiler selection, and its one realizer is it.
+      const plan = buildFactoryExecutionPlan({
+        mode,
+        buildIntent,
+        specPath: "spec.yaml",
+        realization: { mode: "semantic-compiler", requestPath: REQUEST },
+      } as Parameters<typeof buildFactoryExecutionPlan>[0]);
       const names = plan.stages.map((stage: { name: string }) => stage.name);
-      assert.equal(
-        realizersIn(names).length,
-        1,
+      assert.deepEqual(
+        realizersIn(names),
+        ["compiler-realization"],
         `${mode}/${buildIntent}: ${realizersIn(names).join(", ")}`,
       );
     }
@@ -746,19 +751,28 @@ void test("E13 positive (selection): selecting the compiler path removes the leg
 });
 
 void test("E13 negative (before cutover): legacy assembly realizes no new commercial site in any mode, and is not a rollback path; rollback restores an accepted, digest-verified artifact (E10) (open finding C11-L7-F07)", {
-  todo: "C11-L7-F07: without --compile-request every mode, publish-proof and end-to-end included, still plans SiteAssemblerStage for a new site; under D-13 and ADR-0024 Decision 5 legacy assembly realizes no new commercial site, and rollback never invokes it. Owner: L6 / CTO (cutover M4)",
-}, () => {
-  // D-13: no mode realizes a new commercial site through legacy assembly, the default-off
-  // qualification period included.
-  for (const mode of MODES) {
-    const names = buildFactoryExecutionPlan({ mode, specPath: "spec.yaml" } as Parameters<
-      typeof buildFactoryExecutionPlan
-    >[0]).stages.map((stage: { name: string }) => stage.name);
-    assert.ok(
-      !names.includes("site-assembler"),
-      `${mode}: legacy assembly would realize a new commercial site`,
-    );
-  }
+  // M5-RET-ASM makes this witness pass; F07 stays an open finding until its formal closure at M4
+  // (the operator's default flip), so the witness keeps its todo marker until then.
+  todo: "C11-L7-F07: closed in code by M5-RET-ASM (no mode plans SiteAssemblerStage; without --compile-request the plan is refused with LEGACY_REALIZATION_REFUSED); the finding closes at M4 (operator default flip). Owner: L6 / CTO (cutover M4)",
+}, async () => {
+  // D-13: no mode realizes a new commercial site through legacy assembly. Without a compiler
+  // selection the plan is refused with the typed legacy refusal; it never plans the assembler.
+  for (const mode of MODES)
+    for (const buildIntent of ["COPY", "REDESIGN_IMPROVE"] as const)
+      assert.throws(
+        () =>
+          buildFactoryExecutionPlan({ mode, buildIntent, specPath: "spec.yaml" } as Parameters<
+            typeof buildFactoryExecutionPlan
+          >[0]),
+        (error: unknown) =>
+          error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+        `${mode}/${buildIntent}: legacy assembly would realize a new commercial site`,
+      );
+  // The retired stage itself fails closed if anything still constructs it.
+  await assert.rejects(
+    new SiteAssemblerStage().run({} as never),
+    (error: unknown) => error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+  );
   // ADR-0024 Decision 5: selecting legacy assembly as a "rollback" is refused; rollback is
   // resolveRollbackTarget over accepted, digest-verified releases and regenerates nothing.
   assert.throws(
