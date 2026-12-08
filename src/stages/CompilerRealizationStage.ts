@@ -88,7 +88,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.2.0";
+  version = "2.3.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>

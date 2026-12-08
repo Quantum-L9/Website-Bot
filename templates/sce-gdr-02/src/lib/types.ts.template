@@ -43,6 +43,7 @@ export interface ContentRoute {
 
 /** An image this run delivers (website-bot.delivered-images/v1): placement, public path, size. */
 export interface DeliveredImage {
+  id: string;
   placement: string;
   src: string;
   alt: string;

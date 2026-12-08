@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:27a5ad6a62a6f40ad116d7532c17d5fc0d1251ac7bb06a96ed100388c59f0474"
+      "digest": "sha256:5d8f9998657d8d5d7518a8232798699e390fa21a943647fb776fd5efedc6cdbe"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
@@ -21,7 +21,7 @@
       "status": "succeeded"
     },
     "determinism": "recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
-    "realized_tree_digest": "sha256:03394b1b1e75e53f3e31d0e93eb5cd2b170dc603cd61c4c90d26b7e47ff95449"
+    "realized_tree_digest": "sha256:71be0e5c4a81026069d893ae6a66e5b9d092e3557c80c7b2d216e79e57739ae5"
   },
   "build": {
     "status": "PENDING: the previous CI build cited below was of the tree before #439; the W4 build in CI test reruns on this tree and prints a new C11-L4-CI-EVIDENCE line",
@@ -44,8 +44,8 @@
       "runEvidence (scripts/c11/evidence.ts) on the built dist, semantic spec semantic/quantumaipartners_com.semantic-spec.yaml"
     ],
     "workdir": "scratch copy of the realized tree (the realized tree is never edited)",
-    "realized_tree_digest": "sha256:03394b1b1e75e53f3e31d0e93eb5cd2b170dc603cd61c4c90d26b7e47ff95449",
-    "request_digest": "sha256:27a5ad6a62a6f40ad116d7532c17d5fc0d1251ac7bb06a96ed100388c59f0474",
+    "realized_tree_digest": "sha256:71be0e5c4a81026069d893ae6a66e5b9d092e3557c80c7b2d216e79e57739ae5",
+    "request_digest": "sha256:5d8f9998657d8d5d7518a8232798699e390fa21a943647fb776fd5efedc6cdbe",
     "result": "succeeded",
     "pages": [
       "contact/index.html",

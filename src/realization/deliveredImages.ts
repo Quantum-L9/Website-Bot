@@ -12,6 +12,8 @@ export const DELIVERED_IMAGES_SCHEMA = "website-bot.delivered-images/v1";
 export const DELIVERED_IMAGES_REF_PREFIX = "website-bot.delivered-images/";
 
 export interface DeliveredImage {
+  /** The image slot this image fills (the spec-declared slot id, D-23 Q2). */
+  id: string;
   /** Placement key ("global:logo", "/:hero"). */
   placement: string;
   /** Public path in the realized site, "/images/<outputFileName>". */
@@ -41,6 +43,7 @@ export function deliveredImages(resolved: Iterable<ResolvedImageAsset>): Deliver
   return [...resolved]
     .filter((asset) => asset.disposition === "approved-client-owned")
     .map((asset) => ({
+      id: asset.slotId,
       placement: asset.placement,
       src: `/images/${asset.outputFileName}`,
       alt: asset.altText,

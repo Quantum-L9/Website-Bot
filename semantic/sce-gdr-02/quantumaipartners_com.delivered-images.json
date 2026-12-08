@@ -3,6 +3,7 @@
   "client_id": "quantumaipartners_com",
   "images": [
     {
+      "id": "locked-quantum-logo",
       "placement": "global:logo",
       "src": "/images/locked-quantum-logo.jpg",
       "alt": "Quantum AI Partners official logo",
