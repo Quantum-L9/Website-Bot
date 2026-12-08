@@ -38,15 +38,23 @@ import {
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
 import type { BuildContext, ExecutionMode } from "../../src/pipeline/BuildContext.js";
-import { BuildError } from "../../src/pipeline/BuildError.js";
+import { BuildError, buildErrorPolicy } from "../../src/pipeline/BuildError.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
+import { refuseLegacyRealization, resolveRollbackTarget } from "../../src/realization/rollback.js";
+import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import { UnknownResolverStage } from "../../src/stages/UnknownResolverStage.js";
 import {
-  needsCompilerStage,
-  pointAtCompilerStage,
-  ROOT,
-} from "../fixtures/c11-enforcement/repo.js";
+  type Behaviour,
+  type CompileRequestLike,
+  qapContext,
+  REQUEST,
+  realStage,
+  requestVariant,
+  withContext,
+} from "../fixtures/c11-enforcement/compiler.js";
+import { ROOT } from "../fixtures/c11-enforcement/repo.js";
+import { cleanupContext, fixtureBuildProof } from "../helpers/siteFactoryFixture.js";
 
 const refused = (findings: string[], pattern: RegExp) =>
   assert.ok(
@@ -97,25 +105,181 @@ void test("E2 positive: a failed or absent presentation is a typed failure, neve
   );
 });
 
-const FALLBACK_TRIGGERS = [
-  "compiler failure or refusal (exit 2, CompilationFailure)",
-  "compiler disabled or unavailable (absent checkout or mismatched sha or executable digest)",
-  "invalid spec",
-  "missing binding",
-  "unavailable dependency",
-  "unresolved requirement",
-  "failed acceptance check",
+interface Trigger {
+  behaviour?: Behaviour;
+  edit?: (request: CompileRequestLike) => void;
+  noRoot?: boolean;
+  /** Text the failure must carry so it reproduces: the typed failure and its subject. */
+  reproduction: RegExp;
+}
+
+const FALLBACK_TRIGGERS: Array<[string, Trigger]> = [
+  [
+    "compiler failure or refusal (exit 2, CompilationFailure)",
+    {
+      behaviour: {
+        refuse: {
+          typed_failure: "l9.semantic-compiler.error/REVISION_MISMATCH",
+          failing_pass_ref: "P2.exact_dependency_resolution",
+        },
+      },
+      reproduction: /REVISION_MISMATCH at P2\.exact_dependency_resolution .*quantumaipartners_com/,
+    },
+  ],
+  [
+    "compiler disabled or unavailable (absent checkout or mismatched sha or executable digest)",
+    { noRoot: true, reproduction: /L9_SEMANTIC_COMPILER_ROOT is not set/ },
+  ],
+  [
+    "invalid spec",
+    {
+      edit: (request) => (request.schema = "l9.semantic-compile-request/v0"),
+      reproduction: /compile request schema is l9\.semantic-compile-request\/v0/,
+    },
+  ],
+  [
+    "missing binding",
+    {
+      edit: (request) => {
+        const output = request.outputs[0];
+        delete output.template;
+        delete output.asset;
+      },
+      reproduction: /names neither a pinned template nor a pinned asset/,
+    },
+  ],
+  [
+    "unresolved requirement",
+    {
+      behaviour: {
+        refuse: {
+          typed_failure: "l9.semantic-compiler.error/UNRESOLVED_REQUIREMENT",
+          failing_pass_ref: "P3.requirement_resolution",
+        },
+      },
+      reproduction: /UNRESOLVED_REQUIREMENT at P3\.requirement_resolution/,
+    },
+  ],
+  [
+    "failed acceptance check",
+    { behaviour: { tamper: "package.json" }, reproduction: /package\.json is sha256:/ },
+  ],
 ];
 
-for (const trigger of FALLBACK_TRIGGERS) {
-  void test(
-    `E2 negative (${trigger}): no legacy assembler or other realizer runs, and the failure is typed COMPILER_REALIZATION_FAILED naming its stage, owner and reproduction`,
-    needsCompilerStage(
-      "seam-design.md section 8: exit 2 maps to BuildError COMPILER_REALIZATION_FAILED carrying typed_failure and failing_pass_ref; no retry through another mechanism (I05)",
-    ),
-    () => pointAtCompilerStage("E2"),
+/** The plan a compiler-path build runs: the legacy assembler is not in it to fall back to. */
+function compilerPlanStages(): string[] {
+  return buildFactoryExecutionPlan({
+    mode: "end-to-end",
+    specPath: "spec.yaml",
+    realization: { mode: "semantic-compiler", requestPath: REQUEST },
+  } as Parameters<typeof buildFactoryExecutionPlan>[0]).stages.map(
+    (stage: { name: string }) => stage.name,
   );
 }
+
+for (const [trigger, setup] of FALLBACK_TRIGGERS) {
+  void test(`E2 negative (${trigger}): no legacy assembler or other realizer runs, and the failure is typed COMPILER_REALIZATION_FAILED naming its stage, owner and reproduction`, async () => {
+    assert.deepEqual(
+      realizersIn(compilerPlanStages()),
+      ["compiler-realization"],
+      "no other realizer is reachable",
+    );
+    const variant = setup.edit ? requestVariant(setup.edit) : undefined;
+    const previous = process.env.L9_SEMANTIC_COMPILER_ROOT;
+    delete process.env.L9_SEMANTIC_COMPILER_ROOT;
+    try {
+      await withContext(async (ctx) => {
+        const { stage, dispose } = realStage({
+          requestPath: variant?.path,
+          behaviour: setup.behaviour,
+          noRoot: setup.noRoot,
+        });
+        try {
+          assert.equal(
+            stage.name,
+            "compiler-realization",
+            "the failure is attributed to the compiler stage",
+          );
+          await assert.rejects(stage.run(ctx), (error: unknown) => {
+            assert.ok(error instanceof BuildError, `typed failure expected, got ${String(error)}`);
+            assert.equal(error.code, "COMPILER_REALIZATION_FAILED");
+            const policy = buildErrorPolicy(error.code);
+            assert.equal(policy.owner, "compiler-realization", "the failure names its owner");
+            assert.match(policy.remediation, /Never realize through another mechanism/);
+            assert.match(error.message, setup.reproduction);
+            return true;
+          });
+          assert.equal(
+            await ctx.evidenceStore.readRealization(),
+            undefined,
+            "no realization evidence",
+          );
+          assert.equal(
+            await ctx.evidenceStore.readAssembly(),
+            undefined,
+            "no assembly: nothing else realized a site",
+          );
+          assert.equal(
+            readFileSync(join(ctx.outputDir, "sentinel"), "utf8"),
+            "prior release",
+            "the accepted release is untouched",
+          );
+        } finally {
+          dispose();
+        }
+      });
+    } finally {
+      if (previous !== undefined) process.env.L9_SEMANTIC_COMPILER_ROOT = previous;
+      variant?.dispose();
+    }
+  });
+}
+
+const MISSING_DEPENDENCY = (request: CompileRequestLike) => {
+  (request.semantic_inputs ?? [])[0].path =
+    "fixtures/replay-qap/seo-bot/absent-structured-content.json";
+};
+
+void test("E2 negative (unavailable dependency): no legacy assembler or other realizer runs and nothing is released", async () => {
+  const variant = requestVariant(MISSING_DEPENDENCY);
+  try {
+    await withContext(async (ctx) => {
+      const { stage, runner, dispose } = realStage({ requestPath: variant.path });
+      try {
+        await assert.rejects(stage.run(ctx));
+        assert.equal(runner.compiles, 0, "the compiler never ran");
+        assert.equal(await ctx.evidenceStore.readAssembly(), undefined, "nothing realized a site");
+        assert.equal(readFileSync(join(ctx.outputDir, "sentinel"), "utf8"), "prior release");
+      } finally {
+        dispose();
+      }
+    });
+  } finally {
+    variant.dispose();
+  }
+});
+
+void test("E2 negative (unavailable dependency, typed): a missing pinned input is a typed COMPILER_REALIZATION_FAILED naming the input (open finding C11-L7-F08)", {
+  todo: "C11-L7-F08: CompilerRealizationStage.verifyPins reads each pinned file with readFileSync, so a missing input throws a raw ENOENT Error instead of a typed BuildError (src/stages/CompilerRealizationStage.ts verifyPins); owner L6",
+}, async () => {
+  const variant = requestVariant(MISSING_DEPENDENCY);
+  try {
+    await withContext(async (ctx) => {
+      const { stage, dispose } = realStage({ requestPath: variant.path });
+      try {
+        await assert.rejects(
+          stage.run(ctx),
+          (error: unknown) =>
+            error instanceof BuildError && error.code === "COMPILER_REALIZATION_FAILED",
+        );
+      } finally {
+        dispose();
+      }
+    });
+  } finally {
+    variant.dispose();
+  }
+});
 
 /* ---------------- E9: no direct SEO maintenance write into realized source ---------------- */
 
@@ -197,13 +361,36 @@ for (const [attack, source] of ROLLBACK_ATTACKS) {
   });
 }
 
-void test(
-  "E10 negative (unverified restore): a rollback that restores an artifact without verifying source_digest, dist_digest and the realization reference is refused",
-  needsCompilerStage(
-    "seam-design.md section 9: rollback restores a previously accepted, digest-verified release artifact",
-  ),
-  () => pointAtCompilerStage("E10"),
-);
+void test("E10 negative (unverified restore): a rollback that restores an artifact without verifying source_digest, dist_digest and the realization reference is refused", async () => {
+  assert.throws(
+    () => refuseLegacyRealization("rollback request selecting legacy assembly"),
+    (error: unknown) => error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+  );
+  // Nothing accepted: there is nothing to restore, and nothing is regenerated instead.
+  const empty = qapContext();
+  try {
+    await assert.rejects(resolveRollbackTarget(empty.evidenceStore));
+  } finally {
+    cleanupContext(empty);
+  }
+  // A compiler-realized release that was never finalized is not an accepted release.
+  await withContext(async (ctx) => {
+    const { stage, dispose } = realStage();
+    try {
+      await stage.run(ctx);
+      const assembly = await ctx.evidenceStore.readAssembly();
+      assert.ok(assembly);
+      await ctx.evidenceStore.writeBuild(
+        fixtureBuildProof(ctx, assembly.record.sha256, assembly.value.sourceDigest),
+      );
+      await new ReleaseReceiptStage(() => new Date("2026-12-08T00:00:00.000Z")).run(ctx);
+      assert.notEqual((await ctx.evidenceStore.readReleaseReceipt())?.value.status, "succeeded");
+      await assert.rejects(resolveRollbackTarget(ctx.evidenceStore));
+    } finally {
+      dispose();
+    }
+  });
+});
 
 /* ---------------- E11: no duplicated or displaced generic realization authority ---------------- */
 
@@ -500,13 +687,32 @@ void test("E13 positive (reuse): no two stages claim the same stage name", () =>
   assert.ok(names.size >= 20, "the scan sees the real stage set");
 });
 
-void test(
-  "E13 negative (before cutover): legacy assembly realizes no new commercial site; it runs only as an explicitly selected, digest-verified rollback",
-  needsCompilerStage(
-    "D-13 and L6 6c selection: the compiler path is explicitly selected; legacy assembly realizes nothing new",
-  ),
-  () => pointAtCompilerStage("E13"),
-);
+void test("E13 positive (selection): selecting the compiler path removes the legacy assembler from every mode", () => {
+  for (const mode of MODES) {
+    const names = buildFactoryExecutionPlan({
+      mode,
+      specPath: "spec.yaml",
+      realization: { mode: "semantic-compiler", requestPath: REQUEST },
+    } as Parameters<typeof buildFactoryExecutionPlan>[0]).stages.map(
+      (stage: { name: string }) => stage.name,
+    );
+    assert.deepEqual(realizersIn(names), ["compiler-realization"], mode);
+  }
+});
+
+void test("E13 negative (before cutover): legacy assembly realizes no new commercial site; it runs only as an explicitly selected, digest-verified rollback (open finding C11-L7-F07)", {
+  todo: "C11-L7-F07: without --compile-request every mode, publish-proof and end-to-end included, still plans SiteAssemblerStage for a new site; nothing separates qualification from a new commercial site (D-13). Owner: L6 / CTO (cutover M4)",
+}, () => {
+  for (const mode of ["publish-proof", "end-to-end"] as const) {
+    const names = buildFactoryExecutionPlan({ mode, specPath: "spec.yaml" } as Parameters<
+      typeof buildFactoryExecutionPlan
+    >[0]).stages.map((stage: { name: string }) => stage.name);
+    assert.ok(
+      !names.includes("site-assembler"),
+      `${mode}: legacy assembly would realize a new commercial site`,
+    );
+  }
+});
 
 void test("E13 negative (retirement): a retirement claim without parity, acceptance and rollback witnesses is refused, and after cutover the superseded entry point is unreachable", {
   skip: "NOT_RUN: retirement is milestone M5 (D-10, D-16); L6 legacy-responsibilities.yaml carries each parity witness and precondition",

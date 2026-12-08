@@ -35,25 +35,25 @@ invariants:
     - "boundaries realizedIntegrityFindings"
     - "boundaries realizerEntryFindings"
     - "llm_wiring llmSiteTreeFindings"
-    - "none (behavioral; the realization stage is L6 6c)"
-    - "none (src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; the compiler binding is L6 6c)"
+    - "src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; src/stages/ReleaseReceiptStage.ts (realization evidence required for a compiler-realized source)"
+    - "src/stages/CompilerRealizationStage.ts and src/pipeline/FactoryExecutionPlan.ts (behavioral; L6 6c, merged 66128df)"
     ci_job: Analyze (central Core) (make test-fast, make validate)
     map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-authoring.test.ts, tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
-    witnesses: 8
-    run: 8
+    witnesses: 9
+    run: 9
     not_run: 0
   negative_witness:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-authoring.test.ts, tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
-    witnesses: 24
-    run: 13
-    not_run: 11
-    open_findings: []
+    witnesses: 26
+    run: 22
+    not_run: 2
+    open_findings: [C11-L7-F07, C11-L7-F08]
   independent_acceptance_evidence:
   - W3 realization, auditor-run
   - M2 integrated local factory execution
@@ -137,9 +137,9 @@ invariants:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
-    witnesses: 13
-    run: 10
-    not_run: 2
+    witnesses: 14
+    run: 12
+    not_run: 1
     open_findings: [C11-L7-F04]
   independent_acceptance_evidence:
   - W8 clean-root recompile byte-identity, auditor-run
@@ -186,9 +186,9 @@ invariants:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-realization.test.ts]
-    witnesses: 13
-    run: 11
-    not_run: 2
+    witnesses: 14
+    run: 13
+    not_run: 1
     open_findings: []
   independent_acceptance_evidence:
   - W8 recorded template, profile, spec and content digests, auditor-run
@@ -215,25 +215,25 @@ invariants:
     obligations: [E2, E10, E13]
     validators:
     - "boundaries realizerEntryFindings"
-    - "boundaries rollbackFindings"
-    - "none (behavioral; the realization stage is L6 6c)"
+    - "boundaries rollbackFindings; src/realization/rollback.ts (resolveRollbackTarget, refuseLegacyRealization)"
+    - "src/stages/CompilerRealizationStage.ts and src/pipeline/FactoryExecutionPlan.ts (behavioral; L6 6c, merged 66128df)"
     ci_job: Analyze (central Core) (make test-fast, make validate)
     map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
-    witnesses: 5
-    run: 5
+    witnesses: 6
+    run: 6
     not_run: 0
   negative_witness:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
-    witnesses: 16
-    run: 6
-    not_run: 10
-    open_findings: []
+    witnesses: 17
+    run: 14
+    not_run: 1
+    open_findings: [C11-L7-F07, C11-L7-F08]
   independent_acceptance_evidence:
   - M1 and M2 fail-closed runs
   - AUDIT L6 check that 6c has no fallback path
@@ -395,9 +395,9 @@ invariants:
     owner_lane: L7
     obligations: [E1, E6, E15]
     validators:
+    - "ReadinessLadder (witness rule); TerminalConvergenceStage and requiredEvidenceFor (realization evidence of this run); CompilerRealizationStage.canResume (reuse only for an unchanged, verified request)"
     - "boundaries realizedIntegrityFindings"
-    - "none (ReadinessLadder for the witness rule; the fresh-compile rule is L6 6c)"
-    - "none (src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; the compiler binding is L6 6c)"
+    - "src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; src/stages/ReleaseReceiptStage.ts (realization evidence required for a compiler-realized source)"
     ci_job: Analyze (central Core) (make test-fast, make validate)
     map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
@@ -411,9 +411,9 @@ invariants:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-realization.test.ts]
-    witnesses: 10
-    run: 7
-    not_run: 3
+    witnesses: 11
+    run: 10
+    not_run: 1
     open_findings: []
   independent_acceptance_evidence:
   - W8 and auditor reruns of W3-W6
@@ -446,8 +446,8 @@ invariants:
     status: filled
     owner_lane: L7
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
-    witnesses: 3
-    run: 3
+    witnesses: 4
+    run: 4
     not_run: 0
   negative_witness:
     status: filled
@@ -455,8 +455,8 @@ invariants:
     tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
     witnesses: 5
     run: 3
-    not_run: 2
-    open_findings: []
+    not_run: 1
+    open_findings: [C11-L7-F07]
   independent_acceptance_evidence:
   - M4 production activation
   - M5 legacy retirement with parity, acceptance and rollback witnesses
