@@ -210,6 +210,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:eb62b261cb808e9aad37ee6977abaa793a84514d6c6d9584df4425b1c992c6c0",
           "output_unchanged": "WB-1: failure is no longer flagged recoverable (retryable recorded as evidence); successful output unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:dc909a46a382560b8b11676c1599c136b7aec58d7385076d841633951d622445"
         }
       ]
     },
