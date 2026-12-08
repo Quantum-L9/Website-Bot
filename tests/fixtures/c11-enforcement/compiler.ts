@@ -69,54 +69,62 @@ export interface Behaviour {
   tamper?: string;
 }
 
-/** Test double for git, the import probe and `compile`, in the order the stage calls them. */
+const answer = (stdout: string, exitCode = 0): ProcessOutcome => ({ exitCode, stdout, stderr: "" });
+
+/** The compiler's succeeded result: its receipt plus the digest it observed for every output. */
+function succeeded(
+  observations: Array<{ relative_path: string; observed_content_digest: string }>,
+) {
+  const receipt = {
+    receipt_digest: sha256("receipt"),
+    receipt_identity: "l9.receipt-instance/fixture",
+    producer_identity: { compiler: "l9-semantic-compiler", version: PIN.version },
+    verification_basis: { semantic_equivalence: { independence: "producer_self_check" } },
+  };
+  const provenance = { output_digest: sha256("output"), target_observation: { observations } };
+  return answer(stringify({ status: "succeeded", receipt, provenance }));
+}
+
+/**
+ * Test double for git, the import probe and `compile`, keyed on how the stage calls each
+ * (src/realization/semanticCompiler.ts): `git status`, `git rev-parse`, `python -c`, compile.
+ */
 export class CompilerDouble implements ProcessRunner {
   compiles = 0;
   constructor(private readonly behaviour: Behaviour = {}) {}
+
   async run(command: string, args: string[]): Promise<ProcessOutcome> {
-    if (command === "git" && args.includes("status"))
-      return { exitCode: 0, stdout: "", stderr: "" };
     if (command === "git")
-      return { exitCode: 0, stdout: `${this.behaviour.sha ?? PIN.sha}\n`, stderr: "" };
-    const root = dirname(dirname(dirname(command)));
+      return answer(args.includes("status") ? "" : `${this.behaviour.sha ?? PIN.sha}\n`);
+    // The stage runs <root>/.venv/bin/python, so the checkout root is three levels up.
+    const checkout = dirname(dirname(dirname(command)));
     if (args[0] === "-c") {
-      const dir = this.behaviour.importedDir?.(root) ?? join(root, "src", PIN.package);
-      return { exitCode: 0, stdout: `${dir}\n`, stderr: "" };
+      const loadedFrom =
+        this.behaviour.importedDir?.(checkout) ?? join(checkout, "src", PIN.package);
+      return answer(`${loadedFrom}\n`);
     }
+    return this.compile(args[3]);
+  }
+
+  private compile(requestFile: string): ProcessOutcome {
     this.compiles += 1;
-    const request = parse(readFileSync(args[3], "utf8"));
-    if (this.behaviour.refuse)
-      return {
-        exitCode: 2,
-        stdout: stringify({
-          status: "refused",
-          ...this.behaviour.refuse,
-          exact_subject_coordinates: { ref: request.semantic_spec.ref },
-        }),
-        stderr: "",
-      };
-    const observations = [];
-    for (const output of request.outputs as { path: string }[]) {
-      const bytes = `fixture output for ${output.path}\n`;
-      const target = join(request.output_root, output.path);
-      mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, this.behaviour.tamper === output.path ? "tampered" : bytes);
-      observations.push({ relative_path: output.path, observed_content_digest: sha256(bytes) });
+    const request = parse(readFileSync(requestFile, "utf8"));
+    const { refuse, tamper } = this.behaviour;
+    if (refuse) {
+      const subject = { ref: request.semantic_spec.ref };
+      return answer(
+        stringify({ status: "refused", ...refuse, exact_subject_coordinates: subject }),
+        2,
+      );
     }
-    return {
-      exitCode: 0,
-      stdout: stringify({
-        status: "succeeded",
-        receipt: {
-          receipt_digest: sha256("receipt"),
-          receipt_identity: "l9.receipt-instance/fixture",
-          producer_identity: { compiler: "l9-semantic-compiler", version: PIN.version },
-          verification_basis: { semantic_equivalence: { independence: "producer_self_check" } },
-        },
-        provenance: { output_digest: sha256("output"), target_observation: { observations } },
-      }),
-      stderr: "",
-    };
+    const written = (request.outputs as { path: string }[]).map(({ path }) => {
+      const recorded = `fixture output for ${path}\n`;
+      const file = join(request.output_root, path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, tamper === path ? "tampered" : recorded);
+      return { relative_path: path, observed_content_digest: sha256(recorded) };
+    });
+    return succeeded(written);
   }
 }
 
