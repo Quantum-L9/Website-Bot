@@ -94,6 +94,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# Compiler-native realization (Campaign 11 L6 6c): the stage, evidence, receipts and rollback. Its real-compiler test runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at config/semantic-compiler.json's sha.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-retirement-plan.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
