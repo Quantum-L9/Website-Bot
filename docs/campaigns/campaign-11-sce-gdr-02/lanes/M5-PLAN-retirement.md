@@ -9,10 +9,10 @@ Milestone M5 ([README](../README.md) §9): superseded legacy entry points are re
 
 ## Deliverables
 
-| Path | What it is |
-|---|---|
-| [`retirement/m5-retirement-plan.yaml`](../retirement/m5-retirement-plan.yaml) | One entry per legacy entry point: its responsibilities classified retain / migrate / replace / retire (`D-10`), the compiler-path owner of each surviving responsibility, the parity, acceptance and rollback evidence each retirement requires, and its blockers |
-| [`tests/unit/c11-m5-retirement-plan.test.ts`](../../../../tests/unit/c11-m5-retirement-plan.test.ts) | Checks the plan against the census and the L6 inventory, with negative cases on altered copies |
+| Path                                                                                                 | What it is                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`retirement/m5-retirement-plan.yaml`](../retirement/m5-retirement-plan.yaml)                        | One entry per legacy entry point: its responsibilities classified retain / migrate / replace / retire (`D-10`), the compiler-path owner of each surviving responsibility, the parity, acceptance and rollback evidence each retirement requires, and its blockers |
+| [`tests/unit/c11-m5-retirement-plan.test.ts`](../../../../tests/unit/c11-m5-retirement-plan.test.ts) | Checks the plan against the census and the L6 inventory, with negative cases on altered copies                                                                                                                                                                    |
 
 ## Scope
 
