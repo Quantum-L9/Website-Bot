@@ -2,8 +2,11 @@
 # Hypothesis (roadmap 01 §4, Challenger A): editorial design and visual storytelling. A light,
 # paper-like page in a single narrow reading column; serif display type; a conventional top bar;
 # no atmosphere, glyphs, horizon or motion; figures as framed, static plates; sections regrouped
-# into editorial spreads. Copy, claims, facts and the logo are unchanged: every word still comes
-# from fixtures/replay-qap/seo-bot/04-structured-content.json and the DomainSpec.
+# into editorial spreads. Copy, claims, facts and the logo are unchanged: every content word comes
+# from fixtures/replay-qap/seo-bot/04-structured-content.json and the DomainSpec, and the only
+# presentation-spec text is the closed interface-label list (OD-3). The fictional illustration
+# keeps v1's full disclosure: "Conceptual illustration", "fictional illustrative example" and the
+# "Skip illustration" link (audit finding L4-A1).
 schema: website-bot.presentation-spec/v1
 spec_id: quantumaipartners_com.v2
 client_id: quantumaipartners_com
@@ -149,6 +152,8 @@ routes:
           annotations: none
           fictional: true
           caption: Conceptual illustration
+          caption_detail: fictional illustrative example
+          skip_label: Skip illustration
           stage_indicator: false
           scroll_linked: false
           framed: true

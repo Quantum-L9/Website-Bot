@@ -15,9 +15,9 @@ semantic_inputs:
   digest: sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed
 - ref: website-bot.presentation-spec/quantumaipartners_com.v2
   path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.semantic-spec.yaml
-  revision: sha256:eb538fd5fa51566e69bdb9f507a86572a75ac35542126a887dc1c2b4ead94a45
+  revision: sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:398064f61c06d3d797aafd297733c02bab73eea15544bfb794ebccb8a6c499c9
+  digest: sha256:eaa0a4f77b9633ce9a92af94e9f6425b44af7cb901998dc93fbec8a2fba06890
 compilation_profile:
   ref: website-bot.compilation/sce-gdr-02-site@1
   revision: version:1

@@ -145,6 +145,34 @@ test("W4: same DomainSpec and content digests, a different presentation", () => 
   }
 });
 
+test("v2 changes no claim: every fictional figure keeps v1's disclosure labels (audit L4-A1)", () => {
+  type Figure = {
+    fictional?: boolean;
+    caption?: string;
+    caption_detail?: string;
+    skip_label?: string;
+  };
+  const figures = (path: string): Figure[] =>
+    (
+      parse(read(path).toString("utf8")) as { routes: { sections: { figure?: Figure }[] }[] }
+    ).routes.flatMap((route) =>
+      route.sections.flatMap((section) => (section.figure ? [section.figure] : [])),
+    );
+  const v1 = figures(`${DIR}/presentation/quantumaipartners_com.v1.presentation.yaml`).filter(
+    (f) => f.fictional,
+  );
+  const v2 = figures(V2_SPEC).filter((f) => f.fictional);
+  const v1Disclosure = new Set(v1.map((f) => f.caption_detail).filter(Boolean));
+  assert.ok(v1Disclosure.size > 0, "v1 states a fictional disclosure");
+  for (const figure of v2) {
+    assert.ok(figure.caption, "a fictional figure carries a caption");
+    assert.ok(v1Disclosure.has(figure.caption_detail), "v2 keeps v1's fictional disclosure");
+  }
+  const illustrations = v2.filter((f) => (f as { kind?: string }).kind === "illustration");
+  for (const figure of illustrations)
+    assert.ok(figure.skip_label, "a fictional illustration keeps its skip link");
+});
+
 test("v2's envelope is current and v2 places every content section", () => {
   assert.equal(read(V2_ENVELOPE).toString("utf8"), generatePresentationEnvelope(V2_SPEC));
   const spec = parse(read(V2_SPEC).toString("utf8")) as {

@@ -11,6 +11,21 @@ Lane L4 (W4, W5). Templates and the compilation profile are frozen for this lane
 | L4-G3 | `contrast_scale_token_mismatch` | L3 (templates) | W4 fidelity |
 | L4-G4 | `brand_mark_absence_unexpressible` | L2 (presentation schema) | none; recorded |
 | L4-G5 | `enforcement_client_count_hardcoded` | L7 (enforcement tests) | committing a third client's DomainSpec envelope |
+| L4-G6 | `primary_action_contrast_scheme_blind` | L3 (templates) | W4 acceptance on a light scheme (W6 axe) |
+| L4-G7 | `fictional_flag_without_rendered_effect` | L3 (templates), L2 if a schema rule is needed | disclosure depends on an optional label |
+
+## L4-G6: the primary action is unreadable on a light scheme
+
+- **Failure (audit L4-A2, #435 at `943cbca`).** `templates/sce-gdr-02/src/styles/global.css.template` sets `.action-primary` to `color: var(--color-text)` on `background: var(--color-accent-strong)`. That holds on a dark scheme. With QAP-v2's light palette it is `#1C1A17` on `#3B2775`, 1.43:1, so "Get AI Here" is unreadable on every route. The auditor's axe run found 18 `color-contrast` nodes in v2, all on the primary action.
+- **Owner.** L3 templates. This lane may not edit templates (frozen paths), and the spec cannot fix it without misusing a palette role.
+- **Smallest fix.** Give actions an on-accent text colour that depends on the scheme in the templates, for example the ground colour on a light scheme and the text colour on a dark one, or a contrast-chosen on-accent role. If the template needs an explicit role, add it to the L2 schema. Then rerun axe on v1 and v2.
+- **Routing.** Per the CTO directive, this is fixed at its owner in a new PR from `main` after #437 (the M1 shell fixes) merges, and kept out of #437.
+
+## L4-G7: `fictional: true` has no rendered effect
+
+- **Observation (audit L4-A1).** `templates/sce-gdr-02/src/components/Figure.astro.template` renders a disclosure only from the optional `caption` and `caption_detail` labels. A figure marked `fictional: true` with no `caption_detail` shows fictional data with no qualifier. QAP-v2 at `943cbca` did exactly that. L2's cross-field rule requires only a `caption`.
+- **Handling in L4.** QAP-v2 now carries v1's full disclosure (`caption_detail: fictional illustrative example`, `skip_label: Skip illustration`), recompiled through the pin.
+- **Smallest fix.** The template renders the fictional disclosure from `fictional: true` itself (owner L3), or L2's cross-field rule requires `caption_detail` when `fictional: true` (owner L2). Routed with L4-G6.
 
 ## L4-G5: an enforcement test fixes the number of clients at two
 
