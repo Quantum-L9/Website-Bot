@@ -36,7 +36,7 @@ and `workflow_dispatch` whole local suite stays. After this change
 
 ## Acceptance
 
-1. On the PR, neither Gate 5 nor build-and-validate runs `make test-fast`; Gate 5 and still runs the Astro build
+1. On the PR, neither Gate 5 nor build-and-validate runs `make test-fast`; Gate 5 still runs the Astro build
    and browser validation (CI log evidence).
 2. Analyze (central Core) passes on the PR.
 3. The PR body has before/after runner-minutes and critical path.
