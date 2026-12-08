@@ -12,6 +12,8 @@ export type BuildErrorCode =
   | "PROVISIONING_FAILED"
   | "PROVISION_ROLLBACK_FAILED"
   | "SITE_ASSEMBLY_FAILED"
+  | "COMPILER_REALIZATION_FAILED"
+  | "LEGACY_REALIZATION_REFUSED"
   | "ASSEMBLY_PROOF_FAILED"
   | "BUILD_FAILED"
   | "BUILD_PROOF_STALE"
@@ -101,6 +103,22 @@ const DEFAULT_POLICY: BuildErrorPolicy = {
 };
 
 export const BUILD_ERROR_POLICIES: Partial<Record<BuildErrorCode, BuildErrorPolicy>> = {
+  // Campaign 11 L6 6c: a compiler refusal or an unverifiable compiler is a typed stage failure.
+  // There is no fallback to another realizer (COMPILER_NATIVE_INVARIANTS I05).
+  COMPILER_REALIZATION_FAILED: {
+    owner: "compiler-realization",
+    retry: "after-input-fix",
+    redactEvidence: false,
+    remediation:
+      "Read the compiler's typed failure (typed_failure, failing_pass_ref) in the failure evidence and fix the named semantic input, template or pin; a generic compiler gap goes to findings/compiler-gaps/ (D-18). Never realize through another mechanism.",
+  },
+  LEGACY_REALIZATION_REFUSED: {
+    owner: "pipeline",
+    retry: "never",
+    redactEvidence: false,
+    remediation:
+      "Legacy assembly realizes no new website and rollback never invokes it (D-13). Restore an accepted, digest-verified release instead.",
+  },
   DISCOVERABILITY_FAILED: {
     owner: "discoverability-gate",
     retry: "after-input-fix",

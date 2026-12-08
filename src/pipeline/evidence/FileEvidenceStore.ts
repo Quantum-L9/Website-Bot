@@ -53,6 +53,7 @@ import type { EvidenceStore } from "./EvidenceStore.js";
 import { type ImageAssetManifest, validateImageAssetManifest } from "./ImageAssetManifest.js";
 import { type ImageAssetPlan, validateImageAssetPlan } from "./ImageAssetPlan.js";
 import { type PublicationEvidence, validatePublicationEvidence } from "./PublicationEvidence.js";
+import { type RealizationEvidence, validateRealizationEvidence } from "./RealizationEvidence.js";
 import { type ReleaseReceipt, validateReleaseReceipt } from "./ReleaseReceipt.js";
 import { type SourceSiteManifest, validateSourceSiteManifest } from "./SourceSiteManifest.js";
 import { type StageFailureEvidence, validateStageFailureEvidence } from "./StageFailureEvidence.js";
@@ -85,6 +86,7 @@ const FILES: Record<Exclude<EvidenceKind, "failure">, string> = {
   image_plan: "image-asset-plan.json",
   image_assets: "image-asset-manifest.json",
   visual_qa: "visual-qa-report.json",
+  realization: "realization-evidence.json",
 };
 
 const SCHEMAS: Record<EvidenceKind, string> = {
@@ -99,6 +101,7 @@ const SCHEMAS: Record<EvidenceKind, string> = {
   image_plan: "website-bot.image-asset-plan/v1",
   image_assets: "website-bot.image-asset-manifest/v1",
   visual_qa: "website-bot.visual-qa-evidence/v1",
+  realization: "website-bot.realization-evidence/v1",
   failure: "website-bot.stage-failure/v2",
 };
 
@@ -418,6 +421,13 @@ export class FileEvidenceStore implements EvidenceStore {
   async readVisualQa(): Promise<StoredEvidence<VisualQaEvidence> | undefined> {
     return this.read("visual_qa", validateVisualQaEvidence);
   }
+  async writeRealization(value: RealizationEvidence): Promise<EvidenceRecord> {
+    validateRealizationEvidence(value);
+    return this.write("realization", value);
+  }
+  async readRealization(): Promise<StoredEvidence<RealizationEvidence> | undefined> {
+    return this.read("realization", validateRealizationEvidence);
+  }
   async writeFailure(value: StageFailureEvidence): Promise<EvidenceRecord> {
     validateStageFailureEvidence(value);
     await this.initialize();
@@ -681,6 +691,9 @@ export class FileEvidenceStore implements EvidenceStore {
         break;
       case "visual_qa":
         validateVisualQaEvidence(value);
+        break;
+      case "realization":
+        validateRealizationEvidence(value);
         break;
       case "failure":
         validateStageFailureEvidence(value);

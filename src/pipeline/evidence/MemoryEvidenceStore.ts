@@ -13,6 +13,7 @@ import type { EvidenceStore } from "./EvidenceStore.js";
 import type { ImageAssetManifest } from "./ImageAssetManifest.js";
 import type { ImageAssetPlan } from "./ImageAssetPlan.js";
 import type { PublicationEvidence } from "./PublicationEvidence.js";
+import type { RealizationEvidence } from "./RealizationEvidence.js";
 import type { ReleaseReceipt } from "./ReleaseReceipt.js";
 import type { SourceSiteManifest } from "./SourceSiteManifest.js";
 import type { StageFailureEvidence } from "./StageFailureEvidence.js";
@@ -149,6 +150,12 @@ export class MemoryEvidenceStore implements EvidenceStore {
     return this.forbidden();
   }
   async readVisualQa(): Promise<StoredEvidence<VisualQaEvidence> | undefined> {
+    return undefined;
+  }
+  async writeRealization(_value: RealizationEvidence): Promise<EvidenceRecord> {
+    return this.forbidden();
+  }
+  async readRealization(): Promise<StoredEvidence<RealizationEvidence> | undefined> {
     return undefined;
   }
   async writeFailure(_value: StageFailureEvidence): Promise<EvidenceRecord> {
