@@ -79,7 +79,14 @@ test("C11-L0-1: ADR-0024 exists, is accepted and names the operator ruling", () 
   const decision = section(adr, "Decision");
   assert.match(decision, /only realization path/);
   assert.match(decision, /No silent fallback/);
-  assert.match(decision, /restores an already-accepted\s+release only/);
+  assert.match(
+    decision,
+    /Rollback restores accepted,\s+digest-verified artifacts only and never regenerates/,
+  );
+  assert.match(
+    decision,
+    /Legacy assembly realizes no new commercial site, including\s+while the compiler path is default-off/,
+  );
 });
 
 test("C11-L0-2: the ADR index lists ADR-0024 as accepted", () => {

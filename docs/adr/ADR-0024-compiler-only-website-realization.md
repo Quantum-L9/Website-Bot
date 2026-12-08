@@ -19,7 +19,7 @@ realization path for new websites. Direct LLM-to-Astro/HTML/CSS/JS generation
 the initial presentation language proves sufficient."
 
 The CTO recorded the mechanics in Campaign 11 `D-05` (compiler gaps), `D-10` (no
-silent fallback) and `D-11` (gap routing). This ADR cites them; it does not own them.
+silent fallback), `D-11` (gap routing) and `D-13` (rollback and legacy assembly). This ADR cites them; it does not own them.
 
 ## Supersedes
 
@@ -52,8 +52,10 @@ each superseded record carries an append-only notice that links here.
    customer site; a second compiler or renderer framework; a catalogue of fixed page
    presets; a silent fallback to legacy assembly.
 5. **No silent fallback** (`D-10`). A compiler-path build that fails is a typed
-   failure, never a legacy-assembly success. Rollback restores an already-accepted
-   release only; it never realizes a new website. Each legacy assembly
+   failure, never a legacy-assembly success. Rollback restores accepted,
+   digest-verified artifacts only and never regenerates; it never realizes a new
+   website (`D-13`). Legacy assembly realizes no new commercial site, including
+   while the compiler path is default-off. Each legacy assembly
    responsibility is classified retain, migrate, replace or retire (Campaign 11 L6),
    and retires only after parity, acceptance and rollback are independently shown.
    Deployed websites are preserved.
