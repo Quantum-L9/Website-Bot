@@ -1,0 +1,13 @@
+{
+  "schema": "l9.fixture-provenance/v1",
+  "purpose": "Campaign 11 L1 (W1): the non-HTML Concept D files the closure inventory cites, vendored so every evidence entry is checked in CI (CTO answer D-19, #422 at 6899dda).",
+  "source_archive": {
+    "path": "docs/campaigns/campaign-10/evidence-source.tar.gz",
+    "pull_request": 399,
+    "head": "2363ed480510ca1ac17ae6fd3de33dda37734600",
+    "sha256": "f8289cbc48c59277a24bed2845c830ed3dfbc6676e6675ad17efb60919158ed0",
+    "subtree": "campaign-10/concepts/D/"
+  },
+  "vendored_as": "concept-d-sources.tar.gz",
+  "files_note": "Members are byte copies of the archive files; each digest is pinned in ../concept-d-closure.yaml sources and checked by tests/unit/c11-concept-d-closure.test.ts. Packed as a deterministic ustar+gzip (mtime 0) so the files are data, never linted or executed. The five HTML pages are vendored separately in tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz."
+}
