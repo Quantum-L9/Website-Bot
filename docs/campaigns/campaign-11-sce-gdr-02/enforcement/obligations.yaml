@@ -283,7 +283,7 @@ findings:
     record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F04.md
     invariants: [I03, I06]
     subject: "WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over github-contents-api (src/contracts/WebsiteFactoryHandoffV3.ts:162-181)."
-    owner: CTO (crosses the SEO-Bot handoff contract)
+    owner: Website-Bot (the handoff contract, D-22); SEO-Bot owns adopting the package-only channel
     required_outcome: Maintenance content reaches a compiler-realized site through the SEO-Bot package and a fresh compile, never a direct page-source write.
   - id: C11-L7-F05
     obligations: [E4]
