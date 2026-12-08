@@ -1,6 +1,6 @@
 # L6 6b: the compiler realization seam
 
-Campaign `wb-c11-sce-gdr-02`, lane L6 part 6b. Spec: [`../lanes/L6-integration-qualification.md`](../lanes/L6-integration-qualification.md). This is a design only: no `src/` file changes in 6a or 6b. Code was read at Website-Bot `main` `56502e8b2273488a581fa86d63cb590d8324f023`. The compiler is `l9-semantic-compiler-engine` `9294e4ef50621e922fb3d68335c1f9d36a004a0a`, qualified in [`compiler-qualification.yaml`](compiler-qualification.yaml).
+Campaign `wb-c11-sce-gdr-02`, lane L6 part 6b. Spec: [`../lanes/L6-integration-qualification.md`](../lanes/L6-integration-qualification.md), added by the CTO pack PR #422 at commit `9f8e2db711f2ed71f39b03e694cf1d09aa17b5b5`. This is a design only: no `src/` file changes in 6a or 6b. Code was read at Website-Bot `main` `56502e8b2273488a581fa86d63cb590d8324f023`. The compiler is `l9-semantic-compiler-engine` `9294e4ef50621e922fb3d68335c1f9d36a004a0a`, qualified in [`compiler-qualification.yaml`](compiler-qualification.yaml).
 
 Companion inventories:
 
