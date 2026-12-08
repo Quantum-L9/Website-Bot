@@ -1,0 +1,10 @@
+# SCE-GDR-02 L3: the compilation profile Website-Bot's presentation-driven site realization requests
+# name. Pinned by sha256 in every request under semantic/sce-gdr-02/.
+schema: website-bot.compilation-profile/v1
+id: website-bot.compilation/sce-gdr-02-site@1
+revision: version:1
+purpose: Realize a client website from three pinned semantic inputs (the l9.semantic-spec/v1
+  DomainSpec envelope, the SEO-Bot structured content package and the website-bot.presentation-spec/v1
+  envelope) through the compiler's generic templated-text and opaque-asset targets, with
+  Website-Bot-owned templates that interpret presentation semantics and hold no client literal.
+templates: templates/sce-gdr-02/
