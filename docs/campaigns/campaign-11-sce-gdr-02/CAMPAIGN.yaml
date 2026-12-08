@@ -1,10 +1,12 @@
-# Campaign 11 (SCE-GDR-02) machine form. CTO pack, compiled 2026-12-07.
+# Campaign 11 (SCE-GDR-02) machine form. CTO pack, compiled 2026-12-07, recompiled 2026-12-08
+# for the operator's compiler-only realization ruling (DECISIONS.yaml D-02, D-09..D-12).
 # Human form: README.md. Decisions: DECISIONS.yaml. Digests: SHA256SUMS, MANIFEST.json.
 schema: website-bot.campaign-pack/v1
 id: wb-c11-sce-gdr-02
 title: Website presentation semantics through the semantic compiler
-status: compiled_awaiting_operator_decision
-launch_blocked_by: [D-02]
+status: launched
+launch_blocked_by: []
+ruling: compiler-only website realization (D-02, 2026-12-08; recorded as ADR-0024 by L0)
 cto:
   session: session_013kCcgPZVUuZAK3LKqtTMxQ
   mode: lcto
@@ -27,10 +29,11 @@ repositories:
     - Quantum-L9/Cursor-Governance
 
 base:
-  website_bot_main: 7380d985b52d80e77a3ccb3ee0b66249ec1d6f39
+  website_bot_main: 56502e8b2273488a581fa86d63cb590d8324f023   # recompile base; compiled at 7380d985
   compiler_main: 09d1c372f03850d60443cec2c6399961e904d81f
   compiler_realization_pin: 064cbf9e79e5fb0f6759abe520441228d7a184af
   compiler_version: 0.19.0
+  compiler_consumption_pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a   # v0.19.0 tag commit (D-09); L6 6a qualifies it
 
 sources:
   roadmap:
@@ -49,7 +52,7 @@ sources:
     website_bot_material: none
   website_bot_at_base:
     docs/campaigns/campaign-10/UPSTREAM_GAPS.md: sha256:b541a6653110a8f4cfc984169f57d500e68095cfb512401726f59a7cd4c79eba
-    docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md: sha256:8d805e4e87c3443a3da1342a5f831ebccff5a6ed36ad25efa4f52fb6ce834d63
+    docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md: sha256:81d4dd7c0f096b3921fe275051d5dd5350734eca6dca66db630b6f75665038d4   # at base 56502e8b (changed by #406; 8d805e4e at 7380d985)
     docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md: sha256:7498c88e255bf69510a0812c8b31f3d5547402c3993ede4bdc7180603c2c1dd0
     templates/sce-gdr-01/src/components/Sections.astro.template: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
     fixtures/replay/replay-spec.yaml: sha256:7c9732a555141fa525b1791cb68b69598d5f91e27c7810da40e7359929010d0a
@@ -60,7 +63,7 @@ sources:
     path: docs/campaigns/campaign-10/evidence-source.tar.gz
     sha256: f8289cbc48c59277a24bed2845c830ed3dfbc6676e6675ad17efb60919158ed0
 
-witnesses: [W1, W2, W3, W4, W5, W6, W7, W8]   # defined in README.md section 3
+witnesses: [W1, W2, W3, W4, W5, W6, W7, W8, W9]   # W1-W8 README section 3; W9 README section 8
 
 lanes:
   - id: L1
@@ -100,6 +103,36 @@ lanes:
     reruns_after: [L3, L4]
     pool_slot: builder-4
     paths: [scripts/c11/**, package.json, package-lock.json, docs/campaigns/campaign-11-sce-gdr-02/evidence/**, tests/unit/c11-evidence.test.ts]
+  - id: L0
+    name: census-supersession
+    spec: lanes/L0-census-supersession.md
+    witnesses: []
+    depends_on: []
+    pool_slot: builder-2
+    paths: [docs/campaigns/campaign-11-sce-gdr-02/census/**, docs/architecture/compiler-native-invariants.yaml, docs/adr/ADR-0024-compiler-only-website-realization.md, docs/adr/README.md, "docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md (append-only notice)", "docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md (append-only notice)", "AGENTS.md (append-only)", tests/unit/c11-supersession.test.ts]
+  - id: L6
+    name: integration-qualification
+    spec: lanes/L6-integration-qualification.md
+    witnesses: [W9]
+    depends_on: []   # 6a and 6b; 6c depends on W3
+    pool_slot: builder-3
+    paths: [docs/campaigns/campaign-11-sce-gdr-02/integration/**, "src/stages/CompilerRealizationStage.ts (6c)", "src/pipeline/FactoryExecutionPlan.ts (6c)", "existing receipt, checkpoint, trusted-shell, analytics, build and validation stages the integration demonstrably needs (6c; each recorded with its reason, D-13)", tests/unit/c11-integration*.test.ts, tests/fixtures/c11-integration/**]
+    milestone: M2
+  - id: L7
+    name: regression-enforcement
+    spec: lanes/L7-regression-enforcement.md
+    witnesses: [W9]
+    depends_on: []
+    pool_slot: builder-2   # after L0
+    paths: [docs/architecture/compiler-native-invariants.yaml (enforcement rows), tests/unit/c11-enforcement-*.test.ts, tests/fixtures/c11-enforcement/**, scripts/validate-l9-boundaries.mjs, scripts/validate-llm-wiring.mjs, docs/campaigns/campaign-11-sce-gdr-02/enforcement/**]
+  - id: L8
+    name: semantic-authoring
+    spec: lanes/L8-semantic-authoring.md
+    witnesses: [W9]
+    depends_on: [L2]
+    pool_slot: builder-4   # after L5's first pass
+    milestone: M1
+    paths: [src/stages/DesignIntelligenceStage.ts, "src/services/llm.ts (only the existing transport seam, if needed for replay)", src/services/llm-profiles.json, contracts/presentation_authoring_contract.json, docs/campaigns/campaign-11-sce-gdr-02/authoring/**, tests/unit/c11-authoring.test.ts, tests/fixtures/c11-authoring/**]
   - id: AUDIT
     spec: lanes/AUDIT.md
     pool_slot: auditor
@@ -110,7 +143,9 @@ forbidden:
   - Quantum-L9/.github, SEO-Bot writes
   - realized/sce-gdr-01/** and templates/sce-gdr-01/** (closed SCE-GDR-01 witness)
   - inputs/** bytes
-  - src/pipeline/FactoryExecutionPlan.ts and production pipeline stages
+  - production pipeline stages, except the declared paths of L6 6c (after W3; D-13) and L8 (DesignIntelligenceStage, llm.ts transport seam, llm-profiles.json; D-14)
+  - direct site-code generation by any model, hand-written customer sites, a second compiler or renderer framework, fixed-preset catalogues (D-02)
+  - silent fallback to legacy assembly (D-10)
   - Dockerfile*, docker-compose*, .env*, .github/dependabot.yml
   - paid model or image calls (D-03); deploy, preview, production (D-04)
   - PRs 366, 398, 399, 406, 407
@@ -120,13 +155,24 @@ pool:
   builders: 4
   auditors: 1
   launch: once, through cto_mode.py launch-spec; child-prompt verbatim
+  initial_lanes: {builder-1: L1, builder-2: L0, builder-3: L6, builder-4: L5, auditor: AUDIT}
+  lane_queue: {builder-1: [L2, L4], builder-2: [L7], builder-3: [L3, L6-6c], builder-4: [L8]}
   publication: one PR per lane through make pr (governance Makefile, WS=Website-Bot)
   required_check: Analyze (central Core)
   merge_ready: required CI green and AUDIT PASS at the same live head, mergeable_state not behind or blocked
   merge_tool: stack_safe_merge.py --run
+  merge_authority: CTO merges Website-Bot campaign PRs when green, mergeable, AUDIT PASS at the live head and CTO judgement (D-17); Quantum-L9/.github never
   close: cto_integrate.py run --purpose campaign_close (pass receipt naming the proven heads)
 
+invariants: COMPILER_NATIVE_INVARIANTS.md   # I01-I10, verbatim operator text; closure owned by L0 + L7 (D-15)
+milestones: [M1 replay-qualified authoring, M2 integrated local factory, M3 commercial preview qualification (paid; operator), M4 production activation (operator), M5 legacy retirement]   # README section 9; none substitutes for a later one
+compiler_gap_handoffs: docs/campaigns/campaign-11-sce-gdr-02/findings/compiler-gaps/   # D-18
+
+success_w9:   # README section 8
+  measure: [marginal_cost, elapsed_time, artifact_reuse, residual_manual_engineering]
+  requires: [AI-authored semantic specs, SEO-Bot content, pinned templates and assets, actual compiler run, trusted build and functional verification, independent design/a11y/security/discoverability acceptance, zero manual patches]
+
 follow_on_candidates:   # not commissioned by this pack
-  - model authoring of presentation semantics (schema-constrained), if D-02 option A and W4 hold
-  - wiring the compiled path into FactoryExecutionPlan behind the ADR-0023 shell
+  - default flip of the compiler path (operator acceptance after W9)
+  - legacy assembly retirement per integration/legacy-responsibilities.yaml (D-10)
   - learning-plane champion/challenger over presentation specs (docs/architecture/learning-plane.v1.design.md)

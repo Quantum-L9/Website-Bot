@@ -2,26 +2,36 @@
   "schema": "website-bot.campaign-pack-manifest/v1",
   "campaign": "wb-c11-sce-gdr-02",
   "compiled": "2026-12-07",
+  "recompiled": "2026-12-08",
+  "recompile_reason": "operator ruling: compiler-only website realization (DECISIONS.yaml D-02)",
   "base": {
-    "website_bot_main": "7380d985b52d80e77a3ccb3ee0b66249ec1d6f39"
+    "website_bot_main": "56502e8b2273488a581fa86d63cb590d8324f023"
   },
   "verify": "sha256sum -c SHA256SUMS (from this directory)",
   "files": [
     {
       "path": "CAMPAIGN.yaml",
-      "sha256": "b687d3458b1e8259be2612ba8ef12a881ecebb417ec68ce5959caf818d3a5fd9"
+      "sha256": "dacaf060a7f895151d0a27a934b5afd9dfbee16a5291f2fe3e3bc2093b805722"
+    },
+    {
+      "path": "COMPILER_NATIVE_INVARIANTS.md",
+      "sha256": "62a2018d507d31d53e9d00e0df22a5d45a621dbdc59d95153de804697a3e4062"
     },
     {
       "path": "DECISIONS.yaml",
-      "sha256": "d11047904db9d1f4adb02d01563d48808a409a0efd5a923327d2f1978ca7c0dc"
+      "sha256": "d638c65b15eb6b28226c2dd7d58f71691e13d3827040e8a87803c6f5713ce7f6"
     },
     {
       "path": "README.md",
-      "sha256": "525805014db058679df1382e2ff8c88625aeb1c733d520bd9502061b4d8ec8b5"
+      "sha256": "a0dd16b7c50afe90888e414dc9c72cc7f171b41afba41c4d433c50f76e1b9012"
     },
     {
       "path": "lanes/AUDIT.md",
-      "sha256": "e18329a9ba7ac8c3abdfff35134280722d71f9fa049f3e0337174bfa71b5565a"
+      "sha256": "7c37e02be718e193407e2d7d894237c29330f395b83d688a8f2da0d453513103"
+    },
+    {
+      "path": "lanes/L0-census-supersession.md",
+      "sha256": "160942d910711eb21504998c20e28179687a0bf345eaf52a9dca82c4ce5d742a"
     },
     {
       "path": "lanes/L1-closure.md",
@@ -42,6 +52,18 @@
     {
       "path": "lanes/L5-fundamentals-evidence.md",
       "sha256": "e6be69d52a196e0a267a50cea3f5cd2abb5bb944b800675bb5c0228a8c835bed"
+    },
+    {
+      "path": "lanes/L6-integration-qualification.md",
+      "sha256": "0ef0e30c90ceba126731bcc380a185be544f681548a697b796afb5fb6cbbe0a7"
+    },
+    {
+      "path": "lanes/L7-regression-enforcement.md",
+      "sha256": "336e499833d381d1ab4023852115d471e2d457021a0af15888e9489396df5643"
+    },
+    {
+      "path": "lanes/L8-semantic-authoring.md",
+      "sha256": "59d2956511472e0bf753454bea005efe217126d78b48ae6e7c8b1121d5942ddf"
     }
   ]
 }
