@@ -1,0 +1,229 @@
+{
+  "schema": "website-bot.c11-variation-diagnostics/v1",
+  "witness": "W4",
+  "kind": "diagnostic",
+  "decision": "D-08: recorded as diagnostics, never a quality gate; difference is not excellence",
+  "compared": {
+    "v1": {
+      "realized": "realized/sce-gdr-02/quantumaipartners_com.v1",
+      "built_site_digest": "sha256:42c4e0369d4aff8148c8c229c9a155c399ba1c55faee87e9d5b0b5999c5cb9f0"
+    },
+    "v2": {
+      "realized": "realized/sce-gdr-02/quantumaipartners_com.v2",
+      "built_site_digest": "sha256:fb88d91b4bf516bf47787fe7e7bf8de6c70399210f981eb5b78124337fc28a15"
+    }
+  },
+  "method": {
+    "build": "npm install --ignore-scripts; npx astro build, each in a scratch copy of the realized tree",
+    "dom_tag_sequence_distance": "1 - difflib.SequenceMatcher ratio over the ordered element tag names inside <body> (SVG internals collapsed to one svg token)",
+    "class_set_jaccard_distance": "1 - Jaccard similarity of the class tokens used inside <body>",
+    "section_semantics": "per <section>, its intent-/layout-/focal-/ground-/ratio-/divider- classes, which the templates derive from the presentation spec",
+    "tree_digest": "sha256 over each file in sorted relative-path order: path, NUL, sha256(file bytes)"
+  },
+  "routes": {
+    "/contact": {
+      "dom_tag_sequence_distance": 0.0949,
+      "class_set_jaccard_distance": 0.4923,
+      "v1": {
+        "elements": 73,
+        "sections": 2,
+        "figures": 0,
+        "section_semantics": [
+          [
+            "focal-channel",
+            "ground-atmospheric",
+            "ground-high",
+            "ground-horizon",
+            "intent-contact",
+            "layout-stack"
+          ],
+          ["focal-heading", "intent-inform", "layout-pair", "ratio-equal"]
+        ]
+      },
+      "v2": {
+        "elements": 64,
+        "sections": 1,
+        "figures": 0,
+        "section_semantics": [["focal-channel", "intent-contact", "layout-sequence"]]
+      }
+    },
+    "/crm-transformation": {
+      "dom_tag_sequence_distance": 0.1009,
+      "class_set_jaccard_distance": 0.4556,
+      "v1": {
+        "elements": 118,
+        "sections": 4,
+        "figures": 1,
+        "section_semantics": [
+          [
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-medium",
+            "intent-introduce",
+            "layout-split",
+            "ratio-wide-narrow"
+          ],
+          ["focal-figure", "intent-story", "layout-overlay", "ratio-narrow-wide"],
+          ["focal-list", "intent-answer", "layout-split", "ratio-narrow-wide"],
+          [
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-horizon",
+            "ground-medium",
+            "intent-invite",
+            "layout-stack"
+          ]
+        ]
+      },
+      "v2": {
+        "elements": 100,
+        "sections": 4,
+        "figures": 1,
+        "section_semantics": [
+          ["focal-heading", "intent-introduce", "layout-stack"],
+          ["focal-figure", "intent-story", "layout-split", "ratio-wide-narrow"],
+          ["focal-list", "intent-answer", "layout-stack"],
+          ["focal-heading", "intent-invite", "layout-stack"]
+        ]
+      }
+    },
+    "/how-it-works": {
+      "dom_tag_sequence_distance": 0.1019,
+      "class_set_jaccard_distance": 0.5165,
+      "v1": {
+        "elements": 116,
+        "sections": 6,
+        "figures": 1,
+        "section_semantics": [
+          [
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-medium",
+            "intent-introduce",
+            "layout-split",
+            "ratio-wide-narrow"
+          ],
+          ["focal-figure", "intent-process", "layout-spine"],
+          ["focal-heading", "intent-inform", "layout-pair", "ratio-equal"],
+          ["focal-statement", "ground-bloom", "ground-low", "intent-state", "layout-stack"],
+          ["focal-list", "intent-answer", "layout-split", "ratio-narrow-wide"],
+          [
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-horizon",
+            "ground-medium",
+            "intent-invite",
+            "layout-stack"
+          ]
+        ]
+      },
+      "v2": {
+        "elements": 100,
+        "sections": 5,
+        "figures": 0,
+        "section_semantics": [
+          ["focal-heading", "intent-introduce", "layout-stack"],
+          ["focal-list", "intent-process", "layout-stack"],
+          ["focal-heading", "intent-explain", "layout-sequence"],
+          ["focal-list", "intent-answer", "layout-stack"],
+          ["focal-heading", "intent-invite", "layout-stack"]
+        ]
+      }
+    },
+    "/": {
+      "dom_tag_sequence_distance": 0.1394,
+      "class_set_jaccard_distance": 0.5652,
+      "v1": {
+        "elements": 138,
+        "sections": 7,
+        "figures": 1,
+        "section_semantics": [
+          [
+            "focal-mark",
+            "ground-atmospheric",
+            "ground-high",
+            "ground-horizon",
+            "intent-introduce",
+            "layout-stack"
+          ],
+          ["focal-statement", "intent-problem", "layout-split", "ratio-equal"],
+          [
+            "divider-hairline",
+            "focal-figure",
+            "intent-story",
+            "layout-sequence",
+            "ratio-narrow-wide"
+          ],
+          ["divider-axis", "focal-heading", "intent-compare", "layout-pair", "ratio-equal"],
+          ["focal-statement", "ground-bloom", "ground-low", "intent-state", "layout-stack"],
+          ["focal-list", "intent-answer", "layout-split", "ratio-narrow-wide"],
+          [
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-horizon",
+            "ground-medium",
+            "intent-invite",
+            "layout-stack"
+          ]
+        ]
+      },
+      "v2": {
+        "elements": 113,
+        "sections": 6,
+        "figures": 0,
+        "section_semantics": [
+          ["focal-heading", "intent-introduce", "layout-split", "ratio-wide-narrow"],
+          ["divider-hairline", "focal-heading", "intent-problem", "layout-pair", "ratio-equal"],
+          ["focal-list", "intent-process", "layout-stack"],
+          ["focal-heading", "intent-explain", "layout-sequence"],
+          ["focal-list", "intent-answer", "layout-stack"],
+          ["focal-heading", "intent-invite", "layout-stack"]
+        ]
+      }
+    },
+    "/revops": {
+      "dom_tag_sequence_distance": 0.2743,
+      "class_set_jaccard_distance": 0.5484,
+      "v1": {
+        "elements": 130,
+        "sections": 7,
+        "figures": 3,
+        "section_semantics": [
+          [
+            "divider-beam",
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-high",
+            "intent-introduce",
+            "layout-stack"
+          ],
+          ["focal-figure", "intent-prioritise", "layout-split", "ratio-narrow-wide"],
+          ["focal-figure", "intent-approve", "layout-split", "ratio-narrow-wide"],
+          ["focal-figure", "intent-progress", "layout-split", "ratio-narrow-wide"],
+          ["focal-statement", "ground-bloom", "ground-low", "intent-state", "layout-stack"],
+          ["focal-list", "intent-answer", "layout-split", "ratio-narrow-wide"],
+          [
+            "focal-heading",
+            "ground-atmospheric",
+            "ground-horizon",
+            "ground-medium",
+            "intent-invite",
+            "layout-stack"
+          ]
+        ]
+      },
+      "v2": {
+        "elements": 96,
+        "sections": 5,
+        "figures": 0,
+        "section_semantics": [
+          ["focal-heading", "intent-introduce", "layout-stack"],
+          ["focal-heading", "intent-explain", "layout-sequence"],
+          ["focal-statement", "intent-state", "layout-stack"],
+          ["focal-list", "intent-answer", "layout-stack"],
+          ["focal-heading", "intent-invite", "layout-stack"]
+        ]
+      }
+    }
+  }
+}
