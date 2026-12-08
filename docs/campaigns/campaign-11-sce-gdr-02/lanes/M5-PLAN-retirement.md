@@ -38,7 +38,7 @@ Declared once in the plan and referenced per entry: `#439` (M2, `D-23`), M4 (ope
 - Entry disposition names the fate of the legacy part the entry describes, not the whole file. For example `FactoryExecutionPlan` is `retire` for its site-assembler planning while its stage topology is retained.
 - The generated-body validators (`prevalidate.ts`, `generated-css.ts`, `presentationBoundary` in `postvalidate.ts`) serve only a `src/generated` body. They retire. Their obligations migrate to the closed presentation-spec schema and the E4/E12 witnesses. `postvalidateDist` is retained.
 - `SiteBuildStage` keeps its sandboxed build, dependency parity and compiled-presentation evidence. Its `presentation.mode` and generated-body branch retires.
-- The `Repo.mk` line sits in `repo-test-fast` directly after the L7 enforcement line, as its own hunk, so it stays disjoint from #446 and #444 (CTO ANSWER [M5-A3]).
+- The `Repo.mk` line sits in `repo-test-fast` directly after the on-accent disclosure line, as its own hunk: the L7-line slot of [M5-A3] is taken by #447 (M5-WIT), and this slot is disjoint from #444, #446 and #447 (merge-tree probed).
 
 ## Non-goals
 
