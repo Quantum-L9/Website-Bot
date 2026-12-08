@@ -1,0 +1,113 @@
+---
+// L9_META: layer=generated_site, role=trusted_shell_layout, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The one shell layout. It owns every trusted obligation: document head, canonical URL, robots,
+// navigation, footer and the contact channel, all from the pinned DomainSpec. The presentation
+// spec chooses only how they look (navigation placement and material, footer composition, theme).
+import "../styles/global.css";
+import Mark from "../components/Mark.astro";
+import { presentation, spec } from "../data/site";
+import { documentClasses, themeVariables } from "../lib/presentation";
+import { canonicalUrl, siteConfig } from "../lib/siteConfig";
+
+interface Props {
+  title: string;
+  description: string;
+  currentPath: string;
+  noindex?: boolean;
+}
+
+const { title, description, currentPath, noindex = false } = Astro.props;
+const style = Object.entries(themeVariables())
+  .map(([name, value]) => `--${name}: ${value}`)
+  .join("; ");
+const nav = presentation.navigation;
+const footer = presentation.footer;
+const canonical = canonicalUrl(currentPath);
+// Organization and WebSite structured data: every fact is the DomainSpec's own (business name, site
+// URL, telephone). Serialized with "<" escaped so no value can close the script element.
+const structuredData = siteConfig.siteUrl
+  ? JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          name: siteConfig.businessName,
+          url: siteConfig.siteUrl,
+          ...(siteConfig.phone ? { telephone: siteConfig.phone } : {}),
+        },
+        { "@type": "WebSite", name: siteConfig.businessName, url: siteConfig.siteUrl },
+      ],
+    }).replaceAll("<", "\\u003c")
+  : undefined;
+const current = spec.routes.find((route) => route.slug === currentPath);
+const navClasses = [
+  "site-nav",
+  `nav-${nav.placement.replaceAll("_", "-")}`,
+  nav.material ? `nav-${nav.material}` : "",
+  nav.active_state ? `active-${nav.active_state.replaceAll("_", "-")}` : "",
+].filter(Boolean);
+const persistentAction =
+  presentation.actions.persistent === "navigation" && siteConfig.primaryAction && siteConfig.contactRoute
+    ? { label: siteConfig.primaryAction, href: siteConfig.contactRoute }
+    : null;
+---
+<!doctype html>
+<html lang="en" class={documentClasses().join(" ")} style={style}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta name="robots" content={noindex ? "noindex, nofollow" : "index, follow"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta name="color-scheme" content={presentation.visual_system.palette.scheme} />
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    {nav.progress_indicator && <div class="progress" aria-hidden="true"></div>}
+    <main id="main">
+      <slot />
+    </main>
+    <nav class={navClasses.join(" ")} aria-label="Primary">
+      <a class="nav-home" href="/" aria-label={spec.business_name}>
+        <Mark placement="nav" prominence="compact" />
+      </a>
+      <details class={`nav-narrow nav-narrow-${nav.narrow?.pattern ?? "disclosure"}`}>
+        <summary>
+          {nav.narrow?.label ?? spec.business_name}
+          {nav.narrow?.show_current_route && current && <span class="nav-current">{current.title}</span>}
+        </summary>
+        <ul>
+          {spec.routes.map((route) => (
+            <li><a href={route.slug} aria-current={route.slug === currentPath ? "page" : undefined}>{route.title}</a></li>
+          ))}
+        </ul>
+      </details>
+      <ul class="nav-routes">
+        {spec.routes.map((route) => (
+          <li><a href={route.slug} aria-current={route.slug === currentPath ? "page" : undefined}>{route.title}</a></li>
+        ))}
+      </ul>
+      {persistentAction && (
+        <a class={`action action-primary action-${presentation.actions.primary}`} data-cta href={persistentAction.href}>
+          {persistentAction.label}
+        </a>
+      )}
+    </nav>
+    <footer class={`site-footer footer-${footer.composition.replaceAll("_", "-")} align-${footer.align ?? "start"}`}>
+      <Mark placement="footer" prominence="compact" />
+      <ul class="footer-routes">
+        {spec.routes.map((route) => <li><a href={route.slug}>{route.title}</a></li>)}
+      </ul>
+      {siteConfig.contactEmail && <p><a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>}
+      <p class="footer-name">{siteConfig.businessName}</p>
+    </footer>
+  </body>
+</html>
