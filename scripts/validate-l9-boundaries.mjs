@@ -264,6 +264,13 @@ function checkLlmRouterGuards(producerRoot, violations) {
 
 const CODE_FILE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
 
+/** Code-point order: findings and identities never depend on the host locale. */
+function compareText(a, b) {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
 function sha256File(path) {
   return `sha256:${createHash("sha256").update(readFileSync(path)).digest("hex")}`;
 }
@@ -285,7 +292,7 @@ export function listFiles(dir, filter = () => true) {
     }
   };
   if (existsSync(dir)) walk(dir);
-  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return out.sort(compareText);
 }
 
 function readYamlFile(path) {
@@ -402,7 +409,7 @@ export function fragmentClassesIn(text, options = {}) {
     for (const fragment of EXECUTABLE_FRAGMENT_CLASSES)
       if (fragment.pattern.test(fragment.squash ? squashed : variant)) found.add(fragment.id);
   }
-  return [...found].sort();
+  return [...found].sort(compareText);
 }
 
 /**
@@ -414,7 +421,7 @@ export function executableFragmentFindings(value, where = "$") {
   const findings = [];
   const visit = (node, path) => {
     if (typeof node === "string") {
-      const classes = fragmentClassesIn(node, { patternField: /_pattern$/.test(path) });
+      const classes = fragmentClassesIn(node, { patternField: path.endsWith("_pattern") });
       if (classes.length) findings.push(`${path}: executable fragment (${classes.join(", ")})`);
     } else if (Array.isArray(node)) {
       for (const [index, item] of node.entries()) visit(item, `${path}[${index}]`);
@@ -486,7 +493,7 @@ export function clientIdentities(root) {
       }
     };
     visit(body);
-    identities.push({ spec: `semantic/${rel}`, literals: [...literals].sort() });
+    identities.push({ spec: `semantic/${rel}`, literals: [...literals].sort(compareText) });
   }
   return identities;
 }

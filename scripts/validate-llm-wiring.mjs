@@ -233,9 +233,7 @@ async function runCli() {
   //    call is still exactly one request.
   const overlayDir = mkdtempSync(join(tmpdir(), "llm-wiring-"));
   const overlayPath = join(overlayDir, "profiles.json");
-  const otherModel = [...Object.keys(profiles.pricing)].find(
-    (id) => id !== profiles.defaults.model,
-  );
+  const otherModel = Object.keys(profiles.pricing).find((id) => id !== profiles.defaults.model);
   writeFileSync(
     overlayPath,
     JSON.stringify({ profiles: { content_generation: { model: otherModel } } }),
