@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:3a7c135f4776c21f25741c51c121f18525bdae4336d9de140f5eada4188bb0ee",
+      "sha256": "sha256:b77ad0ff39a1b29ab16fb744ab38b11816f2c00f3a2db752681c4fea69ffed53",
       "files": 23
     },
     "expectation": {
@@ -31,7 +31,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:ad4b63452406419540478b7717a98b7dd4b239fef309f929a55ba762ac1f9591",
+    "sha256": "sha256:680cde4bfac89a134c993b16a64939685a3482af5d1565b04402ea2bd29de349",
     "files": 10
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
@@ -40,7 +40,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-ES7dt2/site/dist",
+    "target": "/tmp/c11-evidence-lffmc0/site/dist",
     "origin": "https://www.quantumaipartners.com",
     "status": "PASS",
     "summary": {
@@ -210,7 +210,7 @@
         "check_id": "page.no_js_content",
         "subject": "/revops/",
         "status": "PASS",
-        "detail": "h1 \"AI RevOps\", 2302 chars"
+        "detail": "h1 \"AI RevOps\", 2401 chars"
       },
       {
         "check_id": "jsonld.valid",

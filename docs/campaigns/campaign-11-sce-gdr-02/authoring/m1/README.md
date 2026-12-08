@@ -17,7 +17,7 @@ L9_SEMANTIC_COMPILER_ROOT=<compiler checkout at config/semantic-compiler.json's 
 |---|---|---|
 | Recorded reply | `tests/fixtures/c11-authoring/valid.response.json` (constructed, not captured) | `sha256:2dfcbdcd…` |
 | Authoring through `DesignIntelligenceStage` and the DeepSeek client, transport replayed | [`m1-receipt.json`](m1-receipt.json) `authored` | spec `sha256:f0214ec2…`, envelope `sha256:3644e7b9…` |
-| Compile request | [`quantumaipartners_com.authored-replay.compile-request.yaml`](quantumaipartners_com.authored-replay.compile-request.yaml) | L3's frozen request (with the #437 shell fix), changed only in the presentation input, which is pinned to the authored envelope's digest |
+| Compile request | [`quantumaipartners_com.authored-replay.compile-request.yaml`](quantumaipartners_com.authored-replay.compile-request.yaml) | L3's frozen request (with the #437 shell fix and the #438 on-accent and disclosure changes), changed only in the presentation input, which is pinned to the authored envelope's digest |
 | **Actual compiler run** | [`realized.compile-result.yaml`](realized.compile-result.yaml) | **succeeded** at `9294e4ef` (v0.19.0). The executable digest equals the pin's `package_digest`. 23 files; `output_digest` `sha256:ac737dae…`, `receipt_digest` `sha256:36d42377…` |
 | Realized tree checked against the compiler's own observations (I03) | `verifyRealizedTree` (L6) | PASS |
 | Reproducibility | `tests/unit/c11-authoring.test.ts` C11-L8-9 | A fresh compile reproduces `output_digest`. The test runs when `L9_SEMANTIC_COMPILER_ROOT` is set, and was run for this evidence |
