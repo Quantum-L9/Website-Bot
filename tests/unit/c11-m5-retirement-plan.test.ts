@@ -387,3 +387,46 @@ void test("M5 plan negative: acceptance as a test or a file, or a claimed verdic
   );
   assert.ok(findings.includes("M5-SA acceptance: acceptance is an auditor check, not a test"));
 });
+
+// AUDIT-B1 BEGIN: audit-contributed correctness criterion (L9-AUDIT-001), contributed by the M5
+// auditor at Quantum-L9/website-bot#448@ab5bf12. The producer resolves it by changing the plan
+// until it passes; it is never weakened, skipped or deleted.
+//
+// Finding B1: D-23 retires scripts/validate-site-factory.ts only after every assertion it makes on
+// a pull request is made in make test-fast, and the F02 obligation map (#446) gives each of those
+// assertions a replacement row, F02-V1 to F02-V7. The plan's M5-F02-VALIDATE entry is "the exact
+// evidence each retirement requires" (lanes/M5-PLAN-retirement.md), but its parity cites only
+// F02-V0, V1, V3, V5 and V7. It drops F02-V2 (design before assembly), F02-V4 (assembly source
+// digest) and F02-V6 (browser render of every route) without saying why, so a retirement PR could
+// satisfy the plan without evidence that those three assertions moved. Titles below are verbatim
+// from tests/unit/c11-f02-assertion-move.test.ts at #446@f1e8985, the head the plan says it checked.
+const AUDIT_B1_F02_REPLACEMENTS = [
+  "F02-V1: the plan loads a valid DomainSpec and realizes every route it declares",
+  "F02-V2: design intelligence runs before assembly and its tokens reach the assembled source",
+  "F02-V3: the assembled source passes the generated-site structural validation",
+  "F02-V4: assembly evidence carries a source digest that matches its files and the build",
+  "F02-V5: the build installs, passes astro check and astro build, and builds every route",
+  "F02-V6: a real browser renders every route of the built site and the validation passes",
+  "F02-V7: the realized site carries no fabricated sentence, and its content is judged, not NOT_JUDGED",
+];
+
+void test("AUDIT-B1 (#448@ab5bf12): the validate-site-factory retirement requires every F02 replacement row as parity evidence", () => {
+  const plan = parse(readFileSync(join(ROOT, PLAN), "utf-8")) as {
+    entries?: { path?: string; evidence?: { parity?: { file?: string; title?: string }[] } }[];
+  };
+  const entries = (plan.entries ?? []).filter(
+    (candidate) => candidate.path === "scripts/validate-site-factory.ts",
+  );
+  assert.equal(entries.length, 1, "the plan has one entry for scripts/validate-site-factory.ts");
+  const cited = new Set(
+    (entries[0]?.evidence?.parity ?? [])
+      .filter((req) => req.file === "tests/unit/c11-f02-assertion-move.test.ts")
+      .map((req) => req.title),
+  );
+  const missing = AUDIT_B1_F02_REPLACEMENTS.filter((title) => !cited.has(title));
+  assert.deepEqual(
+    missing,
+    [],
+    `the validate-site-factory retirement's parity evidence omits F02 replacement rows:\n${missing.join("\n")}`,
+  );
+});
