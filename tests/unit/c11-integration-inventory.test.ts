@@ -29,6 +29,7 @@ const PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
 const BASELINE_PIN = "064cbf9e79e5fb0f6759abe520441228d7a184af";
 const PLAN = "src/pipeline/FactoryExecutionPlan.ts";
 const ASSEMBLER = "src/stages/SiteAssemblerStage.ts";
+const REALIZERS = new Set(["SiteAssemblerStage.ts", "CompilerRealizationStage.ts"]);
 
 type Citation = { path: string; line: number; line_end?: number; anchor: string };
 type Mutation = {
@@ -145,7 +146,8 @@ test("post-assembly-mutations: starts with PostHogSnippetStage, lists ImageValid
 
 test("post-assembly-mutations: every stage that writes under ctx.outputDir is inventoried", () => {
   const writers = readdirSync(join(ROOT, "src/stages"))
-    .filter((name) => name.endsWith("Stage.ts") && name !== "SiteAssemblerStage.ts")
+    // The realizers write the tree by definition; the inventory is what writes it afterwards.
+    .filter((name) => name.endsWith("Stage.ts") && !REALIZERS.has(name))
     .filter((name) => {
       const source = read(`src/stages/${name}`);
       return (

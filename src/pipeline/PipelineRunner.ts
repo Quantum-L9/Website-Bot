@@ -112,6 +112,12 @@ const STAGE_CONTEXT: Record<
       "contactActionVerification",
     ],
   },
+  // Campaign 11 L6 6c. The compile request file is not context; its digest is re-checked by the
+  // stage's canResume against the stored realization record, so a changed pin recompiles.
+  "compiler-realization": {
+    produces: ["outputDir"],
+    consumes: ["domainSpec", "buildIntent", "imageAssetPlan", "resolvedImages"],
+  },
 };
 
 interface StageContextSnapshot {
@@ -712,6 +718,16 @@ export class PipelineRunner {
           ctx.assemblyManifest = stored.value;
           if (stored.value.outputDir) ctx.outputDir = stored.value.outputDir;
         }
+        return;
+      }
+      case "compiler-realization": {
+        const stored = await ctx.evidenceStore.readAssembly();
+        if (stored) {
+          ctx.assemblyManifest = stored.value;
+          if (stored.value.outputDir) ctx.outputDir = stored.value.outputDir;
+        }
+        const realization = await ctx.evidenceStore.readRealization();
+        if (realization) ctx.realizationEvidence = realization.value;
         return;
       }
       case "site-build": {

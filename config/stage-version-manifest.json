@@ -24,6 +24,11 @@
           "version": "3.0.0",
           "fingerprint": "sha256:9d4fc9941768c329c77e20a2eba5c7ecb597a4eb8521548d6dd7baef68addd49",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:8a128dc93f35f0205c23dd3bd7a992de5d36e6792ab73a223f9fc01317757d37",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -190,8 +195,31 @@
         },
         {
           "version": "1.6.0",
-          "fingerprint": "sha256:3e8870622a14bbf49b12ffad5b24415588174deea25b9e418d89c43e6c9aedee",
+          "fingerprint": "sha256:d1ba0a1bf818089b96685f53f011d97cbfd4165ca84e69e1dd28ffbbcdfb9b72",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:a45c1c8dfd39af0fd87506b27c840af65a6847cf742f9d063de61b7e344b7c77",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        }
+      ]
+    },
+    "compiler-realization": {
+      "module": "src/stages/CompilerRealizationStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:ce16f94a975c3ca53be8cd03f8f79f27bb66b7fc6fca40a4105f37eaa99d74ca"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:54197b5c949e3c0eb0858e8698ba42e71ea77a289d9b2246ccc4b12c0b25932a",
+          "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:ef097f2ccf2bd21ac64b3c9274da9f9732e169ebc9377a2488cb4e0a635b2d14"
         }
       ]
     },
@@ -218,17 +246,7 @@
         },
         {
           "version": "1.1.0",
-          "fingerprint": "sha256:dc909a46a382560b8b11676c1599c136b7aec58d7385076d841633951d622445"
-        },
-        {
-          "version": "1.1.0",
-          "fingerprint": "sha256:73aba09320c8cc9638fe20c5d9c60dde005732558dc9064b3fb9d9365f436800",
-          "output_unchanged": "L8: authoring split into helpers for cognitive complexity (Sonar S3776); output unchanged"
-        },
-        {
-          "version": "1.1.0",
-          "fingerprint": "sha256:b29dad5ac753b5b1c1e99f7f11b7674d2519e1fb3ff8b13913a33b80cbedfb4b",
-          "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+          "fingerprint": "sha256:b29dad5ac753b5b1c1e99f7f11b7674d2519e1fb3ff8b13913a33b80cbedfb4b"
         }
       ]
     },
@@ -349,6 +367,11 @@
           "version": "1.8.0",
           "fingerprint": "sha256:ecfe875ca699cc7e1bfbe07245e6b52cbc54899cd1fea22297d6a719b24762e6",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:15bd0aef585dc2685bfb9bce8d0316d800e6c38cb5852665ab933569a7d47045",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -466,6 +489,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:2a120c493d57ffa5e1dfada0e53f3627bf72291ee71460b10495bf827ad33add",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:be5ff5241a18ffb4ea8df79f828840120be5ea2653baa93a50286649b3db1294",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -489,6 +517,11 @@
         {
           "version": "5.1.0",
           "fingerprint": "sha256:477d9abcaa590252e1be5f4c5c5b10e6c27dd104f0e91efea133abc3e9b0cf0b"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:c95c73f2a9a85a01bf6fdc25be016ae330f2d5435257a0c67aa221dd047b23a7",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -613,6 +646,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:0874cf5ee8391b244ed60da99615c134058a00af8da0eec5364d84c10c3eeb40",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:5f75db91bf7abfa4a90b4b5295bade4bba1bd8229dafd447fb2d181c19639bc9",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -699,7 +737,12 @@
         },
         {
           "version": "2.2.0",
-          "fingerprint": "sha256:e2d74b00a53dd929a20b95a0e3b323c84a846bfc1a1023a96314f16b19919770",
+          "fingerprint": "sha256:d16205b001a12b3f266723d902c717702734ae5e24b5e4415da7808fd272b05a",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:a0e2bb90035ce03e0844418704775d175db4b044ff0406438ae2d616b3ee1877",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
@@ -754,7 +797,12 @@
         },
         {
           "version": "1.3.0",
-          "fingerprint": "sha256:138204c471679f59e9c0707665a14e40b99e7dbc99d1d19c2847c6ec87920a6c",
+          "fingerprint": "sha256:c744f00505bff5e67c5fcb6c99899049daabc4a51bdf0165ea8f0dbb437eee7c",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:a9e30d6b76e5af7e0d0efe671f8699a8d860943ad51a049002bed601593c564c",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]
@@ -996,6 +1044,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:e4b5354ceac72bfe55b3b8da77e6bef42224e8f5abed095452840676a72bcc69",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:1d8583e42b99cc8444c241b241db5c151b63d42c9812c440b63a5082569cd4b1",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -1050,6 +1103,11 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:a5bfd5a2941da9695dc6b0f71809e6ae5f08dd11c9c5f45473c8dca66f417da9"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:3c6df8b9c55ac580a5e00318db09304916ee239d049fe82eddc70fba4e84e061",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -1083,6 +1141,15 @@
           "version": "2.3.0",
           "fingerprint": "sha256:561e37a6f105fb4926c3b22d7f212c2e26900c51cc9ccc1f1205d97502e7d2b2",
           "output_unchanged": "VQA-3 adds the visual_qa evidence kind to the shared evidence store; this stage neither writes nor reads it, so its output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:13ec39ab2c5872ff9ef2769b6dbba8c147da0c3076bbae8dbd9541fff5fa41e9"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:4ad101f974e7523b0862b550b9c16e695f544b8eb93b1d24f93a883c9c96d710",
+          "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
         }
       ]
     },
@@ -1100,6 +1167,15 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:cee0120b571ff17a8d266bbbd506083fc0a2c66a2cbdf64084fac31c6ee45735"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:8c2ed7ba528e2d1da924e216b53ab9f71f65daface6acec107d430f243aac30d"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:98b8d3128d1efeb140f2635db7bee4cecb43007f264b0bfb8dd048f4bd9b0a90",
+          "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
         }
       ]
     },
@@ -1279,6 +1355,11 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:2d52d4ea3dc07dc1896e8892c34212b8dd11e43ec72e892da72421787e0122a6"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:e9b6fa87f506333d33c4b75192114a5103e2df50a81efd5fdc2266ee28f3b949",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -1306,6 +1387,11 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:5ab71384b7a2a5ceddd40d75761d96a3e9633713c4176481d73b8355b5d843b5"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:3c9388cec32ead2dbb779970b0cbbd10ff7f790ee4f1848c53931d71c758503f",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -1591,6 +1677,11 @@
           "version": "3.19.0",
           "fingerprint": "sha256:751bf5fea3122b373aaed385bb3ade3bfeccaafd617d74dfba5919dc49a2421e",
           "output_unchanged": "imports posthogConfiguration/POSTHOG paths from PostHogSnippetStage, whose only change is replaceAll in escapeAttribute with identical output"
+        },
+        {
+          "version": "3.19.0",
+          "fingerprint": "sha256:6217336f9722acaa800a82789a7400de5b8ff6249f6ce36eea6b96240079e06c",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -1702,6 +1793,15 @@
         {
           "version": "4.0.12",
           "fingerprint": "sha256:da8bc5813588385226d72b8d555a5e21b0ed0586ffe3501ff285f1fcc4cc6865"
+        },
+        {
+          "version": "4.0.12",
+          "fingerprint": "sha256:d8ad40f75742f6fc97c0f3272c6d421f114a975f72ae7ff7e33cdcd2e8890f78",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:914d9f12885516a3833dc2026d5418bde472509ee219f347c7d7455e53ca41ba"
         }
       ]
     },
@@ -1779,6 +1879,11 @@
         {
           "version": "1.10.0",
           "fingerprint": "sha256:254c90280e5486a406b28f35f99ad26d35ccdabce56a5a59e02c1cde8efe0d29"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:be4928d04d5fef8df45ad19eeda004655f10a80f2e34c9199e8a800546f451cb",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         }
       ]
     },
@@ -1926,7 +2031,12 @@
         },
         {
           "version": "5.3.0",
-          "fingerprint": "sha256:5dbc9580abbe6196374464b7a09c1413b51268fe65ddfd711720b9030c637645",
+          "fingerprint": "sha256:5ed8b8d3c4fc77148c3850b2eb48e19098e10aecf0eaca3a99a5af9e180cb250",
+          "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:0e50994f3bcebd4d9ffd92866141c2bb70c620a6e3eab43766be29e7294a9666",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         }
       ]

@@ -11,6 +11,7 @@ export type EvidenceKind =
   | "image_plan"
   | "image_assets"
   | "visual_qa"
+  | "realization"
   | "failure";
 
 export interface EvidenceRecord {

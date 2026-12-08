@@ -39,6 +39,7 @@ const ARTIFACT_KEYS: Record<
     | "image_plan"
     | "image_assets"
     | "visual_qa"
+    | "realization"
   >,
   Record<string, string>
 > = {
@@ -149,7 +150,8 @@ export function encodeEvidenceArtifact(kind: EvidenceKind, value: object): objec
     kind === "release" ||
     kind === "handoff" ||
     kind === "registration_ack" ||
-    kind === "visual_qa"
+    kind === "visual_qa" ||
+    kind === "realization"
   )
     return value;
   if (isDeepSnakeKind(kind)) return deepConvertKeys(value, camelToSnake) as object;
@@ -165,7 +167,8 @@ export function decodeEvidenceArtifact<T>(kind: EvidenceKind, value: unknown): T
     kind === "release" ||
     kind === "handoff" ||
     kind === "registration_ack" ||
-    kind === "visual_qa"
+    kind === "visual_qa" ||
+    kind === "realization"
   )
     return value as T;
   if (isDeepSnakeKind(kind)) return deepConvertKeys(value, snakeToCamel) as T;
