@@ -736,10 +736,6 @@ export function secondCompilerFindings(root) {
 export const SITE_TREE_WRITERS = new Map([
   ["src/pipeline/PipelineRunner.ts", "runner: resolves and resumes the output directory"],
   [
-    "src/stages/SiteAssemblerStage.ts",
-    "legacy assembly; rollback-only for accepted releases (D-10)",
-  ],
-  [
     "src/stages/PostHogSnippetStage.ts",
     "analytics shell transformation (L6 post-assembly-mutations)",
   ],
@@ -788,9 +784,7 @@ export const REALIZER_ENTRY_POINTS = new Set(["src/pipeline/FactoryExecutionPlan
  * open typed finding (enforcement/obligations.yaml), reported on every run; the rule
  * blocks any new one.
  */
-export const RECORDED_REALIZER_BYPASSES = new Map([
-  ["scripts/validate-site-factory.ts", "C11-L7-F02"],
-]);
+export const RECORDED_REALIZER_BYPASSES = new Map([]);
 
 export function realizerEntryFindings(
   root,

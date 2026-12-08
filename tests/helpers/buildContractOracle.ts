@@ -24,9 +24,9 @@ import type {
   WebsiteBlueprintRoute,
   WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
-import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
 import type { ImageAssetPlan } from "../../src/pipeline/evidence/ImageAssetPlan.js";
+import { resolveSectionRenderer } from "../../src/pipeline/sectionClasses.js";
 import { normalizeComponentName } from "../../src/validation/validate-generated-site.js";
 
 /** Campaign test ids this oracle can report. */

@@ -5,13 +5,7 @@
     "src/pipeline/BuildError.ts",
     "src/pipeline/BuildContext.ts"
   ],
-  "extra_sources": {
-    "site-assembler": [
-      "astro_template/src",
-      "astro_template/package.json",
-      "astro_template/astro.config.mjs"
-    ]
-  },
+  "extra_sources": {},
   "stages": {
     "client-source-publish": {
       "module": "src/stages/ClientSourcePublishStage.ts",
@@ -206,6 +200,11 @@
         {
           "version": "1.6.1",
           "fingerprint": "sha256:46023b0471d334ed6f04770b060a7f97e37b867599ef17695b0476af407fe0fc"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:0cb8134c6c6c400f48697632a7f4ee65cd8363008fc67ef3907ff8c45cdc0f36",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },
@@ -224,6 +223,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:ef097f2ccf2bd21ac64b3c9274da9f9732e169ebc9377a2488cb4e0a635b2d14"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:fc186fa1a7e693d35601c58c47aafe6419a865ae3e13544b35a9f2be83030363"
         }
       ]
     },
@@ -519,6 +522,11 @@
         {
           "version": "2.3.1",
           "fingerprint": "sha256:115a78acb273d6bc3c4f6c54938f4b7242f48eb094e2829e18638438edab79d4"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:88f347c3ddda6920e3234bab46e52e54e63be4a3f036b2f364fd1caee194da68",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },
@@ -1094,6 +1102,11 @@
         {
           "version": "1.8.2",
           "fingerprint": "sha256:cbbe7bb2ddaa2aec0b1e30c208e0501c564eaf5d1dfaeab7c0720e6877d28353"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:948421aee66dedc06ed9f39eafa71dc197173ba89ab360d561132fff46d6b4a0",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },
@@ -1153,6 +1166,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:3c6df8b9c55ac580a5e00318db09304916ee239d049fe82eddc70fba4e84e061",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:f586042ad5e96d9eb7c4a1bf5f5b21eba5e9444edc4f74b99d913364562dadaf",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },
@@ -1409,6 +1427,11 @@
         {
           "version": "1.4.1",
           "fingerprint": "sha256:9f6187b12707a299e324b2a8af8b17ffde10e989e3a93a8bbfb74a1556e20e01"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:3ed1d535f2166589d347cfbf8f43a8446bcaf1b11d511c70bd837f81c1cc56ca",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },
@@ -1743,6 +1766,10 @@
         {
           "version": "3.19.1",
           "fingerprint": "sha256:036e142136a721926e89e920cc2cc3047e4b1d82407cb88b5fa53a66284962c7"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:a289540216c482a3c75f4e1930466a899eb0ad29bd27d68b1d528d0bb7074b4c"
         }
       ]
     },
@@ -1949,6 +1976,11 @@
           "version": "1.10.0",
           "fingerprint": "sha256:be4928d04d5fef8df45ad19eeda004655f10a80f2e34c9199e8a800546f451cb",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:3ad19fd2617fc015aad39ea6e7fe812ef483321d93c7b576d51036757489dfbb",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },
@@ -2018,6 +2050,11 @@
         {
           "version": "4.1.1",
           "fingerprint": "sha256:37f057a02eb21bb8b40de65fee29750be06cdd939b08b1e1f057bad2b44ab18a"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:0b0b792beb785e0aeabe9f9d2e22c46fbd7373301099ab54858c38d72a7fdff2",
+          "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
     },

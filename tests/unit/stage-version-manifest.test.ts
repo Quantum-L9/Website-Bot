@@ -40,19 +40,31 @@ test("every stage declares a version, so resume can key on it", () => {
 
 test("output-shaping sources follow non-type imports and declared extras", () => {
   const manifest = readManifest(ROOT);
-  const assembler = stageSources(
+  // M5-RET-ASM retired the assembler (and its astro_template extras); DesignIntelligenceStage
+  // reaches template modules through non-type imports, so it carries the same claim.
+  const design = stageSources(
     ROOT,
-    "src/stages/SiteAssemblerStage.ts",
+    "src/stages/DesignIntelligenceStage.ts",
     manifest,
-    "site-assembler",
+    "design-intelligence",
   );
-  assert.ok(assembler.includes("src/stages/SiteAssemblerStage.ts"));
+  assert.ok(design.includes("src/stages/DesignIntelligenceStage.ts"));
   assert.ok(
-    assembler.some((path) => path.startsWith("astro_template/src/components/")),
-    "the Astro template shapes the assembler's output",
+    design.includes("astro_template/src/styles/fontCatalog.ts"),
+    "a template module imported by value shapes the stage's output",
   );
   for (const infra of manifest.non_output_shaping)
-    assert.ok(!assembler.includes(infra), `${infra} is excluded as non-output-shaping`);
+    assert.ok(!design.includes(infra), `${infra} is excluded as non-output-shaping`);
+  // A declared extra source is followed even though nothing imports it.
+  const extra = "astro_template/src/styles/tokens.css";
+  assert.ok(!design.includes(extra), "the extra is not reached by imports alone");
+  const declared = stageSources(
+    ROOT,
+    "src/stages/DesignIntelligenceStage.ts",
+    { ...manifest, extra_sources: { "design-intelligence": [extra] } },
+    "design-intelligence",
+  );
+  assert.ok(declared.includes(extra), "a declared extra shapes the stage's output");
 });
 
 /** A scratch repository holding two stages, one importing a helper. */

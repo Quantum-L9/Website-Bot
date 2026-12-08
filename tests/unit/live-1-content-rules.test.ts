@@ -2,8 +2,6 @@
 // stopped on, reproduced from the quoted strings. Pure checks over page
 // models plus the checker options the site-quality stage builds.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { checkerOptions, specFactsFrom } from "../../src/stages/SiteQualityCheckStage.js";
@@ -101,38 +99,6 @@ void test("an authored eyebrow on the same sections passes the label rule", () =
     checkPage(home, OPTIONS).filter((finding) => finding.check === "internal-label-visible"),
     [],
   );
-});
-
-/** Every .astro file under a directory. */
-function astroFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((entry) => {
-    const path = join(dir, entry);
-    if (statSync(path).isDirectory()) return astroFiles(path);
-    return path.endsWith(".astro") ? [path] : [];
-  });
-}
-
-void test("the template prints a section eyebrow only from the producer's authored eyebrow", () => {
-  // D3: an eyebrow comes from the producer only. No section component derives
-  // one from its component name, so a component-name eyebrow on the rendered
-  // page can only be copy the producer wrote (SEO-Bot strips it before sealing).
-  let checked = 0;
-  for (const file of astroFiles("astro_template/src/components/sections")) {
-    const source = readFileSync(file, "utf-8");
-    for (const line of source.split("\n")) {
-      if (!/<(?:p|div)[^>]*class="[^"]*eyebrow/.test(line)) continue;
-      checked += 1;
-      assert.doesNotMatch(line, /\b(name|label|component)\b/, `${file}: ${line.trim()}`);
-      if (!file.endsWith("Hero.astro"))
-        assert.match(line, /structured\.eyebrow/, `${file}: ${line.trim()}`);
-    }
-  }
-  assert.ok(checked >= 3, `found ${checked} eyebrow elements`);
-  // The hero's eyebrow is the authored one or none: never a component name,
-  // and never the business name the header lockup already shows (AUD2).
-  const hero = readFileSync("astro_template/src/components/sections/Hero.astro", "utf-8");
-  assert.match(hero, /const eyebrow = structuredHeadline \? structured\?\.eyebrow : undefined;/);
-  assert.doesNotMatch(hero, /eyebrow[^\n]*siteConfig\.businessName/);
 });
 
 /* ── Defect 2: spec-authored facts repeated across routes ─────────────── */

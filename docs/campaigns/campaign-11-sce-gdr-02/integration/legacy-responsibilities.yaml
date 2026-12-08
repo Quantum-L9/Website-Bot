@@ -58,7 +58,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1366, anchor: "private primaryCta(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1403, anchor: "private contactAction(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1426, anchor: "private assertNoPretendInquiry(ctx: BuildContext)"}
-      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 351, line_end: 353, anchor: "Lead capture is proven before assembly"}
+      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 367, line_end: 369, anchor: "Lead capture is proven before assembly"}
     classification: retain
     compiler_path: >-
       The verified values enter the compile request as a pinned semantic input derived from

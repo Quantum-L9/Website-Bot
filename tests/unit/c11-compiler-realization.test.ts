@@ -2,8 +2,8 @@
 //
 // Campaign 11 lane L6 6c. Seam: docs/campaigns/campaign-11-sce-gdr-02/integration/seam-design.md.
 //
-// - Plan topology: default-off keeps today's plan (qualification only). Selecting
-//   `semantic-compiler` puts CompilerRealizationStage in the assembler's mandatory slot with the
+// - Plan topology: without a selection every mode is refused (legacy assembly retired, M5-RET-ASM).
+//   Selecting `semantic-compiler` puts CompilerRealizationStage in the assembler's mandatory slot with the
 //   assembler absent, and convergence then requires realization evidence (I01, I05, I09).
 // - The stage fails closed, with a typed failure and no evidence written, on: a missing compiler,
 //   a checkout at another sha, an imported package that is not the pinned source, a compiler
@@ -178,12 +178,16 @@ async function noRealizationEvidence(ctx: BuildContext) {
 
 // ── Plan topology ──────────────────────────────────────────────────────────────────────────
 
-void test("default-off: the plan is today's plan and selects no compiler stage", () => {
-  const plan = buildFactoryExecutionPlan({ mode: "local-proof", specPath: "spec.yaml" });
-  const names = plan.stages.map((stage) => stage.name);
-  assert.ok(names.includes("site-assembler"));
-  assert.ok(!names.includes("compiler-realization"));
-  assert.ok(!plan.requiredEvidence.includes("realization"));
+// M5-RET-ASM: the default-off qualification period is over (D-13, ADR-0024). Without a compiler
+// selection no plan is built; there is no legacy default to fall back to.
+void test("no selection: every mode refuses to plan, with no legacy fallback", () => {
+  for (const mode of ["plan", "local-proof", "publish-proof", "end-to-end"] as const)
+    assert.throws(
+      () => buildFactoryExecutionPlan({ mode, specPath: "spec.yaml" }),
+      (error: unknown) =>
+        error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+      mode,
+    );
 });
 
 void test("semantic-compiler selection replaces the assembler; no assembler is reachable", () => {

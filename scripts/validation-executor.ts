@@ -205,10 +205,12 @@ function getProfileE2ECommands(profile: string): string[] {
   switch (profile) {
     case "preflight":
       return [];
+    // site:validate retired with legacy assembly (M5-RET-ASM, decision M5D-6); its pull-request
+    // assertions run in make test-fast (tests/unit/c11-f02-assertion-move.test.ts, M5-F02A).
     case "source":
-      return ["npm run site:validate"];
+      return ["make test-fast"];
     case "build":
-      return ["npm run site:validate", "npm run evidence:test"];
+      return ["make test-fast", "npm run evidence:test"];
     case "smoke":
       return ["npm run site:test:local"];
     case "form":
@@ -219,7 +221,7 @@ function getProfileE2ECommands(profile: string): string[] {
       return [`npm --prefix astro_template run verify:${profile}`];
     default:
       return [
-        "npm run site:validate",
+        "make test-fast",
         "npm run evidence:test",
         "npm run site:test:local",
         "npm run provision:test",

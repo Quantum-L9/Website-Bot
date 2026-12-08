@@ -43,6 +43,7 @@ import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPl
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { refuseLegacyRealization, resolveRollbackTarget } from "../../src/realization/rollback.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
+import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   DOMAIN_SPEC_INPUT_OWNER,
   UnknownResolverStage,
@@ -660,13 +661,17 @@ function realizersIn(stages: readonly string[]): string[] {
 void test("E13 positive: every execution mode and build intent has exactly one realization stage", () => {
   for (const mode of MODES)
     for (const buildIntent of ["COPY", "REDESIGN_IMPROVE"] as const) {
-      const plan = buildFactoryExecutionPlan({ mode, buildIntent } as Parameters<
-        typeof buildFactoryExecutionPlan
-      >[0]);
+      // M5-RET-ASM: a plan exists only with a compiler selection, and its one realizer is it.
+      const plan = buildFactoryExecutionPlan({
+        mode,
+        buildIntent,
+        specPath: "spec.yaml",
+        realization: { mode: "semantic-compiler", requestPath: REQUEST },
+      } as Parameters<typeof buildFactoryExecutionPlan>[0]);
       const names = plan.stages.map((stage: { name: string }) => stage.name);
-      assert.equal(
-        realizersIn(names).length,
-        1,
+      assert.deepEqual(
+        realizersIn(names),
+        ["compiler-realization"],
         `${mode}/${buildIntent}: ${realizersIn(names).join(", ")}`,
       );
     }
@@ -687,11 +692,76 @@ void test("E13 negative (two mechanisms): a topology that realizes through two m
 void test("E13 positive: realization stages are constructed only by FactoryExecutionPlan, and recorded bypasses stay reported", () => {
   const { findings, open } = realizerEntryFindings(ROOT);
   assert.deepEqual(findings, []);
+  // A recorded bypass whose file is gone is reported by nobody; it is accepted only when the
+  // M5-RET-ASM retirement ledger records that file as deleted (its map entry is removed with the
+  // adjacent M5-F02B edit, after #450).
+  const ledgerText = readFileSync(
+    join(ROOT, "docs/campaigns/campaign-11-sce-gdr-02/lanes/M5-RET-ASM-retire-site-assembler.md"),
+    "utf-8",
+  );
+  const ledger = /<!-- m5-ret-asm:citation-ledger -->[\s\S]*?```json\n([\s\S]*?)\n```/.exec(
+    ledgerText,
+  );
+  assert.ok(ledger, "the M5-RET-ASM retirement ledger is readable");
+  const retired = JSON.parse(ledger[1] as string).retired_paths as Record<
+    string,
+    { disposition: string }
+  >;
+  const live = [...RECORDED_REALIZER_BYPASSES.keys()].filter((path) => {
+    if (existsSync(join(ROOT, path))) return true;
+    assert.equal(
+      retired[path]?.disposition,
+      "deleted",
+      `${path} is gone without a retirement record`,
+    );
+    return false;
+  });
   assert.deepEqual(
     open.map((line) => line.split(":")[0]).sort(),
-    [...RECORDED_REALIZER_BYPASSES.keys()].sort(),
+    live.sort(),
     "every recorded bypass (C11-L7-F02) is still reported until it is removed",
   );
+});
+
+void test("E14 negative (local workaround, validator retired): scripts/validate-site-factory.ts no longer realizes a site outside the plan (C11-L7-F02 closed for the validator by M5-RET-ASM, decision M5D-6)", () => {
+  const validator = "scripts/validate-site-factory.ts";
+  assert.equal(existsSync(join(ROOT, validator)), false, `${validator} is retired`);
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8")) as {
+    scripts?: Record<string, string>;
+  };
+  const scripts = Object.entries(pkg.scripts ?? {});
+  assert.deepEqual(
+    scripts.filter(
+      ([name, command]) => name.startsWith("site:validate") || command.includes(validator),
+    ),
+    [],
+    "no package script runs the retired validator",
+  );
+  for (const workflow of ["ci.yml", "build-and-validate.yml"])
+    assert.doesNotMatch(
+      readFileSync(join(ROOT, ".github/workflows", workflow), "utf-8"),
+      /site:validate|validate-site-factory/,
+      `${workflow} runs no retired validator step`,
+    );
+  const { findings, open } = realizerEntryFindings(ROOT);
+  assert.deepEqual(findings, []);
+  assert.ok(
+    !open.some((line) => line.startsWith(`${validator}:`)),
+    "the validator is not a live bypass",
+  );
+  // The legacy COPY branch its F02-V2b row covered is unreachable: no mode plans the assembler.
+  for (const mode of MODES)
+    assert.throws(
+      () =>
+        buildFactoryExecutionPlan({
+          mode,
+          buildIntent: "COPY",
+          specPath: "spec.yaml",
+        } as Parameters<typeof buildFactoryExecutionPlan>[0]),
+      (error: unknown) =>
+        error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+      mode,
+    );
 });
 
 void test("E13 negative (second entry point): a new script that realizes a site outside the plan is refused", () => {
@@ -746,19 +816,28 @@ void test("E13 positive (selection): selecting the compiler path removes the leg
 });
 
 void test("E13 negative (before cutover): legacy assembly realizes no new commercial site in any mode, and is not a rollback path; rollback restores an accepted, digest-verified artifact (E10) (open finding C11-L7-F07)", {
-  todo: "C11-L7-F07: without --compile-request every mode, publish-proof and end-to-end included, still plans SiteAssemblerStage for a new site; under D-13 and ADR-0024 Decision 5 legacy assembly realizes no new commercial site, and rollback never invokes it. Owner: L6 / CTO (cutover M4)",
-}, () => {
-  // D-13: no mode realizes a new commercial site through legacy assembly, the default-off
-  // qualification period included.
-  for (const mode of MODES) {
-    const names = buildFactoryExecutionPlan({ mode, specPath: "spec.yaml" } as Parameters<
-      typeof buildFactoryExecutionPlan
-    >[0]).stages.map((stage: { name: string }) => stage.name);
-    assert.ok(
-      !names.includes("site-assembler"),
-      `${mode}: legacy assembly would realize a new commercial site`,
-    );
-  }
+  // M5-RET-ASM makes this witness pass; F07 stays an open finding until its formal closure at M4
+  // (the operator's default flip), so the witness keeps its todo marker until then.
+  todo: "C11-L7-F07: closed in code by M5-RET-ASM (no mode plans SiteAssemblerStage; without --compile-request the plan is refused with LEGACY_REALIZATION_REFUSED); the finding closes at M4 (operator default flip). Owner: L6 / CTO (cutover M4)",
+}, async () => {
+  // D-13: no mode realizes a new commercial site through legacy assembly. Without a compiler
+  // selection the plan is refused with the typed legacy refusal; it never plans the assembler.
+  for (const mode of MODES)
+    for (const buildIntent of ["COPY", "REDESIGN_IMPROVE"] as const)
+      assert.throws(
+        () =>
+          buildFactoryExecutionPlan({ mode, buildIntent, specPath: "spec.yaml" } as Parameters<
+            typeof buildFactoryExecutionPlan
+          >[0]),
+        (error: unknown) =>
+          error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+        `${mode}/${buildIntent}: legacy assembly would realize a new commercial site`,
+      );
+  // The retired stage itself fails closed if anything still constructs it.
+  await assert.rejects(
+    new SiteAssemblerStage().run({} as never),
+    (error: unknown) => error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+  );
   // ADR-0024 Decision 5: selecting legacy assembly as a "rollback" is refused; rollback is
   // resolveRollbackTarget over accepted, digest-verified releases and regenerates nothing.
   assert.throws(
@@ -892,10 +971,9 @@ void test("E14 negative (local workaround, retired): run-disposable-site-factory
   );
 });
 
-// (2) Still open: validate-site-factory.ts retires with M5-RET-ASM once F02-V2b closes (E13, M5D-6).
-void test("E14 negative (local workaround, open): validate-site-factory.ts fabricates content and realizes a site outside the plan (open finding C11-L7-F02)", {
-  todo: "C11-L7-F02: scripts/validate-site-factory.ts fabricates content and constructs the assembler directly; it stays a recorded bypass until it retires. Owner: M5-RET-ASM (E13, decision M5D-6; F02 map row F02-V2b)",
-}, () => {
+// (2) Closed by M5-RET-ASM (CTO answer M5-A22): validate-site-factory.ts is retired and
+// RECORDED_REALIZER_BYPASSES is empty. Flipped from todo to an executing witness by the auditor.
+void test("E14 negative (local workaround, open): validate-site-factory.ts fabricates content and realizes a site outside the plan (open finding C11-L7-F02)", () => {
   const validator = "scripts/validate-site-factory.ts";
   assert.equal(RECORDED_REALIZER_BYPASSES.size, 0, "no realization bypass is tolerated");
   assert.equal(existsSync(join(ROOT, validator)), false, `${validator} is retired`);

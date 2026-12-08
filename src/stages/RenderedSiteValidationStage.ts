@@ -16,11 +16,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { WebsiteBlueprintRoute } from "@quantum-l9/bot-interop";
-import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { resolveSectionRenderer, sectionShowsBoundImage } from "../pipeline/sectionClasses.js";
 import {
   placementRole,
   placementSectionId,
@@ -38,7 +38,6 @@ import {
   normalizeComponentName,
   normalizeRouteSlug,
 } from "../validation/validate-generated-site.js";
-import { sectionShowsBoundImage } from "./SiteAssemblerStage.js";
 
 const logger = createModuleLogger("stage:rendered-site-validation");
 
@@ -130,7 +129,7 @@ function addIdentityBoundImages(
  * blueprint requirement, else the client's section-qualified placement; a
  * hero image in the route's hero). Placements bound only by role fallback,
  * and sections the template cannot show an image in, are left to assembly's
- * own fail-closed checks. Mirrors SiteAssemblerStage.bindByIdentity.
+ * own fail-closed checks. Mirrors the retired assembler's identity binding.
  */
 export function routeVisualExpectations(ctx: BuildContext): Map<string, RouteVisualExpectation> {
   const blueprint = ctx.websiteBlueprint;

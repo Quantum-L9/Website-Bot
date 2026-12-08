@@ -57,10 +57,18 @@ void test("Gate 5 keeps its pull-request build, browser and plan steps unconditi
     "npm run normalize-spec:check",
     "npx --no-install playwright install --with-deps chromium",
     "npm run pipeline:plan",
-    "npm run site:validate:build",
   ]) {
     assert.equal(step(run).if, undefined, `\`${run}\` runs on every event`);
   }
+});
+
+void test("Gate 5 no longer runs the retired legacy-assembly validator (M5-RET-ASM, M5D-6)", () => {
+  // Its pull-request assertions run in make test-fast (c11-f02-assertion-move, M5-F02A).
+  const workflow = readFileSync(
+    resolve(import.meta.dirname, "../../.github/workflows/ci.yml"),
+    "utf8",
+  );
+  assert.doesNotMatch(workflow, /site:validate|validate-site-factory/);
 });
 
 void test("Gate 5 keeps the whole local suite on schedule and workflow_dispatch", () => {

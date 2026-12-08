@@ -201,16 +201,11 @@ export class WebsiteBotAdapter implements RepositoryAdapter {
     }
 
     // Core E2E tests - only add if scripts actually exist.
-    // The fast (development) profile keeps only the essential site smoke test;
-    // full profiles run the entire E2E suite.
+    // Full profiles run the entire E2E suite. The fast (development) profile ran only the
+    // site:validate smoke test, which retired with legacy assembly (Campaign 11 M5-RET-ASM,
+    // decision M5D-6); its pull-request assertions run in make test-fast
+    // (tests/unit/c11-f02-assertion-move.test.ts).
     const coreTests = [
-      {
-        script: "site:validate",
-        id: "site-validate",
-        name: "Site Factory Validation",
-        suite: "factory-validation",
-        fast: true,
-      },
       {
         script: "evidence:test",
         id: "evidence-test",
@@ -359,7 +354,7 @@ export class WebsiteBotAdapter implements RepositoryAdapter {
     const commands: string[] = [];
 
     // Only include commands that actually exist in package.json
-    const potentialCommands = ["site:validate", "evidence:test", "test:integration", "test"];
+    const potentialCommands = ["evidence:test", "test:integration", "test"];
 
     for (const cmd of potentialCommands) {
       if (packageJson.scripts?.[cmd]) {

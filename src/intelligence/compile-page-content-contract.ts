@@ -21,10 +21,7 @@ import {
   type WebsiteBlueprintSection,
   type WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
-import {
-  GENERIC_SECTION,
-  resolveSectionRenderer,
-} from "../../astro_template/src/components/SectionRegistry.js";
+import { GENERIC_SECTION, resolveSectionRenderer } from "../pipeline/sectionClasses.js";
 import { normalizeComponentName } from "../validation/validate-generated-site.js";
 import { normalizedForbiddenClaims } from "./contentGuardrails.js";
 

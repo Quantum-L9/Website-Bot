@@ -8,6 +8,12 @@ import {
   TerminalConvergenceStage,
 } from "../../src/pipeline/FactoryExecutionPlan.js";
 
+// Legacy assembly is retired (M5-RET-ASM): every plan names its compiler realization.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+};
+
 test("terminal convergence accepts a resume-skipped mandatory stage (valid checkpoint)", async () => {
   // Regression: resume marks checked stages {ok:true, skipped:true}; a resume
   // after a downstream failure (e.g. site-build) must converge, not dead-end.
@@ -36,6 +42,7 @@ test("end-to-end plan owns the complete proof-gated topology", () => {
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
   });
   const names = plan.stages.map((stage) => stage.name);
   assert.deepEqual(names, [
@@ -49,7 +56,7 @@ test("end-to-end plan owns the complete proof-gated topology", () => {
     "image-generation",
     "placeholder-scan",
     "lead-endpoint-verification",
-    "site-assembler",
+    "compiler-realization",
     "image-validation",
     "posthog-snippet",
     "site-build",
@@ -72,7 +79,11 @@ test("end-to-end plan owns the complete proof-gated topology", () => {
 
 test("every mode that builds a site runs the quality checker right after rendered validation, and cannot skip it", () => {
   for (const mode of ["local-proof", "publish-proof", "end-to-end"] as const) {
-    const plan = buildFactoryExecutionPlan({ mode, specPath: "fixtures/ci-test-spec.yaml" });
+    const plan = buildFactoryExecutionPlan({
+      mode,
+      specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
+    });
     const names = plan.stages.map((stage) => stage.name);
     assert.equal(
       names.indexOf("site-quality-check"),
@@ -82,7 +93,11 @@ test("every mode that builds a site runs the quality checker right after rendere
     assert.ok(names.indexOf("site-quality-check") < names.indexOf("release-receipt"), mode);
     assert.ok(plan.mandatoryStages.includes("site-quality-check"), `${mode} cannot skip it`);
   }
-  const plan = buildFactoryExecutionPlan({ mode: "plan", specPath: "fixtures/ci-test-spec.yaml" });
+  const plan = buildFactoryExecutionPlan({
+    mode: "plan",
+    specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
+  });
   assert.equal(
     plan.stages.some((stage) => stage.name === "site-quality-check"),
     false,
@@ -96,6 +111,7 @@ test("mandatory evidence stages cannot be skipped", () => {
       buildFactoryExecutionPlan({
         mode: "end-to-end",
         specPath: "fixtures/ci-test-spec.yaml",
+        realization: REALIZATION,
         skipStages: ["site-build"],
       }),
     /Cannot skip mandatory end-to-end stages: site-build/,
@@ -103,7 +119,11 @@ test("mandatory evidence stages cannot be skipped", () => {
 });
 
 test("plan mode contains no provider mutation stages", () => {
-  const plan = buildFactoryExecutionPlan({ mode: "plan", specPath: "fixtures/ci-test-spec.yaml" });
+  const plan = buildFactoryExecutionPlan({
+    mode: "plan",
+    specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
+  });
   const names = plan.stages.map((stage) => stage.name);
   assert.equal(names.includes("client-source-publish"), false);
   assert.equal(names.includes("vercel-deploy"), false);
@@ -114,6 +134,7 @@ test("REDESIGN_IMPROVE inserts competitive-intelligence before design generation
   const plan = buildFactoryExecutionPlan({
     mode: "local-proof",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
     buildIntent: "REDESIGN_IMPROVE",
   });
   const names = plan.stages.map((stage) => stage.name);
@@ -133,6 +154,7 @@ test("REDESIGN preflight precedes competitive intelligence", () => {
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
     buildIntent: "REDESIGN_IMPROVE",
   });
   const names = plan.stages.map((stage) => stage.name);
@@ -153,6 +175,7 @@ test("REDESIGN preflight precedes competitive intelligence", () => {
     buildFactoryExecutionPlan({
       mode: "end-to-end",
       specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
       buildIntent: "REDESIGN_IMPROVE",
       skipStages: ["seo-build-intelligence-preflight"],
     }),
@@ -163,6 +186,7 @@ test("redesign integrity gate runs before success finalization and handoff", () 
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
     buildIntent: "REDESIGN_IMPROVE",
   });
   const names = plan.stages.map((stage) => stage.name);
@@ -194,6 +218,7 @@ test("COPY intent (legacy default) keeps the original stage topology", () => {
   const plan = buildFactoryExecutionPlan({
     mode: "local-proof",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
   });
   const names = plan.stages.map((stage) => stage.name);
   assert.equal(names.includes("competitive-intelligence"), false);
@@ -205,10 +230,11 @@ test("lead capture is verified after inputs exist and before assembly and the re
     const names = buildFactoryExecutionPlan({
       mode,
       specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
     }).stages.map((stage) => stage.name);
     const at = (name: string) => names.indexOf(name);
     assert.ok(at("lead-endpoint-verification") > at("placeholder-scan"), mode);
-    assert.equal(at("lead-endpoint-verification"), at("site-assembler") - 1, mode);
+    assert.equal(at("lead-endpoint-verification"), at("compiler-realization") - 1, mode);
     assert.ok(at("lead-endpoint-verification") < at("release-receipt"), mode);
   }
 });
@@ -219,6 +245,7 @@ test("publish-proof deploys a preview only when a Vercel token is present", () =
     buildFactoryExecutionPlan({
       mode: "publish-proof",
       specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
     }).stages.map((stage) => stage.name);
   try {
     delete process.env.VERCEL_TOKEN;
@@ -231,6 +258,7 @@ test("publish-proof deploys a preview only when a Vercel token is present", () =
     const plan = buildFactoryExecutionPlan({
       mode: "publish-proof",
       specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
     });
     assert.equal(plan.mandatoryStages.includes("vercel-deploy"), false);
   } finally {
@@ -241,7 +269,11 @@ test("publish-proof deploys a preview only when a Vercel token is present", () =
 
 test("ADR-0021: every building mode runs visual QA on the local build before publish", () => {
   for (const mode of ["local-proof", "publish-proof", "end-to-end"] as const) {
-    const plan = buildFactoryExecutionPlan({ mode, specPath: "fixtures/ci-test-spec.yaml" });
+    const plan = buildFactoryExecutionPlan({
+      mode,
+      specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
+    });
     const names = plan.stages.map((stage) => stage.name);
     const local = names.indexOf("pre-deploy-visual-qa");
     assert.equal(local, names.indexOf("site-quality-check") + 1, mode);
@@ -250,7 +282,11 @@ test("ADR-0021: every building mode runs visual QA on the local build before pub
     if (names.includes("visual-qa")) assert.ok(local < names.indexOf("visual-qa"), mode);
     assert.ok(plan.mandatoryStages.includes("pre-deploy-visual-qa"), `${mode} cannot skip it`);
   }
-  const plan = buildFactoryExecutionPlan({ mode: "plan", specPath: "fixtures/ci-test-spec.yaml" });
+  const plan = buildFactoryExecutionPlan({
+    mode: "plan",
+    specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
+  });
   assert.equal(
     plan.stages.some((stage) => stage.name === "pre-deploy-visual-qa"),
     false,

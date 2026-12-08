@@ -1,4 +1,12 @@
-// L9_META: layer=template, role=section_registry_contract, status=active, version=1.1.0
+// L9_META: layer=pipeline, role=section_class_vocabulary, status=active, version=1.0.0
+//
+// Campaign 11 M5-RET-ASM: the DomainSpec / blueprint component-class vocabulary, moved unchanged
+// out of the retired astro_template SectionRegistry (integration/legacy-responsibilities.yaml
+// R-14). It is a content-shape vocabulary that upstream stages read (spec validation, the page
+// content contract, the blueprint FAQ rule, schema placement, rendered validation). It imports no
+// template and renders nothing: composition on the realization path is presentation-spec
+// semantics (website-bot.presentation-spec/v1 through templates/sce-gdr-02), never a fixed
+// section registry or page preset (ADR-0024, D-02).
 export const SECTION_COMPONENTS = [
   "hero",
   "trust_bar",
@@ -33,39 +41,6 @@ export const SECTION_LAYOUT_VARIANTS = ["editorial", "diagram"] as const;
 export type SectionLayoutVariant = (typeof SECTION_LAYOUT_VARIANTS)[number];
 export function isSectionLayoutVariant(value: string): value is SectionLayoutVariant {
   return (SECTION_LAYOUT_VARIANTS as readonly string[]).includes(value);
-}
-
-/**
- * Accepted structured section handed to a section component under
- * REDESIGN_IMPROVE (WB-GLUE-01). Copy is verbatim from the accepted
- * StructuredContentPackage; `cta` is present only when the assembler resolved
- * the package's CTA action to a verified canonical destination.
- */
-export type StructuredBlock =
-  | { readonly kind: "paragraph"; readonly text: string }
-  | { readonly kind: "bullets"; readonly items: readonly string[] }
-  | { readonly kind: "steps"; readonly items: readonly string[] }
-  | { readonly kind: "quote"; readonly text: string; readonly attribution?: string };
-
-export interface StructuredSectionView {
-  readonly sectionId: string;
-  readonly eyebrow?: string;
-  readonly heading?: string;
-  readonly subheading?: string;
-  readonly blocks: readonly StructuredBlock[];
-  readonly cta: { readonly label: string; readonly href: string } | null;
-  /**
-   * COPY-path trust points (lane wb-content-plumbing): short badges rendered
-   * by TrustBar as its badge list. REDESIGN sections never set it.
-   */
-  readonly badges?: readonly string[];
-  /** Route-level FAQ data, attached only to a planned FAQ section. */
-  readonly faqs?: readonly { readonly question: string; readonly answer: string }[];
-  /**
-   * False on every services_overview section after the route's first: the
-   * route's service-card grid renders once, never repeated per section.
-   */
-  readonly serviceCards?: boolean;
 }
 
 /** A generic section: rendered by the structured prose renderer or a layout variant. */
@@ -148,4 +123,32 @@ export function resolveSectionRenderer(normalizedClass: string): RendererResolut
 export function rendersRouteFaqs(normalizedClass: string): boolean {
   const resolution = resolveSectionRenderer(normalizedClass);
   return resolution.kind === "registered" && resolution.name === "faq";
+}
+
+/**
+ * Sections that never take a bound content image: the hero renders its own
+ * image, forms/confirmations/CTAs/notices/FAQs are not visual regions, and the
+ * gallery takes only gallery or project-proof imagery.
+ */
+const IMAGE_INELIGIBLE_SECTIONS = new Set([
+  "hero",
+  "contact_form",
+  "confirmation",
+  "cta",
+  "final_cta",
+  "compliance_note",
+  "disclaimer",
+  "faq",
+  "gallery",
+]);
+
+/**
+ * Whether a section rendered by `name` can show an identity-bound image of
+ * `role`: the hero only its hero image, the gallery only gallery or
+ * project-proof imagery, and no non-visual section any image.
+ */
+export function sectionShowsBoundImage(name: string, role: string): boolean {
+  if (name === "hero") return role === "hero";
+  if (name === "gallery") return role === "gallery" || role === "project_proof";
+  return !IMAGE_INELIGIBLE_SECTIONS.has(name);
 }
