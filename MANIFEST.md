@@ -17,7 +17,6 @@ Files: 119
 .env.example
 .github/workflows/build-and-validate.yml
 .github/workflows/provision-and-build-client.yml
-.github/workflows/site-factory-disposable-e2e.yml
 .github/workflows/site-factory-local-proof.yml
 .gitignore
 CHANGE_SUMMARY.md
@@ -44,12 +43,10 @@ schemas/stage-checkpoint.schema.json
 schemas/stage-failure-evidence.schema.json
 scripts/evidence.ts
 scripts/provision-client.ts
-scripts/run-disposable-site-factory-e2e.ts
 scripts/run-pipeline.ts
 scripts/run-site-factory-tests.mjs
 scripts/validate-contract-lock.mjs
 scripts/validate-evidence-schemas.mjs
-scripts/validate-site-factory.ts
 src/contracts/SeoBotRegistrationAck.ts
 src/contracts/WebsiteFactoryHandoffV3.ts
 src/core/logger.ts

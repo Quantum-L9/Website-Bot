@@ -206,9 +206,12 @@ function getProfileE2ECommands(profile: string): string[] {
     case "preflight":
       return [];
     case "source":
-      return ["npm run site:validate"];
+      return ["node --import tsx --test tests/unit/c11-f02-assertion-move.test.ts"];
     case "build":
-      return ["npm run site:validate", "npm run evidence:test"];
+      return [
+        "node --import tsx --test tests/unit/c11-f02-assertion-move.test.ts",
+        "npm run evidence:test",
+      ];
     case "smoke":
       return ["npm run site:test:local"];
     case "form":
@@ -219,7 +222,7 @@ function getProfileE2ECommands(profile: string): string[] {
       return [`npm --prefix astro_template run verify:${profile}`];
     default:
       return [
-        "npm run site:validate",
+        "node --import tsx --test tests/unit/c11-f02-assertion-move.test.ts",
         "npm run evidence:test",
         "npm run site:test:local",
         "npm run provision:test",

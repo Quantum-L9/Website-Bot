@@ -57,7 +57,6 @@ void test("Gate 5 keeps its pull-request build, browser and plan steps unconditi
     "npm run normalize-spec:check",
     "npx --no-install playwright install --with-deps chromium",
     "npm run pipeline:plan",
-    "npm run site:validate:build",
   ]) {
     assert.equal(step(run).if, undefined, `\`${run}\` runs on every event`);
   }
