@@ -14,15 +14,15 @@ Campaign `wb-c11-sce-gdr-02`, sub-campaign M5 (legacy retirement), record `wb-c1
 - `RollbackRefusedError` extends the project's `BuildError` with code `LEGACY_REALIZATION_REFUSED`, so pipeline policy (`buildErrorPolicy`) and every existing assertion on that code are unchanged.
 - It carries a stable `refusalCode` per reason and the `owner` of the refused evidence (or request). Both are also in `context`. `ROLLBACK_REFUSALS` is the exported table.
 
-| `refusalCode` | Reason | `owner` |
-|---|---|---|
-| `ROLLBACK_DIGEST_MISMATCH` | release chain or correlated identities do not verify | `release-receipt` |
-| `ROLLBACK_ASSEMBLY_EVIDENCE_TAMPERED` | `assembly-manifest.json` no longer matches its recorded digest | `compiler-realization` |
-| `ROLLBACK_BUILD_EVIDENCE_TAMPERED` | `build-proof.json` no longer matches its recorded digest | `site-build` |
-| `ROLLBACK_REALIZATION_EVIDENCE_TAMPERED` | the receipt's realization reference no longer verifies | `compiler-realization` |
-| `ROLLBACK_RECEIPT_TAMPERED` | `release-receipt.json` no longer matches its recorded digest | `release-receipt` |
-| `ROLLBACK_NO_ACCEPTED_RELEASE` | no finalized (`succeeded`) release exists | `release-receipt-finalizer` |
-| `ROLLBACK_LEGACY_ASSEMBLER_REQUESTED` | `refuseLegacyRealization`: legacy assembly requested as rollback (D-13) | `rollback` |
+| `refusalCode`                            | Reason                                                                  | `owner`                     |
+| ---------------------------------------- | ----------------------------------------------------------------------- | --------------------------- |
+| `ROLLBACK_DIGEST_MISMATCH`               | release chain or correlated identities do not verify                    | `release-receipt`           |
+| `ROLLBACK_ASSEMBLY_EVIDENCE_TAMPERED`    | `assembly-manifest.json` no longer matches its recorded digest          | `compiler-realization`      |
+| `ROLLBACK_BUILD_EVIDENCE_TAMPERED`       | `build-proof.json` no longer matches its recorded digest                | `site-build`                |
+| `ROLLBACK_REALIZATION_EVIDENCE_TAMPERED` | the receipt's realization reference no longer verifies                  | `compiler-realization`      |
+| `ROLLBACK_RECEIPT_TAMPERED`              | `release-receipt.json` no longer matches its recorded digest            | `release-receipt`           |
+| `ROLLBACK_NO_ACCEPTED_RELEASE`           | no finalized (`succeeded`) release exists                               | `release-receipt-finalizer` |
+| `ROLLBACK_LEGACY_ASSEMBLER_REQUESTED`    | `refuseLegacyRealization`: legacy assembly requested as rollback (D-13) | `rollback`                  |
 
 - The same inputs are refused as before. When the store refuses the bundle, rollback re-verifies the assembly, build and release references read-only (`referenceFor` and `verifyReference`) to name the reason. The store's error is kept as `cause`.
 - [`tests/unit/c11-m5-g01-rollback-refusal.test.ts`](../../../../tests/unit/c11-m5-g01-rollback-refusal.test.ts) asserts, for each reason, the class, `code`, `refusalCode` and `owner`. It also asserts that no restore and no realizer runs: the store sees no write, the realized tree is byte-identical, and `rollback.ts` imports no stage. It fails on main, where the exports do not exist.
