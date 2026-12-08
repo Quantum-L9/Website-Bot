@@ -29,6 +29,7 @@ import type { ImageAssetManifest, ResolvedImageAsset } from "./evidence/ImageAss
 import type { ImageAssetPlan } from "./evidence/ImageAssetPlan.js";
 import type { PublicationEvidence } from "./evidence/PublicationEvidence.js";
 import type { ReadinessObservations } from "./evidence/ReadinessLadder.js";
+import type { RealizationEvidence } from "./evidence/RealizationEvidence.js";
 import type { EvidenceGateStatus, ReleaseReceipt } from "./evidence/ReleaseReceipt.js";
 import type { SourceSiteManifest } from "./evidence/SourceSiteManifest.js";
 import type { SpendLedger } from "./SpendLedger.js";
@@ -384,6 +385,8 @@ export interface BuildContext {
   siteConfig?: SiteConfig;
   /** In-memory evidence fields are caches only. EvidenceStore is authoritative. */
   assemblyManifest?: AssemblyManifest;
+  /** Set by CompilerRealizationStage: the verified record of the compiler run (C11 L6 6c). */
+  realizationEvidence?: RealizationEvidence;
   buildProof?: BuildProof;
   publicationEvidence?: PublicationEvidence;
   deploymentEvidence?: DeploymentEvidence;
