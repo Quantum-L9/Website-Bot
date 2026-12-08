@@ -26,6 +26,10 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { parse, stringify } from "yaml";
+import {
+  PresentationModeError,
+  presentationEvidence,
+} from "../../src/build-sandbox/presentation.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
@@ -464,4 +468,39 @@ void test("the pinned compiler realizes the fixture through the stage, determini
     }
   }
   assert.equal(digests[0], digests[1], "two clean-root realizations are byte-identical");
+});
+
+// ── SiteBuild presentation evidence (gap G-06) ─────────────────────────────────────────────
+
+void test("a compiler-realized build records a compiled presentation bound to the compiler run", () => {
+  const realization = { compilerSha: PIN.sha, outputDigest: sha256("output") };
+  const evidence = presentationEvidence({
+    declaredMode: null,
+    generatedBodyPresent: false,
+    generatedBodyValid: false,
+    realization,
+  });
+  assert.equal(evidence.source, "compiled");
+  assert.equal(evidence.creative_acceptance, "NOT_EVALUATED");
+  assert.deepEqual(evidence.realization, {
+    compiler_sha: PIN.sha,
+    output_digest: realization.outputDigest,
+  });
+  for (const ambiguous of [
+    { declaredMode: "registry" as const, generatedBodyPresent: false },
+    { declaredMode: null, generatedBodyPresent: true },
+  ])
+    assert.throws(
+      () => presentationEvidence({ ...ambiguous, generatedBodyValid: true, realization }),
+      PresentationModeError,
+    );
+  assert.equal(
+    presentationEvidence({
+      declaredMode: null,
+      generatedBodyPresent: false,
+      generatedBodyValid: false,
+    }).source,
+    "registry",
+    "without realization the legacy record is unchanged",
+  );
 });

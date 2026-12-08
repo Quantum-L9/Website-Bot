@@ -1755,6 +1755,10 @@
           "version": "4.0.12",
           "fingerprint": "sha256:d8ad40f75742f6fc97c0f3272c6d421f114a975f72ae7ff7e33cdcd2e8890f78",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:914d9f12885516a3833dc2026d5418bde472509ee219f347c7d7455e53ca41ba"
         }
       ]
     },
