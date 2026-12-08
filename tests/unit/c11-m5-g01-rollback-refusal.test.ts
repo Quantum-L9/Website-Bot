@@ -9,7 +9,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, openSync, readdirSync, readFileSync, writeSync } from "node:fs";
 import { join, relative } from "node:path";
 import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
@@ -77,23 +77,29 @@ async function acceptedRelease(): Promise<{ ctx: BuildContext; dispose: () => vo
 
 /** Change one recorded hex digit in a stored evidence file, so its bytes no longer verify. */
 function tamper(ctx: BuildContext, file: string): void {
-  const path = join(ctx.evidenceStore.rootDir, file);
-  const text = readFileSync(path, "utf8");
-  const edited = text.replace(
-    /[0-9a-f]{64}/,
-    (hex) => `${hex.slice(0, 63)}${hex.endsWith("0") ? "1" : "0"}`,
-  );
-  assert.notEqual(edited, text, `${file} carries a digest to tamper`);
-  writeFileSync(path, edited);
+  // One descriptor for the read and the write; the edit keeps the length, so no truncate.
+  const fd = openSync(join(ctx.evidenceStore.rootDir, file), "r+");
+  try {
+    const text = readFileSync(fd, "utf8");
+    const edited = text.replace(
+      /[0-9a-f]{64}/,
+      (hex) => `${hex.slice(0, 63)}${hex.endsWith("0") ? "1" : "0"}`,
+    );
+    assert.notEqual(edited, text, `${file} carries a digest to tamper`);
+    writeSync(fd, edited, 0, "utf8");
+  } finally {
+    closeSync(fd);
+  }
 }
 
 /** Digest of every file under a directory, so a restore or regeneration would show. */
 function treeDigest(root: string): string {
   const hash = createHash("sha256");
   const walk = (dir: string) => {
-    for (const name of readdirSync(dir).sort()) {
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) walk(path);
+    const entries = readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
       else hash.update(relative(root, path)).update("\0").update(readFileSync(path));
     }
   };
