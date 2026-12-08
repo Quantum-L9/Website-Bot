@@ -1,0 +1,9 @@
+/* L9_META: layer=generated_site, role=design_tokens, status=generated (SCE-GDR-02 L3).
+ * The factory's token names, mapped onto the presentation spec's custom properties, which the
+ * shell layout sets from the pinned presentation spec. No value is defined here. */
+:root {
+  --color-primary: var(--color-accent-strong, var(--color-accent));
+  --color-secondary: var(--color-surface);
+  --color-background: var(--color-ground);
+  --font-heading: var(--font-display);
+}
