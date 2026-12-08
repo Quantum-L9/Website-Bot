@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:7e6f8efe16a0c03176787e6dd74ea6b32c4d0dd54a1ddd81f4f8ccbd0c4aba4b",
+      "sha256": "sha256:c98c18a473b5e145211597898aba0ef3bb8f2b70b98776e32ccdbbf8aee9d3a3",
       "files": 23
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:98f21a4fced639499c171b2b5b897617896474277031c05234f4ec4805b022d2"
+      "sha256": "sha256:0a05203f2e415d75b32859f8c96a2371e82c69fdbcb0e2fda9542a0f05b08458"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -32,10 +32,10 @@
     "sha256": "sha256:ad4b63452406419540478b7717a98b7dd4b239fef309f929a55ba762ac1f9591",
     "files": 10
   },
-  "started_at": "2026-12-08T18:52:50.295Z",
-  "finished_at": "2026-12-08T18:53:26.688Z",
+  "started_at": "2026-12-08T18:56:49.794Z",
+  "finished_at": "2026-12-08T18:57:32.821Z",
   "revision": {
-    "commit": "095ea19eed9e0a6773a0dafb15cc72e99e47e1d7",
+    "commit": "b1875de4127459f733a7f03f1c124f4e3ac041c6",
     "dirty_inputs": []
   },
   "invocation": "npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1",
@@ -44,13 +44,13 @@
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 9196
+      "duration_ms": 16406
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 1505
+      "duration_ms": 1714
     }
   ],
   "gates": {
@@ -67,7 +67,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
-    "raw_sha256": "sha256:292fe9518b469bbd1fe719661562672a6663d225332ea8708a7392e880739f42",
+    "raw_sha256": "sha256:09e523ac2d064d968fa6df482e1c9977c6d7d7b24ed0d817ead9d02eea779502",
     "lockfile_sha256": "sha256:3b72c1ae158f7b38e2aa50186693319210d32672ec16887428fa2bdd815c0c0e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -442,8 +442,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-I1Q6Cr/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-I1Q6Cr/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-ZEQOk6/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-ZEQOk6/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -484,8 +484,8 @@
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
-        "sha256": "sha256:02065e2e8d90ef20b192037604608ecdecdb325387a12b0877d2e8bdb0910df9",
-        "bytes": 100079
+        "sha256": "sha256:8e64b67d419c00726550425889a06ab23a340cf56d863a65fbda28f3a77b6099",
+        "bytes": 100931
       },
       {
         "file": "screenshots/home-desktop.png",
