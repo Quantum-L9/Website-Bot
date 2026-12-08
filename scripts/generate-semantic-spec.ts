@@ -46,7 +46,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 /** A repository-relative POSIX path; the envelope never records a machine path. */
 function repositoryPath(path: string): string {
   const absolute = isAbsolute(path) ? path : resolve(REPOSITORY_ROOT, path);
-  const relativePath = relative(REPOSITORY_ROOT, absolute).split("\\").join("/");
+  const relativePath = relative(REPOSITORY_ROOT, absolute).replaceAll("\\", "/");
   if (relativePath.startsWith("../") || relativePath === ".." || isAbsolute(relativePath))
     throw new SemanticSpecEnvelopeError(`${path} is outside the repository`);
   return relativePath;

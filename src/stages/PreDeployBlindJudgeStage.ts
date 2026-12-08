@@ -79,7 +79,7 @@ interface Observed {
 
 export class PreDeployBlindJudgeStage implements Stage {
   name = "pre-deploy-blind-judge";
-  version = "2.2.0";
+  version = "2.2.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

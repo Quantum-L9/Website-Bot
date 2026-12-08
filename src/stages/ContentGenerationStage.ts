@@ -186,9 +186,27 @@ function listFacts(spec: DomainSpec): string[] {
   return lines;
 }
 
+/**
+ * Whether `text` holds a bracketed span naming a contact field, such as "[Your phone]".
+ * A bracketed span runs from the first "[" after the previous "]" to the next "]", which is
+ * what `/\[[^\]]*(phone|name|address|email|city)[^\]]*\]/i` matched. Scanned once, so a long
+ * unclosed span costs O(n) rather than backtracking from every "[" (SonarCloud S8786).
+ */
+function hasBracketedPlaceholder(text: string): boolean {
+  let open = -1;
+  for (let at = 0; at < text.length; at += 1) {
+    if (text[at] === "[" && open === -1) open = at;
+    else if (text[at] === "]" && open !== -1) {
+      if (/phone|name|address|email|city/i.test(text.slice(open + 1, at))) return true;
+      open = -1;
+    }
+  }
+  return false;
+}
+
 export class ContentGenerationStage implements Stage {
   name = "content-generation";
-  version = "3.0.0";
+  version = "3.0.1";
 
   async run(ctx: BuildContext): Promise<void> {
     this.assertNotRedesign(ctx);
@@ -294,7 +312,7 @@ export class ContentGenerationStage implements Stage {
         ...section.badges,
         ...section.faqs.flatMap((faq) => [faq.question, faq.answer]),
       ].join(" ");
-      if (/\[[^\]]*(phone|name|address|email|city)[^\]]*\]/i.test(text))
+      if (hasBracketedPlaceholder(text))
         issues.push({ key, message: "contains a bracketed placeholder" });
       if (section.provenance === "generated") {
         const banned = bannedClaim(text, forbidden);

@@ -239,7 +239,7 @@ async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest
 
 export class ImageGenerationStage implements Stage {
   name = "image-generation";
-  version = "2.3.0";
+  version = "2.3.1";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Overwrite image_assets with the complete (provided + source-site + generated)

@@ -15,6 +15,7 @@
 // services/llm.
 
 import { readFileSync } from "node:fs";
+import { stripTrailingSlashes } from "../../lib/text-trim.mjs";
 import { GEMINI_CREDENTIAL_ENV, GeminiImageGenerator } from "./GeminiImageGenerator.js";
 import type { ImageGenerator } from "./ImageGenerator.js";
 
@@ -122,7 +123,7 @@ function parse(
         bad(source, `providers.${name}.cost_per_image_usd must be a non-negative number`);
       providers[name] = {
         model: model.trim(),
-        endpointBase: endpointBase.replace(/\/+$/, ""),
+        endpointBase: stripTrailingSlashes(endpointBase),
         costPerImageUsd: cost,
       };
     }
