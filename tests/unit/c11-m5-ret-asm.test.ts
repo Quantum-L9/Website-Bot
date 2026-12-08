@@ -363,3 +363,36 @@ void test("M5-RET-ASM fixture: the legacy-request context's output directory is 
     assert.equal(ctx.clientId, QAP);
   });
 });
+
+// AUDIT-E1 BEGIN: audit-contributed correctness criterion (L9-AUDIT-001), contributed by the M5
+// auditor at Quantum-L9/website-bot#456@cc49da8. The producer resolves it by changing the candidate
+// until it passes; it is never weakened, skipped or deleted.
+//
+// Finding E1: the lane spec defines "PROVEN means the witness runs (no todo) against compiler-path
+// output", and the R-01..R-26 table cites M5-WIT parity witnesses as each row's evidence. Row R-06 is
+// marked PROVEN and cites "R-06 parity (deploy identity, retain)", but that witness is still a todo
+// (M5-WIT-G07) at this head and fails: it asserts a truthy ctx.deployTarget on a fixture whose
+// DomainSpec names no deploy repository, where resolveDeployTarget correctly returns undefined (the
+// move is verbatim and the lane's own "R-06 migrate check" proves it). So the PROVEN claim does not
+// hold by the spec's own definition. Closure: either the cited witness runs without todo, or the row
+// no longer cites a todo witness as proof (for example it rests on the migrate check alone and names
+// the stale M5-WIT witness as a follow-up).
+void test("AUDIT-E1 (#456@cc49da8): every M5-WIT parity witness a PROVEN R-row cites runs without todo", () => {
+  const parity = read("tests/unit/c11-m5-parity-witness.test.ts");
+  const problems: string[] = [];
+  for (const line of read(SPEC).split("\n")) {
+    if (!/^\|\s*R-\d\d\s*\|/.test(line)) continue;
+    const cells = line.split("|").map((cell) => cell.trim());
+    const [row = "", , , witnesses = "", status = ""] = cells.slice(1);
+    if (!status.startsWith("PROVEN")) continue;
+    for (const cited of witnesses.split(";").map((entry) => entry.trim())) {
+      if (!cited || /\(c11-m5-ret-asm\)/.test(cited)) continue;
+      const at = parity.indexOf(`void test("${cited}`);
+      if (at < 0) continue;
+      const head = parity.slice(at, parity.indexOf("=>", at));
+      if (/\btodo\s*:/.test(head))
+        problems.push(`${row}: PROVEN cites "${cited}", which is a todo`);
+    }
+  }
+  assert.deepEqual(problems, [], "a PROVEN row rests only on witnesses that run without todo");
+});
