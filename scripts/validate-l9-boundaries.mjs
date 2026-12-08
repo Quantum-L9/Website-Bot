@@ -1,7 +1,9 @@
-// L9_META: layer=validation, role=boundary_validator, status=active, version=1.3.0
+// L9_META: layer=validation, role=boundary_validator, status=active, version=1.4.0
+import { createHash } from "node:crypto";
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(scriptDir, "..");
@@ -249,6 +251,627 @@ function checkLlmRouterGuards(producerRoot, violations) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Compiler-only realization guards (ADR-0024; Campaign 11 L7, E3-E13)  */
+/* ------------------------------------------------------------------ */
+//
+// The L9 Semantic Compiler is Website-Bot's exclusive website realization
+// machinery (docs/campaigns/campaign-11-sce-gdr-02/COMPILER_NATIVE_INVARIANTS.md).
+// These guards are static: each function is pure over a repository root (or a
+// value) and returns finding strings, so tests drive them against fixtures and
+// the CLI runs them against this repository. Obligation map:
+// docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml.
+
+const CODE_FILE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
+
+function sha256File(path) {
+  return `sha256:${createHash("sha256").update(readFileSync(path)).digest("hex")}`;
+}
+
+/** Regular files under dir (no symlinks, default skip list), as sorted root-relative paths. */
+export function listFiles(dir, filter = () => true) {
+  const out = [];
+  const walk = (current) => {
+    const entries = readdirTolerant(current);
+    if (!entries) return;
+    for (const entry of entries) {
+      if (DEFAULT_SKIP_DIR_NAMES.includes(entry.name) || entry.isSymbolicLink()) continue;
+      const path = join(current, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else if (entry.isFile()) {
+        const rel = relative(dir, path).replaceAll("\\", "/");
+        if (filter(rel)) out.push(rel);
+      }
+    }
+  };
+  if (existsSync(dir)) walk(dir);
+  return out.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+function readYamlFile(path) {
+  return parseYaml(readFileSync(path, "utf8"));
+}
+
+/* --- E4: executable fragments disguised as semantic or configuration values --- */
+
+function decodeHtmlEntities(text) {
+  return text
+    .replace(/&#x([0-9a-f]+);?/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/&#(\d+);?/g, (_, dec) => String.fromCodePoint(Number.parseInt(dec, 10)))
+    .replace(
+      /&(lt|gt|quot|apos|amp|colon|lpar|rpar|sol|bsol|equals|lbrace|rbrace|dollar);/gi,
+      (_, name) =>
+        ({
+          lt: "<",
+          gt: ">",
+          quot: '"',
+          apos: "'",
+          amp: "&",
+          colon: ":",
+          lpar: "(",
+          rpar: ")",
+          sol: "/",
+          bsol: "\\",
+          equals: "=",
+          lbrace: "{",
+          rbrace: "}",
+          dollar: "$",
+        })[name.toLowerCase()],
+    );
+}
+
+function decodeEscapes(text) {
+  return text
+    .replace(/\\u\{([0-9a-f]+)\}/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/\\u([0-9a-f]{4})/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/\\x([0-9a-f]{2})/gi, (_, hex) => String.fromCodePoint(Number.parseInt(hex, 16)))
+    .replace(/\\([0-9a-f]{1,6})\s?/gi, (match, hex) =>
+      hex.length >= 2 ? String.fromCodePoint(Number.parseInt(hex, 16)) : match,
+    );
+}
+
+function decodePercent(text) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text.replace(/%([0-9a-f]{2})/gi, (_, hex) =>
+      String.fromCodePoint(Number.parseInt(hex, 16)),
+    );
+  }
+}
+
+/** Every decoding of a value an attacker could rely on, up to three nested layers. */
+export function decodedVariants(text) {
+  const seen = new Set([text]);
+  let frontier = [text];
+  for (let round = 0; round < 3; round += 1) {
+    const next = [];
+    for (const value of frontier)
+      for (const decoded of [decodeHtmlEntities(value), decodeEscapes(value), decodePercent(value)])
+        if (!seen.has(decoded)) {
+          seen.add(decoded);
+          next.push(decoded);
+        }
+    frontier = next;
+  }
+  return [...seen];
+}
+
+/**
+ * Executable or implementation-fragment classes a semantic value must never carry
+ * (I02). Each class names an attack family from the L7 E4 list.
+ */
+export const EXECUTABLE_FRAGMENT_CLASSES = [
+  { id: "markup", pattern: /<\s*[/!?]?\s*[a-z][a-z0-9-]*[\s/>]|<\s*!--/i },
+  { id: "script", pattern: /<\s*\/?\s*script\b/i },
+  { id: "style_attribute", pattern: /\bstyle\s*=/i },
+  { id: "event_handler", pattern: /\bon[a-z]{3,}\s*=/i },
+  { id: "script_url", pattern: /(?:java|vb|live)script:/i, squash: true },
+  { id: "data_url", pattern: /\bdata:[a-z]+\/[a-z0-9.+-]+/i, squash: true },
+  {
+    id: "css_expression",
+    pattern: /\bexpression\s*\(|\burl\s*\(|@import\b|\bbehavior\s*:|-moz-binding/i,
+  },
+  {
+    id: "template_syntax",
+    pattern: /\{\{|\}\}|\$\{|<%|%>|\{%|%\}|<<\s*l9:|\{\s*[A-Za-z_$][\w$]*\s*(?:[.(}[?]|\s*\|\|)/,
+  },
+];
+
+/**
+ * SEO metadata patterns (fields named `*_pattern`) use title-case `{Token Name}`
+ * placeholders as their declared pattern language, e.g. "{Primary Keyword} | Brand".
+ * Only that exact token form is pattern syntax there; every executable form
+ * (`{x.y}`, `{f(`, `${`, `{{`, markup) still fails in those fields too.
+ */
+export const PATTERN_TOKEN = /\{[A-Z][A-Za-z]*(?: [A-Z][A-Za-z]*)*\}/g;
+
+/** The text without whitespace or control characters, so "java\tscript:" reads as one scheme. */
+function squashControl(text) {
+  let out = "";
+  for (const ch of text) if ((ch.codePointAt(0) ?? 0) > 0x20 && !/\s/.test(ch)) out += ch;
+  return out;
+}
+
+/** The fragment classes found in one string, after every decoding. */
+export function fragmentClassesIn(text, options = {}) {
+  const found = new Set();
+  for (const decoded of decodedVariants(text)) {
+    const variant = options.patternField ? decoded.replace(PATTERN_TOKEN, "") : decoded;
+    const squashed = squashControl(variant);
+    for (const fragment of EXECUTABLE_FRAGMENT_CLASSES)
+      if (fragment.pattern.test(fragment.squash ? squashed : variant)) found.add(fragment.id);
+  }
+  return [...found].sort();
+}
+
+/**
+ * Walk any parsed value (spec, compile request, profile, binding parameters,
+ * environment-provided settings) and report each string leaf or key that
+ * carries an executable fragment, at any depth of nested objects and arrays.
+ */
+export function executableFragmentFindings(value, where = "$") {
+  const findings = [];
+  const visit = (node, path) => {
+    if (typeof node === "string") {
+      const classes = fragmentClassesIn(node, { patternField: /_pattern$/.test(path) });
+      if (classes.length) findings.push(`${path}: executable fragment (${classes.join(", ")})`);
+    } else if (Array.isArray(node)) {
+      for (const [index, item] of node.entries()) visit(item, `${path}[${index}]`);
+    } else if (node && typeof node === "object") {
+      for (const [key, child] of Object.entries(node)) {
+        const keyClasses = fragmentClassesIn(key);
+        if (keyClasses.length)
+          findings.push(`${path}: executable fragment in key (${keyClasses.join(", ")})`);
+        visit(child, `${path}.${key}`);
+      }
+    }
+  };
+  visit(value, where);
+  return findings;
+}
+
+/** E4 over the repository's semantic channel: specs, compile requests, profiles. */
+export function semanticChannelFindings(root) {
+  const semanticRoot = resolve(root, "semantic");
+  const findings = [];
+  for (const rel of listFiles(semanticRoot, (path) => /\.(ya?ml|json)$/.test(path))) {
+    const path = join(semanticRoot, rel);
+    const value = rel.endsWith(".json")
+      ? JSON.parse(readFileSync(path, "utf8"))
+      : readYamlFile(path);
+    for (const finding of executableFragmentFindings(value, `semantic/${rel}`))
+      findings.push(finding);
+  }
+  return findings;
+}
+
+/* --- E5: a bespoke site disguised as a template or an opaque asset --- */
+
+/** Identity literals of every client the repository authors semantics for. */
+export function clientIdentities(root) {
+  const identities = [];
+  const semanticRoot = resolve(root, "semantic");
+  for (const rel of listFiles(semanticRoot, (path) => /\.semantic-spec\.ya?ml$/.test(path))) {
+    const body = readYamlFile(join(semanticRoot, rel))?.body ?? {};
+    const literals = new Set();
+    const add = (value, min = 4) => {
+      if (typeof value === "string" && value.trim().length >= min)
+        literals.add(value.trim().toLowerCase());
+    };
+    add(body.business_name);
+    add(body.client_id);
+    if (typeof body.client_id === "string") add(body.client_id.replaceAll("_", "."));
+    const seo = body.seo_contract ?? {};
+    for (const url of [seo.site_url, seo.canonical_url]) {
+      if (typeof url !== "string") continue;
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        add(host);
+        add(host.replace(/^www\./, ""));
+      } catch {
+        /* not a URL */
+      }
+    }
+    const visit = (node) => {
+      if (typeof node === "string") {
+        if (/^#[0-9a-f]{6}$/i.test(node.trim())) literals.add(node.trim().toLowerCase());
+        if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(node.trim())) add(node);
+        // Client copy: a sentence-length literal that only this client's semantics carry.
+        if (node.trim().split(/\s+/).length >= 6 && node.trim().length >= 32) add(node);
+      } else if (Array.isArray(node)) {
+        for (const item of node) visit(item);
+      } else if (node && typeof node === "object") {
+        for (const item of Object.values(node)) visit(item);
+      }
+    };
+    visit(body);
+    identities.push({ spec: `semantic/${rel}`, literals: [...literals].sort() });
+  }
+  return identities;
+}
+
+const CLIENT_CONDITIONAL =
+  /\b(client_?id|clientId|business_?name|businessName|site_?url|siteUrl|domain|hostname)\b\s*(?:===|!==|==|!=)\s*["'`]|["'`][^"'`\n]{3,}["'`]\s*(?:===|!==|==|!=)\s*[\w.]*\b(client_?id|clientId|business_?name|businessName|site_?url|siteUrl|domain|hostname)\b/;
+
+/** E5 over templates: client literals, client copy, palettes, domains, one-client branches. */
+export function templateIdentityFindings(templateRoot, identities) {
+  const findings = [];
+  for (const rel of listFiles(templateRoot)) {
+    const text = readFileSync(join(templateRoot, rel), "utf8");
+    const lower = text.toLowerCase();
+    for (const identity of identities)
+      for (const literal of identity.literals)
+        if (lower.includes(literal))
+          findings.push(
+            `${rel}: client literal "${literal}" from ${identity.spec} in a reusable template`,
+          );
+    if (CLIENT_CONDITIONAL.test(text))
+      findings.push(`${rel}: one-client conditional branch in a reusable template`);
+  }
+  return findings;
+}
+
+const PAGE_OR_BUNDLE = /\.(html?|astro|jsx?|tsx?|mjs|cjs|css|scss|vue|svelte|mdx|wasm)$/i;
+
+/** E5 over compile requests: an opaque asset must be a media file, never a page or bundle. */
+export function opaqueAssetFindings(root) {
+  const findings = [];
+  const semanticRoot = resolve(root, "semantic");
+  for (const rel of listFiles(semanticRoot, (path) => /\.compile-request\.ya?ml$/.test(path))) {
+    const request = readYamlFile(join(semanticRoot, rel)) ?? {};
+    for (const output of request.outputs ?? []) {
+      if (!output?.asset) continue;
+      const assetPath = String(output.asset.path ?? "");
+      if (PAGE_OR_BUNDLE.test(assetPath) || PAGE_OR_BUNDLE.test(String(output.path ?? "")))
+        findings.push(
+          `semantic/${rel}: output ${output.id} passes a page or bundle as an opaque asset (${assetPath})`,
+        );
+      const file = resolve(root, assetPath);
+      if (assetPath && existsSync(file)) {
+        const head = readFileSync(file).subarray(0, 512).toString("utf8").toLowerCase();
+        if (/<\s*(!doctype|html|script|head|body|svg[^>]*>[\s\S]*<script)/.test(head))
+          findings.push(
+            `semantic/${rel}: output ${output.id} asset ${assetPath} carries markup or script`,
+          );
+      }
+    }
+  }
+  return findings;
+}
+
+/* --- E3 / E7: realized source is derived, and its provenance binds the bytes --- */
+
+function findCompileRequest(root, outputRoot) {
+  const semanticRoot = resolve(root, "semantic");
+  for (const rel of listFiles(semanticRoot, (path) => /\.compile-request\.ya?ml$/.test(path))) {
+    const request = readYamlFile(join(semanticRoot, rel));
+    if (request?.output_root === outputRoot) return { rel: `semantic/${rel}`, request };
+  }
+  return undefined;
+}
+
+/**
+ * Every committed realized tree must equal what its compile-result records, and
+ * every input that result binds must still be the bytes it was realized from.
+ * `expectedProducer` is the qualified compiler identity ({compiler, version}).
+ */
+export function realizedIntegrityFindings(root, expectedProducer) {
+  const findings = [];
+  const realizedRoot = resolve(root, "realized");
+  for (const rel of listFiles(realizedRoot, (path) => path.endsWith(".compile-result.yaml"))) {
+    const resultPath = join(realizedRoot, rel);
+    const treeRel = `realized/${rel.replace(/\.compile-result\.yaml$/, "")}`;
+    const tree = resolve(root, treeRel);
+    const result = readYamlFile(resultPath) ?? {};
+    const where = `realized/${rel}`;
+    if (result.status !== "succeeded")
+      findings.push(`${where}: status is ${result.status}, not succeeded`);
+    const provenance = result.provenance ?? {};
+    const receipt = result.receipt ?? {};
+    const recorded = provenance.incremental?.snapshot?.output_content_digests ?? {};
+    const observed = Object.fromEntries(
+      (provenance.target_observation?.observations ?? []).map((o) => [
+        o.relative_path,
+        o.observed_content_digest,
+      ]),
+    );
+    if (!existsSync(tree)) {
+      findings.push(`${where}: realized tree ${treeRel} is missing`);
+      continue;
+    }
+    const files = listFiles(tree);
+    for (const file of files) {
+      const actual = sha256File(join(tree, file));
+      if (!(file in recorded))
+        findings.push(`${treeRel}/${file}: not produced by the compiler (unrecorded file)`);
+      else if (recorded[file] !== actual)
+        findings.push(
+          `${treeRel}/${file}: edited after compilation (bytes ${actual}, receipt ${recorded[file]})`,
+        );
+      if (file in observed && observed[file] !== recorded[file])
+        findings.push(
+          `${treeRel}/${file}: receipt observation disagrees with the recorded output digest`,
+        );
+    }
+    for (const file of Object.keys(recorded))
+      if (!files.includes(file))
+        findings.push(`${treeRel}/${file}: recorded output is missing from the tree`);
+    if (receipt.output?.digest !== provenance.output_digest)
+      findings.push(`${where}: receipt output digest does not match the provenance output digest`);
+    if (expectedProducer) {
+      const producer = receipt.producer_identity ?? {};
+      for (const key of Object.keys(expectedProducer))
+        if (producer[key] !== expectedProducer[key])
+          findings.push(
+            `${where}: producer ${key} is ${producer[key]}, not the qualified ${expectedProducer[key]}`,
+          );
+    }
+    const match = findCompileRequest(root, treeRel);
+    if (!match) {
+      findings.push(`${where}: no compile request in semantic/ names output_root ${treeRel}`);
+      continue;
+    }
+    const { request } = match;
+    const pins = [];
+    if (request.semantic_spec)
+      pins.push(["semantic spec", request.semantic_spec.path, request.semantic_spec.digest]);
+    for (const input of request.semantic_inputs ?? [])
+      pins.push([`semantic input ${input.ref}`, input.path, input.digest]);
+    for (const output of request.outputs ?? []) {
+      if (output.template)
+        pins.push([`template for ${output.id}`, output.template.path, output.template.digest]);
+      if (output.asset)
+        pins.push([`asset for ${output.id}`, output.asset.path, output.asset.digest]);
+    }
+    const profilePath = join(dirname(resolve(root, match.rel)), "compilation-profile.yaml");
+    if (request.compilation_profile && existsSync(profilePath))
+      pins.push([
+        "compilation profile",
+        relative(root, profilePath).replaceAll("\\", "/"),
+        request.compilation_profile.digest,
+      ]);
+    for (const [label, path, digest] of pins) {
+      const file = resolve(root, String(path));
+      if (!existsSync(file)) findings.push(`${match.rel}: ${label} ${path} is missing`);
+      else if (sha256File(file) !== digest)
+        findings.push(`${match.rel}: ${label} ${path} changed since realization (stale evidence)`);
+    }
+    if (provenance.semantic_spec?.digest !== request.semantic_spec?.digest)
+      findings.push(`${where}: realized from a different semantic spec than ${match.rel} pins`);
+    const pinnedByResult = new Map((provenance.pinned_inputs ?? []).map((p) => [p.path, p.digest]));
+    for (const [label, path, digest] of pins)
+      if (pinnedByResult.has(path) && pinnedByResult.get(path) !== digest)
+        findings.push(`${where}: ${label} ${path} differs between the request and the result`);
+    const receiptInputs = new Set((receipt.inputs ?? []).map((input) => input.digest));
+    if (request.semantic_spec && !receiptInputs.has(request.semantic_spec.digest))
+      findings.push(`${where}: the compiler receipt does not bind the semantic spec digest`);
+    for (const input of request.semantic_inputs ?? [])
+      if (!receiptInputs.has(input.digest))
+        findings.push(`${where}: the compiler receipt does not bind semantic input ${input.ref}`);
+  }
+  return findings;
+}
+
+/* --- E11: no duplicated or displaced generic realization authority --- */
+
+const COMPILER_DIR_NAME = /^(l9[_-]semantic[_-]compiler(?:[_-]engine)?)$/i;
+
+/** A vendored or forked compiler, or a local $select-style expansion engine. */
+export function secondCompilerFindings(root) {
+  const findings = [];
+  const walk = (dir) => {
+    const entries = readdirTolerant(dir);
+    if (!entries) return;
+    for (const entry of entries) {
+      if (DEFAULT_SKIP_DIR_NAMES.includes(entry.name) || entry.isSymbolicLink()) continue;
+      const path = join(dir, entry.name);
+      const rel = relative(root, path).replaceAll("\\", "/");
+      if (entry.isDirectory()) {
+        if (COMPILER_DIR_NAME.test(entry.name))
+          findings.push(
+            `${rel}: vendored or forked compiler directory (the compiler is consumed at its pin, D-20)`,
+          );
+        if (!rel.startsWith("tests/") && !rel.startsWith("docs/")) walk(path);
+      } else if (entry.isFile()) {
+        if (entry.name.endsWith(".py")) {
+          const text = readFileSync(path, "utf8");
+          if (/^\s*(?:from|import)\s+l9_semantic_compiler\b/m.test(text))
+            findings.push(
+              `${rel}: imports compiler internals (only the public CLI is consumed, D-20)`,
+            );
+        } else if (CODE_FILE.test(entry.name) && rel !== "scripts/validate-l9-boundaries.mjs") {
+          const text = readFileSync(path, "utf8");
+          if (/["'`]\$(?:select|literal)["'`]/.test(text))
+            findings.push(
+              `${rel}: implements compiler value expansion ($select/$literal) in Website-Bot`,
+            );
+        }
+      }
+    }
+  };
+  walk(root);
+  return findings;
+}
+
+/* --- E9: only reviewed stages write the site tree; nothing writes realized/ --- */
+
+/** The reviewed writers of the site tree (ctx.outputDir), each with its reason. */
+export const SITE_TREE_WRITERS = new Map([
+  ["src/pipeline/PipelineRunner.ts", "runner: resolves and resumes the output directory"],
+  [
+    "src/stages/SiteAssemblerStage.ts",
+    "legacy assembly; rollback-only for accepted releases (D-10)",
+  ],
+  [
+    "src/stages/PostHogSnippetStage.ts",
+    "analytics shell transformation (L6 post-assembly-mutations)",
+  ],
+  [
+    "src/stages/ImageValidationStage.ts",
+    "image validation transformation (L6 post-assembly-mutations)",
+  ],
+  ["src/stages/SiteBuildStage.ts", "builds the tree; writes dist/"],
+  ["src/stages/ClientSourcePublishStage.ts", "publishes the tree; reads only"],
+  ["src/stages/VercelDeployStage.ts", "deploys the tree; reads only"],
+  ["src/stages/CompilerRealizationStage.ts", "the contracted compiler realization stage (L6 6c)"],
+]);
+
+export function siteTreeWriterFindings(root, reviewed = SITE_TREE_WRITERS) {
+  const findings = [];
+  for (const top of ["src", "scripts", "packages"]) {
+    const base = resolve(root, top);
+    for (const rel of listFiles(base, (path) => CODE_FILE.test(path))) {
+      const path = `${top}/${rel}`;
+      if (path === "scripts/validate-l9-boundaries.mjs" || path.includes("/node_modules/"))
+        continue;
+      const text = readFileSync(join(base, rel), "utf8");
+      if (/\b(?:ctx|context)\.outputDir\b/.test(text) && top === "src" && !reviewed.has(path))
+        findings.push(
+          `${path}: writes or reaches the site tree outside the reviewed realization and transformation stages`,
+        );
+      if (/["'`](?:\.\/)?realized\//.test(text))
+        findings.push(
+          `${path}: addresses realized/ directly (realized source is written only by the compiler)`,
+        );
+    }
+  }
+  return findings;
+}
+
+/* --- E13: one realization lifecycle; E10: rollback never regenerates --- */
+
+const REALIZER_CONSTRUCTION =
+  /\bnew\s+(SiteAssemblerStage|SiteBuildStage|CompilerRealizationStage)\s*\(/g;
+
+/** The only reviewed place that constructs realization stages. */
+export const REALIZER_ENTRY_POINTS = new Set(["src/pipeline/FactoryExecutionPlan.ts"]);
+
+/**
+ * Entry points that construct realization stages outside the plan today. Each is an
+ * open typed finding (enforcement/obligations.yaml), reported on every run; the rule
+ * blocks any new one.
+ */
+export const RECORDED_REALIZER_BYPASSES = new Map([
+  ["scripts/run-disposable-site-factory-e2e.ts", "C11-L7-F02"],
+  ["scripts/validate-site-factory.ts", "C11-L7-F02"],
+]);
+
+export function realizerEntryFindings(
+  root,
+  reviewed = REALIZER_ENTRY_POINTS,
+  recorded = RECORDED_REALIZER_BYPASSES,
+) {
+  const findings = [];
+  const open = [];
+  for (const top of ["src", "scripts", "packages"]) {
+    const base = resolve(root, top);
+    for (const rel of listFiles(base, (path) => CODE_FILE.test(path))) {
+      const path = `${top}/${rel}`;
+      if (path.includes("/node_modules/")) continue;
+      const text = readFileSync(join(base, rel), "utf8");
+      const stages = [...new Set([...text.matchAll(REALIZER_CONSTRUCTION)].map((m) => m[1]))];
+      if (!stages.length || reviewed.has(path)) continue;
+      if (recorded.has(path))
+        open.push(
+          `${path}: constructs ${stages.join(", ")} outside the plan (${recorded.get(path)})`,
+        );
+      else
+        findings.push(
+          `${path}: constructs ${stages.join(", ")} outside FactoryExecutionPlan (a second realization entry point)`,
+        );
+    }
+  }
+  return { findings, open };
+}
+
+const REALIZER_REFERENCE =
+  /\b(SiteAssemblerStage|SiteBuildStage|CompilerRealizationStage|buildFactoryExecutionPlan|executeFactoryPlan)\b|["'`]site-assembler["'`]/;
+
+/** Index of the brace that closes the block opening at `open`, or -1. */
+function closingBrace(text, open) {
+  let depth = 0;
+  for (let index = open; index < text.length; index += 1) {
+    if (text[index] === "{") depth += 1;
+    else if (text[index] === "}") {
+      depth -= 1;
+      if (depth === 0) return index;
+    }
+  }
+  return -1;
+}
+
+/**
+ * E10: every block whose header names rollback (a function, method, branch or
+ * case) restores an accepted artifact; it must not reach a realizer or the plan.
+ */
+export function rollbackBlockFindings(file, text) {
+  const findings = [];
+  for (let open = text.indexOf("{"); open !== -1; open = text.indexOf("{", open + 1)) {
+    const start = Math.max(
+      text.lastIndexOf(";", open - 1),
+      text.lastIndexOf("}", open - 1),
+      text.lastIndexOf("{", open - 1),
+      open - 400,
+    );
+    const header = text.slice(start + 1, open);
+    if (!/rollback|roll_back|roll-back/i.test(header)) continue;
+    const close = closingBrace(text, open);
+    const body = close === -1 ? text.slice(open) : text.slice(open, close + 1);
+    const reached = REALIZER_REFERENCE.exec(body);
+    if (reached) {
+      const line = text.slice(0, open).split("\n").length;
+      findings.push(
+        `${file}:${line}: rollback reaches ${reached[0]} (rollback restores an accepted artifact; it never regenerates, D-13)`,
+      );
+    }
+  }
+  return findings;
+}
+
+export function rollbackFindings(root) {
+  const findings = [];
+  for (const top of ["src", "scripts", "packages"]) {
+    const base = resolve(root, top);
+    for (const rel of listFiles(base, (path) => CODE_FILE.test(path))) {
+      const path = `${top}/${rel}`;
+      if (path.includes("/node_modules/") || path === "scripts/validate-l9-boundaries.mjs")
+        continue;
+      findings.push(...rollbackBlockFindings(path, readFileSync(join(base, rel), "utf8")));
+    }
+  }
+  return findings;
+}
+
+/** The qualified compiler identity, from the campaign pin (CAMPAIGN.yaml compiler_version). */
+export function qualifiedProducer(root) {
+  const campaign = resolve(root, "docs/campaigns/campaign-11-sce-gdr-02/CAMPAIGN.yaml");
+  if (!existsSync(campaign)) return undefined;
+  const version = readYamlFile(campaign)?.base?.compiler_version;
+  return version ? { compiler: "l9-semantic-compiler", version: String(version) } : undefined;
+}
+
+/** Every compiler-only guard over one producer root. */
+export function compilerNativeFindings(root) {
+  const templatesRoot = resolve(root, "templates");
+  const identities = clientIdentities(root);
+  const realizers = realizerEntryFindings(root);
+  return {
+    findings: [
+      ...semanticChannelFindings(root),
+      ...templateIdentityFindings(templatesRoot, identities).map((f) => `templates/${f}`),
+      ...opaqueAssetFindings(root),
+      ...realizedIntegrityFindings(root, qualifiedProducer(root)),
+      ...secondCompilerFindings(root),
+      ...siteTreeWriterFindings(root),
+      ...realizers.findings,
+      ...rollbackFindings(root),
+    ],
+    open: realizers.open,
+    clients: identities.length,
+  };
+}
+
 function runCli() {
   const { contextRoot, classificationPath } = resolveClassificationLocations();
   const boundary = loadAndValidateClassification(classificationPath);
@@ -263,6 +886,12 @@ function runCli() {
   const producerRoot = contextRoot === packRoot ? resolve(packRoot, "Website-Bot") : repoRoot;
   checkLlmRouterGuards(producerRoot, violations);
 
+  // Compiler-only realization guards (ADR-0024, Campaign 11 L7).
+  const compilerNative = existsSync(resolve(producerRoot, "src"))
+    ? compilerNativeFindings(producerRoot)
+    : { findings: [], open: [], clients: 0 };
+  violations.push(...compilerNative.findings);
+
   if (violations.length)
     throw new Error(`forbidden boundary references:\n${violations.join("\n")}`);
   console.log(
@@ -276,6 +905,9 @@ function runCli() {
         direct_peer_bypass_findings: 0,
         skipped_symlinks: walkStats.skipped_symlinks,
         skipped_symlink_roots: walkStats.skipped_symlink_roots,
+        compiler_native_findings: 0,
+        compiler_native_clients: compilerNative.clients,
+        compiler_native_open_findings: compilerNative.open,
       },
       null,
       2,
