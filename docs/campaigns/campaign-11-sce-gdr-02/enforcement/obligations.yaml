@@ -200,6 +200,7 @@ obligations:
     ci_job: Analyze (central Core)
     positive:
       - {file: lifecycle, title: "E12 positive: a different presentation"}
+      - {file: lifecycle, title: "E12 positive (spec channel)"}
       - {file: lifecycle, title: "E12 positive (W4/W5)", status: NOT_RUN, contract: "W4 and W5 realizations (L3, L4)"}
     negative:
       - {attack: lead capture, file: lifecycle, title: "E12 negative (lead capture)", status: RUN}
@@ -211,7 +212,13 @@ obligations:
       - {attack: SEO metadata, file: lifecycle, title: "E12 negative (SEO metadata)", status: RUN}
       - {attack: structured data, file: lifecycle, title: "E12 negative (structured data)", status: RUN}
       - {attack: analytics and consent, file: lifecycle, title: "E12 negative (consent)", status: RUN}
-      - {attack: a spec that tries to override a shell obligation, file: lifecycle, title: "E12 negative (spec override)", status: NOT_RUN, contract: "L2 schemas/presentation-spec.schema.json"}
+      - {attack: a spec that tries to override a shell obligation (CSP), file: lifecycle, title: "E12 negative (spec override: security and privacy controls (CSP))", status: RUN}
+      - {attack: a spec that tries to override lead capture, file: lifecycle, title: "E12 negative (spec override: lead capture)", status: RUN}
+      - {attack: a spec that tries to override analytics and consent, file: lifecycle, title: "E12 negative (spec override: analytics and consent)", status: RUN}
+      - {attack: a spec that tries to override SEO metadata, file: lifecycle, title: "E12 negative (spec override: SEO metadata)", status: RUN}
+      - {attack: a spec that tries to override structured data, file: lifecycle, title: "E12 negative (spec override: structured data)", status: RUN}
+      - {attack: a spec that tries to override claims content, file: lifecycle, title: "E12 negative (spec override: claims content inside a route)", status: RUN}
+      - {attack: a spec that smuggles head markup, file: lifecycle, title: "E12 negative (spec override: head markup inside the visual system)", status: RUN}
 
   - id: E13
     statement: One production realization lifecycle.

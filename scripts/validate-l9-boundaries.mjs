@@ -457,11 +457,17 @@ export function semanticChannelFindings(root) {
 
 /** Identity literals of every client the repository authors semantics for. */
 export function clientIdentities(root) {
-  const identities = [];
+  // One identity per client: a client may carry several envelopes (its DomainSpec
+  // and each presentation spec), and every one contributes to the same identity.
+  const byClient = new Map();
   const semanticRoot = resolve(root, "semantic");
   for (const rel of listFiles(semanticRoot, (path) => /\.semantic-spec\.ya?ml$/.test(path))) {
     const body = readYamlFile(join(semanticRoot, rel))?.body ?? {};
-    const literals = new Set();
+    const client = typeof body.client_id === "string" ? body.client_id : `semantic/${rel}`;
+    const entry = byClient.get(client) ?? { specs: [], literals: new Set() };
+    byClient.set(client, entry);
+    entry.specs.push(`semantic/${rel}`);
+    const literals = entry.literals;
     const add = (value, min = 4) => {
       if (typeof value === "string" && value.trim().length >= min)
         literals.add(value.trim().toLowerCase());
@@ -493,9 +499,15 @@ export function clientIdentities(root) {
       }
     };
     visit(body);
-    identities.push({ spec: `semantic/${rel}`, literals: [...literals].sort(compareText) });
   }
-  return identities;
+  return [...byClient]
+    .sort(([a], [b]) => compareText(a, b))
+    .map(([client, entry]) => ({
+      client,
+      spec: entry.specs.join(", "),
+      specs: entry.specs,
+      literals: [...entry.literals].sort(compareText),
+    }));
 }
 
 const CLIENT_CONDITIONAL =

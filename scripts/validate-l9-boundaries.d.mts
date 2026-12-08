@@ -20,7 +20,9 @@ export const PATTERN_TOKEN: RegExp;
 export function fragmentClassesIn(text: string, options?: { patternField?: boolean }): string[];
 export function executableFragmentFindings(value: unknown, where?: string): string[];
 export function semanticChannelFindings(root: string): string[];
-export function clientIdentities(root: string): Array<{ spec: string; literals: string[] }>;
+export function clientIdentities(
+  root: string,
+): Array<{ client: string; spec: string; specs: string[]; literals: string[] }>;
 export function templateIdentityFindings(
   templateRoot: string,
   identities: ReadonlyArray<{ spec: string; literals: readonly string[] }>,

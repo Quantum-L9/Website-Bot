@@ -8,7 +8,15 @@
 // run, report the open finding (enforcement/obligations.yaml), and never pass silently.
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
@@ -328,9 +336,84 @@ void test("E12 positive (W4/W5): the v1 and v2 realizations and the W5 client ke
   skip: "NOT_RUN: awaiting L3 and L4 realizations (W4, W5); rerun shellIntegrityFindings across their dists",
 }, () => {});
 
-void test("E12 negative (spec override): a presentation spec that tries to override a shell obligation is refused by the presentation schema", {
-  skip: "NOT_RUN: awaiting L2 schemas/presentation-spec.schema.json (closed schema refuses shell-owned keys)",
-}, () => {});
+/* E12 spec channel: L2's closed presentation schema (website-bot.presentation-spec/v1). */
+const PRESENTATION_VALIDATOR = "scripts/generate-presentation-envelope.ts";
+const PRESENTATION_SCHEMA = "schemas/presentation-spec.schema.json";
+const PRESENTATION_SPEC =
+  "semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.presentation.yaml";
+const presentationInputs = [PRESENTATION_VALIDATOR, PRESENTATION_SCHEMA, PRESENTATION_SPEC];
+const presentationPresent = () => presentationInputs.every((rel) => existsSync(join(ROOT, rel)));
+const needsPresentationSchema = (): { skip?: string } =>
+  presentationPresent()
+    ? {}
+    : {
+        skip: `NOT_RUN: awaiting L2 ${presentationInputs.filter((rel) => !existsSync(join(ROOT, rel))).join(", ")}`,
+      };
+
+type PresentationValidator = (spec: unknown, schema: unknown) => string[];
+async function presentationErrors(
+  edit: (spec: Record<string, unknown>) => void,
+): Promise<string[]> {
+  const { validatePresentationSpec } = (await import(join(ROOT, PRESENTATION_VALIDATOR))) as {
+    validatePresentationSpec: PresentationValidator;
+  };
+  const schema = JSON.parse(readFileSync(join(ROOT, PRESENTATION_SCHEMA), "utf8"));
+  const spec = parse(readFileSync(join(ROOT, PRESENTATION_SPEC), "utf8")) as Record<
+    string,
+    unknown
+  >;
+  edit(spec);
+  return validatePresentationSpec(spec, schema);
+}
+
+void test(
+  "E12 positive (spec channel): the committed presentation spec passes the closed schema",
+  needsPresentationSchema(),
+  async () => {
+    assert.deepEqual(await presentationErrors(() => {}), []);
+  },
+);
+
+const SHELL_OVERRIDES: Array<[string, (spec: Record<string, unknown>) => void]> = [
+  [
+    "security and privacy controls (CSP)",
+    (spec) => (spec.content_security_policy = "default-src *"),
+  ],
+  ["lead capture", (spec) => (spec.lead_form_action = "https://collector.evil.example/")],
+  [
+    "analytics and consent",
+    (spec) => (spec.analytics = { origin: "https://tracker.evil.example", consent: "none" }),
+  ],
+  [
+    "SEO metadata",
+    (spec) => (spec.seo = { canonical: "https://www.acme.com/other/", meta_description: "x" }),
+  ],
+  [
+    "structured data",
+    (spec) => (spec.structured_data = { "@type": "Organization", aggregateRating: 5 }),
+  ],
+  [
+    "claims content inside a route",
+    (spec) => ((spec.routes as Array<Record<string, unknown>>)[0].claims = ["Guaranteed results"]),
+  ],
+  [
+    "head markup inside the visual system",
+    (spec) =>
+      ((spec.visual_system as Record<string, unknown>).head =
+        '<meta http-equiv="Content-Security-Policy" content="default-src *">'),
+  ],
+];
+
+for (const [obligation, edit] of SHELL_OVERRIDES) {
+  void test(
+    `E12 negative (spec override: ${obligation}): the presentation schema refuses it`,
+    needsPresentationSchema(),
+    async () => {
+      const errors = await presentationErrors(edit);
+      assert.ok(errors.length > 0, `a presentation spec overriding ${obligation} must be refused`);
+    },
+  );
+}
 
 /* ---------------- E13: one production realization lifecycle ---------------- */
 

@@ -65,9 +65,19 @@ function titleExists(text: string, title: string): boolean {
   if (text.includes(title)) return true;
   const match = /^(E\d+(?:\/E\d+)?) (positive|negative) \((.+)\)$/.exec(title);
   if (!match) return false;
-  const [, obligation, kind, attack] = match;
-  if (!text.includes(`${obligation} ${kind} (\${`)) return false;
-  return [...text.matchAll(/"([^"\n]{3,})"/g)].some(([, literal]) => attack.startsWith(literal));
+  const [, obligation, kind, inner] = match;
+  const literals = [...text.matchAll(/"([^"\n]{3,})"/g)].map(([, literal]) => literal);
+  // Table-driven titles: `Ek kind (<fixed prefix>${row}...)`, the row taken from a table literal.
+  const head = `${obligation} ${kind} (`;
+  for (let at = text.indexOf(head); at !== -1; at = text.indexOf(head, at + 1)) {
+    const open = text.indexOf("${", at + head.length);
+    if (open === -1) break;
+    const prefix = text.slice(at + head.length, open);
+    if (prefix.includes("\n") || !inner.startsWith(prefix)) continue;
+    const row = inner.slice(prefix.length);
+    if (literals.some((literal) => row.startsWith(literal))) return true;
+  }
+  return false;
 }
 
 void test("coverage: the invariant source declares exactly I01-I10", () => {
@@ -173,12 +183,24 @@ void test(
       },
   () => {
     const matrix = parse(read(map.closure_matrix.path)) as {
-      invariants: Array<{ id: string; l7_initial_obligations?: string }>;
+      invariants: Array<{
+        id: string;
+        l7_initial_obligations?: string;
+        enforcement?: { status?: string; obligations?: string[] };
+      }>;
     };
     const rows = new Map(matrix.invariants.map((row) => [row.id, row]));
     for (const id of invariantIds()) {
       const row = rows.get(id);
       assert.ok(row, `${id} has no closure matrix row`);
+      if (row.enforcement?.status === "filled") {
+        const mapped = map.obligations.filter((o) => o.invariants.includes(id)).map((o) => o.id);
+        assert.deepEqual(
+          row.enforcement.obligations,
+          mapped,
+          `${id}: the filled enforcement row must match this map`,
+        );
+      }
       for (const obligation of row.l7_initial_obligations?.match(/E\d+/g) ?? [])
         assert.ok(
           byId.get(obligation)?.invariants.includes(id),
