@@ -32,6 +32,11 @@ export const ROLLBACK_REFUSALS = {
   ROLLBACK_RECEIPT_TAMPERED: { owner: "release-receipt", evidence: "release" },
   /** A request to realize a site through legacy assembly under the name of rollback (D-13). */
   ROLLBACK_LEGACY_ASSEMBLER_REQUESTED: { owner: "rollback", evidence: undefined },
+  /**
+   * The evidence index itself cannot be read or no longer belongs to this run (not JSON, wrong
+   * client, schema-invalid), so no evidence it records can be verified (AUDIT-C1).
+   */
+  ROLLBACK_EVIDENCE_INDEX_TAMPERED: { owner: "evidence-store", evidence: undefined },
 } as const satisfies Record<string, { owner: string; evidence: EvidenceKind | undefined }>;
 
 export type RollbackRefusalCode = keyof typeof ROLLBACK_REFUSALS;
@@ -75,6 +80,25 @@ const TAMPER_CHECKS: ReadonlyArray<[EvidenceKind, RollbackRefusalCode]> = [
  */
 async function bundleRefusal(store: EvidenceStore, cause: unknown): Promise<RollbackRefusedError> {
   const detail = cause instanceof Error ? cause.message : String(cause);
+  try {
+    return await diagnoseBundleRefusal(store, cause, detail);
+  } catch (indexError) {
+    // The diagnosis re-reads the evidence index; if that read fails too, the index is the
+    // evidence that no longer verifies.
+    const reason = indexError instanceof Error ? indexError.message : String(indexError);
+    return new RollbackRefusedError(
+      "ROLLBACK_EVIDENCE_INDEX_TAMPERED",
+      `the evidence index cannot be read or does not belong to this run (${reason}), so the release cannot be restored (${detail})`,
+      cause,
+    );
+  }
+}
+
+async function diagnoseBundleRefusal(
+  store: EvidenceStore,
+  cause: unknown,
+  detail: string,
+): Promise<RollbackRefusedError> {
   for (const [kind, refusalCode] of TAMPER_CHECKS) {
     const reference = await store.referenceFor(kind);
     if (reference && !(await store.verifyReference(reference)))
@@ -84,7 +108,7 @@ async function bundleRefusal(store: EvidenceStore, cause: unknown): Promise<Roll
         cause,
       );
   }
-  const receipt = await store.readReleaseReceipt().catch(() => undefined);
+  const receipt = await store.readReleaseReceipt();
   if (receipt?.value.status !== "succeeded")
     return new RollbackRefusedError(
       "ROLLBACK_NO_ACCEPTED_RELEASE",

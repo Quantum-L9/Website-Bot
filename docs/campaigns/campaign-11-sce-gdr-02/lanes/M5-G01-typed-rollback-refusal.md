@@ -23,8 +23,9 @@ Campaign `wb-c11-sce-gdr-02`, sub-campaign M5 (legacy retirement), record `wb-c1
 | `ROLLBACK_RECEIPT_TAMPERED`              | `release-receipt.json` no longer matches its recorded digest            | `release-receipt`           |
 | `ROLLBACK_NO_ACCEPTED_RELEASE`           | no finalized (`succeeded`) release exists                               | `release-receipt-finalizer` |
 | `ROLLBACK_LEGACY_ASSEMBLER_REQUESTED`    | `refuseLegacyRealization`: legacy assembly requested as rollback (D-13) | `rollback`                  |
+| `ROLLBACK_EVIDENCE_INDEX_TAMPERED`       | the evidence index cannot be read or names another run (AUDIT-C1)       | `evidence-store`            |
 
-- The same inputs are refused as before. When the store refuses the bundle, rollback re-verifies the assembly, build and release references read-only (`referenceFor` and `verifyReference`) to name the reason. The store's error is kept as `cause`.
+- The same inputs are refused as before. When the store refuses the bundle, rollback re-verifies the assembly, build and release references read-only (`referenceFor` and `verifyReference`) to name the reason. The store's error is kept as `cause`. If that re-verification cannot read the evidence index itself, the refusal is `ROLLBACK_EVIDENCE_INDEX_TAMPERED` (audit criterion AUDIT-C1).
 - [`tests/unit/c11-m5-g01-rollback-refusal.test.ts`](../../../../tests/unit/c11-m5-g01-rollback-refusal.test.ts) asserts, for each reason, the class, `code`, `refusalCode` and `owner`. It also asserts that no restore and no realizer runs: the store sees no write, the realized tree is byte-identical, and `rollback.ts` imports no stage. It fails on main, where the exports do not exist.
 - The test is wired into `make test-fast` by one appended line in `Repo.mk`, after the `c11-variation` line. That keeps it a separate hunk from the lines added by open PRs #444, #446, #447 and #448.
 
