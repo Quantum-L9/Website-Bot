@@ -159,22 +159,34 @@ function filesUnder(root: string): string[] {
 const options = { skip: SKIP, timeout: 900_000 };
 
 void test("F02-V0: the realization stages these rows rely on are mandatory in the local-proof plan", () => {
+  // Legacy assembly is retired (M5-RET-ASM): the plan realizes through the compiler stage, and a
+  // plan without a compiler selection is refused. The planned topology is all this row checks.
   const plan = buildFactoryExecutionPlan({
     mode: "local-proof",
     buildIntent: "REDESIGN_IMPROVE",
     specPath: SPEC,
+    realization: {
+      mode: "semantic-compiler",
+      requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+    },
   });
   for (const stage of [
     "domain-spec-loader",
     "design-intelligence",
-    "site-assembler",
+    "compiler-realization",
     "site-build",
     "rendered-site-validation",
   ])
     assert.ok(plan.mandatoryStages.includes(stage), `${stage} is mandatory in local-proof`);
+  assert.ok(
+    !plan.mandatoryStages.includes("site-assembler"),
+    "the retired assembler is not planned",
+  );
   assert.deepEqual(
-    plan.requiredEvidence.filter((kind) => kind === "assembly" || kind === "build"),
-    ["assembly", "build"],
+    plan.requiredEvidence.filter(
+      (kind) => kind === "assembly" || kind === "build" || kind === "realization",
+    ),
+    ["assembly", "build", "realization"],
   );
 });
 
