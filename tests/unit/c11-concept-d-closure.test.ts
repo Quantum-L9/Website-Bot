@@ -80,6 +80,7 @@ interface ClosureDoc {
 }
 
 const sha256 = (bytes: Buffer | string): string => createHash("sha256").update(bytes).digest("hex");
+const escapeRegExp = (text: string): string => text.replace(/[\\^$.*+?()[\]{}|/-]/g, "\\$&");
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 /** Structural validation of the inventory. Returns every violation; empty means valid. */
@@ -298,7 +299,7 @@ test("every section, the dock and the footer of every route is accounted for by 
     assert.ok(classes.length >= 3, `${path}: no sections found`);
     for (const token of classes) {
       if (generic.has(token)) continue;
-      const pattern = new RegExp(`(?<![\\w-])${token.replace(/[-]/g, "\\-")}(?![\\w-])`);
+      const pattern = new RegExp(`(?<![\\w-])${escapeRegExp(token)}(?![\\w-])`);
       if (!pattern.test(cited)) omitted.push(`${route}: .${token}`);
     }
   }
