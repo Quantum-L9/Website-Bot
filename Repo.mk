@@ -78,7 +78,7 @@ repo-check: ## Static checks: TypeScript (main and provisioning projects)
 repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/factory-execution-plan.test.ts tests/unit/stage-checkpoint.test.ts tests/unit/stage-version-manifest.test.ts tests/unit/wb-build-contract-resume.test.ts tests/unit/evidence-chain.test.ts tests/unit/evidence-lifecycle.test.ts tests/unit/evidence-store.test.ts tests/unit/failure-evidence.test.ts tests/unit/release-receipt.test.ts tests/unit/handoff-emitter-v3.test.ts tests/unit/wb-resume-budget.test.ts tests/unit/page-content-contract-compiler.test.ts tests/unit/page-content-contract-quality-rules.test.ts tests/unit/website-build-blueprint-compiler.test.ts tests/unit/site-quality-check-stage.test.ts tests/unit/generated-site-validation.test.ts tests/unit/seo-build-intelligence-port.test.ts tests/unit/redesign-integrity-receipt.test.ts tests/unit/wb-1-resume-after-build.test.ts tests/unit/wb-1-blueprint-reuse.test.ts tests/unit/wb-1-seo-bot-typed-errors.test.ts tests/unit/wb-1-mandatory-stage-stop.test.ts tests/unit/wb-1-memory-optional.test.ts tests/unit/wb-1-provisioned-resume.test.ts tests/unit/wb-1-evidence-lock.test.ts tests/unit/site-quality-shared-rules.test.ts tests/unit/c11-authoring.test.ts tests/unit/c11-concept-d-closure.test.ts tests/unit/c11-presentation-spec.test.ts
 
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts tests/unit/wb2a-slot-assignment.test.ts tests/unit/c11-realize.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/wb2a-template-self-check.test.ts tests/unit/wb2a-site-quality-rules.test.ts tests/unit/wb2a-slot-assignment.test.ts tests/unit/c11-realize.test.ts tests/unit/logger-test-runner-stream.test.ts
 
 	# M1 shell fixes (Campaign 11): binds the committed W6 evidence to the re-realized QAP-v1 tree and compile result by digest.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m1-shell.test.ts
@@ -94,6 +94,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# Compiler-native realization (Campaign 11 L6 6c): the stage, evidence, receipts and rollback. Its real-compiler test runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at config/semantic-compiler.json's sha.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 tests/unit/c11-f02-assertion-move.test.ts
 
 	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
