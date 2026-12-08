@@ -11,9 +11,11 @@ interface Props {
   placement: string;
   prominence: string;
   narrow?: string;
+  /** Set when the route's fold requires the mark in the first viewport. */
+  fold?: boolean;
 }
 
-const { placement, prominence, narrow } = Astro.props;
+const { placement, prominence, narrow, fold = false } = Astro.props;
 const markAsset = presentation.visual_system.brand_mark?.asset;
 const image = images.find((candidate) => candidate.intendedPlacement === markAsset);
 const ground = presentation.visual_system.brand_mark?.ground;
@@ -26,7 +28,7 @@ const classes = [
 ].filter(Boolean);
 ---
 {image && (
-  <div class={classes.join(" ")}>
+  <div class={classes.join(" ")} data-fold-entry={fold ? "mark" : undefined}>
     <img src={`/images/${image.path.split("/").pop()}`} alt={image.altText} loading="eager" decoding="async" />
   </div>
 )}

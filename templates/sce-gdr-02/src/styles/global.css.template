@@ -138,3 +138,28 @@ img { max-width: 100%; height: auto; }
 .site-footer.align-center { text-align: center; }
 .footer-routes { list-style: none; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
 .footer-mark-and-routes .mark { display: flex; justify-content: center; }
+
+/* Fold (routes[].fold): the first section shows its fold entries in the first viewport, above any
+ * navigation. A bottom dock reserves its height; fold-sized type and marks scale with the viewport
+ * height so the entries fit at every governed viewport. */
+:root { --dock-space: 0px; }
+.nav-placement-low-dock { --dock-space: 5.25rem; }
+.section.fold {
+  min-height: calc(100svh - var(--dock-space));
+  padding-block: clamp(0.75rem, 3svh, 2.5rem) calc(var(--dock-space) + clamp(0.5rem, 2svh, 1.5rem));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.section.fold .section-body { gap: clamp(0.5rem, 2svh, 1.5rem); }
+.section.fold .heading.scale-display { font-size: min(clamp(2rem, 5vw, 4.5rem), 7svh); }
+.section.fold .heading.scale-monumental { font-size: min(clamp(2.25rem, 7vw, 6rem), 8.5svh); }
+.section.fold [data-fold-entry="lede"] { font-size: min(1.125rem, 2.4svh); margin-block: 0.5em; }
+.section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
+.section.fold .mark-corner-end[data-fold-entry], .section.fold .mark-beside-end[data-fold-entry] { position: static; align-self: flex-end; }
+.section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
+.action-channel { align-self: center; }
+
+/* Navigation labels stay on one line in the dock. */
+.site-nav a, .site-nav summary { white-space: nowrap; }
+.nav-low-dock { max-width: calc(100vw - 2rem); }

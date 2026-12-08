@@ -3,7 +3,7 @@
 // Interprets website-bot.presentation-spec/v1 semantics against the pinned content. It holds no
 // client data: every value it renders comes from the presentation spec, the content package or
 // the DomainSpec, and each semantic token maps to a generic class or design-token value below.
-import { content, presentation, spec } from "../data/site";
+import { content, images, presentation, spec } from "../data/site";
 import type {
   ContentRoute,
   ContentSection,
@@ -54,6 +54,7 @@ export function documentClasses(): string[] {
   const vs = presentation.visual_system;
   return [
     `scheme-${vs.palette.scheme}`,
+    `nav-placement-${presentation.navigation.placement.replaceAll("_", "-")}`,
     vs.palette.text_emphasis ? `emphasis-${vs.palette.text_emphasis}` : "",
     vs.type.eyebrow_case ? `eyebrow-${vs.type.eyebrow_case}` : "",
     vs.type.balanced_headings ? "balanced-headings" : "",
@@ -156,4 +157,76 @@ export function primaryAction(): { label: string; href: string } | null {
 export function secondaryAction(sections: ContentSection[]): { label: string; href: string } | null {
   const cta = sections.find((s) => s.cta)?.cta;
   return cta ? { label: cta.label, href: cta.action } : null;
+}
+
+/** The fold vocabulary of website-bot.presentation-spec/v1 (routes[].fold). */
+export const FOLD_ENTRIES = ["heading", "lede", "primary_action", "mark", "channel"] as const;
+export type FoldEntry = (typeof FOLD_ENTRIES)[number];
+
+export interface FoldPlan {
+  entries: FoldEntry[];
+  /** Block index of the lede in the first content section, when the fold asks for one. */
+  ledeBlock?: number;
+  primary?: { label: string; href: string };
+  channel?: { label: string; href: string };
+  markAsset?: string;
+}
+
+/**
+ * What the first section must show in the first viewport, above any navigation. Each fold entry
+ * resolves to something the spec or content actually carries; an entry it cannot honour is an
+ * error, never a silent omission (fail closed).
+ */
+export function foldPlan(
+  route: Pick<PresentationRoute, "route" | "fold" | "sections">,
+  page: Pick<ContentRoute, "sections">,
+  context: {
+    primary: { label: string; href: string } | null;
+    contactEmail?: string;
+    markAsset?: string;
+    hasMarkImage: boolean;
+  },
+): FoldPlan {
+  const plan: FoldPlan = { entries: [] };
+  const first = route.sections[0];
+  const lead = page.sections.find((s) => s.section_id === first?.content[0]);
+  for (const entry of route.fold as FoldEntry[]) {
+    if (!FOLD_ENTRIES.includes(entry)) throw new Error(`${route.route}: unknown fold entry ${entry}`);
+    if (entry === "heading" && !lead?.heading) throw new Error(`${route.route}: fold heading has no content`);
+    if (entry === "lede") {
+      const declared = first?.block_roles?.find((r) => r.role === "lede" && r.section === lead?.section_id);
+      const index = declared?.block ?? lead?.blocks.findIndex((b) => b.kind === "paragraph");
+      if (index === undefined || index < 0 || lead?.blocks[index]?.kind !== "paragraph")
+        throw new Error(`${route.route}: fold lede has no paragraph to show`);
+      plan.ledeBlock = index;
+    }
+    if (entry === "primary_action") {
+      if (!context.primary) throw new Error(`${route.route}: fold primary_action has no primary action`);
+      plan.primary = context.primary;
+    }
+    if (entry === "channel") {
+      if (!context.contactEmail) throw new Error(`${route.route}: fold channel has no contact address`);
+      plan.channel = { label: context.contactEmail, href: `mailto:${context.contactEmail}` };
+    }
+    if (entry === "mark") {
+      if (!context.hasMarkImage) throw new Error(`${route.route}: fold mark has no brand mark image`);
+      plan.markAsset = context.markAsset;
+    }
+    plan.entries.push(entry);
+  }
+  return plan;
+}
+
+/** The fold plan of a route in the pinned inputs. */
+export function routeFold(path: string): FoldPlan | undefined {
+  const semantics = routePresentation(path);
+  const page = routeContent(path);
+  if (!semantics || !page) return undefined;
+  const markAsset = presentation.visual_system.brand_mark?.asset;
+  return foldPlan(semantics, page, {
+    primary: primaryAction(),
+    contactEmail: spec.seo_contract?.contact_email,
+    markAsset,
+    hasMarkImage: images.some((image) => image.intendedPlacement === markAsset),
+  });
 }

@@ -8,7 +8,7 @@
 import Section from "<<l9:import_prefix>>components/Section.astro";
 import { spec } from "<<l9:import_prefix>>data/site";
 import BaseLayout from "<<l9:import_prefix>>layouts/BaseLayout.astro";
-import { resolveSections, routeContent } from "<<l9:import_prefix>>lib/presentation";
+import { resolveSections, routeContent, routeFold } from "<<l9:import_prefix>>lib/presentation";
 
 const routePath = <<l9:json:route_path>>;
 const route = spec.routes.find((candidate) => candidate.slug === routePath);
@@ -17,7 +17,8 @@ const page = routeContent(routePath);
 if (!page) throw new Error(`route ${routePath} has no content in the pinned content package`);
 const resolved = resolveSections(routePath);
 if (resolved.length === 0) throw new Error(`route ${routePath} has no presentation in the pinned spec`);
+const fold = routeFold(routePath);
 ---
 <BaseLayout title={page.metadata.title} description={page.metadata.description} currentPath={routePath}>
-  {resolved.map((section, index) => <Section resolved={section} index={index} />)}
+  {resolved.map((section, index) => <Section resolved={section} index={index} fold={index === 0 ? fold : undefined} />)}
 </BaseLayout>

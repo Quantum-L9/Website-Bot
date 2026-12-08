@@ -8,7 +8,7 @@
 import Section from "../../components/Section.astro";
 import { spec } from "../../data/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { resolveSections, routeContent } from "../../lib/presentation";
+import { resolveSections, routeContent, routeFold } from "../../lib/presentation";
 
 const routePath = "/crm-transformation";
 const route = spec.routes.find((candidate) => candidate.slug === routePath);
@@ -17,7 +17,8 @@ const page = routeContent(routePath);
 if (!page) throw new Error(`route ${routePath} has no content in the pinned content package`);
 const resolved = resolveSections(routePath);
 if (resolved.length === 0) throw new Error(`route ${routePath} has no presentation in the pinned spec`);
+const fold = routeFold(routePath);
 ---
 <BaseLayout title={page.metadata.title} description={page.metadata.description} currentPath={routePath}>
-  {resolved.map((section, index) => <Section resolved={section} index={index} />)}
+  {resolved.map((section, index) => <Section resolved={section} index={index} fold={index === 0 ? fold : undefined} />)}
 </BaseLayout>

@@ -217,3 +217,142 @@ test("W8: two clean-root compiles are byte-identical to the committed tree", {
     }
   }
 });
+
+// ── Fold (routes[].fold, auditor R1) ──────────────────────────────────────────────────────
+
+const REALIZED_LIB = "../../realized/sce-gdr-02/quantumaipartners_com.v1/src/lib/presentation.ts";
+
+test("every route's fold resolves to entries the realized interpreter renders first", async () => {
+  const lib = await import(REALIZED_LIB);
+  const presentation = parse(readFileSync(join(ROOT, PRESENTATION), "utf8"));
+  for (const route of presentation.routes as { route: string; fold: string[] }[]) {
+    const plan = lib.routeFold(route.route);
+    assert.deepEqual(
+      plan?.entries,
+      route.fold,
+      `${route.route}: the fold plan honours every entry`,
+    );
+    if (route.fold.includes("lede"))
+      assert.equal(typeof plan.ledeBlock, "number", `${route.route}: lede`);
+    if (route.fold.includes("primary_action"))
+      assert.ok(plan.primary?.href, `${route.route}: action`);
+    if (route.fold.includes("channel")) assert.match(plan.channel?.href ?? "", /^mailto:/);
+  }
+  const section = readFileSync(
+    join(ROOT, "realized/sce-gdr-02/quantumaipartners_com.v1/src/components/Section.astro"),
+    "utf8",
+  );
+  for (const entry of ["heading", "lede", "primary_action", "channel"])
+    assert.match(
+      section,
+      new RegExp(`data-fold-entry=(\\{inFold\\("${entry}"\\)|"${entry}")`),
+      entry,
+    );
+});
+
+test("a fold entry the inputs cannot honour fails closed instead of being dropped", async () => {
+  const { foldPlan } = await import(REALIZED_LIB);
+  const route = (fold: string[]) => ({
+    route: "/x",
+    fold,
+    sections: [
+      { content: ["a"], intent: "introduce", arrangement: { layout: "stack" }, hierarchy: {} },
+    ],
+  });
+  const page = {
+    sections: [{ section_id: "a", heading: "H", blocks: [{ kind: "steps", items: ["1"] }] }],
+  };
+  const context = {
+    primary: null,
+    contactEmail: undefined,
+    markAsset: undefined,
+    hasMarkImage: false,
+  };
+  for (const [entry, pattern] of [
+    ["lede", /fold lede/],
+    ["primary_action", /fold primary_action/],
+    ["channel", /fold channel/],
+    ["mark", /fold mark/],
+    ["unknown", /unknown fold entry/],
+  ] as const)
+    assert.throws(() => foldPlan(route([entry]), page, context), pattern, entry);
+});
+
+const realizedDist = process.env.C11_REALIZE_DIST;
+test("rendered first viewport shows every fold entry above the navigation (1440x900, 390x844)", {
+  skip: realizedDist
+    ? false
+    : "NOT_RUN without a browser build: set C11_REALIZE_DIST to the dist of the realized site built outside the repository (npm install && npm run build), and C11_CHROMIUM to a Chromium binary if Playwright's own is absent",
+  timeout: 300_000,
+}, async () => {
+  const { createServer } = await import("node:http");
+  const { extname, join: joinPath } = await import("node:path");
+  const { existsSync, statSync } = await import("node:fs");
+  const { chromium } = await import("playwright");
+  const dist = realizedDist as string;
+  const types: Record<string, string> = {
+    ".html": "text/html",
+    ".css": "text/css",
+    ".jpg": "image/jpeg",
+  };
+  const server = createServer((req, res) => {
+    let path = joinPath(dist, decodeURIComponent((req.url ?? "/").split("?")[0]));
+    if (existsSync(path) && statSync(path).isDirectory()) path = joinPath(path, "index.html");
+    if (!existsSync(path)) {
+      res.writeHead(404).end();
+      return;
+    }
+    res.writeHead(200, { "content-type": types[extname(path)] ?? "application/octet-stream" });
+    res.end(readFileSync(path));
+  }).listen(0);
+  const port = (server.address() as { port: number }).port;
+  const selectors: Record<string, string> = {
+    heading: "main h1",
+    lede: "main section:first-of-type .role-lede",
+    primary_action: "main section:first-of-type a.action-primary",
+    mark: "main section:first-of-type .mark img",
+    channel: 'main section:first-of-type a[href^="mailto:"]',
+  };
+  const presentation = parse(readFileSync(join(ROOT, PRESENTATION), "utf8"));
+  const browser = await chromium.launch(
+    process.env.C11_CHROMIUM ? { executablePath: process.env.C11_CHROMIUM } : {},
+  );
+  const failures: string[] = [];
+  try {
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const page = await browser.newPage({ viewport });
+      for (const route of presentation.routes as { route: string; fold: string[] }[]) {
+        await page.goto(`http://127.0.0.1:${port}${route.route}`, { waitUntil: "load" });
+        const limit = await page.evaluate(() => {
+          const nav = document.querySelector("nav.site-nav");
+          if (!nav) return innerHeight;
+          const box = nav.getBoundingClientRect();
+          return getComputedStyle(nav).position === "fixed" && box.top > innerHeight / 2
+            ? box.top
+            : innerHeight;
+        });
+        for (const entry of route.fold) {
+          const box = await page.locator(selectors[entry]).first().boundingBox();
+          if (!box || box.width === 0 || box.y < 0 || box.y + box.height > limit + 0.5)
+            failures.push(`${viewport.width}x${viewport.height} ${route.route} ${entry}`);
+        }
+        const wrapped = await page.evaluate(
+          () =>
+            [...document.querySelectorAll(".nav-routes a")].filter(
+              (a) => a.getClientRects().length > 1,
+            ).length,
+        );
+        if (wrapped > 0)
+          failures.push(`${viewport.width}x${viewport.height} ${route.route} dock labels wrap`);
+      }
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  assert.deepEqual(failures, [], "every fold entry is fully visible above the navigation");
+});
