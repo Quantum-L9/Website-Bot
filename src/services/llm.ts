@@ -63,6 +63,8 @@ export interface TaskDescriptor {
   requiresSearch?: boolean;
   clientId?: string;
   description?: string;
+  /** Stage the usage is attributed to (spend ledger); strategize defaults to competitive-intelligence. */
+  stage?: string;
 }
 
 /**
@@ -603,7 +605,7 @@ export function createWebsiteFactoryLLM(
         task: { ...task, clientId, description: task.description ?? "[intelligence] improve_op" },
         systemPrompt,
         userPrompt,
-        stage: "competitive-intelligence",
+        stage: task.stage ?? "competitive-intelligence",
         usageTaskType: task.type,
         images: images?.map(imageToDataUri),
       });
