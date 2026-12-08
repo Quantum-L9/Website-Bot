@@ -1,0 +1,83 @@
+---
+// L9_META: layer=generated_site, role=figure_interpreter, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Renders a presentation figure from its declared states. An illustration is a relationship graph
+// whose nodes are the states and whose step captions come from the bound content items; a diagram
+// draws its declared form (ranked_lane, gate, stage_track) over the same states. No literal data.
+import type { ContentSection, Figure } from "../lib/types";
+
+interface Props {
+  figure: Figure;
+  sections: ContentSection[];
+}
+
+const { figure, sections } = Astro.props;
+const stepText = (step: { section: string; item?: number }) => {
+  const section = sections.find((s) => s.section_id === step.section);
+  if (!section) return "";
+  if (step.item === undefined) return section.heading;
+  const items = section.blocks.flatMap((block) => block.items ?? []);
+  return items[step.item] ?? "";
+};
+const steps = (figure.steps ?? []).map((step, index) => ({ state: figure.states[index] ?? "", text: stepText(step) }));
+const count = figure.states.length;
+const node = (index: number) => {
+  const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2;
+  return { x: 50 + 34 * Math.cos(angle), y: 50 + 34 * Math.sin(angle) };
+};
+const classes = [
+  "figure",
+  `figure-${figure.kind}`,
+  figure.form ? `form-${figure.form.replaceAll("_", "-")}` : "",
+  figure.copy_relation ? `relation-${figure.copy_relation}` : "",
+  figure.framed ? "framed" : "",
+  figure.scroll_linked ? "scroll-linked" : "",
+  figure.narrow?.layout ? `narrow-${figure.narrow.layout.replaceAll("_", "-")}` : "",
+].filter(Boolean);
+const skipId = `after-figure-${figure.states.join("-")}`;
+// A fictional figure always carries its disclosure (L4-G7): the declared caption_detail, or the
+// closed OD-3 label when the spec marks the figure fictional and declares none.
+const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional illustrative example" : undefined);
+---
+<figure class={classes.join(" ")} data-highlight={figure.highlight}>
+  {figure.skip_label && <a class="skip" href={`#${skipId}`}>{figure.skip_label}</a>}
+  {figure.kind === "illustration" ? (
+    <svg viewBox="0 0 100 100" role="img" aria-label={figure.caption}>
+      {figure.states.map((_, index) => {
+        const from = node(index);
+        const to = node((index + 1) % count);
+        return <line class="edge" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />;
+      })}
+      {figure.states.map((state, index) => {
+        const at = node(index);
+        return (
+          <g class="node" data-state={state}>
+            <circle cx={at.x} cy={at.y} r="5" />
+            <text x={at.x} y={at.y + 11} text-anchor="middle">{state}</text>
+          </g>
+        );
+      })}
+    </svg>
+  ) : (
+    <ol class="diagram-states">
+      {figure.states.map((state) => (
+        <li class={state === figure.current ? "state current" : "state"} aria-current={state === figure.current ? "step" : undefined}>
+          {state}
+        </li>
+      ))}
+    </ol>
+  )}
+  {figure.stage_indicator && steps.length > 0 && (
+    <ol class="stage-indicator">
+      {steps.map((step) => <li data-state={step.state}><span class="state-name">{step.state}</span> {step.text}</li>)}
+    </ol>
+  )}
+  {figure.caption && (
+    <figcaption>
+      {figure.caption}{captionDetail && <span class="caption-detail"> ({captionDetail})</span>}
+    </figcaption>
+  )}
+</figure>
+<span id={skipId}></span>
