@@ -2,6 +2,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { stripTrailingSlashes } from "../src/lib/text-trim.mjs";
 import { readJsonWithinRoot, resolveWithinRoot } from "./lib/repo-path.mjs";
 
 const ROOT = process.cwd();
@@ -38,7 +39,7 @@ function first(array, label) {
 }
 function normalizeRoute(value) {
   if (value === "/") return "/";
-  return String(value).replace(/\/+$/, "") || "/";
+  return stripTrailingSlashes(String(value)) || "/";
 }
 function parseVerifierOutput(stdout) {
   const text = String(stdout ?? "").trim();
