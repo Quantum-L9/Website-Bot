@@ -121,7 +121,7 @@ export function prevalidateGenerated(generatedDir: string): PrevalidateReport {
     // shaped like a specifier is checked, so the scan stays linear and fails closed.
     for (const match of text.matchAll(/\bfrom\s*["'`]([^"'`]+)["'`]/g))
       specifiers.push(match[1] ?? "");
-    for (const match of text.matchAll(/\bimport\s*\(?\s*["'`]([^"'`]+)["'`]/g))
+    for (const match of text.matchAll(/\bimport[\s(]*["'`]([^"'`]+)["'`]/g))
       specifiers.push(match[1] ?? "");
     for (const match of text.matchAll(/@import\s+(?:url\(\s*)?["']?([^"')\s;]+)/g))
       specifiers.push(match[1] ?? "");

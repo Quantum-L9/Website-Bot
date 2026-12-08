@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { stripTrailingSlashes } from "../src/lib/text-trim.mjs";
 import { readJsonWithinRoot, relativeToRoot, resolveWithinRoot } from "./lib/repo-path.mjs";
 import { provenanceSeal, SYNTHETIC_NAMESPACE } from "./lib/safehaven-synthetic-provenance.mjs";
 
@@ -46,7 +47,7 @@ function normalizeRoute(value) {
   }
   const trimmed = value.trim();
   if (trimmed === "/") return "/";
-  return trimmed.replace(/\/+$/, "") || "/";
+  return stripTrailingSlashes(trimmed) || "/";
 }
 function duplicates(values) {
   const counts = new Map();

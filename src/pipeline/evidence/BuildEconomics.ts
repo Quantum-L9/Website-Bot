@@ -360,8 +360,10 @@ function nonNegative(value: unknown, path: string): void {
 
 function spendByClass(value: unknown, path: string): void {
   if (!value || typeof value !== "object") throw new Error(`${path} must be an object`);
-  const keys = Object.keys(value).sort();
-  if (keys.join(",") !== [...SPEND_CLASSES].sort().join(","))
+  // Exactly the spend classes: no missing class and no extra key. A set comparison, so the
+  // result does not depend on how keys would sort.
+  const keys = new Set(Object.keys(value));
+  if (keys.size !== SPEND_CLASSES.length || !SPEND_CLASSES.every((key) => keys.has(key)))
     throw new Error(`${path} must carry exactly ${SPEND_CLASSES.join(", ")}`);
   for (const key of SPEND_CLASSES)
     nonNegative((value as Record<string, unknown>)[key], `${path}.${key}`);
