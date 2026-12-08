@@ -117,6 +117,7 @@ The steps of `.github/workflows/build-and-validate.yml` that run on `pull_reques
 | `npm run evidence:schemas` | exit 0 |
 | `npm run evidence:contract-parity` | exit 0 |
 | `npm run evidence:test` | exit 0 |
+| `npm run site:validate` | exit 0 |
 | `make test-fast` | 179/182 pass. **3 fail on an environment defect**, see below |
 | `npm run provision:test` | exit 0 |
 | `npm run pipeline:plan` | exit 0 |

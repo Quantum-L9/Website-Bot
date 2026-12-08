@@ -119,10 +119,8 @@ asset root. Any failure, and an unavailable browser, is
 `RENDERED_SITE_VALIDATION_FAILED` — never a skip. CI provisions Playwright
 Chromium for Gate 5 and the local-proof workflow.
 
-The same real build and render runs on pull requests through
-`FactoryExecutionPlan` on recorded replay fixtures
-(`tests/unit/c11-f02-assertion-move.test.ts`, in `make test-fast`); the
-structural-fixture validator that once did it was retired (Campaign 11, D-23).
+`scripts/validate-site-factory.ts --build` (`npm run site:validate:build`)
+runs the same real build and render on the structural fixture with no LLM.
 
 ## Consequences
 

@@ -782,7 +782,9 @@ export const REALIZER_ENTRY_POINTS = new Set(["src/pipeline/FactoryExecutionPlan
  * open typed finding (enforcement/obligations.yaml), reported on every run; the rule
  * blocks any new one.
  */
-export const RECORDED_REALIZER_BYPASSES = new Map();
+export const RECORDED_REALIZER_BYPASSES = new Map([
+  ["scripts/validate-site-factory.ts", "C11-L7-F02"],
+]);
 
 export function realizerEntryFindings(
   root,

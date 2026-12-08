@@ -42,7 +42,7 @@ All pull requests must pass:
 |---|---|---|
 | Organization analysis (required) | `Analyze (central Core)` | Core `org-ci.yml` via the org ruleset (no caller in this repo) |
 | Lint + type-check | tsc (TypeScript) | `.github/workflows/l9-lint-test.yml`, `l9-lint-test-node.yml` |
-| Factory tests | `site:test:local`, `pipeline:plan`, `make test-fast` | `.github/workflows/ci.yml` (Gate 5) |
+| Factory tests | `site:test:local`, `pipeline:plan`, `site:validate:build` | `.github/workflows/ci.yml` (Gate 5) |
 | Secret scan | gitleaks | `security.yml@v1` |
 | SAST | Bandit + Semgrep (Python) | `security.yml@v1` |
 | Dependency audit | pip-audit / npm audit | `security.yml@v1` |
