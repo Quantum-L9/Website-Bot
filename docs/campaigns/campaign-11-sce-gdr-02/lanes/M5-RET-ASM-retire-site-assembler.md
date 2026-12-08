@@ -71,6 +71,18 @@ legacy assembly. M5-F02A (#446, merged) moved every pull-request assertion they 
 `tests/unit/c11-f02-assertion-move.test.ts` runs `run-pipeline.ts` local-proof without a compile
 request, so it joins the tree-producer suites that WAIT_ON #439.
 
+## C11-L7-F02 closure for the validator (CTO ANSWER M5-A18)
+
+- Row F02-V2b of `enforcement/findings/C11-L7-F02.md` is `RETIRED_WITH_SCRIPT` (owner M5-RET-ASM): the
+  legacy COPY branch it covered is unreachable once no mode plans SiteAssemblerStage (E13).
+- `enforcement/obligations.yaml` records C11-L7-F02 `closed_for` the validator and adds the witness
+  "E14 negative (local workaround, validator retired)" (status RUN, passing). The record carries a
+  closure section.
+- The combined witness "E14 negative (local workaround)" keeps its F02 `todo` until #450 retires
+  `run-disposable-site-factory-e2e.ts`. The F02 Status row and the finding entry's other lines
+  are #450's, so this PR stays merge-tree disjoint from it. Whichever of the two merges second
+  removes the last `RECORDED_REALIZER_BYPASSES` entry and flips that witness.
+
 ## Preview retirement (CTO ANSWER M5-A15)
 
 `scripts/site-preview.mjs` (WB-FACTORY-08) and

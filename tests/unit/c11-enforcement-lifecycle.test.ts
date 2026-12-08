@@ -723,6 +723,47 @@ void test("E13 positive: realization stages are constructed only by FactoryExecu
   );
 });
 
+void test("E14 negative (local workaround, validator retired): scripts/validate-site-factory.ts no longer realizes a site outside the plan (C11-L7-F02 closed for the validator by M5-RET-ASM, decision M5D-6)", () => {
+  const validator = "scripts/validate-site-factory.ts";
+  assert.equal(existsSync(join(ROOT, validator)), false, `${validator} is retired`);
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8")) as {
+    scripts?: Record<string, string>;
+  };
+  const scripts = Object.entries(pkg.scripts ?? {});
+  assert.deepEqual(
+    scripts.filter(
+      ([name, command]) => name.startsWith("site:validate") || command.includes(validator),
+    ),
+    [],
+    "no package script runs the retired validator",
+  );
+  for (const workflow of ["ci.yml", "build-and-validate.yml"])
+    assert.doesNotMatch(
+      readFileSync(join(ROOT, ".github/workflows", workflow), "utf-8"),
+      /site:validate|validate-site-factory/,
+      `${workflow} runs no retired validator step`,
+    );
+  const { findings, open } = realizerEntryFindings(ROOT);
+  assert.deepEqual(findings, []);
+  assert.ok(
+    !open.some((line) => line.startsWith(`${validator}:`)),
+    "the validator is not a live bypass",
+  );
+  // The legacy COPY branch its F02-V2b row covered is unreachable: no mode plans the assembler.
+  for (const mode of MODES)
+    assert.throws(
+      () =>
+        buildFactoryExecutionPlan({
+          mode,
+          buildIntent: "COPY",
+          specPath: "spec.yaml",
+        } as Parameters<typeof buildFactoryExecutionPlan>[0]),
+      (error: unknown) =>
+        error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+      mode,
+    );
+});
+
 void test("E13 negative (second entry point): a new script that realizes a site outside the plan is refused", () => {
   within(
     {
