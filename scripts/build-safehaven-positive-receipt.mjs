@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { stripTrailingSlashes } from "../src/lib/text-trim.mjs";
 import { readJsonWithinRoot, relativeToRoot, resolveWithinRoot } from "./lib/repo-path.mjs";
 import { provenanceSeal, SYNTHETIC_NAMESPACE } from "./lib/safehaven-synthetic-provenance.mjs";
 
@@ -46,7 +47,7 @@ function normalizeRoute(value) {
   }
   const trimmed = value.trim();
   if (trimmed === "/") return "/";
-  return trimmed.replace(/\/+$/, "") || "/";
+  return stripTrailingSlashes(trimmed) || "/";
 }
 function duplicates(values) {
   const counts = new Map();
@@ -95,6 +96,13 @@ requireEq(testCase.schema, "l9.golden-site-case/v1", "Unexpected Safe Haven case
 requireEq(oracle.schema, "l9.golden-oracle/v1", "Unexpected Golden oracle schema");
 requireEq(oracle.oracle_id, "safehaven-redesign-oracle-v1", "Unexpected Golden oracle identity");
 requireNonEmpty(testCase.case_id, "case_id is required");
+/*
+ * The oracle above is pinned to one case, so the case identity is pinned too.
+ * Only the pinned constant is written to the receipt and printed: no value read
+ * from the case file reaches a log line.
+ */
+const CASE_ID = "safehaven-redesign-golden-v1";
+requireEq(testCase.case_id, CASE_ID, "Unexpected Safe Haven case identity");
 const routes = testCase.routes;
 if (!Array.isArray(routes)) {
   fail("case.routes must be an array");
@@ -689,7 +697,7 @@ requireEq(
  * ======================================================= */
 const receipt = {
   schema: "l9.golden-run-receipt/v1",
-  case_id: testCase.case_id,
+  case_id: CASE_ID,
   calibration: {
     synthetic: true,
     purpose: "verifier-positive-control-only",
@@ -764,7 +772,7 @@ console.log(
       schema: "l9.golden-positive-control-build-result/v1",
       output: relativeToRoot(ROOT, absoluteOutput),
       synthetic: true,
-      case_id: testCase.case_id,
+      case_id: CASE_ID,
       route_count: routes.length,
       donor_count: donors.length,
       visual_pairs: visualPairs.length,
