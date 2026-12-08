@@ -81,26 +81,3 @@ export function withCopy<T>(mutate: (copy: RepoCopy) => void, check: (copy: Repo
     copy.dispose();
   }
 }
-
-/** Whether L6 6c's compiler realization stage exists yet (seam-design.md sections 7-9). */
-export const COMPILER_STAGE = "src/stages/CompilerRealizationStage.ts";
-export const compilerStagePresent = (): boolean => existsSync(join(ROOT, COMPILER_STAGE));
-
-/**
- * Options for a witness that needs L6 6c's stage. Until the stage exists the
- * witness is reported NOT_RUN with its contract (never a silent skip). Once the
- * stage exists the option is empty, the witness runs, and its body fails until
- * it is pointed at the real stage.
- */
-export function needsCompilerStage(contract: string): { skip?: string } {
-  return compilerStagePresent()
-    ? {}
-    : { skip: `NOT_RUN: awaiting L6 6c ${COMPILER_STAGE} (contract: ${contract})` };
-}
-
-/** The body of a 6c witness once the stage exists: it must be pointed at the stage. */
-export function pointAtCompilerStage(obligation: string): never {
-  throw new Error(
-    `${obligation}: ${COMPILER_STAGE} now exists; point this witness at the real stage (L7 rule: tests written against the contract are rebound when 6c lands)`,
-  );
-}
