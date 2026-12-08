@@ -28,10 +28,10 @@
     "sha256": "sha256:528c87a3a3e6bb6b059543711d2b7f6f7eed4ce257327f46faeaaea2f0809d91",
     "files": 8
   },
-  "started_at": "2026-12-08T18:27:32.958Z",
-  "finished_at": "2026-12-08T18:28:06.480Z",
+  "started_at": "2026-12-08T18:31:31.154Z",
+  "finished_at": "2026-12-08T18:32:13.680Z",
   "revision": {
-    "commit": "ff2015fceeab990baa5bf5983667a137e4dfa1ca",
+    "commit": "b4eaf921d34d63495eb0087ac3c4947f55b3d76c",
     "dirty_inputs": []
   },
   "invocation": "npm run c11:evidence -- --evidence docs/campaigns/campaign-11-sce-gdr-02/authoring/m1",
@@ -40,13 +40,13 @@
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 8538
+      "duration_ms": 16828
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 1288
+      "duration_ms": 1502
     }
   ],
   "gates": {
@@ -63,7 +63,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
-    "raw_sha256": "sha256:0da28e4a160ba48fc18591c8fb8f2e89822bef555f1a8aaf15f19ca4b6ab63cc",
+    "raw_sha256": "sha256:0ed20bee14b6ecb1ac1ffbd62ecd45bf695702760bb539858bd061d512bb93da",
     "lockfile_sha256": "sha256:3b72c1ae158f7b38e2aa50186693319210d32672ec16887428fa2bdd815c0c0e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -438,8 +438,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-pxCzsg/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-pxCzsg/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-KFHpk2/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-KFHpk2/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {

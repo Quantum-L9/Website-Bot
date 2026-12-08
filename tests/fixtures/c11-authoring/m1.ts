@@ -251,7 +251,9 @@ export async function realizeAuthored(
   const installation = await verifyCompilerInstallation(pin, compilerRoot, runner);
   const outcome = await runCompile(installation, pin, requestPath, ROOT, runner);
   const resultPath = `${outputRoot}.compile-result.yaml`;
-  writeFileSync(join(ROOT, resultPath), outcome.stdout);
+  // The compiler prints one trailing blank line; strip it as L6's qualify-compiler.sh does
+  // (sed '${/^$/d}'), so the recorded result is the document and nothing else.
+  writeFileSync(join(ROOT, resultPath), outcome.stdout.replace(/\n\n$/, "\n"));
   if (outcome.status === "succeeded") verifyRealizedTree(join(ROOT, outputRoot), outcome.result);
   return { authored, envelopePath, requestPath, outputRoot, resultPath, installation, outcome };
 }
