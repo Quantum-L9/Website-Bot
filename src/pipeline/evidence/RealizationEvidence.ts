@@ -59,45 +59,67 @@ function fail(message: string): never {
   throw new Error(`realization evidence invalid: ${message}`);
 }
 
-export function validateRealizationEvidence(value: unknown): asserts value is RealizationEvidence {
-  const record = value as Partial<RealizationEvidence>;
+const byPath = (left: string, right: string) => left.localeCompare(right);
+
+function validateIdentity(record: Partial<RealizationEvidence>): void {
   if (record?.schema !== REALIZATION_EVIDENCE_SCHEMA) fail("schema");
   if (!record.build_id || !record.client_id) fail("build or client identity");
   const compiler = record.compiler;
   if (!compiler?.repository || !compiler.version) fail("compiler identity");
   if (!SHA1.test(String(compiler.sha))) fail("compiler sha must be a full 40-hex commit");
   if (!SHA256.test(String(compiler.executable_digest))) fail("compiler executable digest");
+}
+
+function validateInputs(record: Partial<RealizationEvidence>): void {
   if (!SHA256.test(String(record.request_digest))) fail("request digest");
-  if (!Array.isArray(record.inputs) || record.inputs.length === 0) fail("inputs");
-  for (const input of record.inputs)
-    if (!input.ref || !input.path || !SHA256.test(String(input.digest)))
-      fail(`input ${input.path ?? "?"}`);
-  if (!record.inputs.some((input) => input.role === "semantic_spec"))
-    fail("no semantic spec input");
+  const inputs = record.inputs;
+  if (!Array.isArray(inputs) || inputs.length === 0) fail("inputs");
+  const bad = inputs.find(
+    (input) => !input.ref || !input.path || !SHA256.test(String(input.digest)),
+  );
+  if (bad) fail(`input ${bad.path ?? "?"}`);
+  if (!inputs.some((input) => input.role === "semantic_spec")) fail("no semantic spec input");
   if (!record.profile?.ref || !SHA256.test(String(record.profile.digest))) fail("profile");
+}
+
+function validateOutputs(record: Partial<RealizationEvidence>): void {
   if (record.status !== "succeeded") fail("only a succeeded compiler run is realization evidence");
-  for (const field of [
+  const digests = [
     "output_digest",
     "output_tree_digest",
     "receipt_digest",
     "compile_result_sha256",
-  ] as const)
-    if (!SHA256.test(String(record[field]))) fail(field);
+  ] as const;
+  const badDigest = digests.find((field) => !SHA256.test(String(record[field])));
+  if (badDigest) fail(badDigest);
   if (!record.receipt_identity) fail("receipt identity");
-  if (!Array.isArray(record.output_files) || record.output_files.length === 0) fail("output files");
-  for (const file of record.output_files)
-    if (!file.path || !SHA256.test(String(file.digest))) fail(`output file ${file.path ?? "?"}`);
+  const files = record.output_files;
+  if (!Array.isArray(files) || files.length === 0) fail("output files");
+  const badFile = files.find((file) => !file.path || !SHA256.test(String(file.digest)));
+  if (badFile) fail(`output file ${badFile.path ?? "?"}`);
   if (!record.semantic_equivalence_independence) fail("semantic equivalence independence");
-  if (!Array.isArray(record.post_realization_transformations)) fail("transformations");
-  for (const step of record.post_realization_transformations)
-    if (
+}
+
+function validateTransformations(record: Partial<RealizationEvidence>): void {
+  const steps = record.post_realization_transformations;
+  if (!Array.isArray(steps)) fail("transformations");
+  const bad = steps.find(
+    (step) =>
       !step.id ||
       !step.stage ||
       !step.path ||
       !SHA256.test(String(step.pre_digest)) ||
-      !SHA256.test(String(step.post_digest))
-    )
-      fail(`transformation ${step.id ?? "?"}`);
+      !SHA256.test(String(step.post_digest)),
+  );
+  if (bad) fail(`transformation ${bad.id ?? "?"}`);
+}
+
+export function validateRealizationEvidence(value: unknown): asserts value is RealizationEvidence {
+  const record = value as Partial<RealizationEvidence>;
+  validateIdentity(record);
+  validateInputs(record);
+  validateOutputs(record);
+  validateTransformations(record);
   if (!record.recorded_at) fail("recorded_at");
 }
 
@@ -136,5 +158,7 @@ export function realizationDrift(
   }
   const realized = new Set(realization.output_files.map((file) => file.path));
   const added = assemblyFiles.map((file) => file.path).filter((path) => !realized.has(path));
-  return { unrecorded: unrecorded.sort(), added: added.sort() };
+  unrecorded.sort(byPath);
+  added.sort(byPath);
+  return { unrecorded, added };
 }

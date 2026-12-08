@@ -206,6 +206,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:ce16f94a975c3ca53be8cd03f8f79f27bb66b7fc6fca40a4105f37eaa99d74ca"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:54197b5c949e3c0eb0858e8698ba42e71ea77a289d9b2246ccc4b12c0b25932a",
+          "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
         }
       ]
     },
@@ -1112,6 +1117,11 @@
         {
           "version": "2.4.0",
           "fingerprint": "sha256:13ec39ab2c5872ff9ef2769b6dbba8c147da0c3076bbae8dbd9541fff5fa41e9"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:4ad101f974e7523b0862b550b9c16e695f544b8eb93b1d24f93a883c9c96d710",
+          "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
         }
       ]
     },
@@ -1133,6 +1143,11 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:8c2ed7ba528e2d1da924e216b53ab9f71f65daface6acec107d430f243aac30d"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:98b8d3128d1efeb140f2635db7bee4cecb43007f264b0bfb8dd048f4bd9b0a90",
+          "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
         }
       ]
     },

@@ -169,9 +169,11 @@ export class CompilerRealizationStage implements Stage {
       );
       if (outcome.status === "refused") {
         const failure = outcome.failure;
+        const pass = failure.failing_pass_ref ? ` at ${failure.failing_pass_ref}` : "";
+        const subject = JSON.stringify(failure.exact_subject_coordinates ?? {}).slice(0, 400);
         throw new BuildError(
           "COMPILER_REALIZATION_FAILED",
-          `compiler refused: ${failure.typed_failure}${failure.failing_pass_ref ? ` at ${failure.failing_pass_ref}` : ""} (${JSON.stringify(failure.exact_subject_coordinates ?? {}).slice(0, 400)})`,
+          `compiler refused: ${failure.typed_failure}${pass} (${subject})`,
         );
       }
       verifyRealizedTree(realized, outcome.result);

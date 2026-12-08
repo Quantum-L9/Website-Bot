@@ -56,7 +56,8 @@ export class ExecFileProcessRunner implements ProcessRunner {
         args,
         { cwd: options.cwd, timeout: options.timeoutMs, maxBuffer: 64 * 1024 * 1024 },
         (error, stdout, stderr) => {
-          const code = error ? (typeof error.code === "number" ? error.code : -1) : 0;
+          let code = 0;
+          if (error) code = typeof error.code === "number" ? error.code : -1;
           resolvePromise({ exitCode: code, stdout: String(stdout), stderr: String(stderr) });
         },
       );
@@ -227,13 +228,15 @@ export async function runCompile(
   );
 }
 
+const byPath = (left: string, right: string) => left.localeCompare(right);
+
 function regularFiles(root: string): string[] {
   const out: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const path = join(dir, entry.name);
       if (entry.isDirectory()) walk(path);
-      else if (entry.isFile()) out.push(relative(root, path).split("\\").join("/"));
+      else if (entry.isFile()) out.push(relative(root, path).replaceAll("\\", "/"));
       else
         throw new BuildError(
           "COMPILER_REALIZATION_FAILED",
@@ -242,7 +245,8 @@ function regularFiles(root: string): string[] {
     }
   };
   walk(root);
-  return out.sort();
+  out.sort(byPath);
+  return out;
 }
 
 /**
@@ -257,7 +261,8 @@ export function verifyRealizedTree(outputRoot: string, result: CompileResultDocu
     ]),
   );
   const realized = regularFiles(outputRoot);
-  const expected = [...recorded.keys()].sort();
+  const expected = [...recorded.keys()];
+  expected.sort(byPath);
   if (JSON.stringify(realized) !== JSON.stringify(expected))
     throw new BuildError(
       "COMPILER_REALIZATION_FAILED",
