@@ -38,22 +38,22 @@ decisions:
       CREATIVE_REALIZATION_PLAN are retained. Not to be re-asked on compiler limitations.
     supersedes: [ADR-0023 direct-generation provisions, CREATIVE_REALIZATION_PLAN PR 2 mechanism, OD-5]
     recorded_by: lanes/L0-census-supersession.md (new ADR; historical records not rewritten)
-    history:   # options as compiled 2026-12-07, kept unrewritten
-    options:
-      - id: A
-        label: Pause Creative PR 2 until SCE-GDR-02 W4 and W7 report (recommended)
-        effect: >-
-          PR 1 (#406 sandbox and trusted shell) and PR 3 (acceptance, axe) are kept. If W1 or
-          W3 shows that the presentation language cannot express Concept D, PR 2 resumes with
-          that evidence. If W4 holds, PR 2 is re-scoped to having a model author presentation
-          semantics, not markup.
-      - id: B
-        label: Build Creative PR 2 in parallel
-        effect: Two competing presentation mechanisms in flight; the paid OD-10 calibration still applies.
-      - id: C
-        label: Cancel Creative PR 2 now
-        effect: Decides before the evidence exists. Not recommended.
-    recommended: A
+    superseded_options:   # as compiled 2026-12-07, kept verbatim; NOT live. Option A's "PR 2 resumes" is void under the answer above.
+      options:
+        - id: A
+          label: Pause Creative PR 2 until SCE-GDR-02 W4 and W7 report (recommended)
+          effect: >-
+            PR 1 (#406 sandbox and trusted shell) and PR 3 (acceptance, axe) are kept. If W1 or
+            W3 shows that the presentation language cannot express Concept D, PR 2 resumes with
+            that evidence. If W4 holds, PR 2 is re-scoped to having a model author presentation
+            semantics, not markup.
+        - id: B
+          label: Build Creative PR 2 in parallel
+          effect: Two competing presentation mechanisms in flight; the paid OD-10 calibration still applies.
+        - id: C
+          label: Cancel Creative PR 2 now
+          effect: Decides before the evidence exists. Not recommended.
+      recommended: A
     blocks: nothing (answered 2026-12-08)
 
   - id: D-03
@@ -93,9 +93,12 @@ decisions:
     decided_by: cto_evidence
     status: decided
     answer: >-
-      No. They touch the production pipeline (SiteBuildStage, discoverability and economics),
-      and SCE-GDR-02 writes only templates/sce-gdr-02/, semantic/sce-gdr-02/,
-      realized/sce-gdr-02/, schemas/, scripts/ and tests/ paths. The trusted-shell boundary
+      No. They touch the production pipeline (SiteBuildStage, discoverability and economics).
+      The original W1-W8 lanes write only templates/sce-gdr-02/, semantic/sce-gdr-02/,
+      realized/sce-gdr-02/, schemas/, scripts/ and tests/ paths. The lanes added on 2026-12-08
+      (L0, L6 6c, L7, L8; D-12 to D-14) write the further paths each one declares in
+      CAMPAIGN.yaml (docs/architecture/, docs/adr/, AGENTS.md, src/stages/, src/services/,
+      src/pipeline/). Both #406 and #407 have since merged, so they no longer contend for those paths. The trusted-shell boundary
       from ADR-0023 is re-used as a design principle, not as #406's code.
 
   - id: D-07
@@ -201,7 +204,7 @@ decisions:
     answer: >-
       Only when every architectural invariant (COMPILER_NATIVE_INVARIANTS.md, I01-I10) maps to
       enforcement, a positive witness, a negative witness and independent acceptance evidence.
-      The first CTO mapping found E1-E10 left I06, I08 and I10 open, so E11-E13 were added.
+      The first CTO mapping found E1-E10 left I06, I08 and I10 open, so E11-E13 were added. The auditor's review of #422 at 77a0e0c found clause-level gaps in I02, I04, I05, I06, I09 and I10. E2, E4, E6, E7 and E13 were widened and E14-E15 added to close them.
       The adversarial classes are listed in L7. Existing validators and CI are reused, with no
       redundant scans.
 

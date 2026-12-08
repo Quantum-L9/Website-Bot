@@ -11,7 +11,7 @@
   "files": [
     {
       "path": "CAMPAIGN.yaml",
-      "sha256": "8e5893775093cfdc0eaf82c8f15271ecbafeb07922bd29016c9653b5d14d3c87"
+      "sha256": "dacaf060a7f895151d0a27a934b5afd9dfbee16a5291f2fe3e3bc2093b805722"
     },
     {
       "path": "COMPILER_NATIVE_INVARIANTS.md",
@@ -19,11 +19,11 @@
     },
     {
       "path": "DECISIONS.yaml",
-      "sha256": "4e02afe5d30521826f49244bc776cf174d429cf7ef5cccce241e1274d9dc83d1"
+      "sha256": "76bd4374986f1bd49d428cedd8adb04fe37e3ff06edbea92108cd3c5147137fa"
     },
     {
       "path": "README.md",
-      "sha256": "0d5bdb97b6279d0db9a16c2b170de61f2120dd9479ca716d02297ed30e9f3882"
+      "sha256": "8c88d3be0240c70c35d7e814c26593b582aea08a1985ad09dce090b82b483353"
     },
     {
       "path": "lanes/AUDIT.md",
@@ -59,7 +59,7 @@
     },
     {
       "path": "lanes/L7-regression-enforcement.md",
-      "sha256": "e3f280ce67de331f02f71227bd9aa10a5f77d0109888fcb9c04a6c8bb9eee791"
+      "sha256": "336e499833d381d1ab4023852115d471e2d457021a0af15888e9489396df5643"
     },
     {
       "path": "lanes/L8-semantic-authoring.md",

@@ -52,7 +52,7 @@ sources:
     website_bot_material: none
   website_bot_at_base:
     docs/campaigns/campaign-10/UPSTREAM_GAPS.md: sha256:b541a6653110a8f4cfc984169f57d500e68095cfb512401726f59a7cd4c79eba
-    docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md: sha256:8d805e4e87c3443a3da1342a5f831ebccff5a6ed36ad25efa4f52fb6ce834d63
+    docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md: sha256:81d4dd7c0f096b3921fe275051d5dd5350734eca6dca66db630b6f75665038d4   # at base 56502e8b (changed by #406; 8d805e4e at 7380d985)
     docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md: sha256:7498c88e255bf69510a0812c8b31f3d5547402c3993ede4bdc7180603c2c1dd0
     templates/sce-gdr-01/src/components/Sections.astro.template: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
     fixtures/replay/replay-spec.yaml: sha256:7c9732a555141fa525b1791cb68b69598d5f91e27c7810da40e7359929010d0a
@@ -143,7 +143,7 @@ forbidden:
   - Quantum-L9/.github, SEO-Bot writes
   - realized/sce-gdr-01/** and templates/sce-gdr-01/** (closed SCE-GDR-01 witness)
   - inputs/** bytes
-  - production pipeline stages, except L6 6c (default-off selection, after W3)
+  - production pipeline stages, except the declared paths of L6 6c (after W3; D-13) and L8 (DesignIntelligenceStage, llm.ts transport seam, llm-profiles.json; D-14)
   - direct site-code generation by any model, hand-written customer sites, a second compiler or renderer framework, fixed-preset catalogues (D-02)
   - silent fallback to legacy assembly (D-10)
   - Dockerfile*, docker-compose*, .env*, .github/dependabot.yml

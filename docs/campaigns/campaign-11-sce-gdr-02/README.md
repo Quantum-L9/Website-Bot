@@ -8,7 +8,7 @@
 | Owner | CTO (`/lcto`), session `session_013kCcgPZVUuZAK3LKqtTMxQ` |
 | Write repository | `Quantum-L9/Website-Bot` |
 | Read-only repositories | `Quantum-L9/l9-semantic-compiler-engine`, `Quantum-L9/SEO-Bot`, `Quantum-L9/.github`, `Quantum-L9/Cursor-Governance` |
-| Base revisions | Website-Bot `main` `7380d985b52d80e77a3ccb3ee0b66249ec1d6f39`; compiler `main` `09d1c372f03850d60443cec2c6399961e904d81f` (v0.19.0; GDR-E4 realized at `064cbf9e79e5fb0f6759abe520441228d7a184af`) |
+| Base revisions | Website-Bot `main` `56502e8b2273488a581fa86d63cb590d8324f023` (recompile base; the pack was first compiled at `7380d985`); compiler consumption pin v0.19.0 `9294e4ef50621e922fb3d68335c1f9d36a004a0a` (D-09). Compiler `main` was `09d1c372` at compile time; GDR-E4 realized at `064cbf9e79e5fb0f6759abe520441228d7a184af`, and L6 6a re-qualifies that realization at the pin |
 | Machine form | [`CAMPAIGN.yaml`](CAMPAIGN.yaml), decision ledger [`DECISIONS.yaml`](DECISIONS.yaml), lane specs under [`lanes/`](lanes/), digests in [`SHA256SUMS`](SHA256SUMS) and [`MANIFEST.json`](MANIFEST.json) |
 
 ## 1. Why this campaign is next
@@ -143,7 +143,7 @@ The paid authoring call and any preview or deploy that W9 needs are escalated to
 
 The operator reviewed #422: the architectural direction is aligned, and bounded corrections apply through the existing lanes (`D-13`..`D-18`).
 
-**Invariants.** [`COMPILER_NATIVE_INVARIANTS.md`](COMPILER_NATIVE_INVARIANTS.md) (I01–I10, verbatim) becomes the authoritative local architecture through L0. L7's obligations E1–E13 must together close every invariant: each has enforcement, a positive witness, a negative witness and independent acceptance evidence.
+**Invariants.** [`COMPILER_NATIVE_INVARIANTS.md`](COMPILER_NATIVE_INVARIANTS.md) (I01–I10, verbatim) becomes the authoritative local architecture through L0. L7's obligations E1–E15 must together close every invariant: each has enforcement, a positive witness, a negative witness and independent acceptance evidence.
 
 **L6 is the real integration.** It runs through the existing `FactoryExecutionPlan`, receipts, checkpoints, trusted shell, analytics, build and validation stages. Rollback restores accepted artifacts and never regenerates.
 
@@ -163,7 +163,7 @@ These are distinct. No earlier milestone substitutes for a later one.
 | M4 | Production activation | the operator flips the default to the compiler path | **operator** |
 | M5 | Legacy retirement | the superseded entry points are removed after parity, acceptance and rollback are independently shown (I10, E13) | merge only |
 
-**The W9 authorization request** (`D-16`) is prepared by the CTO only after M1, M2, W1–W8 and E1–E13 are independently demonstrated. It names:
+**The W9 authorization request** (`D-16`) is prepared by the CTO only after M1, M2, W1–W8 and E1–E15 are independently demonstrated. It names:
 
 - the proposed client;
 - the exact inputs and their digests;
