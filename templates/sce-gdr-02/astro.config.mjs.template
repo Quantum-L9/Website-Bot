@@ -1,9 +1,11 @@
 // L9_META: layer=generated_site, role=astro_configuration, status=generated (SCE-GDR-02 L3)
-import sitemap from "@astrojs/sitemap";
 import { defineConfig } from "astro/config";
 
+// The DomainSpec accepts a bare host name; Astro's `site` must be an absolute URL.
+const siteUrl = <<l9:json:site_url>>;
+const site = siteUrl && !/^[a-z][a-z0-9+.-]*:/i.test(siteUrl) ? `https://${siteUrl}` : siteUrl;
+
 export default defineConfig({
-  site: <<l9:json:site_url>>,
+  site: site || undefined,
   output: "static",
-  integrations: [sitemap()],
 });
