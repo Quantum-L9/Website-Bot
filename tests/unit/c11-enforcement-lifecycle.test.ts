@@ -904,6 +904,10 @@ void test("E14 negative (local workaround): a script that fabricates content and
 // site:validate, site:validate:build and their two pull-request CI steps are kept. D-23 binds an open
 // gap only to a retirement of the validator, so the open-gap condition applies exactly while any of
 // those is retired. The replacement-file, make test-fast and title conditions stay unconditional.
+//
+// Second revision (auditor, CTO direction for M5D-6): while the validator is kept its map rows stay
+// owned and open, never silently dropped. Every row F02-V0 to F02-V8 and F02-V2b stays in the map,
+// and every row without a replacement carries a typed code and a named owner.
 const AUDIT_D1_REPLACEMENT = "tests/unit/c11-f02-assertion-move.test.ts";
 const AUDIT_D1_RECORD = "docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F02.md";
 
@@ -923,6 +927,23 @@ void test("AUDIT-D1 (#450@8ac84af): the F02 scripts retire only with every repla
     .filter((line) => /^\|\s*F02-[A-Za-z0-9]+\s*\|/.test(line))
     .map((line) => line.split("|").map((cell) => cell.trim()));
   assert.ok(rows.length > 0, "the F02 record carries the obligation map");
+  const ids = new Set(rows.map((cells) => cells[1]));
+  const required = [
+    "F02-V0",
+    "F02-V1",
+    "F02-V2",
+    "F02-V2b",
+    "F02-V3",
+    "F02-V4",
+    "F02-V5",
+    "F02-V6",
+  ];
+  required.push("F02-V7", "F02-V8");
+  assert.deepEqual(
+    required.filter((id) => !ids.has(id)),
+    [],
+    "no obligation-map row is dropped",
+  );
   const replacement = readFileSync(replacementPath, "utf-8");
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8")) as {
     scripts?: Record<string, string>;
@@ -946,6 +967,8 @@ void test("AUDIT-D1 (#450@8ac84af): the F02 scripts retire only with every repla
     const [id = "", , cell = ""] = cells.slice(1);
     if (/^none\b/i.test(cell)) {
       const codes = cell.match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g) ?? [];
+      if (codes.length === 0 || !/\bowner\b/i.test(cell))
+        problems.push(`${id}: a row without a replacement must carry a typed code and an owner`);
       const open = codes.filter((code) => code !== "RETIRED_WITH_SCRIPT");
       if (open.length > 0 && retired.length > 0)
         problems.push(`${id}: open gap ${open.join(", ")} while retired: ${retired.join(", ")}`);
