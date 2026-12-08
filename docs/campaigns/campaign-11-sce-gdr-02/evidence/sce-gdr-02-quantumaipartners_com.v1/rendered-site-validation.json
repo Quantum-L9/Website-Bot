@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:7ffde54ac8850c4e6518fef588ce414f6b5f775a21ec66c68152a30fd3c47076",
+      "sha256": "sha256:e461890e3823326310175249db752994914a3ac0274c8364276391b61096a043",
       "files": 23
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:0da363a76f1d3775eefc624f11490d78896aa2d4a81d003ef62aa0e73a1a57e1"
+      "sha256": "sha256:576eae7da5aae57d4e5c4276b4867ba18be49fa14a96c62cecaa43ed234b374c"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,7 +29,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:591b043928b53ea7d3cea829a621ee02843d9a73b15629d97853d9f22d76f794",
+    "sha256": "sha256:80b2bde03695cbe45ea71d6952aa2c332a9eec460d179f6cd1dc32e27cbacb61",
     "files": 10
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
@@ -39,9 +39,9 @@
     "schema": "website-bot.rendered-site-validation/v1",
     "build_id": "c11-sce-gdr-02-quantumaipartners_com.v1",
     "client_id": "sce-gdr-02-quantumaipartners_com.v1",
-    "dist_dir": "/tmp/c11-evidence-qHhUoj/site/dist",
-    "served_from": "http://127.0.0.1:36537",
-    "rendered_at": "2026-12-08T20:14:28.478Z",
+    "dist_dir": "/tmp/c11-evidence-n1FJk1/site/dist",
+    "served_from": "http://127.0.0.1:33609",
+    "rendered_at": "2026-12-08T21:18:39.059Z",
     "browser": {
       "engine": "chromium",
       "version": "158.0.8127.88"
@@ -74,9 +74,9 @@
       {
         "route": "/",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:36537/",
+        "url": "http://127.0.0.1:33609/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/home-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/home-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -111,7 +111,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3668 characters of body text"
+            "detail": "3280 characters of body text"
           },
           {
             "name": "meta_description",
@@ -181,7 +181,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -189,9 +189,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:36537/crm-transformation/",
+        "url": "http://127.0.0.1:33609/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/crm-transformation-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/crm-transformation-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -226,7 +226,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2389 characters of body text"
+            "detail": "2282 characters of body text"
           },
           {
             "name": "meta_description",
@@ -296,7 +296,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -304,9 +304,9 @@
       {
         "route": "/revops",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:36537/revops/",
+        "url": "http://127.0.0.1:33609/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/revops-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/revops-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -411,7 +411,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/revops/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -419,9 +419,9 @@
       {
         "route": "/how-it-works",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:36537/how-it-works/",
+        "url": "http://127.0.0.1:33609/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/how-it-works-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/how-it-works-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -526,7 +526,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -534,9 +534,9 @@
       {
         "route": "/contact",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:36537/contact/",
+        "url": "http://127.0.0.1:33609/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/contact-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/contact-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -641,7 +641,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
@@ -649,9 +649,9 @@
       {
         "route": "/",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:36537/",
+        "url": "http://127.0.0.1:33609/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/home-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/home-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -686,7 +686,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3607 characters of body text"
+            "detail": "3219 characters of body text"
           },
           {
             "name": "meta_description",
@@ -756,7 +756,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -764,9 +764,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:36537/crm-transformation/",
+        "url": "http://127.0.0.1:33609/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/crm-transformation-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/crm-transformation-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -801,7 +801,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2316 characters of body text"
+            "detail": "2209 characters of body text"
           },
           {
             "name": "meta_description",
@@ -871,7 +871,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -879,9 +879,9 @@
       {
         "route": "/revops",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:36537/revops/",
+        "url": "http://127.0.0.1:33609/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/revops-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/revops-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -986,7 +986,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/revops/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -994,9 +994,9 @@
       {
         "route": "/how-it-works",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:36537/how-it-works/",
+        "url": "http://127.0.0.1:33609/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/how-it-works-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/how-it-works-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1101,7 +1101,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -1109,9 +1109,9 @@
       {
         "route": "/contact",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:36537/contact/",
+        "url": "http://127.0.0.1:33609/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-qHhUoj/screenshots/contact-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-n1FJk1/screenshots/contact-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1216,7 +1216,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-qHhUoj/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-n1FJk1/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
