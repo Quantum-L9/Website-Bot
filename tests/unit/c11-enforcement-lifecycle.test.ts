@@ -43,7 +43,10 @@ import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPl
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { refuseLegacyRealization, resolveRollbackTarget } from "../../src/realization/rollback.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
-import { UnknownResolverStage } from "../../src/stages/UnknownResolverStage.js";
+import {
+  DOMAIN_SPEC_INPUT_OWNER,
+  UnknownResolverStage,
+} from "../../src/stages/UnknownResolverStage.js";
 import {
   type Behaviour,
   type CompileRequestLike,
@@ -786,17 +789,69 @@ void test("E14 positive: a missing required DomainSpec input is a typed failure,
   }
 });
 
-void test('E14 negative (fabricated value): an unresolved contact or licence input is a typed failure naming its owner, not the literal "Unknown" (open finding C11-L7-F03)', {
-  todo: "C11-L7-F03: UnknownResolverStage SAFE_DEFAULTS replaces unresolved phone, email, address, licence and design inputs with 'Unknown' / 'pending-design-pass' (src/stages/UnknownResolverStage.ts:12-20); owner: Website-Bot pipeline (L6 routing)",
-}, async () => {
+/** UnknownResolverStage on a spec carrying only these WOM flags. */
+function resolveFlags(flags: Array<{ key: string; value: string; severity: string }>) {
+  const ctx = { domainSpec: { wom_flags: flags } } as unknown as BuildContext;
+  return { ctx, run: () => new UnknownResolverStage().run(ctx) };
+}
+
+/** A typed MISSING_INPUT that names every input key, every placeholder and the input owner. */
+function assertUnresolvedInput(error: unknown, keys: string[], placeholders: string[]): true {
+  assert.ok(error instanceof BuildError, String(error));
+  assert.equal(error.code, "MISSING_INPUT");
+  for (const name of [...keys, ...placeholders, DOMAIN_SPEC_INPUT_OWNER])
+    assert.ok(error.message.includes(name), `${name} is not named in: ${error.message}`);
+  return true;
+}
+
+void test('E14 negative (fabricated value): an unresolved contact or licence input is a typed failure naming its owner, not the literal "Unknown" (closed finding C11-L7-F03)', async () => {
   const flag = {
     key: "identity.contact.phone",
     value: "{{PHONE_PLACEHOLDER}}",
     severity: "warning",
   };
-  const ctx = { domainSpec: { wom_flags: [flag] } } as unknown as BuildContext;
-  await assert.rejects(() => new UnknownResolverStage().run(ctx), BuildError);
-  assert.notEqual(flag.value, "Unknown");
+  const { run } = resolveFlags([flag]);
+  await assert.rejects(run, (error) =>
+    assertUnresolvedInput(error, [flag.key], ["{{PHONE_PLACEHOLDER}}"]),
+  );
+  assert.equal(flag.value, "{{PHONE_PLACEHOLDER}}", "no value is written in the input's place");
+});
+
+void test("E14 negative (fabricated value, any placeholder shape and severity): an embedded or unconventional {{...}} placeholder, and an error-severity one, is a typed failure listing every placeholder (C11-L7-F03, audit F03-A1, CTO decision)", async () => {
+  for (const [value, placeholders] of [
+    ["{{PHONE_PLACEHOLDER}} ext. 2", ["{{PHONE_PLACEHOLDER}}"]],
+    ["Call {{PHONE_PLACEHOLDER}}", ["{{PHONE_PLACEHOLDER}}"]],
+    ["{{ PHONE_PLACEHOLDER }}", ["{{ PHONE_PLACEHOLDER }}"]],
+    ["{{LEAD_FORM_ACTION}}", ["{{LEAD_FORM_ACTION}}"]],
+    ["{{STREET}}, {{CITY}}", ["{{STREET}}", "{{CITY}}"]],
+  ] as const)
+    for (const severity of ["warning", "info", "error"]) {
+      const { run } = resolveFlags([{ key: "identity.contact.address", value, severity }]);
+      await assert.rejects(run, (error) =>
+        assertUnresolvedInput(error, ["identity.contact.address"], [...placeholders]),
+      );
+    }
+  const { run } = resolveFlags([
+    { key: "identity.contact.phone", value: "{{PHONE_PLACEHOLDER}}", severity: "warning" },
+    { key: "conversion.lead_capture.form_action", value: "{{FORM}}", severity: "error" },
+  ]);
+  await assert.rejects(run, (error) =>
+    assertUnresolvedInput(
+      error,
+      ["identity.contact.phone", "conversion.lead_capture.form_action"],
+      ["{{PHONE_PLACEHOLDER}}", "{{FORM}}"],
+    ),
+  );
+});
+
+void test("E14 positive (declared gap): a flag declared unresolved, or a resolved value, is not a placeholder; an error-severity declared gap stays advisory and marks the build not-publish-safe (C11-L7-F03)", async () => {
+  const { ctx, run } = resolveFlags([
+    { key: "seo_contract.contact_form.embed_url", value: "unresolved", severity: "warning" },
+    { key: "conversion.lead_capture.form_action", value: "unresolved", severity: "error" },
+    { key: "identity.contact.phone", value: "+1 555 0100", severity: "warning" },
+  ]);
+  await run();
+  assert.deepEqual(ctx.unresolvedErrorFlags, ["conversion.lead_capture.form_action"]);
 });
 
 void test("E14 negative (unauthorized default): a reusable template substitutes no literal for a missing client design input (open finding C11-L7-F06)", {
