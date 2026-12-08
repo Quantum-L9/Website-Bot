@@ -225,5 +225,6 @@
         ]
       }
     }
-  }
+  },
+  "status_note": "STALE: measured on the v1 and v2 builds before #437's shell templates (and #438's L4-G6/G7 fixes) reached the realized trees. Recomputing needs fresh builds of both trees; the scratch npm install and astro build was denied by this session's auto-mode classifier (CTO-BLOCKER). These remain diagnostics only (D-08)."
 }

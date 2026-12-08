@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:a0988a43b0c50fac3918e6f39e03a29a269f16cee35e3bd77b7075f6824f0eca"
+      "digest": "sha256:5aa4ccee1d6071a4722c43fc3abfbeb71f4f119ec41f25d87465af549edef168"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
@@ -20,8 +20,8 @@
       "path": "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml",
       "status": "succeeded"
     },
-    "determinism": "two further compiles into fresh scratch output roots were byte-identical to each other and to the committed tree",
-    "realized_tree_digest": "sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf"
+    "determinism": "two compiles into fresh scratch output roots were byte-identical to each other (result and tree) and to the committed tree, after origin/main (#437) was merged and the request took #437's shell outputs",
+    "realized_tree_digest": "sha256:1aee1b4f83399f6e09cada460c25c53931e8c54cece39e26b9d44ca2f383eb0e"
   },
   "build": {
     "commands": ["npm install --ignore-scripts --no-audit --no-fund", "npx astro build"],
@@ -39,7 +39,9 @@
       "revops/index.html"
     ],
     "built_site_digest": "sha256:fb88d91b4bf516bf47787fe7e7bf8de6c70399210f981eb5b78124337fc28a15",
-    "network": "npm registry at install time only (CTO answer recorded in evidence/README.md)"
+    "network": "npm registry at install time only (CTO answer recorded in evidence/README.md)",
+    "measured_on_realized_tree_digest": "sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf",
+    "status_note": "STALE: this build section and the resolved dependencies were measured on the previous v2 tree (sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf), before #437's shell templates were merged. The rebuild of the current tree is pending: a scratch npm install and astro build was denied by this session's auto-mode classifier (CTO-BLOCKER)."
   },
   "resolved_dependencies": {
     "source": "npm ls --all --json",
