@@ -129,8 +129,11 @@ function columns(value: string, wide: boolean): boolean {
   }
   if (!wide) return false;
   const tracks = value.split(/\s+/).filter(Boolean);
-  const repeat = /^repeat\(\s*([1-4])\s*,\s*([^)]+?)\s*\)$/.exec(value);
-  if (repeat) return new RegExp(`^${TRACK}$`).test(repeat[2] ?? "");
+  // The track argument is captured whole and trimmed in code: a lazy capture between two
+  // `\s*` runs backtracks super-linearly (SonarCloud S8786).
+  const repeat = /^repeat\(\s*([1-4])\s*,([^)]*)\)$/.exec(value);
+  const repeated = repeat?.[2]?.trim();
+  if (repeated) return new RegExp(`^${TRACK}$`).test(repeated);
   return tracks.length <= 4 && tracks.every((track) => new RegExp(`^${TRACK}$`).test(track));
 }
 function rows(value: string): boolean {

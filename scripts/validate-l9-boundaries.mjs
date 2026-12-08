@@ -364,13 +364,22 @@ export function decodedVariants(text) {
   return [...seen];
 }
 
+/** Template delimiters of the common engines, and the l9 heredoc marker. */
+const TEMPLATE_DELIMITER = /\{\{|\}\}|\$\{|<%|%>|\{%|%\}|<<\s*l9:/;
+/** A `{identifier` followed by member access, a call, a close, an index, `?` or `||`. */
+const TEMPLATE_EXPRESSION = /\{\s*[A-Za-z_$][\w$]*\s*(?:[.(}[?]|\|\|)/;
+/** Either form; two patterns so each stays within the regex complexity budget (S5843). */
+const TEMPLATE_SYNTAX = {
+  test: (text) => TEMPLATE_DELIMITER.test(text) || TEMPLATE_EXPRESSION.test(text),
+};
+
 /**
  * Executable or implementation-fragment classes a semantic value must never carry
  * (I02). Each class names an attack family from the L7 E4 list.
  */
 export const EXECUTABLE_FRAGMENT_CLASSES = [
-  { id: "markup", pattern: /<\s*[/!?]?\s*[a-z][a-z0-9-]*[\s/>]|<\s*!--/i },
-  { id: "script", pattern: /<\s*\/?\s*script\b/i },
+  { id: "markup", pattern: /<[\s/!?]*[a-z][a-z0-9-]*[\s/>]|<\s*!--/i },
+  { id: "script", pattern: /<[\s/]*script\b/i },
   { id: "style_attribute", pattern: /\bstyle\s*=/i },
   { id: "event_handler", pattern: /\bon[a-z]{3,}\s*=/i },
   { id: "script_url", pattern: /(?:java|vb|live)script:/i, squash: true },
@@ -379,10 +388,7 @@ export const EXECUTABLE_FRAGMENT_CLASSES = [
     id: "css_expression",
     pattern: /\bexpression\s*\(|\burl\s*\(|@import\b|\bbehavior\s*:|-moz-binding/i,
   },
-  {
-    id: "template_syntax",
-    pattern: /\{\{|\}\}|\$\{|<%|%>|\{%|%\}|<<\s*l9:|\{\s*[A-Za-z_$][\w$]*\s*(?:[.(}[?]|\s*\|\|)/,
-  },
+  { id: "template_syntax", pattern: TEMPLATE_SYNTAX },
 ];
 
 /**
@@ -706,7 +712,7 @@ export function secondCompilerFindings(root) {
       } else if (entry.isFile()) {
         if (entry.name.endsWith(".py")) {
           const text = readFileSync(path, "utf8");
-          if (/^\s*(?:from|import)\s+l9_semantic_compiler\b/m.test(text))
+          if (/^[ \t]*(?:from|import)[ \t]+l9_semantic_compiler\b/m.test(text))
             findings.push(
               `${rel}: imports compiler internals (only the public CLI is consumed, D-20)`,
             );
