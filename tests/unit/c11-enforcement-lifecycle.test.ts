@@ -886,3 +886,50 @@ void test("E14 negative (local workaround): a script that fabricates content and
   ])
     assert.equal(existsSync(join(ROOT, retired)), false, `${retired} is retired (D-23, M5-F02B)`);
 });
+
+// AUDIT-D1 BEGIN: audit-contributed correctness criterion (L9-AUDIT-001), contributed by the M5
+// auditor at Quantum-L9/website-bot#450@8ac84af. The producer resolves it by changing the candidate
+// (merging the replacements and closing the open gap) until it passes; it is never weakened,
+// skipped or deleted.
+//
+// Finding D1: D-23 retires scripts/validate-site-factory.ts and the CI steps that ran it only after
+// every assertion it makes on a pull request is in the PR-required path. This branch deletes both
+// scripts and both pull-request CI steps and records C11-L7-F02 closed, but at its head the
+// replacement file tests/unit/c11-f02-assertion-move.test.ts is absent, make test-fast does not run
+// it, and the F02 obligation map is not in the record; the lane spec also records F02-V2b (the
+// resolved COPY design branch) as an open blocking gap. Retiring here loses those assertions.
+const AUDIT_D1_REPLACEMENT = "tests/unit/c11-f02-assertion-move.test.ts";
+const AUDIT_D1_RECORD = "docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F02.md";
+
+void test("AUDIT-D1 (#450@8ac84af): the F02 scripts retire only with every replacement in make test-fast and no open gap in the obligation map", () => {
+  const replacementPath = join(ROOT, AUDIT_D1_REPLACEMENT);
+  assert.ok(existsSync(replacementPath), `${AUDIT_D1_REPLACEMENT} is in the tree`);
+  const makefile = readFileSync(join(ROOT, "Repo.mk"), "utf-8");
+  const start = makefile.indexOf("\nrepo-test-fast:");
+  assert.ok(start >= 0, "Repo.mk defines repo-test-fast");
+  const rest = makefile.slice(start + 1);
+  const next = rest.slice(1).search(/\n[A-Za-z0-9_.-]+:/);
+  const recipe = next < 0 ? rest : rest.slice(0, next + 1);
+  assert.ok(recipe.includes(AUDIT_D1_REPLACEMENT), "make test-fast runs the replacement tests");
+
+  const rows = readFileSync(join(ROOT, AUDIT_D1_RECORD), "utf-8")
+    .split("\n")
+    .filter((line) => /^\|\s*F02-[A-Za-z0-9]+\s*\|/.test(line))
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+  assert.ok(rows.length > 0, "the F02 record carries the obligation map");
+  const replacement = readFileSync(replacementPath, "utf-8");
+  const problems: string[] = [];
+  for (const cells of rows) {
+    const [id = "", , cell = ""] = cells.slice(1);
+    if (/^none\b/i.test(cell)) {
+      const codes = cell.match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g) ?? [];
+      const open = codes.filter((code) => code !== "RETIRED_WITH_SCRIPT");
+      if (open.length > 0) problems.push(`${id}: open gap ${open.join(", ")}`);
+      continue;
+    }
+    for (const match of cell.matchAll(/"([^"]+)"/g))
+      if (!replacement.includes(match[1] ?? ""))
+        problems.push(`${id}: replacement "${match[1]}" is not in ${AUDIT_D1_REPLACEMENT}`);
+  }
+  assert.deepEqual(problems, [], "every obligation-map row is replaced in make test-fast");
+});
