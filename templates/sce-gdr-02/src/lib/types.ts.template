@@ -6,13 +6,14 @@ export interface SpecRoute {
   slug: string;
   title: string;
   purpose?: string;
+  noindex?: boolean;
 }
 
 export interface SiteSpec {
   client_id: string;
   business_name: string;
   routes: SpecRoute[];
-  seo_contract?: { site_url?: string; contact_email?: string; contact_route?: string };
+  seo_contract?: { site_url?: string; contact_email?: string; contact_route?: string; phone?: string };
   conversion_authority?: { primary_action?: string; secondary_actions?: string[] };
 }
 
