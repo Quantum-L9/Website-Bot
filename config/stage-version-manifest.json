@@ -211,6 +211,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:54197b5c949e3c0eb0858e8698ba42e71ea77a289d9b2246ccc4b12c0b25932a",
           "output_unchanged": "SonarCloud refactor on #429 (S3776, S2871, S4043, S3358, S4624, S7781): the realization evidence validator is split into helpers, sorts take an explicit localeCompare comparator, and the refusal message is built in steps; behaviour and output are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:ef097f2ccf2bd21ac64b3c9274da9f9732e169ebc9377a2488cb4e0a635b2d14"
         }
       ]
     },

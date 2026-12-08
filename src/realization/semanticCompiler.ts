@@ -27,6 +27,11 @@ export interface CompilerPin {
   sha: string;
   version: string;
   package: string;
+  /**
+   * sha256 over the package tree at the pinned commit (bytecode caches excluded). A checkout or
+   * install whose package differs from it, an edited editable install included, is refused.
+   */
+  package_digest: string;
 }
 
 export interface ProcessOutcome {
@@ -113,10 +118,16 @@ export function readCompilerPin(root: string = process.cwd()): CompilerPin {
   if (!existsSync(path))
     throw new BuildError("COMPILER_REALIZATION_FAILED", `compiler pin is missing: ${path}`);
   const pin = JSON.parse(readFileSync(path, "utf-8")) as Partial<CompilerPin>;
-  if (!pin.repository || !pin.version || !pin.package || !SHA1.test(String(pin.sha)))
+  if (
+    !pin.repository ||
+    !pin.version ||
+    !pin.package ||
+    !SHA1.test(String(pin.sha)) ||
+    !SHA256.test(String(pin.package_digest))
+  )
     throw new BuildError(
       "COMPILER_REALIZATION_FAILED",
-      `${COMPILER_PIN_PATH} must name repository, version, package and a full 40-hex sha (D-09)`,
+      `${COMPILER_PIN_PATH} must name repository, version, package, a full 40-hex sha (D-09) and the package_digest at that sha`,
     );
   return pin as CompilerPin;
 }
@@ -158,6 +169,17 @@ export async function verifyCompilerInstallation(
 
   const source = join(checkout, "src", pin.package);
   if (!existsSync(source)) return fail(`package source ${source} is missing`);
+  // A modified package path is not the pinned compiler, whatever HEAD says (D-20 Q-2, E7/E11).
+  const status = await runner.run(
+    "git",
+    ["-C", checkout, "status", "--porcelain", "--untracked-files=all", "--", `src/${pin.package}`],
+    { cwd: checkout, timeoutMs },
+  );
+  if (status.exitCode !== 0) return fail(`cannot read the worktree state of src/${pin.package}`);
+  if (status.stdout.trim())
+    return fail(
+      `src/${pin.package} has local modifications: ${status.stdout.trim().slice(0, 300)}`,
+    );
   const located = await runner.run(
     python,
     ["-c", `import ${pin.package}, os; print(os.path.dirname(${pin.package}.__file__))`],
@@ -167,10 +189,14 @@ export async function verifyCompilerInstallation(
   if (located.exitCode !== 0 || !imported || !existsSync(imported))
     return fail(`${python} cannot import ${pin.package}`);
   const sourceDigest = packageDigest(source);
-  const executableDigest = packageDigest(imported);
-  if (executableDigest !== sourceDigest)
+  if (sourceDigest !== pin.package_digest)
     return fail(
-      `the imported package (${imported}, ${executableDigest}) is not the pinned source (${sourceDigest})`,
+      `the checkout's package (${sourceDigest}) is not the pinned package content (${pin.package_digest})`,
+    );
+  const executableDigest = packageDigest(imported);
+  if (executableDigest !== pin.package_digest)
+    return fail(
+      `the imported package (${imported}, ${executableDigest}) is not the pinned package content (${pin.package_digest})`,
     );
   return {
     repository: pin.repository,

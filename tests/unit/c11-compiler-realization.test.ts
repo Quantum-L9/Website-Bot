@@ -46,6 +46,7 @@ import { refuseLegacyRealization, resolveRollbackTarget } from "../../src/realiz
 import {
   type ProcessOutcome,
   type ProcessRunner,
+  packageDigest,
   readCompilerPin,
 } from "../../src/realization/semanticCompiler.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
@@ -81,11 +82,25 @@ function fakeCompilerRoot(): string {
   return root;
 }
 
+/** The pin the fake checkouts satisfy: the pinned compiler's identity with the fixture package's digest. */
+const FAKE_PIN = (() => {
+  const root = fakeCompilerRoot();
+  try {
+    return { ...PIN, package_digest: packageDigest(join(root, "src", PIN.package)) };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+})();
+
 type Behaviour = {
   sha?: string;
   importedDir?: (root: string) => string;
   refuse?: boolean;
   tamper?: boolean;
+  /** `git status` reports a modified package path. */
+  dirty?: boolean;
+  /** Changes the checkout before the run (for example an edited editable install). */
+  edit?: (root: string) => void;
 };
 
 /** Test double for git, the import probe and `compile`; see the header comment. */
@@ -93,6 +108,12 @@ class FakeRunner implements ProcessRunner {
   compiles = 0;
   constructor(private readonly behaviour: Behaviour = {}) {}
   async run(command: string, args: string[]): Promise<ProcessOutcome> {
+    if (command === "git" && args.includes("status"))
+      return {
+        exitCode: 0,
+        stdout: this.behaviour.dirty ? ` M src/${PIN.package}/__init__.py\n` : "",
+        stderr: "",
+      };
     if (command === "git")
       return { exitCode: 0, stdout: `${this.behaviour.sha ?? PIN.sha}\n`, stderr: "" };
     const root = dirname(dirname(dirname(command)));
@@ -206,7 +227,12 @@ void test("realizes the pinned request, verifies the tree, and writes realizatio
   const compilerRoot = fakeCompilerRoot();
   try {
     const runner = new FakeRunner();
-    await new CompilerRealizationStage({ requestPath: REQUEST, compilerRoot, runner }).run(ctx);
+    await new CompilerRealizationStage({
+      pin: FAKE_PIN,
+      requestPath: REQUEST,
+      compilerRoot,
+      runner,
+    }).run(ctx);
     assert.equal(runner.compiles, 1);
     const realization = (await ctx.evidenceStore.readRealization())?.value as RealizationEvidence;
     assert.equal(realization.compiler.sha, PIN.sha);
@@ -225,9 +251,12 @@ void test("realizes the pinned request, verifies the tree, and writes realizatio
       added: [],
     });
     assert.ok(
-      await new CompilerRealizationStage({ requestPath: REQUEST, compilerRoot, runner }).canResume(
-        ctx,
-      ),
+      await new CompilerRealizationStage({
+        pin: FAKE_PIN,
+        requestPath: REQUEST,
+        compilerRoot,
+        runner,
+      }).canResume(ctx),
     );
   } finally {
     cleanupContext(ctx);
@@ -251,8 +280,17 @@ void test("fails closed, writing no evidence, when the compiler cannot be verifi
           return other;
         },
       },
-      /is not the pinned source/,
+      /imported package .* is not the pinned package content/,
     ],
+    [
+      "an edited editable install at the pinned sha (auditor C1)",
+      {
+        edit: (root) =>
+          writeFileSync(join(root, "src", PIN.package, "__init__.py"), "VERSION = 'forked'\n"),
+      },
+      /checkout's package .* is not the pinned package content/,
+    ],
+    ["a modified package path in the checkout", { dirty: true }, /has local modifications/],
     ["compiler refusal", { refuse: true }, /REVISION_MISMATCH at P2\.exact_dependency_resolution/],
     [
       "realized tree differs from the compiler's record",
@@ -267,7 +305,9 @@ void test("fails closed, writing no evidence, when the compiler cannot be verifi
     try {
       delete process.env.L9_SEMANTIC_COMPILER_ROOT;
       writeFileSync(join(ctx.outputDir, "sentinel"), "prior release");
+      if (behaviour !== "no-root") behaviour.edit?.(compilerRoot);
       const stage = new CompilerRealizationStage({
+        pin: FAKE_PIN,
         requestPath: REQUEST,
         compilerRoot: behaviour === "no-root" ? undefined : compilerRoot,
         runner: new FakeRunner(behaviour === "no-root" ? {} : behaviour),
@@ -311,6 +351,7 @@ void test("refuses a stale pin and another client's request before running the c
       const runner = new FakeRunner();
       try {
         const stage = new CompilerRealizationStage({
+          pin: FAKE_PIN,
           requestPath: join(work, file),
           compilerRoot,
           runner,
@@ -335,6 +376,7 @@ void test("the release receipt binds the realization record and its output diges
   const compilerRoot = fakeCompilerRoot();
   try {
     await new CompilerRealizationStage({
+      pin: FAKE_PIN,
       requestPath: REQUEST,
       compilerRoot,
       runner: new FakeRunner(),

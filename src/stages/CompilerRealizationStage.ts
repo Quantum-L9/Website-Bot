@@ -26,6 +26,7 @@ import type { Stage } from "../pipeline/PipelineRunner.js";
 import {
   COMPILER_ROOT_ENV,
   type CompileResultDocument,
+  type CompilerPin,
   ExecFileProcessRunner,
   type ProcessRunner,
   readCompilerPin,
@@ -70,6 +71,8 @@ export interface CompilerRealizationOptions {
   compilerRoot?: string;
   runner?: ProcessRunner;
   now?: () => Date;
+  /** Test seam only: the pin to verify against. Default: config/semantic-compiler.json. */
+  pin?: CompilerPin;
 }
 
 const sha256Of = (bytes: Buffer | string) =>
@@ -77,7 +80,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "1.0.0";
+  version = "1.1.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -141,7 +144,7 @@ export class CompilerRealizationStage implements Stage {
       return;
     }
 
-    const pin = readCompilerPin(this.workspaceRoot);
+    const pin = this.options.pin ?? readCompilerPin(this.workspaceRoot);
     const installation = await verifyCompilerInstallation(
       pin,
       this.options.compilerRoot ?? process.env[COMPILER_ROOT_ENV],
