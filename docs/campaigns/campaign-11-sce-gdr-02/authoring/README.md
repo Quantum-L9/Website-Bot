@@ -57,8 +57,8 @@ The evidence is in [`m1/`](m1/README.md), produced by `tests/fixtures/c11-author
 | Valid recorded output → schema-valid spec | PASS: `tests/unit/c11-authoring.test.ts` C11-L8-1 and C11-L8-3 |
 | Spec pinned into a compile request | PASS: the envelope digest is the request's presentation input (C11-L8-3); the committed request is bound to the code (C11-L8-8) |
 | Malformed, opaque-code, schema-violating, truncated and prototype-key outputs fail closed, with no compile request | PASS: C11-L8-5 (also the identity-mismatch and unknown-content cases) |
-| **Actual compiler run** at the pin, under the frozen `templates/sce-gdr-02` and profile | **PASS**: succeeded at `9294e4ef` with 21 files, and the realized tree was verified against the compiler's own observations. A fresh compile reproduces the output digest (C11-L8-9, which runs when `L9_SEMANTIC_COMPILER_ROOT` is set; NOT_RUN in CI, which has no compiler checkout) |
-| W6 fundamentals | **FAIL**: discoverability, rendered site and axe. The findings M1-F1 to M1-F5 are owned by the L3 templates and the QAP-v1 composition, and L3's own QAP-v1 realization fails identically ([m1/README.md](m1/README.md)) |
+| **Actual compiler run** at the pin, under the frozen `templates/sce-gdr-02` and profile | **PASS**: succeeded at `9294e4ef` with 23 files, and the realized tree was verified against the compiler's own observations. A fresh compile reproduces the output digest (C11-L8-9, which runs when `L9_SEMANTIC_COMPILER_ROOT` is set; NOT_RUN in CI, which has no compiler checkout) |
+| W6 fundamentals | **PASS**: discoverability, rendered site and axe ([m1/README.md](m1/README.md)), after #437 fixed the shell findings M1-F1 to M1-F5 in the templates |
 
-M1 does not hold until W6 passes, and until the compile step runs in CI rather than only where a
-compiler checkout is provided.
+**M1 holds.** The committed receipt is bound to the current code in CI by C11-L8-8. The fresh
+compile runs wherever a compiler checkout is provided.

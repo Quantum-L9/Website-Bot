@@ -3,13 +3,13 @@
   "evidence": "discoverability",
   "site": "c11-m1-quantumaipartners_com-authored-replay",
   "label": "M1: compiled from a replayed authored presentation spec (lab evidence)",
-  "status": "FAIL",
+  "status": "PASS",
   "inputs": {
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:d10499ae8f92fc8d48b58052259ba1c7b6f9709a6b5e9d3d3271edf8f472a29b",
-      "files": 21
+      "sha256": "sha256:3a7c135f4776c21f25741c51c121f18525bdae4336d9de140f5eada4188bb0ee",
+      "files": 23
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -20,7 +20,7 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
       "files": 370
     },
     "check_contract": {
@@ -31,8 +31,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:528c87a3a3e6bb6b059543711d2b7f6f7eed4ce257327f46faeaaea2f0809d91",
-    "files": 8
+    "sha256": "sha256:ad4b63452406419540478b7717a98b7dd4b239fef309f929a55ba762ac1f9591",
+    "files": 10
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
   "report": {
@@ -40,12 +40,12 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-KFHpk2/site/dist",
+    "target": "/tmp/c11-evidence-ES7dt2/site/dist",
     "origin": "https://www.quantumaipartners.com",
-    "status": "FAIL",
+    "status": "PASS",
     "summary": {
-      "pass": 39,
-      "fail": 11,
+      "pass": 50,
+      "fail": 0,
       "not_run": 7,
       "not_run_out_of_mode": 7
     },
@@ -71,20 +71,20 @@
       {
         "check_id": "sitemap.present",
         "subject": "sitemap",
-        "status": "FAIL",
-        "detail": "https://www.quantumaipartners.com/sitemap-index.xml: HTTP 404"
+        "status": "PASS",
+        "detail": "1 sitemap(s) read"
       },
       {
         "check_id": "sitemap.urls_on_origin",
         "subject": "sitemap",
         "status": "PASS",
-        "detail": "0 URLs on https://www.quantumaipartners.com"
+        "detail": "5 URLs on https://www.quantumaipartners.com"
       },
       {
         "check_id": "sitemap.exact_indexable_set",
         "subject": "sitemap",
-        "status": "FAIL",
-        "detail": "missing https://www.quantumaipartners.com/, https://www.quantumaipartners.com/crm-transformation/, https://www.quantumaipartners.com/revops/, https://www.quantumaipartners.com/how-it-works/, https://www.quantumaipartners.com/contact/"
+        "status": "PASS",
+        "detail": "5 indexable URLs, exactly"
       },
       {
         "check_id": "page.public_200",
@@ -120,13 +120,13 @@
         "check_id": "jsonld.valid",
         "subject": "/",
         "status": "PASS",
-        "detail": "0 block(s) parse"
+        "detail": "1 block(s) parse"
       },
       {
         "check_id": "jsonld.required_types",
         "subject": "/",
-        "status": "FAIL",
-        "detail": "missing Organization, WebSite"
+        "status": "PASS",
+        "detail": "Organization and WebSite present"
       },
       {
         "check_id": "jsonld.facts",
@@ -155,8 +155,8 @@
       {
         "check_id": "page.canonical",
         "subject": "/crm-transformation/",
-        "status": "FAIL",
-        "detail": "canonical https://www.quantumaipartners.com/crm-transformation is not self-referencing (https://www.quantumaipartners.com/crm-transformation/)"
+        "status": "PASS",
+        "detail": "https://www.quantumaipartners.com/crm-transformation/"
       },
       {
         "check_id": "page.no_js_content",
@@ -168,13 +168,13 @@
         "check_id": "jsonld.valid",
         "subject": "/crm-transformation/",
         "status": "PASS",
-        "detail": "0 block(s) parse"
+        "detail": "1 block(s) parse"
       },
       {
         "check_id": "jsonld.required_types",
         "subject": "/crm-transformation/",
-        "status": "FAIL",
-        "detail": "missing Organization, WebSite"
+        "status": "PASS",
+        "detail": "Organization and WebSite present"
       },
       {
         "check_id": "jsonld.facts",
@@ -203,8 +203,8 @@
       {
         "check_id": "page.canonical",
         "subject": "/revops/",
-        "status": "FAIL",
-        "detail": "canonical https://www.quantumaipartners.com/revops is not self-referencing (https://www.quantumaipartners.com/revops/)"
+        "status": "PASS",
+        "detail": "https://www.quantumaipartners.com/revops/"
       },
       {
         "check_id": "page.no_js_content",
@@ -216,13 +216,13 @@
         "check_id": "jsonld.valid",
         "subject": "/revops/",
         "status": "PASS",
-        "detail": "0 block(s) parse"
+        "detail": "1 block(s) parse"
       },
       {
         "check_id": "jsonld.required_types",
         "subject": "/revops/",
-        "status": "FAIL",
-        "detail": "missing Organization, WebSite"
+        "status": "PASS",
+        "detail": "Organization and WebSite present"
       },
       {
         "check_id": "jsonld.facts",
@@ -251,8 +251,8 @@
       {
         "check_id": "page.canonical",
         "subject": "/how-it-works/",
-        "status": "FAIL",
-        "detail": "canonical https://www.quantumaipartners.com/how-it-works is not self-referencing (https://www.quantumaipartners.com/how-it-works/)"
+        "status": "PASS",
+        "detail": "https://www.quantumaipartners.com/how-it-works/"
       },
       {
         "check_id": "page.no_js_content",
@@ -264,13 +264,13 @@
         "check_id": "jsonld.valid",
         "subject": "/how-it-works/",
         "status": "PASS",
-        "detail": "0 block(s) parse"
+        "detail": "1 block(s) parse"
       },
       {
         "check_id": "jsonld.required_types",
         "subject": "/how-it-works/",
-        "status": "FAIL",
-        "detail": "missing Organization, WebSite"
+        "status": "PASS",
+        "detail": "Organization and WebSite present"
       },
       {
         "check_id": "jsonld.facts",
@@ -299,8 +299,8 @@
       {
         "check_id": "page.canonical",
         "subject": "/contact/",
-        "status": "FAIL",
-        "detail": "canonical https://www.quantumaipartners.com/contact is not self-referencing (https://www.quantumaipartners.com/contact/)"
+        "status": "PASS",
+        "detail": "https://www.quantumaipartners.com/contact/"
       },
       {
         "check_id": "page.no_js_content",
@@ -312,13 +312,13 @@
         "check_id": "jsonld.valid",
         "subject": "/contact/",
         "status": "PASS",
-        "detail": "0 block(s) parse"
+        "detail": "1 block(s) parse"
       },
       {
         "check_id": "jsonld.required_types",
         "subject": "/contact/",
-        "status": "FAIL",
-        "detail": "missing Organization, WebSite"
+        "status": "PASS",
+        "detail": "Organization and WebSite present"
       },
       {
         "check_id": "jsonld.facts",

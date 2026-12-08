@@ -3,13 +3,13 @@
   "evidence": "rendered-site",
   "site": "c11-m1-quantumaipartners_com-authored-replay",
   "label": "M1: compiled from a replayed authored presentation spec (lab evidence)",
-  "status": "FAIL",
+  "status": "PASS",
   "inputs": {
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:d10499ae8f92fc8d48b58052259ba1c7b6f9709a6b5e9d3d3271edf8f472a29b",
-      "files": 21
+      "sha256": "sha256:3a7c135f4776c21f25741c51c121f18525bdae4336d9de140f5eada4188bb0ee",
+      "files": 23
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -20,13 +20,13 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
       "files": 370
     }
   },
   "built_site": {
-    "sha256": "sha256:528c87a3a3e6bb6b059543711d2b7f6f7eed4ce257327f46faeaaea2f0809d91",
-    "files": 8
+    "sha256": "sha256:ad4b63452406419540478b7717a98b7dd4b239fef309f929a55ba762ac1f9591",
+    "files": 10
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
   "external_requests": [],
@@ -35,9 +35,9 @@
     "schema": "website-bot.rendered-site-validation/v1",
     "build_id": "c11-c11-m1-quantumaipartners_com-authored-replay",
     "client_id": "c11-m1-quantumaipartners_com-authored-replay",
-    "dist_dir": "/tmp/c11-evidence-KFHpk2/site/dist",
-    "served_from": "http://127.0.0.1:34805",
-    "rendered_at": "2026-12-08T18:31:54.035Z",
+    "dist_dir": "/tmp/c11-evidence-ES7dt2/site/dist",
+    "served_from": "http://127.0.0.1:41201",
+    "rendered_at": "2026-12-08T19:17:53.611Z",
     "browser": {
       "engine": "chromium",
       "version": "158.0.8127.88"
@@ -62,17 +62,17 @@
       },
       {
         "name": "sitemap_index",
-        "status": "FAIL",
-        "detail": "dist/sitemap-index.xml missing"
+        "status": "PASS",
+        "detail": "present"
       }
     ],
     "routes": [
       {
         "route": "/",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:34805/",
+        "url": "http://127.0.0.1:41201/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/home-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/home-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -142,7 +142,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -177,7 +177,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -185,9 +185,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:34805/crm-transformation/",
+        "url": "http://127.0.0.1:41201/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/crm-transformation-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/crm-transformation-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -232,7 +232,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/crm-transformation"
+            "detail": "https://www.quantumaipartners.com/crm-transformation/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -257,7 +257,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -292,7 +292,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -300,9 +300,9 @@
       {
         "route": "/revops",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:34805/revops/",
+        "url": "http://127.0.0.1:41201/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/revops-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/revops-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -347,7 +347,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/revops"
+            "detail": "https://www.quantumaipartners.com/revops/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -372,7 +372,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -407,7 +407,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/revops/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -415,9 +415,9 @@
       {
         "route": "/how-it-works",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:34805/how-it-works/",
+        "url": "http://127.0.0.1:41201/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/how-it-works-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/how-it-works-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -462,7 +462,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/how-it-works"
+            "detail": "https://www.quantumaipartners.com/how-it-works/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -487,7 +487,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -522,7 +522,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -530,9 +530,9 @@
       {
         "route": "/contact",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:34805/contact/",
+        "url": "http://127.0.0.1:41201/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/contact-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/contact-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -577,7 +577,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/contact"
+            "detail": "https://www.quantumaipartners.com/contact/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -602,7 +602,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -637,7 +637,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
@@ -645,9 +645,9 @@
       {
         "route": "/",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:34805/",
+        "url": "http://127.0.0.1:41201/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/home-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/home-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -717,7 +717,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -731,8 +731,8 @@
           },
           {
             "name": "critical_elements_in_viewport",
-            "status": "FAIL",
-            "detail": "a \"Get AI Here\""
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
           },
           {
             "name": "headings_not_clipped",
@@ -752,17 +752,17 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/index.html"
           }
         ],
-        "status": "FAIL"
+        "status": "PASS"
       },
       {
         "route": "/crm-transformation",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:34805/crm-transformation/",
+        "url": "http://127.0.0.1:41201/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/crm-transformation-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/crm-transformation-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -807,7 +807,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/crm-transformation"
+            "detail": "https://www.quantumaipartners.com/crm-transformation/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -832,7 +832,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -846,8 +846,8 @@
           },
           {
             "name": "critical_elements_in_viewport",
-            "status": "FAIL",
-            "detail": "a \"Get AI Here\""
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
           },
           {
             "name": "headings_not_clipped",
@@ -867,17 +867,17 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/crm-transformation/index.html"
           }
         ],
-        "status": "FAIL"
+        "status": "PASS"
       },
       {
         "route": "/revops",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:34805/revops/",
+        "url": "http://127.0.0.1:41201/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/revops-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/revops-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -922,7 +922,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/revops"
+            "detail": "https://www.quantumaipartners.com/revops/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -947,7 +947,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -982,7 +982,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/revops/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -990,9 +990,9 @@
       {
         "route": "/how-it-works",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:34805/how-it-works/",
+        "url": "http://127.0.0.1:41201/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/how-it-works-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/how-it-works-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1037,7 +1037,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/how-it-works"
+            "detail": "https://www.quantumaipartners.com/how-it-works/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -1062,7 +1062,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -1097,7 +1097,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -1105,9 +1105,9 @@
       {
         "route": "/contact",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:34805/contact/",
+        "url": "http://127.0.0.1:41201/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-KFHpk2/screenshots/contact-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-ES7dt2/screenshots/contact-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1152,7 +1152,7 @@
           {
             "name": "canonical_tag",
             "status": "PASS",
-            "detail": "https://www.quantumaipartners.com/contact"
+            "detail": "https://www.quantumaipartners.com/contact/"
           },
           {
             "name": "no_horizontal_overflow",
@@ -1177,7 +1177,7 @@
           {
             "name": "structured_data_parses",
             "status": "PASS",
-            "detail": "0 JSON-LD block(s), 0 malformed"
+            "detail": "1 JSON-LD block(s), 0 malformed"
           },
           {
             "name": "no_console_errors",
@@ -1191,8 +1191,8 @@
           },
           {
             "name": "critical_elements_in_viewport",
-            "status": "FAIL",
-            "detail": "a \"Get AI Here\""
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
           },
           {
             "name": "headings_not_clipped",
@@ -1212,18 +1212,18 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-KFHpk2/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-ES7dt2/site/dist/contact/index.html"
           }
         ],
-        "status": "FAIL"
+        "status": "PASS"
       }
     ],
     "summary": {
       "routes": 5,
       "renders": 10,
-      "passed": 7,
-      "failed": 3
+      "passed": 10,
+      "failed": 0
     },
-    "status": "FAIL"
+    "status": "PASS"
   }
 }

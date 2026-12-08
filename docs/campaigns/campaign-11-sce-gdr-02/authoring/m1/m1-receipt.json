@@ -1,6 +1,6 @@
 {
   "schema": "website-bot.c11-m1-receipt/v1",
-  "status": "FAIL",
+  "status": "PASS",
   "recorded_reply": {
     "path": "tests/fixtures/c11-authoring/valid.response.json",
     "sha256": "sha256:2dfcbdcdf8f00bbcbd2a585bc08e69865fa4c27d2f10f302ac93ac2fe6261c89",
@@ -13,7 +13,7 @@
     "revision": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628"
   },
   "compile_request": {
-    "sha256": "sha256:c2099f2bc699d2f48fa3130ef465aa8b5f3d15738797f5679570f09c898303f4",
+    "sha256": "sha256:db0d52de03a41fa7128ae2b0b0524e96855a5e86f127775872e07fa2e10b3b93",
     "presentation_input": {
       "ref": "website-bot.presentation-spec/quantumaipartners_com.authored-replay",
       "path": "build/c11-m1/quantumaipartners_com.authored-replay.semantic-spec.yaml",
@@ -30,16 +30,16 @@
   },
   "compile": {
     "status": "succeeded",
-    "output_digest": "sha256:0feb40f710cf51522b29e7b8fe6a5fc39771343d3762c78bb16727c8ed076695",
-    "receipt_digest": "sha256:b3aa176b6434e88eb68e87ff33b2cc3ca87d4b6fb05144cfbe3f2c2800556243",
-    "files": 21
+    "output_digest": "sha256:ac737dae137efaeb343b3f791114046bdda301c1212faadf5da82bacb4576510",
+    "receipt_digest": "sha256:36d42377819466217364fd2f7c0a8bdee293967a1e6e28c6a44e685fdfb1ce1e",
+    "files": 23
   },
   "w6": {
-    "status": "FAIL",
+    "status": "PASS",
     "gates": {
-      "discoverability": "FAIL",
-      "rendered_site": "FAIL",
-      "axe": "FAIL"
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS"
     },
     "lab_vitals": "RECORDED"
   }
