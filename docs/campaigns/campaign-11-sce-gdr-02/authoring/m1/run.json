@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:c27afb14fd439038f5fd9ace370ae5fcf9d4faecc0a091db3962fef11888933d",
+      "sha256": "sha256:8c8258287cbae62893cb3437e05641d151c98d367368f8388b22978f940cc6ba",
       "files": 23
     },
     "expectation": {
@@ -28,10 +28,10 @@
     "sha256": "sha256:80b2bde03695cbe45ea71d6952aa2c332a9eec460d179f6cd1dc32e27cbacb61",
     "files": 10
   },
-  "started_at": "2026-12-08T21:27:27.646Z",
-  "finished_at": "2026-12-08T21:27:55.543Z",
+  "started_at": "2026-12-08T23:09:05.275Z",
+  "finished_at": "2026-12-08T23:09:31.688Z",
   "revision": {
-    "commit": "9ce6345eecd871270e4d45edb817668684b75961",
+    "commit": "72e7d4059e0f8bf38eab8b48f0e01891d28bda2b",
     "dirty_inputs": []
   },
   "invocation": "npm run c11:evidence -- --evidence docs/campaigns/campaign-11-sce-gdr-02/authoring/m1",
@@ -40,13 +40,13 @@
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 6326
+      "duration_ms": 5860
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 971
+      "duration_ms": 941
     }
   ],
   "gates": {
@@ -63,7 +63,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
-    "raw_sha256": "sha256:eae38f9519610a1e00531b6f6c115f84a01be680d062334c0d452ee914d6913b",
+    "raw_sha256": "sha256:8ac1da0657a744828cd91aae50c4d357557f2af3872209e3a4fc1c89a294d3be",
     "lockfile_sha256": "sha256:e7326f5852f7bb6fcf2b4b8465e2a46d688fad2878589b533f10e6febd5ef27e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -438,8 +438,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-LlFo5O/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-LlFo5O/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-mwo3Sc/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-mwo3Sc/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -485,13 +485,13 @@
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:e7258f5c651a5360f6a5d67afec95b3dc326b3eaa28b2ea3b49a60e77fec683b",
-        "bytes": 153659
+        "sha256": "sha256:9c3c1ec20c18fc28740c83b92dcc6f4886edc1cde2243ab7f343db9f96946915",
+        "bytes": 161138
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:1da0140ed9ba6a0ee7d1f8b1f7fdff6ff8859e8def0c7d3b9daf46ffa48649db",
-        "bytes": 139055
+        "sha256": "sha256:4a308aa4c1d35edb87cfb8686144f7aaeaf8f0d8934c5f42f092baca4059e852",
+        "bytes": 137967
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
@@ -505,8 +505,8 @@
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:95e9574add99d5ee7eb1155fab8dbeaff91825f7662e1f1f81a73d2debf38450",
-        "bytes": 139649
+        "sha256": "sha256:86b760b0f1be505e7349c134286ed333b711540a181dd9511380a661f0bd3365",
+        "bytes": 139325
       },
       {
         "file": "screenshots/revops-mobile.png",
