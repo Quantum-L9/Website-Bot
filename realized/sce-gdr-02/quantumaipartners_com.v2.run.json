@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:5aa4ccee1d6071a4722c43fc3abfbeb71f4f119ec41f25d87465af549edef168"
+      "digest": "sha256:c0f4cf0aef10e65efbbc18cfb6879e41689c70b9f067527053ad762d8808e603"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
@@ -20,8 +20,8 @@
       "path": "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml",
       "status": "succeeded"
     },
-    "determinism": "two compiles into fresh scratch output roots were byte-identical to each other (result and tree) and to the committed tree, after origin/main (#437) was merged and the request took #437's shell outputs",
-    "realized_tree_digest": "sha256:1aee1b4f83399f6e09cada460c25c53931e8c54cece39e26b9d44ca2f383eb0e"
+    "determinism": "two compiles into fresh scratch output roots were byte-identical to each other (result and tree) and to the committed tree, after origin/main (#437, #438) was merged",
+    "realized_tree_digest": "sha256:90690709a07164ef9cece7506affbfef1634278aae954d8b78eaf6f15d91db6d"
   },
   "build": {
     "commands": ["npm install --ignore-scripts --no-audit --no-fund", "npx astro build"],
@@ -41,7 +41,7 @@
     "built_site_digest": "sha256:fb88d91b4bf516bf47787fe7e7bf8de6c70399210f981eb5b78124337fc28a15",
     "network": "npm registry at install time only (CTO answer recorded in evidence/README.md)",
     "measured_on_realized_tree_digest": "sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf",
-    "status_note": "STALE: this build section and the resolved dependencies were measured on the previous v2 tree (sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf), before #437's shell templates were merged. The rebuild of the current tree is pending: a scratch npm install and astro build was denied by this session's auto-mode classifier (CTO-BLOCKER)."
+    "status_note": "STALE: this build section and the resolved dependencies were measured on the previous v2 tree (sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf), before #437's shell templates and #438's L4-G6/G7 fixes were merged. The rebuild of the current tree is pending: a scratch npm install and astro build was denied by this session's auto-mode classifier (CTO-BLOCKER)."
   },
   "resolved_dependencies": {
     "source": "npm ls --all --json",
