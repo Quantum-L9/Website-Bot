@@ -24,6 +24,8 @@ Campaign `wb-c11-sce-gdr-02`. One pool agent, never a builder, bound to every la
    - **L6:** reproduce the 6a qualification compiles byte for byte. Check that every 6b row cites code. Confirm that 6c has no fallback path.
    - **L7:** for each of E1–E8, mutate the guarded condition and watch the negative test fail, in a real run. Confirm in the CI logs at the audited head that each test ran.
    - **L8:** feed a malformed authoring output and confirm it fails closed. Grep the prompts and profiles for any request for site code.
+   - **I01–I10 closure:** independently confirm each row of `docs/architecture/compiler-native-invariants.yaml` against a real execution, not documentation. A row whose evidence is skipped, missing or stale stays unproven (I09).
+   - **Milestones:** never accept an earlier milestone as evidence of a later one (M1–M5).
    - **Every lane:** a hand-written customer page, a client literal in a generic template, or a silent legacy fallback is FAIL.
 
 ## Limits

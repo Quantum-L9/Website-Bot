@@ -167,3 +167,75 @@ decisions:
       integration behind an explicit selection that is off by default; no deploy, no paid
       call, no promotion of experimental contracts before their witnesses pass. L8 starts after
       W2. Docker, .env and deploy files stay forbidden.
+
+  - id: D-13
+    question: May the default-off qualification period realize new commercial websites through legacy assembly?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      No. Default-off selection is for qualification only. Legacy assembly realizes no new
+      commercial website. Rollback restores previously accepted, digest-verified artifacts and
+      never invokes the legacy assembler to regenerate a site. L6 delivers a working
+      compiler-native path through the existing FactoryExecutionPlan and its consumers
+      (receipts, checkpoints, trusted shell, analytics, build, validation). It expands its
+      implementation paths only where the integration demonstrably needs it, and creates no
+      parallel implementations.
+
+  - id: D-14
+    question: What counts as the semantic-authoring deliverable?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      The real schema-constrained authoring path through the existing DesignIntelligenceStage
+      and model client, or the smallest appropriate existing seam. It is exercised end to end
+      on recorded provider responses with no spend. Valid output reaches an actual compile;
+      malformed output fails closed. A design document plus fixtures alone is insufficient.
+
+  - id: D-15
+    question: When is enforcement sufficient?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Only when every architectural invariant (COMPILER_NATIVE_INVARIANTS.md, I01-I10) maps to
+      enforcement, a positive witness, a negative witness and independent acceptance evidence.
+      The first CTO mapping found E1-E10 left I06, I08 and I10 open, so E11-E13 were added.
+      The adversarial classes are listed in L7. Existing validators and CI are reused, with no
+      redundant scans.
+
+  - id: D-16
+    question: How are milestones and the paid W9 request sequenced?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      M1 replay-qualified authoring, M2 integrated local factory execution, M3 commercial
+      preview qualification, M4 production activation, M5 legacy retirement. No earlier
+      milestone substitutes for a later one. The paid W9 request is prepared only after every
+      non-paid prerequisite is independently demonstrated. It names the client, the exact
+      inputs, a cost cap, the expected evidence and the remaining risks.
+
+  - id: D-17
+    question: Who merges campaign PRs?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      The CTO merges Website-Bot campaign PRs once they are green, mergeable, pass every gate
+      (AUDIT PASS at the live head, every check green) and pass CTO judgement, through
+      stack_safe_merge.py. Quantum-L9/.github stays out of scope and is never merged.
+      Lane agents keep their no-merge role.
+
+  - id: D-18
+    question: How is a compiler gap handled now that the earlier compiler CTO sessions are gone?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      No new compiler campaign. Continue against the qualified pin. An actual generic
+      realization gap gets a durable handoff under findings/compiler-gaps/<id>.md: the exact
+      typed failure, a minimal reproduction, the affected witnesses and the required upstream
+      outcome. It is routed to the compiler owner when one is available, and escalated only
+      when it genuinely blocks further progress. This refines D-11.

@@ -138,3 +138,37 @@ A materially different client website goes through the normal pipeline, on the c
 Record marginal cost, elapsed time, artifact reuse and residual manual engineering.
 
 The paid authoring call and any preview or deploy that W9 needs are escalated to the operator under `D-03` and `D-04`; the campaign does not assume them. Until then, W9 is proven on replay authoring with a local build. The delivered-site half is NOT RUN.
+
+## 9. Corrections of 2026-12-08 (operator review of #422)
+
+The operator reviewed #422: the architectural direction is aligned, and bounded corrections apply through the existing lanes (`D-13`..`D-18`).
+
+**Invariants.** [`COMPILER_NATIVE_INVARIANTS.md`](COMPILER_NATIVE_INVARIANTS.md) (I01–I10, verbatim) becomes the authoritative local architecture through L0. L7's obligations E1–E13 must together close every invariant: each has enforcement, a positive witness, a negative witness and independent acceptance evidence.
+
+**L6 is the real integration.** It runs through the existing `FactoryExecutionPlan`, receipts, checkpoints, trusted shell, analytics, build and validation stages. Rollback restores accepted artifacts and never regenerates.
+
+**L8 is the real authoring path.** It runs through `DesignIntelligenceStage` and the existing model client, end to end on recorded provider responses, and is fail-closed.
+
+**L7 is adversarial.** It covers disguised executable fragments, bespoke sites disguised as templates or assets, post-compilation edits, direct SEO writes, missing, forged or stale evidence, and legacy selection disguised as rollback.
+
+### Milestones
+
+These are distinct. No earlier milestone substitutes for a later one.
+
+| # | Milestone | Proven by | Spend or deploy |
+|---|---|---|---|
+| M1 | Replay-qualified semantic authoring | L8: a valid recorded output reaches an actual compile, and malformed output fails closed | none |
+| M2 | Integrated local compiler-native factory execution | L6 6c: a replay run through every existing stage to a release receipt carrying realization evidence | none |
+| M3 | Commercial preview qualification (W9 part 1) | a paid authoring run plus a preview of a materially different client, with independent design, a11y, security and discoverability acceptance and zero manual patches | **operator authorization required** |
+| M4 | Production activation | the operator flips the default to the compiler path | **operator** |
+| M5 | Legacy retirement | the superseded entry points are removed after parity, acceptance and rollback are independently shown (I10, E13) | merge only |
+
+**The W9 authorization request** (`D-16`) is prepared by the CTO only after M1, M2, W1–W8 and E1–E13 are independently demonstrated. It names:
+
+- the proposed client;
+- the exact inputs and their digests;
+- the cost cap;
+- the expected evidence;
+- the remaining risks.
+
+**Merges.** The operator authorized merging campaign PRs in Website-Bot (`D-17`).

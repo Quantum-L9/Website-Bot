@@ -11,23 +11,27 @@
   "files": [
     {
       "path": "CAMPAIGN.yaml",
-      "sha256": "1e4fb09358a9146958b9f144394f2276a2fa91197fb94e50df536cb544c8ad23"
+      "sha256": "8e5893775093cfdc0eaf82c8f15271ecbafeb07922bd29016c9653b5d14d3c87"
+    },
+    {
+      "path": "COMPILER_NATIVE_INVARIANTS.md",
+      "sha256": "62a2018d507d31d53e9d00e0df22a5d45a621dbdc59d95153de804697a3e4062"
     },
     {
       "path": "DECISIONS.yaml",
-      "sha256": "974f37bfb1b80f70d6bb82ff586fcb1234180e3f98e34c760c723e19a4327c0c"
+      "sha256": "4e02afe5d30521826f49244bc776cf174d429cf7ef5cccce241e1274d9dc83d1"
     },
     {
       "path": "README.md",
-      "sha256": "e16aa862d0fc34a5c4cc1bf11268d36e924df4fc359d331d83c5532b32e103e3"
+      "sha256": "0d5bdb97b6279d0db9a16c2b170de61f2120dd9479ca716d02297ed30e9f3882"
     },
     {
       "path": "lanes/AUDIT.md",
-      "sha256": "7fb1a2187baf1199c563e26960425ae57dc316f59aa5142e2f98ed836f083eb8"
+      "sha256": "400d242894b07b8cc359d7ce71159d510e9c919e7d6b97c64f89cb73e0564284"
     },
     {
       "path": "lanes/L0-census-supersession.md",
-      "sha256": "f1aacfed65d8e0d87184bd594af483fb55355ef847256ede61bd0afae44a59c8"
+      "sha256": "160942d910711eb21504998c20e28179687a0bf345eaf52a9dca82c4ce5d742a"
     },
     {
       "path": "lanes/L1-closure.md",
@@ -51,15 +55,15 @@
     },
     {
       "path": "lanes/L6-integration-qualification.md",
-      "sha256": "f72f9c71301ad57333bc409ca9e52076a369e6c03442e319596fdc926ea7da8e"
+      "sha256": "0ef0e30c90ceba126731bcc380a185be544f681548a697b796afb5fb6cbbe0a7"
     },
     {
       "path": "lanes/L7-regression-enforcement.md",
-      "sha256": "c5a9bf146d64db9fea60c57bb850d42c3be2d51c47584a1f682ff93cf9d61dc4"
+      "sha256": "e3f280ce67de331f02f71227bd9aa10a5f77d0109888fcb9c04a6c8bb9eee791"
     },
     {
       "path": "lanes/L8-semantic-authoring.md",
-      "sha256": "8db7978670a75d0667b9f09e0160264361e71c233e9cb7b4bd35f0c153c130d5"
+      "sha256": "59d2956511472e0bf753454bea005efe217126d78b48ae6e7c8b1121d5942ddf"
     }
   ]
 }

@@ -109,28 +109,30 @@ lanes:
     witnesses: []
     depends_on: []
     pool_slot: builder-2
-    paths: [docs/campaigns/campaign-11-sce-gdr-02/census/**, docs/adr/ADR-0024-compiler-only-website-realization.md, docs/adr/README.md, "docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md (append-only notice)", "docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md (append-only notice)", "AGENTS.md (append-only)", tests/unit/c11-supersession.test.ts]
+    paths: [docs/campaigns/campaign-11-sce-gdr-02/census/**, docs/architecture/compiler-native-invariants.yaml, docs/adr/ADR-0024-compiler-only-website-realization.md, docs/adr/README.md, "docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md (append-only notice)", "docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md (append-only notice)", "AGENTS.md (append-only)", tests/unit/c11-supersession.test.ts]
   - id: L6
     name: integration-qualification
     spec: lanes/L6-integration-qualification.md
     witnesses: [W9]
     depends_on: []   # 6a and 6b; 6c depends on W3
     pool_slot: builder-3
-    paths: [docs/campaigns/campaign-11-sce-gdr-02/integration/**, "src/stages/CompilerRealizationStage.ts (6c)", "src/pipeline/FactoryExecutionPlan.ts (6c, default-off selection only)", tests/unit/c11-integration*.test.ts]
+    paths: [docs/campaigns/campaign-11-sce-gdr-02/integration/**, "src/stages/CompilerRealizationStage.ts (6c)", "src/pipeline/FactoryExecutionPlan.ts (6c)", "existing receipt, checkpoint, trusted-shell, analytics, build and validation stages the integration demonstrably needs (6c; each recorded with its reason, D-13)", tests/unit/c11-integration*.test.ts, tests/fixtures/c11-integration/**]
+    milestone: M2
   - id: L7
     name: regression-enforcement
     spec: lanes/L7-regression-enforcement.md
     witnesses: [W9]
     depends_on: []
     pool_slot: builder-2   # after L0
-    paths: [tests/unit/c11-enforcement-*.test.ts, tests/fixtures/c11-enforcement/**, scripts/validate-l9-boundaries.mjs, scripts/validate-llm-wiring.mjs, docs/campaigns/campaign-11-sce-gdr-02/enforcement/**]
+    paths: [docs/architecture/compiler-native-invariants.yaml (enforcement rows), tests/unit/c11-enforcement-*.test.ts, tests/fixtures/c11-enforcement/**, scripts/validate-l9-boundaries.mjs, scripts/validate-llm-wiring.mjs, docs/campaigns/campaign-11-sce-gdr-02/enforcement/**]
   - id: L8
     name: semantic-authoring
     spec: lanes/L8-semantic-authoring.md
     witnesses: [W9]
     depends_on: [L2]
     pool_slot: builder-4   # after L5's first pass
-    paths: [contracts/presentation_authoring_contract.json, docs/campaigns/campaign-11-sce-gdr-02/authoring/**, tests/unit/c11-authoring.test.ts, tests/fixtures/c11-authoring/**]
+    milestone: M1
+    paths: [src/stages/DesignIntelligenceStage.ts, "src/services/llm.ts (only the existing transport seam, if needed for replay)", src/services/llm-profiles.json, contracts/presentation_authoring_contract.json, docs/campaigns/campaign-11-sce-gdr-02/authoring/**, tests/unit/c11-authoring.test.ts, tests/fixtures/c11-authoring/**]
   - id: AUDIT
     spec: lanes/AUDIT.md
     pool_slot: auditor
@@ -159,7 +161,12 @@ pool:
   required_check: Analyze (central Core)
   merge_ready: required CI green and AUDIT PASS at the same live head, mergeable_state not behind or blocked
   merge_tool: stack_safe_merge.py --run
+  merge_authority: CTO merges Website-Bot campaign PRs when green, mergeable, AUDIT PASS at the live head and CTO judgement (D-17); Quantum-L9/.github never
   close: cto_integrate.py run --purpose campaign_close (pass receipt naming the proven heads)
+
+invariants: COMPILER_NATIVE_INVARIANTS.md   # I01-I10, verbatim operator text; closure owned by L0 + L7 (D-15)
+milestones: [M1 replay-qualified authoring, M2 integrated local factory, M3 commercial preview qualification (paid; operator), M4 production activation (operator), M5 legacy retirement]   # README section 9; none substitutes for a later one
+compiler_gap_handoffs: docs/campaigns/campaign-11-sce-gdr-02/findings/compiler-gaps/   # D-18
 
 success_w9:   # README section 8
   measure: [marginal_cost, elapsed_time, artifact_reuse, residual_manual_engineering]
