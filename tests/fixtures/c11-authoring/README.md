@@ -22,4 +22,6 @@ illustrative.
 | `schema-violation.response.json` | an arrangement layout outside the closed vocabulary | `schema_violation` |
 | `truncated.response.json` | the first 5000 characters, `finish_reason: length` | `truncated` |
 | `identity-mismatch.response.json` | a different DomainSpec revision | `identity_mismatch` |
+| `prototype-key.response.json` | an own top-level `__proto__` key (audit L8-P1) | `schema_violation` |
+| `nested-prototype-key.response.json` | own `constructor` and `prototype` keys inside `visual_system` | `schema_violation` |
 | `unknown-content.response.json` | a `/contact` section reference absent from the content package | `unknown_content_reference` |

@@ -242,6 +242,9 @@ const REFUSALS: Array<[string, AuthoringFailureClass]> = [
   ["truncated.response.json", "truncated"],
   ["identity-mismatch.response.json", "identity_mismatch"],
   ["unknown-content.response.json", "unknown_content_reference"],
+  // Audit L8-P1: own prototype-reaching keys, top-level and nested, from JSON.parse.
+  ["prototype-key.response.json", "schema_violation"],
+  ["nested-prototype-key.response.json", "schema_violation"],
 ];
 
 for (const [fixture, failureClass] of REFUSALS) {
