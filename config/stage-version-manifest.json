@@ -214,6 +214,11 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:dc909a46a382560b8b11676c1599c136b7aec58d7385076d841633951d622445"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:73aba09320c8cc9638fe20c5d9c60dde005732558dc9064b3fb9d9365f436800",
+          "output_unchanged": "L8: authoring split into helpers for cognitive complexity (Sonar S3776); output unchanged"
         }
       ]
     },

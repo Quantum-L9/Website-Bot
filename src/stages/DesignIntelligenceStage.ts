@@ -1135,19 +1135,14 @@ function contentReferenceErrors(
   return errors;
 }
 
-/**
- * Author one presentation spec through the existing DeepSeek client (ADR-0020) and
- * admit it only through the closed gates above. Returns the spec, its canonical
- * bytes and its l9.semantic-spec/v1 envelope; throws a typed BuildError otherwise.
- */
-export async function authorPresentationSpec(
+/** One authoring call through the existing client; provider errors become typed failures. */
+async function requestAuthoring(
   ctx: BuildContext,
   input: PresentationAuthoringInput,
-): Promise<AuthoredPresentation> {
-  const specId = `${input.clientId}.${input.variant}`;
-  let raw: string;
+  specId: string,
+): Promise<string> {
   try {
-    raw = await ctx.llm.strategize(
+    return await ctx.llm.strategize(
       {
         type: TaskType.STRATEGIC_REASONING,
         complexity: TaskComplexity.HIGH,
@@ -1159,10 +1154,7 @@ export async function authorPresentationSpec(
       authoringUserPrompt(ctx, input, specId),
     );
   } catch (error) {
-    const finish =
-      error instanceof BuildError
-        ? (error.context?.finish_reason as string | undefined)
-        : undefined;
+    const finish = error instanceof BuildError ? error.context?.finish_reason : undefined;
     if (finish === "length")
       throw authoringFailure("truncated", "the provider reply was cut off at its output cap");
     throw authoringFailure(
@@ -1170,7 +1162,10 @@ export async function authorPresentationSpec(
       error instanceof Error ? error.message : String(error),
     );
   }
+}
 
+/** The reply as one bare JSON object, or a `malformed` failure. */
+function parseAuthoredReply(raw: string): Record<string, unknown> {
   const text = raw.trim();
   let parsed: unknown;
   try {
@@ -1184,39 +1179,52 @@ export async function authorPresentationSpec(
   }
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
     throw authoringFailure("malformed", "the reply is not one JSON object");
-  const spec = parsed as Record<string, unknown>;
+  return parsed as Record<string, unknown>;
+}
 
-  const schema = JSON.parse(new TextDecoder().decode(input.schemaBytes)) as Record<string, unknown>;
-  // The opaque-code scan is classified on its own, before identity and schema, so a
-  // disguised implementation fragment is never reported as a mere schema error.
+function identityErrors(
+  spec: Record<string, unknown>,
+  input: PresentationAuthoringInput,
+  specId: string,
+): string[] {
+  const domainSpec = spec.domain_spec as { ref?: unknown; revision?: unknown } | undefined;
+  const errors: string[] = [];
+  if (spec.client_id !== input.clientId) errors.push(`client_id must be ${input.clientId}`);
+  if (spec.spec_id !== specId) errors.push(`spec_id must be ${specId}`);
+  const pinned = input.domainSpec;
+  if (domainSpec?.ref !== pinned.ref || domainSpec?.revision !== pinned.revision)
+    errors.push(`domain_spec must be ${pinned.ref}@${pinned.revision}`);
+  return errors;
+}
+
+/**
+ * The admission gates, in order. The opaque-code scan is classified on its own,
+ * before identity and schema, so a disguised implementation fragment is never
+ * reported as a mere schema error.
+ */
+function admitAuthoredSpec(
+  spec: Record<string, unknown>,
+  input: PresentationAuthoringInput,
+  specId: string,
+): void {
   const fragments = executableFragments(spec);
   if (fragments.length > 0)
     throw authoringFailure("opaque_code", "the reply carries implementation fragments", fragments);
-  const gateErrors = validatePresentationSpec(spec, schema);
-
-  const domainSpec = spec.domain_spec as { ref?: unknown; revision?: unknown } | undefined;
-  const identity: string[] = [];
-  if (spec.client_id !== input.clientId) identity.push(`client_id must be ${input.clientId}`);
-  if (spec.spec_id !== specId) identity.push(`spec_id must be ${specId}`);
-  if (
-    domainSpec?.ref !== input.domainSpec.ref ||
-    domainSpec?.revision !== input.domainSpec.revision
-  )
-    identity.push(`domain_spec must be ${input.domainSpec.ref}@${input.domainSpec.revision}`);
+  const identity = identityErrors(spec, input, specId);
   if (identity.length > 0)
     throw authoringFailure(
       "identity_mismatch",
       "the reply does not name its pinned inputs",
       identity,
     );
-
+  const schema = JSON.parse(new TextDecoder().decode(input.schemaBytes)) as Record<string, unknown>;
+  const gateErrors = validatePresentationSpec(spec, schema);
   if (gateErrors.length > 0)
     throw authoringFailure(
       "schema_violation",
       `the reply is not a valid ${PRESENTATION_SPEC_SCHEMA}`,
       gateErrors,
     );
-
   const references = contentReferenceErrors(spec, input.contentPackage);
   if (references.length > 0)
     throw authoringFailure(
@@ -1224,7 +1232,14 @@ export async function authorPresentationSpec(
       "the reply references content outside the package",
       references,
     );
+}
 
+/** Canonical bytes and the L2 envelope of an admitted spec. */
+function envelopeAuthoredSpec(
+  spec: Record<string, unknown>,
+  input: PresentationAuthoringInput,
+  specId: string,
+): AuthoredPresentation {
   const specBytes = new TextEncoder().encode(stringifyYaml(spec, { lineWidth: 0 }));
   let envelope: string;
   try {
@@ -1241,7 +1256,8 @@ export async function authorPresentationSpec(
     throw error;
   }
   const specSha256 = sha256Hex(specBytes);
-  const authored: AuthoredPresentation = {
+  const { contentPackage } = input;
+  return {
     contract: PRESENTATION_AUTHORING_CONTRACT,
     specId,
     spec,
@@ -1254,15 +1270,30 @@ export async function authorPresentationSpec(
     inputs: {
       domainSpec: input.domainSpec,
       contentPackage: {
-        ref: input.contentPackage.ref,
-        path: input.contentPackage.path,
-        sha256: input.contentPackage.sha256,
+        ref: contentPackage.ref,
+        path: contentPackage.path,
+        sha256: contentPackage.sha256,
       },
       designReferences: input.designReferences.map(({ ref, sha256 }) => ({ ref, sha256 })),
       schemaSha256: sha256Hex(input.schemaBytes),
       ...(input.revision ? { revisedFrom: String(input.revision.prior.spec_id) } : {}),
     },
   };
+}
+
+/**
+ * Author one presentation spec through the existing DeepSeek client (ADR-0020) and
+ * admit it only through the closed gates above. Returns the spec, its canonical
+ * bytes and its l9.semantic-spec/v1 envelope; throws a typed BuildError otherwise.
+ */
+export async function authorPresentationSpec(
+  ctx: BuildContext,
+  input: PresentationAuthoringInput,
+): Promise<AuthoredPresentation> {
+  const specId = `${input.clientId}.${input.variant}`;
+  const spec = parseAuthoredReply(await requestAuthoring(ctx, input, specId));
+  admitAuthoredSpec(spec, input, specId);
+  const authored = envelopeAuthoredSpec(spec, input, specId);
   logger.info(
     { specId, revision: authored.revision, envelopeSha256: authored.envelopeSha256 },
     "Presentation spec authored and admitted",
