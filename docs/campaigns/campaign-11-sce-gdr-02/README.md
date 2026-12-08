@@ -120,7 +120,7 @@ The semantic compiler is the **only** realization path for new websites, permane
 - **A compiler limitation does not reopen direct generation.** Fix expressiveness gaps in the presentation vocabulary (L2's rules). Fix rendering gaps in templates or qualified bindings. Route a generic compiler gap as a typed failure with a witness (`D-05`, `D-11`). Never hand-write the customer site. Never add another compiler, renderer framework or fixed-preset catalogue.
 - **AI authors semantics, never site code** (L8). The model reasons about intent, story, hierarchy, composition, responsive presentation, UX and conversion.
 - **No silent fallback** (`D-10`). Rollback restores an already-accepted release. It never realizes a new site. Legacy responsibilities are classified, and each retires only after parity, acceptance and rollback have been shown.
-- **Enforcement is mechanical** (L7, E1–E8). Each obligation has positive and negative tests in existing CI. The auditor verifies them against real executions.
+- **Enforcement is mechanical** (L7, E1–E15). Each obligation has positive and negative tests in existing CI. The auditor verifies them against real executions.
 - **Experimental contracts are not promoted before their witnesses pass.** Access, publication, audit, merge, spend and deploy boundaries are unchanged.
 
 ### W9: delivered-site success

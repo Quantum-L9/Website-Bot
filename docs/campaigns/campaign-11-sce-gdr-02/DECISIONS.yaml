@@ -24,6 +24,7 @@ decisions:
     decided_by: operator
     status: decided
     decided_on: 2026-12-08
+    superseded_by: docs/adr/ADR-0024-compiler-only-website-realization.md
     answer: >-
       Compiler-only website realization, permanently. The semantic compiler is the sole
       realization path for new websites. Direct LLM-to-Astro/HTML/CSS/JS generation (Creative
@@ -94,8 +95,10 @@ decisions:
     status: decided
     answer: >-
       No. They touch the production pipeline (SiteBuildStage, discoverability and economics).
-      The original W1-W8 lanes write only templates/sce-gdr-02/, semantic/sce-gdr-02/,
-      realized/sce-gdr-02/, schemas/, scripts/ and tests/ paths. The lanes added on 2026-12-08
+      The original W1-W8 lanes write the paths each one declares in CAMPAIGN.yaml:
+      templates/sce-gdr-02/, semantic/sce-gdr-02/, realized/sce-gdr-02/, schemas/, scripts/
+      and tests/, plus semantic/*.semantic-spec.yaml (L4) and package.json and
+      package-lock.json (L5). None of these is a path #406 or #407 touched. The lanes added on 2026-12-08
       (L0, L6 6c, L7, L8; D-12 to D-14) write the further paths each one declares in
       CAMPAIGN.yaml (docs/architecture/, docs/adr/, AGENTS.md, src/stages/, src/services/,
       src/pipeline/). Both #406 and #407 have since merged, so they no longer contend for those paths. The trusted-shell boundary
@@ -242,3 +245,39 @@ decisions:
       typed failure, a minimal reproduction, the affected witnesses and the required upstream
       outcome. It is routed to the compiler owner when one is available, and escalated only
       when it genuinely blocks further progress. This refines D-11.
+
+  - id: D-19
+    question: >-
+      OD-10 paid calibration, and L1's questions on #424 (closure test in make test-fast,
+      vendoring the cited Concept D sources, SCN-02 ownership).
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      OD-10 is superseded with the direct-generation mechanism it calibrated (D-02,
+      ADR-0024); any paid model spend moves to the W9 request under D-16. L1 adds its closure
+      test to the make test-fast list in Repo.mk (one line, recorded path expansion), because
+      a witness that does not run in Analyze (central Core) is unproven (I09). L1 vendors the
+      six cited non-HTML Concept D sources under its closure/source/ path, each checked
+      against its pinned digest, so the archive-backed test runs in CI instead of skipping.
+      SCN-02: the CTO owns the routing. Fictional illustration data is allowed only in
+      campaign fixtures and witness inputs, labelled as fixtures; it never reaches a
+      commercial site, whose content and claims come from SEO-Bot under content authority
+      (I06, I08).
+
+  - id: D-20
+    question: L6's open questions on #425 (Q-0, Q-1, Q-2, Q-4).
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Q-0: QUALIFIED_WITH_FINDING satisfies D-09 only if the two runs at the pin are
+      byte-identical to each other and every difference from the 064cbf9e output is
+      recorded as a classified finding; it is never a silent re-baseline, and W1 re-baselines
+      explicitly. Q-1: the Dockerfile stays forbidden. Record the sandbox Astro version
+      mismatch as gap G-04; if it blocks M2, report CTO-STATUS blocker and the CTO batches it
+      to the operator. Q-2: the factory obtains the compiler by installing it from git at the
+      pinned sha and calling its public CLI; the stage verifies the sha and the executable
+      digest before running, records both in the realization evidence, and an absent or
+      mismatched compiler is a typed failure. No vendored or forked copy (E11). Q-4: yes,
+      the spec lives in #422 and is not duplicated.

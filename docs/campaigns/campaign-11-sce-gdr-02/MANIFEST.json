@@ -19,15 +19,15 @@
     },
     {
       "path": "DECISIONS.yaml",
-      "sha256": "76bd4374986f1bd49d428cedd8adb04fe37e3ff06edbea92108cd3c5147137fa"
+      "sha256": "d638c65b15eb6b28226c2dd7d58f71691e13d3827040e8a87803c6f5713ce7f6"
     },
     {
       "path": "README.md",
-      "sha256": "8c88d3be0240c70c35d7e814c26593b582aea08a1985ad09dce090b82b483353"
+      "sha256": "a0dd16b7c50afe90888e414dc9c72cc7f171b41afba41c4d433c50f76e1b9012"
     },
     {
       "path": "lanes/AUDIT.md",
-      "sha256": "400d242894b07b8cc359d7ce71159d510e9c919e7d6b97c64f89cb73e0564284"
+      "sha256": "7c37e02be718e193407e2d7d894237c29330f395b83d688a8f2da0d453513103"
     },
     {
       "path": "lanes/L0-census-supersession.md",
