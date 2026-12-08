@@ -172,6 +172,60 @@ export interface FoldPlan {
   markAsset?: string;
 }
 
+type FoldContext = {
+  primary: { label: string; href: string } | null;
+  contactEmail?: string;
+  markAsset?: string;
+  hasMarkImage: boolean;
+};
+
+/** Index of the paragraph a fold lede shows: the declared lede block, else the first paragraph. */
+function foldLedeBlock(
+  route: Pick<PresentationRoute, "route" | "sections">,
+  lead: ContentRoute["sections"][number] | undefined,
+): number {
+  const declared = route.sections[0]?.block_roles?.find((r) => r.role === "lede" && r.section === lead?.section_id);
+  const index = declared?.block ?? lead?.blocks.findIndex((b) => b.kind === "paragraph");
+  if (index === undefined || index < 0 || lead?.blocks[index]?.kind !== "paragraph")
+    throw new Error(`${route.route}: fold lede has no paragraph to show`);
+  return index;
+}
+
+/** Applies one fold entry to the plan, or throws when the inputs cannot satisfy it. */
+function applyFoldEntry(
+  plan: FoldPlan,
+  entry: FoldEntry,
+  route: Pick<PresentationRoute, "route" | "sections">,
+  lead: ContentRoute["sections"][number] | undefined,
+  context: FoldContext,
+): void {
+  const fail = (reason: string): never => {
+    throw new Error(`${route.route}: fold ${entry} ${reason}`);
+  };
+  switch (entry) {
+    case "heading":
+      if (!lead?.heading) fail("has no content");
+      return;
+    case "lede":
+      plan.ledeBlock = foldLedeBlock(route, lead);
+      return;
+    case "primary_action":
+      plan.primary = context.primary ?? fail("has no primary action");
+      return;
+    case "channel": {
+      const email = context.contactEmail || fail("has no contact address");
+      plan.channel = { label: email, href: `mailto:${email}` };
+      return;
+    }
+    case "mark":
+      if (!context.hasMarkImage) fail("has no brand mark image");
+      plan.markAsset = context.markAsset;
+      return;
+    default:
+      throw new Error(`${route.route}: unknown fold entry ${entry}`);
+  }
+}
+
 /**
  * What the first section must show in the first viewport, above any navigation. Each fold entry
  * resolves to something the spec or content actually carries; an entry it cannot honour is an
@@ -180,38 +234,12 @@ export interface FoldPlan {
 export function foldPlan(
   route: Pick<PresentationRoute, "route" | "fold" | "sections">,
   page: Pick<ContentRoute, "sections">,
-  context: {
-    primary: { label: string; href: string } | null;
-    contactEmail?: string;
-    markAsset?: string;
-    hasMarkImage: boolean;
-  },
+  context: FoldContext,
 ): FoldPlan {
   const plan: FoldPlan = { entries: [] };
-  const first = route.sections[0];
-  const lead = page.sections.find((s) => s.section_id === first?.content[0]);
+  const lead = page.sections.find((s) => s.section_id === route.sections[0]?.content[0]);
   for (const entry of route.fold as FoldEntry[]) {
-    if (!FOLD_ENTRIES.includes(entry)) throw new Error(`${route.route}: unknown fold entry ${entry}`);
-    if (entry === "heading" && !lead?.heading) throw new Error(`${route.route}: fold heading has no content`);
-    if (entry === "lede") {
-      const declared = first?.block_roles?.find((r) => r.role === "lede" && r.section === lead?.section_id);
-      const index = declared?.block ?? lead?.blocks.findIndex((b) => b.kind === "paragraph");
-      if (index === undefined || index < 0 || lead?.blocks[index]?.kind !== "paragraph")
-        throw new Error(`${route.route}: fold lede has no paragraph to show`);
-      plan.ledeBlock = index;
-    }
-    if (entry === "primary_action") {
-      if (!context.primary) throw new Error(`${route.route}: fold primary_action has no primary action`);
-      plan.primary = context.primary;
-    }
-    if (entry === "channel") {
-      if (!context.contactEmail) throw new Error(`${route.route}: fold channel has no contact address`);
-      plan.channel = { label: context.contactEmail, href: `mailto:${context.contactEmail}` };
-    }
-    if (entry === "mark") {
-      if (!context.hasMarkImage) throw new Error(`${route.route}: fold mark has no brand mark image`);
-      plan.markAsset = context.markAsset;
-    }
+    applyFoldEntry(plan, entry, route, lead, context);
     plan.entries.push(entry);
   }
   return plan;

@@ -114,7 +114,7 @@ img { max-width: 100%; height: auto; }
 
 /* Navigation: placement and material from the spec. */
 .site-nav { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; z-index: 6; }
-.nav-low-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); border-radius: 999px; }
+.nav-low-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); border-radius: 999px; max-width: calc(100vw - 2rem); }
 .nav-glass { background: color-mix(in srgb, var(--color-surface, var(--color-ground)) 70%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--color-rule); }
 .nav-routes { display: flex; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
 .nav-routes a { text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 999px; }
@@ -162,4 +162,3 @@ img { max-width: 100%; height: auto; }
 
 /* Navigation labels stay on one line in the dock. */
 .site-nav a, .site-nav summary { white-space: nowrap; }
-.nav-low-dock { max-width: calc(100vw - 2rem); }
