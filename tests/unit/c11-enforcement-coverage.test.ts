@@ -38,6 +38,8 @@ interface Finding {
   obligations: string[];
   owner: string;
   witness?: string;
+  /** The finding's record file, with owner and routing. */
+  record?: string;
 }
 interface CoverageMap {
   test_files: Record<string, string>;
@@ -162,6 +164,22 @@ void test("coverage: a NOT_RUN witness names its contract and an open finding ex
       obligation.negative.some((witness) => witness.finding === finding.id),
     );
     assert.ok(carried || finding.witness, `${finding.id} is carried by a witness`);
+    if (finding.record) {
+      assert.ok(
+        existsSync(join(ROOT, finding.record)),
+        `${finding.id}: ${finding.record} is missing`,
+      );
+      const record = read(finding.record);
+      assert.ok(
+        record.startsWith(`# ${finding.id}:`),
+        `${finding.record} is the record of ${finding.id}`,
+      );
+      for (const field of ["| Owner |", "| Routing |"])
+        assert.ok(
+          record.includes(field),
+          `${finding.record} names its ${field.slice(2, -2).toLowerCase()}`,
+        );
+    }
   }
 });
 

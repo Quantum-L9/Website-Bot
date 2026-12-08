@@ -8,28 +8,72 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, rmSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import {
   qualifiedProducer,
   realizedIntegrityFindings,
 } from "../../scripts/validate-l9-boundaries.mjs";
+import { BuildError } from "../../src/pipeline/BuildError.js";
+import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
 import {
   buildReadinessLadder,
   readinessState,
   validateReadinessLadder,
 } from "../../src/pipeline/evidence/ReadinessLadder.js";
 import {
-  needsCompilerStage,
-  pointAtCompilerStage,
-  QAP,
-  QAP_REQUEST,
-  QAP_RESULT,
-  ROOT,
-  withCopy,
-} from "../fixtures/c11-enforcement/repo.js";
+  type RealizationEvidence,
+  realizationDrift,
+  validateRealizationEvidence,
+} from "../../src/pipeline/evidence/RealizationEvidence.js";
+import { validateReleaseReceipt } from "../../src/pipeline/evidence/ReleaseReceipt.js";
+import {
+  requiredEvidenceFor,
+  TerminalConvergenceStage,
+} from "../../src/pipeline/FactoryExecutionPlan.js";
+import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
+import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
+import {
+  type Behaviour,
+  FAKE_PIN,
+  PIN,
+  qapContext,
+  REQUEST,
+  realStage,
+  requestVariant,
+  withContext,
+} from "../fixtures/c11-enforcement/compiler.js";
+import { QAP, QAP_REQUEST, QAP_RESULT, ROOT, withCopy } from "../fixtures/c11-enforcement/repo.js";
+import { cleanupContext, fixtureBuildProof } from "../helpers/siteFactoryFixture.js";
 
 const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.19.0" };
+
+async function rejectsTyped(
+  promise: Promise<unknown>,
+  code: string,
+  pattern: RegExp,
+): Promise<void> {
+  await assert.rejects(promise, (error: unknown) => {
+    assert.ok(error instanceof BuildError, `expected BuildError, got ${String(error)}`);
+    assert.equal(error.code, code);
+    assert.match(error.message, pattern);
+    return true;
+  });
+}
+
+/** One realization record from an actual run of the real stage (compiler double). */
+async function realizedRecord(): Promise<RealizationEvidence> {
+  return withContext(async (ctx) => {
+    const { stage, dispose } = realStage();
+    try {
+      await stage.run(ctx);
+      return (await ctx.evidenceStore.readRealization())?.value as RealizationEvidence;
+    } finally {
+      dispose();
+    }
+  });
+}
 const sha256 = (data: string | Buffer) =>
   `sha256:${createHash("sha256").update(data).digest("hex")}`;
 const integrity = (root: string) => realizedIntegrityFindings(root, qualifiedProducer(root));
@@ -117,13 +161,48 @@ void test("E1 negative (stale tree): evidence from an earlier tree is refused", 
   );
 });
 
-void test(
-  "E1 negative (compiler sha): evidence whose compiler sha or executable digest is not the pin is refused by the realization stage",
-  needsCompilerStage(
-    "seam-design.md section 7: compiler {repository, full sha, version, distribution digest}; D-20 Q-2",
-  ),
-  () => pointAtCompilerStage("E1"),
-);
+void test("E1 negative (compiler sha): evidence whose compiler sha or executable digest is not the pin is refused by the realization stage", async () => {
+  const cases: Array<[string, Behaviour, RegExp]> = [
+    ["a checkout at another sha", { sha: "0".repeat(40) }, /not the pinned/],
+    [
+      "an executable that is not the pinned package",
+      {
+        importedDir: (root) => {
+          const other = join(root, "other", PIN.package);
+          mkdirSync(other, { recursive: true });
+          writeFileSync(join(other, "__init__.py"), "VERSION = 'substituted'\n");
+          return other;
+        },
+      },
+      /not the pinned package content/,
+    ],
+  ];
+  for (const [label, behaviour, pattern] of cases)
+    await withContext(async (ctx) => {
+      const { stage, runner, dispose } = realStage({ behaviour });
+      try {
+        await rejectsTyped(stage.run(ctx), "COMPILER_REALIZATION_FAILED", pattern);
+        assert.equal(runner.compiles, 0, `${label}: the compiler never ran`);
+        assert.equal(await ctx.evidenceStore.readRealization(), undefined, `${label}: no evidence`);
+      } finally {
+        dispose();
+      }
+    });
+  const record = await realizedRecord();
+  for (const sha of ["0".repeat(39), PIN.sha.slice(0, 12), ""])
+    assert.throws(
+      () => validateRealizationEvidence({ ...record, compiler: { ...record.compiler, sha } }),
+      /compiler sha/,
+    );
+  assert.throws(
+    () =>
+      validateRealizationEvidence({
+        ...record,
+        compiler: { ...record.compiler, executable_digest: "md5:x" },
+      }),
+    /executable digest/,
+  );
+});
 
 /* ---------------- E3: realized source is never edited after compilation ---------------- */
 
@@ -161,13 +240,56 @@ void test("E3 negative (stage or unrecorded transformation): a file added or rem
   );
 });
 
-void test(
-  "E3 negative (qualified transformation): a post-realization transformation without a provenance record is refused",
-  needsCompilerStage(
-    "seam-design.md section 7: post_realization_transformations[] and source_digest_delta",
-  ),
-  () => pointAtCompilerStage("E3"),
-);
+void test("E3 negative (qualified transformation): a post-realization transformation without a provenance record is refused", async () => {
+  await withContext(async (ctx) => {
+    const { stage, dispose } = realStage();
+    try {
+      await stage.run(ctx);
+      const realization = (await ctx.evidenceStore.readRealization())?.value as RealizationEvidence;
+      const assembly = await ctx.evidenceStore.readAssembly();
+      assert.ok(assembly);
+      assert.deepEqual(realizationDrift(realization, assembly.value.files), {
+        unrecorded: [],
+        added: [],
+      });
+      // An unrecorded edit to one realized file after the compiler ran.
+      const edited = assembly.value.files.map((file) =>
+        file.path === "src/pages/index.astro" ? { ...file, sha256: "e".repeat(64) } : file,
+      );
+      assert.deepEqual(realizationDrift(realization, edited).unrecorded, ["src/pages/index.astro"]);
+      await ctx.evidenceStore.writeAssembly({
+        ...assembly.value,
+        files: edited,
+        sourceDigest: computeAssemblySourceDigest(edited),
+      });
+      const changed = await ctx.evidenceStore.readAssembly();
+      assert.ok(changed);
+      await ctx.evidenceStore.writeBuild(
+        fixtureBuildProof(ctx, changed.record.sha256, changed.value.sourceDigest),
+      );
+      await new ReleaseReceiptStage(() => new Date("2026-12-08T00:00:00.000Z")).run(ctx);
+      const receipt = (await ctx.evidenceStore.readReleaseReceipt())?.value;
+      assert.equal(
+        receipt?.correlation.all_required_identities_match,
+        false,
+        "the receipt refuses the identity match",
+      );
+    } finally {
+      dispose();
+    }
+  });
+  const record = await realizedRecord();
+  assert.throws(
+    () =>
+      validateRealizationEvidence({
+        ...record,
+        post_realization_transformations: [
+          { id: "M-99", stage: "rogue", version: "1", path: "a.astro" },
+        ],
+      }),
+    /transformation M-99/,
+  );
+});
 
 /* ---------------- E7: no provenance mismatch or gap ---------------- */
 
@@ -234,13 +356,88 @@ void test("E7 negative (binding): a result realized from a different spec than t
   );
 });
 
-void test(
-  "E7 negative (compiler identity, contract versions, build dependencies, built-artifact digest, acceptance binding): the realization evidence record refuses a gap or mismatch",
-  needsCompilerStage(
-    "seam-design.md section 7: website-bot.realization-evidence/v1 binds compiler sha and distribution digest, the five input digests, output and receipt digests; the release receipt binds dist_digest and acceptance evidence",
-  ),
-  () => pointAtCompilerStage("E7"),
-);
+const RECORD_GAPS: Array<[string, (record: RealizationEvidence) => unknown, RegExp]> = [
+  [
+    "compiler release",
+    (r) => ({ ...r, compiler: { ...r.compiler, version: "" } }),
+    /compiler identity/,
+  ],
+  [
+    "compiler repository",
+    (r) => ({ ...r, compiler: { ...r.compiler, repository: "" } }),
+    /compiler identity/,
+  ],
+  ["request digest", (r) => ({ ...r, request_digest: "sha256:short" }), /request digest/],
+  [
+    "DomainSpec input",
+    (r) => ({ ...r, inputs: r.inputs.filter((i) => i.role !== "semantic_spec") }),
+    /no semantic spec input/,
+  ],
+  [
+    "an input digest",
+    (r) => ({ ...r, inputs: r.inputs.map((i, n) => (n === 0 ? { ...i, digest: "x" } : i)) }),
+    /input /,
+  ],
+  ["profile", (r) => ({ ...r, profile: { ...r.profile, digest: "" } }), /profile/],
+  [
+    "realized-source digest",
+    (r) => ({ ...r, output_tree_digest: undefined }),
+    /output_tree_digest/,
+  ],
+  ["compiler output digest", (r) => ({ ...r, output_digest: "sha256:0" }), /output_digest/],
+  ["compiler receipt digest", (r) => ({ ...r, receipt_digest: undefined }), /receipt_digest/],
+  [
+    "unedited compiler output",
+    (r) => ({ ...r, compile_result_sha256: "" }),
+    /compile_result_sha256/,
+  ],
+  [
+    "a refused run presented as realized",
+    (r) => ({ ...r, status: "refused" }),
+    /only a succeeded compiler run/,
+  ],
+];
+
+void test("E7 negative (compiler identity and acceptance binding): the realization record and the release receipt refuse each gap or mismatch", async () => {
+  const record = await realizedRecord();
+  validateRealizationEvidence(record);
+  for (const [element, edit, pattern] of RECORD_GAPS)
+    assert.throws(() => validateRealizationEvidence(edit(record)), pattern, element);
+  await withContext(async (ctx) => {
+    const { stage, dispose } = realStage();
+    try {
+      await stage.run(ctx);
+      const assembly = await ctx.evidenceStore.readAssembly();
+      assert.ok(assembly);
+      await ctx.evidenceStore.writeBuild(
+        fixtureBuildProof(ctx, assembly.record.sha256, assembly.value.sourceDigest),
+      );
+      await new ReleaseReceiptStage(() => new Date("2026-12-08T00:00:00.000Z")).run(ctx);
+      const receipt = (await ctx.evidenceStore.readReleaseReceipt())?.value;
+      assert.ok(receipt);
+      validateReleaseReceipt(receipt);
+      const { realization_output_digest: _digest, ...unbound } = receipt.correlation;
+      assert.throws(
+        () => validateReleaseReceipt({ ...receipt, correlation: unbound }),
+        /realization correlation/,
+      );
+      assert.throws(
+        () =>
+          validateReleaseReceipt({
+            ...receipt,
+            correlation: { ...receipt.correlation, realization_output_digest: "sha256:x" },
+          }),
+        /realization correlation/,
+      );
+    } finally {
+      dispose();
+    }
+  });
+});
+
+void test("E7 negative (contract versions, build dependencies, presentation spec): the realization record binds every material input", {
+  skip: "NOT_RUN: missing input: website-bot.realization-evidence/v1 (src/pipeline/evidence/RealizationEvidence.ts) has no field for governing contract versions, the build dependency set or a presentation-spec input role; owner L6 (finding C11-L7-F09)",
+}, () => {});
 
 /* ---------------- E6 / E15: readiness only from executed realization and verification ---------------- */
 
@@ -272,18 +469,78 @@ void test("E15 negative: a skipped witness (NOT_RUN without a reason) is not cou
   assert.throws(() => validateReadinessLadder(silent));
 });
 
-void test(
-  "E6 negative: a release or readiness receipt claiming ready with no recorded compiler run or no rendered-behavior evidence for the realized digest is refused",
-  needsCompilerStage(
-    "L6 6c: readiness is computed only from a recorded compiler run; the release receipt references the realization evidence and the rendered-site, discoverability and axe evidence for its digest",
-  ),
-  () => pointAtCompilerStage("E6"),
-);
+void test("E6 negative: a release or readiness receipt claiming ready with no recorded compiler run is refused", async () => {
+  await withContext(async (ctx) => {
+    const { stage, dispose } = realStage();
+    try {
+      await stage.run(ctx);
+      const assembly = await ctx.evidenceStore.readAssembly();
+      assert.ok(assembly);
+      // The same compiler-realized source, released with no record of the compiler run.
+      const bare = qapContext();
+      try {
+        await bare.evidenceStore.writeAssembly(assembly.value);
+        await rejectsTyped(
+          new ReleaseReceiptStage().run(bare),
+          "EVIDENCE_REFERENCE_MISSING",
+          /requires realization evidence/,
+        );
+      } finally {
+        cleanupContext(bare);
+      }
+    } finally {
+      dispose();
+    }
+  });
+});
 
-void test(
-  "E15 negative: a qualification verdict from a stored receipt or committed-output match without a fresh compile in that run is refused",
-  needsCompilerStage(
-    "I09 / L6 6c: the qualification boundary runs the compiler in the same run and binds its run identity",
-  ),
-  () => pointAtCompilerStage("E15"),
-);
+void test("E6 negative (rendered behavior): a receipt claiming ready with no rendered-site, discoverability and axe evidence for the realized digest is refused", {
+  skip: "NOT_RUN: missing input: ReleaseReceipt (src/pipeline/evidence/ReleaseReceipt.ts) binds no rendered-site, discoverability or axe evidence to the realized digest; owner L6 (finding C11-L7-F10)",
+}, () => {});
+
+void test("E15 negative: a qualification verdict from a stored receipt or committed-output match without a fresh compile in that run is refused", async () => {
+  const selection = { mode: "semantic-compiler" as const, requestPath: REQUEST };
+  const required = requiredEvidenceFor("local-proof", selection);
+  assert.ok(
+    required.includes("realization"),
+    "a compiler-path run converges only with realization evidence",
+  );
+  // The compiler stage reported success, but this run recorded no compiler run.
+  const ctx = qapContext();
+  try {
+    ctx.stageResults.set("compiler-realization", { ok: true } as never);
+    await rejectsTyped(
+      new TerminalConvergenceStage("local-proof", ["compiler-realization"], ["realization"]).run(
+        ctx,
+      ),
+      "EVIDENCE_REFERENCE_MISSING",
+      /requires realization evidence/,
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+  // A stored realization is reused only for the exact request whose pins still verify.
+  await withContext(async (resumed) => {
+    const { stage, dispose } = realStage();
+    const variant = requestVariant((request) => {
+      request.semantic_spec = { ...request.semantic_spec, digest: `sha256:${"f".repeat(64)}` };
+    });
+    try {
+      await stage.run(resumed);
+      assert.equal(
+        await stage.canResume(resumed),
+        true,
+        "unchanged request and pins: reuse is demonstrable",
+      );
+      const stale = new CompilerRealizationStage({ pin: FAKE_PIN, requestPath: variant.path });
+      assert.equal(
+        await stale.canResume(resumed),
+        false,
+        "a changed request forces a fresh compile",
+      );
+    } finally {
+      dispose();
+      variant.dispose();
+    }
+  });
+});
