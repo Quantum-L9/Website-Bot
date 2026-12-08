@@ -10,6 +10,8 @@
 // so no BuildContext field is needed; `generatedContent` keeps the flattened
 // plain-text projection that PlaceholderScanStage and legacy consumers read.
 
+import { trimChars } from "../../lib/text-trim.mjs";
+
 export interface FaqPair {
   question: string;
   answer: string;
@@ -31,11 +33,13 @@ export interface SectionContent {
 const store = new WeakMap<Map<string, string>, Map<string, SectionContent>>();
 
 export function normalizeComponentKey(component: string): string {
-  return component
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
+  return trimChars(
+    component
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "_"),
+    "_",
+  );
 }
 
 /** Plain-text projection: heading, subheading, then every text field in order. */

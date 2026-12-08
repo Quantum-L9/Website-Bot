@@ -24,7 +24,7 @@ export const DOMAIN_SPEC_INPUT_OWNER = "the client DomainSpec (client intake / o
 
 export class UnknownResolverStage implements Stage {
   name = "unknown-resolver";
-  version = "4.1.0";
+  version = "4.1.1";
 
   async run(ctx: BuildContext): Promise<void> {
     const flags = ctx.domainSpec.wom_flags ?? [];

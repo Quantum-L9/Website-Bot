@@ -198,8 +198,12 @@
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
         },
         {
-          "version": "1.6.0",
-          "fingerprint": "sha256:b773478c961632d60898411309f31e66792175f22f8b45ebff1f7994529c0646",
+          "version": "1.6.1",
+          "fingerprint": "sha256:46023b0471d334ed6f04770b060a7f97e37b867599ef17695b0476af407fe0fc"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:0cb8134c6c6c400f48697632a7f4ee65cd8363008fc67ef3907ff8c45cdc0f36",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
@@ -232,6 +236,10 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:79f9fd12b7f7eb36ea6bb1c03941997d0fddac208b9ed839eb5bfbf423b66c3f"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:1423a9917f8577f2d9086c3f3bcbef48132cb6e7805bbe496eaf968e25a46ce3"
         }
       ]
     },
@@ -255,6 +263,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:6f0edea1468bc8e8c456d0f05437aa0bc4fb56a12be54067fba0f40c895a9108",
           "output_unchanged": "audit L8-P1: the shared presentation-spec gate now refuses prototype-reaching keys; admitted specs and their output are unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:2abcff554a89eff11ea4aafd546db07edca14afd51d63f9e256fa9f3f4ad8d9f"
         }
       ]
     },
@@ -314,6 +326,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:9132dc644f3b0114edc20b59cbf3eccc7e12bc7cb88e36d253d4b1ce752990e4",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:5e9e90a1b3fec98a93573d6c0a95179f757f77a62a78a9c750c5adfcbec90aef"
         }
       ]
     },
@@ -504,8 +520,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "2.3.0",
-          "fingerprint": "sha256:1be142b9293502adbf45d4d2766884af17f4a837efcdaa412c7e25844555fb60",
+          "version": "2.3.1",
+          "fingerprint": "sha256:115a78acb273d6bc3c4f6c54938f4b7242f48eb094e2829e18638438edab79d4"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:88f347c3ddda6920e3234bab46e52e54e63be4a3f036b2f364fd1caee194da68",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
@@ -608,6 +628,10 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:b7dc63b20fc88262a0ac099b9820fc01d6ec12d68e8548e3e8c11972100a729f"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:898f9da2d65238678460efb5b1d6f0f263c4778b024f9ef96198775266cc8596"
         }
       ]
     },
@@ -757,6 +781,10 @@
           "version": "2.2.0",
           "fingerprint": "sha256:a0e2bb90035ce03e0844418704775d175db4b044ff0406438ae2d616b3ee1877",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:3764e9cbb5a1fae451808b84490bff655dc3a2cb570358fedf5b5e36a20907e9"
         }
       ]
     },
@@ -817,6 +845,10 @@
           "version": "1.3.0",
           "fingerprint": "sha256:a9e30d6b76e5af7e0d0efe671f8699a8d860943ad51a049002bed601593c564c",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:72ef316a9cb43568e2bd6df081b0e48919b99d49de8f98aceea4757a1be8dd00"
         }
       ]
     },
@@ -886,6 +918,10 @@
           "version": "1.0.0",
           "fingerprint": "sha256:c881d41f088dd98103d642d397aeacb8feeb4348f7b53107826719385a1d92a4",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:9a856fc5fb515e1f6f3a09f4dbbc97026236887ab4e7d0c85a4ac2fb9d66b30c"
         }
       ]
     },
@@ -1064,8 +1100,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "1.8.1",
-          "fingerprint": "sha256:83fbb69d450c84745b41bfc0141978051b6b1680d9a196de676d585cd0919af2",
+          "version": "1.8.2",
+          "fingerprint": "sha256:cbbe7bb2ddaa2aec0b1e30c208e0501c564eaf5d1dfaeab7c0720e6877d28353"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:948421aee66dedc06ed9f39eafa71dc197173ba89ab360d561132fff46d6b4a0",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
@@ -1385,8 +1425,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "1.4.0",
-          "fingerprint": "sha256:11fd193ed384928fe078c24fbf9723173fd96f9b42fb64c95be32649731b9fa9",
+          "version": "1.4.1",
+          "fingerprint": "sha256:9f6187b12707a299e324b2a8af8b17ffde10e989e3a93a8bbfb74a1556e20e01"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:3ed1d535f2166589d347cfbf8f43a8446bcaf1b11d511c70bd837f81c1cc56ca",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
@@ -1420,6 +1464,10 @@
           "version": "3.0.0",
           "fingerprint": "sha256:3c9388cec32ead2dbb779970b0cbbd10ff7f790ee4f1848c53931d71c758503f",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:93c67970ac223b49cb243cdc21f30c3a9d95570878229d521ef5c8ce31d00ef3"
         }
       ]
     },
@@ -1542,6 +1590,10 @@
           "version": "1.1.0",
           "fingerprint": "sha256:7a34eedb155da502229f7d0bb7806a8698c1d56eeb491c590062e68d2c34765c",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
         }
       ]
     },
@@ -1712,13 +1764,12 @@
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
         },
         {
-          "version": "4.0.0",
-          "fingerprint": "sha256:b788f28f2825ada41025d1c883ce6ec39cc6df951d5bd3e983f432fd73f57d19"
+          "version": "3.19.1",
+          "fingerprint": "sha256:036e142136a721926e89e920cc2cc3047e4b1d82407cb88b5fa53a66284962c7"
         },
         {
           "version": "4.0.0",
-          "fingerprint": "sha256:a289540216c482a3c75f4e1930466a899eb0ad29bd27d68b1d528d0bb7074b4c",
-          "output_unchanged": "M5-RET-ASM tombstone unchanged: it imports refuseLegacyRealization from src/realization/rollback.ts, which M5-G01 (#451) changed; the tombstone still always refuses with LEGACY_REALIZATION_REFUSED and writes nothing"
+          "fingerprint": "sha256:a289540216c482a3c75f4e1930466a899eb0ad29bd27d68b1d528d0bb7074b4c"
         }
       ]
     },
@@ -1839,6 +1890,10 @@
         {
           "version": "4.1.0",
           "fingerprint": "sha256:914d9f12885516a3833dc2026d5418bde472509ee219f347c7d7455e53ca41ba"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:e6b7bbe6a6b2ba5c98f6a873b39a09de79e2bb7d33b1e9b6abd402cfed5e3a1f"
         }
       ]
     },
@@ -1993,8 +2048,12 @@
           "fingerprint": "sha256:039b9ebc589036b984966e679c73cf68e94dbbc51f45af9862ef32aba19dae64"
         },
         {
-          "version": "4.1.0",
-          "fingerprint": "sha256:22d78213b379ca39c95ab1485f873e68f18998cc42add3e4d57d691a8dc9fbd8",
+          "version": "4.1.1",
+          "fingerprint": "sha256:37f057a02eb21bb8b40de65fee29750be06cdd939b08b1e1f057bad2b44ab18a"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:0b0b792beb785e0aeabe9f9d2e22c46fbd7373301099ab54858c38d72a7fdff2",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         }
       ]
@@ -2093,6 +2152,10 @@
           "version": "5.3.0",
           "fingerprint": "sha256:0e50994f3bcebd4d9ffd92866141c2bb70c620a6e3eab43766be29e7294a9666",
           "output_unchanged": "L8: llm.ts strategize attributes usage to an optional task.stage (default unchanged); no output change"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:1cada98b6228a5237df09d89df68676ff4464b399858e6b6efde839cb56d6a9f"
         }
       ]
     }

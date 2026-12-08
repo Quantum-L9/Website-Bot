@@ -58,6 +58,7 @@
  */
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { stripTrailingSlashes } from "../src/lib/text-trim.mjs";
 import { readJsonWithinRoot } from "./lib/repo-path.mjs";
 
 const ROOT = process.cwd();
@@ -88,7 +89,7 @@ function sanitizeIdentifier(value) {
 
 /** Normalized route key: trimmed, trailing slashes removed, "/" preserved. */
 export function normalizedRoute(value) {
-  return typeof value === "string" ? value.trim().replace(/\/+$/, "") || "/" : String(value);
+  return typeof value === "string" ? stripTrailingSlashes(value.trim()) || "/" : String(value);
 }
 
 /** Wilson score lower bound (95% default). */
