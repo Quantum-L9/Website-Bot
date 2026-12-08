@@ -11,7 +11,7 @@ const logger = createModuleLogger("stage:domain-spec-loader");
 
 export class DomainSpecLoaderStage implements Stage {
   name = "domain-spec-loader";
-  version = "2.3.0";
+  version = "2.3.1";
 
   constructor(private readonly specPath: string) {}
 

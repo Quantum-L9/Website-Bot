@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { ContentSlot } from "@quantum-l9/bot-interop";
+import { stripTrailingSlashes } from "../../src/lib/text-trim.mjs";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { resolveSystemCommand } from "./exec-path.mjs";
 
@@ -263,16 +264,18 @@ function halt(code: SafeHavenRuntimeEvidenceErrorCode, message: string, evidence
 export function normalizeRoute(value: string): string {
   const trimmed = value.trim();
   if (trimmed === "/") return "/";
-  return trimmed.replace(/\/+$/, "") || "/";
+  return stripTrailingSlashes(trimmed) || "/";
 }
 
 export function normalizeDomain(value: string): string {
-  return value
+  const host = value
     .trim()
     .toLowerCase()
     .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .replace(/\/.*$/, "");
+    .replace(/^www\./, "");
+  // Everything before the first "/": a slice, not `/\/.*$/`, which retries from every "/".
+  const slash = host.indexOf("/");
+  return slash === -1 ? host : host.slice(0, slash);
 }
 
 function sha256(value: string | Buffer): string {

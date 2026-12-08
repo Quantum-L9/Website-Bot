@@ -41,7 +41,7 @@ export function acceptedFaqPairs(ctx: BuildContext): Array<{ question: string; a
 
 export class SchemaGeneratorStage implements Stage {
   name = "schema-generator";
-  version = "3.0.0";
+  version = "3.0.1";
 
   async run(ctx: BuildContext): Promise<void> {
     // Campaign 7 R10 tripwire: the LLM-backed schema generator must never
