@@ -30,7 +30,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/package.json.template
-    digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+    digest: sha256:38a8b704c4414be7e69ae5c246a9de2a6f7d4647d65929f67b12fd2c63094362
   values:
     package_name:
       $select:
@@ -43,7 +43,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/astro.config.mjs.template
-    digest: sha256:7bb30716b7fcc579e128da92af2ee17979fb9d11e71236d055266dcc1b9f7edc
+    digest: sha256:b9919a97cd00f19aaaedd981378048cb9b6e6b25de25b3fe94910b0a9668bde9
   values:
     site_url:
       $select:
