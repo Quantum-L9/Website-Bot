@@ -1,0 +1,373 @@
+# Campaign 11 (SCE-GDR-02) lane L6 part 6b: every SiteAssemblerStage and astro_template
+# responsibility, classified for the compiler-only realization path (DECISIONS.yaml D-02, D-10).
+# Spec: ../lanes/L6-integration-qualification.md (6b). Seam: ./seam-design.md.
+# Code read at Website-Bot main 56502e8b2273488a581fa86d63cb590d8324f023.
+#
+# Classification (one per row):
+#   retain   stays a Website-Bot trusted responsibility with the same owner on the compiler path. It is
+#            either a pre-realization gate or a trusted-shell obligation that presentation semantics
+#            cannot address (ADR-0023). On the compiler path it reaches the realized tree only as a
+#            digest-pinned shell input or verified configuration.
+#   migrate  the same output, now realized by the compiler from a pinned template, asset or semantic
+#            input (the SCE-GDR-01 shape). Parity means the same observable result.
+#   replace  superseded by a different mechanism: website-bot.presentation-spec/v1 plus
+#            templates/sce-gdr-02 (L2/L3). Parity means the W1 closure row is expressed, not byte equality.
+#   retire   has no compiler-path equivalent and is removed once nothing needs it.
+#
+# D-10 applies to every row. No row retires, and legacy assembly realizes no new site, until its parity
+# witness passes on compiler-path output, acceptance is recorded, and rollback to an already-accepted
+# release is shown. Until then the legacy path is an explicitly selected rollback only.
+#
+# Citation shape: {path, line, line_end?, anchor}; tests/unit/c11-integration-inventory.test.ts checks
+# each anchor within its cited lines. Completeness: `helpers` must cover every private method of
+# SiteAssemblerStage, and `template_paths` (file or directory prefixes) every file under astro_template/.
+schema: website-bot.legacy-responsibilities/v1
+campaign: wb-c11-sce-gdr-02
+lane: L6
+part: 6b
+code_revision: 56502e8b2273488a581fa86d63cb590d8324f023
+classifications: [retain, migrate, replace, retire]
+common_retirement_precondition: >-
+  D-10: parity witness PASS on compiler-path output; independent acceptance recorded; rollback to an
+  already-accepted release shown; operator acceptance of the default flip after W9.
+responsibilities:
+  # ── SiteAssemblerStage: gates and trust ───────────────────────────────────────
+  - id: R-01
+    responsibility: Input validation before assembly (business name, client id parity, geography, design tokens, route contracts)
+    owner_code: SiteAssemblerStage.validateInputs
+    helpers: [validateInputs, resolveOutputDir]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 483, anchor: "private validateInputs(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 488, anchor: "ctx.domainSpec.client_id !== ctx.clientId"}
+    classification: retain
+    compiler_path: Runs before the compile request is built; a failure is a typed stage failure, never a compile.
+    parity_witness: tests/unit/site-assembler.test.ts input-validation cases, re-run against the compiler-path stage
+    retirement_precondition: not retired (pre-realization gate)
+  - id: R-02
+    responsibility: Lead capture is rendered only from verified endpoint evidence (form action, primary CTA, contact action, no pretend inquiry)
+    owner_code: SiteAssemblerStage.leadFormAction / primaryCta / contactAction / assertNoPretendInquiry
+    helpers: [leadFormAction, primaryCta, contactAction, contactPage, phoneCta, assertNoPretendInquiry]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1350, anchor: "private leadFormAction(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1366, anchor: "private primaryCta(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1403, anchor: "private contactAction(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1426, anchor: "private assertNoPretendInquiry(ctx: BuildContext)"}
+      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 313, line_end: 315, anchor: "Lead capture is proven before assembly"}
+    classification: retain
+    compiler_path: >-
+      The verified values enter the compile request as a pinned semantic input derived from
+      LeadEndpointVerification evidence. Templates may only bind them and never compute an action.
+    parity_witness: tests/unit/lead-endpoint-verification.test.ts plus rendered-site-validation form checks on compiler output
+    retirement_precondition: not retired (trust obligation, ADR-0023)
+  - id: R-03
+    responsibility: Trusted-shell Content-Security-Policy, as a response header (vercel.json) and a meta tag, from verified configuration only
+    owner_code: SiteAssemblerStage.writeProject (shellPolicy)
+    template_paths: [astro_template/vercel.json]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1540, line_end: 1554, anchor: "const policy = shellPolicy({"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1555, line_end: 1572, anchor: "\"vercel.json\""}
+      - {path: astro_template/src/layouts/BaseLayout.astro, line: 42, line_end: 45, anchor: "contentSecurityPolicy"}
+    classification: retain
+    compiler_path: >-
+      The policy stays computed by Website-Bot's shell code and enters the compile request as a pinned
+      shell input. Presentation semantics cannot add an origin (README W6).
+    parity_witness: tests/unit/build-sandbox-boundary.test.ts and tests/integration/local/build-sandbox-csp-browser.test.ts on compiler output
+    retirement_precondition: not retired (trusted shell)
+  - id: R-04
+    responsibility: robots.txt and the sitemap page set, derived from the site spec (Campaign 10 discoverability)
+    owner_code: SiteAssemblerStage.writeProject
+    template_paths: [astro_template/public/robots.txt]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1631, line_end: 1634, anchor: "renderRobotsTxt(discoverability)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1573, anchor: "siteSpecFromDomainSpec(ctx.domainSpec)"}
+    classification: retain
+    compiler_path: Shell-owned outputs, pinned into the compile request from the same derivation; absent from the SCE-GDR-01 tree (gap G-03).
+    parity_witness: discoverability gate (contract >=1.1.0, directory mode) on compiler-path dist; tests/unit/discoverability-local-proof.test.ts
+    retirement_precondition: not retired (trusted shell)
+  - id: R-05
+    responsibility: JSON-LD schema placement per route and site-wide
+    owner_code: SiteAssemblerStage.writeProject / placeSchema; BaseLayout schema emission
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1685, anchor: "config.schemas.perRoute[slug]"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1839, anchor: "function placeSchema("}
+      - {path: astro_template/src/layouts/BaseLayout.astro, line: 32, anchor: "siteConfig.schemas.siteWide"}
+    classification: retain
+    compiler_path: Schema objects come from SchemaGeneratorStage or RedesignSchemaSerializerStage as a pinned input; the shell layout emits them.
+    parity_witness: tests/unit/schema-generator.test.ts plus rendered-site-validation schema checks on compiler output
+    retirement_precondition: not retired (trusted shell)
+  - id: R-06
+    responsibility: Deploy target resolution
+    owner_code: SiteAssemblerStage.resolveDeployTarget
+    helpers: [resolveDeployTarget]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 396, anchor: "ctx.deployTarget = this.resolveDeployTarget(ctx)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1439, anchor: "private resolveDeployTarget(ctx: BuildContext)"}
+    classification: retain
+    compiler_path: Moves unchanged into the compiler-path stage; not a realization concern.
+    parity_witness: tests/unit/site-assembler.test.ts deploy-target cases against the compiler-path stage
+    retirement_precondition: not retired (deploy machinery, D-04)
+  - id: R-07
+    responsibility: Atomic materialization (temporary root, backup, rename swap, rollback on failure)
+    owner_code: SiteAssemblerStage.run
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 411, line_end: 440, anchor: "this.rename(temporaryRoot, outputDir)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 375, anchor: "private readonly rename"}
+    classification: retain
+    compiler_path: >-
+      The compiler writes into a fresh temporary output_root (clean root, as in 6a). The stage then swaps it
+      into ctx.outputDir with the same backup and rollback, so a failed compile never leaves a partial tree.
+    parity_witness: tests/unit/site-assembler.test.ts atomic swap and rollback cases against the compiler-path stage
+    retirement_precondition: not retired (reused)
+  - id: R-08
+    responsibility: Assembly manifest (per-file digests, sourceDigest, templateVersion and templateDigest) written as assembly evidence
+    owner_code: SiteAssemblerStage.run, buildAssemblyManifest
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 421, line_end: 430, anchor: "writeAssemblyManifest(temporaryRoot, manifest)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 444, anchor: "ctx.evidenceStore.writeAssembly(manifest)"}
+      - {path: src/validation/validate-generated-site.ts, line: 187, anchor: "export function buildAssemblyManifest("}
+    classification: retain
+    compiler_path: >-
+      The same assembly evidence kind, extended by the realization evidence record (seam-design.md section 7).
+      templateVersion and templateDigest become the compilation profile ref and digest.
+    parity_witness: tests/unit/evidence-chain.test.ts and tests/unit/release-receipt.test.ts with a compiler-path assembly record
+    retirement_precondition: not retired (reused)
+  # ── SiteAssemblerStage: realization (what the compiler takes over) ───────────
+  - id: R-09
+    responsibility: Template identity (astro_template root, TEMPLATE_VERSION, directory digest)
+    owner_code: SiteAssemblerStage.templateIdentity
+    helpers: [templateIdentity]
+    template_paths: [astro_template/TEMPLATE_VERSION]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 459, line_end: 472, anchor: "TEMPLATE_VERSION"}
+      - {path: astro_template/TEMPLATE_VERSION, line: 1, anchor: "1.12.2"}
+    classification: replace
+    compiler_path: The compilation profile ref and digest, plus every template pinned by sha256 in the compile request.
+    parity_witness: W8 (every result records template, profile, spec and content digests)
+    retirement_precondition: D-10 common precondition
+  - id: R-10
+    responsibility: Project scaffold (copy astro_template, then write package.json and astro.config.mjs with pinned dependency versions)
+    owner_code: SiteAssemblerStage.writeProject
+    helpers: [writeProject]
+    template_paths: [astro_template/package.json, astro_template/astro.config.mjs, astro_template/tsconfig.json]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1533, anchor: "cpSync(templateRoot, root"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1575, line_end: 1591, anchor: "\"package.json\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1592, line_end: 1595, anchor: "\"astro.config.mjs\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 103, anchor: "const ASTRO_VERSION = \"5.16.9\""}
+    classification: migrate
+    compiler_path: >-
+      Realized from pinned templates, as SCE-GDR-01 already does (package.json, astro.config.mjs,
+      tsconfig.json). GAP G-04: the compiled template pins astro 7.4.14 (GDR-ASTRO security floor), but
+      the sandbox image pins 5.16.9 and SiteBuildStage refuses a dependency mismatch.
+    parity_witness: SiteBuildStage dependency parity (src/stages/SiteBuildStage.ts:357-364) and astro check/build on compiler output
+    retirement_precondition: D-10 common precondition, plus G-04 resolved
+  - id: R-11
+    responsibility: Site configuration module (src/lib/siteConfig.ts) carrying routes, navigation, images, illustrations, CTA, contact action and CSP meta
+    owner_code: SiteAssemblerStage.buildSiteConfig, writeProject
+    helpers: [buildSiteConfig]
+    template_paths: [astro_template/src/lib/siteConfig.ts]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 866, anchor: "private buildSiteConfig(ctx: BuildContext"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1596, line_end: 1621, anchor: "\"src/lib/siteConfig.ts\""}
+      - {path: astro_template/src/lib/siteConfig.ts, line: 1, anchor: "role=generated_site_config"}
+    classification: migrate
+    compiler_path: >-
+      Realized by a templated-text output from the DomainSpec envelope, content package and pinned
+      verified inputs (SCE-GDR-01 src/data/site.ts is the precedent). The compiler-path stage must also set
+      ctx.siteConfig for ImageValidation (gap G-02).
+    parity_witness: generated-site-validation REQUIRED_FILES (src/validation/validate-generated-site.ts:24-34) plus rendered-site-validation on compiler output
+    retirement_precondition: D-10 common precondition
+  - id: R-12
+    responsibility: Route head (title, description) per route; COPY from the route title, REDESIGN verbatim from the SEO-Bot package
+    owner_code: SiteAssemblerStage.routeHeads
+    helpers: [routeHeads]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 533, anchor: "private routeHeads(ctx: BuildContext)"}
+    classification: migrate
+    compiler_path: Selected from the pinned content package's route metadata by $select, as SCE-GDR-01 pages do.
+    parity_witness: rendered-site-validation title and description checks per route on compiler output
+    retirement_precondition: D-10 common precondition
+  - id: R-13
+    responsibility: Route page files (one .astro per route, BaseLayout and SectionRenderer, one H1 rule, layout prop)
+    owner_code: SiteAssemblerStage.writeProject
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1652, anchor: "for (const [index, route] of ctx.domainSpec.routes.entries())"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1686, line_end: 1691, anchor: "Exactly one H1 per rendered page"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1697, line_end: 1700, anchor: "import BaseLayout from"}
+      - {path: src/validation/validate-generated-site.ts, line: 125, line_end: 128, anchor: "src/pages${normalized}/index.astro"}
+    classification: migrate
+    compiler_path: >-
+      One templated-text output per route. GAP G-03: SCE-GDR-01 realizes src/pages/<slug>.astro, while
+      validateGeneratedSite requires src/pages/<slug>/index.astro. The sce-gdr-02 request must use the
+      validator's path, or the seam must pass the realized page map instead.
+    parity_witness: generated-site-validation route-page check plus the rendered single_h1 gate on compiler output
+    retirement_precondition: D-10 common precondition
+  - id: R-14
+    responsibility: Section composition and layout per route (routeLayout, component-keyed sections through SectionRenderer and the 14-section registry)
+    owner_code: SiteAssemblerStage.routeLayout, writeProject; astro_template SectionRenderer, SectionRegistry, sections/*
+    helpers: [routeLayout]
+    template_paths: [astro_template/src/components/SectionRenderer.astro, astro_template/src/components/SectionRegistry.ts, astro_template/src/components/sections/]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 608, anchor: "private routeLayout("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1660, anchor: "route.components.map((component, componentIndex)"}
+      - {path: astro_template/src/components/SectionRegistry.ts, line: 2, anchor: "export const SECTION_COMPONENTS"}
+      - {path: astro_template/src/components/SectionRenderer.astro, line: 7, anchor: "import AudiencePaths"}
+    classification: replace
+    compiler_path: >-
+      The creative ceiling this campaign removes (README §1). Composition is expressed in
+      website-bot.presentation-spec/v1 (L2) and realized through templates/sce-gdr-02 (L3). No fixed
+      page presets (D-02).
+    parity_witness: W1 closure rows expressed (L1 inventory), W3 realization, W7 comparative evidence
+    retirement_precondition: D-10 common precondition plus W3, W4 and W7 PASS
+  - id: R-15
+    responsibility: Section variants and layout direction tokens chosen by DesignIntelligenceStage (ds_*_variant)
+    owner_code: astro_template/src/styles/variants.ts; DesignIntelligenceStage.applyLayoutDirection
+    template_paths: [astro_template/src/styles/variants.ts]
+    citations:
+      - {path: astro_template/src/styles/variants.ts, line: 3, anchor: "Section variants chosen by DesignIntelligenceStage"}
+      - {path: src/stages/DesignIntelligenceStage.ts, line: 657, anchor: "ctx.designTokens = { ...ctx.designTokens, ...layout }"}
+    classification: replace
+    compiler_path: Presentation-spec semantics (hierarchy, composition, responsive presentation) authored by L8, not variant tokens.
+    parity_witness: W1 closure rows for layout direction; W4 semantic variation
+    retirement_precondition: D-10 common precondition plus W4 PASS
+  - id: R-16
+    responsibility: Design tokens stylesheet (colours, fonts, color-scheme) from DesignIntelligenceStage tokens
+    owner_code: SiteAssemblerStage.writeProject, colorSchemeFromBackground
+    template_paths: [astro_template/src/styles/tokens.css]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1623, line_end: 1630, anchor: "\"src/styles/tokens.css\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 89, anchor: "function colorSchemeFromBackground"}
+      - {path: src/stages/DesignIntelligenceStage.ts, line: 834, anchor: "private async generateTokens("}
+    classification: replace
+    compiler_path: Design semantics carried by the presentation spec and realized through pinned templates; no colours-and-fonts-only call (UPSTREAM_GAPS §C).
+    parity_witness: contrast and axe WCAG 2.2 A/AA (W6) on compiler output
+    retirement_precondition: D-10 common precondition plus W6 PASS
+  - id: R-17
+    responsibility: Delivered image registry, section image binding and file copy into public/images
+    owner_code: SiteAssemblerStage.buildImageRegistry / bindSectionImages / copyResolvedImages
+    helpers: [buildImageRegistry, bindSectionImages, bindByIdentity, bindImageTier, imageRouteTarget, sectionOwnsRole, copyResolvedImages]
+    template_paths: [astro_template/src/lib/responsiveImage.ts]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 968, anchor: "private buildImageRegistry(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1012, anchor: "private bindSectionImages("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1309, anchor: "private copyResolvedImages(root: string"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1534, anchor: "this.copyResolvedImages(root, ctx)"}
+    classification: migrate
+    compiler_path: >-
+      Each delivered image becomes an l9.binding/opaque-asset@1 output pinned by digest (the SCE-GDR-01 logo
+      is the precedent). Binding to sections is presentation-spec semantics.
+    parity_witness: tests/unit/image-validation.test.ts against a compiler-path tree; image_assets evidence parity (ImageValidationStage)
+    retirement_precondition: D-10 common precondition
+  - id: R-18
+    responsibility: Gallery extras (optimized renditions of provided and source-site images) and gallery coverage
+    owner_code: SiteAssemblerStage.prepareGalleryExtras / copyGalleryImages / assertGalleryCoverage
+    helpers: [galleryExtras, collectGalleryExtras, prepareGalleryExtras, buildGalleryRegistry, copyGalleryImages, assertGalleryCoverage]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1280, anchor: "private async prepareGalleryExtras(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1335, anchor: "private copyGalleryImages(root: string"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1770, anchor: "private assertGalleryCoverage("}
+    classification: migrate
+    compiler_path: >-
+      Optimization runs before the compile request as a deterministic transformation that emits pinned
+      assets. The compiler only passes them through, so no image bytes are produced after realization.
+    parity_witness: tests/unit/image-gallery-dedupe.test.ts plus ImageValidation shipped-size checks on compiler output
+    retirement_precondition: D-10 common precondition
+  - id: R-19
+    responsibility: Conceptual illustration registry and rendering (home hero fallback, operator decision D1)
+    owner_code: SiteAssemblerStage.buildIllustrationRegistry; astro_template ConceptualIllustration
+    helpers: [buildIllustrationRegistry, assertIllustrationsRenderable]
+    template_paths: [astro_template/src/components/ConceptualIllustration.astro, astro_template/src/lib/conceptualIllustrations.ts]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 926, anchor: "private buildIllustrationRegistry(ctx: BuildContext)"}
+      - {path: astro_template/src/lib/conceptualIllustrations.ts, line: 1, anchor: "role=conceptual_illustration_catalog"}
+    classification: replace
+    compiler_path: Expressed as presentation-spec semantics with a pinned asset, not a built-in catalogue (D-02 forbids fixed preset catalogues).
+    parity_witness: tests/unit/hero-static-illustration.test.ts expectations restated as W1 closure rows
+    retirement_precondition: D-10 common precondition
+  - id: R-20
+    responsibility: Visual enhancement slots and structured blocks rendering
+    owner_code: astro_template VisualEnhancementSlot, StructuredBlocks, visualEnhancements allowlist
+    template_paths: [astro_template/src/components/VisualEnhancementSlot.astro, astro_template/src/components/StructuredBlocks.astro, astro_template/src/lib/visualEnhancements.ts]
+    citations:
+      - {path: astro_template/src/lib/visualEnhancements.ts, line: 1, anchor: "role=visual_enhancement_allowlist"}
+      - {path: astro_template/src/components/SectionRenderer.astro, line: 4, anchor: "slotForSection"}
+    classification: replace
+    compiler_path: Presentation-spec composition through templates/sce-gdr-02.
+    parity_witness: W1 closure rows; W7 comparative evidence
+    retirement_precondition: D-10 common precondition
+  - id: R-21
+    responsibility: REDESIGN_IMPROVE planning and pages (blueprint sections in order, section CTAs, related links)
+    owner_code: SiteAssemblerStage.redesignPlans / writeRedesignPages
+    helpers: [redesignPlans, lookupRedesignContent, resolveSectionCta, resolveRouteCta, relatedLinks, writeRedesignPages]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 643, anchor: "private redesignPlans(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1711, anchor: "private writeRedesignPages("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1637, line_end: 1639, anchor: "this.writeRedesignPages(ctx, config, heads, write)"}
+    classification: replace
+    compiler_path: The accepted blueprint and content package become compile inputs; the composition is presentation-spec semantics.
+    parity_witness: tests/unit/wb-glue-01-redesign-assembly.test.ts expectations as compiler-path cases; tests/unit/redesign-integrity-receipt.test.ts
+    retirement_precondition: D-10 common precondition
+  - id: R-22
+    responsibility: COPY content lookup and the legacy structured view (component-keyed generated copy)
+    owner_code: SiteAssemblerStage.lookupContent / legacyStructuredView / assertRouteContentAvailable
+    helpers: [assertRouteContentAvailable, legacyStructuredView, lookupContent]
+    citations:
+      - {path: src/stages/SiteAssemblerStage.ts, line: 850, anchor: "private assertRouteContentAvailable(ctx: BuildContext)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1480, anchor: "private legacyStructuredView("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1507, anchor: "private lookupContent("}
+    classification: retire
+    compiler_path: Content is the pinned SEO-Bot structured content package (SCE-GDR-01 precedent); component-keyed copy has no compiler-path consumer.
+    parity_witness: every route's package content present in compiler output (SCE-GDR-01 W4 browser checklist, docs/sce-gdr-01/GDR-E4.spec.md)
+    retirement_precondition: D-10 common precondition plus no remaining COPY-mode build selecting legacy assembly
+  # ── astro_template shell files (copied by writeProject, SiteAssemblerStage.ts:1533) ─
+  - id: R-23
+    responsibility: Base layout (head, canonical URL, CSP meta, schema emission, header and footer; the PostHog anchor)
+    owner_code: astro_template/src/layouts/BaseLayout.astro
+    template_paths: [astro_template/src/layouts/BaseLayout.astro]
+    citations:
+      - {path: astro_template/src/layouts/BaseLayout.astro, line: 31, anchor: "canonicalUrl"}
+      - {path: astro_template/src/layouts/BaseLayout.astro, line: 106, line_end: 122, anchor: "</head>"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 149, anchor: "src/layouts/BaseLayout.astro"}
+    classification: retain
+    compiler_path: >-
+      Trusted shell. Realized from a pinned shell template at src/layouts/BaseLayout.astro, so that
+      PostHogSnippetStage and validateGeneratedSite find it (gaps G-01 and G-03).
+    parity_witness: tests/unit/posthog-snippet.test.ts and rendered-site-validation head checks on compiler output
+    retirement_precondition: not retired (trusted shell)
+  - id: R-24
+    responsibility: Shell stylesheet, fonts and global CSS (CSP-safe, self-hosted @font-face)
+    owner_code: astro_template shellDesign, l9-shell/design.css.ts, global.css, public/fonts
+    template_paths: [astro_template/src/lib/shellDesign.ts, astro_template/src/pages/l9-shell/, astro_template/src/styles/global.css, astro_template/src/styles/fontCatalog.ts, astro_template/public/fonts/]
+    citations:
+      - {path: astro_template/src/lib/shellDesign.ts, line: 1, anchor: "role=shell_design_stylesheet"}
+      - {path: astro_template/src/pages/l9-shell/design.css.ts, line: 1, anchor: "role=shell_design_endpoint"}
+      - {path: astro_template/src/styles/global.css, line: 1, anchor: "role=global_styles"}
+      - {path: astro_template/src/styles/fontCatalog.ts, line: 1, anchor: "role=font_catalog"}
+    classification: retain
+    compiler_path: Pinned shell inputs. Presentation templates may reference them but not alter the CSP surface.
+    parity_witness: build-sandbox CSP browser test; validateGeneratedSite REQUIRED_FILES src/styles/global.css
+    retirement_precondition: not retired (trusted shell)
+  - id: R-25
+    responsibility: Lead form and contact action components (form markup bound to the verified action)
+    owner_code: astro_template LeadForm, ContactAction
+    template_paths: [astro_template/src/components/LeadForm.astro, astro_template/src/components/ContactAction.astro]
+    citations:
+      - {path: astro_template/src/components/LeadForm.astro, line: 34, anchor: "<form method=\"post\" action={action} data-lead-form>"}
+      - {path: astro_template/src/components/SectionRenderer.astro, line: 5, anchor: "import LeadForm"}
+    classification: retain
+    compiler_path: Pinned shell component; presentation semantics place it but cannot change its action binding (R-02).
+    parity_witness: rendered-site-validation form checks; tests/unit/lead-endpoint-verification.test.ts
+    retirement_precondition: not retired (trusted shell)
+  - id: R-26
+    responsibility: Template-shipped verification scripts (verify-all, verify-form, verify-seo and the rest)
+    owner_code: astro_template/scripts/*
+    template_paths: [astro_template/scripts/]
+    citations:
+      - {path: astro_template/scripts/verify-all.mjs, line: 1, anchor: "import { spawnSync }"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1533, anchor: "cpSync(templateRoot, root"}
+    classification: retire
+    compiler_path: >-
+      They ride into every generated site through the whole-template copy. The compiler path realizes only
+      requested outputs, so they are not shipped; the factory's own validators are the checks.
+    parity_witness: rendered-site-validation, discoverability gate and site-quality-check cover the same obligations on compiler output (to be confirmed row by row before retirement)
+    retirement_precondition: D-10 common precondition plus a recorded mapping from each script to the factory validator that supersedes it

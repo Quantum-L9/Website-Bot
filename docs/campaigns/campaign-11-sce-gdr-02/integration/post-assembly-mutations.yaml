@@ -1,0 +1,203 @@
+# Campaign 11 (SCE-GDR-02) lane L6 part 6b: every stage that writes into the realized tree
+# (ctx.outputDir) after SiteAssemblerStage. Spec: ../lanes/L6-integration-qualification.md (6b).
+# Seam: ./seam-design.md. Code read at Website-Bot main 56502e8b2273488a581fa86d63cb590d8324f023.
+#
+# Plan order: SiteAssemblerStage (FactoryExecutionPlan.ts:316) is followed by ImageValidation (:317),
+# PostHogSnippet (:318), SiteBuild (:326) and, when publishing, ClientSourcePublish (:351) and
+# VercelDeploy (:361).
+#
+# Classification (one per row):
+#   pinned_compiler_input                   the bytes become a digest-pinned template or asset in the
+#                                           compile request, so the compiler realizes them and nothing
+#                                           rewrites them after realization.
+#   qualified_deterministic_transformation  the step stays after realization. It is deterministic for its
+#                                           declared inputs and must emit a provenance record (inputs,
+#                                           pre and post digests, transformation identity and version).
+#   not_a_tree_mutation                     listed because the spec names it; it reads the tree and writes
+#                                           only build context or evidence (observational, L9-VALIDATION-001).
+#
+# Citation shape: {path, line, line_end?, anchor}. The anchor text must occur within the cited lines;
+# tests/unit/c11-integration-inventory.test.ts checks that, so a moved line fails the test, not the reader.
+schema: website-bot.post-assembly-mutations/v1
+campaign: wb-c11-sce-gdr-02
+lane: L6
+part: 6b
+code_revision: 56502e8b2273488a581fa86d63cb590d8324f023
+classifications: [pinned_compiler_input, qualified_deterministic_transformation, not_a_tree_mutation]
+mutations:
+  - id: M-01
+    stage: posthog-snippet
+    class: PostHogSnippetStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 318, anchor: "new PostHogSnippetStage()"}
+    writes: public/l9-shell/analytics.js
+    citations:
+      - {path: src/stages/PostHogSnippetStage.ts, line: 176, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 178, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 96, line_end: 101, anchor: "It is the same file"}
+    inputs: [posthogBootstrapScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS"]
+    classification: pinned_compiler_input
+    rationale: >-
+      The file is the same for every client (PostHogSnippetStage.ts:96-101). Nothing client-specific is
+      written into it, so it is an opaque shell asset the compile request can pin by digest
+      (l9.binding/opaque-asset@1, as the SCE-GDR-01 logo is pinned). Its digest changes only when
+      bot-interop's event contract changes, and that change is then a visible input change.
+    compiler_path_status: >-
+      Realized by the compiler from a pinned shell asset. The stage must then detect the realized file
+      and refuse to rewrite it.
+  - id: M-02
+    stage: posthog-snippet
+    class: PostHogSnippetStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 318, anchor: "new PostHogSnippetStage()"}
+    writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
+    citations:
+      - {path: src/stages/PostHogSnippetStage.ts, line: 149, line_end: 151, anchor: "src/layouts/BaseLayout.astro"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 153, line_end: 156, anchor: "layout.includes(MARKER)"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 179, line_end: 181, anchor: "writeFileSync(layoutPath, layout"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 125, line_end: 137, anchor: "PUBLIC_POSTHOG_KEY"}
+    inputs: [PUBLIC_POSTHOG_KEY or phc_-prefixed POSTHOG_KEY (environment), POSTHOG_HOST via posthogConfiguration()]
+    classification: qualified_deterministic_transformation
+    rationale: >-
+      The inserted tag carries deployment configuration from the environment (a public project key and
+      an https host), not website semantics. It is deterministic for (layout digest, key, host) and
+      idempotent by MARKER. The same configuration already feeds the CSP that SiteAssemblerStage writes
+      (SiteAssemblerStage.ts:1543-1554), so both must come from one resolution. The provenance record is
+      {stage: posthog-snippet@2.0.0, layout pre and post sha256, configuration sha256 over (key, host)}.
+    compiler_path_status: >-
+      GAP G-01. The compiled SCE-GDR-01 tree has src/layouts/Base.astro and no BaseLayout.astro. With a
+      key configured the stage throws POSTHOG_INJECT_FAILED (PostHogSnippetStage.ts:150-151). Without
+      a key and with POSTHOG_REQUIRED unset, it skips analytics with an info log (PostHogSnippetStage.ts:129-136).
+      The sce-gdr-02 templates (L3) must realize the shell layout at the anchor path, or the stage must
+      take the anchor from the realization profile. See seam-design.md section 4.
+  - id: M-03
+    stage: image-validation
+    class: ImageValidationStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 317, anchor: "new ImageValidationStage()"}
+    writes: none in the tree; ctx.imageProvenanceWarnings only
+    citations:
+      - {path: src/stages/ImageValidationStage.ts, line: 128, anchor: "existsSync(join(ctx.outputDir, \"public\""}
+      - {path: src/stages/ImageValidationStage.ts, line: 265, anchor: "ctx.imageProvenanceWarnings = warnings"}
+      - {path: src/stages/ImageValidationStage.ts, line: 44, anchor: "ctx.siteConfig?.images"}
+    inputs: [ctx.siteConfig.images, ctx.imageAssetPlan, image_assets evidence, public/images/** in the tree]
+    classification: not_a_tree_mutation
+    rationale: >-
+      It reads delivered files under public/images and the image_assets evidence, then fails or surfaces
+      warnings. No byte in the realized tree changes.
+    compiler_path_status: >-
+      GAP G-02. It reads ctx.siteConfig (ImageValidationStage.ts:44), which only SiteAssemblerStage sets
+      (SiteAssemblerStage.ts:395). A compiler-path stage must set the same delivered-image view from the
+      compile request's pinned assets, or validation degrades to "No site images to validate"
+      (ImageValidationStage.ts:53-60).
+  - id: M-04
+    stage: site-build
+    class: SiteBuildStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 326, anchor: "new SiteBuildStage()"}
+    writes: node_modules/**, package-lock.json when absent (host isolation path)
+    citations:
+      - {path: src/stages/SiteBuildStage.ts, line: 262, line_end: 263, anchor: "lockExists ? \"ci\" : \"install\""}
+      - {path: src/stages/SiteBuildStage.ts, line: 271, line_end: 272, anchor: "cwd: ctx.outputDir"}
+      - {path: src/services/hashing.ts, line: 41, anchor: "root === \"node_modules\""}
+    inputs: [package.json, package-lock.json if present, npm registry]
+    classification: qualified_deterministic_transformation
+    rationale: >-
+      Install is part of the trusted build. node_modules is outside the source digest
+      (hashing.ts:37-47). The lockfile it may add is re-digested by refreshAssemblyManifest
+      (SiteBuildStage.ts:277). Its provenance record is the build proof's installCommand and
+      sourceDigest (SiteBuildStage.ts:586-590).
+    compiler_path_status: >-
+      Unchanged, but the host path is only legal for plan and local-proof (SiteBuildStage.ts:319). On
+      the compiler path, package-lock.json should be a pinned input (M-05), so this step never adds it.
+  - id: M-05
+    stage: site-build
+    class: SiteBuildStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 326, anchor: "new SiteBuildStage()"}
+    writes: package-lock.json (sandbox path, overwritten with the sandbox image's lockfile)
+    citations:
+      - {path: src/stages/SiteBuildStage.ts, line: 365, line_end: 370, anchor: "sandboxLockfileFor(packageJson)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 349, line_end: 353, anchor: "identity.lockfileSha256 !== committedLock"}
+    inputs: [package.json dependencies, build-sandbox image lockfile (committed, digest-checked)]
+    classification: pinned_compiler_input
+    rationale: >-
+      The written lockfile is a pure function of the committed sandbox lockfile and package.json, and
+      the image identity is checked against the committed lock first (SiteBuildStage.ts:349-353).
+      Pinning that lockfile as a compile-request template input makes the realized tree identical to
+      the published source, with no post-realization rewrite.
+    compiler_path_status: >-
+      Until pinned, the overwrite changes the source digest after realization. The stage's
+      refreshAssemblyManifest (SiteBuildStage.ts:374) re-digests it, so the compiler output_digest and
+      the assembly sourceDigest diverge by exactly this file. The realization evidence record must name it.
+  - id: M-06
+    stage: site-build
+    class: SiteBuildStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 326, anchor: "new SiteBuildStage()"}
+    writes: .l9/assembly-manifest.json (rewritten; re-runs validateGeneratedSite)
+    citations:
+      - {path: src/stages/SiteBuildStage.ts, line: 277, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
+      - {path: src/stages/SiteBuildStage.ts, line: 374, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
+      - {path: src/validation/validate-generated-site.ts, line: 243, line_end: 262, anchor: "writeAssemblyManifest(root, manifest)"}
+      - {path: src/validation/validate-generated-site.ts, line: 196, anchor: "validateGeneratedSite(root, routes)"}
+    inputs: [the realized source tree, routes, templateVersion, templateDigest]
+    classification: qualified_deterministic_transformation
+    rationale: >-
+      An evidence sidecar under .l9 (excluded from the source digest, hashing.ts:45). It is itself a
+      provenance record: per-file digests owned by website-bot and the source digest.
+    compiler_path_status: >-
+      GAP G-03. buildAssemblyManifest calls validateGeneratedSite, which requires nine shell files
+      (validate-generated-site.ts:24-34) and route pages at src/pages/<slug>/index.astro
+      (validate-generated-site.ts:125-128). The compiled SCE-GDR-01 tree has three of the nine and flat
+      page paths, so the refresh throws SITE_ASSEMBLY_FAILED. templateVersion and templateDigest would be
+      Unknown or empty for a compiler tree; the realization evidence must supply the profile digest instead.
+  - id: M-07
+    stage: site-build
+    class: SiteBuildStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 326, anchor: "new SiteBuildStage()"}
+    writes: dist/** (astro build output, copied out of the sandbox)
+    citations:
+      - {path: src/stages/SiteBuildStage.ts, line: 418, line_end: 420, anchor: "copyOut(build.stdout, distDir)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 569, line_end: 576, anchor: "digestDirectory(distDir)"}
+    inputs: [realized source tree, sandbox image]
+    classification: qualified_deterministic_transformation
+    rationale: >-
+      The build. Its provenance is the build proof: sourceDigest and distDigest bound together in
+      proofSeed (SiteBuildStage.ts:577). dist is outside the source digest (hashing.ts:42).
+    compiler_path_status: Unchanged; consumes the realized tree as-is.
+  - id: M-08
+    stage: site-build
+    class: SiteBuildStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 326, anchor: "new SiteBuildStage()"}
+    writes: .l9/build-proof.json, .l9/build-sandbox.json
+    citations:
+      - {path: src/stages/SiteBuildStage.ts, line: 605, line_end: 607, anchor: "writeFileSync(proofPath"}
+      - {path: src/stages/SiteBuildStage.ts, line: 611, line_end: 612, anchor: ".l9/build-sandbox.json"}
+    inputs: [build proof, isolation and presentation evidence]
+    classification: qualified_deterministic_transformation
+    rationale: >-
+      Evidence sidecars, excluded from the source digest (hashing.ts:45). The isolation record carries
+      `presentation`, the generated or registry flag of ADR-0023 §5. A compiler-path build must report
+      the compiler realization there, not a registry render.
+    compiler_path_status: Unchanged location; the presentation field needs a compiler-realized value (seam-design.md section 6).
+  - id: M-09
+    stage: client-source-publish
+    class: ClientSourcePublishStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 351, anchor: "new ClientSourcePublishStage()"}
+    writes: .l9/generated-manifest.json (publish-proof and end-to-end only)
+    citations:
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 25, anchor: ".l9/generated-manifest.json"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 200, line_end: 202, anchor: "writeFileSync(manifestPath"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 150, anchor: "digestDirectory(ctx.outputDir"}
+    inputs: [realized source tree, build proof]
+    classification: qualified_deterministic_transformation
+    rationale: >-
+      The publication manifest of managed paths. It first re-digests the source tree and so detects any
+      byte that changed after the build proof (ClientSourcePublishStage.ts:150).
+    compiler_path_status: Unchanged; out of scope for local-proof runs.
+  - id: M-10
+    stage: vercel-deploy
+    class: VercelDeployStage
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 361, anchor: "stages.push(new VercelDeployStage())"}
+    writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
+    citations:
+      - {path: src/stages/VercelDeployStage.ts, line: 193, line_end: 195, anchor: ".l9/deployment-evidence.json"}
+    inputs: [deployment response]
+    classification: qualified_deterministic_transformation
+    rationale: An evidence sidecar, excluded from the source digest (hashing.ts:45). Never run by this campaign (D-04).
+    compiler_path_status: Unchanged; not exercised (no deploy, D-04).
