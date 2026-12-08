@@ -6,8 +6,13 @@
 // (docs/sce-gdr-01/GDR-E2.spec.md): content-addressed revision, derived
 // provenance, a --check byte-identical mode, and refusal of invalid specs.
 //
-//   npx tsx scripts/generate-presentation-envelope.ts --spec <presentation.yaml> --out <envelope.yaml>
-//   npx tsx scripts/generate-presentation-envelope.ts --spec <presentation.yaml> --out <envelope.yaml> --check
+//   npx tsx scripts/generate-presentation-envelope.ts --spec semantic/<…>.presentation.yaml
+//   npx tsx scripts/generate-presentation-envelope.ts --spec semantic/<…>.presentation.yaml --check
+//
+// The envelope is written beside its source as `<…>.semantic-spec.yaml`. The
+// spec must be an existing `*.presentation.yaml` file under semantic/; the
+// path that is read is the matching directory entry, never the argument itself,
+// and the path that is written is derived from it.
 //
 // validatePresentationSpec is the gate. It fails closed on three independent
 // grounds, any one of which refuses the spec:
@@ -22,8 +27,8 @@
 //      URLs, url( and CSS expressions, template or interpolation syntax.
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { parse, stringify } from "yaml";
@@ -35,6 +40,9 @@ export const BODY_SCHEMA_PATH = "schemas/presentation-spec.schema.json";
 export const BODY_VALIDATOR = "scripts/generate-presentation-envelope.ts#validatePresentationSpec";
 
 const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const SEMANTIC_DIR = "semantic";
+const SOURCE_SUFFIX = ".presentation.yaml";
+const ENVELOPE_SUFFIX = ".semantic-spec.yaml";
 
 export class PresentationSpecError extends Error {
   constructor(message: string) {
@@ -90,36 +98,22 @@ function typeMatches(expected: string, value: unknown): boolean {
   return actual === expected || (expected === "number" && actual === "integer");
 }
 
-/**
- * Evaluates `value` against `schema` (the subset of JSON Schema 2020-12 the
- * presentation schema uses) and returns every violation as `<path>: <reason>`.
- * Throws on a keyword it does not implement.
- */
-export function schemaErrors(
-  schema: Schema,
-  value: unknown,
-  root: Schema = schema,
-  path = "",
-): string[] {
+function assertImplemented(schema: Schema, at: string): void {
   for (const keyword of Object.keys(schema)) {
     if (!IMPLEMENTED.has(keyword))
-      throw new PresentationSpecError(
-        `schema keyword ${keyword} at ${path || "/"} is not implemented`,
-      );
+      throw new PresentationSpecError(`schema keyword ${keyword} at ${at} is not implemented`);
   }
-  const at = path || "/";
-  if (typeof schema.$ref === "string") {
-    const match = /^#\/\$defs\/([A-Za-z0-9_]+)$/.exec(schema.$ref);
-    const target = match
-      ? (root.$defs as Record<string, Schema> | undefined)?.[match[1]]
-      : undefined;
-    if (!target) throw new PresentationSpecError(`unresolvable $ref ${schema.$ref}`);
-    return schemaErrors(target, value, root, path);
-  }
+}
+
+function resolveRef(ref: string, root: Schema): Schema {
+  const match = /^#\/\$defs\/(\w+)$/.exec(ref);
+  const target = match ? (root.$defs as Record<string, Schema> | undefined)?.[match[1]] : undefined;
+  if (!target) throw new PresentationSpecError(`unresolvable $ref ${ref}`);
+  return target;
+}
+
+function scalarErrors(schema: Schema, value: unknown, at: string): string[] {
   const errors: string[] = [];
-  if (typeof schema.type === "string" && !typeMatches(schema.type, value)) {
-    return [`${at}: expected ${schema.type}, got ${typeOf(value)}`];
-  }
   if ("const" in schema && value !== schema.const)
     errors.push(`${at}: must be ${JSON.stringify(schema.const)}`);
   if (Array.isArray(schema.enum) && !schema.enum.includes(value as never))
@@ -135,32 +129,69 @@ export function schemaErrors(
     if (typeof schema.maximum === "number" && value > schema.maximum)
       errors.push(`${at}: above ${schema.maximum}`);
   }
-  if (Array.isArray(value)) {
-    if (typeof schema.minItems === "number" && value.length < schema.minItems)
-      errors.push(`${at}: fewer than ${schema.minItems} items`);
-    if (typeof schema.maxItems === "number" && value.length > schema.maxItems)
-      errors.push(`${at}: more than ${schema.maxItems} items`);
-    if (schema.uniqueItems === true) {
-      const seen = new Set(value.map((item) => JSON.stringify(item)));
-      if (seen.size !== value.length) errors.push(`${at}: items are not unique`);
-    }
-    if (isObject(schema.items))
-      value.forEach((item, index) => {
-        errors.push(...schemaErrors(schema.items as Schema, item, root, `${path}/${index}`));
-      });
+  return errors;
+}
+
+function arrayErrors(schema: Schema, value: unknown[], root: Schema, path: string): string[] {
+  const at = path || "/";
+  const errors: string[] = [];
+  if (typeof schema.minItems === "number" && value.length < schema.minItems)
+    errors.push(`${at}: fewer than ${schema.minItems} items`);
+  if (typeof schema.maxItems === "number" && value.length > schema.maxItems)
+    errors.push(`${at}: more than ${schema.maxItems} items`);
+  if (
+    schema.uniqueItems === true &&
+    new Set(value.map((item) => JSON.stringify(item))).size !== value.length
+  )
+    errors.push(`${at}: items are not unique`);
+  if (isObject(schema.items)) {
+    for (const [index, item] of value.entries())
+      errors.push(...schemaErrors(schema.items as Schema, item, root, `${path}/${index}`));
   }
-  if (isObject(value)) {
-    const properties = (schema.properties ?? {}) as Record<string, Schema>;
-    for (const key of (schema.required ?? []) as string[]) {
-      if (!(key in value)) errors.push(`${at}: missing required ${key}`);
-    }
-    for (const [key, child] of Object.entries(value)) {
-      if (key in properties)
-        errors.push(...schemaErrors(properties[key], child, root, `${path}/${key}`));
-      else if (schema.additionalProperties === false)
-        errors.push(`${at}: unknown key ${JSON.stringify(key)}`);
-    }
+  return errors;
+}
+
+function objectErrors(
+  schema: Schema,
+  value: Record<string, unknown>,
+  root: Schema,
+  path: string,
+): string[] {
+  const at = path || "/";
+  const errors: string[] = [];
+  const properties = (schema.properties ?? {}) as Record<string, Schema>;
+  for (const key of (schema.required ?? []) as string[]) {
+    if (!(key in value)) errors.push(`${at}: missing required ${key}`);
   }
+  for (const [key, child] of Object.entries(value)) {
+    if (key in properties)
+      errors.push(...schemaErrors(properties[key], child, root, `${path}/${key}`));
+    else if (schema.additionalProperties === false)
+      errors.push(`${at}: unknown key ${JSON.stringify(key)}`);
+  }
+  return errors;
+}
+
+/**
+ * Evaluates `value` against `schema` (the subset of JSON Schema 2020-12 the
+ * presentation schema uses) and returns every violation as `<path>: <reason>`.
+ * Throws on a keyword it does not implement.
+ */
+export function schemaErrors(
+  schema: Schema,
+  value: unknown,
+  root: Schema = schema,
+  path = "",
+): string[] {
+  const at = path || "/";
+  assertImplemented(schema, at);
+  if (typeof schema.$ref === "string")
+    return schemaErrors(resolveRef(schema.$ref, root), value, root, path);
+  if (typeof schema.type === "string" && !typeMatches(schema.type, value))
+    return [`${at}: expected ${schema.type}, got ${typeOf(value)}`];
+  const errors = scalarErrors(schema, value, at);
+  if (Array.isArray(value)) errors.push(...arrayErrors(schema, value, root, path));
+  if (isObject(value)) errors.push(...objectErrors(schema, value, root, path));
   return errors;
 }
 
@@ -182,81 +213,82 @@ function stripInvisible(text: string): string {
   return out;
 }
 
+const fromHex = (hex: string) => String.fromCodePoint(Number.parseInt(hex, 16));
+const NAMED_ENTITIES: ReadonlyArray<readonly [RegExp, string]> = [
+  [/&lt;?/gi, "<"],
+  [/&gt;?/gi, ">"],
+  [/&quot;?/gi, '"'],
+  [/&apos;?/gi, "'"],
+  [/&colon;?/gi, ":"],
+  [/&lpar;?/gi, "("],
+  [/&lcub;?|&lbrace;?/gi, "{"],
+  [/&amp;?/gi, "&"],
+];
+
+function decodeOnce(text: string): string {
+  let next = text.replace(/%([\da-f]{2})/gi, (_, hex: string) => fromHex(hex));
+  next = next.replace(/&#x([\da-f]{1,6});?/gi, (_, hex: string) => fromHex(hex));
+  next = next.replace(/&#(\d{1,7});?/g, (_, dec: string) =>
+    String.fromCodePoint(Number.parseInt(dec, 10)),
+  );
+  for (const [entity, char] of NAMED_ENTITIES) next = next.replace(entity, char);
+  next = next.replace(/\\u\{?([\da-f]{2,6})\}?/gi, (_, hex: string) => fromHex(hex));
+  next = next.replace(/\\x([\da-f]{2})/gi, (_, hex: string) => fromHex(hex));
+  return stripInvisible(next);
+}
+
 /** Repeatedly decodes percent, HTML-entity and backslash escapes until stable (bounded). */
 export function decodeVariants(text: string): string {
   let current = text;
   for (let round = 0; round < 6; round++) {
-    let next = current;
-    next = next.replace(/%([0-9a-fA-F]{2})/g, (_, hex: string) =>
-      String.fromCharCode(Number.parseInt(hex, 16)),
-    );
-    next = next.replace(/&#x([0-9a-fA-F]{1,6});?/g, (_, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16)),
-    );
-    next = next.replace(/&#([0-9]{1,7});?/g, (_, dec: string) =>
-      String.fromCodePoint(Number.parseInt(dec, 10)),
-    );
-    next = next
-      .replace(/&lt;?/gi, "<")
-      .replace(/&gt;?/gi, ">")
-      .replace(/&quot;?/gi, '"')
-      .replace(/&apos;?/gi, "'")
-      .replace(/&colon;?/gi, ":")
-      .replace(/&lpar;?/gi, "(")
-      .replace(/&lcub;?|&lbrace;?/gi, "{")
-      .replace(/&amp;?/gi, "&");
-    next = next.replace(/\\u\{?([0-9a-fA-F]{2,6})\}?/g, (_, hex: string) =>
-      String.fromCodePoint(Number.parseInt(hex, 16)),
-    );
-    next = next.replace(/\\x([0-9a-fA-F]{2})/g, (_, hex: string) =>
-      String.fromCharCode(Number.parseInt(hex, 16)),
-    );
-    next = stripInvisible(next);
+    const next = decodeOnce(current);
     if (next === current) break;
     current = next;
   }
   return current;
 }
 
+// Each pattern is a fixed token or a bounded optional-space match: linear time.
 const EXECUTABLE_FRAGMENTS: ReadonlyArray<readonly [string, RegExp]> = [
-  ["markup", /<\s*\/?\s*[a-z!?]/i],
-  ["angle bracket", /[<>]/],
+  ["markup or angle bracket", /[<>]/],
   ["script", /\bscript\b/i],
-  ["style attribute", /\bstyle\s*=/i],
-  ["event handler", /\bon[a-z]{2,}\s*=/i],
-  ["javascript: URL", /\bjavascript\s*:/i],
-  ["vbscript: URL", /\bvbscript\s*:/i],
-  ["data: URL", /\bdata\s*:/i],
-  ["CSS url()", /\burl\s*\(/i],
-  ["CSS expression()", /\bexpression\s*\(/i],
+  ["style attribute", /\bstyle *=/i],
+  ["event handler", /\bon[a-z]+ *=/i],
+  ["javascript: URL", /\bjavascript *:/i],
+  ["vbscript: URL", /\bvbscript *:/i],
+  ["data: URL", /\bdata *:/i],
+  ["CSS url()", /\burl *\(/i],
+  ["CSS expression()", /\bexpression *\(/i],
   ["CSS import", /@import\b/i],
-  ["template or interpolation syntax", /\{|\}|\$\(|<%|%>|\{\{|`/],
-  ["CSS declaration", /[a-z-]+\s*:\s*[^:]*;/i],
+  ["template or interpolation syntax", /[{}`]|\$\(|<%|%>/],
+  ["CSS declaration or statement separator", /;/],
   ["backslash escape", /\\/],
 ];
 
+function fragmentIn(text: string): string | undefined {
+  for (const candidate of new Set([text, decodeVariants(text)])) {
+    for (const [name, pattern] of EXECUTABLE_FRAGMENTS) if (pattern.test(candidate)) return name;
+  }
+  return undefined;
+}
+
 /** Every executable fragment in any key or string value, after decoding encoded variants. */
 export function executableFragments(value: unknown, path = ""): string[] {
+  if (typeof value === "string") {
+    const name = fragmentIn(value);
+    return name ? [`${path || "/"}: ${name} in ${JSON.stringify(value)}`] : [];
+  }
   const found: string[] = [];
-  const inspect = (text: string, where: string) => {
-    for (const candidate of new Set([text, decodeVariants(text)])) {
-      for (const [name, pattern] of EXECUTABLE_FRAGMENTS) {
-        if (pattern.test(candidate)) {
-          found.push(`${where}: ${name} in ${JSON.stringify(text)}`);
-          return;
-        }
-      }
-    }
-  };
-  if (typeof value === "string") inspect(value, path || "/");
-  else if (Array.isArray(value)) {
+  if (Array.isArray(value)) {
     for (const [index, item] of value.entries())
       found.push(...executableFragments(item, `${path}/${index}`));
-  } else if (isObject(value))
+  } else if (isObject(value)) {
     for (const [key, child] of Object.entries(value)) {
-      inspect(key, `${path}/${key} (key)`);
+      const name = fragmentIn(key);
+      if (name) found.push(`${path}/${key} (key): ${name} in ${JSON.stringify(key)}`);
       found.push(...executableFragments(child, `${path}/${key}`));
     }
+  }
   return found;
 }
 
@@ -277,79 +309,79 @@ interface Section {
   arrangement: { layout: string };
   figure?: Figure;
   block_roles?: { section: string }[];
-  label?: string;
+}
+
+function illustrationErrors(figure: Figure, section: Section, at: string): string[] {
+  const errors: string[] = [];
+  if (!figure.capability) errors.push(`${at}: an illustration names its qualified capability`);
+  if (figure.form) errors.push(`${at}: form belongs to diagrams`);
+  if (!figure.states || figure.steps?.length !== figure.states.length)
+    errors.push(`${at}: an illustration has one step per state`);
+  for (const step of figure.steps ?? [])
+    if (!section.content.includes(step.section))
+      errors.push(`${at}: step names ${step.section}, which this entry does not arrange`);
+  return errors;
+}
+
+function diagramErrors(figure: Figure, at: string): string[] {
+  const errors: string[] = [];
+  if (!figure.form) errors.push(`${at}: a diagram names its form`);
+  if (figure.capability || figure.steps)
+    errors.push(`${at}: capability and steps belong to illustrations`);
+  if (!figure.states) errors.push(`${at}: a diagram names its states`);
+  return errors;
+}
+
+function figureErrors(figure: Figure, section: Section, at: string): string[] {
+  const errors =
+    figure.kind === "illustration"
+      ? illustrationErrors(figure, section, at)
+      : diagramErrors(figure, at);
+  if (figure.current && !figure.states?.includes(figure.current))
+    errors.push(`${at}: current ${figure.current} is not one of its states`);
+  if (figure.fictional === true && !figure.caption)
+    errors.push(`${at}: fictional data must carry a caption`);
+  return errors;
+}
+
+function sectionErrors(section: Section, used: Set<string>, route: string, at: string): string[] {
+  const errors: string[] = [];
+  for (const id of section.content) {
+    if (used.has(id)) errors.push(`${at}: content ${id} is arranged twice on ${route}`);
+    used.add(id);
+  }
+  if (section.arrangement.layout === "pair" && section.content.length !== 2)
+    errors.push(`${at}: a pair arranges exactly two content sections`);
+  for (const role of section.block_roles ?? [])
+    if (!section.content.includes(role.section))
+      errors.push(`${at}: block_roles names ${role.section}, which this entry does not arrange`);
+  if (section.figure) errors.push(...figureErrors(section.figure, section, `${at}/figure`));
+  return errors;
 }
 
 /** Rules the schema cannot state. Assumes the spec already passed the schema. */
 export function crossFieldErrors(spec: Record<string, unknown>): string[] {
   const errors: string[] = [];
-  const routes = spec.routes as { route: string; sections: Section[] }[];
   const seenRoutes = new Set<string>();
+  const routes = spec.routes as { route: string; sections: Section[] }[];
   for (const [r, route] of routes.entries()) {
-    const at = `/routes/${r}`;
-    if (seenRoutes.has(route.route)) errors.push(`${at}: duplicate route ${route.route}`);
+    if (seenRoutes.has(route.route)) errors.push(`/routes/${r}: duplicate route ${route.route}`);
     seenRoutes.add(route.route);
     const used = new Set<string>();
-    for (const [s, section] of route.sections.entries()) {
-      const where = `${at}/sections/${s}`;
-      for (const id of section.content) {
-        if (used.has(id))
-          errors.push(`${where}: content ${id} is arranged twice on ${route.route}`);
-        used.add(id);
-      }
-      if (section.arrangement.layout === "pair" && section.content.length !== 2)
-        errors.push(`${where}: a pair arranges exactly two content sections`);
-      for (const role of section.block_roles ?? [])
-        if (!section.content.includes(role.section))
-          errors.push(
-            `${where}: block_roles names ${role.section}, which this entry does not arrange`,
-          );
-      const figure = section.figure;
-      if (!figure) continue;
-      if (figure.kind === "illustration") {
-        if (!figure.capability)
-          errors.push(`${where}/figure: an illustration names its qualified capability`);
-        if (figure.form) errors.push(`${where}/figure: form belongs to diagrams`);
-        if (!figure.states || !figure.steps || figure.steps.length !== figure.states.length)
-          errors.push(`${where}/figure: an illustration has one step per state`);
-        for (const step of figure.steps ?? [])
-          if (!section.content.includes(step.section))
-            errors.push(
-              `${where}/figure: step names ${step.section}, which this entry does not arrange`,
-            );
-      } else if (figure.kind === "diagram") {
-        if (!figure.form) errors.push(`${where}/figure: a diagram names its form`);
-        if (figure.capability || figure.steps)
-          errors.push(`${where}/figure: capability and steps belong to illustrations`);
-        if (!figure.states) errors.push(`${where}/figure: a diagram names its states`);
-      }
-      if (figure.current && !figure.states?.includes(figure.current))
-        errors.push(`${where}/figure: current ${figure.current} is not one of its states`);
-      if (figure.fictional === true && !figure.caption)
-        errors.push(`${where}/figure: fictional data must carry a caption`);
-    }
+    for (const [s, section] of route.sections.entries())
+      errors.push(...sectionErrors(section, used, route.route, `/routes/${r}/sections/${s}`));
   }
   return errors;
 }
 
 /** The gate. Returns every violation; an empty list means the spec is valid. */
 export function validatePresentationSpec(spec: unknown, schema: Schema): string[] {
-  const fragments = executableFragments(spec);
-  const errors = [...fragments, ...schemaErrors(schema, spec)];
+  const errors = [...executableFragments(spec), ...schemaErrors(schema, spec)];
   if (errors.length === 0 && isObject(spec)) errors.push(...crossFieldErrors(spec));
   return errors;
 }
 
 /* ---------------------------------------------------------------- envelope */
-
-/** A repository-relative POSIX path; the envelope never records a machine path. */
-function repositoryPath(path: string): string {
-  const absolute = isAbsolute(path) ? path : resolve(REPOSITORY_ROOT, path);
-  const relativePath = relative(REPOSITORY_ROOT, absolute).split("\\").join("/");
-  if (relativePath.startsWith("../") || relativePath === ".." || isAbsolute(relativePath))
-    throw new PresentationSpecError(`${path} is outside the repository`);
-  return relativePath;
-}
 
 export interface EnvelopeInputs {
   /** Exact bytes of the presentation spec. */
@@ -403,59 +435,87 @@ export function renderPresentationEnvelope(inputs: EnvelopeInputs): string {
   };
   const header =
     `# Generated by ${ENVELOPE_GENERATOR} from ${inputs.sourcePath}. Do not edit:\n` +
-    `# regenerate with npx tsx ${ENVELOPE_GENERATOR} --spec ${inputs.sourcePath} --out <this file>.\n`;
+    `# regenerate with npx tsx ${ENVELOPE_GENERATOR} --spec ${inputs.sourcePath}\n`;
   return header + stringify(envelope, { lineWidth: 0 });
 }
 
-/** Read the inputs from the repository and render the envelope. */
-export function generatePresentationEnvelope(specPath: string): string {
-  const sourcePath = repositoryPath(specPath);
+/** Every `*.presentation.yaml` under semantic/, as repository-relative POSIX paths. */
+export function presentationSources(): string[] {
+  const entries = readdirSync(join(REPOSITORY_ROOT, SEMANTIC_DIR), {
+    recursive: true,
+    encoding: "utf8",
+  });
+  return entries
+    .map((entry) => `${SEMANTIC_DIR}/${entry.replaceAll("\\", "/")}`)
+    .filter((entry) => entry.endsWith(SOURCE_SUFFIX))
+    .sort();
+}
+
+/**
+ * The known presentation source matching `requested`. The returned path comes
+ * from the directory listing, never from the argument, so a request can only
+ * select an existing source under semantic/.
+ */
+export function knownSource(requested: string): string {
+  const wanted = requested.replaceAll("\\", "/").replace(/^\.\//, "");
+  const match = presentationSources().find((source) => source === wanted);
+  if (!match)
+    throw new PresentationSpecError(
+      `${requested} is not a ${SOURCE_SUFFIX} file under ${SEMANTIC_DIR}/`,
+    );
+  return match;
+}
+
+/** The envelope path for a known source: the same directory, `.semantic-spec.yaml`. */
+export function envelopePathFor(source: string): string {
+  return `${source.slice(0, -SOURCE_SUFFIX.length)}${ENVELOPE_SUFFIX}`;
+}
+
+/** Read the inputs from the repository and render the envelope of a known source. */
+export function generatePresentationEnvelope(requested: string): string {
+  const sourcePath = knownSource(requested);
   return renderPresentationEnvelope({
-    sourceBytes: readFileSync(resolve(REPOSITORY_ROOT, sourcePath)),
+    sourceBytes: readFileSync(join(REPOSITORY_ROOT, sourcePath)),
     sourcePath,
-    schemaBytes: readFileSync(resolve(REPOSITORY_ROOT, BODY_SCHEMA_PATH)),
+    schemaBytes: readFileSync(join(REPOSITORY_ROOT, BODY_SCHEMA_PATH)),
   });
 }
 
-const USAGE =
-  "usage: generate-presentation-envelope.ts --spec <presentation.yaml> --out <envelope.yaml> [--check]";
-
 /**
- * Writes the envelope, or with `check` compares it byte for byte with the
- * committed file. Returns the status line; throws on a stale or missing file.
+ * Writes the envelope beside its source, or with `check` compares it byte for
+ * byte with the committed file. Returns the status line; throws on a stale or
+ * missing file.
  */
-export function writeOrCheckEnvelope(specPath: string, outPath: string, check: boolean): string {
-  const rendered = generatePresentationEnvelope(specPath);
-  const target = resolve(REPOSITORY_ROOT, repositoryPath(outPath));
+export function writeOrCheckEnvelope(requested: string, check: boolean): string {
+  const source = knownSource(requested);
+  const rendered = generatePresentationEnvelope(source);
+  const envelopePath = envelopePathFor(source);
+  const target = join(REPOSITORY_ROOT, envelopePath);
   if (!check) {
-    mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, rendered);
-    return `${outPath}: written`;
+    return `${envelopePath}: written`;
   }
-  const committed = (() => {
-    try {
-      return readFileSync(target, "utf8");
-    } catch {
-      throw new PresentationSpecError(`${outPath} does not exist; generate it first`);
-    }
-  })();
-  if (committed === rendered) return `${outPath}: up to date`;
-  throw new PresentationSpecError(`${outPath} is stale: regenerate it from ${specPath}`);
+  let committed: string;
+  try {
+    committed = readFileSync(target, "utf8");
+  } catch {
+    throw new PresentationSpecError(`${envelopePath} does not exist; generate it first`);
+  }
+  if (committed === rendered) return `${envelopePath}: up to date`;
+  throw new PresentationSpecError(`${envelopePath} is stale: regenerate it from ${source}`);
 }
+
+const USAGE = `usage: generate-presentation-envelope.ts --spec ${SEMANTIC_DIR}/<…>${SOURCE_SUFFIX} [--check]`;
 
 function runCli(argv: readonly string[]): number {
   try {
     const { values } = parseArgs({
       args: [...argv],
-      options: {
-        spec: { type: "string" },
-        out: { type: "string" },
-        check: { type: "boolean", default: false },
-      },
+      options: { spec: { type: "string" }, check: { type: "boolean", default: false } },
       strict: true,
     });
-    if (!values.spec || !values.out) throw new PresentationSpecError(USAGE);
-    console.log(writeOrCheckEnvelope(values.spec, values.out, values.check === true));
+    if (!values.spec) throw new PresentationSpecError(USAGE);
+    console.log(writeOrCheckEnvelope(values.spec, values.check === true));
     return 0;
   } catch (error) {
     if (error instanceof PresentationSpecError) console.error(error.message);
@@ -466,7 +526,7 @@ function runCli(argv: readonly string[]): number {
   }
 }
 
-// Entry point only when run directly (`npx tsx scripts/generate-presentation-envelope.ts …`), never on import.
+// Entry point only when run directly, never on import.
 const entryUrl = process.argv[1] ? pathToFileURL(realpathSync(process.argv[1])).href : "";
 if (entryUrl === pathToFileURL(realpathSync(fileURLToPath(import.meta.url))).href) {
   process.exitCode = runCli(process.argv.slice(2));

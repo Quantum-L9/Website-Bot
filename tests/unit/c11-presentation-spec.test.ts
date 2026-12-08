@@ -13,8 +13,10 @@ import test from "node:test";
 import { parse } from "yaml";
 import {
   crossFieldErrors,
+  envelopePathFor,
   executableFragments,
   generatePresentationEnvelope,
+  knownSource,
   PresentationSpecError,
   renderPresentationEnvelope,
   schemaErrors,
@@ -460,4 +462,19 @@ test("the coverage check fails when a meaningful record loses its entry", () => 
   );
   assert.equal(schemaDefines(schema(), "/routes/*/sections/*/hierarchy/not_a_field"), false);
   assert.equal(schemaDefines(schema(), "/routes/*/sections/*/hierarchy/focal"), true);
+});
+
+test("the generator reads and writes only known presentation sources under semantic/", () => {
+  assert.equal(knownSource(SPEC_PATH), SPEC_PATH);
+  assert.equal(knownSource(`./${SPEC_PATH}`), SPEC_PATH);
+  assert.equal(envelopePathFor(SPEC_PATH), ENVELOPE_PATH);
+  for (const requested of [
+    "../../etc/passwd",
+    `semantic/sce-gdr-02/presentation/../../../${SCHEMA_PATH}`,
+    "/etc/passwd",
+    DOMAIN_ENVELOPE_PATH,
+    "semantic/sce-gdr-02/presentation/missing.v1.presentation.yaml",
+  ]) {
+    assert.throws(() => knownSource(requested), PresentationSpecError, requested);
+  }
 });
