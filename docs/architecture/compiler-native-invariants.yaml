@@ -28,14 +28,32 @@ invariants:
     Violation: A website can reach acceptance or publication without having traversed the qualified compiler realization path.
   owner: Website-Bot (realization entry points and acceptance); the Semantic Compiler owns the realization machinery
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E1, E2, E6, E8, E13]
+    validators:
+    - "boundaries realizedIntegrityFindings"
+    - "boundaries realizerEntryFindings"
+    - "llm_wiring llmSiteTreeFindings"
+    - "src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; src/stages/ReleaseReceiptStage.ts (realization evidence required for a compiler-realized source)"
+    - "src/stages/CompilerRealizationStage.ts and src/pipeline/FactoryExecutionPlan.ts (behavioral; L6 6c, merged 66128df)"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-authoring.test.ts, tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 9
+    run: 9
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-authoring.test.ts, tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 26
+    run: 22
+    not_run: 2
+    open_findings: [C11-L7-F07, C11-L7-F08]
   independent_acceptance_evidence:
   - W3 realization, auditor-run
   - M2 integrated local factory execution
@@ -55,14 +73,30 @@ invariants:
     Violation: An agent generates HTML, Astro, CSS or JavaScript and disguises it as a semantic value, asset, template, or configuration.
   owner: Website-Bot (semantic contracts and presentation schema)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E4, E5, E8]
+    validators:
+    - "boundaries semanticChannelFindings, executableFragmentFindings"
+    - "boundaries templateIdentityFindings, opaqueAssetFindings"
+    - "llm_wiring llmSiteTreeFindings"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-authoring.test.ts]
+    witnesses: 5
+    run: 5
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-authoring.test.ts]
+    witnesses: 24
+    run: 24
+    not_run: 0
+    open_findings: []
   independent_acceptance_evidence:
   - W2 presentation spec v1 rejection of embedded code, auditor-run
   - M1 replay-qualified authoring
@@ -84,14 +118,29 @@ invariants:
     Violation: A change to realized source can be published without a corresponding authorized upstream change and new realization evidence.
   owner: Website-Bot (publication-time provenance); the Semantic Compiler (realized output digests)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E3, E7, E9]
+    validators:
+    - "boundaries realizedIntegrityFindings"
+    - "boundaries siteTreeWriterFindings"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 3
+    run: 3
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts, tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 14
+    run: 12
+    not_run: 1
+    open_findings: [C11-L7-F04]
   independent_acceptance_evidence:
   - W8 clean-root recompile byte-identity, auditor-run
   - AUDIT I01-I10 closure against a real execution
@@ -119,14 +168,28 @@ invariants:
     Violation: An artifact is accepted using stale, incomplete, mismatched or unverifiable provenance.
   owner: Website-Bot (assembly manifests and release receipts); the Semantic Compiler (compiler receipts)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E1, E7]
+    validators:
+    - "boundaries realizedIntegrityFindings"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 2
+    run: 2
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 14
+    run: 13
+    not_run: 1
+    open_findings: []
   independent_acceptance_evidence:
   - W8 recorded template, profile, spec and content digests, auditor-run
   - AUDIT I01-I10 closure against a real execution
@@ -147,14 +210,30 @@ invariants:
     Violation: Disabling or failing the compiler causes the factory to produce a website through another mechanism.
   owner: Website-Bot (FactoryExecutionPlan and pipeline gates)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E2, E10, E13]
+    validators:
+    - "boundaries realizerEntryFindings"
+    - "boundaries rollbackFindings; src/realization/rollback.ts (resolveRollbackTarget, refuseLegacyRealization)"
+    - "src/stages/CompilerRealizationStage.ts and src/pipeline/FactoryExecutionPlan.ts (behavioral; L6 6c, merged 66128df)"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 6
+    run: 6
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 17
+    run: 14
+    not_run: 1
+    open_findings: [C11-L7-F07, C11-L7-F08]
   independent_acceptance_evidence:
   - M1 and M2 fail-closed runs
   - AUDIT L6 check that 6c has no fallback path
@@ -179,14 +258,30 @@ invariants:
     Violation: Website-specific logic enters the generic compiler, or Website-Bot duplicates generic compiler functionality to bypass an upstream limitation.
   owner: Website-Bot (website-domain semantics); SEO-Bot (content contracts); the Semantic Compiler (generic realization); Quantum-L9/.github (shared L9 semantics)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E9, E11, E14]
+    validators:
+    - "boundaries secondCompilerFindings"
+    - "boundaries siteTreeWriterFindings"
+    - "none (src/pipeline/validateDomainSpec.ts and the stage input checks; extends the input-producer checks)"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 3
+    run: 3
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 11
+    run: 6
+    not_run: 1
+    open_findings: [C11-L7-F02, C11-L7-F03, C11-L7-F04, C11-L7-F06]
   independent_acceptance_evidence:
   - AUDIT independent review of ownership and typed gap handoffs (D-05, D-11, D-18)
   l7_initial_obligations: E9, E11, plus D-05/D-11 typed gap handoffs
@@ -206,14 +301,28 @@ invariants:
     Violation: A materially different customer or presentation requires customer-specific implementation code despite using the same qualified capability set.
   owner: Website-Bot (reusable website templates and bindings)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E5]
+    validators:
+    - "boundaries templateIdentityFindings, opaqueAssetFindings"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-authoring.test.ts]
+    witnesses: 1
+    run: 1
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-authoring.test.ts]
+    witnesses: 6
+    run: 6
+    not_run: 0
+    open_findings: []
   independent_acceptance_evidence:
   - W4 semantic variation with identical template and compiler bytes, auditor-run
   - W5 cross-client reuse, auditor-run
@@ -240,14 +349,28 @@ invariants:
     Violation: Changing presentation semantics changes protected functionality, introduces unauthorized effects or weakens mandatory acceptance requirements.
   owner: Website-Bot (trusted shell and website-specific acceptance)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E12]
+    validators:
+    - "src/build-sandbox/postvalidate.ts shellIntegrityFindings (existing), plus the rendered-site, discoverability, axe and integration checks"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 3
+    run: 2
+    not_run: 1
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 16
+    run: 16
+    not_run: 0
+    open_findings: []
   independent_acceptance_evidence:
   - W6 fundamentals non-regression (discoverability, rendered-site, axe), auditor rerun
   - AUDIT I01-I10 closure against a real execution
@@ -268,14 +391,30 @@ invariants:
     Violation: A website receives a readiness verdict without executing the realization or verification obligations necessary to support that verdict.
   owner: Website-Bot (acceptance); the independent auditor (verification)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E1, E6, E15]
+    validators:
+    - "ReadinessLadder (witness rule); TerminalConvergenceStage and requiredEvidenceFor (realization evidence of this run); CompilerRealizationStage.canResume (reuse only for an unchanged, verified request)"
+    - "boundaries realizedIntegrityFindings"
+    - "src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; src/stages/ReleaseReceiptStage.ts (realization evidence required for a compiler-realized source)"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 3
+    run: 3
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-realization.test.ts]
+    witnesses: 11
+    run: 10
+    not_run: 1
+    open_findings: []
   independent_acceptance_evidence:
   - W8 and auditor reruns of W3-W6
   - 'AUDIT: skipped, missing or stale witnesses stay unproven'
@@ -296,14 +435,28 @@ invariants:
     Violation: Two competing mechanisms remain eligible to generate and publish new customer website implementations after compiler-native cutover.
   owner: Website-Bot (production lifecycle and execution-plan topology)
   enforcement:
-    status: open
+    status: filled
     owner_lane: L7
+    obligations: [E13]
+    validators:
+    - "boundaries realizerEntryFindings"
+    ci_job: Analyze (central Core) (make test-fast, make validate)
+    map: docs/campaigns/campaign-11-sce-gdr-02/enforcement/obligations.yaml
   positive_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 4
+    run: 4
+    not_run: 0
   negative_witness:
-    status: open
+    status: filled
     owner_lane: L7
+    tests: [tests/unit/c11-enforcement-lifecycle.test.ts]
+    witnesses: 5
+    run: 3
+    not_run: 1
+    open_findings: [C11-L7-F07]
   independent_acceptance_evidence:
   - M4 production activation
   - M5 legacy retirement with parity, acceptance and rollback witnesses

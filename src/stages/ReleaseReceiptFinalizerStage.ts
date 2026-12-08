@@ -6,6 +6,7 @@ import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { buildReadinessLadder } from "../pipeline/evidence/ReadinessLadder.js";
+import { isCompilerRealizedGenerator } from "../pipeline/evidence/RealizationEvidence.js";
 import type { ReleaseReceipt } from "../pipeline/evidence/ReleaseReceipt.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
@@ -15,7 +16,7 @@ const logger = createModuleLogger("stage:release-receipt-finalizer");
 
 export class ReleaseReceiptFinalizerStage implements Stage {
   name = "release-receipt-finalizer";
-  version = "1.4.0";
+  version = "1.5.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -34,6 +35,17 @@ export class ReleaseReceiptFinalizerStage implements Stage {
       requireMode: "end-to-end",
     });
     const receipt = bundle.releaseReceipt;
+    // C11 L6 6c (I01): a compiler-realized source cannot be released without the reference to the
+    // compiler run that produced it, and that reference must still verify.
+    const assembly = await ctx.evidenceStore.readAssembly();
+    if (isCompilerRealizedGenerator(assembly?.value.generatorVersion)) {
+      const reference = receipt.evidence.realization;
+      if (!reference || !(await ctx.evidenceStore.verifyReference(reference)))
+        throw new BuildError(
+          "RELEASE_EVIDENCE_INCOMPLETE",
+          "Release cannot finalize a compiler-realized source without verified realization evidence",
+        );
+    }
     // ADR-0021: under advisory judge enforcement a non-production run records
     // the visual QA verdict as it is; blocking enforcement or production still
     // requires it to have passed.

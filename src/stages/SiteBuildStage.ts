@@ -196,7 +196,7 @@ export class SpawnCommandRunner implements CommandRunner {
 
 export class SiteBuildStage implements Stage {
   name = "site-build";
-  version = "4.0.12";
+  version = "4.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["assembly" as const],
     // The build refreshes the assembly manifest (install adds the lockfile) and
@@ -302,6 +302,19 @@ export class SiteBuildStage implements Stage {
       timeoutMs: 30_000,
       env: environment,
     });
+    let hostPresentation: ReturnType<typeof presentationEvidence>;
+    try {
+      hostPresentation = presentationEvidence({
+        declaredMode,
+        generatedBodyPresent: false,
+        generatedBodyValid: false,
+        realization: compiledRealization(ctx),
+      });
+    } catch (error) {
+      if (error instanceof PresentationModeError)
+        throw new BuildError("BUILD_FAILED", error.message);
+      throw error;
+    }
     await this.finish(ctx, {
       assemblySha256: assemblyRecord.sha256,
       startedAt,
@@ -318,11 +331,7 @@ export class SiteBuildStage implements Stage {
         isolation: "host",
         note: `${BUILD_ISOLATION_ENV}=host: built by the factory's own npm outside the sandbox (allowed only in plan and local-proof)`,
       },
-      presentation: presentationEvidence({
-        declaredMode,
-        generatedBodyPresent: false,
-        generatedBodyValid: false,
-      }),
+      presentation: hostPresentation,
     });
   }
 
@@ -458,6 +467,7 @@ export class SiteBuildStage implements Stage {
     try {
       presentation = presentationEvidence({
         declaredMode,
+        realization: compiledRealization(ctx),
         generatedBodyPresent,
         generatedBodyValid:
           boundary !== undefined &&
@@ -630,4 +640,14 @@ export class SiteBuildStage implements Stage {
       "Astro local proof passed",
     );
   }
+}
+
+/** C11 L6 6c (G-06): the realization a compiler-path build records as its presentation source. */
+function compiledRealization(
+  ctx: BuildContext,
+): { compilerSha: string; outputDigest: string } | undefined {
+  const record = ctx.realizationEvidence;
+  return record
+    ? { compilerSha: record.compiler.sha, outputDigest: record.output_digest }
+    : undefined;
 }

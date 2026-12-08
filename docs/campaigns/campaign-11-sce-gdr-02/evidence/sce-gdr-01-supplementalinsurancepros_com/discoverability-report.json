@@ -1,0 +1,577 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "discoverability",
+  "site": "sce-gdr-01-supplementalinsurancepros_com",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com",
+      "sha256": "sha256:a569c2d485889211ed5e18279c6f5e50897b513cb01a39669b93e594d901ed3f",
+      "files": 16
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/supplementalinsurancepros_com.semantic-spec.yaml",
+      "sha256": "sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c",
+      "version": "sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
+      "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
+    },
+    "check_contract": {
+      "kind": "discoverability-check-contract",
+      "path": "contracts/discoverability_check_contract.json",
+      "sha256": "sha256:49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
+      "version": "1.2.0"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:3fe02189a1b8caf7262ca20aded71ab158e768808de0f2e40dbc10dd50454196",
+    "files": 9
+  },
+  "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
+  "report": {
+    "schema": "l9.discoverability-report/v1",
+    "contract_version": "1.2.0",
+    "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
+    "mode": "directory",
+    "target": "/tmp/c11-evidence-8ss2fg/site/dist",
+    "origin": "https://supplementalinsurancepros.com",
+    "status": "FAIL",
+    "summary": {
+      "pass": 55,
+      "fail": 19,
+      "not_run": 10,
+      "not_run_out_of_mode": 7
+    },
+    "checks": [
+      {
+        "check_id": "robots.present",
+        "subject": "/robots.txt",
+        "status": "FAIL",
+        "detail": "HTTP 404"
+      },
+      {
+        "check_id": "robots.allows_crawlers",
+        "subject": "/robots.txt",
+        "status": "NOT_RUN",
+        "detail": "robots.txt is not served"
+      },
+      {
+        "check_id": "robots.names_sitemap",
+        "subject": "/robots.txt",
+        "status": "FAIL",
+        "detail": "robots.txt is not served"
+      },
+      {
+        "check_id": "sitemap.present",
+        "subject": "sitemap",
+        "status": "FAIL",
+        "detail": "robots.txt names no sitemap on the origin"
+      },
+      {
+        "check_id": "sitemap.urls_on_origin",
+        "subject": "sitemap",
+        "status": "NOT_RUN",
+        "detail": "no sitemap to read"
+      },
+      {
+        "check_id": "sitemap.exact_indexable_set",
+        "subject": "sitemap",
+        "status": "NOT_RUN",
+        "detail": "no sitemap to read"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "https://supplementalinsurancepros.com/"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "h1 \"Home\", 269 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/insurance-supplementing/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/insurance-supplementing/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/insurance-supplementing/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/insurance-supplementing/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/insurance-supplementing is not self-referencing (https://supplementalinsurancepros.com/insurance-supplementing/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/insurance-supplementing/",
+        "status": "PASS",
+        "detail": "h1 \"Insurance Supplementing\", 284 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/insurance-supplementing/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/insurance-supplementing/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/insurance-supplementing/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/homeowners/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/homeowners/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/homeowners/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/homeowners/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/homeowners is not self-referencing (https://supplementalinsurancepros.com/homeowners/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/homeowners/",
+        "status": "PASS",
+        "detail": "h1 \"Homeowners\", 255 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/homeowners/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/homeowners/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/homeowners/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/contractors/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/contractors/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/contractors/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/contractors/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/contractors is not self-referencing (https://supplementalinsurancepros.com/contractors/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/contractors/",
+        "status": "PASS",
+        "detail": "h1 \"Contractors\", 272 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/contractors/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/contractors/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/contractors/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/service-area/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/service-area/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/service-area/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/service-area/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/service-area is not self-referencing (https://supplementalinsurancepros.com/service-area/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/service-area/",
+        "status": "PASS",
+        "detail": "h1 \"Service Area\", 256 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/service-area/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/service-area/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/service-area/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/about/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/about/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/about/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/about/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/about is not self-referencing (https://supplementalinsurancepros.com/about/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/about/",
+        "status": "PASS",
+        "detail": "h1 \"About\", 244 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/about/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/about/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/about/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/faq/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/faq/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/faq/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/faq/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/faq is not self-referencing (https://supplementalinsurancepros.com/faq/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/faq/",
+        "status": "PASS",
+        "detail": "h1 \"FAQ\", 255 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/faq/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/faq/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/faq/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/contact/",
+        "status": "FAIL",
+        "detail": "canonical https://supplementalinsurancepros.com/contact is not self-referencing (https://supplementalinsurancepros.com/contact/)"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "h1 \"Contact\", 254 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/contact/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/thank-you/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/thank-you/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/thank-you/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "noindex.respected",
+        "subject": "/thank-you/",
+        "status": "FAIL",
+        "detail": "declared non-indexable page carries no noindex"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "identity facts identical on every indexable page"
+      },
+      {
+        "check_id": "protected.access_denied",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no private pages"
+      },
+      {
+        "check_id": "protected.not_listed",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no private pages"
+      },
+      {
+        "check_id": "transport.certificate_valid",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.certificate_expiry",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "stateful surveillance check: judged only by SEO-Bot's recurring monitor",
+        "out_of_mode": true,
+        "reason": "surveillance_only"
+      },
+      {
+        "check_id": "transport.certificate_changed",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "stateful surveillance check: judged only by SEO-Bot's recurring monitor",
+        "out_of_mode": true,
+        "reason": "surveillance_only"
+      },
+      {
+        "check_id": "transport.https_enforced",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.canonical_host_redirect",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.no_mixed_content",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.hsts",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      }
+    ]
+  }
+}

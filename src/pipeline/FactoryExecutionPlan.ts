@@ -2,6 +2,7 @@
 
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
+import { CompilerRealizationStage } from "../stages/CompilerRealizationStage.js";
 import { ContentGenerationStage } from "../stages/ContentGenerationStage.js";
 import { DesignIntelligenceStage } from "../stages/DesignIntelligenceStage.js";
 import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquisitionStage.js";
@@ -51,6 +52,22 @@ export interface FactoryExecutionPlanOptions {
   provision?: boolean;
   persistDeployBlock?: boolean;
   rollbackCreatedResources?: boolean;
+  /**
+   * Campaign 11 L6 6c: explicit, default-off selection of the compiler-native realization path.
+   * When present, CompilerRealizationStage replaces SiteAssemblerStage in the plan (the assembler
+   * is absent, not downgraded), and a compiler failure fails the run: there is no fallback.
+   * Absence keeps today's plan for qualification only; it is not authority to realize a new
+   * commercial website through legacy assembly (D-13).
+   */
+  realization?: CompilerRealizationSelection;
+}
+
+export interface CompilerRealizationSelection {
+  mode: "semantic-compiler";
+  /** The compile request pinning the five versioned inputs (seam-design.md section 5). */
+  requestPath: string;
+  /** Compiler checkout at the pinned sha; default $L9_SEMANTIC_COMPILER_ROOT (D-20 Q-2). */
+  compilerRoot?: string;
 }
 
 export interface FactoryExecutionPlan {
@@ -252,11 +269,31 @@ const REDESIGN_REPLACED_LEGACY: Record<string, string> = {
   "schema-generator": "redesign-schema-serializer",
 };
 
-export function mandatoryStagesFor(mode: ExecutionMode, buildIntent?: BuildIntent): string[] {
-  const base = MANDATORY[mode];
+/** Compiler-native realization replaces the legacy assembler under the same mandatory slot. */
+const REALIZATION_REPLACED_LEGACY: Record<string, string> = {
+  "site-assembler": "compiler-realization",
+};
+
+export function mandatoryStagesFor(
+  mode: ExecutionMode,
+  buildIntent?: BuildIntent,
+  realization?: CompilerRealizationSelection,
+): string[] {
+  const base = realization
+    ? MANDATORY[mode].map((stage) => REALIZATION_REPLACED_LEGACY[stage] ?? stage)
+    : MANDATORY[mode];
   if (buildIntent !== "REDESIGN_IMPROVE") return [...base];
   const replaced = base.map((stage) => REDESIGN_REPLACED_LEGACY[stage] ?? stage);
   return [...new Set([...replaced, ...REDESIGN_ADDED_MANDATORY])];
+}
+
+/** A compiler-path run converges only with the realization record of an actual compiler run (I09). */
+export function requiredEvidenceFor(
+  mode: ExecutionMode,
+  realization?: CompilerRealizationSelection,
+): string[] {
+  const base = REQUIRED_EVIDENCE[mode];
+  return realization && base.length > 0 ? [...base, "realization"] : [...base];
 }
 
 export function buildFactoryExecutionPlan(
@@ -264,7 +301,8 @@ export function buildFactoryExecutionPlan(
 ): FactoryExecutionPlan {
   const redesign = options.buildIntent === "REDESIGN_IMPROVE";
   const skips = [...new Set(options.skipStages ?? [])];
-  const mandatory = mandatoryStagesFor(options.mode, options.buildIntent);
+  const mandatory = mandatoryStagesFor(options.mode, options.buildIntent, options.realization);
+  const requiredEvidence = requiredEvidenceFor(options.mode, options.realization);
   const illegal = skips.filter((stage) => mandatory.includes(stage));
   if (illegal.length)
     throw new BuildError(
@@ -313,7 +351,12 @@ export function buildFactoryExecutionPlan(
     // Lead capture is proven before assembly: SiteAssemblerStage renders the
     // primary CTA and contact form only from this stage's passing evidence.
     new LeadEndpointVerificationStage(),
-    new SiteAssemblerStage(),
+    options.realization
+      ? new CompilerRealizationStage({
+          requestPath: options.realization.requestPath,
+          compilerRoot: options.realization.compilerRoot,
+        })
+      : new SiteAssemblerStage(),
     new ImageValidationStage(),
     new PostHogSnippetStage(),
   );
@@ -372,14 +415,12 @@ export function buildFactoryExecutionPlan(
   if (redesign) stages.push(new RedesignIntegrityReceiptStage());
   if (options.mode === "end-to-end")
     stages.push(new ReleaseReceiptFinalizerStage(), new HandoffEmitterStage());
-  stages.push(
-    new TerminalConvergenceStage(options.mode, mandatory, REQUIRED_EVIDENCE[options.mode]),
-  );
+  stages.push(new TerminalConvergenceStage(options.mode, mandatory, requiredEvidence));
   return {
     mode: options.mode,
     stages,
     mandatoryStages: [...mandatory, "terminal-convergence"],
-    requiredEvidence: [...REQUIRED_EVIDENCE[options.mode]],
+    requiredEvidence,
     skipStages: skips,
   };
 }

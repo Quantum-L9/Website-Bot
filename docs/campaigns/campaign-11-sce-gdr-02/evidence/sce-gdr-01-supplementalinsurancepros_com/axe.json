@@ -1,0 +1,1490 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "axe",
+  "site": "sce-gdr-01-supplementalinsurancepros_com",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com",
+      "sha256": "sha256:a569c2d485889211ed5e18279c6f5e50897b513cb01a39669b93e594d901ed3f",
+      "files": 16
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/supplementalinsurancepros_com.semantic-spec.yaml",
+      "sha256": "sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c",
+      "version": "sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
+      "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:3fe02189a1b8caf7262ca20aded71ab158e768808de0f2e40dbc10dd50454196",
+    "files": 9
+  },
+  "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
+  "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "engine": {
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1"
+  },
+  "summary": {
+    "renders": 18,
+    "violations": 18,
+    "routes_with_violations": 18,
+    "not_run": 0
+  },
+  "blocked_requests": [],
+  "results": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[aria-current=\"page\"]",
+              "html": "<a href=\"/\" aria-current=\"page\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/insurance-supplementing",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\" aria-current=\"page\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/homeowners",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\" aria-current=\"page\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/contractors",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\" aria-current=\"page\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/service-area",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\" aria-current=\"page\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/about",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\" aria-current=\"page\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/faq",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\" aria-current=\"page\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[aria-current=\"page\"]",
+              "html": "<a href=\"/contact\" aria-current=\"page\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/thank-you",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\" aria-current=\"page\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[aria-current=\"page\"]",
+              "html": "<a href=\"/\" aria-current=\"page\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/insurance-supplementing",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\" aria-current=\"page\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/homeowners",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\" aria-current=\"page\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/contractors",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\" aria-current=\"page\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/service-area",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\" aria-current=\"page\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/about",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\" aria-current=\"page\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/faq",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\" aria-current=\"page\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[aria-current=\"page\"]",
+              "html": "<a href=\"/contact\" aria-current=\"page\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    },
+    {
+      "route": "/thank-you",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "span",
+              "html": "<span>Supplemental Insurance Pros</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > a[href=\"/\"]",
+              "html": "<a href=\"/\">Home</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"insurance-supplementing\"]",
+              "html": "<a href=\"/insurance-supplementing\">Insurance Supplementing</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"homeowners\"]",
+              "html": "<a href=\"/homeowners\">Homeowners</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"contractors\"]",
+              "html": "<a href=\"/contractors\">Contractors</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"service-area\"]",
+              "html": "<a href=\"/service-area\">Service Area</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"about\"]",
+              "html": "<a href=\"/about\">About</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"faq\"]",
+              "html": "<a href=\"/faq\">FAQ</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(8) > a[href$=\"contact\"]",
+              "html": "<a href=\"/contact\">Contact</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "a[href$=\"thank-you\"]",
+              "html": "<a href=\"/thank-you\" aria-current=\"page\">Thank You</a>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.1 (foreground color: #1677ff, background color: #ffffff, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 17,
+      "incomplete": [],
+      "inapplicable": 47
+    }
+  ]
+}

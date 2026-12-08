@@ -1,0 +1,546 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "axe",
+  "site": "concept-d",
+  "label": "pre-patch-with-l1-sources",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "dist-archive",
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
+    },
+    "expectation": {
+      "kind": "discoverability-site-spec",
+      "path": "tests/fixtures/discoverability/concept-d/site-spec.json",
+      "sha256": "sha256:a318e3ecba8b154c671d51ec8974c82476ccd82a758ef10e7981898aeb9732a3"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
+  },
+  "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
+  "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "engine": {
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1"
+  },
+  "summary": {
+    "renders": 10,
+    "violations": 6,
+    "routes_with_violations": 6,
+    "not_run": 0
+  },
+  "blocked_requests": [],
+  "results": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > .n",
+              "html": "<span class=\"n\">02</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > p",
+              "html": "<p><strong>Enrich &amp; Transform:</strong> enrich records, infer evidence-supported relationships and visualize the connections.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 14.6pt (19.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > p > strong",
+              "html": "<strong>Enrich &amp; Transform:</strong>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #56555a, background color: #07050c, font size: 28.1pt (37.44px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > .n",
+              "html": "<span class=\"n\">03</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > p",
+              "html": "<p><strong>Activate RevOps:</strong> prioritize opportunities and present explainable next actions for human approval.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 14.6pt (19.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > p > strong",
+              "html": "<strong>Activate RevOps:</strong>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #56555a, background color: #07050c, font size: 28.1pt (37.44px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > .n",
+              "html": "<span class=\"n\">04</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > p",
+              "html": "<p><strong>Close Deals:</strong> support opportunity progression, follow-through and measurement of actual outcomes.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 14.6pt (19.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > p > strong",
+              "html": "<strong>Close Deals:</strong>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #56555a, background color: #07050c, font size: 28.1pt (37.44px), font weight: normal). Expected contrast ratio of 3:1"
+            }
+          ]
+        }
+      ],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 19
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > h2",
+              "html": "<h2>Enrichment and evidence</h2>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 27.0pt (36px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > p",
+              "html": "<p>CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 14.6pt (19.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > h2",
+              "html": "<h2>A dimensional view</h2>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 27.0pt (36px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > p",
+              "html": "<p>A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 14.6pt (19.44px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > h2",
+              "html": "<h2>Where CRM Transformation fits</h2>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 27.0pt (36px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": ".fits > li:nth-child(1)",
+              "html": "<li><span>01</span>Connect your existing CRM and enterprise records.</li>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > span",
+              "html": "<span>01</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fits > li:nth-child(2)",
+              "html": "<li><span>02</span>Enrich &amp; Transform the records into evidence-supported relationships.</li>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(2) > span",
+              "html": "<span>02</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fits > li:nth-child(3)",
+              "html": "<li><span>03</span>Hand the resulting account and opportunity clarity to AI RevOps.</li>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.8pt (17px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(3) > span",
+              "html": "<span>03</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": ".lane-item:nth-child(2) > .lane-who > span",
+              "html": "<span>Pilot · Discovery</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #68656e, background color: #07050c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".lane-item:nth-child(3) > .lane-who > span",
+              "html": "<span>Pilot · Qualification</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".lane-item:nth-child(3) > .lane-why > li > em",
+              "html": "<em>listed contact role</em>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #6b5a85, background color: #07050c, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 25,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 162
+        }
+      ],
+      "inapplicable": 39
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > .n",
+              "html": "<span class=\"n\">02</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > p",
+              "html": "<p><strong>Enrich &amp; Transform:</strong> enrich records, infer evidence-supported relationships and visualize the connections.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.4pt (16.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > p > strong",
+              "html": "<strong>Enrich &amp; Transform:</strong>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #56555a, background color: #07050c, font size: 19.5pt (26px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > .n",
+              "html": "<span class=\"n\">03</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > p",
+              "html": "<p><strong>Activate RevOps:</strong> prioritize opportunities and present explainable next actions for human approval.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.4pt (16.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > p > strong",
+              "html": "<strong>Activate RevOps:</strong>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #56555a, background color: #07050c, font size: 19.5pt (26px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > .n",
+              "html": "<span class=\"n\">04</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > p",
+              "html": "<p><strong>Close Deals:</strong> support opportunity progression, follow-through and measurement of actual outcomes.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.4pt (16.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > p > strong",
+              "html": "<strong>Close Deals:</strong>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.74 (foreground color: #56555a, background color: #07050c, font size: 19.5pt (26px), font weight: normal). Expected contrast ratio of 3:1"
+            }
+          ]
+        }
+      ],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 15
+        }
+      ],
+      "inapplicable": 42
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > h2",
+              "html": "<h2>Enrichment and evidence</h2>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 19.5pt (26px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"1\"] > .step-copy > p",
+              "html": "<p>CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.4pt (16.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > h2",
+              "html": "<h2>A dimensional view</h2>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 19.5pt (26px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": "li[data-step=\"2\"] > .step-copy > p",
+              "html": "<p>A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph.</p>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 12.4pt (16.5px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li[data-step=\"3\"] > .step-copy > h2",
+              "html": "<h2>Where CRM Transformation fits</h2>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 19.5pt (26px), font weight: normal). Expected contrast ratio of 3:1"
+            },
+            {
+              "target": ".fits > li:nth-child(1)",
+              "html": "<li><span>01</span>Connect your existing CRM and enterprise records.</li>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(1) > span",
+              "html": "<span>01</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fits > li:nth-child(2)",
+              "html": "<li><span>02</span>Enrich &amp; Transform the records into evidence-supported relationships.</li>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(2) > span",
+              "html": "<span>02</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".fits > li:nth-child(3)",
+              "html": "<li><span>03</span>Hand the resulting account and opportunity clarity to AI RevOps.</li>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.89 (foreground color: #3f3d44, background color: #07050c, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": "li:nth-child(3) > span",
+              "html": "<span>03</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.99 (foreground color: #473c5a, background color: #07050c, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 11
+        }
+      ],
+      "inapplicable": 42
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "status": "FAIL",
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "tags": [
+            "cat.color",
+            "wcag2aa",
+            "wcag143",
+            "TTv5",
+            "TT13.c",
+            "EN-301-549",
+            "EN-9.1.4.3",
+            "ACT",
+            "RGAAv4",
+            "RGAA-3.2.1"
+          ],
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "help_url": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=playwright",
+          "nodes": [
+            {
+              "target": ".lane-item:nth-child(2) > .lane-who > span",
+              "html": "<span>Pilot · Discovery</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #68656e, background color: #07050c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".lane-item:nth-child(3) > .lane-who > span",
+              "html": "<span>Pilot · Qualification</span>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.56 (foreground color: #535058, background color: #07050c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+            },
+            {
+              "target": ".lane-item:nth-child(3) > .lane-why > li > em",
+              "html": "<em>listed contact role</em>",
+              "failure_summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #6b5a85, background color: #07050c, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1"
+            }
+          ]
+        }
+      ],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 18
+        }
+      ],
+      "inapplicable": 42
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 26,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 65
+        }
+      ],
+      "inapplicable": 38
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "inapplicable": 42
+    }
+  ]
+}
