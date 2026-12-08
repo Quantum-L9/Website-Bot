@@ -971,10 +971,9 @@ void test("E14 negative (local workaround, retired): run-disposable-site-factory
   );
 });
 
-// (2) Still open: validate-site-factory.ts retires with M5-RET-ASM once F02-V2b closes (E13, M5D-6).
-void test("E14 negative (local workaround, open): validate-site-factory.ts fabricates content and realizes a site outside the plan (open finding C11-L7-F02)", {
-  todo: "C11-L7-F02: scripts/validate-site-factory.ts fabricates content and constructs the assembler directly; it stays a recorded bypass until it retires. Owner: M5-RET-ASM (E13, decision M5D-6; F02 map row F02-V2b)",
-}, () => {
+// (2) Closed by M5-RET-ASM (CTO answer M5-A22): validate-site-factory.ts is retired and
+// RECORDED_REALIZER_BYPASSES is empty. Flipped from todo to an executing witness by the auditor.
+void test("E14 negative (local workaround, open): validate-site-factory.ts fabricates content and realizes a site outside the plan (open finding C11-L7-F02)", () => {
   const validator = "scripts/validate-site-factory.ts";
   assert.equal(RECORDED_REALIZER_BYPASSES.size, 0, "no realization bypass is tolerated");
   assert.equal(existsSync(join(ROOT, validator)), false, `${validator} is retired`);
