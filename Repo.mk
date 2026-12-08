@@ -85,6 +85,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# On-accent contrast and fictional-figure disclosure (Campaign 11, L4-G6 and L4-G7 fixed at the L3 templates).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-l4-on-accent-disclosure.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-retirement-plan.test.ts
 
 	# Compiler-only realization enforcement (Campaign 11 L7, E1-E15 over I01-I10; enforcement/obligations.yaml). Literal list, also in --scope=local.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-enforcement-realization.test.ts tests/unit/c11-enforcement-authoring.test.ts tests/unit/c11-enforcement-lifecycle.test.ts tests/unit/c11-enforcement-coverage.test.ts
@@ -98,6 +99,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
+	LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-g01-rollback-refusal.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
