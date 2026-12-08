@@ -151,7 +151,7 @@ test("C11-L0-7: the census is reproducible and every record has a disposition", 
     ids.add(record.id);
     assert.ok(DISPOSITIONS.has(record.disposition), `${record.id} has no valid disposition`);
     assert.match(record.sha256, /^[0-9a-f]{64}$/, `${record.id} sha256`);
-    assert.match(record.lines, /^\d+-?\d*(,\d+-?\d*)*$/, `${record.id} line range`);
+    assert.match(record.lines, /^\d+(-\d+)?(,\d+(-\d+)?)*$/, `${record.id} line range`);
     assert.ok(record.authorizes.trim(), `${record.id} does not say what it authorizes`);
     assert.ok(existsSync(join(ROOT, record.path)), `${record.id}: ${record.path} does not exist`);
   }
