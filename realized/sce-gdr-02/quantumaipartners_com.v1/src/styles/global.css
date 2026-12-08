@@ -109,6 +109,11 @@ img { max-width: 100%; height: auto; }
 .align-center .actions { justify-content: center; }
 .action-primary { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--color-accent-strong, var(--color-accent)); color: var(--color-text); text-decoration: none; font-weight: 600; }
 .action-luminous { box-shadow: 0 0 1.5rem var(--color-accent); }
+/* On-accent text (L4-G6): the strong accent is dark on a light scheme, so text on it takes the
+   ground colour there; on a dark scheme it keeps the text colour. */
+.scheme-light .action-primary,
+.scheme-light .active-pill-and-glyph [aria-current="page"],
+.scheme-light .diagram-states .current { color: var(--color-ground); }
 .action-secondary { align-self: center; text-decoration: underline; text-underline-offset: 0.25em; }
 
 /* FAQ. */

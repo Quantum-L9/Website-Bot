@@ -37,6 +37,9 @@ const classes = [
   figure.narrow?.layout ? `narrow-${figure.narrow.layout.replaceAll("_", "-")}` : "",
 ].filter(Boolean);
 const skipId = `after-figure-${figure.states.join("-")}`;
+// A fictional figure always carries its disclosure (L4-G7): the declared caption_detail, or the
+// closed OD-3 label when the spec marks the figure fictional and declares none.
+const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional illustrative example" : undefined);
 ---
 <figure class={classes.join(" ")} data-highlight={figure.highlight}>
   {figure.skip_label && <a class="skip" href={`#${skipId}`}>{figure.skip_label}</a>}
@@ -73,7 +76,7 @@ const skipId = `after-figure-${figure.states.join("-")}`;
   )}
   {figure.caption && (
     <figcaption>
-      {figure.caption}{figure.caption_detail && <span class="caption-detail"> ({figure.caption_detail})</span>}
+      {figure.caption}{captionDetail && <span class="caption-detail"> ({captionDetail})</span>}
     </figcaption>
   )}
 </figure>
