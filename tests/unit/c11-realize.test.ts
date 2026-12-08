@@ -326,24 +326,22 @@ test("rendered first viewport shows every fold entry above the navigation (1440x
       const page = await browser.newPage({ viewport });
       for (const route of presentation.routes as { route: string; fold: string[] }[]) {
         await page.goto(`http://127.0.0.1:${port}${route.route}`, { waitUntil: "load" });
-        const limit = await page.evaluate(() => {
+        // In-page code is passed as source text: this test compiles without the DOM lib.
+        const limit = await page.evaluate<number>(`(() => {
           const nav = document.querySelector("nav.site-nav");
           if (!nav) return innerHeight;
           const box = nav.getBoundingClientRect();
           return getComputedStyle(nav).position === "fixed" && box.top > innerHeight / 2
             ? box.top
             : innerHeight;
-        });
+        })()`);
         for (const entry of route.fold) {
           const box = await page.locator(selectors[entry]).first().boundingBox();
           if (!box || box.width === 0 || box.y < 0 || box.y + box.height > limit + 0.5)
             failures.push(`${viewport.width}x${viewport.height} ${route.route} ${entry}`);
         }
-        const wrapped = await page.evaluate(
-          () =>
-            [...document.querySelectorAll(".nav-routes a")].filter(
-              (a) => a.getClientRects().length > 1,
-            ).length,
+        const wrapped = await page.evaluate<number>(
+          `[...document.querySelectorAll(".nav-routes a")].filter((a) => a.getClientRects().length > 1).length`,
         );
         if (wrapped > 0)
           failures.push(`${viewport.width}x${viewport.height} ${route.route} dock labels wrap`);
