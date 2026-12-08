@@ -692,9 +692,33 @@ void test("E13 negative (two mechanisms): a topology that realizes through two m
 void test("E13 positive: realization stages are constructed only by FactoryExecutionPlan, and recorded bypasses stay reported", () => {
   const { findings, open } = realizerEntryFindings(ROOT);
   assert.deepEqual(findings, []);
+  // A recorded bypass whose file is gone is reported by nobody; it is accepted only when the
+  // M5-RET-ASM retirement ledger records that file as deleted (its map entry is removed with the
+  // adjacent M5-F02B edit, after #450).
+  const ledgerText = readFileSync(
+    join(ROOT, "docs/campaigns/campaign-11-sce-gdr-02/lanes/M5-RET-ASM-retire-site-assembler.md"),
+    "utf-8",
+  );
+  const ledger = /<!-- m5-ret-asm:citation-ledger -->[\s\S]*?```json\n([\s\S]*?)\n```/.exec(
+    ledgerText,
+  );
+  assert.ok(ledger, "the M5-RET-ASM retirement ledger is readable");
+  const retired = JSON.parse(ledger[1] as string).retired_paths as Record<
+    string,
+    { disposition: string }
+  >;
+  const live = [...RECORDED_REALIZER_BYPASSES.keys()].filter((path) => {
+    if (existsSync(join(ROOT, path))) return true;
+    assert.equal(
+      retired[path]?.disposition,
+      "deleted",
+      `${path} is gone without a retirement record`,
+    );
+    return false;
+  });
   assert.deepEqual(
     open.map((line) => line.split(":")[0]).sort(),
-    [...RECORDED_REALIZER_BYPASSES.keys()].sort(),
+    live.sort(),
     "every recorded bypass (C11-L7-F02) is still reported until it is removed",
   );
 });

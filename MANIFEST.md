@@ -49,7 +49,6 @@ scripts/run-pipeline.ts
 scripts/run-site-factory-tests.mjs
 scripts/validate-contract-lock.mjs
 scripts/validate-evidence-schemas.mjs
-scripts/validate-site-factory.ts
 src/contracts/SeoBotRegistrationAck.ts
 src/contracts/WebsiteFactoryHandoffV3.ts
 src/core/logger.ts

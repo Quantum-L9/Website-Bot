@@ -58,18 +58,42 @@ legacy assembly. M5-F02A (#446, merged) moved every pull-request assertion they 
 `make test-fast` (`tests/unit/c11-f02-assertion-move.test.ts`; obligation map in
 `enforcement/findings/C11-L7-F02.md`).
 
-| Caller                                                                       | Disposition                                                                                                                                       |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| package.json `site:validate`, `site:validate:build`                          | retired; removed from `verify:all`                                                                                                                |
-| .github/workflows/build-and-validate.yml "Site-factory structural proof"     | retired step                                                                                                                                      |
-| .github/workflows/ci.yml "Real generated Astro build and browser validation" | retired step; `ci-gate5-test-fast-dedupe` asserts Gate 5 no longer runs it                                                                        |
-| scripts/validation-executor.ts `source`, `build`, `ci` profiles              | `npm run site:validate` replaced by `make test-fast`                                                                                              |
-| packages/validation-executor WebsiteBotAdapter core E2E list                 | the `site:validate` entry removed (it already ran only when the script existed)                                                                   |
-| scripts/validate-site-factory.ts                                             | WAITS_ON the site-preview answer: `scripts/site-preview.mjs` (WB-FACTORY-08) and `tests/integration/local/wb-factory-08-preview.test.ts` drive it |
-| scripts/validate-l9-boundaries.mjs `RECORDED_REALIZER_BYPASSES` entry        | removed after #450 (M5-F02B) merges: #450 deletes the adjacent entry, and both edits in one hunk would conflict                                   |
+| Caller                                                                       | Disposition                                                                                                     |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| package.json `site:validate`, `site:validate:build`                          | retired; removed from `verify:all`                                                                              |
+| .github/workflows/build-and-validate.yml "Site-factory structural proof"     | retired step                                                                                                    |
+| .github/workflows/ci.yml "Real generated Astro build and browser validation" | retired step; `ci-gate5-test-fast-dedupe` asserts Gate 5 no longer runs it                                      |
+| scripts/validation-executor.ts `source`, `build`, `ci` profiles              | `npm run site:validate` replaced by `make test-fast`                                                            |
+| packages/validation-executor WebsiteBotAdapter core E2E list                 | the `site:validate` entry removed (it already ran only when the script existed)                                 |
+| scripts/validate-site-factory.ts                                             | retired (deleted), with the preview below (CTO ANSWER M5-A15)                                                   |
+| scripts/validate-l9-boundaries.mjs `RECORDED_REALIZER_BYPASSES` entry        | removed after #450 (M5-F02B) merges: #450 deletes the adjacent entry, and both edits in one hunk would conflict |
 
 `tests/unit/c11-f02-assertion-move.test.ts` runs `run-pipeline.ts` local-proof without a compile
 request, so it joins the tree-producer suites that WAIT_ON #439.
+
+## Preview retirement (CTO ANSWER M5-A15)
+
+`scripts/site-preview.mjs` (WB-FACTORY-08) and
+`tests/integration/local/wb-factory-08-preview.test.ts` are retired with
+`validate-site-factory.ts`. A preview through the legacy validator cannot outlive legacy
+assembly. `docs/site-preview-handoff.md` is now a retirement notice pointing to the compiler-path
+local build. MANIFEST.md and ADR-0019 no longer present the validator as live.
+
+| Preview assertion (deleted test)                                                               | Compiler-path replacement, or typed gap                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| NEGATIVE invocation: bad, out-of-scope or remote invocations are BLOCKED before anything runs  | local-proof plans no publish or deploy stage (factory-execution-plan: "plan mode contains no provider mutation stages", "publish-proof deploys a preview only when a Vercel token is present"); the child-process env allowlist stays `wb-5b-child-env` (WAITS_ON #439). Gap M5-RET-ASM-G01 for a credential-free preview entry point that refuses remote flags |
+| NEGATIVE malformed spec: the native validator rejects it and the receipt is FAIL               | DomainSpec validation at spec load (`domain-spec-fail-early.test.ts`, e.g. "validation rejects a missing site_url in every mode that assembles a site")                                                                                                                                                                                                         |
+| a fictional spec builds and renders through the native stages into one verifiable PASS receipt | `c11-f02-assertion-move` F02-V1..V7 on a real local-proof run plus the release receipt (WAITS_ON #439: per-run compile request)                                                                                                                                                                                                                                 |
+| NEGATIVE verify: tampered or missing build, report, screenshot or input never stays PASS       | release receipt and evidence chain (`release-receipt.test.ts` "rejects a succeeded receipt with missing evidence or correlation"; `evidence-store.test.ts`; `c11-compiler-realization` "realizationDrift names realized files changed without a recorded transformation")                                                                                       |
+| F03 NEGATIVE editing the receipt's coverage alone never verifies, even with valid hashes       | release-receipt digest correlation (as above). Gap M5-RET-ASM-G01 for a stand-alone re-verify command over a kept local build                                                                                                                                                                                                                                   |
+| F04 the preview builds each fixture with its own native design tokens                          | `c11-variation` "W4: same DomainSpec and content digests, a different presentation" (presentation is per client, never shared tokens)                                                                                                                                                                                                                           |
+| NEGATIVE stale receipt: after a rebuild from changed input, the earlier receipt fails          | resume invalidation `wb-build-contract-resume` (WAITS_ON #439) and the compiler stage's request-digest checkpoint (`c11-compiler-realization`)                                                                                                                                                                                                                  |
+| NEGATIVE no browser: a missing Chromium yields a FAIL receipt, never PASS                      | `site-quality-check-stage` "a checker that cannot judge the site stops the build as BLOCKED, never PASS"; rendered validation fails closed (ADR-0019)                                                                                                                                                                                                           |
+| without KEEP the validator removes only this run's output; other clients' output survives      | Gap M5-RET-ASM-G01 (per-run output isolation of a local preview)                                                                                                                                                                                                                                                                                                |
+
+Typed gap **M5-RET-ASM-G01**: a credential-free local preview over the compiler path (a remote-flag
+refusal, kept per-run output, and a stand-alone receipt re-verify). Owner: CTO routing; it is new
+compiler-path work, not a revival of legacy preview.
 
 ## Decisions (lane-local, recorded)
 
@@ -158,7 +182,8 @@ Plan-level witnesses: "M5 parity (plan)" and "M5 parity (recorded output)" run;
 | src/intelligence/WebsiteBuildBlueprintCompiler.ts                                                                                                                                                                                                                                                                                                                                                                                                                   | migrated: `rendersRouteFaqs` from sectionClasses                                                                                                                                                  |
 | src/stages/CompilerRealizationStage.ts                                                                                                                                                                                                                                                                                                                                                                                                                              | migrated: R-01 and R-06 moved in                                                                                                                                                                  |
 | scripts/validate-l9-boundaries.mjs                                                                                                                                                                                                                                                                                                                                                                                                                                  | migrated: assembler removed from the reviewed site-tree writers                                                                                                                                   |
-| scripts/validate-site-factory.ts, scripts/run-disposable-site-factory-e2e.ts                                                                                                                                                                                                                                                                                                                                                                                        | F02 (lane M5-F02B, non-goal): they now meet the tombstone's typed refusal; recorded open in `RECORDED_REALIZER_BYPASSES`                                                                          |
+| scripts/validate-site-factory.ts                                                                                                                                                                                                                                                                                                                                                                                                                                    | retired (deleted) here under M5D-6 and M5-A15                                                                                                                                                     |
+| scripts/run-disposable-site-factory-e2e.ts                                                                                                                                                                                                                                                                                                                                                                                                                          | F02 (lane M5-F02B, #450): meets the tombstone's typed refusal until #450 deletes it; recorded open in `RECORDED_REALIZER_BYPASSES`                                                                |
 | astro_template components (sections/\*, SectionRenderer, StructuredBlocks, LeadForm, VisualEnhancementSlot, ConceptualIllustration)                                                                                                                                                                                                                                                                                                                                 | retired: deleted                                                                                                                                                                                  |
 | src/realization/rollback.ts, src/stages/CompilerRealizationStage.ts, src/stages/PlaceholderScanStage.ts, src/stages/PostHogSnippetStage.ts, src/build-sandbox/shell-policy.ts, src/build-sandbox/presentation.ts, src/services/content/primaryNavigation.ts, src/discoverability/site-spec.ts, packages/bot-interop/src/content-rules.ts, build-sandbox/image/package.json, astro_template/src/components/ContactAction.astro, astro_template/src/lib/siteConfig.ts | comment or description text only; no reference to the code. `presentation.ts` is M5-RET-GEN's; `content-rules.ts` and the build-sandbox image are outside this lane                               |
 | DEPLOYMENT.md                                                                                                                                                                                                                                                                                                                                                                                                                                                       | non-goal                                                                                                                                                                                          |
@@ -381,6 +406,21 @@ them, recorded at the base revision, and the assembler's private methods.
       "blob": "a56526d77ec30a5f274d9ebbf11b85211acad202",
       "disposition": "deleted",
       "lines": 337
+    },
+    "scripts/site-preview.mjs": {
+      "blob": "cfc045b10b5d57131774a8bc91b11a4be3df6b15",
+      "disposition": "deleted",
+      "lines": 438
+    },
+    "scripts/validate-site-factory.ts": {
+      "blob": "8f8f1be40e30bb9502b99460f2addc58cfaad360",
+      "disposition": "deleted",
+      "lines": 169
+    },
+    "tests/integration/local/wb-factory-08-preview.test.ts": {
+      "blob": "f54ac8b906f8da78411d252f82c5626051c7bd5d",
+      "disposition": "deleted",
+      "lines": 412
     }
   },
   "assembler_private_methods": [

@@ -120,7 +120,10 @@ asset root. Any failure, and an unavailable browser, is
 Chromium for Gate 5 and the local-proof workflow.
 
 `scripts/validate-site-factory.ts --build` (`npm run site:validate:build`)
-runs the same real build and render on the structural fixture with no LLM.
+ran the same real build and render on the structural fixture with no LLM. It
+was retired with legacy assembly (Campaign 11 M5-RET-ASM, decision M5D-6); its
+pull-request assertions run in `make test-fast`
+(`tests/unit/c11-f02-assertion-move.test.ts`).
 
 ## Consequences
 
