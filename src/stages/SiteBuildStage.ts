@@ -1,28 +1,15 @@
 // L9_META: layer=stage, role=local_site_build_gate, stage_index=8, status=active, version=2.1.0
 import { spawn } from "node:child_process";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { CopyOutRefused, copyOut } from "../build-sandbox/copy-out.js";
+import { postvalidateDist } from "../build-sandbox/postvalidate.js";
 import {
-  type PresentationBoundaryReport,
-  postvalidateDist,
-  presentationBoundary,
-} from "../build-sandbox/postvalidate.js";
-import {
-  declaredPresentationMode,
+  type PresentationEvidence,
   PresentationModeError,
   presentationEvidence,
+  presentationRequest,
 } from "../build-sandbox/presentation.js";
-import { prevalidateGenerated } from "../build-sandbox/prevalidate.js";
 import {
   DockerSandbox,
   SANDBOX_LOCKFILE,
@@ -238,21 +225,12 @@ export class SiteBuildStage implements Stage {
       throw new BuildError("BUILD_FAILED", `Generated package.json is invalid: ${String(error)}`);
     }
     const isolation = buildIsolation(ctx.mode);
-    const generatedDir = join(ctx.outputDir, "src", "generated");
-    const generatedBodyPresent = existsSync(generatedDir);
-    let declaredMode: ReturnType<typeof declaredPresentationMode>;
-    try {
-      declaredMode = declaredPresentationMode(ctx.domainSpec);
-    } catch (error) {
-      throw new BuildError("BUILD_FAILED", String((error as Error).message));
-    }
-    if (isolation === "host" && generatedBodyPresent)
-      throw new BuildError(
-        "BUILD_FAILED",
-        "a generated presentation body only ever builds in the sandbox; host isolation refuses it",
-      );
+    // Decided before anything builds: a retired presentation request (a declared
+    // presentation.mode, a generated body) fails closed here, typed, and is never
+    // built or recorded as another mechanism (ADR-0024; M5-RET-GEN).
+    const presentation = decidePresentation(ctx);
     if (isolation === "sandbox") {
-      await this.runSandboxed(ctx, packageJson, generatedBodyPresent, declaredMode);
+      await this.runSandboxed(ctx, packageJson, presentation);
       return;
     }
 
@@ -302,19 +280,6 @@ export class SiteBuildStage implements Stage {
       timeoutMs: 30_000,
       env: environment,
     });
-    let hostPresentation: ReturnType<typeof presentationEvidence>;
-    try {
-      hostPresentation = presentationEvidence({
-        declaredMode,
-        generatedBodyPresent: false,
-        generatedBodyValid: false,
-        realization: compiledRealization(ctx),
-      });
-    } catch (error) {
-      if (error instanceof PresentationModeError)
-        throw new BuildError("BUILD_FAILED", error.message);
-      throw error;
-    }
     await this.finish(ctx, {
       assemblySha256: assemblyRecord.sha256,
       startedAt,
@@ -331,7 +296,7 @@ export class SiteBuildStage implements Stage {
         isolation: "host",
         note: `${BUILD_ISOLATION_ENV}=host: built by the factory's own npm outside the sandbox (allowed only in plan and local-proof)`,
       },
-      presentation: hostPresentation,
+      presentation,
     });
   }
 
@@ -339,8 +304,7 @@ export class SiteBuildStage implements Stage {
   private async runSandboxed(
     ctx: BuildContext,
     packageJson: { name?: string; version?: string; engines?: unknown; dependencies?: unknown },
-    generatedBodyPresent: boolean,
-    declaredMode: ReturnType<typeof declaredPresentationMode>,
+    presentation: PresentationEvidence,
   ): Promise<void> {
     const startedAt = new Date().toISOString();
     const sandbox = this.sandboxFactory();
@@ -393,16 +357,6 @@ export class SiteBuildStage implements Stage {
     ctx.assemblyManifest.outputDir = ctx.outputDir;
     const assemblyRecord = await ctx.evidenceStore.writeAssembly(ctx.assemblyManifest);
 
-    const prevalidation = prevalidateGenerated(join(ctx.outputDir, "src", "generated"));
-    if (prevalidation.verdict === "BLOCK")
-      throw new BuildError(
-        "BUILD_FAILED",
-        `generated presentation refused before the sandbox: ${prevalidation.findings
-          .slice(0, 5)
-          .map((finding) => `${finding.file} ${finding.rule} (${finding.detail})`)
-          .join("; ")}`,
-      );
-
     await sandbox.reap();
     const staged = stageProject(ctx.outputDir);
     let check: SandboxStepResult;
@@ -447,39 +401,6 @@ export class SiteBuildStage implements Stage {
           .join("; ")}`,
       );
 
-    // A generated body is valid only when the shell it lands in is unchanged,
-    // its text is accepted content, and it actually rendered on every route
-    // (ADR-0023 §1, §4, §5). Directory presence proves nothing.
-    let boundary: PresentationBoundaryReport | undefined;
-    if (generatedBodyPresent) {
-      boundary = await this.presentationBoundaryOf(ctx, sandbox, distDir);
-      if (boundary.verdict === "BLOCK")
-        throw new BuildError(
-          "BUILD_FAILED",
-          `generated presentation refused by the trusted-shell boundary: ${boundary.findings
-            .slice(0, 5)
-            .map((finding) => `${finding.file} ${finding.rule} (${finding.detail})`)
-            .join("; ")}`,
-        );
-    }
-
-    let presentation: ReturnType<typeof presentationEvidence>;
-    try {
-      presentation = presentationEvidence({
-        declaredMode,
-        realization: compiledRealization(ctx),
-        generatedBodyPresent,
-        generatedBodyValid:
-          boundary !== undefined &&
-          boundary.verdict === "PASS" &&
-          boundary.renderedRoutes.length > 0 &&
-          boundary.unrenderedRoutes.length === 0,
-      });
-    } catch (error) {
-      if (error instanceof PresentationModeError)
-        throw new BuildError("BUILD_FAILED", error.message);
-      throw error;
-    }
     await this.finish(ctx, {
       assemblySha256: assemblyRecord.sha256,
       startedAt,
@@ -494,50 +415,10 @@ export class SiteBuildStage implements Stage {
         imageId: identity.imageId,
         lockfileSha256: identity.lockfileSha256,
         limits: sandbox.limits,
-        prevalidation,
         postvalidation,
       },
       presentation,
     });
-  }
-
-  /**
-   * Builds the reference (the same project without its generated tree) in the
-   * sandbox and compares the candidate dist with it.
-   */
-  private async presentationBoundaryOf(
-    ctx: BuildContext,
-    sandbox: DockerSandbox,
-    candidateDir: string,
-  ): Promise<PresentationBoundaryReport> {
-    const staged = stageProject(ctx.outputDir);
-    const referenceRoot = mkdtempSync(join(tmpdir(), "website-bot-reference-"));
-    try {
-      rmSync(join(staged.dir, "src", "generated"), { recursive: true, force: true });
-      const reference = await sandbox.run(staged.dir, "build");
-      const failure = stepFailure(reference);
-      if (failure)
-        throw new BuildError(
-          "BUILD_FAILED",
-          `reference build without the generated body: ${failure}`,
-        );
-      const referenceDir = join(referenceRoot, "dist");
-      copyOut(reference.stdout, referenceDir);
-      const labels = new Set<string>([
-        ctx.domainSpec.business_name,
-        ...ctx.domainSpec.routes.map((route) => route.title),
-      ]);
-      return presentationBoundary({
-        candidateDir,
-        referenceDir,
-        routes: ctx.domainSpec.routes.map((route) => route.slug),
-        accepted: [...ctx.generatedContent.values()],
-        labels,
-      });
-    } finally {
-      staged.dispose();
-      rmSync(referenceRoot, { recursive: true, force: true });
-    }
   }
 
   /** Route and sitemap assertions, digests, the build proof and its evidence. */
@@ -552,7 +433,7 @@ export class SiteBuildStage implements Stage {
       buildCommand: string[];
       durations: { install: number; check: number; build: number };
       isolation: Record<string, unknown>;
-      presentation: ReturnType<typeof presentationEvidence>;
+      presentation: PresentationEvidence;
     },
   ): Promise<void> {
     const distDir = join(ctx.outputDir, "dist");
@@ -650,4 +531,24 @@ function compiledRealization(
   return record
     ? { compilerSha: record.compiler.sha, outputDigest: record.output_digest }
     : undefined;
+}
+
+/**
+ * The build's presentation record, decided before anything builds. A retired request (a declared
+ * presentation.mode, a src/generated body) is refused as a typed BUILD_FAILED carrying the
+ * PresentationModeError; it is never built, and never recorded as registry or compiled.
+ */
+function decidePresentation(ctx: BuildContext): PresentationEvidence {
+  try {
+    return presentationEvidence({
+      ...presentationRequest(ctx.outputDir, ctx.domainSpec),
+      realization: compiledRealization(ctx),
+    });
+  } catch (error) {
+    if (error instanceof PresentationModeError)
+      throw new BuildError("BUILD_FAILED", `${error.code}: ${error.message}`, false, {
+        presentation_error: error.code,
+      });
+    throw error;
+  }
 }

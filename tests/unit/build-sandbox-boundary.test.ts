@@ -3,13 +3,13 @@
 // The trusted-shell boundary (ADR-0023 §1-§5; campaign-10 CREATIVE_PR1_SPEC.md):
 // - generated output cannot change head metadata, canonical, robots, sitemap,
 //   JSON-LD, navigation, the logo bytes, the accessibility floor or the CSP,
-//   nor anything the discoverability gate reads (shell integrity, E4; the
-//   pre-validator's envelope, E2);
+//   nor anything the discoverability gate reads (shell integrity, E4);
 // - generated presentation consumes accepted content verbatim: injected copy,
 //   FAQ or claim text is rejected (text authority);
 // - the static CSP holds: no inline code survives the post-build validator;
-// - OD-2: a declared registry mode is recorded and fails creative acceptance,
-//   and a silent preset fallback is impossible.
+// - OD-2: a silent preset fallback is impossible. The pre-validator and the
+//   declared presentation modes retired (ADR-0024; Campaign 11 M5-RET-GEN):
+//   tests/unit/c11-m5-ret-gen.test.ts carries their fail-closed refusal.
 import assert from "node:assert/strict";
 import {
   cpSync,
@@ -46,7 +46,6 @@ import {
   PresentationModeError,
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
-import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
 import {
   SANDBOX_IMAGE_SOURCE,
   sandboxContainerAbandoned,
@@ -243,22 +242,6 @@ void test("static CSP: inline script, <style>, style= and on*= are refused; JSON
   assert.deepEqual(rules(shellPage('<p onclick="x()">x</p>')), ["event-handler"]);
 });
 
-void test("pre-validator: adversarial import and url() text is scanned in linear time", () => {
-  const dir = mkdtempSync(join(tmpdir(), "prevalidate-redos-"));
-  try {
-    mkdirSync(join(dir, "parts"));
-    // 60 KiB of clauses that never reach a quote: a backtracking scan is quadratic here.
-    writeFileSync(join(dir, "parts", "a.astro"), `---\n${"import x ".repeat(6_500)}\n---`);
-    writeFileSync(join(dir, "parts", "b.css"), `a{background:url(${" ".repeat(60_000)}x`);
-    const started = performance.now();
-    const report = prevalidateGenerated(dir);
-    assert.ok(performance.now() - started < 1_000, "pre-validation stays linear");
-    assert.equal(report.verdict, "BLOCK");
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 void test("post-validator: a declared origin inside the shell CSP meta is recognised past its delimiter", () => {
   const policy = shellPolicy({ analyticsOrigin: "https://eu.i.posthog.com" });
   const dir = dist({
@@ -323,94 +306,6 @@ void test("post-validator: a symlink or a disallowed file type in dist is refuse
   }
 });
 
-function generatedTree(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "generated-"));
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), content);
-  }
-  return root;
-}
-
-void test("pre-validator: a clean generated tree passes, and no tree is a registry PASS", () => {
-  const root = generatedTree({
-    "routes/home.astro":
-      '---\nimport type { RouteProps } from "@shell/types";\nconst { heading } = Astro.props as RouteProps;\n---\n<section class="hero"><h2>{heading}</h2></section>',
-    "styles/site.css": ".hero{display:grid}",
-  });
-  try {
-    assert.equal(prevalidateGenerated(root).verdict, "PASS");
-    assert.equal(prevalidateGenerated(join(root, "absent")).verdict, "PASS");
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-for (const [what, files, rule] of [
-  ["an Astro config", { "routes/astro.config.mjs": "export default {}" }, "forbidden-file"],
-  ["a package.json", { "routes/package.json": "{}" }, "forbidden-file"],
-  ["a robots.txt (discoverability)", { "routes/robots.txt": "Disallow: /" }, "forbidden-file"],
-  ["a sitemap (discoverability)", { "routes/sitemap-0.xml": "<urlset/>" }, "forbidden-file"],
-  ["a file outside the envelope", { "pages/index.astro": "<p>x</p>" }, "layout"],
-  [
-    "process access",
-    { "routes/a.astro": "---\nconst s = process.env.SECRET;\n---" },
-    "forbidden-token",
-  ],
-  ["a head-owned tag", { "routes/a.astro": '<link rel="canonical" href="/x">' }, "forbidden-token"],
-  ["a nav element", { "routes/a.astro": "<nav><a href='/'>x</a></nav>" }, "forbidden-token"],
-  [
-    "an inline style attribute",
-    { "routes/a.astro": '<p style="color:red">x</p>' },
-    "forbidden-token",
-  ],
-  [
-    "an external URL",
-    { "routes/a.astro": '<img src="https://tracker.example/p.gif">' },
-    "forbidden-token",
-  ],
-  [
-    "an import outside the tree",
-    { "routes/a.astro": '---\nimport x from "../../../../etc/passwd";\n---' },
-    "import-containment",
-  ],
-] as const) {
-  void test(`pre-validator: ${what} is refused`, () => {
-    const root = generatedTree(files as Record<string, string>);
-    try {
-      const report = prevalidateGenerated(root);
-      assert.equal(report.verdict, "BLOCK");
-      assert.ok(
-        report.findings.some((finding) => finding.rule === rule),
-        JSON.stringify(report.findings),
-      );
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-}
-
-void test("pre-validator: a symlink in the generated tree is refused", () => {
-  const root = generatedTree({ "routes/a.astro": "<p>x</p>" });
-  try {
-    symlinkSync("/etc/passwd", join(root, "routes", "passwd.svg"));
-    assert.ok(prevalidateGenerated(root).findings.some((finding) => finding.rule === "symlink"));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-void test("OD-2: a declared registry mode is recorded and fails creative acceptance", () => {
-  const evidence = presentationEvidence({
-    declaredMode: declaredPresentationMode({ presentation: { mode: "registry" } }),
-    generatedBodyPresent: false,
-    generatedBodyValid: false,
-  });
-  assert.equal(evidence.declared_mode, "registry");
-  assert.equal(evidence.source, "registry");
-  assert.equal(evidence.creative_acceptance, "FAIL");
-});
-
 void test("OD-2: with no generated body the registry render is recorded as registry, never as generated", () => {
   const evidence = presentationEvidence({
     declaredMode: null,
@@ -453,13 +348,17 @@ void test("OD-2: a silent preset fallback is impossible", () => {
     () => declaredPresentationMode({ presentation: { mode: "preset" } }),
     PresentationModeError,
   );
-  const generated = presentationEvidence({
-    declaredMode: "generated",
-    generatedBodyPresent: true,
-    generatedBodyValid: true,
-  });
-  assert.equal(generated.source, "generated");
-  assert.equal(generated.creative_acceptance, "NOT_EVALUATED");
+  // M5-RET-GEN: a generated body that once passed the retired validators is refused as well.
+  assert.throws(
+    () =>
+      presentationEvidence({
+        declaredMode: "generated",
+        generatedBodyPresent: true,
+        generatedBodyValid: true,
+      }),
+    (error: unknown) =>
+      error instanceof PresentationModeError && error.code === "RETIRED_PRESENTATION_MODE",
+  );
 });
 
 void test("isolation: the sandbox is the default; host is explicit and refused in publishing modes", () => {
@@ -723,35 +622,7 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
 });
 
 // CTO decision on #406 (2026-12-05): a generated body ships no JavaScript of any kind.
-void test("no generated JavaScript: refused before the build and at the boundary", () => {
-  const generated = mkdtempSync(join(tmpdir(), "no-js-"));
-  try {
-    const write = (path: string, text: string) => {
-      mkdirSync(dirname(join(generated, path)), { recursive: true });
-      writeFileSync(join(generated, path), text);
-    };
-    write("scripts/menu.js", "export const x = 1;");
-    write("parts/a.astro", "<div>x</div><script>document.title = 'x'</script>");
-    write("parts/b.astro", "<Widget client:load />");
-    write("parts/c.astro", '<a href="javascript:void(0)">x</a>');
-    write("parts/d.astro", '<button onclick="x()">x</button>');
-    const rules = prevalidateGenerated(generated).findings.map(
-      (f) => `${f.file} ${f.rule} ${f.detail}`,
-    );
-    for (const expected of [
-      /^scripts\/menu\.js (top-level|extension)/,
-      /^parts\/a\.astro forbidden-token <script>/,
-      /^parts\/b\.astro forbidden-token client: hydration/,
-      /^parts\/c\.astro forbidden-token javascript: URL/,
-      /^parts\/d\.astro forbidden-token inline event handler/,
-    ])
-      assert.ok(
-        rules.some((rule) => expected.test(rule)),
-        `${expected}: ${rules.join("; ")}`,
-      );
-  } finally {
-    rmSync(generated, { recursive: true, force: true });
-  }
+void test("no generated JavaScript: refused at the boundary", () => {
   const slot = (inner: string) =>
     slotElementFindings("a.html", shellPage(inner)).map((f) => f.rule);
   assert.deepEqual(slot('<a href="java&#9;script:alert(1)">x</a>'), ["slot-script"]);

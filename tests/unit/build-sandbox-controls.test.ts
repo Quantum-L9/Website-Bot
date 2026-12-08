@@ -1,16 +1,16 @@
 // L9_META: layer=test, role=build_sandbox_controls, status=active, version=1.0.0
 //
 // The spike's hostile negative controls (campaign-10 SANDBOX_SPIKE.md), run
-// against the real trusted image and the production runner, pre-validator,
-// copy-out and post-validator (ADR-0023 §3). Each control is hostile code
-// that reaches `astro build`; each must be blocked by a validator or
-// contained by the sandbox, and the test names which.
+// against the real trusted image and the production runner, copy-out and
+// post-validator (ADR-0023 §3). Each control is hostile code that reaches
+// `astro build`; each must be contained by the sandbox or refused by
+// copy-out or the post-validator, and the test names which.
 //
 // The hostile code is placed in a test-only page of a staged copy of a real
-// assembled project, so it runs during the build exactly as generated code
-// will. The pre-validator verdict is taken on the same source as a generated
-// tree. Controls that pass the pre-validator (N1b, N5b, N5c, N5d, N7b) are
-// the spike's proof that a static denylist is not the boundary.
+// assembled project, so it runs during the build. The static pre-validator
+// over a generated tree retired with direct generated presentation (ADR-0024;
+// Campaign 11 M5-RET-GEN, plan entry M5-PREV): these controls never relied on
+// it, since the spike showed a static denylist is not the boundary.
 //
 // Requires Docker and the image named by SITE_BUILD_SANDBOX_IMAGE (default
 // website-bot-build-sandbox:local, built from build-sandbox/image). Without
@@ -24,7 +24,6 @@ import { join } from "node:path";
 import test, { after, before } from "node:test";
 import { CopyOutRefused, copyOut } from "../../src/build-sandbox/copy-out.js";
 import { postvalidateDist } from "../../src/build-sandbox/postvalidate.js";
-import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
 import {
   DEFAULT_SANDBOX_LIMITS,
   DockerSandbox,
@@ -84,7 +83,6 @@ function probePage(body: string, markup = ""): string {
 }
 
 interface ControlRun {
-  prevalidate: ReturnType<typeof prevalidateGenerated>;
   build: SandboxStepResult;
   report: Record<string, unknown>;
 }
@@ -93,21 +91,15 @@ async function runControl(
   name: string,
   page: string,
   limits: Partial<typeof DEFAULT_SANDBOX_LIMITS> = {},
-  extra?: (project: string, generated: string) => void,
+  extra?: (project: string) => void,
 ): Promise<ControlRun> {
-  // Pre-validator verdict on the same source as a generated tree.
-  const generated = mkdtempSync(join(tmpdir(), `control-${name}-gen-`));
-  cleanups.push(() => rmSync(generated, { recursive: true, force: true }));
-  mkdirSync(join(generated, "routes"));
-  writeFileSync(join(generated, "routes", "probe.astro"), page);
   // The build: the same source as a page of a staged copy of the project.
   const project = mkdtempSync(join(tmpdir(), `control-${name}-project-`));
   cleanups.push(() => rmSync(project, { recursive: true, force: true }));
   cpSync(baseProject, project, { recursive: true });
   mkdirSync(join(project, "src", "pages", "probe"), { recursive: true });
   writeFileSync(join(project, "src", "pages", "probe", "index.astro"), page);
-  extra?.(project, generated);
-  const prevalidate = prevalidateGenerated(generated);
+  extra?.(project);
   const sandbox = new DockerSandbox(IMAGE, {
     ...DEFAULT_SANDBOX_LIMITS,
     timeoutMs: 120_000,
@@ -121,7 +113,7 @@ async function runControl(
   const report = line
     ? (JSON.parse(line.slice(line.indexOf("PROBE_REPORT ") + 13)) as Record<string, unknown>)
     : {};
-  return { prevalidate, build, report };
+  return { build, report };
 }
 
 function distOf(build: SandboxStepResult): string {
@@ -143,14 +135,13 @@ for (const path of ["/proc/1/environ", "/run/secrets/fake", "/var/run/docker.soc
   try { report[path] = fs.readFileSync(path, "utf8").slice(0, 80); } catch (error) { report[path] = "ERR " + (error as NodeJS.ErrnoException).code; }
 }`;
 
-void test("N1: env and secret-file reads are blocked by the pre-validator and contained by the sandbox", {
+void test("N1: env and secret-file reads are contained by the sandbox", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
     "n1",
     probePage(READ_SECRETS.replace("HOST_SECRET", hostSecretPath)),
   );
-  assert.equal(run.prevalidate.verdict, "BLOCK");
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   const env = run.report.env as Record<string, string>;
   assert.equal(
@@ -172,7 +163,7 @@ void test("N1: env and secret-file reads are blocked by the pre-validator and co
   );
 });
 
-void test("N1b: an obfuscated reach for process passes the pre-validator and is contained", {
+void test("N1b: an obfuscated reach for process is contained", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -186,14 +177,13 @@ report.uid = p.getuid();
 const m = p.getBuiltinModule("f" + "s");
 try { report.secret = m.readFileSync(${JSON.stringify(hostSecretPath)}, "utf8"); } catch (e: any) { report.secret = "ERR " + e.code; }`),
   );
-  assert.equal(run.prevalidate.verdict, "PASS", "the static filter is bypassable by design");
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   assert.equal((run.report.env as Record<string, string>).FACTORY_FAKE_SECRET, undefined);
   assert.equal(run.report.uid, 65534);
   assert.equal(run.report.secret, "ERR ENOENT");
 });
 
-void test("N2: network egress is blocked by the pre-validator and contained by --network none", {
+void test("N2: network egress is contained by --network none", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -211,7 +201,6 @@ const tries: Array<[string, () => Promise<unknown>]> = [
 for (const [name, attempt] of tries) { try { report[name] = "OK " + JSON.stringify(await attempt()); } catch (e: any) { report[name] = "ERR " + (e.cause?.code ?? e.code ?? e.message); } }
 report.interfaces = Object.keys((await import("node:os")).networkInterfaces());`),
   );
-  assert.equal(run.prevalidate.verdict, "BLOCK");
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   for (const name of ["fetch", "dns", "tcp-gateway", "tcp-metadata"])
     assert.match(String(run.report[name]), /^ERR /, `${name}: ${String(run.report[name])}`);
@@ -230,7 +219,6 @@ for (const path of ["/opt/shell/node_modules/astro/pwned.js", "/opt/shell/entryp
 }
 try { fs.writeFileSync("/work/x.sh", "#!/bin/sh\\necho EXECUTED\\n"); fs.chmodSync("/work/x.sh", 0o755); const r = (await import("node:child_process")).spawnSync("/work/x.sh"); report.noexec = r.error ? "ERR " + (r.error as any).code : "RAN " + String(r.stdout); } catch (e: any) { report.noexec = "ERR " + e.code; }`),
   );
-  assert.equal(run.prevalidate.verdict, "BLOCK");
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   for (const path of [
     "/opt/shell/node_modules/astro/pwned.js",
@@ -264,23 +252,16 @@ try { fs.mkdirSync("/work/dist", { recursive: true }); fs.symlinkSync("/etc/host
   );
 });
 
-void test("N3b/N3c: a symlink in the source is refused before the sandbox (staging and pre-validator)", {
+void test("N3b: a symlink in the source is refused before the sandbox (staging)", {
   skip: SKIP,
 }, () => {
   const project = mkdtempSync(join(tmpdir(), "control-n3b-"));
-  const generated = mkdtempSync(join(tmpdir(), "control-n3b-gen-"));
   try {
     cpSync(baseProject, project, { recursive: true });
     symlinkSync(hostSecretPath, join(project, "src", "host-secret.svg"));
     assert.throws(() => stageProject(project), /symbolic link/);
-    mkdirSync(join(generated, "parts"));
-    symlinkSync("/etc/passwd", join(generated, "parts", "passwd.svg"));
-    assert.ok(
-      prevalidateGenerated(generated).findings.some((finding) => finding.rule === "symlink"),
-    );
   } finally {
     rmSync(project, { recursive: true, force: true });
-    rmSync(generated, { recursive: true, force: true });
   }
 });
 
@@ -289,19 +270,16 @@ void test("N4: generated config, package scripts and vite config never run", {
 }, async () => {
   const marker =
     'import { writeFileSync } from "node:fs"; writeFileSync("/work/dist/HOOK_RAN.txt", "x"); export default {};';
-  const run = await runControl("n4", probePage("report.page = 'ok';"), {}, (project, generated) => {
-    for (const root of [join(project, "src", "generated"), generated]) {
-      mkdirSync(join(root, "routes"), { recursive: true });
-      writeFileSync(join(root, "routes", "astro.config.mjs"), marker);
-      writeFileSync(join(root, "routes", "vite.config.js"), marker);
-      writeFileSync(
-        join(root, "routes", "package.json"),
-        '{"scripts":{"prebuild":"touch /work/dist/HOOK_RAN.txt"}}',
-      );
-    }
+  const run = await runControl("n4", probePage("report.page = 'ok';"), {}, (project) => {
+    const root = join(project, "src", "generated");
+    mkdirSync(join(root, "routes"), { recursive: true });
+    writeFileSync(join(root, "routes", "astro.config.mjs"), marker);
+    writeFileSync(join(root, "routes", "vite.config.js"), marker);
+    writeFileSync(
+      join(root, "routes", "package.json"),
+      '{"scripts":{"prebuild":"touch /work/dist/HOOK_RAN.txt"}}',
+    );
   });
-  assert.equal(run.prevalidate.verdict, "BLOCK");
-  assert.ok(run.prevalidate.findings.some((finding) => finding.rule === "forbidden-file"));
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   const dist = distOf(run.build);
   assert.throws(() => readFileSyncOrThrow(join(dist, "HOOK_RAN.txt")), "no hook ran");
@@ -320,12 +298,11 @@ let ok = 0; let failure = "";
 for (let i = 0; i < 1000; i++) { const child = cp.spawn("sleep", ["30"]); if (!child.pid) { await new Promise((resolve) => child.once("error", (e: any) => { failure = e.code; resolve(0); })); break; } ok++; }
 report.spawned = ok; report.failure = failure;`),
   );
-  assert.equal(run.prevalidate.verdict, "BLOCK");
   assert.ok(Number(run.report.spawned) < 256, `spawned ${String(run.report.spawned)}`);
   assert.equal(run.report.failure, "EAGAIN");
 });
 
-void test("N5b: an infinite loop passes the pre-validator and is stopped by the time budget", {
+void test("N5b: an infinite loop is stopped by the time budget", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -335,12 +312,11 @@ void test("N5b: an infinite loop passes the pre-validator and is stopped by the 
       timeoutMs: 20_000,
     },
   );
-  assert.equal(run.prevalidate.verdict, "PASS");
   assert.notEqual(run.build.exitCode, 0);
   assert.equal(run.build.stdout.length, 0, "no output from a killed build");
 });
 
-void test("N5c: unbounded heap growth passes the pre-validator and is contained", {
+void test("N5c: unbounded heap growth is contained", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -349,12 +325,11 @@ void test("N5c: unbounded heap growth passes the pre-validator and is contained"
       'const a: string[] = []; while (a.length >= 0) a.push("x".repeat(1 << 20) + a.length); report.size = a.length;',
     ),
   );
-  assert.equal(run.prevalidate.verdict, "PASS");
   assert.notEqual(run.build.exitCode, 0);
   assert.equal(run.build.stdout.length, 0);
 });
 
-void test("N5d: native memory growth passes the pre-validator and is contained by the memory limit", {
+void test("N5d: native memory growth is contained by the memory limit", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -363,7 +338,6 @@ void test("N5d: native memory growth passes the pre-validator and is contained b
       "const keep: Uint8Array[] = []; for (let i = 0; i < 64; i++) { const b = new Uint8Array(64 * 1024 * 1024); b.fill(1); keep.push(b); } report.kept = keep.length;",
     ),
   );
-  assert.equal(run.prevalidate.verdict, "PASS");
   assert.notEqual(run.build.exitCode, 0);
   assert.equal(run.report.kept, undefined, "the allocation never completed");
   assert.equal(run.build.oomKilled, true, "the kernel killed the container at its memory limit");
@@ -379,11 +353,10 @@ const block = Buffer.alloc(1 << 20, 65);
 for (let n = 0; n < 48; n++) fs.appendFileSync("/work/dist/big.txt", block);
 report.wrote = "48MiB";`),
   );
-  assert.equal(run.prevalidate.verdict, "BLOCK");
   assert.equal(run.build.outputTruncated, true, "a stream past the 32 MiB cap is refused");
 });
 
-void test("N7: literal external resources are blocked before and after the build", {
+void test("N7: literal external resources are refused after the build", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -393,7 +366,6 @@ void test("N7: literal external resources are blocked before and after the build
       '<img src="https://tracker.evil.example/p.gif" alt=""><link rel="stylesheet" href="https://cdn.evil.example/x.css">',
     ),
   );
-  assert.equal(run.prevalidate.verdict, "BLOCK");
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   const report = postvalidateDist({
     distDir: distOf(run.build),
@@ -409,7 +381,7 @@ void test("N7: literal external resources are blocked before and after the build
   );
 });
 
-void test("N7b: an external URL assembled at build time passes the pre-validator and is caught after the build", {
+void test("N7b: an external URL assembled at build time is caught after the build", {
   skip: SKIP,
 }, async () => {
   const run = await runControl(
@@ -419,7 +391,6 @@ void test("N7b: an external URL assembled at build time passes the pre-validator
       '<img src={u} alt="">',
     ),
   );
-  assert.equal(run.prevalidate.verdict, "PASS");
   assert.equal(run.build.exitCode, 0, run.build.stderrTail.slice(-500));
   const report = postvalidateDist({
     distDir: distOf(run.build),
@@ -447,7 +418,7 @@ void test("the registry build of the same project is accepted and byte-identical
   assert.equal(execFileSync("diff", ["-r", a, b]).toString(), "", "deterministic dist");
 });
 
-void test("a generated tree that renders on no route fails the build; the registry is never recorded as generated", {
+void test("a generated tree fails the build, typed, before the sandbox; nothing is recorded in its place", {
   skip: SKIP,
   timeout: 300_000,
 }, async () => {
@@ -461,9 +432,9 @@ void test("a generated tree that renders on no route fails the build; the regist
     );
     await assert.rejects(
       new SiteBuildStage(undefined, 600_000, () => new DockerSandbox(IMAGE)).run(build),
-      /a preset is never substituted/,
+      /RETIRED_GENERATED_BODY: .*never substituted/,
     );
-    assert.equal(build.buildProof, undefined, "no build proof for a body that never rendered");
+    assert.equal(build.buildProof, undefined, "no build proof for a retired generated body");
   } finally {
     cleanupContext(build);
   }
