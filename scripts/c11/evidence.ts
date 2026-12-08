@@ -1094,11 +1094,16 @@ function contextFor(
   };
 }
 
+/** A site name is a label in evidence and in build ids, never a path. */
+export const SITE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+
 export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSummary> {
+  if (!SITE_NAME.test(options.site) || options.site.includes(".."))
+    throw new Error(`--site must be a plain name (letters, digits, . _ -): ${options.site}`);
   const startedAt = new Date().toISOString();
   const commands: CommandRecord[] = [];
   const contract = loadCheckContract();
-  const scratch = mkdtempSync(join(tmpdir(), `c11-evidence-${options.site}-`));
+  const scratch = mkdtempSync(join(tmpdir(), "c11-evidence-"));
   try {
     const ctx = contextFor(options, scratch, commands);
     resetOutput(ctx.outDir);

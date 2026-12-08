@@ -94,6 +94,17 @@ void test("ordering is by code point, independent of locale", () => {
   assert.deepEqual(["b", "a", "B", "_", "a/b"].sort(compareText), ["B", "_", "a", "a/b", "b"]);
 });
 
+void test("a site name is a label, never a path", async () => {
+  const dist = writeSite(goodSiteFiles());
+  for (const site of ["../escape", "a/b", "..", ""]) {
+    await assert.rejects(
+      runEvidence({ site, outDir: dist, dist, siteSpec: specFile() }),
+      /--site must be a plain name/,
+      site,
+    );
+  }
+});
+
 void test("an expectation is required and must come from an input, not the site", () => {
   const dist = writeSite(goodSiteFiles());
   assert.throws(() => resolveSpec({ site: "x", outDir: dist, dist }), /expectation is required/);
