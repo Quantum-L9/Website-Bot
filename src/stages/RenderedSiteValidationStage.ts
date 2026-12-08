@@ -13,9 +13,10 @@
 // never from the rendered output. A REDESIGN_IMPROVE build without its
 // accepted blueprint cannot be checked and fails closed.
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { WebsiteBlueprintRoute } from "@quantum-l9/bot-interop";
+import { parse } from "yaml";
 import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
@@ -153,14 +154,74 @@ export function routeVisualExpectations(ctx: BuildContext): Map<string, RouteVis
   const routes = new Map(
     blueprint.payload.routes.map((route) => [normalizeRouteSlug(route.route_id), route]),
   );
+  const presented = compiledPresentationRoutes(ctx);
   for (const [slug, route] of routes) {
     const expectation = expectations.get(slug);
     if (expectation) {
-      expectation.section_order = route.sections.map((section) => section.section_id);
+      const blueprintOrder = route.sections.map((section) => section.section_id);
+      expectation.section_order = presented
+        ? presentationSectionOrder(slug, presented.get(slug), blueprintOrder)
+        : blueprintOrder;
     }
   }
   addIdentityBoundImages(ctx, blueprint, routes, expectations, published);
   return expectations;
+}
+
+/** A presentation-spec route as the compiler path reads it: its sections' content ids, in order. */
+interface PresentedRoute {
+  sections: Array<{ content?: string[] }>;
+}
+
+/**
+ * D-23 Q1: on the compiler path the accepted presentation spec, not the blueprint, orders a
+ * route's sections, so the expected order is the spec's. The spec still answers to the
+ * blueprint: every blueprint section must appear in it exactly once, or the build fails.
+ * Presentation-only units (an FAQ unit, for example) are not blueprint sections and carry no
+ * data-section-id, so they are not part of the expected order.
+ */
+export function presentationSectionOrder(
+  slug: string,
+  presented: PresentedRoute | undefined,
+  blueprintOrder: string[],
+): string[] {
+  if (!presented)
+    throw new BuildError(
+      "RENDERED_SITE_VALIDATION_FAILED",
+      `the compiled presentation spec has no route ${slug}`,
+    );
+  const order = presented.sections.flatMap((section) => section.content ?? []);
+  const problems = blueprintOrder.flatMap((id) => {
+    const count = order.filter((entry) => entry === id).length;
+    return count === 1 ? [] : [`${id} appears ${count} times`];
+  });
+  if (problems.length > 0)
+    throw new BuildError(
+      "RENDERED_SITE_VALIDATION_FAILED",
+      `presentation spec route ${slug} does not place every blueprint section exactly once: ${problems.join("; ")}`,
+    );
+  const blueprint = new Set(blueprintOrder);
+  return order.filter((id) => blueprint.has(id));
+}
+
+/** The routes of the presentation spec this run compiled, when the site was compiler-realized. */
+function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRoute> | undefined {
+  const realization = ctx.realizationEvidence;
+  if (!realization) return undefined;
+  const input = realization.inputs.find((entry) =>
+    entry.ref.startsWith("website-bot.presentation-spec/"),
+  );
+  if (!input)
+    throw new BuildError(
+      "RENDERED_SITE_VALIDATION_FAILED",
+      "the compiler realization pinned no website-bot.presentation-spec input",
+    );
+  const envelope = parse(readFileSync(resolve(input.path), "utf-8")) as {
+    body?: { routes?: Array<PresentedRoute & { route: string }> };
+  };
+  return new Map(
+    (envelope.body?.routes ?? []).map((route) => [normalizeRouteSlug(route.route), route]),
+  );
 }
 
 export class RenderedSiteValidationStage implements Stage {

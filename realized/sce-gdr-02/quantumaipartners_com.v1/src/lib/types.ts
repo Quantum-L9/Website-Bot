@@ -41,11 +41,15 @@ export interface ContentRoute {
   internal_links: { target_route_id: string; anchor_text: string }[];
 }
 
-export interface ProvidedImage {
-  id: string;
-  path: string;
-  altText: string;
-  intendedPlacement: string;
+/** An image this run delivers (website-bot.delivered-images/v1): placement, public path, size. */
+export interface DeliveredImage {
+  placement: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  source: string;
+  sha256: string;
 }
 
 export interface FigureStep {

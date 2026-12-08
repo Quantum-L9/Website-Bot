@@ -38,7 +38,10 @@ export interface RealizationEvidence {
     version: string;
     executable_digest: string;
   };
+  /** The request this run compiled: built from the run's own evidence (D-23 Q3). */
   request_digest: string;
+  /** The committed request the run's request was built from (templates, profile, outputs). */
+  request_template_digest: string;
   inputs: RealizationInputDigest[];
   profile: { ref: string; revision: string; digest: string };
   status: "succeeded";
@@ -72,6 +75,7 @@ function validateIdentity(record: Partial<RealizationEvidence>): void {
 
 function validateInputs(record: Partial<RealizationEvidence>): void {
   if (!SHA256.test(String(record.request_digest))) fail("request digest");
+  if (!SHA256.test(String(record.request_template_digest))) fail("request template digest");
   const inputs = record.inputs;
   if (!Array.isArray(inputs) || inputs.length === 0) fail("inputs");
   const bad = inputs.find(

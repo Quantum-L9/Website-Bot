@@ -36,7 +36,6 @@ import { siteSpecFromDomainSpec } from "../discoverability/site-spec.js";
 import { slotsForSpecComponent } from "../intelligence/WebsiteBuildBlueprintCompiler.js";
 import type {
   BuildContext,
-  DeployTarget,
   DomainSpec,
   ProvidedImageSpec,
   SiteConfig,
@@ -45,6 +44,7 @@ import type {
 } from "../pipeline/BuildContext.js";
 import { clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import { normalizeHttpsUrl, resolveDeployTarget } from "../pipeline/deployTarget.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
 import { variantFileName, variantStagedPath } from "../pipeline/evidence/ImageAssetManifest.js";
 import { staticIllustrationAssets } from "../pipeline/evidence/ImageAssetPlan.js";
@@ -122,19 +122,6 @@ function resolveGeneratorVersion(): string {
   } catch {
     return "Unknown";
   }
-}
-
-function normalizeHttpsUrl(value: unknown, field: string): string | undefined {
-  if (typeof value !== "string" || !value.trim()) return undefined;
-  let parsed: URL;
-  try {
-    parsed = new URL(value);
-  } catch {
-    throw new BuildError("VALIDATION_FAILED", `${field} must be a valid URL`);
-  }
-  if (parsed.protocol !== "https:")
-    throw new BuildError("VALIDATION_FAILED", `${field} must use HTTPS`);
-  return parsed.toString();
 }
 
 interface RouteHead {
@@ -393,7 +380,7 @@ export class SiteAssemblerStage implements Stage {
     const siteConfig = this.buildSiteConfig(ctx, routeSlugs);
     const template = this.templateIdentity();
     ctx.siteConfig = siteConfig;
-    ctx.deployTarget = this.resolveDeployTarget(ctx);
+    ctx.deployTarget = resolveDeployTarget(ctx);
 
     if (ctx.dryRun) {
       logger.info(
@@ -1434,39 +1421,6 @@ export class SiteAssemblerStage implements Stage {
           `pretend-inquiry: domainSpec.routes[${index}] (${normalizeRouteSlug(route.slug)}) renders a confirmation section but seo_contract.lead_form_action is not configured`,
         );
     }
-  }
-
-  private resolveDeployTarget(ctx: BuildContext): DeployTarget | undefined {
-    const deploy = ctx.domainSpec.deploy;
-    const githubRepo = deploy?.github_repo ?? process.env.CLIENT_GITHUB_REPO;
-    if (!githubRepo) return undefined;
-    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(githubRepo)) {
-      throw new BuildError("VALIDATION_FAILED", `Invalid GitHub repository name: ${githubRepo}`);
-    }
-    const sourceBranch = deploy?.source_branch ?? process.env.CLIENT_SOURCE_BRANCH ?? "main";
-    if (!/^(?!\/)(?!.*\.\.)(?!.*\/\/)[A-Za-z0-9._/-]{1,255}$/.test(sourceBranch)) {
-      throw new BuildError("VALIDATION_FAILED", `Invalid source branch: ${sourceBranch}`);
-    }
-    return {
-      githubRepo,
-      githubRepoId: deploy?.github_repo_id ?? process.env.CLIENT_GITHUB_REPO_ID,
-      sourceBranch,
-      publishCredentialRef:
-        deploy?.publish_credential_ref ??
-        process.env.CLIENT_GITHUB_PUBLISH_CREDENTIAL_REF ??
-        "env://GITHUB_SITE_TOKEN",
-      vercelProjectId: deploy?.vercel_project_id ?? process.env.CLIENT_VERCEL_PROJECT_ID,
-      vercelDeployHook: normalizeHttpsUrl(
-        deploy?.vercel_deploy_hook ?? process.env.CLIENT_VERCEL_DEPLOY_HOOK,
-        "deploy.vercel_deploy_hook",
-      ),
-      seoBotGithubCredentialRef:
-        deploy?.seo_bot_github_credential_ref ??
-        process.env.SEO_BOT_SITE_GITHUB_CREDENTIAL_REF ??
-        "env://SEO_BOT_SITE_GITHUB_TOKEN",
-      seoBotVercelDeployHookRef:
-        deploy?.seo_bot_vercel_deploy_hook_ref ?? process.env.SEO_BOT_SITE_VERCEL_HOOK_REF,
-    };
   }
 
   /**

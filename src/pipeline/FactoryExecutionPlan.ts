@@ -345,7 +345,7 @@ export function buildFactoryExecutionPlan(
     stages.push(new ContentGenerationStage(), new SchemaGeneratorStage());
   }
   stages.push(
-    new ImageAssetPlanningStage(),
+    new ImageAssetPlanningStage({ compilerRealization: Boolean(options.realization) }),
     new ImageGenerationStage(),
     new PlaceholderScanStage(),
     // Lead capture is proven before assembly: SiteAssemblerStage renders the
@@ -355,6 +355,7 @@ export function buildFactoryExecutionPlan(
       ? new CompilerRealizationStage({
           requestPath: options.realization.requestPath,
           compilerRoot: options.realization.compilerRoot,
+          specPath: options.specPath,
         })
       : new SiteAssemblerStage(),
     new ImageValidationStage(),
