@@ -57,14 +57,32 @@ sites stays until their verified retirement (D-22) and is not part of this PR.
    and the rollback witness must pass unchanged; the spec also requires a legacy request to fail
    closed with a typed error. The tombstone is that typed refusal. Its manifest entry therefore
    stays (the manifest describes every `src/stages/*Stage.ts`), as the 4.0.0 tombstone with no
-   extra sources. Raised as CTO-QUESTION 1.
+   extra sources. Accepted (CTO ANSWER M5-A10 item 1). The tombstone itself is removed in a final cleanup once no
+   witness imports it.
 2. **The component-class vocabulary moves, it is not retired.** Five live modules upstream of
    realization (spec validation, the page content contract, the blueprint FAQ rule, schema
    placement, rendered validation) read it. Moving it unchanged satisfies "no source imports
-   SectionRegistry" without changing content generation (another lane). Raised as CTO-QUESTION 2.
+   SectionRegistry" without changing content generation (another lane). Accepted (M5-A10 item 2); proof below.
 3. **Inventory citations into retired files are checked against a frozen ledger** (appendix), at
    base `d253e1d`, because a shallow CI clone cannot `git show` the base. Where git still has the
-   blob, the test also checks the recorded span against it. Raised as CTO-QUESTION 3.
+   blob, the test also checks the recorded span against it. Accepted (M5-A10 item 3): every retired
+   citation stays checkable against the ledger.
+
+## Vocabulary move proof (CTO ANSWER M5-A10 item 2)
+
+`src/pipeline/sectionClasses.ts` is its 9-line header plus three blocks copied byte for byte from
+base `d253e1d`. Each block's sha256 is over its lines joined with `\n`.
+`tests/unit/c11-m5-ret-asm.test.ts` ("vocabulary move proof") recomputes every hash on the new
+file, and also on the base blob when git still has it.
+
+| Base source                                      | Base lines | sectionClasses.ts lines | sha256                                                           |
+| ------------------------------------------------ | ---------- | ----------------------- | ---------------------------------------------------------------- |
+| astro_template/src/components/SectionRegistry.ts | 2-36       | 10-44                   | 5b678da42de89855f53178f1ffc18545c5acf39f19bc8263ad960d3b7e76a14b |
+| astro_template/src/components/SectionRegistry.ts | 71-151     | 46-126                  | 3b75ec15e07c827c10d1c66e8d94f478abe90ede6c2d085a01a64388e4f5ac82 |
+| src/stages/SiteAssemblerStage.ts                 | 144-171    | 127-154                 | 7ec8fd44c1b3bc61f3618387755e867e15ec3b0c58bd89b57b00ffc351428781 |
+
+Not moved: `SectionRegistry.ts` lines 37-70 (`StructuredBlock`, `StructuredSectionView`), the
+template view types only the deleted components used.
 
 ## R-01..R-26
 
@@ -161,7 +179,8 @@ Plan-level witnesses: "M5 parity (plan)" and "M5 parity (recorded output)" run;
 
 These use the retired assembler only to produce a site tree for a retained downstream stage. They
 fail with the typed `LEGACY_REALIZATION_REFUSED`; none is skipped. They migrate onto the M2
-compiler-path fixture in this PR once #439 merges (CTO-QUESTION 4).
+compiler-path fixture in this PR once #439 merges (CTO ANSWER M5-A10). Until then they are a stated
+wait, never a skip, and this PR is not reported ready while any check is red.
 
 `build-sandbox-controls` (test-fast), `wb-1-resume-after-build` (test-fast),
 `wb-build-contract-resume` (test-fast), `wb-build-contract-tests`, `wb-build-contract-release`,

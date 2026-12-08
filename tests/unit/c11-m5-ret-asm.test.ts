@@ -18,6 +18,8 @@
 // - The lane spec carries one row per R-01..R-26 with the L6 classification and a status.
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import test from "node:test";
@@ -53,6 +55,7 @@ const isLegacyRefusal = (error: unknown) =>
   error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED";
 
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+const sha256Hex = (text: string) => createHash("sha256").update(text).digest("hex");
 
 function codeFiles(dir: string): string[] {
   const out: string[] = [];
@@ -245,6 +248,64 @@ void test("M5-RET-ASM vocabulary: the component-class resolver moved unchanged (
     /^import[^;]*["'][^"']*astro_template/m,
     "the vocabulary imports no template",
   );
+});
+
+void test("M5-RET-ASM vocabulary move proof: each moved block is byte-identical to its base block (sha256 in the lane spec)", () => {
+  const moved: Array<{
+    base: string;
+    baseLines: [number, number];
+    lines: [number, number];
+    sha256: string;
+  }> = [
+    {
+      base: "astro_template/src/components/SectionRegistry.ts",
+      baseLines: [2, 36],
+      lines: [10, 44],
+      sha256: "5b678da42de89855f53178f1ffc18545c5acf39f19bc8263ad960d3b7e76a14b",
+    },
+    {
+      base: "astro_template/src/components/SectionRegistry.ts",
+      baseLines: [71, 151],
+      lines: [46, 126],
+      sha256: "3b75ec15e07c827c10d1c66e8d94f478abe90ede6c2d085a01a64388e4f5ac82",
+    },
+    {
+      base: "src/stages/SiteAssemblerStage.ts",
+      baseLines: [144, 171],
+      lines: [127, 154],
+      sha256: "7ec8fd44c1b3bc61f3618387755e867e15ec3b0c58bd89b57b00ffc351428781",
+    },
+  ];
+  const spec = read(SPEC);
+  const ledgerBlock = /<!-- m5-ret-asm:citation-ledger -->[\s\S]*?```json\n([\s\S]*?)\n```/.exec(
+    spec,
+  );
+  assert.ok(ledgerBlock);
+  const blobs = JSON.parse(ledgerBlock[1] as string).retired_paths as Record<
+    string,
+    { blob: string }
+  >;
+  const now = read("src/pipeline/sectionClasses.ts").split("\n");
+  const slice = (text: string[], [from, to]: [number, number]) =>
+    text.slice(from - 1, to).join("\n");
+  for (const block of moved) {
+    assert.ok(spec.includes(block.sha256), `the spec records ${block.sha256}`);
+    assert.equal(
+      sha256Hex(slice(now, block.lines)),
+      block.sha256,
+      `${block.base} ${block.baseLines.join("-")} moved unchanged`,
+    );
+    const blob = blobs[block.base]?.blob;
+    assert.ok(blob, `${block.base} is in the retirement ledger`);
+    let base: string | undefined;
+    try {
+      base = execFileSync("git", ["cat-file", "-p", blob], { cwd: ROOT, encoding: "utf8" });
+    } catch {
+      base = undefined; // a shallow clone lacks the base blob; the recorded hash still binds the move
+    }
+    if (base !== undefined)
+      assert.equal(sha256Hex(slice(base.split("\n"), block.baseLines)), block.sha256);
+  }
 });
 
 /* ---------------- boundary validator and rollback ---------------- */
