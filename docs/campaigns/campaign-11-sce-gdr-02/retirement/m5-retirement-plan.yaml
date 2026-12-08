@@ -1144,31 +1144,57 @@ entries:
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V0: the realization stages these rows rely on are mandatory in the local-proof plan'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V0 (C11-L7-F02.md): precondition: the realization stages V1-V6 rely
+        on are mandatory in the local-proof plan, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V1: the plan loads a valid DomainSpec and realizes every route it declares'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V1 (C11-L7-F02.md): validateDomainSpec accepts the spec and its routes
+        are the routes realized, made through FactoryExecutionPlan in make test-fast'
+      status: NOT_BUILT
+      built_by: M5-F02A
+    - kind: test
+      file: tests/unit/c11-f02-assertion-move.test.ts
+      title: 'F02-V2: design intelligence runs before assembly and its tokens reach the assembled source'
+      compares: 'F02 obligation map row F02-V2 (C11-L7-F02.md): design applied before assembly, its tokens reaching
+        the assembled source, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V3: the assembled source passes the generated-site structural validation'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V3 (C11-L7-F02.md): validateGeneratedSite over the realized source:
+        required files, one page per route, no unresolved marker, made through FactoryExecutionPlan in make test-fast'
+      status: NOT_BUILT
+      built_by: M5-F02A
+    - kind: test
+      file: tests/unit/c11-f02-assertion-move.test.ts
+      title: 'F02-V4: assembly evidence carries a source digest that matches its files and the build'
+      compares: 'F02 obligation map row F02-V4 (C11-L7-F02.md): assemblyManifest.sourceDigest produced and bound
+        to the files and the build, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V5: the build installs, passes astro check and astro build, and builds every route'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V5 (C11-L7-F02.md): sandbox install, astro check and astro build, with
+        builtRoutes and distDigest, made through FactoryExecutionPlan in make test-fast'
+      status: NOT_BUILT
+      built_by: M5-F02A
+    - kind: test
+      file: tests/unit/c11-f02-assertion-move.test.ts
+      title: 'F02-V6: a real browser renders every route of the built site and the validation passes'
+      compares: 'F02 obligation map row F02-V6 (C11-L7-F02.md): a headless browser renders every route and rendered-site
+        validation passes, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V7: the realized site carries no fabricated sentence, and its content is judged, not NOT_JUDGED'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V7 (C11-L7-F02.md): the result contract, strengthened: no fabricated
+        sentence, content judged, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     acceptance:
@@ -1189,6 +1215,8 @@ entries:
   blockers:
   - B-M2
   - B-F02
+  note: 'Parity cites every row of the F02 obligation map (C11-L7-F02.md, #446), F02-V0 to F02-V7 (audit criterion
+    AUDIT-B1). F02-V8 is script housekeeping, RETIRED_WITH_SCRIPT (owner M5-F02B), and needs no replacement.'
 - id: M5-F02-VALIDATE
   path: scripts/validate-site-factory.ts
   census_ids: []
@@ -1211,31 +1239,57 @@ entries:
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V0: the realization stages these rows rely on are mandatory in the local-proof plan'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V0 (C11-L7-F02.md): precondition: the realization stages V1-V6 rely
+        on are mandatory in the local-proof plan, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V1: the plan loads a valid DomainSpec and realizes every route it declares'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V1 (C11-L7-F02.md): validateDomainSpec accepts the spec and its routes
+        are the routes realized, made through FactoryExecutionPlan in make test-fast'
+      status: NOT_BUILT
+      built_by: M5-F02A
+    - kind: test
+      file: tests/unit/c11-f02-assertion-move.test.ts
+      title: 'F02-V2: design intelligence runs before assembly and its tokens reach the assembled source'
+      compares: 'F02 obligation map row F02-V2 (C11-L7-F02.md): design applied before assembly, its tokens reaching
+        the assembled source, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V3: the assembled source passes the generated-site structural validation'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V3 (C11-L7-F02.md): validateGeneratedSite over the realized source:
+        required files, one page per route, no unresolved marker, made through FactoryExecutionPlan in make test-fast'
+      status: NOT_BUILT
+      built_by: M5-F02A
+    - kind: test
+      file: tests/unit/c11-f02-assertion-move.test.ts
+      title: 'F02-V4: assembly evidence carries a source digest that matches its files and the build'
+      compares: 'F02 obligation map row F02-V4 (C11-L7-F02.md): assemblyManifest.sourceDigest produced and bound
+        to the files and the build, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V5: the build installs, passes astro check and astro build, and builds every route'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V5 (C11-L7-F02.md): sandbox install, astro check and astro build, with
+        builtRoutes and distDigest, made through FactoryExecutionPlan in make test-fast'
+      status: NOT_BUILT
+      built_by: M5-F02A
+    - kind: test
+      file: tests/unit/c11-f02-assertion-move.test.ts
+      title: 'F02-V6: a real browser renders every route of the built site and the validation passes'
+      compares: 'F02 obligation map row F02-V6 (C11-L7-F02.md): a headless browser renders every route and rendered-site
+        validation passes, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     - kind: test
       file: tests/unit/c11-f02-assertion-move.test.ts
       title: 'F02-V7: the realized site carries no fabricated sentence, and its content is judged, not NOT_JUDGED'
-      compares: the pull-request assertion the script made, now made through FactoryExecutionPlan in make test-fast
+      compares: 'F02 obligation map row F02-V7 (C11-L7-F02.md): the result contract, strengthened: no fabricated
+        sentence, content judged, made through FactoryExecutionPlan in make test-fast'
       status: NOT_BUILT
       built_by: M5-F02A
     acceptance:
@@ -1256,6 +1310,8 @@ entries:
   blockers:
   - B-M2
   - B-F02
+  note: 'Parity cites every row of the F02 obligation map (C11-L7-F02.md, #446), F02-V0 to F02-V7 (audit criterion
+    AUDIT-B1). F02-V8 is script housekeeping, RETIRED_WITH_SCRIPT (owner M5-F02B), and needs no replacement.'
 - id: M5-DEPLOY
   path: DEPLOYMENT.md
   census_ids:
