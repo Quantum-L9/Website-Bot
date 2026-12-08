@@ -5,6 +5,8 @@ the request is prepared only after M1, M2, W1–W8 and E1–E15 are independentl
 
 **Sources.**
 - Every fact below was read on 2026-12-08 at `main` `82cb3393f1729c93195a46dde50266f9fa0923d4`.
+  They were re-checked at `096265e9`, which adds only D-23 and D-24 (#441) to `DECISIONS.yaml`;
+  no evidence row changes.
 - Audit verdicts are the latest `AUDIT` line on each PR, read over REST.
 - E-row witness states come from `enforcement/obligations.yaml` and from running
   `tests/unit/c11-enforcement-*.test.ts` on that commit: 130 pass, 0 fail, 5 skipped as NOT_RUN,
@@ -46,7 +48,7 @@ Each of these is `AUDIT PASS` at that PR's merged head. #439 and #440 carry no a
 | W1 Semantic closure | `closure/concept-d-closure.yaml`, `closure/coverage.yaml`; `tests/unit/c11-concept-d-closure.test.ts` | #424 | [PASS @74e38fb](https://github.com/Quantum-L9/Website-Bot/pull/424#issuecomment-7520909291) | PR-required | **PASS** |
 | W2 Presentation spec v1 | `schemas/presentation-spec.schema.json`, `scripts/generate-presentation-envelope.ts`, `semantic/sce-gdr-02/presentation/`; `tests/unit/c11-presentation-spec.test.ts` | #427; gate hardened in #430 (L8-P1) | [PASS @0fd0296](https://github.com/Quantum-L9/Website-Bot/pull/427#issuecomment-7522179567); [PASS @9ca103e](https://github.com/Quantum-L9/Website-Bot/pull/430#issuecomment-7529766769) | PR-required | **PASS** |
 | W3 Realization | `realized/sce-gdr-02/quantumaipartners_com.v1/` + `.compile-result.yaml`; `semantic/sce-gdr-02/*.compile-request.yaml`; `tests/unit/c11-realize.test.ts`, `tests/unit/c11-m1-shell.test.ts` | #431; shell fixed in #437 and #438 | [#431 PASS](https://github.com/Quantum-L9/Website-Bot/pull/431#issuecomment-7526528730), [#437 PASS](https://github.com/Quantum-L9/Website-Bot/pull/437#issuecomment-7528208128), [#438 PASS](https://github.com/Quantum-L9/Website-Bot/pull/438#issuecomment-7529320325) | PR-required for pins and realized-tree integrity. The compile itself is local (`L9_SEMANTIC_COMPILER_ROOT`); the auditor recompiled byte-identically (#437, #438) | **PASS** |
-| W4 Semantic variation | none on `main` (#435 closed unmerged; its supersession is D-24, in the open #441) | #440 (open) | none | none | **OPEN**: L4, #440 |
+| W4 Semantic variation | none on `main` (#435 closed unmerged; superseded by D-24, merged in #441) | #440 (open) | none | none | **OPEN**: L4, #440 |
 | W5 Cross-client reuse | none on `main` | #440 (open) | none | none | **OPEN**: L4, #440 |
 | W6 Fundamentals non-regression | `scripts/c11/evidence.ts`; `evidence/sce-gdr-02-quantumaipartners_com.v1/` (all three gates PASS); `authoring/m1/` (all three gates PASS) | #426 (harness), #437/#438 (QAP-v1 evidence), #430 (M1 evidence) | [#426 PASS](https://github.com/Quantum-L9/Website-Bot/pull/426#issuecomment-7522842294); the auditor's own W6 runs in [#437](https://github.com/Quantum-L9/Website-Bot/pull/437#issuecomment-7528208128) and [#438](https://github.com/Quantum-L9/Website-Bot/pull/438#issuecomment-7529320325) | Local (harness and browser); `tests/unit/c11-evidence.test.ts` is nightly only | **OPEN**: PASS for QAP-v1 and the M1 authored spec. W6 covers *all* realized sites, so QAP-v2 (W4) and the W5 client are still owed through #440 |
 | W7 Comparative evidence | no `evidence/AUDITOR_JUDGMENT.md` on `main` | (AUDIT lane, after #440) | none | none | **NOT_RUN**: needs the W4 and W5 sites; the auditor writes the judgment |
