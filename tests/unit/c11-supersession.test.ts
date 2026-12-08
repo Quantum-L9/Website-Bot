@@ -194,9 +194,9 @@ test("C11-L0-8: every superseded census record's file links ADR-0024", () => {
       `${record.id}: ${record.path} is superseded but does not link ADR-0024`,
     );
   }
-  // Only the CTO pack's D-02 may await its forward link; any other pending
-  // record is a missing supersession notice.
-  assert.deepEqual(pending, ["C11-L0-007"]);
+  // Every superseded record now carries its forward link; a pending link is a
+  // missing supersession notice.
+  assert.deepEqual(pending, []);
 });
 
 // I01–I10 closure (CTO directive 2026-12-08, Campaign 11 D-15). The invariants

@@ -100,10 +100,7 @@ records:
     class: campaign_decision
     authorizes: "D-02 as compiled 2026-12-07: options A-C, including 'PR 2 resumes with that evidence' and a parallel PR 2 build."
     disposition: superseded
-    note: "Superseded by the operator ruling recorded in ADR-0024 (backward link). The forward link belongs to the CTO pack (PR #422), which this lane does not edit."
-    forward_link:
-      status: pending
-      owner: "CTO campaign pack, Website-Bot PR #422"
+    note: "Superseded by the operator ruling recorded in ADR-0024. D-02 carries superseded_by ADR-0024 (CTO pack, PR #422)."
   - id: C11-L0-008
     path: docs/campaigns/campaign-10/CREATIVE_PR1_SPEC.md
     lines: "1-90"
