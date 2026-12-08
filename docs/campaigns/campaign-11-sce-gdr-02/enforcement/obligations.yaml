@@ -237,7 +237,7 @@ obligations:
       - {attack: a topology with more than one realization mechanism, file: lifecycle, title: "E13 negative (two mechanisms)", status: RUN}
       - {attack: a second realization entry point, file: lifecycle, title: "E13 negative (second entry point)", status: RUN}
       - {attack: a stage that duplicates an existing stage's capability, file: lifecycle, title: "E13 positive (reuse)", status: RUN}
-      - {attack: legacy assembly realizing a new commercial site before cutover, file: lifecycle, title: "E13 negative (before cutover)", status: OPEN_FINDING, finding: C11-L7-F07}
+      - {attack: legacy assembly realizing a new commercial site before cutover or as a rollback, file: lifecycle, title: "E13 negative (before cutover)", status: OPEN_FINDING, finding: C11-L7-F07}
       - {attack: a retirement claim without parity, acceptance and rollback witnesses, file: lifecycle, title: "E13 negative (retirement)", status: NOT_RUN, contract: "M5; D-10"}
 
   - id: E14
@@ -266,18 +266,21 @@ obligations:
 findings:
   - id: C11-L7-F02
     obligations: [E13, E14]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F02.md
     invariants: [I05, I06, I10]
     subject: "scripts/run-disposable-site-factory-e2e.ts and scripts/validate-site-factory.ts construct SiteAssemblerStage and SiteBuildStage outside FactoryExecutionPlan and fabricate content (run-disposable-site-factory-e2e.ts:72-75, validate-site-factory.ts:48-50)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: Route both through the plan on recorded fixtures, or retire them; remove them from RECORDED_REALIZER_BYPASSES in the boundary validator.
   - id: C11-L7-F03
     obligations: [E14]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F03.md
     invariants: [I06]
     subject: "UnknownResolverStage SAFE_DEFAULTS replaces unresolved phone, email, address, licence and design inputs with 'Unknown' or 'pending-design-pass' (src/stages/UnknownResolverStage.ts:12-20)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: An unresolved input is a typed failure naming its owner.
   - id: C11-L7-F04
     obligations: [E9]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F04.md
     invariants: [I03, I06]
     subject: "WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over github-contents-api (src/contracts/WebsiteFactoryHandoffV3.ts:162-181)."
     owner: CTO (crosses the SEO-Bot handoff contract)
@@ -291,6 +294,7 @@ findings:
     witness: E4 negative (CSS expression) refuses such a value at the semantic channel; the template-side constraint belongs to L2/L3.
   - id: C11-L7-F06
     obligations: [E14]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F06.md
     invariants: [I06]
     subject: "templates/sce-gdr-01/src/layouts/Base.astro.template:18-22 substitutes fixed colours for a missing palette."
     owner: L3 (sce-gdr-02 templates); sce-gdr-01 is forbidden to this campaign
@@ -300,7 +304,7 @@ findings:
     invariants: [I05, I10]
     subject: "Without --compile-request, every execution mode (publish-proof and end-to-end included) still plans SiteAssemblerStage for a new site; nothing separates qualification from a new commercial site (DECISIONS D-13; src/pipeline/FactoryExecutionPlan.ts)."
     owner: L6 / CTO (cutover, milestone M4)
-    required_outcome: A new commercial site cannot be realized through legacy assembly before cutover; legacy assembly is reachable only as an explicitly selected, digest-verified rollback.
+    required_outcome: No execution mode realizes a new commercial site through legacy assembly, before or after cutover (D-13; ADR-0024 Decision 5). Rollback restores an accepted, digest-verified artifact and never invokes the legacy assembler (E10).
   - id: C11-L7-F08
     obligations: [E2]
     invariants: [I05]

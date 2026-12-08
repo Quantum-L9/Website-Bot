@@ -700,10 +700,12 @@ void test("E13 positive (selection): selecting the compiler path removes the leg
   }
 });
 
-void test("E13 negative (before cutover): legacy assembly realizes no new commercial site; it runs only as an explicitly selected, digest-verified rollback (open finding C11-L7-F07)", {
-  todo: "C11-L7-F07: without --compile-request every mode, publish-proof and end-to-end included, still plans SiteAssemblerStage for a new site; nothing separates qualification from a new commercial site (D-13). Owner: L6 / CTO (cutover M4)",
+void test("E13 negative (before cutover): legacy assembly realizes no new commercial site in any mode, and is not a rollback path; rollback restores an accepted, digest-verified artifact (E10) (open finding C11-L7-F07)", {
+  todo: "C11-L7-F07: without --compile-request every mode, publish-proof and end-to-end included, still plans SiteAssemblerStage for a new site; under D-13 and ADR-0024 Decision 5 legacy assembly realizes no new commercial site, and rollback never invokes it. Owner: L6 / CTO (cutover M4)",
 }, () => {
-  for (const mode of ["publish-proof", "end-to-end"] as const) {
+  // D-13: no mode realizes a new commercial site through legacy assembly, the default-off
+  // qualification period included.
+  for (const mode of MODES) {
     const names = buildFactoryExecutionPlan({ mode, specPath: "spec.yaml" } as Parameters<
       typeof buildFactoryExecutionPlan
     >[0]).stages.map((stage: { name: string }) => stage.name);
@@ -712,6 +714,12 @@ void test("E13 negative (before cutover): legacy assembly realizes no new commer
       `${mode}: legacy assembly would realize a new commercial site`,
     );
   }
+  // ADR-0024 Decision 5: selecting legacy assembly as a "rollback" is refused; rollback is
+  // resolveRollbackTarget over accepted, digest-verified releases and regenerates nothing.
+  assert.throws(
+    () => refuseLegacyRealization("rollback"),
+    (error: unknown) => error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+  );
 });
 
 void test("E13 negative (retirement): a retirement claim without parity, acceptance and rollback witnesses is refused, and after cutover the superseded entry point is unreachable", {
