@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quantum-l9.github.io/website-bot/schemas/presentation-spec.schema.json",
+  "title": "website-bot.presentation-spec/v1",
+  "description": "Campaign 11 (SCE-GDR-02) lane L2, witness W2. Website-Bot-owned presentation semantics: what each route communicates and how it is arranged, as closed vocabularies, closed scales, validated tokens and references to content sections and qualified capabilities. Every object is closed. No value is free text: strings are enums or anchored patterns that admit no markup, script, style, URL or template syntax. Content is referenced by route and section_id, never carried. Shell obligations (head, canonical, robots, sitemap, structured data, forms, CSP, analytics) have no key. Every meaningful record of docs/campaigns/campaign-11-sce-gdr-02/closure/concept-d-closure.yaml maps to a path here (closure/coverage.yaml).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "spec_id",
+    "client_id",
+    "domain_spec",
+    "visual_system",
+    "navigation",
+    "footer",
+    "actions",
+    "exclusions",
+    "routes"
+  ],
+  "properties": {
+    "schema": { "const": "website-bot.presentation-spec/v1" },
+    "spec_id": {
+      "description": "<client_id>.<variant>, e.g. quantumaipartners_com.v1",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_]{0,62}\\.[a-z0-9][a-z0-9-]{0,30}$"
+    },
+    "client_id": { "$ref": "#/$defs/client_id" },
+    "domain_spec": {
+      "description": "The DomainSpec envelope this presentation applies to, by id and content-addressed revision.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref", "revision"],
+      "properties": {
+        "ref": {
+          "type": "string",
+          "pattern": "^website-bot\\.domain-spec/[a-z0-9][a-z0-9_]{0,62}$"
+        },
+        "revision": { "$ref": "#/$defs/sha256" }
+      }
+    },
+    "visual_system": { "$ref": "#/$defs/visual_system" },
+    "navigation": { "$ref": "#/$defs/navigation" },
+    "footer": { "$ref": "#/$defs/footer" },
+    "actions": { "$ref": "#/$defs/actions" },
+    "exclusions": {
+      "description": "Compositions the realization must never produce.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "card_grid",
+          "ui_screenshot",
+          "logo_wall",
+          "chat_chip",
+          "repeated_cta_band",
+          "top_left_badge_logo",
+          "sticky_top_bar"
+        ]
+      }
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/route" }
+    }
+  },
+  "$defs": {
+    "client_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]{0,62}$" },
+    "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "colour": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
+    "font_family": {
+      "description": "A font family name, resolved to a qualified font asset by the realization; letters, digits and single spaces only.",
+      "type": "string",
+      "pattern": "^[A-Z][A-Za-z0-9]{0,30}( [A-Za-z0-9]{1,30}){0,3}$"
+    },
+    "route_slug": {
+      "type": "string",
+      "pattern": "^/([a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*)?$"
+    },
+    "section_id": {
+      "description": "A content section id of the route (SEO-Bot structured content), or 'faqs' for the route's FAQ list.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+){0,7}$"
+    },
+    "state_id": { "type": "string", "pattern": "^[a-z]+(_[a-z]+){0,3}$" },
+    "capability_ref": {
+      "description": "A qualified, reusable realization capability, by id and major version. Never a component of one client.",
+      "type": "string",
+      "pattern": "^website-bot\\.capability/[a-z]+(-[a-z]+){0,5}@[1-9][0-9]{0,2}$"
+    },
+    "asset_placement": { "type": "string", "pattern": "^global:[a-z]+(_[a-z]+){0,3}$" },
+    "palette_role": {
+      "enum": ["ground", "surface", "text", "accent", "accent_strong", "accent_soft"]
+    },
+    "scale_step": { "enum": ["caption", "body", "lede", "h3", "h2", "display", "monumental"] },
+    "step3": { "enum": ["low", "medium", "high"] },
+    "interface_label": {
+      "description": "The closed interface-label list (CREATIVE_REALIZATION_PLAN OD-3): the only non-content strings a realization may render on presentation's behalf.",
+      "enum": [
+        "Menu",
+        "Skip illustration",
+        "Conceptual illustration",
+        "fictional illustrative example",
+        "About the illustration"
+      ]
+    },
+    "visual_system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["palette", "type", "space", "surfaces", "brand_mark", "motifs", "motion"],
+      "properties": {
+        "palette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["scheme", "roles", "text_emphasis", "rule_tone", "focus_tone"],
+          "properties": {
+            "scheme": { "enum": ["dark", "light"] },
+            "roles": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ground", "surface", "text", "accent", "accent_strong", "accent_soft"],
+              "properties": {
+                "ground": { "$ref": "#/$defs/colour" },
+                "surface": { "$ref": "#/$defs/colour" },
+                "text": { "$ref": "#/$defs/colour" },
+                "accent": { "$ref": "#/$defs/colour" },
+                "accent_strong": { "$ref": "#/$defs/colour" },
+                "accent_soft": { "$ref": "#/$defs/colour" }
+              }
+            },
+            "text_emphasis": {
+              "description": "Number of copy emphasis levels: primary, muted and faint for three.",
+              "enum": ["two_level", "three_level"]
+            },
+            "rule_tone": { "$ref": "#/$defs/palette_role" },
+            "focus_tone": { "$ref": "#/$defs/palette_role" }
+          }
+        },
+        "type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["roles", "scale", "tracking"],
+          "properties": {
+            "roles": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["display", "body"],
+              "properties": {
+                "display": { "$ref": "#/$defs/font_family" },
+                "body": { "$ref": "#/$defs/font_family" },
+                "statement": { "$ref": "#/$defs/font_family" }
+              }
+            },
+            "scale": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["base", "contrast"],
+              "properties": {
+                "base": { "enum": ["small", "medium", "large"] },
+                "contrast": {
+                  "description": "Ratio from body to the largest step.",
+                  "enum": ["restrained", "standard", "dramatic"]
+                }
+              }
+            },
+            "tracking": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["display", "eyebrow"],
+              "properties": {
+                "display": { "enum": ["tight", "normal"] },
+                "eyebrow": { "enum": ["normal", "wide"] }
+              }
+            },
+            "eyebrow_case": { "enum": ["as_written", "uppercase"] },
+            "balanced_headings": { "type": "boolean" }
+          }
+        },
+        "space": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gutter", "content_width", "default_rhythm"],
+          "properties": {
+            "gutter": { "enum": ["compact", "normal", "generous"] },
+            "content_width": { "enum": ["narrow", "normal", "wide"] },
+            "default_rhythm": { "$ref": "#/$defs/rhythm" }
+          }
+        },
+        "surfaces": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["separator", "radius"],
+          "properties": {
+            "separator": { "enum": ["none", "hairline"] },
+            "radius": { "enum": ["square", "soft", "round"] }
+          }
+        },
+        "brand_mark": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["asset", "ground"],
+          "properties": {
+            "asset": { "$ref": "#/$defs/asset_placement" },
+            "ground": {
+              "description": "Treatment every placement must apply because of the asset itself; aperture keeps an opaque black asset ground from showing an edge.",
+              "enum": ["none", "aperture"]
+            }
+          }
+        },
+        "motifs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["glyph", "field", "horizon"],
+          "properties": {
+            "glyph": { "enum": ["none", "sphere_node"] },
+            "field": { "enum": ["none", "atmospheric"] },
+            "horizon": { "enum": ["none", "arched"] }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy"],
+          "properties": {
+            "policy": {
+              "description": "Upper bound on motion; the shell always honours reduced motion.",
+              "enum": ["none", "subtle", "scroll_linked"]
+            }
+          }
+        }
+      }
+    },
+    "rhythm": { "enum": ["tight", "normal", "chapter"] },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["placement", "material", "active_state", "progress_indicator", "narrow"],
+      "properties": {
+        "placement": { "enum": ["top_bar", "low_dock"] },
+        "material": { "enum": ["solid", "glass"] },
+        "active_state": { "enum": ["underline", "pill", "pill_and_glyph"] },
+        "progress_indicator": { "type": "boolean" },
+        "narrow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pattern", "show_current_route", "label"],
+          "properties": {
+            "pattern": { "enum": ["bar", "disclosure"] },
+            "show_current_route": { "type": "boolean" },
+            "label": { "$ref": "#/$defs/interface_label" }
+          }
+        }
+      }
+    },
+    "footer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["composition", "align"],
+      "properties": {
+        "composition": { "enum": ["name_and_contact", "mark_and_routes"] },
+        "align": { "enum": ["start", "center"] }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "secondary", "persistent"],
+      "properties": {
+        "primary": { "enum": ["filled", "luminous"] },
+        "secondary": { "enum": ["outline", "text_link"] },
+        "persistent": {
+          "description": "Where the primary action stays visible on every route.",
+          "enum": ["none", "navigation"]
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["route", "fold", "sections"],
+      "properties": {
+        "route": { "$ref": "#/$defs/route_slug" },
+        "fold": {
+          "description": "What must be fully visible in the first viewport, above any navigation, at every governed viewport.",
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 5,
+          "items": { "enum": ["heading", "lede", "primary_action", "mark", "channel"] }
+        },
+        "sections": {
+          "description": "The route's composition, in reading order. Each entry arranges one or more content sections.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": { "$ref": "#/$defs/section" }
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "intent", "arrangement", "hierarchy"],
+      "properties": {
+        "content": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/section_id" }
+        },
+        "intent": {
+          "description": "What the section must communicate.",
+          "enum": [
+            "introduce",
+            "problem",
+            "explain",
+            "story",
+            "compare",
+            "prioritise",
+            "approve",
+            "progress",
+            "process",
+            "state",
+            "answer",
+            "invite",
+            "inform",
+            "contact"
+          ]
+        },
+        "arrangement": { "$ref": "#/$defs/arrangement" },
+        "hierarchy": { "$ref": "#/$defs/hierarchy" },
+        "rhythm": { "$ref": "#/$defs/rhythm" },
+        "separator": { "enum": ["none", "hairline"] },
+        "ground": { "$ref": "#/$defs/ground" },
+        "mark": { "$ref": "#/$defs/mark" },
+        "actions": { "enum": ["none", "primary", "primary_and_secondary", "secondary"] },
+        "list_style": {
+          "enum": [
+            "plain",
+            "bullet",
+            "numbered_caps",
+            "glyph_connected",
+            "glyph_fractured",
+            "ranked"
+          ]
+        },
+        "block_roles": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section", "block", "role"],
+            "properties": {
+              "section": { "$ref": "#/$defs/section_id" },
+              "block": { "type": "integer", "minimum": 0, "maximum": 63 },
+              "role": { "enum": ["lede", "eyebrow", "caption", "pull_quote", "channel"] }
+            }
+          }
+        },
+        "faq_presentation": { "enum": ["list", "disclosure"] },
+        "label": { "$ref": "#/$defs/interface_label" },
+        "figure": { "$ref": "#/$defs/figure" },
+        "responsive": { "$ref": "#/$defs/responsive" }
+      }
+    },
+    "arrangement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layout", "align"],
+      "properties": {
+        "layout": {
+          "description": "stack: one column. split: two columns. pair: two equal-rank sections side by side. sequence: steps in order. spine: steps down a vertical line. lane: a ranked column. overlay: copy over a full-bleed figure.",
+          "enum": ["stack", "split", "pair", "sequence", "spine", "lane", "overlay"]
+        },
+        "align": { "enum": ["start", "center", "end"] },
+        "ratio": { "enum": ["equal", "narrow_wide", "wide_narrow"] },
+        "copy_side": { "enum": ["start", "end"] },
+        "stagger": { "type": "boolean" },
+        "divider": { "enum": ["none", "hairline", "axis", "beam"] }
+      }
+    },
+    "hierarchy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["focal", "heading_scale"],
+      "properties": {
+        "focal": { "enum": ["heading", "mark", "figure", "channel", "list", "statement"] },
+        "heading_scale": { "$ref": "#/$defs/scale_step" },
+        "heading_role": { "enum": ["display", "statement"] },
+        "heading_treatment": { "enum": ["plain", "luminous"] },
+        "measure": { "enum": ["narrow", "normal", "wide"] },
+        "eyebrow": { "type": "boolean" }
+      }
+    },
+    "ground": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field"],
+      "properties": {
+        "field": { "enum": ["none", "atmospheric", "bloom"] },
+        "light_x": { "enum": ["start", "center", "end"] },
+        "light_y": { "enum": ["top", "middle", "bottom", "below"] },
+        "intensity": { "$ref": "#/$defs/step3" },
+        "horizon": { "type": "boolean" }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["placement", "prominence"],
+      "properties": {
+        "placement": {
+          "description": "center_split: the heading is split either side of the mark.",
+          "enum": ["center_split", "above", "beside_end", "corner_end", "footer"]
+        },
+        "prominence": { "enum": ["seal", "prominent", "monumental"] },
+        "narrow_placement": { "enum": ["above", "corner_start", "hidden"] }
+      }
+    },
+    "figure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["illustration", "diagram"] },
+        "capability": { "$ref": "#/$defs/capability_ref" },
+        "form": { "enum": ["gate", "stage_track", "ranked_lane"] },
+        "states": {
+          "description": "Story or diagram states in order; the illustration capability renders one per step.",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/state_id" }
+        },
+        "steps": {
+          "description": "Which content carries each state's copy: a section, or one item of the section's steps or list block.",
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section"],
+            "properties": {
+              "section": { "$ref": "#/$defs/section_id" },
+              "item": { "type": "integer", "minimum": 0, "maximum": 15 }
+            }
+          }
+        },
+        "current": { "$ref": "#/$defs/state_id" },
+        "highlight": { "enum": ["none", "evidence_path"] },
+        "annotations": { "enum": ["none", "per_state"] },
+        "fictional": { "type": "boolean" },
+        "caption": { "$ref": "#/$defs/interface_label" },
+        "caption_detail": { "$ref": "#/$defs/interface_label" },
+        "skip_label": { "$ref": "#/$defs/interface_label" },
+        "stage_indicator": { "type": "boolean" },
+        "scroll_linked": { "type": "boolean" },
+        "copy_relation": { "enum": ["beside", "overlay"] },
+        "pacing": { "enum": ["short", "normal", "long"] },
+        "active_step_emphasis": { "type": "boolean" },
+        "framed": { "type": "boolean" },
+        "narrow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["layout", "density"],
+          "properties": {
+            "layout": { "enum": ["stage_above_copy", "figure_below_copy", "stacked"] },
+            "density": { "enum": ["full", "reduced"] }
+          }
+        }
+      }
+    },
+    "responsive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["narrow"],
+      "properties": {
+        "narrow": { "enum": ["stack", "collapse", "keep", "hide"] },
+        "align": { "enum": ["start", "center"] }
+      }
+    }
+  }
+}
