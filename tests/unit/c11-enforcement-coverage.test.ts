@@ -140,7 +140,10 @@ void test("coverage: a NOT_RUN witness names its contract and an open finding ex
           witness.finding && findings.has(witness.finding),
           `${witness.title} names a recorded finding`,
         );
-        assert.match(read(map.test_files[witness.file]), new RegExp(`todo: "${witness.finding}`));
+        assert.ok(
+          read(map.test_files[witness.file]).includes(`todo: "${witness.finding}`),
+          `${witness.title} runs as a todo witness carrying ${witness.finding}`,
+        );
       }
     }
   for (const finding of map.findings) {

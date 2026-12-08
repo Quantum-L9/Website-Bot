@@ -11,6 +11,7 @@ import test from "node:test";
 import {
   clientIdentities,
   executableFragmentFindings,
+  fragmentClassesIn,
   listFiles,
   opaqueAssetFindings,
   semanticChannelFindings,
@@ -73,10 +74,13 @@ const ATTACKS: Array<[string, string, string]> = [
 
 for (const [attack, value, klass] of ATTACKS) {
   void test(`E4 negative (${attack}): the value is refused as ${klass}`, () => {
-    refused(
-      executableFragmentFindings({ body: { hero: { headline: value } } }),
-      new RegExp(`\\(.*${klass}`),
+    // The guard names the refused class itself; the witness reads it back exactly.
+    assert.ok(
+      fragmentClassesIn(value).includes(klass),
+      `${klass} not in ${fragmentClassesIn(value)}`,
     );
+    const [finding] = executableFragmentFindings({ body: { hero: { headline: value } } });
+    assert.ok(finding?.startsWith("$.body.hero.headline: executable fragment ("), finding);
   });
 }
 
