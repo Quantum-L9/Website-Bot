@@ -392,6 +392,48 @@ void test("E10 negative (unverified restore): a rollback that restores an artifa
   });
 });
 
+void test("E10 negative (stale realization reference): a finalized, otherwise-valid release whose realization reference no longer verifies is refused", async () => {
+  // The store answers exactly what resolveRollbackTarget reads: a finalized receipt that
+  // validates and matches every identity, naming realization evidence. Only verifyReference
+  // varies, so the realization guard (src/realization/rollback.ts) is the one under test.
+  const realization = { path: "evidence/realization.json", sha256: `sha256:${"a".repeat(64)}` };
+  const storeWith = (verifies: boolean) =>
+    ({
+      loadValidatedReleaseBundle: async () => ({
+        validation: { valid: true },
+        releaseReceipt: {
+          receipt_id: "release-accepted",
+          client_id: "quantumaipartners_com",
+          build_id: "build-accepted",
+          status: "succeeded",
+          evidence: { realization },
+          correlation: {
+            all_required_identities_match: true,
+            source_digest: `sha256:${"b".repeat(64)}`,
+            realization_output_digest: `sha256:${"c".repeat(64)}`,
+          },
+        },
+      }),
+      verifyReference: async (reference: unknown) => {
+        assert.deepEqual(reference, realization, "the guard verifies the receipt's own reference");
+        return verifies;
+      },
+    }) as unknown as Parameters<typeof resolveRollbackTarget>[0];
+
+  // Control: with the reference verifying, the same release is a valid rollback target.
+  const target = await resolveRollbackTarget(storeWith(true));
+  assert.equal(target.receiptId, "release-accepted");
+  assert.equal(target.realizationOutputDigest, `sha256:${"c".repeat(64)}`);
+
+  await assert.rejects(
+    resolveRollbackTarget(storeWith(false)),
+    (error: unknown) =>
+      error instanceof BuildError &&
+      error.code === "LEGACY_REALIZATION_REFUSED" &&
+      /realization evidence that no longer verifies/.test(error.message),
+  );
+});
+
 /* ---------------- E11: no duplicated or displaced generic realization authority ---------------- */
 
 void test("E11 positive: Website-Bot holds no compiler copy and no compiler expansion engine", () => {
