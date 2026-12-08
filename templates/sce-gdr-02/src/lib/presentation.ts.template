@@ -14,7 +14,7 @@ import type {
 /** Generic scales: semantic token -> CSS value. No client value lives here. */
 const SCALE = {
   base: { small: "1rem", medium: "1.0625rem", large: "1.125rem" },
-  contrast: { subtle: "1.2", moderate: "1.333", dramatic: "1.5" },
+  contrast: { restrained: "1.2", standard: "1.333", dramatic: "1.5" },
   gutter: { compact: "1rem", normal: "1.5rem", generous: "clamp(1.25rem, 4vw, 3rem)" },
   width: { narrow: "48rem", normal: "64rem", wide: "76rem" },
   radius: { square: "0", soft: "0.5rem", round: "1.25rem" },
@@ -40,7 +40,7 @@ export function themeVariables(): Record<string, string> {
   vars["font-body"] = fontStack(vs.type.roles.body, "system-ui, sans-serif");
   vars["font-statement"] = fontStack(vs.type.roles.statement ?? vs.type.roles.display, "Georgia, serif");
   vars["type-base"] = pick(SCALE.base, vs.type.scale?.base, "medium");
-  vars["type-ratio"] = pick(SCALE.contrast, vs.type.scale?.contrast, "moderate");
+  vars["type-ratio"] = pick(SCALE.contrast, vs.type.scale?.contrast, "standard");
   vars["tracking-display"] = pick(SCALE.tracking, vs.type.tracking?.display, "normal");
   vars["tracking-eyebrow"] = pick(SCALE.tracking, vs.type.tracking?.eyebrow, "normal");
   vars.gutter = pick(SCALE.gutter, vs.space?.gutter, "normal");
