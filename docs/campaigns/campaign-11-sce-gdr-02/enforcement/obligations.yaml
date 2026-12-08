@@ -248,7 +248,7 @@ obligations:
     positive:
       - {file: lifecycle, title: "E14 positive"}
     negative:
-      - {attack: a fabricated value, file: lifecycle, title: "E14 negative (fabricated value)", status: OPEN_FINDING, finding: C11-L7-F03}
+      - {attack: a fabricated value, file: lifecycle, title: "E14 negative (fabricated value)", status: RUN, finding: C11-L7-F03}
       - {attack: an unauthorized default, file: lifecycle, title: "E14 negative (unauthorized default)", status: OPEN_FINDING, finding: C11-L7-F06}
       - {attack: a local workaround, file: lifecycle, title: "E14 negative (local workaround)", status: OPEN_FINDING, finding: C11-L7-F02}
 
@@ -278,6 +278,8 @@ findings:
     subject: "UnknownResolverStage SAFE_DEFAULTS replaces unresolved phone, email, address, licence and design inputs with 'Unknown' or 'pending-design-pass' (src/stages/UnknownResolverStage.ts:12-20)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: An unresolved input is a typed failure naming its owner.
+    status: closed
+    closed_by: "src/stages/UnknownResolverStage.ts: an unfilled placeholder is MISSING_INPUT naming the input and its owner; SAFE_DEFAULTS removed"
   - id: C11-L7-F04
     obligations: [E9]
     record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F04.md

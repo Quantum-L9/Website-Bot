@@ -786,9 +786,7 @@ void test("E14 positive: a missing required DomainSpec input is a typed failure,
   }
 });
 
-void test('E14 negative (fabricated value): an unresolved contact or licence input is a typed failure naming its owner, not the literal "Unknown" (open finding C11-L7-F03)', {
-  todo: "C11-L7-F03: UnknownResolverStage SAFE_DEFAULTS replaces unresolved phone, email, address, licence and design inputs with 'Unknown' / 'pending-design-pass' (src/stages/UnknownResolverStage.ts:12-20); owner: Website-Bot pipeline (L6 routing)",
-}, async () => {
+void test('E14 negative (fabricated value): an unresolved contact or licence input is a typed failure naming its owner, not the literal "Unknown" (closed finding C11-L7-F03)', async () => {
   const flag = {
     key: "identity.contact.phone",
     value: "{{PHONE_PLACEHOLDER}}",

@@ -1,27 +1,28 @@
-// L9_META: layer=stage, role=unknown_resolver, stage_index=2, status=active, version=3.0.0
+// L9_META: layer=stage, role=unknown_resolver, stage_index=2, status=active, version=4.0.0
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
+import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 
 const logger = createModuleLogger("stage:unknown-resolver");
 
-// Advisory-only: error-severity WOM flags never block the pipeline. They are logged loudly
-// and recorded on ctx.unresolvedErrorFlags so downstream stages / release evidence can mark
-// the build not-publish-safe. A build with unresolved error flags may lack a verified license,
-// approved disclaimers, or a real form endpoint, and MUST NOT be published as-is.
-const SAFE_DEFAULTS: Record<string, string> = {
-  "{{PHONE_PLACEHOLDER}}": "Unknown",
-  "{{EMAIL_PLACEHOLDER}}": "Unknown",
-  "{{ADDRESS_PLACEHOLDER}}": "Unknown",
-  "{{LICENSE_NUMBER_PLACEHOLDER}}": "Unknown",
-  "{{COLOR_TOKENS_PLACEHOLDER}}": "pending-design-pass",
-  "{{TYPOGRAPHY_PLACEHOLDER}}": "pending-design-pass",
-  "{{SPACING_PLACEHOLDER}}": "pending-design-pass",
-};
+// Error-severity WOM flags never block the pipeline here. They are logged loudly and recorded
+// on ctx.unresolvedErrorFlags so downstream stages and release evidence mark the build
+// not-publish-safe: it may lack a verified license, approved disclaimers or a real form
+// endpoint, and MUST NOT be published as-is.
+//
+// An unfilled authoring placeholder ({{PHONE_PLACEHOLDER}}, {{COLOR_TOKENS_PLACEHOLDER}}, ...)
+// is an unresolved input. It is a typed failure naming the input and its owner, never a value
+// the pipeline invents (E14, I06; finding C11-L7-F03 removed the "Unknown" and
+// "pending-design-pass" literals that used to stand in for them).
+const PLACEHOLDER = /^\{\{[A-Z][A-Z0-9_]*_PLACEHOLDER\}\}$/;
+
+/** Who supplies a DomainSpec input: the spec is the client's, authored at intake. */
+export const DOMAIN_SPEC_INPUT_OWNER = "the client DomainSpec (client intake / operator)";
 
 export class UnknownResolverStage implements Stage {
   name = "unknown-resolver";
-  version = "3.0.0";
+  version = "4.0.0";
 
   async run(ctx: BuildContext): Promise<void> {
     const flags = ctx.domainSpec.wom_flags ?? [];
@@ -33,14 +34,16 @@ export class UnknownResolverStage implements Stage {
         `ADVISORY: ${errors.length} error-severity WOM flag(s) unresolved: ${ctx.unresolvedErrorFlags.join(", ")}. Proceeding WITHOUT resolution — the resulting build is NOT safe to publish.`,
       );
     }
-    let resolved = 0;
-    for (const flag of flags.filter((flag) => flag.severity !== "error")) {
-      const replacement = SAFE_DEFAULTS[flag.value];
-      if (replacement) {
-        flag.value = replacement;
-        resolved += 1;
-      } else logger.warn({ key: flag.key, value: flag.value }, "WOM flag has no safe default");
-    }
-    logger.info({ resolved, total: flags.length }, "Unknown resolution complete");
+    const unfilled = flags.filter(
+      (flag) => flag.severity !== "error" && PLACEHOLDER.test(flag.value.trim()),
+    );
+    if (unfilled.length > 0)
+      throw new BuildError(
+        "MISSING_INPUT",
+        `unresolved DomainSpec input(s): ${unfilled
+          .map((flag) => `${flag.key} (${flag.value.trim()})`)
+          .join(", ")}; owner: ${DOMAIN_SPEC_INPUT_OWNER}`,
+      );
+    logger.info({ flags: flags.length }, "Unknown resolution complete");
   }
 }
