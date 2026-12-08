@@ -4,7 +4,7 @@ Produced by [`scripts/c11/evidence.ts`](../../../../scripts/c11/evidence.ts) (`n
 
 This file is the first pass, which proves the harness on the existing inputs. It is not a W6 or W7 verdict. W6 is read from L3 and L4 realized sites, and W7 needs the auditor's written comparative judgment.
 
-## Results (harness revision `835196a`)
+## Results (harness revision `f074fca`)
 
 | Site | Source | Discoverability | Rendered site | axe WCAG 2.2 A/AA | Lab vitals |
 |---|---|---|---|---|---|
