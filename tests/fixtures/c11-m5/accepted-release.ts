@@ -1,4 +1,4 @@
-// L9_META: layer=test, role=c11_m5_accepted_release, status=active, version=1.0.0
+// L9_META: layer=test, role=c11_m5_accepted_release, status=active, version=1.1.0
 //
 // Campaign 11 M5-WIT. An ACCEPTED compiler-realized release, produced by the existing stages
 // only: CompilerRealizationStage (L6 6c, at its ProcessRunner seam), the factory's fixture build,
@@ -25,39 +25,61 @@ export interface AcceptedRelease {
   dispose: () => void;
 }
 
+/** Switch the context to a file-backed end-to-end evidence store (finalization requires it). */
+async function useEndToEndStore(ctx: BuildContext): Promise<void> {
+  const { rootDir } = ctx.evidenceStore;
+  const { clientId, buildId } = ctx;
+  ctx.mode = "end-to-end";
+  ctx.evidenceStore = new FileEvidenceStore({
+    rootDir,
+    clientId,
+    buildId,
+    mode: ctx.mode,
+    now: AT,
+  });
+  ctx.evidenceIndex = await ctx.evidenceStore.initialize();
+}
+
+/** Record build, publication and preview deployment evidence chained to the realized assembly. */
+async function recordDelivery(ctx: BuildContext): Promise<void> {
+  const store = ctx.evidenceStore;
+  const assembly = await store.readAssembly();
+  if (!assembly) throw new Error("the compiler stage wrote no assembly evidence");
+  const build = fixtureBuildProof(ctx, assembly.record.sha256, assembly.value.sourceDigest);
+  const publication = fixturePublicationEvidence(
+    ctx,
+    build,
+    (await store.writeBuild(build)).sha256,
+  );
+  const deployment = fixtureDeploymentEvidence(
+    ctx,
+    publication,
+    (await store.writePublication(publication)).sha256,
+  );
+  await store.writeDeployment({ ...deployment, target: "preview" });
+}
+
+/** Receipt, then finalize after visual QA passed: the release is accepted. */
+async function accept(ctx: BuildContext): Promise<void> {
+  await new ReleaseReceiptStage(AT).run(ctx);
+  ctx.qualityEvidence.visualQa = "passed";
+  ctx.visualQaPassed = true;
+  await new ReleaseReceiptFinalizerStage().run(ctx);
+}
+
 /** Realize, build, publish, deploy (preview), receipt and finalize one compiler-path release. */
 export async function acceptedRelease(): Promise<AcceptedRelease> {
   const ctx = qapContext();
-  const { stage, dispose: disposeCompiler } = realStage();
+  const compiler = realStage();
   const dispose = () => {
-    disposeCompiler();
+    compiler.dispose();
     cleanupContext(ctx);
   };
   try {
-    ctx.mode = "end-to-end";
-    ctx.evidenceStore = new FileEvidenceStore({
-      rootDir: ctx.evidenceStore.rootDir,
-      clientId: ctx.clientId,
-      buildId: ctx.buildId,
-      mode: "end-to-end",
-      now: AT,
-    });
-    ctx.evidenceIndex = await ctx.evidenceStore.initialize();
-    await stage.run(ctx);
-    const assembly = await ctx.evidenceStore.readAssembly();
-    if (!assembly) throw new Error("the compiler stage wrote no assembly evidence");
-    const build = fixtureBuildProof(ctx, assembly.record.sha256, assembly.value.sourceDigest);
-    const buildRecord = await ctx.evidenceStore.writeBuild(build);
-    const publication = fixturePublicationEvidence(ctx, build, buildRecord.sha256);
-    const publicationRecord = await ctx.evidenceStore.writePublication(publication);
-    await ctx.evidenceStore.writeDeployment({
-      ...fixtureDeploymentEvidence(ctx, publication, publicationRecord.sha256),
-      target: "preview",
-    });
-    await new ReleaseReceiptStage(AT).run(ctx);
-    ctx.qualityEvidence.visualQa = "passed";
-    ctx.visualQaPassed = true;
-    await new ReleaseReceiptFinalizerStage().run(ctx);
+    await useEndToEndStore(ctx);
+    await compiler.stage.run(ctx);
+    await recordDelivery(ctx);
+    await accept(ctx);
     return { ctx, dispose };
   } catch (error) {
     dispose();
