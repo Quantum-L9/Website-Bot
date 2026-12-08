@@ -309,3 +309,43 @@ decisions:
       their verified retirement (M5, D-10). SEO-Bot's adoption of the package-only channel is
       an SEO-Bot outcome, recorded as a durable handoff in enforcement/findings/C11-L7-F04.md (the single F04 record) and routed to
       the SEO-Bot owner. It blocks M4 (production activation) but not M1-M3.
+
+  - id: D-23
+    question: >-
+      M2 witness (#439) seam decisions Q1-Q3, the F02 retirement of validate-site-factory.ts and
+      run-disposable-site-factory-e2e.ts, the logger flake, and where M2 must hold.
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Q1 yes: on the compiler path the rendered-site gate verifies the presentation spec's
+      section order, every blueprint section exactly once and in spec order. Q2 yes: with
+      compiler realization selected the planner injects no static home-hero illustration;
+      imagery arrives only through spec-declared slots (I02, no fixed presets). Q3 yes: the
+      compiler stage builds each run's compile request from that run's own content and image
+      evidence, never a committed request, and binds the request digest into the run evidence;
+      this settles the G-02 siteConfig image source. F02: retire both scripts and the CI steps
+      that call them only after every assertion they make on pull requests is moved into the
+      PR-required path (make test-fast / Gate 5), with an obligation map in the F02 record
+      (retired check, replacement test, CI job); e2e:replay alone runs nightly or on dispatch
+      and is not a replacement. Retirement lands in its own PR after #439. Logger: under the
+      test runner src/core/logger.ts writes pretty output to stderr, in its own PR with a
+      reproduction test. M2 holds only in CI: the PR test path installs the compiler from git
+      at the pin and verifies sha and executable digest (D-20 Q-2), so the (m2) witness runs on
+      pull requests and is never skipped for want of a checkout; no new workflow file.
+
+  - id: D-24
+    question: >-
+      #435 (L4) could not be republished: after #437 the v2 recompile emits robots and sitemap
+      outputs outside #435's file footprint (ADR-0052), and the local build of the realized
+      trees was denied by the builder's auto-mode safety classifier. What is the route?
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Supersede #435 with a fresh L4 pull request (#440) declaring the whole footprint and
+      receiving a full audit; #435 held only an audit FAIL, so nothing audited is lost, and one
+      recompile must reproduce one tree, which a stacked split would break. The classifier
+      denial is not retried or routed around: realized-tree build, W6 and axe evidence is
+      produced by the existing CI evidence harness and bound to the CI run; until then the
+      committed build evidence stays labelled STALE and the axe rerun NOT_RUN.
