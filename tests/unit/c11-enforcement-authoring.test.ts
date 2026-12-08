@@ -49,6 +49,9 @@ void test("E4 positive: ordinary copy, URLs, emails, digests and declared patter
 const ATTACKS: Array<[string, string, string]> = [
   ["markup", "Welcome <b>home</b>", "markup"],
   ["<script>", "<script>alert(1)</script>", "script"],
+  ["upper-case <SCRIPT>", "<SCRIPT SRC=//evil.example/x.js></SCRIPT>", "script"],
+  ["mixed-case event handler", '" OnMouseOver="steal()', "event_handler"],
+  ["mixed-case scheme", "JaVaScRiPt:alert(1)", "script_url"],
   ["style=", 'x" style="position:fixed', "style_attribute"],
   ["event-handler attribute", '" onmouseover="steal()', "event_handler"],
   ["javascript: URL", "javascript:alert(document.cookie)", "script_url"],
@@ -234,7 +237,7 @@ void test("E5 negative (bundle disguised as media): an asset whose bytes are mar
     (copy) => {
       copy.write(
         "inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg",
-        "<!doctype html><html><script>x()</script></html>",
+        "<!DOCTYPE HTML><HTML><SCRIPT>x()</SCRIPT></HTML>",
       );
     },
     (copy) => refused(opaqueAssetFindings(copy.root), /carries markup or script/),

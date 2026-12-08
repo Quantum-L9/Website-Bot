@@ -536,8 +536,8 @@ export function opaqueAssetFindings(root) {
         );
       const file = resolve(root, assetPath);
       if (assetPath && existsSync(file)) {
-        const head = readFileSync(file).subarray(0, 512).toString("utf8").toLowerCase();
-        if (/<\s*(!doctype|html|script|head|body|svg[^>]*>[\s\S]*<script)/.test(head))
+        const head = readFileSync(file).subarray(0, 512).toString("utf8");
+        if (/<\s*(!doctype|html|script|head|body|svg[^>]*>[\s\S]*<script)/i.test(head))
           findings.push(
             `semantic/${rel}: output ${output.id} asset ${assetPath} carries markup or script`,
           );
