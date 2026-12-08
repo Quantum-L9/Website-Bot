@@ -17,7 +17,7 @@ The brief retired both F02 scripts. After its audit, #446's obligation map (merg
 | `scripts/validate-site-factory.ts`, `site:validate`, `site:validate:build`, build-and-validate.yml "Site-factory structural proof", ci.yml Gate 5 "Real generated Astro build and browser validation" | **kept**; retirement moves into M5-RET-ASM's waits | row F02-V2b has no replacement; the COPY branch becomes unreachable at cutover (E13) |
 | `scripts/site-preview.mjs`, its WB-08 test, `docs/site-preview-handoff.md` | **kept** | they run the kept validator |
 
-C11-L7-F02 stays **Open** for `validate-site-factory.ts`. The E14 "local workaround" witness stays a `todo` for it (see the open item below).
+C11-L7-F02 stays **Open** for `validate-site-factory.ts`. The E14 witness is split: the retired part passes, and the open part stays a `todo` (below).
 
 ## Retirement plan entry (#448)
 
@@ -37,13 +37,19 @@ The script's dispatch-only deploy proof (disposable target, deploy chain, `succe
 
 ## Waits
 
-- **#442**: it also edits `scripts/validate-l9-boundaries.mjs` (disjoint hunks, merge-tree clean). Merge origin/main after it lands.
+None beyond audit. #442 has merged (main 4b8fe2b) and is merged into this branch. `scripts/validate-l9-boundaries.mjs` carries #442's content plus this lane's single bypass-entry removal.
 
-## Open item
+## E14 witness (M5-A17, M5-A19)
 
-The E14 "local workaround" witness and the auditor's AUDIT-D1 both live in `tests/unit/c11-enforcement-lifecycle.test.ts`. On this branch the witness is still the full-retirement form, which asserts both scripts are gone and no bypass is recorded. The governance role gate refuses any builder edit to that file, because the auditor has committed a test into it. So the witness can neither be returned to `todo` nor narrowed here. The CTO has been asked to decide.
+The auditor split the E14 "local workaround" witness in the lifecycle enforcement test file (a builder may not edit that file). `obligations.yaml` and the F02 record carry both rows:
+
+| Title | Status | Asserts |
+|---|---|---|
+| `E14 negative (local workaround, retired)` | RUN | `run-disposable-site-factory-e2e.ts` is absent and is no recorded realization bypass |
+| `E14 negative (local workaround, open)` | OPEN_FINDING (todo) | `validate-site-factory.ts` still fabricates content and constructs the assembler; owner M5-RET-ASM (E13, M5D-6, F02 map row F02-V2b) |
 
 ## Evidence
 
-- `node scripts/validate-l9-boundaries.mjs`: exit 0 with the disposable entry removed.
-- Targeted tests and the full suite: see the PR body for this head.
+- `node scripts/validate-l9-boundaries.mjs`: exit 0.
+- Targeted tests (`c11-enforcement-lifecycle`, `c11-enforcement-coverage`, `c11-m5-retirement-plan`, `hydrate-secrets-fail-closed`, `discoverability-audit-401`, `sonar-detector-tightening`): 112 pass, 0 fail, 5 todo. The todos are open findings, including the E14 open part.
+- Full suite: NOT RUN locally; CI runs make test-fast.
