@@ -898,6 +898,12 @@ void test("E14 negative (local workaround): a script that fabricates content and
 // replacement file tests/unit/c11-f02-assertion-move.test.ts is absent, make test-fast does not run
 // it, and the F02 obligation map is not in the record; the lane spec also records F02-V2b (the
 // resolved COPY design branch) as an open blocking gap. Retiring here loses those assertions.
+//
+// Revision (auditor, at #450@e70b0c5, decision M5D-6): the lane was narrowed to retire only
+// run-disposable-site-factory-e2e.ts, which makes no pull-request assertion; validate-site-factory.ts,
+// site:validate, site:validate:build and their two pull-request CI steps are kept. D-23 binds an open
+// gap only to a retirement of the validator, so the open-gap condition applies exactly while any of
+// those is retired. The replacement-file, make test-fast and title conditions stay unconditional.
 const AUDIT_D1_REPLACEMENT = "tests/unit/c11-f02-assertion-move.test.ts";
 const AUDIT_D1_RECORD = "docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F02.md";
 
@@ -918,13 +924,31 @@ void test("AUDIT-D1 (#450@8ac84af): the F02 scripts retire only with every repla
     .map((line) => line.split("|").map((cell) => cell.trim()));
   assert.ok(rows.length > 0, "the F02 record carries the obligation map");
   const replacement = readFileSync(replacementPath, "utf-8");
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf-8")) as {
+    scripts?: Record<string, string>;
+  };
+  const workflow = (name: string) =>
+    readFileSync(join(ROOT, ".github", "workflows", name), "utf-8");
+  const kept = {
+    "scripts/validate-site-factory.ts": existsSync(join(ROOT, "scripts/validate-site-factory.ts")),
+    "package.json site:validate": Boolean(pkg.scripts?.["site:validate"]),
+    "package.json site:validate:build": Boolean(pkg.scripts?.["site:validate:build"]),
+    "build-and-validate.yml runs site:validate": /npm run site:validate\b(?!:)/.test(
+      workflow("build-and-validate.yml"),
+    ),
+    "ci.yml runs site:validate:build": /npm run site:validate:build\b/.test(workflow("ci.yml")),
+  };
+  const retired = Object.entries(kept)
+    .filter(([, present]) => !present)
+    .map(([what]) => what);
   const problems: string[] = [];
   for (const cells of rows) {
     const [id = "", , cell = ""] = cells.slice(1);
     if (/^none\b/i.test(cell)) {
       const codes = cell.match(/\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g) ?? [];
       const open = codes.filter((code) => code !== "RETIRED_WITH_SCRIPT");
-      if (open.length > 0) problems.push(`${id}: open gap ${open.join(", ")}`);
+      if (open.length > 0 && retired.length > 0)
+        problems.push(`${id}: open gap ${open.join(", ")} while retired: ${retired.join(", ")}`);
       continue;
     }
     for (const match of cell.matchAll(/"([^"]+)"/g))
