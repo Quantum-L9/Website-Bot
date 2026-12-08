@@ -21,7 +21,10 @@ REPO=${L9_SEMANTIC_COMPILER_REPO:?set L9_SEMANTIC_COMPILER_REPO}
 WB=${WEBSITE_BOT_ROOT:-$(git -C "$(dirname "$0")" rev-parse --show-toplevel)}
 CLIENTS="quantumaipartners_com supplementalinsurancepros_com"
 
-test ! -e "$WORK"
+if [[ -e "$WORK" ]]; then
+  echo "work dir already exists: $WORK" >&2
+  exit 1
+fi
 mkdir -p "$WORK/compiler"
 # Install method: a non-editable pip install of the exported tree at the exact sha into a fresh venv.
 git -C "$REPO" archive "$SHA" | tar -x -C "$WORK/compiler"
