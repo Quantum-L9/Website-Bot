@@ -24,12 +24,28 @@
     "realized_tree_digest": "sha256:90690709a07164ef9cece7506affbfef1634278aae954d8b78eaf6f15d91db6d"
   },
   "build": {
-    "commands": ["npm install --ignore-scripts --no-audit --no-fund", "npx astro build"],
-    "workdir": "scratch copy of the realized tree (the realized tree is never edited)",
-    "tools": {
-      "node": "v22.23.5",
-      "npm": "10.9.9"
+    "status": "CURRENT: produced in CI on the committed tree",
+    "ci": {
+      "repository": "Quantum-L9/Website-Bot",
+      "workflow": "Organization CI (Core)",
+      "job": "Analyze (central Core)",
+      "run_id": 48157280716,
+      "job_id": 147799987651,
+      "run_attempt": 1,
+      "head_sha": "acb5376067424cfdda53cabd9b45cb3a37736b91",
+      "url": "https://github.com/Quantum-L9/Website-Bot/actions/runs/48157280716/job/147799987651",
+      "test": "tests/unit/c11-variation.test.ts: W4 build in CI: QAP-v2 builds, renders the fictional disclosure, and passes W6 and axe (ok 10)",
+      "evidence_line": "C11-L4-CI-EVIDENCE (job log, 2026-12-08T20:49:03Z)"
     },
+    "commands": [
+      "npm install --ignore-scripts --no-audit --no-fund",
+      "npm ls --all --json",
+      "npx --no-install astro build",
+      "runEvidence (scripts/c11/evidence.ts) on the built dist, semantic spec semantic/quantumaipartners_com.semantic-spec.yaml"
+    ],
+    "workdir": "scratch copy of the realized tree (the realized tree is never edited)",
+    "realized_tree_digest": "sha256:90690709a07164ef9cece7506affbfef1634278aae954d8b78eaf6f15d91db6d",
+    "request_digest": "sha256:c0f4cf0aef10e65efbbc18cfb6879e41689c70b9f067527053ad762d8808e603",
     "result": "succeeded",
     "pages": [
       "contact/index.html",
@@ -38,10 +54,31 @@
       "index.html",
       "revops/index.html"
     ],
-    "built_site_digest": "sha256:fb88d91b4bf516bf47787fe7e7bf8de6c70399210f981eb5b78124337fc28a15",
-    "network": "npm registry at install time only (CTO answer recorded in evidence/README.md)",
-    "measured_on_realized_tree_digest": "sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf",
-    "status_note": "STALE: this build section and the resolved dependencies were measured on the previous v2 tree (sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf). Per the CTO decision of 2026-12-08, the build of the current tree, its W6 checks and axe run in CI: tests/unit/c11-variation.test.ts ('W4 build in CI') in make test-fast under Analyze (central Core), which prints a C11-L4-CI-EVIDENCE line. This section is replaced with that run's id, job and digests once it has passed; until then it is not current, and the W6 axe rerun on v2 is NOT_RUN here."
+    "built_site_digest": "sha256:b468322c32db307337d15e3da2d1ff447d2905c8de514c01bff1df9f4b69e83c",
+    "resolved_dependencies": {
+      "count": 370,
+      "sha256": "sha256:a252f508d4eee4c80e0389b3b6981942ca089881b233d03be369e7eab35e0aa0",
+      "method": "sha256 over the sorted name@version lines of npm ls --all --json"
+    },
+    "rendered_checks": {
+      "gates": {
+        "discoverability": "PASS",
+        "rendered_site": "PASS",
+        "axe": "PASS"
+      },
+      "status": "PASS",
+      "lab_vitals": "RECORDED",
+      "axe_summary": {
+        "renders": 10,
+        "violations": 0,
+        "routes_with_violations": 0,
+        "not_run": 0
+      },
+      "color_contrast_violations": [],
+      "fictional_disclosure": "rendered on /crm-transformation (asserted in the built HTML)",
+      "evidence_files": "written to build/c11-l4-ci-evidence/quantumaipartners_com.v2 in the CI workspace; not uploaded as an artifact, so the job log line above is the record"
+    },
+    "network": "npm registry at install time only (CTO answer recorded in evidence/README.md)"
   },
   "resolved_dependencies": {
     "source": "npm ls --all --json",
@@ -319,7 +356,8 @@
     ],
     "entries_digest": "sha256:573f5a8c644f6083739f8060992abca91d0d2f7acbe80fda46db7ce20e9114d1",
     "raw_output_digest": "sha256:02f6a62a571347a7713a7692afb1a6336aa33a3d51c361d41b8ddb188e3a93c8",
-    "scratch_lockfile_digest": "sha256:3b72c1ae158f7b38e2aa50186693319210d32672ec16887428fa2bdd815c0c0e"
+    "scratch_lockfile_digest": "sha256:3b72c1ae158f7b38e2aa50186693319210d32672ec16887428fa2bdd815c0c0e",
+    "measured_on": "the previous v2 tree sha256:e64c90888de728d6d6b866ab072acf2d6e0ec0a3aa94e00c33936e31863f6edf (local build before #437); the current tree's resolved set is build.resolved_dependencies (count and digest from CI)"
   },
   "note": "The realized tree ships no lockfile (compiler output is never edited), so the dependency set npm resolved is recorded here (I04). Rendered checks (discoverability, rendered-site, axe, lab vitals) are L5's harness, rerun on L4 output.",
   "tree_digest_method": "sha256 over each file in sorted relative-path order: path, NUL, sha256(file bytes)"
