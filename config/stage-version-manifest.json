@@ -234,6 +234,10 @@
         {
           "version": "2.0.0",
           "fingerprint": "sha256:c55aa65abfbf1ba362e0354ff0b690cd8d9d16335872d655e732d5e27cff5736"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:ec57239fe60bf726e3bdd6080de709b5f0ea8d6cab885b1d3ebbd263eacb87df"
         }
       ]
     },
@@ -523,6 +527,10 @@
           "version": "2.3.0",
           "fingerprint": "sha256:f0a9facafafd269565e8f0c67d41d8b6a8eb013f9ab4ade495f6f9ce29a5f775",
           "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module); this stage's output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:95c831ecd4bfb270ec135112afeaaebefad4901b664770fde562d99eec3a7e7e"
         }
       ]
     },
