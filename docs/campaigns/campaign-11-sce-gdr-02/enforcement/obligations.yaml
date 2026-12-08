@@ -1,0 +1,286 @@
+# Campaign 11 (SCE-GDR-02) lane L7: enforcement coverage map.
+# obligation -> invariant(s) -> witnesses (tests) -> validator -> CI job.
+# Verified by tests/unit/c11-enforcement-coverage.test.ts: every invariant I01-I10
+# (COMPILER_NATIVE_INVARIANTS.md) is covered, every obligation E1-E15 is present,
+# every listed attack has a negative witness that exists in its test file, every
+# open finding is carried by an executing todo witness, and every test file runs
+# in make test-fast (Analyze (central Core)).
+schema: website-bot.c11-enforcement-obligations/v1
+campaign: wb-c11-sce-gdr-02
+lane: L7
+spec: docs/campaigns/campaign-11-sce-gdr-02/lanes/L7-regression-enforcement.md
+invariants_source: docs/campaigns/campaign-11-sce-gdr-02/COMPILER_NATIVE_INVARIANTS.md
+closure_matrix:
+  path: docs/architecture/compiler-native-invariants.yaml
+  owner: L0 (PR 423) for the invariant rows; L7 for the enforcement rows
+  note: Absent on main until L0 lands; the coverage test reports its row check NOT_RUN until then and L7 fills the enforcement rows from this map.
+witness_status:
+  RUN: executes on every make test-fast run against this repository or a disposable copy of it
+  NOT_RUN: needs a stage or artifact another lane delivers; reported with its contract, never silently skipped; L6 6c witnesses fail as reminders once the stage exists
+  OPEN_FINDING: executes on every run as a todo witness and fails until the finding is closed by its owner
+test_files:
+  realization: tests/unit/c11-enforcement-realization.test.ts
+  authoring: tests/unit/c11-enforcement-authoring.test.ts
+  lifecycle: tests/unit/c11-enforcement-lifecycle.test.ts
+  coverage: tests/unit/c11-enforcement-coverage.test.ts
+ci:
+  test_fast: make test-fast (Repo.mk repo-test-fast), run by the required check Analyze (central Core) on pull_request
+  validate: make validate (Repo.mk repo-validate) runs both validators, also in Analyze (central Core); build-and-validate.yml step "LLM wiring guard (no stub in content path)" runs validate-llm-wiring.mjs on pull_request
+validators:
+  boundaries: scripts/validate-l9-boundaries.mjs (compilerNativeFindings, version 1.4.0)
+  llm_wiring: scripts/validate-llm-wiring.mjs (llmSiteTreeFindings, version 2.2.0)
+
+obligations:
+  - id: E1
+    statement: No successful compiler-path build without valid realization evidence.
+    invariants: [I01, I04, I09]
+    validator: boundaries realizedIntegrityFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: realization, title: "E1 positive"}
+    negative:
+      - {attack: evidence missing, file: realization, title: "E1 negative (missing)", status: RUN}
+      - {attack: forged digests that do not match the bytes, file: realization, title: "E1 negative (forged digest)", status: RUN}
+      - {attack: a compiler identity that is not the pin, file: realization, title: "E1 negative (forged compiler)", status: RUN}
+      - {attack: a compiler sha or executable digest that is not the pin, file: realization, title: "E1 negative (compiler sha)", status: NOT_RUN, contract: "seam-design.md section 7; D-20 Q-2"}
+      - {attack: stale evidence from an earlier input set, file: realization, title: "E1 negative (stale inputs)", status: RUN}
+      - {attack: stale evidence from an earlier tree, file: realization, title: "E1 negative (stale tree)", status: RUN}
+
+  - id: E2
+    statement: No fallback to another realization mechanism; every failure is typed, names its stage and owner, and carries a reproduction.
+    invariants: [I01, I05]
+    validator: none (behavioral; the realization stage is L6 6c)
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E2 positive"}
+    negative:
+      - {attack: compiler failure or refusal, file: lifecycle, title: "E2 negative (compiler failure or refusal (exit 2, CompilationFailure))", status: NOT_RUN, contract: "seam-design.md section 8"}
+      - {attack: compiler disabled or unavailable, file: lifecycle, title: "E2 negative (compiler disabled or unavailable (absent checkout or mismatched sha or executable digest))", status: NOT_RUN, contract: "seam-design.md section 8; D-20 Q-2"}
+      - {attack: invalid spec, file: lifecycle, title: "E2 negative (invalid spec)", status: NOT_RUN, contract: "seam-design.md section 8"}
+      - {attack: missing binding, file: lifecycle, title: "E2 negative (missing binding)", status: NOT_RUN, contract: "seam-design.md section 8"}
+      - {attack: unavailable dependency, file: lifecycle, title: "E2 negative (unavailable dependency)", status: NOT_RUN, contract: "seam-design.md section 8"}
+      - {attack: unresolved requirement, file: lifecycle, title: "E2 negative (unresolved requirement)", status: NOT_RUN, contract: "seam-design.md section 8"}
+      - {attack: failed acceptance check, file: lifecycle, title: "E2 negative (failed acceptance check)", status: NOT_RUN, contract: "seam-design.md section 8"}
+
+  - id: E3
+    statement: No modification of realized source outside qualified, recorded transformations.
+    invariants: [I03]
+    validator: boundaries realizedIntegrityFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: realization, title: "E3 positive"}
+    negative:
+      - {attack: post-compilation edit by hand, file: realization, title: "E3 negative (hand edit)", status: RUN}
+      - {attack: post-compilation edit by a stage, file: realization, title: "E3 negative (stage or unrecorded transformation)", status: RUN}
+      - {attack: unrecorded or unqualified transformation, file: realization, title: "E3 negative (qualified transformation)", status: NOT_RUN, contract: "seam-design.md section 7: post_realization_transformations[], source_digest_delta"}
+
+  - id: E4
+    statement: No opaque executable code in presentation specs or configuration.
+    invariants: [I02]
+    validator: boundaries semanticChannelFindings, executableFragmentFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: authoring, title: "E4 positive: every semantic spec"}
+      - {file: authoring, title: "E4 positive: ordinary copy"}
+    negative:
+      - {attack: markup, file: authoring, title: "E4 negative (markup)", status: RUN}
+      - {attack: "<script>", file: authoring, title: "E4 negative (<script>)", status: RUN}
+      - {attack: "style=", file: authoring, title: "E4 negative (style=)", status: RUN}
+      - {attack: event-handler attributes, file: authoring, title: "E4 negative (event-handler attribute)", status: RUN}
+      - {attack: "javascript: URLs", file: authoring, title: "E4 negative (javascript: URL)", status: RUN}
+      - {attack: "data: URLs", file: authoring, title: "E4 negative (data: URL)", status: RUN}
+      - {attack: CSS expressions, file: authoring, title: "E4 negative (CSS expression)", status: RUN}
+      - {attack: template or interpolation syntax, file: authoring, title: "E4 negative (template syntax {{ }})", status: RUN}
+      - {attack: encoded or escaped variants, file: authoring, title: "E4 negative (HTML-entity encoded)", status: RUN}
+      - {attack: code inside nested strings or arrays, file: authoring, title: "E4 negative (nested strings and arrays)", status: RUN}
+      - {attack: spec fields, file: authoring, title: "E4 negative (spec field channel)", status: RUN}
+      - {attack: compile-request values and binding parameters, file: authoring, title: "E4 negative (compile-request and binding-parameter channel)", status: RUN}
+      - {attack: profile values, file: authoring, title: "E4 negative (profile channel)", status: RUN}
+      - {attack: env-provided settings consumed at realization, file: authoring, title: "E4 negative (environment-provided setting)", status: RUN}
+
+  - id: E5
+    statement: No client-specific template posing as a generic capability.
+    invariants: [I02, I07]
+    validator: boundaries templateIdentityFindings, opaqueAssetFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: authoring, title: "E5 positive"}
+    negative:
+      - {attack: client literals in templates, file: authoring, title: "E5 negative (client name in templates/**)", status: RUN}
+      - {attack: client copy in templates, file: authoring, title: "E5 negative (client copy in templates/**)", status: RUN}
+      - {attack: client palette in templates, file: authoring, title: "E5 negative (client palette in templates/**)", status: RUN}
+      - {attack: client domain in templates, file: authoring, title: "E5 negative (client domain in templates/**)", status: RUN}
+      - {attack: a pre-built page or bundle passed as an asset, file: authoring, title: "E5 negative (pre-built page passed as an asset)", status: RUN}
+      - {attack: one-client conditional branches, file: authoring, title: "E5 negative (one-client conditional branch in templates/**)", status: RUN}
+
+  - id: E6
+    statement: No readiness claim without executed realization and verification.
+    invariants: [I01, I09]
+    validator: none (src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; the compiler binding is L6 6c)
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: realization, title: "E6/E15 positive"}
+    negative:
+      - {attack: a readiness PASS with no evidence, file: realization, title: "E6 negative: a readiness PASS", status: RUN}
+      - {attack: ready with no recorded compiler run or no rendered-behavior evidence for the realized digest, file: realization, title: "E6 negative: a release or readiness receipt", status: NOT_RUN, contract: "L6 6c: readiness computed only from a recorded compiler run"}
+
+  - id: E7
+    statement: No provenance mismatch or gap; a change to a material dependency invalidates dependent evidence.
+    invariants: [I03, I04]
+    validator: boundaries realizedIntegrityFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: realization, title: "E7 positive"}
+    negative:
+      - {attack: DomainSpec, file: realization, title: "E7 negative (DomainSpec (semantic spec))", status: RUN}
+      - {attack: SEO-Bot content, file: realization, title: "E7 negative (SEO-Bot content)", status: RUN}
+      - {attack: templates, file: realization, title: "E7 negative (template)", status: RUN}
+      - {attack: assets, file: realization, title: "E7 negative (asset)", status: RUN}
+      - {attack: material configuration, file: realization, title: "E7 negative (compilation profile (material configuration))", status: RUN}
+      - {attack: binding of evidence to the bytes, file: realization, title: "E7 negative (binding)", status: RUN}
+      - {attack: compiler release, revision and executable identity, contract versions, build dependencies, presentation spec, built-artifact digest, acceptance evidence binding, file: realization, title: "E7 negative (compiler identity, contract versions, build dependencies, built-artifact digest, acceptance binding)", status: NOT_RUN, contract: "seam-design.md section 7: website-bot.realization-evidence/v1"}
+
+  - id: E8
+    statement: No direct site-code generation path.
+    invariants: [I01, I02]
+    validator: llm_wiring llmSiteTreeFindings
+    ci_job: Analyze (central Core); build-and-validate.yml validate
+    positive:
+      - {file: authoring, title: "E8 positive: no module"}
+      - {file: authoring, title: "E8 positive: an LLM stage"}
+    negative:
+      - {attack: stage output written into the site tree, file: authoring, title: "E8 negative (stage output into the site tree)", status: RUN}
+      - {attack: model output written as a page, file: authoring, title: "E8 negative (model markup as a page)", status: RUN}
+      - {attack: model output written as styles, file: authoring, title: "E8 negative (model CSS as styles)", status: RUN}
+      - {attack: model output copied into public/, file: authoring, title: "E8 negative (model output copied into public/)", status: RUN}
+
+  - id: E9
+    statement: No direct SEO maintenance write; route content reaches the site only through the SEO-Bot package and the compiler.
+    invariants: [I03, I06]
+    validator: boundaries siteTreeWriterFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E9 positive"}
+    negative:
+      - {attack: a stage writes route content into the site tree, file: lifecycle, title: "E9 negative (stage write)", status: RUN}
+      - {attack: a script writes route content into the realized tree, file: lifecycle, title: "E9 negative (script write)", status: RUN}
+      - {attack: a maintenance channel writes realized page source, file: lifecycle, title: "E9 negative (maintenance channel)", status: OPEN_FINDING, finding: C11-L7-F04}
+
+  - id: E10
+    statement: No legacy regeneration disguised as rollback.
+    invariants: [I05]
+    validator: boundaries rollbackFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E10 positive"}
+    negative:
+      - {attack: a rollback that invokes the legacy assembler, file: lifecycle, title: "E10 negative (rollback function regenerates)", status: RUN}
+      - {attack: a rollback that reruns the plan, file: lifecycle, title: "E10 negative (rollback method runs the plan)", status: RUN}
+      - {attack: an explicit legacy selection labelled rollback, file: lifecycle, title: "E10 negative (explicit legacy selection labelled rollback)", status: RUN}
+      - {attack: a restore without digest verification, file: lifecycle, title: "E10 negative (unverified restore)", status: NOT_RUN, contract: "seam-design.md section 9"}
+
+  - id: E11
+    statement: No duplicated or displaced generic realization authority.
+    invariants: [I06]
+    validator: boundaries secondCompilerFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E11 positive"}
+    negative:
+      - {attack: a vendored compiler, file: lifecycle, title: "E11 negative (vendored compiler)", status: RUN}
+      - {attack: a forked compiler, file: lifecycle, title: "E11 negative (forked compiler)", status: RUN}
+      - {attack: a second compile engine using compiler internals, file: lifecycle, title: "E11 negative (compiler internals)", status: RUN}
+      - {attack: "a local $select-style expansion engine", file: lifecycle, title: "E11 negative (local $select expansion engine)", status: RUN}
+      - {attack: website-specific logic in the compiler boundary, file: lifecycle, title: "E11 negative (website logic in the compiler boundary)", status: NOT_RUN, contract: "the compiler repository is read-only to this campaign; auditor at the pin; D-18 handoffs"}
+
+  - id: E12
+    statement: Presentation semantics cannot alter the trusted functional boundary.
+    invariants: [I08]
+    validator: src/build-sandbox/postvalidate.ts shellIntegrityFindings (existing), plus the rendered-site, discoverability, axe and integration checks
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E12 positive: a different presentation"}
+      - {file: lifecycle, title: "E12 positive (W4/W5)", status: NOT_RUN, contract: "W4 and W5 realizations (L3, L4)"}
+    negative:
+      - {attack: lead capture, file: lifecycle, title: "E12 negative (lead capture)", status: RUN}
+      - {attack: integrations, file: lifecycle, title: "E12 negative (authorized integrations and analytics)", status: RUN}
+      - {attack: navigation function, file: lifecycle, title: "E12 negative (navigation function)", status: RUN}
+      - {attack: security and privacy controls, file: lifecycle, title: "E12 negative (security and privacy controls (CSP))", status: RUN}
+      - {attack: accessibility semantics, file: lifecycle, title: "E12 negative (accessibility semantics)", status: RUN}
+      - {attack: claims content, file: lifecycle, title: "E12 negative (claims content)", status: RUN}
+      - {attack: SEO metadata, file: lifecycle, title: "E12 negative (SEO metadata)", status: RUN}
+      - {attack: structured data, file: lifecycle, title: "E12 negative (structured data)", status: RUN}
+      - {attack: analytics and consent, file: lifecycle, title: "E12 negative (consent)", status: RUN}
+      - {attack: a spec that tries to override a shell obligation, file: lifecycle, title: "E12 negative (spec override)", status: NOT_RUN, contract: "L2 schemas/presentation-spec.schema.json"}
+
+  - id: E13
+    statement: One production realization lifecycle.
+    invariants: [I01, I05, I10]
+    validator: boundaries realizerEntryFindings
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E13 positive: every execution mode"}
+      - {file: lifecycle, title: "E13 positive: realization stages are constructed only"}
+      - {file: lifecycle, title: "E13 positive (reuse)"}
+    negative:
+      - {attack: a topology with more than one realization mechanism, file: lifecycle, title: "E13 negative (two mechanisms)", status: RUN}
+      - {attack: a second realization entry point, file: lifecycle, title: "E13 negative (second entry point)", status: RUN}
+      - {attack: a stage that duplicates an existing stage's capability, file: lifecycle, title: "E13 positive (reuse)", status: RUN}
+      - {attack: legacy assembly realizing a new commercial site before cutover, file: lifecycle, title: "E13 negative (before cutover)", status: NOT_RUN, contract: "D-13; L6 6c selection"}
+      - {attack: a retirement claim without parity, acceptance and rollback witnesses, file: lifecycle, title: "E13 negative (retirement)", status: NOT_RUN, contract: "M5; D-10"}
+
+  - id: E14
+    statement: No concealed upstream deficiency; a missing or invalid input is a typed failure naming its owner.
+    invariants: [I06]
+    validator: none (src/pipeline/validateDomainSpec.ts and the stage input checks; extends the input-producer checks)
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: lifecycle, title: "E14 positive"}
+    negative:
+      - {attack: a fabricated value, file: lifecycle, title: "E14 negative (fabricated value)", status: OPEN_FINDING, finding: C11-L7-F03}
+      - {attack: an unauthorized default, file: lifecycle, title: "E14 negative (unauthorized default)", status: OPEN_FINDING, finding: C11-L7-F06}
+      - {attack: a local workaround, file: lifecycle, title: "E14 negative (local workaround)", status: OPEN_FINDING, finding: C11-L7-F02}
+
+  - id: E15
+    statement: Mandatory regeneration at the qualification boundary.
+    invariants: [I09]
+    validator: none (ReadinessLadder for the witness rule; the fresh-compile rule is L6 6c)
+    ci_job: Analyze (central Core)
+    positive:
+      - {file: realization, title: "E6/E15 positive"}
+    negative:
+      - {attack: skipped, missing or stale witnesses counted as proven, file: realization, title: "E15 negative: a skipped witness", status: RUN}
+      - {attack: a verdict from a stored receipt or committed-output match without a fresh compile, file: realization, title: "E15 negative: a qualification verdict", status: NOT_RUN, contract: "I09; L6 6c"}
+
+findings:
+  - id: C11-L7-F02
+    obligations: [E13, E14]
+    invariants: [I05, I06, I10]
+    subject: "scripts/run-disposable-site-factory-e2e.ts and scripts/validate-site-factory.ts construct SiteAssemblerStage and SiteBuildStage outside FactoryExecutionPlan and fabricate content (run-disposable-site-factory-e2e.ts:72-75, validate-site-factory.ts:48-50)."
+    owner: Website-Bot pipeline (L6 routing)
+    required_outcome: Route both through the plan on recorded fixtures, or retire them; remove them from RECORDED_REALIZER_BYPASSES in the boundary validator.
+  - id: C11-L7-F03
+    obligations: [E14]
+    invariants: [I06]
+    subject: "UnknownResolverStage SAFE_DEFAULTS replaces unresolved phone, email, address, licence and design inputs with 'Unknown' or 'pending-design-pass' (src/stages/UnknownResolverStage.ts:12-20)."
+    owner: Website-Bot pipeline (L6 routing)
+    required_outcome: An unresolved input is a typed failure naming its owner.
+  - id: C11-L7-F04
+    obligations: [E9]
+    invariants: [I03, I06]
+    subject: "WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over github-contents-api (src/contracts/WebsiteFactoryHandoffV3.ts:162-181)."
+    owner: CTO (crosses the SEO-Bot handoff contract)
+    required_outcome: Maintenance content reaches a compiler-realized site through the SEO-Bot package and a fresh compile, never a direct page-source write.
+  - id: C11-L7-F05
+    obligations: [E4]
+    invariants: [I02, I08]
+    subject: "templates/sce-gdr-01/src/layouts/Base.astro.template interpolates spec.design.palette colours into style= unvalidated (lines 18-22, 47); a colour value is a configuration channel into CSS."
+    owner: L2 (presentation schema constrains colour values) and L3 (sce-gdr-02 templates); sce-gdr-01 is forbidden to this campaign
+    required_outcome: Colour and font values are closed, validated types before they reach a template.
+    witness: E4 negative (CSS expression) refuses such a value at the semantic channel; the template-side constraint belongs to L2/L3.
+  - id: C11-L7-F06
+    obligations: [E14]
+    invariants: [I06]
+    subject: "templates/sce-gdr-01/src/layouts/Base.astro.template:18-22 substitutes fixed colours for a missing palette."
+    owner: L3 (sce-gdr-02 templates); sce-gdr-01 is forbidden to this campaign
+    required_outcome: A missing design input is a typed failure, never a template default.
