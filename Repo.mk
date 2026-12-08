@@ -85,6 +85,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# On-accent contrast and fictional-figure disclosure (Campaign 11, L4-G6 and L4-G7 fixed at the L3 templates).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-l4-on-accent-disclosure.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-retirement-plan.test.ts
 
 	# Detector tightenings kept from the SonarCloud S8786 rewrites (PR 442, CTO decision on auditor finding S1).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/sonar-detector-tightening.test.ts
