@@ -6,6 +6,7 @@
 // census linkage is removed. They read files only; nothing is built or called.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
@@ -196,4 +197,123 @@ test("C11-L0-8: every superseded census record's file links ADR-0024", () => {
   // Only the CTO pack's D-02 may await its forward link; any other pending
   // record is a missing supersession notice.
   assert.deepEqual(pending, ["C11-L0-007"]);
+});
+
+// I01–I10 closure (CTO directive 2026-12-08, Campaign 11 D-15). The invariants
+// file is the authoritative local architecture. Each invariant needs a row with
+// the operator's text unchanged, an owner and independent acceptance evidence.
+// Enforcement and witness fields are L7's; while open they are reported, never
+// invented.
+
+const INVARIANTS = "docs/architecture/compiler-native-invariants.yaml";
+const INVARIANT_IDS = Array.from({ length: 10 }, (_, i) => `I${String(i + 1).padStart(2, "0")}`);
+const CLOSURE_FIELDS = ["enforcement", "positive_witness", "negative_witness"] as const;
+
+interface InvariantRow {
+  id: string;
+  title: string;
+  quote: string;
+  owner: string;
+  enforcement: Record<string, unknown>;
+  positive_witness: Record<string, unknown>;
+  negative_witness: Record<string, unknown>;
+  independent_acceptance_evidence: string[];
+}
+
+interface InvariantsFile {
+  schema: string;
+  adr: string;
+  source: { path: string; revision: string; sha256: string };
+  quotes_sha256: string;
+  invariants: InvariantRow[];
+}
+
+const sha256 = (value: string | Buffer): string => createHash("sha256").update(value).digest("hex");
+
+/** `## NN. Title` sections of the operator source, keyed by invariant id. */
+function operatorSections(markdown: string): Map<string, { title: string; body: string }> {
+  const sections = new Map<string, { title: string; body: string }>();
+  const lines = markdown.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const heading = /^## (\d\d)\. (.+)$/.exec(lines[i] ?? "");
+    if (!heading) continue;
+    const end = lines.findIndex((line, j) => j > i && line.startsWith("## "));
+    const body = lines.slice(i + 1, end < 0 ? undefined : end).join("\n");
+    sections.set(`I${heading[1]}`, {
+      title: heading[2] ?? "",
+      body: `${body.replace(/^\n+|\n+$/g, "")}\n`,
+    });
+  }
+  return sections;
+}
+
+const loadInvariants = (): InvariantsFile => parse(read(INVARIANTS)) as InvariantsFile;
+
+test("C11-L0-9: every invariant I01-I10 has exactly one complete row", (t) => {
+  const file = loadInvariants();
+  assert.equal(file.schema, "website-bot.compiler-native-invariants/v1");
+  assert.equal(file.adr, ADR_0024);
+  assert.deepEqual(
+    file.invariants.map((row) => row.id),
+    INVARIANT_IDS,
+    "invariant rows must be exactly I01-I10, in order",
+  );
+  const open: string[] = [];
+  for (const row of file.invariants) {
+    assert.ok(row.quote.trim(), `${row.id} has no quoted text`);
+    assert.ok(row.owner.trim(), `${row.id} has no owner`);
+    assert.ok(
+      row.independent_acceptance_evidence.length > 0,
+      `${row.id} has no acceptance evidence`,
+    );
+    for (const field of CLOSURE_FIELDS) {
+      const value = row[field];
+      assert.ok(value && typeof value === "object", `${row.id} has no ${field} row`);
+      if (value.status === "open") open.push(`${row.id}.${field}`);
+    }
+  }
+  // Open enforcement and witness fields are L7's to land. They are reported so
+  // the closure state is visible in every run; an open row is not closed.
+  t.diagnostic(`open invariant fields (L7): ${open.length ? open.join(", ") : "none"}`);
+});
+
+test("C11-L0-10: quoted invariant text is unchanged from the operator source", (t) => {
+  const file = loadInvariants();
+  // The quotes cannot drift from the digest recorded when they were taken.
+  assert.equal(
+    sha256(file.invariants.map((row) => row.quote).join("")),
+    file.quotes_sha256,
+    "quoted invariant text no longer matches its recorded digest",
+  );
+  assert.match(file.source.sha256, /^[0-9a-f]{64}$/);
+  const sourcePath = join(ROOT, file.source.path);
+  if (!existsSync(sourcePath)) {
+    // The source lives in the Campaign 11 pack (PR #422). Until it is on this
+    // tree, only the recorded digest above binds the quotes.
+    t.diagnostic(
+      `operator source ${file.source.path} absent from this tree; source comparison NOT_RUN`,
+    );
+    return;
+  }
+  const source = readFileSync(sourcePath);
+  assert.equal(
+    sha256(source),
+    file.source.sha256,
+    "operator source changed since the quotes were taken",
+  );
+  const sections = operatorSections(source.toString("utf-8"));
+  for (const row of file.invariants) {
+    const section = sections.get(row.id);
+    assert.ok(section, `operator source has no section for ${row.id}`);
+    assert.equal(row.title, section.title, `${row.id} title differs from the operator source`);
+    assert.equal(row.quote, section.body, `${row.id} quote differs from the operator source`);
+  }
+});
+
+test("C11-L0-11: ADR-0024 and the AGENTS.md lock cite the invariants file", () => {
+  assert.ok(read(ADR_0024).includes("(../architecture/compiler-native-invariants.yaml)"));
+  assert.ok(
+    section(read("AGENTS.md"), "Locked Decisions").includes(`\`${INVARIANTS}\``),
+    "AGENTS.md Locked Decisions does not cite the invariants file",
+  );
 });

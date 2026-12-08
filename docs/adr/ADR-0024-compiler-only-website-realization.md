@@ -60,6 +60,16 @@ each superseded record carries an append-only notice that links here.
    and retires only after parity, acceptance and rollback are independently shown.
    Deployed websites are preserved.
 
+## Architectural invariants
+
+The operator's ten compiler-native invariants, I01–I10, are the authoritative local
+architecture: [`docs/architecture/compiler-native-invariants.yaml`](../architecture/compiler-native-invariants.yaml).
+It quotes them unchanged with the source's sha256 and maps each to its owner,
+enforcement, positive and negative witnesses and independent acceptance evidence.
+An invariant is closed only when every field is filled and independently confirmed
+against a real execution (`D-15`); Campaign 11 L7 fills the enforcement and witness
+fields.
+
 ## Retained obligations
 
 The ruling supersedes a mechanism, not the obligations that mechanism was built to

@@ -27,6 +27,7 @@ When sources conflict, stop and report the conflict. Do not silently choose the 
 - Readiness claims: evidence-backed only.
 - Visual QA: Required before production deployment (verify:visual-qa).
 - Website realization: semantic compiler only (ADR-0024). AI authors schema-constrained semantics, never site Astro/HTML/CSS/JS.
+- Compiler-native invariants I01–I10: `docs/architecture/compiler-native-invariants.yaml` is the authoritative local architecture (ADR-0024).
 
 ## Allowed Changes
 
