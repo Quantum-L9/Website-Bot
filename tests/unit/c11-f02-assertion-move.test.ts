@@ -87,34 +87,35 @@ before(async () => {
   const replay = fixtureTree(work, QUALITY_OVERLAY);
   const seoBot = await startSeoBotReplayServer(join(replay.dir, "seo-bot"), API_KEY);
   try {
-    const env: NodeJS.ProcessEnv = passthroughEnv();
-    Object.assign(env, {
+    // Provider keys are placeholders the replay preload answers; Infisical is
+    // defined-but-empty so no developer .env.local can switch live hydration on.
+    const replayEnv: Record<string, string> = {
       REPLAY_FIXTURES_DIR: replay.dir,
       REPLAY_LOG: log,
       SEO_BOT_URL: seoBot.url,
       SEO_BOT_API_KEY: API_KEY,
-      DEEPSEEK_API_KEY: "replay-not-a-key",
-      GEMINI_API_KEY: "replay-not-a-key",
       L9_MEMORY_MODE: "disabled",
-      INFISICAL_CLIENT_ID: "",
-      INFISICAL_CLIENT_SECRET: "",
-      INFISICAL_PROJECT_ID: "",
-    });
-    const { code, output } = await runPipeline(env, [
-      "--mode=local-proof",
+    };
+    for (const key of ["DEEPSEEK_API_KEY", "GEMINI_API_KEY"]) replayEnv[key] = "replay-not-a-key";
+    for (const key of ["CLIENT_ID", "CLIENT_SECRET", "PROJECT_ID"])
+      replayEnv[`INFISICAL_${key}`] = "";
+    const flags: Record<string, string> = {
+      mode: "local-proof",
+      spec: SPEC,
+      "build-id": BUILD_ID,
+      "evidence-dir": evidenceDir,
+      "output-dir": outputDir,
+    };
+    const { code, output } = await runPipeline({ ...passthroughEnv(), ...replayEnv }, [
       "--redesign",
-      `--spec=${SPEC}`,
-      `--build-id=${BUILD_ID}`,
-      `--evidence-dir=${evidenceDir}`,
-      `--output-dir=${outputDir}`,
+      ...Object.entries(flags).map(([flag, value]) => `--${flag}=${value}`),
     ]);
-    const refused = existsSync(log)
+    const entries: { kind: string }[] = existsSync(log)
       ? readFileSync(log, "utf-8")
           .split("\n")
-          .filter(Boolean)
-          .map((line) => JSON.parse(line) as { kind: string })
-          .filter((entry) => entry.kind !== "replayed")
+          .flatMap((line) => (line ? [JSON.parse(line) as { kind: string }] : []))
       : [];
+    const refused = entries.filter((entry) => entry.kind !== "replayed");
     const store = new FileEvidenceStore({
       clientId: CLIENT_ID,
       buildId: BUILD_ID,
