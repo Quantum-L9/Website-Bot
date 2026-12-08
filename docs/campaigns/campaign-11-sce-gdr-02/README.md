@@ -1,6 +1,6 @@
 # Campaign 11 (SCE-GDR-02): website presentation semantics through the semantic compiler
 
-**Status:** CTO pack, compiled 2026-12-07. Docs only. No code, paid call, deploy or merge is authorized by this file. Launch waits on the operator decision in [`DECISIONS.yaml`](DECISIONS.yaml) `D-02`.
+**Status:** CTO pack, compiled 2026-12-07 and recompiled 2026-12-08 for the operator's compiler-only realization ruling (section 8, [`DECISIONS.yaml`](DECISIONS.yaml) `D-02`). This file authorizes no paid call, deploy or merge. The pool launches with lanes L0, L1, L5 and L6.
 
 | Field | Value |
 |---|---|
@@ -50,7 +50,7 @@ The other open Cursor-Governance PRs (#1522, #1552, #1553, #1558–#1560, #1563,
 | C. Creative PR 2 as planned | Original markup soonest | Risks investing in the production model the roadmap aims to replace (roadmap 05 §7). Single-pass generation is not engineering (roadmap 03 §4). Blocked on the `D-02` reassessment. |
 | D. SEO-Bot hosting and observation | Starts the evidence clock (roadmap 01 §3) | A different repository and an operator infrastructure decision (C1/VPS); outside this pack's write set |
 
-**Recommendation confidence: 80%.** The residual risk is roadmap 04 §9C: the presentation language may prove too weak to express Concept D. If so, W1 and W3 localize that failure cheaply, without any paid call, and Creative PR 2 resumes with the evidence (`D-02` option B).
+**Recommendation confidence: 80%.** The residual risk is roadmap 04 §9C: the presentation language may prove too weak to express Concept D. If so, W1 and W3 localize that failure cheaply, without any paid call. Under the 2026-12-08 ruling, such a failure is fixed in the vocabulary, templates or compiler. It never resumes direct generation (section 8).
 
 ## 2. Objective
 
@@ -82,7 +82,13 @@ Every witness is automated or auditor-run, and is read from committed evidence. 
 | L3 REALIZE | [`lanes/L3-realize.md`](lanes/L3-realize.md) | L2 merged | builder-3 |
 | L4 VARY | [`lanes/L4-variation-cross-client.md`](lanes/L4-variation-cross-client.md) | L3 merged | builder-1 (reassigned) |
 | L5 EVIDENCE | [`lanes/L5-fundamentals-evidence.md`](lanes/L5-fundamentals-evidence.md) | starts with L1 (harness against SCE-GDR-01 output), and is rerun on L3 and L4 outputs | builder-4 |
+| L0 CENSUS | [`lanes/L0-census-supersession.md`](lanes/L0-census-supersession.md) | none | builder-2 |
+| L6 INTEGRATE | [`lanes/L6-integration-qualification.md`](lanes/L6-integration-qualification.md) | none for 6a and 6b; 6c after W3 | builder-3 |
+| L7 ENFORCE | [`lanes/L7-regression-enforcement.md`](lanes/L7-regression-enforcement.md) | none (it hardens alongside 6c) | builder-2 after L0 |
+| L8 AUTHOR | [`lanes/L8-semantic-authoring.md`](lanes/L8-semantic-authoring.md) | L2 merged | builder-4 after L5's first pass |
 | AUDIT | [`lanes/AUDIT.md`](lanes/AUDIT.md) | every lane PR | auditor |
+
+First lanes: L1, L0, L6 (6a and 6b) and L5, with the auditor. Each builder then pulls the next lane in its queue (`CAMPAIGN.yaml` `pool.lane_queue`), so no slot idles on a dependency.
 
 The pool is five agents: four builders and one independent auditor, launched once. One PR per lane. The spec travels in the lane PR, and the auditor commits findings as failing tests onto that PR. A PR is ready to merge when required CI (`Analyze (central Core)`) is green and an audit PASS is recorded at the same head, with the head not `behind` or `blocked`. Merges go through `stack_safe_merge.py`. Campaign close is a `cto_integrate.py run --purpose campaign_close` receipt naming the proven heads.
 
@@ -90,14 +96,14 @@ The pool is five agents: four builders and one independent auditor, launched onc
 
 - No paid model call, image generation, deploy, preview, production change or Concept D mutation (`D-03`, `D-04`).
 - No change to compiler source, `Quantum-L9/.github`, SEO-Bot, or `realized/sce-gdr-01/**`. Generic compiler gaps go to the compiler owner as typed findings (`D-05`).
-- No LLM authoring of presentation specs in this campaign. Presentation specs are authored from the L1 closure as declared inputs, and model authoring of *semantics* is a follow-on question.
-- No new pipeline stage in `FactoryExecutionPlan`. Wiring the compiled path into the production pipeline is a follow-on, after W4 and W7.
+- ~~No LLM authoring of presentation specs in this campaign.~~ Superseded 2026-12-08: L8 builds schema-constrained semantic authoring, proven on replay with no paid call. Specs for L2–L4 are still authored from the L1 closure.
+- ~~No new pipeline stage in `FactoryExecutionPlan`.~~ Superseded 2026-12-08: L6 prepares the integration. Stage 6c adds a default-off, explicitly selected compiler realization after W3. Flipping the default stays a follow-on that needs operator acceptance after W9.
 - No numeric distinctness gate, and no global Foundation admission of website semantics. Presentation semantics stay Website-Bot-owned (roadmap 04 §9A).
 - No touching #406, #407, #399, #398 or Dependabot #366.
 
 ## 6. What changes elsewhere
 
-- **Creative PR 2** pauses pending this campaign's W4/W7 verdict (`D-02`, operator).
+- **Creative PR 2's mechanism is superseded** (`D-02`, operator, 2026-12-08). This replaced the earlier "pauses pending W4/W7" wording. Its security, shell, sandbox, economics and acceptance obligations are retained, and L8 replaces its mechanism.
 - **Campaign 10 closeout (#406, #407, §G)** continues under its own owners. Its shell and fundamentals are exactly what W6 relies on, so it is complementary.
 - **Compiler.** A typed realization gap found in W3 becomes a compiler finding, generic only, routed through the master CTO.
 
@@ -106,3 +112,29 @@ The pool is five agents: four builders and one independent auditor, launched onc
 - Whether the compiler's `$select` (no per-route filter on nested collections, GDR-E4) is enough for presentation selection, or needs a generic extension. W3 answers this.
 - Whether Concept D's full source in `docs/campaigns/campaign-10/evidence-source.tar.gz` at #399 head `2363ed48` contains its styles and scripts. Only the five HTML pages are vendored on `main`. L1 confirms.
 - Rendered quality of any compiled presentation: NOT RUN until W7.
+
+## 8. Operator ruling of 2026-12-08: compiler-only realization
+
+The semantic compiler is the **only** realization path for new websites, permanently (`D-02`). Every lane reads this as binding:
+
+- **A compiler limitation does not reopen direct generation.** Fix expressiveness gaps in the presentation vocabulary (L2's rules). Fix rendering gaps in templates or qualified bindings. Route a generic compiler gap as a typed failure with a witness (`D-05`, `D-11`). Never hand-write the customer site. Never add another compiler, renderer framework or fixed-preset catalogue.
+- **AI authors semantics, never site code** (L8). The model reasons about intent, story, hierarchy, composition, responsive presentation, UX and conversion.
+- **No silent fallback** (`D-10`). Rollback restores an already-accepted release. It never realizes a new site. Legacy responsibilities are classified, and each retires only after parity, acceptance and rollback have been shown.
+- **Enforcement is mechanical** (L7, E1–E8). Each obligation has positive and negative tests in existing CI. The auditor verifies them against real executions.
+- **Experimental contracts are not promoted before their witnesses pass.** Access, publication, audit, merge, spend and deploy boundaries are unchanged.
+
+### W9: delivered-site success
+
+A materially different client website goes through the normal pipeline, on the compiler path that L6 6c selects. It must have:
+
+- AI-authored semantic specs (L8);
+- SEO-Bot content;
+- pinned templates and assets;
+- an actual compiler run with realization evidence;
+- a trusted build and functional verification;
+- independent design, accessibility, security and discoverability acceptance;
+- **zero manual patches**.
+
+Record marginal cost, elapsed time, artifact reuse and residual manual engineering.
+
+The paid authoring call and any preview or deploy that W9 needs are escalated to the operator under `D-03` and `D-04`; the campaign does not assume them. Until then, W9 is proven on replay authoring with a local build. The delivered-site half is NOT RUN.

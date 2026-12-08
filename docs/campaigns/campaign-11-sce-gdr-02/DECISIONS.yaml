@@ -22,7 +22,23 @@ decisions:
       PresentationGenerationStage) is accepted but unbuilt. What happens to it while
       SCE-GDR-02 runs?
     decided_by: operator
-    status: pending
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Compiler-only website realization, permanently. The semantic compiler is the sole
+      realization path for new websites. Direct LLM-to-Astro/HTML/CSS/JS generation (Creative
+      PR 2 mechanism, OD-5) is superseded, not paused, irrespective of whether the initial
+      presentation language proves sufficient. A compiler limitation is fixed in the
+      presentation vocabulary, the templates or qualified bindings, or routed as a typed
+      compiler gap; it is never a reason to reopen direct generation, hand-write a customer
+      site, add another compiler or renderer framework, or grow a catalogue of fixed page
+      presets. AI authors schema-constrained semantics (intent, story, hierarchy, composition,
+      responsive presentation, UX, conversion), never site code. Security, trusted-shell,
+      sandbox, content-authority, economics and acceptance obligations of ADR-0023 and
+      CREATIVE_REALIZATION_PLAN are retained. Not to be re-asked on compiler limitations.
+    supersedes: [ADR-0023 direct-generation provisions, CREATIVE_REALIZATION_PLAN PR 2 mechanism, OD-5]
+    recorded_by: lanes/L0-census-supersession.md (new ADR; historical records not rewritten)
+    history:   # options as compiled 2026-12-07, kept unrewritten
     options:
       - id: A
         label: Pause Creative PR 2 until SCE-GDR-02 W4 and W7 report (recommended)
@@ -38,7 +54,7 @@ decisions:
         label: Cancel Creative PR 2 now
         effect: Decides before the evidence exists. Not recommended.
     recommended: A
-    blocks: launch of the pool (the scope of L3 and L4 depends on it)
+    blocks: nothing (answered 2026-12-08)
 
   - id: D-03
     question: Paid model calls or image generation in this campaign?
@@ -106,3 +122,48 @@ decisions:
       (ratify calibrated thresholds) is untouched and belongs to PR 3.
     evidence:
       - Cursor-Governance#1518 docs/roadmap/website-bot/01 section 2 (difference is not excellence)
+
+  - id: D-09
+    question: Which compiler revision does Website-Bot consume?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      l9-semantic-compiler-engine v0.19.0 at commit 9294e4ef50621e922fb3d68335c1f9d36a004a0a,
+      pinned by full sha (the tag has no release assets). It is 24 commits ahead of the
+      GDR-E4 realization pin 064cbf9e; L6 re-qualifies the SCE-GDR-01 realization at the new
+      pin before any lane depends on it. Lanes L3/L4 keep 064cbf9e until L6 reports PASS, then
+      move in one recorded step. Never a branch name, never a floating tag.
+
+  - id: D-10
+    question: What happens to legacy assembly once the compiler path is wired?
+    decided_by: operator (implied by the 2026-12-08 ruling) / cto_evidence (mechanics)
+    status: decided
+    answer: >-
+      No silent fallback. A compiler-path build that fails is a typed failure, never a
+      legacy-assembly success. The legacy path exists only as an explicitly selected rollback
+      that restores an already-accepted release; it cannot realize a new website. Each legacy
+      SiteAssembler responsibility is classified retain / migrate / replace / retire (L6), and
+      retirement happens only after parity, acceptance and rollback are independently shown.
+      Deployed websites are preserved.
+
+  - id: D-11
+    question: Where do compiler gaps go now that the known compiler CTO session is gone?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      Typed failure plus witness committed under findings/, then reported to the operator in
+      this CTO's report and relayed to the current master CTO session when one owns the
+      compiler (none located 2026-12-08: session_01FYrDGW... and session_01FYrDGY... return
+      not found; MASTER CTO-CI INTEGRATION session_013kCcgPMGXCB33EN7knn6gb owns CI, not the
+      compiler). Lanes never idle on a gap: they move to the next independent witness.
+
+  - id: D-12
+    question: Do the new enforcement, integration and authoring lanes touch the production pipeline?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      L7 adds tests and validators only (wired into existing make test-fast / CI). L6 delivers
+      qualification, the seam design and inventories, plus the smallest FactoryExecutionPlan
+      integration behind an explicit selection that is off by default; no deploy, no paid
+      call, no promotion of experimental contracts before their witnesses pass. L8 starts after
+      W2. Docker, .env and deploy files stay forbidden.

@@ -2,26 +2,32 @@
   "schema": "website-bot.campaign-pack-manifest/v1",
   "campaign": "wb-c11-sce-gdr-02",
   "compiled": "2026-12-07",
+  "recompiled": "2026-12-08",
+  "recompile_reason": "operator ruling: compiler-only website realization (DECISIONS.yaml D-02)",
   "base": {
-    "website_bot_main": "7380d985b52d80e77a3ccb3ee0b66249ec1d6f39"
+    "website_bot_main": "56502e8b2273488a581fa86d63cb590d8324f023"
   },
   "verify": "sha256sum -c SHA256SUMS (from this directory)",
   "files": [
     {
       "path": "CAMPAIGN.yaml",
-      "sha256": "b687d3458b1e8259be2612ba8ef12a881ecebb417ec68ce5959caf818d3a5fd9"
+      "sha256": "1e4fb09358a9146958b9f144394f2276a2fa91197fb94e50df536cb544c8ad23"
     },
     {
       "path": "DECISIONS.yaml",
-      "sha256": "d11047904db9d1f4adb02d01563d48808a409a0efd5a923327d2f1978ca7c0dc"
+      "sha256": "974f37bfb1b80f70d6bb82ff586fcb1234180e3f98e34c760c723e19a4327c0c"
     },
     {
       "path": "README.md",
-      "sha256": "525805014db058679df1382e2ff8c88625aeb1c733d520bd9502061b4d8ec8b5"
+      "sha256": "e16aa862d0fc34a5c4cc1bf11268d36e924df4fc359d331d83c5532b32e103e3"
     },
     {
       "path": "lanes/AUDIT.md",
-      "sha256": "e18329a9ba7ac8c3abdfff35134280722d71f9fa049f3e0337174bfa71b5565a"
+      "sha256": "7fb1a2187baf1199c563e26960425ae57dc316f59aa5142e2f98ed836f083eb8"
+    },
+    {
+      "path": "lanes/L0-census-supersession.md",
+      "sha256": "f1aacfed65d8e0d87184bd594af483fb55355ef847256ede61bd0afae44a59c8"
     },
     {
       "path": "lanes/L1-closure.md",
@@ -42,6 +48,18 @@
     {
       "path": "lanes/L5-fundamentals-evidence.md",
       "sha256": "e6be69d52a196e0a267a50cea3f5cd2abb5bb944b800675bb5c0228a8c835bed"
+    },
+    {
+      "path": "lanes/L6-integration-qualification.md",
+      "sha256": "f72f9c71301ad57333bc409ca9e52076a369e6c03442e319596fdc926ea7da8e"
+    },
+    {
+      "path": "lanes/L7-regression-enforcement.md",
+      "sha256": "c5a9bf146d64db9fea60c57bb850d42c3be2d51c47584a1f682ff93cf9d61dc4"
+    },
+    {
+      "path": "lanes/L8-semantic-authoring.md",
+      "sha256": "8db7978670a75d0667b9f09e0160264361e71c233e9cb7b4bd35f0c153c130d5"
     }
   ]
 }
