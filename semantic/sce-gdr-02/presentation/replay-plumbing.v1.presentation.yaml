@@ -1,0 +1,114 @@
+# Replay Plumbing Co v1 (W5): a dissimilar client (local-trades B2C) realized with the same
+# templates and compilation profile as QAP. Inputs: fixtures/replay/replay-spec.yaml (DomainSpec,
+# enveloped as semantic/replay-plumbing.semantic-spec.yaml) and the content package
+# tests/quality/replay-overlay/seo-bot/05-structured-content.json (provenance:
+# docs/campaigns/campaign-11-sce-gdr-02/findings/W5-content-provenance.md). An invented business:
+# every value is a fixture, never a commercial site (D-19).
+# Hypothesis: practical and direct. A bright utility palette, sturdy sans type, a solid top bar,
+# services as a plain list, and the call to action repeated at the close. No QAP motif.
+schema: website-bot.presentation-spec/v1
+spec_id: replay-plumbing.v1
+client_id: replay-plumbing
+domain_spec:
+  ref: website-bot.domain-spec/replay-plumbing
+  revision: sha256:7c9732a555141fa525b1791cb68b69598d5f91e27c7810da40e7359929010d0a
+
+visual_system:
+  palette:
+    scheme: light
+    roles:
+      ground: "#FFFFFF"
+      surface: "#EEF4FA"
+      text: "#12263A"
+      accent: "#0B6BCB"
+      accent_strong: "#08467F"
+      accent_soft: "#BFD9F2"
+    text_emphasis: two_level
+    rule_tone: accent_soft
+    focus_tone: accent_strong
+  type:
+    roles:
+      display: Inter
+      body: Inter
+    scale:
+      base: medium
+      contrast: standard
+    tracking:
+      display: normal
+      eyebrow: normal
+    eyebrow_case: as_written
+    balanced_headings: false
+  space:
+    gutter: normal
+    content_width: normal
+    default_rhythm: tight
+  surfaces:
+    separator: none
+    radius: soft
+  brand_mark:
+    asset: global:logo
+    ground: none
+  motifs:
+    glyph: none
+    field: none
+    horizon: none
+  motion:
+    policy: none
+
+navigation:
+  placement: top_bar
+  material: solid
+  active_state: underline
+  progress_indicator: false
+  narrow:
+    pattern: bar
+    show_current_route: false
+    label: Menu
+
+footer:
+  composition: name_and_contact
+  align: center
+
+actions:
+  primary: filled
+  secondary: outline
+  persistent: navigation
+
+exclusions: [ui_screenshot, logo_wall, chat_chip]
+
+routes:
+  - route: /
+    fold: [heading, lede, primary_action]
+    sections:
+      - content: [hero]
+        intent: introduce
+        arrangement: {layout: stack, align: center}
+        hierarchy: {focal: heading, heading_scale: display, heading_role: display, measure: normal}
+        actions: primary
+        block_roles:
+          - {section: hero, block: 0, role: lede}
+        responsive: {narrow: stack, align: center}
+      - content: [services]
+        intent: explain
+        arrangement: {layout: split, align: start, ratio: narrow_wide}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: display}
+        list_style: bullet
+        responsive: {narrow: stack}
+      - content: [questions, faqs]
+        intent: answer
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: display}
+        faq_presentation: list
+        actions: primary
+
+  - route: /contact
+    fold: [heading, lede, primary_action]
+    sections:
+      - content: [form]
+        intent: contact
+        arrangement: {layout: stack, align: center}
+        hierarchy: {focal: channel, heading_scale: display, heading_role: display, measure: normal}
+        actions: primary
+        block_roles:
+          - {section: form, block: 0, role: lede}
+        responsive: {narrow: stack, align: center}
