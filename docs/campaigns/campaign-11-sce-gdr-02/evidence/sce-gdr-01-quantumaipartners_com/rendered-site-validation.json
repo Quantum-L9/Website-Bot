@@ -1,0 +1,1233 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "rendered-site",
+  "site": "sce-gdr-01-quantumaipartners_com",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-01/quantumaipartners_com",
+      "sha256": "sha256:2e978f03addef4bb49e9f80528563149ae5d0b23481d8a38df76f3ef730097a9",
+      "files": 13
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-01/quantumaipartners_com.compile-result.yaml",
+      "sha256": "sha256:ea71efeba22dd90eb159835e77ec81f4bccd3bc179f83a38ebc3dd6d3df0f7cc"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:1680d58af5e5d5947c8aa266221f09021deef642354521518f7349e1fa2e15cf",
+    "files": 6
+  },
+  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
+  "external_requests": [],
+  "blocked_requests": [],
+  "report": {
+    "schema": "website-bot.rendered-site-validation/v1",
+    "build_id": "c11-sce-gdr-01-quantumaipartners_com",
+    "client_id": "sce-gdr-01-quantumaipartners_com",
+    "dist_dir": "/tmp/c11-evidence-HUcqkQ/site/dist",
+    "served_from": "http://127.0.0.1:35743",
+    "rendered_at": "2026-12-08T15:41:12.298Z",
+    "browser": {
+      "engine": "chromium",
+      "version": "159.0.8154.6"
+    },
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "site_checks": [
+      {
+        "name": "robots_txt",
+        "status": "FAIL",
+        "detail": "dist/robots.txt missing"
+      },
+      {
+        "name": "sitemap_index",
+        "status": "FAIL",
+        "detail": "dist/sitemap-index.xml missing"
+      }
+    ],
+    "routes": [
+      {
+        "route": "/",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:35743/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/home-desktop.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation & AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Your CRM has the data. We bring it to life."
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "3068 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "12 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:35743/crm-transformation/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/crm-transformation-desktop.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: CRM Transformation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "2066 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/crm-transformation"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "11 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/crm-transformation/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/revops",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:35743/revops/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/revops-desktop.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: AI RevOps"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "1972 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/revops"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "11 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/revops/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:35743/how-it-works/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/how-it-works-desktop.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: How It Works | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: How It Works"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "2146 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/how-it-works"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "11 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/how-it-works/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/contact",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:35743/contact/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/contact-desktop.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: Start the Conversation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Start the Conversation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "965 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/contact"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "9 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/contact/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:35743/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/home-mobile.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation & AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Your CRM has the data. We bring it to life."
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "3068 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "12 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:35743/crm-transformation/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/crm-transformation-mobile.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: CRM Transformation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "2066 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/crm-transformation"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "11 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/crm-transformation/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/revops",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:35743/revops/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/revops-mobile.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: AI RevOps"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "1972 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/revops"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "11 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/revops/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:35743/how-it-works/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/how-it-works-mobile.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: How It Works | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: How It Works"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "2146 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/how-it-works"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "11 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/how-it-works/index.html"
+          }
+        ],
+        "status": "PASS"
+      },
+      {
+        "route": "/contact",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:35743/contact/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/contact-mobile.png",
+        "console_errors": [],
+        "console_warnings": [],
+        "failed_requests": [],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: Start the Conversation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Start the Conversation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "5 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "965 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "PASS",
+            "detail": "https://www.quantumaipartners.com/contact"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "PASS",
+            "detail": "1 image(s) loaded"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "9 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "PASS",
+            "detail": "clean first-party console"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "PASS",
+            "detail": "every same-origin request succeeded"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/contact/index.html"
+          }
+        ],
+        "status": "PASS"
+      }
+    ],
+    "summary": {
+      "routes": 5,
+      "renders": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "status": "FAIL"
+  }
+}

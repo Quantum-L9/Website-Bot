@@ -1,0 +1,415 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "discoverability",
+  "site": "concept-d",
+  "label": "pre-patch-with-l1-sources",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "dist-archive",
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
+    },
+    "expectation": {
+      "kind": "discoverability-site-spec",
+      "path": "tests/fixtures/discoverability/concept-d/site-spec.json",
+      "sha256": "sha256:a318e3ecba8b154c671d51ec8974c82476ccd82a758ef10e7981898aeb9732a3"
+    },
+    "check_contract": {
+      "kind": "discoverability-check-contract",
+      "path": "contracts/discoverability_check_contract.json",
+      "sha256": "sha256:49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
+      "version": "1.2.0"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
+  },
+  "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
+  "report": {
+    "schema": "l9.discoverability-report/v1",
+    "contract_version": "1.2.0",
+    "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
+    "mode": "directory",
+    "target": "/tmp/c11-evidence-NpVToH/archive/site",
+    "origin": "https://www.quantumaipartners.com",
+    "status": "FAIL",
+    "summary": {
+      "pass": 34,
+      "fail": 13,
+      "not_run": 10,
+      "not_run_out_of_mode": 7
+    },
+    "checks": [
+      {
+        "check_id": "robots.present",
+        "subject": "/robots.txt",
+        "status": "FAIL",
+        "detail": "HTTP 404"
+      },
+      {
+        "check_id": "robots.allows_crawlers",
+        "subject": "/robots.txt",
+        "status": "NOT_RUN",
+        "detail": "robots.txt is not served"
+      },
+      {
+        "check_id": "robots.names_sitemap",
+        "subject": "/robots.txt",
+        "status": "FAIL",
+        "detail": "robots.txt is not served"
+      },
+      {
+        "check_id": "sitemap.present",
+        "subject": "sitemap",
+        "status": "FAIL",
+        "detail": "robots.txt names no sitemap on the origin"
+      },
+      {
+        "check_id": "sitemap.urls_on_origin",
+        "subject": "sitemap",
+        "status": "NOT_RUN",
+        "detail": "no sitemap to read"
+      },
+      {
+        "check_id": "sitemap.exact_indexable_set",
+        "subject": "sitemap",
+        "status": "NOT_RUN",
+        "detail": "no sitemap to read"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/",
+        "status": "FAIL",
+        "detail": "no canonical"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 13301 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/crm-transformation/",
+        "status": "FAIL",
+        "detail": "no canonical"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "h1 \"CRM Transformation\", 12172 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/crm-transformation/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/crm-transformation/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/revops/",
+        "status": "FAIL",
+        "detail": "no canonical"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "h1 \"AI RevOps\", 2703 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/revops/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/revops/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/how-it-works/",
+        "status": "FAIL",
+        "detail": "no canonical"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "h1 \"How It Works\", 12281 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/how-it-works/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/how-it-works/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "page.public_200",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "HTTP 200"
+      },
+      {
+        "check_id": "page.no_login_wall",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "no login challenge"
+      },
+      {
+        "check_id": "page.indexing_directives",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "meta noindex=false, header noindex=false"
+      },
+      {
+        "check_id": "page.canonical",
+        "subject": "/contact/",
+        "status": "FAIL",
+        "detail": "no canonical"
+      },
+      {
+        "check_id": "page.no_js_content",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "h1 \"Start the Conversation\", 1208 chars"
+      },
+      {
+        "check_id": "jsonld.valid",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "0 block(s) parse"
+      },
+      {
+        "check_id": "jsonld.required_types",
+        "subject": "/contact/",
+        "status": "FAIL",
+        "detail": "missing Organization, WebSite"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "/contact/",
+        "status": "PASS",
+        "detail": "facts match the site spec"
+      },
+      {
+        "check_id": "jsonld.facts",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "identity facts identical on every indexable page"
+      },
+      {
+        "check_id": "noindex.respected",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no public non-indexable pages"
+      },
+      {
+        "check_id": "protected.access_denied",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no private pages"
+      },
+      {
+        "check_id": "protected.not_listed",
+        "subject": "site",
+        "status": "PASS",
+        "detail": "the site spec declares no private pages"
+      },
+      {
+        "check_id": "transport.certificate_valid",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.certificate_expiry",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "stateful surveillance check: judged only by SEO-Bot's recurring monitor",
+        "out_of_mode": true,
+        "reason": "surveillance_only"
+      },
+      {
+        "check_id": "transport.certificate_changed",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "stateful surveillance check: judged only by SEO-Bot's recurring monitor",
+        "out_of_mode": true,
+        "reason": "surveillance_only"
+      },
+      {
+        "check_id": "transport.https_enforced",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.canonical_host_redirect",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.no_mixed_content",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      },
+      {
+        "check_id": "transport.hsts",
+        "subject": "site",
+        "status": "NOT_RUN",
+        "detail": "runs in url mode only; a directory run cannot prove it",
+        "out_of_mode": true,
+        "reason": "not_applicable_offline"
+      }
+    ]
+  }
+}

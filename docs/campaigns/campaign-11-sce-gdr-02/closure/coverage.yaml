@@ -1,0 +1,144 @@
+# Campaign 11 (SCE-GDR-02) lane L2, witness W2: coverage of the L1 closure by
+# website-bot.presentation-spec/v1 (schemas/presentation-spec.schema.json).
+#
+# Every `meaningful` record of concept-d-closure.yaml has exactly one entry. An entry either
+#   - lists `paths`: instance paths of the presentation spec (`*` = every array item) that
+#     express the record; each path must be defined by the schema and carry a value in QAP-v1
+#     (semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.presentation.yaml); or
+#   - is a `gap` with `gap_type` and `owner` (none today).
+# tests/unit/c11-presentation-spec.test.ts fails if a meaningful record has no entry, if an
+# entry names a non-meaningful record, or if a path is undefined or unused.
+schema: website-bot.presentation-coverage/v1
+campaign: wb-c11-sce-gdr-02
+lane: L2
+witness: W2
+closure: docs/campaigns/campaign-11-sce-gdr-02/closure/concept-d-closure.yaml
+presentation_schema: schemas/presentation-spec.schema.json
+witness_spec: semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.presentation.yaml
+
+coverage:
+  SITE-COL-01:
+    paths: [/visual_system/palette/scheme, /visual_system/palette/roles/ground, /visual_system/palette/roles/surface]
+  SITE-COL-02:
+    paths: [/visual_system/palette/roles/accent, /visual_system/palette/roles/accent_strong, /visual_system/palette/roles/accent_soft]
+  SITE-COL-03:
+    paths: [/visual_system/palette/text_emphasis, /visual_system/palette/rule_tone]
+  SITE-TYP-01:
+    paths: [/visual_system/type/roles/display, /visual_system/type/roles/body, /visual_system/type/roles/statement, /routes/*/sections/*/hierarchy/heading_role]
+  SITE-TYP-03:
+    paths: [/visual_system/type/scale/base, /visual_system/type/scale/contrast, /routes/*/sections/*/hierarchy/heading_scale]
+  SITE-TYP-05:
+    paths: [/visual_system/type/tracking/eyebrow, /visual_system/type/eyebrow_case, /routes/*/sections/*/hierarchy/eyebrow, /routes/*/sections/*/figure/caption]
+  SITE-TYP-06:
+    paths: [/routes/*/sections/*/hierarchy/heading_treatment]
+  SITE-TYP-07:
+    paths: [/visual_system/type/balanced_headings, /routes/*/sections/*/hierarchy/measure]
+  SITE-SPC-01:
+    paths: [/visual_system/space/gutter, /visual_system/space/content_width]
+  SITE-SPC-02:
+    paths: [/visual_system/space/default_rhythm, /routes/*/sections/*/rhythm]
+  SITE-SPC-04:
+    paths: [/visual_system/surfaces/separator, /routes/*/sections/*/separator]
+  SITE-IMG-01:
+    paths: [/visual_system/brand_mark/asset, /routes/*/sections/*/mark/placement]
+  SITE-IMG-02:
+    paths: [/visual_system/brand_mark/ground]
+  SITE-IMG-03:
+    paths: [/visual_system/motifs/field, /routes/*/sections/*/ground/field, /routes/*/sections/*/ground/light_x, /routes/*/sections/*/ground/light_y, /routes/*/sections/*/ground/intensity]
+  SITE-IMG-04:
+    paths: [/visual_system/motifs/horizon, /routes/*/sections/*/ground/horizon]
+  SITE-IMG-06:
+    paths: [/visual_system/motifs/glyph, /routes/*/sections/*/list_style]
+  SITE-IMG-07:
+    paths: [/exclusions]
+  SITE-COMP-01:
+    paths: [/routes/*/sections/*/intent, /routes/*/sections/*/arrangement/layout, /routes/*/sections/*/hierarchy/focal]
+    note: Route identity is composed from intent, arrangement and focal element per section; there is no route or section archetype name (L2 design obligation 1).
+  SITE-COMP-02:
+    paths: [/routes/*/sections, /routes/*/sections/*/content]
+  SITE-HIER-01:
+    paths: [/routes/*/sections/*/hierarchy/heading_scale]
+    note: The document outline (one h1 per route, h2 per section, FAQ questions h3) is the template's; the spec sets visual scale only and cannot change the outline.
+  SITE-HIER-02:
+    paths: [/routes/*/sections/*/hierarchy/focal]
+  SITE-MOT-03:
+    paths: [/visual_system/palette/focus_tone]
+  SITE-RESP-01:
+    paths: [/routes/*/sections/*/responsive/narrow, /routes/*/sections/*/responsive/align, /routes/*/sections/*/mark/narrow_placement]
+  SITE-NAV-02:
+    paths: [/footer/composition, /footer/align]
+  SITE-CONV-01:
+    paths: [/actions/primary, /actions/secondary]
+  SITE-CONV-02:
+    paths: [/actions/persistent, /routes/*/sections/*/actions]
+  DOCK-01:
+    paths: [/navigation/placement]
+  DOCK-02:
+    paths: [/navigation/material]
+  DOCK-03:
+    paths: [/navigation/active_state]
+  DOCK-04:
+    paths: [/navigation/progress_indicator]
+  DOCK-05:
+    paths: [/navigation/narrow/pattern, /navigation/narrow/show_current_route, /navigation/narrow/label]
+  HOME-COMP-01:
+    paths: [/routes/*/sections/*/mark/placement, /routes/*/sections/*/mark/prominence, /routes/*/sections/*/arrangement/align]
+    note: QAP-v1 expresses the aperture hero as mark.placement center_split with a monumental mark on a centred stack.
+  HOME-COMP-02:
+    paths: [/routes/*/fold]
+  HOME-COMP-03:
+    paths: [/routes/*/sections/*/mark/prominence]
+  HOME-COMP-04:
+    paths: [/routes/*/sections/*/arrangement/ratio, /routes/*/sections/*/block_roles/*/role, /routes/*/sections/*/list_style]
+  HOME-IMG-01:
+    paths: [/routes/*/sections/*/list_style]
+  HOME-COMP-05:
+    paths: [/routes/*/sections/*/figure/copy_relation, /routes/*/sections/*/arrangement/copy_side, /routes/*/sections/*/figure/steps/*/section]
+  HOME-COMP-06:
+    paths: [/routes/*/sections/*/arrangement/stagger, /routes/*/sections/*/arrangement/divider]
+  HOME-COMP-07:
+    paths: [/routes/*/sections/*/intent, /routes/*/sections/*/hierarchy/heading_role, /routes/*/sections/*/ground/field]
+  HOME-COMP-08:
+    paths: [/routes/*/sections/*/faq_presentation]
+  HOME-CONV-01:
+    paths: [/routes/*/sections/*/intent, /routes/*/sections/*/actions]
+  SCN-03:
+    paths: [/routes/*/sections/*/figure/states, /routes/*/sections/*/figure/steps, /routes/*/sections/*/figure/scroll_linked, /visual_system/motion/policy]
+  SCN-05:
+    paths: [/routes/*/sections/*/figure/highlight]
+  SCN-06:
+    paths: [/routes/*/sections/*/figure/annotations]
+  SCN-08:
+    paths: [/routes/*/sections/*/figure/narrow/layout, /routes/*/sections/*/figure/narrow/density]
+  SCN-12:
+    paths: [/routes/*/sections/*/figure/fictional, /routes/*/sections/*/figure/caption, /routes/*/sections/*/figure/caption_detail, /routes/*/sections/*/figure/stage_indicator]
+  SCN-15:
+    paths: [/routes/*/sections/*/figure/pacing, /routes/*/sections/*/figure/active_step_emphasis]
+  CRM-COMP-01:
+    paths: [/routes/*/sections/*/figure/copy_relation, /routes/*/sections/*/arrangement/layout]
+  CRM-COMP-02:
+    paths: [/routes/*/sections/*/mark/placement, /routes/*/sections/*/hierarchy/heading_treatment, /routes/*/sections/*/arrangement/ratio]
+  CRM-COMP-03:
+    paths: [/routes/*/sections/*/list_style]
+  REV-COMP-01:
+    paths: [/routes/*/sections/*/arrangement/divider]
+  REV-COMP-03:
+    paths: [/routes/*/sections/*/figure/form, /routes/*/sections/*/list_style]
+    note: The lane ranks by order and emphasis (list_style ranked); the schema has no score field.
+  REV-COMP-04:
+    paths: [/routes/*/sections/*/figure/form, /routes/*/sections/*/figure/states]
+  REV-COMP-05:
+    paths: [/routes/*/sections/*/figure/form, /routes/*/sections/*/figure/current]
+  REV-COMP-07:
+    paths: [/routes/*/sections/*/arrangement/layout, /routes/*/sections/*/arrangement/ratio, /routes/*/sections/*/arrangement/copy_side]
+  HIW-COMP-01:
+    paths: [/routes/*/sections/*/mark/placement, /routes/*/sections/*/arrangement/ratio]
+  HIW-COMP-02:
+    paths: [/routes/*/sections/*/arrangement/layout, /routes/*/sections/*/figure/framed]
+  HIW-COMP-03:
+    paths: [/routes/*/sections/*/label, /routes/*/sections/*/intent]
+  CON-COMP-01:
+    paths: [/routes/*/sections/*/hierarchy/focal, /routes/*/fold]
+    note: The channel itself (contact email) is DomainSpec content authority; the spec only makes it the focal element at display scale.
+  CON-COMP-02:
+    paths: [/routes/*/sections/*/arrangement/layout, /routes/*/sections/*/intent]

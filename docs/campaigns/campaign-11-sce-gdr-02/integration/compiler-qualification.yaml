@@ -1,0 +1,134 @@
+# Campaign 11 (SCE-GDR-02) lane L6 part 6a: compiler qualification record.
+# Spec: ../lanes/L6-integration-qualification.md (6a). Decision: ../DECISIONS.yaml D-09.
+# Reproduce: ./qualify-compiler.sh <sha> <new-work-dir> 2 (L9_SEMANTIC_COMPILER_REPO set).
+# Observational only (L9-VALIDATION-001): nothing under realized/sce-gdr-01/** was written or
+# re-baselined. Every difference from the 064cbf9e output is a finding below.
+schema: website-bot.compiler-qualification/v1
+campaign: wb-c11-sce-gdr-02
+lane: L6
+part: 6a
+recorded_on: 2026-12-08
+website_bot_head: 56502e8b2273488a581fa86d63cb590d8324f023
+compiler:
+  repository: Quantum-L9/l9-semantic-compiler-engine
+  pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+  version: 0.19.0
+  tag: v0.19.0
+  baseline_pin: 064cbf9e79e5fb0f6759abe520441228d7a184af
+  commits_between: 24
+  baseline_is_ancestor: true
+  interface: public CLI `python -m l9_semantic_compiler compile <request>` (no compiler source edited, vendored or imported)
+install:
+  method: git archive <pin> | tar -x, then a non-editable `pip install <export>` into a fresh venv
+  python: 3.13.18
+  resolved_dependencies:
+    PyYAML: 6.0.4
+    jsonschema: 4.26.0
+    jsonschema-specifications: 2025.9.1
+    referencing: 0.37.0
+    rpds-py: 2026.9.1
+    attrs: 26.1.0
+  note: pyproject.toml pins PyYAML>=6.0 and jsonschema>=4.20 only; the resolved set above is what this run used.
+requests:
+  - semantic/sce-gdr-01/quantumaipartners_com.compile-request.yaml
+  - semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml
+commands:
+  - git -C <website-bot> archive HEAD | tar -x -C <run-dir>   # fresh tree per run; committed realized/ never touched
+  - rm -r <run-dir>/realized/sce-gdr-01/<client>              # clean output root
+  - cd <run-dir> && <venv>/bin/python -m l9_semantic_compiler compile semantic/sce-gdr-01/<client>.compile-request.yaml | sed -e '${/^$/d}' > realized/sce-gdr-01/<client>.compile-result.yaml
+  - cd <run-dir>/realized/sce-gdr-01 && find . -type f | LC_ALL=C sort | xargs sha256sum
+runs:
+  # file_list_digest = sha256 of the `sha256sum` listing of realized/sce-gdr-01 (31 files, both clients).
+  - id: pin-run1
+    compiler: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+    file_list_digest: sha256:f06df5d7dc8f8733643e4d4e39b843c25cda9014a7b6931f5171900cfa35438a
+  - id: pin-run2
+    compiler: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+    file_list_digest: sha256:f06df5d7dc8f8733643e4d4e39b843c25cda9014a7b6931f5171900cfa35438a
+  - id: baseline-run1
+    compiler: 064cbf9e79e5fb0f6759abe520441228d7a184af
+    file_list_digest: sha256:903a5c6b67841167ec09a172a33ee75964c6fc176417f1d6e707551b70c7a031
+  - id: baseline-run2
+    compiler: 064cbf9e79e5fb0f6759abe520441228d7a184af
+    file_list_digest: sha256:903a5c6b67841167ec09a172a33ee75964c6fc176417f1d6e707551b70c7a031
+committed:
+  file_list_digest: sha256:903a5c6b67841167ec09a172a33ee75964c6fc176417f1d6e707551b70c7a031
+  realized_tree_list_digest: sha256:24543b4f46eea501697e5e82ee109e8d79669e37ec511225be838f8f1e6509d0   # the 29 realized files, compile-result documents excluded
+comparisons:
+  pin_run1_vs_pin_run2: IDENTICAL
+  baseline_runs_vs_committed: IDENTICAL       # 064cbf9e still reproduces the committed SCE-GDR-01 witness exactly
+  pin_realized_tree_vs_committed: IDENTICAL   # 29 of 29 realized files byte-equal; output_digest unchanged for both clients
+  pin_compile_result_vs_committed: DIFFERENT  # 2 of 2 compile-result documents; finding F-6A-01
+output_digest:
+  quantumaipartners_com: {committed: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f, pin: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f}
+  supplementalinsurancepros_com: {committed: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1, pin: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1}
+compile_result_digests:
+  quantumaipartners_com.compile-result.yaml: {committed: sha256:ea71efeba22dd90eb159835e77ec81f4bccd3bc179f83a38ebc3dd6d3df0f7cc, pin: sha256:0f550922cbc497870a4ce687300c78ed711f0919185f32222d399a079d050f45}
+  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e, pin: sha256:ca10554e8bf44c02ea262f478e8e86c3b4350add4097a34744e622c2818d688d}
+findings:
+  - id: F-6A-01
+    kind: compiler_receipt_shape_change
+    owner: Quantum-L9/l9-semantic-compiler-engine
+    severity: evidence_only   # no realized byte changed
+    observed: >-
+      At 9294e4ef each compile-result document gains two fields under
+      receipt.semantic_equivalence, `independence: producer_self_check` and
+      `reference_source: producer_reference_interpreter`. Because the receipt is
+      content-addressed, receipt_digest and receipt_identity change with them. There are 6 changed lines per
+      document (unified-diff hunks 511,512c511,512 / 548a549 / 549a551 for quantumaipartners_com;
+      602,603c602,603 / 645a646 / 646a648 for supplementalinsurancepros_com). No other byte differs.
+    cause: >-
+      Compiler commit 2084aac547bfb3b2997e887eb54cae6e8080ade4 (PHASE-F2, #129, "receipts claim only
+      what the producer witnessed"), src/l9_semantic_compiler/engine/compiler.py:1381-1387 at the pin.
+      This is an intended compiler change. It narrows the receipt's claim: the semantic-equivalence result is a
+      producer self-consistency verdict, not independent verification.
+    receipt_digests:
+      quantumaipartners_com: {committed: sha256:95e9c6e3c6331ae1af537b1b9d92fb8df34d5ca5d6839967a91c53287f08be98, pin: sha256:b7a7f68939d770379ab328386fa40987f8eadcb08a42eed50e3aeb51ffe42716}
+      supplementalinsurancepros_com: {committed: sha256:82fc68d3a453b16fc39be122f153e8612594ed3967d2e722f8ff570236c8b828, pin: sha256:598fa8e852b531ae467f04e2118f01097fc7e78f46b18c9d1627d7aa60b2054e}
+    disposition: >-
+      Recorded, not re-baselined. The committed realized/sce-gdr-01/*.compile-result.yaml remain the
+      064cbf9e witness, and 064cbf9e still reproduces them exactly. Under L9-COORD-001 those documents
+      are non-current against the 9294e4ef pin. Re-baselining them is outside L6 (realized/sce-gdr-01/** is forbidden).
+      A consumer that pins a receipt_digest must move with the D-09 step, not before it.
+    consumer_impact:
+      - tests/unit/sce-gdr-01-e4-realization.test.ts:36 pins COMPILER_COMMIT=064cbf9e, so its W5 regeneration test asserts the 064cbf9e checkout. It remains correct for the committed witness.
+      - "Any L3/L4 compile-result produced at 9294e4ef will carry the new fields; tests must read them as producer self-checks (independence: producer_self_check), never as independent verification."
+verdict:
+  realization_bytes: PASS          # 9294e4ef realizes byte-identical output to the 064cbf9e witness, deterministically across two clean roots
+  determinism: PASS                # run1 == run2 at the pin, every file
+  compile_result_documents: DIFFERENT_FINDING_F-6A-01
+  overall: QUALIFIED_WITH_FINDING  # the pin is qualified for realization; receipt-shape change F-6A-01 is recorded, not absorbed
+  reproducible_by: ./qualify-compiler.sh 9294e4ef50621e922fb3d68335c1f9d36a004a0a <new-work-dir> 2
+  not_run:
+    - npm install / astro check / astro build of the pin's output (bytes are identical to the committed tree, whose build is GDR-E4's W4 evidence; not re-run here)
+    - the compiler's own test suite at the pin
+realized_file_digests:   # the committed tree; the pin produced exactly these bytes (tests/unit/c11-integration-inventory.test.ts re-checks them)
+  quantumaipartners_com/astro.config.mjs: sha256:25f073a4d974f3bcfe456e3e178397acb8b92e115c118adb3b81f131cb5eca73
+  quantumaipartners_com/package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
+  quantumaipartners_com/public/images/quantum-ai-partners-logo-LOCKED.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
+  quantumaipartners_com/src/components/Sections.astro: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
+  quantumaipartners_com/src/data/site.ts: sha256:88266b9813bc2888ff46c5c4e9a36c361f16a41db5eee31dc10366f92ff50db6
+  quantumaipartners_com/src/layouts/Base.astro: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
+  quantumaipartners_com/src/lib/types.ts: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+  quantumaipartners_com/src/pages/contact.astro: sha256:faf32f4ccdecbebe89ea7cf0320ab7a66ed300a26459d963aa75771eaddfa5da
+  quantumaipartners_com/src/pages/crm-transformation.astro: sha256:7fcb2cec18b92c40b358c0ab5bb4a0c3831e67c96033d522c4ebfb2107d725c0
+  quantumaipartners_com/src/pages/how-it-works.astro: sha256:050529cbd8ecd42fb07aa1c20a93936996e63ee1fea1688a93965b7e5be58c6e
+  quantumaipartners_com/src/pages/index.astro: sha256:05d608e2ca1ff3e9704d4aed963ac46f414cc14cb53521c0885fc4d640ab65c6
+  quantumaipartners_com/src/pages/revops.astro: sha256:d280d48bfa3280d49047ff1a1a87aa0edbda3f15ccedc086481e97f59fcb26fe
+  quantumaipartners_com/tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+  supplementalinsurancepros_com/astro.config.mjs: sha256:67d3096d6c32cfc57bcf663642554eca214da40c0e5d5847bdec731504a39e1c
+  supplementalinsurancepros_com/package.json: sha256:54379563c487fd666124e71e582b9e7ca6f73b079c2c6993c5ae7c1799800755
+  supplementalinsurancepros_com/src/components/Sections.astro: sha256:1e5c99880e0544f0f6c558b0fa9f7748e5b1e3d7fd46180d858121dcca728c31
+  supplementalinsurancepros_com/src/data/site.ts: sha256:c5e26266a3a5aef61f5586dad57d49df989850b41b8c3a384bda7b776d73550c
+  supplementalinsurancepros_com/src/layouts/Base.astro: sha256:fddadab3e1ed1f92e3788ead50f47b703d89c9f1dae648245080e4637f4c94e7
+  supplementalinsurancepros_com/src/lib/types.ts: sha256:54ab093e210a8ca802d866bff09281cf1fa96a4958718baad6449c3f091f93ec
+  supplementalinsurancepros_com/src/pages/about.astro: sha256:be997069de1526f0f9671d04c47d99f0caa1022d1ffacfba6f4dd2280afab228
+  supplementalinsurancepros_com/src/pages/contact.astro: sha256:faf32f4ccdecbebe89ea7cf0320ab7a66ed300a26459d963aa75771eaddfa5da
+  supplementalinsurancepros_com/src/pages/contractors.astro: sha256:0c950a6b15070b5dff5c17469b1c6eb281069fb724505be787d3a20a22018b36
+  supplementalinsurancepros_com/src/pages/faq.astro: sha256:56515042255e5bdc41c4b96e6a7e5d1816e3c8ffade36ce6460d5d211602bade
+  supplementalinsurancepros_com/src/pages/homeowners.astro: sha256:d1f2f555930f77bff5b0b01f67e4e172c902c894b89ff285071d4dd830a8e1e3
+  supplementalinsurancepros_com/src/pages/index.astro: sha256:05d608e2ca1ff3e9704d4aed963ac46f414cc14cb53521c0885fc4d640ab65c6
+  supplementalinsurancepros_com/src/pages/insurance-supplementing.astro: sha256:e9dc4d86fee9ccb933ebf807bb9ff3cb99346d56c5a77797e470e35baddef023
+  supplementalinsurancepros_com/src/pages/service-area.astro: sha256:ce4b279222fc134969019d618497dba4f6619a78369ac793f7b9a38614b251c5
+  supplementalinsurancepros_com/src/pages/thank-you.astro: sha256:b7b5b6b4eff7b72159969c563f5b35874fdd7ada43d89304e57ae641a1474dbb
+  supplementalinsurancepros_com/tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9

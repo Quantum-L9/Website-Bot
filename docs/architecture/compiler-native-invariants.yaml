@@ -1,0 +1,310 @@
+# Website-Bot compiler-native architectural invariants (I01-I10).
+# Authoritative local architecture. Quotes are the operator's text, unchanged;
+# tests/unit/c11-supersession.test.ts verifies them against the source and its sha256.
+schema: website-bot.compiler-native-invariants/v1
+status: authoritative
+authority: Operator, 2026-12-08 (Campaign 11 D-02, D-13, D-15)
+adr: docs/adr/ADR-0024-compiler-only-website-realization.md
+source:
+  path: docs/campaigns/campaign-11-sce-gdr-02/COMPILER_NATIVE_INVARIANTS.md
+  revision: 77a0e0c15acff4faaedd96bf077b09e2d9edd841
+  sha256: 62a2018d507d31d53e9d00e0df22a5d45a621dbdc59d95153de804697a3e4062
+quotes_sha256: 177152384f53b41bedc3308607085332ae9a63fe40a13536920b3cf2480f067b
+governing_principle: |
+  Website-Bot is a domain-semantic authoring, design intelligence, acceptance and delivery system. The L9 Semantic Compiler is its exclusive website realization machinery.
+
+  Intelligence determines what should exist. Compilation determines its implementation. Independent verification determines whether the result is acceptable.
+closure_rule: An invariant is closed only when enforcement, positive witness, negative witness and independent acceptance evidence are all filled and independently confirmed against a real execution (D-15, I09). L7 fills the enforcement and witness fields; until then they stay open.
+invariants:
+- id: I01
+  title: Exclusive compiler realization
+  quote: |
+    Every new, redesigned or evolved customer website MUST derive its customer-specific implementation through the L9 Semantic Compiler.
+
+    Website-Bot MUST NOT maintain an alternative customer-site realization mechanism based on direct LLM code generation, procedural assembly or manual implementation.
+
+    Enforcement: Every accepted compiler-path build carries verifiable evidence of actual compiler realization, bound to the source artifacts being accepted.
+
+    Violation: A website can reach acceptance or publication without having traversed the qualified compiler realization path.
+  owner: Website-Bot (realization entry points and acceptance); the Semantic Compiler owns the realization machinery
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W3 realization, auditor-run
+  - M2 integrated local factory execution
+  - AUDIT I01-I10 closure against a real execution
+  l7_initial_obligations: E1, E2, E6, E8, E13
+- id: I02
+  title: Semantic authoring boundary
+  quote: |
+    All customer-specific design, composition, content placement, functionality and behavioral intent MUST be expressed through validated, Website-Bot-owned semantic contracts and references to qualified capabilities.
+
+    LLMs MUST author semantic decisions rather than executable customer-site implementations.
+
+    Presentation specifications MUST NOT contain arbitrary executable code, raw implementation fragments or encoded equivalents that circumvent semantic validation.
+
+    Enforcement: Closed semantic schemas, typed references, structural validation and adversarial input rejection.
+
+    Violation: An agent generates HTML, Astro, CSS or JavaScript and disguises it as a semantic value, asset, template, or configuration.
+  owner: Website-Bot (semantic contracts and presentation schema)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W2 presentation spec v1 rejection of embedded code, auditor-run
+  - M1 replay-qualified authoring
+  - AUDIT L8 malformed-output and prompt review
+  l7_initial_obligations: E4, E5, E8
+- id: I03
+  title: Derived artifact immutability
+  quote: |
+    Customer website source is a derived artifact, not an independent authoring surface.
+
+    All changes to a compiler-realized website MUST originate at the authoritative semantic input, reusable template, qualified binding or compiler capability responsible for the desired change.
+
+    This applies equally to creation, redesign, remediation, SEO updates, maintenance and subsequent feature additions.
+
+    Compiler-produced source MUST NOT be manually patched. Necessary source-producing transformations must be expressed through qualified realization mechanisms. Deterministic packaging operations must preserve recorded artifact integrity.
+
+    Enforcement: Output digest verification, regeneration checks and publication-time provenance validation.
+
+    Violation: A change to realized source can be published without a corresponding authorized upstream change and new realization evidence.
+  owner: Website-Bot (publication-time provenance); the Semantic Compiler (realized output digests)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W8 clean-root recompile byte-identity, auditor-run
+  - AUDIT I01-I10 closure against a real execution
+  l7_initial_obligations: E3, E7, E9
+- id: I04
+  title: Complete realization provenance
+  quote: |
+    Every accepted website realization MUST be attributable to the exact inputs and realization machinery that produced it.
+
+    Provenance MUST bind, where applicable:
+
+    * Compiler release, immutable revision and executable identity.
+    * Governing semantic and contract versions.
+    * DomainSpec and presentation specification.
+    * Accepted SEO-Bot content.
+    * Templates, assets and qualified bindings.
+    * Material configuration and build dependencies.
+    * Realized source and built artifact digests.
+    * Applicable validation and acceptance evidence.
+
+    A change to a material dependency invalidates the affected evidence. Unchanged evidence may be reused only where its applicability is demonstrable.
+
+    Enforcement: Existing compiler receipts, dependency digests, assembly manifests and release receipts.
+
+    Violation: An artifact is accepted using stale, incomplete, mismatched or unverifiable provenance.
+  owner: Website-Bot (assembly manifests and release receipts); the Semantic Compiler (compiler receipts)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W8 recorded template, profile, spec and content digests, auditor-run
+  - AUDIT I01-I10 closure against a real execution
+  l7_initial_obligations: E1, E7
+- id: I05
+  title: Fail-closed realization
+  quote: |
+    An unresolved requirement, invalid specification, missing binding, compiler refusal, unavailable dependency or failed acceptance check MUST NOT cause Website-Bot to switch realization mechanisms.
+
+    Failures MUST remain explicit, attributable and actionable.
+
+    Retrying a corrected semantic input or qualified realization dependency is permissible. Bypassing the compiler is not.
+
+    Restoring an already accepted release is recovery, not authorization to generate new websites using legacy machinery.
+
+    Enforcement: Typed failure propagation, mandatory pipeline gates and negative-path execution tests.
+
+    Violation: Disabling or failing the compiler causes the factory to produce a website through another mechanism.
+  owner: Website-Bot (FactoryExecutionPlan and pipeline gates)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - M1 and M2 fail-closed runs
+  - AUDIT L6 check that 6c has no fallback path
+  l7_initial_obligations: E2, E10, plus L8 malformed-output fail-closed
+- id: I06
+  title: Authoritative ownership and correction
+  quote: |
+    Every material requirement, semantic decision, realization mechanism and acceptance obligation MUST have an identifiable authoritative owner.
+
+    * Website-Bot owns website-domain semantics, design intelligence, presentation, reusable website templates and website-specific acceptance.
+    * SEO-Bot owns its content and search-intelligence contracts.
+    * The Semantic Compiler owns generic realization machinery.
+    * Shared L9 semantic authority remains with its admitted owner.
+    * Independent verification remains separate from implementation.
+
+    Defects MUST be corrected at the earliest applicable authoritative source.
+
+    No downstream consumer may conceal an upstream deficiency through fabricated inputs, unauthorized defaults, local workarounds or duplicated authority.
+
+    Enforcement: Existing ownership contracts, input producer checks, dependency validation and independent review.
+
+    Violation: Website-specific logic enters the generic compiler, or Website-Bot duplicates generic compiler functionality to bypass an upstream limitation.
+  owner: Website-Bot (website-domain semantics); SEO-Bot (content contracts); the Semantic Compiler (generic realization); Quantum-L9/.github (shared L9 semantics)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - AUDIT independent review of ownership and typed gap handoffs (D-05, D-11, D-18)
+  l7_initial_obligations: E9, E11, plus D-05/D-11 typed gap handoffs
+- id: I07
+  title: Reusable capability over bespoke implementation
+  quote: |
+    Customer-specific variation MUST be expressed through semantic inputs.
+
+    Reusable templates, components, bindings and realization capabilities MUST remain independent of individual customer identities and implementations.
+
+    Engineering new reusable capabilities is permissible when existing capabilities cannot express or realize a demonstrated requirement.
+
+    Creating bespoke customer-site code and subsequently labeling it a template is prohibited.
+
+    Enforcement: Cross-client realization witnesses, template identity checks and controlled semantic variation experiments.
+
+    Violation: A materially different customer or presentation requires customer-specific implementation code despite using the same qualified capability set.
+  owner: Website-Bot (reusable website templates and bindings)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W4 semantic variation with identical template and compiler bytes, auditor-run
+  - W5 cross-client reuse, auditor-run
+  l7_initial_obligations: E5
+- id: I08
+  title: Trusted functional boundary
+  quote: |
+    Creative presentation MUST NOT control, bypass or weaken deterministic functional, security, content-authority or acceptance obligations.
+
+    The trusted website boundary MUST preserve:
+
+    * Lead capture and authorized integrations.
+    * Navigation and functional interactions.
+    * Security and privacy controls.
+    * Accessibility.
+    * Content and claims authority.
+    * SEO metadata, structured data and discoverability.
+    * Analytics and applicable consent requirements.
+
+    These obligations MUST be realized through qualified reusable components and bindings, then independently verified in the resulting website.
+
+    Enforcement: Existing trusted-shell, sandbox, rendered-site, discoverability, accessibility and integration checks.
+
+    Violation: Changing presentation semantics changes protected functionality, introduces unauthorized effects or weakens mandatory acceptance requirements.
+  owner: Website-Bot (trusted shell and website-specific acceptance)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W6 fundamentals non-regression (discoverability, rendered-site, axe), auditor rerun
+  - AUDIT I01-I10 closure against a real execution
+  l7_initial_obligations: E12, plus the existing shell, rendered-site, discoverability, axe and integration checks
+- id: I09
+  title: Evidence-bound realization and acceptance
+  quote: |
+    No website may be declared compiler-qualified, production-ready or successfully realized solely because its specifications validate, its compilation request succeeds or its committed output matches a stored receipt.
+
+    Acceptance MUST demonstrate actual compiler execution, artifact integrity and applicable rendered behavior.
+
+    Independent verification MUST establish semantic variation, functional correctness, security, accessibility and commercial design quality where required.
+
+    Skipped, missing or stale witnesses MUST remain unproven.
+
+    Enforcement: Existing conformance, acceptance and independent auditor mechanisms. Actual regeneration must be mandatory at the applicable qualification boundary.
+
+    Violation: A website receives a readiness verdict without executing the realization or verification obligations necessary to support that verdict.
+  owner: Website-Bot (acceptance); the independent auditor (verification)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - W8 and auditor reruns of W3-W6
+  - 'AUDIT: skipped, missing or stale witnesses stay unproven'
+  l7_initial_obligations: E1, E6, plus mandatory regeneration at the qualification boundary
+- id: I10
+  title: Single production realization lifecycle
+  quote: |
+    Website-Bot MUST maintain one authoritative website production lifecycle and one qualified realization architecture.
+
+    The Semantic Compiler MUST be integrated into the existing production pipeline rather than operated indefinitely as an experimental parallel system.
+
+    Superseded realization mechanisms MUST be retired after compiler-path equivalence, production acceptance and recovery are independently established.
+
+    Existing intelligence, content acquisition, asset preparation, functional bindings, verification, delivery and learning machinery MUST be reused wherever sufficient.
+
+    Enforcement: Mandatory execution-plan topology, release qualification and verified retirement of superseded production entry points.
+
+    Violation: Two competing mechanisms remain eligible to generate and publish new customer website implementations after compiler-native cutover.
+  owner: Website-Bot (production lifecycle and execution-plan topology)
+  enforcement:
+    status: open
+    owner_lane: L7
+  positive_witness:
+    status: open
+    owner_lane: L7
+  negative_witness:
+    status: open
+    owner_lane: L7
+  independent_acceptance_evidence:
+  - M4 production activation
+  - M5 legacy retirement with parity, acceptance and rollback witnesses
+  l7_initial_obligations: E13
