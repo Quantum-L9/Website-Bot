@@ -26,6 +26,10 @@
       "sha256": "a0dd16b7c50afe90888e414dc9c72cc7f171b41afba41c4d433c50f76e1b9012"
     },
     {
+      "path": "W9-READINESS.md",
+      "sha256": "fa013a10d489bcc14e17d1cc7eed804c4f0a28fbfc15c9e3dd5f501b5fbd2afa"
+    },
+    {
       "path": "lanes/AUDIT.md",
       "sha256": "7c37e02be718e193407e2d7d894237c29330f395b83d688a8f2da0d453513103"
     },
