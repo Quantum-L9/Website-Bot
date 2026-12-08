@@ -195,9 +195,20 @@ wait, never a skip, and this PR is not reported ready while any check is red.
 `des-1-headingless-sections`, `cta-no-duplicate-call`, `live-f-12-template-adversarial`,
 `github/disposable-publication`), and the nightly `tests/e2e-replay/pipeline-replay-resume.test.ts`.
 
-Template-source tests over deleted components (`astro-template-contract` 4, `des-1-visual-system` 4,
-`des-1-no-name-fallback` 2, `live-1-content-rules` 1, `wb2a-template-self-check` 2) retire with
-R-14/R-20/R-25 in this PR after CTO-QUESTION 4 is answered.
+Template-source tests over the deleted components, retired or adapted under CTO ANSWER M5-A10:
+
+| Test                                                                                                                                                   | Disposition | Maps to                                                                                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| astro-template-contract: canonical Astro template is versioned and exposes the required section registry                                               | retired     | R-09 parity (template identity, replace); R-14 parity                                                                                      |
+| astro-template-contract: the section renderer shows the image the assembler bound to each section                                                      | retired     | R-17 parity (delivered images, migrate)                                                                                                    |
+| astro-template-contract: Gallery section types its image array so empty text-only builds pass astro check                                              | retired     | R-14 parity; R-18 (WAITS_ON M5-WIT-G08)                                                                                                    |
+| astro-template-contract: every Astro component starts with its real frontmatter, without inline L9_META                                                | adapted     | runs on the retained shell files, which it now names (BaseLayout, ContactAction) instead of a count of 17 that included retired components |
+| des-1-visual-system: one hero system; a single diagram block renders as a callout; FAQ answers are visible and questions are headings                  | retired     | R-14 and R-16 parity (presentation-spec semantics)                                                                                         |
+| des-1-visual-system: nothing in the template is specific to one client                                                                                 | adapted     | the retained shell files only (global.css, BaseLayout, ContactAction)                                                                      |
+| des-1-no-name-fallback: no template component falls back to the business name or a component name                                                      | adapted     | scans components and layouts; the floor is the retained shell's 2 fallback operands (BaseLayout)                                           |
+| des-1-no-name-fallback: the CTA band and hero render a heading or eyebrow only from authored copy                                                      | retired     | R-14 parity; R-22 parity (content is the pinned package)                                                                                   |
+| live-1-content-rules: the template prints a section eyebrow only from the producer's authored eyebrow                                                  | retired     | R-14 and R-22 parity                                                                                                                       |
+| wb2a-template-self-check: no section's fallback heading is an internal component label; EditorialSection never prints the component name as an eyebrow | retired     | R-14 parity; the rendered internal-label rule stays in site-quality checks (wb2a-site-quality-rules)                                       |
 
 CI steps red for a wait: `npm run pipeline:plan` (no per-run compile request until #439/M4) and
 `npm run site:validate:build` (an F02 script, lane M5-F02B).
