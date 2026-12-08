@@ -313,3 +313,142 @@ void test(
     assert.equal(quality?.state, "PASS", "the rendered-site quality checker judged this content");
   },
 );
+
+// AUDIT-A1 BEGIN: audit-contributed correctness criterion (L9-AUDIT-001), not part of the
+// producer's map rows. Contributed by the M5 auditor at Quantum-L9/website-bot#446@f1e8985
+// (carried to 4cc5343, a pure merge of main). The producer resolves it by changing the map
+// or the replacement tests until it passes; it is never weakened, skipped or deleted.
+//
+// Finding A1: on a pull request scripts/validate-site-factory.ts runs on the ci-test-spec
+// fixture (npm run site:validate and site:validate:build). That spec has no build_intent
+// (parseBuildIntent defaults it to COPY) and its design status is resolved, so every PR run
+// takes DesignIntelligenceStage.runCopy's resolved branch: the spec's own palette and fonts
+// become the design tokens with no model call, and those tokens are assembled, built (astro
+// check, astro build) and rendered in a browser. Map row F02-V2 lists that branch in its
+// retired check ("DesignIntelligenceStage for a resolved COPY design"), but its replacement
+// realizes the replay spec, which is REDESIGN_IMPROVE with a pending design: it proves the
+// model-generated token path, not the resolved COPY path. Once M5-F02B removes the CI steps,
+// no make test-fast test would prove that a resolved COPY design reaches a built site.
+//
+// The criterion: the map row for the resolved COPY design branch is satisfied by a
+// replacement test that is in make test-fast and realizes a committed COPY spec with a
+// resolved design, or by an explicit typed gap or retirement with an owner (the lane spec
+// allows "a typed gap or retirement with an owner"). It reads committed files only.
+
+const AUDIT_A1_MARKER = "// AUDIT-A1 BEGIN";
+const AUDIT_A1_RECORD = join(
+  REPO,
+  "docs",
+  "campaigns",
+  "campaign-11-sce-gdr-02",
+  "enforcement",
+  "findings",
+  "C11-L7-F02.md",
+);
+
+/** Test files named by Repo.mk's repo-test-fast recipe (what make test-fast runs). */
+function auditA1TestFastFiles(): string[] {
+  const text = readFileSync(join(REPO, "Repo.mk"), "utf-8");
+  const start = text.indexOf("\nrepo-test-fast:");
+  assert.ok(start >= 0, "Repo.mk defines repo-test-fast");
+  const rest = text.slice(start + 1);
+  const next = rest.slice(1).search(/\n[A-Za-z0-9_.-]+:/);
+  const recipe = next < 0 ? rest : rest.slice(0, next + 1);
+  return [...new Set(recipe.match(/tests\/[A-Za-z0-9_./-]+\.test\.ts/g) ?? [])];
+}
+
+/** Rows of the obligation map table: `| F02-… | retired check | replacement | CI job |`. */
+function auditA1MapRows(): { id: string; retired: string; replacement: string }[] {
+  return readFileSync(AUDIT_A1_RECORD, "utf-8")
+    .split("\n")
+    .filter((line) => /^\|\s*F02-[A-Za-z0-9]+\s*\|/.test(line))
+    .map((line) => {
+      const cells = line.split("|").map((cell) => cell.trim());
+      return { id: cells[1] ?? "", retired: cells[2] ?? "", replacement: cells[3] ?? "" };
+    });
+}
+
+/** A test file's source, without this audit block. */
+function auditA1Source(file: string): string {
+  const text = readFileSync(join(REPO, file), "utf-8");
+  const marker = text.indexOf(AUDIT_A1_MARKER);
+  return marker < 0 ? text : text.slice(0, marker);
+}
+
+/** Spec files a source names, as a literal path or as join(…, "fixtures", …, "x.yaml"). */
+function auditA1ReferencedSpecs(source: string): string[] {
+  const specs = new Set<string>();
+  for (const match of source.matchAll(/["'`](fixtures\/[A-Za-z0-9_./-]+\.ya?ml)["'`]/g))
+    if (match[1]) specs.add(match[1]);
+  for (const call of source.matchAll(/join\(([^()]*)\)/g)) {
+    const parts = [...(call[1] ?? "").matchAll(/["'`]([^"'`]+)["'`]/g)].map((m) => m[1] ?? "");
+    const fixtures = parts.indexOf("fixtures");
+    if (fixtures >= 0 && /\.ya?ml$/.test(parts.at(-1) ?? ""))
+      specs.add(parts.slice(fixtures).join("/"));
+  }
+  return [...specs];
+}
+
+/** A committed spec realized as COPY (explicit or by default) with a resolved design. */
+function auditA1IsResolvedCopySpec(path: string): boolean {
+  const absolute = join(REPO, path);
+  if (!existsSync(absolute)) return false;
+  const doc = parse(readFileSync(absolute, "utf-8")) as {
+    build_intent?: unknown;
+    design?: { status?: unknown };
+  } | null;
+  const intent = doc?.build_intent;
+  const copy = intent === undefined || intent === null || intent === "" || intent === "COPY";
+  return copy && doc?.design?.status === "resolved";
+}
+
+void test("AUDIT-A1 (#446@f1e8985): the resolved COPY design branch the F02 validator ran on PRs has a make test-fast replacement or a typed gap with an owner", () => {
+  const rows = auditA1MapRows();
+  assert.ok(rows.length > 0, "the F02 record carries an obligation map");
+  const branchRows = rows.filter(
+    (row) => /resolved/i.test(row.retired) && /\bCOPY\b/.test(row.retired),
+  );
+  assert.ok(
+    branchRows.length > 0,
+    "the obligation map names the resolved COPY design branch that site:validate exercised " +
+      "on the ci-test-spec fixture (COPY by default, design resolved)",
+  );
+  const fast = auditA1TestFastFiles();
+  const evidence: string[] = [];
+  const satisfied = branchRows.some((row) => {
+    // A typed gap or retirement: no replacement, a typed code and a named owner.
+    if (/^none\b/i.test(row.replacement)) {
+      const typed = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/.test(row.replacement);
+      const owner = /\bowner\b/i.test(row.replacement);
+      evidence.push(`${row.id}: replacement "none" typed=${typed} owner=${owner}`);
+      return typed && owner;
+    }
+    // A replacement: its titled test is in make test-fast and realizes a resolved COPY spec.
+    return [...row.replacement.matchAll(/"([^"]+)"/g)]
+      .map((match) => match[1] ?? "")
+      .some((title) => {
+        const owners = fast.filter(
+          (file) => existsSync(join(REPO, file)) && auditA1Source(file).includes(title),
+        );
+        if (owners.length === 0) {
+          evidence.push(`${row.id}: "${title}" is in no make test-fast file`);
+          return false;
+        }
+        return owners.some((file) => {
+          const specs = auditA1ReferencedSpecs(auditA1Source(file));
+          const resolvedCopy = specs.filter(auditA1IsResolvedCopySpec);
+          evidence.push(
+            `${row.id}: "${title}" in ${file} realizes ${specs.join(", ") || "no committed spec"}; ` +
+              `resolved COPY specs among them: ${resolvedCopy.join(", ") || "none"}`,
+          );
+          return resolvedCopy.length > 0;
+        });
+      });
+  });
+  assert.ok(
+    satisfied,
+    "no make test-fast replacement realizes a COPY spec with a resolved design, and no typed " +
+      "gap with an owner covers it, so retiring site:validate and site:validate:build loses " +
+      `that pull-request assertion:\n${evidence.join("\n")}`,
+  );
+});
