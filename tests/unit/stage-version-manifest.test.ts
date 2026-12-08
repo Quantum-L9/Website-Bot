@@ -188,6 +188,8 @@ test("the repository's own manifest refuses an unversioned source change", () =>
       "astro_template/package.json",
       "astro_template/astro.config.mjs",
       "config",
+      // design-intelligence imports the L2 presentation-spec validator (Campaign 11 L8).
+      "scripts/generate-presentation-envelope.ts",
     ])
       cpSync(join(ROOT, path), join(root, path), { recursive: true });
     edit(

@@ -1,6 +1,6 @@
 # W6 on the re-realized QAP-v1 (M1 shell fixes)
 
-Produced by `npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1` on commit `a79aa54c` (no dirty inputs, see `run.json`).
+Produced by `npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1` on commit `1b9f1ec6` (no dirty inputs, see `run.json`).
 
 | Gate | Result |
 |---|---|
@@ -10,6 +10,8 @@ Produced by `npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 
 | Lab vitals | RECORDED (lab evidence, never field data) |
 
 Before the fix, the same run over L3's realization failed `sitemap.present`, `sitemap.exact_indexable_set`, `jsonld.required_types` and `page.canonical` (discoverability), `sitemap_index` and `critical_elements_in_viewport` (rendered site), and `color-contrast` on 10 nodes (axe): findings M1-F1 to M1-F5 of #430.
+
+Rerun after the L4-G6 and L4-G7 template fixes (scheme-aware on-accent text; the fictional-figure disclosure now renders from `fictional: true`, so the three QAP-v1 diagrams without `caption_detail` carry it). Still PASS on all three gates.
 
 `tests/unit/c11-m1-shell.test.ts` (in `make test-fast`) binds every file here to the committed realized tree and compile result by digest, so a later change to either fails CI until W6 is rerun.
 

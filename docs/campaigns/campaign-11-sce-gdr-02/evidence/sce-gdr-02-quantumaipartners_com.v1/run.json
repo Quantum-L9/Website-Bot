@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:071dd45b6e25330ba875529d5be5e73ff3f60f463e4a3e1c3f5dd67ab3705570",
+      "sha256": "sha256:0816ee3c12f4ba0a493856d447b21eebabb58b75cd2adcb11347fc1d248c084d",
       "files": 23
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:7cf61b0861e55beba4e2d971c2c639fa4a4ac29daba11b119d22ca099cd588f5"
+      "sha256": "sha256:558cb5d931df2dd2a611715ab1cf6abc028bcdbd7acf612a2fb53a612b6ff517"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,13 +29,13 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:db197fe8f55831533f020670eb06bdd84e68fd14591be71a36767bfd2a152891",
+    "sha256": "sha256:680cde4bfac89a134c993b16a64939685a3482af5d1565b04402ea2bd29de349",
     "files": 10
   },
-  "started_at": "2026-12-08T19:43:00.244Z",
-  "finished_at": "2026-12-08T19:43:44.153Z",
+  "started_at": "2026-12-08T19:22:44.931Z",
+  "finished_at": "2026-12-08T19:23:22.111Z",
   "revision": {
-    "commit": "a79aa54cd2de106c0f3446144beadddb9df4e9bb",
+    "commit": "1b9f1ec6262c7a30c9f677c597c5b70236bf4333",
     "dirty_inputs": []
   },
   "invocation": "npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1",
@@ -44,13 +44,13 @@
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 20642
+      "duration_ms": 8964
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 1358
+      "duration_ms": 1722
     }
   ],
   "gates": {
@@ -67,7 +67,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
-    "raw_sha256": "sha256:0aaf366c2a6b9e0eb76f9075efe6226213575e9d81d16f1daafd8ec9691d4f77",
+    "raw_sha256": "sha256:a3494730a9e2178aec1caa1543f5755c21a7f03ba9e126f4e8961cefacd74936",
     "lockfile_sha256": "sha256:e7326f5852f7bb6fcf2b4b8465e2a46d688fad2878589b533f10e6febd5ef27e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -442,8 +442,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-OCbqgg/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-OCbqgg/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-Q9A5SF/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-Q9A5SF/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -489,13 +489,13 @@
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:b88ea765df9dacb7c1d1c97e55bd7eb24fb7e3d4b7f2f78ef734e8e61fc8bc41",
-        "bytes": 162065
+        "sha256": "sha256:bf4750b7ee91c2abf0108a0f271a823fd32f342638cf189a819ba5d908de98cd",
+        "bytes": 175240
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:d75337126635d5d82a5514604a824c6a16f507439f135c677fab8b51276a1d0e",
-        "bytes": 147966
+        "sha256": "sha256:c20a107a0b1d1c3e82715caeeec4c28ba018fb0a1c6c4f479738d25a26ca73bd",
+        "bytes": 149279
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
@@ -509,13 +509,13 @@
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:671ba933059f0650208f38a7d24218b9f136fdec2ab56030a694f54fd7fd881c",
-        "bytes": 138573
+        "sha256": "sha256:900cd748263f5577fccae33707224ca08f5d9638a0bb9f0a02b6fa7f1165993d",
+        "bytes": 141208
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:a9fa165534350304f9554de7fc55eb5cd7a54f19d2942b885881366c8fccd349",
-        "bytes": 116914
+        "sha256": "sha256:3117b6886a49712679f3aebd0bf9d1d0e935c6c9c16748429d01751d692b1036",
+        "bytes": 119558
       }
     ]
   },
