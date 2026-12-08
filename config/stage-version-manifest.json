@@ -1981,6 +1981,10 @@
         {
           "version": "4.1.0",
           "fingerprint": "sha256:039b9ebc589036b984966e679c73cf68e94dbbc51f45af9862ef32aba19dae64"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:37f057a02eb21bb8b40de65fee29750be06cdd939b08b1e1f057bad2b44ab18a"
         }
       ]
     },
