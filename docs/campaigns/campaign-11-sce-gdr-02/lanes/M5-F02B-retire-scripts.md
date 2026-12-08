@@ -6,6 +6,17 @@ Campaign wb-c11-sce-gdr-02, sub-campaign M5 (legacy retirement). Authority: [`DE
 
 D-23 retires both scripts and the CI steps that call them only after every assertion they make on a pull request is in the PR-required path. That move is lane M5-F02A (PR #446), whose obligation map in the F02 record and replacement tests in `tests/unit/c11-f02-assertion-move.test.ts` this lane depends on. This PR waits on #446 and on #442, which also edits `scripts/validate-l9-boundaries.mjs` (in disjoint hunks).
 
+## Retirement plan entries (#448, merged)
+
+This lane executes these entries of the merged M5 retirement plan, [`retirement/m5-retirement-plan.yaml`](../retirement/m5-retirement-plan.yaml):
+
+| Plan entry | Path | Disposition | Responsibilities |
+|---|---|---|---|
+| `M5-F02-VALIDATE` | `scripts/validate-site-factory.ts` | retire | `M5-F02-VALIDATE-1` (fixture-spec assembly and optional build on pull requests): replace, by the F02 map rows in make test-fast (parity evidence: the `c11-f02-assertion-move.test.ts` titles F02-V0 to F02-V7). `M5-F02-VALIDATE-2` (fabricated fixture content and direct stage construction): retire |
+| `M5-F02-E2E` | `scripts/run-disposable-site-factory-e2e.ts` | retire | `M5-F02-E2E-1` (end-to-end assembly plus build smoke): replace (parity evidence: F02-V0). `M5-F02-E2E-2` (fabricated route content and direct stage construction): retire |
+
+The plan's parity rows still read `status: NOT_BUILT, built_by: M5-F02A`, as recorded when #448 was written. #446 (M5-F02A) has since merged and those test titles exist in `tests/unit/c11-f02-assertion-move.test.ts`. Updating the plan's status rows belongs to the plan owner, not to this lane.
+
 ## Retirement table
 
 Replacement rows are from the C11-L7-F02 obligation map (#446). Every replacement test is in `tests/unit/c11-f02-assertion-move.test.ts` and is cited by title. CI job for every replacement: `make test-fast`, which the required check `Analyze (central Core)` runs on pull requests and ci.yml Gate 5 runs on push.
