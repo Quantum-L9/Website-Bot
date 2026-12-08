@@ -34,6 +34,7 @@ These decisions remain authoritative until superseded by a numbered ADR.
 | [ADR-0021](ADR-0021-llm-judge-enforcement-and-critique-reports.md) | LLM Judge Enforcement Setting and Critique Reports | accepted | 2026-11-29 |
 | [ADR-0022](ADR-0022-retire-inngest-launcher.md) | Retire the Inngest Launcher | accepted | 2026-11-29 |
 | [ADR-0023](ADR-0023-generated-presentation-in-trusted-shell.md) | Generated Presentation Inside a Trusted Shell | accepted | 2026-12-04 |
+| [ADR-0024](ADR-0024-compiler-only-website-realization.md) | Compiler-Only Website Realization; supersedes ADR-0023's direct-generation provisions | accepted | 2026-12-08 |
 
 > **Number collision — needs a human decision.** Two accepted ADRs both
 > self-title `ADR-0019`. The second was absent from this index entirely, so it
@@ -90,6 +91,9 @@ No artifact has joint mutable ownership.
 - **Program sequencing:** the `website-bot-five-push-v1` campaign pack is retired;
   redesign program planning starts from the ADR-0018 authority map and Campaign 7
   state. The verifier is never the implementer (ADR-0019).
+- **Website realization:** semantic compiler only. AI authors schema-constrained
+  semantics, never site code; no second compiler, preset catalogue or silent legacy
+  fallback (ADR-0024, superseding ADR-0023's direct-generation provisions).
 
 ## Related design docs (not ADRs)
 

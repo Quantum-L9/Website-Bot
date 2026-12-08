@@ -26,6 +26,7 @@ When sources conflict, stop and report the conflict. Do not silently choose the 
 - Production deployment: preview-first only.
 - Readiness claims: evidence-backed only.
 - Visual QA: Required before production deployment (verify:visual-qa).
+- Website realization: semantic compiler only (ADR-0024). AI authors schema-constrained semantics, never site Astro/HTML/CSS/JS.
 
 ## Allowed Changes
 
@@ -46,6 +47,7 @@ When sources conflict, stop and report the conflict. Do not silently choose the 
 - Do not mark credential-bound checks as passed without runtime evidence.
 - Do not create duplicate docs with overlapping ownership.
 - Do not add fake badges, fake links, fake certifications, fake benchmarks, or fake production claims.
+- Do not generate site code directly (LLM-to-Astro/HTML/CSS/JS), hand-write a customer site, add a second compiler or renderer framework, grow a catalogue of fixed page presets, or fall back silently to legacy assembly (ADR-0024).
 
 ## Required Work Loop
 
