@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:b77ad0ff39a1b29ab16fb744ab38b11816f2c00f3a2db752681c4fea69ffed53",
+      "sha256": "sha256:12b4cfbf6ffd8cdc79275a20f436ed040d36fb70521aa63c3deacd7c0b5ef66e",
       "files": 23
     },
     "expectation": {
@@ -25,13 +25,13 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:680cde4bfac89a134c993b16a64939685a3482af5d1565b04402ea2bd29de349",
+    "sha256": "sha256:591b043928b53ea7d3cea829a621ee02843d9a73b15629d97853d9f22d76f794",
     "files": 10
   },
-  "started_at": "2026-12-08T19:57:26.102Z",
-  "finished_at": "2026-12-08T19:58:08.024Z",
+  "started_at": "2026-12-08T20:16:42.325Z",
+  "finished_at": "2026-12-08T20:17:10.481Z",
   "revision": {
-    "commit": "05d39f1d240ff89cdc885d0300797545dac9dd2f",
+    "commit": "a6cffab3cbe6f1efed6508771626005fc3287f10",
     "dirty_inputs": []
   },
   "invocation": "npm run c11:evidence -- --evidence docs/campaigns/campaign-11-sce-gdr-02/authoring/m1",
@@ -40,13 +40,13 @@
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 16423
+      "duration_ms": 6461
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 1527
+      "duration_ms": 1096
     }
   ],
   "gates": {
@@ -63,7 +63,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
-    "raw_sha256": "sha256:0fe8f542ad7fd1199e5ff23459b6bac40543f35965d3d7a7d8f6f57e34bff060",
+    "raw_sha256": "sha256:d94072f9c5553966d2ba851be7e130f511b29e634ceff22ac8bbe0afbe2d1e78",
     "lockfile_sha256": "sha256:e7326f5852f7bb6fcf2b4b8465e2a46d688fad2878589b533f10e6febd5ef27e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -438,8 +438,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-lffmc0/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-lffmc0/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-mjXBvq/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-mjXBvq/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -475,8 +475,8 @@
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:5a4252c1e2394c22080b2f752a0cd6835aa8f660a7e92053067ba71b8da68a69",
-        "bytes": 106102
+        "sha256": "sha256:81481647a5d20e5830aac82d3ec827f545bf483f529ee024d4cf1678073c4d29",
+        "bytes": 110541
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
