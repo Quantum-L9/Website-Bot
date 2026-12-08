@@ -254,7 +254,7 @@ obligations:
       - {attack: a fabricated value behind an embedded, unconventional or error-severity placeholder, file: lifecycle, title: "E14 negative (fabricated value, any placeholder shape and severity)", status: RUN, finding: C11-L7-F03}
       - {attack: an unauthorized default, file: lifecycle, title: "E14 negative (unauthorized default)", status: OPEN_FINDING, finding: C11-L7-F06}
       - {attack: a local workaround (retired script), file: lifecycle, title: "E14 negative (local workaround, retired)", status: RUN, finding: C11-L7-F02}
-      - {attack: a local workaround (remaining script), file: lifecycle, title: "E14 negative (local workaround, open)", status: OPEN_FINDING, finding: C11-L7-F02}
+      - {attack: a local workaround (remaining script), file: lifecycle, title: "E14 negative (local workaround, open)", status: RUN, finding: C11-L7-F02}
 
   - id: E15
     statement: Mandatory regeneration at the qualification boundary.
