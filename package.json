@@ -31,7 +31,6 @@
     "site:test:github": "node scripts/run-site-factory-tests.mjs --scope=github",
     "site:test:vercel": "node scripts/run-site-factory-tests.mjs --scope=vercel",
     "site:test:e2e": "node scripts/run-site-factory-tests.mjs --scope=e2e",
-    "site:disposable-e2e": "npx tsx scripts/run-disposable-site-factory-e2e.ts",
     "e2e:replay": "node --import tsx --test --test-concurrency=1 tests/e2e-replay/pipeline-replay.test.ts tests/e2e-replay/build-sandbox-replay.test.ts",
     "e2e:replay:qap": "node --import tsx --test tests/e2e-replay/qap-replay.test.ts",
     "stages:manifest": "npx tsx scripts/stage-version-manifest.ts --update",
