@@ -13,9 +13,14 @@ interface Props {
   narrow?: string;
   /** Set when the route's fold requires the mark in the first viewport. */
   fold?: boolean;
+  /**
+   * Set on the one instance that stands for the image's slot (the site navigation): it carries
+   * data-image-slot with the image's placement, so rendered-site validation finds it once.
+   */
+  imageSlot?: boolean;
 }
 
-const { placement, prominence, narrow, fold = false } = Astro.props;
+const { placement, prominence, narrow, fold = false, imageSlot = false } = Astro.props;
 const markAsset = presentation.visual_system.brand_mark?.asset;
 const image = images.find((candidate) => candidate.intendedPlacement === markAsset);
 const ground = presentation.visual_system.brand_mark?.ground;
@@ -29,6 +34,6 @@ const classes = [
 ---
 {image && (
   <div class={classes.join(" ")} data-fold-entry={fold ? "mark" : undefined}>
-    <img src={`/images/${image.path.split("/").pop()}`} alt={image.altText} loading="eager" decoding="async" />
+    <img src={`/images/${image.path.split("/").pop()}`} alt={image.altText} data-image-slot={imageSlot ? image.intendedPlacement : undefined} loading="eager" decoding="async" />
   </div>
 )}

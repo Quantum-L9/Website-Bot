@@ -139,7 +139,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
-    digest: sha256:b33cb3c91e38a29c83d3e98d37093164e68f170c431068c1e58be042c343736a
+    digest: sha256:8e460cad7efd16e7ab5e026db151a9f9701ef219591d1ebb6f4bdf58c5c27da2
   values: {}
 - id: src/components/Section.astro
   path: src/components/Section.astro
@@ -148,7 +148,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:ef10725886a0286fdb30dd9e005af4bcaa833a405c0fe1848027878fd07960cf
+    digest: sha256:3ba87358e1b293a9f9888118e36355b1829681f409f28a4f1f3e062b5b479fcc
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -166,7 +166,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Mark.astro.template
-    digest: sha256:cfa24a3d84f153d16e05841073bb4a673ddad944fbfcd00507d90606c4966981
+    digest: sha256:6f35981e58808421dead132adeaf757db9c48be8c2408e5b94aa8dafa49339b3
   values: {}
 - id: src/styles/global.css
   path: src/styles/global.css

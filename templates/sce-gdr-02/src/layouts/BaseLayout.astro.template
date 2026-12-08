@@ -60,7 +60,7 @@ const persistentAction =
     </main>
     <nav class={navClasses.join(" ")} aria-label="Primary">
       <a class="nav-home" href="/" aria-label={spec.business_name}>
-        <Mark placement="nav" prominence="compact" />
+        <Mark placement="nav" prominence="compact" imageSlot />
       </a>
       <details class={`nav-narrow nav-narrow-${nav.narrow?.pattern ?? "disclosure"}`}>
         <summary>

@@ -55,7 +55,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
       {semantics.label && <p class="eyebrow">{semantics.label}</p>}
       {semantics.hierarchy.eyebrow && lead?.subheading && <p class="eyebrow">{lead.subheading}</p>}
       {sections.map((section, position) => (
-        <div class="content-unit" data-section={section.section_id}>
+        <div class="content-unit" data-section={section.section_id} data-section-id={section.section_id}>
           {position === 0 ? (
             <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
           ) : (

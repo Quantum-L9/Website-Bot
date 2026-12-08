@@ -695,7 +695,9 @@ void test("(m2) five-route QAP local-proof realized by the pinned semantic compi
         !existsSync(join(checkpoints, "site-assembler.json")),
         "the legacy assembler ran on the compiler path",
       );
-      const pin = JSON.parse(readFileSync(join(REPO, "config", "semantic-compiler.json"), "utf-8")) as {
+      const pin = JSON.parse(
+        readFileSync(join(REPO, "config", "semantic-compiler.json"), "utf-8"),
+      ) as {
         sha: string;
       };
       const realization = JSON.parse(
@@ -713,7 +715,9 @@ void test("(m2) five-route QAP local-proof realized by the pinned semantic compi
       assert.ok(contentInput, "the compile request pins the run's structured content");
       assert.equal(
         contentInput.digest,
-        `sha256:${createHash("sha256").update(readFileSync(join(FIXTURES, "seo-bot", "04-structured-content.json"))).digest("hex")}`,
+        `sha256:${createHash("sha256")
+          .update(readFileSync(join(FIXTURES, "seo-bot", "04-structured-content.json")))
+          .digest("hex")}`,
       );
 
       // The release receipt names that compiler run and correlates its output digest.
@@ -725,7 +729,10 @@ void test("(m2) five-route QAP local-proof realized by the pinned semantic compi
       });
       await store.initialize();
       const receipt = (await store.readReleaseReceipt())?.value;
-      assert.ok(receipt?.evidence.realization, "the release receipt carries the realization evidence");
+      assert.ok(
+        receipt?.evidence.realization,
+        "the release receipt carries the realization evidence",
+      );
       assert.equal(receipt.correlation.realization_output_digest, realization.output_digest);
     });
   } finally {
