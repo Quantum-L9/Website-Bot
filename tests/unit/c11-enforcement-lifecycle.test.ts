@@ -316,7 +316,7 @@ void test("E9 negative (script write): a script that writes into realized/ is re
 });
 
 void test("E9 negative (maintenance channel): the SEO-Bot handoff grants no direct write into realized page source (open finding C11-L7-F04)", {
-  todo: "C11-L7-F04: WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over github-contents-api; content authority must flow SEO-Bot package -> compiler (CTO routing: crosses the SEO-Bot contract)",
+  todo: "C11-L7-F04: WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over github-contents-api; content authority must flow SEO-Bot package -> compiler (routing D-22: Website-Bot owns the handoff contract; SEO-Bot adopts the package-only channel; blocks M4)",
 }, () => {
   const handoff = readFileSync(join(ROOT, "src/contracts/WebsiteFactoryHandoffV3.ts"), "utf8");
   assert.doesNotMatch(handoff, /editable_root:\s*"src\/pages"/);
