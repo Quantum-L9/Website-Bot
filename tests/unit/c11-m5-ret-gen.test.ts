@@ -131,8 +131,13 @@ void test("M5-RET-GEN: SiteBuildStage refuses a src/generated body before anythi
   }
 });
 
-void test("M5-RET-GEN: the retired pre-validator is gone and nothing in src references it", () => {
-  assert.equal(existsSync(join(ROOT, "src", "build-sandbox", "prevalidate.ts")), false);
+void test("M5-RET-GEN: the retired pre-validator, CSS allowlist and generated-body boundary are gone and nothing in src references them", () => {
+  for (const retired of ["prevalidate.ts", "generated-css.ts"])
+    assert.equal(existsSync(join(ROOT, "src", "build-sandbox", retired)), false, retired);
+  assert.equal(existsSync(join(ROOT, "tests", "helpers", "presentationBoundaryAudit.ts")), false);
+  // Code only: comments may name the retired mechanism they explain.
+  const code = (path: string) =>
+    readFileSync(path, "utf-8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
   const offenders: string[] = [];
   const walk = (dir: string): void => {
     for (const name of readdirSync(dir)) {
@@ -140,18 +145,16 @@ void test("M5-RET-GEN: the retired pre-validator is gone and nothing in src refe
       if (statSync(path).isDirectory()) walk(path);
       else if (
         /\.(ts|mts|mjs|js)$/.test(name) &&
-        /prevalidate(\.js|Generated)/.test(readFileSync(path, "utf-8"))
+        /prevalidate(\.js|Generated)|generated-css|presentationBoundary|generatedCssFindings/.test(
+          code(path),
+        )
       )
         offenders.push(relative(ROOT, path));
     }
   };
   walk(join(ROOT, "src"));
   assert.deepEqual(offenders, []);
-  // Code only: comments may name the retired mechanism they explain.
-  const stage = readFileSync(join(ROOT, "src", "stages", "SiteBuildStage.ts"), "utf-8").replace(
-    /\/\*[\s\S]*?\*\/|\/\/.*$/gm,
-    "",
-  );
+  const stage = code(join(ROOT, "src", "stages", "SiteBuildStage.ts"));
   assert.doesNotMatch(
     stage,
     /presentationBoundary|"src", "generated"|presentation\.mode|declaredPresentationMode/,
