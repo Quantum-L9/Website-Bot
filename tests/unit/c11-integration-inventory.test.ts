@@ -1,0 +1,325 @@
+// L9_META: layer=test, role=c11_integration_inventory_contract, status=active, version=1.0.0
+//
+// Campaign 11 (SCE-GDR-02) lane L6 parts 6a and 6b.
+// Spec: docs/campaigns/campaign-11-sce-gdr-02/lanes/L6-integration-qualification.md.
+//
+// The inventories are claims about code. This test makes them fail when the code moves:
+// - every citation {path, line, line_end?, anchor} names an existing file, an in-range line, and the
+//   anchor text occurs within those lines;
+// - every row carries an allowed classification and its required fields;
+// - post-assembly-mutations.yaml starts with PostHogSnippetStage, lists ImageValidation, places every
+//   row after SiteAssemblerStage in FactoryExecutionPlan, and covers every stage that writes under
+//   ctx.outputDir;
+// - legacy-responsibilities.yaml covers every private method of SiteAssemblerStage and every file
+//   under astro_template/;
+// - every `path:line` citation in seam-design.md resolves;
+// - compiler-qualification.yaml records the D-09 pin, a verdict, and per-file digests that still
+//   equal the committed realized/sce-gdr-01 tree, so its "identical bytes" claim stays reproducible.
+
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import test from "node:test";
+import { parse } from "yaml";
+
+const ROOT = process.cwd();
+const DIR = "docs/campaigns/campaign-11-sce-gdr-02/integration";
+const PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
+const BASELINE_PIN = "064cbf9e79e5fb0f6759abe520441228d7a184af";
+const PLAN = "src/pipeline/FactoryExecutionPlan.ts";
+const ASSEMBLER = "src/stages/SiteAssemblerStage.ts";
+
+type Citation = { path: string; line: number; line_end?: number; anchor: string };
+type Mutation = {
+  id: string;
+  stage: string;
+  class: string;
+  plan_position: Citation;
+  writes: string;
+  citations: Citation[];
+  classification: string;
+  rationale: string;
+  compiler_path_status: string;
+};
+type Responsibility = {
+  id: string;
+  responsibility: string;
+  owner_code: string;
+  helpers?: string[];
+  template_paths?: string[];
+  citations: Citation[];
+  classification: string;
+  compiler_path: string;
+  parity_witness: string;
+  retirement_precondition: string;
+};
+
+const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
+const lines = (path: string) => read(path).split("\n");
+const doc = <T>(name: string): T => parse(read(`${DIR}/${name}`)) as T;
+const mutations = doc<{ schema: string; classifications: string[]; mutations: Mutation[] }>(
+  "post-assembly-mutations.yaml",
+);
+const legacy = doc<{
+  schema: string;
+  classifications: string[];
+  responsibilities: Responsibility[];
+}>("legacy-responsibilities.yaml");
+
+function checkCitation(where: string, citation: Citation): void {
+  assert.ok(citation && typeof citation.path === "string", `${where}: citation needs a path`);
+  assert.ok(existsSync(join(ROOT, citation.path)), `${where}: ${citation.path} does not exist`);
+  const text = lines(citation.path);
+  const end = citation.line_end ?? citation.line;
+  assert.ok(
+    Number.isInteger(citation.line) && citation.line >= 1 && end >= citation.line,
+    `${where}: bad line range ${citation.line}-${end}`,
+  );
+  assert.ok(
+    end <= text.length,
+    `${where}: ${citation.path} has ${text.length} lines, cited ${end}`,
+  );
+  assert.ok(citation.anchor?.trim(), `${where}: citation needs an anchor`);
+  const span = text.slice(citation.line - 1, end).join("\n");
+  assert.ok(
+    span.includes(citation.anchor),
+    `${where}: anchor ${JSON.stringify(citation.anchor)} not in ${citation.path}:${citation.line}-${end}`,
+  );
+}
+
+function filesUnder(dir: string): string[] {
+  const out: string[] = [];
+  const walk = (path: string) => {
+    for (const name of readdirSync(path).sort()) {
+      const child = join(path, name);
+      if (statSync(child).isDirectory()) walk(child);
+      else out.push(relative(ROOT, child));
+    }
+  };
+  walk(join(ROOT, dir));
+  return out;
+}
+
+test("post-assembly-mutations: shape, classification and citations", () => {
+  assert.equal(mutations.schema, "website-bot.post-assembly-mutations/v1");
+  assert.deepEqual(mutations.classifications, [
+    "pinned_compiler_input",
+    "qualified_deterministic_transformation",
+    "not_a_tree_mutation",
+  ]);
+  assert.ok(mutations.mutations.length > 0);
+  const ids = mutations.mutations.map((row) => row.id);
+  assert.equal(new Set(ids).size, ids.length, "row ids are unique");
+  for (const row of mutations.mutations) {
+    for (const field of ["stage", "class", "writes", "rationale", "compiler_path_status"] as const)
+      assert.ok(String(row[field] ?? "").trim(), `${row.id}: ${field} is required`);
+    assert.ok(
+      mutations.classifications.includes(row.classification),
+      `${row.id}: classification ${row.classification}`,
+    );
+    assert.ok(row.citations?.length > 0, `${row.id}: at least one code citation`);
+    checkCitation(`${row.id} plan_position`, row.plan_position);
+    assert.equal(row.plan_position.path, PLAN, `${row.id}: plan_position cites ${PLAN}`);
+    for (const [index, citation] of row.citations.entries())
+      checkCitation(`${row.id}[${index}]`, citation);
+    assert.ok(
+      row.citations.some((citation) => citation.path === `src/stages/${row.class}.ts`),
+      `${row.id}: cites its own stage file src/stages/${row.class}.ts`,
+    );
+  }
+});
+
+test("post-assembly-mutations: starts with PostHogSnippetStage, lists ImageValidation, all after assembly", () => {
+  assert.equal(mutations.mutations[0]?.class, "PostHogSnippetStage");
+  assert.ok(mutations.mutations.some((row) => row.class === "ImageValidationStage"));
+  const plan = lines(PLAN);
+  const assemblerLine = plan.findIndex((line) => line.includes("new SiteAssemblerStage()")) + 1;
+  assert.ok(assemblerLine > 0, "SiteAssemblerStage is in the plan");
+  for (const row of mutations.mutations)
+    assert.ok(
+      row.plan_position.line > assemblerLine,
+      `${row.id}: ${row.class} is planned after SiteAssemblerStage (line ${assemblerLine})`,
+    );
+});
+
+test("post-assembly-mutations: every stage that writes under ctx.outputDir is inventoried", () => {
+  const writers = readdirSync(join(ROOT, "src/stages"))
+    .filter((name) => name.endsWith("Stage.ts") && name !== "SiteAssemblerStage.ts")
+    .filter((name) => {
+      const source = read(`src/stages/${name}`);
+      return (
+        source.includes("ctx.outputDir") &&
+        /writeFileSync\(|copyOut\(|cwd: ctx\.outputDir/.test(source)
+      );
+    })
+    .map((name) => name.replace(/\.ts$/, ""));
+  assert.ok(writers.includes("PostHogSnippetStage"), "the scan finds the known writer");
+  const listed = new Set(mutations.mutations.map((row) => row.class));
+  for (const writer of writers)
+    assert.ok(listed.has(writer), `${writer} writes the tree but is not inventoried`);
+});
+
+test("legacy-responsibilities: shape, classification and citations", () => {
+  assert.equal(legacy.schema, "website-bot.legacy-responsibilities/v1");
+  assert.deepEqual(legacy.classifications, ["retain", "migrate", "replace", "retire"]);
+  const ids = legacy.responsibilities.map((row) => row.id);
+  assert.equal(new Set(ids).size, ids.length, "row ids are unique");
+  for (const row of legacy.responsibilities) {
+    for (const field of [
+      "responsibility",
+      "owner_code",
+      "compiler_path",
+      "parity_witness",
+      "retirement_precondition",
+    ] as const)
+      assert.ok(String(row[field] ?? "").trim(), `${row.id}: ${field} is required`);
+    assert.ok(
+      legacy.classifications.includes(row.classification),
+      `${row.id}: ${row.classification}`,
+    );
+    assert.ok(row.citations?.length > 0, `${row.id}: at least one code citation`);
+    for (const [index, citation] of row.citations.entries())
+      checkCitation(`${row.id}[${index}]`, citation);
+  }
+  for (const classification of legacy.classifications)
+    assert.ok(
+      legacy.responsibilities.some((row) => row.classification === classification),
+      `at least one ${classification} row`,
+    );
+});
+
+test("legacy-responsibilities: covers every SiteAssemblerStage private method", () => {
+  const declared = [...read(ASSEMBLER).matchAll(/^ {2}private (?:async )?([A-Za-z_]\w*)\(/gm)].map(
+    (match) => match[1],
+  );
+  assert.ok(declared.length > 20, "the scan finds the assembler's methods");
+  const covered = new Set(legacy.responsibilities.flatMap((row) => row.helpers ?? []));
+  for (const helper of covered) assert.ok(declared.includes(helper), `${helper} is not a method`);
+  const missing = declared.filter((name) => !covered.has(name));
+  assert.deepEqual(missing, [], "every private method belongs to a responsibility row");
+});
+
+test("legacy-responsibilities: covers every astro_template file", () => {
+  const prefixes = legacy.responsibilities.flatMap((row) => row.template_paths ?? []);
+  for (const prefix of prefixes) assert.ok(existsSync(join(ROOT, prefix)), `${prefix} exists`);
+  const missing = filesUnder("astro_template").filter(
+    (file) =>
+      !prefixes.some((prefix) =>
+        prefix.endsWith("/") ? file.startsWith(prefix) : file === prefix,
+      ),
+  );
+  assert.deepEqual(missing, [], "every template file belongs to a responsibility row");
+});
+
+test("seam-design: every path:line citation resolves", () => {
+  const text = read(`${DIR}/seam-design.md`);
+  const cited = [
+    ...text.matchAll(
+      /`((?:src|tests|config|build-sandbox|semantic|astro_template|realized)\/[\w./-]+):(\d+)(?:-(\d+))?`/g,
+    ),
+  ];
+  assert.ok(cited.length >= 30, `seam-design cites code (${cited.length} citations)`);
+  for (const [, path, start, end] of cited) {
+    assert.ok(existsSync(join(ROOT, path)), `${path} exists`);
+    const count = lines(path).length;
+    const last = Number(end ?? start);
+    assert.ok(
+      Number(start) >= 1 && last >= Number(start) && last <= count,
+      `${path}:${start}-${last} within ${count} lines`,
+    );
+  }
+  for (const section of [
+    "FactoryExecutionPlan",
+    "typed-failure",
+    "Realization evidence",
+    "rollback",
+  ])
+    assert.ok(text.toLowerCase().includes(section.toLowerCase()), `seam-design covers ${section}`);
+});
+
+test("seam-design: covers every receipt consumer, validator and shared seam named by D-13", () => {
+  const text = read(`${DIR}/seam-design.md`);
+  const stages = [
+    "SiteAssemblerStage",
+    "DesignIntelligenceStage",
+    "ImageValidationStage",
+    "PostHogSnippetStage",
+    "SiteBuildStage",
+    "RenderedSiteValidationStage",
+    "SiteQualityCheckStage",
+    "PreDeployVisualQAStage",
+    "DiscoverabilityGateStage",
+    "PreDeployBlindJudgeStage",
+    "ReleaseReceiptStage",
+    "RedesignIntegrityReceiptStage",
+    "ReleaseReceiptFinalizerStage",
+    "HandoffEmitterStage",
+    "TerminalConvergenceStage",
+  ];
+  for (const stage of stages) {
+    assert.ok(text.includes(stage), `seam-design covers ${stage}`);
+    // Each named stage is a real class in this repository, so a rename breaks this test.
+    const declared = readdirSync(join(ROOT, "src/stages")).some((name) =>
+      read(`src/stages/${name}`).includes(`class ${stage} `),
+    );
+    assert.ok(declared || read(PLAN).includes(`class ${stage} `), `${stage} is declared in src`);
+  }
+  assert.ok(
+    text.includes("src/pipeline/PipelineRunner.ts"),
+    "seam-design covers checkpoint/resume",
+  );
+  for (const topic of ["Trusted shell", "Analytics", "never** invokes"])
+    assert.ok(text.includes(topic), `seam-design covers ${topic}`);
+});
+
+test("compiler-qualification: pin, verdict and committed digests are reproducible", () => {
+  const record = doc<{
+    schema: string;
+    compiler: { pin: string; baseline_pin: string; version: string };
+    commands: string[];
+    findings: { id: string; owner: string; disposition: string }[];
+    verdict: { overall: string; realization_bytes: string; determinism: string };
+    realized_file_digests: Record<string, string>;
+    compile_result_digests: Record<string, { committed: string; pin: string }>;
+  }>("compiler-qualification.yaml");
+  assert.equal(record.schema, "website-bot.compiler-qualification/v1");
+  assert.equal(record.compiler.pin, PIN);
+  assert.equal(record.compiler.baseline_pin, BASELINE_PIN);
+  assert.equal(record.compiler.version, "0.19.0");
+  assert.ok(
+    record.commands.some((command) => command.includes("python -m l9_semantic_compiler compile")),
+  );
+  assert.ok(
+    ["QUALIFIED", "QUALIFIED_WITH_FINDING", "NOT_QUALIFIED"].includes(record.verdict.overall),
+  );
+  if (record.verdict.overall !== "QUALIFIED")
+    assert.ok(record.findings.length > 0, "a qualified-with-finding verdict names its findings");
+  for (const finding of record.findings)
+    assert.ok(finding.owner && finding.disposition, finding.id);
+
+  const sha = (path: string) =>
+    `sha256:${createHash("sha256")
+      .update(readFileSync(join(ROOT, path)))
+      .digest("hex")}`;
+  const tree = filesUnder("realized/sce-gdr-01")
+    .map((path) => path.slice("realized/sce-gdr-01/".length))
+    .filter((path) => !path.endsWith(".compile-result.yaml"));
+  assert.deepEqual(
+    Object.keys(record.realized_file_digests).sort(),
+    tree.sort(),
+    "every realized file is recorded",
+  );
+  for (const [path, digest] of Object.entries(record.realized_file_digests))
+    assert.equal(
+      sha(`realized/sce-gdr-01/${path}`),
+      digest,
+      `${path} still has the qualified bytes`,
+    );
+  for (const [path, digests] of Object.entries(record.compile_result_digests))
+    assert.equal(
+      sha(`realized/sce-gdr-01/${path}`),
+      digests.committed,
+      `${path} is still the 064cbf9e witness`,
+    );
+});
