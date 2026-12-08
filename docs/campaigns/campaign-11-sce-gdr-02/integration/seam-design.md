@@ -162,10 +162,12 @@ The stage maps exit 2 to a `BuildError` carrying `typed_failure` and `failing_pa
 - Rollback **never** invokes `SiteAssemblerStage` or any realizer to regenerate a site. It runs no `FactoryExecutionPlan` assembly at all.
 - A request that selects legacy assembly and calls it rollback is refused (L7 E10). Restoring an accepted release is recovery, not authority to generate (I05).
 
-## 10. Open questions (CTO) and 6c dependencies
+## 10. Decisions (CTO answer D-20) and 6c dependencies
 
-- **Q-1 (G-04).** Should the build-sandbox image move to the astro floor the compiled templates pin (7.4.14)? Its Dockerfile is forbidden in this campaign. The alternative is for the sce-gdr-02 templates to pin 5.16.9, which is below the GDR-ASTRO security floor. Recommended: route the image bump to its owner (Campaign 10 #406 lineage). Until then the compiler path builds only under host isolation in local-proof (`src/stages/SiteBuildStage.ts:319`), and M2 is limited to that mode.
-- **Q-2.** How does the factory obtain the pinned compiler at run time: a pinned wheel built from the sha, or a configured checkout path? It is never a floating tag (D-09).
+- **Q-1 (G-04), answered D-20.** The Dockerfile stays forbidden, and G-04 stays a recorded gap. The sce-gdr-02 templates must not drop below the GDR-ASTRO floor to dodge it. Until the image owner moves the sandbox, the compiler path builds only under host isolation in local-proof (`src/stages/SiteBuildStage.ts:319`). If that blocks M2, L6 reports a CTO-STATUS blocker.
+- **Q-2, answered D-20.** The compiler is installed from git at the pinned sha, and the stage calls only its public CLI. Before running, the stage verifies the checkout sha and the executable (installed distribution) digest, and records both in the realization evidence (section 7). An absent or mismatched compiler is a typed failure (`COMPILER_REALIZATION_FAILED`, section 8). There is no vendored or forked copy (E11) and never a floating tag (D-09).
+- **Q-0, answered D-20.** QUALIFIED_WITH_FINDING satisfies D-09 because both runs at the pin are byte-identical and the only difference from 064cbf9e, F-6A-01, is recorded and classified (`compiler-qualification.yaml`).
+- **Q-4, answered D-20.** The lane spec lives in #422 only.
 - **Paths 6c expects to touch** under the D-13 expansion rule, each recorded with its reason in the PR when touched:
   - `src/pipeline/FactoryExecutionPlan.ts`, `src/pipeline/PipelineRunner.ts`, `config/stage-version-manifest.json`, `src/pipeline/BuildError.ts`;
   - `src/pipeline/evidence/{EvidenceReference,ReleaseReceipt,RedesignExecutionIntegrityReceipt,AssemblyManifest}.ts` and the evidence store;
