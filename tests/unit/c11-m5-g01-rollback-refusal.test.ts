@@ -245,3 +245,52 @@ void test("M5-G01 every refusal in rollback.ts is typed, and rollback reaches no
     "ROLLBACK_RECEIPT_TAMPERED",
   ]);
 });
+
+// AUDIT-C1 BEGIN: audit-contributed correctness criterion (L9-AUDIT-001), contributed by the M5
+// auditor at Quantum-L9/website-bot#451@d0280e4. The producer resolves it by changing the
+// candidate until it passes; it is never weakened, skipped or deleted.
+//
+// Finding C1: the lane spec says every refusal thrown by src/realization/rollback.ts is a
+// RollbackRefusedError. When the stored evidence index itself is tampered, the store refuses the
+// bundle and bundleRefusal re-reads the same index through store.referenceFor, which throws
+// again; that raw error escapes resolveRollbackTarget untyped (a SyntaxError for an index that is
+// not JSON, a plain Error "evidence root identity does not match current run" for an index naming
+// another client). That is the G01 defect class this lane closes (I05: failures explicit and
+// attributable). The criterion asks only for the typed refusal; which refusalCode names it is the
+// producer's choice.
+const AUDIT_C1_INDEX_TAMPERS: ReadonlyArray<[string, (text: string, clientId: string) => string]> =
+  [
+    ["is not JSON", () => "{"],
+    [
+      "names another client",
+      (text, clientId) => text.replaceAll(clientId, "audit_other_client_com"),
+    ],
+  ];
+
+for (const [label, mutate] of AUDIT_C1_INDEX_TAMPERS) {
+  void test(`AUDIT-C1 (#451@d0280e4): a tampered evidence index (${label}) is refused as a typed RollbackRefusedError`, async () => {
+    const { ctx, dispose } = await acceptedRelease();
+    try {
+      const indexPath = join(ctx.evidenceStore.rootDir, "evidence-index.json");
+      const tampered = mutate(readFileSync(indexPath, "utf-8"), ctx.clientId);
+      const fd = openSync(indexPath, "w");
+      try {
+        writeSync(fd, tampered);
+      } finally {
+        closeSync(fd);
+      }
+      const refusal = await resolveRollbackTarget(ctx.evidenceStore).then(
+        () => undefined,
+        (error: unknown) => error,
+      );
+      assert.ok(refusal !== undefined, "a tampered evidence index is refused");
+      assert.ok(
+        refusal instanceof RollbackRefusedError,
+        `refusal is untyped: ${(refusal as Error)?.name}: ${(refusal as Error)?.message}`,
+      );
+      assert.equal(refusal.code, "LEGACY_REALIZATION_REFUSED");
+    } finally {
+      dispose();
+    }
+  });
+}
