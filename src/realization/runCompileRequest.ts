@@ -126,7 +126,7 @@ export function buildRunRequest(
     if (input.ref.startsWith(DELIVERED_IMAGES_REF_PREFIX)) {
       deliversImages = true;
       const document = deliveredImagesDocument(ctx.clientId, images);
-      const pin = write("delivered-images.json", `${JSON.stringify(document)}\n`);
+      const pin = write("delivered-images.json", `${JSON.stringify(document, null, 2)}\n`);
       return { ...input, ...pin, revision: pin.digest };
     }
     return input;
