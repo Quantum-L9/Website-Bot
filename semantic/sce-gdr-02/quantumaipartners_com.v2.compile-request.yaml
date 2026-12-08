@@ -1,0 +1,277 @@
+# SCE-GDR-02 L4 compile request (QAP-v2, W4). Derived from the QAP-v1 request with only the presentation
+# input and the output root changed; tests/unit/c11-variation.test.ts asserts that and re-checks every pin.
+schema: l9.semantic-compile-request/v1
+authorized: true
+semantic_spec:
+  path: semantic/quantumaipartners_com.semantic-spec.yaml
+  ref: website-bot.domain-spec/quantumaipartners_com
+  revision: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+  digest: sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9
+semantic_inputs:
+- ref: seo-bot.structured-content-package/quantumaipartners_com
+  path: fixtures/replay-qap/seo-bot/04-structured-content.json
+  revision: seo-bot@35cdf1f/qap-replay
+  semantic_owner: Quantum-L9/SEO-Bot
+  digest: sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed
+- ref: website-bot.presentation-spec/quantumaipartners_com.v2
+  path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.semantic-spec.yaml
+  revision: sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:eaa0a4f77b9633ce9a92af94e9f6425b44af7cb901998dc93fbec8a2fba06890
+compilation_profile:
+  ref: website-bot.compilation/sce-gdr-02-site@1
+  revision: version:1
+  digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
+outputs:
+- id: package.json
+  path: package.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/package.json.template
+    digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+  values:
+    package_name:
+      $select:
+        source: $root
+        selector: $.body.client_id
+- id: astro.config.mjs
+  path: astro.config.mjs
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/astro.config.mjs.template
+    digest: sha256:c14daa3300c5768a65e867a091881b708ba5a8c961eaed75c3fdc6aa904c5eb8
+  values:
+    site_url:
+      $select:
+        source: $root
+        selector: $.body.seo_contract.site_url
+- id: tsconfig.json
+  path: tsconfig.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/tsconfig.json.template
+    digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+  values: {}
+- id: vercel.json
+  path: vercel.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/vercel.json.template
+    digest: sha256:8f0e23811cba310c56c25307e56c058b39a4898d7289038ae6d47167f12721dc
+  values: {}
+- id: src/lib/types.ts
+  path: src/lib/types.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/types.ts.template
+    digest: sha256:a1ea63c1a4250176ff2d6e4b862a43d4402fb1599dd0d22191b3f8cefab97e23
+  values: {}
+- id: src/data/site.ts
+  path: src/data/site.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/data/site.ts.template
+    digest: sha256:a64f4c13dd15afc93b6185518a04fd2e08482dcb3b1821114c3d4929de5cbca0
+  values:
+    spec:
+      $select:
+        source: $root
+        selector: $.body
+    presentation:
+      $select:
+        source: website-bot.presentation-spec/quantumaipartners_com.v2
+        selector: $.body
+    content:
+      $select:
+        source: seo-bot.structured-content-package/quantumaipartners_com
+        selector: $.payload.routes
+    images:
+      $select:
+        source: $root
+        selector: $.body.assets.providedImages
+- id: src/lib/presentation.ts
+  path: src/lib/presentation.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/presentation.ts.template
+    digest: sha256:7a5d022186b3c8dd7cd4b743c15cec7a3f5c792ac7c395c64d35cf205b8ef5f1
+  values: {}
+- id: src/lib/siteConfig.ts
+  path: src/lib/siteConfig.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
+    digest: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
+  values: {}
+- id: src/layouts/BaseLayout.astro
+  path: src/layouts/BaseLayout.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
+    digest: sha256:3ba535b692f627a5178d378c2ff2565f322b19791bc621057bfc8a4c990ad7a3
+  values: {}
+- id: src/components/Section.astro
+  path: src/components/Section.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Section.astro.template
+    digest: sha256:ef10725886a0286fdb30dd9e005af4bcaa833a405c0fe1848027878fd07960cf
+  values: {}
+- id: src/components/Figure.astro
+  path: src/components/Figure.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Figure.astro.template
+    digest: sha256:1c537d17593288657432eb65e7833ba12b6937d9bd74d728892f060a9e62a115
+  values: {}
+- id: src/components/Mark.astro
+  path: src/components/Mark.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Mark.astro.template
+    digest: sha256:cfa24a3d84f153d16e05841073bb4a673ddad944fbfcd00507d90606c4966981
+  values: {}
+- id: src/styles/global.css
+  path: src/styles/global.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/global.css.template
+    digest: sha256:3c61df1de0b15f718b90a4c450375ce9fce5ffd90f2416d6012fc9f1e53352fc
+  values: {}
+- id: src/styles/tokens.css
+  path: src/styles/tokens.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/tokens.css.template
+    digest: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
+  values: {}
+- id: src/pages/index.astro
+  path: src/pages/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /
+    import_prefix:
+      $literal: ../
+- id: src/pages/crm-transformation/index.astro
+  path: src/pages/crm-transformation/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /crm-transformation
+    import_prefix:
+      $literal: ../../
+- id: src/pages/revops/index.astro
+  path: src/pages/revops/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /revops
+    import_prefix:
+      $literal: ../../
+- id: src/pages/how-it-works/index.astro
+  path: src/pages/how-it-works/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /how-it-works
+    import_prefix:
+      $literal: ../../
+- id: src/pages/contact/index.astro
+  path: src/pages/contact/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /contact
+    import_prefix:
+      $literal: ../../
+- id: src/pages/robots.txt.ts
+  path: src/pages/robots.txt.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/robots.txt.ts.template
+    digest: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
+  values: {}
+- id: src/pages/sitemap-index.xml.ts
+  path: src/pages/sitemap-index.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-index.xml.ts.template
+    digest: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
+  values: {}
+- id: src/pages/sitemap-0.xml.ts
+  path: src/pages/sitemap-0.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-0.xml.ts.template
+    digest: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
+  values: {}
+- id: public/images/quantum-ai-partners-logo-LOCKED.jpg
+  path: public/images/quantum-ai-partners-logo-LOCKED.jpg
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
+    digest: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
+equivalence_mode: STRUCTURAL
+output_root: realized/sce-gdr-02/quantumaipartners_com.v2
