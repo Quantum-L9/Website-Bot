@@ -197,6 +197,11 @@
           "version": "1.6.0",
           "fingerprint": "sha256:d1ba0a1bf818089b96685f53f011d97cbfd4165ca84e69e1dd28ffbbcdfb9b72",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:8e46b8220b0b73a597ef2684a88f95def8902594c8b8cfc9c84e4be5d7e9a9c0",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -224,6 +229,11 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:79f9fd12b7f7eb36ea6bb1c03941997d0fddac208b9ed839eb5bfbf423b66c3f"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:d4c57e8774d2e671815e287b6e8c44576bf43192c4541cbb8b19a1d93d36bce8",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -292,6 +302,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:737e15c1b3f86950ff9c35b2ba12de8c63b9a05ad799186744e9f8146e486427",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:8856970865ee696a9b0138230337063c4e2e2a16889e370fcf63ce36d919c10c",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -480,6 +495,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:be5ff5241a18ffb4ea8df79f828840120be5ea2653baa93a50286649b3db1294",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:96cc471289f14e87956baa9f9814917fcd860eada17eb799a2d654068dd7f0e7",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -581,6 +601,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:b7dc63b20fc88262a0ac099b9820fc01d6ec12d68e8548e3e8c11972100a729f"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:9dd7c963515a7f0376e78b67eb3cbee1baedd29de80439ebc96e885a09c28a0f",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -725,6 +750,11 @@
           "version": "2.2.0",
           "fingerprint": "sha256:d16205b001a12b3f266723d902c717702734ae5e24b5e4415da7808fd272b05a",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:8657ca65f3ba624d962576252083bf70c0a1f7d80e28e3a5715dd4005e38683b",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -780,6 +810,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:c744f00505bff5e67c5fcb6c99899049daabc4a51bdf0165ea8f0dbb437eee7c",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:4fb4d536556933e12331e386e09deb9b95b707b85c52fec2bef11915bf13543d",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -849,6 +884,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:c881d41f088dd98103d642d397aeacb8feeb4348f7b53107826719385a1d92a4",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:3d04cbb0d05c8049c17d3f7f4f2277153b140e70133f322cb5acd9502a799e65",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -1025,6 +1065,11 @@
           "version": "1.8.1",
           "fingerprint": "sha256:1d8583e42b99cc8444c241b241db5c151b63d42c9812c440b63a5082569cd4b1",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:b5b8bb9d1fbc5ede3686c1d702f5cd68208fe80710d4a9c6e87b20c7f95a5de5",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -1336,6 +1381,11 @@
           "version": "1.4.0",
           "fingerprint": "sha256:e9b6fa87f506333d33c4b75192114a5103e2df50a81efd5fdc2266ee28f3b949",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:c34aaa6afb3abc74193b81c75f86c059d6b1b1c6410aa0711a2b5e600df8e37e",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -1368,6 +1418,11 @@
           "version": "3.0.0",
           "fingerprint": "sha256:3c9388cec32ead2dbb779970b0cbbd10ff7f790ee4f1848c53931d71c758503f",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:66e29e887e439973a135bec008117508ed531b969d45bbea09f3c28e90b38f31",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -1490,6 +1545,11 @@
           "version": "1.1.0",
           "fingerprint": "sha256:7a34eedb155da502229f7d0bb7806a8698c1d56eeb491c590062e68d2c34765c",
           "output_unchanged": "SonarCloud #407 refactor: re-export, a helper for the blueprint remainder batch, admission warnings in their own method; behaviour and the stage's requests and artifacts are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:c6e65f2192363144772058d6bf37144946e869ddc8db8d05862e208a4bee9c74",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -1658,6 +1718,11 @@
           "version": "3.19.0",
           "fingerprint": "sha256:6217336f9722acaa800a82789a7400de5b8ff6249f6ce36eea6b96240079e06c",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "3.19.0",
+          "fingerprint": "sha256:268ea06ab13ddd54fb4bfa9aad069f93494fd616971a9db6a20ebc8f44d7720a",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -1778,6 +1843,11 @@
         {
           "version": "4.1.0",
           "fingerprint": "sha256:914d9f12885516a3833dc2026d5418bde472509ee219f347c7d7455e53ca41ba"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:ae78ac0339596342f65e0d9d9410f38129e142077ff7d04a0acaea853abe0cc9",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     },
@@ -2009,6 +2079,11 @@
           "version": "5.3.0",
           "fingerprint": "sha256:5ed8b8d3c4fc77148c3850b2eb48e19098e10aecf0eaca3a99a5af9e180cb250",
           "output_unchanged": "C11 L6 6c adds the realization evidence kind and the release receipt's optional realization fields to the shared evidence modules; this stage neither reads nor writes realization evidence, so its output is unchanged"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:75fb929a5d2f7c21398360ebff3da0e73697cc95a22dc6552f116d1a8377d19d",
+          "output_unchanged": "semantics-preserving SonarCloud refactor in shared sources (PR 434): linear scans replace backtracking regexes, set comparison for spend classes; same results"
         }
       ]
     }
