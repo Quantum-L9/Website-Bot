@@ -117,7 +117,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
-    digest: sha256:e1e3e42e1cdf6680d36286f7fc2a1519c63e0ddca33a4c751e1b000f62621fb7
+    digest: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
   values: {}
 - id: src/layouts/BaseLayout.astro
   path: src/layouts/BaseLayout.astro

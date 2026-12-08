@@ -17,7 +17,7 @@ export function normalizeSiteUrl(value: string | undefined): string {
     throw new Error(`site_url ${raw} is not an http(s) URL`);
   url.hash = "";
   url.search = "";
-  return url.href.replace(/\/+$/, "");
+  return url.href.endsWith("/") ? url.href.slice(0, -1) : url.href;
 }
 
 /** The served path of a route: the static build writes /<slug>/index.html, so it ends in a slash. */
