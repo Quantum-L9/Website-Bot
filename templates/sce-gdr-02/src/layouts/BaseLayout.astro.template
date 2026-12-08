@@ -10,7 +10,7 @@ import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import { presentation, spec } from "../data/site";
 import { documentClasses, themeVariables } from "../lib/presentation";
-import { siteConfig } from "../lib/siteConfig";
+import { canonicalUrl, siteConfig } from "../lib/siteConfig";
 
 interface Props {
   title: string;
@@ -25,7 +25,23 @@ const style = Object.entries(themeVariables())
   .join("; ");
 const nav = presentation.navigation;
 const footer = presentation.footer;
-const canonical = siteConfig.siteUrl ? new URL(currentPath, siteConfig.siteUrl).href : undefined;
+const canonical = canonicalUrl(currentPath);
+// Organization and WebSite structured data: every fact is the DomainSpec's own (business name, site
+// URL, telephone). Serialized with "<" escaped so no value can close the script element.
+const structuredData = siteConfig.siteUrl
+  ? JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          name: siteConfig.businessName,
+          url: siteConfig.siteUrl,
+          ...(siteConfig.phone ? { telephone: siteConfig.phone } : {}),
+        },
+        { "@type": "WebSite", name: siteConfig.businessName, url: siteConfig.siteUrl },
+      ],
+    }).replaceAll("<", "\\u003c")
+  : undefined;
 const current = spec.routes.find((route) => route.slug === currentPath);
 const navClasses = [
   "site-nav",
@@ -51,6 +67,7 @@ const persistentAction =
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="color-scheme" content={presentation.visual_system.palette.scheme} />
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
