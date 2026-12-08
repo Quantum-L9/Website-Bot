@@ -42,25 +42,26 @@ obligations:
       - {attack: evidence missing, file: realization, title: "E1 negative (missing)", status: RUN}
       - {attack: forged digests that do not match the bytes, file: realization, title: "E1 negative (forged digest)", status: RUN}
       - {attack: a compiler identity that is not the pin, file: realization, title: "E1 negative (forged compiler)", status: RUN}
-      - {attack: a compiler sha or executable digest that is not the pin, file: realization, title: "E1 negative (compiler sha)", status: NOT_RUN, contract: "seam-design.md section 7; D-20 Q-2"}
+      - {attack: a compiler sha or executable digest that is not the pin, file: realization, title: "E1 negative (compiler sha)", status: RUN}
       - {attack: stale evidence from an earlier input set, file: realization, title: "E1 negative (stale inputs)", status: RUN}
       - {attack: stale evidence from an earlier tree, file: realization, title: "E1 negative (stale tree)", status: RUN}
 
   - id: E2
     statement: No fallback to another realization mechanism; every failure is typed, names its stage and owner, and carries a reproduction.
     invariants: [I01, I05]
-    validator: none (behavioral; the realization stage is L6 6c)
+    validator: src/stages/CompilerRealizationStage.ts and src/pipeline/FactoryExecutionPlan.ts (behavioral; L6 6c, merged 66128df)
     ci_job: Analyze (central Core)
     positive:
       - {file: lifecycle, title: "E2 positive"}
     negative:
-      - {attack: compiler failure or refusal, file: lifecycle, title: "E2 negative (compiler failure or refusal (exit 2, CompilationFailure))", status: NOT_RUN, contract: "seam-design.md section 8"}
-      - {attack: compiler disabled or unavailable, file: lifecycle, title: "E2 negative (compiler disabled or unavailable (absent checkout or mismatched sha or executable digest))", status: NOT_RUN, contract: "seam-design.md section 8; D-20 Q-2"}
-      - {attack: invalid spec, file: lifecycle, title: "E2 negative (invalid spec)", status: NOT_RUN, contract: "seam-design.md section 8"}
-      - {attack: missing binding, file: lifecycle, title: "E2 negative (missing binding)", status: NOT_RUN, contract: "seam-design.md section 8"}
-      - {attack: unavailable dependency, file: lifecycle, title: "E2 negative (unavailable dependency)", status: NOT_RUN, contract: "seam-design.md section 8"}
-      - {attack: unresolved requirement, file: lifecycle, title: "E2 negative (unresolved requirement)", status: NOT_RUN, contract: "seam-design.md section 8"}
-      - {attack: failed acceptance check, file: lifecycle, title: "E2 negative (failed acceptance check)", status: NOT_RUN, contract: "seam-design.md section 8"}
+      - {attack: compiler failure or refusal, file: lifecycle, title: "E2 negative (compiler failure or refusal (exit 2, CompilationFailure))", status: RUN}
+      - {attack: compiler disabled or unavailable, file: lifecycle, title: "E2 negative (compiler disabled or unavailable (absent checkout or mismatched sha or executable digest))", status: RUN}
+      - {attack: invalid spec, file: lifecycle, title: "E2 negative (invalid spec)", status: RUN}
+      - {attack: missing binding, file: lifecycle, title: "E2 negative (missing binding)", status: RUN}
+      - {attack: unavailable dependency, file: lifecycle, title: "E2 negative (unavailable dependency)", status: RUN}
+      - {attack: unavailable dependency (typed failure), file: lifecycle, title: "E2 negative (unavailable dependency, typed)", status: OPEN_FINDING, finding: C11-L7-F08}
+      - {attack: unresolved requirement, file: lifecycle, title: "E2 negative (unresolved requirement)", status: RUN}
+      - {attack: failed acceptance check, file: lifecycle, title: "E2 negative (failed acceptance check)", status: RUN}
 
   - id: E3
     statement: No modification of realized source outside qualified, recorded transformations.
@@ -72,7 +73,7 @@ obligations:
     negative:
       - {attack: post-compilation edit by hand, file: realization, title: "E3 negative (hand edit)", status: RUN}
       - {attack: post-compilation edit by a stage, file: realization, title: "E3 negative (stage or unrecorded transformation)", status: RUN}
-      - {attack: unrecorded or unqualified transformation, file: realization, title: "E3 negative (qualified transformation)", status: NOT_RUN, contract: "seam-design.md section 7: post_realization_transformations[], source_digest_delta"}
+      - {attack: unrecorded or unqualified transformation, file: realization, title: "E3 negative (qualified transformation)", status: RUN}
 
   - id: E4
     statement: No opaque executable code in presentation specs or configuration.
@@ -116,13 +117,14 @@ obligations:
   - id: E6
     statement: No readiness claim without executed realization and verification.
     invariants: [I01, I09]
-    validator: none (src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; the compiler binding is L6 6c)
+    validator: src/pipeline/evidence/ReadinessLadder.ts validateReadinessLadder; src/stages/ReleaseReceiptStage.ts (realization evidence required for a compiler-realized source)
     ci_job: Analyze (central Core)
     positive:
       - {file: realization, title: "E6/E15 positive"}
     negative:
       - {attack: a readiness PASS with no evidence, file: realization, title: "E6 negative: a readiness PASS", status: RUN}
-      - {attack: ready with no recorded compiler run or no rendered-behavior evidence for the realized digest, file: realization, title: "E6 negative: a release or readiness receipt", status: NOT_RUN, contract: "L6 6c: readiness computed only from a recorded compiler run"}
+      - {attack: ready with no recorded compiler run, file: realization, title: "E6 negative: a release or readiness receipt", status: RUN}
+      - {attack: ready with no rendered-behavior evidence for the realized digest, file: realization, title: "E6 negative (rendered behavior)", status: NOT_RUN, contract: "missing input: ReleaseReceipt binds no rendered-site, discoverability or axe evidence to the realized digest (finding C11-L7-F10)"}
 
   - id: E7
     statement: No provenance mismatch or gap; a change to a material dependency invalidates dependent evidence.
@@ -138,7 +140,8 @@ obligations:
       - {attack: assets, file: realization, title: "E7 negative (asset)", status: RUN}
       - {attack: material configuration, file: realization, title: "E7 negative (compilation profile (material configuration))", status: RUN}
       - {attack: binding of evidence to the bytes, file: realization, title: "E7 negative (binding)", status: RUN}
-      - {attack: compiler release, revision and executable identity, contract versions, build dependencies, presentation spec, built-artifact digest, acceptance evidence binding, file: realization, title: "E7 negative (compiler identity, contract versions, build dependencies, built-artifact digest, acceptance binding)", status: NOT_RUN, contract: "seam-design.md section 7: website-bot.realization-evidence/v1"}
+      - {attack: compiler release, revision and executable identity, realized-source and output digests, acceptance evidence binding, file: realization, title: "E7 negative (compiler identity and acceptance binding)", status: RUN}
+      - {attack: governing contract versions, build dependencies and presentation spec, file: realization, title: "E7 negative (contract versions, build dependencies, presentation spec)", status: NOT_RUN, contract: "missing input: website-bot.realization-evidence/v1 has no field for them (finding C11-L7-F09)"}
 
   - id: E8
     statement: No direct site-code generation path.
@@ -169,7 +172,7 @@ obligations:
   - id: E10
     statement: No legacy regeneration disguised as rollback.
     invariants: [I05]
-    validator: boundaries rollbackFindings
+    validator: boundaries rollbackFindings; src/realization/rollback.ts (resolveRollbackTarget, refuseLegacyRealization)
     ci_job: Analyze (central Core)
     positive:
       - {file: lifecycle, title: "E10 positive"}
@@ -177,7 +180,7 @@ obligations:
       - {attack: a rollback that invokes the legacy assembler, file: lifecycle, title: "E10 negative (rollback function regenerates)", status: RUN}
       - {attack: a rollback that reruns the plan, file: lifecycle, title: "E10 negative (rollback method runs the plan)", status: RUN}
       - {attack: an explicit legacy selection labelled rollback, file: lifecycle, title: "E10 negative (explicit legacy selection labelled rollback)", status: RUN}
-      - {attack: a restore without digest verification, file: lifecycle, title: "E10 negative (unverified restore)", status: NOT_RUN, contract: "seam-design.md section 9"}
+      - {attack: a restore without digest verification, file: lifecycle, title: "E10 negative (unverified restore)", status: RUN}
 
   - id: E11
     statement: No duplicated or displaced generic realization authority.
@@ -229,11 +232,12 @@ obligations:
       - {file: lifecycle, title: "E13 positive: every execution mode"}
       - {file: lifecycle, title: "E13 positive: realization stages are constructed only"}
       - {file: lifecycle, title: "E13 positive (reuse)"}
+      - {file: lifecycle, title: "E13 positive (selection)"}
     negative:
       - {attack: a topology with more than one realization mechanism, file: lifecycle, title: "E13 negative (two mechanisms)", status: RUN}
       - {attack: a second realization entry point, file: lifecycle, title: "E13 negative (second entry point)", status: RUN}
       - {attack: a stage that duplicates an existing stage's capability, file: lifecycle, title: "E13 positive (reuse)", status: RUN}
-      - {attack: legacy assembly realizing a new commercial site before cutover, file: lifecycle, title: "E13 negative (before cutover)", status: NOT_RUN, contract: "D-13; L6 6c selection"}
+      - {attack: legacy assembly realizing a new commercial site before cutover or as a rollback, file: lifecycle, title: "E13 negative (before cutover)", status: OPEN_FINDING, finding: C11-L7-F07}
       - {attack: a retirement claim without parity, acceptance and rollback witnesses, file: lifecycle, title: "E13 negative (retirement)", status: NOT_RUN, contract: "M5; D-10"}
 
   - id: E14
@@ -251,29 +255,32 @@ obligations:
   - id: E15
     statement: Mandatory regeneration at the qualification boundary.
     invariants: [I09]
-    validator: none (ReadinessLadder for the witness rule; the fresh-compile rule is L6 6c)
+    validator: ReadinessLadder (witness rule); TerminalConvergenceStage and requiredEvidenceFor (realization evidence of this run); CompilerRealizationStage.canResume (reuse only for an unchanged, verified request)
     ci_job: Analyze (central Core)
     positive:
       - {file: realization, title: "E6/E15 positive"}
     negative:
       - {attack: skipped, missing or stale witnesses counted as proven, file: realization, title: "E15 negative: a skipped witness", status: RUN}
-      - {attack: a verdict from a stored receipt or committed-output match without a fresh compile, file: realization, title: "E15 negative: a qualification verdict", status: NOT_RUN, contract: "I09; L6 6c"}
+      - {attack: a verdict from a stored receipt or committed-output match without a fresh compile, file: realization, title: "E15 negative: a qualification verdict", status: RUN}
 
 findings:
   - id: C11-L7-F02
     obligations: [E13, E14]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F02.md
     invariants: [I05, I06, I10]
     subject: "scripts/run-disposable-site-factory-e2e.ts and scripts/validate-site-factory.ts construct SiteAssemblerStage and SiteBuildStage outside FactoryExecutionPlan and fabricate content (run-disposable-site-factory-e2e.ts:72-75, validate-site-factory.ts:48-50)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: Route both through the plan on recorded fixtures, or retire them; remove them from RECORDED_REALIZER_BYPASSES in the boundary validator.
   - id: C11-L7-F03
     obligations: [E14]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F03.md
     invariants: [I06]
     subject: "UnknownResolverStage SAFE_DEFAULTS replaces unresolved phone, email, address, licence and design inputs with 'Unknown' or 'pending-design-pass' (src/stages/UnknownResolverStage.ts:12-20)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: An unresolved input is a typed failure naming its owner.
   - id: C11-L7-F04
     obligations: [E9]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F04.md
     invariants: [I03, I06]
     subject: "WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over github-contents-api (src/contracts/WebsiteFactoryHandoffV3.ts:162-181)."
     owner: CTO (crosses the SEO-Bot handoff contract)
@@ -287,7 +294,34 @@ findings:
     witness: E4 negative (CSS expression) refuses such a value at the semantic channel; the template-side constraint belongs to L2/L3.
   - id: C11-L7-F06
     obligations: [E14]
+    record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F06.md
     invariants: [I06]
     subject: "templates/sce-gdr-01/src/layouts/Base.astro.template:18-22 substitutes fixed colours for a missing palette."
     owner: L3 (sce-gdr-02 templates); sce-gdr-01 is forbidden to this campaign
     required_outcome: A missing design input is a typed failure, never a template default.
+  - id: C11-L7-F07
+    obligations: [E13]
+    invariants: [I05, I10]
+    subject: "Without --compile-request, every execution mode (publish-proof and end-to-end included) still plans SiteAssemblerStage for a new site; nothing separates qualification from a new commercial site (DECISIONS D-13; src/pipeline/FactoryExecutionPlan.ts)."
+    owner: L6 / CTO (cutover, milestone M4)
+    required_outcome: No execution mode realizes a new commercial site through legacy assembly, before or after cutover (D-13; ADR-0024 Decision 5). Rollback restores an accepted, digest-verified artifact and never invokes the legacy assembler (E10).
+  - id: C11-L7-F08
+    obligations: [E2]
+    invariants: [I05]
+    subject: "CompilerRealizationStage.verifyPins reads each pinned input with readFileSync, so a missing input throws a raw ENOENT Error instead of a typed BuildError (src/stages/CompilerRealizationStage.ts verifyPins)."
+    owner: L6
+    required_outcome: A missing pinned input fails as COMPILER_REALIZATION_FAILED naming the input and its pin.
+  - id: C11-L7-F09
+    obligations: [E7]
+    invariants: [I04]
+    subject: "website-bot.realization-evidence/v1 (src/pipeline/evidence/RealizationEvidence.ts) has no field for governing contract versions, the build dependency set, or a presentation-spec input role."
+    owner: L6
+    required_outcome: The realization record binds every material input I04 lists, so a change to any invalidates it.
+    witness: E7 negative (contract versions, build dependencies, presentation spec) is NOT_RUN naming this missing input.
+  - id: C11-L7-F10
+    obligations: [E6]
+    invariants: [I09]
+    subject: "ReleaseReceipt (src/pipeline/evidence/ReleaseReceipt.ts) binds no rendered-site, discoverability or axe evidence to the realized digest."
+    owner: L6
+    required_outcome: A receipt claims ready only with rendered-behavior evidence bound to the realized and built digests.
+    witness: E6 negative (rendered behavior) is NOT_RUN naming this missing input.
