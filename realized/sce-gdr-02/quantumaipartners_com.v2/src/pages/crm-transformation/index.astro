@@ -1,0 +1,24 @@
+---
+// L9_META: layer=generated_site, role=route_page, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// One page per route. The route path is the request's literal; the page selects its route from
+// the spec, the content package and the presentation spec, and renders each presentation section.
+import Section from "../../components/Section.astro";
+import { spec } from "../../data/site";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { resolveSections, routeContent, routeFold } from "../../lib/presentation";
+
+const routePath = "/crm-transformation";
+const route = spec.routes.find((candidate) => candidate.slug === routePath);
+if (!route) throw new Error(`route ${routePath} is not declared in the site spec`);
+const page = routeContent(routePath);
+if (!page) throw new Error(`route ${routePath} has no content in the pinned content package`);
+const resolved = resolveSections(routePath);
+if (resolved.length === 0) throw new Error(`route ${routePath} has no presentation in the pinned spec`);
+const fold = routeFold(routePath);
+---
+<BaseLayout title={page.metadata.title} description={page.metadata.description} currentPath={routePath} noindex={route.noindex === true}>
+  {resolved.map((section, index) => <Section resolved={section} index={index} fold={index === 0 ? fold : undefined} />)}
+</BaseLayout>
