@@ -4,8 +4,9 @@ on:
   pull_request:
     branches: [main]
   # The whole factory-local suite and the aggregate validation-executor profile
-  # (which runs that suite again) run nightly and on demand; pull_request runs
-  # the bounded make-v2 test-fast selection.
+  # (which runs that suite again) run nightly and on demand. pull_request does
+  # not run the bounded make-v2 test-fast selection here: the required check
+  # Analyze (central Core) already runs it on the same head (CI-LAT-5).
   schedule:
     - cron: '7 6 * * *'
   workflow_dispatch:
@@ -62,9 +63,10 @@ jobs:
       # here exactly as ci.yml does.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
-      - name: Site-factory bounded tests (make test-fast)
-        if: github.event_name == 'pull_request'
-        run: make test-fast
+      # No make test-fast step: on pull_request it ran the same argv as the
+      # required Analyze (central Core) check (CI-LAT-5, campaign
+      # ci-core-analyze-01; proven equal on PR #399), and this workflow has no
+      # push trigger. ci.yml Gate 5 keeps the push run.
       - name: Site-factory deterministic local tests (whole local scope)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run site:test:local
