@@ -307,5 +307,5 @@ decisions:
       which triggers a fresh compile and acceptance (I03, E9); no page-source write grant is
       issued. The legacy grant may remain only for legacy-realized sites already deployed, until
       their verified retirement (M5, D-10). SEO-Bot's adoption of the package-only channel is
-      an SEO-Bot outcome, recorded as a durable handoff in findings/C11-L7-F04.md and routed to
+      an SEO-Bot outcome, recorded as a durable handoff in enforcement/findings/C11-L7-F04.md (the single F04 record) and routed to
       the SEO-Bot owner. It blocks M4 (production activation) but not M1-M3.
