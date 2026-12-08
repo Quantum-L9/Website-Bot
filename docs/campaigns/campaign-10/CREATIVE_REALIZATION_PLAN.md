@@ -1,5 +1,11 @@
 # Campaign 10: creative realization (F-010) plan
 
+> **Superseded in part (2026-12-08, operator)** by
+> [ADR-0024](../../adr/ADR-0024-compiler-only-website-realization.md): the PR 2
+> mechanism (direct LLM-to-Astro presentation generation), OD-5 and OD-10, whose only
+> object is that generator, are superseded. PR 1's sandbox and shell, PR 3's acceptance
+> and the economics obligations are retained. The text below is unchanged history.
+
 **Status:** accepted plan (operator, 2026-12-04), docs only. Nothing has been built. No model call, paid call or deploy was
 made. The next QAP build remains on standing hold; OD-10 below is the only spend authority.
 

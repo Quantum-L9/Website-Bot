@@ -2,6 +2,12 @@
 # ADR-0023: Generated Presentation Inside a Trusted Shell
 
 ## Status
+> **Superseded in part (2026-12-08, operator)** by
+> [ADR-0024](ADR-0024-compiler-only-website-realization.md): the model-written
+> presentation body and the model calls of §6 are superseded; website realization is
+> semantic-compiler only. The trusted shell, sandbox, CSP, content-authority, economics
+> and acceptance obligations below are retained. The text below is unchanged history.
+
 **Accepted** (2026-12-04, operator), option (c). The operator's decision, verbatim: "accept OD-1 to OD-9 as proposed, approve OD-10".
 The resolution of each open decision is recorded in
 [`CREATIVE_REALIZATION_PLAN.md`](../campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md) §0.

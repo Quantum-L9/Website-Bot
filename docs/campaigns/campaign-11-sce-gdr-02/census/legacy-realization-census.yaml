@@ -1,0 +1,431 @@
+# Campaign 11 (SCE-GDR-02) lane L0: legacy-realization census.
+# Generated from the base revision below; sha256 is of each file at that revision.
+schema: website-bot.legacy-realization-census/v1
+campaign: wb-c11-sce-gdr-02
+lane: L0
+authority: docs/adr/ADR-0024-compiler-only-website-realization.md
+base_revision: 56502e8b2273488a581fa86d63cb590d8324f023
+method:
+  tool: git grep -nIE (case-sensitive) at base_revision, then manual review of every hit
+  terms:
+    - "PresentationGenerationStage"
+    - "presentation-generation"
+    - "presentation\\.mode"
+    - "generated presentation"
+    - "Generated Presentation"
+    - "ADR-0023"
+    - "Creative PR 2"
+    - "creative realization"
+    - "composition call"
+    - "visual-language"
+    - "generated body"
+    - "direct generation"
+    - "SiteAssembler"
+    - "LLM-to-Astro"
+    - "SectionRegistry"
+    - "OD-5"
+    - "OD-10"
+    - "PR 2"
+  roots: [AGENTS.md, DEPLOYMENT.md, MANIFEST.md, examples, docs/adr, docs/architecture, docs/site-preview-handoff.md, docs/sonarcloud-remediation, docs/campaigns, docs/sce-gdr-01, src, astro_template/src, build-sandbox, config, contracts, schemas, scripts, packages, tests]
+  excluded:
+    - {path: realized/sce-gdr-01, reason: compiler output; forbidden to this campaign}
+    - {path: templates/sce-gdr-01, reason: compiler templates; forbidden to this campaign}
+    - {path: inputs, reason: forbidden to this campaign}
+    - {path: docs/campaigns/campaign-11-sce-gdr-02, reason: this campaign's pack, except D-02 which is recorded}
+    - {path: docs/archive, reason: archived; authorizes nothing}
+    - {path: docs/evidence, reason: evidence records; authorize nothing}
+    - {path: docs/reports_and_test_results, reason: historical reports; authorize nothing}
+  inclusion: >-
+    A hit is recorded when its file is an active ADR, contract, agent instruction, campaign plan or
+    decision, pipeline definition, prompt, or a code or test file that implements or depends on
+    direct generation or legacy assembly. Other hits (incidental mentions in components, styles,
+    fixtures and unrelated tests) are not recorded; rerunning the terms shows them.
+  dispositions:
+    superseded: the record's authorizing provision is superseded by ADR-0024 and the file links ADR-0024
+    retained_obligation: the record carries an obligation ADR-0024 retains, or a legacy assembly responsibility retained only until verified retirement (D-10). Legacy assembly is never a rollback path and realizes no new commercial site (D-13); rollback restores accepted, digest-verified artifacts only
+    unaffected: the record authorizes neither direct generation nor legacy realization of a new site
+records:
+  - id: C11-L0-001
+    path: docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md
+    lines: "73-77,175-182"
+    sha256: 7498c88e255bf69510a0812c8b31f3d5547402c3993ede4bdc7180603c2c1dd0
+    class: adr
+    authorizes: "A model-written presentation body per route, and the site visual-language and per-route composition model calls."
+    disposition: superseded
+    note: "Direct-generation provisions superseded by ADR-0024. Shell (\u00a71), content authority (\u00a72), sandbox (\u00a73), enforcement (\u00a74) and no-silent-fallback (\u00a75) are retained obligations."
+  - id: C11-L0-002
+    path: docs/adr/ADR-0023-generated-presentation-in-trusted-shell.md
+    lines: "79-173"
+    sha256: 7498c88e255bf69510a0812c8b31f3d5547402c3993ede4bdc7180603c2c1dd0
+    class: adr
+    authorizes: "Trusted shell, content authority, sandbox contract, enforcement points E1-E8, no silent fallback."
+    disposition: retained_obligation
+    note: "Retained by ADR-0024 'Retained obligations'."
+  - id: C11-L0-003
+    path: docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md
+    lines: "143-193"
+    sha256: 81d4dd7c0f096b3921fe275051d5dd5350734eca6dca66db630b6f75665038d4
+    class: campaign_plan
+    authorizes: "Creative PR 2: PresentationGenerationStage, prompt.ts and generate.ts, the visual-language and per-route composition calls."
+    disposition: superseded
+    note: "PR 2 mechanism superseded by ADR-0024. Its no-generated-JS, CSS allowlist, text-authority and shell-integrity requirements are retained sandbox obligations."
+  - id: C11-L0-004
+    path: docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md
+    lines: "23"
+    sha256: 81d4dd7c0f096b3921fe275051d5dd5350734eca6dca66db630b6f75665038d4
+    class: campaign_plan
+    authorizes: "OD-5: a new presentation-generation stage after content authority and before site-assembler."
+    disposition: superseded
+    note: "Superseded by ADR-0024."
+  - id: C11-L0-005
+    path: docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md
+    lines: "28-35"
+    sha256: 81d4dd7c0f096b3921fe275051d5dd5350734eca6dca66db630b6f75665038d4
+    class: campaign_plan
+    authorizes: "OD-10: a capped $1 spend authority for one recorded run of the PR 2 generator."
+    disposition: superseded
+    note: "Its only object is superseded. Not transferred to semantic authoring; any spend is a new operator decision (Campaign 11 D-03)."
+  - id: C11-L0-006
+    path: docs/campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md
+    lines: "19-22,24-27,37-142,195-214"
+    sha256: 81d4dd7c0f096b3921fe275051d5dd5350734eca6dca66db630b6f75665038d4
+    class: campaign_plan
+    authorizes: "OD-1 to OD-4, OD-6 to OD-9, acceptance criteria, PR 1 sandbox and PR 3 acceptance."
+    disposition: retained_obligation
+    note: "Retained: shell, CSP and analytics origin (OD-4), sandbox Dockerfile and runc (OD-6), axe (OD-7), thresholds (OD-8), spend caps (OD-9), OD-2 declared-and-reported presentation source."
+  - id: C11-L0-007
+    path: docs/campaigns/campaign-11-sce-gdr-02/DECISIONS.yaml
+    lines: "19-42"
+    sha256: d11047904db9d1f4adb02d01563d48808a409a0efd5a923327d2f1978ca7c0dc
+    class: campaign_decision
+    authorizes: "D-02 as compiled 2026-12-07: options A-C, including 'PR 2 resumes with that evidence' and a parallel PR 2 build."
+    disposition: superseded
+    note: "Superseded by the operator ruling recorded in ADR-0024. D-02 carries superseded_by ADR-0024 (CTO pack, PR #422)."
+  - id: C11-L0-008
+    path: docs/campaigns/campaign-10/CREATIVE_PR1_SPEC.md
+    lines: "1-90"
+    sha256: 490986bdffb97396fd7427899388371cfb039d9ece5271e69cd2fe933167c741
+    class: campaign_plan
+    authorizes: "Creative PR 1: build sandbox, trusted shell, CSP, generated-body intake and validators."
+    disposition: retained_obligation
+    note: "Sandbox, shell and CSP retained. The generated-body intake now carries compiled presentation only; behaviour change belongs to L6/L7."
+  - id: C11-L0-009
+    path: AGENTS.md
+    lines: "1-99"
+    sha256: 7ac4130c7557f49ca4d5b387679e73fe417de44d8ba167bc6052912bb42f70d1
+    class: agent_instruction
+    authorizes: "Locked decisions and forbidden changes for agents. Authorized no direct generation before this lane."
+    disposition: unaffected
+    note: "Amended append-only by this lane with the ADR-0024 lock."
+  - id: C11-L0-010
+    path: docs/adr/README.md
+    lines: "1-108"
+    sha256: edc08ab005ff1c272c978890bd9489496247601c7aa9c5604cfbfea1e1a64078
+    class: adr_index
+    authorizes: "ADR index and architecture lock summary."
+    disposition: unaffected
+    note: "Amended append-only with the ADR-0024 row."
+  - id: C11-L0-011
+    path: src/pipeline/FactoryExecutionPlan.ts
+    lines: "60-130"
+    sha256: 05211c02ce2cf0661a185422fbb8d7ab3cfb4fb45967dcc550e0776330f6596c
+    class: pipeline_definition
+    authorizes: "Stage order per execution mode, including design-intelligence and site-assembler (legacy assembly)."
+    disposition: retained_obligation
+    note: "The legacy site-assembler stage is retained only until verified retirement (D-10); it realizes no new commercial site (D-13). Compiler selection and legacy classification belong to L6."
+  - id: C11-L0-012
+    path: config/stage-version-manifest.json
+    lines: "1-1896"
+    sha256: 1888307a9083db2eab040b90cfc263a00f2c6a4d59f7133354aa76cd91050ddd
+    class: pipeline_definition
+    authorizes: "Stage versions, including SiteAssemblerStage and SiteBuildStage."
+    disposition: retained_obligation
+    note: "Inventoried only; changes follow L6."
+  - id: C11-L0-013
+    path: src/stages/SiteAssemblerStage.ts
+    lines: "1-1913"
+    sha256: 0c71222e72f54b0b6281ab15ea12c1e1b02bc5b30abd3d56e98fc2ea7586c008
+    class: code
+    authorizes: "Legacy assembly: renders routes from the fixed SectionRegistry; emits the trusted shell and CSP."
+    disposition: retained_obligation
+    note: "Shell and CSP emission retained. Legacy assembly is retained only until verified retirement (D-10) and realizes no new commercial site (D-13); L6 classifies each responsibility retain/migrate/replace/retire."
+  - id: C11-L0-014
+    path: astro_template/src/components/SectionRegistry.ts
+    lines: "1-151"
+    sha256: 3399ce853763a22732a00cb94869c80a992d59e59d21abdef083fd7f383d764e
+    class: code
+    authorizes: "The fixed 14-component section registry plus two layout variants (legacy assembly)."
+    disposition: retained_obligation
+    note: "Retained only until verified retirement (D-10); realizes no new commercial site (D-13); never grown into a preset catalogue (ADR-0024). Classification belongs to L6."
+  - id: C11-L0-015
+    path: src/stages/SiteBuildStage.ts
+    lines: "1-633"
+    sha256: b5b4b8525cce462360aab31c03ce056280551eb370323f8ddc347804e703865c
+    class: code
+    authorizes: "Sandboxed build of a presentation body; host build otherwise."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-016
+    path: src/build-sandbox/presentation.ts
+    lines: "1-98"
+    sha256: 839236467bcb29546329775d2d7aa1a3ff4a73b385b6eba32a7057c41594fc0a
+    class: code
+    authorizes: "presentation.mode generated|registry and its evidence record."
+    disposition: retained_obligation
+    note: "No-silent-fallback and declared-source obligations retained. Whether 'generated' is renamed to a compiler source is L6/L7."
+  - id: C11-L0-017
+    path: src/build-sandbox/prevalidate.ts
+    lines: "1-203"
+    sha256: 9c664b324b1568aa4c6fbd348c856b8adf2497d6d3228b1fc93d8769b7737210
+    class: code
+    authorizes: "Pre-validator for presentation source."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-018
+    path: src/build-sandbox/postvalidate.ts
+    lines: "1-772"
+    sha256: c81a432a7566486903c554c2496a3e50a7bda00dad4297e1bd385d460367c114
+    class: code
+    authorizes: "Post-validator: envelope, text authority, shell integrity."
+    disposition: retained_obligation
+    note: "Content-authority and shell obligations retained."
+  - id: C11-L0-019
+    path: src/build-sandbox/generated-css.ts
+    lines: "1-373"
+    sha256: 34a63b48da611490a3be742186645e0077804652a87ca20fbd58e333a851e555
+    class: code
+    authorizes: "Allowlist for presentation CSS."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-020
+    path: src/build-sandbox/shell-policy.ts
+    lines: "1-91"
+    sha256: 18fb6a43e8f7ab77209fe716252235228d52176e64d4aeb9e27092cd4a8c3090
+    class: code
+    authorizes: "Trusted-shell CSP policy."
+    disposition: retained_obligation
+    note: "CSP obligation retained."
+  - id: C11-L0-021
+    path: src/build-sandbox/runner.ts
+    lines: "1-562"
+    sha256: 35bee06681f9b1556f7f8c37e95fb514f9de0f2cedec95457734fe867c6e1927
+    class: code
+    authorizes: "Sandbox container runner."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-022
+    path: src/build-sandbox/copy-out.ts
+    lines: "1-210"
+    sha256: 449fe552341e42c7fb1a1f3ec00751381fc998c02f94f02c66a3133294195aa8
+    class: code
+    authorizes: "Symlink-refusing copy-out."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-023
+    path: build-sandbox/image/Dockerfile
+    lines: "1-36"
+    sha256: 18227ece29461359122fcbf873de396c4919c073928672abbbb712f90a7d695f
+    class: code
+    authorizes: "Trusted build-sandbox image (OD-6). Protected file; inventoried only."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-024
+    path: src/stages/DesignIntelligenceStage.ts
+    lines: "835-850"
+    sha256: c4090549d96817e0b6a080efd6251e15fb455986c1073c25329f9479b0c568a6
+    class: prompt
+    authorizes: "Model call returning colour and font tokens (design tokens, not site code)."
+    disposition: unaffected
+    note: "Emits tokens, not markup. Any move to semantic authoring belongs to L8."
+  - id: C11-L0-025
+    path: src/stages/CompetitiveIntelligenceStage.ts
+    lines: "1-727"
+    sha256: d7de8893ca2a28f12c156e744f8df5512aa58507c63985c4d3e14158b2a01d50
+    class: prompt
+    authorizes: "Model choice of section order and class when research is requested; its prompt forbids layout and design."
+    disposition: unaffected
+    note: "Chooses legacy section order, emits no site code. Semantic authoring belongs to L8."
+  - id: C11-L0-026
+    path: tests/helpers/presentationBoundaryAudit.ts
+    lines: "1-53"
+    sha256: cdbf627c92a311944a8d7ccb5b7af68428c9dd1e81ae54b25bf149f59f23f5b2
+    class: test
+    authorizes: "Presentation boundary audit helper for the sandbox tests."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-027
+    path: tests/unit/build-sandbox-boundary.test.ts
+    lines: "1-880"
+    sha256: 8485378ffc567254e6d624f08771fea096c9e6ac885100b82bb4c70a7d6f09d0
+    class: test
+    authorizes: "Sandbox and trusted-shell boundary tests (PR 1)."
+    disposition: retained_obligation
+    note: "Sandbox obligation retained."
+  - id: C11-L0-028
+    path: tests/unit/site-assembler.test.ts
+    lines: "1-467"
+    sha256: 08ce3dbd4eedb82314a87c3dd1abe99e312def71148872aef19a9af57b2862ce
+    class: test
+    authorizes: "Legacy assembly tests."
+    disposition: retained_obligation
+    note: "Guard the legacy assembler while it is retained until verified retirement (D-10); L6 classification."
+  - id: C11-L0-029
+    path: tests/unit/wb-qap-01-layout.test.ts
+    lines: "1-195"
+    sha256: 63a20eacccb94e222d9f3d396855c54e6cc55d1c8320a5914baa76ebdc9d457e
+    class: test
+    authorizes: "QAP layout over the legacy registry."
+    disposition: retained_obligation
+    note: "Guard the legacy registry while it is retained until verified retirement (D-10); L6 classification."
+  - id: C11-L0-030
+    path: docs/campaigns/campaign-10-handoff.md
+    lines: "80-101"
+    sha256: 28cec68d461c7dc76fdf36ea555cff85307aa8e550abcf4c20ac9cbb73daef44
+    class: campaign_handoff
+    authorizes: "Requested approval of a trusted shell plus a sandboxed generated body (decision 2) and capped generation spend (decision 5)."
+    disposition: unaffected
+    note: "A request, not an authority; it was resolved by ADR-0023 and OD-10, whose direct-generation parts are superseded. Historical."
+  - id: C11-L0-031
+    path: docs/campaigns/campaign-10/UPSTREAM_GAPS.md
+    lines: "1-488"
+    sha256: b541a6653110a8f4cfc984169f57d500e68095cfb512401726f59a7cd4c79eba
+    class: evidence
+    authorizes: "Gap evidence: no model-generated presentation exists (\u00a7C)."
+    disposition: unaffected
+    note: "Evidence, authorizes nothing."
+  - id: C11-L0-032
+    path: docs/campaigns/campaign-10/MORNING_PACKET_CONCEPT_D.md
+    lines: "150-165"
+    sha256: 56128c1af1ba81890e654da7d29e096fc5ff4d54023b258737d152e0cca507e9
+    class: campaign_handoff
+    authorizes: "Asked the operator to approve a sandboxed generated presentation body."
+    disposition: unaffected
+    note: "A request resolved by ADR-0023. Historical."
+  - id: C11-L0-033
+    path: docs/campaigns/campaign-10/SANDBOX_SPIKE.md
+    lines: "1-150"
+    sha256: a18f09eae5dc828aa147f3dbb6a7759999684be6b9477f49365aa669ac735266
+    class: evidence
+    authorizes: "Sandbox spike evidence over hand-authored generated Astro."
+    disposition: unaffected
+    note: "Evidence, authorizes nothing."
+  - id: C11-L0-034
+    path: docs/sce-gdr-01/GDR-ASTRO.spec.md
+    lines: "1-113"
+    sha256: 643403f14575aa666b7e0466ee35ba752f50519aad12b9130414cb6a22e60e3e
+    class: campaign_plan
+    authorizes: "SCE-GDR-01 compiler realization into Astro."
+    disposition: unaffected
+    note: "Already the compiler path."
+  - id: C11-L0-035
+    path: docs/adr/ADR-0003-llm-capability-routing.md
+    lines: "1-72"
+    sha256: 82fa3932157e04d9ebce3304bf26466760205943375ff6cd5eb5437b609cb601
+    class: adr
+    authorizes: "Capability-based LLM routing."
+    disposition: retained_obligation
+    note: "Economics obligation for semantic authoring."
+  - id: C11-L0-036
+    path: docs/adr/ADR-0021-llm-judge-enforcement-and-critique-reports.md
+    lines: "1-143"
+    sha256: 0cc63c45a332270d82efb18aaf0fe286ac5b4a188c3672aaf06a60f2bb853739
+    class: adr
+    authorizes: "LLM judge enforcement."
+    disposition: retained_obligation
+    note: "Acceptance obligation."
+  - id: C11-L0-037
+    path: docs/adr/ADR-0002-seo-bot-build-time-boundary.md
+    lines: "1-98"
+    sha256: 8436621b0b8e5a8d8381ae6e2b5e9c5bf1aa98e18964ca773f0cc118285b3c06
+    class: adr
+    authorizes: "SEO-Bot build-time boundary; discoverability as mandatory acceptance."
+    disposition: retained_obligation
+    note: "Content-authority and discoverability obligations."
+  - id: C11-L0-038
+    path: docs/adr/ADR-0007-per-client-factory-topology.md
+    lines: "18-21,27-31,34-36"
+    sha256: 40019503117b75cec7e469791640e7e39496795d02c3b36a5998ca6827f5cdb8
+    class: adr
+    authorizes: "Decision 1: SEO-Bot edits the client site source after realization. Decisions 3 and 4: the assembler emits registry-driven route pages. Decision 6: PostHogSnippetStage writes the realized tree after assembly."
+    disposition: superseded
+    note: "Superseded by ADR-0024 under I03 (derived artifact immutability) and I01: realized source is derived and changes originate at semantic inputs, templates, qualified bindings or the compiler; SEO maintenance flows through the SEO-Bot content package and the compiler (E9). Append-only notice added."
+  - id: C11-L0-039
+    path: docs/adr/ADR-0007-per-client-factory-topology.md
+    lines: "19,22-26,30-33,37-42"
+    sha256: 40019503117b75cec7e469791640e7e39496795d02c3b36a5998ca6827f5cdb8
+    class: adr
+    authorizes: "One repository per client as the publication target; deploy materialized source, not dist/; dir-per-route URL layout; client-neutral template; provisioning last; site_deployment handoff."
+    disposition: retained_obligation
+    note: "Retained: publication target, deploy artifact, URL layout and template neutrality (I07) apply to compiler-realized output."
+  - id: C11-L0-040
+    path: docs/adr/ADR-0015-image-and-source-ingestion.md
+    lines: "16-43"
+    sha256: 1c42dc25b2e05e56cf1cd0b76e0fe03c97a4281f6ff71fe3ea28e86e690f159e
+    class: adr
+    authorizes: "Image pipeline: optional assets, placement keys, provider isolation, SSRF policy; SiteAssemblerStage copies resolved images into the realized tree (Decision 3)."
+    disposition: retained_obligation
+    note: "Image intelligence, provider isolation and SSRF retained. Delivering images into the realized tree becomes a compiler asset input or qualified binding; that migration belongs to L6 (D-10)."
+  - id: C11-L0-041
+    path: docs/campaigns/campaign-10/DISCOVERABILITY_SPEC.md
+    lines: "50-60"
+    sha256: d2cc8464e3eb5a6c391e1be6870ed009aeb859ff098d125607728a1ff8fc2a0b
+    class: campaign_plan
+    authorizes: "Discoverability contract; SiteAssemblerStage writes the sitemap page set as data for the generated Astro config."
+    disposition: retained_obligation
+    note: "Discoverability is a retained acceptance and shell obligation; the compiler path must realize the same page set (L6)."
+  - id: C11-L0-042
+    path: docs/campaigns/campaign-10/upstream-repair-pack/fresh-build-acceptance.md
+    lines: "16-20"
+    sha256: 44161ab78c99dcb900b4006019dd9d0c5d545caafe548835b2ee0d3954e7df77
+    class: campaign_handoff
+    authorizes: "Acceptance requirement 3: use the admitted creative frontend realization mechanism, never an unreported fallback."
+    disposition: retained_obligation
+    note: "Retained acceptance obligation; under ADR-0024 the admitted mechanism is the semantic compiler. The document itself authorizes no execution."
+  - id: C11-L0-043
+    path: docs/campaigns/campaign-10/DECISION_PACKET_A0-A2.md
+    lines: "60-75"
+    sha256: 80230744fdfe3ef5bcbe705e4a5dff686e4abf4b5dfe462ecb98102a4629b704
+    class: campaign_decision
+    authorizes: "Proposed a PresentationPlanningStage and SiteAssemblerStage changes; states nothing was admitted."
+    disposition: unaffected
+    note: "A proposal, never admitted; authorizes nothing. Historical."
+  - id: C11-L0-044
+    path: docs/campaigns/campaign-8-spec-to-site-completion.md
+    lines: "75-125"
+    sha256: 5e3e1b36198e82d0b2fb0a6fec0146455eaad5f1d7eeffaa39e65153d25660b8
+    class: campaign_plan
+    authorizes: "Work units that change legacy section assignment and assembly (RC3, WB-2)."
+    disposition: retained_obligation
+    note: "Closed by campaign-8-closeout.md. The legacy-assembly behaviour it delivered is retained only until verified retirement (D-10), classified by L6."
+  - id: C11-L0-045
+    path: docs/campaigns/campaign-7-redesign-runtime-convergence.md
+    lines: "1-122"
+    sha256: 0b942898d1ff21a25b8f5679dc02e88ffaa33d922be6e1f33e4cb04228e9a65b
+    class: campaign_plan
+    authorizes: "Historical V1-era runtime convergence plan naming the stage order including SiteAssembler."
+    disposition: unaffected
+    note: "Self-declared historical record (ADR-0018 supersession); authorizes nothing."
+  - id: C11-L0-046
+    path: DEPLOYMENT.md
+    lines: "28-36,180-190"
+    sha256: 2013c05e9be174b3b13ec8dde5e2697d16960ce810e26c9c029ecdccae922068
+    class: agent_instruction
+    authorizes: "Deploy identity: SiteAssemblerStage and VercelDeployStage read the per-client Vercel identity and deploy hook."
+    disposition: retained_obligation
+    note: "Deploy obligations retained; the deploy-hook responsibility moves with legacy classification (L6). Deploys stay operator-authorized."
+  - id: C11-L0-047
+    path: docs/campaigns/campaign-10/FACTORY_PROOF.md
+    lines: "1-149"
+    sha256: 8e64e294249888ccce2ff13973cf3fec4abb5d71c2d07d3b7b91c4a185d49141
+    class: evidence
+    authorizes: "Factory-seam proof evidence over the legacy route layout."
+    disposition: unaffected
+    note: "Evidence, authorizes nothing."
+  - id: C11-L0-048
+    path: examples/quantum-ai-partners/QUANTUM_AI_PARTNERS_FULL_BUILD_BRIEF.md
+    lines: "1-174"
+    sha256: f17e9addd8e3341d08fa32432d798631b709343935d41881014d40d4ab5b52fb
+    class: campaign_plan
+    authorizes: "Example build brief naming the legacy stage order."
+    disposition: unaffected
+    note: "Example, authorizes nothing."
