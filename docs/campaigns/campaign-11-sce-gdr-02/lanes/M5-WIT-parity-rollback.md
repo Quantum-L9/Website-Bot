@@ -119,7 +119,7 @@ Each gap is typed, has an owner, and is open until its `todo` witness passes. M5
   - the STAGE rows R-01 and R-06 to R-09.
 - **Recorded TypeScript endpoints are executed.** `robots.txt.ts`, `sitemap-*.xml.ts` and `siteConfig.ts` are imported and called, so R-04 and R-23 compare behaviour, not text.
 - **The byte-identical restore is a test harness, and the gap is named G03.** Production code was not changed. The brief allows a production change only for a witness-exposed defect, after a CTO-QUESTION.
-- **Wiring into `make test-fast`.** Both tests run under `scripts/run-site-factory-tests.mjs --scope=local` automatically (all of `tests/unit`). The `Repo.mk` `repo-test-fast` line waits for CTO ANSWER [M5-Q1].
+- **Wiring into `make test-fast`.** Both tests run under `scripts/run-site-factory-tests.mjs --scope=local` automatically (all of `tests/unit`). Per CTO ANSWER [M5-A1], `Repo.mk` gains one `repo-test-fast` line. It sits beside the L7 enforcement suites, not at the end of the recipe, so its hunk stays disjoint from #446, which appends at the end.
 
 ## Commands
 
