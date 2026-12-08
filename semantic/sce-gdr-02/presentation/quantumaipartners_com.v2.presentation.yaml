@@ -1,0 +1,249 @@
+# QAP-v2: a second presentation hypothesis for the same business, DomainSpec and content (W4).
+# Hypothesis (roadmap 01 §4, Challenger A): editorial design and visual storytelling. A light,
+# paper-like page in a single narrow reading column; serif display type; a conventional top bar;
+# no atmosphere, glyphs, horizon or motion; figures as framed, static plates; sections regrouped
+# into editorial spreads. Copy, claims, facts and the logo are unchanged: every word still comes
+# from fixtures/replay-qap/seo-bot/04-structured-content.json and the DomainSpec.
+schema: website-bot.presentation-spec/v1
+spec_id: quantumaipartners_com.v2
+client_id: quantumaipartners_com
+domain_spec:
+  ref: website-bot.domain-spec/quantumaipartners_com
+  revision: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+
+visual_system:
+  palette:
+    scheme: light
+    roles:
+      ground: "#FBF8F3"
+      surface: "#F1ECE3"
+      text: "#1C1A17"
+      accent: "#5B3FA6"
+      accent_strong: "#3B2775"
+      accent_soft: "#CFC3EA"
+    text_emphasis: two_level
+    rule_tone: text
+    focus_tone: accent_strong
+  type:
+    roles:
+      display: Source Serif 4
+      body: Source Serif 4
+      statement: Source Serif 4
+    scale:
+      base: large
+      contrast: dramatic
+    tracking:
+      display: normal
+      eyebrow: normal
+    eyebrow_case: as_written
+    balanced_headings: true
+  space:
+    gutter: normal
+    content_width: narrow
+    default_rhythm: normal
+  surfaces:
+    separator: hairline
+    radius: square
+  brand_mark:
+    asset: global:logo
+    ground: aperture
+  motifs:
+    glyph: none
+    field: none
+    horizon: none
+  motion:
+    policy: none
+
+navigation:
+  placement: top_bar
+  material: solid
+  active_state: underline
+  progress_indicator: false
+  narrow:
+    pattern: disclosure
+    show_current_route: false
+    label: Menu
+
+footer:
+  composition: name_and_contact
+  align: start
+
+actions:
+  primary: filled
+  secondary: outline
+  persistent: none
+
+exclusions: [card_grid, ui_screenshot, logo_wall, chat_chip]
+
+routes:
+  - route: /
+    fold: [heading, lede, primary_action]
+    sections:
+      - content: [spec-component-1]
+        intent: introduce
+        arrangement: {layout: split, align: start, ratio: wide_narrow}
+        hierarchy: {focal: heading, heading_scale: display, heading_role: statement, measure: narrow}
+        mark: {placement: beside_end, prominence: seal, narrow_placement: hidden}
+        actions: primary
+        block_roles:
+          - {section: spec-component-1, block: 0, role: lede}
+          - {section: spec-component-1, block: 1, role: caption}
+        responsive: {narrow: stack}
+      - content: [spec-component-2, spec-component-6]
+        intent: problem
+        arrangement: {layout: pair, align: start, ratio: equal, divider: hairline}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: statement, measure: narrow}
+        list_style: bullet
+        separator: hairline
+        responsive: {narrow: stack}
+      - content: [spec-component-4]
+        intent: process
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: statement, measure: narrow}
+        list_style: numbered_caps
+        separator: hairline
+      - content: [spec-component-3, spec-component-5]
+        intent: explain
+        arrangement: {layout: sequence, align: start}
+        hierarchy: {focal: heading, heading_scale: h3, heading_role: statement, measure: narrow}
+        separator: hairline
+        actions: secondary
+      - content: [spec-component-7, faqs]
+        intent: answer
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        faq_presentation: disclosure
+      - content: [spec-component-8]
+        intent: invite
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: statement, measure: narrow}
+        separator: hairline
+        actions: primary
+
+  - route: /crm-transformation
+    fold: [heading, lede, primary_action]
+    sections:
+      - content: [spec-component-1]
+        intent: introduce
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: display, heading_role: statement, measure: narrow}
+        actions: primary
+        block_roles:
+          - {section: spec-component-1, block: 0, role: lede}
+      - content: [spec-component-2, spec-component-3, spec-component-4, spec-component-5]
+        intent: story
+        arrangement: {layout: split, align: start, ratio: wide_narrow, copy_side: start}
+        hierarchy: {focal: figure, heading_scale: h2, heading_role: statement, measure: narrow}
+        list_style: plain
+        figure:
+          kind: illustration
+          capability: website-bot.capability/relationship-graph-illustration@1
+          states: [connect, enrich, activate, close]
+          steps:
+            - {section: spec-component-2}
+            - {section: spec-component-3}
+            - {section: spec-component-4}
+            - {section: spec-component-5}
+          highlight: none
+          annotations: none
+          fictional: true
+          caption: Conceptual illustration
+          stage_indicator: false
+          scroll_linked: false
+          framed: true
+          narrow: {layout: figure_below_copy, density: reduced}
+        responsive: {narrow: stack}
+      - content: [spec-component-6, faqs]
+        intent: answer
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        faq_presentation: disclosure
+      - content: [spec-component-7]
+        intent: invite
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        actions: primary
+
+  - route: /revops
+    fold: [heading, lede, primary_action]
+    sections:
+      - content: [spec-component-1]
+        intent: introduce
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: display, heading_role: statement, measure: narrow}
+        actions: primary
+        block_roles:
+          - {section: spec-component-1, block: 0, role: lede}
+      - content: [spec-component-2, spec-component-3, spec-component-4]
+        intent: explain
+        arrangement: {layout: sequence, align: start}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: statement, measure: narrow}
+        separator: hairline
+      - content: [spec-component-5]
+        intent: state
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: statement, heading_scale: h2, heading_role: statement, measure: narrow}
+        block_roles:
+          - {section: spec-component-5, block: 0, role: pull_quote}
+        separator: hairline
+      - content: [spec-component-6, faqs]
+        intent: answer
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        faq_presentation: disclosure
+      - content: [spec-component-7]
+        intent: invite
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        actions: primary
+
+  - route: /how-it-works
+    fold: [heading, lede, primary_action]
+    sections:
+      - content: [spec-component-1]
+        intent: introduce
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: display, heading_role: statement, measure: narrow}
+        actions: primary
+        block_roles:
+          - {section: spec-component-1, block: 0, role: lede}
+      - content: [spec-component-2]
+        intent: process
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: statement, measure: narrow}
+        list_style: numbered_caps
+        separator: hairline
+      - content: [spec-component-3, spec-component-4, spec-component-5]
+        intent: explain
+        arrangement: {layout: sequence, align: start}
+        hierarchy: {focal: heading, heading_scale: h3, heading_role: statement, measure: narrow}
+        separator: hairline
+      - content: [spec-component-6, faqs]
+        intent: answer
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        faq_presentation: disclosure
+      - content: [spec-component-7]
+        intent: invite
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: statement}
+        separator: hairline
+        actions: primary
+
+  - route: /contact
+    fold: [heading, lede, channel, primary_action]
+    sections:
+      - content: [spec-component-1, spec-component-2, spec-component-3]
+        intent: contact
+        arrangement: {layout: sequence, align: start}
+        hierarchy: {focal: channel, heading_scale: display, heading_role: statement, measure: narrow}
+        actions: primary
+        block_roles:
+          - {section: spec-component-1, block: 0, role: lede}
+        responsive: {narrow: stack}
