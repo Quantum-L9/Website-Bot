@@ -62,6 +62,7 @@ import {
   type SiteRenderer,
   StaticDistServer,
 } from "../../src/validation/rendered-site.js";
+import { resolveNodeTool, resolveSystemCommand } from "../lib/exec-path.mjs";
 
 export const EVIDENCE_SCHEMA = "website-bot.c11-evidence/v1" as const;
 export const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -100,7 +101,7 @@ export function listTree(dir: string): string[] {
     }
   };
   walk(dir);
-  return out.sort();
+  return out.sort(compareText);
 }
 
 /**
@@ -129,6 +130,45 @@ export function displayPath(path: string): string {
   const absolute = resolve(path);
   const rel = relative(REPOSITORY_ROOT, absolute);
   return rel && !rel.startsWith("..") && !rel.startsWith(sep) ? rel.split(sep).join("/") : absolute;
+}
+
+/**
+ * Code-point order. Digests and evidence must not depend on the machine's
+ * locale, so `localeCompare` is deliberately not used.
+ */
+export function compareText(a: string, b: string): number {
+  if (a < b) return -1;
+  if (a > b) return 1;
+  return 0;
+}
+
+/** The longest existing prefix of `target`, symlinks resolved, plus the rest. */
+function canonicalize(target: string): string {
+  let existing = target;
+  const trailing: string[] = [];
+  for (;;) {
+    try {
+      return join(realpathSync(existing), ...trailing);
+    } catch {
+      const parent = dirname(existing);
+      if (parent === existing) return target;
+      trailing.unshift(basename(existing));
+      existing = parent;
+    }
+  }
+}
+
+/**
+ * A caller-supplied path, canonicalized and confined to `root` (the same
+ * containment scripts/discoverability.ts and scripts/lib/repo-path.mjs apply):
+ * `../` and absolute arguments outside the root are refused.
+ */
+export function withinRoot(root: string, candidate: string, label: string): string {
+  const base = realpathSync(root);
+  const target = canonicalize(resolve(base, candidate));
+  if (target !== base && !target.startsWith(`${base}${sep}`))
+    throw new Error(`${label} must be inside ${base}: ${candidate}`);
+  return target;
 }
 
 /* ------------------------------------------------------------------ */
@@ -305,61 +345,60 @@ function routesFromSiteSpec(spec: DiscoverabilitySiteSpec): RenderRouteSpec[] {
 export function resolveSpec(options: EvidenceOptions): ResolvedSpec {
   if (options.siteSpec && options.semanticSpec)
     throw new Error("give at most one of --site-spec and --semantic-spec");
-  if (options.siteSpec) {
-    const path = resolve(options.siteSpec);
-    const spec = parseSiteSpec(JSON.parse(readFileSync(path, "utf-8")));
-    return {
-      spec,
-      routes: routesFromSiteSpec(spec),
-      input: {
-        kind: "discoverability-site-spec",
-        path: displayPath(path),
-        sha256: fileDigest(path),
-      },
-    };
-  }
-  let semanticPath = options.semanticSpec ? resolve(options.semanticSpec) : undefined;
-  let compileResult: InputRecord | undefined;
-  if (!semanticPath && options.realized) {
-    const receiptPath = compileResultFor(options.realized);
-    if (!receiptPath)
-      throw new Error(
-        `no --site-spec or --semantic-spec, and no compile-result beside ${options.realized}`,
-      );
-    type SpecRef = { path?: string; digest?: string };
-    const receipt = readYaml(receiptPath) as {
-      semantic_spec?: SpecRef;
-      provenance?: { semantic_spec?: SpecRef };
-    };
-    const ref = receipt.provenance?.semantic_spec ?? receipt.semantic_spec;
-    const named = ref?.path;
-    if (!named) throw new Error(`${receiptPath} names no semantic_spec.path`);
-    semanticPath = resolve(REPOSITORY_ROOT, named);
-    const actual = fileDigest(semanticPath);
-    if (ref?.digest && ref.digest !== actual)
-      throw new Error(
-        `semantic spec ${named} is ${actual}, but ${basename(receiptPath)} records ${ref.digest}`,
-      );
-    compileResult = {
-      kind: "compile-result",
-      path: displayPath(receiptPath),
-      sha256: fileDigest(receiptPath),
-    };
-  }
-  if (!semanticPath) throw new Error("an expectation is required: --site-spec or --semantic-spec");
-  const document = readYaml(semanticPath) as { body?: DomainSpec; revision?: string };
-  if (!document?.body) throw new Error(`${semanticPath} has no body`);
+  if (options.siteSpec) return siteSpecExpectation(resolve(options.siteSpec));
+  if (options.semanticSpec) return semanticExpectation(resolve(options.semanticSpec));
+  if (options.realized) return expectationFromReceipt(options.realized);
+  throw new Error("an expectation is required: --site-spec or --semantic-spec");
+}
+
+function siteSpecExpectation(path: string): ResolvedSpec {
+  const spec = parseSiteSpec(JSON.parse(readFileSync(path, "utf-8")));
+  return {
+    spec,
+    routes: routesFromSiteSpec(spec),
+    input: { kind: "discoverability-site-spec", path: displayPath(path), sha256: fileDigest(path) },
+  };
+}
+
+function semanticExpectation(path: string, compileResult?: InputRecord): ResolvedSpec {
+  const document = readYaml(path) as { body?: DomainSpec; revision?: string };
+  if (!document?.body) throw new Error(`${path} has no body`);
   return {
     spec: siteSpecFromDomainSpec(document.body),
     routes: routesFromDomainSpec(document.body),
     input: {
       kind: "semantic-spec",
-      path: displayPath(semanticPath),
-      sha256: fileDigest(semanticPath),
+      path: displayPath(path),
+      sha256: fileDigest(path),
       ...(document.revision ? { version: document.revision } : {}),
     },
     ...(compileResult ? { compileResult } : {}),
   };
+}
+
+/** The semantic spec a realized tree's compile-result names, checked against its digest. */
+function expectationFromReceipt(realized: string): ResolvedSpec {
+  const receiptPath = compileResultFor(realized);
+  if (!receiptPath)
+    throw new Error(`no --site-spec or --semantic-spec, and no compile-result beside ${realized}`);
+  type SpecRef = { path?: string; digest?: string };
+  const receipt = readYaml(receiptPath) as {
+    semantic_spec?: SpecRef;
+    provenance?: { semantic_spec?: SpecRef };
+  };
+  const ref = receipt.provenance?.semantic_spec ?? receipt.semantic_spec;
+  if (!ref?.path) throw new Error(`${receiptPath} names no semantic_spec.path`);
+  const semanticPath = withinRoot(REPOSITORY_ROOT, ref.path, "compile-result semantic_spec.path");
+  const actual = fileDigest(semanticPath);
+  if (ref.digest && ref.digest !== actual)
+    throw new Error(
+      `semantic spec ${ref.path} is ${actual}, but ${basename(receiptPath)} records ${ref.digest}`,
+    );
+  return semanticExpectation(semanticPath, {
+    kind: "compile-result",
+    path: displayPath(receiptPath),
+    sha256: fileDigest(receiptPath),
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -384,7 +423,7 @@ function run(command: string, args: string[], cwd: string, commands: CommandReco
   });
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}${result.error ? String(result.error) : ""}`;
   const record: CommandRecord = {
-    command: [command, ...args].join(" "),
+    command: [basename(command), ...args].join(" "),
     cwd: "<scratch>",
     exit_code: result.status,
     duration_ms: Date.now() - started,
@@ -422,9 +461,9 @@ function prepareSite(
     const path = resolve(options.distArchive);
     const extracted = join(scratch, "archive");
     mkdirSync(extracted, { recursive: true });
-    if (!run("tar", ["-xzf", path, "-C", extracted], scratch, commands))
+    if (!run(resolveSystemCommand("tar"), ["-xzf", path, "-C", extracted], scratch, commands))
       throw new Error(`could not extract ${path}`);
-    const root = join(extracted, options.archiveRoot ?? "");
+    const root = withinRoot(extracted, options.archiveRoot ?? ".", "--archive-root");
     if (!existsSync(root) || !statSync(root).isDirectory())
       throw new Error(`archive root ${options.archiveRoot ?? "."} is not a directory in ${path}`);
     const tree = treeDigest(root);
@@ -448,8 +487,8 @@ function prepareSite(
     recursive: true,
     filter: (from) => !TREE_EXCLUDES.has(basename(from)) || from === realized,
   });
-  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
-  const npx = process.platform === "win32" ? "npx.cmd" : "npx";
+  const npm = resolveNodeTool("npm");
+  const npx = resolveNodeTool("npx");
   if (!run(npm, ["install", "--no-audit", "--no-fund", "--ignore-scripts"], work, commands))
     return { distDir: join(work, "dist"), built: false, source, buildError: "npm install failed" };
   let astroVersion: string | undefined;
@@ -477,7 +516,7 @@ function prepareSite(
 const LOOPBACK = /^(https?|wss?):\/\/127\.0\.0\.1(:\d+)?\//i;
 
 function routeUrl(baseUrl: string, slug: string): string {
-  const trimmed = slug.replace(/^\/+|\/+$/g, "");
+  const trimmed = slug.split("/").filter(Boolean).join("/");
   return trimmed ? `${baseUrl}/${trimmed}/` : `${baseUrl}/`;
 }
 
@@ -573,7 +612,7 @@ async function browserPass(
     return {
       axe,
       vitals,
-      blockedRequests: [...blocked].sort(),
+      blockedRequests: [...blocked].sort(compareText),
       chromiumVersion: browser.version(),
       ...(axeEngineVersion ? { axeEngineVersion } : {}),
     };
@@ -707,7 +746,7 @@ async function compressScreenshots(
   const out: Array<{ file: string; sha256: string; bytes: number }> = [];
   for (const name of readdirSync(from)
     .filter((file) => file.endsWith(".png"))
-    .sort()) {
+    .sort(compareText)) {
     const data = await sharp(join(from, name))
       .resize({ width: SCREENSHOT_MAX_WIDTH, withoutEnlargement: true })
       .png({ palette: true, colours: 128, quality: 70, compressionLevel: 9, effort: 10 })
@@ -735,17 +774,24 @@ function packageVersion(name: string): string | undefined {
 }
 
 function gitRevision(): { commit: string | null; dirty_inputs: string[] } {
-  const head = spawnSync("git", ["rev-parse", "HEAD"], { cwd: REPOSITORY_ROOT, encoding: "utf-8" });
+  const head = spawnSync(resolveSystemCommand("git"), ["rev-parse", "HEAD"], {
+    cwd: REPOSITORY_ROOT,
+    encoding: "utf-8",
+  });
   return { commit: head.status === 0 ? head.stdout.trim() : null, dirty_inputs: [] };
 }
 
 function dirtyPaths(paths: readonly string[]): string[] {
   const inside = paths.filter((path) => !path.startsWith("/"));
   if (inside.length === 0) return [];
-  const status = spawnSync("git", ["status", "--porcelain", "--", ...inside], {
-    cwd: REPOSITORY_ROOT,
-    encoding: "utf-8",
-  });
+  const status = spawnSync(
+    resolveSystemCommand("git"),
+    ["status", "--porcelain", "--", ...inside],
+    {
+      cwd: REPOSITORY_ROOT,
+      encoding: "utf-8",
+    },
+  );
   return status.status === 0 ? status.stdout.split("\n").filter(Boolean) : ["git status failed"];
 }
 
@@ -790,227 +836,295 @@ export const EVIDENCE_FILES = [
   "run.json",
 ] as const;
 
-export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSummary> {
-  const startedAt = new Date().toISOString();
-  const outDir = resolve(options.outDir);
-  const viewports = [...(options.viewports ?? DEFAULT_RENDER_VIEWPORTS)];
-  const settleMs = options.settleMs ?? 1000;
-  const commands: CommandRecord[] = [];
-  const resolved = resolveSpec(options);
-  const contract = loadCheckContract();
-  const scratch = mkdtempSync(join(tmpdir(), `c11-evidence-${options.site}-`));
+type Screenshot = { file: string; sha256: string; bytes: number };
+
+/** What every stage of one run shares. */
+interface RunContext {
+  options: EvidenceOptions;
+  outDir: string;
+  scratch: string;
+  viewports: RenderViewport[];
+  settleMs: number;
+  resolved: ResolvedSpec;
+  prepared: PreparedSite;
+  inputs: Record<string, InputRecord>;
+  dist?: TreeDigest;
+  /** Why the gates cannot run, or undefined when the built site is ready. */
+  notReady?: string;
+}
+
+function envelope(ctx: RunContext, evidence: string, status: string, extra: object = {}) {
+  return {
+    schema: EVIDENCE_SCHEMA,
+    evidence,
+    site: ctx.options.site,
+    ...(ctx.options.label ? { label: ctx.options.label } : {}),
+    status,
+    inputs: ctx.inputs,
+    ...(ctx.dist ? { built_site: { sha256: ctx.dist.sha256, files: ctx.dist.files } } : {}),
+    ...extra,
+  };
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** 1. Discoverability: the existing validator, directory mode. */
+async function discoverabilityStage(
+  ctx: RunContext,
+  contract: ReturnType<typeof loadCheckContract>,
+): Promise<GateStatus> {
+  const path = join(ctx.outDir, "discoverability-report.json");
+  if (ctx.notReady) {
+    writeJson(path, envelope(ctx, "discoverability", "NOT_RUN", { detail: ctx.notReady }));
+    return "NOT_RUN";
+  }
+  const source = directorySource(ctx.prepared.distDir);
+  const report = await validateDiscoverability(source, ctx.resolved.spec, contract);
+  writeJson(
+    path,
+    envelope(ctx, "discoverability", report.status, {
+      inputs: {
+        ...ctx.inputs,
+        check_contract: {
+          kind: "discoverability-check-contract",
+          path: displayPath(contract.path),
+          sha256: `sha256:${contract.sha256}`,
+          version: contract.contract.version,
+        },
+      },
+      validator: "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
+      report,
+    }),
+  );
+  return report.status;
+}
+
+/** 2. Rendered-site validation: the existing renderer, plus its screenshots. */
+async function renderedSiteStage(
+  ctx: RunContext,
+): Promise<{ status: GateStatus; screenshots: Screenshot[] }> {
+  const path = join(ctx.outDir, "rendered-site-validation.json");
+  if (ctx.notReady) {
+    writeJson(path, envelope(ctx, "rendered-site", "NOT_RUN", { detail: ctx.notReady }));
+    return { status: "NOT_RUN", screenshots: [] };
+  }
+  const shotDir = join(ctx.scratch, "screenshots");
   try {
-    const prepared = prepareSite(options, scratch, commands);
-    const inputs: Record<string, InputRecord> = {
+    const renderer = ctx.options.deps?.renderer ?? new PlaywrightSiteRenderer();
+    const report = await renderer.render({
+      buildId: `c11-${ctx.options.site}`,
+      clientId: ctx.options.site,
+      distDir: ctx.prepared.distDir,
+      routes: ctx.resolved.routes,
+      viewports: ctx.viewports,
+      screenshotDir: shotDir,
+    });
+    const screenshots = await compressScreenshots(shotDir, join(ctx.outDir, "screenshots"));
+    writeJson(
+      path,
+      envelope(ctx, "rendered-site", report.status, {
+        validator: "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
+        report,
+      }),
+    );
+    return { status: report.status, screenshots };
+  } catch (error) {
+    writeJson(path, envelope(ctx, "rendered-site", "NOT_RUN", { detail: message(error) }));
+    return { status: "NOT_RUN", screenshots: [] };
+  }
+}
+
+/** 3 and 4. axe WCAG 2.2 A/AA and lab vitals, in one loopback-only browser pass. */
+async function browserStage(ctx: RunContext): Promise<{
+  axe: GateStatus;
+  vitals: EvidenceSummary["lab_vitals"];
+  pass?: BrowserPassResult;
+}> {
+  let pass: BrowserPassResult | undefined;
+  let detail = ctx.notReady;
+  if (!detail) {
+    try {
+      pass = await (ctx.options.deps?.browserPass ?? browserPass)(
+        ctx.prepared.distDir,
+        ctx.resolved.routes,
+        ctx.viewports,
+        ctx.settleMs,
+      );
+    } catch (error) {
+      detail = message(error);
+    }
+  }
+  if (!pass) {
+    writeJson(join(ctx.outDir, "axe.json"), envelope(ctx, "axe", "NOT_RUN", { detail }));
+    writeJson(join(ctx.outDir, "lab-vitals.json"), {
+      ...envelope(ctx, "lab-vitals", "NOT_RUN", { detail }),
+      kind: "lab",
+    });
+    return { axe: "NOT_RUN", vitals: "NOT_RUN" };
+  }
+  const axe = combine(pass.axe.map((entry) => entry.status));
+  writeJson(
+    join(ctx.outDir, "axe.json"),
+    envelope(ctx, "axe", axe, {
+      standard: "WCAG 2.2 Level A and AA (axe-core tags)",
+      tags: [...AXE_WCAG_TAGS],
+      engine: {
+        "axe-core": pass.axeEngineVersion ?? null,
+        "@axe-core/playwright": packageVersion("@axe-core/playwright") ?? null,
+      },
+      summary: {
+        renders: pass.axe.length,
+        violations: pass.axe.reduce((sum, entry) => sum + entry.violations.length, 0),
+        routes_with_violations: pass.axe.filter((entry) => entry.status === "FAIL").length,
+        not_run: pass.axe.filter((entry) => entry.status === "NOT_RUN").length,
+      },
+      blocked_requests: pass.blockedRequests,
+      results: pass.axe,
+    }),
+  );
+  const complete = pass.vitals.every((entry) => entry.status === "RECORDED");
+  const vitals = pass.vitals.length > 0 && complete ? "RECORDED" : "INCOMPLETE";
+  writeJson(join(ctx.outDir, "lab-vitals.json"), {
+    ...envelope(ctx, "lab-vitals", vitals),
+    kind: "lab",
+    note: "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
+    conditions: {
+      browser: `chromium ${pass.chromiumVersion}`,
+      network: "loopback only, no throttling",
+      cpu_throttling: "none",
+      settle_ms_after_load: ctx.settleMs,
+      viewports: ctx.viewports,
+    },
+    blocked_requests: pass.blockedRequests,
+    results: pass.vitals,
+  });
+  return { axe, vitals, pass };
+}
+
+interface RunRecord {
+  startedAt: string;
+  commands: CommandRecord[];
+  gates: EvidenceSummary["gates"];
+  status: GateStatus;
+  vitals: EvidenceSummary["lab_vitals"];
+  pass?: BrowserPassResult;
+  screenshots: Screenshot[];
+  contractVersion: string;
+}
+
+function writeRun(ctx: RunContext, record: RunRecord): void {
+  const { prepared } = ctx;
+  const realizedTree = prepared.source.kind === "realized-tree";
+  writeJson(join(ctx.outDir, "run.json"), {
+    ...envelope(ctx, "run", record.status),
+    started_at: record.startedAt,
+    finished_at: new Date().toISOString(),
+    revision: {
+      ...gitRevision(),
+      dirty_inputs: dirtyPaths(Object.values(ctx.inputs).map((input) => input.path)),
+    },
+    invocation: `npm run c11:evidence -- ${process.argv.slice(2).join(" ")}`.trim(),
+    commands: record.commands,
+    gates: record.gates,
+    lab_vitals: record.vitals,
+    build: {
+      performed: realizedTree,
+      succeeded: prepared.built,
+      ...(prepared.buildError ? { error: prepared.buildError } : {}),
+    },
+    network: {
+      checks:
+        "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
+      blocked_requests: record.pass?.blockedRequests ?? [],
+      rendered_site_validator:
+        "the existing renderer is not altered; its report lists external_requests per route",
+      install: realizedTree
+        ? "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
+        : "none",
+    },
+    tools: {
+      node: process.version,
+      playwright: packageVersion("playwright") ?? null,
+      chromium: record.pass?.chromiumVersion ?? null,
+      "axe-core": record.pass?.axeEngineVersion ?? packageVersion("axe-core") ?? null,
+      "@axe-core/playwright": packageVersion("@axe-core/playwright") ?? null,
+      astro: prepared.astroVersion ?? null,
+      sharp: packageVersion("sharp") ?? null,
+      discoverability_contract: record.contractVersion,
+    },
+    screenshots: { transform: SCREENSHOT_TRANSFORM, files: record.screenshots },
+    files: [...EVIDENCE_FILES],
+    formatting: FORMAT_STEP,
+  });
+}
+
+/** Replace only the files this harness owns in the output directory. */
+function resetOutput(outDir: string): void {
+  mkdirSync(outDir, { recursive: true });
+  for (const file of EVIDENCE_FILES) rmSync(join(outDir, file), { force: true });
+  rmSync(join(outDir, "screenshots"), { recursive: true, force: true });
+}
+
+function contextFor(
+  options: EvidenceOptions,
+  scratch: string,
+  commands: CommandRecord[],
+): RunContext {
+  const resolved = resolveSpec(options);
+  const prepared = prepareSite(options, scratch, commands);
+  const distAvailable = existsSync(prepared.distDir) && statSync(prepared.distDir).isDirectory();
+  const ready = distAvailable && (prepared.built || prepared.source.kind !== "realized-tree");
+  return {
+    options,
+    outDir: resolve(options.outDir),
+    scratch,
+    viewports: [...(options.viewports ?? DEFAULT_RENDER_VIEWPORTS)],
+    settleMs: options.settleMs ?? 1000,
+    resolved,
+    prepared,
+    inputs: {
       source: prepared.source,
       expectation: resolved.input,
       ...(resolved.compileResult ? { compile_result: resolved.compileResult } : {}),
-    };
-    const distAvailable = existsSync(prepared.distDir) && statSync(prepared.distDir).isDirectory();
-    const ready = distAvailable && (prepared.built || prepared.source.kind !== "realized-tree");
-    const dist = ready ? treeDigest(prepared.distDir) : undefined;
-    const envelope = (evidence: string, status: string, extra: Record<string, unknown>) => ({
-      schema: EVIDENCE_SCHEMA,
-      evidence,
-      site: options.site,
-      ...(options.label ? { label: options.label } : {}),
-      status,
-      inputs,
-      ...(dist ? { built_site: { sha256: dist.sha256, files: dist.files } } : {}),
-      ...extra,
-    });
-    const notRun = prepared.buildError ?? "built site unavailable";
+    },
+    ...(ready ? { dist: treeDigest(prepared.distDir) } : {}),
+    ...(ready ? {} : { notReady: prepared.buildError ?? "built site unavailable" }),
+  };
+}
 
-    // Prepare the output directory: only files this harness owns are replaced.
-    mkdirSync(outDir, { recursive: true });
-    for (const file of EVIDENCE_FILES) rmSync(join(outDir, file), { force: true });
-    rmSync(join(outDir, "screenshots"), { recursive: true, force: true });
-
-    // 1. Discoverability (existing validator, directory mode).
-    let discoverability: GateStatus = "NOT_RUN";
-    if (ready) {
-      const report = await validateDiscoverability(
-        directorySource(prepared.distDir),
-        resolved.spec,
-        contract,
-      );
-      discoverability = report.status;
-      writeJson(
-        join(outDir, "discoverability-report.json"),
-        envelope("discoverability", report.status, {
-          inputs: {
-            ...inputs,
-            check_contract: {
-              kind: "discoverability-check-contract",
-              path: displayPath(contract.path),
-              sha256: `sha256:${contract.sha256}`,
-              version: contract.contract.version,
-            },
-          },
-          validator: "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
-          report,
-        }),
-      );
-    } else {
-      writeJson(
-        join(outDir, "discoverability-report.json"),
-        envelope("discoverability", "NOT_RUN", { detail: notRun }),
-      );
-    }
-
-    // 2. Rendered-site validation (existing renderer) + screenshots.
-    let renderedSite: GateStatus = "NOT_RUN";
-    let screenshots: Array<{ file: string; sha256: string; bytes: number }> = [];
-    if (ready) {
-      const shotDir = join(scratch, "screenshots");
-      try {
-        const renderer = options.deps?.renderer ?? new PlaywrightSiteRenderer();
-        const report = await renderer.render({
-          buildId: `c11-${options.site}`,
-          clientId: options.site,
-          distDir: prepared.distDir,
-          routes: resolved.routes,
-          viewports,
-          screenshotDir: shotDir,
-        });
-        renderedSite = report.status;
-        screenshots = await compressScreenshots(shotDir, join(outDir, "screenshots"));
-        writeJson(
-          join(outDir, "rendered-site-validation.json"),
-          envelope("rendered-site", report.status, {
-            validator: "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
-            report,
-          }),
-        );
-      } catch (error) {
-        writeJson(
-          join(outDir, "rendered-site-validation.json"),
-          envelope("rendered-site", "NOT_RUN", {
-            detail: error instanceof Error ? error.message : String(error),
-          }),
-        );
-      }
-    } else {
-      writeJson(
-        join(outDir, "rendered-site-validation.json"),
-        envelope("rendered-site", "NOT_RUN", { detail: notRun }),
-      );
-    }
-
-    // 3 and 4. axe WCAG 2.2 A/AA and lab vitals, in one loopback-only browser pass.
-    let axeStatus: GateStatus = "NOT_RUN";
-    let vitalsStatus: EvidenceSummary["lab_vitals"] = "NOT_RUN";
-    let pass: BrowserPassResult | undefined;
-    let passError: string | undefined;
-    if (ready) {
-      try {
-        pass = await (options.deps?.browserPass ?? browserPass)(
-          prepared.distDir,
-          resolved.routes,
-          viewports,
-          settleMs,
-        );
-      } catch (error) {
-        passError = error instanceof Error ? error.message : String(error);
-      }
-    }
-    if (pass) {
-      axeStatus = combine(pass.axe.map((entry) => entry.status));
-      const violationCount = pass.axe.reduce((sum, entry) => sum + entry.violations.length, 0);
-      writeJson(
-        join(outDir, "axe.json"),
-        envelope("axe", axeStatus, {
-          standard: "WCAG 2.2 Level A and AA (axe-core tags)",
-          tags: [...AXE_WCAG_TAGS],
-          engine: {
-            "axe-core": pass.axeEngineVersion ?? null,
-            "@axe-core/playwright": packageVersion("@axe-core/playwright") ?? null,
-          },
-          summary: {
-            renders: pass.axe.length,
-            violations: violationCount,
-            routes_with_violations: pass.axe.filter((entry) => entry.status === "FAIL").length,
-            not_run: pass.axe.filter((entry) => entry.status === "NOT_RUN").length,
-          },
-          blocked_requests: pass.blockedRequests,
-          results: pass.axe,
-        }),
-      );
-      const complete = pass.vitals.every((entry) => entry.status === "RECORDED");
-      vitalsStatus = pass.vitals.length > 0 && complete ? "RECORDED" : "INCOMPLETE";
-      writeJson(join(outDir, "lab-vitals.json"), {
-        ...envelope("lab-vitals", vitalsStatus, {}),
-        kind: "lab",
-        note: "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
-        conditions: {
-          browser: `chromium ${pass.chromiumVersion}`,
-          network: "loopback only, no throttling",
-          cpu_throttling: "none",
-          settle_ms_after_load: settleMs,
-          viewports,
-        },
-        blocked_requests: pass.blockedRequests,
-        results: pass.vitals,
-      });
-    } else {
-      const detail = passError ?? notRun;
-      writeJson(join(outDir, "axe.json"), envelope("axe", "NOT_RUN", { detail }));
-      writeJson(join(outDir, "lab-vitals.json"), {
-        ...envelope("lab-vitals", "NOT_RUN", { detail }),
-        kind: "lab",
-      });
-    }
-
-    const gates = { discoverability, rendered_site: renderedSite, axe: axeStatus };
+export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSummary> {
+  const startedAt = new Date().toISOString();
+  const commands: CommandRecord[] = [];
+  const contract = loadCheckContract();
+  const scratch = mkdtempSync(join(tmpdir(), `c11-evidence-${options.site}-`));
+  try {
+    const ctx = contextFor(options, scratch, commands);
+    resetOutput(ctx.outDir);
+    const discoverability = await discoverabilityStage(ctx, contract);
+    const rendered = await renderedSiteStage(ctx);
+    const browser = await browserStage(ctx);
+    const gates = { discoverability, rendered_site: rendered.status, axe: browser.axe };
     const status = combine(Object.values(gates));
-    const recordedPaths = Object.values(inputs).map((input) => input.path);
-    writeJson(join(outDir, "run.json"), {
-      ...envelope("run", status, {}),
-      started_at: startedAt,
-      finished_at: new Date().toISOString(),
-      revision: { ...gitRevision(), dirty_inputs: dirtyPaths(recordedPaths) },
-      invocation: `npm run c11:evidence -- ${process.argv.slice(2).join(" ")}`.trim(),
+    writeRun(ctx, {
+      startedAt,
       commands,
       gates,
-      lab_vitals: vitalsStatus,
-      build: {
-        performed: prepared.source.kind === "realized-tree",
-        succeeded: prepared.built,
-        ...(prepared.buildError ? { error: prepared.buildError } : {}),
-      },
-      network: {
-        checks:
-          "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
-        blocked_requests: pass?.blockedRequests ?? [],
-        rendered_site_validator:
-          "the existing renderer is not altered; its report lists external_requests per route",
-        install:
-          prepared.source.kind === "realized-tree"
-            ? "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
-            : "none",
-      },
-      tools: {
-        node: process.version,
-        playwright: packageVersion("playwright") ?? null,
-        chromium: pass?.chromiumVersion ?? null,
-        "axe-core": pass?.axeEngineVersion ?? packageVersion("axe-core") ?? null,
-        "@axe-core/playwright": packageVersion("@axe-core/playwright") ?? null,
-        astro: prepared.astroVersion ?? null,
-        sharp: packageVersion("sharp") ?? null,
-        discoverability_contract: contract.contract.version,
-      },
-      screenshots: { transform: SCREENSHOT_TRANSFORM, files: screenshots },
-      files: [...EVIDENCE_FILES],
-      formatting: FORMAT_STEP,
+      status,
+      vitals: browser.vitals,
+      pass: browser.pass,
+      screenshots: rendered.screenshots,
+      contractVersion: contract.contract.version,
     });
-    formatEvidence(outDir);
+    formatEvidence(ctx.outDir);
     return {
       site: options.site,
-      outDir,
+      outDir: ctx.outDir,
       status,
       gates,
-      lab_vitals: vitalsStatus,
-      files: [...EVIDENCE_FILES, ...screenshots.map((shot) => shot.file)],
+      lab_vitals: browser.vitals,
+      files: [...EVIDENCE_FILES, ...rendered.screenshots.map((shot) => shot.file)],
     };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
@@ -1049,15 +1163,19 @@ async function main(): Promise<number> {
     console.error("c11:evidence: --site <name> and --out <dir> are required");
     return 2;
   }
+  // Every path argument is confined to the repository: evidence is committed
+  // there, and its inputs are repository artifacts.
+  const inside = (value: string | undefined, flag: string) =>
+    value === undefined ? undefined : withinRoot(REPOSITORY_ROOT, value, flag);
   const summary = await runEvidence({
     site: values.site,
-    outDir: values.out,
-    realized: values.realized,
-    dist: values.dist,
-    distArchive: values["dist-archive"],
+    outDir: withinRoot(REPOSITORY_ROOT, values.out, "--out"),
+    realized: inside(values.realized, "--realized"),
+    dist: inside(values.dist, "--dist"),
+    distArchive: inside(values["dist-archive"], "--dist-archive"),
     archiveRoot: values["archive-root"],
-    siteSpec: values["site-spec"],
-    semanticSpec: values["semantic-spec"],
+    siteSpec: inside(values["site-spec"], "--site-spec"),
+    semanticSpec: inside(values["semantic-spec"], "--semantic-spec"),
     label: values.label,
     viewports: parseViewports(values.viewports),
   });
@@ -1076,13 +1194,10 @@ function invokedDirectly(): boolean {
 }
 
 if (invokedDirectly()) {
-  main().then(
-    (code) => {
-      process.exitCode = code;
-    },
-    (error: unknown) => {
-      console.error(`c11:evidence: ${error instanceof Error ? error.message : String(error)}`);
-      process.exitCode = 2;
-    },
-  );
+  try {
+    process.exitCode = await main();
+  } catch (error) {
+    console.error(`c11:evidence: ${message(error)}`);
+    process.exitCode = 2;
+  }
 }

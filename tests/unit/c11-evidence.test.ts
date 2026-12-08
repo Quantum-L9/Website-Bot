@@ -14,6 +14,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  realpathSync,
   renameSync,
   writeFileSync,
 } from "node:fs";
@@ -26,12 +27,14 @@ import {
   type BrowserPass,
   clsFromShifts,
   combine,
+  compareText,
   EVIDENCE_FILES,
   EVIDENCE_SCHEMA,
   resolveSpec,
   runEvidence,
   sha256,
   treeDigest,
+  withinRoot,
 } from "../../scripts/c11/evidence.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, page, writeSite } from "../helpers/discoverabilityFixtures.js";
@@ -77,6 +80,18 @@ void test("tree digest binds content and names, not listing order", () => {
   assert.notEqual(edited.sha256, first.sha256);
   renameSync(join(dir, "a.html"), join(dir, "z.html"));
   assert.notEqual(treeDigest(dir).sha256, edited.sha256);
+});
+
+void test("path arguments are confined to their root", () => {
+  const root = writeSite({ "inside/a.txt": "a" });
+  assert.equal(withinRoot(root, "inside/a.txt", "--x"), join(realpathSync(root), "inside/a.txt"));
+  assert.equal(withinRoot(root, "not-yet/out", "--out"), join(realpathSync(root), "not-yet/out"));
+  assert.throws(() => withinRoot(root, "../escape", "--out"), /--out must be inside/);
+  assert.throws(() => withinRoot(root, "/etc/passwd", "--site-spec"), /--site-spec must be inside/);
+});
+
+void test("ordering is by code point, independent of locale", () => {
+  assert.deepEqual(["b", "a", "B", "_", "a/b"].sort(compareText), ["B", "_", "a", "a/b", "b"]);
 });
 
 void test("an expectation is required and must come from an input, not the site", () => {
