@@ -3,7 +3,7 @@
 // Campaign 11 lane L5 (witnesses W6, W7): one local, offline evidence harness.
 //
 //   npm run c11:evidence -- --site <name> --out <dir>
-//       (--realized <astro tree> | --dist <built dir> | --dist-archive <tar.gz> [--archive-root <dir>])
+//       (--realized <astro tree> | --dist <built dir> | --dist-archive <tar.gz>... [--archive-root <dir>])
 //       [--site-spec <json> | --semantic-spec <yaml>] [--label <text>] [--viewports desktop,mobile]
 //
 // It builds a realized tree in a scratch copy (or takes an already-built
@@ -264,8 +264,12 @@ export interface EvidenceOptions {
   /** Exactly one of realized / dist / distArchive. */
   realized?: string;
   dist?: string;
-  distArchive?: string;
-  /** Directory inside the archive that is the site root (Concept D: `site`). */
+  /**
+   * One or more archives extracted in order into one tree (later files win), e.g.
+   * Concept D's vendored HTML pages plus L1's vendored styles and scripts.
+   */
+  distArchive?: string | readonly string[];
+  /** Directory inside the archive(s) that is the site root (Concept D: `site`). */
   archiveRoot?: string;
   siteSpec?: string;
   semanticSpec?: string;
@@ -299,6 +303,8 @@ interface InputRecord {
   sha256: string;
   files?: number;
   version?: string;
+  /** The individual archives of a layered source, in extraction order. */
+  parts?: Array<{ path: string; sha256: string }>;
 }
 
 interface ResolvedSpec {
@@ -433,12 +439,74 @@ function run(command: string, args: string[], cwd: string, commands: CommandReco
   return result.status === 0;
 }
 
+/**
+ * The dependency set npm actually resolved for a realized tree (I04). Realized
+ * trees ship no lockfile (compiler output is never edited), so the transitive
+ * versions are recorded from the installed tree, with digests.
+ */
+export interface ResolvedDependencies {
+  command: string;
+  exit_code: number | null;
+  /** sha256 over the sorted `name@version` list: stable across npm output formatting. */
+  sha256: string;
+  /** sha256 of the raw `npm ls --all --json` output. */
+  raw_sha256: string;
+  /** sha256 of the package-lock.json npm wrote in the scratch copy, when present. */
+  lockfile_sha256: string | null;
+  packages: string[];
+  problems: string[];
+}
+
+/** Every `name@version` in an `npm ls --all --json` tree, sorted and unique. */
+export function flattenNpmTree(tree: unknown): string[] {
+  const found = new Set<string>();
+  const visit = (node: unknown): void => {
+    const dependencies = (node as { dependencies?: Record<string, unknown> } | null)?.dependencies;
+    if (!dependencies) return;
+    for (const [name, child] of Object.entries(dependencies)) {
+      const version = (child as { version?: unknown } | null)?.version;
+      found.add(`${name}@${typeof version === "string" ? version : "UNRESOLVED"}`);
+      visit(child);
+    }
+  };
+  visit(tree);
+  return [...found].sort(compareText);
+}
+
+function resolvedDependencies(work: string, npm: string): ResolvedDependencies {
+  const args = ["ls", "--all", "--json"];
+  const result = spawnSync(npm, args, {
+    cwd: work,
+    encoding: "utf-8",
+    maxBuffer: 256 * 1024 * 1024,
+  });
+  const raw = result.stdout ?? "";
+  let tree: unknown = {};
+  try {
+    tree = JSON.parse(raw);
+  } catch {
+    tree = {};
+  }
+  const packages = flattenNpmTree(tree);
+  const lockfile = join(work, "package-lock.json");
+  return {
+    command: `npm ${args.join(" ")}`,
+    exit_code: result.status,
+    sha256: sha256(packages.join("\n")),
+    raw_sha256: sha256(raw),
+    lockfile_sha256: existsSync(lockfile) ? fileDigest(lockfile) : null,
+    packages,
+    problems: ((tree as { problems?: unknown }).problems as string[] | undefined) ?? [],
+  };
+}
+
 interface PreparedSite {
   distDir: string;
   source: InputRecord;
   built: boolean;
   buildError?: string;
   astroVersion?: string;
+  dependencies?: ResolvedDependencies;
 }
 
 function prepareSite(
@@ -446,7 +514,15 @@ function prepareSite(
   scratch: string,
   commands: CommandRecord[],
 ): PreparedSite {
-  const given = [options.realized, options.dist, options.distArchive].filter(Boolean).length;
+  const archives =
+    options.distArchive === undefined
+      ? []
+      : typeof options.distArchive === "string"
+        ? [options.distArchive]
+        : [...options.distArchive];
+  const given = [options.realized, options.dist, archives.length ? archives : undefined].filter(
+    Boolean,
+  ).length;
   if (given !== 1) throw new Error("give exactly one of --realized, --dist and --dist-archive");
   if (options.dist) {
     const path = resolve(options.dist);
@@ -457,25 +533,34 @@ function prepareSite(
       source: { kind: "dist-dir", path: displayPath(path), ...digest },
     };
   }
-  if (options.distArchive) {
-    const path = resolve(options.distArchive);
+  if (archives.length) {
     const extracted = join(scratch, "archive");
     mkdirSync(extracted, { recursive: true });
-    if (!run(resolveSystemCommand("tar"), ["-xzf", path, "-C", extracted], scratch, commands))
-      throw new Error(`could not extract ${path}`);
+    const parts = archives.map((archive) => {
+      const path = resolve(archive);
+      if (!run(resolveSystemCommand("tar"), ["-xzf", path, "-C", extracted], scratch, commands))
+        throw new Error(`could not extract ${path}`);
+      return { path: displayPath(path), sha256: fileDigest(path) };
+    });
     const root = withinRoot(extracted, options.archiveRoot ?? ".", "--archive-root");
     if (!existsSync(root) || !statSync(root).isDirectory())
-      throw new Error(`archive root ${options.archiveRoot ?? "."} is not a directory in ${path}`);
+      throw new Error(
+        `archive root ${options.archiveRoot ?? "."} is not a directory in the archives`,
+      );
     const tree = treeDigest(root);
     return {
       distDir: root,
       built: false,
       source: {
         kind: "dist-archive",
-        path: displayPath(path),
-        sha256: fileDigest(path),
+        path: parts.map((part) => part.path).join(" + "),
+        sha256:
+          parts.length === 1
+            ? parts[0].sha256
+            : sha256(parts.map((part) => part.sha256).join("\n")),
         files: tree.files,
         version: `extracted tree ${tree.sha256}`,
+        ...(parts.length > 1 ? { parts } : {}),
       },
     };
   }
@@ -491,6 +576,7 @@ function prepareSite(
   const npx = resolveNodeTool("npx");
   if (!run(npm, ["install", "--no-audit", "--no-fund", "--ignore-scripts"], work, commands))
     return { distDir: join(work, "dist"), built: false, source, buildError: "npm install failed" };
+  const dependencies = resolvedDependencies(work, npm);
   let astroVersion: string | undefined;
   try {
     astroVersion = JSON.parse(readFileSync(join(work, "node_modules/astro/package.json"), "utf-8"))
@@ -505,8 +591,9 @@ function prepareSite(
       source,
       buildError: "astro build failed",
       astroVersion,
+      dependencies,
     };
-  return { distDir: join(work, "dist"), built: true, source, astroVersion };
+  return { distDir: join(work, "dist"), built: true, source, astroVersion, dependencies };
 }
 
 /* ------------------------------------------------------------------ */
@@ -901,16 +988,82 @@ async function discoverabilityStage(
   return report.status;
 }
 
+/** The launch surface the existing renderer uses (`(await import("playwright")).chromium`). */
+export interface LaunchableBrowserType {
+  launch(options?: unknown): Promise<unknown>;
+}
+
+type RoutableContext = {
+  route(pattern: string, handler: (route: RouteLike) => unknown): Promise<void>;
+};
+type RouteLike = {
+  request(): { url(): string };
+  continue(): Promise<void>;
+  abort(errorCode?: string): Promise<void>;
+};
+
+/** Whether a request may leave the browser: loopback, data: and blob: only. */
+export function loopbackAllowed(url: string): boolean {
+  return LOOPBACK.test(url) || url.startsWith("data:") || url.startsWith("blob:");
+}
+
+/**
+ * Confine every browser context the existing renderer opens to 127.0.0.1,
+ * without altering src/validation/rendered-site.ts: the renderer loads the same
+ * `playwright` module instance, so wrapping its `chromium.launch` makes each
+ * new context abort any non-loopback request and record it in `blocked`.
+ * Returns the function that restores the original launcher.
+ */
+export function confineToLoopback(
+  browserType: LaunchableBrowserType,
+  blocked: Set<string>,
+): () => void {
+  const original = browserType.launch;
+  browserType.launch = async function confinedLaunch(this: unknown, ...args: unknown[]) {
+    const browser = (await original.apply(browserType, args as [unknown])) as {
+      newContext: (...options: unknown[]) => Promise<RoutableContext>;
+    };
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (...options: unknown[]) => {
+      const context = await newContext(...options);
+      await context.route("**/*", (route) => {
+        const url = route.request().url();
+        if (loopbackAllowed(url)) return route.continue();
+        blocked.add(url);
+        return route.abort("blockedbyclient");
+      });
+      return context;
+    };
+    return browser;
+  };
+  return () => {
+    browserType.launch = original;
+  };
+}
+
+/** Every external request the rendered-site report lists, sorted and unique. */
+export function externalRequestsIn(report: {
+  routes: Array<{ external_requests?: string[] }>;
+}): string[] {
+  return [...new Set(report.routes.flatMap((route) => route.external_requests ?? []))].sort(
+    compareText,
+  );
+}
+
 /** 2. Rendered-site validation: the existing renderer, plus its screenshots. */
-async function renderedSiteStage(
-  ctx: RunContext,
-): Promise<{ status: GateStatus; screenshots: Screenshot[] }> {
+async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> {
   const path = join(ctx.outDir, "rendered-site-validation.json");
+  const none = { screenshots: [], externalRequests: [], blockedRequests: [] };
   if (ctx.notReady) {
     writeJson(path, envelope(ctx, "rendered-site", "NOT_RUN", { detail: ctx.notReady }));
-    return { status: "NOT_RUN", screenshots: [] };
+    return { status: "NOT_RUN", ...none };
   }
   const shotDir = join(ctx.scratch, "screenshots");
+  const blocked = new Set<string>();
+  // The production renderer runs confined to loopback; an injected renderer is a test seam.
+  const restore = ctx.options.deps?.renderer
+    ? () => {}
+    : confineToLoopback(chromium as unknown as LaunchableBrowserType, blocked);
   try {
     const renderer = ctx.options.deps?.renderer ?? new PlaywrightSiteRenderer();
     const report = await renderer.render({
@@ -922,18 +1075,42 @@ async function renderedSiteStage(
       screenshotDir: shotDir,
     });
     const screenshots = await compressScreenshots(shotDir, join(ctx.outDir, "screenshots"));
+    const externalRequests = externalRequestsIn(report);
+    // A page that asks for anything beyond loopback is not a PASS, whatever the
+    // renderer's own checks say: the evidence must not depend on the network.
+    const status: GateStatus =
+      report.status === "PASS" && externalRequests.length > 0 ? "FAIL" : report.status;
+    const blockedRequests = [...blocked].sort(compareText);
     writeJson(
       path,
-      envelope(ctx, "rendered-site", report.status, {
-        validator: "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
+      envelope(ctx, "rendered-site", status, {
+        validator:
+          "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
+        external_requests: externalRequests,
+        blocked_requests: blockedRequests,
+        ...(status !== report.status
+          ? {
+              detail:
+                "the renderer passed, but the pages requested origins beyond loopback (external_requests)",
+            }
+          : {}),
         report,
       }),
     );
-    return { status: report.status, screenshots };
+    return { status, screenshots, externalRequests, blockedRequests };
   } catch (error) {
     writeJson(path, envelope(ctx, "rendered-site", "NOT_RUN", { detail: message(error) }));
-    return { status: "NOT_RUN", screenshots: [] };
+    return { status: "NOT_RUN", ...none };
+  } finally {
+    restore();
   }
+}
+
+interface RenderedStageResult {
+  status: GateStatus;
+  screenshots: Screenshot[];
+  externalRequests: string[];
+  blockedRequests: string[];
 }
 
 /** 3 and 4. axe WCAG 2.2 A/AA and lab vitals, in one loopback-only browser pass. */
@@ -1004,6 +1181,7 @@ async function browserStage(ctx: RunContext): Promise<{
 }
 
 interface RunRecord {
+  rendered: RenderedStageResult;
   startedAt: string;
   commands: CommandRecord[];
   gates: EvidenceSummary["gates"];
@@ -1034,12 +1212,15 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
       succeeded: prepared.built,
       ...(prepared.buildError ? { error: prepared.buildError } : {}),
     },
+    resolved_dependencies: prepared.dependencies ?? null,
     network: {
       checks:
-        "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
+        "every browser pass, the existing rendered-site renderer included, reaches 127.0.0.1 only; other requests are aborted and recorded",
       blocked_requests: record.pass?.blockedRequests ?? [],
       rendered_site_validator:
-        "the existing renderer is not altered; its report lists external_requests per route",
+        "src/validation/rendered-site.ts is not altered; the harness confines its browser contexts to loopback, and any external request makes the gate non-PASS",
+      rendered_site_external_requests: record.rendered.externalRequests,
+      rendered_site_blocked_requests: record.rendered.blockedRequests,
       install: realizedTree
         ? "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
         : "none",
@@ -1088,6 +1269,16 @@ function contextFor(
       source: prepared.source,
       expectation: resolved.input,
       ...(resolved.compileResult ? { compile_result: resolved.compileResult } : {}),
+      ...(prepared.dependencies
+        ? {
+            dependencies: {
+              kind: "resolved-dependencies",
+              path: prepared.dependencies.command,
+              sha256: prepared.dependencies.sha256,
+              files: prepared.dependencies.packages.length,
+            },
+          }
+        : {}),
     },
     ...(ready ? { dist: treeDigest(prepared.distDir) } : {}),
     ...(ready ? {} : { notReady: prepared.buildError ?? "built site unavailable" }),
@@ -1113,6 +1304,7 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
     const gates = { discoverability, rendered_site: rendered.status, axe: browser.axe };
     const status = combine(Object.values(gates));
     writeRun(ctx, {
+      rendered,
       startedAt,
       commands,
       gates,
@@ -1156,7 +1348,7 @@ async function main(): Promise<number> {
       out: { type: "string" },
       realized: { type: "string" },
       dist: { type: "string" },
-      "dist-archive": { type: "string" },
+      "dist-archive": { type: "string", multiple: true },
       "archive-root": { type: "string" },
       "site-spec": { type: "string" },
       "semantic-spec": { type: "string" },
@@ -1177,7 +1369,9 @@ async function main(): Promise<number> {
     outDir: withinRoot(REPOSITORY_ROOT, values.out, "--out"),
     realized: inside(values.realized, "--realized"),
     dist: inside(values.dist, "--dist"),
-    distArchive: inside(values["dist-archive"], "--dist-archive"),
+    distArchive: values["dist-archive"]?.map((archive) =>
+      withinRoot(REPOSITORY_ROOT, archive, "--dist-archive"),
+    ),
     archiveRoot: values["archive-root"],
     siteSpec: inside(values["site-spec"], "--site-spec"),
     semanticSpec: inside(values["semantic-spec"], "--semantic-spec"),

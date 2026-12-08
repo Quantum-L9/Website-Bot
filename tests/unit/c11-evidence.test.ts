@@ -9,6 +9,7 @@
 // docs/campaigns/campaign-11-sce-gdr-02/evidence/.
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -28,8 +29,13 @@ import {
   clsFromShifts,
   combine,
   compareText,
+  confineToLoopback,
   EVIDENCE_FILES,
   EVIDENCE_SCHEMA,
+  externalRequestsIn,
+  flattenNpmTree,
+  type LaunchableBrowserType,
+  loopbackAllowed,
   resolveSpec,
   runEvidence,
   sha256,
@@ -111,7 +117,7 @@ void test("an expectation is required and must come from an input, not the site"
 });
 
 /** A renderer that renders nothing but reports every route passing, with a screenshot. */
-function fakeRenderer(): SiteRenderer {
+function fakeRenderer(externalRequests: string[] = []): SiteRenderer {
   return {
     async render(options: RenderSiteOptions) {
       mkdirSync(options.screenshotDir, { recursive: true });
@@ -134,6 +140,7 @@ function fakeRenderer(): SiteRenderer {
             screenshot_path,
             console_errors: [],
             failed_requests: [],
+            external_requests: externalRequests,
             checks: [
               { name: "route_returns_success", status: "PASS" as const, detail: "HTTP 200" },
             ],
@@ -309,4 +316,148 @@ void test("an unavailable browser is NOT_RUN evidence, never PASS", async () => 
   }
   const run = JSON.parse(readFileSync(join(outDir, "run.json"), "utf-8"));
   assert.equal(run.status, "NOT_RUN");
+});
+
+void test("the existing renderer's browser is confined to loopback: every context aborts and records other origins", async () => {
+  const routes: Array<(route: unknown) => unknown> = [];
+  const browserType: LaunchableBrowserType = {
+    launch: async () => ({
+      newContext: async () => ({
+        route: async (_pattern: string, handler: (route: unknown) => unknown) => {
+          routes.push(handler);
+        },
+      }),
+    }),
+  };
+  const originalLaunch = browserType.launch;
+  const blocked = new Set<string>();
+  const restore = confineToLoopback(browserType, blocked);
+  const browser = (await browserType.launch({ headless: true })) as {
+    newContext: () => Promise<unknown>;
+  };
+  await browser.newContext();
+  await browser.newContext();
+  assert.equal(routes.length, 2, "every context the renderer opens is confined");
+  const outcomes: string[] = [];
+  const request = (url: string) => ({
+    request: () => ({ url: () => url }),
+    continue: async () => {
+      outcomes.push(`continue ${url}`);
+    },
+    abort: async (code?: string) => {
+      outcomes.push(`abort ${url} ${code}`);
+    },
+  });
+  await routes[0](request("http://127.0.0.1:4321/"));
+  await routes[0](request("https://fonts.googleapis.com/css2"));
+  await routes[1](request("http://169.254.169.254/latest/meta-data"));
+  assert.deepEqual(outcomes, [
+    "continue http://127.0.0.1:4321/",
+    "abort https://fonts.googleapis.com/css2 blockedbyclient",
+    "abort http://169.254.169.254/latest/meta-data blockedbyclient",
+  ]);
+  assert.deepEqual([...blocked].sort(), [
+    "http://169.254.169.254/latest/meta-data",
+    "https://fonts.googleapis.com/css2",
+  ]);
+  restore();
+  assert.equal(browserType.launch, originalLaunch, "the original launcher is restored");
+  assert.equal(
+    loopbackAllowed("http://localhost:4321/"),
+    false,
+    "only the literal loopback address is allowed",
+  );
+  assert.equal(loopbackAllowed("data:image/png;base64,AA=="), true);
+});
+
+void test("a renderer PASS with external requests is not a PASS, and each request is recorded in run.json", async () => {
+  const dist = writeSite(goodSiteFiles());
+  const outDir = mkdtempSync(join(tmpdir(), "c11-out-"));
+  const external = ["https://cdn.example.com/hero.jpg", "https://tracker.example.com/t.js"];
+  const summary = await runEvidence({
+    site: "fixture",
+    outDir,
+    dist,
+    siteSpec: specFile(),
+    viewports: ONE_VIEWPORT,
+    deps: { renderer: fakeRenderer(external), browserPass: fakeBrowserPass },
+  });
+  assert.equal(summary.gates.rendered_site, "FAIL");
+  const rendered = JSON.parse(readFileSync(join(outDir, "rendered-site-validation.json"), "utf8"));
+  assert.equal(rendered.report.status, "PASS", "the renderer's own verdict is kept unaltered");
+  assert.equal(rendered.status, "FAIL");
+  assert.deepEqual(rendered.external_requests, external);
+  const run = JSON.parse(readFileSync(join(outDir, "run.json"), "utf8"));
+  assert.deepEqual(run.network.rendered_site_external_requests, external);
+  assert.deepEqual(
+    externalRequestsIn({
+      routes: [
+        { external_requests: [external[1]] },
+        { external_requests: [external[1], external[0]] },
+      ],
+    }),
+    external,
+  );
+});
+
+void test("the resolved dependency set is flattened, sorted and unique, and an unresolved version stays explicit", () => {
+  const tree = {
+    name: "site",
+    dependencies: {
+      astro: {
+        version: "7.4.14",
+        dependencies: { vite: { version: "7.1.0" }, zod: { version: "4.1.0" } },
+      },
+      typescript: { version: "5.8.3" },
+      "@astrojs/check": { version: "0.9.12", dependencies: { zod: { version: "4.1.0" } } },
+      missing: {},
+    },
+  };
+  assert.deepEqual(flattenNpmTree(tree), [
+    "@astrojs/check@0.9.12",
+    "astro@7.4.14",
+    "missing@UNRESOLVED",
+    "typescript@5.8.3",
+    "vite@7.1.0",
+    "zod@4.1.0",
+  ]);
+  assert.deepEqual(flattenNpmTree({}), []);
+});
+
+void test("layered archives extract in order into one site, and every archive is bound in the evidence", async () => {
+  const work = mkdtempSync(join(tmpdir(), "c11-layers-"));
+  const layer = (name: string, files: Record<string, string>) => {
+    const dir = join(work, name);
+    for (const [rel, text] of Object.entries(files)) {
+      mkdirSync(join(dir, "site", rel, ".."), { recursive: true });
+      writeFileSync(join(dir, "site", rel), text);
+    }
+    const archive = join(work, `${name}.tar.gz`);
+    const tar = spawnSync("tar", ["-czf", archive, "-C", dir, "site"]);
+    assert.equal(tar.status, 0, String(tar.stderr));
+    return archive;
+  };
+  const pages = layer("pages", goodSiteFiles());
+  const assets = layer("assets", { "assets/site.css": "body{margin:0}" });
+  const outDir = mkdtempSync(join(tmpdir(), "c11-out-"));
+  await runEvidence({
+    site: "layered",
+    outDir,
+    distArchive: [pages, assets],
+    archiveRoot: "site",
+    siteSpec: specFile(),
+    viewports: ONE_VIEWPORT,
+    deps: { renderer: fakeRenderer(), browserPass: fakeBrowserPass },
+  });
+  const run = JSON.parse(readFileSync(join(outDir, "run.json"), "utf8"));
+  assert.equal(run.inputs.source.kind, "dist-archive");
+  assert.deepEqual(
+    run.inputs.source.parts.map((part: { sha256: string }) => part.sha256),
+    [sha256(readFileSync(pages)), sha256(readFileSync(assets))],
+  );
+  assert.equal(
+    run.inputs.source.files,
+    Object.keys(goodSiteFiles()).length + 1,
+    "both layers are served",
+  );
 });
