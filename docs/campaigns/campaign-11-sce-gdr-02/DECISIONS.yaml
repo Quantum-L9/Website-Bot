@@ -22,23 +22,40 @@ decisions:
       PresentationGenerationStage) is accepted but unbuilt. What happens to it while
       SCE-GDR-02 runs?
     decided_by: operator
-    status: pending
-    options:
-      - id: A
-        label: Pause Creative PR 2 until SCE-GDR-02 W4 and W7 report (recommended)
-        effect: >-
-          PR 1 (#406 sandbox and trusted shell) and PR 3 (acceptance, axe) are kept. If W1 or
-          W3 shows that the presentation language cannot express Concept D, PR 2 resumes with
-          that evidence. If W4 holds, PR 2 is re-scoped to having a model author presentation
-          semantics, not markup.
-      - id: B
-        label: Build Creative PR 2 in parallel
-        effect: Two competing presentation mechanisms in flight; the paid OD-10 calibration still applies.
-      - id: C
-        label: Cancel Creative PR 2 now
-        effect: Decides before the evidence exists. Not recommended.
-    recommended: A
-    blocks: launch of the pool (the scope of L3 and L4 depends on it)
+    status: decided
+    decided_on: 2026-12-08
+    superseded_by: docs/adr/ADR-0024-compiler-only-website-realization.md
+    answer: >-
+      Compiler-only website realization, permanently. The semantic compiler is the sole
+      realization path for new websites. Direct LLM-to-Astro/HTML/CSS/JS generation (Creative
+      PR 2 mechanism, OD-5) is superseded, not paused, irrespective of whether the initial
+      presentation language proves sufficient. A compiler limitation is fixed in the
+      presentation vocabulary, the templates or qualified bindings, or routed as a typed
+      compiler gap; it is never a reason to reopen direct generation, hand-write a customer
+      site, add another compiler or renderer framework, or grow a catalogue of fixed page
+      presets. AI authors schema-constrained semantics (intent, story, hierarchy, composition,
+      responsive presentation, UX, conversion), never site code. Security, trusted-shell,
+      sandbox, content-authority, economics and acceptance obligations of ADR-0023 and
+      CREATIVE_REALIZATION_PLAN are retained. Not to be re-asked on compiler limitations.
+    supersedes: [ADR-0023 direct-generation provisions, CREATIVE_REALIZATION_PLAN PR 2 mechanism, OD-5]
+    recorded_by: lanes/L0-census-supersession.md (new ADR; historical records not rewritten)
+    superseded_options:   # as compiled 2026-12-07, kept verbatim; NOT live. Option A's "PR 2 resumes" is void under the answer above.
+      options:
+        - id: A
+          label: Pause Creative PR 2 until SCE-GDR-02 W4 and W7 report (recommended)
+          effect: >-
+            PR 1 (#406 sandbox and trusted shell) and PR 3 (acceptance, axe) are kept. If W1 or
+            W3 shows that the presentation language cannot express Concept D, PR 2 resumes with
+            that evidence. If W4 holds, PR 2 is re-scoped to having a model author presentation
+            semantics, not markup.
+        - id: B
+          label: Build Creative PR 2 in parallel
+          effect: Two competing presentation mechanisms in flight; the paid OD-10 calibration still applies.
+        - id: C
+          label: Cancel Creative PR 2 now
+          effect: Decides before the evidence exists. Not recommended.
+      recommended: A
+    blocks: nothing (answered 2026-12-08)
 
   - id: D-03
     question: Paid model calls or image generation in this campaign?
@@ -77,9 +94,14 @@ decisions:
     decided_by: cto_evidence
     status: decided
     answer: >-
-      No. They touch the production pipeline (SiteBuildStage, discoverability and economics),
-      and SCE-GDR-02 writes only templates/sce-gdr-02/, semantic/sce-gdr-02/,
-      realized/sce-gdr-02/, schemas/, scripts/ and tests/ paths. The trusted-shell boundary
+      No. They touch the production pipeline (SiteBuildStage, discoverability and economics).
+      The original W1-W8 lanes write the paths each one declares in CAMPAIGN.yaml:
+      templates/sce-gdr-02/, semantic/sce-gdr-02/, realized/sce-gdr-02/, schemas/, scripts/
+      and tests/, plus semantic/*.semantic-spec.yaml (L4) and package.json and
+      package-lock.json (L5). None of these is a path #406 or #407 touched. The lanes added on 2026-12-08
+      (L0, L6 6c, L7, L8; D-12 to D-14) write the further paths each one declares in
+      CAMPAIGN.yaml (docs/architecture/, docs/adr/, AGENTS.md, src/stages/, src/services/,
+      src/pipeline/). Both #406 and #407 have since merged, so they no longer contend for those paths. The trusted-shell boundary
       from ADR-0023 is re-used as a design principle, not as #406's code.
 
   - id: D-07
@@ -106,3 +128,156 @@ decisions:
       (ratify calibrated thresholds) is untouched and belongs to PR 3.
     evidence:
       - Cursor-Governance#1518 docs/roadmap/website-bot/01 section 2 (difference is not excellence)
+
+  - id: D-09
+    question: Which compiler revision does Website-Bot consume?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      l9-semantic-compiler-engine v0.19.0 at commit 9294e4ef50621e922fb3d68335c1f9d36a004a0a,
+      pinned by full sha (the tag has no release assets). It is 24 commits ahead of the
+      GDR-E4 realization pin 064cbf9e; L6 re-qualifies the SCE-GDR-01 realization at the new
+      pin before any lane depends on it. Lanes L3/L4 keep 064cbf9e until L6 reports PASS, then
+      move in one recorded step. Never a branch name, never a floating tag.
+
+  - id: D-10
+    question: What happens to legacy assembly once the compiler path is wired?
+    decided_by: operator (implied by the 2026-12-08 ruling) / cto_evidence (mechanics)
+    status: decided
+    answer: >-
+      No silent fallback. A compiler-path build that fails is a typed failure, never a
+      legacy-assembly success. The legacy path exists only as an explicitly selected rollback
+      that restores an already-accepted release; it cannot realize a new website. Each legacy
+      SiteAssembler responsibility is classified retain / migrate / replace / retire (L6), and
+      retirement happens only after parity, acceptance and rollback are independently shown.
+      Deployed websites are preserved.
+
+  - id: D-11
+    question: Where do compiler gaps go now that the known compiler CTO session is gone?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      Typed failure plus witness committed under findings/, then reported to the operator in
+      this CTO's report and relayed to the current master CTO session when one owns the
+      compiler (none located 2026-12-08: session_01FYrDGW... and session_01FYrDGY... return
+      not found; MASTER CTO-CI INTEGRATION session_013kCcgPMGXCB33EN7knn6gb owns CI, not the
+      compiler). Lanes never idle on a gap: they move to the next independent witness.
+
+  - id: D-12
+    question: Do the new enforcement, integration and authoring lanes touch the production pipeline?
+    decided_by: cto_evidence
+    status: decided
+    answer: >-
+      L7 adds tests and validators only (wired into existing make test-fast / CI). L6 delivers
+      qualification, the seam design and inventories, plus the smallest FactoryExecutionPlan
+      integration behind an explicit selection that is off by default; no deploy, no paid
+      call, no promotion of experimental contracts before their witnesses pass. L8 starts after
+      W2. Docker, .env and deploy files stay forbidden.
+
+  - id: D-13
+    question: May the default-off qualification period realize new commercial websites through legacy assembly?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      No. Default-off selection is for qualification only. Legacy assembly realizes no new
+      commercial website. Rollback restores previously accepted, digest-verified artifacts and
+      never invokes the legacy assembler to regenerate a site. L6 delivers a working
+      compiler-native path through the existing FactoryExecutionPlan and its consumers
+      (receipts, checkpoints, trusted shell, analytics, build, validation). It expands its
+      implementation paths only where the integration demonstrably needs it, and creates no
+      parallel implementations.
+
+  - id: D-14
+    question: What counts as the semantic-authoring deliverable?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      The real schema-constrained authoring path through the existing DesignIntelligenceStage
+      and model client, or the smallest appropriate existing seam. It is exercised end to end
+      on recorded provider responses with no spend. Valid output reaches an actual compile;
+      malformed output fails closed. A design document plus fixtures alone is insufficient.
+
+  - id: D-15
+    question: When is enforcement sufficient?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Only when every architectural invariant (COMPILER_NATIVE_INVARIANTS.md, I01-I10) maps to
+      enforcement, a positive witness, a negative witness and independent acceptance evidence.
+      The first CTO mapping found E1-E10 left I06, I08 and I10 open, so E11-E13 were added. The auditor's review of #422 at 77a0e0c found clause-level gaps in I02, I04, I05, I06, I09 and I10. E2, E4, E6, E7 and E13 were widened and E14-E15 added to close them.
+      The adversarial classes are listed in L7. Existing validators and CI are reused, with no
+      redundant scans.
+
+  - id: D-16
+    question: How are milestones and the paid W9 request sequenced?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      M1 replay-qualified authoring, M2 integrated local factory execution, M3 commercial
+      preview qualification, M4 production activation, M5 legacy retirement. No earlier
+      milestone substitutes for a later one. The paid W9 request is prepared only after every
+      non-paid prerequisite is independently demonstrated. It names the client, the exact
+      inputs, a cost cap, the expected evidence and the remaining risks.
+
+  - id: D-17
+    question: Who merges campaign PRs?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      The CTO merges Website-Bot campaign PRs once they are green, mergeable, pass every gate
+      (AUDIT PASS at the live head, every check green) and pass CTO judgement, through
+      stack_safe_merge.py. Quantum-L9/.github stays out of scope and is never merged.
+      Lane agents keep their no-merge role.
+
+  - id: D-18
+    question: How is a compiler gap handled now that the earlier compiler CTO sessions are gone?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      No new compiler campaign. Continue against the qualified pin. An actual generic
+      realization gap gets a durable handoff under findings/compiler-gaps/<id>.md: the exact
+      typed failure, a minimal reproduction, the affected witnesses and the required upstream
+      outcome. It is routed to the compiler owner when one is available, and escalated only
+      when it genuinely blocks further progress. This refines D-11.
+
+  - id: D-19
+    question: >-
+      OD-10 paid calibration, and L1's questions on #424 (closure test in make test-fast,
+      vendoring the cited Concept D sources, SCN-02 ownership).
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      OD-10 is superseded with the direct-generation mechanism it calibrated (D-02,
+      ADR-0024); any paid model spend moves to the W9 request under D-16. L1 adds its closure
+      test to the make test-fast list in Repo.mk (one line, recorded path expansion), because
+      a witness that does not run in Analyze (central Core) is unproven (I09). L1 vendors the
+      six cited non-HTML Concept D sources under its closure/source/ path, each checked
+      against its pinned digest, so the archive-backed test runs in CI instead of skipping.
+      SCN-02: the CTO owns the routing. Fictional illustration data is allowed only in
+      campaign fixtures and witness inputs, labelled as fixtures; it never reaches a
+      commercial site, whose content and claims come from SEO-Bot under content authority
+      (I06, I08).
+
+  - id: D-20
+    question: L6's open questions on #425 (Q-0, Q-1, Q-2, Q-4).
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Q-0: QUALIFIED_WITH_FINDING satisfies D-09 only if the two runs at the pin are
+      byte-identical to each other and every difference from the 064cbf9e output is
+      recorded as a classified finding; it is never a silent re-baseline, and W1 re-baselines
+      explicitly. Q-1: the Dockerfile stays forbidden. Record the sandbox Astro version
+      mismatch as gap G-04; if it blocks M2, report CTO-STATUS blocker and the CTO batches it
+      to the operator. Q-2: the factory obtains the compiler by installing it from git at the
+      pinned sha and calling its public CLI; the stage verifies the sha and the executable
+      digest before running, records both in the realization evidence, and an absent or
+      mismatched compiler is a typed failure. No vendored or forked copy (E11). Q-4: yes,
+      the spec lives in #422 and is not duplicated.
