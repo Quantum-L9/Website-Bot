@@ -559,6 +559,17 @@ function findCompileRequest(root, outputRoot) {
 export function realizedIntegrityFindings(root, expectedProducer) {
   const findings = [];
   const realizedRoot = resolve(root, "realized");
+  // A realized tree with no compile-result has no realization evidence at all.
+  for (const run of readdirTolerant(realizedRoot) ?? []) {
+    if (!run.isDirectory()) continue;
+    for (const tree of readdirTolerant(join(realizedRoot, run.name)) ?? []) {
+      if (!tree.isDirectory()) continue;
+      if (!existsSync(join(realizedRoot, run.name, `${tree.name}.compile-result.yaml`)))
+        findings.push(
+          `realized/${run.name}/${tree.name}: realized source without realization evidence (no compile-result)`,
+        );
+    }
+  }
   for (const rel of listFiles(realizedRoot, (path) => path.endsWith(".compile-result.yaml"))) {
     const resultPath = join(realizedRoot, rel);
     const treeRel = `realized/${rel.replace(/\.compile-result\.yaml$/, "")}`;
