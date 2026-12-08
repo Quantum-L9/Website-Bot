@@ -96,6 +96,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-retirement-plan.test.ts
 
+	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
+
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
 
