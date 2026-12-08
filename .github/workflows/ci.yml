@@ -59,12 +59,13 @@ jobs:
       # Campaign 11 milestone M2 (D-20 Q-2, D-23): on every pull request and push, install the
       # semantic compiler from git at the pin, verify its sha and executable digest, and run the
       # integrated compiler-native factory witness to a release receipt. The compiler repository
-      # is private; without its read credential the step fails typed (COMPILER_UNAVAILABLE).
+      # is private: it is read with the organization read token (L9_GITHUB_READ_TOKEN, as in
+      # governance.yml); if that token cannot read it the step fails typed (COMPILER_UNAVAILABLE).
       - name: M2 compiler-native factory witness (make repo-c11-m2)
         run: make repo-c11-m2
         env:
           NODE_ENV: test
-          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_SEMANTIC_COMPILER_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
       # push runs the bounded make-v2 selection; Core's org-ci.yml has no push
       # trigger, so this is the only post-merge run of it. pull_request skips
       # it: the required "Analyze (central Core)" check runs the identical
