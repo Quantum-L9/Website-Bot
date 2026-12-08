@@ -59,6 +59,7 @@ import {
   PlaywrightSiteRenderer,
   type RenderRouteSpec,
   type RenderViewport,
+  type SiteRenderer,
   StaticDistServer,
 } from "../../src/validation/rendered-site.js";
 
@@ -232,6 +233,24 @@ export interface EvidenceOptions {
   viewports?: readonly RenderViewport[];
   /** Milliseconds to let the page settle after `load` before vitals are read. */
   settleMs?: number;
+  /**
+   * Seams for the two browser-driven passes. Production uses the repository's
+   * PlaywrightSiteRenderer and this module's loopback-only browser pass; unit
+   * tests inject fakes, as tests/unit does for every real-browser path.
+   */
+  deps?: EvidenceDeps;
+}
+
+export type BrowserPass = (
+  distDir: string,
+  routes: readonly RenderRouteSpec[],
+  viewports: readonly RenderViewport[],
+  settleMs: number,
+) => Promise<BrowserPassResult>;
+
+export interface EvidenceDeps {
+  renderer?: SiteRenderer;
+  browserPass?: BrowserPass;
 }
 
 interface InputRecord {
@@ -462,7 +481,7 @@ function routeUrl(baseUrl: string, slug: string): string {
   return trimmed ? `${baseUrl}/${trimmed}/` : `${baseUrl}/`;
 }
 
-interface AxeRouteResult {
+export interface AxeRouteResult {
   route: string;
   viewport: string;
   status: GateStatus;
@@ -480,7 +499,7 @@ interface AxeRouteResult {
   inapplicable: number;
 }
 
-interface VitalsRouteResult {
+export interface VitalsRouteResult {
   route: string;
   viewport: string;
   lcp_ms: number | null;
@@ -495,7 +514,7 @@ interface VitalsRouteResult {
   detail?: string;
 }
 
-interface BrowserPassResult {
+export interface BrowserPassResult {
   axe: AxeRouteResult[];
   vitals: VitalsRouteResult[];
   blockedRequests: string[];
@@ -845,7 +864,8 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
     if (ready) {
       const shotDir = join(scratch, "screenshots");
       try {
-        const report = await new PlaywrightSiteRenderer().render({
+        const renderer = options.deps?.renderer ?? new PlaywrightSiteRenderer();
+        const report = await renderer.render({
           buildId: `c11-${options.site}`,
           clientId: options.site,
           distDir: prepared.distDir,
@@ -884,7 +904,12 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
     let passError: string | undefined;
     if (ready) {
       try {
-        pass = await browserPass(prepared.distDir, resolved.routes, viewports, settleMs);
+        pass = await (options.deps?.browserPass ?? browserPass)(
+          prepared.distDir,
+          resolved.routes,
+          viewports,
+          settleMs,
+        );
       } catch (error) {
         passError = error instanceof Error ? error.message : String(error);
       }

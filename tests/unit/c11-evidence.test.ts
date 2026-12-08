@@ -3,15 +3,27 @@
 // Campaign 11 lane L5: the evidence harness on a tiny fixture. Every evidence
 // file must carry the digests of its inputs, a FAIL must be written as
 // evidence rather than tuned away, and a missing result must never read as
-// PASS.
+// PASS. The two browser-driven passes are injected fakes here, as tests/unit
+// does for every real-browser path; the discoverability validator is real.
+// The real-browser run is the committed evidence under
+// docs/campaigns/campaign-11-sce-gdr-02/evidence/.
 
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import sharp from "sharp";
 import {
   AXE_WCAG_TAGS,
+  type BrowserPass,
   clsFromShifts,
   combine,
   EVIDENCE_FILES,
@@ -21,6 +33,7 @@ import {
   sha256,
   treeDigest,
 } from "../../scripts/c11/evidence.js";
+import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, page, writeSite } from "../helpers/discoverabilityFixtures.js";
 
 void test("CLS is the largest session window (1 s gap, 5 s cap)", () => {
@@ -71,6 +84,102 @@ void test("an expectation is required and must come from an input, not the site"
   assert.throws(() => resolveSpec({ site: "x", outDir: dist, dist }), /expectation is required/);
 });
 
+/** A renderer that renders nothing but reports every route passing, with a screenshot. */
+function fakeRenderer(): SiteRenderer {
+  return {
+    async render(options: RenderSiteOptions) {
+      mkdirSync(options.screenshotDir, { recursive: true });
+      const viewports = [...(options.viewports ?? [])];
+      const routes = [];
+      for (const viewport of viewports)
+        for (const route of options.routes) {
+          const name = `${route.slug === "/" ? "home" : route.slug.replaceAll("/", "")}-${viewport.name}.png`;
+          const screenshot_path = join(options.screenshotDir, name);
+          await sharp({
+            create: { width: 40, height: 30, channels: 3, background: { r: 20, g: 40, b: 60 } },
+          })
+            .png()
+            .toFile(screenshot_path);
+          routes.push({
+            route: route.slug,
+            viewport: viewport.name,
+            url: `http://127.0.0.1:1${route.slug}`,
+            http_status: 200,
+            screenshot_path,
+            console_errors: [],
+            failed_requests: [],
+            checks: [
+              { name: "route_returns_success", status: "PASS" as const, detail: "HTTP 200" },
+            ],
+            status: "PASS" as const,
+          });
+        }
+      return {
+        schema: "website-bot.rendered-site-validation/v1" as const,
+        build_id: options.buildId,
+        client_id: options.clientId,
+        dist_dir: options.distDir,
+        served_from: "http://127.0.0.1:1",
+        rendered_at: new Date(0).toISOString(),
+        browser: { engine: "chromium" as const, version: "fake" },
+        viewports,
+        site_checks: [],
+        routes,
+        summary: {
+          routes: options.routes.length,
+          renders: routes.length,
+          passed: routes.length,
+          failed: 0,
+        },
+        status: "PASS" as const,
+      };
+    },
+  };
+}
+
+/** A browser pass with no violations and one unmeasurable LCP. */
+const fakeBrowserPass: BrowserPass = async (_dist, routes, viewports) => {
+  const axe = [];
+  const vitals = [];
+  for (const viewport of viewports)
+    for (const [index, route] of routes.entries()) {
+      axe.push({
+        route: route.slug,
+        viewport: viewport.name,
+        status: "PASS" as const,
+        violations: [],
+        passes: 12,
+        incomplete: [],
+        inapplicable: 30,
+      });
+      const known = index > 0;
+      vitals.push({
+        route: route.slug,
+        viewport: viewport.name,
+        lcp_ms: known ? 40 : null,
+        lcp_element: known ? "h1" : null,
+        lcp_size: known ? 1000 : null,
+        cls: known ? 0 : null,
+        layout_shifts: 0,
+        dom_content_loaded_ms: 5,
+        load_ms: 6,
+        transfer_bytes: 100,
+        status: known ? ("RECORDED" as const) : ("UNKNOWN" as const),
+        ...(known ? {} : { detail: "no largest-contentful-paint entry" }),
+      });
+    }
+  return { axe, vitals, blockedRequests: [], chromiumVersion: "fake", axeEngineVersion: "4.14.1" };
+};
+
+function specFile(): string {
+  const dir = mkdtempSync(join(tmpdir(), "c11-spec-"));
+  const path = join(dir, "site-spec.json");
+  writeFileSync(path, JSON.stringify(goodSpec()), "utf-8");
+  return path;
+}
+
+const ONE_VIEWPORT = [{ name: "desktop", width: 1024, height: 768 }];
+
 void test("harness writes every evidence file with its input digests, and records a FAIL", async () => {
   // A passing fixture with one defect: /services/ points its canonical elsewhere.
   const files = goodSiteFiles();
@@ -78,9 +187,7 @@ void test("harness writes every evidence file with its input digests, and record
     canonical: "https://www.example-client.com/elsewhere/",
   });
   const dist = writeSite(files);
-  const specDir = mkdtempSync(join(tmpdir(), "c11-spec-"));
-  const specPath = join(specDir, "site-spec.json");
-  writeFileSync(specPath, JSON.stringify(goodSpec()), "utf-8");
+  const specPath = specFile();
   const outDir = mkdtempSync(join(tmpdir(), "c11-out-"));
 
   const summary = await runEvidence({
@@ -88,8 +195,8 @@ void test("harness writes every evidence file with its input digests, and record
     outDir,
     dist,
     siteSpec: specPath,
-    viewports: [{ name: "desktop", width: 1024, height: 768 }],
-    settleMs: 50,
+    viewports: ONE_VIEWPORT,
+    deps: { renderer: fakeRenderer(), browserPass: fakeBrowserPass },
   });
 
   const distDigest = treeDigest(dist);
@@ -117,39 +224,63 @@ void test("harness writes every evidence file with its input digests, and record
     ),
   );
   assert.match(discoverability.inputs.check_contract.sha256, /^sha256:[0-9a-f]{64}$/);
-  assert.equal(summary.gates.discoverability, "FAIL");
+  assert.deepEqual(summary.gates, { discoverability: "FAIL", rendered_site: "PASS", axe: "PASS" });
   assert.equal(summary.status, "FAIL");
 
   const rendered = JSON.parse(readFileSync(join(outDir, "rendered-site-validation.json"), "utf-8"));
-  assert.ok(
-    ["PASS", "FAIL"].includes(rendered.status),
-    `rendered-site ran: ${rendered.detail ?? ""}`,
-  );
   assert.equal(rendered.report.routes.length, 4, "every served page rendered once");
 
   const axe = JSON.parse(readFileSync(join(outDir, "axe.json"), "utf-8"));
   assert.deepEqual(axe.tags, [...AXE_WCAG_TAGS]);
   assert.equal(axe.results.length, 4);
-  assert.ok(axe.engine["axe-core"], "axe engine version recorded");
-  assert.deepEqual(axe.blocked_requests, [], "the fixture asks for nothing beyond loopback");
+  assert.equal(axe.engine["axe-core"], "4.14.1");
 
+  // One unmeasurable LCP keeps the lab record INCOMPLETE, with the value null.
   const vitals = JSON.parse(readFileSync(join(outDir, "lab-vitals.json"), "utf-8"));
   assert.equal(vitals.kind, "lab");
-  assert.equal(vitals.results.length, 4);
-  for (const entry of vitals.results) {
-    assert.ok(entry.status === "RECORDED" || entry.lcp_ms === null, "unknown LCP stays null");
-    if (entry.status === "RECORDED") assert.equal(typeof entry.cls, "number");
-  }
+  assert.equal(vitals.status, "INCOMPLETE");
+  assert.equal(vitals.results[0].lcp_ms, null);
+  assert.equal(summary.lab_vitals, "INCOMPLETE");
 
   const run = JSON.parse(readFileSync(join(outDir, "run.json"), "utf-8"));
   assert.equal(run.status, "FAIL");
   assert.deepEqual(run.gates, summary.gates);
   assert.equal(run.build.performed, false);
   assert.ok(run.tools["@axe-core/playwright"], "@axe-core/playwright version recorded");
-  assert.ok(run.tools.chromium, "chromium version recorded");
   assert.equal(run.screenshots.files.length, 4);
   for (const shot of run.screenshots.files) {
     const bytes = readFileSync(join(outDir, shot.file));
     assert.equal(sha256(bytes), shot.sha256, `${shot.file} digest`);
   }
+});
+
+void test("an unavailable browser is NOT_RUN evidence, never PASS", async () => {
+  const dist = writeSite(goodSiteFiles());
+  const outDir = mkdtempSync(join(tmpdir(), "c11-out-"));
+  const unavailable = (): never => {
+    throw new Error("browser unavailable: no chromium");
+  };
+  const summary = await runEvidence({
+    site: "fixture",
+    outDir,
+    dist,
+    siteSpec: specFile(),
+    viewports: ONE_VIEWPORT,
+    deps: {
+      renderer: { render: async () => unavailable() },
+      browserPass: async () => unavailable(),
+    },
+  });
+  assert.equal(summary.gates.discoverability, "PASS", "the passing fixture passes discoverability");
+  assert.equal(summary.gates.rendered_site, "NOT_RUN");
+  assert.equal(summary.gates.axe, "NOT_RUN");
+  assert.equal(summary.lab_vitals, "NOT_RUN");
+  assert.equal(summary.status, "NOT_RUN");
+  for (const file of ["rendered-site-validation.json", "axe.json", "lab-vitals.json"]) {
+    const evidence = JSON.parse(readFileSync(join(outDir, file), "utf-8"));
+    assert.equal(evidence.status, "NOT_RUN", file);
+    assert.match(evidence.detail, /browser unavailable/, file);
+  }
+  const run = JSON.parse(readFileSync(join(outDir, "run.json"), "utf-8"));
+  assert.equal(run.status, "NOT_RUN");
 });
