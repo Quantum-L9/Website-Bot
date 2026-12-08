@@ -277,6 +277,8 @@ findings:
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: Route both through the plan on recorded fixtures, or retire them; remove them from RECORDED_REALIZER_BYPASSES in the boundary validator.
     progress: "M5-F02B (decision M5D-6): run-disposable-site-factory-e2e.ts, site:disposable-e2e and site-factory-disposable-e2e.yml retired and its bypass entry removed; validate-site-factory.ts stays open, its retirement waits on M5-RET-ASM (cutover, E13) because F02 map row F02-V2b has no replacement"
+    status: closed
+    closed_by: "Both scripts retired: run-disposable-site-factory-e2e.ts by M5-F02B (#450) and validate-site-factory.ts with site:validate, site:validate:build and their CI steps by M5-RET-ASM (#456, decisions M5D-6, CTO answers M5-A18 and M5-A22); RECORDED_REALIZER_BYPASSES is empty; every F02 map row is replaced in make test-fast or RETIRED_WITH_SCRIPT"
   - id: C11-L7-F03
     obligations: [E14]
     record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F03.md

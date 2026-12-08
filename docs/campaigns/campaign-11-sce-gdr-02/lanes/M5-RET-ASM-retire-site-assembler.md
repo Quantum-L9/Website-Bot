@@ -108,6 +108,16 @@ request, so it joins the tree-producer suites that WAIT_ON #439.
   are #450's, so this PR stays merge-tree disjoint from it. Whichever of the two merges second
   removes the last `RECORDED_REALIZER_BYPASSES` entry and flips that witness.
 
+## C11-L7-F02 closed (CTO ANSWER M5-A22)
+
+#450 (M5-F02B) is merged, so this PR finishes the finding. The last `RECORDED_REALIZER_BYPASSES`
+entry (`scripts/validate-site-factory.ts`) is removed and the map is empty.
+`enforcement/obligations.yaml` records C11-L7-F02 `status: closed` with `closed_by`, and the F02
+record's Status row reads Closed. The auditor-authored witness "E14 negative (local workaround,
+open)" now passes, but it still carries its `todo` marker and its obligations row is still
+OPEN_FINDING. Both are the auditor's to flip: the witness is an auditor-committed block, which
+this lane does not edit.
+
 ## Preview retirement (CTO ANSWER M5-A15)
 
 `scripts/site-preview.mjs` (WB-FACTORY-08) and
