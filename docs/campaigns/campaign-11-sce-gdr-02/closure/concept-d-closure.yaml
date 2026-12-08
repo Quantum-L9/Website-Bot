@@ -8,9 +8,10 @@
 #   unresolved  - a typed gap with an owner; never defaulted.
 # Evidence paths are relative to the pinned Concept D subtree `campaign-10/concepts/D/`
 # of the source archive below. `match` is a literal substring of that file, found within
-# `lines` when lines are given. site/**/*.html is also vendored on main
-# (tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz) and is checked there in CI;
-# every other file is checked against the archive when C11_CONCEPT_D_ARCHIVE names it.
+# `lines` when lines are given. site/**/*.html is vendored on main
+# (tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz); every other cited file is
+# vendored in closure/source/concept-d-sources.tar.gz (CTO answer D-19). Both are checked in CI,
+# and against the archive itself when C11_CONCEPT_D_ARCHIVE names a copy.
 # `covers` names HTML section classes a record accounts for when its evidence does not quote them.
 schema: website-bot.concept-d-closure/v1
 campaign: wb-c11-sce-gdr-02
@@ -35,6 +36,7 @@ inputs:
   vendored_on_main:
     tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz: sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f
     tests/fixtures/discoverability/concept-d/launch-patch.diff: sha256:20d47576d5d0a7b98080451d78516536d12472cfcf0cd07f8c992e6854d5a27f
+    docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz: sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927
   qap_domain_and_content:
     inputs/quantum_ai_partners/domain_spec.normalized.yaml: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
     fixtures/replay-qap/seo-bot/04-structured-content.json: sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed
@@ -586,9 +588,10 @@ records:
     decision: Fictional illustration dataset (12 accounts, 14 contacts, 6 opportunities, 26 evidence edges, 1 proposed action), labelled "Conceptual illustration".
     evidence: [{file: site/assets/graph.js, lines: [23, 93], match: "{ id: 'A01', name: 'Halden Logistics', field: 'Customer', angle: 0.35, m: 1 }"}]
     class: unresolved
-    reason: The records are content (names, evidence strings), not presentation, and are neither in the DomainSpec nor in the SEO-Bot content package. Their content authority and pinning are undecided. Typed gap - illustration data authority.
-    owner: CTO (content authority decision; cross-lane, touches the content contract)
+    reason: The records are content (names, evidence strings), not presentation, and are neither in the DomainSpec nor in the SEO-Bot content package. D-19 confines fictional data to labelled fixtures and witness inputs; what data a commercial-site illustration may show, and from which authority, remains open. Typed gap - illustration data authority.
+    owner: CTO (routing; D-19 in #422 at 6899dda)
     gap_type: illustration_data_authority
+    decided: 'D-19 - fictional illustration data is allowed only in fixtures and witness inputs, labelled as fixtures; it never reaches a commercial site, whose content and claims come from SEO-Bot (I06/I08). The binding for a commercial illustration stays open with the CTO.'
   - id: SCN-03
     route: site
     aspect: motion_interaction

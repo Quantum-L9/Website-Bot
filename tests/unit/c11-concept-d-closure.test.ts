@@ -7,11 +7,12 @@
 // evidence entry resolves in the pinned source, and the input digests equal the pins.
 //
 // The five Concept D HTML pages are vendored on main
-// (tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz), so their evidence
-// is checked on every run. The stylesheet, scripts, build tool and CONCEPT.md exist
-// only in the pinned archive on Website-Bot #399 (head 2363ed48), which the lane may
-// not vendor; their evidence is checked when C11_CONCEPT_D_ARCHIVE names a copy of
-// that archive, and the sha256 of the copy must equal the pin.
+// (tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz); the stylesheet,
+// scripts, build tool and CONCEPT.md the inventory cites are vendored in
+// closure/source/concept-d-sources.tar.gz (CTO answer D-19). Every evidence entry is
+// checked against them on every run. When C11_CONCEPT_D_ARCHIVE names a copy of the
+// original archive (Website-Bot #399 head 2363ed48), its sha256 and every pinned
+// source digest are also checked against it.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -26,6 +27,7 @@ const CLOSURE = `${PACK}/closure/concept-d-closure.yaml`;
 const SUMMARY = `${PACK}/closure/concept-d-closure.md`;
 const VENDORED = "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz";
 const PROVENANCE = "tests/fixtures/discoverability/concept-d/provenance.json";
+const SOURCES = `${PACK}/closure/source/concept-d-sources.tar.gz`;
 
 export const ASPECTS = [
   "composition",
@@ -306,32 +308,41 @@ test("every section, the dock and the footer of every route is accounted for by 
   assert.deepEqual(omitted, [], "Concept D sections with no inventory record");
 });
 
-test("non-HTML evidence resolves in the pinned archive", (t) => {
-  const archive = process.env.C11_CONCEPT_D_ARCHIVE;
-  if (!archive) {
-    t.skip(
-      "C11_CONCEPT_D_ARCHIVE unset: the archive lives only on Website-Bot #399 head 2363ed48 and L1 may not vendor it",
-    );
-    return;
-  }
-  assert.ok(existsSync(archive), `${archive} does not exist`);
+test("non-HTML evidence resolves in the vendored Concept D sources, whose digests equal the pins", () => {
   const doc = load();
-  const bytes = readFileSync(archive);
-  assert.equal(sha256(bytes), doc.inputs.concept_d_source.sha256);
-  const subtree = String(doc.inputs.concept_d_source.subtree);
-  const files = new Map<string, Buffer>();
-  for (const [path, body] of readTarGz(bytes)) {
-    if (path.startsWith(subtree)) files.set(path.slice(subtree.length), body);
-  }
+  const vendored = readTarGz(readFileSync(resolve(ROOT, SOURCES)));
+  const html = vendoredSite();
   for (const [path, digest] of Object.entries(doc.sources)) {
-    const body = files.get(path);
-    assert.ok(body !== undefined, `${path} missing from the archive`);
+    const body = path.endsWith(".html") ? html.get(path) : vendored.get(path);
+    assert.ok(body !== undefined, `${path} is not vendored`);
     assert.equal(`sha256:${sha256(body)}`, digest, path);
   }
   assert.deepEqual(
-    unresolvedEvidence(doc, asText(files), () => true),
+    [...vendored.keys()].filter((path) => !(path in doc.sources)),
+    [],
+    "unpinned vendored file",
+  );
+  assert.deepEqual(
+    unresolvedEvidence(doc, asText(vendored), (f) => !f.endsWith(".html")),
     [],
   );
+
+  // Optional cross-check against the original archive (#399 head 2363ed48), when a copy is supplied.
+  const archive = process.env.C11_CONCEPT_D_ARCHIVE;
+  if (!archive) return;
+  assert.ok(existsSync(archive), `${archive} does not exist`);
+  const bytes = readFileSync(archive);
+  assert.equal(sha256(bytes), doc.inputs.concept_d_source.sha256);
+  const subtree = String(doc.inputs.concept_d_source.subtree);
+  const original = new Map<string, Buffer>();
+  for (const [path, body] of readTarGz(bytes)) {
+    if (path.startsWith(subtree)) original.set(path.slice(subtree.length), body);
+  }
+  for (const [path, digest] of Object.entries(doc.sources)) {
+    const body = original.get(path);
+    assert.ok(body !== undefined, `${path} missing from the archive`);
+    assert.equal(`sha256:${sha256(body)}`, digest, path);
+  }
 });
 
 test("the human summary states the same counts as the inventory", () => {

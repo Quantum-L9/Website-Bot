@@ -95,7 +95,7 @@ This is the 14-component ceiling moved into templates (README §1, fact 4) shown
 | Record | Gap type | What is missing | Owner |
 |---|---|---|---|
 | SCN-01 | `illustration_component_binding` | The signature scene is an 811-line Canvas2D engine. Nothing in Website-Bot declares a pinned, qualified illustration component that the compiler can bind. Generated code is forbidden (D-02), and dropping it loses the site's main explanation. | L2 (illustration slot and story states) with L3 (qualified binding); compiler owner if generic (D-05) |
-| SCN-02 | `illustration_data_authority` | The fictional dataset (12 accounts, 14 contacts, 6 opportunities, 26 edges) is content. It is neither in the DomainSpec nor in the SEO-Bot package, and its authority and pinning are undecided. | CTO: cross-lane content-authority decision |
+| SCN-02 | `illustration_data_authority` | The fictional dataset (12 accounts, 14 contacts, 6 opportunities, 26 edges) is content, in neither the DomainSpec nor the SEO-Bot package. D-19: fictional data is allowed only in labelled fixtures and witness inputs, never on a commercial site (content and claims come from SEO-Bot). What a commercial illustration may show stays open. | CTO (routing, D-19) |
 | SCN-10 | `illustration_fallback_realization` | The no-JS and no-canvas SVG stills were produced by running the engine in headless Chromium at build time. No compiler-path producer exists. | L3; compiler owner if a generic build-time asset pass is needed |
 | HIW-IMG-01 | `illustration_fallback_realization` | The same producer gap for the How It Works step stills. | L3 (with SCN-10) |
 | CRM-RESP-01 | `design_choice_open` | On mobile, the CRM seal sits top-left at 3.1% of the fold and fails the dossier I03 corner test. | operator |
@@ -130,10 +130,10 @@ INDEPENDENT_CRITIQUE_D.md is pinned, and its ranked defects are attached to the 
 
 ## Verification
 
-- **On every run of the test:**
+- **On every run of the test (in `make test-fast`, so in Analyze (central Core)):**
   - YAML structure and classification, with negative cases for a missing or unknown class, an unresolved record without an owner, and an empty reason;
   - input digests against the CAMPAIGN.yaml pin and the repository files;
-  - HTML evidence against the vendored pages;
+  - every evidence entry: HTML against the vendored pages, and CSS, JS, build-tool and CONCEPT.md evidence against [`source/concept-d-sources.tar.gz`](source/concept-d-sources.tar.gz) (CTO answer D-19; provenance in [`source/provenance.json`](source/provenance.json)), with every pinned source digest checked;
   - section coverage: every `section`, `nav` and `footer` class on all five routes must be cited by a record.
-- **Only when `C11_CONCEPT_D_ARCHIVE` names a copy of the pinned archive:** CSS, JS, build-tool and CONCEPT.md evidence, plus their digests. The archive exists only on #399, and this lane may not vendor it. Without the variable that test is skipped and reports why.
+- **Additionally, when `C11_CONCEPT_D_ARCHIVE` names a copy of the original archive:** its sha256 against the pin, and every pinned source digest against it.
 - **Not covered by the test:** the auditor's route-by-route sampling on desktop and mobile (lane acceptance).
