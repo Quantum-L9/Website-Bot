@@ -281,3 +281,31 @@ decisions:
       digest before running, records both in the realization evidence, and an absent or
       mismatched compiler is a typed failure. No vendored or forked copy (E11). Q-4: yes,
       the spec lives in #422 and is not duplicated.
+
+  - id: D-21
+    question: When may the CTO merge a campaign PR that is green on its own base?
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Only when the PR is current with main (behind_by 0) and green there, in addition to
+      D-17. Evidence: #428 (L7 tests) and #429 (6c stages) were each green on their own base,
+      and their merges left main red at 66128df (Gate 5, make test-fast), because the L7
+      negatives were written against a contract that #429 implemented differently. A PR
+      behind main merges origin/main, re-runs CI and gets a delta re-audit before merging.
+
+  - id: D-22
+    question: >-
+      C11-L7-F04: WebsiteFactoryHandoffV3 grants SEO-Bot maintenance writes to src/pages over
+      the GitHub contents API. How is it routed?
+    decided_by: cto_evidence
+    status: decided
+    decided_on: 2026-12-08
+    answer: >-
+      Website-Bot owns the handoff contract and the fix is at its source (I06): for a
+      compiler-realized site the maintenance channel accepts only an SEO-Bot content package,
+      which triggers a fresh compile and acceptance (I03, E9); no page-source write grant is
+      issued. The legacy grant may remain only for legacy-realized sites already deployed, until
+      their verified retirement (M5, D-10). SEO-Bot's adoption of the package-only channel is
+      an SEO-Bot outcome, recorded as a durable handoff in findings/C11-L7-F04.md and routed to
+      the SEO-Bot owner. It blocks M4 (production activation) but not M1-M3.
