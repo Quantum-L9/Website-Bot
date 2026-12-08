@@ -249,11 +249,11 @@ obligations:
       - {file: lifecycle, title: "E14 positive"}
       - {file: lifecycle, title: "E14 positive (declared gap)"}
     negative:
+      - {attack: a local workaround through the retired validator, file: lifecycle, title: "E14 negative (local workaround, validator retired)", status: RUN}
       - {attack: a fabricated value, file: lifecycle, title: "E14 negative (fabricated value)", status: RUN, finding: C11-L7-F03}
       - {attack: a fabricated value behind an embedded, unconventional or error-severity placeholder, file: lifecycle, title: "E14 negative (fabricated value, any placeholder shape and severity)", status: RUN, finding: C11-L7-F03}
       - {attack: an unauthorized default, file: lifecycle, title: "E14 negative (unauthorized default)", status: OPEN_FINDING, finding: C11-L7-F06}
       - {attack: a local workaround, file: lifecycle, title: "E14 negative (local workaround)", status: OPEN_FINDING, finding: C11-L7-F02}
-      - {attack: a local workaround through the retired validator, file: lifecycle, title: "E14 negative (local workaround, validator retired)", status: RUN}
 
   - id: E15
     statement: Mandatory regeneration at the qualification boundary.
