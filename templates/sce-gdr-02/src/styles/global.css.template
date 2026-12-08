@@ -50,7 +50,11 @@ img { max-width: 100%; height: auto; }
 .divider-hairline .figure, .rule-hairline .faq { border-top: 1px solid var(--color-rule); padding-top: 1rem; }
 .divider-beam::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--color-accent), transparent); }
 .layout-overlay .section-body { grid-template-columns: 1fr; }
-.layout-overlay .figure { position: absolute; inset: 0; opacity: 0.35; pointer-events: none; }
+/* Overlay: only the drawing sits dimmed behind the copy; its caption and stage indicator stay in flow
+ * at full opacity, so their text keeps its contrast (W6 axe color-contrast, M1-F5). */
+.layout-overlay .figure { position: static; }
+.layout-overlay .figure svg { position: absolute; inset: 0; margin: auto; max-width: min(100%, 40rem); height: 100%; opacity: 0.35; pointer-events: none; z-index: 0; }
+.layout-overlay .copy { position: relative; z-index: 1; }
 .layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .focal-statement .pull-quote { font-family: var(--font-statement); font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); margin: 0; }
 
@@ -130,7 +134,7 @@ img { max-width: 100%; height: auto; }
   .layout-pair .copy { display: block; }
   .divider-axis .content-unit + .content-unit { border-left: 0; padding-left: 0; }
   .mark-corner-end, .mark-beside-end { position: static; }
-  .layout-overlay .figure { position: static; opacity: 1; }
+  .layout-overlay .figure svg { position: static; height: auto; opacity: 1; }
 }
 
 /* Footer. */
@@ -162,3 +166,12 @@ img { max-width: 100%; height: auto; }
 
 /* Navigation labels stay on one line in the dock. */
 .site-nav a, .site-nav summary { white-space: nowrap; }
+
+/* Narrow viewports: the dock spans the width and its route label truncates, so the persistent
+ * action always stays inside the viewport (rendered critical_elements_in_viewport, M1-F4). */
+@media (max-width: 52rem) {
+  .nav-low-dock { left: 0.75rem; right: 0.75rem; transform: none; max-width: none; border-radius: 1.25rem; }
+  .site-nav .nav-home, .site-nav .action-primary { flex: none; }
+  .site-nav .nav-narrow { flex: 1 1 auto; min-width: 0; }
+  .site-nav .nav-narrow summary { display: block; overflow: hidden; text-overflow: ellipsis; }
+}

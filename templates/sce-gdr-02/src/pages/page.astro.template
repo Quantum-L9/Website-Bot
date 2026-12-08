@@ -19,6 +19,6 @@ const resolved = resolveSections(routePath);
 if (resolved.length === 0) throw new Error(`route ${routePath} has no presentation in the pinned spec`);
 const fold = routeFold(routePath);
 ---
-<BaseLayout title={page.metadata.title} description={page.metadata.description} currentPath={routePath}>
+<BaseLayout title={page.metadata.title} description={page.metadata.description} currentPath={routePath} noindex={route.noindex === true}>
   {resolved.map((section, index) => <Section resolved={section} index={index} fold={index === 0 ? fold : undefined} />)}
 </BaseLayout>
