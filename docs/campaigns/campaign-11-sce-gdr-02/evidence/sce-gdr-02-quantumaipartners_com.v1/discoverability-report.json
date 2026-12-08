@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:c98c18a473b5e145211597898aba0ef3bb8f2b70b98776e32ccdbbf8aee9d3a3",
+      "sha256": "sha256:0816ee3c12f4ba0a493856d447b21eebabb58b75cd2adcb11347fc1d248c084d",
       "files": 23
     },
     "expectation": {
@@ -19,12 +19,12 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:0a05203f2e415d75b32859f8c96a2371e82c69fdbcb0e2fda9542a0f05b08458"
+      "sha256": "sha256:558cb5d931df2dd2a611715ab1cf6abc028bcdbd7acf612a2fb53a612b6ff517"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
       "files": 370
     },
     "check_contract": {
@@ -35,7 +35,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:ad4b63452406419540478b7717a98b7dd4b239fef309f929a55ba762ac1f9591",
+    "sha256": "sha256:680cde4bfac89a134c993b16a64939685a3482af5d1565b04402ea2bd29de349",
     "files": 10
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
@@ -44,7 +44,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-ZEQOk6/site/dist",
+    "target": "/tmp/c11-evidence-Q9A5SF/site/dist",
     "origin": "https://www.quantumaipartners.com",
     "status": "PASS",
     "summary": {
@@ -214,7 +214,7 @@
         "check_id": "page.no_js_content",
         "subject": "/revops/",
         "status": "PASS",
-        "detail": "h1 \"AI RevOps\", 2302 chars"
+        "detail": "h1 \"AI RevOps\", 2401 chars"
       },
       {
         "check_id": "jsonld.valid",
