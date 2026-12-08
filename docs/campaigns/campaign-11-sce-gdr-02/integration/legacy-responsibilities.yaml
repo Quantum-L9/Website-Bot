@@ -16,7 +16,9 @@
 #
 # D-10 applies to every row. No row retires, and legacy assembly realizes no new site, until its parity
 # witness passes on compiler-path output, acceptance is recorded, and rollback to an already-accepted
-# release is shown. Until then the legacy path is an explicitly selected rollback only.
+# release is shown. D-13: legacy assembly realizes no new commercial site, even while the compiler path
+# is default-off (qualification only), and rollback restores a previously accepted, digest-verified
+# release artifact without ever invoking the legacy assembler.
 #
 # Citation shape: {path, line, line_end?, anchor}; tests/unit/c11-integration-inventory.test.ts checks
 # each anchor within its cited lines. Completeness: `helpers` must cover every private method of
@@ -28,8 +30,9 @@ part: 6b
 code_revision: 56502e8b2273488a581fa86d63cb590d8324f023
 classifications: [retain, migrate, replace, retire]
 common_retirement_precondition: >-
-  D-10: parity witness PASS on compiler-path output; independent acceptance recorded; rollback to an
-  already-accepted release shown; operator acceptance of the default flip after W9.
+  D-10 and D-13: parity witness PASS on compiler-path output; independent acceptance recorded; rollback
+  shown as a restore of an accepted, digest-verified release artifact (no assembler run); operator
+  acceptance of the default flip after W9 (M4); retirement verified at M5 (D-16).
 responsibilities:
   # ── SiteAssemblerStage: gates and trust ───────────────────────────────────────
   - id: R-01

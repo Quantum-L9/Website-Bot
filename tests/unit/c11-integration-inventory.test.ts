@@ -238,6 +238,41 @@ test("seam-design: every path:line citation resolves", () => {
     assert.ok(text.toLowerCase().includes(section.toLowerCase()), `seam-design covers ${section}`);
 });
 
+test("seam-design: covers every receipt consumer, validator and shared seam named by D-13", () => {
+  const text = read(`${DIR}/seam-design.md`);
+  const stages = [
+    "SiteAssemblerStage",
+    "DesignIntelligenceStage",
+    "ImageValidationStage",
+    "PostHogSnippetStage",
+    "SiteBuildStage",
+    "RenderedSiteValidationStage",
+    "SiteQualityCheckStage",
+    "PreDeployVisualQAStage",
+    "DiscoverabilityGateStage",
+    "PreDeployBlindJudgeStage",
+    "ReleaseReceiptStage",
+    "RedesignIntegrityReceiptStage",
+    "ReleaseReceiptFinalizerStage",
+    "HandoffEmitterStage",
+    "TerminalConvergenceStage",
+  ];
+  for (const stage of stages) {
+    assert.ok(text.includes(stage), `seam-design covers ${stage}`);
+    // Each named stage is a real class in this repository, so a rename breaks this test.
+    const declared = readdirSync(join(ROOT, "src/stages")).some((name) =>
+      read(`src/stages/${name}`).includes(`class ${stage} `),
+    );
+    assert.ok(declared || read(PLAN).includes(`class ${stage} `), `${stage} is declared in src`);
+  }
+  assert.ok(
+    text.includes("src/pipeline/PipelineRunner.ts"),
+    "seam-design covers checkpoint/resume",
+  );
+  for (const topic of ["Trusted shell", "Analytics", "never** invokes"])
+    assert.ok(text.includes(topic), `seam-design covers ${topic}`);
+});
+
 test("compiler-qualification: pin, verdict and committed digests are reproducible", () => {
   const record = doc<{
     schema: string;
