@@ -24,11 +24,19 @@ Keep:
   `normalize-spec:check` and `pipeline:plan` on every event;
 - the whole local suite on `schedule` and `workflow_dispatch`.
 
-Out of scope: `build-and-validate.yml` (its copy is pending a separate decision).
+CTO ANSWER (decision W=A, supersedes the earlier "leave build-and-validate.yml
+untouched"): also remove the pull_request copy of `make test-fast` in
+`.github/workflows/build-and-validate.yml` (step "Site-factory bounded tests
+(make test-fast)"). Its equivalence is proven on the same PR #399 head: job
+146745681005 (run 47852808113) ran the same 3 `node --test` argv, the same 338
+passes, Node 22.23.5, `NODE_ENV` unset, no coverage, and it is not a required
+check. That workflow has no push trigger, so the step is removed; its schedule
+and `workflow_dispatch` whole local suite stays. After this change
+`make test-fast` runs on pull requests only in Analyze (ubuntu-24.04).
 
 ## Acceptance
 
-1. On the PR, Gate 5 runs no `make test-fast` and still runs the Astro build
+1. On the PR, neither Gate 5 nor build-and-validate runs `make test-fast`; Gate 5 and still runs the Astro build
    and browser validation (CI log evidence).
 2. Analyze (central Core) passes on the PR.
 3. The PR body has before/after runner-minutes and critical path.
