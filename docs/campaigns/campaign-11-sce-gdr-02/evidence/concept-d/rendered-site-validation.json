@@ -2,15 +2,25 @@
   "schema": "website-bot.c11-evidence/v1",
   "evidence": "rendered-site",
   "site": "concept-d",
-  "label": "pre-patch",
+  "label": "pre-patch-with-l1-sources",
   "status": "FAIL",
   "inputs": {
     "source": {
       "kind": "dist-archive",
-      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
-      "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f",
-      "files": 5,
-      "version": "extracted tree sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa"
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
     },
     "expectation": {
       "kind": "discoverability-site-spec",
@@ -19,17 +29,19 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa",
-    "files": 5
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
   },
-  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
+  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
+  "external_requests": [],
+  "blocked_requests": [],
   "report": {
     "schema": "website-bot.rendered-site-validation/v1",
     "build_id": "c11-concept-d",
     "client_id": "concept-d",
-    "dist_dir": "/tmp/c11-evidence-concept-d-x7zInG/archive/site",
-    "served_from": "http://127.0.0.1:35667",
-    "rendered_at": "2026-12-08T14:48:48.571Z",
+    "dist_dir": "/tmp/c11-evidence-NpVToH/archive/site",
+    "served_from": "http://127.0.0.1:40777",
+    "rendered_at": "2026-12-08T15:40:17.561Z",
     "browser": {
       "engine": "chromium",
       "version": "159.0.8154.6"
@@ -62,13 +74,10 @@
       {
         "route": "/",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:35667/",
+        "url": "http://127.0.0.1:40777/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/home-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/home-desktop.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -77,20 +86,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/graph.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/graph.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -123,7 +126,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "5392 characters of body text"
+            "detail": "3247 characters of body text"
           },
           {
             "name": "meta_description",
@@ -168,7 +171,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/qap.css (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -193,7 +196,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/index.html"
           }
         ],
         "status": "FAIL"
@@ -201,14 +204,10 @@
       {
         "route": "/crm-transformation",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:35667/crm-transformation/",
+        "url": "http://127.0.0.1:40777/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/crm-transformation-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/crm-transformation-desktop.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -216,20 +215,12 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/graph.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/graph.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -262,7 +253,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "4260 characters of body text"
+            "detail": "2249 characters of body text"
           },
           {
             "name": "meta_description",
@@ -302,12 +293,12 @@
           {
             "name": "no_console_errors",
             "status": "FAIL",
-            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
           },
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -332,7 +323,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/crm-transformation/index.html"
           }
         ],
         "status": "FAIL"
@@ -340,12 +331,10 @@
       {
         "route": "/revops",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:35667/revops/",
+        "url": "http://127.0.0.1:40777/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/revops-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/revops-desktop.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -354,18 +343,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -398,7 +383,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2621 characters of body text"
+            "detail": "2618 characters of body text"
           },
           {
             "name": "meta_description",
@@ -443,7 +428,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -468,7 +453,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/revops/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/revops/index.html"
           }
         ],
         "status": "FAIL"
@@ -476,12 +461,10 @@
       {
         "route": "/how-it-works",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:35667/how-it-works/",
+        "url": "http://127.0.0.1:40777/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/how-it-works-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/how-it-works-desktop.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -490,18 +473,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -534,7 +513,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "4372 characters of body text"
+            "detail": "3785 characters of body text"
           },
           {
             "name": "meta_description",
@@ -579,7 +558,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -604,7 +583,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/how-it-works/index.html"
           }
         ],
         "status": "FAIL"
@@ -612,11 +591,10 @@
       {
         "route": "/contact",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:35667/contact/",
+        "url": "http://127.0.0.1:40777/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/contact-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/contact-desktop.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -625,17 +603,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -668,7 +643,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1137 characters of body text"
+            "detail": "1110 characters of body text"
           },
           {
             "name": "meta_description",
@@ -713,7 +688,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -738,7 +713,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/contact/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/contact/index.html"
           }
         ],
         "status": "FAIL"
@@ -746,13 +721,10 @@
       {
         "route": "/",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:35667/",
+        "url": "http://127.0.0.1:40777/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/home-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/home-mobile.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -761,20 +733,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/graph.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/graph.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -807,7 +773,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "5392 characters of body text"
+            "detail": "3099 characters of body text"
           },
           {
             "name": "meta_description",
@@ -852,7 +818,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -877,7 +843,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/index.html"
           }
         ],
         "status": "FAIL"
@@ -885,14 +851,10 @@
       {
         "route": "/crm-transformation",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:35667/crm-transformation/",
+        "url": "http://127.0.0.1:40777/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/crm-transformation-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/crm-transformation-mobile.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -900,20 +862,12 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/graph.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/graph.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -946,7 +900,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "4260 characters of body text"
+            "detail": "2115 characters of body text"
           },
           {
             "name": "meta_description",
@@ -986,12 +940,12 @@
           {
             "name": "no_console_errors",
             "status": "FAIL",
-            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
           },
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/qap.css (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -1016,7 +970,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/crm-transformation/index.html"
           }
         ],
         "status": "FAIL"
@@ -1024,12 +978,10 @@
       {
         "route": "/revops",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:35667/revops/",
+        "url": "http://127.0.0.1:40777/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/revops-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/revops-mobile.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -1038,18 +990,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -1082,7 +1030,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2621 characters of body text"
+            "detail": "2563 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1127,7 +1075,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/boot.js (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -1152,7 +1100,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/revops/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/revops/index.html"
           }
         ],
         "status": "FAIL"
@@ -1160,12 +1108,10 @@
       {
         "route": "/how-it-works",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:35667/how-it-works/",
+        "url": "http://127.0.0.1:40777/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/how-it-works-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/how-it-works-mobile.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -1174,18 +1120,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -1218,7 +1160,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "4372 characters of body text"
+            "detail": "2754 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1263,7 +1205,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -1288,7 +1230,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/how-it-works/index.html"
           }
         ],
         "status": "FAIL"
@@ -1296,11 +1238,10 @@
       {
         "route": "/contact",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:35667/contact/",
+        "url": "http://127.0.0.1:40777/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-concept-d-x7zInG/screenshots/contact-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-NpVToH/screenshots/contact-mobile.png",
         "console_errors": [
-          "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
           "Failed to load resource: the server responded with a status of 404 (Not Found)",
@@ -1309,17 +1250,14 @@
         ],
         "console_warnings": [],
         "failed_requests": [
-          "http://127.0.0.1:35667/assets/qap.css (HTTP 404)",
-          "http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
-          "http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/boot.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/boot.js (net::ERR_ABORTED)",
-          "http://127.0.0.1:35667/assets/global-logo.jpg (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (HTTP 404)",
-          "http://127.0.0.1:35667/assets/dock.js (net::ERR_ABORTED)"
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:40777/assets/fonts/source-serif-4-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
         ],
         "external_requests": [],
         "csp_violations": [],
@@ -1352,7 +1290,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1137 characters of body text"
+            "detail": "1068 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1397,7 +1335,7 @@
           {
             "name": "no_failed_requests",
             "status": "FAIL",
-            "detail": "http://127.0.0.1:35667/assets/qap.css (HTTP 404), http://127.0.0.1:35667/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:35667/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:35667/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+            "detail": "http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:40777/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:40777/assets/global-logo.jpg (HTTP 404)"
           },
           {
             "name": "critical_elements_in_viewport",
@@ -1422,7 +1360,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-concept-d-x7zInG/archive/site/contact/index.html"
+            "detail": "/tmp/c11-evidence-NpVToH/archive/site/contact/index.html"
           }
         ],
         "status": "FAIL"

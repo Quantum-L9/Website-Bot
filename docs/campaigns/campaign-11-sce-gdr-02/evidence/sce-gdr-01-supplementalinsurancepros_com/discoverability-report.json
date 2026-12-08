@@ -21,6 +21,12 @@
       "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
       "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
     },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
+    },
     "check_contract": {
       "kind": "discoverability-check-contract",
       "path": "contracts/discoverability_check_contract.json",
@@ -38,7 +44,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist",
+    "target": "/tmp/c11-evidence-8ss2fg/site/dist",
     "origin": "https://supplementalinsurancepros.com",
     "status": "FAIL",
     "summary": {

@@ -20,20 +20,28 @@
       "kind": "compile-result",
       "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
       "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
     }
   },
   "built_site": {
     "sha256": "sha256:3fe02189a1b8caf7262ca20aded71ab158e768808de0f2e40dbc10dd50454196",
     "files": 9
   },
-  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
+  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
+  "external_requests": [],
+  "blocked_requests": [],
   "report": {
     "schema": "website-bot.rendered-site-validation/v1",
     "build_id": "c11-sce-gdr-01-supplementalinsurancepros_com",
     "client_id": "sce-gdr-01-supplementalinsurancepros_com",
-    "dist_dir": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist",
-    "served_from": "http://127.0.0.1:33387",
-    "rendered_at": "2026-12-08T14:50:10.140Z",
+    "dist_dir": "/tmp/c11-evidence-8ss2fg/site/dist",
+    "served_from": "http://127.0.0.1:35401",
+    "rendered_at": "2026-12-08T15:41:46.325Z",
     "browser": {
       "engine": "chromium",
       "version": "159.0.8154.6"
@@ -66,9 +74,9 @@
       {
         "route": "/",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/",
+        "url": "http://127.0.0.1:35401/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/home-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/home-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -173,7 +181,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -181,9 +189,9 @@
       {
         "route": "/insurance-supplementing",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/insurance-supplementing/",
+        "url": "http://127.0.0.1:35401/insurance-supplementing/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/insurance-supplementing-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/insurance-supplementing-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -288,7 +296,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/insurance-supplementing/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/insurance-supplementing/index.html"
           }
         ],
         "status": "PASS"
@@ -296,9 +304,9 @@
       {
         "route": "/homeowners",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/homeowners/",
+        "url": "http://127.0.0.1:35401/homeowners/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/homeowners-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/homeowners-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -403,7 +411,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/homeowners/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/homeowners/index.html"
           }
         ],
         "status": "PASS"
@@ -411,9 +419,9 @@
       {
         "route": "/contractors",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/contractors/",
+        "url": "http://127.0.0.1:35401/contractors/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/contractors-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/contractors-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -518,7 +526,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/contractors/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/contractors/index.html"
           }
         ],
         "status": "PASS"
@@ -526,9 +534,9 @@
       {
         "route": "/service-area",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/service-area/",
+        "url": "http://127.0.0.1:35401/service-area/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/service-area-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/service-area-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -633,7 +641,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/service-area/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/service-area/index.html"
           }
         ],
         "status": "PASS"
@@ -641,9 +649,9 @@
       {
         "route": "/about",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/about/",
+        "url": "http://127.0.0.1:35401/about/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/about-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/about-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -748,7 +756,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/about/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/about/index.html"
           }
         ],
         "status": "PASS"
@@ -756,9 +764,9 @@
       {
         "route": "/faq",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/faq/",
+        "url": "http://127.0.0.1:35401/faq/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/faq-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/faq-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -863,7 +871,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/faq/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/faq/index.html"
           }
         ],
         "status": "PASS"
@@ -871,9 +879,9 @@
       {
         "route": "/contact",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/contact/",
+        "url": "http://127.0.0.1:35401/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/contact-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/contact-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -978,7 +986,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
@@ -986,9 +994,9 @@
       {
         "route": "/thank-you",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:33387/thank-you/",
+        "url": "http://127.0.0.1:35401/thank-you/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/thank-you-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/thank-you-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1098,7 +1106,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/thank-you/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/thank-you/index.html"
           }
         ],
         "status": "PASS"
@@ -1106,9 +1114,9 @@
       {
         "route": "/",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/",
+        "url": "http://127.0.0.1:35401/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/home-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/home-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1213,7 +1221,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -1221,9 +1229,9 @@
       {
         "route": "/insurance-supplementing",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/insurance-supplementing/",
+        "url": "http://127.0.0.1:35401/insurance-supplementing/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/insurance-supplementing-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/insurance-supplementing-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1328,7 +1336,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/insurance-supplementing/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/insurance-supplementing/index.html"
           }
         ],
         "status": "PASS"
@@ -1336,9 +1344,9 @@
       {
         "route": "/homeowners",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/homeowners/",
+        "url": "http://127.0.0.1:35401/homeowners/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/homeowners-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/homeowners-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1443,7 +1451,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/homeowners/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/homeowners/index.html"
           }
         ],
         "status": "PASS"
@@ -1451,9 +1459,9 @@
       {
         "route": "/contractors",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/contractors/",
+        "url": "http://127.0.0.1:35401/contractors/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/contractors-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/contractors-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1558,7 +1566,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/contractors/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/contractors/index.html"
           }
         ],
         "status": "PASS"
@@ -1566,9 +1574,9 @@
       {
         "route": "/service-area",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/service-area/",
+        "url": "http://127.0.0.1:35401/service-area/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/service-area-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/service-area-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1673,7 +1681,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/service-area/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/service-area/index.html"
           }
         ],
         "status": "PASS"
@@ -1681,9 +1689,9 @@
       {
         "route": "/about",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/about/",
+        "url": "http://127.0.0.1:35401/about/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/about-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/about-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1788,7 +1796,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/about/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/about/index.html"
           }
         ],
         "status": "PASS"
@@ -1796,9 +1804,9 @@
       {
         "route": "/faq",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/faq/",
+        "url": "http://127.0.0.1:35401/faq/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/faq-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/faq-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1903,7 +1911,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/faq/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/faq/index.html"
           }
         ],
         "status": "PASS"
@@ -1911,9 +1919,9 @@
       {
         "route": "/contact",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/contact/",
+        "url": "http://127.0.0.1:35401/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/contact-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/contact-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -2018,7 +2026,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
@@ -2026,9 +2034,9 @@
       {
         "route": "/thank-you",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:33387/thank-you/",
+        "url": "http://127.0.0.1:35401/thank-you/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/screenshots/thank-you-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-8ss2fg/screenshots/thank-you-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -2138,7 +2146,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-supplementalinsurancepros_com-31dYrf/site/dist/thank-you/index.html"
+            "detail": "/tmp/c11-evidence-8ss2fg/site/dist/thank-you/index.html"
           }
         ],
         "status": "PASS"

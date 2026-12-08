@@ -20,6 +20,12 @@
       "kind": "compile-result",
       "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
       "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
     }
   },
   "built_site": {

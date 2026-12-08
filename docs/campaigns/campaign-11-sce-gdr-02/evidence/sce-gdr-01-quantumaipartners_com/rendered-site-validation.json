@@ -20,20 +20,28 @@
       "kind": "compile-result",
       "path": "realized/sce-gdr-01/quantumaipartners_com.compile-result.yaml",
       "sha256": "sha256:ea71efeba22dd90eb159835e77ec81f4bccd3bc179f83a38ebc3dd6d3df0f7cc"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
     }
   },
   "built_site": {
     "sha256": "sha256:1680d58af5e5d5947c8aa266221f09021deef642354521518f7349e1fa2e15cf",
     "files": 6
   },
-  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
+  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
+  "external_requests": [],
+  "blocked_requests": [],
   "report": {
     "schema": "website-bot.rendered-site-validation/v1",
     "build_id": "c11-sce-gdr-01-quantumaipartners_com",
     "client_id": "sce-gdr-01-quantumaipartners_com",
-    "dist_dir": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist",
-    "served_from": "http://127.0.0.1:45713",
-    "rendered_at": "2026-12-08T14:49:36.090Z",
+    "dist_dir": "/tmp/c11-evidence-HUcqkQ/site/dist",
+    "served_from": "http://127.0.0.1:35743",
+    "rendered_at": "2026-12-08T15:41:12.298Z",
     "browser": {
       "engine": "chromium",
       "version": "159.0.8154.6"
@@ -66,9 +74,9 @@
       {
         "route": "/",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:45713/",
+        "url": "http://127.0.0.1:35743/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/home-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/home-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -173,7 +181,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -181,9 +189,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:45713/crm-transformation/",
+        "url": "http://127.0.0.1:35743/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/crm-transformation-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/crm-transformation-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -288,7 +296,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -296,9 +304,9 @@
       {
         "route": "/revops",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:45713/revops/",
+        "url": "http://127.0.0.1:35743/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/revops-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/revops-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -403,7 +411,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/revops/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -411,9 +419,9 @@
       {
         "route": "/how-it-works",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:45713/how-it-works/",
+        "url": "http://127.0.0.1:35743/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/how-it-works-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/how-it-works-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -518,7 +526,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -526,9 +534,9 @@
       {
         "route": "/contact",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:45713/contact/",
+        "url": "http://127.0.0.1:35743/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/contact-desktop.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/contact-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -633,7 +641,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
@@ -641,9 +649,9 @@
       {
         "route": "/",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:45713/",
+        "url": "http://127.0.0.1:35743/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/home-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/home-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -748,7 +756,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -756,9 +764,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:45713/crm-transformation/",
+        "url": "http://127.0.0.1:35743/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/crm-transformation-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/crm-transformation-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -863,7 +871,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/crm-transformation/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -871,9 +879,9 @@
       {
         "route": "/revops",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:45713/revops/",
+        "url": "http://127.0.0.1:35743/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/revops-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/revops-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -978,7 +986,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/revops/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -986,9 +994,9 @@
       {
         "route": "/how-it-works",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:45713/how-it-works/",
+        "url": "http://127.0.0.1:35743/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/how-it-works-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/how-it-works-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1093,7 +1101,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/how-it-works/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -1101,9 +1109,9 @@
       {
         "route": "/contact",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:45713/contact/",
+        "url": "http://127.0.0.1:35743/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/screenshots/contact-mobile.png",
+        "screenshot_path": "/tmp/c11-evidence-HUcqkQ/screenshots/contact-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1208,7 +1216,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-sce-gdr-01-quantumaipartners_com-Aw1uWT/site/dist/contact/index.html"
+            "detail": "/tmp/c11-evidence-HUcqkQ/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"

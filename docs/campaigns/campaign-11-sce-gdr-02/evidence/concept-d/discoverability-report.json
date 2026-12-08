@@ -2,15 +2,25 @@
   "schema": "website-bot.c11-evidence/v1",
   "evidence": "discoverability",
   "site": "concept-d",
-  "label": "pre-patch",
+  "label": "pre-patch-with-l1-sources",
   "status": "FAIL",
   "inputs": {
     "source": {
       "kind": "dist-archive",
-      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
-      "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f",
-      "files": 5,
-      "version": "extracted tree sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa"
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
     },
     "expectation": {
       "kind": "discoverability-site-spec",
@@ -25,8 +35,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa",
-    "files": 5
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
   "report": {
@@ -34,7 +44,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-concept-d-x7zInG/archive/site",
+    "target": "/tmp/c11-evidence-NpVToH/archive/site",
     "origin": "https://www.quantumaipartners.com",
     "status": "FAIL",
     "summary": {

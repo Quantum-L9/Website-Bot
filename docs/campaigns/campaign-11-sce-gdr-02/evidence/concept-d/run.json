@@ -2,15 +2,25 @@
   "schema": "website-bot.c11-evidence/v1",
   "evidence": "run",
   "site": "concept-d",
-  "label": "pre-patch",
+  "label": "pre-patch-with-l1-sources",
   "status": "FAIL",
   "inputs": {
     "source": {
       "kind": "dist-archive",
-      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
-      "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f",
-      "files": 5,
-      "version": "extracted tree sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa"
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
     },
     "expectation": {
       "kind": "discoverability-site-spec",
@@ -19,22 +29,28 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa",
-    "files": 5
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
   },
-  "started_at": "2026-12-08T14:48:37.583Z",
-  "finished_at": "2026-12-08T14:49:14.711Z",
+  "started_at": "2026-12-08T15:40:09.185Z",
+  "finished_at": "2026-12-08T15:40:42.160Z",
   "revision": {
-    "commit": "f074fca04a5295da893c05498f52d4699ca79c45",
+    "commit": "fba113f5c5dde075279cf567d7ddcdafb4af778f",
     "dirty_inputs": []
   },
-  "invocation": "npm run c11:evidence -- --site concept-d --out docs/campaigns/campaign-11-sce-gdr-02/evidence/concept-d --dist-archive tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz --archive-root site --site-spec tests/fixtures/discoverability/concept-d/site-spec.json --label pre-patch",
+  "invocation": "npm run c11:evidence -- --site concept-d --out docs/campaigns/campaign-11-sce-gdr-02/evidence/concept-d --dist-archive tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz --dist-archive docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz --archive-root site --site-spec tests/fixtures/discoverability/concept-d/site-spec.json --label pre-patch-with-l1-sources",
   "commands": [
     {
-      "command": "tar -xzf /home/user/website-bot/tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz -C /tmp/c11-evidence-concept-d-x7zInG/archive",
+      "command": "tar -xzf /home/user/website-bot/tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz -C /tmp/c11-evidence-NpVToH/archive",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 12
+      "duration_ms": 13
+    },
+    {
+      "command": "tar -xzf /home/user/website-bot/docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz -C /tmp/c11-evidence-NpVToH/archive",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 9
     }
   ],
   "gates": {
@@ -47,10 +63,13 @@
     "performed": false,
     "succeeded": false
   },
+  "resolved_dependencies": null,
   "network": {
-    "checks": "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
+    "checks": "every browser pass, the existing rendered-site renderer included, reaches 127.0.0.1 only; other requests are aborted and recorded",
     "blocked_requests": [],
-    "rendered_site_validator": "the existing renderer is not altered; its report lists external_requests per route",
+    "rendered_site_validator": "src/validation/rendered-site.ts is not altered; the harness confines its browser contexts to loopback, and any external request makes the gate non-PASS",
+    "rendered_site_external_requests": [],
+    "rendered_site_blocked_requests": [],
     "install": "none"
   },
   "tools": {
@@ -68,53 +87,53 @@
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:35b7b7c71ddadcf8a444fdf371f28ae07a4a6792c1eb435e71403babda2a6fb5",
-        "bytes": 31108
+        "sha256": "sha256:ef1ec76c0b619236cad97d7142b1b49a637223f74bdfd0acaae9373a04e38fea",
+        "bytes": 62584
       },
       {
         "file": "screenshots/contact-mobile.png",
-        "sha256": "sha256:1750b09b8b9b1dc6414bfda4b11924db87f4337b2f8e655320b6bacb192513e5",
-        "bytes": 35909
+        "sha256": "sha256:e68b31e15438646bef1946344786958e7bc110bcba94fb5b619026d5e55db10e",
+        "bytes": 55552
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:6903663d6f19b26ed5860d327d5917246dc5f1dee9247519d302d60a072d893f",
-        "bytes": 664506
+        "sha256": "sha256:4e02d73fcc1902109507c7585f4d538316e363fd8605a81b8fe03d95eaa383ad",
+        "bytes": 181409
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
-        "sha256": "sha256:e925a76f2df7ef21e498cb117ad64db55c5d354e61c45f32f02e3542ac2a59ef",
-        "bytes": 135533
+        "sha256": "sha256:d9916815725347d051613ded34a03f25fd10a4de2a6df8b3feaf98d34468dc48",
+        "bytes": 116181
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:ceba9fa7ec099d03409e8897534458a3ebc3e9bb1a24bd30d511db5f32c24711",
-        "bytes": 671026
+        "sha256": "sha256:7b3bf625ca25eefb8b999a02cc41b10d893ba881123a2968d4d60ad33fe0ccee",
+        "bytes": 255216
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:e9b2a9ae9562c853287b23832c4c6cec03fe02b0f3158c11027d41b6e945bbb3",
-        "bytes": 158848
+        "sha256": "sha256:2e5bc4b715d57443213d40626ab2b1d377cc6dc5467c5c61cf3d9cdf9998c1b1",
+        "bytes": 178007
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:6572e0ffdfd3a4bd4ba8019b4da6849bd2b41c33c788f9c3cb2bd7955a6557d3",
-        "bytes": 702639
+        "sha256": "sha256:9c3fe97d729339d85c7c00b527c529d69b93228efcaead5dd7be5f1e10ea23ef",
+        "bytes": 325415
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
-        "sha256": "sha256:2f562f9641d2d951644f76c9d8ba980cb91f715ae6a3d0431a302b231a0dc9ff",
-        "bytes": 128066
+        "sha256": "sha256:43c1f39b2d1739d077c7aa6758c7472a93321c03115a9cf6dbfff1febe10ca0f",
+        "bytes": 167529
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:fd9de142b5237c7e6369879d3340de83e20b500c736e198729e9ef24009d7d84",
-        "bytes": 74843
+        "sha256": "sha256:07d48114462e08422d46780342a4a2b97a1df25deb3d9d669e92ad46c2843163",
+        "bytes": 154867
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:e65eb7834a0270b1d36d2ea22173f42e1b678baa1de8de7a20deaee0ec3708e9",
-        "bytes": 76373
+        "sha256": "sha256:fe793da0f33de8a2c5967e6b9c4468a6eeb7f720cc803f59ffd0d1b40e08f910",
+        "bytes": 127394
       }
     ]
   },

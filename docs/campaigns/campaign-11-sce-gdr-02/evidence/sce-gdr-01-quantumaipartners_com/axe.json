@@ -20,6 +20,12 @@
       "kind": "compile-result",
       "path": "realized/sce-gdr-01/quantumaipartners_com.compile-result.yaml",
       "sha256": "sha256:ea71efeba22dd90eb159835e77ec81f4bccd3bc179f83a38ebc3dd6d3df0f7cc"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:fa9ecd24c9033fbb52016f0e7adcb13e89fb7baba694de887764170cecd3f144",
+      "files": 370
     }
   },
   "built_site": {
