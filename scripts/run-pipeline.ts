@@ -1,6 +1,6 @@
 // L9_META: layer=cli, role=pipeline_entry, status=active, version=4.0.0
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import {
   type BuildContext,
@@ -24,6 +24,7 @@ import {
 } from "../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../src/pipeline/SpendLedger.js";
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
+import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
@@ -109,6 +110,18 @@ const requestedOutputDir = argValue("output-dir") ?? process.env.SITE_OUTPUT_DIR
 const provisionRequested = arguments_.includes("--provision");
 const noPersistProvision = arguments_.includes("--no-persist-provision");
 const noRollbackProvision = arguments_.includes("--no-rollback-provision");
+// Campaign 11 L6 6c: --compile-request=<path> explicitly selects compiler-native realization
+// (default-off, qualification only, D-13). A build that was compiler-realized resumes only with
+// the same selection: resuming it on the legacy plan would be a silent fallback (I05).
+const compileRequest = argValue("compile-request");
+if (
+  !compileRequest &&
+  resumeTarget &&
+  existsSync(join(resumeTarget.rootDir, "realization-evidence.json"))
+)
+  refuseLegacyRealization(
+    `resume of compiler-realized build ${resumeTarget.buildId} without --compile-request`,
+  );
 
 // Campaign 7 R2: --redesign marks this invocation as a redesign product
 // surface. On that surface a missing/COPY intent fails closed
@@ -268,6 +281,9 @@ const plan = buildFactoryExecutionPlan({
   provision: shouldProvision,
   persistDeployBlock: !noPersistProvision,
   rollbackCreatedResources: !noRollbackProvision,
+  ...(compileRequest
+    ? { realization: { mode: "semantic-compiler" as const, requestPath: compileRequest } }
+    : {}),
 });
 
 try {
