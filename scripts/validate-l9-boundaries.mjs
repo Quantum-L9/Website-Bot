@@ -364,6 +364,15 @@ export function decodedVariants(text) {
   return [...seen];
 }
 
+/** Template delimiters of the common engines, and the l9 heredoc marker. */
+const TEMPLATE_DELIMITER = /\{\{|\}\}|\$\{|<%|%>|\{%|%\}|<<\s*l9:/;
+/** A `{identifier` followed by member access, a call, a close, an index, `?` or `||`. */
+const TEMPLATE_EXPRESSION = /\{\s*[A-Za-z_$][\w$]*\s*(?:[.(}[?]|\|\|)/;
+/** Either form; two patterns so each stays within the regex complexity budget (S5843). */
+const TEMPLATE_SYNTAX = {
+  test: (text) => TEMPLATE_DELIMITER.test(text) || TEMPLATE_EXPRESSION.test(text),
+};
+
 /**
  * Executable or implementation-fragment classes a semantic value must never carry
  * (I02). Each class names an attack family from the L7 E4 list.
@@ -379,10 +388,7 @@ export const EXECUTABLE_FRAGMENT_CLASSES = [
     id: "css_expression",
     pattern: /\bexpression\s*\(|\burl\s*\(|@import\b|\bbehavior\s*:|-moz-binding/i,
   },
-  {
-    id: "template_syntax",
-    pattern: /\{\{|\}\}|\$\{|<%|%>|\{%|%\}|<<\s*l9:|\{\s*[A-Za-z_$][\w$]*\s*(?:[.(}[?]|\|\|)/,
-  },
+  { id: "template_syntax", pattern: TEMPLATE_SYNTAX },
 ];
 
 /**
