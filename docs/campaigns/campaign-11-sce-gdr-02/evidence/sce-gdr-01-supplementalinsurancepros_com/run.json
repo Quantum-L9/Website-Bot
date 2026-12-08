@@ -1,0 +1,179 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "run",
+  "site": "sce-gdr-01-supplementalinsurancepros_com",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com",
+      "sha256": "sha256:a569c2d485889211ed5e18279c6f5e50897b513cb01a39669b93e594d901ed3f",
+      "files": 16
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/supplementalinsurancepros_com.semantic-spec.yaml",
+      "sha256": "sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c",
+      "version": "sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
+      "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:3fe02189a1b8caf7262ca20aded71ab158e768808de0f2e40dbc10dd50454196",
+    "files": 9
+  },
+  "started_at": "2026-12-08T14:41:16.997Z",
+  "finished_at": "2026-12-08T14:41:58.527Z",
+  "revision": {
+    "commit": "835196a52bb7475680e4c5d3fe15aebf9ddd932a",
+    "dirty_inputs": []
+  },
+  "invocation": "npm run c11:evidence -- --site sce-gdr-01-supplementalinsurancepros_com --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-01-supplementalinsurancepros_com --realized realized/sce-gdr-01/supplementalinsurancepros_com",
+  "commands": [
+    {
+      "command": "npm install --no-audit --no-fund --ignore-scripts",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 8607
+    },
+    {
+      "command": "npx --no-install astro build",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 1384
+    }
+  ],
+  "gates": {
+    "discoverability": "FAIL",
+    "rendered_site": "FAIL",
+    "axe": "FAIL"
+  },
+  "lab_vitals": "RECORDED",
+  "build": {
+    "performed": true,
+    "succeeded": true
+  },
+  "network": {
+    "checks": "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
+    "blocked_requests": [],
+    "rendered_site_validator": "the existing renderer is not altered; its report lists external_requests per route",
+    "install": "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
+  },
+  "tools": {
+    "node": "v22.23.5",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6",
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1",
+    "astro": "7.4.14",
+    "sharp": "0.35.6",
+    "discoverability_contract": "1.2.0"
+  },
+  "screenshots": {
+    "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "files": [
+      {
+        "file": "screenshots/about-desktop.png",
+        "sha256": "sha256:159a9f66964fe217712871b62129cd758988af339ed441c5187bf80000dab5a3",
+        "bytes": 6844
+      },
+      {
+        "file": "screenshots/about-mobile.png",
+        "sha256": "sha256:d692413725eece97fa7af69c80c0c3563c24bf8e27cba9a86997c78f810b2451",
+        "bytes": 8150
+      },
+      {
+        "file": "screenshots/contact-desktop.png",
+        "sha256": "sha256:cdcfd7abb58ce9a06ebefe79ce840df056c7be7512a471f26a06fdab0da7478f",
+        "bytes": 7719
+      },
+      {
+        "file": "screenshots/contact-mobile.png",
+        "sha256": "sha256:49e7bc8e56bc7b32f439df134554fb418bb7b28929e173951f043370f06ef80f",
+        "bytes": 8846
+      },
+      {
+        "file": "screenshots/contractors-desktop.png",
+        "sha256": "sha256:15d6532762c90b2f51413518a85c611f4b4d343f609ea23a5c4271b55ec12636",
+        "bytes": 7321
+      },
+      {
+        "file": "screenshots/contractors-mobile.png",
+        "sha256": "sha256:36bd1d049cfd347fa93158d4f2bf59f3d7641766099b0b4c139b2c1cf334b23f",
+        "bytes": 9373
+      },
+      {
+        "file": "screenshots/faq-desktop.png",
+        "sha256": "sha256:a7994897e23f294802f710ad0f512ea3c0333747a8e1cd1b7f8659872061a020",
+        "bytes": 7196
+      },
+      {
+        "file": "screenshots/faq-mobile.png",
+        "sha256": "sha256:ea870910e256219b2510d42b535d21a7aa4f5056e410ef57a83c24fef5e31416",
+        "bytes": 8483
+      },
+      {
+        "file": "screenshots/home-desktop.png",
+        "sha256": "sha256:28553cfa024fc78af4152947ff36dbca22cc9b7486d719f55dae53bf43096d20",
+        "bytes": 7379
+      },
+      {
+        "file": "screenshots/home-mobile.png",
+        "sha256": "sha256:487be812d4c000673b1c1e1f43f21def0306f3194fa3d9498c8054823904d145",
+        "bytes": 8867
+      },
+      {
+        "file": "screenshots/homeowners-desktop.png",
+        "sha256": "sha256:bda7fa638a5f3f34357a000d0838dbce95233674b02b153170847634589e8705",
+        "bytes": 8077
+      },
+      {
+        "file": "screenshots/homeowners-mobile.png",
+        "sha256": "sha256:b84a45e55ef849d68f78552e37c7a3b603902633be702ce57bf7ae0572b15f98",
+        "bytes": 9083
+      },
+      {
+        "file": "screenshots/insurance-supplementing-desktop.png",
+        "sha256": "sha256:dff5c716814878ce58d1176c7679df42cbd8f1b8d0802fffe8f58dd55a021d4f",
+        "bytes": 9431
+      },
+      {
+        "file": "screenshots/insurance-supplementing-mobile.png",
+        "sha256": "sha256:86104d75b6a797f91f4a8b31808e5762dec289133541e78cb0e7e779c483a3bb",
+        "bytes": 10488
+      },
+      {
+        "file": "screenshots/service-area-desktop.png",
+        "sha256": "sha256:83f2dda86d251d2150dcc390bc100e61f7f5589629624da753e9648c0cdb3a78",
+        "bytes": 7409
+      },
+      {
+        "file": "screenshots/service-area-mobile.png",
+        "sha256": "sha256:ebd26eb07f8c23aebdd53935e197b37c1098af5c31b4e58c4ab7488287fdba12",
+        "bytes": 9197
+      },
+      {
+        "file": "screenshots/thank-you-desktop.png",
+        "sha256": "sha256:21acff65b10b06dcbea1478dd22830a7c9ca19b832fb50a041261c875a7cfc97",
+        "bytes": 6203
+      },
+      {
+        "file": "screenshots/thank-you-mobile.png",
+        "sha256": "sha256:362fcd07c326e1c75cbbcafeaa791972a1dbe3c74435e5964cea5a9a8325fdcc",
+        "bytes": 7450
+      }
+    ]
+  },
+  "files": [
+    "discoverability-report.json",
+    "rendered-site-validation.json",
+    "axe.json",
+    "lab-vitals.json",
+    "run.json"
+  ],
+  "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
+}

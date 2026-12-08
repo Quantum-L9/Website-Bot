@@ -1,0 +1,139 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "run",
+  "site": "sce-gdr-01-quantumaipartners_com",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-01/quantumaipartners_com",
+      "sha256": "sha256:2e978f03addef4bb49e9f80528563149ae5d0b23481d8a38df76f3ef730097a9",
+      "files": 13
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-01/quantumaipartners_com.compile-result.yaml",
+      "sha256": "sha256:ea71efeba22dd90eb159835e77ec81f4bccd3bc179f83a38ebc3dd6d3df0f7cc"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:1680d58af5e5d5947c8aa266221f09021deef642354521518f7349e1fa2e15cf",
+    "files": 6
+  },
+  "started_at": "2026-12-08T14:40:46.243Z",
+  "finished_at": "2026-12-08T14:41:14.842Z",
+  "revision": {
+    "commit": "835196a52bb7475680e4c5d3fe15aebf9ddd932a",
+    "dirty_inputs": []
+  },
+  "invocation": "npm run c11:evidence -- --site sce-gdr-01-quantumaipartners_com --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-01-quantumaipartners_com --realized realized/sce-gdr-01/quantumaipartners_com",
+  "commands": [
+    {
+      "command": "npm install --no-audit --no-fund --ignore-scripts",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 7598
+    },
+    {
+      "command": "npx --no-install astro build",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 1289
+    }
+  ],
+  "gates": {
+    "discoverability": "FAIL",
+    "rendered_site": "FAIL",
+    "axe": "PASS"
+  },
+  "lab_vitals": "RECORDED",
+  "build": {
+    "performed": true,
+    "succeeded": true
+  },
+  "network": {
+    "checks": "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
+    "blocked_requests": [],
+    "rendered_site_validator": "the existing renderer is not altered; its report lists external_requests per route",
+    "install": "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
+  },
+  "tools": {
+    "node": "v22.23.5",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6",
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1",
+    "astro": "7.4.14",
+    "sharp": "0.35.6",
+    "discoverability_contract": "1.2.0"
+  },
+  "screenshots": {
+    "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "files": [
+      {
+        "file": "screenshots/contact-desktop.png",
+        "sha256": "sha256:830918d5b6ed2c5d77c153b7468523866765af5c7839cbcabef472df2824ae49",
+        "bytes": 31458
+      },
+      {
+        "file": "screenshots/contact-mobile.png",
+        "sha256": "sha256:99ac2b8eb57a2c068fe06f6693d2bf4490b868f1d6154c1a89405c4328b35dab",
+        "bytes": 31667
+      },
+      {
+        "file": "screenshots/crm-transformation-desktop.png",
+        "sha256": "sha256:d0c2b838877e58dd144b2a53348d90e9575c6833e7cafba8a0a7a62db2deab70",
+        "bytes": 64681
+      },
+      {
+        "file": "screenshots/crm-transformation-mobile.png",
+        "sha256": "sha256:28ddd0dce4d43ee57017425ee85fc83624923d4c257924d5757657b641c932d3",
+        "bytes": 66275
+      },
+      {
+        "file": "screenshots/home-desktop.png",
+        "sha256": "sha256:07f04ddc70f6f5263ab9b41c7a99905e35ab89fa01e907036bab07f9bc26b7ae",
+        "bytes": 90625
+      },
+      {
+        "file": "screenshots/home-mobile.png",
+        "sha256": "sha256:0841ae60c21ae76bd8d005fba80eab2d908215e6a6ea4f807dea4038eeb6066e",
+        "bytes": 91013
+      },
+      {
+        "file": "screenshots/how-it-works-desktop.png",
+        "sha256": "sha256:ad1ace04b31a47cb961e7d9bc27c5e5bc67c45a2b98d560b3f32f245bcc64609",
+        "bytes": 64961
+      },
+      {
+        "file": "screenshots/how-it-works-mobile.png",
+        "sha256": "sha256:198f0eee9eca8a7da03d34cdcde0ea8b0b9af409e2893cfb4cbc3086f7b88e1c",
+        "bytes": 65253
+      },
+      {
+        "file": "screenshots/revops-desktop.png",
+        "sha256": "sha256:64e1246f2bd3a334a5910d8f917e00fd5924a09097abc8df14ab22d39eb861a1",
+        "bytes": 55210
+      },
+      {
+        "file": "screenshots/revops-mobile.png",
+        "sha256": "sha256:ed666f6618a923a043f9efa702190f846cb7a3a71e9967d0331dcef272f9cbb0",
+        "bytes": 62315
+      }
+    ]
+  },
+  "files": [
+    "discoverability-report.json",
+    "rendered-site-validation.json",
+    "axe.json",
+    "lab-vitals.json",
+    "run.json"
+  ],
+  "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
+}

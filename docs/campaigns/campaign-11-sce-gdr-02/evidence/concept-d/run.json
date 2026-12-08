@@ -1,0 +1,129 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "run",
+  "site": "concept-d",
+  "label": "pre-patch",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "dist-archive",
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+      "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f",
+      "files": 5,
+      "version": "extracted tree sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa"
+    },
+    "expectation": {
+      "kind": "discoverability-site-spec",
+      "path": "tests/fixtures/discoverability/concept-d/site-spec.json",
+      "sha256": "sha256:a318e3ecba8b154c671d51ec8974c82476ccd82a758ef10e7981898aeb9732a3"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa",
+    "files": 5
+  },
+  "started_at": "2026-12-08T14:40:08.682Z",
+  "finished_at": "2026-12-08T14:40:44.876Z",
+  "revision": {
+    "commit": "835196a52bb7475680e4c5d3fe15aebf9ddd932a",
+    "dirty_inputs": []
+  },
+  "invocation": "npm run c11:evidence -- --site concept-d --out docs/campaigns/campaign-11-sce-gdr-02/evidence/concept-d --dist-archive tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz --archive-root site --site-spec tests/fixtures/discoverability/concept-d/site-spec.json --label pre-patch",
+  "commands": [
+    {
+      "command": "tar -xzf /home/user/website-bot/tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz -C /tmp/c11-evidence-concept-d-UwRVqu/archive",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 14
+    }
+  ],
+  "gates": {
+    "discoverability": "FAIL",
+    "rendered_site": "FAIL",
+    "axe": "FAIL"
+  },
+  "lab_vitals": "RECORDED",
+  "build": {
+    "performed": false,
+    "succeeded": false
+  },
+  "network": {
+    "checks": "browser passes driven by this harness reach 127.0.0.1 only; other requests are aborted",
+    "blocked_requests": [],
+    "rendered_site_validator": "the existing renderer is not altered; its report lists external_requests per route",
+    "install": "none"
+  },
+  "tools": {
+    "node": "v22.23.5",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6",
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1",
+    "astro": null,
+    "sharp": "0.35.6",
+    "discoverability_contract": "1.2.0"
+  },
+  "screenshots": {
+    "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "files": [
+      {
+        "file": "screenshots/contact-desktop.png",
+        "sha256": "sha256:35b7b7c71ddadcf8a444fdf371f28ae07a4a6792c1eb435e71403babda2a6fb5",
+        "bytes": 31108
+      },
+      {
+        "file": "screenshots/contact-mobile.png",
+        "sha256": "sha256:1750b09b8b9b1dc6414bfda4b11924db87f4337b2f8e655320b6bacb192513e5",
+        "bytes": 35909
+      },
+      {
+        "file": "screenshots/crm-transformation-desktop.png",
+        "sha256": "sha256:6903663d6f19b26ed5860d327d5917246dc5f1dee9247519d302d60a072d893f",
+        "bytes": 664506
+      },
+      {
+        "file": "screenshots/crm-transformation-mobile.png",
+        "sha256": "sha256:e925a76f2df7ef21e498cb117ad64db55c5d354e61c45f32f02e3542ac2a59ef",
+        "bytes": 135533
+      },
+      {
+        "file": "screenshots/home-desktop.png",
+        "sha256": "sha256:ceba9fa7ec099d03409e8897534458a3ebc3e9bb1a24bd30d511db5f32c24711",
+        "bytes": 671026
+      },
+      {
+        "file": "screenshots/home-mobile.png",
+        "sha256": "sha256:e9b2a9ae9562c853287b23832c4c6cec03fe02b0f3158c11027d41b6e945bbb3",
+        "bytes": 158848
+      },
+      {
+        "file": "screenshots/how-it-works-desktop.png",
+        "sha256": "sha256:6572e0ffdfd3a4bd4ba8019b4da6849bd2b41c33c788f9c3cb2bd7955a6557d3",
+        "bytes": 702639
+      },
+      {
+        "file": "screenshots/how-it-works-mobile.png",
+        "sha256": "sha256:2f562f9641d2d951644f76c9d8ba980cb91f715ae6a3d0431a302b231a0dc9ff",
+        "bytes": 128066
+      },
+      {
+        "file": "screenshots/revops-desktop.png",
+        "sha256": "sha256:fd9de142b5237c7e6369879d3340de83e20b500c736e198729e9ef24009d7d84",
+        "bytes": 74843
+      },
+      {
+        "file": "screenshots/revops-mobile.png",
+        "sha256": "sha256:e65eb7834a0270b1d36d2ea22173f42e1b678baa1de8de7a20deaee0ec3708e9",
+        "bytes": 76373
+      }
+    ]
+  },
+  "files": [
+    "discoverability-report.json",
+    "rendered-site-validation.json",
+    "axe.json",
+    "lab-vitals.json",
+    "run.json"
+  ],
+  "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
+}

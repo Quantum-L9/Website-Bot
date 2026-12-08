@@ -1,0 +1,1441 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "rendered-site",
+  "site": "concept-d",
+  "label": "pre-patch",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "dist-archive",
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+      "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f",
+      "files": 5,
+      "version": "extracted tree sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa"
+    },
+    "expectation": {
+      "kind": "discoverability-site-spec",
+      "path": "tests/fixtures/discoverability/concept-d/site-spec.json",
+      "sha256": "sha256:a318e3ecba8b154c671d51ec8974c82476ccd82a758ef10e7981898aeb9732a3"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:b22af1bb9b58d329e23d7f40511a6e0e75ab20e9d151dfe1e1f51d46ba87effa",
+    "files": 5
+  },
+  "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer)",
+  "report": {
+    "schema": "website-bot.rendered-site-validation/v1",
+    "build_id": "c11-concept-d",
+    "client_id": "concept-d",
+    "dist_dir": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site",
+    "served_from": "http://127.0.0.1:39845",
+    "rendered_at": "2026-12-08T14:40:18.703Z",
+    "browser": {
+      "engine": "chromium",
+      "version": "159.0.8154.6"
+    },
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "site_checks": [
+      {
+        "name": "robots_txt",
+        "status": "FAIL",
+        "detail": "dist/robots.txt missing"
+      },
+      {
+        "name": "sitemap_index",
+        "status": "FAIL",
+        "detail": "dist/sitemap-index.xml missing"
+      }
+    ],
+    "routes": [
+      {
+        "route": "/",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:39845/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/home-desktop.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/graph.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/graph.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation & AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Your CRM has the data. We bring it to life."
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "5392 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "22 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:39845/crm-transformation/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/crm-transformation-desktop.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/graph.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/graph.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: CRM Transformation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "4260 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "20 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/crm-transformation/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/revops",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:39845/revops/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/revops-desktop.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: AI RevOps"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "2621 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "20 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/revops/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:39845/how-it-works/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/how-it-works-desktop.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: How It Works | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: How It Works"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "4372 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "20 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/how-it-works/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/contact",
+        "viewport": "desktop",
+        "url": "http://127.0.0.1:39845/contact/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/contact-desktop.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: Start the Conversation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Start the Conversation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "1137 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 1440 vs innerWidth 1440"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "17 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/contact/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:39845/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/home-mobile.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/graph.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/graph.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation & AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Your CRM has the data. We bring it to life."
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "5392 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "22 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:39845/crm-transformation/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/crm-transformation-mobile.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/graph.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/graph.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: CRM Transformation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: CRM Transformation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "4260 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "20 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/crm-transformation/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/revops",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:39845/revops/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/revops-mobile.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: AI RevOps | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: AI RevOps"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "2621 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "20 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/revops/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:39845/how-it-works/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/how-it-works-mobile.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: How It Works | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: How It Works"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "4372 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "20 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/how-it-works/index.html"
+          }
+        ],
+        "status": "FAIL"
+      },
+      {
+        "route": "/contact",
+        "viewport": "mobile",
+        "url": "http://127.0.0.1:39845/contact/",
+        "http_status": 200,
+        "screenshot_path": "/tmp/c11-evidence-concept-d-UwRVqu/screenshots/contact-mobile.png",
+        "console_errors": [
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        ],
+        "console_warnings": [],
+        "failed_requests": [
+          "http://127.0.0.1:39845/assets/qap.css (HTTP 404)",
+          "http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)",
+          "http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/boot.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/boot.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/dock.js (HTTP 404)",
+          "http://127.0.0.1:39845/assets/dock.js (net::ERR_ABORTED)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)",
+          "http://127.0.0.1:39845/assets/global-logo.jpg (HTTP 404)"
+        ],
+        "external_requests": [],
+        "csp_violations": [],
+        "checks": [
+          {
+            "name": "route_returns_success",
+            "status": "PASS",
+            "detail": "HTTP 200"
+          },
+          {
+            "name": "title_present",
+            "status": "PASS",
+            "detail": "title: Start the Conversation | Quantum AI Partners"
+          },
+          {
+            "name": "single_h1",
+            "status": "PASS",
+            "detail": "h1: Start the Conversation"
+          },
+          {
+            "name": "main_landmark",
+            "status": "PASS",
+            "detail": "<main> present"
+          },
+          {
+            "name": "navigation_present",
+            "status": "PASS",
+            "detail": "11 primary nav link(s)"
+          },
+          {
+            "name": "final_content_present",
+            "status": "PASS",
+            "detail": "1137 characters of body text"
+          },
+          {
+            "name": "meta_description",
+            "status": "PASS",
+            "detail": "present"
+          },
+          {
+            "name": "canonical_tag",
+            "status": "FAIL",
+            "detail": "missing"
+          },
+          {
+            "name": "no_horizontal_overflow",
+            "status": "PASS",
+            "detail": "scrollWidth 390 vs innerWidth 390"
+          },
+          {
+            "name": "images_loaded",
+            "status": "FAIL",
+            "detail": "broken: /assets/global-logo.jpg, /assets/global-logo.jpg"
+          },
+          {
+            "name": "images_have_alt",
+            "status": "PASS",
+            "detail": "every image carries alt"
+          },
+          {
+            "name": "internal_links_resolve",
+            "status": "PASS",
+            "detail": "17 internal link(s) resolve"
+          },
+          {
+            "name": "structured_data_parses",
+            "status": "PASS",
+            "detail": "0 JSON-LD block(s), 0 malformed"
+          },
+          {
+            "name": "no_console_errors",
+            "status": "FAIL",
+            "detail": "Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found) | Failed to load resource: the server responded with a status of 404 (Not Found)"
+          },
+          {
+            "name": "no_failed_requests",
+            "status": "FAIL",
+            "detail": "http://127.0.0.1:39845/assets/qap.css (HTTP 404), http://127.0.0.1:39845/assets/qap.css (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (HTTP 404), http://127.0.0.1:39845/assets/fonts/space-grotesk-latin-wght.woff2 (net::ERR_ABORTED), http://127.0.0.1:39845/assets/fonts/inter-latin-wght.woff2 (HTTP 404)"
+          },
+          {
+            "name": "critical_elements_in_viewport",
+            "status": "PASS",
+            "detail": "headings, CTAs and navigation inside the viewport"
+          },
+          {
+            "name": "headings_not_clipped",
+            "status": "PASS",
+            "detail": "no heading overflows its box"
+          },
+          {
+            "name": "cta_not_obstructed",
+            "status": "PASS",
+            "detail": "every CTA is clickable at its centre"
+          },
+          {
+            "name": "csp_violations",
+            "status": "PASS",
+            "detail": "none"
+          },
+          {
+            "name": "route_exists_in_dist",
+            "status": "PASS",
+            "detail": "/tmp/c11-evidence-concept-d-UwRVqu/archive/site/contact/index.html"
+          }
+        ],
+        "status": "FAIL"
+      }
+    ],
+    "summary": {
+      "routes": 5,
+      "renders": 10,
+      "passed": 0,
+      "failed": 10
+    },
+    "status": "FAIL"
+  }
+}

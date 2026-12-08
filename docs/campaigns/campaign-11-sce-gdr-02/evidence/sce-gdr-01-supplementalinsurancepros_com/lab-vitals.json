@@ -1,0 +1,286 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "lab-vitals",
+  "site": "sce-gdr-01-supplementalinsurancepros_com",
+  "status": "RECORDED",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com",
+      "sha256": "sha256:a569c2d485889211ed5e18279c6f5e50897b513cb01a39669b93e594d901ed3f",
+      "files": 16
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/supplementalinsurancepros_com.semantic-spec.yaml",
+      "sha256": "sha256:2ef6de95c4ef0b54cb157d5a23a8bacad02cc76eb85dfc97ab158562220c158c",
+      "version": "sha256:b3488be1f897f18b98fec409ba0c6fe5714b992c1d5e7921506bb29299768f7f"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-01/supplementalinsurancepros_com.compile-result.yaml",
+      "sha256": "sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:3fe02189a1b8caf7262ca20aded71ab158e768808de0f2e40dbc10dd50454196",
+    "files": 9
+  },
+  "kind": "lab",
+  "note": "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
+  "conditions": {
+    "browser": "chromium 159.0.8154.6",
+    "network": "loopback only, no throttling",
+    "cpu_throttling": "none",
+    "settle_ms_after_load": 1000,
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ]
+  },
+  "blocked_requests": [],
+  "results": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "lcp_ms": 32,
+      "lcp_element": "p",
+      "lcp_size": 14140,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 14.899999999906868,
+      "load_ms": 15.399999999906868,
+      "transfer_bytes": 2588,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/insurance-supplementing",
+      "viewport": "desktop",
+      "lcp_ms": 28,
+      "lcp_element": "h1",
+      "lcp_size": 15639,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 14,
+      "load_ms": 14.699999999953434,
+      "transfer_bytes": 2641,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/homeowners",
+      "viewport": "desktop",
+      "lcp_ms": 32,
+      "lcp_element": "p",
+      "lcp_size": 10960,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 11.699999999953434,
+      "load_ms": 12.399999999906868,
+      "transfer_bytes": 2570,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/contractors",
+      "viewport": "desktop",
+      "lcp_ms": 28,
+      "lcp_element": "p",
+      "lcp_size": 13360,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 13.399999999906868,
+      "load_ms": 13.899999999906868,
+      "transfer_bytes": 2605,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/service-area",
+      "viewport": "desktop",
+      "lcp_ms": 32,
+      "lcp_element": "p",
+      "lcp_size": 11180,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 18.600000000093132,
+      "load_ms": 18.600000000093132,
+      "transfer_bytes": 2574,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/about",
+      "viewport": "desktop",
+      "lcp_ms": 32,
+      "lcp_element": "p",
+      "lcp_size": 9900,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 13.199999999953434,
+      "load_ms": 13.800000000046566,
+      "transfer_bytes": 2543,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/faq",
+      "viewport": "desktop",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 12780,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 10.899999999906868,
+      "load_ms": 11.300000000046566,
+      "transfer_bytes": 2563,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "lcp_ms": 36,
+      "lcp_element": "p",
+      "lcp_size": 11360,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 12.100000000093132,
+      "load_ms": 12.5,
+      "transfer_bytes": 2565,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/thank-you",
+      "viewport": "desktop",
+      "lcp_ms": 24,
+      "lcp_element": "h1",
+      "lcp_size": 6474,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 11.199999999953434,
+      "load_ms": 11.699999999953434,
+      "transfer_bytes": 2483,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 16376,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 10.099999999860302,
+      "load_ms": 10.5,
+      "transfer_bytes": 2588,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/insurance-supplementing",
+      "viewport": "mobile",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 22933,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 12.100000000093132,
+      "load_ms": 12.699999999953434,
+      "transfer_bytes": 2641,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/homeowners",
+      "viewport": "mobile",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 16146,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 11.399999999906868,
+      "load_ms": 11.799999999813735,
+      "transfer_bytes": 2570,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/contractors",
+      "viewport": "mobile",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 15456,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 12.100000000093132,
+      "load_ms": 12.5,
+      "transfer_bytes": 2605,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/service-area",
+      "viewport": "mobile",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 16284,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 15.900000000139698,
+      "load_ms": 15.900000000139698,
+      "transfer_bytes": 2574,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/about",
+      "viewport": "mobile",
+      "lcp_ms": 36,
+      "lcp_element": "p",
+      "lcp_size": 14628,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 12.5,
+      "load_ms": 13,
+      "transfer_bytes": 2543,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/faq",
+      "viewport": "mobile",
+      "lcp_ms": 36,
+      "lcp_element": "p",
+      "lcp_size": 15916,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 14.600000000093132,
+      "load_ms": 14.700000000186265,
+      "transfer_bytes": 2563,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "lcp_ms": 24,
+      "lcp_element": "p",
+      "lcp_size": 13110,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 12.199999999953434,
+      "load_ms": 12.800000000046566,
+      "transfer_bytes": 2565,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/thank-you",
+      "viewport": "mobile",
+      "lcp_ms": 20,
+      "lcp_element": "h1",
+      "lcp_size": 6474,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 10.5,
+      "load_ms": 10.900000000139698,
+      "transfer_bytes": 2483,
+      "status": "RECORDED"
+    }
+  ]
+}
