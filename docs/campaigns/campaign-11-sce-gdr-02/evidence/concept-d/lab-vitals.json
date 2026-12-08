@@ -1,0 +1,188 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "lab-vitals",
+  "site": "concept-d",
+  "label": "pre-patch-with-l1-sources",
+  "status": "RECORDED",
+  "inputs": {
+    "source": {
+      "kind": "dist-archive",
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
+    },
+    "expectation": {
+      "kind": "discoverability-site-spec",
+      "path": "tests/fixtures/discoverability/concept-d/site-spec.json",
+      "sha256": "sha256:a318e3ecba8b154c671d51ec8974c82476ccd82a758ef10e7981898aeb9732a3"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
+  },
+  "kind": "lab",
+  "note": "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
+  "conditions": {
+    "browser": "chromium 159.0.8154.6",
+    "network": "loopback only, no throttling",
+    "cpu_throttling": "none",
+    "settle_ms_after_load": 1000,
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ]
+  },
+  "blocked_requests": [],
+  "results": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "lcp_ms": 264,
+      "lcp_element": "p",
+      "lcp_size": 80010,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 135.89999999990687,
+      "load_ms": 138.39999999990687,
+      "transfer_bytes": 269963,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "lcp_ms": 136,
+      "lcp_element": "section",
+      "lcp_size": 240240,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 94,
+      "load_ms": 96.89999999990687,
+      "transfer_bytes": 265038,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "lcp_ms": 120,
+      "lcp_element": "h1",
+      "lcp_size": 93729,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 83.5,
+      "load_ms": 83.80000000004657,
+      "transfer_bytes": 48139,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "lcp_ms": 168,
+      "lcp_element": "h1",
+      "lcp_size": 120262,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 128.4000000001397,
+      "load_ms": 132.10000000009313,
+      "transfer_bytes": 217191,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "lcp_ms": 156,
+      "lcp_element": "h1",
+      "lcp_size": 79152,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 53.10000000009313,
+      "load_ms": 53.699999999953434,
+      "transfer_bytes": 43902,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "lcp_ms": 148,
+      "lcp_element": "p",
+      "lcp_size": 52456,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 101.4000000001397,
+      "load_ms": 103.69999999995343,
+      "transfer_bytes": 269963,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "lcp_ms": 76,
+      "lcp_element": "p",
+      "lcp_size": 51107,
+      "cls": 0.056942,
+      "layout_shifts": 1,
+      "dom_content_loaded_ms": 64.60000000009313,
+      "load_ms": 66.5,
+      "transfer_bytes": 265038,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "lcp_ms": 80,
+      "lcp_element": "p",
+      "lcp_size": 58432,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 46.799999999813735,
+      "load_ms": 52.5999999998603,
+      "transfer_bytes": 48139,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "lcp_ms": 96,
+      "lcp_element": "p",
+      "lcp_size": 31913,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 69,
+      "load_ms": 77.60000000009313,
+      "transfer_bytes": 217191,
+      "status": "RECORDED"
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "lcp_ms": 112,
+      "lcp_element": "p",
+      "lcp_size": 40920,
+      "cls": 0,
+      "layout_shifts": 0,
+      "dom_content_loaded_ms": 53.699999999953434,
+      "load_ms": 62.799999999813735,
+      "transfer_bytes": 44211,
+      "status": "RECORDED"
+    }
+  ]
+}

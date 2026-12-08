@@ -1,0 +1,148 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "run",
+  "site": "concept-d",
+  "label": "pre-patch-with-l1-sources",
+  "status": "FAIL",
+  "inputs": {
+    "source": {
+      "kind": "dist-archive",
+      "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz + docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+      "sha256": "sha256:e83a2147ea7ce33a204c7ad6dce46ef69d1bea74a7301765f162ccf4695e219d",
+      "files": 9,
+      "version": "extracted tree sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+      "parts": [
+        {
+          "path": "tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz",
+          "sha256": "sha256:d32baa897db813e9a7ca55f93fd0c45349d440b22385c7f276cb4eef99b0726f"
+        },
+        {
+          "path": "docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz",
+          "sha256": "sha256:e41949752a93ab169b436b7824e06cedf86140f9287eb1d36df3ab2a63256927"
+        }
+      ]
+    },
+    "expectation": {
+      "kind": "discoverability-site-spec",
+      "path": "tests/fixtures/discoverability/concept-d/site-spec.json",
+      "sha256": "sha256:a318e3ecba8b154c671d51ec8974c82476ccd82a758ef10e7981898aeb9732a3"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:6f2a9b30e878de968e7739252430ccf19eacfa76b8a606bdf989d0ddf6826626",
+    "files": 9
+  },
+  "started_at": "2026-12-08T15:40:09.185Z",
+  "finished_at": "2026-12-08T15:40:42.160Z",
+  "revision": {
+    "commit": "fba113f5c5dde075279cf567d7ddcdafb4af778f",
+    "dirty_inputs": []
+  },
+  "invocation": "npm run c11:evidence -- --site concept-d --out docs/campaigns/campaign-11-sce-gdr-02/evidence/concept-d --dist-archive tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz --dist-archive docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz --archive-root site --site-spec tests/fixtures/discoverability/concept-d/site-spec.json --label pre-patch-with-l1-sources",
+  "commands": [
+    {
+      "command": "tar -xzf /home/user/website-bot/tests/fixtures/discoverability/concept-d/site-pre-patch.tar.gz -C /tmp/c11-evidence-NpVToH/archive",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 13
+    },
+    {
+      "command": "tar -xzf /home/user/website-bot/docs/campaigns/campaign-11-sce-gdr-02/closure/source/concept-d-sources.tar.gz -C /tmp/c11-evidence-NpVToH/archive",
+      "cwd": "<scratch>",
+      "exit_code": 0,
+      "duration_ms": 9
+    }
+  ],
+  "gates": {
+    "discoverability": "FAIL",
+    "rendered_site": "FAIL",
+    "axe": "FAIL"
+  },
+  "lab_vitals": "RECORDED",
+  "build": {
+    "performed": false,
+    "succeeded": false
+  },
+  "resolved_dependencies": null,
+  "network": {
+    "checks": "every browser pass, the existing rendered-site renderer included, reaches 127.0.0.1 only; other requests are aborted and recorded",
+    "blocked_requests": [],
+    "rendered_site_validator": "src/validation/rendered-site.ts is not altered; the harness confines its browser contexts to loopback, and any external request makes the gate non-PASS",
+    "rendered_site_external_requests": [],
+    "rendered_site_blocked_requests": [],
+    "install": "none"
+  },
+  "tools": {
+    "node": "v22.23.5",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6",
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1",
+    "astro": null,
+    "sharp": "0.35.6",
+    "discoverability_contract": "1.2.0"
+  },
+  "screenshots": {
+    "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "files": [
+      {
+        "file": "screenshots/contact-desktop.png",
+        "sha256": "sha256:ef1ec76c0b619236cad97d7142b1b49a637223f74bdfd0acaae9373a04e38fea",
+        "bytes": 62584
+      },
+      {
+        "file": "screenshots/contact-mobile.png",
+        "sha256": "sha256:e68b31e15438646bef1946344786958e7bc110bcba94fb5b619026d5e55db10e",
+        "bytes": 55552
+      },
+      {
+        "file": "screenshots/crm-transformation-desktop.png",
+        "sha256": "sha256:4e02d73fcc1902109507c7585f4d538316e363fd8605a81b8fe03d95eaa383ad",
+        "bytes": 181409
+      },
+      {
+        "file": "screenshots/crm-transformation-mobile.png",
+        "sha256": "sha256:d9916815725347d051613ded34a03f25fd10a4de2a6df8b3feaf98d34468dc48",
+        "bytes": 116181
+      },
+      {
+        "file": "screenshots/home-desktop.png",
+        "sha256": "sha256:7b3bf625ca25eefb8b999a02cc41b10d893ba881123a2968d4d60ad33fe0ccee",
+        "bytes": 255216
+      },
+      {
+        "file": "screenshots/home-mobile.png",
+        "sha256": "sha256:2e5bc4b715d57443213d40626ab2b1d377cc6dc5467c5c61cf3d9cdf9998c1b1",
+        "bytes": 178007
+      },
+      {
+        "file": "screenshots/how-it-works-desktop.png",
+        "sha256": "sha256:9c3fe97d729339d85c7c00b527c529d69b93228efcaead5dd7be5f1e10ea23ef",
+        "bytes": 325415
+      },
+      {
+        "file": "screenshots/how-it-works-mobile.png",
+        "sha256": "sha256:43c1f39b2d1739d077c7aa6758c7472a93321c03115a9cf6dbfff1febe10ca0f",
+        "bytes": 167529
+      },
+      {
+        "file": "screenshots/revops-desktop.png",
+        "sha256": "sha256:07d48114462e08422d46780342a4a2b97a1df25deb3d9d669e92ad46c2843163",
+        "bytes": 154867
+      },
+      {
+        "file": "screenshots/revops-mobile.png",
+        "sha256": "sha256:fe793da0f33de8a2c5967e6b9c4468a6eeb7f720cc803f59ffd0d1b40e08f910",
+        "bytes": 127394
+      }
+    ]
+  },
+  "files": [
+    "discoverability-report.json",
+    "rendered-site-validation.json",
+    "axe.json",
+    "lab-vitals.json",
+    "run.json"
+  ],
+  "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
+}
