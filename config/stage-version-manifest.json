@@ -1714,6 +1714,11 @@
         {
           "version": "4.0.0",
           "fingerprint": "sha256:b788f28f2825ada41025d1c883ce6ec39cc6df951d5bd3e983f432fd73f57d19"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:a289540216c482a3c75f4e1930466a899eb0ad29bd27d68b1d528d0bb7074b4c",
+          "output_unchanged": "M5-RET-ASM tombstone unchanged: it imports refuseLegacyRealization from src/realization/rollback.ts, which M5-G01 (#451) changed; the tombstone still always refuses with LEGACY_REALIZATION_REFUSED and writes nothing"
         }
       ]
     },
