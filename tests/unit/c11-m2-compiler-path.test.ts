@@ -8,7 +8,10 @@
 //       illustration, and plans only spec-declared slots;
 //   Q3  the compile request is built from the run's own evidence (DomainSpec, accepted content,
 //       delivered images), never the committed inputs, and a missing run input is a typed failure.
+//   E11 the M2 compiler install lies outside the repository (L6-FIX1): the installer defaults to
+//       the runner's temp directory and refuses, typed, a root inside the working tree.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   cpSync,
@@ -290,5 +293,47 @@ void test("G02 negative: a site with neither robots source is refused, naming bo
     );
   } finally {
     rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+// L6-FIX1: E11 (Website-Bot holds no compiler copy) scans the working tree, and on push Gate 5
+// runs make test-fast after make repo-c11-m2 in the same checkout. The installer therefore never
+// places the compiler inside the repository.
+function runInstaller(env: Record<string, string>) {
+  const clean = { ...process.env };
+  delete clean.L9_SEMANTIC_COMPILER_TOKEN;
+  delete clean.L9_SEMANTIC_COMPILER_ROOT;
+  return spawnSync("bash", ["scripts/c11/install-semantic-compiler.sh"], {
+    cwd: ROOT,
+    env: { ...clean, ...env },
+    encoding: "utf8",
+  });
+}
+
+test("E11 (L6-FIX1): the installer refuses, typed, a compiler root inside the repository", () => {
+  const result = runInstaller({
+    L9_SEMANTIC_COMPILER_ROOT: join(ROOT, ".cache", "l9-semantic-compiler-engine"),
+  });
+  assert.equal(result.status, 2, result.stderr);
+  assert.match(
+    result.stderr,
+    /^COMPILER_UNAVAILABLE: compiler root .* lies inside the repository/m,
+  );
+  assert.equal(existsSync(join(ROOT, ".cache", "l9-semantic-compiler-engine")), false);
+});
+
+test("E11 (L6-FIX1): the installer's default root is the runner temp directory, outside the repository", () => {
+  const temp = mkdtempSync(join(tmpdir(), "wb-l6-fix1-"));
+  try {
+    const result = runInstaller({ RUNNER_TEMP: temp });
+    assert.equal(result.status, 2, result.stderr);
+    const expected = join(temp, "l9-semantic-compiler-engine");
+    assert.ok(
+      result.stderr.includes(`${expected} holds no compiler checkout`),
+      `default root is not ${expected}: ${result.stderr}`,
+    );
+    assert.equal(relative(ROOT, expected).startsWith(".."), true);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
   }
 });
