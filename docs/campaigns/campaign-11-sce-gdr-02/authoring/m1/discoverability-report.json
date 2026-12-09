@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:8c8258287cbae62893cb3437e05641d151c98d367368f8388b22978f940cc6ba",
+      "sha256": "sha256:d95a2cb8b59f594ac3ddeecd146ecbce0d3261c04066d1c69878ac1b8fcaf0bd",
       "files": 23
     },
     "expectation": {
@@ -31,7 +31,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:80b2bde03695cbe45ea71d6952aa2c332a9eec460d179f6cd1dc32e27cbacb61",
+    "sha256": "sha256:4e06851687c1d3f6f845108636e9de08f288bb899a83359d8c2b48f358414f62",
     "files": 10
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
@@ -40,7 +40,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-mwo3Sc/site/dist",
+    "target": "/tmp/c11-evidence-8Jzydm/site/dist",
     "origin": "https://www.quantumaipartners.com",
     "status": "PASS",
     "summary": {
