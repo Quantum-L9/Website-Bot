@@ -95,7 +95,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# Compiler-only realization enforcement (Campaign 11 L7, E1-E15 over I01-I10; enforcement/obligations.yaml). Literal list, also in --scope=local.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-enforcement-realization.test.ts tests/unit/c11-enforcement-authoring.test.ts tests/unit/c11-enforcement-lifecycle.test.ts tests/unit/c11-enforcement-coverage.test.ts
-	LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-rollback-witness.test.ts tests/unit/c11-m5-parity-witness.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-rollback-witness.test.ts tests/unit/c11-m5-parity-witness.test.ts
 
 	# Build sandbox and trusted-shell boundary (ADR-0023): Docker and Chromium are provisioned by the Gate 5 job; the sandbox image is built on demand. The file list is literal because the CI expense guard refuses a computed test selection.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-audit-406.test.ts tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-bounds-audit-406.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-em-order-audit-406.test.ts tests/unit/build-sandbox-layout-audit-406.test.ts tests/unit/build-sandbox-reaudit-406.test.ts tests/unit/build-sandbox-render-audit-406.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
@@ -107,6 +107,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	# Semantic variation and cross-client reuse (Campaign 11 L4, W4/W5). Its clean-root recompile runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at the D-09 pin.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
 	LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-g01-rollback-refusal.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/logger-test-runner-stderr.test.ts
 
 # Campaign 11 milestone M2 (D-20 Q-2, D-23): install the semantic compiler from git at the pin,
 # verify its sha and executable digest, then run the integrated compiler-native factory witness:
