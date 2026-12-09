@@ -25,6 +25,7 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -37,6 +38,7 @@ import {
 } from "@quantum-l9/bot-interop";
 import type { BuildEconomics } from "../../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
+import type { RealizationEvidence } from "../../src/pipeline/evidence/RealizationEvidence.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 import { tokenShapedValues } from "./qap-fixture-hygiene.js";
 import { loadFault, type PlannedFault, startQapSeoBotProxy } from "./qap-seo-bot-proxy.js";
@@ -124,6 +126,8 @@ function workspace(extraDeepseek: string[] = []): Workspace {
 function cleanup(ws: Workspace): void {
   rmSync(ws.work, { recursive: true, force: true });
   rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
+  // The compiler path's run inputs (D-23 Q3) are cwd-relative pipeline state too.
+  rmSync(join(REPO, "build", "realization-inputs", CLIENT_ID), { recursive: true, force: true });
 }
 
 function pipelineEnv(ws: Workspace, seoBotUrl: string): NodeJS.ProcessEnv {
@@ -317,7 +321,11 @@ function assertCompleted(run: Run): string {
 }
 
 /** The release chain validates, every planned stage passed, the checker ran and passed. */
-async function assertReleased(ws: Workspace, receiptId: string): Promise<void> {
+async function assertReleased(
+  ws: Workspace,
+  receiptId: string,
+  realization?: { requestPath: string },
+): Promise<void> {
   const store = new FileEvidenceStore({
     clientId: CLIENT_ID,
     buildId: BUILD_ID,
@@ -349,6 +357,7 @@ async function assertReleased(ws: Workspace, receiptId: string): Promise<void> {
     mode: "local-proof",
     buildIntent: "REDESIGN_IMPROVE",
     specPath: SPEC,
+    realization: realization && { mode: "semantic-compiler", requestPath: realization.requestPath },
   });
   const checkpoints = join(ws.evidenceDir, "checkpoints");
   for (const stage of plan.stages) {
@@ -642,3 +651,139 @@ function evidenceFiles(dir: string): string[] {
         : [],
   );
 }
+
+// ── Campaign 11 milestone M2: integrated local compiler-native factory execution ────────────
+//
+// The same five-route local-proof run, with compiler-native realization selected
+// (--compile-request, D-13): DomainSpec -> SEO-Bot content -> presentation spec -> the pinned
+// semantic compiler -> build -> every existing validation stage -> release receipt, with no
+// paid call and no deploy. The compiler is not a Website-Bot dependency and its repository is
+// private, so this case needs L9_SEMANTIC_COMPILER_ROOT: a checkout at
+// config/semantic-compiler.json's sha with its .venv installed. Without it the case is skipped
+// with that reason, never passed.
+
+const COMPILE_REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
+const COMPILER_ROOT = process.env.L9_SEMANTIC_COMPILER_ROOT;
+// Set by `make repo-c11-m2` (the Gate 5 pull-request path, D-23): there the witness must run, so
+// a missing compiler is a failure, never a skip.
+const M2_REQUIRED = process.env.C11_M2_REQUIRED === "1";
+
+void test("(m2) five-route QAP local-proof realized by the pinned semantic compiler reaches a release receipt carrying the realization evidence", {
+  skip:
+    COMPILER_ROOT || M2_REQUIRED
+      ? false
+      : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
+  timeout: 900_000,
+}, async () => {
+  assert.ok(
+    COMPILER_ROOT,
+    "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
+  );
+  const ws = workspace();
+  try {
+    await withSeoBot([], async (seoBot) => {
+      // D-20 Q-1 (gap G-04): the compiled templates hold the GDR-ASTRO floor, which the build
+      // sandbox image does not install, so the compiler path builds under host isolation in
+      // local-proof until the image owner moves the sandbox.
+      const env = {
+        ...pipelineEnv(ws, seoBot.url),
+        L9_SEMANTIC_COMPILER_ROOT: COMPILER_ROOT,
+        SITE_BUILD_ISOLATION: "host",
+      };
+      const run = await runPipeline(env, [
+        ...firstRunArgs(ws),
+        `--compile-request=${COMPILE_REQUEST}`,
+      ]);
+      assertNothingLeftTheBoundary(ws, run);
+      const receiptId = assertCompleted(run);
+      await assertReleased(ws, receiptId, { requestPath: COMPILE_REQUEST });
+
+      // The compiler, not the legacy assembler, realized the source (I01, I05).
+      const checkpoints = join(ws.evidenceDir, "checkpoints");
+      assert.ok(existsSync(join(checkpoints, "compiler-realization.json")));
+      assert.ok(
+        !existsSync(join(checkpoints, "site-assembler.json")),
+        "the legacy assembler ran on the compiler path",
+      );
+      const pin = JSON.parse(
+        readFileSync(join(REPO, "config", "semantic-compiler.json"), "utf-8"),
+      ) as {
+        sha: string;
+      };
+      const realization = JSON.parse(
+        readFileSync(join(ws.evidenceDir, "realization-evidence.json"), "utf-8"),
+      ) as RealizationEvidence;
+      assert.equal(realization.compiler.sha, pin.sha, "the pinned compiler realized the site");
+      assert.equal(realization.client_id, CLIENT_ID);
+      assert.equal(realization.build_id, BUILD_ID);
+
+      // D-23 Q3: the compile ran on a request built from this run's own evidence, never the
+      // committed one. Each run-owned input is a file under the run's realization inputs, pinned
+      // by the digest of its bytes, and holds what this run accepted.
+      const runInput = (prefix: string) => {
+        const input = realization.inputs.find((entry) => entry.ref.startsWith(prefix));
+        assert.ok(input, `the run's request pins ${prefix}`);
+        assert.ok(
+          input.path.startsWith(`build/realization-inputs/${CLIENT_ID}/${BUILD_ID}/`),
+          `${prefix} is the run's own file, not a committed one: ${input.path}`,
+        );
+        const bytes = readFileSync(join(REPO, input.path));
+        assert.equal(input.digest, `sha256:${createHash("sha256").update(bytes).digest("hex")}`);
+        return bytes.toString("utf-8");
+      };
+      const content = JSON.parse(runInput("seo-bot.structured-content-package/")) as {
+        payload: { routes: unknown };
+      };
+      const served = JSON.parse(
+        readFileSync(join(FIXTURES, "seo-bot", "04-structured-content.json"), "utf-8"),
+      ) as { payload: { routes: unknown } };
+      // The replay server re-seals the package over this run's PageContentContract; the routes
+      // are SEO-Bot's recorded content, unchanged.
+      assert.deepEqual(
+        content.payload.routes,
+        served.payload.routes,
+        "the content SEO-Bot served this run",
+      );
+      const delivered = JSON.parse(runInput("website-bot.delivered-images/")) as {
+        images: Array<{ placement: string; src: string }>;
+      };
+      assert.deepEqual(
+        delivered.images.map((image) => [image.placement, image.src]),
+        [["global:logo", "/images/locked-quantum-logo.jpg"]],
+        "the run's approved logo, as the image plan named it",
+      );
+      assert.match(
+        runInput("website-bot.domain-spec/").toString(),
+        /^# Generated by scripts\/generate-semantic-spec\.ts from inputs\/quantum_ai_partners\/domain_spec\.normalized\.yaml/,
+      );
+      const committed = readFileSync(join(REPO, COMPILE_REQUEST));
+      assert.equal(
+        realization.request_template_digest,
+        `sha256:${createHash("sha256").update(committed).digest("hex")}`,
+        "the committed request is recorded as the template the run's request was built from",
+      );
+      assert.notEqual(realization.request_digest, realization.request_template_digest);
+      assert.ok(
+        existsSync(join(ws.outputDir, "public", "images", "locked-quantum-logo.jpg")),
+        "the delivered logo is realized under public/images",
+      );
+
+      // The release receipt names that compiler run and correlates its output digest.
+      const store = new FileEvidenceStore({
+        clientId: CLIENT_ID,
+        buildId: BUILD_ID,
+        mode: "local-proof",
+        rootDir: ws.evidenceDir,
+      });
+      await store.initialize();
+      const receipt = (await store.readReleaseReceipt())?.value;
+      assert.ok(
+        receipt?.evidence.realization,
+        "the release receipt carries the realization evidence",
+      );
+      assert.equal(receipt.correlation.realization_output_digest, realization.output_digest);
+    });
+  } finally {
+    cleanup(ws);
+  }
+});

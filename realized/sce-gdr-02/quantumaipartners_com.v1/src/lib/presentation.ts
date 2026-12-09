@@ -255,6 +255,6 @@ export function routeFold(path: string): FoldPlan | undefined {
     primary: primaryAction(),
     contactEmail: spec.seo_contract?.contact_email,
     markAsset,
-    hasMarkImage: images.some((image) => image.intendedPlacement === markAsset),
+    hasMarkImage: images.some((image) => image.placement === markAsset),
   });
 }

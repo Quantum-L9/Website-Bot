@@ -339,9 +339,21 @@ async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest
   }
 }
 
+export interface ImageAssetPlanningOptions {
+  /**
+   * D-23 Q2 (Campaign 11 6c): compiler-native realization is selected. Imagery then comes only
+   * through spec-declared slots (the DomainSpec's imageSlots and its explicitly placed provided
+   * images): the presentation spec, not the blueprint, owns the site's visuals, and no static
+   * home-hero illustration (a fixed preset, I02) is ever planned.
+   */
+  compilerRealization?: boolean;
+}
+
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.4.0";
+  version = "2.5.0";
+
+  constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Persist the plan and the (provided + source-site) delivered manifest whenever
@@ -377,6 +389,7 @@ export class ImageAssetPlanningStage implements Stage {
       sourceCandidates,
       generationEnabled,
       vertical: ctx.domainSpec.vertical,
+      staticIllustration: !this.options.compilerRealization,
     });
     ctx.imageAssetPlan = plan;
 
@@ -456,7 +469,7 @@ export class ImageAssetPlanningStage implements Stage {
     redesign: boolean,
   ): ImageSlotSpec[] {
     const slots = assets?.imageSlots ?? [];
-    if (!redesign) {
+    if (!redesign || this.options.compilerRealization) {
       // One asset-selection rule for every build: explicitly placed (or the one
       // unambiguous) client images enter the slot inventory without being
       // repeated under imageSlots. COPY routes carry no blueprint sections.

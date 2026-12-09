@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:0816ee3c12f4ba0a493856d447b21eebabb58b75cd2adcb11347fc1d248c084d",
+      "sha256": "sha256:c8660ace0dc73f4a562304da63b72922c995bc64923695bbc429d40a21f7acb2",
       "files": 23
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:558cb5d931df2dd2a611715ab1cf6abc028bcdbd7acf612a2fb53a612b6ff517"
+      "sha256": "sha256:069c78a1af9d4750f21a1da35055e3d38bca4ba9e1974e20e43439dcc8ef4321"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -35,7 +35,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:680cde4bfac89a134c993b16a64939685a3482af5d1565b04402ea2bd29de349",
+    "sha256": "sha256:4e06851687c1d3f6f845108636e9de08f288bb899a83359d8c2b48f358414f62",
     "files": 10
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
@@ -44,7 +44,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-Q9A5SF/site/dist",
+    "target": "/tmp/c11-evidence-l3fxgy/site/dist",
     "origin": "https://www.quantumaipartners.com",
     "status": "PASS",
     "summary": {
@@ -118,7 +118,7 @@
         "check_id": "page.no_js_content",
         "subject": "/",
         "status": "PASS",
-        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3800 chars"
+        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3412 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -166,7 +166,7 @@
         "check_id": "page.no_js_content",
         "subject": "/crm-transformation/",
         "status": "PASS",
-        "detail": "h1 \"CRM Transformation\", 2509 chars"
+        "detail": "h1 \"CRM Transformation\", 2402 chars"
       },
       {
         "check_id": "jsonld.valid",

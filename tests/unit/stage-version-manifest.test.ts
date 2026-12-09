@@ -190,6 +190,8 @@ test("the repository's own manifest refuses an unversioned source change", () =>
       "config",
       // design-intelligence imports the L2 presentation-spec validator (Campaign 11 L8).
       "scripts/generate-presentation-envelope.ts",
+      // compiler-realization envelopes the run's DomainSpec (Campaign 11 6c, D-23 Q3).
+      "scripts/generate-semantic-spec.ts",
     ])
       cpSync(join(ROOT, path), join(root, path), { recursive: true });
     edit(
