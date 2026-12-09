@@ -331,7 +331,7 @@ export async function acquireAcceptedDonors(
 
 export class CompetitiveIntelligenceStage implements Stage {
   name = "competitive-intelligence";
-  version = "1.6.0";
+  version = "1.6.1";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],

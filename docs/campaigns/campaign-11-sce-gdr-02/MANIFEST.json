@@ -19,11 +19,15 @@
     },
     {
       "path": "DECISIONS.yaml",
-      "sha256": "ac309544676e1b6a4afc9018120aa0c45a885a8d1560640903341af9149a2402"
+      "sha256": "1d2c2c6ec0a1f2542811d86487fe4c1888e98be5cfcb002fd184a1fd0d7d287d"
     },
     {
       "path": "README.md",
       "sha256": "a0dd16b7c50afe90888e414dc9c72cc7f171b41afba41c4d433c50f76e1b9012"
+    },
+    {
+      "path": "W9-READINESS.md",
+      "sha256": "fa013a10d489bcc14e17d1cc7eed804c4f0a28fbfc15c9e3dd5f501b5fbd2afa"
     },
     {
       "path": "lanes/AUDIT.md",

@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:7ffde54ac8850c4e6518fef588ce414f6b5f775a21ec66c68152a30fd3c47076",
+      "sha256": "sha256:ec5668d8d8acc83769ceaffd380b5a52a262fec9ed270b4f59800b8b17559fb4",
       "files": 23
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:0da363a76f1d3775eefc624f11490d78896aa2d4a81d003ef62aa0e73a1a57e1"
+      "sha256": "sha256:d564f065144ef8d7dba2bd47ecbd20fadfe003613aa44fb64eb5100c18f0d5f4"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,13 +29,13 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:591b043928b53ea7d3cea829a621ee02843d9a73b15629d97853d9f22d76f794",
+    "sha256": "sha256:80b2bde03695cbe45ea71d6952aa2c332a9eec460d179f6cd1dc32e27cbacb61",
     "files": 10
   },
-  "started_at": "2026-12-08T20:14:04.117Z",
-  "finished_at": "2026-12-08T20:14:45.923Z",
+  "started_at": "2026-12-08T23:08:30.858Z",
+  "finished_at": "2026-12-08T23:09:03.585Z",
   "revision": {
-    "commit": "1f73173736bafa0fca753674d61b69085f81f052",
+    "commit": "72e7d4059e0f8bf38eab8b48f0e01891d28bda2b",
     "dirty_inputs": []
   },
   "invocation": "npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1",
@@ -44,13 +44,13 @@
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 18626
+      "duration_ms": 11799
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
       "exit_code": 0,
-      "duration_ms": 1457
+      "duration_ms": 884
     }
   ],
   "gates": {
@@ -67,7 +67,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
-    "raw_sha256": "sha256:423b73e99ddb679d5003920e25671d4001b82025d9fbbae872825d10a55e8681",
+    "raw_sha256": "sha256:c0a356654adabc468523b5d7a5fff4ee385c8b703552f1ff7a8a1f13976da025",
     "lockfile_sha256": "sha256:e7326f5852f7bb6fcf2b4b8465e2a46d688fad2878589b533f10e6febd5ef27e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -442,8 +442,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-qHhUoj/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-qHhUoj/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-WQGtJe/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-WQGtJe/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -469,8 +469,8 @@
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:47140fbaadd8a47115a02482f80cd578f066e2df02edfedf419f5ef7d5c1cb88",
-        "bytes": 48830
+        "sha256": "sha256:c72e6b1f60ae32184876b77adfc70d46e5bc25d74fdf8d7242f9a2ceb30bd550",
+        "bytes": 54729
       },
       {
         "file": "screenshots/contact-mobile.png",
@@ -479,43 +479,43 @@
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:5a4252c1e2394c22080b2f752a0cd6835aa8f660a7e92053067ba71b8da68a69",
-        "bytes": 106102
+        "sha256": "sha256:5a013a2da9d4047638032d23faf5558b2d6c4bc21397f5d03215ed080de98d39",
+        "bytes": 113417
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
-        "sha256": "sha256:8e64b67d419c00726550425889a06ab23a340cf56d863a65fbda28f3a77b6099",
-        "bytes": 100931
+        "sha256": "sha256:e7a2ee179726df83598d08fd126974fccf1457105e7c24bb3ae37ca9dc54272e",
+        "bytes": 99176
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:bf4750b7ee91c2abf0108a0f271a823fd32f342638cf189a819ba5d908de98cd",
-        "bytes": 175240
+        "sha256": "sha256:9c3c1ec20c18fc28740c83b92dcc6f4886edc1cde2243ab7f343db9f96946915",
+        "bytes": 161138
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:d75337126635d5d82a5514604a824c6a16f507439f135c677fab8b51276a1d0e",
-        "bytes": 147966
+        "sha256": "sha256:4a308aa4c1d35edb87cfb8686144f7aaeaf8f0d8934c5f42f092baca4059e852",
+        "bytes": 137967
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:85be2e6da33af046f7feb4e400cdd3449e394f7527075a47527e976c00b5fdc9",
-        "bytes": 103856
+        "sha256": "sha256:35d3678c1fa7df205361b6904bf47d8914b3515f5b3c2a266ea5cd8a9519da31",
+        "bytes": 104667
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
-        "sha256": "sha256:d8b062a66b90d5739293feb85c625ccd3c369c8bc7db69096c8a25b1ad55afe2",
-        "bytes": 96523
+        "sha256": "sha256:4d7e1a2759a9485326ef167bff672c98eab02bec556b687b6e3b2e0c6a1cb5cf",
+        "bytes": 96150
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:900cd748263f5577fccae33707224ca08f5d9638a0bb9f0a02b6fa7f1165993d",
-        "bytes": 141208
+        "sha256": "sha256:95e9574add99d5ee7eb1155fab8dbeaff91825f7662e1f1f81a73d2debf38450",
+        "bytes": 139649
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:3117b6886a49712679f3aebd0bf9d1d0e935c6c9c16748429d01751d692b1036",
-        "bytes": 119558
+        "sha256": "sha256:2f5fe4e30f1ec69f4cddc97a07269285cfb59646c469950541ba0f455974a1a2",
+        "bytes": 119175
       }
     ]
   },

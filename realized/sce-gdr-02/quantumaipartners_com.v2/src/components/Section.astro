@@ -1,0 +1,121 @@
+---
+// L9_META: layer=generated_site, role=section_interpreter, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Renders one presentation section: its semantics choose the arrangement, hierarchy, ground,
+// mark, figure, list style and actions; the bound content supplies every word. The first section of
+// a route also honours the route's fold: each fold entry renders first, marked data-fold-entry and
+// placed above any later block, so the first viewport shows it (presentation-spec routes[].fold).
+import {
+  blockRole,
+  type FoldPlan,
+  headingClasses,
+  primaryAction,
+  type ResolvedSection,
+  secondaryAction,
+  sectionClasses,
+} from "../lib/presentation";
+import Figure from "./Figure.astro";
+import Mark from "./Mark.astro";
+
+interface Props {
+  resolved: ResolvedSection;
+  index: number;
+  fold?: FoldPlan;
+}
+
+const { resolved, index, fold } = Astro.props;
+const inFold = (entry: string) => fold?.entries.includes(entry as FoldPlan["entries"][number]) ?? false;
+const { semantics, sections, faqs } = resolved;
+const lead = sections[0];
+const HeadingTag = index === 0 ? "h1" : "h2";
+const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction() : null);
+const secondary =
+  semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
+    ? secondaryAction(sections)
+    : null;
+const groundStyle = semantics.ground
+  ? `--light-x: ${semantics.ground.light_x ?? "center"}; --light-y: ${semantics.ground.light_y ?? "middle"}`
+  : undefined;
+// An eyebrow is a short label. Text longer than that keeps its own case instead of being set as a
+// run of capitals (the rendered-site quality checker reads a long capitalised line as a run-on).
+const eyebrowClass = (text: string) =>
+  text.trim().split(/\s+/).length > 6 ? "eyebrow eyebrow-long" : "eyebrow";
+const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-plain";
+---
+<section
+  class={[...sectionClasses(semantics), fold ? "fold" : ""].filter(Boolean).join(" ")}
+  data-fold={fold ? fold.entries.join(" ") : undefined}
+  style={groundStyle}
+  data-intent={semantics.intent}
+  aria-label={semantics.label}
+>
+  {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
+  {semantics.mark && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
+  {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold />}
+  <div class="section-body">
+    <div class="copy">
+      {semantics.label && <p class={eyebrowClass(semantics.label)}>{semantics.label}</p>}
+      {semantics.hierarchy.eyebrow && lead?.subheading && <p class={eyebrowClass(lead.subheading)}>{lead.subheading}</p>}
+      {sections.map((section, position) => (
+        <div class="content-unit" data-section={section.section_id} data-section-id={section.section_id}>
+          {position === 0 ? (
+            <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
+          ) : (
+            <h3 class="heading scale-h3">{section.heading}</h3>
+          )}
+          {!semantics.hierarchy.eyebrow && section.subheading && <p class="subheading">{section.subheading}</p>}
+          {position === 0 && fold?.ledeBlock !== undefined && (
+            <p class="block role-lede" data-fold-entry="lede">{section.blocks[fold.ledeBlock]?.text}</p>
+          )}
+          {position === 0 && fold && (fold.primary || fold.channel) && (
+            <div class="actions fold-actions">
+              {fold.primary && <a class="action action-primary" data-cta data-fold-entry="primary_action" href={fold.primary.href}>{fold.primary.label}</a>}
+              {secondary && <a class="action action-secondary" data-cta href={secondary.href}>{secondary.label}</a>}
+              {fold.channel && <a class="action action-channel" data-fold-entry="channel" href={fold.channel.href}>{fold.channel.label}</a>}
+            </div>
+          )}
+          {section.blocks.map((block, blockIndex) => {
+            if (position === 0 && blockIndex === fold?.ledeBlock) return null;
+            const role = blockRole(semantics, section.section_id, blockIndex);
+            if (block.kind === "paragraph")
+              return role === "pull_quote" ? (
+                <blockquote class="pull-quote">{block.text}</blockquote>
+              ) : (
+                <p class={role ? `block role-${role.replaceAll("_", "-")}` : "block"}>{block.text}</p>
+              );
+            if (block.kind === "steps")
+              return (
+                <ol class={`block steps ${listClass}`}>
+                  {(block.items ?? []).map((item) => <li>{item}</li>)}
+                </ol>
+              );
+            return (
+              <ul class={`block bullets ${listClass}`}>
+                {(block.items ?? []).map((item) => <li>{item}</li>)}
+              </ul>
+            );
+          })}
+        </div>
+      ))}
+      {faqs.length > 0 && (
+        <dl class={`faqs faq-${semantics.faq_presentation ?? "list"}`}>
+          {faqs.map((faq) => (
+            <div class="faq faq__item">
+              <dt class="faq__question">{faq.question}</dt>
+              <dd class="faq__answer">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {!fold?.primary && !fold?.channel && (primary || secondary) && (
+        <div class="actions">
+          {primary && <a class="action action-primary" data-cta href={primary.href}>{primary.label}</a>}
+          {secondary && <a class="action action-secondary" data-cta href={secondary.href}>{secondary.label}</a>}
+        </div>
+      )}
+    </div>
+    {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
+  </div>
+</section>

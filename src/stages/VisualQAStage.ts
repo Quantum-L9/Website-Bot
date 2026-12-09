@@ -804,7 +804,7 @@ export async function probeDeployment(
 
 export class VisualQAStage implements Stage {
   name = "visual-qa";
-  version = "5.3.0";
+  version = "5.3.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["deployment" as const],
     outputs: (_ctx: BuildContext) => [],
