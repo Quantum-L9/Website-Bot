@@ -3,13 +3,13 @@
 // The trusted-shell boundary (ADR-0023 §1-§5; campaign-10 CREATIVE_PR1_SPEC.md):
 // - generated output cannot change head metadata, canonical, robots, sitemap,
 //   JSON-LD, navigation, the logo bytes, the accessibility floor or the CSP,
-//   nor anything the discoverability gate reads (shell integrity, E4; the
-//   pre-validator's envelope, E2);
+//   nor anything the discoverability gate reads (shell integrity, E4);
 // - generated presentation consumes accepted content verbatim: injected copy,
 //   FAQ or claim text is rejected (text authority);
 // - the static CSP holds: no inline code survives the post-build validator;
-// - OD-2: a declared registry mode is recorded and fails creative acceptance,
-//   and a silent preset fallback is impossible.
+// - OD-2: a silent preset fallback is impossible. The pre-validator and the
+//   declared presentation modes retired (ADR-0024; Campaign 11 M5-RET-GEN):
+//   tests/unit/c11-m5-ret-gen.test.ts carries their fail-closed refusal.
 import assert from "node:assert/strict";
 import {
   cpSync,
@@ -24,18 +24,9 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import {
-  generatedCssFindings,
-  HORIZONTAL_CAP_PX,
-  MIN_TEXT_MEASURE_PX,
-  PHONE_PX,
-  SHELL_CONTENT_PX,
-  SLOT_MAX_DEPTH,
-} from "../../src/build-sandbox/generated-css.js";
-import {
   bodySlotStrings,
   inlineCodeFindings,
   postvalidateDist,
-  presentationBoundary,
   shellIntegrityFindings,
   slotElementFindings,
   textAuthorityFindings,
@@ -46,7 +37,6 @@ import {
   PresentationModeError,
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
-import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
 import {
   SANDBOX_IMAGE_SOURCE,
   sandboxContainerAbandoned,
@@ -243,22 +233,6 @@ void test("static CSP: inline script, <style>, style= and on*= are refused; JSON
   assert.deepEqual(rules(shellPage('<p onclick="x()">x</p>')), ["event-handler"]);
 });
 
-void test("pre-validator: adversarial import and url() text is scanned in linear time", () => {
-  const dir = mkdtempSync(join(tmpdir(), "prevalidate-redos-"));
-  try {
-    mkdirSync(join(dir, "parts"));
-    // 60 KiB of clauses that never reach a quote: a backtracking scan is quadratic here.
-    writeFileSync(join(dir, "parts", "a.astro"), `---\n${"import x ".repeat(6_500)}\n---`);
-    writeFileSync(join(dir, "parts", "b.css"), `a{background:url(${" ".repeat(60_000)}x`);
-    const started = performance.now();
-    const report = prevalidateGenerated(dir);
-    assert.ok(performance.now() - started < 1_000, "pre-validation stays linear");
-    assert.equal(report.verdict, "BLOCK");
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
 void test("post-validator: a declared origin inside the shell CSP meta is recognised past its delimiter", () => {
   const policy = shellPolicy({ analyticsOrigin: "https://eu.i.posthog.com" });
   const dir = dist({
@@ -323,94 +297,6 @@ void test("post-validator: a symlink or a disallowed file type in dist is refuse
   }
 });
 
-function generatedTree(files: Record<string, string>): string {
-  const root = mkdtempSync(join(tmpdir(), "generated-"));
-  for (const [path, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), content);
-  }
-  return root;
-}
-
-void test("pre-validator: a clean generated tree passes, and no tree is a registry PASS", () => {
-  const root = generatedTree({
-    "routes/home.astro":
-      '---\nimport type { RouteProps } from "@shell/types";\nconst { heading } = Astro.props as RouteProps;\n---\n<section class="hero"><h2>{heading}</h2></section>',
-    "styles/site.css": ".hero{display:grid}",
-  });
-  try {
-    assert.equal(prevalidateGenerated(root).verdict, "PASS");
-    assert.equal(prevalidateGenerated(join(root, "absent")).verdict, "PASS");
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-for (const [what, files, rule] of [
-  ["an Astro config", { "routes/astro.config.mjs": "export default {}" }, "forbidden-file"],
-  ["a package.json", { "routes/package.json": "{}" }, "forbidden-file"],
-  ["a robots.txt (discoverability)", { "routes/robots.txt": "Disallow: /" }, "forbidden-file"],
-  ["a sitemap (discoverability)", { "routes/sitemap-0.xml": "<urlset/>" }, "forbidden-file"],
-  ["a file outside the envelope", { "pages/index.astro": "<p>x</p>" }, "layout"],
-  [
-    "process access",
-    { "routes/a.astro": "---\nconst s = process.env.SECRET;\n---" },
-    "forbidden-token",
-  ],
-  ["a head-owned tag", { "routes/a.astro": '<link rel="canonical" href="/x">' }, "forbidden-token"],
-  ["a nav element", { "routes/a.astro": "<nav><a href='/'>x</a></nav>" }, "forbidden-token"],
-  [
-    "an inline style attribute",
-    { "routes/a.astro": '<p style="color:red">x</p>' },
-    "forbidden-token",
-  ],
-  [
-    "an external URL",
-    { "routes/a.astro": '<img src="https://tracker.example/p.gif">' },
-    "forbidden-token",
-  ],
-  [
-    "an import outside the tree",
-    { "routes/a.astro": '---\nimport x from "../../../../etc/passwd";\n---' },
-    "import-containment",
-  ],
-] as const) {
-  void test(`pre-validator: ${what} is refused`, () => {
-    const root = generatedTree(files as Record<string, string>);
-    try {
-      const report = prevalidateGenerated(root);
-      assert.equal(report.verdict, "BLOCK");
-      assert.ok(
-        report.findings.some((finding) => finding.rule === rule),
-        JSON.stringify(report.findings),
-      );
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  });
-}
-
-void test("pre-validator: a symlink in the generated tree is refused", () => {
-  const root = generatedTree({ "routes/a.astro": "<p>x</p>" });
-  try {
-    symlinkSync("/etc/passwd", join(root, "routes", "passwd.svg"));
-    assert.ok(prevalidateGenerated(root).findings.some((finding) => finding.rule === "symlink"));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-void test("OD-2: a declared registry mode is recorded and fails creative acceptance", () => {
-  const evidence = presentationEvidence({
-    declaredMode: declaredPresentationMode({ presentation: { mode: "registry" } }),
-    generatedBodyPresent: false,
-    generatedBodyValid: false,
-  });
-  assert.equal(evidence.declared_mode, "registry");
-  assert.equal(evidence.source, "registry");
-  assert.equal(evidence.creative_acceptance, "FAIL");
-});
-
 void test("OD-2: with no generated body the registry render is recorded as registry, never as generated", () => {
   const evidence = presentationEvidence({
     declaredMode: null,
@@ -453,13 +339,17 @@ void test("OD-2: a silent preset fallback is impossible", () => {
     () => declaredPresentationMode({ presentation: { mode: "preset" } }),
     PresentationModeError,
   );
-  const generated = presentationEvidence({
-    declaredMode: "generated",
-    generatedBodyPresent: true,
-    generatedBodyValid: true,
-  });
-  assert.equal(generated.source, "generated");
-  assert.equal(generated.creative_acceptance, "NOT_EVALUATED");
+  // M5-RET-GEN: a generated body that once passed the retired validators is refused as well.
+  assert.throws(
+    () =>
+      presentationEvidence({
+        declaredMode: "generated",
+        generatedBodyPresent: true,
+        generatedBodyValid: true,
+      }),
+    (error: unknown) =>
+      error instanceof PresentationModeError && error.code === "RETIRED_PRESENTATION_MODE",
+  );
 });
 
 void test("isolation: the sandbox is the default; host is explicit and refused in publishing modes", () => {
@@ -541,58 +431,6 @@ void test("the published lockfile is the image lockfile under the generated pack
 
 // Codex P1/P2 on #406: the boundary is enforced in the build path, and a
 // generated build is accepted only when every route rendered its body.
-void test("presentation boundary: the build-path check enforces shell, text authority and rendering", () => {
-  const accepted = ["We repair storm-damaged roofs across Charlotte within 48 hours."];
-  const labels = new Set(["Request a quote"]);
-  const reference = dist({ "repair/index.html": shellPage("") }, SHELL_FILE_CONTENT);
-  const run = (page: string, files: Partial<typeof SHELL_FILE_CONTENT> = {}) => {
-    const candidate = dist({ "repair/index.html": page }, { ...SHELL_FILE_CONTENT, ...files });
-    try {
-      return presentationBoundary({
-        candidateDir: candidate,
-        referenceDir: reference,
-        routes: ["/repair"],
-        accepted,
-        labels,
-      });
-    } finally {
-      rmSync(candidate, { recursive: true, force: true });
-    }
-  };
-  try {
-    const good = run(
-      shellPage(`<section><p>${accepted[0]}</p><a href="/contact/">Request a quote</a></section>`),
-    );
-    assert.equal(good.verdict, "PASS", JSON.stringify(good.findings));
-    assert.deepEqual(good.renderedRoutes, ["/repair"]);
-
-    const retitled = run(shellPage("<p>x</p>", { title: "Cheap roofs | Acme Roofing" }));
-    assert.ok(retitled.findings.some((finding) => finding.rule === "shell-integrity"));
-    const noindex = run(
-      shellPage("<p>x</p>", { robots: '<meta name="robots" content="noindex">' }),
-    );
-    assert.ok(noindex.findings.some((finding) => finding.rule === "shell-integrity"));
-    const noCsp = run(shellPage("<p>x</p>", { csp: "default-src *" }));
-    assert.ok(noCsp.findings.some((finding) => finding.rule === "shell-integrity"));
-    const robots = run(shellPage(""), { "robots.txt": "User-agent: *\nDisallow: /\n" });
-    assert.ok(
-      robots.findings.some(
-        (finding) => finding.rule === "shell-file" && finding.file === "robots.txt",
-      ),
-    );
-
-    const claim = run(shellPage(`<p>${accepted[0]}</p><p>Rated #1 roofer in North Carolina.</p>`));
-    assert.equal(claim.verdict, "BLOCK");
-    assert.ok(claim.findings.some((finding) => finding.rule === "text-authority"));
-
-    const empty = run(shellPage("   "));
-    assert.equal(empty.verdict, "PASS");
-    assert.deepEqual(empty.unrenderedRoutes, ["/repair"], "an empty slot is not a rendered body");
-  } finally {
-    rmSync(reference, { recursive: true, force: true });
-  }
-});
-
 void test("sandbox image source digest: deterministic, and any source change forces a rebuild", () => {
   const source = mkdtempSync(join(tmpdir(), "sandbox-source-"));
   try {
@@ -634,32 +472,20 @@ void test("reaper rule: a live build's container is never abandoned; a dead owne
   assert.equal(sandboxContainerAbandoned("", "", now), true, "unlabelled: a pre-label leftover");
 });
 
-void test("text authority edges: whole sentences only; SVG text, slot styles and CSS content are judged", () => {
+void test("text authority edges: whole sentences only; slot styles are judged", () => {
   assert.deepEqual(visibleTextUnits("<h2><span>We</span> <b>are</b></h2><p>x</p>"), [
     "We are",
     "x",
   ]);
   const accepted = ["We are not the cheapest roofer in town. We serve Travis County."];
   const labels = new Set<string>();
-  const run = (slot: string, files: Record<string, string> = {}) => {
-    const reference = dist({ "repair/index.html": shellPage("") }, SHELL_FILE_CONTENT);
-    const candidate = dist(
-      { "repair/index.html": shellPage(slot) },
-      { ...SHELL_FILE_CONTENT, ...files },
-    );
-    try {
-      return presentationBoundary({
-        candidateDir: candidate,
-        referenceDir: reference,
-        routes: ["/repair"],
-        accepted,
-        labels,
-      });
-    } finally {
-      rmSync(candidate, { recursive: true, force: true });
-      rmSync(reference, { recursive: true, force: true });
-    }
-  };
+  // M5-RET-GEN: judged by textAuthorityFindings directly; presentationBoundary retired (M5-POSTV-2).
+  const run = (slot: string) => ({
+    verdict:
+      textAuthorityFindings("repair/index.html", shellPage(slot), accepted, labels).length > 0
+        ? "BLOCK"
+        : "PASS",
+  });
   assert.equal(run("<p>We serve Travis County.</p>").verdict, "PASS", "a whole accepted sentence");
   assert.equal(run(`<p>${accepted[0]}</p>`).verdict, "PASS", "the whole entry");
   assert.equal(
@@ -672,12 +498,6 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
     "BLOCK",
     "an edited sentence",
   );
-  const svg = run('<img src="/art/x.svg" alt="">', {
-    "art/x.svg": '<svg xmlns="http://www.w3.org/2000/svg"><text x="0" y="9">Rated #1</text></svg>',
-  });
-  assert.ok(
-    svg.findings.some((finding) => finding.rule === "svg-text" && finding.file === "art/x.svg"),
-  );
   assert.deepEqual(
     slotElementFindings("a.html", shellPage("<style>p{color:red}</style><p>x</p>")).map(
       (f) => f.rule,
@@ -685,33 +505,6 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
     ["slot-element"],
   );
   const shell = new Set(["sr-only", "site-nav"]);
-  assert.deepEqual(
-    generatedCssFindings(
-      "g.css",
-      ".gx-grid{display:grid;gap:16px}@media (min-width: 48rem){.gx-grid{grid-template-columns:repeat(2, 1fr)}.gx-grid > p{margin:0 auto}}",
-      shell,
-    ),
-    [],
-    "layout and spacing on the generated subtree",
-  );
-  const rules = (css: string) =>
-    generatedCssFindings("g.css", css, shell).map((finding) => finding.rule);
-  assert.deepEqual(rules(".gx a::after{content:attr(data-claim)}"), [
-    "css-selector",
-    "css-declaration",
-  ]);
-  assert.deepEqual(rules(".gx{display:none}"), ["css-declaration"]);
-  assert.deepEqual(rules(".gx{font-size:0}"), ["css-declaration"]);
-  assert.deepEqual(rules(".gx{color:transparent}"), ["css-declaration"]);
-  assert.deepEqual(rules(".gx{margin-left:-9999px}"), ["css-declaration"]);
-  assert.deepEqual(rules('.gx{list-style-type:"#1 "}'), ["css-declaration"]);
-  assert.deepEqual(rules("p{margin:0}"), ["css-selector"], "an element selector reaches the shell");
-  assert.deepEqual(
-    rules(".sr-only{display:block}"),
-    ["css-selector"],
-    "a shell class is never restyled",
-  );
-  assert.deepEqual(rules("@font-face{font-family:x}"), ["css-parse"]);
   const slot = (inner: string) =>
     slotElementFindings("a.html", shellPage(inner), shell).map((finding) => finding.rule);
   assert.deepEqual(slot('<span class="sr-only">not</span>'), ["slot-shell-class"]);
@@ -723,158 +516,10 @@ void test("text authority edges: whole sentences only; SVG text, slot styles and
 });
 
 // CTO decision on #406 (2026-12-05): a generated body ships no JavaScript of any kind.
-void test("no generated JavaScript: refused before the build and at the boundary", () => {
-  const generated = mkdtempSync(join(tmpdir(), "no-js-"));
-  try {
-    const write = (path: string, text: string) => {
-      mkdirSync(dirname(join(generated, path)), { recursive: true });
-      writeFileSync(join(generated, path), text);
-    };
-    write("scripts/menu.js", "export const x = 1;");
-    write("parts/a.astro", "<div>x</div><script>document.title = 'x'</script>");
-    write("parts/b.astro", "<Widget client:load />");
-    write("parts/c.astro", '<a href="javascript:void(0)">x</a>');
-    write("parts/d.astro", '<button onclick="x()">x</button>');
-    const rules = prevalidateGenerated(generated).findings.map(
-      (f) => `${f.file} ${f.rule} ${f.detail}`,
-    );
-    for (const expected of [
-      /^scripts\/menu\.js (top-level|extension)/,
-      /^parts\/a\.astro forbidden-token <script>/,
-      /^parts\/b\.astro forbidden-token client: hydration/,
-      /^parts\/c\.astro forbidden-token javascript: URL/,
-      /^parts\/d\.astro forbidden-token inline event handler/,
-    ])
-      assert.ok(
-        rules.some((rule) => expected.test(rule)),
-        `${expected}: ${rules.join("; ")}`,
-      );
-  } finally {
-    rmSync(generated, { recursive: true, force: true });
-  }
+void test("no generated JavaScript: refused in the body slot", () => {
   const slot = (inner: string) =>
     slotElementFindings("a.html", shellPage(inner)).map((f) => f.rule);
   assert.deepEqual(slot('<a href="java&#9;script:alert(1)">x</a>'), ["slot-script"]);
   assert.deepEqual(slot('<img src="/a.png" alt="" onerror="x()">'), ["slot-script"]);
   assert.deepEqual(slot('<a href="data:text/html,<b>x</b>">x</a>'), ["slot-script"]);
-  const reference = dist({ "repair/index.html": shellPage("") }, SHELL_FILE_CONTENT);
-  const candidate = dist(
-    { "repair/index.html": shellPage("<p>x</p>") },
-    { ...SHELL_FILE_CONTENT, "_astro/island.js": "document.body.append('Rated #1')" },
-  );
-  try {
-    const report = presentationBoundary({
-      candidateDir: candidate,
-      referenceDir: reference,
-      routes: ["/repair"],
-      accepted: ["x"],
-      labels: new Set(),
-    });
-    assert.ok(
-      report.findings.some((f) => f.rule === "generated-script" && f.file === "_astro/island.js"),
-    );
-  } finally {
-    rmSync(candidate, { recursive: true, force: true });
-    rmSync(reference, { recursive: true, force: true });
-  }
-});
-
-// AUDIT-406-6/7 edges: spacing is bounded and grid placement never overlaps.
-void test("generated CSS: bounded spacing, no explicit grid placement, tracks that cannot overflow", () => {
-  const rules = (css: string) => generatedCssFindings("g.css", css, new Set()).map((f) => f.rule);
-  for (const css of [
-    ".gx{margin:96px 16px;padding:6rem 16px;gap:2rem 16px}",
-    ".gx{margin-left:auto;margin-right:auto;padding-inline:16px 8px}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(min(256px, 100%), 1fr))}",
-    ".gx{display:flex;flex-wrap:wrap}",
-    ".gx{flex:1;flex-shrink:1;flex-basis:auto}",
-    ".gx{display:flex;flex-direction:column}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:2fr 1fr auto 1fr;max-width:65ch}}",
-    ".gx{grid-template-rows:auto 2fr}",
-    "@media (min-width: 768px){.gx{grid-template-columns:repeat(3, 1fr)}}",
-  ])
-    assert.deepEqual(rules(css), [], css);
-  for (const css of [
-    ".gx{margin-left:200vw}",
-    ".gx{margin-left:100%}",
-    ".gx{margin-left:17px}",
-    ".gx{margin:0 2rem}",
-    ".gx{padding-left:2rem}",
-    ".gx{margin-left:var(--measure)}",
-    ".gx{gap:1rem 2rem}",
-    ".gx{column-gap:2rem}",
-    ".gx{gap:50vh}",
-    ".gx{grid-area:a}",
-    ".gx{grid-row:1}",
-    '.gx{grid-template-areas:"a"}',
-    ".gx{grid-template-columns:repeat(2, 1fr)}",
-    ".gx{grid-template-columns:minmax(0,0fr) minmax(0,0fr)}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:repeat(3, minmax(0, 1fr))}}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:repeat(5, 1fr)}}",
-    "@media (min-width: 40rem){.gx{grid-template-columns:1fr 1fr}}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(20rem, 1fr))}",
-    ".gx{grid-template-columns:100vw 100vw}",
-    ".gx{grid-template-rows:minmax(0, 0fr)}",
-    ".gx{flex-wrap:nowrap}",
-    ".gx{flex-direction:row}",
-    ".gx{display:flex}",
-    ".gx{margin-left:1em}",
-    ".gx{padding-left:1ch}",
-    ".gx{margin-left:1rem}",
-    ".gx{column-gap:1rem}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr))}",
-    ".gx{flex-direction:column-reverse}",
-    ".gx{flex-wrap:wrap-reverse}",
-    ".gx{grid-auto-flow:dense}",
-    ".gx{grid-auto-flow:column}",
-    ".gx{order:-1}",
-    ".gx{grid-template-columns:max-content}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:max-content 1fr}}",
-    ".gx{grid-template-columns:min-content}",
-    ".gx{grid-template-columns:fit-content(256px)}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:1fr min-content}}",
-    "@media (min-width: 48rem){.gx{grid-template-columns:repeat(2, fit-content(200px))}}",
-    ".gx{grid-template-rows:max-content}",
-    ".gx{grid-template-rows:min-content auto}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(256px, 1fr))}",
-    ".gx{grid-template-columns:repeat(auto-fit, minmax(min(300px, 100%), 1fr))}",
-    ".gx{flex:none}",
-    ".gx{flex:0 0}",
-    ".gx{flex-shrink:0}",
-    ".gx{flex-basis:256px}",
-  ])
-    assert.deepEqual(rules(css), ["css-declaration"], css);
-  const deep = (levels: number) =>
-    slotElementFindings("a.html", shellPage(`${"<div>".repeat(levels)}x${"</div>".repeat(levels)}`))
-      .map((finding) => finding.rule)
-      .filter((rule) => rule === "slot-depth");
-  assert.deepEqual(deep(6), []);
-  assert.deepEqual(deep(7), ["slot-depth"]);
-  assert.deepEqual(
-    slotElementFindings(
-      "a.html",
-      shellPage(
-        '<div><svg viewBox="0 0 1 1"><g><g><g><g><g><path d="M0 0"/></g></g></g></g></g></svg></div>',
-      ),
-    ).filter((finding) => finding.rule === "slot-depth"),
-    [],
-    "an inline SVG is one leaf",
-  );
-});
-
-// AUDIT-406-14: the horizontal budget is sized against the shell's content
-// column on a 320px phone, read from the shell stylesheet, not the viewport.
-void test("generated CSS: the horizontal budget fits the shell's content column on a phone", () => {
-  const css = readFileSync(
-    join(import.meta.dirname, "..", "..", "astro_template", "src", "styles", "global.css"),
-    "utf-8",
-  );
-  const rule =
-    /body > :is\([^)]*\bmain\b[^)]*\)\s*\{[^}]*\bwidth:\s*min\(\s*(\d+)px\s*,\s*calc\(100%\s*-\s*(\d+(?:\.\d+)?)rem\)\s*\)/.exec(
-      css,
-    );
-  assert.ok(rule, "the shell no longer sizes <main> as min(Npx, calc(100% - Nrem))");
-  const content = Math.min(Number(rule[1]), PHONE_PX - Number(rule[2]) * 16);
-  assert.equal(SHELL_CONTENT_PX, content);
-  assert.ok(SLOT_MAX_DEPTH * 2 * HORIZONTAL_CAP_PX + MIN_TEXT_MEASURE_PX <= content);
 });

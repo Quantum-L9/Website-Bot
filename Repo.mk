@@ -82,6 +82,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# M1 shell fixes (Campaign 11): binds the committed W6 evidence to the re-realized QAP-v1 tree and compile result by digest.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m1-shell.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-ret-gen.test.ts
 
 	# Compiler-native path decisions (Campaign 11 6c, D-23 Q1-Q3): presentation order, no static hero illustration, run-built compile request.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m2-compiler-path.test.ts
@@ -98,7 +99,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-rollback-witness.test.ts tests/unit/c11-m5-parity-witness.test.ts
 
 	# Build sandbox and trusted-shell boundary (ADR-0023): Docker and Chromium are provisioned by the Gate 5 job; the sandbox image is built on demand. The file list is literal because the CI expense guard refuses a computed test selection.
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-audit-406.test.ts tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-bounds-audit-406.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-em-order-audit-406.test.ts tests/unit/build-sandbox-layout-audit-406.test.ts tests/unit/build-sandbox-reaudit-406.test.ts tests/unit/build-sandbox-render-audit-406.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
 
 	# Compiler-native realization (Campaign 11 L6 6c): the stage, evidence, receipts and rollback. Its real-compiler test runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at config/semantic-compiler.json's sha.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
