@@ -12,13 +12,17 @@
 # Fails typed (exit 2, COMPILER_UNAVAILABLE / COMPILER_REALIZATION_FAILED), never skips.
 set -euo pipefail
 
-pin_field() { node -e "process.stdout.write(require('./config/semantic-compiler.json')['$1'])"; }
+pin_field() {
+  local field="$1"
+  node -e "process.stdout.write(String(require('./config/semantic-compiler.json')[process.argv[1]]))" "$field"
+}
 repository="$(pin_field repository)"
 sha="$(pin_field sha)"
 root="${L9_SEMANTIC_COMPILER_ROOT:-$PWD/.cache/l9-semantic-compiler-engine}"
 
 unavailable() {
-  echo "COMPILER_UNAVAILABLE: $1 (pin ${repository}@${sha}; D-20 Q-2)" >&2
+  local reason="$1"
+  echo "COMPILER_UNAVAILABLE: ${reason} (pin ${repository}@${sha}; D-20 Q-2)" >&2
   exit 2
 }
 

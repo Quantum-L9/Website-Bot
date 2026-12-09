@@ -242,6 +242,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:de08cebe5f4a14d4aabb79792d1f0364ec21a8dae9025ddd3379f8cb8026a6af"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:7f16009532da360998a363358a1e3d4e83935127827b979d87f855aa25243536",
+          "output_unchanged": "Sonar S7781: path separator normalization switched from split/join to replaceAll; identical output"
         }
       ]
     },

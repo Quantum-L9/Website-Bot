@@ -69,7 +69,7 @@ function workspaceRelative(workspaceRoot: string, path: string, what: string): s
   const rel = relative(workspaceRoot, resolve(workspaceRoot, path));
   if (rel === "" || rel.startsWith("..") || isAbsolute(rel))
     fail(`${what} (${path}) is outside the compiler workspace ${workspaceRoot}`);
-  return rel.split("\\").join("/");
+  return rel.replaceAll("\\", "/");
 }
 
 /**
