@@ -18,7 +18,7 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .progress, .figure * { animation: none !important; transition: none !important; } }
 
 /* Headings: scale from the type ratio; roles choose the face. */
-.heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; hyphens: auto; }
 .balanced-headings .heading { text-wrap: balance; }
 .role-display { font-family: var(--font-display); }
 .role-statement { font-family: var(--font-statement); font-weight: 400; }
