@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# L9_META: layer=script, role=install_semantic_compiler, status=active, version=1.0.0
+#
+# D-20 Q-2 / D-23: install the L9 semantic compiler from git at the pin in
+# config/semantic-compiler.json, then verify the checkout sha and the installed package digest
+# (scripts/c11/verify-semantic-compiler.ts). There is no vendored copy and no floating ref.
+#
+#   L9_SEMANTIC_COMPILER_TOKEN  read access to the compiler repository (CI secret); without it an
+#                               existing, verifiable L9_SEMANTIC_COMPILER_ROOT is used as is
+#   L9_SEMANTIC_COMPILER_ROOT   where the checkout lives (default .cache/l9-semantic-compiler-engine)
+#
+# Fails typed (exit 2, COMPILER_UNAVAILABLE / COMPILER_REALIZATION_FAILED), never skips.
+set -euo pipefail
+
+pin_field() {
+  local field="$1"
+  node -e "process.stdout.write(String(require('./config/semantic-compiler.json')[process.argv[1]]))" "$field"
+}
+repository="$(pin_field repository)"
+sha="$(pin_field sha)"
+root="${L9_SEMANTIC_COMPILER_ROOT:-$PWD/.cache/l9-semantic-compiler-engine}"
+
+unavailable() {
+  local reason="$1"
+  echo "COMPILER_UNAVAILABLE: ${reason} (pin ${repository}@${sha}; D-20 Q-2)" >&2
+  exit 2
+}
+
+if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
+  rm -rf -- "${root:?}"
+  mkdir -p "$root"
+  git -C "$root" init --quiet
+  auth="$(printf 'x-access-token:%s' "$L9_SEMANTIC_COMPILER_TOKEN" | base64 -w0)"
+  git -C "$root" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+    fetch --quiet --depth 1 "https://github.com/${repository}.git" "$sha" ||
+    unavailable "cannot fetch ${repository} at ${sha} with L9_SEMANTIC_COMPILER_TOKEN"
+  git -C "$root" checkout --quiet --detach FETCH_HEAD
+  python3 -m venv "$root/.venv"
+  "$root/.venv/bin/pip" install --quiet --disable-pip-version-check -e "$root" ||
+    unavailable "cannot install the compiler package into $root/.venv"
+elif [[ ! -d "$root/.git" ]]; then
+  unavailable "L9_SEMANTIC_COMPILER_TOKEN is not set and $root holds no compiler checkout"
+fi
+
+npx --no-install tsx scripts/c11/verify-semantic-compiler.ts "$root"

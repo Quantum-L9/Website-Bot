@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:c0f4cf0aef10e65efbbc18cfb6879e41689c70b9f067527053ad762d8808e603"
+      "digest": "sha256:8636639a50ee777d63cea699df1e18173c94d2e0f21b648a7d4f92d4fb83ec2d"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
@@ -20,11 +20,11 @@
       "path": "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml",
       "status": "succeeded"
     },
-    "determinism": "two compiles into fresh scratch output roots were byte-identical to each other (result and tree) and to the committed tree, after origin/main (#437, #438) was merged",
-    "realized_tree_digest": "sha256:90690709a07164ef9cece7506affbfef1634278aae954d8b78eaf6f15d91db6d"
+    "determinism": "recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
+    "realized_tree_digest": "sha256:bb89a8c358da33987385460b3a667dec0b7d57f1a3ac70fc2fef04d99045c235"
   },
   "build": {
-    "status": "CURRENT: produced in CI on the committed tree",
+    "status": "PENDING: the previous CI build cited below was of the tree before #439; the W4 build in CI test reruns on this tree and prints a new C11-L4-CI-EVIDENCE line",
     "ci": {
       "repository": "Quantum-L9/Website-Bot",
       "workflow": "Organization CI (Core)",
@@ -44,8 +44,8 @@
       "runEvidence (scripts/c11/evidence.ts) on the built dist, semantic spec semantic/quantumaipartners_com.semantic-spec.yaml"
     ],
     "workdir": "scratch copy of the realized tree (the realized tree is never edited)",
-    "realized_tree_digest": "sha256:90690709a07164ef9cece7506affbfef1634278aae954d8b78eaf6f15d91db6d",
-    "request_digest": "sha256:c0f4cf0aef10e65efbbc18cfb6879e41689c70b9f067527053ad762d8808e603",
+    "realized_tree_digest": "sha256:bb89a8c358da33987385460b3a667dec0b7d57f1a3ac70fc2fef04d99045c235",
+    "request_digest": "sha256:8636639a50ee777d63cea699df1e18173c94d2e0f21b648a7d4f92d4fb83ec2d",
     "result": "succeeded",
     "pages": [
       "contact/index.html",

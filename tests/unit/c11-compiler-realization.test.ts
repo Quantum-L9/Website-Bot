@@ -51,6 +51,7 @@ import {
 } from "../../src/realization/semanticCompiler.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
+import { withRunInputs } from "../fixtures/c11-compiler-realization/runInputs.js";
 import {
   cleanupContext,
   fixtureBuildProof,
@@ -66,10 +67,12 @@ const sha256 = (bytes: Buffer | string) =>
   `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
 const qapContext = (): BuildContext =>
-  fixtureContext({
-    client_id: QAP,
-    routes: QAP_ROUTES.map((slug) => ({ slug, title: slug, components: [] })),
-  } as never);
+  withRunInputs(
+    fixtureContext({
+      client_id: QAP,
+      routes: QAP_ROUTES.map((slug) => ({ slug, title: slug, components: [] })),
+    } as never),
+  );
 
 /** A compiler checkout stand-in: a .git dir, an interpreter path and the package source. */
 function fakeCompilerRoot(): string {
@@ -238,7 +241,17 @@ void test("realizes the pinned request, verifies the tree, and writes realizatio
     assert.equal(realization.compiler.sha, PIN.sha);
     assert.equal(realization.compiler.repository, PIN.repository);
     assert.match(realization.compiler.executable_digest, /^sha256:[a-f0-9]{64}$/);
-    assert.equal(realization.request_digest, sha256(readFileSync(join(ROOT, REQUEST))));
+    // D-23 Q3: the committed request is the template; the run compiled a request built from its
+    // own DomainSpec and content, pinned under build/realization-inputs.
+    assert.equal(realization.request_template_digest, sha256(readFileSync(join(ROOT, REQUEST))));
+    assert.notEqual(realization.request_digest, realization.request_template_digest);
+    for (const role of ["semantic_spec", "semantic_input"] as const)
+      assert.ok(
+        realization.inputs
+          .filter((input) => input.role === role)
+          .every((input) => input.path.startsWith(`build/realization-inputs/${QAP}/`)),
+        `${role} inputs are the run's own files`,
+      );
     assert.equal(realization.semantic_equivalence_independence, "producer_self_check");
     assert.ok(realization.inputs.some((input) => input.role === "semantic_spec"));
     assert.ok(realization.inputs.some((input) => input.role === "semantic_input"));
