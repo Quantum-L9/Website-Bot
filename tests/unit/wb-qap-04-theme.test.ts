@@ -242,12 +242,23 @@ void test("the template applies layout tokens only behind opt-in gates and honou
     ),
     [".service-card"],
   );
-  // An unconfigured site renders <html lang="en"> with no attribute or inline style.
+  // An unconfigured site renders <html lang="en"> with no attribute. Since
+  // ADR-0023 §1 the token values never ride an inline style: they are the
+  // external shell stylesheet (lib/shellDesign.ts, /l9-shell/design.css).
+  assert.match(layout, /<html lang="en" data-design=\{designGroups\.join\(" "\) \|\| undefined\}>/);
+  assert.doesNotMatch(layout, /<html[^>]*\sstyle=/);
+  const shell = readFileSync(resolve("astro_template/src/lib/shellDesign.ts"), "utf8");
+  assert.match(shell, /const SAFE_CSS_VALUE = \/\^\[#a-z0-9\.,\(\)% \+-\]\+\$\/i;/);
+  // A group is emitted only when every token in it passes SAFE_CSS_VALUE, and
+  // the root rule exists only when some value was emitted.
   assert.match(
-    layout,
-    /<html lang="en" data-design=\{designGroups\.join\(" "\) \|\| undefined\} style=\{designVars\.join\(";"\) \|\| undefined\}>/,
+    shell,
+    /entries\.every\(\(\[, value\]\) => typeof value === "string" && SAFE_CSS_VALUE\.test\(value\)\)/,
   );
-  assert.match(layout, /const SAFE_CSS_VALUE = \/\^\[#a-z0-9\.,\(\)% \+-\]\+\$\/i;/);
+  assert.match(
+    shell,
+    /designVars\.length > 0 \? `html:root\{\$\{designVars\.join\(";"\)\}\}\\n` : ""/,
+  );
 });
 
 void test("a dark foreground is derived only where white text on the primary fails WCAG AA", async () => {
