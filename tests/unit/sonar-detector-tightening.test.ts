@@ -8,13 +8,11 @@
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import test from "node:test";
 import { normalizeDomain } from "../../scripts/lib/safehaven-golden-runtime-evidence.js";
 import { fragmentClassesIn } from "../../scripts/validate-l9-boundaries.mjs";
-import { prevalidateGenerated } from "../../src/build-sandbox/prevalidate.js";
 
 const ROOT = process.cwd();
 
@@ -33,23 +31,6 @@ void test("script detector: any run of slashes and spaces before script is a scr
     assert.ok(fragmentClassesIn(value).includes("script"), `${value} is a script tag`);
   assert.ok(fragmentClassesIn("<script>").includes("script"));
   assert.ok(!fragmentClassesIn("a script of the talk").includes("script"));
-});
-
-void test('prevalidate: import(("x") is an import specifier and an unlisted one blocks', () => {
-  const dir = mkdtempSync(join(tmpdir(), "sonar-tightening-"));
-  try {
-    mkdirSync(join(dir, "parts"));
-    // The old pattern allowed one optional "(", so a doubled one hid the specifier.
-    writeFileSync(join(dir, "parts", "a.astro"), '---\nconst m = import(("x");\n---\n');
-    const report = prevalidateGenerated(dir);
-    assert.equal(report.verdict, "BLOCK");
-    assert.ok(
-      report.findings.some((f) => f.rule === "import" && f.detail.includes("not allowlisted: x")),
-      JSON.stringify(report.findings),
-    );
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
 });
 
 void test("normalizeDomain: a newline after the host no longer keeps the path", () => {

@@ -11,7 +11,7 @@ import test from "node:test";
 import { CHILD_PROCESS_ENV_ALLOWLIST, childProcessEnv } from "../../src/pipeline/child-env.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import type { CommandResult, CommandRunner } from "../../src/stages/SiteBuildStage.js";
-import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
+import { BUILD_ISOLATION_ENV, SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { distPathForRoute } from "../../src/validation/validate-generated-site.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
@@ -86,9 +86,15 @@ class CapturingRunner implements CommandRunner {
   }
 }
 
+// The factory's own npm/astro run only under explicit host isolation (ADR-0023
+// §3); the sandbox, the default since Campaign 10, never calls the runner. The
+// secret obligation is about that host path, so the test pins it.
 void test("WB-5b: the generated site's npm/astro commands receive no factory secret", async () => {
-  const saved = Object.fromEntries(Object.keys(SECRETS).map((name) => [name, process.env[name]]));
+  const saved = Object.fromEntries(
+    [...Object.keys(SECRETS), BUILD_ISOLATION_ENV].map((name) => [name, process.env[name]]),
+  );
   for (const [name, value] of Object.entries(SECRETS)) process.env[name] = value;
+  process.env[BUILD_ISOLATION_ENV] = "host";
   const ctx = fixtureContext();
   const runner = new CapturingRunner(ctx.domainSpec.routes.map((route) => route.slug));
   try {

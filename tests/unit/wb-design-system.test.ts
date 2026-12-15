@@ -146,15 +146,27 @@ void test("fonts are bound to the self-hosted catalog and anything else fails cl
   );
 });
 
+// Since ADR-0023 §1 (static CSP, no inline style) the font selection and the
+// @font-face rules live in the shell design stylesheet (lib/shellDesign.ts,
+// served as /l9-shell/design.css); the layout preloads and links it.
 void test("the layout loads fonts only from the catalog and preloads what the site uses", () => {
   const layout = readFileSync(resolve("astro_template/src/layouts/BaseLayout.astro"), "utf8");
-  assert.match(layout, /findCatalogFont\(designTokens\.font_heading\)/);
+  const shell = readFileSync(resolve("astro_template/src/lib/shellDesign.ts"), "utf8");
+  assert.match(shell, /findCatalogFont\(designTokens\.font_heading\)/);
+  assert.match(shell, /fontFaceCss\(usedFonts\)/);
   assert.match(
     layout,
     /<link rel="preload" href=\{href\} as="font" type="font\/woff2" crossorigin \/>/,
   );
-  assert.match(layout, /<style is:inline set:html=\{fontFaces\} \/>/);
-  assert.doesNotMatch(layout, /fonts\.googleapis|fonts\.gstatic|use\.typekit/);
+  assert.match(layout, /<link rel="stylesheet" href=\{SHELL_DESIGN_HREF\} \/>/);
+  assert.doesNotMatch(layout, /<style[\s>]/);
+  for (const source of [layout, shell])
+    assert.doesNotMatch(source, /fonts\.googleapis|fonts\.gstatic|use\.typekit/);
+  assert.match(shell, /export const SHELL_DESIGN_HREF = "\/l9-shell\/design\.css";/);
+  assert.match(
+    shell,
+    /const usedFonts: CatalogFont\[\] = \[headingFont \?\? fallback, bodyFont \?\? fallback\];/,
+  );
 });
 
 void test("approved direction selects one coherent personality deterministically", () => {

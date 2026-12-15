@@ -1972,6 +1972,10 @@
           "version": "4.1.1",
           "fingerprint": "sha256:9c5dcafbf07835a9bbb8ba405d0afa936e50a01bf6e83414ae93651ec22e2b30",
           "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
+        },
+        {
+          "version": "5.0.0",
+          "fingerprint": "sha256:994114d5081f3fb1a3141e34b4fa4d67ae3e883dcf3cebcf9763000a52999521"
         }
       ]
     },
