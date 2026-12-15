@@ -7,7 +7,10 @@
 #
 #   L9_SEMANTIC_COMPILER_TOKEN  read access to the compiler repository (CI secret); without it an
 #                               existing, verifiable L9_SEMANTIC_COMPILER_ROOT is used as is
-#   L9_SEMANTIC_COMPILER_ROOT   where the checkout lives (default .cache/l9-semantic-compiler-engine)
+#   L9_SEMANTIC_COMPILER_ROOT   where the checkout lives (default
+#                               ${RUNNER_TEMP:-${TMPDIR:-/tmp}}/l9-semantic-compiler-engine). It must lie
+#                               outside this repository: E11 (Website-Bot holds no compiler copy) scans
+#                               the working tree, so a root inside it is refused, typed.
 #
 # Fails typed (exit 2, COMPILER_UNAVAILABLE / COMPILER_REALIZATION_FAILED), never skips.
 set -euo pipefail
@@ -18,13 +21,20 @@ pin_field() {
 }
 repository="$(pin_field repository)"
 sha="$(pin_field sha)"
-root="${L9_SEMANTIC_COMPILER_ROOT:-$PWD/.cache/l9-semantic-compiler-engine}"
+root="${L9_SEMANTIC_COMPILER_ROOT:-${RUNNER_TEMP:-${TMPDIR:-/tmp}}/l9-semantic-compiler-engine}"
 
 unavailable() {
   local reason="$1"
   echo "COMPILER_UNAVAILABLE: ${reason} (pin ${repository}@${sha}; D-20 Q-2)" >&2
   exit 2
 }
+
+workspace="$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)"
+workspace="$(realpath -m -- "$workspace")"
+root="$(realpath -m -- "$root")"
+if [[ "$root" == "$workspace" || "$root" == "$workspace"/* ]]; then
+  unavailable "compiler root $root lies inside the repository $workspace; E11 forbids a compiler copy in Website-Bot, so install it outside (L9_SEMANTIC_COMPILER_ROOT)"
+fi
 
 if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
   rm -rf -- "${root:?}"
