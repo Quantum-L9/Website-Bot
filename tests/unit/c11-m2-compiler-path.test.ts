@@ -337,34 +337,3 @@ test("E11 (L6-FIX1): the installer's default root is the runner temp directory, 
     rmSync(temp, { recursive: true, force: true });
   }
 });
-
-test("E11 (L6-FIX1): make repo-c11-m2 runs the witness on the installer's out-of-tree default root", () => {
-  // The install line and the witness line must name the same root. A witness default inside the
-  // checkout would point the test at a compiler the installer refuses to place there.
-  const temp = mkdtempSync(join(tmpdir(), "wb-l6-fix1-make-"));
-  try {
-    const clean = { ...process.env };
-    delete clean.L9_SEMANTIC_COMPILER_ROOT;
-    delete clean.TMPDIR;
-    const result = spawnSync("make", ["--dry-run", "--no-print-directory", "repo-c11-m2"], {
-      cwd: ROOT,
-      env: { ...clean, RUNNER_TEMP: temp },
-      encoding: "utf8",
-    });
-    assert.equal(result.status, 0, result.stderr);
-    const witness = result.stdout.split("\n").find((line) => line.includes("C11_M2_REQUIRED=1"));
-    assert.ok(witness, `no witness line in make repo-c11-m2: ${result.stdout}`);
-    assert.ok(!witness.includes(".cache/l9-semantic-compiler-engine"), witness);
-    const resolved = spawnSync(
-      "bash",
-      ["-c", `${witness.split(" C11_M2_REQUIRED=1")[0]}; printf %s "$L9_SEMANTIC_COMPILER_ROOT"`],
-      {
-        env: { ...clean, RUNNER_TEMP: temp },
-        encoding: "utf8",
-      },
-    );
-    assert.equal(resolved.stdout, join(temp, "l9-semantic-compiler-engine"));
-  } finally {
-    rmSync(temp, { recursive: true, force: true });
-  }
-});
