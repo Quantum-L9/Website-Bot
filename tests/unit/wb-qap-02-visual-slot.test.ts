@@ -290,8 +290,16 @@ void test("a disabled or missing slot renders only the static section, with no w
   );
   // Inactive slots are a pure passthrough of the slotted static markup.
   assert.match(slot, /\{active \? \([\s\S]*\) : \(\s*<slot \/>\s*\)\}/);
-  // Script and style exist only on the enabled branch (Astro 5 renders scripts where declared).
-  assert.match(slot, /\{active && <style is:inline set:html=\{SLOT_CSS\} \/>\}/);
+  // The script exists only on the enabled branch (Astro 5 renders scripts where declared). The
+  // component emits no style at all: the static CSP allows no inline style (ADR-0023 §1, #406),
+  // so the slot's rules are shell-owned in global.css and inert without the enabled wrapper.
+  assert.doesNotMatch(slot, /<style|style=/);
+  const shellCss = readFileSync(resolve("astro_template/src/styles/global.css"), "utf8");
+  assert.match(shellCss, /\.visual-slot\s*\{[^}]*position:\s*relative/);
+  assert.match(
+    shellCss,
+    /\.visual-slot__layer\s*\{[^}]*position:\s*absolute[^}]*z-index:\s*-1[^}]*pointer-events:\s*none/,
+  );
   assert.match(slot, /\{active && \(\s*<script>/);
   assert.equal((slot.match(/<script/g) ?? []).length, 1);
   assert.match(slot, /aria-hidden="true" data-visual-layer/);
