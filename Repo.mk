@@ -94,6 +94,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	# Detector tightenings kept from the SonarCloud S8786 rewrites (PR 442, CTO decision on auditor finding S1).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/sonar-detector-tightening.test.ts
 
+	# M2 witness root (WB-1 reactivation): repo-c11-m2 runs the witness on the installer's out-of-tree root, never in the checkout (E11).
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m2-witness-root.test.ts
+
 	# Compiler-only realization enforcement (Campaign 11 L7, E1-E15 over I01-I10; enforcement/obligations.yaml). Literal list, also in --scope=local.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-enforcement-realization.test.ts tests/unit/c11-enforcement-authoring.test.ts tests/unit/c11-enforcement-lifecycle.test.ts tests/unit/c11-enforcement-coverage.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-rollback-witness.test.ts tests/unit/c11-m5-parity-witness.test.ts
@@ -118,7 +121,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 # under host isolation (D-20 Q-1, gap G-04). Run by the Gate 5 job (ci.yml) on every pull request.
 repo-c11-m2: ## M2: install the pinned semantic compiler, then run the compiler-native replay witness
 	bash scripts/c11/install-semantic-compiler.sh
-	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$(CURDIR)/.cache/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
+	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$${RUNNER_TEMP:-$${TMPDIR:-/tmp}}/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
