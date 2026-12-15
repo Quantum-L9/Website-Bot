@@ -782,11 +782,29 @@ void test("(m2) five-route QAP local-proof realized by the pinned semantic compi
         "the release receipt carries the realization evidence",
       );
       assert.equal(receipt.correlation.realization_output_digest, realization.output_digest);
+      keepForReview(ws);
     });
   } finally {
     cleanup(ws);
   }
 });
+
+/**
+ * C11_M2_KEEP_DIR: copy the witnessed run's built site (source and dist) and its evidence to that
+ * directory before cleanup, for rendered review (Campaign 11 Phase 3 commercial analysis). The
+ * copy is of a passed run only; it is never a fixture and never read back by a test.
+ */
+function keepForReview(ws: Workspace): void {
+  const keep = process.env.C11_M2_KEEP_DIR;
+  if (!keep) return;
+  assert.ok(
+    !resolve(keep).startsWith(`${REPO}/`),
+    `C11_M2_KEEP_DIR must lie outside the repository: ${keep}`,
+  );
+  rmSync(keep, { recursive: true, force: true });
+  cpSync(ws.outputDir, join(keep, "site"), { recursive: true });
+  cpSync(ws.evidenceDir, join(keep, "evidence"), { recursive: true });
+}
 
 // WB-1 reactivation (Campaign 11, wb-c11-sce-gdr-02, Phase 2): the compiler-native factory path is
 // reproducible and resumable. Two runs from clean output and evidence roots on unchanged inputs
