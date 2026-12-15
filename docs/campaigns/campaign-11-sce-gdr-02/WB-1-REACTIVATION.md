@@ -171,6 +171,31 @@ Findings. Every one stays visible; none is averaged away.
 Browser evidence (PNGs and `report.json`) is in this lane's session scratch; it is not committed,
 because it is derived output. UNKNOWN: real-device rendering and screen-reader behaviour (not run).
 
-### Phase 5 — founder decision packet
+### Phase 3 — after (template fixes P3-01..P3-04, branch `agent/wb-1/c11-p3-templates`, unpublished)
 
-Pending: written after the Phase 3 fixes are recompiled, and only for P3-05, P3-06 and P3-15.
+Same capture after the shell-template fixes, compiled through the same M2 path [obs]:
+- P3-01: the logo shows whole inside a round ground, at its previous size, with no square edge.
+- P3-02: the horizon crest sits below every line of copy.
+- P3-03: the overlay drawing keeps no labels behind copy; its faint edges remain, and the layout choice
+  is routed.
+- P3-04: the beam stays in the top padding.
+- axe 0, overflow none, console errors none, on all five routes and both viewports.
+- Regeneration cascade: 8 committed witnesses bind the old template bytes (C11-L8-8, C11-L8-9, E1, E7,
+  W8 provenance, W8, the v2 run.json binding, W4). They require regenerating the committed v1/v2
+  realized trees, their compile results, the v2 run.json and the M1 authoring record through the
+  compiler, which re-opens audited W3/W4/M1 evidence. CTO decision pending.
+
+### Phase 5 — founder decision packet (one bounded request; nothing runs before the answer)
+
+The no-spend path is exhausted. QAP compiles reproducibly from recorded inputs. What recordings
+cannot settle is whether today's SEO-Bot and model output, and a real preview, meet the founder's
+bar.
+
+| Field | Request |
+|---|---|
+| Purpose | One fresh, research-enabled QAP build on the compiler path. Under `fresh-build-acceptance.md`, this is the clean-build proof a replay or resume cannot be (:25). It authors fresh SEO-Bot content and runs the Website-Bot LLM stages live, with no resume of old QAP artifacts. Optional, only if P3-06 is accepted as a paid fix: generated route illustrations for `/revops` and `/crm-transformation` |
+| Maximum spend | **$10.00** combined measured cap (`--budget-usd=10`, SpendLedger `combined_measured`). Reference: the last live QAP run measured $0.2779 for 16 SEO-Bot calls, Website-Bot $0 (`docs/evidence/campaign-9/20261201-live-8/outcome.md:11`). Image generation, if approved, is inside the same cap |
+| New build identity | `--build-id=qap-c11-fresh-1`, new evidence and output roots, compile request built from that run's own evidence (D-23 Q3), compiler `9294e4ef` |
+| External preview | Optional and separate: one isolated Vercel preview of that build, with no production alias and no DNS change. It also needs the CSP gap (P3-08) closed first, or recorded as a known gap of the preview |
+| Not requested | Production deploy, DNS, new credentials (the run uses the existing Infisical-bound keys), and any change to #456/#458 |
+| Decision asked | (a) approve the fresh build at $10.00; (b) approve image generation within it, yes or no; (c) approve one isolated preview, yes or no |
