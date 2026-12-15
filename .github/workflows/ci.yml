@@ -61,11 +61,15 @@ jobs:
       # integrated compiler-native factory witness to a release receipt. The compiler repository
       # is private: it is read with the organization read token (L9_GITHUB_READ_TOKEN, as in
       # governance.yml); if that token cannot read it the step fails typed (COMPILER_UNAVAILABLE).
+      # The compiler is installed in the runner's temp directory, outside the checkout: E11
+      # (Website-Bot holds no compiler copy) scans the working tree, and on push make test-fast
+      # runs below in the same workspace (L6-FIX1). The installer refuses a root inside the repo.
       - name: M2 compiler-native factory witness (make repo-c11-m2)
         run: make repo-c11-m2
         env:
           NODE_ENV: test
           L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       # push runs the bounded make-v2 selection; Core's org-ci.yml has no push
       # trigger, so this is the only post-merge run of it. pull_request skips
       # it: the required "Analyze (central Core)" check runs the identical
