@@ -17,8 +17,8 @@
 //   equal the committed realized/sce-gdr-01 tree, so its "identical bytes" claim stays reproducible.
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
