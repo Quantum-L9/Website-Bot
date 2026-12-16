@@ -824,20 +824,51 @@ export function combine(statuses: readonly GateStatus[]): GateStatus {
 export const SCREENSHOT_MAX_WIDTH = 960;
 export const SCREENSHOT_TRANSFORM = `full-page capture from the renderer, resized to at most ${SCREENSHOT_MAX_WIDTH}px wide, 128-colour palette PNG`;
 
+/**
+ * libvips threads used for the screenshot transform. The palette quantizer's
+ * output depends on the thread count (the same capture gives different bytes at
+ * 1 and at 4 threads), so the transform runs single-threaded: the committed
+ * bytes then do not depend on how many cores the machine has.
+ */
+export const SCREENSHOT_TRANSFORM_THREADS = 1;
+
+/**
+ * When set, the uncompressed captures are copied into this directory before
+ * the transform, so a run's raw pixels can be compared with another run's.
+ * Diagnostic only: nothing in the evidence depends on it.
+ */
+export const RAW_SCREENSHOT_DIR_ENV = "C11_EVIDENCE_RAW_SCREENSHOT_DIR";
+
+/** The screenshot transform, single-threaded; resolves to the PNG bytes. */
+export async function transformScreenshot(input: string | Buffer): Promise<Buffer> {
+  const previous = sharp.concurrency();
+  sharp.concurrency(SCREENSHOT_TRANSFORM_THREADS);
+  try {
+    return await sharp(input)
+      .resize({ width: SCREENSHOT_MAX_WIDTH, withoutEnlargement: true })
+      .png({ palette: true, colours: 128, quality: 70, compressionLevel: 9, effort: 10 })
+      .toBuffer();
+  } finally {
+    sharp.concurrency(previous);
+  }
+}
+
 async function compressScreenshots(
   from: string,
   to: string,
 ): Promise<Array<{ file: string; sha256: string; bytes: number }>> {
   if (!existsSync(from)) return [];
+  const rawDir = process.env[RAW_SCREENSHOT_DIR_ENV]?.trim();
+  if (rawDir) {
+    mkdirSync(rawDir, { recursive: true });
+    cpSync(from, rawDir, { recursive: true });
+  }
   mkdirSync(to, { recursive: true });
   const out: Array<{ file: string; sha256: string; bytes: number }> = [];
   for (const name of readdirSync(from)
     .filter((file) => file.endsWith(".png"))
     .sort(compareText)) {
-    const data = await sharp(join(from, name))
-      .resize({ width: SCREENSHOT_MAX_WIDTH, withoutEnlargement: true })
-      .png({ palette: true, colours: 128, quality: 70, compressionLevel: 9, effort: 10 })
-      .toBuffer();
+    const data = await transformScreenshot(join(from, name));
     writeFileSync(join(to, name), data);
     out.push({ file: `screenshots/${name}`, sha256: sha256(data), bytes: data.length });
   }
@@ -1447,6 +1478,7 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
     },
     screenshots: {
       transform: SCREENSHOT_TRANSFORM,
+      transform_threads: SCREENSHOT_TRANSFORM_THREADS,
       capture: {
         context: STABLE_CAPTURE_CONTEXT_OPTIONS,
         screenshot: STABLE_SCREENSHOT_OPTIONS,

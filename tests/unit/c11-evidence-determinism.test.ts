@@ -18,12 +18,14 @@ import {
   REPRODUCIBLE_EVIDENCE_FILES,
   runEvidence,
   SCRATCH_PLACEHOLDER,
+  SCREENSHOT_TRANSFORM_THREADS,
   STABLE_CAPTURE_CONTEXT_OPTIONS,
   STABLE_LOOPBACK_ORIGIN,
   STABLE_SCREENSHOT_OPTIONS,
   splitVitalsTimings,
   stabilizeCapture,
   stabilizeEvidence,
+  transformScreenshot,
 } from "../../scripts/c11/evidence.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, writeSite } from "../helpers/discoverabilityFixtures.js";
@@ -279,4 +281,39 @@ void test("two runs over the same inputs write identical reproducible files; onl
     context: STABLE_CAPTURE_CONTEXT_OPTIONS,
     screenshot: STABLE_SCREENSHOT_OPTIONS,
   });
+  assert.equal(run.screenshots.transform_threads, SCREENSHOT_TRANSFORM_THREADS);
+});
+
+/** A deterministic many-colour image: enough colours that the 128-colour quantizer works hard. */
+async function noisyCapture(): Promise<Buffer> {
+  const width = 1280;
+  const height = 900;
+  const pixels = Buffer.alloc(width * height * 3);
+  let state = 0x2545f491;
+  for (let i = 0; i < pixels.length; i += 1) {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    pixels[i] = (state >>> 0) & 0xff;
+  }
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer();
+}
+
+void test("the screenshot transform gives the same bytes whatever the libvips thread setting", async () => {
+  const capture = await noisyCapture();
+  const previous = sharp.concurrency();
+  try {
+    const outputs: Buffer[] = [];
+    for (const threads of [1, 4, 8]) {
+      sharp.concurrency(threads);
+      outputs.push(await transformScreenshot(capture));
+      assert.equal(sharp.concurrency(), threads, "the caller's thread setting is restored");
+    }
+    assert.ok(outputs[0]?.equals(outputs[1] as Buffer), "1 and 4 threads agree");
+    assert.ok(outputs[0]?.equals(outputs[2] as Buffer), "1 and 8 threads agree");
+  } finally {
+    sharp.concurrency(previous);
+  }
 });

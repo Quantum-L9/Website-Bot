@@ -1,4 +1,4 @@
-# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.3.0
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.4.0
 #
 # Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
 # with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
@@ -138,6 +138,9 @@ jobs:
         run: |
           set -euo pipefail
           for run in 1 2 3; do
+            # Keep each run's uncompressed captures, so a screenshot difference can be traced
+            # to the capture or to the transform.
+            export C11_EVIDENCE_RAW_SCREENSHOT_DIR="${RUNNER_TEMP}/raw${run}"
             npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run${run}.receipt.json"
             mkdir -p "${RUNNER_TEMP}/run${run}"
             cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run${run}/"
@@ -159,6 +162,18 @@ jobs:
               echo "differs ${file}" >> "${report}"
             fi
           done < "${RUNNER_TEMP}/files.txt"
+          # The uncompressed captures: a raw difference is in the capture itself, a raw match
+          # with a committed-file difference is in the transform.
+          if [ -d "${RUNNER_TEMP}/raw1" ]; then
+            for raw in $( cd "${RUNNER_TEMP}/raw1" && find . -type f -name '*.png' | sed 's#^\./##' | LC_ALL=C sort ); do
+              if cmp -s "${RUNNER_TEMP}/raw1/${raw}" "${RUNNER_TEMP}/raw2/${raw}" \
+                && cmp -s "${RUNNER_TEMP}/raw1/${raw}" "${RUNNER_TEMP}/raw3/${raw}"; then
+                echo "raw-identical-in-3-runs ${raw}" >> "${report}"
+              else
+                echo "raw-differs ${raw}" >> "${report}"
+              fi
+            done
+          fi
           { echo '### Candidate report'; echo '```'; cat "${report}"; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
           cat "${report}"
 
@@ -207,6 +222,18 @@ jobs:
             ${{ runner.temp }}/m1-run3.receipt.json
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Upload the uncompressed captures of all three runs (diagnostic)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: m1-raw-captures
+          path: |
+            ${{ runner.temp }}/raw1/
+            ${{ runner.temp }}/raw2/
+            ${{ runner.temp }}/raw3/
+          if-no-files-found: warn
+          retention-days: 14
 
       # Runs after the uploads, so the regenerated evidence is available even when the
       # committed evidence is stale and this step fails.
