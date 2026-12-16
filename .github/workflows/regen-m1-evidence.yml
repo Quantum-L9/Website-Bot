@@ -1,19 +1,20 @@
-# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=1.1.0
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=1.2.0
 #
 # Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
 # with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
-# repository's own pinned Playwright Chromium. Dispatch only: it reads, runs and uploads, and
-# never commits or pushes. The regenerated directory is committed from the artifact, byte for
-# byte, in a separate change.
+# repository's own pinned Playwright Chromium. It reads, runs and uploads, and never commits or
+# pushes. Regenerated files are committed from the artifact, byte for byte, in a separate change.
+#
+# Both proofs cover only DETERMINISTIC_FILES, an explicit list below.
 #
 # Determinism proof: the runner runs twice in this job with the same recorded reply
-# (tests/fixtures/c11-authoring/valid.response.json). The job fails if the two evidence
-# directories differ; both runs are uploaded so a difference can be examined, not chosen.
+# (tests/fixtures/c11-authoring/valid.response.json). The job fails if any named file differs
+# between the runs; both runs are uploaded so a difference can be examined, not chosen.
 #
 # Reproducibility proof: when the evidence directory is committed on the branch, the job also
-# fails if the regenerated output differs from the committed bytes. The artifacts upload before
-# that comparison (and on any outcome), so a run against stale committed evidence still yields
-# the regenerated directory to commit.
+# fails if any named file differs from the committed bytes. The artifacts upload before that
+# comparison (and on any outcome), so a run against stale committed evidence still yields the
+# regenerated files to commit.
 name: regen-m1-evidence
 
 on:
@@ -40,6 +41,24 @@ env:
   SCE_SHA: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
   EVIDENCE_DIR: docs/campaigns/campaign-11-sce-gdr-02/authoring/m1
   L9_MEMORY_MODE: disabled
+  # The deterministic files both proofs compare, named one by one (no globs), relative to
+  # EVIDENCE_DIR. Every other file in the directory (discoverability-report.json,
+  # rendered-site-validation.json, lab-vitals.json, run.json and the contact, crm-transformation,
+  # how-it-works and revops desktop screenshots) carries harness noise (temp paths, loopback
+  # port, render time, timings, unstable pixels) and is tracked by lane L-WBHARNESS-DET.
+  DETERMINISTIC_FILES: >-
+    m1-receipt.json
+    axe.json
+    quantumaipartners_com.authored-replay.semantic-spec.yaml
+    quantumaipartners_com.authored-replay.compile-request.yaml
+    realized.compile-result.yaml
+    README.md
+    screenshots/home-desktop.png
+    screenshots/home-mobile.png
+    screenshots/contact-mobile.png
+    screenshots/crm-transformation-mobile.png
+    screenshots/how-it-works-mobile.png
+    screenshots/revops-mobile.png
 
 jobs:
   regenerate:
@@ -125,14 +144,22 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/run2"
           cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run2/"
 
-      - name: Determinism proof (the two runs must be byte-identical)
+      - name: Determinism proof (the named deterministic files are byte-identical across runs)
         run: |
           set -euo pipefail
-          if diff -r "${RUNNER_TEMP}/run1" "${RUNNER_TEMP}/run2" > "${RUNNER_TEMP}/determinism.diff"; then
-            echo "Determinism: run 1 and run 2 are byte-identical" | tee -a "${GITHUB_STEP_SUMMARY}"
+          : > "${RUNNER_TEMP}/determinism.diff"
+          differ=0
+          for file in ${DETERMINISTIC_FILES}; do
+            if ! cmp "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run2/${file}" >> "${RUNNER_TEMP}/determinism.diff" 2>&1; then
+              echo "differs or missing: ${file}" | tee -a "${RUNNER_TEMP}/determinism.diff"
+              differ=1
+            fi
+          done
+          if [ "${differ}" -eq 0 ]; then
+            echo "Determinism: every named deterministic file is byte-identical in run 1 and run 2" | tee -a "${GITHUB_STEP_SUMMARY}"
           else
-            echo "Determinism: run 1 and run 2 DIFFER; nothing is chosen" | tee -a "${GITHUB_STEP_SUMMARY}"
-            head -c 20000 "${RUNNER_TEMP}/determinism.diff"
+            echo "Determinism: run 1 and run 2 DIFFER on a named deterministic file; nothing is chosen" | tee -a "${GITHUB_STEP_SUMMARY}"
+            cat "${RUNNER_TEMP}/determinism.diff"
             exit 1
           fi
 
@@ -167,10 +194,18 @@ jobs:
             echo "Reproducibility: no committed evidence directory on this ref; nothing to compare" | tee -a "${GITHUB_STEP_SUMMARY}"
             exit 0
           fi
-          if diff -r "${RUNNER_TEMP}/committed" "${RUNNER_TEMP}/run1" > "${RUNNER_TEMP}/committed.diff"; then
-            echo "Reproducibility: the regenerated evidence equals the committed bytes" | tee -a "${GITHUB_STEP_SUMMARY}"
+          : > "${RUNNER_TEMP}/committed.diff"
+          differ=0
+          for file in ${DETERMINISTIC_FILES}; do
+            if ! cmp "${RUNNER_TEMP}/committed/${file}" "${RUNNER_TEMP}/run1/${file}" >> "${RUNNER_TEMP}/committed.diff" 2>&1; then
+              echo "differs or missing: ${file}" | tee -a "${RUNNER_TEMP}/committed.diff"
+              differ=1
+            fi
+          done
+          if [ "${differ}" -eq 0 ]; then
+            echo "Reproducibility: every named deterministic file equals the committed bytes" | tee -a "${GITHUB_STEP_SUMMARY}"
           else
-            echo "Reproducibility: the regenerated evidence DIFFERS from the committed bytes; commit artifact m1-evidence unchanged" | tee -a "${GITHUB_STEP_SUMMARY}"
-            head -c 20000 "${RUNNER_TEMP}/committed.diff"
+            echo "Reproducibility: a named deterministic file DIFFERS from the committed bytes; commit it from artifact m1-evidence unchanged" | tee -a "${GITHUB_STEP_SUMMARY}"
+            cat "${RUNNER_TEMP}/committed.diff"
             exit 1
           fi

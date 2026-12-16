@@ -26,7 +26,7 @@
     "repository": "Quantum-L9/l9-semantic-compiler-engine",
     "sha": "9294e4ef50621e922fb3d68335c1f9d36a004a0a",
     "version": "0.19.0",
-    "executable_digest": "sha256:0ab8c712d4e969850e7ffaa52f5ba0b48851a3f53a9af83367e24a0139056f6f"
+    "executable_digest": "sha256:f426a7c5dc62d002645e04e7e9fbf76ac815c805b5b11196b166367f9ce6c45d"
   },
   "compile": {
     "status": "succeeded",
