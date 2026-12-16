@@ -1,4 +1,5 @@
 // L9_META: layer=pipeline, role=assembly_evidence_contract, status=active, version=2.1.0
+import { comparePaths } from "../../services/hashing.js";
 import { sha256Text } from "./EvidenceCanonicalizer.js";
 
 export interface AssemblyManifestFile {
@@ -26,7 +27,7 @@ const SHA256 = /^[a-f0-9]{64}$/;
 
 export function computeAssemblySourceDigest(files: AssemblyManifestFile[]): string {
   const lines = [...files]
-    .sort((left, right) => left.path.localeCompare(right.path))
+    .sort((left, right) => comparePaths(left.path, right.path))
     .map((file) => `${file.path}\0${file.sha256}\0${file.bytes}\n`)
     .join("");
   return sha256Text(lines);
