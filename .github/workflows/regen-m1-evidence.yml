@@ -54,11 +54,11 @@ env:
   # 49734037316. The ten screenshots joined after the capture fixes (images decoded before
   # capture, single-threaded raster and transform): they were byte-identical in all six runs of
   # runs 49740849739 and 49742343127, the second attempt reproducing the first's committed bytes.
-  # Off the list again: screenshots/revops-desktop.png, which differed (raw capture included) in
-  # run 49751149579 after twelve identical runs (the small brand-mark icons were resampled
-  # differently), and run.json, which records every screenshot digest. Each returns only after
-  # five new consecutive identical runs across at least two CI attempts; capture stability of the
-  # downscaled brand mark stays open in lane L-WBHARNESS-DET.
+  # screenshots/revops-desktop.png and run.json (which records every screenshot digest) left the
+  # list after revops-desktop.png differed (raw capture included) in run 49751149579: the small
+  # brand-mark icons were resampled differently. After checker imaging was disabled (#474) both
+  # were byte-identical in all nine runs of runs 49755057004, 49755711107 and 49759383357, and
+  # the last run's artifact equals their committed bytes, so both are back on the list.
   DETERMINISTIC_FILES: >-
     m1-receipt.json
     axe.json
@@ -69,6 +69,7 @@ env:
     discoverability-report.json
     rendered-site-validation.json
     lab-vitals.json
+    run.json
     screenshots/contact-desktop.png
     screenshots/contact-mobile.png
     screenshots/crm-transformation-desktop.png
@@ -77,6 +78,7 @@ env:
     screenshots/home-mobile.png
     screenshots/how-it-works-desktop.png
     screenshots/how-it-works-mobile.png
+    screenshots/revops-desktop.png
     screenshots/revops-mobile.png
 
 jobs:
