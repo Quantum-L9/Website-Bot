@@ -6,6 +6,8 @@
 // release receipt. It attests only to what the run observed (L9-EVIDENCE-001): the compiler's own
 // semantic-equivalence result is a producer self-check and is copied, never upgraded.
 
+import { comparePaths } from "../../services/hashing.js";
+
 export const REALIZATION_EVIDENCE_SCHEMA = "website-bot.realization-evidence/v1";
 
 const SHA256 = /^sha256:[a-f0-9]{64}$/;
@@ -62,7 +64,7 @@ function fail(message: string): never {
   throw new Error(`realization evidence invalid: ${message}`);
 }
 
-const byPath = (left: string, right: string) => left.localeCompare(right);
+const byPath = comparePaths;
 
 function validateIdentity(record: Partial<RealizationEvidence>): void {
   if (record?.schema !== REALIZATION_EVIDENCE_SCHEMA) fail("schema");
