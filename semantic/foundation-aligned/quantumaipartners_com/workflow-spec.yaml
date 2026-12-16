@@ -1,0 +1,229 @@
+# WorkflowSpec for realizing the Quantum AI Partners website, in Quantum-L9/.github workflow calculus terms.
+# Foundation: Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59.
+#   - workflow_calculus.yaml (l9.workflow-calculus/global@1): step = id, operation, preconditions, inputs, outputs;
+#     transition = from, to, guard; result values success | failed | blocked | unknown; ordered composition.
+#   - compiler_contract.yaml (l9.compiler/generic@1): operation names, universal_rules, failure_semantics, receipts.
+#   - artifact_model.yaml: compiled_artifact and validation_receipt shapes.
+# `ordinal` on each step is the compiler's encoding of the ordered composition's list position; it adds no meaning
+# beyond the order of `passes` (see ALIGNMENT.md).
+schema: l9.workflow-spec/v1
+workflow:
+  id: website-bot.workflow/quantumaipartners_com-site-realization
+  name: quantumaipartners_com site realization
+  version: 1
+  status: candidate
+  semantic_owner: Quantum-L9/Website-Bot
+  product_ref: website-bot.site/quantumaipartners_com
+  repository_ref: Quantum-L9/Website-Bot
+  calculus_ref: l9.workflow-calculus/global@1
+purpose:
+  statement: Realize the Quantum AI Partners website as a compiled artifact from its exact, digest-pinned semantic
+    inputs under the admitted compilation profile, and validate it against criteria independent of its production
+    path.
+principles:
+- deterministic_given_pinned_inputs
+- source_digest_verification_required
+- profile_digest_verification_required
+- provenance_required
+- authority_must_not_expand
+- semantic_conflicts_fail_closed
+- stale_inputs_must_not_be_silently_consumed
+authority:
+  semantic_owner: Quantum-L9/Website-Bot
+  rules:
+  - workflow_definition_does_not_grant_execution_authority
+  - workflow_success_does_not_imply_semantic_admission
+  - step_implementation_does_not_define_step_correctness
+inputs:
+  required:
+    domain_spec:
+      ref: website-bot.domain-spec/quantumaipartners_com
+      coordinate: Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:inputs/quantum_ai_partners/domain_spec.normalized.yaml
+      digest: sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+      semantic_owner: Quantum-L9/Website-Bot
+    presentation_spec:
+      ref: website-bot.presentation-spec/quantumaipartners_com.v2
+      coordinate: Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.presentation.yaml
+      digest: sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
+      semantic_owner: Quantum-L9/Website-Bot
+    structured_content:
+      ref: seo-bot.structured-content-package/quantumaipartners_com
+      coordinate: Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:fixtures/replay-qap/seo-bot/04-structured-content.json
+      digest: sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed
+      semantic_owner: Quantum-L9/SEO-Bot
+    delivered_images:
+      ref: website-bot.delivered-images/quantumaipartners_com
+      coordinate: Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json
+      digest: sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356
+      semantic_owner: Quantum-L9/Website-Bot
+    logo_asset:
+      coordinate: Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
+      digest: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
+    compilation_profile:
+      ref: l9.compilation/product-build@1
+      authority: Quantum-L9/.github
+  optional: {}
+preconditions:
+- every_required_input_digest_matches_its_declared_digest
+- compilation_profile_resolves_in_compilation_profiles_yaml
+- product_topology_binding_is_exact_and_current
+context:
+  required: []
+  forbidden:
+  - unpinned_or_stale_input
+state_machine:
+  initial_state: declared
+  terminal_states:
+  - validated
+  - failed
+  - blocked
+  - unknown
+  states:
+  - declared
+  - resolved
+  - bound
+  - lowered
+  - rendered
+  - validated
+  - failed
+  - blocked
+  - unknown
+passes:
+- id: resolve_inputs
+  ordinal: 0
+  operation: resolution
+  preconditions:
+  - every_required_input_digest_matches_its_declared_digest
+  inputs:
+  - domain_spec
+  - presentation_spec
+  - structured_content
+  - delivered_images
+  - logo_asset
+  outputs:
+  - resolved_site_semantics
+- id: select_binding
+  ordinal: 1
+  operation: binding_selection
+  preconditions:
+  - resolved_site_semantics_is_complete
+  inputs:
+  - resolved_site_semantics
+  - compilation_profile
+  outputs:
+  - selected_target_binding
+- id: lower
+  ordinal: 2
+  operation: lowering
+  preconditions:
+  - selected_target_binding_is_admitted
+  inputs:
+  - resolved_site_semantics
+  - selected_target_binding
+  outputs:
+  - target_ir
+- id: render
+  ordinal: 3
+  operation: rendering
+  preconditions:
+  - target_ir_is_complete
+  inputs:
+  - target_ir
+  outputs:
+  - site_source_artifact
+- id: validate
+  ordinal: 4
+  operation: validation
+  preconditions:
+  - correctness_criteria_are_independent_of_candidate_and_production_path
+  inputs:
+  - site_source_artifact
+  outputs:
+  - validation_receipt
+transitions:
+  rules:
+  - from: declared
+    to: resolved
+    guard: resolve_inputs succeeded
+  - from: resolved
+    to: bound
+    guard: select_binding succeeded
+  - from: bound
+    to: lowered
+    guard: lower succeeded
+  - from: lowered
+    to: rendered
+    guard: render succeeded
+  - from: rendered
+    to: validated
+    guard: validate succeeded
+  - from: declared
+    to: blocked
+    guard: a required input is missing
+  - from: resolved
+    to: blocked
+    guard: no admitted target binding realizes the site
+failure_semantics:
+  # compiler_contract.yaml failure_semantics, verbatim.
+  unresolved_source: invalid
+  unresolved_profile: invalid
+  invalid_selector: invalid
+  source_digest_mismatch: invalid
+  profile_digest_mismatch: invalid
+  semantic_conflict: invalid
+  unsupported_operation: invalid
+  missing_binding: invalid
+  validation_unknown: unknown
+recovery:
+  # workflow_calculus.yaml recovery.generic_rules, verbatim.
+  rules:
+  - interruption_does_not_rewrite_completed_history
+  - continuation_requires_current_predecessor_evidence_when_the_workflow_contract_requires_it
+  - stale_predecessor_evidence_must_not_be_consumed
+  - recovery_frontier_is_evidence_derived_not_authority_creating
+outputs:
+  compiled_artifact:
+    # artifact_model.yaml compiled_artifact.required
+    required:
+    - source_refs
+    - source_digests
+    - compiler_version
+    - compilation_profile_ref
+    - artifact_digest
+  validation_receipt:
+    # artifact_model.yaml validation_receipt.required
+    required:
+    - candidate_digest
+    - solver_ref
+    - solver_version
+    - solver_profile_digest
+    - result
+receipts:
+  required_for:
+  - resolution
+  - binding_selection
+  - lowering
+  - rendering
+  - validation
+  rule: workflow_receipts_are_evidence_not_execution_authority
+validation:
+  contract_ref: l9.contract/validation-and-correctness@1
+  required:
+  - exact_candidate_identity
+  - correctness_criteria_independent_of_candidate_and_production_path
+  - declared_validation_or_conformance_contract
+  acceptance:
+  - validation_success_requires_every_applicable_required_criterion_to_be_evaluated_and_satisfied
+  - candidate_or_production_path_is_not_the_sole_correctness_authority
+provenance:
+  semantic_owner: Quantum-L9/Website-Bot
+  source_repository: Quantum-L9/Website-Bot
+  source_revision: 14c3f82ea544e1c20765996af2d1ca2a5369c05a
+  source_refs:
+  - Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59
+unknowns:
+  material: []
+  non_material:
+  - 'select_binding blocks until Quantum-L9/.github admits a target binding for a static website (binding_catalog.yaml
+    admits none); the transition resolved -> blocked records that outcome.'
+  - No declared validation or conformance contract for the site exists yet; validate yields unknown until one does.
