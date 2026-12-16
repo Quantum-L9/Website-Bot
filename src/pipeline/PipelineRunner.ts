@@ -113,9 +113,11 @@ const STAGE_CONTEXT: Record<
     ],
   },
   // Campaign 11 L6 6c. The compile request file is not context; its digest is re-checked by the
-  // stage's canResume against the stored realization record, so a changed pin recompiles.
+  // stage's canResume against the stored realization record, so a changed pin recompiles. Like the
+  // assembler it gives downstream stages siteConfig (gap G-02, D-23 Q3) and deployTarget (R-06);
+  // a resume that left them unset failed image QA on the delivered logo (WB-1 reactivation).
   "compiler-realization": {
-    produces: ["outputDir"],
+    produces: ["outputDir", "siteConfig", "deployTarget"],
     consumes: ["domainSpec", "buildIntent", "imageAssetPlan", "resolvedImages"],
   },
 };

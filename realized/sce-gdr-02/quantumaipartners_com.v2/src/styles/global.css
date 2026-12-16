@@ -48,13 +48,17 @@ img { max-width: 100%; height: auto; }
 .layout-pair.stagger .content-unit:nth-child(2) { margin-top: calc(var(--gutter) * 2); }
 .divider-axis .content-unit + .content-unit { border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .divider-hairline .figure, .rule-hairline .faq { border-top: 1px solid var(--color-rule); padding-top: 1rem; }
-.divider-beam::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--color-accent), transparent); }
+/* The beam leads into the section from its top padding and never runs through the copy (WB-1 P3-04). */
+.divider-beam::after { content: ""; position: absolute; left: 50%; top: 0; height: calc(var(--gutter) * 2); width: 1px; background: linear-gradient(transparent, var(--color-accent)); }
 .layout-overlay .section-body { grid-template-columns: 1fr; }
 /* Overlay: only the drawing sits dimmed behind the copy; its caption and stage indicator stay in flow
  * at full opacity, so their text keeps its contrast (W6 axe color-contrast, M1-F5). */
 .layout-overlay .figure { position: static; }
 .layout-overlay .figure svg { position: absolute; inset: 0; margin: auto; max-width: min(100%, 40rem); height: 100%; opacity: 0.35; pointer-events: none; z-index: 0; }
 .layout-overlay .copy { position: relative; z-index: 1; }
+/* Behind copy the drawing is atmosphere only: its labels would collide with the text, and the in-flow
+ * stage indicator already names every state (WB-1 P3-03). */
+.layout-overlay .figure svg text { display: none; }
 .layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .focal-statement .pull-quote { font-family: var(--font-statement); font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); margin: 0; }
 
@@ -64,7 +68,8 @@ img { max-width: 100%; height: auto; }
 .ground-medium { --ground-mix: 30%; }
 .ground-low { --ground-mix: 15%; }
 .ground-bloom { background: radial-gradient(circle at var(--light-x, center) var(--light-y, center), color-mix(in srgb, var(--color-accent) var(--ground-mix, 20%), transparent), transparent 60%), var(--color-surface, var(--color-ground)); }
-.horizon { position: absolute; left: -10%; right: -10%; bottom: -60%; height: 100%; border-radius: 50%; border-top: 1px solid var(--color-accent-soft, var(--color-accent)); opacity: 0.6; }
+/* The horizon crest sits in the section's bottom padding, below every line of copy (WB-1 P3-02). */
+.horizon { position: absolute; left: -10%; right: -10%; top: calc(100% - var(--gutter) * 1.5); height: 100%; border-radius: 50%; border-top: 1px solid var(--color-accent-soft, var(--color-accent)); opacity: 0.6; pointer-events: none; }
 .motif-horizon-arched .horizon { border-radius: 50% 50% 0 0; }
 
 /* Lists. */
@@ -97,11 +102,21 @@ img { max-width: 100%; height: auto; }
 
 /* Marks. */
 .mark img { display: block; }
-.mark-monumental img { width: clamp(10rem, 30vw, 22rem); margin-inline: auto; }
-.mark-prominent img { width: clamp(6rem, 16vw, 12rem); }
-.mark-seal img { width: 5rem; margin-inline: auto; }
-.mark-compact img { height: 2.25rem; width: auto; }
-.mark-ground-aperture img { border-radius: 50%; box-shadow: 0 0 2.5rem var(--color-accent); }
+.mark-monumental { --mark-size: clamp(10rem, 30vw, 22rem); }
+.mark-prominent { --mark-size: clamp(6rem, 16vw, 12rem); }
+.mark-seal { --mark-size: 5rem; }
+.mark-compact { --mark-size: 2.25rem; }
+.mark-monumental img { width: var(--mark-size); margin-inline: auto; }
+.mark-prominent img { width: var(--mark-size); }
+.mark-seal img { width: var(--mark-size); margin-inline: auto; }
+.mark-compact img { height: var(--mark-size); width: auto; }
+/* The aperture is a round ground behind the mark, never a crop of it: the inset keeps a square mark's
+ * corners (a wordmark) inside the circle, so the locked logo shows whole (WB-1 P3-01). */
+.mark-ground-aperture { box-sizing: border-box; width: var(--mark-size); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--color-ground); box-shadow: 0 0 2.5rem var(--color-accent); }
+.mark-monumental.mark-ground-aperture, .mark-seal.mark-ground-aperture, .align-center .mark-ground-aperture { margin-inline: auto; }
+/* 71% of the circle is the inscribed square, so every corner of a square mark stays inside the ground;
+ * lighten lets the ground show through the mark's own dark field, so no square edge shows. */
+.mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
 .mark-corner-end, .mark-beside-end { position: absolute; right: var(--gutter); top: var(--gutter); }
 
 /* Actions. */
@@ -140,6 +155,7 @@ img { max-width: 100%; height: auto; }
   .divider-axis .content-unit + .content-unit { border-left: 0; padding-left: 0; }
   .mark-corner-end, .mark-beside-end { position: static; }
   .layout-overlay .figure svg { position: static; height: auto; opacity: 1; }
+  .layout-overlay .figure svg text { display: inline; }
 }
 
 /* Footer. */
@@ -165,6 +181,9 @@ img { max-width: 100%; height: auto; }
 .section.fold .heading.scale-monumental { font-size: min(clamp(2.25rem, 7vw, 6rem), 8.5svh); }
 .section.fold [data-fold-entry="lede"] { font-size: min(1.125rem, 2.4svh); margin-block: 0.5em; }
 .section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
+/* In the fold an aperture takes the fold's mark size, and its mark keeps the inscribed-square inset. */
+.section.fold .mark-ground-aperture[data-fold-entry] { --mark-size: calc(min(clamp(5rem, 18svh, 14rem), 22vw) / 0.71); }
+.section.fold .mark-ground-aperture[data-fold-entry] img { width: 71%; height: auto; margin: 0; }
 .section.fold .mark-corner-end[data-fold-entry], .section.fold .mark-beside-end[data-fold-entry] { position: static; align-self: flex-end; }
 .section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
 .action-channel { align-self: center; }

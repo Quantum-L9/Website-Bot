@@ -1,0 +1,51 @@
+{
+  "schema": "website-bot.site-quality-report/v1",
+  "status": "PASS",
+  "target": "/tmp/wb-e2e-replay-qap-nGlOyC/site/dist",
+  "business_name": "Quantum AI Partners",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "words": 451,
+      "floor": 300,
+      "findings": 0
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "words": 137,
+      "floor": 60,
+      "findings": 0
+    },
+    {
+      "path": "/crm-transformation",
+      "status": 200,
+      "words": 310,
+      "floor": 200,
+      "findings": 0
+    },
+    {
+      "path": "/how-it-works",
+      "status": 200,
+      "words": 338,
+      "floor": 200,
+      "findings": 0
+    },
+    {
+      "path": "/revops",
+      "status": 200,
+      "words": 295,
+      "floor": 200,
+      "findings": 0
+    }
+  ],
+  "summary": {
+    "pages": 5,
+    "fail": 0,
+    "warn": 0,
+    "by_check": {}
+  },
+  "findings": [],
+  "errors": []
+}
