@@ -1,0 +1,988 @@
+{
+  "label": "qap-compiled",
+  "base": "http://127.0.0.1:44609",
+  "captured_at": "2026-12-15T20:39:07.830Z",
+  "routes": {
+    "/": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+        "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+        "canonical": "https://www.quantumaipartners.com/",
+        "robots": "index, follow",
+        "og_title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "Your CRM has the data. We bring it to life."
+        ],
+        "h2": [
+          "Valuable data, hard to act on",
+          "Four steps from data to closed deals",
+          "CRM Transformation",
+          "Built around closing deals",
+          "Questions",
+          "Start with a strategy conversation"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "Start the Conversation",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 6373,
+        "words": 487,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps for B2B revenue teams",
+          "Quantum AI Partners helps revenue teams turn existing CRM records into opportunities they can act on. CRM Transformation enriches your records and reveals the relationships between accounts and contacts. AI RevOps then prioritizes those opportunities and proposes next actions your team approves.",
+          "CRM insights rarely turn into deals because records sit flat and fragmented across systems, the relationships between them stay hidden, and nobody is sure which opportunity deserves effort first.",
+          "Relationships between accounts and contacts that nobody can see",
+          "Prioritization that does not reflect real opportunity",
+          "Connect: bring existing CRM and relevant enterprise records into a coherent analysis.",
+          "Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections.",
+          "Activate RevOps: prioritize opportunities and present explainable next actions for human approval.",
+          "Close Deals: support opportunity progression, follow-through and measurement of actual outcomes.",
+          "We connect your existing CRM and relevant enterprise records, enrich them, and infer relationships that the evidence supports. The result is a dimensional view of how your accounts and contacts relate, so opportunities that were buried in rows become visible. Your CRM stays the system of record.",
+          "AI RevOps turns relationship intelligence into a prioritized list of opportunities with explainable next actions. A person on your team approves every consequential step before any outreach or execution happens.",
+          "Closing deals is the commercial goal of the whole journey, not an afterthought. We support follow-through and pipeline progression and measure the outcomes that actually happen, rather than presuming them.",
+          "A few things buyers usually ask before a first conversation.",
+          "Tell us about your CRM and the opportunities you think it is hiding. We will talk through where CRM Transformation and AI RevOps could help, and what a scoped engagement would involve."
+        ],
+        "lcp_ms": 120,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 372032,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+        "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+        "canonical": "https://www.quantumaipartners.com/",
+        "robots": "index, follow",
+        "og_title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "Your CRM has the data. We bring it to life."
+        ],
+        "h2": [
+          "Valuable data, hard to act on",
+          "Four steps from data to closed deals",
+          "CRM Transformation",
+          "Built around closing deals",
+          "Questions",
+          "Start with a strategy conversation"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "Start the Conversation",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 5828,
+        "words": 477,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps for B2B revenue teams",
+          "Quantum AI Partners helps revenue teams turn existing CRM records into opportunities they can act on. CRM Transformation enriches your records and reveals the relationships between accounts and contacts. AI RevOps then prioritizes those opportunities and proposes next actions your team approves.",
+          "CRM insights rarely turn into deals because records sit flat and fragmented across systems, the relationships between them stay hidden, and nobody is sure which opportunity deserves effort first.",
+          "Relationships between accounts and contacts that nobody can see",
+          "Prioritization that does not reflect real opportunity",
+          "Connect: bring existing CRM and relevant enterprise records into a coherent analysis.",
+          "Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections.",
+          "Activate RevOps: prioritize opportunities and present explainable next actions for human approval.",
+          "Close Deals: support opportunity progression, follow-through and measurement of actual outcomes.",
+          "We connect your existing CRM and relevant enterprise records, enrich them, and infer relationships that the evidence supports. The result is a dimensional view of how your accounts and contacts relate, so opportunities that were buried in rows become visible. Your CRM stays the system of record.",
+          "AI RevOps turns relationship intelligence into a prioritized list of opportunities with explainable next actions. A person on your team approves every consequential step before any outreach or execution happens.",
+          "Closing deals is the commercial goal of the whole journey, not an afterthought. We support follow-through and pipeline progression and measure the outcomes that actually happen, rather than presuming them.",
+          "A few things buyers usually ask before a first conversation.",
+          "Tell us about your CRM and the opportunities you think it is hiding. We will talk through where CRM Transformation and AI RevOps could help, and what a scoped engagement would involve."
+        ],
+        "lcp_ms": 48,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 372032,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/revops": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "AI RevOps | Quantum AI Partners",
+        "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+        "canonical": "https://www.quantumaipartners.com/revops/",
+        "robots": "index, follow",
+        "og_title": "AI RevOps | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "AI RevOps"
+        ],
+        "h2": [
+          "Finding the opportunities worth pursuing",
+          "Actions with human approval",
+          "Moving deals forward",
+          "Measuring what actually closes",
+          "AI RevOps questions",
+          "Discuss AI RevOps"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 5737,
+        "words": 334,
+        "paragraphs": [
+          "Revenue intelligence your team can act on",
+          "AI RevOps helps your sales team decide where to spend effort and supports pipeline advancement. It ranks opportunities on the evidence in your enriched CRM data and proposes explainable next actions, which a person approves before anything consequential happens.",
+          "Sales opportunity intelligence starts from relationships your records already contain. Opportunities are surfaced and prioritized with the reasons behind them, so a rep can see why one account deserves attention before another.",
+          "Every recommended action comes with its explanation, and your team approves it before outreach or execution. AI sales operations support the people doing the selling rather than acting on their behalf.",
+          "Once an action is approved, we support follow-through and help move opportunities along the pipeline, keeping the next step visible for each deal.",
+          "We measure the deals that actually close rather than presuming results. AI RevOps cannot guarantee more closed deals, and we do not publish uplift figures we cannot verify.",
+          "Common questions about approvals and measurement.",
+          "Tell us how your team prioritizes opportunities today and we will talk through how AI RevOps could support it, and what a scoped engagement would include."
+        ],
+        "lcp_ms": 40,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 369372,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "AI RevOps | Quantum AI Partners",
+        "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+        "canonical": "https://www.quantumaipartners.com/revops/",
+        "robots": "index, follow",
+        "og_title": "AI RevOps | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "AI RevOps"
+        ],
+        "h2": [
+          "Finding the opportunities worth pursuing",
+          "Actions with human approval",
+          "Moving deals forward",
+          "Measuring what actually closes",
+          "AI RevOps questions",
+          "Discuss AI RevOps"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 4695,
+        "words": 321,
+        "paragraphs": [
+          "Revenue intelligence your team can act on",
+          "AI RevOps helps your sales team decide where to spend effort and supports pipeline advancement. It ranks opportunities on the evidence in your enriched CRM data and proposes explainable next actions, which a person approves before anything consequential happens.",
+          "Sales opportunity intelligence starts from relationships your records already contain. Opportunities are surfaced and prioritized with the reasons behind them, so a rep can see why one account deserves attention before another.",
+          "Every recommended action comes with its explanation, and your team approves it before outreach or execution. AI sales operations support the people doing the selling rather than acting on their behalf.",
+          "Once an action is approved, we support follow-through and help move opportunities along the pipeline, keeping the next step visible for each deal.",
+          "We measure the deals that actually close rather than presuming results. AI RevOps cannot guarantee more closed deals, and we do not publish uplift figures we cannot verify.",
+          "Common questions about approvals and measurement.",
+          "Tell us how your team prioritizes opportunities today and we will talk through how AI RevOps could support it, and what a scoped engagement would include."
+        ],
+        "lcp_ms": 40,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 369372,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/crm-transformation": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation | Quantum AI Partners",
+        "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+        "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+        "robots": "index, follow",
+        "og_title": "CRM Transformation | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "CRM Transformation"
+        ],
+        "h2": [
+          "From rows to a relationship graph",
+          "CRM Transformation questions",
+          "Talk about your CRM"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 4185,
+        "words": 353,
+        "paragraphs": [
+          "See the relationships your CRM records already contain",
+          "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence. Rows alone hide business relationships because each record describes one contact or account in isolation, while the commercial value sits in how they connect.",
+          "We bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed.",
+          "CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box.",
+          "A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph.",
+          "Connect your existing CRM and enterprise records.",
+          "Enrich & Transform the records into evidence-supported relationships.",
+          "Hand the resulting account and opportunity clarity to AI RevOps.",
+          "What teams ask about data ownership and the visualization.",
+          "Bring a question about your CRM data and we will discuss what CRM Transformation could reveal, and how an engagement would be scoped."
+        ],
+        "lcp_ms": 76,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 369499,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation | Quantum AI Partners",
+        "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+        "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+        "robots": "index, follow",
+        "og_title": "CRM Transformation | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "CRM Transformation"
+        ],
+        "h2": [
+          "From rows to a relationship graph",
+          "CRM Transformation questions",
+          "Talk about your CRM"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 4176,
+        "words": 340,
+        "paragraphs": [
+          "See the relationships your CRM records already contain",
+          "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence. Rows alone hide business relationships because each record describes one contact or account in isolation, while the commercial value sits in how they connect.",
+          "We bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed.",
+          "CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box.",
+          "A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph.",
+          "Connect your existing CRM and enterprise records.",
+          "Enrich & Transform the records into evidence-supported relationships.",
+          "Hand the resulting account and opportunity clarity to AI RevOps.",
+          "What teams ask about data ownership and the visualization.",
+          "Bring a question about your CRM data and we will discuss what CRM Transformation could reveal, and how an engagement would be scoped."
+        ],
+        "lcp_ms": 48,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 369499,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/how-it-works": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "How It Works | Quantum AI Partners",
+        "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals.",
+        "canonical": "https://www.quantumaipartners.com/how-it-works/",
+        "robots": "index, follow",
+        "og_title": "How It Works | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "How It Works"
+        ],
+        "h2": [
+          "The four steps",
+          "An illustrative relationship graph",
+          "Where the journey ends",
+          "How It Works questions",
+          "See where your data could lead"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 5929,
+        "words": 377,
+        "paragraphs": [
+          "Turning CRM data into revenue follows four steps, from connecting the records you already have to closing the deals they point to. Each step builds on the one before it.",
+          "Connect: bring your existing CRM and relevant enterprise records together for analysis.",
+          "Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links.",
+          "Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve.",
+          "Close Deals: support progression and follow-through, and measure the outcomes that actually happen.",
+          "A CRM knowledge graph links accounts, contacts and their relationships so they can be explored. The graph shown here is a conceptual illustration of that model, not a screenshot of a deployed customer graph.",
+          "In a fictional illustrative example, an enriched graph reveals that a contact at an existing account also advises a prospect. AI RevOps flags the connection and proposes an introduction, which a rep approves. This example is invented to show the flow and is not a real customer or a verified win.",
+          "The fourth step is the reason for the other three. We help keep approved opportunities moving and record what closes, without promising that any single deal will.",
+          "Answers to common questions about the process.",
+          "If you want to know what the four steps would look like with your own CRM, start with a conversation about your data and goals."
+        ],
+        "lcp_ms": 1488,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 369530,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "How It Works | Quantum AI Partners",
+        "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals.",
+        "canonical": "https://www.quantumaipartners.com/how-it-works/",
+        "robots": "index, follow",
+        "og_title": "How It Works | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "How It Works"
+        ],
+        "h2": [
+          "The four steps",
+          "An illustrative relationship graph",
+          "Where the journey ends",
+          "How It Works questions",
+          "See where your data could lead"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 3,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 4654,
+        "words": 365,
+        "paragraphs": [
+          "Turning CRM data into revenue follows four steps, from connecting the records you already have to closing the deals they point to. Each step builds on the one before it.",
+          "Connect: bring your existing CRM and relevant enterprise records together for analysis.",
+          "Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links.",
+          "Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve.",
+          "Close Deals: support progression and follow-through, and measure the outcomes that actually happen.",
+          "A CRM knowledge graph links accounts, contacts and their relationships so they can be explored. The graph shown here is a conceptual illustration of that model, not a screenshot of a deployed customer graph.",
+          "In a fictional illustrative example, an enriched graph reveals that a contact at an existing account also advises a prospect. AI RevOps flags the connection and proposes an introduction, which a rep approves. This example is invented to show the flow and is not a real customer or a verified win.",
+          "The fourth step is the reason for the other three. We help keep approved opportunities moving and record what closes, without promising that any single deal will.",
+          "Answers to common questions about the process.",
+          "If you want to know what the four steps would look like with your own CRM, start with a conversation about your data and goals."
+        ],
+        "lcp_ms": 40,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 369530,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/contact": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "Start the Conversation | Quantum AI Partners",
+        "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+        "canonical": "https://www.quantumaipartners.com/contact/",
+        "robots": "index, follow",
+        "og_title": "Start the Conversation | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "Start the Conversation"
+        ],
+        "h2": [
+          "Engagement options"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 1,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "ib@quantumaipartners.com",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com",
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 1979,
+        "words": 173,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps engagements",
+          "Whether you are interested in CRM Transformation, AI RevOps or both, the first step is a conversation about your CRM data and what you want it to do for your revenue team.",
+          "Engagements start with discovery and scope, then cover the parts you need: a CRM data and enrichment plan, a relationship intelligence experience, RevOps action workflows, and a plan for measuring deal progression and outcomes. Pricing is consultative and depends on that scope.",
+          "The simplest way to reach Quantum AI Partners is by email at ib@quantumaipartners.com. Tell us about your CRM and what you want it to do for your revenue team, and we can arrange a first strategy conversation from there."
+        ],
+        "lcp_ms": 1440,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 365220,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "Start the Conversation | Quantum AI Partners",
+        "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+        "canonical": "https://www.quantumaipartners.com/contact/",
+        "robots": "index, follow",
+        "og_title": "Start the Conversation | Quantum AI Partners",
+        "og_image": null,
+        "csp_meta": null,
+        "lang": "en",
+        "h1": [
+          "Start the Conversation"
+        ],
+        "h2": [
+          "Engagement options"
+        ],
+        "ld_types": [
+          "Organization",
+          "WebSite"
+        ],
+        "faq_items": 1,
+        "nav_links": [
+          " -> /",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "CRM Transformation & AI RevOps -> /",
+          "CRM Transformation -> /crm-transformation",
+          "AI RevOps -> /revops",
+          "How It Works -> /how-it-works",
+          "Start the Conversation -> /contact",
+          "Get AI Here -> /contact"
+        ],
+        "fold_actions": [
+          "Skip to content",
+          "Get AI Here",
+          "ib@quantumaipartners.com",
+          "CRM Transformation & AI RevOps",
+          "CRM Transformation",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com",
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/images/locked-quantum-logo.jpg",
+            "alt": "Quantum AI Partners official logo",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 1909,
+        "words": 161,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps engagements",
+          "Whether you are interested in CRM Transformation, AI RevOps or both, the first step is a conversation about your CRM data and what you want it to do for your revenue team.",
+          "Engagements start with discovery and scope, then cover the parts you need: a CRM data and enrichment plan, a relationship intelligence experience, RevOps action workflows, and a plan for measuring deal progression and outcomes. Pricing is consultative and depends on that scope.",
+          "The simplest way to reach Quantum AI Partners is by email at ib@quantumaipartners.com. Tell us about your CRM and what you want it to do for your revenue team, and we can arrange a first strategy conversation from there."
+        ],
+        "lcp_ms": 32,
+        "cls": 0,
+        "scripts": [],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 365220,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    }
+  },
+  "files": {
+    "/robots.txt": {
+      "status": 200,
+      "body": "User-agent: *\nAllow: /\n\nSitemap: https://www.quantumaipartners.com/sitemap-index.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 404
+    },
+    "/sitemap-index.xml": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<sitemapindex xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <sitemap><loc>https://www.quantumaipartners.com/sitemap-0.xml</loc></sitemap>\n</sitemapindex>\n"
+    },
+    "/llms.txt": {
+      "status": 404
+    }
+  }
+}

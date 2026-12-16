@@ -1,0 +1,285 @@
+{
+  "build_id": "qap-replay",
+  "client_id": "quantumaipartners_com",
+  "compile_result_sha256": "sha256:1f6045f4e0c911a6dbd9b43d03d37542048238342e1cebc8cb811bcb2fa5af45",
+  "compiler": {
+    "executable_digest": "sha256:0ab8c712d4e969850e7ffaa52f5ba0b48851a3f53a9af83367e24a0139056f6f",
+    "repository": "Quantum-L9/l9-semantic-compiler-engine",
+    "sha": "9294e4ef50621e922fb3d68335c1f9d36a004a0a",
+    "version": "0.19.0"
+  },
+  "inputs": [
+    {
+      "digest": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "path": "build/realization-inputs/quantumaipartners_com/qap-replay/domain-spec.semantic-spec.yaml",
+      "ref": "website-bot.domain-spec/quantumaipartners_com",
+      "role": "semantic_spec"
+    },
+    {
+      "digest": "sha256:9cf81f6f65c75d530adcd7a8cb55ccd664459fa5f4141900975c2cdd0a1a8856",
+      "path": "build/realization-inputs/quantumaipartners_com/qap-replay/structured-content-package.json",
+      "ref": "seo-bot.structured-content-package/quantumaipartners_com",
+      "role": "semantic_input"
+    },
+    {
+      "digest": "sha256:8af9088075b07d39aeb8e00886bb5087ca827ecb7d6ca7e4e580ecae7bdece9c",
+      "path": "semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.semantic-spec.yaml",
+      "ref": "website-bot.presentation-spec/quantumaipartners_com.v1",
+      "role": "semantic_input"
+    },
+    {
+      "digest": "sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356",
+      "path": "build/realization-inputs/quantumaipartners_com/qap-replay/delivered-images.json",
+      "ref": "website-bot.delivered-images/quantumaipartners_com",
+      "role": "semantic_input"
+    },
+    {
+      "digest": "sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406",
+      "path": "templates/sce-gdr-02/package.json.template",
+      "ref": "package.json/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:c14daa3300c5768a65e867a091881b708ba5a8c961eaed75c3fdc6aa904c5eb8",
+      "path": "templates/sce-gdr-02/astro.config.mjs.template",
+      "ref": "astro.config.mjs/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9",
+      "path": "templates/sce-gdr-02/tsconfig.json.template",
+      "ref": "tsconfig.json/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:8f0e23811cba310c56c25307e56c058b39a4898d7289038ae6d47167f12721dc",
+      "path": "templates/sce-gdr-02/vercel.json.template",
+      "ref": "vercel.json/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13",
+      "path": "templates/sce-gdr-02/src/lib/types.ts.template",
+      "ref": "src/lib/types.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:6552c0fecfca1b9a022bd8a0845729658d10e57205acc22c8773cf96da856063",
+      "path": "templates/sce-gdr-02/src/data/site.ts.template",
+      "ref": "src/data/site.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:f2ccf83ed3b5fab4459f13c811ea75a92d03a200a17f1a0f426f6326a79da21c",
+      "path": "templates/sce-gdr-02/src/lib/presentation.ts.template",
+      "ref": "src/lib/presentation.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5",
+      "path": "templates/sce-gdr-02/src/lib/siteConfig.ts.template",
+      "ref": "src/lib/siteConfig.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:7169cf5258273459313609f7335ef64ca308445f562df4c3e6df448024289060",
+      "path": "templates/sce-gdr-02/src/layouts/BaseLayout.astro.template",
+      "ref": "src/layouts/BaseLayout.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1efc052e408da977b6636996919dede63927f630ed84a34ee4d834cd89f287d9",
+      "path": "templates/sce-gdr-02/src/components/Section.astro.template",
+      "ref": "src/components/Section.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15",
+      "path": "templates/sce-gdr-02/src/components/Figure.astro.template",
+      "ref": "src/components/Figure.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27",
+      "path": "templates/sce-gdr-02/src/components/Mark.astro.template",
+      "ref": "src/components/Mark.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:97d52d319a53ae5423740ef09ad4cdff562820a6d5e9db6b8c77e1e7331398ed",
+      "path": "templates/sce-gdr-02/src/styles/global.css.template",
+      "ref": "src/styles/global.css/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2",
+      "path": "templates/sce-gdr-02/src/styles/tokens.css.template",
+      "ref": "src/styles/tokens.css/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73",
+      "path": "templates/sce-gdr-02/src/pages/page.astro.template",
+      "ref": "src/pages/index.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73",
+      "path": "templates/sce-gdr-02/src/pages/page.astro.template",
+      "ref": "src/pages/crm-transformation/index.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73",
+      "path": "templates/sce-gdr-02/src/pages/page.astro.template",
+      "ref": "src/pages/revops/index.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73",
+      "path": "templates/sce-gdr-02/src/pages/page.astro.template",
+      "ref": "src/pages/how-it-works/index.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73",
+      "path": "templates/sce-gdr-02/src/pages/page.astro.template",
+      "ref": "src/pages/contact/index.astro/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f",
+      "path": "templates/sce-gdr-02/src/pages/robots.txt.ts.template",
+      "ref": "src/pages/robots.txt.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e",
+      "path": "templates/sce-gdr-02/src/pages/sitemap-index.xml.ts.template",
+      "ref": "src/pages/sitemap-index.xml.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be",
+      "path": "templates/sce-gdr-02/src/pages/sitemap-0.xml.ts.template",
+      "ref": "src/pages/sitemap-0.xml.ts/template",
+      "role": "template"
+    },
+    {
+      "digest": "sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02",
+      "path": "build/assets/quantumaipartners_com/qap-replay/provided/0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02.jpg",
+      "ref": "public/images/locked-quantum-logo.jpg/asset",
+      "role": "asset"
+    }
+  ],
+  "output_digest": "sha256:37d287dfc60d2091cfd10fb8a7be39e7923b0b3dc653459c6e82470174d31e6c",
+  "output_files": [
+    {
+      "digest": "sha256:5a465ea2c42505bca134a0223705718007e6d77c42e9f0c9d1439403c3c4af0d",
+      "path": "astro.config.mjs"
+    },
+    {
+      "digest": "sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac",
+      "path": "package.json"
+    },
+    {
+      "digest": "sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02",
+      "path": "public/images/locked-quantum-logo.jpg"
+    },
+    {
+      "digest": "sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15",
+      "path": "src/components/Figure.astro"
+    },
+    {
+      "digest": "sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27",
+      "path": "src/components/Mark.astro"
+    },
+    {
+      "digest": "sha256:1efc052e408da977b6636996919dede63927f630ed84a34ee4d834cd89f287d9",
+      "path": "src/components/Section.astro"
+    },
+    {
+      "digest": "sha256:87bd2a917c147383ebd6e278554a33430cddd2c65d4c57afba11379571f89b21",
+      "path": "src/data/site.ts"
+    },
+    {
+      "digest": "sha256:7169cf5258273459313609f7335ef64ca308445f562df4c3e6df448024289060",
+      "path": "src/layouts/BaseLayout.astro"
+    },
+    {
+      "digest": "sha256:f2ccf83ed3b5fab4459f13c811ea75a92d03a200a17f1a0f426f6326a79da21c",
+      "path": "src/lib/presentation.ts"
+    },
+    {
+      "digest": "sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5",
+      "path": "src/lib/siteConfig.ts"
+    },
+    {
+      "digest": "sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13",
+      "path": "src/lib/types.ts"
+    },
+    {
+      "digest": "sha256:d92ba8f55e6e11da9ee8887b99dc143a66acda1d782e44ba0781012543c1a55e",
+      "path": "src/pages/contact/index.astro"
+    },
+    {
+      "digest": "sha256:50339065754d34760ea5d2a4f4af02bb0b48bd5dbcd56677840b6521c289ead2",
+      "path": "src/pages/crm-transformation/index.astro"
+    },
+    {
+      "digest": "sha256:3a5bd50dfb5513ff801775a1487a797523c1e3a2b0b2c6da88e14cc2f05711ed",
+      "path": "src/pages/how-it-works/index.astro"
+    },
+    {
+      "digest": "sha256:f500bb8b309bc4f262b38574f330a0b55300441ad3e98b960ee3e3e78c5d69c9",
+      "path": "src/pages/index.astro"
+    },
+    {
+      "digest": "sha256:126a056e7116190902688bf91faee06283e107ad544d73c17f0ff7d8d0804844",
+      "path": "src/pages/revops/index.astro"
+    },
+    {
+      "digest": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f",
+      "path": "src/pages/robots.txt.ts"
+    },
+    {
+      "digest": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be",
+      "path": "src/pages/sitemap-0.xml.ts"
+    },
+    {
+      "digest": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e",
+      "path": "src/pages/sitemap-index.xml.ts"
+    },
+    {
+      "digest": "sha256:97d52d319a53ae5423740ef09ad4cdff562820a6d5e9db6b8c77e1e7331398ed",
+      "path": "src/styles/global.css"
+    },
+    {
+      "digest": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2",
+      "path": "src/styles/tokens.css"
+    },
+    {
+      "digest": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9",
+      "path": "tsconfig.json"
+    },
+    {
+      "digest": "sha256:8f0e23811cba310c56c25307e56c058b39a4898d7289038ae6d47167f12721dc",
+      "path": "vercel.json"
+    }
+  ],
+  "output_tree_digest": "sha256:6c57151d2e8647e7de4f016cdef9da08ae39521c4a0e137d0805d58e91a61ee1",
+  "post_realization_transformations": [],
+  "profile": {
+    "digest": "sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293",
+    "ref": "website-bot.compilation/sce-gdr-02-site@1",
+    "revision": "version:1"
+  },
+  "receipt_digest": "sha256:94fd679a6bb48c90e7bc1a567448bc6e8000a37df7d9f349ea0e588db1490efc",
+  "receipt_identity": "l9.receipt-instance/baf9b5364080468bbb039f6bf286d0666232812af3992be613b8beba7f327bfa",
+  "recorded_at": "2026-12-15T21:01:19.059Z",
+  "request_digest": "sha256:65bee164b2bce2c4bf64c165aaf1bc747c62b8bd1735033a5990845cd886ff34",
+  "request_template_digest": "sha256:7be2e9c0af57a3fc0d0bb95dd945352f10af1e6602d308b9c89667453eb3c721",
+  "schema": "website-bot.realization-evidence/v1",
+  "semantic_equivalence_independence": "producer_self_check",
+  "status": "succeeded"
+}

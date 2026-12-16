@@ -1,0 +1,94 @@
+{
+  "build_id": "qap-replay",
+  "client_id": "quantumaipartners_com",
+  "correlation": {
+    "all_required_identities_match": true,
+    "dist_digest": "5a31e7d47691fdb12fbbf4f6f94159d9f613fbc9f21311b7163d758e4ed1aceb",
+    "realization_output_digest": "sha256:37d287dfc60d2091cfd10fb8a7be39e7923b0b3dc653459c6e82470174d31e6c",
+    "source_digest": "d416cca5341b652c6dc474ac579ecc3aa42bb0870acc8f85e3cae792fc7e868c"
+  },
+  "created_at": "2026-12-15T21:01:53.088Z",
+  "evidence": {
+    "assembly": {
+      "kind": "assembly",
+      "logical_id": "qap-replay:assembly",
+      "relative_path": "assembly-manifest.json",
+      "schema": "website-bot.assembly-manifest/v2",
+      "sha256": "300fe423dac92b0008362e20389ce9d9cfe75ef19df2f344e593205ec4398b61"
+    },
+    "build": {
+      "kind": "build",
+      "logical_id": "build_aa6d5da6de3b1e92f025e9fd61346d6b",
+      "relative_path": "build-proof.json",
+      "schema": "website-bot.build-proof/v2",
+      "sha256": "bb0737e3f491877199c0410d06535512113daa907673c73d5e755f8cb52d478e"
+    },
+    "realization": {
+      "kind": "realization",
+      "logical_id": "qap-replay:realization",
+      "relative_path": "realization-evidence.json",
+      "schema": "website-bot.realization-evidence/v1",
+      "sha256": "b095c970a76bdf35c694f1d88dec098ec40325957da024b80562ce6a5f55b606"
+    }
+  },
+  "lead_capture": {
+    "checked_at": "2026-12-15T21:01:18.554Z",
+    "cta_rendered": false,
+    "evidence_sha256": "ac9e255e14dbf365fc9d6c0711a5576ddc1b7aa9f1987278d565c54f31d2048a",
+    "method": "none",
+    "status": "not_configured"
+  },
+  "missing_gates": [
+    "github_publication",
+    "vercel_deployment",
+    "lead_capture"
+  ],
+  "mode": "local-proof",
+  "qa": {
+    "seo_baseline": "pending",
+    "visual_qa": "passed"
+  },
+  "readiness": {
+    "levels": [
+      {
+        "evidence_ref": null,
+        "level": "structural_ci",
+        "reason": "CI results are not observed inside a build; see the PR's CI checks",
+        "state": "NOT_RUN"
+      },
+      {
+        "evidence_ref": null,
+        "level": "replay_quality_gate",
+        "reason": "the replay site-quality gate runs in CI (site-quality.yml), not inside a build",
+        "state": "NOT_RUN"
+      },
+      {
+        "evidence_ref": null,
+        "level": "live_provider_canary",
+        "reason": "no live provider canary ran for this build",
+        "state": "NOT_RUN"
+      },
+      {
+        "evidence_ref": "../../../../tmp/wb-e2e-replay-qap-nGlOyC/evidence/site-quality-report.json",
+        "level": "client_build_quality_check",
+        "state": "PASS"
+      },
+      {
+        "evidence_ref": null,
+        "level": "blind_judge_vs_baseline",
+        "reason": "the blind judge did not run on this build",
+        "state": "NOT_RUN"
+      },
+      {
+        "evidence_ref": null,
+        "level": "operator_deploy_approval",
+        "reason": "no operator deploy approval is recorded for this build",
+        "state": "NOT_RUN"
+      }
+    ],
+    "schema": "website-bot.readiness-ladder/v1"
+  },
+  "receipt_id": "receipt_d469a9c70577e0c1deb46e9473b3244b",
+  "schema": "website-bot.release-receipt/v2",
+  "status": "partial"
+}
