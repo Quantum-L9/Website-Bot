@@ -1,4 +1,4 @@
-# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.6.0
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.7.0
 #
 # Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
 # with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
@@ -54,9 +54,11 @@ env:
   # 49734037316. The ten screenshots joined after the capture fixes (images decoded before
   # capture, single-threaded raster and transform): they were byte-identical in all six runs of
   # runs 49740849739 and 49742343127, the second attempt reproducing the first's committed bytes.
-  # run.json joined after its npm digest fix: byte-identical in all six runs of runs 49742343127
-  # and 49744113511, the second attempt reproducing the first's committed bytes. Every evidence
-  # file except volatile.json is now under both proofs.
+  # Off the list again: screenshots/revops-desktop.png, which differed (raw capture included) in
+  # run 49751149579 after twelve identical runs (the small brand-mark icons were resampled
+  # differently), and run.json, which records every screenshot digest. Each returns only after
+  # five new consecutive identical runs across at least two CI attempts; capture stability of the
+  # downscaled brand mark stays open in lane L-WBHARNESS-DET.
   DETERMINISTIC_FILES: >-
     m1-receipt.json
     axe.json
@@ -67,7 +69,6 @@ env:
     discoverability-report.json
     rendered-site-validation.json
     lab-vitals.json
-    run.json
     screenshots/contact-desktop.png
     screenshots/contact-mobile.png
     screenshots/crm-transformation-desktop.png
@@ -76,7 +77,6 @@ env:
     screenshots/home-mobile.png
     screenshots/how-it-works-desktop.png
     screenshots/how-it-works-mobile.png
-    screenshots/revops-desktop.png
     screenshots/revops-mobile.png
 
 jobs:
