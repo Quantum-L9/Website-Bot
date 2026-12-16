@@ -1,4 +1,4 @@
-# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=1.2.0
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=1.3.0
 #
 # Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
 # with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
@@ -43,9 +43,11 @@ env:
   L9_MEMORY_MODE: disabled
   # The deterministic files both proofs compare, named one by one (no globs), relative to
   # EVIDENCE_DIR. Every other file in the directory (discoverability-report.json,
-  # rendered-site-validation.json, lab-vitals.json, run.json and the contact, crm-transformation,
-  # how-it-works and revops desktop screenshots) carries harness noise (temp paths, loopback
-  # port, render time, timings, unstable pixels) and is tracked by lane L-WBHARNESS-DET.
+  # rendered-site-validation.json, lab-vitals.json, run.json and every desktop screenshot: home,
+  # contact, crm-transformation, how-it-works and revops) carries harness noise (temp paths,
+  # loopback port, render time, timings, unstable pixels) and is tracked by lane L-WBHARNESS-DET.
+  # home-desktop.png was stable in four runs, then differed in run 49720485329, so it is not
+  # treated as deterministic.
   DETERMINISTIC_FILES: >-
     m1-receipt.json
     axe.json
@@ -53,7 +55,6 @@ env:
     quantumaipartners_com.authored-replay.compile-request.yaml
     realized.compile-result.yaml
     README.md
-    screenshots/home-desktop.png
     screenshots/home-mobile.png
     screenshots/contact-mobile.png
     screenshots/crm-transformation-mobile.png
