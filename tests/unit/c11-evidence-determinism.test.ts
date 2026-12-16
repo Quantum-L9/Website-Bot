@@ -14,16 +14,22 @@ import test from "node:test";
 import sharp from "sharp";
 import {
   type BrowserPass,
+  DECODE_IMAGES_EXPRESSION,
   type LaunchableBrowserType,
   REPRODUCIBLE_EVIDENCE_FILES,
   runEvidence,
   SCRATCH_PLACEHOLDER,
+  SCREENSHOT_TRANSFORM_THREADS,
   STABLE_CAPTURE_CONTEXT_OPTIONS,
+  STABLE_CAPTURE_LAUNCH_ARGS,
   STABLE_LOOPBACK_ORIGIN,
   STABLE_SCREENSHOT_OPTIONS,
   splitVitalsTimings,
   stabilizeCapture,
   stabilizeEvidence,
+  transformScreenshot,
+  WORK_PLACEHOLDER,
+  withWorkPlaceholder,
 } from "../../scripts/c11/evidence.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, writeSite } from "../helpers/discoverabilityFixtures.js";
@@ -52,6 +58,18 @@ void test("stabilizeEvidence replaces the scratch directory and loopback ports e
     flag: true,
     empty: null,
   });
+});
+
+void test("withWorkPlaceholder makes npm output from two working directories digest the same", () => {
+  const npmJson = (work: string) =>
+    JSON.stringify({ name: "site", path: work, dependencies: { astro: { version: "5.0.0" } } });
+  const first = mkdtempSync(join(tmpdir(), "c11-evidence-"));
+  const second = mkdtempSync(join(tmpdir(), "c11-evidence-"));
+  const a = withWorkPlaceholder(npmJson(`${first}/site`), `${first}/site`);
+  const b = withWorkPlaceholder(npmJson(`${second}/site`), `${second}/site`);
+  assert.equal(a, b);
+  assert.match(a, new RegExp(`"path":"${WORK_PLACEHOLDER}"`));
+  assert.doesNotMatch(a, /c11-evidence-/);
 });
 
 void test("splitVitalsTimings moves only the measured timings out of each row", () => {
@@ -90,8 +108,15 @@ void test("splitVitalsTimings moves only the measured timings out of each row", 
 void test("stabilizeCapture adds the stable options and keeps the caller's own", async () => {
   const contextCalls: unknown[] = [];
   const screenshotCalls: unknown[] = [];
+  const launchCalls: unknown[] = [];
+  const order: string[] = [];
   const page = {
+    evaluate: async (expression: string) => {
+      order.push(expression === DECODE_IMAGES_EXPRESSION ? "decode" : "other");
+      return 0;
+    },
     screenshot: async (options?: unknown) => {
+      order.push("screenshot");
       screenshotCalls.push(options);
       return Buffer.alloc(0);
     },
@@ -103,11 +128,19 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
       return context;
     },
   };
-  const browserType: LaunchableBrowserType = { launch: async () => browser };
+  const browserType: LaunchableBrowserType = {
+    launch: async (options?: unknown) => {
+      launchCalls.push(options);
+      return browser;
+    },
+  };
   const original = browserType.launch;
 
   const restore = stabilizeCapture(browserType);
-  const launched = (await browserType.launch({ headless: true })) as typeof browser;
+  const launched = (await browserType.launch({
+    headless: true,
+    args: ["--mute-audio", "--num-raster-threads=1"],
+  })) as typeof browser;
   const ctx = (await launched.newContext({ viewport: { width: 390, height: 844 } })) as {
     newPage: () => Promise<typeof page>;
   };
@@ -120,6 +153,17 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
   ]);
   assert.deepEqual(screenshotCalls, [
     { path: "/tmp/x.png", fullPage: true, ...STABLE_SCREENSHOT_OPTIONS },
+  ]);
+  assert.deepEqual(order, ["decode", "screenshot"], "images are decoded before the capture");
+  assert.deepEqual(launchCalls, [
+    {
+      headless: true,
+      args: [
+        "--mute-audio",
+        "--num-raster-threads=1",
+        ...STABLE_CAPTURE_LAUNCH_ARGS.filter((arg) => arg !== "--num-raster-threads=1"),
+      ],
+    },
   ]);
   assert.equal(browserType.launch, original, "restore puts the original launcher back");
 });
@@ -276,7 +320,44 @@ void test("two runs over the same inputs write identical reproducible files; onl
   const run = JSON.parse(readFileSync(join(outDirs[0] as string, "run.json"), "utf-8"));
   assert.deepEqual(run.reproducible.files, [...REPRODUCIBLE_EVIDENCE_FILES]);
   assert.deepEqual(run.screenshots.capture, {
+    launch_args: [...STABLE_CAPTURE_LAUNCH_ARGS],
     context: STABLE_CAPTURE_CONTEXT_OPTIONS,
     screenshot: STABLE_SCREENSHOT_OPTIONS,
+    before_screenshot: "every image loaded and decoded, then two animation frames",
   });
+  assert.equal(run.screenshots.transform_threads, SCREENSHOT_TRANSFORM_THREADS);
+});
+
+/** A deterministic many-colour image: enough colours that the 128-colour quantizer works hard. */
+async function noisyCapture(): Promise<Buffer> {
+  const width = 1280;
+  const height = 900;
+  const pixels = Buffer.alloc(width * height * 3);
+  let state = 0x2545f491;
+  for (let i = 0; i < pixels.length; i += 1) {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    pixels[i] = (state >>> 0) & 0xff;
+  }
+  return sharp(pixels, { raw: { width, height, channels: 3 } })
+    .png()
+    .toBuffer();
+}
+
+void test("the screenshot transform gives the same bytes whatever the libvips thread setting", async () => {
+  const capture = await noisyCapture();
+  const previous = sharp.concurrency();
+  try {
+    const outputs: Buffer[] = [];
+    for (const threads of [1, 4, 8]) {
+      sharp.concurrency(threads);
+      outputs.push(await transformScreenshot(capture));
+      assert.equal(sharp.concurrency(), threads, "the caller's thread setting is restored");
+    }
+    assert.ok(outputs[0]?.equals(outputs[1] as Buffer), "1 and 4 threads agree");
+    assert.ok(outputs[0]?.equals(outputs[2] as Buffer), "1 and 8 threads agree");
+  } finally {
+    sharp.concurrency(previous);
+  }
 });
