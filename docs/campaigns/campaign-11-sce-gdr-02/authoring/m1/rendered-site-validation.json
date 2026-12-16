@@ -39,7 +39,7 @@
     "served_from": "http://127.0.0.1:<port>",
     "browser": {
       "engine": "chromium",
-      "version": "158.0.8127.88"
+      "version": "159.0.8154.6"
     },
     "viewports": [
       {
