@@ -1223,7 +1223,12 @@ export const STABLE_SCREENSHOT_OPTIONS = { animations: "disabled", caret: "hide"
  * Chromium switches that remove run-to-run variation from rasterization: one
  * raster thread and no partial raster (tile scheduling otherwise varies the
  * antialiasing of a few pixels), a fixed sRGB colour profile, grayscale text
- * antialiasing without hinting, and no Skia runtime optimisations.
+ * antialiasing without hinting, no Skia runtime optimisations, and no checker
+ * imaging. Checker imaging lets the compositor raster a large image
+ * asynchronously and paint a first pass before the final decode; a large image
+ * drawn small (the brand mark at about 24 px) was then resampled differently
+ * between runs (run 49751149579). With it disabled every image is decoded
+ * before the tile that holds it is rastered.
  */
 export const STABLE_CAPTURE_LAUNCH_ARGS = [
   "--num-raster-threads=1",
@@ -1232,6 +1237,7 @@ export const STABLE_CAPTURE_LAUNCH_ARGS = [
   "--disable-lcd-text",
   "--font-render-hinting=none",
   "--disable-skia-runtime-opts",
+  "--disable-checker-imaging",
 ] as const;
 
 /**
