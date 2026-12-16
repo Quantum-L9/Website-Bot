@@ -84,7 +84,7 @@ responsibilities:
     owner_code: SiteAssemblerStage.writeProject
     template_paths: [astro_template/public/robots.txt]
     citations:
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1585, line_end: 1588, anchor: "renderRobotsTxt(discoverability)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1586, line_end: 1589, anchor: "renderRobotsTxt(discoverability)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1527, anchor: "siteSpecFromDomainSpec(ctx.domainSpec)"}
     classification: retain
     compiler_path: Shell-owned outputs, pinned into the compile request from the same derivation; absent from the SCE-GDR-01 tree (gap G-03).
@@ -94,8 +94,8 @@ responsibilities:
     responsibility: JSON-LD schema placement per route and site-wide
     owner_code: SiteAssemblerStage.writeProject / placeSchema; BaseLayout schema emission
     citations:
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1639, anchor: "config.schemas.perRoute[slug]"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1793, anchor: "function placeSchema("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1640, anchor: "config.schemas.perRoute[slug]"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1794, anchor: "function placeSchema("}
       - {path: astro_template/src/layouts/BaseLayout.astro, line: 32, anchor: "siteConfig.schemas.siteWide"}
     classification: retain
     compiler_path: Schema objects come from SchemaGeneratorStage or RedesignSchemaSerializerStage as a pinned input; the shell layout emits them.
@@ -158,8 +158,8 @@ responsibilities:
     template_paths: [astro_template/package.json, astro_template/astro.config.mjs, astro_template/tsconfig.json]
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1487, anchor: "cpSync(templateRoot, root"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1529, line_end: 1545, anchor: "\"package.json\""}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1546, line_end: 1549, anchor: "\"astro.config.mjs\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1529, line_end: 1546, anchor: "\"package.json\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1547, line_end: 1550, anchor: "\"astro.config.mjs\""}
       - {path: src/stages/SiteAssemblerStage.ts, line: 103, anchor: "const ASTRO_VERSION = \"7.4.14\""}
     classification: migrate
     compiler_path: >-
@@ -177,7 +177,7 @@ responsibilities:
     template_paths: [astro_template/src/lib/siteConfig.ts]
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 853, anchor: "private buildSiteConfig(ctx: BuildContext"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1550, line_end: 1575, anchor: "\"src/lib/siteConfig.ts\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1551, line_end: 1576, anchor: "\"src/lib/siteConfig.ts\""}
       - {path: astro_template/src/lib/siteConfig.ts, line: 1, anchor: "role=generated_site_config"}
     classification: migrate
     compiler_path: >-
@@ -200,9 +200,9 @@ responsibilities:
     responsibility: Route page files (one .astro per route, BaseLayout and SectionRenderer, one H1 rule, layout prop)
     owner_code: SiteAssemblerStage.writeProject
     citations:
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1606, anchor: "for (const [index, route] of ctx.domainSpec.routes.entries())"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1640, line_end: 1645, anchor: "Exactly one H1 per rendered page"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1651, line_end: 1654, anchor: "import BaseLayout from"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1607, anchor: "for (const [index, route] of ctx.domainSpec.routes.entries())"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1641, line_end: 1646, anchor: "Exactly one H1 per rendered page"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1652, line_end: 1655, anchor: "import BaseLayout from"}
       - {path: src/validation/validate-generated-site.ts, line: 131, line_end: 134, anchor: "src/pages${normalized}/index.astro"}
     classification: migrate
     compiler_path: >-
@@ -218,7 +218,7 @@ responsibilities:
     template_paths: [astro_template/src/components/SectionRenderer.astro, astro_template/src/components/SectionRegistry.ts, astro_template/src/components/sections/]
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 595, anchor: "private routeLayout("}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1614, anchor: "route.components.map((component, componentIndex)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1615, anchor: "route.components.map((component, componentIndex)"}
       - {path: astro_template/src/components/SectionRegistry.ts, line: 2, anchor: "export const SECTION_COMPONENTS"}
       - {path: astro_template/src/components/SectionRenderer.astro, line: 7, anchor: "import AudiencePaths"}
     classification: replace
@@ -244,7 +244,7 @@ responsibilities:
     owner_code: SiteAssemblerStage.writeProject, colorSchemeFromBackground
     template_paths: [astro_template/src/styles/tokens.css]
     citations:
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1577, line_end: 1584, anchor: "\"src/styles/tokens.css\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1578, line_end: 1585, anchor: "\"src/styles/tokens.css\""}
       - {path: src/stages/SiteAssemblerStage.ts, line: 89, anchor: "function colorSchemeFromBackground"}
       - {path: src/stages/DesignIntelligenceStage.ts, line: 858, anchor: "private async generateTokens("}
     classification: replace
@@ -274,7 +274,7 @@ responsibilities:
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1267, anchor: "private async prepareGalleryExtras(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1322, anchor: "private copyGalleryImages(root: string"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1724, anchor: "private assertGalleryCoverage("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1725, anchor: "private assertGalleryCoverage("}
     classification: migrate
     compiler_path: >-
       Optimization runs before the compile request as a deterministic transformation that emits pinned
@@ -310,8 +310,8 @@ responsibilities:
     helpers: [redesignPlans, lookupRedesignContent, resolveSectionCta, resolveRouteCta, relatedLinks, writeRedesignPages]
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 630, anchor: "private redesignPlans(ctx: BuildContext)"}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1665, anchor: "private writeRedesignPages("}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 1591, line_end: 1593, anchor: "this.writeRedesignPages(ctx, config, heads, write)"}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1666, anchor: "private writeRedesignPages("}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 1592, line_end: 1594, anchor: "this.writeRedesignPages(ctx, config, heads, write)"}
     classification: replace
     compiler_path: The accepted blueprint and content package become compile inputs; the composition is presentation-spec semantics.
     parity_witness: tests/unit/wb-glue-01-redesign-assembly.test.ts expectations as compiler-path cases; tests/unit/redesign-integrity-receipt.test.ts

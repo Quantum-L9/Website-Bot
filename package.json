@@ -28,6 +28,7 @@
     "visual:approve": "tsx tests/visual/approve-reference.ts",
     "visual:gallery:qap": "npx tsx scripts/quality/capture-qap-gallery.ts",
     "c11:evidence": "npx tsx scripts/c11/evidence.ts",
+    "c11:shift-citations": "npx tsx scripts/c11/shift-line-citations.ts",
     "site:test": "node scripts/run-site-factory-tests.mjs --scope=all",
     "site:test:local": "node scripts/run-site-factory-tests.mjs --scope=local",
     "site:test:github": "node scripts/run-site-factory-tests.mjs --scope=github",
