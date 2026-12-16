@@ -160,12 +160,14 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1487, anchor: "cpSync(templateRoot, root"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1529, line_end: 1545, anchor: "\"package.json\""}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1546, line_end: 1549, anchor: "\"astro.config.mjs\""}
-      - {path: src/stages/SiteAssemblerStage.ts, line: 103, anchor: "const ASTRO_VERSION = \"5.16.9\""}
+      - {path: src/stages/SiteAssemblerStage.ts, line: 103, anchor: "const ASTRO_VERSION = \"7.4.14\""}
     classification: migrate
     compiler_path: >-
       Realized from pinned templates, as SCE-GDR-01 already does (package.json, astro.config.mjs,
-      tsconfig.json). GAP G-04: the compiled template pins astro 7.4.14 (GDR-ASTRO security floor), but
-      the sandbox image pins 5.16.9 and SiteBuildStage refuses a dependency mismatch.
+      tsconfig.json). GAP G-04: the compiled template pins astro 7.4.14 (GDR-ASTRO security floor).
+      The sandbox image and the legacy assembler now pin astro 7.4.14 too (astro-7 security lane), but
+      the image also carries @astrojs/sitemap, which the compiled template does not declare, so
+      SiteBuildStage still refuses the dependency mismatch.
     parity_witness: SiteBuildStage dependency parity (src/stages/SiteBuildStage.ts:328-337) and astro check/build on compiler output
     retirement_precondition: D-10 common precondition, plus G-04 resolved
   - id: R-11
