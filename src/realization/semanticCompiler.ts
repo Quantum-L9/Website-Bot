@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { BuildError } from "../pipeline/BuildError.js";
-import { digestDirectory, sha256Bytes } from "../services/hashing.js";
+import { comparePaths, digestDirectory, sha256Bytes } from "../services/hashing.js";
 
 export const COMPILER_PIN_PATH = "config/semantic-compiler.json";
 export const COMPILER_ROOT_ENV = "L9_SEMANTIC_COMPILER_ROOT";
@@ -254,7 +254,7 @@ export async function runCompile(
   );
 }
 
-const byPath = (left: string, right: string) => left.localeCompare(right);
+const byPath = comparePaths;
 
 function regularFiles(root: string): string[] {
   const out: string[] = [];

@@ -260,6 +260,11 @@
         {
           "version": "2.4.0",
           "fingerprint": "sha256:ac425ab04526026493308ca4e340f8cbb8e303cf5aa970d3a1d99c1744bf2665"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:b6ea7b7166fc0649c544af226d05eba34f2112188baa98713a54dd14cd393f0f",
+          "output_unchanged": "verifyRealizedTree sorts both the realized and the recorded file lists with the same comparator and compares them, so the byte-order sort (L-WBDIGEST-2) changes only the order of paths inside its failure message, never the outcome or the emitted evidence"
         }
       ]
     },
@@ -1334,6 +1339,10 @@
           "version": "2.4.0",
           "fingerprint": "sha256:c6d7ac587963bd80f4cdbd6ebbcba91a0c804f4d65c9cee4e86b8ff15e9209bb",
           "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:499e70250ea8268d36e45295510d476b2dccc351c3d88d3b7a688dbc2a004fa7"
         }
       ]
     },
@@ -1365,6 +1374,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:0c54232b194da9d7b44b732134bf25bc40ff1755cc06a43348296961f6b4a797",
           "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:d112b1411870510b11c7bdd68fa172c993173b3ae6ddf366395dd7d9fea02702",
+          "output_unchanged": "imports RealizationEvidence.ts only for isCompilerRealizedGenerator; it never calls realizationDrift, so the byte-order sort (L-WBDIGEST-2) does not change its output"
         }
       ]
     },
