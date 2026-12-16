@@ -1,4 +1,4 @@
-# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.1.0
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.2.0
 #
 # Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
 # with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
@@ -50,9 +50,11 @@ env:
   # EVIDENCE_DIR. A file is added here only after the candidate report has shown it identical
   # across at least three runs. volatile.json holds the values that differ on every run (times,
   # durations, measured lab timings, revision) and is never compared. The three JSON reports and
-  # eight screenshots below joined after run 49728161035 showed each identical across three runs.
-  # Not yet proven (differed there): screenshots/home-desktop.png,
-  # screenshots/crm-transformation-desktop.png, and run.json, which records every screenshot digest.
+  # five mobile screenshots below were identical in all six runs of runs 49728161035 and
+  # 49728659117. Not reproducible yet, and off the list: all five desktop screenshots (each varies
+  # intermittently: home and crm-transformation in 49728161035, contact in 49728659117), and
+  # run.json, which records every screenshot digest. Desktop capture stability stays open in
+  # lane L-WBHARNESS-DET.
   DETERMINISTIC_FILES: >-
     m1-receipt.json
     axe.json
@@ -63,13 +65,10 @@ env:
     discoverability-report.json
     rendered-site-validation.json
     lab-vitals.json
-    screenshots/contact-desktop.png
     screenshots/contact-mobile.png
     screenshots/crm-transformation-mobile.png
     screenshots/home-mobile.png
-    screenshots/how-it-works-desktop.png
     screenshots/how-it-works-mobile.png
-    screenshots/revops-desktop.png
     screenshots/revops-mobile.png
 
 jobs:
