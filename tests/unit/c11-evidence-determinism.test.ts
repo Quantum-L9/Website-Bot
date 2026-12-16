@@ -14,12 +14,14 @@ import test from "node:test";
 import sharp from "sharp";
 import {
   type BrowserPass,
+  DECODE_IMAGES_EXPRESSION,
   type LaunchableBrowserType,
   REPRODUCIBLE_EVIDENCE_FILES,
   runEvidence,
   SCRATCH_PLACEHOLDER,
   SCREENSHOT_TRANSFORM_THREADS,
   STABLE_CAPTURE_CONTEXT_OPTIONS,
+  STABLE_CAPTURE_LAUNCH_ARGS,
   STABLE_LOOPBACK_ORIGIN,
   STABLE_SCREENSHOT_OPTIONS,
   splitVitalsTimings,
@@ -92,8 +94,15 @@ void test("splitVitalsTimings moves only the measured timings out of each row", 
 void test("stabilizeCapture adds the stable options and keeps the caller's own", async () => {
   const contextCalls: unknown[] = [];
   const screenshotCalls: unknown[] = [];
+  const launchCalls: unknown[] = [];
+  const order: string[] = [];
   const page = {
+    evaluate: async (expression: string) => {
+      order.push(expression === DECODE_IMAGES_EXPRESSION ? "decode" : "other");
+      return 0;
+    },
     screenshot: async (options?: unknown) => {
+      order.push("screenshot");
       screenshotCalls.push(options);
       return Buffer.alloc(0);
     },
@@ -105,11 +114,19 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
       return context;
     },
   };
-  const browserType: LaunchableBrowserType = { launch: async () => browser };
+  const browserType: LaunchableBrowserType = {
+    launch: async (options?: unknown) => {
+      launchCalls.push(options);
+      return browser;
+    },
+  };
   const original = browserType.launch;
 
   const restore = stabilizeCapture(browserType);
-  const launched = (await browserType.launch({ headless: true })) as typeof browser;
+  const launched = (await browserType.launch({
+    headless: true,
+    args: ["--mute-audio", "--num-raster-threads=1"],
+  })) as typeof browser;
   const ctx = (await launched.newContext({ viewport: { width: 390, height: 844 } })) as {
     newPage: () => Promise<typeof page>;
   };
@@ -122,6 +139,17 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
   ]);
   assert.deepEqual(screenshotCalls, [
     { path: "/tmp/x.png", fullPage: true, ...STABLE_SCREENSHOT_OPTIONS },
+  ]);
+  assert.deepEqual(order, ["decode", "screenshot"], "images are decoded before the capture");
+  assert.deepEqual(launchCalls, [
+    {
+      headless: true,
+      args: [
+        "--mute-audio",
+        "--num-raster-threads=1",
+        ...STABLE_CAPTURE_LAUNCH_ARGS.filter((arg) => arg !== "--num-raster-threads=1"),
+      ],
+    },
   ]);
   assert.equal(browserType.launch, original, "restore puts the original launcher back");
 });
@@ -278,8 +306,10 @@ void test("two runs over the same inputs write identical reproducible files; onl
   const run = JSON.parse(readFileSync(join(outDirs[0] as string, "run.json"), "utf-8"));
   assert.deepEqual(run.reproducible.files, [...REPRODUCIBLE_EVIDENCE_FILES]);
   assert.deepEqual(run.screenshots.capture, {
+    launch_args: [...STABLE_CAPTURE_LAUNCH_ARGS],
     context: STABLE_CAPTURE_CONTEXT_OPTIONS,
     screenshot: STABLE_SCREENSHOT_OPTIONS,
+    before_screenshot: "every image loaded and decoded, then two animation frames",
   });
   assert.equal(run.screenshots.transform_threads, SCREENSHOT_TRANSFORM_THREADS);
 });

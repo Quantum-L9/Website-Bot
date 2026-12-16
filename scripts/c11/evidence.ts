@@ -1195,25 +1195,77 @@ export const STABLE_CAPTURE_CONTEXT_OPTIONS = {
  */
 export const STABLE_SCREENSHOT_OPTIONS = { animations: "disabled", caret: "hide" } as const;
 
+/**
+ * Chromium switches that remove run-to-run variation from rasterization: one
+ * raster thread and no partial raster (tile scheduling otherwise varies the
+ * antialiasing of a few pixels), a fixed sRGB colour profile, grayscale text
+ * antialiasing without hinting, and no Skia runtime optimisations.
+ */
+export const STABLE_CAPTURE_LAUNCH_ARGS = [
+  "--num-raster-threads=1",
+  "--disable-partial-raster",
+  "--force-color-profile=srgb",
+  "--disable-lcd-text",
+  "--font-render-hinting=none",
+  "--disable-skia-runtime-opts",
+] as const;
+
+/**
+ * Evaluated before every capture: waits until every image has loaded (or
+ * failed) and has been decoded, then for two animation frames, so an image
+ * with decoding="async" is painted before the screenshot rather than
+ * sometimes still blank. Resolves to the number of images it waited for.
+ */
+export const DECODE_IMAGES_EXPRESSION = `(async () => {
+  const images = Array.from(document.images);
+  await Promise.all(images.map((image) => {
+    const loaded = image.complete
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+    return loaded.then(() => (image.naturalWidth > 0 ? image.decode().catch(() => undefined) : undefined));
+  }));
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return images.length;
+})()`;
+
 type CapturableContext = {
   newPage: (...args: unknown[]) => Promise<CapturablePage>;
 };
 type CapturablePage = {
   screenshot: (options?: unknown) => Promise<unknown>;
+  evaluate: (expression: string) => Promise<unknown>;
 };
 
 /**
  * Make every capture the existing renderer takes reproducible, without
  * altering src/validation/rendered-site.ts: like confineToLoopback, it wraps
- * `chromium.launch`, so each new context gets STABLE_CAPTURE_CONTEXT_OPTIONS
- * and each page's screenshot gets STABLE_SCREENSHOT_OPTIONS (both override the
- * caller's values for those keys only). Returns the function that restores the
- * launcher it wrapped.
+ * `chromium.launch`. The browser launches with STABLE_CAPTURE_LAUNCH_ARGS
+ * added to the caller's args, each new context gets
+ * STABLE_CAPTURE_CONTEXT_OPTIONS, and each page's screenshot first waits for
+ * DECODE_IMAGES_EXPRESSION and then gets STABLE_SCREENSHOT_OPTIONS (the
+ * options override the caller's values for those keys only). Returns the
+ * function that restores the launcher it wrapped.
  */
 export function stabilizeCapture(browserType: LaunchableBrowserType): () => void {
   const original = browserType.launch;
   browserType.launch = async function stableLaunch(this: unknown, ...args: unknown[]) {
-    const browser = (await original.apply(browserType, args as [unknown])) as {
+    const [launchOptions, ...launchRest] = args;
+    const given =
+      launchOptions && typeof launchOptions === "object"
+        ? (launchOptions as { args?: unknown })
+        : {};
+    const givenArgs = Array.isArray(given.args) ? (given.args as string[]) : [];
+    const stableLaunchOptions = {
+      ...given,
+      args: [...givenArgs, ...STABLE_CAPTURE_LAUNCH_ARGS.filter((arg) => !givenArgs.includes(arg))],
+    };
+    const browser = (await original.apply(browserType, [
+      stableLaunchOptions,
+      ...launchRest,
+    ] as unknown as [unknown])) as {
       newContext: (...options: unknown[]) => Promise<CapturableContext>;
     };
     const newContext = browser.newContext.bind(browser);
@@ -1227,11 +1279,14 @@ export function stabilizeCapture(browserType: LaunchableBrowserType): () => void
       context.newPage = async (...pageArgs: unknown[]) => {
         const page = await newPage(...pageArgs);
         const screenshot = page.screenshot.bind(page);
-        page.screenshot = (shotOptions?: unknown) =>
-          screenshot({
+        const evaluate = page.evaluate.bind(page);
+        page.screenshot = async (shotOptions?: unknown) => {
+          await evaluate(DECODE_IMAGES_EXPRESSION);
+          return screenshot({
             ...(shotOptions && typeof shotOptions === "object" ? shotOptions : {}),
             ...STABLE_SCREENSHOT_OPTIONS,
           });
+        };
         return page;
       };
       return context;
@@ -1480,8 +1535,10 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
       transform: SCREENSHOT_TRANSFORM,
       transform_threads: SCREENSHOT_TRANSFORM_THREADS,
       capture: {
+        launch_args: STABLE_CAPTURE_LAUNCH_ARGS,
         context: STABLE_CAPTURE_CONTEXT_OPTIONS,
         screenshot: STABLE_SCREENSHOT_OPTIONS,
+        before_screenshot: "every image loaded and decoded, then two animation frames",
       },
       files: record.screenshots,
     },
