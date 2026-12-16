@@ -1576,6 +1576,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:80e7075d694fd5943a3b89ca320502c932d28fca557ba9fa0555e50f99946bb9",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:941756ef0797b0663a33c9b66128810c04ecd0bdb90292b9ef1d01b4ad7bb853",
+          "output_unchanged": "astro-7 security upgrade: only SiteAssemblerStage's version, framework pins and generated engines changed; sectionShowsBoundImage, the one symbol rendered-site validation uses, is unchanged"
         }
       ]
     },
@@ -1929,6 +1934,10 @@
         {
           "version": "3.20.0",
           "fingerprint": "sha256:4237f9b0324d32417d6851aa7c4c321e6181a27bcb877fb4480b35d8952e79e3"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:149c8bca54ea751c188856e0fd070a1e29bd547de6a75be46d308c3a6d71ceba"
         }
       ]
     },

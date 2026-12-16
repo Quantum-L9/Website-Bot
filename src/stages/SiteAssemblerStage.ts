@@ -100,9 +100,9 @@ function colorSchemeFromBackground(background: string | undefined): "dark" | "li
 
 const logger = createModuleLogger("stage:site-assembler");
 const json = (value: unknown) => JSON.stringify(value, null, 2);
-const ASTRO_VERSION = "5.16.9";
-const ASTRO_CHECK_VERSION = "0.9.4";
-const ASTRO_SITEMAP_VERSION = "3.7.3";
+const ASTRO_VERSION = "7.4.14";
+const ASTRO_CHECK_VERSION = "0.9.12";
+const ASTRO_SITEMAP_VERSION = "3.7.8";
 const TYPESCRIPT_VERSION = "5.8.3";
 const TEMPLATE_ROOT = resolve(process.cwd(), "astro_template");
 
@@ -339,7 +339,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "3.20.0";
+  version = "4.0.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -1533,7 +1533,7 @@ export class SiteAssemblerStage implements Stage {
         private: true,
         version: "1.0.0",
         type: "module",
-        engines: { node: ">=20.3.0" },
+        engines: { node: ">=22.23.4" },
         scripts: { check: "astro check", build: "astro build" },
         dependencies: {
           "@astrojs/check": ASTRO_CHECK_VERSION,
