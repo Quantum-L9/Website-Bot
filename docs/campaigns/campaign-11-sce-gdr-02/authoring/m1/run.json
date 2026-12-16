@@ -65,7 +65,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
-    "raw_sha256": "sha256:8ef3afedbdba574ae8870977c3ebfb81a1478c0d5d910a09bd9db74c0651d0ac",
+    "raw_sha256": "sha256:8114af422daaf0798ca8592a1fa741daba96cbc57dcb3a7899c10af022c58764",
     "lockfile_sha256": "sha256:d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -472,7 +472,16 @@
   },
   "screenshots": {
     "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "transform_threads": 1,
     "capture": {
+      "launch_args": [
+        "--num-raster-threads=1",
+        "--disable-partial-raster",
+        "--force-color-profile=srgb",
+        "--disable-lcd-text",
+        "--font-render-hinting=none",
+        "--disable-skia-runtime-opts"
+      ],
       "context": {
         "reducedMotion": "reduce",
         "deviceScaleFactor": 1
@@ -480,7 +489,8 @@
       "screenshot": {
         "animations": "disabled",
         "caret": "hide"
-      }
+      },
+      "before_screenshot": "every image loaded and decoded, then two animation frames"
     },
     "files": [
       {
@@ -505,8 +515,8 @@
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:b7bf0ccf4bab27fa37b8390febf22d327069d9e1b864c7b49a7a870e37ac627e",
-        "bytes": 178138
+        "sha256": "sha256:59f947dd4379fdf737e5c0a1d33ed37ac1168e79628c873c8f690a6f5a42f5fd",
+        "bytes": 176272
       },
       {
         "file": "screenshots/home-mobile.png",
@@ -525,13 +535,13 @@
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:1a07598efe2e083ccbad066bf2d7e357b73cb9e68e2185c4f8a31d22207eea1b",
-        "bytes": 151896
+        "sha256": "sha256:8853a9795f41c20012e0d261d85adde026c32734e1aa1f6d68199aa646b0b5ab",
+        "bytes": 151902
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:30687286620b5d2e473bb378742b3d4f9f079e74fce15d18c0969f420629b97f",
-        "bytes": 109168
+        "sha256": "sha256:9f479c4c942730a51947f2d05cf6ce4fd65de71284d49d77543c28670f8f6ad3",
+        "bytes": 109180
       }
     ]
   },

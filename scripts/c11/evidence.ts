@@ -473,6 +473,27 @@ export function flattenNpmTree(tree: unknown): string[] {
   return [...found].sort(compareText);
 }
 
+/** Placeholder for the build's working directory inside digested tool output. */
+export const WORK_PLACEHOLDER = "<work>";
+
+/**
+ * The text with every occurrence of the working directory (as given and as
+ * resolved through symlinks, JSON-escaped forms included) written as <work>.
+ */
+export function withWorkPlaceholder(text: string, work: string): string {
+  const forms = new Set<string>([work]);
+  try {
+    forms.add(realpathSync(work));
+  } catch {
+    // A removed working directory has no resolved form to replace.
+  }
+  for (const form of [...forms]) forms.add(JSON.stringify(form).slice(1, -1));
+  let out = text;
+  for (const form of [...forms].sort((a, b) => b.length - a.length))
+    out = out.split(form).join(WORK_PLACEHOLDER);
+  return out;
+}
+
 function resolvedDependencies(work: string, npm: string): ResolvedDependencies {
   const args = ["ls", "--all", "--json"];
   const result = spawnSync(npm, args, {
@@ -493,7 +514,10 @@ function resolvedDependencies(work: string, npm: string): ResolvedDependencies {
     command: `npm ${args.join(" ")}`,
     exit_code: result.status,
     sha256: sha256(packages.join("\n")),
-    raw_sha256: sha256(raw),
+    // npm's JSON names the working directory, which is under this run's scratch
+    // directory; it is digested with that location written as <work>, so the
+    // digest names the dependency tree and not where the run happened.
+    raw_sha256: sha256(withWorkPlaceholder(raw, work)),
     lockfile_sha256: existsSync(lockfile) ? fileDigest(lockfile) : null,
     packages,
     problems: ((tree as { problems?: unknown }).problems as string[] | undefined) ?? [],
@@ -824,20 +848,51 @@ export function combine(statuses: readonly GateStatus[]): GateStatus {
 export const SCREENSHOT_MAX_WIDTH = 960;
 export const SCREENSHOT_TRANSFORM = `full-page capture from the renderer, resized to at most ${SCREENSHOT_MAX_WIDTH}px wide, 128-colour palette PNG`;
 
+/**
+ * libvips threads used for the screenshot transform. The palette quantizer's
+ * output depends on the thread count (the same capture gives different bytes at
+ * 1 and at 4 threads), so the transform runs single-threaded: the committed
+ * bytes then do not depend on how many cores the machine has.
+ */
+export const SCREENSHOT_TRANSFORM_THREADS = 1;
+
+/**
+ * When set, the uncompressed captures are copied into this directory before
+ * the transform, so a run's raw pixels can be compared with another run's.
+ * Diagnostic only: nothing in the evidence depends on it.
+ */
+export const RAW_SCREENSHOT_DIR_ENV = "C11_EVIDENCE_RAW_SCREENSHOT_DIR";
+
+/** The screenshot transform, single-threaded; resolves to the PNG bytes. */
+export async function transformScreenshot(input: string | Buffer): Promise<Buffer> {
+  const previous = sharp.concurrency();
+  sharp.concurrency(SCREENSHOT_TRANSFORM_THREADS);
+  try {
+    return await sharp(input)
+      .resize({ width: SCREENSHOT_MAX_WIDTH, withoutEnlargement: true })
+      .png({ palette: true, colours: 128, quality: 70, compressionLevel: 9, effort: 10 })
+      .toBuffer();
+  } finally {
+    sharp.concurrency(previous);
+  }
+}
+
 async function compressScreenshots(
   from: string,
   to: string,
 ): Promise<Array<{ file: string; sha256: string; bytes: number }>> {
   if (!existsSync(from)) return [];
+  const rawDir = process.env[RAW_SCREENSHOT_DIR_ENV]?.trim();
+  if (rawDir) {
+    mkdirSync(rawDir, { recursive: true });
+    cpSync(from, rawDir, { recursive: true });
+  }
   mkdirSync(to, { recursive: true });
   const out: Array<{ file: string; sha256: string; bytes: number }> = [];
   for (const name of readdirSync(from)
     .filter((file) => file.endsWith(".png"))
     .sort(compareText)) {
-    const data = await sharp(join(from, name))
-      .resize({ width: SCREENSHOT_MAX_WIDTH, withoutEnlargement: true })
-      .png({ palette: true, colours: 128, quality: 70, compressionLevel: 9, effort: 10 })
-      .toBuffer();
+    const data = await transformScreenshot(join(from, name));
     writeFileSync(join(to, name), data);
     out.push({ file: `screenshots/${name}`, sha256: sha256(data), bytes: data.length });
   }
@@ -1164,25 +1219,77 @@ export const STABLE_CAPTURE_CONTEXT_OPTIONS = {
  */
 export const STABLE_SCREENSHOT_OPTIONS = { animations: "disabled", caret: "hide" } as const;
 
+/**
+ * Chromium switches that remove run-to-run variation from rasterization: one
+ * raster thread and no partial raster (tile scheduling otherwise varies the
+ * antialiasing of a few pixels), a fixed sRGB colour profile, grayscale text
+ * antialiasing without hinting, and no Skia runtime optimisations.
+ */
+export const STABLE_CAPTURE_LAUNCH_ARGS = [
+  "--num-raster-threads=1",
+  "--disable-partial-raster",
+  "--force-color-profile=srgb",
+  "--disable-lcd-text",
+  "--font-render-hinting=none",
+  "--disable-skia-runtime-opts",
+] as const;
+
+/**
+ * Evaluated before every capture: waits until every image has loaded (or
+ * failed) and has been decoded, then for two animation frames, so an image
+ * with decoding="async" is painted before the screenshot rather than
+ * sometimes still blank. Resolves to the number of images it waited for.
+ */
+export const DECODE_IMAGES_EXPRESSION = `(async () => {
+  const images = Array.from(document.images);
+  await Promise.all(images.map((image) => {
+    const loaded = image.complete
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+    return loaded.then(() => (image.naturalWidth > 0 ? image.decode().catch(() => undefined) : undefined));
+  }));
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  return images.length;
+})()`;
+
 type CapturableContext = {
   newPage: (...args: unknown[]) => Promise<CapturablePage>;
 };
 type CapturablePage = {
   screenshot: (options?: unknown) => Promise<unknown>;
+  evaluate: (expression: string) => Promise<unknown>;
 };
 
 /**
  * Make every capture the existing renderer takes reproducible, without
  * altering src/validation/rendered-site.ts: like confineToLoopback, it wraps
- * `chromium.launch`, so each new context gets STABLE_CAPTURE_CONTEXT_OPTIONS
- * and each page's screenshot gets STABLE_SCREENSHOT_OPTIONS (both override the
- * caller's values for those keys only). Returns the function that restores the
- * launcher it wrapped.
+ * `chromium.launch`. The browser launches with STABLE_CAPTURE_LAUNCH_ARGS
+ * added to the caller's args, each new context gets
+ * STABLE_CAPTURE_CONTEXT_OPTIONS, and each page's screenshot first waits for
+ * DECODE_IMAGES_EXPRESSION and then gets STABLE_SCREENSHOT_OPTIONS (the
+ * options override the caller's values for those keys only). Returns the
+ * function that restores the launcher it wrapped.
  */
 export function stabilizeCapture(browserType: LaunchableBrowserType): () => void {
   const original = browserType.launch;
   browserType.launch = async function stableLaunch(this: unknown, ...args: unknown[]) {
-    const browser = (await original.apply(browserType, args as [unknown])) as {
+    const [launchOptions, ...launchRest] = args;
+    const given =
+      launchOptions && typeof launchOptions === "object"
+        ? (launchOptions as { args?: unknown })
+        : {};
+    const givenArgs = Array.isArray(given.args) ? (given.args as string[]) : [];
+    const stableLaunchOptions = {
+      ...given,
+      args: [...givenArgs, ...STABLE_CAPTURE_LAUNCH_ARGS.filter((arg) => !givenArgs.includes(arg))],
+    };
+    const browser = (await original.apply(browserType, [
+      stableLaunchOptions,
+      ...launchRest,
+    ] as unknown as [unknown])) as {
       newContext: (...options: unknown[]) => Promise<CapturableContext>;
     };
     const newContext = browser.newContext.bind(browser);
@@ -1196,11 +1303,14 @@ export function stabilizeCapture(browserType: LaunchableBrowserType): () => void
       context.newPage = async (...pageArgs: unknown[]) => {
         const page = await newPage(...pageArgs);
         const screenshot = page.screenshot.bind(page);
-        page.screenshot = (shotOptions?: unknown) =>
-          screenshot({
+        const evaluate = page.evaluate.bind(page);
+        page.screenshot = async (shotOptions?: unknown) => {
+          await evaluate(DECODE_IMAGES_EXPRESSION);
+          return screenshot({
             ...(shotOptions && typeof shotOptions === "object" ? shotOptions : {}),
             ...STABLE_SCREENSHOT_OPTIONS,
           });
+        };
         return page;
       };
       return context;
@@ -1447,9 +1557,12 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
     },
     screenshots: {
       transform: SCREENSHOT_TRANSFORM,
+      transform_threads: SCREENSHOT_TRANSFORM_THREADS,
       capture: {
+        launch_args: STABLE_CAPTURE_LAUNCH_ARGS,
         context: STABLE_CAPTURE_CONTEXT_OPTIONS,
         screenshot: STABLE_SCREENSHOT_OPTIONS,
+        before_screenshot: "every image loaded and decoded, then two animation frames",
       },
       files: record.screenshots,
     },
