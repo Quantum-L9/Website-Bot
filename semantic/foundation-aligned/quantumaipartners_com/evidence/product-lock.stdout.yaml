@@ -4,4 +4,3 @@ diagnostics:
 message: target ProductKind has no admitted archetype catalog
 status: refused
 typed_failure: l9.semantic-compiler.error/UNRESOLVED_REFERENCE
-
