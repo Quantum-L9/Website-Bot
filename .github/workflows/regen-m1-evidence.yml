@@ -1,0 +1,134 @@
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=1.0.0
+#
+# Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
+# with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
+# repository's own pinned Playwright Chromium. Dispatch only: it reads, runs and uploads, and
+# never commits or pushes. The regenerated directory is committed from the artifact, byte for
+# byte, in a separate change.
+#
+# Determinism proof: the runner runs twice in this job with the same recorded reply
+# (tests/fixtures/c11-authoring/valid.response.json). The job fails if the two evidence
+# directories differ; both runs are uploaded so a difference can be examined, not chosen.
+name: regen-m1-evidence
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regen-m1-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  # Must equal config/semantic-compiler.json `sha`; the M1 runner refuses any other checkout.
+  SCE_SHA: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+  EVIDENCE_DIR: docs/campaigns/campaign-11-sce-gdr-02/authoring/m1
+  L9_MEMORY_MODE: disabled
+
+jobs:
+  regenerate:
+    name: Regenerate M1 evidence twice and compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: website-bot
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: Quantum-L9/l9-semantic-compiler-engine
+          ref: ${{ env.SCE_SHA }}
+          path: sce
+          persist-credentials: false
+
+      - name: Confirm the compiler pin matches the checkout
+        working-directory: website-bot
+        run: |
+          set -euo pipefail
+          pinned="$(grep -oE '"sha": *"[0-9a-f]{40}"' config/semantic-compiler.json | grep -oE '[0-9a-f]{40}')"
+          actual="$(git -C "${GITHUB_WORKSPACE}/sce" rev-parse HEAD)"
+          echo "pinned=${pinned} checkout=${actual}"
+          test "${pinned}" = "${SCE_SHA}"
+          test "${actual}" = "${SCE_SHA}"
+
+      - name: Install the compiler into sce/.venv
+        run: |
+          set -euo pipefail
+          python3 -m venv sce/.venv
+          sce/.venv/bin/python -m pip install --disable-pip-version-check --quiet --editable sce
+          sce/.venv/bin/python -c "import l9_semantic_compiler, os; print(os.path.dirname(l9_semantic_compiler.__file__))"
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Node dependencies
+        working-directory: website-bot
+        run: npm ci --no-audit --no-fund
+
+      - name: Install the repository-pinned Playwright Chromium
+        working-directory: website-bot
+        run: |
+          set -euo pipefail
+          npx playwright --version
+          npx playwright install --with-deps chromium
+
+      - name: M1 run 1
+        working-directory: website-bot
+        env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ github.workspace }}/sce
+        run: |
+          set -euo pipefail
+          npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run1.receipt.json"
+          mkdir -p "${RUNNER_TEMP}/run1"
+          cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run1/"
+
+      - name: M1 run 2
+        working-directory: website-bot
+        env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ github.workspace }}/sce
+        run: |
+          set -euo pipefail
+          npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run2.receipt.json"
+          mkdir -p "${RUNNER_TEMP}/run2"
+          cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run2/"
+
+      - name: Determinism proof (the two runs must be byte-identical)
+        run: |
+          set -euo pipefail
+          if diff -r "${RUNNER_TEMP}/run1" "${RUNNER_TEMP}/run2" > "${RUNNER_TEMP}/determinism.diff"; then
+            echo "Determinism: run 1 and run 2 are byte-identical" | tee -a "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "Determinism: run 1 and run 2 DIFFER; nothing is chosen" | tee -a "${GITHUB_STEP_SUMMARY}"
+            head -c 20000 "${RUNNER_TEMP}/determinism.diff"
+            exit 1
+          fi
+
+      - name: Upload regenerated M1 evidence (run 1)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: m1-evidence
+          path: ${{ runner.temp }}/run1/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload run 2 and the comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: m1-evidence-run2-and-diff
+          path: |
+            ${{ runner.temp }}/run2/
+            ${{ runner.temp }}/determinism.diff
+            ${{ runner.temp }}/m1-run1.receipt.json
+            ${{ runner.temp }}/m1-run2.receipt.json
+          if-no-files-found: warn
+          retention-days: 30

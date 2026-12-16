@@ -183,7 +183,7 @@ export class SpawnCommandRunner implements CommandRunner {
 
 export class SiteBuildStage implements Stage {
   name = "site-build";
-  version = "5.0.0";
+  version = "5.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["assembly" as const],
     // The build refreshes the assembly manifest (install adds the lockfile) and
