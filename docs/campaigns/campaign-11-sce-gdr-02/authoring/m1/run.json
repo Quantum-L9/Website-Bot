@@ -28,25 +28,27 @@
     "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
     "files": 10
   },
-  "started_at": "2026-12-16T04:25:49.877Z",
-  "finished_at": "2026-12-16T04:26:21.186Z",
-  "revision": {
-    "commit": "f02bbff52d4d9f2d0583e8fe3881599bc3b66523",
-    "dirty_inputs": []
+  "reproducible": {
+    "files": [
+      "discoverability-report.json",
+      "rendered-site-validation.json",
+      "axe.json",
+      "lab-vitals.json",
+      "run.json"
+    ],
+    "volatile": "volatile.json holds what differs on every run: wall-clock times, command durations, the measured lab timings and the revision; the scratch directory and loopback port are written as <scratch> and <port>"
   },
   "invocation": "npm run c11:evidence -- --evidence docs/campaigns/campaign-11-sce-gdr-02/authoring/m1",
   "commands": [
     {
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
-      "exit_code": 0,
-      "duration_ms": 11457
+      "exit_code": 0
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
-      "exit_code": 0,
-      "duration_ms": 806
+      "exit_code": 0
     }
   ],
   "gates": {
@@ -63,7 +65,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
-    "raw_sha256": "sha256:f8b7896e74965fe251d7efd270000e086779fd512dc3c2ea98eeb2bf3dcaaf3d",
+    "raw_sha256": "sha256:bf5c71c315744d860818fe0cc03b357235edef5b1308d1fe60a2a3b81374b90e",
     "lockfile_sha256": "sha256:d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -446,8 +448,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-uf1UbU/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-uf1UbU/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 <scratch>/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 <scratch>/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -461,7 +463,7 @@
   "tools": {
     "node": "v22.23.5",
     "playwright": "1.65.2",
-    "chromium": "159.0.8154.6",
+    "chromium": "158.0.8127.88",
     "axe-core": "4.14.1",
     "@axe-core/playwright": "4.14.1",
     "astro": "7.4.14",
@@ -470,56 +472,66 @@
   },
   "screenshots": {
     "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "capture": {
+      "context": {
+        "reducedMotion": "reduce",
+        "deviceScaleFactor": 1
+      },
+      "screenshot": {
+        "animations": "disabled",
+        "caret": "hide"
+      }
+    },
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:508a64f72e43ff6de73e943cd9c5a29550b136bb952c8b04f74ea57c24d1541e",
-        "bytes": 56774
+        "sha256": "sha256:a7c4f4a5af31f935db363411b567326399134d75287eb5b3ad7e4d0355627534",
+        "bytes": 50027
       },
       {
         "file": "screenshots/contact-mobile.png",
-        "sha256": "sha256:82f06a74305cca102d2a79182bc9f8bae99389bc3de5762ad428b3ec3d81c6da",
-        "bytes": 46592
+        "sha256": "sha256:cab020c2e161d697ce9fe0fbf831ff9d0b77a8edcd1bf92ef433e866291d086f",
+        "bytes": 49534
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:7673e65155180e1efe2a4afe3b4a342a57b8b30d711fa52fe1d2df48be250667",
-        "bytes": 112628
+        "sha256": "sha256:d68e7d20f9d8a63ba5f043dcded8a08eeecc2e8b3afea18bf8ab98a46f3fcac4",
+        "bytes": 102213
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
-        "sha256": "sha256:de222630d1fccb822a6d0b0191242c17de1af9f685fbfc1abab30327a23533fe",
-        "bytes": 92083
+        "sha256": "sha256:81af3c6bfbd755e07e62bbabe8cab3d598d7f7b388cce63c123e90e7c794c107",
+        "bytes": 95020
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:59f947dd4379fdf737e5c0a1d33ed37ac1168e79628c873c8f690a6f5a42f5fd",
-        "bytes": 176272
+        "sha256": "sha256:4eb74c277371122e211a47c06dc5568c31b945d8f3574c125e409fd0978e9d0f",
+        "bytes": 164012
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:974b244a6b56927d2b0873857fa5e02f6a1be199c8d8d18e2a6bf78c6651228b",
-        "bytes": 133271
+        "sha256": "sha256:39cda2fa5f02e27c71079a2fdbf8ac086d92e0cd0785dbbc2cf8f8f31075da0e",
+        "bytes": 136748
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:6fe28ac935bcbdfe08b09bc463b1d6f2c3aa122a3af4133ee75f3e005918096d",
-        "bytes": 120176
+        "sha256": "sha256:2a2fb20f07a1c88b531256a9244eda3fd712f81318f61bf8f0f908cb45a8fc06",
+        "bytes": 105798
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
-        "sha256": "sha256:81129cfafc0159f2c2c0a15077cc374e9bc3470e6457eac551c5a14e2cce6036",
-        "bytes": 90830
+        "sha256": "sha256:92dde0dd739f8e5b15779fcee41751beeb8912bdaf4afc2c998d7b0bc86182f0",
+        "bytes": 95375
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:1a07598efe2e083ccbad066bf2d7e357b73cb9e68e2185c4f8a31d22207eea1b",
-        "bytes": 151896
+        "sha256": "sha256:c5691ec49f27aad7f66e95aeea477fd517d18b7e3ba6a5d838205c156c70448d",
+        "bytes": 139255
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:30687286620b5d2e473bb378742b3d4f9f079e74fce15d18c0969f420629b97f",
-        "bytes": 109168
+        "sha256": "sha256:881bd0d1ec99ac347ec2cd707bdc8394a51e1fb99afea2147d71afca3daf5693",
+        "bytes": 115877
       }
     ]
   },
@@ -528,7 +540,8 @@
     "rendered-site-validation.json",
     "axe.json",
     "lab-vitals.json",
-    "run.json"
+    "run.json",
+    "volatile.json"
   ],
   "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
 }

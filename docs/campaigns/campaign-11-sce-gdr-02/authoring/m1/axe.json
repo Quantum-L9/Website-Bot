@@ -65,7 +65,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 4
+          "nodes": 3
         }
       ],
       "inapplicable": 38
@@ -116,7 +116,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 4
+          "nodes": 8
         }
       ],
       "inapplicable": 37
@@ -130,7 +130,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 6
+          "nodes": 7
         }
       ],
       "inapplicable": 37
@@ -144,7 +144,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 6
+          "nodes": 4
         }
       ],
       "inapplicable": 41
@@ -169,7 +169,12 @@
       "status": "PASS",
       "violations": [],
       "passes": 21,
-      "incomplete": [],
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 1
+        }
+      ],
       "inapplicable": 43
     }
   ]
