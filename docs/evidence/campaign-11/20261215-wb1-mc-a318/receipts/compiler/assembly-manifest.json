@@ -1,0 +1,164 @@
+{
+  "build_id": "qap-replay",
+  "client_id": "quantumaipartners_com",
+  "files": [
+    {
+      "bytes": 454,
+      "owner": "website-bot",
+      "path": "astro.config.mjs",
+      "sha256": "5a465ea2c42505bca134a0223705718007e6d77c42e9f0c9d1439403c3c4af0d"
+    },
+    {
+      "bytes": 200148,
+      "owner": "website-bot",
+      "path": "package-lock.json",
+      "sha256": "d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d"
+    },
+    {
+      "bytes": 313,
+      "owner": "website-bot",
+      "path": "package.json",
+      "sha256": "ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac"
+    },
+    {
+      "bytes": 348237,
+      "owner": "website-bot",
+      "path": "public/images/locked-quantum-logo.jpg",
+      "sha256": "0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02"
+    },
+    {
+      "bytes": 3859,
+      "owner": "website-bot",
+      "path": "src/components/Figure.astro",
+      "sha256": "3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15"
+    },
+    {
+      "bytes": 1846,
+      "owner": "website-bot",
+      "path": "src/components/Mark.astro",
+      "sha256": "74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27"
+    },
+    {
+      "bytes": 6148,
+      "owner": "website-bot",
+      "path": "src/components/Section.astro",
+      "sha256": "1efc052e408da977b6636996919dede63927f630ed84a34ee4d834cd89f287d9"
+    },
+    {
+      "bytes": 42098,
+      "owner": "website-bot",
+      "path": "src/data/site.ts",
+      "sha256": "87bd2a917c147383ebd6e278554a33430cddd2c65d4c57afba11379571f89b21"
+    },
+    {
+      "bytes": 5192,
+      "owner": "website-bot",
+      "path": "src/layouts/BaseLayout.astro",
+      "sha256": "7169cf5258273459313609f7335ef64ca308445f562df4c3e6df448024289060"
+    },
+    {
+      "bytes": 11017,
+      "owner": "website-bot",
+      "path": "src/lib/presentation.ts",
+      "sha256": "f2ccf83ed3b5fab4459f13c811ea75a92d03a200a17f1a0f426f6326a79da21c"
+    },
+    {
+      "bytes": 2260,
+      "owner": "website-bot",
+      "path": "src/lib/siteConfig.ts",
+      "sha256": "5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5"
+    },
+    {
+      "bytes": 4233,
+      "owner": "website-bot",
+      "path": "src/lib/types.ts",
+      "sha256": "236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13"
+    },
+    {
+      "bytes": 1622,
+      "owner": "website-bot",
+      "path": "src/pages/contact/index.astro",
+      "sha256": "d92ba8f55e6e11da9ee8887b99dc143a66acda1d782e44ba0781012543c1a55e"
+    },
+    {
+      "bytes": 1633,
+      "owner": "website-bot",
+      "path": "src/pages/crm-transformation/index.astro",
+      "sha256": "50339065754d34760ea5d2a4f4af02bb0b48bd5dbcd56677840b6521c289ead2"
+    },
+    {
+      "bytes": 1627,
+      "owner": "website-bot",
+      "path": "src/pages/how-it-works/index.astro",
+      "sha256": "3a5bd50dfb5513ff801775a1487a797523c1e3a2b0b2c6da88e14cc2f05711ed"
+    },
+    {
+      "bytes": 1603,
+      "owner": "website-bot",
+      "path": "src/pages/index.astro",
+      "sha256": "f500bb8b309bc4f262b38574f330a0b55300441ad3e98b960ee3e3e78c5d69c9"
+    },
+    {
+      "bytes": 1621,
+      "owner": "website-bot",
+      "path": "src/pages/revops/index.astro",
+      "sha256": "126a056e7116190902688bf91faee06283e107ad544d73c17f0ff7d8d0804844"
+    },
+    {
+      "bytes": 682,
+      "owner": "website-bot",
+      "path": "src/pages/robots.txt.ts",
+      "sha256": "91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+    },
+    {
+      "bytes": 1177,
+      "owner": "website-bot",
+      "path": "src/pages/sitemap-0.xml.ts",
+      "sha256": "1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+    },
+    {
+      "bytes": 942,
+      "owner": "website-bot",
+      "path": "src/pages/sitemap-index.xml.ts",
+      "sha256": "5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+    },
+    {
+      "bytes": 14992,
+      "owner": "website-bot",
+      "path": "src/styles/global.css",
+      "sha256": "97d52d319a53ae5423740ef09ad4cdff562820a6d5e9db6b8c77e1e7331398ed"
+    },
+    {
+      "bytes": 471,
+      "owner": "website-bot",
+      "path": "src/styles/tokens.css",
+      "sha256": "f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+    },
+    {
+      "bytes": 109,
+      "owner": "website-bot",
+      "path": "tsconfig.json",
+      "sha256": "b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+    },
+    {
+      "bytes": 91,
+      "owner": "website-bot",
+      "path": "vercel.json",
+      "sha256": "8f0e23811cba310c56c25307e56c058b39a4898d7289038ae6d47167f12721dc"
+    }
+  ],
+  "generated_at": "2026-12-15T21:01:25.787Z",
+  "generator_version": "l9-semantic-compiler@0.19.0+9294e4ef5062",
+  "output_dir": "/tmp/wb-e2e-replay-qap-nGlOyC/site",
+  "routes": [
+    "/",
+    "/crm-transformation",
+    "/revops",
+    "/how-it-works",
+    "/contact"
+  ],
+  "schema": "website-bot.assembly-manifest/v2",
+  "source_digest": "d416cca5341b652c6dc474ac579ecc3aa42bb0870acc8f85e3cae792fc7e868c",
+  "template_digest": "a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293",
+  "template_version": "version:1"
+}

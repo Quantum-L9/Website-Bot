@@ -1,0 +1,466 @@
+{
+  "build_id": "qap-replay",
+  "client_id": "quantumaipartners_com",
+  "evaluation_reasons": {},
+  "evaluations": [
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/",
+      "screenshot": {
+        "bytes": 822400,
+        "height": 6989,
+        "sha256": "73592191447bdf762b18943fb74b0f533fb4bd515b51b91ee790a50f6f658ae2",
+        "width": 1920
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1920"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/",
+      "screenshot": {
+        "bytes": 732145,
+        "height": 6377,
+        "sha256": "b462f31bd9f7b3a77d213b4a1d58d7114f02c73aa547398086cf89aee3be9190",
+        "width": 1440
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1440"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/",
+      "screenshot": {
+        "bytes": 655072,
+        "height": 5837,
+        "sha256": "837b293248d7261e48b69c85a7a0571162c77634f50ca14883307fc1b493db15",
+        "width": 1024
+      },
+      "verdict": "ok",
+      "viewport": "ipad"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/",
+      "screenshot": {
+        "bytes": 513000,
+        "height": 5863,
+        "sha256": "5d95995175d76c7f51afdc3ca0d38f1d129dd51d0b7d9aa9eee976714ce1c235",
+        "width": 390
+      },
+      "verdict": "ok",
+      "viewport": "iphone_14"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/",
+      "screenshot": {
+        "bytes": 560182,
+        "height": 5707,
+        "sha256": "1eda7375ecc2e5cfae240a41fc94488e5d8b38ba6e6e51940cc0456895c6d207",
+        "width": 412
+      },
+      "verdict": "ok",
+      "viewport": "pixel_7"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/crm-transformation",
+      "screenshot": {
+        "bytes": 517814,
+        "height": 4388,
+        "sha256": "a24532d14655fea934d67d2c472c9d3b9f20d4a8c0d7f6af320d968a106ffbaf",
+        "width": 1920
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1920"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/crm-transformation",
+      "screenshot": {
+        "bytes": 482504,
+        "height": 4185,
+        "sha256": "f581f863b2f33fc9264ecfb07a8d38f0a7a72b5779c5452646d12bed47e50218",
+        "width": 1440
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1440"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/crm-transformation",
+      "screenshot": {
+        "bytes": 428656,
+        "height": 3829,
+        "sha256": "12a7a5258d0db2b9472f2e4d0c57ec5291c58e1c9ee9dd58bfccfe4a27325533",
+        "width": 1024
+      },
+      "verdict": "ok",
+      "viewport": "ipad"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/crm-transformation",
+      "screenshot": {
+        "bytes": 351226,
+        "height": 4176,
+        "sha256": "1fb944490e04e4c8af508c6c1c87fc3074ec9cf97735e0124adf0e9be014731c",
+        "width": 390
+      },
+      "verdict": "ok",
+      "viewport": "iphone_14"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/crm-transformation",
+      "screenshot": {
+        "bytes": 375296,
+        "height": 4160,
+        "sha256": "86ee93521ad5c562dfc3ddc0b647b80bf07ed4c21e9ac572805a8bfa3a2ea1fd",
+        "width": 412
+      },
+      "verdict": "ok",
+      "viewport": "pixel_7"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/revops",
+      "screenshot": {
+        "bytes": 1071673,
+        "height": 6047,
+        "sha256": "0e74071ce1c23c76a6386c4f3fd7d9bd96942ae875ced92634919fa3b04aeea1",
+        "width": 1920
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1920"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/revops",
+      "screenshot": {
+        "bytes": 837348,
+        "height": 5737,
+        "sha256": "502194301799a30b8008f8bdeb2b2e5ab46d8e34afe55412415e6c49e5e1f666",
+        "width": 1440
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1440"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/revops",
+      "screenshot": {
+        "bytes": 667140,
+        "height": 5128,
+        "sha256": "0d226100e81aeb985b6722668b0803650be4cc9fcc2edd0035991cf326f7c77b",
+        "width": 1024
+      },
+      "verdict": "ok",
+      "viewport": "ipad"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/revops",
+      "screenshot": {
+        "bytes": 461728,
+        "height": 4695,
+        "sha256": "71521b0c01984ee3a4c078d7dc7408035dd88bd7bf1040ba49da367924a825e5",
+        "width": 390
+      },
+      "verdict": "ok",
+      "viewport": "iphone_14"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/revops",
+      "screenshot": {
+        "bytes": 501906,
+        "height": 4711,
+        "sha256": "1373e3ac80920579118dd44b8950029af9a86b887d2181a958cfd5f571730bcd",
+        "width": 412
+      },
+      "verdict": "ok",
+      "viewport": "pixel_7"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/how-it-works",
+      "screenshot": {
+        "bytes": 518163,
+        "height": 6372,
+        "sha256": "d2127582f0edc5f38c92a5de84956bb358f2b74577f2890cc22c0fe2d30fd627",
+        "width": 1920
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1920"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/how-it-works",
+      "screenshot": {
+        "bytes": 472415,
+        "height": 5929,
+        "sha256": "12d731dcc73b01fb83d0e30a4e20cef0f4d6bef84d18bede01a8a88f5d82e96e",
+        "width": 1440
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1440"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/how-it-works",
+      "screenshot": {
+        "bytes": 424558,
+        "height": 5362,
+        "sha256": "50b1005e1674c9943e957970931cfdd386cfdb79c9355bc8a115891a3f8606fc",
+        "width": 1024
+      },
+      "verdict": "ok",
+      "viewport": "ipad"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/how-it-works",
+      "screenshot": {
+        "bytes": 340503,
+        "height": 4654,
+        "sha256": "f8a8f85801465c839f6124952d555e5917e020b439d344d3e5e52a0ac1c53fd6",
+        "width": 390
+      },
+      "verdict": "ok",
+      "viewport": "iphone_14"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/how-it-works",
+      "screenshot": {
+        "bytes": 371514,
+        "height": 4638,
+        "sha256": "7e0013185e92ac8c987149ce4afb398ad2e4f8d84066e032fe6f2e1468fa1013",
+        "width": 412
+      },
+      "verdict": "ok",
+      "viewport": "pixel_7"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/contact",
+      "screenshot": {
+        "bytes": 279007,
+        "height": 2159,
+        "sha256": "6ee3c1e7ef6397f9c2ee96730557d2948ea0af3dbfc8887f8a26e72c293d2867",
+        "width": 1920
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1920"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/contact",
+      "screenshot": {
+        "bytes": 249343,
+        "height": 1979,
+        "sha256": "de40a9605118a68cc8b3d10c3d532902a50762536948a1ada7451dcd7f3b2e0d",
+        "width": 1440
+      },
+      "verdict": "ok",
+      "viewport": "desktop_1440"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/contact",
+      "screenshot": {
+        "bytes": 219202,
+        "height": 1723,
+        "sha256": "3318ec52a66878f4fc45811091b1657166b048d774fa643bfc88f3dc9b1719b7",
+        "width": 1024
+      },
+      "verdict": "ok",
+      "viewport": "ipad"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/contact",
+      "screenshot": {
+        "bytes": 184947,
+        "height": 1909,
+        "sha256": "1825d3aa9e6593fb4d07d4c00575044adf773be487faf13e9e3cdd1847b61d70",
+        "width": 390
+      },
+      "verdict": "ok",
+      "viewport": "iphone_14"
+    },
+    {
+      "defects": [],
+      "inconclusive_cause": null,
+      "reasons": [],
+      "reply": {
+        "length": 718,
+        "sha256": "2ace3cca1d062213b4c2152cf149538143d6f549b8e2a861c208d5a2e70151a4"
+      },
+      "route": "/contact",
+      "screenshot": {
+        "bytes": 194538,
+        "height": 1953,
+        "sha256": "efd43abd483799f1eb667ad705348355f9c70372d383cab60ca878cb2b18aab7",
+        "width": 412
+      },
+      "verdict": "ok",
+      "viewport": "pixel_7"
+    }
+  ],
+  "prompt_version": "visual-qa-findings/v2",
+  "run_id": "pre-deploy-7b0d8dae-eb05-46de-af25-cafb31599142",
+  "schema": "website-bot.visual-qa-evidence/v1",
+  "status": "PASS",
+  "target": "local build /tmp/wb-e2e-replay-qap-nGlOyC/site/dist",
+  "verdicts": {
+    "ok": 25
+  },
+  "verifier_report": "/root/.l9/gov-worktrees/wb-1__c11-reactivation/build/assets/quantumaipartners_com/qap-replay/visual-qa/pre-deploy-7b0d8dae-eb05-46de-af25-cafb31599142/report.json"
+}

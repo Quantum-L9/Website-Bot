@@ -17,9 +17,10 @@
 //   equal the committed realized/sce-gdr-01 tree, so its "identical bytes" claim stays reproducible.
 
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 
@@ -89,17 +90,22 @@ function checkCitation(where: string, citation: Citation): void {
   );
 }
 
+/**
+ * Every repository file under dir: tracked, or untracked and not ignored. A path the repository's
+ * .gitignore declares as run output (astro_template/validation/*.jsonl, written by the template's
+ * verify:* scripts during the suite) is not a template file, so the inventory does not depend on
+ * which tests ran first. A new, unignored file is still counted.
+ */
 function filesUnder(dir: string): string[] {
-  const out: string[] = [];
-  const walk = (path: string) => {
-    for (const name of readdirSync(path).sort()) {
-      const child = join(path, name);
-      if (statSync(child).isDirectory()) walk(child);
-      else out.push(relative(ROOT, child));
-    }
-  };
-  walk(join(ROOT, dir));
-  return out;
+  const listed = spawnSync(
+    "git",
+    ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", dir],
+    { cwd: ROOT, encoding: "utf-8" },
+  );
+  assert.equal(listed.status, 0, `git ls-files ${dir} failed: ${listed.stderr}`);
+  return [...new Set(listed.stdout.split("\0").filter(Boolean))]
+    .filter((path) => existsSync(join(ROOT, path)))
+    .sort();
 }
 
 test("post-assembly-mutations: shape, classification and citations", () => {
