@@ -339,7 +339,7 @@ function actionKey(value: string): string {
 
 export class SiteAssemblerStage implements Stage {
   name = "site-assembler";
-  version = "4.0.0";
+  version = "4.1.0";
   evidence = {
     // A site with planned images consumes the delivered image_assets evidence
     // (written by planning/generation) before it materializes public/images.
@@ -1534,6 +1534,7 @@ export class SiteAssemblerStage implements Stage {
         version: "1.0.0",
         type: "module",
         engines: { node: ">=22.23.4" },
+        overrides: { "css-what": "8.1.0" },
         scripts: { check: "astro check", build: "astro build" },
         dependencies: {
           "@astrojs/check": ASTRO_CHECK_VERSION,

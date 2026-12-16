@@ -1581,6 +1581,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:941756ef0797b0663a33c9b66128810c04ecd0bdb90292b9ef1d01b4ad7bb853",
           "output_unchanged": "astro-7 security upgrade: only SiteAssemblerStage's version, framework pins and generated engines changed; sectionShowsBoundImage, the one symbol rendered-site validation uses, is unchanged"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:610095f3a913b94aa068a5c7f8306eb443aee5d7a5abcc6fc7b234da8d148da9",
+          "output_unchanged": "css-what override: only SiteAssemblerStage's version and the generated package.json overrides changed; sectionShowsBoundImage, the one symbol rendered-site validation uses, is unchanged"
         }
       ]
     },
@@ -1938,6 +1943,10 @@
         {
           "version": "4.0.0",
           "fingerprint": "sha256:149c8bca54ea751c188856e0fd070a1e29bd547de6a75be46d308c3a6d71ceba"
+        },
+        {
+          "version": "4.1.0",
+          "fingerprint": "sha256:f55bce0bf9c81295c19e7cf783e5cb67abee546bf7cd89976ede94d4438cc257"
         }
       ]
     },

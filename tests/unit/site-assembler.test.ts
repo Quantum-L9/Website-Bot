@@ -22,6 +22,33 @@ import { setSection } from "../../src/services/content/sectionContent.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
+// The sandbox builds only what its image installed, and the published source
+// installs from the image lockfile (sandboxLockfileFor). npm ci refuses a lock
+// whose css-what is outside svgo's range unless package.json carries the same
+// overrides, so the generated package.json must match the image on both.
+void test("the generated package.json carries the build sandbox image's dependencies and overrides", async () => {
+  const ctx = fixtureContext();
+  try {
+    await new SiteAssemblerStage().run(ctx);
+    const generated = JSON.parse(readFileSync(join(ctx.outputDir, "package.json"), "utf-8"));
+    const image = JSON.parse(readFileSync("build-sandbox/image/package.json", "utf-8"));
+    assert.deepEqual(generated.dependencies, image.dependencies);
+    assert.deepEqual(generated.overrides, image.overrides);
+    // GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4, GHSA-9j36-46c5-8qff: fixed in css-what 8.1.0.
+    assert.deepEqual(image.overrides, { "css-what": "8.1.0" });
+    const lock = JSON.parse(readFileSync("build-sandbox/image/package-lock.json", "utf-8"));
+    const cssWhat = Object.entries(lock.packages as Record<string, { version?: string }>).filter(
+      ([path]) => path.endsWith("node_modules/css-what"),
+    );
+    assert.deepEqual(
+      cssWhat.map(([, entry]) => entry.version),
+      ["8.1.0"],
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
 void test("materializes the fixture into a client-specific Astro project", async () => {
   const ctx = fixtureContext();
   try {
