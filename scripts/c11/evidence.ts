@@ -906,6 +906,97 @@ function writeJson(path: string, value: unknown): void {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`, "utf-8");
 }
 
+/* ------------------------------------------------------------------ */
+/* Reproducible evidence                                               */
+/* ------------------------------------------------------------------ */
+
+/** Placeholder for this run's temporary scratch directory in committed evidence. */
+export const SCRATCH_PLACEHOLDER = "<scratch>";
+/** A loopback origin with its ephemeral port replaced, so the evidence names no port. */
+export const STABLE_LOOPBACK_ORIGIN = "http://127.0.0.1:<port>";
+const LOOPBACK_ORIGIN_WITH_PORT = /http:\/\/127\.0\.0\.1:\d+/g;
+
+/**
+ * The value with every run-specific location removed: the scratch directory
+ * (as given and as resolved through symlinks) becomes `<scratch>`, and every
+ * loopback origin's ephemeral port becomes `<port>`. Two runs over the same
+ * inputs then write the same bytes wherever the scratch directory was and
+ * whichever port the loopback server took.
+ */
+export function stabilizeEvidence(value: unknown, scratch: string): unknown {
+  const prefixes = [scratch];
+  try {
+    const real = realpathSync(scratch);
+    if (real !== scratch) prefixes.push(real);
+  } catch {
+    // An already-removed scratch directory has no resolved form to replace.
+  }
+  prefixes.sort((a, b) => b.length - a.length);
+  const stabilizeText = (text: string): string => {
+    let out = text;
+    for (const prefix of prefixes) out = out.split(prefix).join(SCRATCH_PLACEHOLDER);
+    return out.replace(LOOPBACK_ORIGIN_WITH_PORT, STABLE_LOOPBACK_ORIGIN);
+  };
+  const walk = (item: unknown): unknown => {
+    if (typeof item === "string") return stabilizeText(item);
+    if (Array.isArray(item)) return item.map(walk);
+    if (item && typeof item === "object")
+      return Object.fromEntries(Object.entries(item).map(([key, nested]) => [key, walk(nested)]));
+    return item;
+  };
+  return walk(value);
+}
+
+/** Writes one evidence file with its run-specific locations removed. */
+function writeEvidence(ctx: RunContext, file: string, value: unknown): void {
+  writeJson(join(ctx.outDir, file), stabilizeEvidence(value, ctx.scratch));
+}
+
+/** The lab timings a browser measures, which differ on every run. */
+export const VOLATILE_VITALS_FIELDS = ["lcp_ms", "dom_content_loaded_ms", "load_ms"] as const;
+
+/**
+ * Values that are true of one run and differ on the next: wall-clock times,
+ * durations, the measured lab timings and the revision the run was made at.
+ * They are recorded in volatile.json, never in the files a reproducibility
+ * proof compares.
+ */
+export interface VolatileRecord {
+  started_at?: string;
+  finished_at?: string;
+  rendered_at?: string;
+  revision?: unknown;
+  command_durations_ms: Array<{ command: string; duration_ms: number }>;
+  lab_vitals_timings: Array<{
+    route: string;
+    viewport: string;
+    lcp_ms: number | null;
+    dom_content_loaded_ms: number | null;
+    load_ms: number | null;
+  }>;
+}
+
+/** The vitals with their measured timings moved out; the rest of each row is kept. */
+export function splitVitalsTimings(vitals: readonly VitalsRouteResult[]): {
+  stable: Array<Omit<VitalsRouteResult, (typeof VOLATILE_VITALS_FIELDS)[number]>>;
+  timings: VolatileRecord["lab_vitals_timings"];
+} {
+  const stable = vitals.map(({ lcp_ms, dom_content_loaded_ms, load_ms, ...rest }) => {
+    void lcp_ms;
+    void dom_content_loaded_ms;
+    void load_ms;
+    return rest;
+  });
+  const timings = vitals.map((entry) => ({
+    route: entry.route,
+    viewport: entry.viewport,
+    lcp_ms: entry.lcp_ms,
+    dom_content_loaded_ms: entry.dom_content_loaded_ms,
+    load_ms: entry.load_ms,
+  }));
+  return { stable, timings };
+}
+
 export interface EvidenceSummary {
   site: string;
   outDir: string;
@@ -921,7 +1012,17 @@ export const EVIDENCE_FILES = [
   "axe.json",
   "lab-vitals.json",
   "run.json",
+  "volatile.json",
 ] as const;
+
+/**
+ * The evidence files a run reproduces byte for byte over the same inputs and
+ * toolchain. volatile.json is the one file that is never reproducible by
+ * design; screenshots are outside this list until a workflow proves them.
+ */
+export const REPRODUCIBLE_EVIDENCE_FILES = EVIDENCE_FILES.filter(
+  (file) => file !== "volatile.json",
+);
 
 type Screenshot = { file: string; sha256: string; bytes: number };
 
@@ -938,6 +1039,8 @@ interface RunContext {
   dist?: TreeDigest;
   /** Why the gates cannot run, or undefined when the built site is ready. */
   notReady?: string;
+  /** Run-specific values the stages collect for volatile.json. */
+  volatile: VolatileRecord;
 }
 
 function envelope(ctx: RunContext, evidence: string, status: string, extra: object = {}) {
@@ -962,15 +1065,19 @@ async function discoverabilityStage(
   ctx: RunContext,
   contract: ReturnType<typeof loadCheckContract>,
 ): Promise<GateStatus> {
-  const path = join(ctx.outDir, "discoverability-report.json");
   if (ctx.notReady) {
-    writeJson(path, envelope(ctx, "discoverability", "NOT_RUN", { detail: ctx.notReady }));
+    writeEvidence(
+      ctx,
+      "discoverability-report.json",
+      envelope(ctx, "discoverability", "NOT_RUN", { detail: ctx.notReady }),
+    );
     return "NOT_RUN";
   }
   const source = directorySource(ctx.prepared.distDir);
   const report = await validateDiscoverability(source, ctx.resolved.spec, contract);
-  writeJson(
-    path,
+  writeEvidence(
+    ctx,
+    "discoverability-report.json",
     envelope(ctx, "discoverability", report.status, {
       inputs: {
         ...ctx.inputs,
@@ -1041,6 +1148,70 @@ export function confineToLoopback(
   };
 }
 
+/**
+ * Browser-context options that remove run-to-run variation from a render:
+ * no motion, and one device pixel per CSS pixel whatever the host display.
+ */
+export const STABLE_CAPTURE_CONTEXT_OPTIONS = {
+  reducedMotion: "reduce",
+  deviceScaleFactor: 1,
+} as const;
+
+/**
+ * Screenshot options that remove run-to-run variation from a capture: CSS
+ * animations and transitions are finished or frozen, and the text caret is
+ * hidden. Playwright already waits for web fonts before it captures.
+ */
+export const STABLE_SCREENSHOT_OPTIONS = { animations: "disabled", caret: "hide" } as const;
+
+type CapturableContext = {
+  newPage: (...args: unknown[]) => Promise<CapturablePage>;
+};
+type CapturablePage = {
+  screenshot: (options?: unknown) => Promise<unknown>;
+};
+
+/**
+ * Make every capture the existing renderer takes reproducible, without
+ * altering src/validation/rendered-site.ts: like confineToLoopback, it wraps
+ * `chromium.launch`, so each new context gets STABLE_CAPTURE_CONTEXT_OPTIONS
+ * and each page's screenshot gets STABLE_SCREENSHOT_OPTIONS (both override the
+ * caller's values for those keys only). Returns the function that restores the
+ * launcher it wrapped.
+ */
+export function stabilizeCapture(browserType: LaunchableBrowserType): () => void {
+  const original = browserType.launch;
+  browserType.launch = async function stableLaunch(this: unknown, ...args: unknown[]) {
+    const browser = (await original.apply(browserType, args as [unknown])) as {
+      newContext: (...options: unknown[]) => Promise<CapturableContext>;
+    };
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (options?: unknown, ...rest: unknown[]) => {
+      const merged = {
+        ...(options && typeof options === "object" ? options : {}),
+        ...STABLE_CAPTURE_CONTEXT_OPTIONS,
+      };
+      const context = await newContext(merged, ...rest);
+      const newPage = context.newPage.bind(context);
+      context.newPage = async (...pageArgs: unknown[]) => {
+        const page = await newPage(...pageArgs);
+        const screenshot = page.screenshot.bind(page);
+        page.screenshot = (shotOptions?: unknown) =>
+          screenshot({
+            ...(shotOptions && typeof shotOptions === "object" ? shotOptions : {}),
+            ...STABLE_SCREENSHOT_OPTIONS,
+          });
+        return page;
+      };
+      return context;
+    };
+    return browser;
+  };
+  return () => {
+    browserType.launch = original;
+  };
+}
+
 /** Every external request the rendered-site report lists, sorted and unique. */
 export function externalRequestsIn(report: {
   routes: Array<{ external_requests?: string[] }>;
@@ -1052,18 +1223,30 @@ export function externalRequestsIn(report: {
 
 /** 2. Rendered-site validation: the existing renderer, plus its screenshots. */
 async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> {
-  const path = join(ctx.outDir, "rendered-site-validation.json");
   const none = { screenshots: [], externalRequests: [], blockedRequests: [] };
   if (ctx.notReady) {
-    writeJson(path, envelope(ctx, "rendered-site", "NOT_RUN", { detail: ctx.notReady }));
+    writeEvidence(
+      ctx,
+      "rendered-site-validation.json",
+      envelope(ctx, "rendered-site", "NOT_RUN", { detail: ctx.notReady }),
+    );
     return { status: "NOT_RUN", ...none };
   }
   const shotDir = join(ctx.scratch, "screenshots");
   const blocked = new Set<string>();
-  // The production renderer runs confined to loopback; an injected renderer is a test seam.
-  const restore = ctx.options.deps?.renderer
-    ? () => {}
-    : confineToLoopback(chromium as unknown as LaunchableBrowserType, blocked);
+  // The production renderer runs confined to loopback and with stable capture
+  // settings; an injected renderer is a test seam. Confinement wraps first, so
+  // the capture wrapper's contexts are confined ones.
+  const restore = (() => {
+    if (ctx.options.deps?.renderer) return () => {};
+    const browserType = chromium as unknown as LaunchableBrowserType;
+    const unconfine = confineToLoopback(browserType, blocked);
+    const unstabilize = stabilizeCapture(browserType);
+    return () => {
+      unstabilize();
+      unconfine();
+    };
+  })();
   try {
     const renderer = ctx.options.deps?.renderer ?? new PlaywrightSiteRenderer();
     const report = await renderer.render({
@@ -1081,8 +1264,12 @@ async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> 
     const status: GateStatus =
       report.status === "PASS" && externalRequests.length > 0 ? "FAIL" : report.status;
     const blockedRequests = [...blocked].sort(compareText);
-    writeJson(
-      path,
+    // The render time is true of this run only; it is kept in volatile.json.
+    const { rendered_at: renderedAt, ...stableReport } = report;
+    ctx.volatile.rendered_at = renderedAt;
+    writeEvidence(
+      ctx,
+      "rendered-site-validation.json",
       envelope(ctx, "rendered-site", status, {
         validator:
           "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
@@ -1094,12 +1281,16 @@ async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> 
                 "the renderer passed, but the pages requested origins beyond loopback (external_requests)",
             }
           : {}),
-        report,
+        report: stableReport,
       }),
     );
     return { status, screenshots, externalRequests, blockedRequests };
   } catch (error) {
-    writeJson(path, envelope(ctx, "rendered-site", "NOT_RUN", { detail: message(error) }));
+    writeEvidence(
+      ctx,
+      "rendered-site-validation.json",
+      envelope(ctx, "rendered-site", "NOT_RUN", { detail: message(error) }),
+    );
     return { status: "NOT_RUN", ...none };
   } finally {
     restore();
@@ -1134,16 +1325,17 @@ async function browserStage(ctx: RunContext): Promise<{
     }
   }
   if (!pass) {
-    writeJson(join(ctx.outDir, "axe.json"), envelope(ctx, "axe", "NOT_RUN", { detail }));
-    writeJson(join(ctx.outDir, "lab-vitals.json"), {
+    writeEvidence(ctx, "axe.json", envelope(ctx, "axe", "NOT_RUN", { detail }));
+    writeEvidence(ctx, "lab-vitals.json", {
       ...envelope(ctx, "lab-vitals", "NOT_RUN", { detail }),
       kind: "lab",
     });
     return { axe: "NOT_RUN", vitals: "NOT_RUN" };
   }
   const axe = combine(pass.axe.map((entry) => entry.status));
-  writeJson(
-    join(ctx.outDir, "axe.json"),
+  writeEvidence(
+    ctx,
+    "axe.json",
     envelope(ctx, "axe", axe, {
       standard: "WCAG 2.2 Level A and AA (axe-core tags)",
       tags: [...AXE_WCAG_TAGS],
@@ -1163,10 +1355,14 @@ async function browserStage(ctx: RunContext): Promise<{
   );
   const complete = pass.vitals.every((entry) => entry.status === "RECORDED");
   const vitals = pass.vitals.length > 0 && complete ? "RECORDED" : "INCOMPLETE";
-  writeJson(join(ctx.outDir, "lab-vitals.json"), {
+  // The measured timings differ on every run; they are kept in volatile.json.
+  const { stable, timings } = splitVitalsTimings(pass.vitals);
+  ctx.volatile.lab_vitals_timings = timings;
+  writeEvidence(ctx, "lab-vitals.json", {
     ...envelope(ctx, "lab-vitals", vitals),
     kind: "lab",
     note: "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
+    timings: `${VOLATILE_VITALS_FIELDS.join(", ")} are measured per run and recorded in volatile.json, not here`,
     conditions: {
       browser: `chromium ${pass.chromiumVersion}`,
       network: "loopback only, no throttling",
@@ -1175,7 +1371,7 @@ async function browserStage(ctx: RunContext): Promise<{
       viewports: ctx.viewports,
     },
     blocked_requests: pass.blockedRequests,
-    results: pass.vitals,
+    results: stable,
   });
   return { axe, vitals, pass };
 }
@@ -1195,16 +1391,30 @@ interface RunRecord {
 function writeRun(ctx: RunContext, record: RunRecord): void {
   const { prepared } = ctx;
   const realizedTree = prepared.source.kind === "realized-tree";
-  writeJson(join(ctx.outDir, "run.json"), {
+  // Times, durations and the revision are true of this run only: volatile.json.
+  ctx.volatile.started_at = record.startedAt;
+  ctx.volatile.finished_at = new Date().toISOString();
+  ctx.volatile.revision = {
+    ...gitRevision(),
+    dirty_inputs: dirtyPaths(Object.values(ctx.inputs).map((input) => input.path)),
+  };
+  ctx.volatile.command_durations_ms = record.commands.map((entry) => ({
+    command: entry.command,
+    duration_ms: entry.duration_ms,
+  }));
+  const commands = record.commands.map(({ duration_ms, ...rest }) => {
+    void duration_ms;
+    return rest;
+  });
+  writeEvidence(ctx, "run.json", {
     ...envelope(ctx, "run", record.status),
-    started_at: record.startedAt,
-    finished_at: new Date().toISOString(),
-    revision: {
-      ...gitRevision(),
-      dirty_inputs: dirtyPaths(Object.values(ctx.inputs).map((input) => input.path)),
+    reproducible: {
+      files: [...REPRODUCIBLE_EVIDENCE_FILES],
+      volatile:
+        "volatile.json holds what differs on every run: wall-clock times, command durations, the measured lab timings and the revision; the scratch directory and loopback port are written as <scratch> and <port>",
     },
     invocation: `npm run c11:evidence -- ${process.argv.slice(2).join(" ")}`.trim(),
-    commands: record.commands,
+    commands,
     gates: record.gates,
     lab_vitals: record.vitals,
     build: {
@@ -1235,9 +1445,21 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
       sharp: packageVersion("sharp") ?? null,
       discoverability_contract: record.contractVersion,
     },
-    screenshots: { transform: SCREENSHOT_TRANSFORM, files: record.screenshots },
+    screenshots: {
+      transform: SCREENSHOT_TRANSFORM,
+      capture: {
+        context: STABLE_CAPTURE_CONTEXT_OPTIONS,
+        screenshot: STABLE_SCREENSHOT_OPTIONS,
+      },
+      files: record.screenshots,
+    },
     files: [...EVIDENCE_FILES],
     formatting: FORMAT_STEP,
+  });
+  writeEvidence(ctx, "volatile.json", {
+    ...envelope(ctx, "volatile", record.status),
+    note: "Values true of this run only. No reproducibility proof compares this file.",
+    ...ctx.volatile,
   });
 }
 
@@ -1282,6 +1504,7 @@ function contextFor(
     },
     ...(ready ? { dist: treeDigest(prepared.distDir) } : {}),
     ...(ready ? {} : { notReady: prepared.buildError ?? "built site unavailable" }),
+    volatile: { command_durations_ms: [], lab_vitals_timings: [] },
   };
 }
 
