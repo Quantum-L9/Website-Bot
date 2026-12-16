@@ -1,0 +1,11 @@
+{
+  "schema": "website-bot.lead-capture-verification/v1",
+  "buildId": "qap-replay",
+  "clientId": "quantumaipartners_com",
+  "status": "not_configured",
+  "method": "none",
+  "reason": "no lead form action",
+  "testMarker": "website-bot-lead-verification",
+  "checkedAt": "2026-12-15T21:01:18.554Z",
+  "digest": "ac9e255e14dbf365fc9d6c0711a5576ddc1b7aa9f1987278d565c54f31d2048a"
+}

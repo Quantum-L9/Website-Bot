@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:c8660ace0dc73f4a562304da63b72922c995bc64923695bbc429d40a21f7acb2",
+      "sha256": "sha256:dbf479cd2d6c171d6ba60cd5f11ae38133a4097e7f680cf652c876c3a48bb21b",
       "files": 23
     },
     "expectation": {
@@ -19,17 +19,17 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:069c78a1af9d4750f21a1da35055e3d38bca4ba9e1974e20e43439dcc8ef4321"
+      "sha256": "sha256:ba27df72d5fbf3d460fe3b94d5b6797ccadb9a6856e0b37a7288712fa4833bdf"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
-      "files": 370
+      "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
+      "files": 378
     }
   },
   "built_site": {
-    "sha256": "sha256:4e06851687c1d3f6f845108636e9de08f288bb899a83359d8c2b48f358414f62",
+    "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
     "files": 10
   },
   "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
@@ -55,7 +55,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 10
+          "nodes": 4
         }
       ],
       "inapplicable": 38
@@ -69,7 +69,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 7
+          "nodes": 3
         }
       ],
       "inapplicable": 38
@@ -108,12 +108,7 @@
       "status": "PASS",
       "violations": [],
       "passes": 20,
-      "incomplete": [
-        {
-          "id": "color-contrast",
-          "nodes": 1
-        }
-      ],
+      "incomplete": [],
       "inapplicable": 44
     },
     {
@@ -125,7 +120,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 10
+          "nodes": 8
         }
       ],
       "inapplicable": 37
@@ -167,7 +162,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 8
+          "nodes": 7
         }
       ],
       "inapplicable": 37
@@ -181,7 +176,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 2
+          "nodes": 1
         }
       ],
       "inapplicable": 43
