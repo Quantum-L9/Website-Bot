@@ -43,7 +43,7 @@ concurrency:
 env:
   NODE_VERSION: "22"
   # Must equal config/semantic-compiler.json `sha`; the M1 runner refuses any other checkout.
-  SCE_SHA: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+  SCE_SHA: d3b87e5dc3159f83d8d020faba82e8a8220f739e
   EVIDENCE_DIR: docs/campaigns/campaign-11-sce-gdr-02/authoring/m1
   L9_MEMORY_MODE: disabled
   # The deterministic files both proofs compare, named one by one (no globs), relative to
