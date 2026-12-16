@@ -65,7 +65,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
-    "raw_sha256": "sha256:30acdff152a08e9e79ad19e32c65dee523a2e66fb993a0492046fb177d3d1af0",
+    "raw_sha256": "sha256:8114af422daaf0798ca8592a1fa741daba96cbc57dcb3a7899c10af022c58764",
     "lockfile_sha256": "sha256:d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
