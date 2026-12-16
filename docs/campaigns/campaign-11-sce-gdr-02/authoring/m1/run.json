@@ -20,7 +20,7 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
+      "sha256": "sha256:31e180e168cf6fa9f6d59132f1408b8b3eba112de2f1481c41a8d3de056cb0f3",
       "files": 378
     }
   },
@@ -64,9 +64,9 @@
   "resolved_dependencies": {
     "command": "npm ls --all --json",
     "exit_code": 0,
-    "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
-    "raw_sha256": "sha256:8114af422daaf0798ca8592a1fa741daba96cbc57dcb3a7899c10af022c58764",
-    "lockfile_sha256": "sha256:d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d",
+    "sha256": "sha256:31e180e168cf6fa9f6d59132f1408b8b3eba112de2f1481c41a8d3de056cb0f3",
+    "raw_sha256": "sha256:45b4cfab63faa4e0e1fea4c1feaffb50362e2c42c198ccb0ea891a8f50ae1807",
+    "lockfile_sha256": "sha256:e533011727e2e8b2a56eb9fc300461ea7a74a78489b455bb657e8b0192edec5e",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
       "@astrojs/check@0.9.12",
@@ -165,7 +165,7 @@
       "@oslojs/encoding@1.1.0",
       "@oxc-project/types@0.160.0",
       "@oxc-project/types@0.161.0",
-      "@oxc-project/types@0.162.0",
+      "@oxc-project/types@0.163.0",
       "@planetscale/database@UNRESOLVED",
       "@rolldown/binding-android-arm-eabi@UNRESOLVED",
       "@rolldown/binding-android-arm64@UNRESOLVED",
@@ -179,7 +179,7 @@
       "@rolldown/binding-linux-s390x-gnu@UNRESOLVED",
       "@rolldown/binding-linux-x64-gnu@1.3.4",
       "@rolldown/binding-linux-x64-gnu@1.4.0",
-      "@rolldown/binding-linux-x64-gnu@1.5.0",
+      "@rolldown/binding-linux-x64-gnu@1.5.1",
       "@rolldown/binding-linux-x64-musl@UNRESOLVED",
       "@rolldown/binding-openharmony-arm64@UNRESOLVED",
       "@rolldown/binding-wasm32-wasi@UNRESOLVED",
@@ -365,7 +365,7 @@
       "retext-smartypants@6.2.0",
       "rolldown@1.3.4",
       "rolldown@1.4.0",
-      "rolldown@1.5.0",
+      "rolldown@1.5.1",
       "sass-embedded@UNRESOLVED",
       "sass@UNRESOLVED",
       "satteri@0.11.7",
