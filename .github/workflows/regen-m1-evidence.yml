@@ -1,20 +1,24 @@
-# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=1.4.0
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.3.0
 #
 # Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
 # with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
 # repository's own pinned Playwright Chromium. It reads, runs and uploads, and never commits or
 # pushes. Regenerated files are committed from the artifact, byte for byte, in a separate change.
 #
-# Both proofs cover only DETERMINISTIC_FILES, an explicit list below.
+# The runner runs three times in this job with the same recorded reply
+# (tests/fixtures/c11-authoring/valid.response.json).
 #
-# Determinism proof: the runner runs twice in this job with the same recorded reply
-# (tests/fixtures/c11-authoring/valid.response.json). The job fails if any named file differs
-# between the runs; both runs are uploaded so a difference can be examined, not chosen.
+# Determinism proof: the job fails if any file in DETERMINISTIC_FILES differs between any of the
+# three runs. All three runs are uploaded, so a difference can be examined, not chosen.
 #
 # Reproducibility proof: when the evidence directory is committed on the branch, the job also
-# fails if any named file differs from the committed bytes. The artifacts upload before that
-# comparison (and on any outcome), so a run against stale committed evidence still yields the
-# regenerated files to commit.
+# fails if any file in DETERMINISTIC_FILES differs from the committed bytes. The artifacts upload
+# before that comparison (and on any outcome), so a run against stale committed evidence still
+# yields the regenerated files to commit.
+#
+# Candidate report (never fails the job): every other file except volatile.json is compared across
+# the three runs and listed as identical or differing, so a file joins DETERMINISTIC_FILES only
+# after it has been identical across at least three runs.
 name: regen-m1-evidence
 
 on:
@@ -22,6 +26,7 @@ on:
   pull_request:
     paths:
       - .github/workflows/regen-m1-evidence.yml
+      - scripts/c11/evidence.ts
       - tests/fixtures/c11-authoring/m1.ts
       - src/services/hashing.ts
       - src/pipeline/evidence/AssemblyManifest.ts
@@ -42,11 +47,15 @@ env:
   EVIDENCE_DIR: docs/campaigns/campaign-11-sce-gdr-02/authoring/m1
   L9_MEMORY_MODE: disabled
   # The deterministic files both proofs compare, named one by one (no globs), relative to
-  # EVIDENCE_DIR. Every other file in the directory (discoverability-report.json,
-  # rendered-site-validation.json, lab-vitals.json, run.json and all ten screenshots) carries
-  # harness noise (temp paths, loopback port, render time, timings, unstable pixels) and is
-  # tracked by lane L-WBHARNESS-DET. Screenshots are not proven deterministic: home-desktop.png
-  # differed in run 49720485329, and home-mobile.png and revops-mobile.png in run 49722237371.
+  # EVIDENCE_DIR. A file is added here only after the candidate report has shown it identical
+  # across at least three runs. volatile.json holds the values that differ on every run (times,
+  # durations, measured lab timings, revision) and is never compared. The list holds non-image
+  # files only: the three JSON reports below were identical in every run of runs 49728161035,
+  # 49728659117, 49731779956 and 49734037316. No screenshot is reproducible yet: each varies
+  # intermittently (desktop shots in every job; revops-mobile in 49734037316 after nine identical
+  # runs), so all ten are published but not compared, as is run.json, which records every
+  # screenshot digest. A screenshot returns to this list only after five consecutive identical runs
+  # across at least two CI attempts; capture stability stays open in lane L-WBHARNESS-DET.
   DETERMINISTIC_FILES: >-
     m1-receipt.json
     axe.json
@@ -54,12 +63,15 @@ env:
     quantumaipartners_com.authored-replay.compile-request.yaml
     realized.compile-result.yaml
     README.md
+    discoverability-report.json
+    rendered-site-validation.json
+    lab-vitals.json
 
 jobs:
   regenerate:
-    name: Regenerate M1 evidence twice and compare
+    name: Regenerate M1 evidence three times and compare
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     permissions:
       contents: read
     steps:
@@ -119,41 +131,54 @@ jobs:
             echo "COMMITTED_EVIDENCE=absent" >> "${GITHUB_ENV}"
           fi
 
-      - name: M1 run 1
+      - name: M1 runs 1, 2 and 3
         working-directory: website-bot
         env:
           L9_SEMANTIC_COMPILER_ROOT: ${{ github.workspace }}/sce
         run: |
           set -euo pipefail
-          npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run1.receipt.json"
-          mkdir -p "${RUNNER_TEMP}/run1"
-          cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run1/"
+          for run in 1 2 3; do
+            npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run${run}.receipt.json"
+            mkdir -p "${RUNNER_TEMP}/run${run}"
+            cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run${run}/"
+          done
 
-      - name: M1 run 2
-        working-directory: website-bot
-        env:
-          L9_SEMANTIC_COMPILER_ROOT: ${{ github.workspace }}/sce
+      - name: Candidate report (every other file across the three runs; never fails)
         run: |
           set -euo pipefail
-          npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run2.receipt.json"
-          mkdir -p "${RUNNER_TEMP}/run2"
-          cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run2/"
+          report="${RUNNER_TEMP}/candidates.txt"
+          : > "${report}"
+          ( cd "${RUNNER_TEMP}/run1" && find . -type f | sed 's#^\./##' | LC_ALL=C sort ) > "${RUNNER_TEMP}/files.txt"
+          while IFS= read -r file; do
+            case " ${DETERMINISTIC_FILES} " in *" ${file} "*) continue ;; esac
+            [ "${file}" = "volatile.json" ] && continue
+            if cmp -s "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run2/${file}" \
+              && cmp -s "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run3/${file}"; then
+              echo "identical-in-3-runs ${file}" >> "${report}"
+            else
+              echo "differs ${file}" >> "${report}"
+            fi
+          done < "${RUNNER_TEMP}/files.txt"
+          { echo '### Candidate report'; echo '```'; cat "${report}"; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+          cat "${report}"
 
-      - name: Determinism proof (the named deterministic files are byte-identical across runs)
+      - name: Determinism proof (the named deterministic files are byte-identical across three runs)
         run: |
           set -euo pipefail
           : > "${RUNNER_TEMP}/determinism.diff"
           differ=0
           for file in ${DETERMINISTIC_FILES}; do
-            if ! cmp "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run2/${file}" >> "${RUNNER_TEMP}/determinism.diff" 2>&1; then
-              echo "differs or missing: ${file}" | tee -a "${RUNNER_TEMP}/determinism.diff"
-              differ=1
-            fi
+            for run in 2 3; do
+              if ! cmp "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run${run}/${file}" >> "${RUNNER_TEMP}/determinism.diff" 2>&1; then
+                echo "differs or missing (run 1 vs run ${run}): ${file}" | tee -a "${RUNNER_TEMP}/determinism.diff"
+                differ=1
+              fi
+            done
           done
           if [ "${differ}" -eq 0 ]; then
-            echo "Determinism: every named deterministic file is byte-identical in run 1 and run 2" | tee -a "${GITHUB_STEP_SUMMARY}"
+            echo "Determinism: every named deterministic file is byte-identical in runs 1, 2 and 3" | tee -a "${GITHUB_STEP_SUMMARY}"
           else
-            echo "Determinism: run 1 and run 2 DIFFER on a named deterministic file; nothing is chosen" | tee -a "${GITHUB_STEP_SUMMARY}"
+            echo "Determinism: the runs DIFFER on a named deterministic file; nothing is chosen" | tee -a "${GITHUB_STEP_SUMMARY}"
             cat "${RUNNER_TEMP}/determinism.diff"
             exit 1
           fi
@@ -167,20 +192,23 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload run 2 and the comparison
+      - name: Upload runs 2 and 3, the candidate report and the comparison
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: m1-evidence-run2-and-diff
+          name: m1-evidence-runs-2-3-and-report
           path: |
             ${{ runner.temp }}/run2/
+            ${{ runner.temp }}/run3/
+            ${{ runner.temp }}/candidates.txt
             ${{ runner.temp }}/determinism.diff
             ${{ runner.temp }}/m1-run1.receipt.json
             ${{ runner.temp }}/m1-run2.receipt.json
+            ${{ runner.temp }}/m1-run3.receipt.json
           if-no-files-found: warn
           retention-days: 30
 
-      # Runs after both uploads, so the regenerated evidence is available even when the
+      # Runs after the uploads, so the regenerated evidence is available even when the
       # committed evidence is stale and this step fails.
       - name: Reproducibility proof (regenerated output must equal the committed evidence)
         run: |

@@ -28,25 +28,27 @@
     "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
     "files": 10
   },
-  "started_at": "2026-12-16T04:25:49.877Z",
-  "finished_at": "2026-12-16T04:26:21.186Z",
-  "revision": {
-    "commit": "f02bbff52d4d9f2d0583e8fe3881599bc3b66523",
-    "dirty_inputs": []
+  "reproducible": {
+    "files": [
+      "discoverability-report.json",
+      "rendered-site-validation.json",
+      "axe.json",
+      "lab-vitals.json",
+      "run.json"
+    ],
+    "volatile": "volatile.json holds what differs on every run: wall-clock times, command durations, the measured lab timings and the revision; the scratch directory and loopback port are written as <scratch> and <port>"
   },
   "invocation": "npm run c11:evidence -- --evidence docs/campaigns/campaign-11-sce-gdr-02/authoring/m1",
   "commands": [
     {
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
-      "exit_code": 0,
-      "duration_ms": 11457
+      "exit_code": 0
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
-      "exit_code": 0,
-      "duration_ms": 806
+      "exit_code": 0
     }
   ],
   "gates": {
@@ -63,7 +65,7 @@
     "command": "npm ls --all --json",
     "exit_code": 0,
     "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
-    "raw_sha256": "sha256:f8b7896e74965fe251d7efd270000e086779fd512dc3c2ea98eeb2bf3dcaaf3d",
+    "raw_sha256": "sha256:8ef3afedbdba574ae8870977c3ebfb81a1478c0d5d910a09bd9db74c0651d0ac",
     "lockfile_sha256": "sha256:d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
@@ -446,8 +448,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-uf1UbU/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-uf1UbU/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 <scratch>/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 <scratch>/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -470,6 +472,16 @@
   },
   "screenshots": {
     "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "capture": {
+      "context": {
+        "reducedMotion": "reduce",
+        "deviceScaleFactor": 1
+      },
+      "screenshot": {
+        "animations": "disabled",
+        "caret": "hide"
+      }
+    },
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
@@ -493,8 +505,8 @@
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:59f947dd4379fdf737e5c0a1d33ed37ac1168e79628c873c8f690a6f5a42f5fd",
-        "bytes": 176272
+        "sha256": "sha256:b7bf0ccf4bab27fa37b8390febf22d327069d9e1b864c7b49a7a870e37ac627e",
+        "bytes": 178138
       },
       {
         "file": "screenshots/home-mobile.png",
@@ -528,7 +540,8 @@
     "rendered-site-validation.json",
     "axe.json",
     "lab-vitals.json",
-    "run.json"
+    "run.json",
+    "volatile.json"
   ],
   "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
 }

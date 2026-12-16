@@ -269,10 +269,17 @@ void test("harness writes every evidence file with its input digests, and record
   assert.equal(axe.engine["axe-core"], "4.14.1");
 
   // One unmeasurable LCP keeps the lab record INCOMPLETE, with the value null.
+  // The measured timings are per-run values, so they are recorded in
+  // volatile.json; lab-vitals.json keeps every other field of each row.
   const vitals = JSON.parse(readFileSync(join(outDir, "lab-vitals.json"), "utf-8"));
   assert.equal(vitals.kind, "lab");
   assert.equal(vitals.status, "INCOMPLETE");
-  assert.equal(vitals.results[0].lcp_ms, null);
+  assert.equal(vitals.results[0].status, "UNKNOWN");
+  assert.equal(vitals.results[0].lcp_element, null);
+  assert.equal("lcp_ms" in vitals.results[0], false, "timings are not in lab-vitals.json");
+  const volatile = JSON.parse(readFileSync(join(outDir, "volatile.json"), "utf-8"));
+  assert.equal(volatile.lab_vitals_timings[0].lcp_ms, null);
+  assert.equal(volatile.lab_vitals_timings[1].lcp_ms, 40);
   assert.equal(summary.lab_vitals, "INCOMPLETE");
 
   const run = JSON.parse(readFileSync(join(outDir, "run.json"), "utf-8"));
