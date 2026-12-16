@@ -28,6 +28,8 @@ import {
   stabilizeCapture,
   stabilizeEvidence,
   transformScreenshot,
+  WORK_PLACEHOLDER,
+  withWorkPlaceholder,
 } from "../../scripts/c11/evidence.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, writeSite } from "../helpers/discoverabilityFixtures.js";
@@ -56,6 +58,18 @@ void test("stabilizeEvidence replaces the scratch directory and loopback ports e
     flag: true,
     empty: null,
   });
+});
+
+void test("withWorkPlaceholder makes npm output from two working directories digest the same", () => {
+  const npmJson = (work: string) =>
+    JSON.stringify({ name: "site", path: work, dependencies: { astro: { version: "5.0.0" } } });
+  const first = mkdtempSync(join(tmpdir(), "c11-evidence-"));
+  const second = mkdtempSync(join(tmpdir(), "c11-evidence-"));
+  const a = withWorkPlaceholder(npmJson(`${first}/site`), `${first}/site`);
+  const b = withWorkPlaceholder(npmJson(`${second}/site`), `${second}/site`);
+  assert.equal(a, b);
+  assert.match(a, new RegExp(`"path":"${WORK_PLACEHOLDER}"`));
+  assert.doesNotMatch(a, /c11-evidence-/);
 });
 
 void test("splitVitalsTimings moves only the measured timings out of each row", () => {

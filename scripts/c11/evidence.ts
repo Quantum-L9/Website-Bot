@@ -473,6 +473,27 @@ export function flattenNpmTree(tree: unknown): string[] {
   return [...found].sort(compareText);
 }
 
+/** Placeholder for the build's working directory inside digested tool output. */
+export const WORK_PLACEHOLDER = "<work>";
+
+/**
+ * The text with every occurrence of the working directory (as given and as
+ * resolved through symlinks, JSON-escaped forms included) written as <work>.
+ */
+export function withWorkPlaceholder(text: string, work: string): string {
+  const forms = new Set<string>([work]);
+  try {
+    forms.add(realpathSync(work));
+  } catch {
+    // A removed working directory has no resolved form to replace.
+  }
+  for (const form of [...forms]) forms.add(JSON.stringify(form).slice(1, -1));
+  let out = text;
+  for (const form of [...forms].sort((a, b) => b.length - a.length))
+    out = out.split(form).join(WORK_PLACEHOLDER);
+  return out;
+}
+
 function resolvedDependencies(work: string, npm: string): ResolvedDependencies {
   const args = ["ls", "--all", "--json"];
   const result = spawnSync(npm, args, {
@@ -493,7 +514,10 @@ function resolvedDependencies(work: string, npm: string): ResolvedDependencies {
     command: `npm ${args.join(" ")}`,
     exit_code: result.status,
     sha256: sha256(packages.join("\n")),
-    raw_sha256: sha256(raw),
+    // npm's JSON names the working directory, which is under this run's scratch
+    // directory; it is digested with that location written as <work>, so the
+    // digest names the dependency tree and not where the run happened.
+    raw_sha256: sha256(withWorkPlaceholder(raw, work)),
     lockfile_sha256: existsSync(lockfile) ? fileDigest(lockfile) : null,
     packages,
     problems: ((tree as { problems?: unknown }).problems as string[] | undefined) ?? [],
