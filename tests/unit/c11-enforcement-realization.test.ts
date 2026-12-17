@@ -204,6 +204,26 @@ void test("E1 negative (compiler sha): evidence whose compiler sha or executable
   );
 });
 
+void test("E1 negative (receipt verdict): a 'succeeded' compile whose receipt verdict is not pass is refused", async () => {
+  // Compiler v0.23.0 receipts carry the stage's real verdict. A top-level `succeeded` with an
+  // unknown, unresolved, failed or absent receipt verdict is not a realization (L9-UNKNOWN-001).
+  for (const verdict of ["unknown", "unresolved", "fail", null])
+    await withContext(async (ctx) => {
+      const { stage, runner, dispose } = realStage({ behaviour: { verdict } });
+      try {
+        await rejectsTyped(stage.run(ctx), "COMPILER_REALIZATION_FAILED", /receipt verdict is/);
+        assert.equal(runner.compiles, 1, `${verdict}: the compiler ran once`);
+        assert.equal(
+          await ctx.evidenceStore.readRealization(),
+          undefined,
+          `${verdict}: no evidence`,
+        );
+      } finally {
+        dispose();
+      }
+    });
+});
+
 /* ---------------- E3: realized source is never edited after compilation ---------------- */
 
 void test("E3 positive: every realized byte is the compiler's", () => {
