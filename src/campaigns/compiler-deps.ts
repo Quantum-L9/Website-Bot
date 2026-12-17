@@ -53,6 +53,7 @@ import type {
   LearningEvent,
   QualityDeltaIndex,
   QualityDimension,
+  QualityDimensionResult,
 } from "./types.js";
 
 export const SITE_CAMPAIGN_CONFIG_SCHEMA = "website-bot.site-campaign-config/v1" as const;
@@ -414,6 +415,14 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     return chosen ? fingerprint(chosen) : null;
   };
 
+  const targetResult = (
+    candidateId: string,
+    dimension: QualityDimension,
+  ): QualityDimensionResult | undefined =>
+    readJson<QualityDeltaIndex>(
+      join(candidateDir(candidateId), "quality-delta.json"),
+    )?.results.find((result) => result.dimension === dimension);
+
   const settle = (): void => {
     const manifest = readJson<CampaignManifest>(manifestPath);
     if (!manifest) return;
@@ -443,8 +452,19 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
           },
           hypothesis: `presentation-mutation:${proposal.mutation_id} on ${proposal.primary_dimension}`,
           mutation_ref: null,
-          before: { quality_result: "FAIL" },
-          after: { quality_result: promoted ? "IMPROVED" : "REGRESSED" },
+          // Measured, never inferred from the promotion decision: the parent's status on
+          // the target dimension, and the candidate's verdict against the baseline.
+          before: {
+            quality_result:
+              targetResult(proposal.parent_candidate_id, proposal.primary_dimension)?.status ??
+              null,
+          },
+          after: {
+            quality_result: (() => {
+              const result = targetResult(proposal.candidate_id, proposal.primary_dimension);
+              return result ? (result.verdict_vs_baseline ?? result.status) : null;
+            })(),
+          },
           side_effects: {},
           outcome: promoted ? "CONFIRMED_FOR_CAMPAIGN" : "REJECTED",
           scope_recommendation: "SITE_CAMPAIGN",

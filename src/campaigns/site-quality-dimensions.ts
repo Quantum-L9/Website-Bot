@@ -48,6 +48,11 @@ export interface ObservedFinding {
   detail: string;
   dimension: QualityDimension;
   layer: MutationLayer;
+  /**
+   * How far past its limit the finding is, in px, where the check measures one (an empty
+   * band's height over the limit, a label's overflow). Absent for findings without one.
+   */
+  excess_px?: number;
 }
 
 /** One candidate's normalized measurements: which evaluators ran, and what they found. */
@@ -161,6 +166,7 @@ export function observeCandidate(input: {
         selector: finding.selector,
         detail: finding.detail,
         ...mapped,
+        ...excessOf(finding.measurements),
       });
     }
   }
@@ -257,9 +263,39 @@ export function findingsFor(
   return observation.findings.filter((finding) => finding.dimension === dimension);
 }
 
-function compare(current: number, reference: number): QualityVerdict {
-  if (current < reference) return "IMPROVED";
-  if (current > reference) return "REGRESSED";
+/** The measured overrun of a layout finding: gap over its limit, label over its box. */
+function excessOf(measurements: Record<string, number>): { excess_px?: number } {
+  const over = (value: number | undefined, limit: number | undefined) =>
+    value !== undefined && limit !== undefined ? Math.max(0, value - limit) : undefined;
+  const excess =
+    over(measurements.gap_px, measurements.limit_px) ??
+    over(measurements.scroll_width_px, measurements.client_width_px);
+  return excess === undefined ? {} : { excess_px: Math.round(excess) };
+}
+
+/**
+ * Smallest change in total overrun, in px, that counts as a material change when the
+ * number of findings is unchanged. Below it, sub-pixel and rounding noise.
+ */
+export const MATERIAL_EXCESS_PX = 8;
+
+const excessTotal = (findings: readonly ObservedFinding[]): number =>
+  findings.reduce((sum, finding) => sum + (finding.excess_px ?? 0), 0);
+
+/**
+ * Fewer findings is better. With the same number, a materially smaller total overrun is
+ * better: every band already over its limit growing taller is a regression a count
+ * cannot see (Campaign 12's inferior-candidate witness).
+ */
+function compare(
+  current: readonly ObservedFinding[],
+  reference: readonly ObservedFinding[],
+): QualityVerdict {
+  if (current.length < reference.length) return "IMPROVED";
+  if (current.length > reference.length) return "REGRESSED";
+  const delta = excessTotal(current) - excessTotal(reference);
+  if (delta <= -MATERIAL_EXCESS_PX) return "IMPROVED";
+  if (delta >= MATERIAL_EXCESS_PX) return "REGRESSED";
   return "NON_REGRESSED";
 }
 
@@ -293,7 +329,7 @@ export function dimensionResultsFor(args: {
     const found = findingsFor(current, dimension);
     const verdictAgainst = (reference: CandidateObservation | null): QualityVerdict | null =>
       reference && isMeasured(reference, dimension)
-        ? compare(found.length, findingsFor(reference, dimension).length)
+        ? compare(found, findingsFor(reference, dimension))
         : null;
     return buildQualityDimensionResult({
       dimension,
@@ -313,6 +349,7 @@ export function dimensionResultsFor(args: {
         findings: found.length,
         fail: found.filter((finding) => finding.severity === "fail").length,
         warn: found.filter((finding) => finding.severity === "warn").length,
+        excess_px: excessTotal(found),
       },
       status: found.length > 0 ? "FAIL" : "PASS",
       evidence_refs: args.evidence_refs,

@@ -293,6 +293,11 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
         watch(`PROMOTE ${plan.candidate_id}`);
         manifest = promoteChampion(manifest, plan);
       } else {
+        const reasons = [
+          ...challengerIndex.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
+          ...challengerIndex.aggregate.regressions_vs_baseline.map((d) => `regressed: ${d}`),
+        ];
+        watch(`REJECT ${plan.candidate_id} (first challenger: ${reasons.join("; ")})`);
         manifest = recordRejection(manifest);
         noProgress = true;
       }

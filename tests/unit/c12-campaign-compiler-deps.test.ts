@@ -239,6 +239,45 @@ void test("mapper: unmeasured dimensions are INCONCLUSIVE; verdicts compare find
   assert.equal(baseline.find((r) => r.dimension === "visual.spacing")?.verdict_vs_baseline, null);
 });
 
+void test("mapper: with the same number of findings, a materially larger overrun regresses", () => {
+  const withGap = (id: string, secondTop: number): CandidateObservation => {
+    const model: LayoutModel = {
+      route: "/",
+      viewport: { name: "mobile", width: 390, height: 844 },
+      textBoxes: [],
+      decorations: [],
+      labels: [],
+      marks: [],
+      bands: [
+        { top: 1000, bottom: 1100, section: 1 },
+        { top: secondTop, bottom: secondTop + 100, section: 2 },
+      ],
+      fonts: [],
+      fontFaces: [],
+    };
+    return observeCandidate({
+      candidate_id: id,
+      layout: buildLayoutReport([model], {
+        ...DEFAULT_LAYOUT_OPTIONS,
+        businessName: CONFIG.business_name,
+      }),
+      siteQuality: null,
+      evidence: { gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" }, axe: [] },
+    });
+  };
+  // Limit 211 px at 844 px tall: a 400 px gap overruns by 189 px.
+  const reference = withGap("C0", 1500);
+  const spacing = (current: CandidateObservation) =>
+    dimensionResultsFor({ campaign_id: "t", current, baseline: reference, champion: null }).find(
+      (result) => result.dimension === "visual.spacing",
+    );
+  assert.equal(spacing(withGap("C1", 1800))?.verdict_vs_baseline, "REGRESSED");
+  assert.equal(spacing(withGap("C2", 1300))?.verdict_vs_baseline, "IMPROVED");
+  assert.equal(spacing(withGap("C3", 1505))?.verdict_vs_baseline, "NON_REGRESSED", "below 8 px");
+  assert.equal(spacing(withGap("C4", 1200))?.verdict_vs_baseline, "IMPROVED", "no finding left");
+  assert.equal(spacing(withGap("C1", 1800))?.measurements.excess_px, 489);
+});
+
 void test("loop: fixes the hard gate, then spacing, then stops BLOCKED on the template-only font finding", async () => {
   const run = campaign("loop");
   try {
@@ -271,6 +310,14 @@ void test("loop: fixes the hard gate, then spacing, then stops BLOCKED on the te
     assert.ok(
       learnings.every((event: { outcome: string }) => event.outcome === "CONFIRMED_FOR_CAMPAIGN"),
     );
+    // Each event records what was measured: the parent's status, the candidate's verdict.
+    assert.deepEqual(
+      learnings.map((event: { before: unknown; after: unknown }) => [event.before, event.after]),
+      [
+        [{ quality_result: "FAIL" }, { quality_result: "IMPROVED" }],
+        [{ quality_result: "FAIL" }, { quality_result: "IMPROVED" }],
+      ],
+    );
     // C2's spec differs from C0's in exactly the mutated fields and nothing else.
     const c2 = readFileSync(join(run.campaignRoot, "candidates/C2/presentation.yaml"), "utf8");
     assert.doesNotMatch(c2, /chapter/);
@@ -298,15 +345,28 @@ void test("rejection: an operator-named inferior hypothesis is built, measured a
   try {
     const tightened = mutationById("rhythm-step-down").apply(QAP_SPEC);
     assert.ok(tightened);
+    const deps = run.make();
     const outcome = await runCampaign({
       campaignRoot: run.campaignRoot,
-      deps: { ...run.make(), watch: (e) => run.events.push(e) },
+      deps: { ...deps, watch: (e) => run.events.push(e) },
       until: "reviewable",
       maxCandidates: 1,
     });
+    deps.settle();
     assert.equal(outcome.terminal, "EXHAUSTED");
     assert.equal(outcome.campaign.champion, null, "the inferior candidate never became champion");
     assert.ok(run.events.some((event) => event.startsWith("QUALITY improves 0 / regresses 1")));
+    assert.ok(
+      run.events.some((event) =>
+        /^REJECT C1 \(first challenger: .*regressed: visual\.spacing/.test(event),
+      ),
+      "a rejected first challenger is reported with its reasons",
+    );
+    const [event] = JSON.parse(
+      readFileSync(join(run.campaignRoot, "campaign-learning.json"), "utf8"),
+    );
+    assert.equal(event.outcome, "REJECTED");
+    assert.deepEqual(event.after, { quality_result: "REGRESSED" });
   } finally {
     run.dispose();
   }
