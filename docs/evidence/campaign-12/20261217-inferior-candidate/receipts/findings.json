@@ -1,0 +1,24 @@
+{
+  "C0": {
+    "counts": {
+      "font-not-shipped": 26,
+      "label-truncated": 5,
+      "vertical-gap-excess": 26
+    },
+    "excess_px": {
+      "label-truncated": 499,
+      "vertical-gap-excess": 4439
+    }
+  },
+  "C1": {
+    "counts": {
+      "font-not-shipped": 26,
+      "label-truncated": 5,
+      "vertical-gap-excess": 26
+    },
+    "excess_px": {
+      "label-truncated": 499,
+      "vertical-gap-excess": 4591
+    }
+  }
+}
