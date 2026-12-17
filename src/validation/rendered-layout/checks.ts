@@ -1,0 +1,390 @@
+// L9_META: layer=validation, role=rendered_layout_checks, status=active, version=1.0.0
+//
+// Deterministic rendered-layout checks (Campaign 12). They judge the geometry a real
+// browser rendered, not the source: the Campaign 11 review found a clipped logo, a
+// decorative arc striking through copy, 300-400 px empty bands between sections, a
+// truncated mobile nav label and fonts that never ship (WB-1 P3-01..P3-12, MC-A318
+// D3/D7/D8) only by eye. Each check here turns one of those defect classes into a
+// measured finding with the route, viewport, selector and measurement that produced it.
+//
+// The functions are pure over a LayoutModel (probe.ts measures it in Chromium), so the
+// same model always gives the same findings. A check never repairs the subject, and a
+// measurement the probe could not take is reported as such, never as a pass
+// (L9-UNKNOWN-001, L9-VALIDATION-001).
+
+export const RENDERED_LAYOUT_REPORT_SCHEMA = "website-bot.rendered-layout-report/v1" as const;
+
+export type LayoutCheckId =
+  | "decorative-over-text"
+  | "logo-clipped"
+  | "vertical-gap-excess"
+  | "label-truncated"
+  | "nav-label-is-site-name"
+  | "font-not-shipped";
+
+export const LAYOUT_CHECK_IDS: readonly LayoutCheckId[] = [
+  "decorative-over-text",
+  "logo-clipped",
+  "vertical-gap-excess",
+  "label-truncated",
+  "nav-label-is-site-name",
+  "font-not-shipped",
+];
+
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface TextBox {
+  selector: string;
+  text: string;
+  rect: Rect;
+}
+
+export interface Decoration {
+  selector: string;
+  /** The element's border box. */
+  rect: Rect;
+  /**
+   * What it paints, clipped by every overflow-clipping ancestor: the whole box when it has
+   * a fill (background, image, svg), otherwise only its border edges (an arc, a rule).
+   */
+  paint: Rect[];
+  filled: boolean;
+  /** True when a filled decoration wholly holds a text box: a ground behind copy. */
+  containsText: boolean;
+}
+
+export interface LabelBox {
+  selector: string;
+  text: string;
+  scrollWidth: number;
+  clientWidth: number;
+  /** True for primary-navigation, dock and footer route links. */
+  navigation: boolean;
+}
+
+export interface MarkImage {
+  selector: string;
+  naturalWidth: number;
+  naturalHeight: number;
+  rect: Rect;
+  /** True when the image or an ancestor below the section crops it (radius, clip-path, overflow). */
+  cropped: boolean;
+  cropReason: string | null;
+}
+
+export interface ContentBand {
+  /** Top and bottom of one rendered content unit inside main, in document coordinates. */
+  top: number;
+  bottom: number;
+  /** Index of the section the unit belongs to; 0 is the fold. */
+  section: number;
+}
+
+export interface FontUse {
+  /** Element role the family was read from: body, heading, statement. */
+  role: string;
+  /** First family of the computed font-family stack. */
+  family: string;
+}
+
+export interface LayoutModel {
+  route: string;
+  viewport: { name: string; width: number; height: number };
+  textBoxes: TextBox[];
+  decorations: Decoration[];
+  labels: LabelBox[];
+  marks: MarkImage[];
+  bands: ContentBand[];
+  fonts: FontUse[];
+  /** Families declared by an @font-face rule the document loaded (document.fonts). */
+  fontFaces: string[];
+}
+
+export interface LayoutFinding {
+  check: LayoutCheckId;
+  severity: "fail" | "warn";
+  route: string;
+  viewport: string;
+  selector: string;
+  detail: string;
+  measurements: Record<string, number>;
+}
+
+export interface LayoutOptions {
+  businessName: string;
+  /** Smallest overlap, in px on both axes, that counts as a decoration crossing text. */
+  minOverlapPx: number;
+  /** Largest acceptable empty vertical band between content units outside the fold. */
+  maxGapPx: (viewport: { width: number; height: number }) => number;
+  /** Largest acceptable distortion of a mark's aspect ratio, as a fraction. */
+  maxAspectDistortion: number;
+}
+
+export const DEFAULT_LAYOUT_OPTIONS: Omit<LayoutOptions, "businessName"> = {
+  minOverlapPx: 4,
+  // A quarter of the viewport height, never less than 200 px: an empty band taller than
+  // that reads as a broken page on both desktop and phone (P3-12 measured 300-400 px).
+  maxGapPx: (viewport) => Math.max(200, Math.round(viewport.height * 0.25)),
+  maxAspectDistortion: 0.02,
+};
+
+const GENERIC_FAMILIES: ReadonlySet<string> = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "ui-rounded",
+  "emoji",
+  "math",
+  "fangsong",
+  "-apple-system",
+  "blinkmacsystemfont",
+]);
+
+export function normalizeFamily(family: string): string {
+  return family
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim()
+    .toLowerCase();
+}
+
+export function overlap(a: Rect, b: Rect): { width: number; height: number } {
+  const width = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const height = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return { width: Math.max(0, width), height: Math.max(0, height) };
+}
+
+const round = (value: number): number => Math.round(value * 100) / 100;
+
+/** A visible decorative element (aria-hidden, no text) painted across a line of copy. */
+export function checkDecorativeOverText(
+  model: LayoutModel,
+  options: LayoutOptions,
+): LayoutFinding[] {
+  const findings: LayoutFinding[] = [];
+  for (const decoration of model.decorations) {
+    // A filled ground or panel that wholly holds the copy is a background, not a strike-through.
+    if (decoration.filled && decoration.containsText) continue;
+    let hit: { text: TextBox; width: number; height: number } | null = null;
+    for (const paint of decoration.paint) {
+      for (const text of model.textBoxes) {
+        const area = overlap(paint, text.rect);
+        if (
+          area.width >= options.minOverlapPx &&
+          area.height >= Math.min(options.minOverlapPx, paint.height, paint.width)
+        ) {
+          hit = { text, ...area };
+          break;
+        }
+      }
+      if (hit) break;
+    }
+    if (!hit) continue;
+    findings.push({
+      check: "decorative-over-text",
+      severity: "fail",
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: decoration.selector,
+      detail: `${decoration.selector} paints across "${hit.text.text.slice(0, 60)}" (${hit.text.selector})`,
+      measurements: { overlap_width_px: round(hit.width), overlap_height_px: round(hit.height) },
+    });
+  }
+  return findings;
+}
+
+/** A brand mark shown cropped or distorted (P3-01: a round crop clipped the wordmark). */
+export function checkLogoClipped(model: LayoutModel, options: LayoutOptions): LayoutFinding[] {
+  const findings: LayoutFinding[] = [];
+  for (const mark of model.marks) {
+    const measurements: Record<string, number> = {};
+    let reason: string | null = null;
+    if (mark.cropped) reason = mark.cropReason ?? "cropped by its container";
+    if (
+      mark.naturalWidth > 0 &&
+      mark.naturalHeight > 0 &&
+      mark.rect.width > 0 &&
+      mark.rect.height > 0
+    ) {
+      const natural = mark.naturalWidth / mark.naturalHeight;
+      const rendered = mark.rect.width / mark.rect.height;
+      const distortion = Math.abs(rendered - natural) / natural;
+      measurements.aspect_distortion = round(distortion);
+      if (distortion > options.maxAspectDistortion)
+        reason ??= `aspect ratio distorted by ${(distortion * 100).toFixed(1)}%`;
+    }
+    if (!reason) continue;
+    findings.push({
+      check: "logo-clipped",
+      severity: "fail",
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: mark.selector,
+      detail: `${mark.selector}: ${reason}`,
+      measurements,
+    });
+  }
+  return findings;
+}
+
+/** An empty vertical band between content units, outside the fold (P3-12 / D8). */
+export function checkVerticalGapExcess(
+  model: LayoutModel,
+  options: LayoutOptions,
+): LayoutFinding[] {
+  const limit = options.maxGapPx(model.viewport);
+  const bands = [...model.bands].sort((a, b) => a.top - b.top || a.bottom - b.bottom);
+  const findings: LayoutFinding[] = [];
+  let reach = Number.NEGATIVE_INFINITY;
+  let reachSection = -1;
+  for (const band of bands) {
+    if (reach !== Number.NEGATIVE_INFINITY) {
+      const gap = band.top - reach;
+      // The fold may hold its content in a deliberately tall first screen; a gap that
+      // starts and ends inside the fold is the fold's composition, not dead space.
+      const inFold = reachSection === 0 && band.section === 0;
+      if (gap > limit && !inFold)
+        findings.push({
+          check: "vertical-gap-excess",
+          severity: "warn",
+          route: model.route,
+          viewport: model.viewport.name,
+          selector: `main section:nth-of-type(${band.section + 1})`,
+          detail: `${Math.round(gap)} px of empty space before section ${band.section + 1} (limit ${limit} px)`,
+          measurements: { gap_px: Math.round(gap), limit_px: limit },
+        });
+    }
+    if (band.bottom > reach) {
+      reach = band.bottom;
+      reachSection = band.section;
+    }
+  }
+  return findings;
+}
+
+/** A navigation or action label cut off by its box (P3-11 mobile dock). */
+export function checkLabelTruncated(model: LayoutModel): LayoutFinding[] {
+  return model.labels
+    .filter((label) => label.text.trim() !== "" && label.scrollWidth > label.clientWidth + 1)
+    .map((label) => ({
+      check: "label-truncated" as const,
+      severity: "fail" as const,
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: label.selector,
+      detail: `"${label.text.trim().slice(0, 60)}" needs ${label.scrollWidth} px, has ${label.clientWidth} px`,
+      measurements: { scroll_width_px: label.scrollWidth, client_width_px: label.clientWidth },
+    }));
+}
+
+/** A route link labelled with the site's name instead of the route's (P3-11 / D7). */
+export function checkNavLabelIsSiteName(
+  model: LayoutModel,
+  options: LayoutOptions,
+): LayoutFinding[] {
+  const name = options.businessName.replace(/\s+/g, " ").trim().toLowerCase();
+  if (!name) return [];
+  return model.labels
+    .filter(
+      (label) => label.navigation && label.text.replace(/\s+/g, " ").trim().toLowerCase() === name,
+    )
+    .map((label) => ({
+      check: "nav-label-is-site-name" as const,
+      severity: "warn" as const,
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: label.selector,
+      detail: `navigation link labelled with the site name "${options.businessName}"`,
+      measurements: {},
+    }));
+}
+
+/** A font family the styles ask for that no loaded @font-face supplies (P3-07 / D3). */
+export function checkFontNotShipped(model: LayoutModel): LayoutFinding[] {
+  const shipped = new Set(model.fontFaces.map(normalizeFamily));
+  const seen = new Set<string>();
+  const findings: LayoutFinding[] = [];
+  for (const use of model.fonts) {
+    const family = normalizeFamily(use.family);
+    if (!family || GENERIC_FAMILIES.has(family) || shipped.has(family) || seen.has(family))
+      continue;
+    seen.add(family);
+    findings.push({
+      check: "font-not-shipped",
+      severity: "fail",
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: use.role,
+      detail: `${use.role} asks for "${use.family}" but no @font-face ships it; rendering falls back to the visitor's fonts`,
+      measurements: {},
+    });
+  }
+  return findings;
+}
+
+export function checkLayout(model: LayoutModel, options: LayoutOptions): LayoutFinding[] {
+  return [
+    ...checkDecorativeOverText(model, options),
+    ...checkLogoClipped(model, options),
+    ...checkVerticalGapExcess(model, options),
+    ...checkLabelTruncated(model),
+    ...checkNavLabelIsSiteName(model, options),
+    ...checkFontNotShipped(model),
+  ];
+}
+
+export interface RenderedLayoutReport {
+  schema: typeof RENDERED_LAYOUT_REPORT_SCHEMA;
+  status: "PASS" | "FAIL" | "NOT_RUN";
+  routes: string[];
+  viewports: string[];
+  findings: LayoutFinding[];
+  counts: Record<LayoutCheckId, number>;
+  errors: string[];
+}
+
+export function buildLayoutReport(
+  models: readonly LayoutModel[],
+  options: LayoutOptions,
+  errors: readonly string[] = [],
+): RenderedLayoutReport {
+  const findings = models.flatMap((model) => checkLayout(model, options));
+  findings.sort(
+    (a, b) =>
+      a.check.localeCompare(b.check) ||
+      a.route.localeCompare(b.route) ||
+      a.viewport.localeCompare(b.viewport) ||
+      a.selector.localeCompare(b.selector),
+  );
+  const counts = Object.fromEntries(LAYOUT_CHECK_IDS.map((id) => [id, 0])) as Record<
+    LayoutCheckId,
+    number
+  >;
+  for (const finding of findings) counts[finding.check] += 1;
+  const status: RenderedLayoutReport["status"] =
+    errors.length > 0 || models.length === 0
+      ? "NOT_RUN"
+      : findings.some((finding) => finding.severity === "fail")
+        ? "FAIL"
+        : "PASS";
+  return {
+    schema: RENDERED_LAYOUT_REPORT_SCHEMA,
+    status,
+    routes: [...new Set(models.map((model) => model.route))].sort(),
+    viewports: [...new Set(models.map((model) => model.viewport.name))].sort(),
+    findings,
+    counts,
+    errors: [...errors],
+  };
+}
