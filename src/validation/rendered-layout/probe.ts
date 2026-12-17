@@ -30,6 +30,8 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   const visible = (el) => {
     const s = getComputedStyle(el);
     if (s.display === "none" || s.visibility === "hidden" || Number(s.opacity) === 0) return false;
+    // An ancestor can hide it too: a closed <details>, display:none, opacity:0.
+    if (typeof el.checkVisibility === "function" && !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false;
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   };

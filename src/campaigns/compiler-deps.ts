@@ -322,7 +322,9 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
   const observationOf = (id: string): CandidateObservation | null =>
     readJson<CandidateObservation>(join(candidateDir(id), "observation.json"));
 
+  let baselineObservation: CandidateObservation | null = null;
   const baseline = async (): Promise<CandidateObservation> => {
+    if (baselineObservation) return baselineObservation;
     if (!existsSync(specPath(BASELINE_CANDIDATE)))
       writeAtomic(
         specPath(BASELINE_CANDIDATE),
@@ -334,6 +336,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       throw new Error(
         `baseline ${BASELINE_CANDIDATE} did not build (${receipt.status}: ${receipt.detail ?? "no observation"})`,
       );
+    baselineObservation = observation;
     return observation;
   };
 
