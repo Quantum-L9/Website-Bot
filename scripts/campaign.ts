@@ -3,6 +3,7 @@
  * npm run campaign -- --source=<url> --until=reviewable [--watch]
  * npm run campaign -- --campaign=<id> --until=reviewable
  * npm run campaign -- --realization=compiler --site-config=config/campaigns/<site>.json
+ *     [--learn-from=.l9/campaigns/<site>/<campaign>[,...]]
  *     [--campaign=<id>] [--hypothesis=<mutation-id>[,<mutation-id>]] [--max-candidates=<n>]
  *
  * --realization=compiler runs every candidate through the pinned Semantic Compiler
@@ -13,6 +14,7 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { appendLearningEvent, loadLearningEvents } from "../src/campaigns/campaign-files.js";
 import {
   atomicWriteManifest,
@@ -24,6 +26,7 @@ import { compilerCampaignDeps, loadSiteCampaignConfig } from "../src/campaigns/c
 import { compilerPipeline } from "../src/campaigns/compiler-pipeline.js";
 import { buildLearningEvent } from "../src/campaigns/learning-event.js";
 import { retrieveRelevantLearnings } from "../src/campaigns/learning-registry.js";
+import { transferableLearnings } from "../src/campaigns/learning-transfer.js";
 import { buildCandidateMutationPlan } from "../src/campaigns/mutation-plan.js";
 import { buildQualityDeltaIndex } from "../src/campaigns/quality-delta-index.js";
 import { runCampaign } from "../src/campaigns/runner.js";
@@ -40,6 +43,7 @@ import {
   siteSlugOf,
 } from "./campaign-cli-args.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
+import { clientIdentities } from "./validate-l9-boundaries.mjs";
 
 // Infisical hydration runs before any secret is read; with a bootstrap set it fails
 // closed (InfisicalHydrationError) when the vault cannot be reached (campaign 8 RC7).
@@ -143,12 +147,39 @@ async function runCompilerCampaign(
     watch?.(`BASELINE created ${campaignId}`);
   }
   const started = Date.now();
+  // --learn-from: other campaigns' roots whose generic learnings order this run's mutations.
+  const sources = (args.values["learn-from"] ?? "").split(",").filter(Boolean);
+  const targetClient = (
+    parseYaml(readFileSync(join(root, config.semantic_spec), "utf8")) as {
+      body?: { client_id?: string };
+    }
+  ).body?.client_id;
+  if (sources.length > 0 && !targetClient)
+    throw new Error(`${config.semantic_spec} names no client_id; learnings cannot be checked`);
+  const transfer =
+    sources.length > 0
+      ? transferableLearnings({
+          sources: sources.map((source) => join(root, source)),
+          targetClient: targetClient as string,
+          identities: clientIdentities(root),
+        })
+      : { learnings: [], decisions: [] };
+  if (sources.length > 0) {
+    writeFileSync(
+      join(campaignRoot, "learning-transfer.json"),
+      `${JSON.stringify({ schema: "website-bot.learning-transfer/v1", sources, target_client: targetClient, decisions: transfer.decisions }, null, 2)}\n`,
+    );
+    watch?.(
+      `TRANSFER ${transfer.learnings.length} of ${transfer.decisions.length} learnings from ${sources.join(", ")}`,
+    );
+  }
   const deps = compilerCampaignDeps({
     root,
     campaignRoot,
     config,
     pipeline: compilerPipeline({ root, config }),
     forcedMutations: args.values.hypothesis?.split(",").filter(Boolean),
+    externalLearnings: () => transfer.learnings,
     watch,
   });
   const outcome = await runCampaign({
