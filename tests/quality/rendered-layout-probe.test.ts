@@ -26,6 +26,10 @@ const PAGES: Record<string, string> = {
   // A navigation label wider than its box: reported.
   truncated: `<section><nav><a href="/" style="display:inline-block;width:60px;overflow:hidden;white-space:nowrap">A very long navigation label</a></nav></section>`,
   // A heading family with no @font-face: reported (body, headings and statements are read).
+  // Positioned content lying on copy it does not hold: reported.
+  overlay: `<section><div style="position:absolute;top:10px;left:10px;background:#fff">A positioned badge</div><p style="margin:0">Copy under the badge.</p></section>`,
+  // A fixed bar over copy at rest, and a clear absolute badge: neither is reported.
+  fixed: `<section style="height:160px"><div style="position:fixed;top:0;left:0;right:0;background:#fff">A fixed bar</div><p style="margin:0">Copy at the top.</p><div style="position:absolute;top:100px;left:10px">A clear badge</div></section>`,
   font: `<section><h2 style="font-family:'Nonexistent Sans', sans-serif">A heading in a font that never ships</h2></section>`,
 };
 
@@ -74,4 +78,14 @@ void test("font-not-shipped: a named family no @font-face supplies is reported o
   const fonts = report.findings.filter((finding) => finding.check === "font-not-shipped");
   assert.equal(fonts.length, 1);
   assert.match(fonts[0]?.detail ?? "", /Nonexistent Sans/);
+});
+
+void test("overlay-over-text: positioned content lying on other copy is reported", () => {
+  const found = on("/overlay", "overlay-over-text");
+  assert.equal(found.length, 1);
+  assert.match(found[0]?.detail ?? "", /absolute .* covers "Copy under the badge\."/);
+});
+
+void test("overlay-over-text: a fixed bar and a clear positioned badge are never reported", () => {
+  assert.deepEqual(on("/fixed", "overlay-over-text"), []);
 });

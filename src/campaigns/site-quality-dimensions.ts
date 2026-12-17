@@ -76,6 +76,7 @@ const LAYOUT_DIMENSION: Record<
   { dimension: QualityDimension; layer: MutationLayer }
 > = {
   "decorative-over-text": { dimension: "visual.legibility", layer: "TEMPLATE" },
+  "overlay-over-text": { dimension: "visual.legibility", layer: "TEMPLATE" },
   "logo-clipped": { dimension: "visual.brand_distinction", layer: "TEMPLATE" },
   "vertical-gap-excess": { dimension: "visual.spacing", layer: "PRESENTATION" },
   "label-truncated": { dimension: "responsive.navigation", layer: "PRESENTATION" },

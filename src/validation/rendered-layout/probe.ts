@@ -47,11 +47,29 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   };
   const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").replace(/\s+/g, " ").trim();
   const textBoxes = [];
+  const textEls = [];
   for (const el of document.querySelectorAll("body *")) {
     if (el.closest("[aria-hidden='true'], script, style, noscript, svg")) continue;
     const text = ownText(el);
     if (!text || !visible(el)) continue;
     textBoxes.push({ selector: path(el), text, rect: box(el) });
+    textEls.push(el);
+  }
+  // Content an element positions out of flow (sticky, absolute) over other copy. Fixed
+  // elements are left out: a fixed bar covers content while scrolling by design. Only
+  // the outermost positioned element that carries text counts.
+  const overlays = [];
+  const positioned = (el) => ["sticky", "absolute"].includes(getComputedStyle(el).position);
+  for (const el of document.querySelectorAll("body *")) {
+    if (el.closest("[aria-hidden='true'], script, style, noscript, svg")) continue;
+    if (!positioned(el) || el.textContent.trim() === "" || !visible(el)) continue;
+    let nested = false;
+    for (let node = el.parentElement; node && node !== document.body; node = node.parentElement)
+      if (positioned(node) && node.textContent.trim() !== "") { nested = true; break; }
+    if (nested) continue;
+    const own = [];
+    textEls.forEach((t, i) => { if (el.contains(t) || t.contains(el)) own.push(i); });
+    overlays.push({ selector: path(el), position: getComputedStyle(el).position, rect: box(el), ownText: own });
   }
   const decorations = [];
   for (const el of document.querySelectorAll("[aria-hidden='true']")) {
@@ -137,7 +155,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   const statement = document.querySelector(".role-statement, blockquote");
   if (statement) fonts.push({ role: "statement", family: first(getComputedStyle(statement).fontFamily) });
   const fontFaces = [...document.fonts].filter((f) => f.status === "loaded" || f.status === "unloaded").map((f) => f.family);
-  return { textBoxes, decorations, labels, marks, bands, fonts, fontFaces };
+  return { textBoxes, decorations, overlays, labels, marks, bands, fonts, fontFaces };
 })()`;
 
 type Measured = Omit<LayoutModel, "route" | "viewport">;

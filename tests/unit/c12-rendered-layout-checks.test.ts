@@ -13,6 +13,7 @@ import {
   checkLabelTruncated,
   checkLogoClipped,
   checkNavLabelIsSiteName,
+  checkOverlayOverText,
   checkVerticalGapExcess,
   DEFAULT_LAYOUT_OPTIONS,
   type LayoutModel,
@@ -196,4 +197,32 @@ void test("report: FAIL on a fail finding, PASS on warnings alone, NOT_RUN on no
   assert.equal(fail.status, "FAIL");
   assert.equal(buildLayoutReport([], OPTIONS).status, "NOT_RUN");
   assert.equal(buildLayoutReport([warnOnly], OPTIONS, ["page / timed out"]).status, "NOT_RUN");
+});
+
+void test("overlay-over-text: positioned content lying on copy it does not hold fails; its own copy and a clear overlay pass", () => {
+  const pill = {
+    selector: "nav.pill",
+    position: "sticky",
+    rect: { x: 80, y: 380, width: 800, height: 48 },
+    ownText: [] as number[],
+  };
+  const covering = model({ overlays: [pill] });
+  const findings = checkOverlayOverText(covering, OPTIONS);
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0]?.check, "overlay-over-text");
+  assert.equal(findings[0]?.severity, "fail");
+  assert.match(findings[0]?.detail ?? "", /sticky nav\.pill covers "We build things\."/);
+
+  // The same box holding that copy is not an overlap.
+  const holding = model({
+    overlays: [{ ...pill, ownText: [0] }],
+  });
+  assert.deepEqual(checkOverlayOverText(holding, OPTIONS), []);
+
+  const clear = model({
+    overlays: [{ ...pill, rect: { x: 80, y: 500, width: 800, height: 48 } }],
+  });
+  assert.deepEqual(checkOverlayOverText(clear, OPTIONS), []);
+  // A model measured before overlays existed has nothing to judge.
+  assert.deepEqual(checkOverlayOverText(model(), OPTIONS), []);
 });

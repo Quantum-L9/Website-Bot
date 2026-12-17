@@ -16,6 +16,7 @@ export const RENDERED_LAYOUT_REPORT_SCHEMA = "website-bot.rendered-layout-report
 
 export type LayoutCheckId =
   | "decorative-over-text"
+  | "overlay-over-text"
   | "logo-clipped"
   | "vertical-gap-excess"
   | "label-truncated"
@@ -24,6 +25,7 @@ export type LayoutCheckId =
 
 export const LAYOUT_CHECK_IDS: readonly LayoutCheckId[] = [
   "decorative-over-text",
+  "overlay-over-text",
   "logo-clipped",
   "vertical-gap-excess",
   "label-truncated",
@@ -56,6 +58,15 @@ export interface Decoration {
   filled: boolean;
   /** True when a filled decoration wholly holds a text box: a ground behind copy. */
   containsText: boolean;
+}
+
+export interface Overlay {
+  selector: string;
+  /** Computed position: sticky or absolute (fixed bars are not measured). */
+  position: string;
+  rect: Rect;
+  /** Indexes into textBoxes of the copy the overlay holds or is held by. */
+  ownText: number[];
 }
 
 export interface LabelBox {
@@ -97,6 +108,8 @@ export interface LayoutModel {
   viewport: { name: string; width: number; height: number };
   textBoxes: TextBox[];
   decorations: Decoration[];
+  /** Positioned content; absent in a model measured before the overlay check existed. */
+  overlays?: Overlay[];
   labels: LabelBox[];
   marks: MarkImage[];
   bands: ContentBand[];
@@ -199,6 +212,37 @@ export function checkDecorativeOverText(
       selector: decoration.selector,
       detail: `${decoration.selector} paints across "${hit.text.text.slice(0, 60)}" (${hit.text.selector})`,
       measurements: { overlap_width_px: round(hit.width), overlap_height_px: round(hit.height) },
+    });
+  }
+  return findings;
+}
+
+/**
+ * Positioned content (a sticky nav pulled over a section edge, an absolute badge) lying
+ * on copy it does not hold, at rest. Campaign 12 found it when a tighter section rhythm
+ * slid the next heading under the sticky navigation.
+ */
+export function checkOverlayOverText(model: LayoutModel, options: LayoutOptions): LayoutFinding[] {
+  const findings: LayoutFinding[] = [];
+  for (const overlay of model.overlays ?? []) {
+    const own = new Set(overlay.ownText);
+    let hit: { text: TextBox; width: number; height: number } | null = null;
+    model.textBoxes.forEach((text, index) => {
+      if (hit || own.has(index)) return;
+      const area = overlap(overlay.rect, text.rect);
+      if (area.width >= options.minOverlapPx && area.height >= options.minOverlapPx)
+        hit = { text, ...area };
+    });
+    if (!hit) continue;
+    const { text, width, height } = hit as { text: TextBox; width: number; height: number };
+    findings.push({
+      check: "overlay-over-text",
+      severity: "fail",
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: overlay.selector,
+      detail: `${overlay.position} ${overlay.selector} covers "${text.text.slice(0, 60)}" (${text.selector})`,
+      measurements: { overlap_width_px: round(width), overlap_height_px: round(height) },
     });
   }
   return findings;
@@ -336,6 +380,7 @@ export function checkFontNotShipped(model: LayoutModel): LayoutFinding[] {
 export function checkLayout(model: LayoutModel, options: LayoutOptions): LayoutFinding[] {
   return [
     ...checkDecorativeOverText(model, options),
+    ...checkOverlayOverText(model, options),
     ...checkLogoClipped(model, options),
     ...checkVerticalGapExcess(model, options),
     ...checkLabelTruncated(model),
