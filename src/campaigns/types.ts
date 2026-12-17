@@ -64,6 +64,10 @@ export const MUTATION_LAYERS = [
   "ASSET",
   "ASSEMBLY",
   "REPAIR",
+  // Compiler path (Campaign 12): a bounded change to the site's presentation spec, or a
+  // factory-level change to the trusted shell templates every site compiles through.
+  "PRESENTATION",
+  "TEMPLATE",
 ] as const;
 export type MutationLayer = (typeof MUTATION_LAYERS)[number];
 
@@ -414,6 +418,12 @@ export interface CampaignDeps {
     plan: CandidateMutationPlan,
   ): Promise<{ buildRef: LearningArtifactRef | null }>;
   runCheapestAdequateTests(plan: CandidateMutationPlan): Promise<{ viable: boolean }>;
+  /**
+   * Optional: the earliest responsible failure of the champion, located from real
+   * evaluator findings (route, component, viewport). Absent, the runner keeps its
+   * default fingerprint. Returning null means no failure to work on.
+   */
+  selectFailure?(index: QualityDeltaIndex): FailureFingerprint | null;
   watch?: RunnerWatchSink;
 }
 

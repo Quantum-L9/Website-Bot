@@ -199,3 +199,30 @@ bar.
 | External preview | Optional and separate: one isolated Vercel preview of that build, with no production alias and no DNS change. It also needs the CSP gap (P3-08) closed first, or recorded as a known gap of the preview |
 | Not requested | Production deploy, DNS, new credentials (the run uses the existing Infisical-bound keys), and any change to #456/#458 |
 | Decision asked | (a) approve the fresh build at $10.00; (b) approve image generation within it, yes or no; (c) approve one isolated preview, yes or no |
+
+### Re-witness at compiler 0.23.0 (2026-12-17, Campaign 12 PR 1; rows above are the 0.19.0 record and are not rewritten)
+
+| Field | Value |
+|---|---|
+| Compiler | `l9-semantic-compiler` 0.23.0 at `d3b87e5dc3159f83d8d020faba82e8a8220f739e`, installed outside the repo; install check `VERIFIED`, executable digest `sha256:be7e450c…` (the `config/semantic-compiler.json` pin) |
+| Base | Website-Bot main `8b9df03` |
+| `make repo-c11-m2` (real compiler, recorded replay) | 3 tests, 3 pass, 0 fail, **0 skipped**, 177.5 s: five-route QAP release receipt; two clean-root compiles with identical digests and no paid call; resume without recompiling |
+| Spend | $0 (recorded replay only; operator answer 2026-12-17) |
+
+**Receipt verdict hardening.** From 0.23.0 a compiler receipt carries its stage's real verdict
+(`pass`, `fail`, `unknown`, `unresolved`) where earlier releases wrote a fixed `pass`.
+`runCompile` (`src/realization/semanticCompiler.ts`) accepted any `status: succeeded` document
+with an output digest, observations and a receipt digest, and never read `receipt.result`, so a
+non-pass verdict would have been accepted as a realization. It now refuses with
+`COMPILER_REALIZATION_FAILED` unless the verdict is `pass`. Regression:
+`tests/unit/c11-enforcement-realization.test.ts` "E1 negative (receipt verdict)" covers
+`unknown`, `unresolved`, `fail` and an absent verdict. Every committed compile result carries
+`result: pass`, so no accepted realization changes (stage manifest recorded output-unchanged at
+`compiler-realization` 2.4.0).
+
+**Post-compile mutation census.** `integration/post-assembly-mutations.yaml` M-01..M-10 are each
+classified (`pinned_compiler_input`, `qualified_deterministic_transformation` or
+`not_a_tree_mutation`) with a compiler-path status; no unclassified write into realized source was
+found. The legacy default realization (`SiteAssemblerStage` without `--compile-request`) stays
+open finding C11-L7-F07, and its retirement is owned by the held PRs #456 and #458, which this
+campaign does not touch.

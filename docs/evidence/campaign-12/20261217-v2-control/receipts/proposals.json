@@ -1,0 +1,47 @@
+{
+  "schema": "website-bot.campaign-proposals/v1",
+  "proposals": [
+    {
+      "candidate_id": "C1",
+      "parent_candidate_id": "C0",
+      "mutation_id": "rhythm-step-down",
+      "primary_dimension": "visual.spacing",
+      "changed": ["visual_system.space.default_rhythm"],
+      "failure": {
+        "check": "vertical-gap-excess",
+        "route": "/crm-transformation",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)"
+      },
+      "settled": "REJECTED"
+    },
+    {
+      "candidate_id": "C2",
+      "parent_candidate_id": "C0",
+      "mutation_id": "gutter-step-down",
+      "primary_dimension": "visual.spacing",
+      "changed": ["visual_system.space.gutter"],
+      "failure": {
+        "check": "vertical-gap-excess",
+        "route": "/crm-transformation",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)"
+      },
+      "settled": "PROMOTED"
+    },
+    {
+      "candidate_id": "C3",
+      "parent_candidate_id": "C2",
+      "mutation_id": "rhythm-step-down",
+      "primary_dimension": "visual.spacing",
+      "changed": ["visual_system.space.default_rhythm"],
+      "failure": {
+        "check": "vertical-gap-excess",
+        "route": "/crm-transformation",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)"
+      },
+      "settled": "REJECTED"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "campaign_id": "c12-qap-episode",
+  "terminal": "BLOCKED",
+  "champion": "C6",
+  "candidates": 7,
+  "last_error": "no presentation mutation applies to visual.coherence (font-not-shipped body); its responsible layer is TEMPLATE, outside the presentation catalog",
+  "compiled": ["C3", "C4", "C5", "C6", "C7"],
+  "reused": ["C0"],
+  "wall_seconds": 172
+}
