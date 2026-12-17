@@ -119,7 +119,9 @@ async function championReviewableOutcome(
     return { outcome: { terminal: "REVIEWABLE", campaign: updated, escalation: null } };
   }
 
-  const failure = earliestResponsibleFailure(index);
+  const failure = config.deps.selectFailure
+    ? config.deps.selectFailure(index)
+    : earliestResponsibleFailure(index);
   if (!failure) {
     const updated = updateCampaignManifest(manifest, { status: "BLOCKED" });
     atomicWriteManifest(config.campaignRoot, updated);
