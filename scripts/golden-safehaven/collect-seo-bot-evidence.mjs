@@ -413,13 +413,7 @@ async function run() {
         continue;
       }
       fetchMeta[name] = { endpoint: urlPath, attempted: false };
-      record(
-        name,
-        `${name}.json`,
-        "SKIPPED",
-        null,
-        `no --${name.replace("-", "-")}-request file supplied`,
-      );
+      record(name, `${name}.json`, "SKIPPED", null, `no --${name}-request file supplied`);
       continue;
     }
     let body;
