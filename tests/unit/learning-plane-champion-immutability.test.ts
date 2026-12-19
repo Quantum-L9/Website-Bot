@@ -102,3 +102,47 @@ test("champion remains immutable after a failed challenger: rejection never rewr
   assert.equal(result.promote, false);
   assert.equal(JSON.stringify(champion), championSnapshot, "champion index must be untouched");
 });
+
+function targetIndex(
+  candidate: string,
+  vsBaseline: "IMPROVED" | "NON_REGRESSED",
+  vsChampion: "IMPROVED" | "NON_REGRESSED" | null,
+) {
+  return buildQualityDeltaIndex({
+    campaign_id: "fixture-001",
+    candidate_id: candidate,
+    results: [
+      buildQualityDimensionResult({
+        dimension: "visual.spacing",
+        candidate_id: candidate,
+        campaign_id: "fixture-001",
+        verdict_vs_baseline: vsBaseline,
+        verdict_vs_champion: vsChampion,
+        hard_gate: false,
+        status: "PASS",
+      }),
+    ],
+  });
+}
+
+test("a further measured gain over an already-improved champion is promoted (baseline verdicts saturate)", () => {
+  const champion = targetIndex("C2", "IMPROVED", "IMPROVED");
+  const result = evaluateChampionPromotion({
+    challenger: targetIndex("C4", "IMPROVED", "IMPROVED"),
+    champion,
+    target_dimension: "visual.spacing",
+  });
+  assert.equal(result.promote, true);
+  assert.deepEqual(result.reasons, []);
+});
+
+test("matching an already-improved champion without gaining on it is not promoted", () => {
+  const champion = targetIndex("C2", "IMPROVED", "IMPROVED");
+  const result = evaluateChampionPromotion({
+    challenger: targetIndex("C3", "IMPROVED", "NON_REGRESSED"),
+    champion,
+    target_dimension: "visual.spacing",
+  });
+  assert.equal(result.promote, false);
+  assert.ok(result.reasons.some((reason) => reason.includes("utility")));
+});

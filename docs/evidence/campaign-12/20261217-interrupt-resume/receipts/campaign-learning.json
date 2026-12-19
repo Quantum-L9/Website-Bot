@@ -1,0 +1,331 @@
+[
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C1",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C1",
+      "parent_candidate_id": "C0"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "label-truncated",
+      "viewport": "mobile",
+      "quality_dimension": "responsive.navigation"
+    },
+    "hypothesis": "presentation-mutation:narrow-hide-current-route on responsive.navigation",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "IMPROVED"
+    },
+    "side_effects": {},
+    "outcome": "CONFIRMED_FOR_CAMPAIGN",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C1/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 1,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "4b0abbb46731d744b3c3babcf2682d1eb4bdd1b7912bcd7eee1fbcfee0ff72f6"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C2",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C2",
+      "parent_candidate_id": "C1"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "IMPROVED"
+    },
+    "side_effects": {},
+    "outcome": "CONFIRMED_FOR_CAMPAIGN",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C2/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 1,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "c294ac7170073fe8aa8b2d58b95940eb27aa0ce8b8084171293c8ce96f578583"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C3",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C3",
+      "parent_candidate_id": "C2"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "REGRESSED"
+    },
+    "side_effects": {},
+    "outcome": "REJECTED",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C3/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 0,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "f1cfd293135c8cdb7ab12abf3a7ffcbf7e950326069e6564667fcc8028aff190"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C4",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C4",
+      "parent_candidate_id": "C2"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:gutter-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "IMPROVED"
+    },
+    "side_effects": {},
+    "outcome": "CONFIRMED_FOR_CAMPAIGN",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C4/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 1,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "e1429330ce9ab09502f3a68effb337307548aa66c6a8d36bfef7b1dec2136b7d"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C5",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C5",
+      "parent_candidate_id": "C4"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/contact",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "REGRESSED"
+    },
+    "side_effects": {},
+    "outcome": "REJECTED",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C5/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 0,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "de2fd1acf4e46d36cb3b57680172aef7635615a8682a18494041605aa2158c30"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C6",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C6",
+      "parent_candidate_id": "C4"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/contact",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:gutter-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "IMPROVED"
+    },
+    "side_effects": {},
+    "outcome": "CONFIRMED_FOR_CAMPAIGN",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C6/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 1,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "d369db2b2d1e464b136aa961d05bb683784c552bf6e2e222afe811700df0125c"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-qap-episode-C7",
+    "source": {
+      "campaign_id": "c12-qap-episode",
+      "candidate_id": "C7",
+      "parent_candidate_id": "C6"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/contact",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "REGRESSED"
+    },
+    "side_effects": {},
+    "outcome": "REJECTED",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-qap-episode/candidates/C7/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 0,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "1b52e94ac91d095b732bc248393cf74769e23773820790eda97f7ce2d89b48a2"
+    }
+  }
+]

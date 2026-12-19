@@ -122,11 +122,13 @@ export class PreflightEngine {
       // Determine status and classification based on exit code and output
       const timedOut = result.timedOut === true;
       const terminationSignal = result.terminationSignal ?? null;
+      const outputLimitExceeded = result.outputLimitExceeded === true;
       const { status, classification } = this.classifyResult(
         result.exitCode,
         result.stdout,
         result.stderr,
         timedOut,
+        outputLimitExceeded,
       );
 
       const executedCheck: PreflightCheck = {
@@ -142,7 +144,7 @@ export class PreflightEngine {
           result.exitCode,
           result.stdout,
           result.stderr,
-          { timedOut, terminationSignal, duration },
+          { timedOut, terminationSignal, duration, outputLimitExceeded },
         ),
         root_cause_group: null, // Will be set during analysis phase
         evidence_references: [
@@ -195,6 +197,7 @@ export class PreflightEngine {
     stdout: string,
     stderr: string,
     timedOut = false,
+    outputLimitExceeded = false,
   ): {
     status: PreflightStatus;
     classification: PrimaryFailureClassification | null;
@@ -204,6 +207,12 @@ export class PreflightEngine {
       return { status: "Timeout", classification: "Timeout" };
     }
 
+    // The runner killed the command for printing past its capture bound. That
+    // is the runner's failure, not the check's verdict and not a timeout.
+    if (outputLimitExceeded) {
+      return { status: "Error", classification: "RunnerFailure" };
+    }
+
     if (exitCode === 0) {
       return { status: "Passed", classification: null };
     }
@@ -211,11 +220,13 @@ export class PreflightEngine {
     // Analyze output for specific failure types
     const combinedOutput = `${stdout}\n${stderr}`.toLowerCase();
 
-    // Check for timeout first (exit code 124 is standard timeout exit code)
+    // Check for timeout first (exit code 124 is standard timeout exit code).
+    // Output text counts only for a command that exited with a status: a signal
+    // kill the runner did not report as a timeout is not one.
     if (
       exitCode === 124 ||
-      combinedOutput.includes("timed out") ||
-      combinedOutput.includes("timeout")
+      (exitCode !== null &&
+        (combinedOutput.includes("timed out") || combinedOutput.includes("timeout")))
     ) {
       return { status: "Timeout", classification: "Timeout" };
     }

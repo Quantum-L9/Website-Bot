@@ -61,3 +61,8 @@ Lane L4 (W4, W5). Templates and the compilation profile are frozen for this lane
 
 - **Observation.** `visual_system.brand_mark.asset` is required. Replay Plumbing has no logo (`assets.providedImages` absent), so its spec must name `global:logo`, and `Mark.astro.template` renders nothing when no image matches. The output is correct, but the spec declares an asset that does not exist.
 - **Smallest fix.** Make `brand_mark` optional in the L2 schema, with absence meaning no mark. It can go in the same L2 PR as L4-G1. It does not block W5.
+
+## Status 2026-12-17 (Campaign 12)
+
+- **L4-G5: resolved** by `590e47d0` on `claude/magical-bell-w94yqn`. `tests/unit/c11-enforcement-authoring.test.ts` E5 now derives the expected client count from the committed `semantic/*.semantic-spec.yaml` files. `scripts/validate-l9-boundaries.mjs` no longer counts pure `#ffffff`/`#000000` as a client identity, so two clients sharing an achromatic extreme do not collide.
+- **L4-G1: open.** The schema change itself is three patterns. Its measured cost is regenerating committed compiler evidence. The schema's sha256 is pinned in both QAP presentation envelopes. Those flow into both compile-request pins, the 0.19.0-lineage compile results that `integration/compiler-qualification.yaml` qualifies, the v2 `run.json`, the W6 evidence, and the CI-attested M1 evidence (`regen-m1-evidence`). Campaign 12 tried that regeneration locally. The session's permission system refused it, so the change was reverted whole. Realizing W5 therefore still needs an authorized regeneration of that evidence, with the M1 bytes produced by the `regen-m1-evidence` workflow and not locally.

@@ -1,0 +1,10 @@
+{
+  "campaign_id": "c12-w-inferior",
+  "terminal": "EXHAUSTED",
+  "champion": null,
+  "candidates": 1,
+  "last_error": null,
+  "compiled": ["C0", "C1"],
+  "reused": [],
+  "wall_seconds": 68
+}
