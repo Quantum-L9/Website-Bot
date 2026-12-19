@@ -46,7 +46,10 @@ test("W6 evidence is bound to the committed QAP-v1 realized tree and compile res
       `${name}: stale for the compile result; rerun W6`,
     );
   }
-  assert.deepEqual(evidence("run.json").revision.dirty_inputs, [], "W6 ran on committed inputs");
+  // The harness records the revision with its other per-run values in volatile.json; evidence
+  // written before that split carried it in run.json.
+  const revision = evidence("run.json").revision ?? evidence("volatile.json").revision;
+  assert.deepEqual(revision.dirty_inputs, [], "W6 ran on committed inputs");
 });
 
 test("W6 passes on the re-realized QAP-v1: discoverability, rendered site and axe", () => {

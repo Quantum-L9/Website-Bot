@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:61b9a91e0e6a6e74290d8c472487e94b7d9580ff09e2fcffb315f7b215b4d959"
+      "digest": "sha256:28b78aee9fd68751875ef2b6bf4f1dad2f653f53f6c2853cbdb375b1a7a1f654"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
@@ -20,8 +20,8 @@
       "path": "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml",
       "status": "succeeded"
     },
-    "determinism": "recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
-    "realized_tree_digest": "sha256:a09f13f32b665cf0438c7744087b5b1de1e7463242b26ef4d4975042e72816df"
+    "determinism": "recompiled on 2026-12-19 through the pin after the sce-gdr-02 template repairs (self-hosted fonts, center_split mark, split sections): the v2 request is the v1 request with only the presentation input and the output root changed. Earlier record: recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
+    "realized_tree_digest": "sha256:9f6f8a26847f7f7cb73549d38f89c7b557a4c3b9b8321e18f5bf29952c8f9350"
   },
   "build": {
     "status": "PENDING: the previous CI build cited below was of the tree before #439; the W4 build in CI test reruns on this tree and prints a new C11-L4-CI-EVIDENCE line",
