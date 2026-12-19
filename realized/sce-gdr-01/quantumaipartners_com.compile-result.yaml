@@ -503,13 +503,13 @@ receipt:
     ref: l9.compiled-artifact-set/website-bot.domain-spec/quantumaipartners_com
   producer_identity:
     compiler: l9-semantic-compiler
-    version: 0.19.0
+    version: 0.23.0
   profile:
     digest: sha256:52c877cde06cedb5962c447cc5e4fa72b1ce9678381ed095929a80033f13bf0b
     ref: website-bot.compilation/sce-gdr-01-site@1
     revision: version:1
-  receipt_digest: sha256:95e9c6e3c6331ae1af537b1b9d92fb8df34d5ca5d6839967a91c53287f08be98
-  receipt_identity: l9.receipt-instance/cca42a1426d42cf4c90b705f4f549d3a97d1bdf34a61991f86bbe4f800a7d00a
+  receipt_digest: sha256:15310deb009652ffaaa6b0f23122d798c950529054f9db81bd8b6ca96ae4cab8
+  receipt_identity: l9.receipt-instance/45a96793ff95df0e1b9dcb5504a4ae2a1eccfb1e3201d1e786f5cf45ac41707d
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -546,7 +546,9 @@ receipt:
     semantic_equivalence:
       equivalence_mode: STRUCTURAL
       evaluated_artifacts: []
+      independence: producer_self_check
       observation_mode: structural_or_projected_semantics
+      reference_source: producer_reference_interpreter
       result: PASS
       runtime_observation_executed: false
       skipped_artifacts:
