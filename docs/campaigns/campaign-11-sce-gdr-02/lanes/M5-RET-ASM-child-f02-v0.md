@@ -1,6 +1,10 @@
 # M5-RET-ASM child 1: F02-V0 on the compiler plan
 
-Lane M5-RET-ASM (campaign `wb-c11-sce-gdr-02`, sub-campaign M5). CTO answer M5-A21, decision M5D-7.
+Lane M5-RET-ASM (campaign `wb-c11-sce-gdr-02`, sub-campaign M5). Routing authority: ADR-0052 (a
+scope-expanding fix is published as a stacked child). The CTO answer M5-A21 and decision M5D-7 that
+asked for this child are not recorded in any repository file (`DECISIONS.yaml`,
+`enforcement/obligations.yaml` and the parent lane spec hold no such entry), so they are named here
+as the unrecorded origin of the request, not as an authority a reader can check.
 
 **Stack:** this PR is a stacked child of #456 (M5-RET-ASM, parent) and is based on its head.
 Merge order is bottom-up: #456 merges first, and this PR never merges before it. #456 is DO NOT
@@ -9,12 +13,12 @@ child waits on all of them too.
 
 **Why a child.** The ADR-0052 footprint check refused adding
 `tests/unit/c11-f02-assertion-move.test.ts` to #456. The scope-expanding fix goes in a stacked
-child instead (M5D-7: no footprint waiver).
+child instead, with no footprint waiver (ADR-0052).
 
 **What.** #456 retires legacy assembly, so every plan needs a compiler selection.
 "F02-V0: the realization stages these rows rely on are mandatory in the local-proof plan" built
-a plan with none and pinned `site-assembler`. That row is classified (b), a defect of #456, in
-the parent's lane spec ("CI red-check classification").
+a plan with none and pinned `site-assembler`. The parent's lane spec owns that row's
+classification ("CI red-check classification") and names this child as where the fix ships.
 
 The fix:
 
