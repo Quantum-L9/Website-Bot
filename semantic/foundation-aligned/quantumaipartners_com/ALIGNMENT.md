@@ -6,7 +6,7 @@ This directory restates the Quantum AI Partners (`quantumaipartners_com`) websit
 - [`repository-spec.yaml`](repository-spec.yaml)
 - [`workflow-spec.yaml`](workflow-spec.yaml)
 
-Every schema, contract, invariant, profile, lifecycle and authority identity in them resolves in Foundation at `Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59` (admitted v3.60.0). The files used are identical at the engine pin `88f6f96c`. Product-owned values come only from Website-Bot's existing QAP sources, each cited by repository coordinate and raw-byte digest. Nothing in `semantic/sce-gdr-02/`, `realized/` or the domain spec is changed.
+Every schema, contract, invariant, profile, lifecycle and authority identity in them resolves in Foundation at `Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59` (admitted v3.60.0). Eleven of the twelve Foundation files used are identical at the engine pin `88f6f96c`; `semantics/artifact_model.yaml` gained the 24-line `product_authored_source` section between the two revisions, and the `compiled_artifact` and `validation_receipt` sections this pack copies from it are unchanged. Product-owned values come only from Website-Bot's existing QAP sources, each cited by repository coordinate and raw-byte digest. Nothing in `semantic/sce-gdr-02/`, `realized/` or the domain spec is changed.
 
 ## Why this exists
 
@@ -76,3 +76,7 @@ That refusal is correct under Foundation. Declaring the website a `node` or `dep
 | No declared validation or conformance contract for the site, so `validate` yields `unknown` | Quantum-L9/Website-Bot |
 | Content input is the recorded SEO-Bot replay package, not an exact SEO-Bot commit | Quantum-L9/SEO-Bot |
 | Compiler requires `current_revision` and `capability_ref`/`contract_refs`, which Foundation does not define | Quantum-L9/l9-semantic-compiler-engine |
+
+## Repository structure roots
+
+`repository-spec.yaml` declares no `repository_structure` root. Under `artifact_model.yaml` `product_authored_source` at `a30491ef`, a file's provenance role maps only from an owner-declared root that contains its path, so none of the three roots here, nor the DomainSpec inputs they cite by digest, carries a role under that rule. This is deliberate for a candidate pack: declaring `semantic_roots` would assert, for the whole repository, where product semantics live, and that is the repository owner's decision, not this pack's. It is recorded as an open owner item, not resolved here. The engine pin `88f6f96c` predates the rule, so the compile evidence does not exercise it.

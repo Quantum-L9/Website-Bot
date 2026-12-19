@@ -17,3 +17,7 @@ Checks that pass at the same engine:
 - Every pass carries the `workflow_calculus.yaml` step fields, every transition its fields, and every operation is in `compiler_contract.yaml`.
 
 `product-build` was not run, because it needs the lock that `product-lock` refuses.
+
+## Rerun after the terminal-state transitions (2026-12-19)
+
+`workflow-spec.yaml` gained transitions into its `failed` and `unknown` terminal states (review F-477-1). At the same engine and authority revision, `validate_seed` passes for all three roots and `product-lock` returns the same output byte for byte (`product-lock.stdout.yaml`, exit 2, `UNRESOLVED_REFERENCE`). Foundation at the currently admitted revision still admits no ProductKind for a website, so the kind stays an explicit Unknown.

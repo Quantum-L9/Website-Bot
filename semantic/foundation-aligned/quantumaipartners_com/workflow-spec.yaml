@@ -163,6 +163,26 @@ transitions:
   - from: resolved
     to: blocked
     guard: no admitted target binding realizes the site
+  # failure_semantics below: a step whose failure is invalid ends the run in failed; a validation
+  # that cannot be decided ends it in unknown. Both are terminal and never coerced to validated.
+  - from: declared
+    to: failed
+    guard: resolve_inputs failed with a source digest mismatch or an invalid source
+  - from: resolved
+    to: failed
+    guard: select_binding failed
+  - from: bound
+    to: failed
+    guard: lower failed
+  - from: lowered
+    to: failed
+    guard: render failed
+  - from: rendered
+    to: failed
+    guard: validate failed
+  - from: rendered
+    to: unknown
+    guard: validate yields unknown
 failure_semantics:
   # compiler_contract.yaml failure_semantics, verbatim.
   unresolved_source: invalid
