@@ -10,14 +10,15 @@ import { recordToReference } from "../../src/pipeline/evidence/EvidenceReference
 import { checkpointDigest } from "../../src/pipeline/StageCheckpoint.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
+// A token-shaped fixture assembled at run time, so no token-shaped literal is committed.
+const FIXTURE_TOKEN = `ghp_${"A1b2C3d4E5f6".repeat(3)}`;
+
 void test("sanitizes provider failures and persists failed evidence/checkpoint state", async () => {
   const ctx = fixtureContext();
   try {
-    const message = sanitizeEvidenceText(
-      "provider rejected token ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
-    );
+    const message = sanitizeEvidenceText(`provider rejected token ${FIXTURE_TOKEN}`);
     const details = sanitizeEvidenceDetails({
-      authorization: "Bearer ghp_ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890",
+      authorization: `Bearer ${FIXTURE_TOKEN}`,
       safe: "kept",
     }) as Record<string, unknown>;
     const failureRecord = await ctx.evidenceStore.writeFailure({
@@ -52,7 +53,7 @@ void test("sanitizes provider failures and persists failed evidence/checkpoint s
 
     const failure = await ctx.evidenceStore.readFailure();
     assert.ok(failure);
-    assert.doesNotMatch(failure.value.message, /ghp_super_secret/);
+    assert.ok(!failure.value.message.includes(FIXTURE_TOKEN), "the token is redacted");
     assert.match(failure.value.message, /\[REDACTED\]/);
     assert.equal(failure.value.sanitizedDetails?.authorization, "[REDACTED]");
     assert.equal(failure.value.sanitizedDetails?.safe, "kept");

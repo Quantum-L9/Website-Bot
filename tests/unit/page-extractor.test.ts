@@ -71,3 +71,28 @@ void test("extracts display phones and compact header nav from the live HTML", (
   assert.ok(page.nav.some((item) => item.href === "/services/roof-repair"));
   assert.ok((page.bodyText?.length ?? 0) > 20);
 });
+
+void test("extraction does not unescape twice, drops loosely closed scripts, and refuses script-scheme links", () => {
+  const page = extractPage(
+    `<!doctype html><html><head><title>T</title></head><body>
+      <h1>Heading</h1>
+      <p>Escaped twice: &amp;lt;b&amp;gt; stays text, and the paragraph is long enough to keep.</p>
+      <script>var hidden = "SCRIPT_BODY_MARKER";</script >
+      <style>.x{content:"STYLE_BODY_MARKER"}</style foo="bar">
+      <a href="JaVaScRiPt:alert(1)">bad one</a>
+      <a href="vbscript:msgbox(1)">bad two</a>
+      <a href=" java\tscript:alert(1)">bad three</a>
+      <a href="/ok">fine</a>
+    </body></html>`,
+    "https://site.example/",
+  );
+  assert.match(page.bodyText ?? "", /&lt;b&gt;/, "a twice-escaped tag is decoded once");
+  assert.doesNotMatch(page.bodyText ?? "", /<b>/);
+  assert.doesNotMatch(page.bodyText ?? "", /SCRIPT_BODY_MARKER|STYLE_BODY_MARKER/);
+  assert.deepEqual(
+    page.links.filter((link) => /script/i.test(link)),
+    [],
+    "no script-scheme link survives",
+  );
+  assert.ok(page.links.includes("https://site.example/ok"));
+});

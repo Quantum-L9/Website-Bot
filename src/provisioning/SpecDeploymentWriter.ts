@@ -53,7 +53,12 @@ export class SpecDeploymentWriter {
 
     const backupPath = `${path}.before-provisioning`;
     const temporaryPath = `${path}.${process.pid}.tmp`;
-    if (!existsSync(backupPath)) writeFileSync(backupPath, original, "utf-8");
+    // Exclusive create keeps the first backup without a check-then-write window.
+    try {
+      writeFileSync(backupPath, original, { encoding: "utf-8", flag: "wx" });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+    }
     writeFileSync(temporaryPath, next, "utf-8");
     renameSync(temporaryPath, path);
     return { persisted: true, path, backupPath, writtenSpecDigest: specDigest(parse(next)) };
