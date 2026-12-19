@@ -32,8 +32,8 @@ base:
   website_bot_main: 56502e8b2273488a581fa86d63cb590d8324f023   # recompile base; compiled at 7380d985
   compiler_main: 09d1c372f03850d60443cec2c6399961e904d81f
   compiler_realization_pin: 064cbf9e79e5fb0f6759abe520441228d7a184af
-  compiler_version: 0.19.0
-  compiler_consumption_pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a   # v0.19.0 tag commit (D-09); L6 6a qualifies it
+  compiler_version: 0.23.0
+  compiler_consumption_pin: d3b87e5dc3159f83d8d020faba82e8a8220f739e   # v0.23.0 (D-25, operator 2026-12-19; supersedes D-09's v0.19.0 at 9294e4ef); integration/compiler-qualification.yaml qualifies it
 
 sources:
   roadmap:

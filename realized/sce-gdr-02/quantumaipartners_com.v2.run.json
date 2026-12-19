@@ -11,16 +11,16 @@
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
-      "revision": "9294e4ef50621e922fb3d68335c1f9d36a004a0a",
-      "tree": "0405aab3897f44bb2d96210f9d21d42963dd94bf",
-      "pin": "9294e4ef50621e922fb3d68335c1f9d36a004a0a (D-09, v0.19.0)",
+      "revision": "d3b87e5dc3159f83d8d020faba82e8a8220f739e",
+      "tree": "e21aca3593607bc834698a444f11903a3f06081d",
+      "pin": "d3b87e5dc3159f83d8d020faba82e8a8220f739e (D-25, v0.23.0)",
       "installed": "uv pip install -e <checkout> into <checkout>/.venv"
     },
     "result": {
       "path": "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml",
       "status": "succeeded"
     },
-    "determinism": "recompiled on 2026-12-19 through the pin after the sce-gdr-02 template repairs (self-hosted fonts, center_split mark, split sections): the v2 request is the v1 request with only the presentation input and the output root changed. Earlier record: recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
+    "determinism": "re-baselined on 2026-12-19 at the D-25 pin: the realized tree is byte-identical to the one compiled at 9294e4ef. Earlier record: recompiled on 2026-12-19 through the pin after the sce-gdr-02 template repairs (self-hosted fonts, center_split mark, split sections): the v2 request is the v1 request with only the presentation input and the output root changed. Earlier record: recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
     "realized_tree_digest": "sha256:f30ae928b15b4e5f84cc6e142d007a29007b78c5c5ab5224538f668e9ce1085a"
   },
   "build": {

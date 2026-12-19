@@ -41,7 +41,7 @@ const V2_RUN = "realized/sce-gdr-02/quantumaipartners_com.v2.run.json";
 const PLUMBING_SPEC = `${DIR}/presentation/replay-plumbing.v1.presentation.yaml`;
 const CONTENT = "fixtures/replay-qap/seo-bot/04-structured-content.json";
 const DIAGNOSTICS = "docs/campaigns/campaign-11-sce-gdr-02/evidence/variation-diagnostics.json";
-const COMPILER_PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
+const COMPILER_PIN = "d3b87e5dc3159f83d8d020faba82e8a8220f739e";
 
 type Pin = { path: string; digest: string };
 type Request = {
