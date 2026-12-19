@@ -23,6 +23,6 @@ From `receipts/findings.json`:
 | `label-truncated` | 0 | 0 |
 | `vertical-gap-excess` | 7 findings, 1094 px over the limit | 6 findings, 978 px |
 
-Sequence (`receipts/watch.log`): REJECT C1 (`rhythm-step-down`), PROMOTE C2 (`gutter-step-down`), REJECT C3 (`rhythm-step-down`). As in Campaign 12, `rhythm-step-down` moves nothing on v2.
+Sequence (`receipts/watch.txt`): REJECT C1 (`rhythm-step-down`), PROMOTE C2 (`gutter-step-down`), REJECT C3 (`rhythm-step-down`). As in Campaign 12, `rhythm-step-down` moves nothing on v2.
 
 Screenshots in `receipts/screenshots/`: home (desktop and mobile) and how-it-works (desktop), for C0 and C2.

@@ -23,7 +23,7 @@ From `receipts/findings.json` (rendered-layout probe, 5 routes × 1440×900 and 
 | `label-truncated` (mobile nav) | 5 findings, 499 px overrun | 0 |
 | `vertical-gap-excess` | 26 findings, 4829 px over the limit | 8 findings, 754 px |
 
-Sequence (`receipts/watch.log`): PROMOTE C1 (`narrow-hide-current-route`), C2 (`rhythm-step-down`), C4 (`gutter-step-down`). REJECT C3 (`rhythm-step-down` again: no gain over the champion).
+Sequence (`receipts/watch.txt`): PROMOTE C1 (`narrow-hide-current-route`), C2 (`rhythm-step-down`), C4 (`gutter-step-down`). REJECT C3 (`rhythm-step-down` again: no gain over the champion).
 
 C4's compile result is `receipts/C4-compile-result.yaml` (output digest `sha256:30e1e00c…bf2031d`, the same tree as the preview recorded in `../20261219-live-vs-compiled/`); its presentation spec is `receipts/C4-presentation.yaml`.
 

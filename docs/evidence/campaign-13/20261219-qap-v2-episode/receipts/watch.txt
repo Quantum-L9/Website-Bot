@@ -1,0 +1,32 @@
+[21:58:17] BASELINE created c13-episode-v2
+[21:58:17] CHAMPION C0
+[21:58:49] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[21:58:49] LEARNING 0 relevant events retrieved
+[21:58:49] HYPOTHESIS visual.spacing @ PRESENTATION
+[21:58:49] INVALIDATION presentation → render → quality
+[21:59:21] CANDIDATE C1 built
+[21:59:21] PROBE PASS
+[21:59:21] QUALITY improves 0 / regresses 0
+[21:59:21] REJECT C1 (first challenger: target dimension did not materially improve)
+[21:59:21] CHAMPION C0
+[21:59:21] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[21:59:21] LEARNING 0 relevant events retrieved
+[21:59:21] HYPOTHESIS visual.spacing @ PRESENTATION
+[21:59:21] INVALIDATION presentation → render → quality
+[21:59:53] CANDIDATE C2 built
+[21:59:53] PROBE PASS
+[21:59:53] QUALITY improves 1 / regresses 0
+[21:59:53] PROMOTE C2
+[21:59:53] CHAMPION C2
+[21:59:53] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[21:59:53] LEARNING 0 relevant events retrieved
+[21:59:53] HYPOTHESIS visual.spacing @ PRESENTATION
+[21:59:53] INVALIDATION presentation → render → quality
+[22:00:24] CANDIDATE C3 built
+[22:00:24] PROBE PASS
+[22:00:24] QUALITY improves 1 / regresses 0
+[22:00:24] REJECT C3 (challenger utility does not exceed champion utility)
+[22:00:24] CHAMPION C2
+[22:00:24] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[22:00:24] LEARNING 1 relevant events retrieved
+[22:00:24] BLOCKED no presentation mutation applies to visual.spacing (vertical-gap-excess main section:nth-of-type(2)); its responsible layer is PRESENTATION, outside the presentation catalog
