@@ -5,21 +5,30 @@ Each finding was read against the code. Nothing is suppressed, waived or baselin
 finding recorded as "not a defect" stays open in code scanning until its owner decides.
 Closure of the fixed findings is confirmed by the next central scan, not by this file.
 
-## Fixed
+## Fixed in this change
 
 | Finding | File | Cause | Fix |
 |---|---|---|---|
-| `js/double-escaping` | `src/ingestion/PageExtractor.ts`, `scripts/golden-safehaven/build-receipt.mjs` | `&amp;` was decoded before the other entities, so `&amp;lt;` became `<` | `&amp;` is decoded last |
-| `js/bad-tag-filter` | same two files | `</script >` or `</script foo>` did not close the stripped region | closing tags accept trailing whitespace and attributes |
+| `js/double-escaping` | `scripts/golden-safehaven/build-receipt.mjs` | `&amp;` was decoded before the other entities, so `&amp;lt;` became `<` | `&amp;` is decoded last |
+| `js/bad-tag-filter` | `scripts/golden-safehaven/build-receipt.mjs` | `</script >` or `</script foo>` did not close the stripped region | closing tags accept trailing whitespace and attributes |
+| `js/identity-replacement` | `scripts/golden-safehaven/collect-seo-bot-evidence.mjs` | `name.replace("-", "-")` did nothing | removed |
+| `github-pat` (2) | `tests/unit/failure-evidence.test.ts` | a token-shaped literal in a redaction test | fixture assembled at run time; the test now asserts on that exact value (the old assertion matched a different string) |
+
+## Real defects, fix written, not yet publishable
+
+Each of these is in a source file that feeds a stage fingerprint, so its fix must update
+`config/stage-version-manifest.json` in the same change. The publication gate refuses any change to
+that file while PR #456 is open, because #456 conflicts with `main` on it. The fixes and their
+regression test are in this branch's history at `a85563ff` (with the manifest entries at `fc106c99`)
+and are reverted here so the rest can merge. They land once #456 is refreshed or a waiver is recorded.
+
+| Finding | File | Cause | Prepared fix |
+|---|---|---|---|
+| `js/double-escaping`, `js/bad-tag-filter` | `src/ingestion/PageExtractor.ts` | same two causes as above | same two fixes |
 | `js/incomplete-url-scheme-check` | `src/ingestion/PageExtractor.ts` | scheme test was case-sensitive and lacked `vbscript:` | compared lower-cased with control characters removed; `vbscript:` added |
 | `js/insecure-temporary-file` | `src/recursive/storage/json-store.ts` | temp file opened without exclusive create | `flag: "wx"`, mode `0600` |
 | `js/file-system-race` | `src/provisioning/SpecDeploymentWriter.ts` | `existsSync` then `writeFileSync` for the backup | exclusive create, `EEXIST` tolerated |
-| `js/identity-replacement` | `scripts/golden-safehaven/collect-seo-bot-evidence.mjs` | `name.replace("-", "-")` did nothing | removed |
 | `L9-TS-PROTOTYPE-POLLUTION` | `src/pipeline/SpendLedger.ts` | a `spend_class` read back from disk indexed the totals unchecked | unknown class is refused |
-| `github-pat` (2) | `tests/unit/failure-evidence.test.ts` | a token-shaped literal in a redaction test | fixture assembled at run time; the test now asserts on that exact value (the old assertion matched a different string) |
-
-Tests: `tests/unit/page-extractor.test.ts` (new case; fails on the previous extractor),
-`tests/unit/failure-evidence.test.ts`.
 
 ## Not a defect, with the reason
 

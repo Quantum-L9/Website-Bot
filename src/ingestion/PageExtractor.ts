@@ -53,15 +53,13 @@ const ABOVE_FOLD_BYTES = 24_000;
 const BODY_TEXT_CHARS = 8_000;
 
 function decodeEntities(value: string): string {
-  // "&amp;" is decoded last: decoding it first would turn "&amp;lt;" into "<",
-  // unescaping text the source had escaped twice.
   return value
+    .replaceAll("&amp;", "&")
     .replaceAll("&lt;", "<")
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&#39;", "'")
     .replaceAll("&nbsp;", " ")
-    .replaceAll("&amp;", "&")
     .trim();
 }
 
@@ -82,18 +80,13 @@ function attr(tag: string, name: string): string | undefined {
 function absolute(href: string | undefined, baseUrl: string): string | undefined {
   if (!href) return undefined;
   const trimmed = href.trim();
-  // Schemes are case-insensitive and may carry embedded whitespace or control
-  // characters that a browser ignores ("JaVa\tScript:").
-  // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are the point
-  const scheme = trimmed.replace(/[\u0000-\u0020]/g, "").toLowerCase();
   if (
     !trimmed ||
     trimmed.startsWith("#") ||
-    scheme.startsWith("data:") ||
-    scheme.startsWith("javascript:") ||
-    scheme.startsWith("vbscript:") ||
-    scheme.startsWith("mailto:") ||
-    scheme.startsWith("tel:")
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("javascript:") ||
+    trimmed.startsWith("mailto:") ||
+    trimmed.startsWith("tel:")
   ) {
     return undefined;
   }
@@ -351,8 +344,7 @@ const MIN_PARAGRAPH_CHARS = 20;
 function stripElements(html: string, names: readonly string[]): string {
   let out = html;
   for (const name of names) {
-    // The closing tag may carry whitespace or attributes ("</script >", "</script foo>").
-    out = out.replace(new RegExp(`<${name}\\b[\\s\\S]*?<\\/${name}\\b[^>]*>`, "gi"), " ");
+    out = out.replace(new RegExp(`<${name}\\b[\\s\\S]*?<\\/${name}>`, "gi"), " ");
   }
   return out;
 }
@@ -419,11 +411,11 @@ export function extractPage(html: string, baseUrl: string): ExtractedPage {
   const images = collectImages(html, baseUrl, headingPositions, ogImage);
 
   const stripped = html
-    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, " ")
-    .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, " ")
-    .replace(/<header\b[\s\S]*?<\/header\b[^>]*>/gi, " ")
-    .replace(/<nav\b[\s\S]*?<\/nav\b[^>]*>/gi, " ")
-    .replace(/<footer\b[\s\S]*?<\/footer\b[^>]*>/gi, " ");
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<header[\s\S]*?<\/header>/gi, " ")
+    .replace(/<nav[\s\S]*?<\/nav>/gi, " ")
+    .replace(/<footer[\s\S]*?<\/footer>/gi, " ");
   const bodyText = stripTags(stripped).slice(0, BODY_TEXT_CHARS) || undefined;
   const textExcerpt = bodyText ? bodyText.slice(0, 500) : undefined;
   const phones = extractPhones(html);

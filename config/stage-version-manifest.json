@@ -225,11 +225,6 @@
           "version": "1.6.1",
           "fingerprint": "sha256:a23edbb3f394e2b4e0f65ebd52c10eddd9581069476d273ead290de9aa3665d2",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
-        },
-        {
-          "version": "1.6.1",
-          "fingerprint": "sha256:a2b628e284bad072f9c6612c0f34d41b053c37aaca7e9c359ac548989962e0e5",
-          "output_unchanged": "issue #461: the page extractor decodes &amp; last, closes script/style regions on a closing tag with whitespace or attributes, and refuses script-scheme links case-insensitively; extraction of a page with none of those malformed forms is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -270,6 +265,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:b6ea7b7166fc0649c544af226d05eba34f2112188baa98713a54dd14cd393f0f",
           "output_unchanged": "verifyRealizedTree sorts both the realized and the recorded file lists with the same comparator and compares them, so the byte-order sort (L-WBDIGEST-2) changes only the order of paths inside its failure message, never the outcome or the emitted evidence"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:8e7edd9b18de59eb9de6b75d29ed87ad1e845fbc86e700e649abc24addc3d010",
+          "output_unchanged": "runCompile now refuses a succeeded compile whose receipt verdict is not pass; accepted realizations are byte-identical"
         }
       ]
     },
@@ -373,11 +373,6 @@
         {
           "version": "1.0.1",
           "fingerprint": "sha256:5e9e90a1b3fec98a93573d6c0a95179f757f77a62a78a9c750c5adfcbec90aef"
-        },
-        {
-          "version": "1.0.1",
-          "fingerprint": "sha256:e0116b1d91c05e10cc59dc86900bd8dd81e170b47237074663a654a059e75cc6",
-          "output_unchanged": "issue #461: the page extractor decodes &amp; last, closes script/style regions on a closing tag with whitespace or attributes, and refuses script-scheme links case-insensitively; extraction of a page with none of those malformed forms is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -1043,11 +1038,6 @@
           "version": "1.0.1",
           "fingerprint": "sha256:ded38fef79b6f8717c4b9c8bab16ecbdb5f63f014fa7bdd0635061a901ae44a1",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
-        },
-        {
-          "version": "1.0.1",
-          "fingerprint": "sha256:3ac77b54519bc4c54b1d8c0b1ee39be930bac99d889fc0391361c95621b5044a",
-          "output_unchanged": "issue #461: the pre-provisioning spec backup is created with exclusive create instead of exists-then-write; the written spec and backup bytes are unchanged"
         }
       ]
     },
@@ -1238,11 +1228,6 @@
           "version": "1.8.2",
           "fingerprint": "sha256:085656ab36ca7055888a35f6e0143a77e6fd941319af9ad328a29a950255c854",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
-        },
-        {
-          "version": "1.8.2",
-          "fingerprint": "sha256:d11b62c37cfd342ade7b4680efa80ee801b9a71803942a0a72db20c1277416d7",
-          "output_unchanged": "issue #461: the page extractor decodes &amp; last, closes script/style regions on a closing tag with whitespace or attributes, and refuses script-scheme links case-insensitively; extraction of a page with none of those malformed forms is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -1778,11 +1763,6 @@
         {
           "version": "1.1.1",
           "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
-        },
-        {
-          "version": "1.1.1",
-          "fingerprint": "sha256:b5a0b85311900e0f93c0510d6531d483b3ceadd52c735b10a2f9083567b08a75",
-          "output_unchanged": "issue #461: the page extractor decodes &amp; last, closes script/style regions on a closing tag with whitespace or attributes, and refuses script-scheme links case-insensitively; extraction of a page with none of those malformed forms is byte-identical, so output semantics are unchanged"
         }
       ]
     },
@@ -2240,11 +2220,6 @@
           "version": "2.0.0",
           "fingerprint": "sha256:a7c208700e1ad7dd89b82bcb2bb503a2f878f09b5778e6df7c113e686a83e4ca",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
-        },
-        {
-          "version": "2.0.0",
-          "fingerprint": "sha256:cb5c7c5bcb083a41a89d8e1cc95dfb6378550f8b08ce39db689847a55e255a12",
-          "output_unchanged": "issue #461: the page extractor decodes &amp; last, closes script/style regions on a closing tag with whitespace or attributes, and refuses script-scheme links case-insensitively; extraction of a page with none of those malformed forms is byte-identical, so output semantics are unchanged"
         }
       ]
     },

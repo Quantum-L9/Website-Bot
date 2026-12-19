@@ -41,12 +41,7 @@ export class JsonStore {
     const target = this.pathFor(relativePath);
     mkdirSync(dirname(target), { recursive: true });
     const temporary = `${target}.${randomBytes(6).toString("hex")}.tmp`;
-    // Exclusive create: never write through a file or link already at that name.
-    writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, {
-      encoding: "utf-8",
-      flag: "wx",
-      mode: 0o600,
-    });
+    writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, "utf-8");
     renameSync(temporary, target);
   }
 

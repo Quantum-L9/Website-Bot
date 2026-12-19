@@ -792,14 +792,7 @@ export class SpendLedger {
     this.record.updated_at = this.now().toISOString();
     // Totals are always re-derived from the charge list so rounding never drifts.
     const byClass = zeroSpend();
-    for (const charge of this.record.charges) {
-      // The ledger is read back from disk: only a known spend class may index the totals.
-      if (!SPEND_CLASSES.includes(charge.spend_class))
-        throw new Error(
-          `spend ledger charge has unknown spend_class ${String(charge.spend_class)}`,
-        );
-      byClass[charge.spend_class] += charge.amount_usd;
-    }
+    for (const charge of this.record.charges) byClass[charge.spend_class] += charge.amount_usd;
     for (const key of SPEND_CLASSES) byClass[key] = round(byClass[key]);
     this.record.totals.by_class = byClass;
     this.record.totals.spend_usd = round(SPEND_CLASSES.reduce((sum, key) => sum + byClass[key], 0));
