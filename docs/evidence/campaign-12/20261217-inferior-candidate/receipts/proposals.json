@@ -1,0 +1,19 @@
+{
+  "schema": "website-bot.campaign-proposals/v1",
+  "proposals": [
+    {
+      "candidate_id": "C1",
+      "parent_candidate_id": "C0",
+      "mutation_id": "rhythm-step-up",
+      "primary_dimension": "visual.spacing",
+      "changed": ["routes[0].sections[5].rhythm"],
+      "failure": {
+        "check": "label-truncated",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "nav.site-nav.nav-low-dock > details.nav-narrow.nav-narrow-disclosure > summary"
+      },
+      "settled": "REJECTED"
+    }
+  ]
+}

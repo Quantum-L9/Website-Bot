@@ -21,6 +21,7 @@ import {
 } from "../../../src/realization/semanticCompiler.js";
 import { CompilerRealizationStage } from "../../../src/stages/CompilerRealizationStage.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
+import { withRunInputs } from "../c11-compiler-realization/runInputs.js";
 
 export const ROOT = process.cwd();
 export const REQUEST = "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml";
@@ -32,10 +33,12 @@ export const sha256 = (bytes: Buffer | string) =>
   `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
 export const qapContext = (): BuildContext =>
-  fixtureContext({
-    client_id: QAP,
-    routes: QAP_ROUTES.map((slug) => ({ slug, title: slug, components: [] })),
-  } as never);
+  withRunInputs(
+    fixtureContext({
+      client_id: QAP,
+      routes: QAP_ROUTES.map((slug) => ({ slug, title: slug, components: [] })),
+    } as never),
+  );
 
 /** A compiler checkout stand-in: a .git dir, an interpreter path and the package source. */
 export function fakeCompilerRoot(): string {
@@ -67,6 +70,8 @@ export interface Behaviour {
   refuse?: { typed_failure: string; failing_pass_ref: string };
   /** The realized tree differs from the compiler's own record for this path. */
   tamper?: string;
+  /** The receipt's verdict (default `pass`, as the qualified compiler writes it); `null` omits it. */
+  verdict?: string | null;
 }
 
 const answer = (stdout: string, exitCode = 0): ProcessOutcome => ({ exitCode, stdout, stderr: "" });
@@ -74,10 +79,12 @@ const answer = (stdout: string, exitCode = 0): ProcessOutcome => ({ exitCode, st
 /** The compiler's succeeded result: its receipt plus the digest it observed for every output. */
 function succeeded(
   observations: Array<{ relative_path: string; observed_content_digest: string }>,
+  verdict: string | null = "pass",
 ) {
   const receipt = {
     receipt_digest: sha256("receipt"),
     receipt_identity: "l9.receipt-instance/fixture",
+    ...(verdict === null ? {} : { result: verdict }),
     producer_identity: { compiler: "l9-semantic-compiler", version: PIN.version },
     verification_basis: { semantic_equivalence: { independence: "producer_self_check" } },
   };
@@ -124,7 +131,7 @@ export class CompilerDouble implements ProcessRunner {
       writeFileSync(file, tamper === path ? "tampered" : recorded);
       return { relative_path: path, observed_content_digest: sha256(recorded) };
     });
-    return succeeded(written);
+    return succeeded(written, this.behaviour.verdict);
   }
 }
 

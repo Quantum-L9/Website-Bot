@@ -1,0 +1,275 @@
+# L9_META: layer=ci, role=c11_m1_evidence_regeneration, status=active, version=2.7.0
+#
+# Regenerates the Campaign 11 M1 evidence (docs/campaigns/campaign-11-sce-gdr-02/authoring/m1)
+# with the M1 runner, at the compiler pinned in config/semantic-compiler.json, using the
+# repository's own pinned Playwright Chromium. It reads, runs and uploads, and never commits or
+# pushes. Regenerated files are committed from the artifact, byte for byte, in a separate change.
+#
+# The runner runs three times in this job with the same recorded reply
+# (tests/fixtures/c11-authoring/valid.response.json).
+#
+# Determinism proof: the job fails if any file in DETERMINISTIC_FILES differs between any of the
+# three runs. All three runs are uploaded, so a difference can be examined, not chosen.
+#
+# Reproducibility proof: when the evidence directory is committed on the branch, the job also
+# fails if any file in DETERMINISTIC_FILES differs from the committed bytes. The artifacts upload
+# before that comparison (and on any outcome), so a run against stale committed evidence still
+# yields the regenerated files to commit.
+#
+# Candidate report (never fails the job): every other file except volatile.json is compared across
+# the three runs and listed as identical or differing, so a file joins DETERMINISTIC_FILES only
+# after it has been identical across at least three runs.
+name: regen-m1-evidence
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - .github/workflows/regen-m1-evidence.yml
+      - scripts/c11/evidence.ts
+      - tests/fixtures/c11-authoring/m1.ts
+      - src/services/hashing.ts
+      - src/pipeline/evidence/AssemblyManifest.ts
+      - config/semantic-compiler.json
+      - docs/campaigns/campaign-11-sce-gdr-02/authoring/m1/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regen-m1-evidence-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+  # Must equal config/semantic-compiler.json `sha`; the M1 runner refuses any other checkout.
+  SCE_SHA: d3b87e5dc3159f83d8d020faba82e8a8220f739e
+  EVIDENCE_DIR: docs/campaigns/campaign-11-sce-gdr-02/authoring/m1
+  L9_MEMORY_MODE: disabled
+  # The deterministic files both proofs compare, named one by one (no globs), relative to
+  # EVIDENCE_DIR. A file is added here only after five consecutive identical runs across at least
+  # two CI attempts (MC-A484). volatile.json holds the values that differ on every run (times,
+  # durations, measured lab timings, revision) and is never compared. The three JSON reports
+  # below were identical in every run of runs 49728161035, 49728659117, 49731779956 and
+  # 49734037316. The ten screenshots joined after the capture fixes (images decoded before
+  # capture, single-threaded raster and transform): they were byte-identical in all six runs of
+  # runs 49740849739 and 49742343127, the second attempt reproducing the first's committed bytes.
+  # screenshots/revops-desktop.png and run.json (which records every screenshot digest) left the
+  # list after revops-desktop.png differed (raw capture included) in run 49751149579: the small
+  # brand-mark icons were resampled differently. After checker imaging was disabled (#474) both
+  # were byte-identical in all nine runs of runs 49755057004, 49755711107 and 49759383357, and
+  # the last run's artifact equals their committed bytes, so both are back on the list.
+  DETERMINISTIC_FILES: >-
+    m1-receipt.json
+    axe.json
+    quantumaipartners_com.authored-replay.semantic-spec.yaml
+    quantumaipartners_com.authored-replay.compile-request.yaml
+    realized.compile-result.yaml
+    README.md
+    discoverability-report.json
+    rendered-site-validation.json
+    lab-vitals.json
+    run.json
+    screenshots/contact-desktop.png
+    screenshots/contact-mobile.png
+    screenshots/crm-transformation-desktop.png
+    screenshots/crm-transformation-mobile.png
+    screenshots/home-desktop.png
+    screenshots/home-mobile.png
+    screenshots/how-it-works-desktop.png
+    screenshots/how-it-works-mobile.png
+    screenshots/revops-desktop.png
+    screenshots/revops-mobile.png
+
+jobs:
+  regenerate:
+    name: Regenerate M1 evidence three times and compare
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: website-bot
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: Quantum-L9/l9-semantic-compiler-engine
+          ref: ${{ env.SCE_SHA }}
+          path: sce
+          persist-credentials: false
+
+      - name: Confirm the compiler pin matches the checkout
+        working-directory: website-bot
+        run: |
+          set -euo pipefail
+          pinned="$(grep -oE '"sha": *"[0-9a-f]{40}"' config/semantic-compiler.json | grep -oE '[0-9a-f]{40}')"
+          actual="$(git -C "${GITHUB_WORKSPACE}/sce" rev-parse HEAD)"
+          echo "pinned=${pinned} checkout=${actual}"
+          test "${pinned}" = "${SCE_SHA}"
+          test "${actual}" = "${SCE_SHA}"
+
+      - name: Install the compiler into sce/.venv
+        run: |
+          set -euo pipefail
+          python3 -m venv sce/.venv
+          sce/.venv/bin/python -m pip install --disable-pip-version-check --quiet --editable sce
+          sce/.venv/bin/python -c "import l9_semantic_compiler, os; print(os.path.dirname(l9_semantic_compiler.__file__))"
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Node dependencies
+        working-directory: website-bot
+        run: npm ci --no-audit --no-fund
+
+      - name: Install the repository-pinned Playwright Chromium
+        working-directory: website-bot
+        run: |
+          set -euo pipefail
+          npx playwright --version
+          npx playwright install --with-deps chromium
+
+      - name: Snapshot the committed evidence directory
+        working-directory: website-bot
+        run: |
+          set -euo pipefail
+          mkdir -p "${RUNNER_TEMP}/committed"
+          if [ -d "${EVIDENCE_DIR}" ]; then
+            cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/committed/"
+            echo "COMMITTED_EVIDENCE=present" >> "${GITHUB_ENV}"
+          else
+            echo "COMMITTED_EVIDENCE=absent" >> "${GITHUB_ENV}"
+          fi
+
+      - name: M1 runs 1, 2 and 3
+        working-directory: website-bot
+        env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ github.workspace }}/sce
+        run: |
+          set -euo pipefail
+          for run in 1 2 3; do
+            # Keep each run's uncompressed captures, so a screenshot difference can be traced
+            # to the capture or to the transform.
+            export C11_EVIDENCE_RAW_SCREENSHOT_DIR="${RUNNER_TEMP}/raw${run}"
+            npx tsx tests/fixtures/c11-authoring/m1.ts --evidence "${EVIDENCE_DIR}" > "${RUNNER_TEMP}/m1-run${run}.receipt.json"
+            mkdir -p "${RUNNER_TEMP}/run${run}"
+            cp -a "${EVIDENCE_DIR}/." "${RUNNER_TEMP}/run${run}/"
+          done
+
+      - name: Candidate report (every other file across the three runs; never fails)
+        run: |
+          set -euo pipefail
+          report="${RUNNER_TEMP}/candidates.txt"
+          : > "${report}"
+          ( cd "${RUNNER_TEMP}/run1" && find . -type f | sed 's#^\./##' | LC_ALL=C sort ) > "${RUNNER_TEMP}/files.txt"
+          while IFS= read -r file; do
+            case " ${DETERMINISTIC_FILES} " in *" ${file} "*) continue ;; esac
+            [ "${file}" = "volatile.json" ] && continue
+            if cmp -s "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run2/${file}" \
+              && cmp -s "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run3/${file}"; then
+              echo "identical-in-3-runs ${file}" >> "${report}"
+            else
+              echo "differs ${file}" >> "${report}"
+            fi
+          done < "${RUNNER_TEMP}/files.txt"
+          # The uncompressed captures: a raw difference is in the capture itself, a raw match
+          # with a committed-file difference is in the transform.
+          if [ -d "${RUNNER_TEMP}/raw1" ]; then
+            for raw in $( cd "${RUNNER_TEMP}/raw1" && find . -type f -name '*.png' | sed 's#^\./##' | LC_ALL=C sort ); do
+              if cmp -s "${RUNNER_TEMP}/raw1/${raw}" "${RUNNER_TEMP}/raw2/${raw}" \
+                && cmp -s "${RUNNER_TEMP}/raw1/${raw}" "${RUNNER_TEMP}/raw3/${raw}"; then
+                echo "raw-identical-in-3-runs ${raw}" >> "${report}"
+              else
+                echo "raw-differs ${raw}" >> "${report}"
+              fi
+            done
+          fi
+          { echo '### Candidate report'; echo '```'; cat "${report}"; echo '```'; } >> "${GITHUB_STEP_SUMMARY}"
+          cat "${report}"
+
+      - name: Determinism proof (the named deterministic files are byte-identical across three runs)
+        run: |
+          set -euo pipefail
+          : > "${RUNNER_TEMP}/determinism.diff"
+          differ=0
+          for file in ${DETERMINISTIC_FILES}; do
+            for run in 2 3; do
+              if ! cmp "${RUNNER_TEMP}/run1/${file}" "${RUNNER_TEMP}/run${run}/${file}" >> "${RUNNER_TEMP}/determinism.diff" 2>&1; then
+                echo "differs or missing (run 1 vs run ${run}): ${file}" | tee -a "${RUNNER_TEMP}/determinism.diff"
+                differ=1
+              fi
+            done
+          done
+          if [ "${differ}" -eq 0 ]; then
+            echo "Determinism: every named deterministic file is byte-identical in runs 1, 2 and 3" | tee -a "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "Determinism: the runs DIFFER on a named deterministic file; nothing is chosen" | tee -a "${GITHUB_STEP_SUMMARY}"
+            cat "${RUNNER_TEMP}/determinism.diff"
+            exit 1
+          fi
+
+      - name: Upload regenerated M1 evidence (run 1)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: m1-evidence
+          path: ${{ runner.temp }}/run1/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload runs 2 and 3, the candidate report and the comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: m1-evidence-runs-2-3-and-report
+          path: |
+            ${{ runner.temp }}/run2/
+            ${{ runner.temp }}/run3/
+            ${{ runner.temp }}/candidates.txt
+            ${{ runner.temp }}/determinism.diff
+            ${{ runner.temp }}/m1-run1.receipt.json
+            ${{ runner.temp }}/m1-run2.receipt.json
+            ${{ runner.temp }}/m1-run3.receipt.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload the uncompressed captures of all three runs (diagnostic)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: m1-raw-captures
+          path: |
+            ${{ runner.temp }}/raw1/
+            ${{ runner.temp }}/raw2/
+            ${{ runner.temp }}/raw3/
+          if-no-files-found: warn
+          retention-days: 14
+
+      # Runs after the uploads, so the regenerated evidence is available even when the
+      # committed evidence is stale and this step fails.
+      - name: Reproducibility proof (regenerated output must equal the committed evidence)
+        run: |
+          set -euo pipefail
+          if [ "${COMMITTED_EVIDENCE}" != "present" ]; then
+            echo "Reproducibility: no committed evidence directory on this ref; nothing to compare" | tee -a "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          : > "${RUNNER_TEMP}/committed.diff"
+          differ=0
+          for file in ${DETERMINISTIC_FILES}; do
+            if ! cmp "${RUNNER_TEMP}/committed/${file}" "${RUNNER_TEMP}/run1/${file}" >> "${RUNNER_TEMP}/committed.diff" 2>&1; then
+              echo "differs or missing: ${file}" | tee -a "${RUNNER_TEMP}/committed.diff"
+              differ=1
+            fi
+          done
+          if [ "${differ}" -eq 0 ]; then
+            echo "Reproducibility: every named deterministic file equals the committed bytes" | tee -a "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "Reproducibility: a named deterministic file DIFFERS from the committed bytes; commit it from artifact m1-evidence unchanged" | tee -a "${GITHUB_STEP_SUMMARY}"
+            cat "${RUNNER_TEMP}/committed.diff"
+            exit 1
+          fi

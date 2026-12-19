@@ -461,6 +461,8 @@ export function semanticChannelFindings(root) {
 
 /* --- E5: a bespoke site disguised as a template or an opaque asset --- */
 
+const ACHROMATIC_EXTREMES = new Set(["#ffffff", "#000000"]);
+
 /** Identity literals of every client the repository authors semantics for. */
 export function clientIdentities(root) {
   // One identity per client: a client may carry several envelopes (its DomainSpec
@@ -494,7 +496,13 @@ export function clientIdentities(root) {
     }
     const visit = (node) => {
       if (typeof node === "string") {
-        if (/^#[0-9a-f]{6}$/i.test(node.trim())) literals.add(node.trim().toLowerCase());
+        // Pure white and black identify no client: any palette may name them, and a
+        // template defaulting to them is E14's concern (C11-L7-F06), not identity reuse.
+        if (
+          /^#[0-9a-f]{6}$/i.test(node.trim()) &&
+          !ACHROMATIC_EXTREMES.has(node.trim().toLowerCase())
+        )
+          literals.add(node.trim().toLowerCase());
         if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(node.trim())) add(node);
         // Client copy: a sentence-length literal that only this client's semantics carry.
         if (node.trim().split(/\s+/).length >= 6 && node.trim().length >= 32) add(node);

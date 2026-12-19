@@ -24,6 +24,7 @@ import {
   type RealizationInputDigest,
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
   type CompileResultDocument,
@@ -35,6 +36,7 @@ import {
   verifyCompilerInstallation,
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
+import { compilerSiteConfig } from "../realization/siteConfig.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
   buildAssemblyManifest,
@@ -75,6 +77,11 @@ export interface CompilerRealizationOptions {
   now?: () => Date;
   /** Test seam only: the pin to verify against. Default: config/semantic-compiler.json. */
   pin?: CompilerPin;
+  /**
+   * The DomainSpec this run loaded (the plan's spec path). The run's compile request envelopes
+   * it as its semantic spec (D-23 Q3); without it the stage cannot build that request.
+   */
+  specPath?: string;
 }
 
 const sha256Of = (bytes: Buffer | string) =>
@@ -82,7 +89,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "1.2.0";
+  version = "2.5.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -117,13 +124,15 @@ export class CompilerRealizationStage implements Stage {
       resolve(this.workspaceRoot, this.options.requestPath),
       "utf-8",
     );
-    if (stored.value.request_digest !== sha256Of(requestText)) return false;
     try {
-      this.verifyPins(parse(requestText) as CompileRequest);
+      const template = parse(requestText) as CompileRequest;
+      this.verifyPins(template);
+      if (stored.value.request_template_digest !== sha256Of(requestText)) return false;
+      const run = this.runRequest(template, ctx);
+      return stored.value.request_digest === sha256Of(run.text);
     } catch {
       return false;
     }
-    return true;
   }
 
   async run(ctx: BuildContext): Promise<void> {
@@ -134,11 +143,12 @@ export class CompilerRealizationStage implements Stage {
     const requestText = readFileSync(requestPath, "utf-8");
     const request = parse(requestText) as CompileRequest;
     this.assertRequestForClient(request, ctx.clientId);
-    const inputs = this.verifyPins(request);
+    // The committed request is the realization template; its own pins must hold before it is used.
+    this.verifyPins(request);
 
     if (ctx.dryRun) {
       logger.info(
-        { requestPath, inputs: inputs.length },
+        { requestPath, outputs: request.outputs.length },
         "[dry-run] Would realize the site with the pinned semantic compiler",
       );
       return;
@@ -151,6 +161,10 @@ export class CompilerRealizationStage implements Stage {
       this.runner,
     );
 
+    // D-23 Q3: the compile runs on this run's own content, images and DomainSpec.
+    const run = this.runRequest(request, ctx);
+    const inputs = this.verifyPins(run.request as unknown as CompileRequest);
+
     safePathSegment(ctx.clientId, "clientId");
     const outputDir = resolve(ctx.outputDir.trim() || join("build", "sites", ctx.clientId));
     const temporaryParent = resolve(dirname(outputDir), ".tmp");
@@ -162,7 +176,7 @@ export class CompilerRealizationStage implements Stage {
       // existing root (qualification 6a), and the committed request's root is never written.
       const realized = join(work, "out");
       const runRequest = join(work, "request.yaml");
-      writeFileSync(runRequest, stringify({ ...request, output_root: realized }), "utf-8");
+      writeFileSync(runRequest, stringify({ ...run.request, output_root: realized }), "utf-8");
       const outcome = await runCompile(
         installation,
         pin,
@@ -194,7 +208,7 @@ export class CompilerRealizationStage implements Stage {
       const record = this.realizationRecord(
         ctx,
         request,
-        requestText,
+        { template: requestText, run: run.text },
         inputs,
         installation,
         outcome,
@@ -230,6 +244,9 @@ export class CompilerRealizationStage implements Stage {
       ctx.outputDir = outputDir;
       ctx.assemblyManifest = manifest;
       ctx.realizationEvidence = record;
+      // Gap G-02: the same contract the assembler gives downstream stages.
+      ctx.siteConfig = compilerSiteConfig(ctx, run.images);
+      ctx.deployTarget = resolveDeployTarget(ctx);
       logger.info(
         {
           outputDir,
@@ -279,6 +296,15 @@ export class CompilerRealizationStage implements Stage {
       );
   }
 
+  /** The run's request (D-23 Q3) and its canonical text: output_root as committed, so it is stable. */
+  private runRequest(template: CompileRequest, ctx: BuildContext) {
+    const run = buildRunRequest(template as unknown as RunRequestTemplate, ctx, {
+      workspaceRoot: this.workspaceRoot,
+      specPath: this.options.specPath ?? ctx.domainSpecPath,
+    });
+    return { ...run, text: stringify(run.request) };
+  }
+
   /** Every pinned input is the current file's sha256 (I04): a stale pin is refused, not rerun. */
   private verifyPins(request: CompileRequest): RealizationInputDigest[] {
     const out: RealizationInputDigest[] = [];
@@ -318,7 +344,7 @@ export class CompilerRealizationStage implements Stage {
   private realizationRecord(
     ctx: BuildContext,
     request: CompileRequest,
-    requestText: string,
+    requestText: { template: string; run: string },
     inputs: RealizationInputDigest[],
     installation: Awaited<ReturnType<typeof verifyCompilerInstallation>>,
     outcome: { stdout: string; result: CompileResultDocument },
@@ -342,7 +368,8 @@ export class CompilerRealizationStage implements Stage {
         version: installation.version,
         executable_digest: installation.executableDigest,
       },
-      request_digest: sha256Of(requestText),
+      request_digest: sha256Of(requestText.run),
+      request_template_digest: sha256Of(requestText.template),
       inputs,
       profile: {
         ref: request.compilation_profile.ref,

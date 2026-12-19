@@ -77,6 +77,29 @@ interface Census {
 }
 
 const DISPOSITIONS = new Set(["superseded", "retained_obligation", "unaffected"]);
+const RETIREMENT_PLAN = "docs/campaigns/campaign-11-sce-gdr-02/retirement/m5-retirement-plan.yaml";
+
+interface RetirementEntry {
+  id: string;
+  path: string;
+  census_ids?: string[];
+  disposition: string;
+}
+
+/**
+ * The census is the record at its base_revision and is not rewritten (L9-REVISION-001). A file it
+ * names may since have been removed, but only by a governed retirement: an M5 plan entry that
+ * retires exactly that path and cites exactly that census id. Any other absence fails.
+ */
+function retiredBy(record: CensusRecord): RetirementEntry | undefined {
+  const plan = parse(read(RETIREMENT_PLAN)) as { entries: RetirementEntry[] };
+  return plan.entries.find(
+    (entry) =>
+      entry.disposition === "retire" &&
+      entry.path === record.path &&
+      (entry.census_ids ?? []).includes(record.id),
+  );
+}
 
 test("C11-L0-1: ADR-0024 exists, is accepted and names the operator ruling", () => {
   assert.ok(existsSync(join(ROOT, ADR_0024)), `${ADR_0024} is missing`);
@@ -185,10 +208,11 @@ test("C11-L0-7: the census is reproducible and every record has a disposition", 
     assert.match(record.sha256, /^[0-9a-f]{64}$/, `${record.id} sha256`);
     assert.match(record.lines, /^\d+(-\d+)?(,\d+(-\d+)?)*$/, `${record.id} line range`);
     assert.ok(record.authorizes.trim(), `${record.id} does not say what it authorizes`);
-    assert.ok(
-      existsSync(join(ROOT, record.path)) || deleted.has(record.path),
-      `${record.id}: ${record.path} does not exist and was not retired by M5-RET-ASM`,
-    );
+    if (!existsSync(join(ROOT, record.path)))
+      assert.ok(
+        retiredBy(record),
+        `${record.id}: ${record.path} does not exist and no ${RETIREMENT_PLAN} entry retires it for ${record.id}`,
+      );
   }
   // The records ADR-0024 supersedes are all classified superseded.
   const superseded = census.records.filter((r) => r.disposition === "superseded");

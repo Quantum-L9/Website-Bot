@@ -127,11 +127,26 @@ export interface CommandResult {
   terminationSignal: string | null;
   /** True when the process was killed because it outlived its timeout. */
   timedOut: boolean;
+  /**
+   * True when the runner killed the process because its captured output
+   * exceeded the output bound (spawn error ENOBUFS). The process did not fail
+   * and did not time out; the captured output is truncated.
+   */
+  outputLimitExceeded: boolean;
 }
+
+/**
+ * Bound on captured stdout or stderr, each. Node's spawnSync default is 1 MiB,
+ * and it kills the child with SIGTERM when either stream passes it; the local
+ * site-factory suite prints more than that.
+ */
+export const DEFAULT_MAX_OUTPUT_BYTES = 256 * 1024 * 1024;
 
 export interface ExecutionOptions {
   cwd?: string;
   timeout?: number;
+  /** Bound on captured stdout or stderr, each. Default DEFAULT_MAX_OUTPUT_BYTES. */
+  maxOutputBytes?: number;
   encoding?: BufferEncoding;
   /**
    * Explicit opt-in for shell features (pipes, redirects, chaining).
@@ -290,6 +305,7 @@ function spawnSyncOptions(options: ExecutionOptions) {
     encoding: (options.encoding || "utf8") as BufferEncoding,
     stdio: ["inherit", "pipe", "pipe"] as Array<"inherit" | "pipe">,
     timeout: options.timeout,
+    maxBuffer: options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT_BYTES,
   };
 }
 
@@ -299,9 +315,10 @@ function spawnErrorCode(error: Error | undefined): string | undefined {
 
 /**
  * Map a spawnSync result to a CommandResult without inventing an exit status.
- * A timeout kill (error code ETIMEDOUT) or any other signal termination has no
- * exit status, so exitCode is null and the signal is recorded. Only a process
- * that never started (spawn error such as ENOENT) reports 127.
+ * A timeout kill (error code ETIMEDOUT), an output-bound kill (ENOBUFS) or any
+ * other signal termination has no exit status, so exitCode is null and the
+ * signal is recorded. Only a process that never started (spawn error such as
+ * ENOENT) reports 127.
  */
 export function toCommandResult(
   result: SpawnSyncReturns<string>,
@@ -309,6 +326,7 @@ export function toCommandResult(
 ): CommandResult {
   const duration = Date.now() - startTime;
   const timedOut = spawnErrorCode(result.error) === "ETIMEDOUT";
+  const outputLimitExceeded = spawnErrorCode(result.error) === "ENOBUFS";
   const terminationSignal = result.signal ?? null;
   let exitCode: number | null = null;
   if (result.status !== null) exitCode = result.status;
@@ -320,6 +338,7 @@ export function toCommandResult(
     duration,
     terminationSignal,
     timedOut,
+    outputLimitExceeded,
   };
 }
 
@@ -365,6 +384,7 @@ export function executeAdapterCommand(
   timeoutMs = 300_000,
   logger?: AdapterDebugLogger,
   label = "adapter",
+  maxOutputBytes?: number,
 ): CommandResult {
   logger?.debug({ command, workingDir }, `Executing ${label} command`);
   const result = executeCommandSecurely(command, {
@@ -372,6 +392,7 @@ export function executeAdapterCommand(
     encoding: "utf8",
     timeout: timeoutMs,
     allowShell: true,
+    maxOutputBytes,
   });
   logger?.debug(
     {

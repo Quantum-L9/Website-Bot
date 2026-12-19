@@ -187,7 +187,7 @@ export function digestDirectory(root: string, options: CollectFilesOptions = {})
         bytes: content.byteLength,
       } satisfies HashedFile;
     })
-    .sort((left, right) => left.path.localeCompare(right.path));
+    .sort((left, right) => comparePaths(left.path, right.path));
   const digest = sha256Text(
     files.map((file) => `${file.path}\0${file.sha256}\0${file.bytes}\n`).join(""),
   );

@@ -27,6 +27,30 @@ const pick = <T extends Record<string, string>>(table: T, key: string | undefine
 const fontStack = (name: string | undefined, generic: string) =>
   name ? `'${name.replace(/["'\\;]/g, "")}', ${generic}` : generic;
 
+/**
+ * A self-hosted face for a type role. The file name follows the factory's convention for vendored
+ * variable fonts, the family in kebab case then "-latin-wght.woff2", under public/fonts. A compile
+ * request ships a family by binding that file there; a family it does not ship keeps its fallback
+ * stack and nothing is fetched from a third party.
+ */
+export interface TypeFace {
+  family: string;
+  file: string;
+}
+
+export function typeFaces(): TypeFace[] {
+  const roles = presentation.visual_system.type.roles;
+  const faces: TypeFace[] = [];
+  for (const name of [roles.body, roles.display, roles.statement]) {
+    if (!name) continue;
+    const family = name.replace(/["'\\;]/g, "");
+    if (faces.some((face) => face.family === family)) continue;
+    const slug = family.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (slug) faces.push({ family, file: `/fonts/${slug}-latin-wght.woff2` });
+  }
+  return faces;
+}
+
 /** The design tokens of the presentation spec, as CSS custom properties on the document. */
 export function themeVariables(): Record<string, string> {
   const vs = presentation.visual_system;
@@ -255,6 +279,6 @@ export function routeFold(path: string): FoldPlan | undefined {
     primary: primaryAction(),
     contactEmail: spec.seo_contract?.contact_email,
     markAsset,
-    hasMarkImage: images.some((image) => image.intendedPlacement === markAsset),
+    hasMarkImage: images.some((image) => image.placement === markAsset),
   });
 }

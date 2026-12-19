@@ -112,6 +112,25 @@ const FRONTIERS: Record<MutationLayer, Frontier> = {
     ],
     invalidate: ["screenshots", "quality"],
   },
+  // Compiler path: the presentation spec is the design artifact the compiler realizes.
+  // Changing it recompiles, rebuilds and re-evaluates; it never re-runs research or content.
+  PRESENTATION: {
+    layer: "PRESENTATION",
+    reuse: [...INTELLIGENCE_STAGES, ...BLUEPRINT_STAGES, ...CONTENT_STAGES, "asset-planning"],
+    invalidate: ["design-artifact", "assembly", "build", "screenshots", "quality"],
+  },
+  // A shell template change keeps the site's own presentation decisions and recompiles.
+  TEMPLATE: {
+    layer: "TEMPLATE",
+    reuse: [
+      ...INTELLIGENCE_STAGES,
+      ...BLUEPRINT_STAGES,
+      ...CONTENT_STAGES,
+      "design-artifact",
+      "asset-planning",
+    ],
+    invalidate: ["assembly", "build", "screenshots", "quality"],
+  },
 };
 
 /** Stages a mutation of the given layer is FORBIDDEN from recomputing (the reuse set). */

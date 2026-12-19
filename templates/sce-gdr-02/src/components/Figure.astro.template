@@ -4,7 +4,8 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
 // biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
 // Renders a presentation figure from its declared states. An illustration is a relationship graph
-// whose nodes are the states and whose step captions come from the bound content items; a diagram
+// whose nodes are the states; the stage indicator names each state and carries its bound content
+// item only as a tooltip, since the item itself is already rendered in the section; a diagram
 // draws its declared form (ranked_lane, gate, stage_track) over the same states. No literal data.
 import type { ContentSection, Figure } from "../lib/types";
 
@@ -71,7 +72,7 @@ const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional il
   )}
   {figure.stage_indicator && steps.length > 0 && (
     <ol class="stage-indicator">
-      {steps.map((step) => <li data-state={step.state}><span class="state-name">{step.state}</span> {step.text}</li>)}
+      {steps.map((step) => <li data-state={step.state} title={step.text || undefined}><span class="state-name">{step.state}</span></li>)}
     </ol>
   )}
   {figure.caption && (

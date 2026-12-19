@@ -1,14 +1,11 @@
-// L9_META: layer=pipeline, role=deploy_target_resolution, status=active, version=1.0.0
+// L9_META: layer=pipeline, role=deploy_target, status=active, version=1.0.0
 //
-// Campaign 11 M5-RET-ASM (integration/legacy-responsibilities.yaml R-06, retain): deploy target
-// resolution moved unchanged out of the retired SiteAssemblerStage so the compiler-path
-// realization stage resolves ctx.deployTarget exactly as the assembler did. Deploy machinery is
-// not a realization concern (D-04); this module realizes nothing.
-
+// The client deploy target and the HTTPS rule for configured endpoints, shared by every
+// realization path (SiteAssemblerStage and CompilerRealizationStage set the same
+// ctx.deployTarget; seam-design.md section 2.1).
 import type { BuildContext, DeployTarget } from "./BuildContext.js";
 import { BuildError } from "./BuildError.js";
 
-/** An https URL, normalized, or undefined when absent; anything else is a typed failure. */
 export function normalizeHttpsUrl(value: unknown, field: string): string | undefined {
   if (typeof value !== "string" || !value.trim()) return undefined;
   let parsed: URL;
@@ -22,11 +19,7 @@ export function normalizeHttpsUrl(value: unknown, field: string): string | undef
   return parsed.toString();
 }
 
-/**
- * The client's deploy target from the DomainSpec deploy block, then the CLIENT_* environment,
- * or undefined when no GitHub repository is named. An invalid repository, branch or hook URL
- * is a typed VALIDATION_FAILED.
- */
+/** The deploy target the spec (or the operator's environment) declares; none without a repository. */
 export function resolveDeployTarget(ctx: BuildContext): DeployTarget | undefined {
   const deploy = ctx.domainSpec.deploy;
   const githubRepo = deploy?.github_repo ?? process.env.CLIENT_GITHUB_REPO;

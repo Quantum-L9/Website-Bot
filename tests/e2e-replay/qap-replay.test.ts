@@ -13,8 +13,8 @@
 //                                 seo-bot-replay-server.ts, behind
 //                                 qap-seo-bot-proxy.ts (faults + capture)
 //   DeepSeek / Gemini          -> fixtures/replay-qap/{deepseek,gemini} via the
-//                                 unchanged replay-preload.mjs (this path makes
-//                                 no such call; any call fails the replay)
+//                                 unchanged replay-preload.mjs (the compiler path
+//                                 replays 25 recorded DeepSeek replies; an unrecorded call fails)
 //
 // Each case is one named test. Several fail on current main by design: they
 // are the acceptance the campaign's lanes are measured against, and stay red
@@ -25,6 +25,7 @@
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -37,6 +38,7 @@ import {
 } from "@quantum-l9/bot-interop";
 import type { BuildEconomics } from "../../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
+import type { RealizationEvidence } from "../../src/pipeline/evidence/RealizationEvidence.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 import { tokenShapedValues } from "./qap-fixture-hygiene.js";
 import { loadFault, type PlannedFault, startQapSeoBotProxy } from "./qap-seo-bot-proxy.js";
@@ -124,6 +126,8 @@ function workspace(extraDeepseek: string[] = []): Workspace {
 function cleanup(ws: Workspace): void {
   rmSync(ws.work, { recursive: true, force: true });
   rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
+  // The compiler path's run inputs (D-23 Q3) are cwd-relative pipeline state too.
+  rmSync(join(REPO, "build", "realization-inputs", CLIENT_ID), { recursive: true, force: true });
 }
 
 function pipelineEnv(ws: Workspace, seoBotUrl: string): NodeJS.ProcessEnv {
@@ -317,7 +321,11 @@ function assertCompleted(run: Run): string {
 }
 
 /** The release chain validates, every planned stage passed, the checker ran and passed. */
-async function assertReleased(ws: Workspace, receiptId: string): Promise<void> {
+async function assertReleased(
+  ws: Workspace,
+  receiptId: string,
+  realization?: { requestPath: string },
+): Promise<void> {
   const store = new FileEvidenceStore({
     clientId: CLIENT_ID,
     buildId: BUILD_ID,
@@ -349,6 +357,7 @@ async function assertReleased(ws: Workspace, receiptId: string): Promise<void> {
     mode: "local-proof",
     buildIntent: "REDESIGN_IMPROVE",
     specPath: SPEC,
+    realization: realization && { mode: "semantic-compiler", requestPath: realization.requestPath },
   });
   const checkpoints = join(ws.evidenceDir, "checkpoints");
   for (const stage of plan.stages) {
@@ -642,3 +651,319 @@ function evidenceFiles(dir: string): string[] {
         : [],
   );
 }
+
+// ── Campaign 11 milestone M2: integrated local compiler-native factory execution ────────────
+//
+// The same five-route local-proof run, with compiler-native realization selected
+// (--compile-request, D-13): DomainSpec -> SEO-Bot content -> presentation spec -> the pinned
+// semantic compiler -> build -> every existing validation stage -> release receipt, with no
+// paid call and no deploy. The compiler is not a Website-Bot dependency and its repository is
+// private, so this case needs L9_SEMANTIC_COMPILER_ROOT: a checkout at
+// config/semantic-compiler.json's sha with its .venv installed. Without it the case is skipped
+// with that reason, never passed.
+
+const COMPILE_REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
+const COMPILER_ROOT = process.env.L9_SEMANTIC_COMPILER_ROOT;
+// Set by `make repo-c11-m2` (the Gate 5 pull-request path, D-23): there the witness must run, so
+// a missing compiler is a failure, never a skip.
+const M2_REQUIRED = process.env.C11_M2_REQUIRED === "1";
+
+void test("(m2) five-route QAP local-proof realized by the pinned semantic compiler reaches a release receipt carrying the realization evidence", {
+  skip:
+    COMPILER_ROOT || M2_REQUIRED
+      ? false
+      : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
+  timeout: 900_000,
+}, async () => {
+  assert.ok(
+    COMPILER_ROOT,
+    "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
+  );
+  const ws = workspace();
+  try {
+    await withSeoBot([], async (seoBot) => {
+      // D-20 Q-1 (gap G-04): the compiled templates hold the GDR-ASTRO floor, which the build
+      // sandbox image does not install, so the compiler path builds under host isolation in
+      // local-proof until the image owner moves the sandbox.
+      const env = {
+        ...pipelineEnv(ws, seoBot.url),
+        L9_SEMANTIC_COMPILER_ROOT: COMPILER_ROOT,
+        SITE_BUILD_ISOLATION: "host",
+      };
+      const run = await runPipeline(env, [
+        ...firstRunArgs(ws),
+        `--compile-request=${COMPILE_REQUEST}`,
+      ]);
+      assertNothingLeftTheBoundary(ws, run);
+      const receiptId = assertCompleted(run);
+      await assertReleased(ws, receiptId, { requestPath: COMPILE_REQUEST });
+
+      // The compiler, not the legacy assembler, realized the source (I01, I05).
+      const checkpoints = join(ws.evidenceDir, "checkpoints");
+      assert.ok(existsSync(join(checkpoints, "compiler-realization.json")));
+      assert.ok(
+        !existsSync(join(checkpoints, "site-assembler.json")),
+        "the legacy assembler ran on the compiler path",
+      );
+      const pin = JSON.parse(
+        readFileSync(join(REPO, "config", "semantic-compiler.json"), "utf-8"),
+      ) as {
+        sha: string;
+      };
+      const realization = JSON.parse(
+        readFileSync(join(ws.evidenceDir, "realization-evidence.json"), "utf-8"),
+      ) as RealizationEvidence;
+      assert.equal(realization.compiler.sha, pin.sha, "the pinned compiler realized the site");
+      assert.equal(realization.client_id, CLIENT_ID);
+      assert.equal(realization.build_id, BUILD_ID);
+
+      // D-23 Q3: the compile ran on a request built from this run's own evidence, never the
+      // committed one. Each run-owned input is a file under the run's realization inputs, pinned
+      // by the digest of its bytes, and holds what this run accepted.
+      const runInput = (prefix: string) => {
+        const input = realization.inputs.find((entry) => entry.ref.startsWith(prefix));
+        assert.ok(input, `the run's request pins ${prefix}`);
+        assert.ok(
+          input.path.startsWith(`build/realization-inputs/${CLIENT_ID}/${BUILD_ID}/`),
+          `${prefix} is the run's own file, not a committed one: ${input.path}`,
+        );
+        const bytes = readFileSync(join(REPO, input.path));
+        assert.equal(input.digest, `sha256:${createHash("sha256").update(bytes).digest("hex")}`);
+        return bytes.toString("utf-8");
+      };
+      const content = JSON.parse(runInput("seo-bot.structured-content-package/")) as {
+        payload: { routes: unknown };
+      };
+      const served = JSON.parse(
+        readFileSync(join(FIXTURES, "seo-bot", "04-structured-content.json"), "utf-8"),
+      ) as { payload: { routes: unknown } };
+      // The replay server re-seals the package over this run's PageContentContract; the routes
+      // are SEO-Bot's recorded content, unchanged.
+      assert.deepEqual(
+        content.payload.routes,
+        served.payload.routes,
+        "the content SEO-Bot served this run",
+      );
+      const delivered = JSON.parse(runInput("website-bot.delivered-images/")) as {
+        images: Array<{ placement: string; src: string }>;
+      };
+      assert.deepEqual(
+        delivered.images.map((image) => [image.placement, image.src]),
+        [["global:logo", "/images/locked-quantum-logo.jpg"]],
+        "the run's approved logo, as the image plan named it",
+      );
+      assert.match(
+        runInput("website-bot.domain-spec/").toString(),
+        /^# Generated by scripts\/generate-semantic-spec\.ts from inputs\/quantum_ai_partners\/domain_spec\.normalized\.yaml/,
+      );
+      const committed = readFileSync(join(REPO, COMPILE_REQUEST));
+      assert.equal(
+        realization.request_template_digest,
+        `sha256:${createHash("sha256").update(committed).digest("hex")}`,
+        "the committed request is recorded as the template the run's request was built from",
+      );
+      assert.notEqual(realization.request_digest, realization.request_template_digest);
+      assert.ok(
+        existsSync(join(ws.outputDir, "public", "images", "locked-quantum-logo.jpg")),
+        "the delivered logo is realized under public/images",
+      );
+
+      // The release receipt names that compiler run and correlates its output digest.
+      const store = new FileEvidenceStore({
+        clientId: CLIENT_ID,
+        buildId: BUILD_ID,
+        mode: "local-proof",
+        rootDir: ws.evidenceDir,
+      });
+      await store.initialize();
+      const receipt = (await store.readReleaseReceipt())?.value;
+      assert.ok(
+        receipt?.evidence.realization,
+        "the release receipt carries the realization evidence",
+      );
+      assert.equal(receipt.correlation.realization_output_digest, realization.output_digest);
+      keepForReview(ws);
+    });
+  } finally {
+    cleanup(ws);
+  }
+});
+
+/**
+ * C11_M2_KEEP_DIR: copy the witnessed run's built site (source and dist) and its evidence to that
+ * directory before cleanup, for rendered review (Campaign 11 Phase 3 commercial analysis). The
+ * copy is of a passed run only; it is never a fixture and never read back by a test.
+ */
+function keepForReview(ws: Workspace): void {
+  const keep = process.env.C11_M2_KEEP_DIR;
+  if (!keep) return;
+  assert.ok(
+    !resolve(keep).startsWith(`${REPO}/`),
+    `C11_M2_KEEP_DIR must lie outside the repository: ${keep}`,
+  );
+  rmSync(keep, { recursive: true, force: true });
+  cpSync(ws.outputDir, join(keep, "site"), { recursive: true });
+  cpSync(ws.evidenceDir, join(keep, "evidence"), { recursive: true });
+}
+
+// WB-1 reactivation (Campaign 11, wb-c11-sce-gdr-02, Phase 2): the compiler-native factory path is
+// reproducible and resumable. Two runs from clean output and evidence roots on unchanged inputs
+// realize the same request, compiler output, source and dist, by digest; neither makes a paid call
+// (every provider request is served from the recordings and none reaches a live provider; the ledger's
+// figures are recorded-reply and authored fixture-05 costs, not charges). A run killed after the compiler stage resumes to a release
+// receipt without re-requesting research or content and without recompiling. The digests are
+// printed as test diagnostics so a passing run still carries its evidence.
+
+interface CompilerPathRun {
+  request_digest: string;
+  output_digest: string;
+  output_tree_digest: string;
+  compiler_sha: string;
+  source_digest: string;
+  dist_digest: string;
+  /** Website-Bot ledger total for the run: the provider-reported cost of recorded replies, never a live charge. */
+  website_bot_recorded_usd: number;
+  /** Provider requests served from the replay recordings, by host (none reached a live provider). */
+  replayed_by_host: Record<string, number>;
+  live_requests: number;
+}
+
+function compilerPathRun(ws: Workspace): CompilerPathRun {
+  const realization = JSON.parse(
+    readFileSync(join(ws.evidenceDir, "realization-evidence.json"), "utf-8"),
+  ) as RealizationEvidence;
+  const proof = JSON.parse(
+    readFileSync(join(ws.outputDir, ".l9", "build-proof.json"), "utf-8"),
+  ) as { sourceDigest: string; distDigest: string };
+  const economics = JSON.parse(
+    readFileSync(join(ws.evidenceDir, "build-economics.json"), "utf-8"),
+  ) as BuildEconomics;
+  assert.ok(economics.combined, "build-economics.json carries the combined view");
+  const entries = preloadEntries(ws);
+  const replayedByHost: Record<string, number> = {};
+  for (const entry of entries.filter((e) => e.kind === "replayed"))
+    replayedByHost[entry.host] = (replayedByHost[entry.host] ?? 0) + 1;
+  return {
+    request_digest: realization.request_digest,
+    output_digest: realization.output_digest,
+    output_tree_digest: realization.output_tree_digest,
+    compiler_sha: realization.compiler.sha,
+    source_digest: proof.sourceDigest,
+    dist_digest: proof.distDigest,
+    website_bot_recorded_usd: economics.combined.website_bot.spend_usd,
+    replayed_by_host: Object.fromEntries(Object.entries(replayedByHost).sort()),
+    live_requests: entries.filter((e) => e.kind !== "replayed").length,
+  };
+}
+
+const compilerPathEnv = (ws: Workspace, seoBotUrl: string): NodeJS.ProcessEnv => ({
+  ...pipelineEnv(ws, seoBotUrl),
+  L9_SEMANTIC_COMPILER_ROOT: COMPILER_ROOT,
+  SITE_BUILD_ISOLATION: "host",
+});
+
+void test("(m2) reproducibility: two clean-root compiler-path runs of unchanged QAP inputs realize identical digests with no paid call", {
+  skip:
+    COMPILER_ROOT || M2_REQUIRED
+      ? false
+      : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
+  timeout: 1_800_000,
+}, async (t) => {
+  assert.ok(
+    COMPILER_ROOT,
+    "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
+  );
+  const runs: CompilerPathRun[] = [];
+  for (const attempt of [1, 2]) {
+    const ws = workspace();
+    try {
+      await withSeoBot([], async (seoBot) => {
+        const run = await runPipeline(compilerPathEnv(ws, seoBot.url), [
+          ...firstRunArgs(ws),
+          `--compile-request=${COMPILE_REQUEST}`,
+        ]);
+        assertNothingLeftTheBoundary(ws, run);
+        assertCompleted(run);
+        assert.equal(seoBot.count(BLUEPRINT), 1, `run ${attempt} bought one blueprint`);
+        assert.equal(seoBot.count(CONTENT), 1, `run ${attempt} generated the routes once`);
+        assertSeoBotSpendMeasured(ws, run);
+        const observed = compilerPathRun(ws);
+        // No paid call: every DeepSeek, Gemini or other non-loopback request the preload saw was served
+        // from the recordings; none was refused or unmatched, so none reached a live provider.
+        assert.equal(observed.live_requests, 0, "a provider request left the replay boundary");
+        t.diagnostic(`run ${attempt}: ${JSON.stringify(observed)}`);
+        runs.push(observed);
+      });
+    } finally {
+      cleanup(ws);
+    }
+  }
+  const [first, second] = runs;
+  assert.ok(first && second);
+  assert.deepEqual(second, first, "unchanged inputs realize identical digests from clean roots");
+});
+
+void test("(m2) resume: a run killed after the compiler stage resumes to a release receipt without re-requesting content or recompiling", {
+  skip:
+    COMPILER_ROOT || M2_REQUIRED
+      ? false
+      : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
+  timeout: 1_800_000,
+}, async (t) => {
+  assert.ok(
+    COMPILER_ROOT,
+    "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
+  );
+  const ws = workspace();
+  try {
+    await withSeoBot([], async (seoBot) => {
+      const env = compilerPathEnv(ws, seoBot.url);
+      const request = `--compile-request=${COMPILE_REQUEST}`;
+      const first = await runPipeline(env, [...firstRunArgs(ws), request], "compiler-realization");
+      assert.equal(
+        first.killed,
+        true,
+        `the first run never passed the compiler stage:\n${tail(first)}`,
+      );
+      const checkpoints = join(ws.evidenceDir, "checkpoints");
+      const compiled = join(checkpoints, "compiler-realization.json");
+      assert.ok(existsSync(compiled), "the compiler stage was checkpointed");
+      assert.ok(
+        !existsSync(join(checkpoints, "site-build.json")),
+        "the kill landed before site-build, right after the compiler stage",
+      );
+      const compiledBefore = readFileSync(compiled);
+      const realizationBefore = readFileSync(join(ws.evidenceDir, "realization-evidence.json"));
+      assert.equal(seoBot.count(BLUEPRINT), 1, "the killed run bought one blueprint");
+      assert.equal(seoBot.count(CONTENT), 1, "the killed run generated the routes once");
+
+      const resumed = await runPipeline(env, [...resumeArgs(ws), request]);
+      assertNothingLeftTheBoundary(ws, resumed);
+      const receiptId = assertCompleted(resumed);
+      assert.equal(seoBot.count(BLUEPRINT), 1, "resume re-bought the SEO blueprint");
+      assert.equal(seoBot.count(CONTENT), 1, "resume regenerated accepted routes");
+      // The compiler stage was reused, not re-run: the frontier is the first stage after it, no
+      // reuse was refused, the stage never started again, and its evidence is byte-identical.
+      assert.match(
+        resumed.output,
+        /Resume frontier\s*\n(?:[ \t]+\w+: .*\n)*?[ \t]+stage: "site-build"/,
+      );
+      assert.doesNotMatch(resumed.output, /Resume refused for stage/);
+      assert.doesNotMatch(
+        resumed.output,
+        /Stage start\s*\n(?:[ \t]+\w+: .*\n)*?[ \t]+stage: "compiler-realization"/,
+        "the compiler stage executed again on resume",
+      );
+      assert.deepEqual(readFileSync(compiled), compiledBefore, "compiler checkpoint rewritten");
+      assert.deepEqual(
+        readFileSync(join(ws.evidenceDir, "realization-evidence.json")),
+        realizationBefore,
+        "realization evidence rewritten",
+      );
+      await assertReleased(ws, receiptId, { requestPath: COMPILE_REQUEST });
+      t.diagnostic(`resumed: ${JSON.stringify(compilerPathRun(ws))}`);
+    });
+  } finally {
+    cleanup(ws);
+  }
+});

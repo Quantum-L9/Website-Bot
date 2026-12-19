@@ -11,7 +11,7 @@ const logger = createModuleLogger("stage:domain-spec-loader");
 
 export class DomainSpecLoaderStage implements Stage {
   name = "domain-spec-loader";
-  version = "2.3.1";
+  version = "2.4.0";
 
   constructor(private readonly specPath: string) {}
 
@@ -43,6 +43,7 @@ export class DomainSpecLoaderStage implements Stage {
       );
     }
     ctx.domainSpec = spec;
+    ctx.domainSpecPath = this.specPath;
     ctx.clientId = spec.client_id;
     if (spec.deploy?.github_repo) {
       ctx.deployTarget = {

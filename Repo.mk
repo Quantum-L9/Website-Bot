@@ -82,6 +82,10 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 
 	# M1 shell fixes (Campaign 11): binds the committed W6 evidence to the re-realized QAP-v1 tree and compile result by digest.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m1-shell.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-ret-gen.test.ts
+
+	# Compiler-native path decisions (Campaign 11 6c, D-23 Q1-Q3): presentation order, no static hero illustration, run-built compile request.
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m2-compiler-path.test.ts
 
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-ret-asm.test.ts
 	# On-accent contrast and fictional-figure disclosure (Campaign 11, L4-G6 and L4-G7 fixed at the L3 templates).
@@ -91,12 +95,15 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	# Detector tightenings kept from the SonarCloud S8786 rewrites (PR 442, CTO decision on auditor finding S1).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/sonar-detector-tightening.test.ts
 
+	# M2 witness root (WB-1 reactivation): repo-c11-m2 runs the witness on the installer's out-of-tree root, never in the checkout (E11).
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m2-witness-root.test.ts
+
 	# Compiler-only realization enforcement (Campaign 11 L7, E1-E15 over I01-I10; enforcement/obligations.yaml). Literal list, also in --scope=local.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-enforcement-realization.test.ts tests/unit/c11-enforcement-authoring.test.ts tests/unit/c11-enforcement-lifecycle.test.ts tests/unit/c11-enforcement-coverage.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-rollback-witness.test.ts tests/unit/c11-m5-parity-witness.test.ts
 
 	# Build sandbox and trusted-shell boundary (ADR-0023): Docker and Chromium are provisioned by the Gate 5 job; the sandbox image is built on demand. The file list is literal because the CI expense guard refuses a computed test selection.
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-audit-406.test.ts tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-bounds-audit-406.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-em-order-audit-406.test.ts tests/unit/build-sandbox-layout-audit-406.test.ts tests/unit/build-sandbox-reaudit-406.test.ts tests/unit/build-sandbox-render-audit-406.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 --test-concurrency=1 tests/unit/build-sandbox-boundary.test.ts tests/unit/build-sandbox-controls.test.ts tests/unit/build-sandbox-copy-out.test.ts tests/unit/build-sandbox-render-ci.test.ts tests/integration/local/build-sandbox-csp-browser.test.ts
 
 	# Compiler-native realization (Campaign 11 L6 6c): the stage, evidence, receipts and rollback. Its real-compiler test runs only when L9_SEMANTIC_COMPILER_ROOT names a checkout at config/semantic-compiler.json's sha.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-compiler-realization.test.ts
@@ -106,6 +113,16 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-variation.test.ts
 	LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-g01-rollback-refusal.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/logger-test-runner-stderr.test.ts
+
+# Campaign 11 milestone M2 (D-20 Q-2, D-23): install the semantic compiler from git at the pin,
+# verify its sha and executable digest, then run the integrated compiler-native factory witness:
+# the five-route QAP replay through every stage to a release receipt carrying the realization
+# evidence. No paid call, no deploy. A missing compiler credential is a typed failure, never a skip.
+# The compiled templates hold the GDR-ASTRO floor the sandbox image lacks, so the witness builds
+# under host isolation (D-20 Q-1, gap G-04). Run by the Gate 5 job (ci.yml) on every pull request.
+repo-c11-m2: ## M2: install the pinned semantic compiler, then run the compiler-native replay witness
+	bash scripts/c11/install-semantic-compiler.sh
+	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$${RUNNER_TEMP:-$${TMPDIR:-/tmp}}/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local

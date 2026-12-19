@@ -185,9 +185,13 @@ export function evaluateChampionPromotion(args: {
   );
   if (challengerFailsBaseline) reasons.push("absolute baseline comparison fails (hard-gate FAIL)");
   if (championTarget && challengerTarget) {
+    // Verdicts against the baseline saturate at IMPROVED: once the champion has
+    // improved the target, a further measured gain shows only as IMPROVED
+    // against the champion (ChampionDelta.material, design §4.3).
     const challengerBetter =
+      challengerTarget.verdict_vs_champion === "IMPROVED" ||
       compareVerdicts(challengerTarget.verdict_vs_baseline, championTarget.verdict_vs_baseline) ===
-      "IMPROVED";
+        "IMPROVED";
     if (!challengerBetter && utilityOf(challenger) <= utilityOf(champion)) {
       reasons.push("challenger utility does not exceed champion utility");
     }

@@ -321,6 +321,11 @@ export interface PlanInputs {
   generationEnabled: boolean;
   /** The client's declared vertical; gates the static conceptual illustration. */
   vertical?: string;
+  /**
+   * Whether the built-in static home-hero illustration may fill an unresolved slot. Default
+   * true; false on the compiler-native path (D-23 Q2), where an unresolved slot stays unresolved.
+   */
+  staticIllustration?: boolean;
 }
 
 /**
@@ -442,7 +447,7 @@ function resolveSlot(
   }
   // Reached only when no provided/source-site image qualified and generation
   // was not available for this slot (disabled, or not in its precedence).
-  if (staticIllustrationEligible(slot, inputs.vertical)) {
+  if (inputs.staticIllustration !== false && staticIllustrationEligible(slot, inputs.vertical)) {
     return {
       source: "static-illustration",
       illustrationId: HOME_HERO_ILLUSTRATION_ID,

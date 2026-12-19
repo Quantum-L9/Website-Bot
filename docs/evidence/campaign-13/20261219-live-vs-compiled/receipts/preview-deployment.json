@@ -1,0 +1,117 @@
+{
+  "project": {
+    "id": "prj_7JrZJJv46oR2YjlBLN5sTpfwBA6a",
+    "name": "qap-compiled-preview",
+    "created_by_this_run": false,
+    "domains": ["qap-compiled-preview.vercel.app"]
+  },
+  "deployment": {
+    "id": "dpl_4pjoTsMNretFPeYHxLatHVVf6u5H",
+    "url": "qap-compiled-preview-7slbjx86i-igor-beylins-projects.vercel.app",
+    "readyState": "READY",
+    "target": null,
+    "alias": [],
+    "inspectorUrl": "https://vercel.com/igor-beylins-projects/qap-compiled-preview/4pjoTsMNretFPeYHxLatHVVf6u5H"
+  },
+  "artifact": {
+    "files": [
+      {
+        "file": "_astro/BaseLayout.Ca8nYwKK.css",
+        "sha": "5409f4146494df4e11059716df32d8b8ab19bab9",
+        "sha256": "b08beaf75c047f8d1da6f6897d32967817ebd8595dac9fa36fc206537332c3ae",
+        "size": 14725
+      },
+      {
+        "file": "contact/index.html",
+        "sha": "e56b89ec7affdf593da663d6ef116fdf6f41ca28",
+        "sha256": "4308fffcc2c99327dd0c17d996cce3611a8fd13ee4bae03a0b91b46280fca9f8",
+        "size": 7254
+      },
+      {
+        "file": "crm-transformation/index.html",
+        "sha": "3e494a9312b6c54416fcffcd574d9c6266e8cb2f",
+        "sha256": "d86bc33f444fdff4ec7115091e011c1136b32386a009024d06b8081e2ca14bfb",
+        "size": 11537
+      },
+      {
+        "file": "fonts/OFL-inter.txt",
+        "sha": "3f7694ca276b572e201be2691b9a69032469f1d8",
+        "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+        "size": 4477
+      },
+      {
+        "file": "fonts/OFL-source-serif-4.txt",
+        "sha": "56a8a07d0b23932a3584969fb8f95cc3d9976a94",
+        "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+        "size": 4314
+      },
+      {
+        "file": "fonts/OFL-space-grotesk.txt",
+        "sha": "ef9c027a38fd98022b230a940038f0addb877fe7",
+        "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+        "size": 4401
+      },
+      {
+        "file": "fonts/inter-latin-wght.woff2",
+        "sha": "f11d729bb0a4d8350d2ea3d0fc062cf6ef2d5298",
+        "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "size": 48256
+      },
+      {
+        "file": "fonts/source-serif-4-latin-wght.woff2",
+        "sha": "f80eac99309ab59c151026b0c5e0e3f25ee78e64",
+        "sha256": "382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a",
+        "size": 50936
+      },
+      {
+        "file": "fonts/space-grotesk-latin-wght.woff2",
+        "sha": "c0781ea2f29013826dc1eb8db40f4d400d9df710",
+        "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+        "size": 22288
+      },
+      {
+        "file": "how-it-works/index.html",
+        "sha": "d05e245445ca7e16bad57c4460964a5c180c86e0",
+        "sha256": "035f1c6a79cfbf5cc5e27d4be69c7b8dbc6bbacfa83ea24911ae20f0a068b1ed",
+        "size": 11574
+      },
+      {
+        "file": "images/locked-quantum-logo.jpg",
+        "sha": "9d0ee990576bd942449316a2d403798798cb99b2",
+        "sha256": "0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02",
+        "size": 348237
+      },
+      {
+        "file": "index.html",
+        "sha": "dcde35e33138c0a8e07991a5f09febc3367ff80d",
+        "sha256": "51fbf9e3118c5563c8aae4bb9a2e3ee4dcdf330b0e4e9ddddd073cd67446c09e",
+        "size": 14189
+      },
+      {
+        "file": "revops/index.html",
+        "sha": "b6bf91f67d242e090c861107d744fc0e3318b6ef",
+        "sha256": "e10288a943c2a0eacbe4dd910854a9fa55b2e2913fb62bbe5ec824cc54ea3802",
+        "size": 11419
+      },
+      {
+        "file": "robots.txt",
+        "sha": "a6612515426a13a296c6a2e858013fa193bd1818",
+        "sha256": "8e1c2a0ac049aa40df96dad092dace760eaaf86c3f827c5fb4a2d2049427ec5b",
+        "size": 85
+      },
+      {
+        "file": "sitemap-0.xml",
+        "sha": "2d480dbdde2d1910b9b3b3001fffd0d1b67bd7dc",
+        "sha256": "9536c6881b451ec2acf410a981dd8e63038d0f294751a17f41a145225b6a202b",
+        "size": 452
+      },
+      {
+        "file": "sitemap-index.xml",
+        "sha": "49949876480786b604760915300e4e7bbdfd8672",
+        "sha256": "6201332aab8cc394fbcbaffe3f4b35d7ba7cd55da612e504819745e32c107940",
+        "size": 202
+      }
+    ],
+    "tree_sha256": "7aff6290c903460cc12be5ad381b94aa8088ec96cc12ddccfd22b7896626e632"
+  }
+}

@@ -103,14 +103,16 @@ responsibilities:
     retirement_precondition: not retired (trusted shell)
   - id: R-06
     responsibility: Deploy target resolution
-    owner_code: SiteAssemblerStage.resolveDeployTarget
+    owner_code: src/pipeline/deployTarget.ts resolveDeployTarget (shared since 6c M2); SiteAssemblerStage.resolveDeployTarget at the M5-RET-ASM retirement base
     helpers: [resolveDeployTarget]
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 396, anchor: "ctx.deployTarget = this.resolveDeployTarget(ctx)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1439, anchor: "private resolveDeployTarget(ctx: BuildContext)"}
+      - {path: src/pipeline/deployTarget.ts, line: 23, anchor: "export function resolveDeployTarget(ctx: BuildContext)"}
+      - {path: src/stages/CompilerRealizationStage.ts, line: 249, anchor: "ctx.deployTarget = resolveDeployTarget(ctx)"}
     classification: retain
-    compiler_path: Moves unchanged into the compiler-path stage; not a realization concern.
-    parity_witness: tests/unit/site-assembler.test.ts deploy-target cases against the compiler-path stage
+    compiler_path: Done (6c M2). The resolution moved unchanged out of the assembler into src/pipeline/deployTarget.ts, which both realization stages call; not a realization concern.
+    parity_witness: tests/unit/site-assembler.test.ts deploy-target cases; the (m2) witness in tests/e2e-replay/qap-replay.test.ts runs the compiler-path stage through the release receipt
     retirement_precondition: not retired (deploy machinery, D-04)
   - id: R-07
     responsibility: Atomic materialization (temporary root, backup, rename swap, rollback on failure)
@@ -130,7 +132,7 @@ responsibilities:
     citations:
       - {path: src/stages/SiteAssemblerStage.ts, line: 421, line_end: 430, anchor: "writeAssemblyManifest(temporaryRoot, manifest)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 444, anchor: "ctx.evidenceStore.writeAssembly(manifest)"}
-      - {path: src/validation/validate-generated-site.ts, line: 187, anchor: "export function buildAssemblyManifest("}
+      - {path: src/validation/validate-generated-site.ts, line: 194, anchor: "export function buildAssemblyManifest("}
     classification: retain
     compiler_path: >-
       The same assembly evidence kind, extended by the realization evidence record (seam-design.md section 7).
@@ -163,9 +165,11 @@ responsibilities:
     classification: migrate
     compiler_path: >-
       Realized from pinned templates, as SCE-GDR-01 already does (package.json, astro.config.mjs,
-      tsconfig.json). GAP G-04: the compiled template pins astro 7.4.14 (GDR-ASTRO security floor), but
-      the sandbox image pins 5.16.9 and SiteBuildStage refuses a dependency mismatch.
-    parity_witness: SiteBuildStage dependency parity (src/stages/SiteBuildStage.ts:357-364) and astro check/build on compiler output
+      tsconfig.json). GAP G-04: the compiled template pins astro 7.4.14 (GDR-ASTRO security floor).
+      The sandbox image and the legacy assembler now pin astro 7.4.14 too (astro-7 security lane), but
+      the image also carries @astrojs/sitemap, which the compiled template does not declare, so
+      SiteBuildStage still refuses the dependency mismatch.
+    parity_witness: SiteBuildStage dependency parity (src/stages/SiteBuildStage.ts:328-337) and astro check/build on compiler output
     retirement_precondition: D-10 common precondition, plus G-04 resolved
   - id: R-11
     responsibility: Site configuration module (src/lib/siteConfig.ts) carrying routes, navigation, images, illustrations, CTA, contact action and CSP meta
@@ -200,7 +204,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1652, anchor: "for (const [index, route] of ctx.domainSpec.routes.entries())"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1686, line_end: 1691, anchor: "Exactly one H1 per rendered page"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1697, line_end: 1700, anchor: "import BaseLayout from"}
-      - {path: src/validation/validate-generated-site.ts, line: 125, line_end: 128, anchor: "src/pages${normalized}/index.astro"}
+      - {path: src/validation/validate-generated-site.ts, line: 131, line_end: 134, anchor: "src/pages${normalized}/index.astro"}
     classification: migrate
     compiler_path: >-
       One templated-text output per route. GAP G-03: SCE-GDR-01 realizes src/pages/<slug>.astro, while

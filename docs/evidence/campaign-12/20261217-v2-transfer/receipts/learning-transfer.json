@@ -1,0 +1,49 @@
+{
+  "schema": "website-bot.learning-transfer/v1",
+  "sources": [".l9/campaigns/quantumaipartners_com/c12-w-episode"],
+  "target_client": "quantumaipartners_com",
+  "decisions": [
+    {
+      "learning_id": "LE-c12-w-episode-C1",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    },
+    {
+      "learning_id": "LE-c12-w-episode-C2",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    },
+    {
+      "learning_id": "LE-c12-w-episode-C3",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    },
+    {
+      "learning_id": "LE-c12-w-episode-C4",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    },
+    {
+      "learning_id": "LE-c12-w-episode-C5",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    },
+    {
+      "learning_id": "LE-c12-w-episode-C6",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    },
+    {
+      "learning_id": "LE-c12-w-episode-C7",
+      "source_campaign": "c12-w-episode",
+      "transferred": true,
+      "reason": "generic catalog learning"
+    }
+  ]
+}

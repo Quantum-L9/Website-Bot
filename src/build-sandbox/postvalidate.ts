@@ -17,13 +17,17 @@
 // - text authority: every visible string and alt/aria-label/title inside the
 //   body slot is accepted content or an approved interface label.
 //
+// The generated-body boundary (presentationBoundary) and its CSS allowlist
+// retired with direct generated presentation (ADR-0024; Campaign 11 M5-RET-GEN,
+// plan entries M5-POSTV-2 and M5-GCSS). The shell-integrity, text-authority and
+// slot checks below stay as independently tested functions.
+//
 // Scanning is linear over the markup; no regular expression here runs over
 // unbounded attacker-controlled spans with nested quantifiers.
 
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
-import { classNamesIn, generatedCssFindings, SLOT_MAX_DEPTH } from "./generated-css.js";
 
 export interface PostvalidateFinding {
   file: string;
@@ -514,6 +518,11 @@ const SLOT_ALLOWED: ReadonlySet<string> = new Set([
 ]);
 /** Elements with no content: they never add a nesting level. */
 const SLOT_VOID: ReadonlySet<string> = new Set(["img", "br", "hr", "source", "wbr"]);
+/**
+ * Deepest element nesting a body slot may render (see slotElementFindings). Moved here unchanged
+ * from the retired generated-css.ts (Campaign 11 M5-RET-GEN, plan entry M5-GCSS).
+ */
+export const SLOT_MAX_DEPTH = 6;
 const TEXT_ATTRIBUTES = ["alt", "aria-label", "title", "placeholder"];
 
 /**
@@ -666,107 +675,4 @@ export function slotElementFindings(
         });
   }
   return findings;
-}
-
-export interface PresentationBoundaryReport {
-  verdict: "PASS" | "BLOCK";
-  findings: PostvalidateFinding[];
-  /** Routes whose built page renders a non-empty generated body slot. */
-  renderedRoutes: string[];
-  /** Routes whose built page renders no generated body. */
-  unrenderedRoutes: string[];
-}
-
-/**
- * The trusted-shell and content-authority boundary of a build that carried a
- * generated body (ADR-0023 §1, §4). The candidate is compared with a reference
- * built from the same project without the generated tree:
- *
- * - every page's shell (the page with the generated slot's content removed)
- *   equals the reference, and every non-page file the reference ships
- *   (robots.txt, sitemaps, the logo, shell scripts and styles) is
- *   byte-identical;
- * - every string the generated slot renders is accepted content or an
- *   approved label;
- * - every route renders a non-empty generated slot, so a generated build can
- *   never be a registry render recorded as generated.
- */
-export function presentationBoundary(options: {
-  candidateDir: string;
-  referenceDir: string;
-  routes: readonly string[];
-  accepted: readonly string[];
-  labels: ReadonlySet<string>;
-}): PresentationBoundaryReport {
-  const referenceFiles = walkDist(options.referenceDir, []).files;
-  const findings = shellIntegrityFindings({
-    candidateDir: options.candidateDir,
-    referenceDir: options.referenceDir,
-    shellFiles: referenceFiles.filter((file) => !file.endsWith(".html")),
-  });
-  // Every class the trusted shell defines or uses: the generated body may not
-  // borrow one, and generated CSS may not restyle one.
-  const shellClasses = new Set<string>();
-  for (const file of referenceFiles) {
-    if (file.endsWith(".css"))
-      for (const name of classNamesIn(
-        readFileSync(join(options.referenceDir, file), "utf8"),
-        "css",
-      ))
-        shellClasses.add(name);
-    if (file.endsWith(".html"))
-      for (const name of classNamesIn(
-        readFileSync(join(options.referenceDir, file), "utf8"),
-        "html",
-      ))
-        shellClasses.add(name);
-  }
-  for (const file of walkDist(options.candidateDir, []).files) {
-    const candidatePath = join(options.candidateDir, file);
-    if (file.endsWith(".html")) {
-      const html = readFileSync(candidatePath, "utf8");
-      findings.push(...slotElementFindings(file, html, shellClasses));
-      findings.push(...textAuthorityFindings(file, html, options.accepted, options.labels));
-      continue;
-    }
-    // Every other file the generated body added or changed is inspected too.
-    const referencePath = join(options.referenceDir, file);
-    if (
-      existsSync(referencePath) &&
-      readFileSync(referencePath).equals(readFileSync(candidatePath))
-    )
-      continue;
-    if (/\.(?:m?js|cjs)$/.test(file))
-      findings.push({
-        file,
-        rule: "generated-script",
-        detail: "the generated body added or changed JavaScript; it ships none",
-      });
-    if (file.endsWith(".css"))
-      findings.push(
-        ...generatedCssFindings(file, readFileSync(candidatePath, "utf8"), shellClasses),
-      );
-    // Generated artwork carries no text at all: words in an image are claims
-    // the content-authority check cannot read as a viewer does.
-    if (
-      file.endsWith(".svg") &&
-      /<(?:text|tspan|textpath)\b/i.test(readFileSync(candidatePath, "utf8"))
-    )
-      findings.push({ file, rule: "svg-text", detail: "generated SVG renders text" });
-  }
-  const renderedRoutes: string[] = [];
-  const unrenderedRoutes: string[] = [];
-  for (const route of options.routes) {
-    const path = join(options.candidateDir, route.replace(/^\/+/, ""), "index.html");
-    const html = existsSync(path) ? readFileSync(path, "utf8") : "";
-    const range = bodySlotRange(html);
-    if (range && html.slice(range[0], range[1]).trim()) renderedRoutes.push(route);
-    else unrenderedRoutes.push(route);
-  }
-  return {
-    verdict: findings.length > 0 ? "BLOCK" : "PASS",
-    findings,
-    renderedRoutes,
-    unrenderedRoutes,
-  };
 }
