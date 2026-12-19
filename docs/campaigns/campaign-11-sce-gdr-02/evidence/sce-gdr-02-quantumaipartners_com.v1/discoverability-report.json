@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:dbf479cd2d6c171d6ba60cd5f11ae38133a4097e7f680cf652c876c3a48bb21b",
-      "files": 23
+      "sha256": "sha256:ce8959b8f37a90b20036e54a9e30fe0a21436fcb689f2491afa3c59ecc111307",
+      "files": 29
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,12 +19,12 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:ba27df72d5fbf3d460fe3b94d5b6797ccadb9a6856e0b37a7288712fa4833bdf"
+      "sha256": "sha256:a61ae54a419354b9bc4534f37358d9caf0a408185a9b6a49bbf18d409cce171d"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
+      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
       "files": 378
     },
     "check_contract": {
@@ -35,8 +35,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
-    "files": 10
+    "sha256": "sha256:3afebdada1b88bf126db8716e52bf62b1f08e35803bab8ccb3fbb234c86f4f24",
+    "files": 16
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
   "report": {
@@ -44,7 +44,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-DXmwtW/site/dist",
+    "target": "<scratch>/site/dist",
     "origin": "https://www.quantumaipartners.com",
     "status": "PASS",
     "summary": {

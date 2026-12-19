@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:dbf479cd2d6c171d6ba60cd5f11ae38133a4097e7f680cf652c876c3a48bb21b",
-      "files": 23
+      "sha256": "sha256:ce8959b8f37a90b20036e54a9e30fe0a21436fcb689f2491afa3c59ecc111307",
+      "files": 29
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,18 +19,18 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:ba27df72d5fbf3d460fe3b94d5b6797ccadb9a6856e0b37a7288712fa4833bdf"
+      "sha256": "sha256:a61ae54a419354b9bc4534f37358d9caf0a408185a9b6a49bbf18d409cce171d"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
+      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
       "files": 378
     }
   },
   "built_site": {
-    "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
-    "files": 10
+    "sha256": "sha256:3afebdada1b88bf126db8716e52bf62b1f08e35803bab8ccb3fbb234c86f4f24",
+    "files": 16
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
   "external_requests": [],
@@ -39,12 +39,11 @@
     "schema": "website-bot.rendered-site-validation/v1",
     "build_id": "c11-sce-gdr-02-quantumaipartners_com.v1",
     "client_id": "sce-gdr-02-quantumaipartners_com.v1",
-    "dist_dir": "/tmp/c11-evidence-DXmwtW/site/dist",
-    "served_from": "http://127.0.0.1:39343",
-    "rendered_at": "2026-12-15T20:59:15.519Z",
+    "dist_dir": "<scratch>/site/dist",
+    "served_from": "http://127.0.0.1:<port>",
     "browser": {
       "engine": "chromium",
-      "version": "159.0.8154.6"
+      "version": "158.0.8127.88"
     },
     "viewports": [
       {
@@ -74,9 +73,9 @@
       {
         "route": "/",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:39343/",
+        "url": "http://127.0.0.1:<port>/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/home-desktop.png",
+        "screenshot_path": "<scratch>/screenshots/home-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -181,7 +180,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/index.html"
+            "detail": "<scratch>/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -189,9 +188,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:39343/crm-transformation/",
+        "url": "http://127.0.0.1:<port>/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/crm-transformation-desktop.png",
+        "screenshot_path": "<scratch>/screenshots/crm-transformation-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -296,7 +295,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/crm-transformation/index.html"
+            "detail": "<scratch>/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -304,9 +303,9 @@
       {
         "route": "/revops",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:39343/revops/",
+        "url": "http://127.0.0.1:<port>/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/revops-desktop.png",
+        "screenshot_path": "<scratch>/screenshots/revops-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -411,7 +410,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/revops/index.html"
+            "detail": "<scratch>/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -419,9 +418,9 @@
       {
         "route": "/how-it-works",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:39343/how-it-works/",
+        "url": "http://127.0.0.1:<port>/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/how-it-works-desktop.png",
+        "screenshot_path": "<scratch>/screenshots/how-it-works-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -526,7 +525,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/how-it-works/index.html"
+            "detail": "<scratch>/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -534,9 +533,9 @@
       {
         "route": "/contact",
         "viewport": "desktop",
-        "url": "http://127.0.0.1:39343/contact/",
+        "url": "http://127.0.0.1:<port>/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/contact-desktop.png",
+        "screenshot_path": "<scratch>/screenshots/contact-desktop.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -641,7 +640,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/contact/index.html"
+            "detail": "<scratch>/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"
@@ -649,9 +648,9 @@
       {
         "route": "/",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:39343/",
+        "url": "http://127.0.0.1:<port>/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/home-mobile.png",
+        "screenshot_path": "<scratch>/screenshots/home-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -756,7 +755,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/index.html"
+            "detail": "<scratch>/site/dist/index.html"
           }
         ],
         "status": "PASS"
@@ -764,9 +763,9 @@
       {
         "route": "/crm-transformation",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:39343/crm-transformation/",
+        "url": "http://127.0.0.1:<port>/crm-transformation/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/crm-transformation-mobile.png",
+        "screenshot_path": "<scratch>/screenshots/crm-transformation-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -871,7 +870,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/crm-transformation/index.html"
+            "detail": "<scratch>/site/dist/crm-transformation/index.html"
           }
         ],
         "status": "PASS"
@@ -879,9 +878,9 @@
       {
         "route": "/revops",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:39343/revops/",
+        "url": "http://127.0.0.1:<port>/revops/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/revops-mobile.png",
+        "screenshot_path": "<scratch>/screenshots/revops-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -986,7 +985,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/revops/index.html"
+            "detail": "<scratch>/site/dist/revops/index.html"
           }
         ],
         "status": "PASS"
@@ -994,9 +993,9 @@
       {
         "route": "/how-it-works",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:39343/how-it-works/",
+        "url": "http://127.0.0.1:<port>/how-it-works/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/how-it-works-mobile.png",
+        "screenshot_path": "<scratch>/screenshots/how-it-works-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1101,7 +1100,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/how-it-works/index.html"
+            "detail": "<scratch>/site/dist/how-it-works/index.html"
           }
         ],
         "status": "PASS"
@@ -1109,9 +1108,9 @@
       {
         "route": "/contact",
         "viewport": "mobile",
-        "url": "http://127.0.0.1:39343/contact/",
+        "url": "http://127.0.0.1:<port>/contact/",
         "http_status": 200,
-        "screenshot_path": "/tmp/c11-evidence-DXmwtW/screenshots/contact-mobile.png",
+        "screenshot_path": "<scratch>/screenshots/contact-mobile.png",
         "console_errors": [],
         "console_warnings": [],
         "failed_requests": [],
@@ -1216,7 +1215,7 @@
           {
             "name": "route_exists_in_dist",
             "status": "PASS",
-            "detail": "/tmp/c11-evidence-DXmwtW/site/dist/contact/index.html"
+            "detail": "<scratch>/site/dist/contact/index.html"
           }
         ],
         "status": "PASS"

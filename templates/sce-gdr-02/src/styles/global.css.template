@@ -201,3 +201,67 @@ img { max-width: 100%; height: auto; }
   .site-nav .nav-narrow { flex: 1 1 auto; min-width: 0; }
   .site-nav .nav-narrow summary { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* mark.placement center_split: the mark stands between the heading's two sentences on a wide
+ * viewport; the second sentence carries the heading's treatment, the first the text colour. On a
+ * narrow viewport the mark sits above or below the heading (mark.narrow_placement). */
+.heading-split { display: grid; justify-items: center; gap: clamp(0.5rem, 2svh, 1.25rem); width: 100%; }
+.heading-split > .mark { order: -1; }
+.heading-split > .mark-narrow-below { order: 1; }
+.copy:has(> .content-unit > .heading-split) { max-width: none; width: 100%; }
+.align-center .content-unit > .block, .align-center .content-unit > .subheading { max-width: 46rem; margin-inline: auto; }
+.heading-split .heading-part-lead { color: var(--color-text); text-shadow: none; }
+@media (min-width: 52.0625rem) {
+  .heading-split { --split-mark: clamp(12rem, 26vw, 24rem); grid-template-columns: 1fr; align-items: center; }
+  .section.fold .heading-split { --split-mark: min(clamp(12rem, 26vw, 24rem), 46svh); }
+  .heading-split > .heading { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr var(--split-mark) 1fr; column-gap: clamp(1rem, 3vw, 3rem); align-items: center; width: 100%; margin: 0; }
+  .heading-split .heading-part-lead { grid-column: 1; text-align: right; }
+  .heading-split .heading-part-tail { grid-column: 3; text-align: left; }
+  .heading-split > .mark { grid-area: 1 / 1; order: 0; justify-self: center; }
+  .heading-split > .mark, .section.fold .heading-split > .mark-ground-aperture[data-fold-entry] { --mark-size: var(--split-mark); }
+  .section.fold .heading-split > .mark[data-fold-entry] img { height: auto; }
+}
+
+/* A split section without a figure: the heading keeps the first column and the section's blocks
+ * take the second, so neither half of the split stands empty. */
+@media (min-width: 52.0625rem) {
+  .layout-split .section-body:not(:has(> .figure)) { grid-template-columns: 1fr; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy { max-width: none; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .heading { grid-column: 1; grid-row: 1 / span 8; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > :not(.heading) { grid-column: 2; }
+}
+
+/* Fold copy: the lede reads at body size, and any block after the fold's actions is a supporting
+ * note set apart from them, so the first viewport keeps one clear reading order. */
+.section.fold [data-fold-entry="lede"] { font-size: min(1.0625rem, 2.2svh); line-height: 1.65; }
+.section.fold .fold-actions ~ .block { margin-top: clamp(1rem, 3svh, 2rem); font-size: 0.9rem; opacity: 0.7; }
+@media (max-width: 52rem) {
+  .section.fold .heading-split > .mark-monumental[data-fold-entry], .heading-split > .mark-monumental { --mark-size: min(56vw, 30svh); }
+  .section.fold .heading-split > .mark-monumental[data-fold-entry] img { width: 71%; height: auto; }
+  .section.fold { justify-content: flex-start; }
+}
+
+/* Statement pull quotes scale with the viewport instead of holding their widest size. */
+.focal-statement .pull-quote { font-size: clamp(1.3rem, 2.4vw, calc(1rem * var(--type-ratio) * var(--type-ratio))); line-height: 1.4; font-style: italic; }
+/* glyph_fractured lists are a ruled sequence of statements, each led by the glyph. */
+.list-glyph-fractured li { display: flex; gap: 1rem; align-items: baseline; padding: 0.9rem 0; border-top: 1px solid color-mix(in srgb, var(--color-rule) 35%, transparent); font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.list-glyph-fractured li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--color-rule) 35%, transparent); }
+.list-glyph-fractured li::before { flex: none; }
+@media (min-width: 52.0625rem) {
+  /* In a split without a figure, a list runs the full width under the heading and its blocks. */
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets,
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
+  /* With questions, the heading and its blocks keep the first column and the questions the second. */
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .content-unit { display: block; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .faqs { margin-top: 0; }
+}
+.faq:first-child dt { margin-top: 0; }
+
+/* Overlay drawings stay atmosphere: on a wide viewport the drawing keeps to the far side of the
+ * copy and is dim enough that no line of text reads through a stroke. */
+@media (min-width: 52.0625rem) {
+  .layout-overlay .figure svg { inset: 0 0 0 auto; margin: auto 0; max-width: min(45%, 32rem); opacity: 0.22; }
+  .layout-overlay .copy { max-width: min(100%, 44rem); }
+}

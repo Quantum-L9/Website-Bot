@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:dbf479cd2d6c171d6ba60cd5f11ae38133a4097e7f680cf652c876c3a48bb21b",
-      "files": 23
+      "sha256": "sha256:ce8959b8f37a90b20036e54a9e30fe0a21436fcb689f2491afa3c59ecc111307",
+      "files": 29
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,38 +19,40 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:ba27df72d5fbf3d460fe3b94d5b6797ccadb9a6856e0b37a7288712fa4833bdf"
+      "sha256": "sha256:a61ae54a419354b9bc4534f37358d9caf0a408185a9b6a49bbf18d409cce171d"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
+      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
       "files": 378
     }
   },
   "built_site": {
-    "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
-    "files": 10
+    "sha256": "sha256:3afebdada1b88bf126db8716e52bf62b1f08e35803bab8ccb3fbb234c86f4f24",
+    "files": 16
   },
-  "started_at": "2026-12-15T20:58:56.800Z",
-  "finished_at": "2026-12-15T20:59:33.032Z",
-  "revision": {
-    "commit": "cf01487060d8187334c915786acb7aff53455ecd",
-    "dirty_inputs": []
+  "reproducible": {
+    "files": [
+      "discoverability-report.json",
+      "rendered-site-validation.json",
+      "axe.json",
+      "lab-vitals.json",
+      "run.json"
+    ],
+    "volatile": "volatile.json holds what differs on every run: wall-clock times, command durations, the measured lab timings and the revision; the scratch directory and loopback port are written as <scratch> and <port>"
   },
   "invocation": "npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1",
   "commands": [
     {
       "command": "npm install --no-audit --no-fund --ignore-scripts",
       "cwd": "<scratch>",
-      "exit_code": 0,
-      "duration_ms": 14246
+      "exit_code": 0
     },
     {
       "command": "npx --no-install astro build",
       "cwd": "<scratch>",
-      "exit_code": 0,
-      "duration_ms": 971
+      "exit_code": 0
     }
   ],
   "gates": {
@@ -66,9 +68,9 @@
   "resolved_dependencies": {
     "command": "npm ls --all --json",
     "exit_code": 0,
-    "sha256": "sha256:fc5284f0898149585b9e2d9fc5075ae2828da9a4feeffa9942bf38a27f98694f",
-    "raw_sha256": "sha256:1bca29ab89500ab1a08e93f9c2783683951739a5f16b31fbbc2e73e21991d2de",
-    "lockfile_sha256": "sha256:d9f38c3f12a7ed44c92d31afdf66964f327eeddf3e18480d9323d4ee3964f63d",
+    "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
+    "raw_sha256": "sha256:3c81ee19d10ef742f692123cf36ce2a8fca096e42b2ac6e96bf7ae1dfd92845e",
+    "lockfile_sha256": "sha256:74b1f5e6a87e71abda2e125af5d90fa75719cfccf91ec24a408e42442c9f3466",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
       "@astrojs/check@0.9.12",
@@ -105,7 +107,7 @@
       "@azure/storage-blob@UNRESOLVED",
       "@babel/helper-string-parser@7.29.20",
       "@babel/helper-validator-identifier@7.29.20",
-      "@babel/parser@7.29.20",
+      "@babel/parser@7.29.21",
       "@babel/types@7.29.20",
       "@bruits/satteri-android-arm64@UNRESOLVED",
       "@bruits/satteri-darwin-arm64@UNRESOLVED",
@@ -167,7 +169,7 @@
       "@oslojs/encoding@1.1.0",
       "@oxc-project/types@0.160.0",
       "@oxc-project/types@0.161.0",
-      "@oxc-project/types@0.162.0",
+      "@oxc-project/types@0.163.0",
       "@planetscale/database@UNRESOLVED",
       "@rolldown/binding-android-arm-eabi@UNRESOLVED",
       "@rolldown/binding-android-arm64@UNRESOLVED",
@@ -181,7 +183,7 @@
       "@rolldown/binding-linux-s390x-gnu@UNRESOLVED",
       "@rolldown/binding-linux-x64-gnu@1.3.4",
       "@rolldown/binding-linux-x64-gnu@1.4.0",
-      "@rolldown/binding-linux-x64-gnu@1.5.0",
+      "@rolldown/binding-linux-x64-gnu@1.5.1",
       "@rolldown/binding-linux-x64-musl@UNRESOLVED",
       "@rolldown/binding-openharmony-arm64@UNRESOLVED",
       "@rolldown/binding-wasm32-wasi@UNRESOLVED",
@@ -211,12 +213,12 @@
       "@vercel/functions@UNRESOLVED",
       "@vercel/kv@UNRESOLVED",
       "@vitejs/devtools@UNRESOLVED",
-      "@volar/kit@2.4.33",
-      "@volar/language-core@2.4.33",
-      "@volar/language-server@2.4.33",
-      "@volar/language-service@2.4.33",
-      "@volar/source-map@2.4.33",
-      "@volar/typescript@2.4.33",
+      "@volar/kit@2.4.34",
+      "@volar/language-core@2.4.34",
+      "@volar/language-server@2.4.34",
+      "@volar/language-service@2.4.34",
+      "@volar/source-map@2.4.34",
+      "@volar/typescript@2.4.34",
       "@vscode/emmet-helper@2.11.0",
       "@vscode/l10n@0.0.18",
       "ajv-draft-04@1.0.0",
@@ -315,8 +317,8 @@
       "lightningcss-win32-arm64-msvc@UNRESOLVED",
       "lightningcss-win32-x64-msvc@UNRESOLVED",
       "lightningcss@1.33.0",
-      "lru-cache@11.6.0",
-      "magic-string@1.5.0",
+      "lru-cache@11.6.3",
+      "magic-string@1.5.1",
       "magicast@0.5.5",
       "mdast-util-to-hast@13.2.2",
       "mdn-data@2.0.28",
@@ -367,7 +369,7 @@
       "retext-smartypants@6.2.0",
       "rolldown@1.3.4",
       "rolldown@1.4.0",
-      "rolldown@1.5.0",
+      "rolldown@1.5.1",
       "sass-embedded@UNRESOLVED",
       "sass@UNRESOLVED",
       "satteri@0.11.7",
@@ -388,8 +390,8 @@
       "svgo@4.1.0",
       "terser@UNRESOLVED",
       "tiny-inflate@1.0.3",
-      "tinyclip@1.0.3",
-      "tinyexec@1.5.1",
+      "tinyclip@1.0.4",
+      "tinyexec@1.6.0",
       "tinyglobby@0.2.17",
       "tinyps@0.5.2",
       "trim-lines@3.0.1",
@@ -450,8 +452,8 @@
       "zwitch@2.0.4"
     ],
     "problems": [
-      "extraneous: @img/sharp-wasm32@0.35.6 /tmp/c11-evidence-DXmwtW/site/node_modules/@img/sharp-wasm32",
-      "extraneous: @emnapi/runtime@1.11.3 /tmp/c11-evidence-DXmwtW/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
+      "extraneous: @img/sharp-wasm32@0.35.6 <scratch>/site/node_modules/@img/sharp-wasm32",
+      "extraneous: @emnapi/runtime@1.11.3 <scratch>/site/node_modules/@img/sharp-wasm32/node_modules/@emnapi/runtime"
     ]
   },
   "network": {
@@ -464,8 +466,8 @@
   },
   "tools": {
     "node": "v22.23.5",
-    "playwright": "1.65.1",
-    "chromium": "159.0.8154.6",
+    "playwright": "1.65.2",
+    "chromium": "158.0.8127.88",
     "axe-core": "4.14.1",
     "@axe-core/playwright": "4.14.1",
     "astro": "7.4.14",
@@ -474,56 +476,77 @@
   },
   "screenshots": {
     "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
+    "transform_threads": 1,
+    "capture": {
+      "launch_args": [
+        "--num-raster-threads=1",
+        "--disable-partial-raster",
+        "--force-color-profile=srgb",
+        "--disable-lcd-text",
+        "--font-render-hinting=none",
+        "--disable-skia-runtime-opts",
+        "--disable-checker-imaging"
+      ],
+      "context": {
+        "reducedMotion": "reduce",
+        "deviceScaleFactor": 1
+      },
+      "screenshot": {
+        "animations": "disabled",
+        "caret": "hide"
+      },
+      "before_screenshot": "every image loaded and decoded, then two animation frames"
+    },
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:a7c4f4a5af31f935db363411b567326399134d75287eb5b3ad7e4d0355627534",
-        "bytes": 50027
+        "sha256": "sha256:59369a1a97b34aca1e1ff4230219da395bf5beda29ea1c4e7c55fcc146a5e899",
+        "bytes": 54212
       },
       {
         "file": "screenshots/contact-mobile.png",
-        "sha256": "sha256:cab020c2e161d697ce9fe0fbf831ff9d0b77a8edcd1bf92ef433e866291d086f",
-        "bytes": 49534
+        "sha256": "sha256:4a8f470e275bfe14d582a2f407d28f9e5d4cd2a56ede683745c8e31a84dbcca5",
+        "bytes": 46543
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:de908ea5d6ec8d7374ccb4e70be78f17a39eafe8a2f391b212677cc41006053b",
-        "bytes": 104980
+        "sha256": "sha256:9c687b86ecad2348b541c1973a3c2368fcbc9ca2e1b5dca45168c33409830245",
+        "bytes": 98471
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
-        "sha256": "sha256:81af3c6bfbd755e07e62bbabe8cab3d598d7f7b388cce63c123e90e7c794c107",
-        "bytes": 95020
+        "sha256": "sha256:5586f9ebfbbf6be9d15042034009f5c48d3d3e251890e91e3fcb7d021f49234c",
+        "bytes": 94432
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:fea456c9208e60c9ea6b73b26e9da3d4effc16a624d6d1b69100460224849bc3",
-        "bytes": 153663
+        "sha256": "sha256:4d6d4e4c5bec6d98146589534519245d641dd21e1df4b1c661189ff7238d4483",
+        "bytes": 181449
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:39cda2fa5f02e27c71079a2fdbf8ac086d92e0cd0785dbbc2cf8f8f31075da0e",
-        "bytes": 136748
+        "sha256": "sha256:72c212a3a43c2db0d41891c4c7ec82a25a55e13bc938e8cd81822f45736f1a5e",
+        "bytes": 137278
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:2a2fb20f07a1c88b531256a9244eda3fd712f81318f61bf8f0f908cb45a8fc06",
-        "bytes": 105798
+        "sha256": "sha256:6b01f1180273cfa3cc7d070f82bcfff01ab33c45baf8a92615b82e5eb4a3f5bc",
+        "bytes": 108922
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
-        "sha256": "sha256:92dde0dd739f8e5b15779fcee41751beeb8912bdaf4afc2c998d7b0bc86182f0",
-        "bytes": 95375
+        "sha256": "sha256:173382df20ef6ada61cf7ada4111102f491b3b4948c4e216bc6ec9524c2da5ab",
+        "bytes": 93343
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:c5691ec49f27aad7f66e95aeea477fd517d18b7e3ba6a5d838205c156c70448d",
-        "bytes": 139255
+        "sha256": "sha256:ae5f40b5df161e1c53fef8a8dae41314aca418aa138abbadef9565f6012e0238",
+        "bytes": 136887
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:881bd0d1ec99ac347ec2cd707bdc8394a51e1fb99afea2147d71afca3daf5693",
-        "bytes": 115877
+        "sha256": "sha256:21503ff8fa8405aabb8a85cc2cda3d462812e3174b90ead1fed69ed04c2fe41e",
+        "bytes": 116118
       }
     ]
   },
@@ -532,7 +555,8 @@
     "rendered-site-validation.json",
     "axe.json",
     "lab-vitals.json",
-    "run.json"
+    "run.json",
+    "volatile.json"
   ],
   "formatting": "biome format --write <evidence json> (after every file, run.json included, is written)"
 }
