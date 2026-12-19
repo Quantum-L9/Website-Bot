@@ -6,9 +6,7 @@
       "parent_candidate_id": "C0",
       "mutation_id": "narrow-hide-current-route",
       "primary_dimension": "responsive.navigation",
-      "changed": [
-        "navigation.narrow.show_current_route"
-      ],
+      "changed": ["navigation.narrow.show_current_route"],
       "failure": {
         "check": "label-truncated",
         "route": "/",
@@ -40,10 +38,7 @@
       "parent_candidate_id": "C2",
       "mutation_id": "rhythm-step-down",
       "primary_dimension": "visual.spacing",
-      "changed": [
-        "routes[0].sections[1].rhythm",
-        "visual_system.space.default_rhythm"
-      ],
+      "changed": ["routes[0].sections[1].rhythm", "visual_system.space.default_rhythm"],
       "failure": {
         "check": "vertical-gap-excess",
         "route": "/",
@@ -57,9 +52,7 @@
       "parent_candidate_id": "C2",
       "mutation_id": "gutter-step-down",
       "primary_dimension": "visual.spacing",
-      "changed": [
-        "visual_system.space.gutter"
-      ],
+      "changed": ["visual_system.space.gutter"],
       "failure": {
         "check": "vertical-gap-excess",
         "route": "/",
