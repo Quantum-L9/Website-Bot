@@ -349,3 +349,21 @@ decisions:
       denial is not retried or routed around: realized-tree build, W6 and axe evidence is
       produced by the existing CI evidence harness and bound to the CI run; until then the
       committed build evidence stays labelled STALE and the axe rerun NOT_RUN.
+
+  - id: D-25
+    question: >-
+      config/semantic-compiler.json moved to l9-semantic-compiler-engine v0.23.0 (d3b87e5) in
+      #478, while D-09, CAMPAIGN.yaml and the committed realizations stayed at v0.19.0
+      (9294e4ef), and the sce-gdr-01 compile results stayed the 064cbf9e witness. Which
+      revision are the committed realizations qualified at?
+    decided_by: operator
+    status: decided
+    decided_on: 2026-12-19
+    answer: >-
+      v0.23.0 at commit d3b87e5dc3159f83d8d020faba82e8a8220f739e (operator answer ".23" in
+      campaign WEBSITE-BOT-BEAT-THE-LIVE-WEBSITE). This supersedes D-09 for the consumed
+      revision only; its rule stands (full sha, never a branch or floating tag). The move is one
+      recorded step: integration/compiler-qualification.yaml requalifies the pin with two
+      clean-root runs identical to the committed tree, every committed compile result under
+      realized/ is re-baselined at the pin explicitly (no realized file changes; all output
+      digests are unchanged), and the tests that pin the compiler move with it.

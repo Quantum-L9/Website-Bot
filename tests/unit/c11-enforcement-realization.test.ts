@@ -47,7 +47,7 @@ import {
 import { QAP, QAP_REQUEST, QAP_RESULT, ROOT, withCopy } from "../fixtures/c11-enforcement/repo.js";
 import { cleanupContext, fixtureBuildProof } from "../helpers/siteFactoryFixture.js";
 
-const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.19.0" };
+const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.23.0" };
 
 async function rejectsTyped(
   promise: Promise<unknown>,
@@ -126,7 +126,7 @@ void test("E1 negative (forged compiler): a producer that is not the qualified p
         at(doc, "receipt.producer_identity").version = "0.18.9";
       }),
     (copy) =>
-      refused(integrity(copy.root), /producer version is 0\.18\.9, not the qualified 0\.19\.0/),
+      refused(integrity(copy.root), /producer version is 0\.18\.9, not the qualified 0\.23\.0/),
   );
   withCopy(
     (copy) =>

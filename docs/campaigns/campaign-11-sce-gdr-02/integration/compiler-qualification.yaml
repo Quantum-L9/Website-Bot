@@ -1,28 +1,29 @@
 # Campaign 11 (SCE-GDR-02) lane L6 part 6a: compiler qualification record.
-# Spec: ../lanes/L6-integration-qualification.md (6a). Decision: ../DECISIONS.yaml D-09.
+# Spec: ../lanes/L6-integration-qualification.md (6a). Decisions: ../DECISIONS.yaml D-09, superseded for the
+# consumed revision by D-25 (operator, 2026-12-19: requalify at v0.23.0).
 # Reproduce: ./qualify-compiler.sh <sha> <new-work-dir> 2 (L9_SEMANTIC_COMPILER_REPO set).
-# Observational only (L9-VALIDATION-001): nothing under realized/sce-gdr-01/** was written or
-# re-baselined. Every difference from the 064cbf9e output is a finding below.
+# This record replaces the v0.19.0 qualification (pin 9294e4ef, recorded 2026-12-08, QUALIFIED_WITH_FINDING
+# F-6A-01); that record is in this file's history at 555f37f2 and is summarized under `previous`.
 schema: website-bot.compiler-qualification/v1
 campaign: wb-c11-sce-gdr-02
 lane: L6
 part: 6a
-recorded_on: 2026-12-08
-website_bot_head: 56502e8b2273488a581fa86d63cb590d8324f023
+recorded_on: 2026-12-19
+website_bot_head: 3ed60d4f930e36d7c33f3c75d7814e787ae38c04
 compiler:
   repository: Quantum-L9/l9-semantic-compiler-engine
-  pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
-  version: 0.19.0
-  tag: v0.19.0
-  baseline_pin: 064cbf9e79e5fb0f6759abe520441228d7a184af
-  commits_between: 24
+  pin: d3b87e5dc3159f83d8d020faba82e8a8220f739e
+  version: 0.23.0
+  tag: v0.23.0
+  baseline_pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+  commits_between: 60
   baseline_is_ancestor: true
   interface: public CLI `python -m l9_semantic_compiler compile <request>` (no compiler source edited, vendored or imported)
 install:
   method: git archive <pin> | tar -x, then a non-editable `pip install <export>` into a fresh venv
   python: 3.13.18
   resolved_dependencies:
-    PyYAML: 6.0.4
+    PyYAML: 6.0.5
     jsonschema: 4.26.0
     jsonschema-specifications: 2025.9.1
     referencing: 0.37.0
@@ -40,69 +41,42 @@ commands:
 runs:
   # file_list_digest = sha256 of the `sha256sum` listing of realized/sce-gdr-01 (31 files, both clients).
   - id: pin-run1
-    compiler: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
-    file_list_digest: sha256:f06df5d7dc8f8733643e4d4e39b843c25cda9014a7b6931f5171900cfa35438a
+    compiler: d3b87e5dc3159f83d8d020faba82e8a8220f739e
+    file_list_digest: sha256:47ad9e02b01248c20204f1314b6c5a7a7e4c51839b004d9ac0e3ce6fcaf99bde
   - id: pin-run2
-    compiler: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
-    file_list_digest: sha256:f06df5d7dc8f8733643e4d4e39b843c25cda9014a7b6931f5171900cfa35438a
-  - id: baseline-run1
-    compiler: 064cbf9e79e5fb0f6759abe520441228d7a184af
-    file_list_digest: sha256:903a5c6b67841167ec09a172a33ee75964c6fc176417f1d6e707551b70c7a031
-  - id: baseline-run2
-    compiler: 064cbf9e79e5fb0f6759abe520441228d7a184af
-    file_list_digest: sha256:903a5c6b67841167ec09a172a33ee75964c6fc176417f1d6e707551b70c7a031
+    compiler: d3b87e5dc3159f83d8d020faba82e8a8220f739e
+    file_list_digest: sha256:47ad9e02b01248c20204f1314b6c5a7a7e4c51839b004d9ac0e3ce6fcaf99bde
 committed:
-  file_list_digest: sha256:903a5c6b67841167ec09a172a33ee75964c6fc176417f1d6e707551b70c7a031
-  realized_tree_list_digest: sha256:24543b4f46eea501697e5e82ee109e8d79669e37ec511225be838f8f1e6509d0   # the 29 realized files, compile-result documents excluded
+  file_list_digest: sha256:47ad9e02b01248c20204f1314b6c5a7a7e4c51839b004d9ac0e3ce6fcaf99bde
+  realized_tree_list_digest: sha256:24543b4f46eea501697e5e82ee109e8d79669e37ec511225be838f8f1e6509d0   # the 29 realized files, compile-result documents excluded; unchanged since the 064cbf9e witness
 comparisons:
   pin_run1_vs_pin_run2: IDENTICAL
-  baseline_runs_vs_committed: IDENTICAL       # 064cbf9e still reproduces the committed SCE-GDR-01 witness exactly
+  pin_runs_vs_committed: IDENTICAL            # all 31 files, compile-result documents included
   pin_realized_tree_vs_committed: IDENTICAL   # 29 of 29 realized files byte-equal; output_digest unchanged for both clients
-  pin_compile_result_vs_committed: DIFFERENT  # 2 of 2 compile-result documents; finding F-6A-01
+  pin_compile_result_vs_committed: IDENTICAL  # the committed compile results were re-baselined at this pin (D-25)
 output_digest:
   quantumaipartners_com: {committed: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f, pin: sha256:8267a9850714433160e02e539e16f0145e5bd55a14158de2badb8139345bac9f}
   supplementalinsurancepros_com: {committed: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1, pin: sha256:d75b8c31485163b7ae12c0acb496affeeabb4b298ab77ead9ebceb4314fc9ce1}
 compile_result_digests:
-  quantumaipartners_com.compile-result.yaml: {committed: sha256:ea71efeba22dd90eb159835e77ec81f4bccd3bc179f83a38ebc3dd6d3df0f7cc, pin: sha256:0f550922cbc497870a4ce687300c78ed711f0919185f32222d399a079d050f45}
-  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:317e5b6a5375136ec09f2a1317a99e1f9b3e28f821cda762293ac062bdeb0f7e, pin: sha256:ca10554e8bf44c02ea262f478e8e86c3b4350add4097a34744e622c2818d688d}
-findings:
-  - id: F-6A-01
-    kind: compiler_receipt_shape_change
-    owner: Quantum-L9/l9-semantic-compiler-engine
-    severity: evidence_only   # no realized byte changed
-    observed: >-
-      At 9294e4ef each compile-result document gains two fields under
-      receipt.semantic_equivalence, `independence: producer_self_check` and
-      `reference_source: producer_reference_interpreter`. Because the receipt is
-      content-addressed, receipt_digest and receipt_identity change with them. There are 6 changed lines per
-      document (unified-diff hunks 511,512c511,512 / 548a549 / 549a551 for quantumaipartners_com;
-      602,603c602,603 / 645a646 / 646a648 for supplementalinsurancepros_com). No other byte differs.
-    cause: >-
-      Compiler commit 2084aac547bfb3b2997e887eb54cae6e8080ade4 (PHASE-F2, #129, "receipts claim only
-      what the producer witnessed"), src/l9_semantic_compiler/engine/compiler.py:1381-1387 at the pin.
-      This is an intended compiler change. It narrows the receipt's claim: the semantic-equivalence result is a
-      producer self-consistency verdict, not independent verification.
-    receipt_digests:
-      quantumaipartners_com: {committed: sha256:95e9c6e3c6331ae1af537b1b9d92fb8df34d5ca5d6839967a91c53287f08be98, pin: sha256:b7a7f68939d770379ab328386fa40987f8eadcb08a42eed50e3aeb51ffe42716}
-      supplementalinsurancepros_com: {committed: sha256:82fc68d3a453b16fc39be122f153e8612594ed3967d2e722f8ff570236c8b828, pin: sha256:598fa8e852b531ae467f04e2118f01097fc7e78f46b18c9d1627d7aa60b2054e}
-    disposition: >-
-      Recorded, not re-baselined. The committed realized/sce-gdr-01/*.compile-result.yaml remain the
-      064cbf9e witness, and 064cbf9e still reproduces them exactly. Under L9-COORD-001 those documents
-      are non-current against the 9294e4ef pin. Re-baselining them is outside L6 (realized/sce-gdr-01/** is forbidden).
-      A consumer that pins a receipt_digest must move with the D-09 step, not before it.
-    consumer_impact:
-      - tests/unit/sce-gdr-01-e4-realization.test.ts:36 pins COMPILER_COMMIT=064cbf9e, so its W5 regeneration test asserts the 064cbf9e checkout. It remains correct for the committed witness.
-      - "Any L3/L4 compile-result produced at 9294e4ef will carry the new fields; tests must read them as producer self-checks (independence: producer_self_check), never as independent verification."
+  quantumaipartners_com.compile-result.yaml: {committed: sha256:dec33063cfa17bb8db7425e8661d3e6ba96886759c2cb1470528e6dcddd3c834, pin: sha256:dec33063cfa17bb8db7425e8661d3e6ba96886759c2cb1470528e6dcddd3c834}
+  supplementalinsurancepros_com.compile-result.yaml: {committed: sha256:bcfb375e96a21ae379ccb190f333c0171c0bf0e4f6c66580a94b3eade13ee34c, pin: sha256:bcfb375e96a21ae379ccb190f333c0171c0bf0e4f6c66580a94b3eade13ee34c}
+findings: []
+previous:
+  - pin: 9294e4ef50621e922fb3d68335c1f9d36a004a0a
+    version: 0.19.0
+    recorded_on: 2026-12-08
+    overall: QUALIFIED_WITH_FINDING
+    finding: F-6A-01 (compiler_receipt_shape_change; the committed compile results stayed the 064cbf9e witness and were not re-baselined)
+    superseded_by: D-25
 verdict:
-  realization_bytes: PASS          # 9294e4ef realizes byte-identical output to the 064cbf9e witness, deterministically across two clean roots
+  realization_bytes: PASS          # d3b87e5 realizes byte-identical output to 9294e4ef and to the 064cbf9e witness, deterministically across two clean roots
   determinism: PASS                # run1 == run2 at the pin, every file
-  compile_result_documents: DIFFERENT_FINDING_F-6A-01
-  overall: QUALIFIED_WITH_FINDING  # the pin is qualified for realization; receipt-shape change F-6A-01 is recorded, not absorbed
-  reproducible_by: ./qualify-compiler.sh 9294e4ef50621e922fb3d68335c1f9d36a004a0a <new-work-dir> 2
+  compile_result_documents: IDENTICAL
+  overall: QUALIFIED
+  reproducible_by: ./qualify-compiler.sh d3b87e5dc3159f83d8d020faba82e8a8220f739e <new-work-dir> 2
   not_run:
-    - npm install / astro check / astro build of the pin's output (bytes are identical to the committed tree, whose build is GDR-E4's W4 evidence; not re-run here)
     - the compiler's own test suite at the pin
-realized_file_digests:   # the committed tree; the pin produced exactly these bytes (tests/unit/c11-integration-inventory.test.ts re-checks them)
+realized_file_digests:   # the committed tree; the pin produced exactly these bytes, as 9294e4ef and 064cbf9e did (tests/unit/c11-integration-inventory.test.ts re-checks them)
   quantumaipartners_com/astro.config.mjs: sha256:25f073a4d974f3bcfe456e3e178397acb8b92e115c118adb3b81f131cb5eca73
   quantumaipartners_com/package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
   quantumaipartners_com/public/images/quantum-ai-partners-logo-LOCKED.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02

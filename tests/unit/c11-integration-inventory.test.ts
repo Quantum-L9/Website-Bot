@@ -26,8 +26,8 @@ import { parse } from "yaml";
 
 const ROOT = process.cwd();
 const DIR = "docs/campaigns/campaign-11-sce-gdr-02/integration";
-const PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
-const BASELINE_PIN = "064cbf9e79e5fb0f6759abe520441228d7a184af";
+const PIN = "d3b87e5dc3159f83d8d020faba82e8a8220f739e";
+const BASELINE_PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
 const PLAN = "src/pipeline/FactoryExecutionPlan.ts";
 const ASSEMBLER = "src/stages/SiteAssemblerStage.ts";
 const REALIZERS = new Set(["SiteAssemblerStage.ts", "CompilerRealizationStage.ts"]);
@@ -294,7 +294,7 @@ test("compiler-qualification: pin, verdict and committed digests are reproducibl
   assert.equal(record.schema, "website-bot.compiler-qualification/v1");
   assert.equal(record.compiler.pin, PIN);
   assert.equal(record.compiler.baseline_pin, BASELINE_PIN);
-  assert.equal(record.compiler.version, "0.19.0");
+  assert.equal(record.compiler.version, "0.23.0");
   assert.ok(
     record.commands.some((command) => command.includes("python -m l9_semantic_compiler compile")),
   );
@@ -328,6 +328,6 @@ test("compiler-qualification: pin, verdict and committed digests are reproducibl
     assert.equal(
       sha(`realized/sce-gdr-01/${path}`),
       digests.committed,
-      `${path} is still the 064cbf9e witness`,
+      `${path} is the compile result committed at the qualified pin`,
     );
 });
