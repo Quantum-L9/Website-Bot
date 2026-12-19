@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:eb8441ffcb0f87a019b905b1a6def03d50934f2a1c3841a00749ad0e08745a4e",
-      "files": 23
+      "sha256": "sha256:03ac7dd7445fe8422e99c217de1662fad8e7df4d63a220f13204bb2e1dacdf8a",
+      "files": 29
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -20,13 +20,13 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:31e180e168cf6fa9f6d59132f1408b8b3eba112de2f1481c41a8d3de056cb0f3",
+      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
       "files": 378
     }
   },
   "built_site": {
-    "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
-    "files": 10
+    "sha256": "sha256:3afebdada1b88bf126db8716e52bf62b1f08e35803bab8ccb3fbb234c86f4f24",
+    "files": 16
   },
   "reproducible": {
     "files": [
@@ -64,9 +64,9 @@
   "resolved_dependencies": {
     "command": "npm ls --all --json",
     "exit_code": 0,
-    "sha256": "sha256:31e180e168cf6fa9f6d59132f1408b8b3eba112de2f1481c41a8d3de056cb0f3",
-    "raw_sha256": "sha256:45b4cfab63faa4e0e1fea4c1feaffb50362e2c42c198ccb0ea891a8f50ae1807",
-    "lockfile_sha256": "sha256:e533011727e2e8b2a56eb9fc300461ea7a74a78489b455bb657e8b0192edec5e",
+    "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
+    "raw_sha256": "sha256:3c81ee19d10ef742f692123cf36ce2a8fca096e42b2ac6e96bf7ae1dfd92845e",
+    "lockfile_sha256": "sha256:74b1f5e6a87e71abda2e125af5d90fa75719cfccf91ec24a408e42442c9f3466",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
       "@astrojs/check@0.9.12",
@@ -103,7 +103,7 @@
       "@azure/storage-blob@UNRESOLVED",
       "@babel/helper-string-parser@7.29.20",
       "@babel/helper-validator-identifier@7.29.20",
-      "@babel/parser@7.29.20",
+      "@babel/parser@7.29.21",
       "@babel/types@7.29.20",
       "@bruits/satteri-android-arm64@UNRESOLVED",
       "@bruits/satteri-darwin-arm64@UNRESOLVED",
@@ -209,12 +209,12 @@
       "@vercel/functions@UNRESOLVED",
       "@vercel/kv@UNRESOLVED",
       "@vitejs/devtools@UNRESOLVED",
-      "@volar/kit@2.4.33",
-      "@volar/language-core@2.4.33",
-      "@volar/language-server@2.4.33",
-      "@volar/language-service@2.4.33",
-      "@volar/source-map@2.4.33",
-      "@volar/typescript@2.4.33",
+      "@volar/kit@2.4.34",
+      "@volar/language-core@2.4.34",
+      "@volar/language-server@2.4.34",
+      "@volar/language-service@2.4.34",
+      "@volar/source-map@2.4.34",
+      "@volar/typescript@2.4.34",
       "@vscode/emmet-helper@2.11.0",
       "@vscode/l10n@0.0.18",
       "ajv-draft-04@1.0.0",
@@ -313,8 +313,8 @@
       "lightningcss-win32-arm64-msvc@UNRESOLVED",
       "lightningcss-win32-x64-msvc@UNRESOLVED",
       "lightningcss@1.33.0",
-      "lru-cache@11.6.0",
-      "magic-string@1.5.0",
+      "lru-cache@11.6.3",
+      "magic-string@1.5.1",
       "magicast@0.5.5",
       "mdast-util-to-hast@13.2.2",
       "mdn-data@2.0.28",
@@ -386,8 +386,8 @@
       "svgo@4.1.0",
       "terser@UNRESOLVED",
       "tiny-inflate@1.0.3",
-      "tinyclip@1.0.3",
-      "tinyexec@1.5.1",
+      "tinyclip@1.0.4",
+      "tinyexec@1.6.0",
       "tinyglobby@0.2.17",
       "tinyps@0.5.2",
       "trim-lines@3.0.1",
@@ -461,7 +461,7 @@
     "install": "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
   },
   "tools": {
-    "node": "v22.23.5",
+    "node": "v22.24.0",
     "playwright": "1.65.2",
     "chromium": "159.0.8154.6",
     "axe-core": "4.14.1",
@@ -496,53 +496,53 @@
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:07f71755af6a3d122921a2ffb28a3c669cff219f9d988c82fd19d84ab5dac44b",
-        "bytes": 51959
+        "sha256": "sha256:7d676180507f43a9b3254faebd40a3e67c43fca9f5175f85ce460696bc87c55f",
+        "bytes": 50041
       },
       {
         "file": "screenshots/contact-mobile.png",
-        "sha256": "sha256:ec1d29d38c0811c263313b802d0416620a0def4c3fbeca166a769464ad2f8c0e",
-        "bytes": 46341
+        "sha256": "sha256:4a8f470e275bfe14d582a2f407d28f9e5d4cd2a56ede683745c8e31a84dbcca5",
+        "bytes": 46543
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:7afbf0a8b7cfa2c0c3ef71062cc1fa28f92ec1fda8d5141e3e54f5b3a551d57e",
-        "bytes": 110105
+        "sha256": "sha256:9da0f4261981d00c643d4d40086ec2ae40e347b27476a36c4f9dfa4e46e52a63",
+        "bytes": 102308
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
-        "sha256": "sha256:ae593a39d7db27565e43d9d35b6101a50fbbd00cff7c621d90ff1694de4d92e2",
-        "bytes": 91232
+        "sha256": "sha256:5586f9ebfbbf6be9d15042034009f5c48d3d3e251890e91e3fcb7d021f49234c",
+        "bytes": 94432
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:749dae1d20fe909212c432bedda36bae8c6bd7b2adecd5e07d9c08d875ec607e",
-        "bytes": 173965
+        "sha256": "sha256:c155bd85f6efa471fd27f6d0e496948a447c39a736fde915d1eed6f27fff0fdf",
+        "bytes": 167684
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:3e1396b55e056712d835c3b114a734c1d5a7f439d1bb66586c4af23e9a0260ea",
-        "bytes": 131231
+        "sha256": "sha256:8aaac9c9c2e55243146c3a43a3ffe3a6a753e3005dfa2f9eaa4cc6890e619098",
+        "bytes": 135209
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:97461ee8d3cb754a987881d2442361439d4b4e0cb716f21420313e8ee7ec83ba",
-        "bytes": 110224
+        "sha256": "sha256:654ed8bf4febeca2b026cb6579721f5bd1e229f8ed2b24ee8236fce3e50f9753",
+        "bytes": 105613
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
-        "sha256": "sha256:58a6aed71c1588117b90808e4899f1c9a16045415f13d9cef67067c4bede0fed",
-        "bytes": 90651
+        "sha256": "sha256:173382df20ef6ada61cf7ada4111102f491b3b4948c4e216bc6ec9524c2da5ab",
+        "bytes": 93343
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:efe6fdf5ee598d43932aa65fbec6c89b373c8cb233f4cc88bbc5e91fdaf620e7",
-        "bytes": 144544
+        "sha256": "sha256:e4809a6e2834d431baa79e6832157d3a40c22865c4c3db5007f5546cfb414174",
+        "bytes": 138087
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:9e4aec8fcf22fd742af652816c425cd420ab2d5c00ae17721dd4142c129795c8",
-        "bytes": 110935
+        "sha256": "sha256:6b55565f49d786317903018e04fc6524bd695f08d188da6f2716f22b681994a6",
+        "bytes": 115573
       }
     ]
   },

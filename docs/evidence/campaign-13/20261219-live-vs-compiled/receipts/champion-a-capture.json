@@ -1,0 +1,1980 @@
+[
+ {
+  "route": "/",
+  "viewport": "desktop",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 9,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+  "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+  "canonical": "https://www.quantumaipartners.com/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "Your CRM has the data.\nWe bring it to life."
+  ],
+  "h2": [
+   "Valuable data, hard to act on",
+   "Four steps from data to closed deals",
+   "CRM Transformation",
+   "AI RevOps",
+   "Built around closing deals",
+   "Questions",
+   "Start with a strategy conversation"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Skip illustration",
+    "href": "#after-home",
+    "inNav": false
+   },
+   {
+    "text": "Explore CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "Explore RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "scrollHeight": 8049,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "17px",
+   "lineHeight": "27.54px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "61.2px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif",
+   "\"Space Grotesk\", Inter, sans-serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 531,
+   "dcl": 1254,
+   "load": 1259,
+   "transfer": 25374,
+   "first-paint": 1248,
+   "first-contentful-paint": 1248
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/crm-transformation/",
+  "viewport": "desktop",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2"
+  ],
+  "title": "CRM Transformation | Quantum AI Partners",
+  "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+  "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "CRM Transformation"
+  ],
+  "h2": [
+   "From rows to a relationship graph",
+   "Enrichment and evidence",
+   "A dimensional view",
+   "Where CRM Transformation fits",
+   "CRM Transformation questions",
+   "Talk about your CRM"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Skip illustration",
+    "href": "#after-crm",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Explore RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "scrollHeight": 6028,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "17px",
+   "lineHeight": "27.54px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "129.6px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, sans-serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "unloaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 69,
+   "dcl": 255,
+   "load": 277,
+   "transfer": 24465,
+   "first-paint": 220,
+   "first-contentful-paint": 220
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/revops/",
+  "viewport": "desktop",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "AI RevOps | Quantum AI Partners",
+  "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+  "canonical": "https://www.quantumaipartners.com/revops/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "AI RevOps"
+  ],
+  "h2": [
+   "Finding the opportunities worth pursuing",
+   "Actions with human approval",
+   "Moving deals forward",
+   "Measuring what actually closes",
+   "AI RevOps questions",
+   "Discuss AI RevOps"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Explore CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "scrollHeight": 4715,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "17px",
+   "lineHeight": "27.54px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "129.6px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 94,
+   "dcl": 194,
+   "load": 214,
+   "transfer": 3269,
+   "first-paint": 208,
+   "first-contentful-paint": 208
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/how-it-works/",
+  "viewport": "desktop",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "How It Works | Quantum AI Partners",
+  "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals.",
+  "canonical": "https://www.quantumaipartners.com/how-it-works/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "How It Works"
+  ],
+  "h2": [
+   "The four steps",
+   "An illustrative relationship graph",
+   "From opportunity to action",
+   "Where the journey ends",
+   "How It Works questions",
+   "See where your data could lead"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Explore CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "Explore RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "scrollHeight": 6856,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "17px",
+   "lineHeight": "27.54px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "129.6px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif",
+   "\"Space Grotesk\", Inter, sans-serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 50,
+   "dcl": 221,
+   "load": 272,
+   "transfer": 24550,
+   "first-paint": 264,
+   "first-contentful-paint": 264
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/contact/",
+  "viewport": "desktop",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "Start the Conversation | Quantum AI Partners",
+  "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+  "canonical": "https://www.quantumaipartners.com/contact/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "Start the Conversation"
+  ],
+  "h2": [
+   "Engagement options",
+   "How to get in touch",
+   "Email Quantum AI Partners"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "#contact",
+    "inNav": true
+   },
+   {
+    "text": "ib@quantumaipartners.com",
+    "href": "mailto:ib@quantumaipartners.com",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "#contact",
+    "inNav": false
+   },
+   {
+    "text": "ib@quantumaipartners.com",
+    "href": "mailto:ib@quantumaipartners.com",
+    "inNav": false
+   },
+   {
+    "text": "Back to overview",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 1440,
+  "clientWidth": 1440,
+  "scrollHeight": 2040,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "17px",
+   "lineHeight": "27.54px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "80.64px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 160,
+   "dcl": 270,
+   "load": 286,
+   "transfer": 2033,
+   "first-paint": 332,
+   "first-contentful-paint": 332
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/",
+  "viewport": "mobile",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 9,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+  "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+  "canonical": "https://www.quantumaipartners.com/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "Your CRM has the data.\nWe bring it to life."
+  ],
+  "h2": [
+   "Valuable data, hard to act on",
+   "Four steps from data to closed deals",
+   "CRM Transformation",
+   "AI RevOps",
+   "Built around closing deals",
+   "Questions",
+   "Start with a strategy conversation"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Skip illustration",
+    "href": "#after-home",
+    "inNav": false
+   },
+   {
+    "text": "Explore CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "Explore RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "scrollHeight": 9064,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "16px",
+   "lineHeight": "25.92px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "33.54px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif",
+   "\"Space Grotesk\", Inter, sans-serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 50,
+   "dcl": 207,
+   "load": 230,
+   "transfer": 25374,
+   "first-paint": 216,
+   "first-contentful-paint": 216
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/crm-transformation/",
+  "viewport": "mobile",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2"
+  ],
+  "title": "CRM Transformation | Quantum AI Partners",
+  "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+  "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "CRM Transformation"
+  ],
+  "h2": [
+   "From rows to a relationship graph",
+   "Enrichment and evidence",
+   "A dimensional view",
+   "Where CRM Transformation fits",
+   "CRM Transformation questions",
+   "Talk about your CRM"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Skip illustration",
+    "href": "#after-crm",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Explore RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "scrollHeight": 6073,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "16px",
+   "lineHeight": "25.92px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "44.46px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, sans-serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "unloaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 42,
+   "dcl": 162,
+   "load": 162,
+   "transfer": 24465,
+   "first-paint": 152,
+   "first-contentful-paint": 152
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/revops/",
+  "viewport": "mobile",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "AI RevOps | Quantum AI Partners",
+  "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+  "canonical": "https://www.quantumaipartners.com/revops/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "AI RevOps"
+  ],
+  "h2": [
+   "Finding the opportunities worth pursuing",
+   "Actions with human approval",
+   "Moving deals forward",
+   "Measuring what actually closes",
+   "AI RevOps questions",
+   "Discuss AI RevOps"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Explore CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "scrollHeight": 5470,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "16px",
+   "lineHeight": "25.92px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "44.46px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 40,
+   "dcl": 156,
+   "load": 167,
+   "transfer": 3269,
+   "first-paint": 160,
+   "first-contentful-paint": 160
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/how-it-works/",
+  "viewport": "mobile",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "How It Works | Quantum AI Partners",
+  "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals.",
+  "canonical": "https://www.quantumaipartners.com/how-it-works/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "How It Works"
+  ],
+  "h2": [
+   "The four steps",
+   "An illustrative relationship graph",
+   "From opportunity to action",
+   "Where the journey ends",
+   "How It Works questions",
+   "See where your data could lead"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "/contact/",
+    "inNav": false
+   },
+   {
+    "text": "Explore CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "Explore RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "scrollHeight": 6021,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "16px",
+   "lineHeight": "25.92px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "44.46px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif",
+   "\"Space Grotesk\", Inter, sans-serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 48,
+   "dcl": 156,
+   "load": 184,
+   "transfer": 24550,
+   "first-paint": 164,
+   "first-contentful-paint": 164
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ },
+ {
+  "route": "/contact/",
+  "viewport": "mobile",
+  "status": 200,
+  "failedRequests": [],
+  "badResponses": [],
+  "requestCount": 8,
+  "fontRequests": [
+   "https://www.quantumaipartners.com/assets/fonts/inter-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/space-grotesk-latin-wght.woff2",
+   "https://www.quantumaipartners.com/assets/fonts/source-serif-4-latin-wght.woff2"
+  ],
+  "title": "Start the Conversation | Quantum AI Partners",
+  "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+  "canonical": "https://www.quantumaipartners.com/contact/",
+  "og": {
+   "title": null,
+   "description": null,
+   "image": null,
+   "type": null
+  },
+  "robots": null,
+  "lang": "en",
+  "jsonld": 0,
+  "h1": [
+   "Start the Conversation"
+  ],
+  "h2": [
+   "Engagement options",
+   "How to get in touch",
+   "Email Quantum AI Partners"
+  ],
+  "links": [
+   {
+    "text": "Skip to content",
+    "href": "#main",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/crm-transformation/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/revops/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/how-it-works/",
+    "inNav": true
+   },
+   {
+    "text": "",
+    "href": "/contact/",
+    "inNav": true
+   },
+   {
+    "text": "Get AI Here",
+    "href": "#contact",
+    "inNav": true
+   },
+   {
+    "text": "ib@quantumaipartners.com",
+    "href": "mailto:ib@quantumaipartners.com",
+    "inNav": false
+   },
+   {
+    "text": "Get AI Here",
+    "href": "#contact",
+    "inNav": false
+   },
+   {
+    "text": "ib@quantumaipartners.com",
+    "href": "mailto:ib@quantumaipartners.com",
+    "inNav": false
+   },
+   {
+    "text": "Back to overview",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "See How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Home",
+    "href": "/",
+    "inNav": false
+   },
+   {
+    "text": "CRM Transformation",
+    "href": "/crm-transformation/",
+    "inNav": false
+   },
+   {
+    "text": "AI RevOps",
+    "href": "/revops/",
+    "inNav": false
+   },
+   {
+    "text": "How It Works",
+    "href": "/how-it-works/",
+    "inNav": false
+   },
+   {
+    "text": "Start the Conversation",
+    "href": "/contact/",
+    "inNav": false
+   }
+  ],
+  "forms": [],
+  "imagesWithoutAlt": 0,
+  "images": 2,
+  "brokenImages": [],
+  "scrollWidth": 390,
+  "clientWidth": 390,
+  "scrollHeight": 2285,
+  "body": {
+   "fontFamily": "Inter, system-ui, sans-serif",
+   "fontSize": "16px",
+   "lineHeight": "25.92px",
+   "color": "rgb(244, 240, 250)",
+   "background": "rgba(0, 0, 0, 0)"
+  },
+  "h1Style": {
+   "fontFamily": "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "fontSize": "40px",
+   "fontWeight": "600"
+  },
+  "fontsUsed": [
+   "Inter, system-ui, sans-serif",
+   "\"Space Grotesk\", Inter, system-ui, sans-serif",
+   "\"Source Serif 4\", Georgia, serif"
+  ],
+  "fontsLoaded": [
+   {
+    "family": "Inter",
+    "weight": "100 900",
+    "status": "loaded"
+   },
+   {
+    "family": "Space Grotesk",
+    "weight": "300 700",
+    "status": "loaded"
+   },
+   {
+    "family": "Source Serif 4",
+    "weight": "200 900",
+    "status": "loaded"
+   }
+  ],
+  "timing": {
+   "ttfb": 46,
+   "dcl": 226,
+   "load": 226,
+   "transfer": 2033,
+   "first-paint": 160,
+   "first-contentful-paint": 160
+  },
+  "metaViewport": "width=device-width, initial-scale=1, viewport-fit=cover"
+ }
+]

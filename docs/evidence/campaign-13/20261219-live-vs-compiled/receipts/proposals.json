@@ -1,0 +1,72 @@
+{
+  "schema": "website-bot.campaign-proposals/v1",
+  "proposals": [
+    {
+      "candidate_id": "C1",
+      "parent_candidate_id": "C0",
+      "mutation_id": "narrow-hide-current-route",
+      "primary_dimension": "responsive.navigation",
+      "changed": [
+        "navigation.narrow.show_current_route"
+      ],
+      "failure": {
+        "check": "label-truncated",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "nav.site-nav.nav-low-dock > details.nav-narrow.nav-narrow-disclosure > summary"
+      },
+      "settled": "PROMOTED"
+    },
+    {
+      "candidate_id": "C2",
+      "parent_candidate_id": "C1",
+      "mutation_id": "rhythm-step-down",
+      "primary_dimension": "visual.spacing",
+      "changed": [
+        "routes[0].sections[1].rhythm",
+        "routes[0].sections[5].rhythm",
+        "visual_system.space.default_rhythm"
+      ],
+      "failure": {
+        "check": "vertical-gap-excess",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)"
+      },
+      "settled": "PROMOTED"
+    },
+    {
+      "candidate_id": "C3",
+      "parent_candidate_id": "C2",
+      "mutation_id": "rhythm-step-down",
+      "primary_dimension": "visual.spacing",
+      "changed": [
+        "routes[0].sections[1].rhythm",
+        "visual_system.space.default_rhythm"
+      ],
+      "failure": {
+        "check": "vertical-gap-excess",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)"
+      },
+      "settled": "REJECTED"
+    },
+    {
+      "candidate_id": "C4",
+      "parent_candidate_id": "C2",
+      "mutation_id": "gutter-step-down",
+      "primary_dimension": "visual.spacing",
+      "changed": [
+        "visual_system.space.gutter"
+      ],
+      "failure": {
+        "check": "vertical-gap-excess",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)"
+      },
+      "settled": "PROMOTED"
+    }
+  ]
+}

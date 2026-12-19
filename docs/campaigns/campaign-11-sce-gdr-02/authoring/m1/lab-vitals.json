@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:eb8441ffcb0f87a019b905b1a6def03d50934f2a1c3841a00749ad0e08745a4e",
-      "files": 23
+      "sha256": "sha256:03ac7dd7445fe8422e99c217de1662fad8e7df4d63a220f13204bb2e1dacdf8a",
+      "files": 29
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -20,13 +20,13 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:31e180e168cf6fa9f6d59132f1408b8b3eba112de2f1481c41a8d3de056cb0f3",
+      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
       "files": 378
     }
   },
   "built_site": {
-    "sha256": "sha256:c228a95fd400a1f920b40cdefdbdbf0e6a64aa3e1a6e6a8e9a3698a7463c425c",
-    "files": 10
+    "sha256": "sha256:3afebdada1b88bf126db8716e52bf62b1f08e35803bab8ccb3fbb234c86f4f24",
+    "files": 16
   },
   "kind": "lab",
   "note": "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
@@ -54,101 +54,101 @@
     {
       "route": "/",
       "viewport": "desktop",
-      "lcp_element": "h1",
-      "lcp_size": 448105,
+      "lcp_element": "span",
+      "lcp_size": 216258,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 373784,
+      "transfer_bytes": 500520,
       "status": "RECORDED"
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 523956,
+      "lcp_size": 383269,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 371251,
+      "transfer_bytes": 497850,
       "status": "RECORDED"
     },
     {
       "route": "/revops",
       "viewport": "desktop",
       "lcp_element": "p",
-      "lcp_size": 78780,
+      "lcp_size": 52632,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 371124,
+      "transfer_bytes": 497723,
       "status": "RECORDED"
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 49484,
+      "lcp_size": 44620,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 371282,
+      "transfer_bytes": 497881,
       "status": "RECORDED"
     },
     {
       "route": "/contact",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 57232,
+      "lcp_size": 53600,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 366972,
+      "transfer_bytes": 493571,
       "status": "RECORDED"
     },
     {
       "route": "/",
       "viewport": "mobile",
-      "lcp_element": "h1",
-      "lcp_size": 102180,
+      "lcp_element": "p",
+      "lcp_size": 88400,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 373784,
+      "transfer_bytes": 500520,
       "status": "RECORDED"
     },
     {
       "route": "/crm-transformation",
       "viewport": "mobile",
       "lcp_element": "h1",
-      "lcp_size": 96330,
+      "lcp_size": 93100,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 371251,
+      "transfer_bytes": 497850,
       "status": "RECORDED"
     },
     {
       "route": "/revops",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 71820,
+      "lcp_size": 57768,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 371124,
+      "transfer_bytes": 497723,
       "status": "RECORDED"
     },
     {
       "route": "/how-it-works",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 43860,
+      "lcp_size": 31992,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 371282,
+      "transfer_bytes": 497881,
       "status": "RECORDED"
     },
     {
       "route": "/contact",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 59840,
+      "lcp_size": 48160,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 366972,
+      "transfer_bytes": 493571,
       "status": "RECORDED"
     }
   ]

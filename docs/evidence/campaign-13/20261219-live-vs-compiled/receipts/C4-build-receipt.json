@@ -1,0 +1,13 @@
+{
+  "schema": "website-bot.campaign-candidate-build/v1",
+  "candidate_id": "C4",
+  "input_digest": "sha256:bd62d3dc72d6bf63dcd814a8b2be89c5d255bc11cfbe9c16f82b69e3e42290fd",
+  "spec_sha256": "sha256:a0af0724c29475078d69060a912f9b5013cb470aadc33a3721a66d38ff181c52",
+  "request_sha256": "sha256:03ac45db16a2aa0ce8889f847212be2550f0358bc54f0a74775d649f1cc8cdb0",
+  "status": "built",
+  "output_digest": "sha256:40bf6fdc0f9e768a5ebec7eeb1fada72642cb11faa776e9cc1f3ad609c390ff9",
+  "receipt_digest": "sha256:90afe08901493cd41a65df9b65351d9ca63db7f12b4d23b1b44b5221031aad43",
+  "files": 29,
+  "dist": ".l9/campaigns/quantumaipartners_com/c13b/candidates/C4/work/dist",
+  "detail": null
+}
