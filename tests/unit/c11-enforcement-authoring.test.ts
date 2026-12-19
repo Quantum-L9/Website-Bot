@@ -5,7 +5,7 @@
 // this repository; each negative witness plants one attack and must be refused.
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -171,8 +171,22 @@ const templates = (root: string) =>
 
 void test("E5 positive: the reusable templates carry no client identity and no asset is a page or bundle", () => {
   const identities = clientIdentities(ROOT);
-  assert.equal(identities.length, 2, "both authored clients contribute identity literals");
+  // One identity per client, and one DomainSpec envelope per client at the top of
+  // semantic/ (finding L4-G5: the count is derived, never fixed at two).
+  const domainSpecs = readdirSync(join(ROOT, "semantic")).filter((name) =>
+    name.endsWith(".semantic-spec.yaml"),
+  );
+  assert.ok(domainSpecs.length >= 2, "at least two authored clients");
+  assert.equal(
+    identities.length,
+    domainSpecs.length,
+    "every authored client contributes identity literals",
+  );
   for (const identity of identities) assert.ok(identity.literals.length >= 3, identity.spec);
+  // Pure white and black identify no client (Replay Plumbing's palette names #FFFFFF).
+  for (const identity of identities)
+    for (const extreme of ["#ffffff", "#000000"])
+      assert.ok(!identity.literals.includes(extreme), `${identity.spec} counts ${extreme}`);
   assert.deepEqual(templates(ROOT), []);
   assert.deepEqual(opaqueAssetFindings(ROOT), []);
 });

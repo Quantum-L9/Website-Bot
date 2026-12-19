@@ -119,7 +119,9 @@ async function championReviewableOutcome(
     return { outcome: { terminal: "REVIEWABLE", campaign: updated, escalation: null } };
   }
 
-  const failure = earliestResponsibleFailure(index);
+  const failure = config.deps.selectFailure
+    ? config.deps.selectFailure(index)
+    : earliestResponsibleFailure(index);
   if (!failure) {
     const updated = updateCampaignManifest(manifest, { status: "BLOCKED" });
     atomicWriteManifest(config.campaignRoot, updated);
@@ -281,18 +283,28 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
           manifest = recordRejection(manifest);
           noProgress = promotion.reasons.includes("target dimension did not materially improve");
         }
-      } else if (
-        challengerIndex.aggregate.hard_gate_failures.length === 0 &&
-        challengerIndex.aggregate.regressions_vs_baseline.length === 0
-      ) {
-        // First evaluated challenger becomes the champion only when it clears hard
-        // gates and shows no regressions on its own (single-fix promotion never
-        // happens; the initial candidate must stand on its own merits).
-        watch(`PROMOTE ${plan.candidate_id}`);
-        manifest = promoteChampion(manifest, plan);
       } else {
-        manifest = recordRejection(manifest);
-        noProgress = true;
+        // First evaluated challenger becomes the champion only when it clears hard
+        // gates, shows no regressions on its own, and measurably improves the
+        // dimension it targeted: a change that moves nothing is not a champion.
+        const targetImproved = challengerIndex.results.some(
+          (result) =>
+            result.dimension === plan.hypothesis.primary_dimension &&
+            result.verdict_vs_baseline === "IMPROVED",
+        );
+        const reasons = [
+          ...challengerIndex.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
+          ...challengerIndex.aggregate.regressions_vs_baseline.map((d) => `regressed: ${d}`),
+          ...(targetImproved ? [] : ["target dimension did not materially improve"]),
+        ];
+        if (reasons.length === 0) {
+          watch(`PROMOTE ${plan.candidate_id}`);
+          manifest = promoteChampion(manifest, plan);
+        } else {
+          watch(`REJECT ${plan.candidate_id} (first challenger: ${reasons.join("; ")})`);
+          manifest = recordRejection(manifest);
+          noProgress = true;
+        }
       }
 
       const bookkeeping = applyNoProgressBookkeeping(
