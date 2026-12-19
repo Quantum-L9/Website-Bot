@@ -116,7 +116,7 @@ provenance:
         src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
         src/components/Section.astro: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
         src/data/site.ts: sha256:2d180a543ae629a123f8e24609f22d57e6b05e0c52b2ce743733eeef3ca2ff61
-        src/layouts/BaseLayout.astro: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+        src/layouts/BaseLayout.astro: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
         src/lib/presentation.ts: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
         src/lib/siteConfig.ts: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
         src/lib/types.ts: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
@@ -166,7 +166,7 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:79b2e8c9a59c5d8d6999c98f1ca426292da0b5054a602e1b2e5eab82e5a81be7
+  output_digest: sha256:dfd17f46daff3c2cc67b382137b1b88756328709de41d04bc9d85a91629cd7c5
   pinned_inputs:
   - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-02/package.json.template
@@ -200,7 +200,7 @@ provenance:
     path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
     ref: l9.pinned-input/src/lib/siteConfig.ts/template
     role: template
-  - digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+  - digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
     ref: l9.pinned-input/src/layouts/BaseLayout.astro/template
     role: template
@@ -426,10 +426,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+      observed_content_digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+      planned_content_digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
       profile_digest: null
       profile_ref: null
       relative_path: src/layouts/BaseLayout.astro
@@ -795,7 +795,7 @@ receipt:
         src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
         src/components/Section.astro: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
         src/data/site.ts: sha256:2d180a543ae629a123f8e24609f22d57e6b05e0c52b2ce743733eeef3ca2ff61
-        src/layouts/BaseLayout.astro: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+        src/layouts/BaseLayout.astro: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
         src/lib/presentation.ts: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
         src/lib/siteConfig.ts: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
         src/lib/types.ts: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
@@ -891,7 +891,7 @@ receipt:
     path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
     ref: l9.pinned-input/src/lib/siteConfig.ts/template
     role: template
-  - digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+  - digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
     ref: l9.pinned-input/src/layouts/BaseLayout.astro/template
     role: template
@@ -995,7 +995,7 @@ receipt:
     ref: l9.requested-output/src/lib/presentation.ts
   - digest: sha256:ede8c15a8fdfc9d5e4836512bd64a5a94f10ba0850624bb4bd367f47a882acf1
     ref: l9.requested-output/src/lib/siteConfig.ts
-  - digest: sha256:57ab22565fe7c12b05cc8161591365dc41a49efb49d8117b7f4669d9d3c923a4
+  - digest: sha256:1cf89c1a6aba6de4644cef17ddf97c8c81845ec617edf31cca1641ce913782fa
     ref: l9.requested-output/src/layouts/BaseLayout.astro
   - digest: sha256:787151fea233499e1192e30cfcb5576c92c7567c66aa7c6b90f55e49bd5c6021
     ref: l9.requested-output/src/components/Section.astro
@@ -1039,7 +1039,7 @@ receipt:
     ref: l9.requested-output/public/fonts/OFL-source-serif-4.txt
   operation: rendering
   output:
-    digest: sha256:79b2e8c9a59c5d8d6999c98f1ca426292da0b5054a602e1b2e5eab82e5a81be7
+    digest: sha256:dfd17f46daff3c2cc67b382137b1b88756328709de41d04bc9d85a91629cd7c5
     ref: l9.compiled-artifact-set/website-bot.domain-spec/quantumaipartners_com
   producer_identity:
     compiler: l9-semantic-compiler
@@ -1048,8 +1048,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:a873769172ed811a754c36d330107a69d22fc39fd992c21255d10fa63d7c8af3
-  receipt_identity: l9.receipt-instance/dd8b92aa601f3806e3d39fa77669f05d4ed253aad340541f2db2e442d994c106
+  receipt_digest: sha256:67fdd44fd4cc8f851bbfd3b026eeb3af52d6eff9a8542b40e99983ec7af82a0b
+  receipt_identity: l9.receipt-instance/8cf1413bd8e5d167eca50929692cec9d6ecbb22182525bcda5a51b8086c7de4e
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -1165,7 +1165,7 @@ receipt:
         relative_path: src/lib/siteConfig.ts
         target: templated-text
       - artifact_ref: src/layouts/BaseLayout.astro
-        observed_content_digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+        observed_content_digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
         reason: target_semantic_projection_unavailable
         relative_path: src/layouts/BaseLayout.astro
         target: templated-text
@@ -1399,10 +1399,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+        observed_content_digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:d1a04a0952cbe205821889ec43cf7fd7c307dc6ea05cc1a95bd91bec21ef5f63
+        planned_content_digest: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
         profile_digest: null
         profile_ref: null
         relative_path: src/layouts/BaseLayout.astro

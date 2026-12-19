@@ -9,8 +9,6 @@
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import { presentation, spec } from "../data/site";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 import { documentClasses, themeVariables, typeFaces } from "../lib/presentation";
 import { canonicalUrl, siteConfig } from "../lib/siteConfig";
 
@@ -26,12 +24,13 @@ const style = Object.entries(themeVariables())
   .map(([name, value]) => `--${name}: ${value}`)
   .join("; ");
 // Self-hosted type: one @font-face per type-role family whose font file the compile request shipped
-// under public/fonts (checked at build time, in the project root), each preloaded. A family that is
+// under public/fonts (listed at build time by a lazy glob, which imports nothing), each preloaded. A family that is
 // not shipped is not declared, so no request is made for a missing file. font-display is optional:
 // a preloaded face is used from the first paint and is never swapped in afterwards, so type never
 // shifts the layout once the page has rendered (the first M1 regeneration measured a swap as a
 // run-to-run layout shift).
-const faces = typeFaces().filter((face) => existsSync(join(process.cwd(), "public", face.file)));
+const shipped = new Set(Object.keys(import.meta.glob("/public/fonts/*.woff2")).map((path) => path.replace(/^\/public/, "")));
+const faces = typeFaces().filter((face) => shipped.has(face.file));
 const fontCss = faces
   .map(
     (face) =>
