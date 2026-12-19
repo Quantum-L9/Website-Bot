@@ -1,0 +1,20 @@
+{
+  "schema": "website-bot.site-campaign-config/v1",
+  "site": "quantumaipartners_com",
+  "business_name": "Quantum AI Partners",
+  "compile_request": "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml",
+  "presentation_source": "semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.presentation.yaml",
+  "semantic_spec": "semantic/quantumaipartners_com.semantic-spec.yaml",
+  "context_signature": {
+    "vertical": "b2b-services",
+    "market_model": "b2b",
+    "conversion_model": "lead_generation",
+    "consideration_level": "high",
+    "service_complexity": "high",
+    "location_strategy": "single_location",
+    "trust_dependency": "high",
+    "page_archetypes": ["homepage", "service", "process", "contact"],
+    "brand_maturity": "medium",
+    "baseline_quality": "medium"
+  }
+}

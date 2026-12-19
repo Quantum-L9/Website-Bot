@@ -155,6 +155,8 @@ class FakeRunner implements ProcessRunner {
         receipt: {
           receipt_digest: sha256("receipt"),
           receipt_identity: "l9.receipt-instance/fixture",
+          // A 0.23.0 receipt always carries its verdict; only "pass" is accepted.
+          result: "pass",
           producer_identity: { compiler: "l9-semantic-compiler", version: PIN.version },
           verification_basis: { semantic_equivalence: { independence: "producer_self_check" } },
         },
