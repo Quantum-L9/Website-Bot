@@ -1,0 +1,202 @@
+# ProductTopology for the Quantum AI Partners website, expressed only in Quantum-L9/.github semantics.
+# Foundation: Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59 (admitted v3.60.0); every schema, contract,
+# invariant, lifecycle, authority and profile identity below resolves there. Product-owned values come only from
+# Website-Bot's existing QAP sources (inputs/quantum_ai_partners/domain_spec.normalized.yaml and the v2 presentation
+# spec), cited by path and raw-byte digest. Mapping and residual gaps: ALIGNMENT.md beside this file.
+schema: l9.product-topology/v1
+product:
+  id: website-bot.site/quantumaipartners_com
+  # product_kinds.yaml admits only node and dependency; a client website is neither, and
+  # product_topology.schema.yaml requires unadmitted_or_unresolved_kind_must_remain_explicit_unknown.
+  kind: unknown
+  archetype_ref: unknown
+  kind_exception_ref: null
+  name: Quantum AI Partners
+  versioning_family: website-bot.site/quantumaipartners_com
+  status: candidate
+identity:
+  semantic_owner: Quantum-L9/Website-Bot
+  semantic_scope: quantumaipartners_com
+  canonical_repository: Quantum-L9/Website-Bot
+  dimensions:
+    product:
+      identity_ref: website-bot.site/quantumaipartners_com
+    # release, runtime, constellation, actor and surface are not authored here: identity_model.yaml marks
+    # runtime, constellation, actor and surface dynamic, and product_topology.schema.yaml requires
+    # dynamic_identity_is_resolved_into_identity_assertion_not_authored_as_static_session_fact. Release identity
+    # belongs to l9.contract/product-release@1 (ProductTopology is release-independent).
+    release:
+      identity_ref: null
+    runtime:
+      identity_ref: null
+    constellation:
+      identity_ref: null
+    actor:
+      identity_ref: null
+    surface:
+      identity_ref: null
+  resolution:
+    contract_ref: l9.contract/identity-resolution@1
+    assertion_schema_ref: l9.schema/identity-assertion@1
+    unknown_policy: fail_closed
+    evidence_source_refs: []
+  identity_contract_refs:
+  - l9.contract/identity-topology@1
+  - l9.contract/identity-resolution@1
+  predecessor_refs: []
+purpose:
+  statement: Transform CRM records into enriched, explorable revenue intelligence and use AI RevOps to pursue
+    opportunities and close deals.
+  capability_refs:
+  - website-bot.site/quantumaipartners_com.capability/public-site
+  primary_responsibility: Reveal commercially useful relationships and help teams act on them, from data connection
+    through deal closure.
+  objectives:
+  - 'Sell two connected offerings: CRM Transformation and AI RevOps.'
+  - Make conversion to closed deals visible as the essential fourth stage.
+  non_goals: []
+boundary:
+  owns:
+  - Website-Bot-owned site semantics for quantumaipartners_com (DomainSpec and presentation spec)
+  - the public routes /, /crm-transformation, /revops, /how-it-works and /contact
+  does_not_own:
+  - structured content prose, owned by Quantum-L9/SEO-Bot
+  - contact form handling, owned by the provider cognito_forms
+  - production deployment, which is preview-first and outside this topology
+  authority_boundary_refs:
+  - l9.contract/authority-boundary@1
+requirements:
+  invariant_refs:
+  - L9-OWNER-001
+  - L9-AUTH-001
+  - L9-PROV-001
+  - L9-UNKNOWN-001
+  - L9-VALIDATION-001
+  - L9-CORRECTNESS-001
+  - L9-EVIDENCE-001
+  contract_refs:
+  - l9.contract/product-topology@1
+  - l9.contract/product-kind@1
+  - l9.contract/authority-boundary@1
+  - l9.contract/semantic-ownership@1
+  - l9.contract/provenance-and-coordinate@1
+  - l9.contract/identity-topology@1
+  - l9.contract/identity-resolution@1
+  - l9.contract/derived-artifact@1
+  - l9.contract/validation-and-correctness@1
+  - l9.contract/unknown-and-degradation@1
+  - l9.contract/evidence-and-receipt@1
+  - l9.contract/hard-constraint@1
+  # The site's own forbidden claims, verbatim from domain_spec.normalized.yaml content_guardrails.forbidden_claims.
+  hard_constraints:
+  - fictional_telemetry_presented_as_real
+  - fully_autonomous_closing_without_proof
+  - guaranteed_closed_deals
+  - guaranteed_deals
+  - guaranteed_roi
+  - invented_case_studies
+  - invented_clients
+  - invented_deployments
+  - invented_uplift_percentages
+  - investor_pitch_as_homepage
+  - l9_architecture_as_primary_sales_story
+  - live_3d_demo_claim_without_proof
+  - unverified_3d_product_screenshot
+  - unverified_autonomous_execution
+  - unverified_customer_logos
+  - unverified_integration_claims
+capabilities:
+  # Entries follow capabilities.yaml capability_entry_contract: id, semantic_owner, semantic_scope, purpose,
+  # effect_class, requires, authorization_requirements.
+  provides:
+  - id: website-bot.site/quantumaipartners_com.capability/public-site
+    semantic_owner: Quantum-L9/Website-Bot
+    semantic_scope: quantumaipartners_com
+    purpose: Present Quantum AI Partners' CRM Transformation and AI RevOps offerings on the public routes of
+      www.quantumaipartners.com.
+    # effect_class_model admits no global class; the owner has not declared one (material Unknown U-03).
+    effect_class: unknown
+    requires:
+      capabilities: []
+      contracts:
+      - l9.contract/provenance-and-coordinate@1
+      - l9.contract/derived-artifact@1
+    authorization_requirements: []
+  requires: []
+consumption:
+  # product_kinds.yaml defines consumption models per admitted kind only; with the kind unknown, so is the model.
+  model: unknown
+  public_entry_modes:
+  - https://www.quantumaipartners.com
+deployment:
+  model: unknown
+  artifact_forms:
+  - static site source
+contracts:
+  public: []
+  consumed:
+  - seo-bot.structured-content-package/quantumaipartners_com
+  produced: []
+  schemas:
+  - urn:quantum-l9:website-bot:domain-spec:v1
+  - website-bot.presentation-spec/v1
+architecture:
+  # Architecture patterns are kind- and archetype-selected (product_kinds.yaml required_patterns); none can be
+  # selected while the kind is unknown.
+  required_pattern_refs: []
+relationships:
+  products: []
+admission:
+  subject: exact_product_topology
+  authority_ref: l9.authority/product-admission
+  requirements:
+  - valid ProductTopology
+  - resolved product kind
+  kind_specific_requirements: []
+  evidence_requirement_refs: []
+  decision_ref: null
+lifecycle:
+  family_ref: product_topology
+  applicable_state_refs:
+  - candidate
+conformance:
+  profile_refs: []
+  required_classes: []
+  final_conformance_required: true
+distribution:
+  release_contract_refs:
+  - l9.contract/product-release@1
+build:
+  compilation_profile_ref: l9.compilation/product-build@1
+  target_binding_refs: []
+  source_owned_surfaces:
+  - ProductTopology
+  - RepositorySpec
+  - WorkflowSpec
+provenance:
+  authority_ref: Quantum-L9/Website-Bot
+  source_revision: 14c3f82ea544e1c20765996af2d1ca2a5369c05a
+  source_refs:
+  - Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:inputs/quantum_ai_partners/domain_spec.normalized.yaml#sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5
+  - Quantum-L9/Website-Bot@14c3f82ea544e1c20765996af2d1ca2a5369c05a:semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.presentation.yaml#sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
+  - Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59
+unknowns:
+  material:
+  - 'U-01: ProductKind for a client website is unresolved: Quantum-L9/.github product_kinds.yaml admits node and
+    dependency only, and product_topology.schema.yaml requires an unadmitted kind to remain explicit unknown. Owner:
+    Quantum-L9/.github.'
+  - 'U-02: Archetype is unresolved until the kind is admitted (archetype must belong to the declared kind). Owner:
+    Quantum-L9/.github.'
+  - 'U-03: The site capability''s effect class is not declared by its owner; capabilities.yaml effect_class_model
+    admits no global class and unknown_effect_class_remains_unresolved_where_policy_depends_on_it. Owner:
+    Quantum-L9/Website-Bot.'
+  non_material:
+  - 'No admitted target binding realizes a static website: binding_catalog.yaml admits none, and
+    l9.binding/templated-text@1, l9.binding/opaque-asset@1 and their target IRs are defined only by the compiler
+    (resources/bindings.yaml). Realization stage; owner Quantum-L9/.github.'
+  - The contact form embed URL is unresolved in the DomainSpec (wom_flags seo_contract.contact_form.embed_url).
+  - 'The SEO-Bot structured content input is the recorded replay package (fixtures/replay-qap/seo-bot/04-structured-content.json,
+    revision seo-bot@35cdf1f/qap-replay), not an exact SEO-Bot commit. Per-run input; owner Quantum-L9/SEO-Bot.'
+  resolution_requirement_refs:
+  - l9.contract/product-kind@1
+  - l9.contract/unknown-and-degradation@1
