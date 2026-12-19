@@ -42,6 +42,12 @@ const groundStyle = semantics.ground
 // run of capitals (the rendered-site quality checker reads a long capitalised line as a run-on).
 const eyebrowClass = (text: string) =>
   text.trim().split(/\s+/).length > 6 ? "eyebrow eyebrow-long" : "eyebrow";
+// mark.placement center_split: on a wide viewport the mark stands between the two sentences of the
+// heading. A heading that is one sentence is not split, and the mark then takes its ordinary place.
+const splitParts =
+  semantics.mark?.placement === "center_split" && lead
+    ? /^(.+?[.!?])\s+(\S.*)$/.exec(lead.heading)
+    : null;
 const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-plain";
 ---
 <section
@@ -52,7 +58,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
   aria-label={semantics.label}
 >
   {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
-  {semantics.mark && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
+  {semantics.mark && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
   {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold />}
   <div class="section-body">
     <div class="copy">
@@ -60,7 +66,12 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
       {semantics.hierarchy.eyebrow && lead?.subheading && <p class={eyebrowClass(lead.subheading)}>{lead.subheading}</p>}
       {sections.map((section, position) => (
         <div class="content-unit" data-section={section.section_id} data-section-id={section.section_id}>
-          {position === 0 ? (
+          {position === 0 && splitParts && semantics.mark ? (
+            <div class="heading-split">
+              <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}><span class="heading-part heading-part-lead">{splitParts[1]}</span>{" "}<span class="heading-part heading-part-tail">{splitParts[2]}</span></HeadingTag>
+              <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />
+            </div>
+          ) : position === 0 ? (
             <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
           ) : (
             <h3 class="heading scale-h3">{section.heading}</h3>

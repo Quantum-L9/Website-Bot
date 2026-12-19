@@ -9,7 +9,9 @@
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import { presentation, spec } from "../data/site";
-import { documentClasses, themeVariables } from "../lib/presentation";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { documentClasses, themeVariables, typeFaces } from "../lib/presentation";
 import { canonicalUrl, siteConfig } from "../lib/siteConfig";
 
 interface Props {
@@ -23,6 +25,17 @@ const { title, description, currentPath, noindex = false } = Astro.props;
 const style = Object.entries(themeVariables())
   .map(([name, value]) => `--${name}: ${value}`)
   .join("; ");
+// Self-hosted type: one @font-face per type-role family whose font file the compile request shipped
+// under public/fonts (checked at build time, in the project root), and a preload for the body face.
+// A family that is not shipped is not declared, so no request is made for a missing file.
+const faces = typeFaces().filter((face) => existsSync(join(process.cwd(), "public", face.file)));
+const fontCss = faces
+  .map(
+    (face) =>
+      `@font-face{font-family:'${face.family}';font-style:normal;font-weight:100 900;font-display:swap;src:url('${face.file}') format('woff2');}`,
+  )
+  .join("");
+const preloadFont = faces[0]?.file;
 const nav = presentation.navigation;
 const footer = presentation.footer;
 const canonical = canonicalUrl(currentPath);
@@ -67,6 +80,8 @@ const persistentAction =
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="color-scheme" content={presentation.visual_system.palette.scheme} />
+    {preloadFont && <link rel="preload" href={preloadFont} as="font" type="font/woff2" crossorigin />}
+    {fontCss && <style is:inline set:html={fontCss}></style>}
     {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
   </head>
   <body>

@@ -113,7 +113,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
-    digest: sha256:f2ccf83ed3b5fab4459f13c811ea75a92d03a200a17f1a0f426f6326a79da21c
+    digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
   values: {}
 - id: src/lib/siteConfig.ts
   path: src/lib/siteConfig.ts
@@ -131,7 +131,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
-    digest: sha256:7169cf5258273459313609f7335ef64ca308445f562df4c3e6df448024289060
+    digest: sha256:2b93589345fd3ba0c738dec8f98b968c104aabda22be5b8f9648260cd93d5fe6
   values: {}
 - id: src/components/Section.astro
   path: src/components/Section.astro
@@ -140,7 +140,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:1efc052e408da977b6636996919dede63927f630ed84a34ee4d834cd89f287d9
+    digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -167,7 +167,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:97d52d319a53ae5423740ef09ad4cdff562820a6d5e9db6b8c77e1e7331398ed
+    digest: sha256:7251e6022f7a60c2d7c1cfef04a0e9412d3e4d86c4bc0999aaadd4ae716e0b5b
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css
@@ -278,5 +278,53 @@ outputs:
   asset:
     path: inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
     digest: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
+- id: public/fonts/inter-latin-wght.woff2
+  path: public/fonts/inter-latin-wght.woff2
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/inter-latin-wght.woff2
+    digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
+- id: public/fonts/space-grotesk-latin-wght.woff2
+  path: public/fonts/space-grotesk-latin-wght.woff2
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/space-grotesk-latin-wght.woff2
+    digest: sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d
+- id: public/fonts/source-serif-4-latin-wght.woff2
+  path: public/fonts/source-serif-4-latin-wght.woff2
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/source-serif-4-latin-wght.woff2
+    digest: sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a
+- id: public/fonts/OFL-inter.txt
+  path: public/fonts/OFL-inter.txt
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/OFL-inter.txt
+    digest: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
+- id: public/fonts/OFL-space-grotesk.txt
+  path: public/fonts/OFL-space-grotesk.txt
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/OFL-space-grotesk.txt
+    digest: sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943
+- id: public/fonts/OFL-source-serif-4.txt
+  path: public/fonts/OFL-source-serif-4.txt
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/OFL-source-serif-4.txt
+    digest: sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3
 equivalence_mode: STRUCTURAL
 output_root: realized/sce-gdr-02/quantumaipartners_com.v1
