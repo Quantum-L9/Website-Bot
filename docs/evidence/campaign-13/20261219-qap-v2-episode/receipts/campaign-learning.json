@@ -1,0 +1,143 @@
+[
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c13-episode-v2-C1",
+    "source": {
+      "campaign_id": "c13-episode-v2",
+      "candidate_id": "C1",
+      "parent_candidate_id": "C0"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "NON_REGRESSED"
+    },
+    "side_effects": {},
+    "outcome": "REJECTED",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c13-episode-v2/candidates/C1/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 0,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "12e999600d4d6ba215be0e466d37efe1ba2b2cc22a3e22ef53cc84f088181fb8"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c13-episode-v2-C2",
+    "source": {
+      "campaign_id": "c13-episode-v2",
+      "candidate_id": "C2",
+      "parent_candidate_id": "C0"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:gutter-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "IMPROVED"
+    },
+    "side_effects": {},
+    "outcome": "CONFIRMED_FOR_CAMPAIGN",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c13-episode-v2/candidates/C2/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 1,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "071f8d140dda49c378de9f07243423f459a04a7fb20f04e5c26d545389a9e44b"
+    }
+  },
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c13-episode-v2-C3",
+    "source": {
+      "campaign_id": "c13-episode-v2",
+      "candidate_id": "C3",
+      "parent_candidate_id": "C2"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/crm-transformation",
+      "component": "vertical-gap-excess",
+      "viewport": "desktop",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-down on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "IMPROVED"
+    },
+    "side_effects": {},
+    "outcome": "REJECTED",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c13-episode-v2/candidates/C3/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 0,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "4df78c37ed14f1d95dcb129f0c7196e52273ddfd442f11bf827bd3923710dc0d"
+    }
+  }
+]

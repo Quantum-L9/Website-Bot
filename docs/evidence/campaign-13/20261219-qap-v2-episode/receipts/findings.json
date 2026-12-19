@@ -1,0 +1,34 @@
+{
+  "C0": {
+    "counts": {
+      "vertical-gap-excess": 7
+    },
+    "excess_px": {
+      "vertical-gap-excess": 1094
+    }
+  },
+  "C1": {
+    "counts": {
+      "vertical-gap-excess": 7
+    },
+    "excess_px": {
+      "vertical-gap-excess": 1094
+    }
+  },
+  "C2": {
+    "counts": {
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {
+      "vertical-gap-excess": 978
+    }
+  },
+  "C3": {
+    "counts": {
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {
+      "vertical-gap-excess": 978
+    }
+  }
+}
