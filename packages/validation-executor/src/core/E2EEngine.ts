@@ -115,11 +115,13 @@ export class E2EEngine {
       // Determine status and classification based on exit code and output
       const timedOut = result.timedOut === true;
       const terminationSignal = result.terminationSignal ?? null;
+      const outputLimitExceeded = result.outputLimitExceeded === true;
       const { status, classification, assertionError } = this.classifyTestResult(
         result.exitCode,
         result.stdout,
         result.stderr,
         timedOut,
+        outputLimitExceeded,
       );
 
       const executedTest: E2ETestResult = {
@@ -135,7 +137,7 @@ export class E2EEngine {
           result.exitCode,
           result.stdout,
           result.stderr,
-          { timedOut, terminationSignal, duration },
+          { timedOut, terminationSignal, duration, outputLimitExceeded },
         ),
         root_cause_group: null, // Will be set during analysis phase
         evidence_references: [
@@ -188,6 +190,7 @@ export class E2EEngine {
     stdout: string,
     stderr: string,
     timedOut = false,
+    outputLimitExceeded = false,
   ): {
     status: E2EStatus;
     classification: PrimaryFailureClassification | null;
@@ -196,6 +199,12 @@ export class E2EEngine {
     // A timeout kill is decided by the runner, not inferred from output text.
     if (timedOut) {
       return { status: "Timeout", classification: "Timeout", assertionError: null };
+    }
+
+    // The runner killed the command for printing past its capture bound: the
+    // runner's failure, not the test's verdict and not a timeout.
+    if (outputLimitExceeded) {
+      return { status: "Error", classification: "RunnerFailure", assertionError: null };
     }
 
     if (exitCode === 0) {
@@ -255,7 +264,11 @@ export class E2EEngine {
     }
 
     // Timeout detection
-    if (combinedOutput.includes("timeout") || combinedOutput.includes("timed out")) {
+    // Output text counts only for a command that exited with a status.
+    if (
+      exitCode !== null &&
+      (combinedOutput.includes("timeout") || combinedOutput.includes("timed out"))
+    ) {
       return { status: "Timeout", classification: "Timeout", assertionError: null };
     }
 

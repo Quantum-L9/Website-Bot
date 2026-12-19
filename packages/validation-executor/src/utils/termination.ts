@@ -6,6 +6,8 @@ export interface TerminationDetail {
   timedOut: boolean;
   terminationSignal: string | null;
   duration: number;
+  /** True when the runner killed the command for exceeding its output bound. */
+  outputLimitExceeded?: boolean;
 }
 
 /**
@@ -17,6 +19,12 @@ export function terminationCauses(exitCode: number | null, detail: TerminationDe
   if (detail.timedOut) {
     const signal = detail.terminationSignal ? ` (terminated by ${detail.terminationSignal})` : "";
     return [`Command timed out after ${detail.duration}ms${signal}`];
+  }
+  if (detail.outputLimitExceeded) {
+    const signal = detail.terminationSignal ? ` (terminated by ${detail.terminationSignal})` : "";
+    return [
+      `Command output exceeded the runner's capture bound${signal}; the command did not fail`,
+    ];
   }
   if (exitCode === null) {
     const signal = detail.terminationSignal ?? "unknown signal";
