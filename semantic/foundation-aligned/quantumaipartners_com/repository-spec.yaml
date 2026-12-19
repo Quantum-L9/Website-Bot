@@ -1,0 +1,100 @@
+# RepositorySpec for the Quantum AI Partners website semantics held in Quantum-L9/Website-Bot.
+# Foundation: Quantum-L9/.github@a30491ef6619ab0b2d629d494e86c475b3e0ff59. repository_spec.schema.yaml requires the six
+# top-level keys below by presence and declares the nested grammar undeclared, owned by
+# Quantum-L9/l9-semantic-compiler-engine (validate_seed), with product_owned_extensions open. Nothing below adds
+# product meaning; the ProductTopology beside this file owns it.
+schema: l9.repository-semantics/v1
+repository:
+  # repository_registry.yaml registers id website-bot (Quantum-L9/Website-Bot), lifecycle current,
+  # class l9.repository-class/l9@1, the only admitted RepositoryClass (repository_classes.yaml).
+  id: website-bot
+  name: Website-Bot
+  canonical_repository: Quantum-L9/Website-Bot
+  status: current
+identity:
+  repo: Quantum-L9/Website-Bot
+  class: l9.repository-class/l9@1
+  semantic_owner: Quantum-L9/Website-Bot
+product_binding:
+  product_ref: website-bot.site/quantumaipartners_com
+  topology:
+    schema_ref: l9.product-topology/v1
+    source_path: product-topology.yaml
+    revision_ref: null
+    digest: sha256:f0be66b3f879a277beb54c41ea26d99c98915f756f59681a67887f229458fbf9
+  exact_binding_required: true
+  stale_topology_binding_policy: fail_closed
+  inherit:
+  - product_identity
+  - product_kind
+  - product_purpose
+  - semantic_boundary
+  - capabilities
+  - product_contracts
+  - admission_semantics
+  - lifecycle
+  - conformance_requirements
+ownership:
+  owns:
+  - repository_scoped_semantic_source
+  does_not_own:
+  - global_l9_semantics
+  - ProductTopology_semantics
+  - ProductKind_semantics
+  - product_admission_authority
+  - semantic_compiler
+  - deployment_authority
+authority_order:
+- global_admitted_l9_semantics
+- exact_bound_product_topology
+- product_owned_workflow_semantics
+- repository_spec_for_repository_scoped_semantics
+- derived_repository_projections
+source_surfaces:
+  authoritative:
+    product:
+    - path: product-topology.yaml
+      semantic_role: product_contract
+      authority_source: product_semantic_owner
+    workflow:
+    - path: workflow-spec.yaml
+      semantic_role: product_workflow_contract
+      authority_source: product_semantic_owner
+    repository:
+    - path: repository-spec.yaml
+      semantic_role: repository_contract
+      authority_source: repository_owner
+  derived:
+  - realized/
+repository_structure:
+  # The product's own semantic inputs live elsewhere in this repository (cited by repository coordinate and digest in
+  # product-topology.yaml provenance and workflow-spec.yaml inputs). No root below this directory is declared.
+  semantic_roots: []
+  implementation_roots: []
+  validation_roots: []
+  fixture_roots: []
+  documentation_roots: []
+  generated_roots: []
+capabilities:
+  source: product_topology
+  independently_declared_here: false
+  expected_product_capability_refs:
+  - website-bot.site/quantumaipartners_com.capability/public-site
+projection_compilation:
+  # No repository projection calculus is admitted in Quantum-L9/.github, so none is named.
+  semantic_inputs:
+    required:
+    - repository_spec
+    - product_topology
+    exact_digest_binding_required: true
+  outputs: []
+provenance:
+  semantic_owner: Quantum-L9/Website-Bot
+  repository: Quantum-L9/Website-Bot
+  source_revision: 14c3f82ea544e1c20765996af2d1ca2a5369c05a
+  product_topology_digest: sha256:f0be66b3f879a277beb54c41ea26d99c98915f756f59681a67887f229458fbf9
+unknowns:
+  material: []
+  non_material:
+  - The committed revision of this pack exists only once it is merged; product_binding.topology.digest binds the
+    raw bytes meanwhile.
