@@ -1,13 +1,13 @@
 {
   "schema": "website-bot.campaign-candidate-build/v1",
   "candidate_id": "C4",
-  "input_digest": "sha256:bd62d3dc72d6bf63dcd814a8b2be89c5d255bc11cfbe9c16f82b69e3e42290fd",
+  "input_digest": "sha256:b86a5b9a8c9cdff79be0f22e07a7ee1dc3423de14d5925fd2b844f95c227d67b",
   "spec_sha256": "sha256:a0af0724c29475078d69060a912f9b5013cb470aadc33a3721a66d38ff181c52",
-  "request_sha256": "sha256:03ac45db16a2aa0ce8889f847212be2550f0358bc54f0a74775d649f1cc8cdb0",
+  "request_sha256": "sha256:9df982ef362f559b5fa5d5dd26c193536e18b1cd5e10169587f4629d2e10c76f",
   "status": "built",
-  "output_digest": "sha256:40bf6fdc0f9e768a5ebec7eeb1fada72642cb11faa776e9cc1f3ad609c390ff9",
-  "receipt_digest": "sha256:90afe08901493cd41a65df9b65351d9ca63db7f12b4d23b1b44b5221031aad43",
+  "output_digest": "sha256:30e1e00cb0b3d5c0d14247bc35fc4556e443bb47ac3e423d2dc291db2bf2031d",
+  "receipt_digest": "sha256:c025e87aa6bb5b544a0e8cf11deeb6aefb42df606b6ccec9cd525436e01248e5",
   "files": 29,
-  "dist": ".l9/campaigns/quantumaipartners_com/c13b/candidates/C4/work/dist",
+  "dist": ".l9/campaigns/quantumaipartners_com/c13c/candidates/C4/work/dist",
   "detail": null
 }

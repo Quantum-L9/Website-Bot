@@ -1,10 +1,10 @@
 {
-  "campaign_id": "c13b",
+  "campaign_id": "c13c",
   "terminal": "EXHAUSTED",
   "champion": "C4",
   "candidates": 4,
   "last_error": null,
   "compiled": ["C0", "C1", "C2", "C3", "C4"],
   "reused": [],
-  "wall_seconds": 160
+  "wall_seconds": 158
 }

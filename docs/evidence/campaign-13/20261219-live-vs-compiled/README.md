@@ -1,7 +1,7 @@
 # Campaign 13: compiled QAP challenger against the live site (2026-12-19)
 
 Champion A is the live site, frozen read-only before any change. The challenger is candidate C4 of
-campaign `c13b`, compiled by the pinned Semantic Compiler from the QAP v1 presentation spec through
+campaign `c13c`, compiled by the pinned Semantic Compiler from the QAP v1 presentation spec through
 the repaired `templates/sce-gdr-02`. No generated file was edited. Spend: $0 (no provider call).
 
 ## Identities
@@ -9,16 +9,26 @@ the repaired `templates/sce-gdr-02`. No generated file was edited. Spend: $0 (no
 | Item | Value |
 |---|---|
 | Live production deployment | `dpl_BWY5huMYFEmE2YFoBQvW6py3MgFd`, project `prj_lFpETpP7YTEw418Qpqpi34cvsfIB` ([`receipts/production-baseline.json`](receipts/production-baseline.json)) |
-| Website-Bot source | branch `claude/wb-template-fonts-179770918926166` at `8bd22c54` (PR #484) |
+| Website-Bot source | branch `claude/wb-template-fonts-179770918926166` at `1471d511` (PR #484) |
 | Compiler | l9-semantic-compiler 0.23.0 at `d3b87e5dc3159f83d8d020faba82e8a8220f739e` |
 | Presentation spec | `website-bot.presentation-spec/quantumaipartners_com.v1` with three catalog mutations ([`receipts/C4-presentation.yaml`](receipts/C4-presentation.yaml)) |
-| Compile receipt | output digest `sha256:40bf6fdc…390ff9`, receipt digest `sha256:90afe089…1aad43`, verdict pass ([`receipts/C4-compile-result.yaml`](receipts/C4-compile-result.yaml)) |
+| Compile receipt | output digest `sha256:30e1e00c…bf2031d`, receipt digest `sha256:c025e87a…01248e5`, verdict pass ([`receipts/C4-compile-result.yaml`](receipts/C4-compile-result.yaml)) |
 | Built artifact | 16 files, tree sha256 `7aff6290…626e632` ([`receipts/preview-deployment.json`](receipts/preview-deployment.json)) |
-| Preview | `dpl_HkDfpEaB9ixd78CbRM7gpSz2uQJK`, target none (preview), isolated project `qap-compiled-preview` |
+| Preview | `dpl_4pjoTsMNretFPeYHxLatHVVf6u5H`, target none (preview), isolated project `qap-compiled-preview` (`prj_7JrZJJv46oR2YjlBLN5sTpfwBA6a`), all deployments behind Vercel login |
+
+## Preview deployment, stated plainly
+
+The first deployment into the new isolated project (`dpl_2gvrk47sfZUWC3DD1vJ3KEvPvTZW`) was created
+with no production target, yet Vercel made it that project's own production deployment and gave it
+the default `qap-compiled-preview.vercel.app` alias. It is not in the QAP production project and
+no QAP domain points at it. The project was put behind Vercel login for all deployments at once;
+every later deployment, including the one above, has target none and no alias. The production
+project's deployment id, aliases and domains were read again after each deploy and equal
+`receipts/production-baseline.json`.
 
 ## Campaign
 
-`c13b`: 5 real compiles (C0 to C4), 167 s, 3 promotions, terminal EXHAUSTED, no human input
+`c13c`: 5 real compiles (C0 to C4), 167 s, 3 promotions, terminal EXHAUSTED, no human input
 ([`receipts/run-summary.json`](receipts/run-summary.json), [`receipts/proposals.json`](receipts/proposals.json)).
 
 | Check (5 routes × 2 viewports) | C0 before template repair (main) | C0 after repair | C4 |

@@ -6,12 +6,12 @@
     "domains": ["qap-compiled-preview.vercel.app"]
   },
   "deployment": {
-    "id": "dpl_HkDfpEaB9ixd78CbRM7gpSz2uQJK",
-    "url": "qap-compiled-preview-bhewe41h0-igor-beylins-projects.vercel.app",
+    "id": "dpl_4pjoTsMNretFPeYHxLatHVVf6u5H",
+    "url": "qap-compiled-preview-7slbjx86i-igor-beylins-projects.vercel.app",
     "readyState": "READY",
     "target": null,
     "alias": [],
-    "inspectorUrl": "https://vercel.com/igor-beylins-projects/qap-compiled-preview/HkDfpEaB9ixd78CbRM7gpSz2uQJK"
+    "inspectorUrl": "https://vercel.com/igor-beylins-projects/qap-compiled-preview/4pjoTsMNretFPeYHxLatHVVf6u5H"
   },
   "artifact": {
     "files": [

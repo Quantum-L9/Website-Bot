@@ -890,8 +890,8 @@
       }
     ]
   },
-  "challenger_c13b_C4": {
-    "base": "http://127.0.0.1:4630",
+  "challenger_c13c_C4": {
+    "base": "http://127.0.0.1:4640",
     "layout_findings": [
       {
         "check": "vertical-gap-excess",
