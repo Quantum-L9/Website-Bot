@@ -9,7 +9,7 @@ Campaign 12 put Website-Bot's existing learning-plane loop (`src/campaigns/runne
 | Campaign builds a real candidate | No: `buildIncrementally` returned a fake ref | Yes: the compiler realizes each candidate from its mutated presentation spec (`src/campaigns/compiler-pipeline.ts`) |
 | Campaign measures the rendered site | No: hand-written `quality-delta.json` | Yes: Chromium layout probe over 5 routes × 2 viewports, mapped to the 24 quality dimensions (`src/validation/rendered-layout/`, `src/campaigns/site-quality-dimensions.ts`) |
 | Earliest-failure locator | Hardcoded | From the measured findings (route, selector, viewport) |
-| Mutation proposals | None on the compiler path | Deterministic finding → catalog mutation table, PRESENTATION and TEMPLATE layers (`src/campaigns/presentation-mutations.ts`) |
+| Mutation proposals | None on the compiler path | Deterministic finding → catalog mutation table, PRESENTATION layer (`src/campaigns/presentation-mutations.ts`). The TEMPLATE layer is declared as an invalidation frontier but has no catalog entry: a TEMPLATE finding is reported, not attempted |
 | Regression rejection | Counts only | Count, then measured overrun (±8 px materiality) |
 | Learning events | `before`/`after` hardcoded | Measured statuses and verdicts |
 | Cross-campaign learning | Per campaign only | `--learn-from`: measured, catalog-bound, tenant-free learnings cross over; every decision is recorded (`src/campaigns/learning-transfer.ts`) |
@@ -60,7 +60,7 @@ Found in review or in tests:
 
 - `gutter-step-down` reduced gap overrun on both QAP specs (v1: 1643 → 363 → 266 px; v2: 464 → 376 px).
 - `rhythm-step-down` helps only where sections inherit the default rhythm. On v2 it moved nothing, and the loop rejected it. A learning keyed by mutation and dimension alone overstates how general it is. Next step: key learnings on the field the change actually reached.
-- A `REJECTED` event for "no gain over champion" is champion-relative, not evidence against the mutation. The transfer reader still treats both kinds alike.
+- A `REJECTED` event for "no gain over champion" is champion-relative, not evidence against the mutation. The loop therefore uses only confirmed learnings to order proposals; rejected ones are recorded and change no proposal.
 
 ## Blockers
 

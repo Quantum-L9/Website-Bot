@@ -372,6 +372,23 @@ void test("rejection: an operator-named inferior hypothesis is built, measured a
   }
 });
 
+void test("resume: a failed build is not reused, so a transient failure is built again", async () => {
+  const run = campaign("retry-build");
+  try {
+    const build = run.pipeline.build;
+    let failures = 1;
+    run.pipeline.build = async (realized, workDir) =>
+      failures-- > 0 ? { error: "npm install: registry unreachable" } : build(realized, workDir);
+    await assert.rejects(run.make().evaluateCandidate("C0"), /did not build \(build-failed/);
+    const second = run.make();
+    await second.evaluateCandidate("C0");
+    assert.deepEqual(run.pipeline.compiles, ["C0", "C0"], "the failed candidate is realized again");
+    assert.deepEqual(second.reused, []);
+  } finally {
+    run.dispose();
+  }
+});
+
 void test("resume: a finished candidate is reused, and an interrupted proposal is proposed again unchanged", async () => {
   const run = campaign("resume");
   try {

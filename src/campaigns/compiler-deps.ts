@@ -273,10 +273,13 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     );
     const receiptPath = join(dir, "build-receipt.json");
     const prior = readJson<CandidateBuildReceipt>(receiptPath);
-    if (
-      prior?.input_digest === inputDigest &&
-      (prior.status !== "built" || existsSync(join(dir, "observation.json")))
-    ) {
+    // Only deterministic outcomes are reused: a compile refusal, or a finished build with
+    // its observation. A failed build may be transient (npm install needs the registry),
+    // so it is built again.
+    const reusable =
+      prior?.status === "compile-refused" ||
+      (prior?.status === "built" && existsSync(join(dir, "observation.json")));
+    if (prior?.input_digest === inputDigest && reusable) {
       reused.push(id);
       options.watch?.(`REUSE ${id} (inputs ${inputDigest.slice(7, 19)} already built)`);
       return prior;
@@ -348,18 +351,19 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     ...(options.externalLearnings?.() ?? []),
   ];
 
-  /** Mutation ids a learning confirmed (preferred) or rejected (skipped) for a dimension. */
-  const learnedOutcomes = (dimension: QualityDimension) => {
+  /**
+   * Mutation ids a learning confirmed for a dimension; they are proposed first. A REJECTED
+   * or CONTRADICTED learning is recorded but changes no proposal: a rejection for "no gain
+   * over the champion" is champion-relative, not evidence against the mutation.
+   */
+  const confirmedMutations = (dimension: QualityDimension): Set<string> => {
     const confirmed = new Set<string>();
-    const rejected = new Set<string>();
     for (const event of learnings()) {
       if (event.context.quality_dimension !== dimension) continue;
       const id = /^presentation-mutation:(\S+)/.exec(event.hypothesis)?.[1];
-      if (!id) continue;
-      if (event.outcome === "CONFIRMED_FOR_CAMPAIGN") confirmed.add(id);
-      if (event.outcome === "REJECTED" || event.outcome === "CONTRADICTED") rejected.add(id);
+      if (id && event.outcome === "CONFIRMED_FOR_CAMPAIGN") confirmed.add(id);
     }
-    return { confirmed, rejected };
+    return confirmed;
   };
 
   /** Untried catalog mutations that apply to the champion for one finding, best first. */
@@ -372,7 +376,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
         .proposals.filter((proposal) => proposal.parent_candidate_id === champion)
         .map((proposal) => proposal.mutation_id),
     );
-    const { confirmed } = learnedOutcomes(finding.dimension);
+    const confirmed = confirmedMutations(finding.dimension);
     const spec = specOf(champion);
     return mutationsFor(finding.check)
       .filter((mutation) => !tried.has(mutation.id))
