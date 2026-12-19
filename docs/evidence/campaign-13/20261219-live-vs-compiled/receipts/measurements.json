@@ -1,0 +1,1111 @@
+{
+  "champion_a_live": {
+    "base": "https://www.quantumaipartners.com",
+    "layout_findings": [
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Home\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"CRM Transformation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"AI RevOps\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"How It Works\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Start the Conversation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "div.dock-bar > details.dock-menu > summary > span.burger",
+        "detail": "div.dock-bar > details.dock-menu > summary > span.burger paints across \"Menu\" (nav.dock > div.dock-bar > details.dock-menu > summary)",
+        "measurements": {
+          "overlap_width_px": 16,
+          "overlap_height_px": 1
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Home\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"CRM Transformation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"AI RevOps\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"How It Works\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Start the Conversation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/contact/",
+        "viewport": "mobile",
+        "selector": "div.dock-bar > details.dock-menu > summary > span.burger",
+        "detail": "div.dock-bar > details.dock-menu > summary > span.burger paints across \"Menu\" (nav.dock > div.dock-bar > details.dock-menu > summary)",
+        "measurements": {
+          "overlap_width_px": 16,
+          "overlap_height_px": 1
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Home\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"CRM Transformation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"AI RevOps\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"How It Works\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Start the Conversation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/crm-transformation/",
+        "viewport": "mobile",
+        "selector": "div.dock-bar > details.dock-menu > summary > span.burger",
+        "detail": "div.dock-bar > details.dock-menu > summary > span.burger paints across \"Menu\" (nav.dock > div.dock-bar > details.dock-menu > summary)",
+        "measurements": {
+          "overlap_width_px": 16,
+          "overlap_height_px": 1
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Home\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"CRM Transformation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"AI RevOps\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"How It Works\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Start the Conversation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "selector": "div.dock-bar > details.dock-menu > summary > span.burger",
+        "detail": "div.dock-bar > details.dock-menu > summary > span.burger paints across \"Menu\" (nav.dock > div.dock-bar > details.dock-menu > summary)",
+        "measurements": {
+          "overlap_width_px": 16,
+          "overlap_height_px": 1
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Home\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"CRM Transformation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"AI RevOps\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"How It Works\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "ul.dock-routes > li > a > span.dot",
+        "detail": "ul.dock-routes > li > a > span.dot paints across \"Start the Conversation\" (div.dock-bar > ul.dock-routes > li > a)",
+        "measurements": {
+          "overlap_width_px": 8,
+          "overlap_height_px": 8
+        }
+      },
+      {
+        "check": "decorative-over-text",
+        "severity": "fail",
+        "route": "/revops/",
+        "viewport": "mobile",
+        "selector": "div.dock-bar > details.dock-menu > summary > span.burger",
+        "detail": "div.dock-bar > details.dock-menu > summary > span.burger paints across \"Menu\" (nav.dock > div.dock-bar > details.dock-menu > summary)",
+        "measurements": {
+          "overlap_width_px": 16,
+          "overlap_height_px": 1
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "330 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 330,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(5)",
+        "detail": "270 px of empty space before section 5 (limit 225 px)",
+        "measurements": {
+          "gap_px": 270,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(6)",
+        "detail": "271 px of empty space before section 6 (limit 225 px)",
+        "measurements": {
+          "gap_px": 271,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(7)",
+        "detail": "321 px of empty space before section 7 (limit 225 px)",
+        "measurements": {
+          "gap_px": 321,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "313 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 313,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(3)",
+        "detail": "498 px of empty space before section 3 (limit 211 px)",
+        "measurements": {
+          "gap_px": 498,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(5)",
+        "detail": "236 px of empty space before section 5 (limit 211 px)",
+        "measurements": {
+          "gap_px": 236,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(6)",
+        "detail": "237 px of empty space before section 6 (limit 211 px)",
+        "measurements": {
+          "gap_px": 237,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(7)",
+        "detail": "269 px of empty space before section 7 (limit 211 px)",
+        "measurements": {
+          "gap_px": 269,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "309 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 309,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/contact/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "374 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 374,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "302 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 302,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(4)",
+        "detail": "321 px of empty space before section 4 (limit 225 px)",
+        "measurements": {
+          "gap_px": 321,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/crm-transformation/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "473 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 473,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/crm-transformation/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(4)",
+        "detail": "269 px of empty space before section 4 (limit 211 px)",
+        "measurements": {
+          "gap_px": 269,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "417 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 417,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(4)",
+        "detail": "252 px of empty space before section 4 (limit 225 px)",
+        "measurements": {
+          "gap_px": 252,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(5)",
+        "detail": "271 px of empty space before section 5 (limit 225 px)",
+        "measurements": {
+          "gap_px": 271,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(6)",
+        "detail": "321 px of empty space before section 6 (limit 225 px)",
+        "measurements": {
+          "gap_px": 321,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(4)",
+        "detail": "219 px of empty space before section 4 (limit 211 px)",
+        "measurements": {
+          "gap_px": 219,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(5)",
+        "detail": "237 px of empty space before section 5 (limit 211 px)",
+        "measurements": {
+          "gap_px": 237,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(6)",
+        "detail": "269 px of empty space before section 6 (limit 211 px)",
+        "measurements": {
+          "gap_px": 269,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "339 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 339,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(3)",
+        "detail": "253 px of empty space before section 3 (limit 225 px)",
+        "measurements": {
+          "gap_px": 253,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(4)",
+        "detail": "253 px of empty space before section 4 (limit 225 px)",
+        "measurements": {
+          "gap_px": 253,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(5)",
+        "detail": "288 px of empty space before section 5 (limit 225 px)",
+        "measurements": {
+          "gap_px": 288,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(6)",
+        "detail": "271 px of empty space before section 6 (limit 225 px)",
+        "measurements": {
+          "gap_px": 271,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(7)",
+        "detail": "321 px of empty space before section 7 (limit 225 px)",
+        "measurements": {
+          "gap_px": 321,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(5)",
+        "detail": "219 px of empty space before section 5 (limit 211 px)",
+        "measurements": {
+          "gap_px": 219,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(6)",
+        "detail": "237 px of empty space before section 6 (limit 211 px)",
+        "measurements": {
+          "gap_px": 237,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(7)",
+        "detail": "269 px of empty space before section 7 (limit 211 px)",
+        "measurements": {
+          "gap_px": 269,
+          "limit_px": 211
+        }
+      }
+    ],
+    "layout_by_check": {
+      "decorative-over-text": 30,
+      "vertical-gap-excess": 31
+    },
+    "axe": [
+      {
+        "route": "/",
+        "viewport": "desktop",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9
+          }
+        ]
+      },
+      {
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 11
+          }
+        ]
+      },
+      {
+        "route": "/revops/",
+        "viewport": "desktop",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 3
+          }
+        ]
+      },
+      {
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/contact/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/",
+        "viewport": "mobile",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9
+          }
+        ]
+      },
+      {
+        "route": "/crm-transformation/",
+        "viewport": "mobile",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 11
+          }
+        ]
+      },
+      {
+        "route": "/revops/",
+        "viewport": "mobile",
+        "violations": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 3
+          }
+        ]
+      },
+      {
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "violations": []
+      },
+      {
+        "route": "/contact/",
+        "viewport": "mobile",
+        "violations": []
+      }
+    ],
+    "vitals": [
+      {
+        "route": "/",
+        "transferBytes": 523244,
+        "requests": 9,
+        "domNodes": 2185
+      },
+      {
+        "route": "/crm-transformation/",
+        "transferBytes": 26565,
+        "requests": 8,
+        "domNodes": 2136
+      },
+      {
+        "route": "/revops/",
+        "transferBytes": 5369,
+        "requests": 8,
+        "domNodes": 181
+      },
+      {
+        "route": "/how-it-works/",
+        "transferBytes": 26650,
+        "requests": 8,
+        "domNodes": 2130
+      },
+      {
+        "route": "/contact/",
+        "transferBytes": 4133,
+        "requests": 8,
+        "domNodes": 101
+      },
+      {
+        "route": "/",
+        "transferBytes": 523244,
+        "requests": 9,
+        "domNodes": 2185
+      },
+      {
+        "route": "/crm-transformation/",
+        "transferBytes": 26565,
+        "requests": 8,
+        "domNodes": 2136
+      },
+      {
+        "route": "/revops/",
+        "transferBytes": 5369,
+        "requests": 8,
+        "domNodes": 181
+      },
+      {
+        "route": "/how-it-works/",
+        "transferBytes": 26650,
+        "requests": 8,
+        "domNodes": 2130
+      },
+      {
+        "route": "/contact/",
+        "transferBytes": 4133,
+        "requests": 8,
+        "domNodes": 101
+      }
+    ]
+  },
+  "challenger_c13c_C4": {
+    "base": "http://127.0.0.1:4640",
+    "layout_findings": [
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/contact/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "255 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 255,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/contact/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "247 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 247,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "395 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 395,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/crm-transformation/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "292 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 292,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "305 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 305,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "365 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 365,
+          "limit_px": 211
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "desktop",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "312 px of empty space before section 2 (limit 225 px)",
+        "measurements": {
+          "gap_px": 312,
+          "limit_px": 225
+        }
+      },
+      {
+        "check": "vertical-gap-excess",
+        "severity": "warn",
+        "route": "/revops/",
+        "viewport": "mobile",
+        "selector": "main section:nth-of-type(2)",
+        "detail": "327 px of empty space before section 2 (limit 211 px)",
+        "measurements": {
+          "gap_px": 327,
+          "limit_px": 211
+        }
+      }
+    ],
+    "layout_by_check": {
+      "vertical-gap-excess": 8
+    },
+    "axe": [
+      {
+        "route": "/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/crm-transformation/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/revops/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/how-it-works/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/contact/",
+        "viewport": "desktop",
+        "violations": []
+      },
+      {
+        "route": "/",
+        "viewport": "mobile",
+        "violations": []
+      },
+      {
+        "route": "/crm-transformation/",
+        "viewport": "mobile",
+        "violations": []
+      },
+      {
+        "route": "/revops/",
+        "viewport": "mobile",
+        "violations": []
+      },
+      {
+        "route": "/how-it-works/",
+        "viewport": "mobile",
+        "violations": []
+      },
+      {
+        "route": "/contact/",
+        "viewport": "mobile",
+        "violations": []
+      }
+    ],
+    "vitals": [
+      {
+        "route": "/",
+        "transferBytes": 500431,
+        "requests": 6,
+        "domNodes": 174
+      },
+      {
+        "route": "/crm-transformation/",
+        "transferBytes": 11837,
+        "requests": 6,
+        "domNodes": 151
+      },
+      {
+        "route": "/revops/",
+        "transferBytes": 11719,
+        "requests": 6,
+        "domNodes": 150
+      },
+      {
+        "route": "/how-it-works/",
+        "transferBytes": 11874,
+        "requests": 6,
+        "domNodes": 149
+      },
+      {
+        "route": "/contact/",
+        "transferBytes": 7554,
+        "requests": 6,
+        "domNodes": 90
+      },
+      {
+        "route": "/",
+        "transferBytes": 500431,
+        "requests": 6,
+        "domNodes": 174
+      },
+      {
+        "route": "/crm-transformation/",
+        "transferBytes": 11837,
+        "requests": 6,
+        "domNodes": 151
+      },
+      {
+        "route": "/revops/",
+        "transferBytes": 11719,
+        "requests": 6,
+        "domNodes": 150
+      },
+      {
+        "route": "/how-it-works/",
+        "transferBytes": 11874,
+        "requests": 6,
+        "domNodes": 149
+      },
+      {
+        "route": "/contact/",
+        "transferBytes": 7554,
+        "requests": 6,
+        "domNodes": 90
+      }
+    ]
+  }
+}
