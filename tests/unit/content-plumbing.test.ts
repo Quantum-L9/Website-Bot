@@ -246,7 +246,7 @@ void test("(2) the COPY assembler hands every section its structured fields", as
     assert.equal(process?.blocks.at(-1)?.kind, "steps");
     const faq = home.sections.find((section) => section.section_id === "faq");
     assert.equal((faq?.faqs ?? home.faqs ?? []).length, 2);
-    const trust = home.sections.find((section) => section.section_id === "trust_bar");
+    const trust = home.sections.find((section) => section.section_id === "trust-bar");
     assert.deepEqual(trust?.blocks.find((block) => block.kind === "bullets")?.items, [
       "Licensed and insured",
       "Locally owned in Charlotte",

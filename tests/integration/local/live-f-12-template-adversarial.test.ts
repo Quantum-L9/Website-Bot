@@ -55,7 +55,7 @@ const LONG_SERVICE = "/services/enterprise-crm-relationship-graph-enrichment";
 const ROUTES: DomainSpec["routes"] = [
   {
     slug: "/",
-    title: "CRM Transformation & AI RevOps",
+    title: "CRM Transformation",
     components: ["hero"],
     template: "layout:editorial",
   },
@@ -74,17 +74,17 @@ const ROUTES: DomainSpec["routes"] = [
   },
   {
     slug: "/contact",
-    title: "Start the Conversation",
+    title: "Contact",
     components: ["hero"],
     template: "layout:editorial",
   },
   {
     slug: LONG_SERVICE,
-    // Six title-case words: the longest nested title the footer sitemap and the
-    // service card can render as link text without run-on-text. A longer one
-    // trips it (open LIVE-F-12 finding A, a checker/spec decision, not a
-    // component defect), so it is not exercised here.
-    title: "Enterprise CRM Relationship Graph Enrichment Program",
+    // Five title-case words: compiler primary nav lists every route, and
+    // nav-label-run-on fails a primary navigation label longer than five words.
+    // The nested slug stays long so footer and route identity still exercise
+    // the long service path.
+    title: "Enterprise Program",
     components: ["hero"],
   },
 ] as DomainSpec["routes"];
@@ -96,11 +96,11 @@ const ROUTES: DomainSpec["routes"] = [
 const PLAN: Record<string, string> = {
   "/": "hero:hero problem:editorial offer:services-overview steps:process-steps proof:trust-signals paths:audience-paths questions:faq-accordion closing:cta-banner",
   "/crm-transformation":
-    "hero:hero graph:diagram graph_single:diagram evidence:prose work:gallery closing:cta-banner",
+    "hero:hero graph:diagram graph-single:diagram evidence:prose work:gallery closing:cta-banner",
   "/revops":
     "hero:hero discovery:editorial actions:prose coverage:service-area notice:compliance-note questions:faq-accordion closing:cta-banner",
   "/how-it-works":
-    "hero:hero steps:process-steps graph:diagram more_services:services-overview closing:cta-banner",
+    "hero:hero steps:process-steps graph:diagram more-services:services-overview closing:cta-banner",
   "/contact": "hero:hero inquiry:editorial availability:prose thanks:confirmation",
   [LONG_SERVICE]: "hero:hero detail:editorial",
 };
@@ -161,7 +161,7 @@ function packageRoutes(): StructuredContentRoute[] {
         },
         {
           section_id: "problem",
-          eyebrow: "Why CRM Rows Hide The Relationships That Close Deals",
+          eyebrow: "Why CRM Rows Hide Relationships",
           blocks: [
             para(
               "A CRM stores rows. Buying decisions run through relationships between people, accounts and opportunities that rows never show.",
@@ -281,7 +281,7 @@ function packageRoutes(): StructuredContentRoute[] {
         ],
       },
       {
-        section_id: "graph_single",
+        section_id: "graph-single",
         blocks: [
           para(
             "An illustrative three-dimensional view shows how accounts, people and opportunities connect.",
@@ -400,7 +400,7 @@ function packageRoutes(): StructuredContentRoute[] {
         ],
       },
       {
-        section_id: "more_services",
+        section_id: "more-services",
         heading: "Where Each Step Leads Next",
         blocks: [para("Each step hands its evidence to the next, so nothing is collected twice.")],
       },
@@ -414,7 +414,7 @@ function packageRoutes(): StructuredContentRoute[] {
     routeCopy("/contact", [
       {
         section_id: "hero",
-        heading: "Start the Conversation",
+        heading: "Contact",
         blocks: [para("Tell us about your CRM and what your revenue team needs from it.")],
         cta: toContact,
       },
@@ -576,25 +576,40 @@ void test("the build renders every section component and both layout variants", 
     .map((file) => readFileSync(join(ctx.distDir as string, file), "utf-8"))
     .join("\n");
   const rendered = new Set(
-    [...html.matchAll(/data-(?:section|layout)="([a-z_]+)"/g)].map((match) => match[1]),
+    [...html.matchAll(/data-section-id="([^"]+)"/g)].map((match) => match[1]),
   );
   for (const expected of [
     "hero",
-    "services_overview",
-    "process",
-    "trust_bar",
-    "audience_paths",
-    "faq",
-    "cta",
-    "gallery",
-    "service_area",
-    "compliance_note",
-    "confirmation",
-    "editorial",
-    "diagram",
-    "prose",
+    "problem",
+    "offer",
+    "steps",
+    "proof",
+    "paths",
+    "questions",
+    "closing",
+    "graph",
+    "graph-single",
+    "evidence",
+    "work",
+    "discovery",
+    "actions",
+    "coverage",
+    "notice",
+    "more-services",
+    "inquiry",
+    "availability",
+    "thanks",
+    "detail",
   ])
     assert.ok(rendered.has(expected), `${expected} rendered (saw ${[...rendered].join(", ")})`);
+  assert.ok(
+    readdirSync(ctx.distDir as string).includes("crm-transformation"),
+    "diagram layout route rendered",
+  );
+  assert.ok(
+    readdirSync(ctx.distDir as string).includes("revops"),
+    "editorial layout route rendered",
+  );
 });
 
 void test("the rendered-site quality checker passes the adversarial site", () => {

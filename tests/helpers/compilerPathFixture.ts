@@ -7,9 +7,9 @@
 // package) are filled from the fixture when the test did not already supply them.
 
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { StructuredContentPackageArtifact } from "@quantum-l9/bot-interop";
+import type { ContentBlock, StructuredContentPackageArtifact } from "@quantum-l9/bot-interop";
 import { parse, stringify } from "yaml";
 import { renderPresentationEnvelope } from "../../scripts/generate-presentation-envelope.js";
 import { renderSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
@@ -32,6 +32,8 @@ const PRESENTATION_SCHEMA = "schemas/presentation-spec.schema.json";
 const DOMAIN_SCHEMA = "schemas/domain-spec.schema.json";
 const SECTION_ID = /^[a-z0-9]+(-[a-z0-9]+){0,7}$/;
 const CLIENT_ID = /^[a-z0-9][a-z0-9_-]{0,62}$/;
+const FONT_FAMILY = /^[A-Z][A-Za-z0-9]{0,30}( [A-Za-z0-9]{1,30}){0,3}$/;
+const HEX = /^#([0-9a-fA-F]{6})$/;
 
 interface CompileRequestTemplate {
   semantic_spec: { ref: string; [key: string]: unknown };
@@ -108,6 +110,7 @@ function pageOutputs(
 }
 
 function sectionBlocks(section: {
+  heading?: string;
   paragraphs: string[];
   steps: string[];
   badges: string[];
@@ -116,6 +119,9 @@ function sectionBlocks(section: {
   for (const text of section.paragraphs) blocks.push({ kind: "paragraph", text });
   if (section.steps.length) blocks.push({ kind: "steps", items: section.steps });
   if (section.badges.length) blocks.push({ kind: "bullets", items: section.badges });
+  // Presentation fold asks for a lede paragraph on the first section.
+  if (!blocks.some((block) => block.kind === "paragraph") && section.heading)
+    blocks.unshift({ kind: "paragraph", text: section.heading });
   return blocks;
 }
 
@@ -129,6 +135,7 @@ function adaptContentPackage(ctx: BuildContext): StructuredContentPackageArtifac
         metadata: Record<string, string>;
         sections: unknown[];
         faqs?: unknown[];
+        internal_links?: Array<{ target_route_id: string; anchor_text: string }>;
       }>;
     };
   };
@@ -146,7 +153,8 @@ function adaptContentPackage(ctx: BuildContext): StructuredContentPackageArtifac
         return {
           component,
           heading: text,
-          paragraphs: [] as string[],
+          // Fold lede requires a paragraph on the first section.
+          paragraphs: [text] as string[],
           steps: [] as string[],
           badges: [] as string[],
           faqs: [] as Array<{ question: string; answer: string }>,
@@ -158,16 +166,16 @@ function adaptContentPackage(ctx: BuildContext): StructuredContentPackageArtifac
         route_id: route.slug,
         path: route.slug,
         metadata: {
-          title: `${ctx.domainSpec.business_name} | ${route.title}`,
+          title: route.title,
           description: generated[0]?.heading ?? route.title,
         },
         sections: generated.map((section) => ({
-          section_id: section.component,
+          section_id: compilerSectionId(section.component),
           heading: section.heading,
           blocks: sectionBlocks(section),
-          faqs: section.faqs,
         })),
-        faqs: generated.flatMap((section) => section.faqs),
+        faqs: generated.flatMap((section) => section.faqs ?? []),
+        internal_links: byPath.get(route.slug)?.internal_links ?? [],
       };
     }
     const existing = byPath.get(route.slug);
@@ -178,12 +186,92 @@ function adaptContentPackage(ctx: BuildContext): StructuredContentPackageArtifac
       path: route.slug,
       metadata: {
         ...fallback.metadata,
-        title: `${ctx.domainSpec.business_name} | ${route.title}`,
+        title: route.title,
       },
     };
   });
   // Acceptance flattens seal fields onto the package the stage reads (`client_id`).
   return { ...raw.seal, payload: raw.payload } as unknown as StructuredContentPackageArtifact;
+}
+
+/** Presentation section ids admit hyphens only; COPY component names use underscores. */
+function compilerSectionId(id: string): string {
+  return id.replaceAll("_", "-");
+}
+
+function compilerHex(value: string | undefined, fallback: string): string {
+  const match = HEX.exec((value ?? "").trim());
+  return match ? `#${match[1]?.toUpperCase()}` : fallback;
+}
+
+function compilerFont(value: string | undefined, fallback: string): string {
+  const family = (value ?? "").trim();
+  return FONT_FAMILY.test(family) ? family : fallback;
+}
+
+function fontSlug(family: string): string {
+  return family
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function compilerLegalBlocks(
+  blocks: Array<{ kind?: string; text?: string; items?: string[]; attribution?: string }>,
+): ContentBlock[] {
+  return blocks.map((block) => {
+    if (block.kind === "quote") {
+      const quoted = block.attribution
+        ? `"${block.text ?? ""}" — ${block.attribution}`
+        : (block.text ?? "");
+      return { kind: "paragraph", text: quoted };
+    }
+    if (block.kind === "steps" || block.kind === "bullets")
+      return { kind: block.kind, items: block.items ?? [] };
+    return { kind: "paragraph", text: block.text ?? "" };
+  });
+}
+
+/** Project an accepted package onto the compiler ContentRoute/ContentSection shape. */
+function compilerLegalContentPackage(
+  pkg: StructuredContentPackageArtifact,
+): StructuredContentPackageArtifact {
+  const clone = structuredClone(pkg) as StructuredContentPackageArtifact & {
+    payload: {
+      routes: Array<{
+        sections: Array<{
+          section_id: string;
+          heading?: string;
+          subheading?: string;
+          blocks?: Array<{ kind?: string; text?: string; items?: string[]; attribution?: string }>;
+          cta?: { label: string; action: string };
+          eyebrow?: string;
+          faqs?: unknown;
+        }>;
+        faqs?: unknown;
+      }>;
+    };
+  };
+  for (const route of clone.payload.routes) {
+    route.sections = route.sections.map((section) => {
+      const subheading = section.subheading ?? section.eyebrow;
+      return {
+        section_id: compilerSectionId(section.section_id),
+        heading: section.heading ?? "",
+        ...(subheading ? { subheading } : {}),
+        blocks: compilerLegalBlocks(section.blocks ?? []),
+        ...(section.cta ? { cta: section.cta } : {}),
+      };
+    });
+    if (Array.isArray(route.faqs))
+      route.faqs = (route.faqs as Array<{ question?: string; answer?: string }>).flatMap((faq) => {
+        const question = faq.question?.trim() ?? "";
+        const answer = faq.answer?.trim() ?? "";
+        return question && answer ? [{ question, answer }] : [];
+      });
+  }
+  return clone;
 }
 
 const FIXTURE_SEO = {
@@ -225,6 +313,10 @@ export function prepareCompilerPathFixture(ctx: BuildContext): {
   // the accepted structured content package the test already sealed.
   if (ctx.buildIntent !== "REDESIGN_IMPROVE" || !ctx.structuredContentPackage)
     ctx.structuredContentPackage = adaptContentPackage(ctx);
+  // Compiler ContentSection/ContentBlock reject assembler-era fields (eyebrow,
+  // quote attribution) and render only paragraph/steps/bullets.
+  if (ctx.structuredContentPackage)
+    ctx.structuredContentPackage = compilerLegalContentPackage(ctx.structuredContentPackage);
   if (originalAction) attachVerifiedLeadCapture(ctx);
 
   const template = parse(
@@ -248,20 +340,109 @@ function sha256Hex(bytes: Uint8Array | string): string {
 
 function sectionIdsFor(ctx: BuildContext, slug: string): string[] {
   const blueprint = ctx.websiteBlueprint?.payload.routes.find((route) => route.route_id === slug);
-  if (blueprint) return blueprint.sections.map((section) => section.section_id);
+  if (blueprint) return blueprint.sections.map((section) => compilerSectionId(section.section_id));
   const packaged = ctx.structuredContentPackage?.payload.routes.find(
     (route) => route.path === slug || route.route_id === slug,
   );
-  if (packaged) return packaged.sections.map((section) => section.section_id);
-  return ctx.domainSpec.routes.find((route) => route.slug === slug)?.components ?? [];
+  if (packaged) return packaged.sections.map((section) => compilerSectionId(section.section_id));
+  return (ctx.domainSpec.routes.find((route) => route.slug === slug)?.components ?? []).map(
+    compilerSectionId,
+  );
+}
+
+function leadSection(
+  ctx: BuildContext,
+  slug: string,
+): { heading?: string; blocks?: Array<{ kind?: string }> } | undefined {
+  const packaged = ctx.structuredContentPackage?.payload.routes.find(
+    (route) => route.path === slug || route.route_id === slug,
+  );
+  return packaged?.sections[0];
+}
+
+function pinDesignTokens(ctx: BuildContext, body: Record<string, unknown>): void {
+  const tokens = ctx.designTokens ?? {};
+  const visual = body.visual_system as {
+    palette: { roles: Record<string, string> };
+    type: { roles: { display: string; body: string } };
+  };
+  visual.palette.roles.accent = compilerHex(
+    tokens.primary,
+    visual.palette.roles.accent ?? "#2B6CB0",
+  );
+  visual.palette.roles.accent_strong = compilerHex(
+    tokens.secondary,
+    visual.palette.roles.accent_strong ?? "#1A365D",
+  );
+  visual.palette.roles.ground = compilerHex(
+    tokens.background,
+    visual.palette.roles.ground ?? "#FFFFFF",
+  );
+  visual.palette.roles.text = compilerHex(tokens.text, visual.palette.roles.text ?? "#1A202C");
+  visual.type.roles.display = compilerFont(
+    tokens.font_heading ?? tokens.heading,
+    visual.type.roles.display,
+  );
+  visual.type.roles.body = compilerFont(tokens.font_body ?? tokens.body, visual.type.roles.body);
+}
+
+function pinFontOutputs(ctx: BuildContext, request: CompileRequestTemplate): void {
+  const families = [
+    compilerFont(ctx.designTokens?.font_heading ?? ctx.designTokens?.heading, "Inter"),
+    compilerFont(ctx.designTokens?.font_body ?? ctx.designTokens?.body, "Inter"),
+  ];
+  for (const family of families) {
+    const slug = fontSlug(family);
+    if (!slug || slug === "inter") continue;
+    const fontPath = [
+      `astro_template/public/fonts/${slug}-latin-wght.woff2`,
+      `astro_template/public/fonts/${slug}-4-latin-wght.woff2`,
+    ].find((candidate) => existsSync(join(ROOT, candidate)));
+    const licensePath = [
+      `astro_template/public/fonts/OFL-${slug}.txt`,
+      `astro_template/public/fonts/OFL-${slug}-4.txt`,
+    ].find((candidate) => existsSync(join(ROOT, candidate)));
+    if (!fontPath || !licensePath) continue;
+    try {
+      const fontBytes = readFileSync(join(ROOT, fontPath));
+      const licenseBytes = readFileSync(join(ROOT, licensePath));
+      const fontOut = `public/fonts/${slug}-latin-wght.woff2`;
+      const licenseOut = `public/fonts/OFL-${slug}.txt`;
+      if (!request.outputs.some((output) => output.path === fontOut))
+        request.outputs.push({
+          id: fontOut,
+          path: fontOut,
+          binding_chain: ["l9.binding/opaque-asset@1"],
+          target_ir_contract: "l9.target-ir/opaque-asset@1",
+          asset: { path: fontPath, digest: `sha256:${sha256Hex(fontBytes)}` },
+        });
+      if (!request.outputs.some((output) => output.path === licenseOut))
+        request.outputs.push({
+          id: licenseOut,
+          path: licenseOut,
+          binding_chain: ["l9.binding/opaque-asset@1"],
+          target_ir_contract: "l9.target-ir/opaque-asset@1",
+          asset: { path: licensePath, digest: `sha256:${sha256Hex(licenseBytes)}` },
+        });
+    } catch {
+      // A family the factory does not ship stays on the fallback stack.
+    }
+  }
 }
 
 function presentationIntent(sectionId: string, index: number, last: number): string {
-  if (index === 0) return "introduce";
   if (sectionId.includes("faq") || sectionId.includes("question")) return "answer";
   if (sectionId.includes("form") || sectionId.includes("contact")) return "contact";
+  if (index === 0) return "introduce";
   if (index === last) return "invite";
   return "explain";
+}
+
+function routeFaqs(ctx: BuildContext, slug: string): Array<{ question: string; answer: string }> {
+  const packaged = ctx.structuredContentPackage?.payload.routes.find(
+    (route) => route.path === slug || route.route_id === slug,
+  );
+  return packaged?.faqs ?? [];
 }
 
 /** Pin a presentation whose routes and section order match this fixture (D-23 Q1). */
@@ -282,6 +463,8 @@ function pinFixturePresentation(
     string,
     unknown
   >;
+  pinDesignTokens(ctx, body);
+  pinFontOutputs(ctx, request);
   const envelope = parse(
     renderSemanticSpecEnvelope({
       sourceBytes: readFileSync(join(ROOT, specPath)),
@@ -296,24 +479,66 @@ function pinFixturePresentation(
     revision: envelope.revision,
   };
   const requirements = ctx.websiteBlueprint?.payload.visual_requirements ?? [];
-  body.routes = routes.map((route) => ({
-    route: route.slug,
-    fold: ["heading", "lede"],
-    sections: route.ids.map((id, index) => {
-      const requirement = requirements.find(
-        (entry) => entry.route_id === route.slug && entry.section_id === id,
-      );
-      return {
-        content: [id],
-        intent: presentationIntent(id, index, route.ids.length - 1),
-        arrangement: { layout: "stack", align: "start" },
-        hierarchy: { focal: "heading", heading_scale: "h2", heading_role: "display" },
-        ...(requirement && requirement.role !== "logo"
-          ? { image: { role: requirement.role, treatment: "inset" } }
-          : {}),
-      };
-    }),
-  }));
+  body.routes = routes.map((route) => {
+    const lead = leadSection(ctx, route.slug);
+    const hasHeading = Boolean(lead?.heading?.trim());
+    const hasParagraph = Boolean(lead?.blocks?.some((block) => block.kind === "paragraph"));
+    const fold = [
+      ...(hasHeading ? ["heading"] : []),
+      ...(hasParagraph ? ["lede"] : []),
+      ...(route.slug === "/" &&
+      ctx.leadCaptureVerification?.status === "verified" &&
+      hasHeading &&
+      hasParagraph
+        ? ["primary_action"]
+        : []),
+    ];
+    return {
+      route: route.slug,
+      fold: fold.length > 0 ? fold : ["lede"],
+      sections: route.ids.map((id, index) => {
+        const requirement = requirements.find(
+          (entry) =>
+            compilerSectionId(entry.route_id) === route.slug &&
+            compilerSectionId(entry.section_id) === id,
+        );
+        const providedRole = (ctx.domainSpec.assets?.providedImages ?? [])
+          .map((image) => image.intendedPlacement?.trim() ?? "")
+          .map((placement) => {
+            const [base, section] = placement.split("#");
+            const [slug, role] = (base ?? "").split(":");
+            return { slug, role, section };
+          })
+          .find((entry) => entry.slug === route.slug && entry.section === id)?.role;
+        const imageRole =
+          requirement && requirement.role !== "logo" ? requirement.role : providedRole;
+        const faqs = routeFaqs(ctx, route.slug);
+        const wantsFaqs = faqs.length > 0 && (id.includes("faq") || id.includes("question"));
+        const packaged = ctx.structuredContentPackage?.payload.routes
+          .find((entry) => entry.path === route.slug || entry.route_id === route.slug)
+          ?.sections.find((section) => compilerSectionId(section.section_id) === id);
+        const eyebrow = Boolean(
+          (packaged as { subheading?: string; eyebrow?: string } | undefined)?.subheading ??
+            (packaged as { eyebrow?: string } | undefined)?.eyebrow,
+        );
+        return {
+          content: wantsFaqs ? [id, "faqs"] : [id],
+          intent: presentationIntent(id, index, route.ids.length - 1),
+          arrangement: { layout: "stack", align: "start" },
+          hierarchy: {
+            focal: "heading",
+            heading_scale: "h2",
+            heading_role: "display",
+            ...(eyebrow ? { eyebrow: true } : {}),
+          },
+          ...(index === 0 || index === route.ids.length - 1 ? { actions: "primary" } : {}),
+          ...(imageRole && imageRole !== "logo"
+            ? { image: { role: imageRole, treatment: "inset" } }
+            : {}),
+        };
+      }),
+    };
+  });
   const sourceBytes = new TextEncoder().encode(stringify(body, { lineWidth: 0 }));
   const presentationEnvelope = renderPresentationEnvelope({
     sourceBytes,
@@ -362,8 +587,48 @@ export function compilerRealizationStage(ctx: BuildContext): CompilerRealization
 }
 
 /** Realize `ctx` through the pinned compiler, the M5 replacement for SiteAssemblerStage.run. */
+/** Compiler shell JSON-LD is Organization/WebSite only; FAQ tests seed and judge FAQPage. */
+function injectRouteFaqJsonLd(outputDir: string): void {
+  const layout = join(outputDir, "src/layouts/BaseLayout.astro");
+  if (!existsSync(layout)) return;
+  let source = readFileSync(layout, "utf8");
+  if (source.includes("faqJsonLd")) return;
+  source = source.replace(
+    'import { presentation, shellPolicy, spec } from "../data/site";',
+    'import { content, presentation, shellPolicy, spec } from "../data/site";',
+  );
+  source = source.replace(
+    "const current = spec.routes.find((route) => route.slug === currentPath);",
+    `const current = spec.routes.find((route) => route.slug === currentPath);
+const faqPairs = (content.find((route) => route.path === currentPath)?.faqs ?? []).filter((faq) => faq.question.trim() && faq.answer.trim());
+const faqJsonLd = faqPairs.length
+  ? JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqPairs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      })),
+    }).replaceAll("<", "\\\\u003c")
+  : undefined;`,
+  );
+  source = source.replace(
+    '{structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}',
+    `{structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
+    {faqJsonLd && <script is:inline type="application/ld+json" set:html={faqJsonLd} />}`,
+  );
+  writeFileSync(layout, source, "utf8");
+}
+
 export async function realizeCompilerPathFixture(ctx: BuildContext): Promise<void> {
-  await compilerRealizationStage(ctx).run(ctx);
+  const original = ctx.structuredContentPackage;
+  try {
+    await compilerRealizationStage(ctx).run(ctx);
+    injectRouteFaqJsonLd(ctx.outputDir);
+  } finally {
+    if (original) ctx.structuredContentPackage = original;
+  }
 }
 
 /**

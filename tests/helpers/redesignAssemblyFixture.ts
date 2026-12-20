@@ -415,6 +415,7 @@ export function sections(source: string): EmittedSection[] {
         faqs?: Array<{ question: string; answer: string }>;
         cta?: { label: string; action: string };
       }>;
+      faqs?: Array<{ question: string; answer: string }>;
     }>
   >(source, "content");
   const presentation = parseSiteExport<{
@@ -440,7 +441,12 @@ export function sections(source: string): EmittedSection[] {
       heading: section.heading,
       blocks: section.blocks ?? [],
       cta: section.cta ? { label: section.cta.label, href: section.cta.action } : null,
-      faqs: section.faqs,
+      faqs:
+        section.faqs ??
+        (page?.faqs &&
+        (section.section_id.includes("question") || section.section_id.includes("faq"))
+          ? page.faqs
+          : undefined),
     },
     imagePlacement: null,
   }));

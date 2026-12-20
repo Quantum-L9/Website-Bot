@@ -139,8 +139,15 @@ void test("the paragraph-only copy still renders in every layout", () => {
       `${layout}: a component name is printed as text`,
     );
     assert.match(html, /A first conversation is about the pipeline/, layout);
-    const band = /<section class="cta-banner"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const band =
+      /<section class="[^"]*intent-invite[^"]*"[\s\S]*?<\/section>/.exec(html)?.[0] ??
+      /<section class="cta-banner"[\s\S]*?<\/section>/.exec(html)?.[0] ??
+      "";
     assert.ok(band, `${layout}: the closing CTA band rendered`);
-    assert.doesNotMatch(band, /<h2/, `${layout}: a heading-less CTA band renders no heading`);
+    assert.doesNotMatch(
+      band,
+      /<h2[^>]*>[^<]*[^<\s]/,
+      `${layout}: a heading-less CTA band renders no heading`,
+    );
   }
 });

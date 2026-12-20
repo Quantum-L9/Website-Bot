@@ -71,7 +71,7 @@ before(
       const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
       await page.goto(`${server.baseUrl}/`, { waitUntil: "load" });
       controls = (await page.evaluate(`(() => {
-        const band = document.querySelector(".cta-banner");
+        const band = document.querySelector("main .section.intent-invite");
         const h2 = band.querySelector("h2");
         const links = (root, selector) =>
           [...root.querySelectorAll(selector)].map((a) => ({
@@ -82,7 +82,7 @@ before(
           links: links(band, "a[href]"),
           headingInsideLink: Boolean(h2.closest("a")),
           heading: h2.innerText.trim(),
-          cardLinks: links(document, ".service-card a[href]"),
+          cardLinks: links(document, "main a[href]"),
         };
       })()`)) as BandControls;
     } finally {

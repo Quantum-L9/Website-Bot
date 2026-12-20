@@ -432,7 +432,7 @@ void test("a generated tree fails the build, typed, before the sandbox; nothing 
     );
     await assert.rejects(
       new SiteBuildStage(undefined, 600_000, () => new DockerSandbox(IMAGE)).run(build),
-      /RETIRED_GENERATED_BODY: .*never substituted/,
+      /AMBIGUOUS_PRESENTATION: .*refusing an ambiguous build|RETIRED_GENERATED_BODY: .*never substituted/,
     );
     assert.equal(build.buildProof, undefined, "no build proof for a retired generated body");
   } finally {

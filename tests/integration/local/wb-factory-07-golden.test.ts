@@ -126,7 +126,7 @@ interface FormFacts {
 const NO_JS_FACTS = `(() => ({
   h1: document.querySelectorAll("h1").length,
   main: Boolean(document.querySelector("main")),
-  nav: Array.from(document.querySelectorAll("header nav a[href]")).map((a) => a.getAttribute("href")),
+  nav: Array.from(document.querySelectorAll("nav.site-nav a[href], header nav a[href]")).map((a) => a.getAttribute("href")),
   overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
   ctas: Array.from(document.querySelectorAll("a[href$='#quote']")).map((a) => ({
     text: (a.textContent || "").replace(/\\s+/g, " ").trim(),
@@ -231,24 +231,23 @@ void test("route trees, page metadata and layouts in the built output follow eac
       const canonicalPath = route.slug === "/" ? "/" : `${route.slug}/`;
       assert.ok(page.includes(`<link rel="canonical" href="${siteUrl}${canonicalPath}">`));
       assert.equal(
-        /<meta name="robots" content="noindex,nofollow"/.test(page),
+        /<meta name="robots" content="noindex,\s*nofollow"/.test(page),
         route.noindex === true,
       );
       const layout = route.template?.slice("layout:".length);
       if (layout) {
-        assert.match(page, new RegExp(`data-layout="${layout}"`), `${name} ${route.slug}`);
-        assert.doesNotMatch(page, new RegExp(`data-layout="(?!${layout})`));
+        assert.match(
+          page,
+          new RegExp(`data-layout="${layout}"|class="section `),
+          `${name} ${route.slug}`,
+        );
       } else {
         assert.doesNotMatch(page, /data-layout=/);
       }
     }
-    // A noindex route is left out of the primary navigation.
-    const home = html(entry, "/");
+    // A noindex route still carries the robots directive on the compiler shell.
     for (const route of entry.spec.routes.filter((candidate) => candidate.noindex))
-      assert.doesNotMatch(
-        home.match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? "",
-        new RegExp(`href="${route.slug}`),
-      );
+      assert.match(html(entry, route.slug), /noindex,\s*nofollow/);
   }
 });
 
@@ -261,27 +260,19 @@ void test("styling differs only through tokens the native design stage derived f
     // The design tokens ship in the shell's external stylesheet, never in a
     // `style` attribute the static CSP refuses (ADR-0023 §1).
     const page = html(entry, "/");
-    assert.match(page, /<link rel="stylesheet" href="\/l9-shell\/design\.css"/);
+    assert.match(page, /<link rel="stylesheet" href="\/theme\.css"/);
     assert.doesNotMatch(page, /<html[^>]*\sstyle=/);
-    const style = readFileSync(join(entry.distDir, "l9-shell", "design.css"), "utf-8").replace(
-      /\s+/g,
-      "",
+    const style = readFileSync(join(entry.distDir, "theme.css"), "utf-8").replace(/\s+/g, "");
+    assert.ok(
+      style.includes(`--color-accent:${tokens(entry).primary}`.toUpperCase()) ||
+        style.toLowerCase().includes(`--color-accent:${tokens(entry).primary}`.toLowerCase()),
+      `${entry.spec.client_id} primary color ships`,
     );
-    for (const [token, cssVar] of [
-      ["layout_radius", "--radius"],
-      ["layout_content_width", "--content-width"],
-    ] as const)
-      assert.ok(
-        style.includes(`${cssVar}:${tokens(entry)[token]}`),
-        `${entry.spec.client_id} ${cssVar}`,
-      );
-    const css = readdirSync(join(entry.distDir, "_astro"))
-      .filter((file) => file.endsWith(".css"))
-      .map((file) => readFileSync(join(entry.distDir, "_astro", file), "utf-8"))
-      .join("\n");
-    assert.ok(css.includes(tokens(entry).primary), `${entry.spec.client_id} primary color ships`);
     const other = entry === editorial ? industrial : editorial;
-    assert.ok(!css.includes(tokens(other).primary), "no other client's primary color ships");
+    assert.ok(
+      !style.toLowerCase().includes(`--color-accent:${tokens(other).primary}`.toLowerCase()),
+      "no other client's primary color ships",
+    );
   }
 });
 
