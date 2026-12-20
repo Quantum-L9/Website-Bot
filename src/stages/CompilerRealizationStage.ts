@@ -11,7 +11,7 @@
 // failure. Nothing here can reach the legacy assembler.
 
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { parse, stringify } from "yaml";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
@@ -47,6 +47,38 @@ import {
 
 const logger = createModuleLogger("stage:compiler-realization");
 const SHA256 = /^sha256:[a-f0-9]{64}$/;
+
+/**
+ * Confine a compile-request path to the workspace before any read. Absolute paths and `..`
+ * segments are refused; the resolved file must stay inside workspaceRoot.
+ */
+export function confinedCompileRequestPath(
+  requestPath: string,
+  workspaceRoot: string = process.cwd(),
+): string {
+  const trimmed = requestPath.trim();
+  if (!trimmed) throw new BuildError("VALIDATION_FAILED", "compile request path is empty");
+  if (isAbsolute(trimmed))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `compile request path must be repository-relative: ${trimmed}`,
+    );
+  const segments = trimmed.split(/[\\/]+/).filter(Boolean);
+  if (segments.includes(".."))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `compile request path escapes the repository: ${trimmed}`,
+    );
+  const root = resolve(workspaceRoot);
+  const resolved = resolve(root, trimmed);
+  const prefix = root.endsWith(sep) ? root : `${root}${sep}`;
+  if (resolved !== root && !resolved.startsWith(prefix))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `compile request path escapes the repository: ${trimmed}`,
+    );
+  return trimmed;
+}
 
 interface Pin {
   path: string;
@@ -120,10 +152,7 @@ export class CompilerRealizationStage implements Stage {
   async canResume(ctx: BuildContext): Promise<boolean> {
     const stored = await ctx.evidenceStore.readRealization();
     if (!stored) return false;
-    const requestText = readFileSync(
-      resolve(this.workspaceRoot, this.options.requestPath),
-      "utf-8",
-    );
+    const requestText = readFileSync(this.confinedRequestFile(), "utf-8");
     try {
       const template = parse(requestText) as CompileRequest;
       this.verifyPins(template);
@@ -139,7 +168,7 @@ export class CompilerRealizationStage implements Stage {
     this.validateInputs(ctx);
     // R-06 (retain): the deploy target is resolved here, exactly as the retired assembler did.
     ctx.deployTarget = resolveDeployTarget(ctx);
-    const requestPath = resolve(this.workspaceRoot, this.options.requestPath);
+    const requestPath = this.confinedRequestFile();
     const requestText = readFileSync(requestPath, "utf-8");
     const request = parse(requestText) as CompileRequest;
     this.assertRequestForClient(request, ctx.clientId);
@@ -259,6 +288,14 @@ export class CompilerRealizationStage implements Stage {
     } finally {
       rmSync(work, { recursive: true, force: true });
     }
+  }
+
+  /** Resolve the compile request only after confinement to this workspace. */
+  private confinedRequestFile(): string {
+    return resolve(
+      this.workspaceRoot,
+      confinedCompileRequestPath(this.options.requestPath, this.workspaceRoot),
+    );
   }
 
   /** The request names this client's DomainSpec, so another client's pins cannot be realized. */

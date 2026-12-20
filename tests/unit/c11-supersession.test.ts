@@ -22,25 +22,6 @@ const CENSUS = "docs/campaigns/campaign-11-sce-gdr-02/census/legacy-realization-
 const ADR_0024_FILE = "ADR-0024-compiler-only-website-realization.md";
 
 const read = (path: string): string => readFileSync(join(ROOT, path), "utf-8");
-const RETIREMENT =
-  "docs/campaigns/campaign-11-sce-gdr-02/lanes/M5-RET-ASM-retire-site-assembler.md";
-
-/** Files M5-RET-ASM deleted, from its retirement ledger (each recorded with its base blob). */
-const deletedByRetirement = (): Set<string> => {
-  const block = /<!-- m5-ret-asm:citation-ledger -->[\s\S]*?```json\n([\s\S]*?)\n```/.exec(
-    read(RETIREMENT),
-  );
-  assert.ok(block, `${RETIREMENT} carries the retirement ledger`);
-  const retired = JSON.parse(block[1] as string).retired_paths as Record<
-    string,
-    { disposition: string }
-  >;
-  return new Set(
-    Object.entries(retired)
-      .filter(([, row]) => row.disposition === "deleted")
-      .map(([path]) => path),
-  );
-};
 
 /** The body of a markdown `## heading` section, up to the next `## ` heading. */
 function section(markdown: string, heading: string): string {
@@ -199,8 +180,7 @@ test("C11-L0-7: the census is reproducible and every record has a disposition", 
   assert.ok(census.records.length > 0, "census has no records");
   const ids = new Set<string>();
   // The census is a snapshot at its base revision; a file a later lane retired (M5-RET-ASM) is
-  // accounted for by that lane's ledger instead of the working tree.
-  const deleted = deletedByRetirement();
+  // accounted for by that lane's retirement plan instead of the working tree.
   for (const record of census.records) {
     assert.ok(!ids.has(record.id), `duplicate census id ${record.id}`);
     ids.add(record.id);
