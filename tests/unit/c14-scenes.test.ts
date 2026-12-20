@@ -216,7 +216,11 @@ test("every motion rule is behind both gates, never hides content, and scenes cl
   const outside = css.slice(0, start) + css.slice(end);
   // The pre-existing scroll progress bar keeps its own scroll(root) timeline; no view timeline is
   // set outside the gates.
-  assert.doesNotMatch(outside, /animation-timeline\s*:\s*view\(/, "no view timeline outside the gates");
+  assert.doesNotMatch(
+    outside,
+    /animation-timeline\s*:\s*view\(/,
+    "no view timeline outside the gates",
+  );
   assert.doesNotMatch(
     outside,
     /animation-name\s*:\s*scene-/,
