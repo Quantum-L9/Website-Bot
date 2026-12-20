@@ -38,6 +38,7 @@
       "rendered-site-validation.json",
       "axe.json",
       "lab-vitals.json",
+      "motion.json",
       "run.json"
     ],
     "volatile": "volatile.json holds what differs on every run: wall-clock times, command durations, the measured lab timings and the revision; the scratch directory and loopback port are written as <scratch> and <port>"
@@ -555,6 +556,7 @@
     "rendered-site-validation.json",
     "axe.json",
     "lab-vitals.json",
+    "motion.json",
     "run.json",
     "volatile.json"
   ],

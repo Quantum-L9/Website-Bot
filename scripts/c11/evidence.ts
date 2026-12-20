@@ -14,6 +14,8 @@
 //   rendered-site-validation.json src/validation/rendered-site.ts (PlaywrightSiteRenderer)
 //   axe.json                      @axe-core/playwright, WCAG 2.0/2.1/2.2 A and AA tags
 //   lab-vitals.json               lab LCP and CLS in headless Chromium ("kind": "lab")
+//   motion.json                   src/validation/motion-probe.ts: scene motion, the static
+//                                 fallback and the long-frame budget (Campaign 14)
 //   screenshots/                  desktop and mobile per route, from the renderer
 //   run.json                      commands, revision, input digests, tool versions
 //
@@ -54,6 +56,13 @@ import {
 import { directorySource } from "../../src/discoverability/source.js";
 import { validateDiscoverability } from "../../src/discoverability/validate.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
+import {
+  MAX_BLOCKING_FRAMES,
+  MAX_BLOCKING_MS,
+  MOTION_POSITIONS,
+  type MotionProbeReport,
+  probeMotion,
+} from "../../src/validation/motion-probe.js";
 import {
   DEFAULT_RENDER_VIEWPORTS,
   PlaywrightSiteRenderer,
@@ -292,9 +301,12 @@ export type BrowserPass = (
   settleMs: number,
 ) => Promise<BrowserPassResult>;
 
+export type MotionProbe = typeof probeMotion;
+
 export interface EvidenceDeps {
   renderer?: SiteRenderer;
   browserPass?: BrowserPass;
+  motionProbe?: MotionProbe;
 }
 
 interface InputRecord {
@@ -1029,6 +1041,13 @@ export interface VolatileRecord {
     dom_content_loaded_ms: number | null;
     load_ms: number | null;
   }>;
+  /** The motion probe's per-scene samples and long-frame counts, which vary by machine. */
+  motion_measurements?: Array<{
+    route: string;
+    viewport: string;
+    scenes: unknown[];
+    long_frames: { count: number; blocking: number; max_blocking_ms: number };
+  }>;
 }
 
 /** The vitals with their measured timings moved out; the rest of each row is kept. */
@@ -1058,6 +1077,8 @@ export interface EvidenceSummary {
   status: GateStatus;
   gates: { discoverability: GateStatus; rendered_site: GateStatus; axe: GateStatus };
   lab_vitals: "RECORDED" | "INCOMPLETE" | "NOT_RUN";
+  /** Campaign 14: the motion probe's verdict; recorded beside the gates, not one of them. */
+  motion: "PASS" | "FAIL" | "NO_SCENES" | "NOT_RUN";
   files: string[];
 }
 
@@ -1066,6 +1087,7 @@ export const EVIDENCE_FILES = [
   "rendered-site-validation.json",
   "axe.json",
   "lab-vitals.json",
+  "motion.json",
   "run.json",
   "volatile.json",
 ] as const;
@@ -1492,6 +1514,69 @@ async function browserStage(ctx: RunContext): Promise<{
   return { axe, vitals, pass };
 }
 
+/** 5. Scene motion (Campaign 14): every route with motion allowed, reduced, and unsupported. */
+async function motionStage(
+  ctx: RunContext,
+): Promise<{ status: "PASS" | "FAIL" | "NO_SCENES" | "NOT_RUN"; screenshots: Screenshot[] }> {
+  const notRun = (detail: string) => {
+    writeEvidence(ctx, "motion.json", envelope(ctx, "motion", "NOT_RUN", { detail }));
+    return { status: "NOT_RUN" as const, screenshots: [] };
+  };
+  if (ctx.notReady) return notRun(ctx.notReady);
+  const shots = join(ctx.scratch, "motion-screenshots");
+  let report: MotionProbeReport;
+  try {
+    report = await (ctx.options.deps?.motionProbe ?? probeMotion)({
+      dist: ctx.prepared.distDir,
+      routes: ctx.resolved.routes.map((route) => route.slug),
+      viewports: ctx.viewports,
+      screenshotDir: shots,
+    });
+  } catch (error) {
+    return notRun(message(error));
+  }
+  if (report.status === "ERROR") return notRun(report.errors.join("; "));
+  const screenshots = await compressScreenshots(shots, join(ctx.outDir, "screenshots"));
+  // Plane offsets and long-frame counts depend on the machine's frame timing: volatile.json.
+  ctx.volatile.motion_measurements = report.routes.map((route) => ({
+    route: route.route,
+    viewport: route.viewport.name,
+    scenes: route.scenes,
+    long_frames: route.long_frames,
+  }));
+  writeEvidence(
+    ctx,
+    "motion.json",
+    envelope(ctx, "motion", report.status, {
+      probe: report.schema,
+      note: "Motion allowed, reduced, and with CSS scroll timelines unsupported, in headless Chromium against a loopback server. Plane offsets and long-frame counts vary by machine and are recorded in volatile.json, not here.",
+      conditions: {
+        positions: [...MOTION_POSITIONS],
+        viewports: ctx.viewports,
+        long_frame_budget: {
+          max_blocking_ms: MAX_BLOCKING_MS,
+          max_blocking_frames: MAX_BLOCKING_FRAMES,
+        },
+      },
+      findings: report.findings,
+      routes: report.routes.map((route) => ({
+        route: route.route,
+        viewport: route.viewport.name,
+        scenes: route.scenes.map((scene) => ({
+          capability: scene.capability,
+          section_index: scene.section_index,
+        })),
+        layout_shift_px: route.layout_shift_px,
+        reduced_motion_animations: route.reduced_motion_animations,
+        fallback: route.fallback,
+        screenshots: route.screenshots.map((file) => `screenshots/${file}`),
+      })),
+      screenshots,
+    }),
+  );
+  return { status: report.status, screenshots };
+}
+
 interface RunRecord {
   rendered: RenderedStageResult;
   startedAt: string;
@@ -1643,6 +1728,7 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
     const discoverability = await discoverabilityStage(ctx, contract);
     const rendered = await renderedSiteStage(ctx);
     const browser = await browserStage(ctx);
+    const motion = await motionStage(ctx);
     const gates = { discoverability, rendered_site: rendered.status, axe: browser.axe };
     const status = combine(Object.values(gates));
     writeRun(ctx, {
@@ -1663,7 +1749,12 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
       status,
       gates,
       lab_vitals: browser.vitals,
-      files: [...EVIDENCE_FILES, ...rendered.screenshots.map((shot) => shot.file)],
+      motion: motion.status,
+      files: [
+        ...EVIDENCE_FILES,
+        ...rendered.screenshots.map((shot) => shot.file),
+        ...motion.screenshots.map((shot) => shot.file),
+      ],
     };
   } finally {
     rmSync(scratch, { recursive: true, force: true });
