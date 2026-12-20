@@ -12,9 +12,9 @@ The Campaign 13 comparison (`docs/evidence/campaign-13/20261219-live-vs-compiled
 | 2 | Strict CSP on the compiled shell; no inlined script or style (W0-G1); M5-WIT-G05 | merged (#494) |
 | 3 | Capability registry and `Figure` dispatch | merged (#495) |
 | 4 | `section.scene` and CSS-only capabilities `layered-parallax@1`, `scroll-reveal@1`, `kinetic-heading@1` | merged (#496) |
-| 5 | Motion qualification probe beside the stable harness | #497 |
-| 6 | Motion in the learning loop: a `motion` evaluator, three bounded motion mutations; a run's authored presentation reaches its compile request | this PR |
-| 7 | `l9-showcase` fixture client and a QAP v2 challenger | planned |
+| 5 | Motion qualification probe beside the stable harness | merged (#497) |
+| 6 | Motion in the learning loop: a `motion` evaluator, three bounded motion mutations; a run's authored presentation reaches its compile request | merged (#498) |
+| 7 | `l9-showcase` fixture client and the QAP v3 challenger; evidence in [`docs/evidence/campaign-14/20261220-showcase-and-challenger`](../../evidence/campaign-14/20261220-showcase-and-challenger/README.md) | this PR |
 
 ## Capability census at `origin/main` 88ea9f79
 
@@ -74,3 +74,6 @@ No Semantic Compiler gap.
 - **Minifier folds animation longhands.** Astro's CSS minifier merged `animation` and `animation-timeline: view()` into one shorthand, which drops the timeline. Every gated rule uses longhands only (tested).
 - **`overflow: hidden` freezes view timelines.** A section with `overflow: hidden` is a scroll container, so it became the nearest scroller of its own planes, and their timelines never advanced. Scene sections use `overflow: clip`. The motion probe's negative control reintroduces the defect and fails.
 - **The probe's own defect.** It first read `inset(0px 0% 0px 0px)` as clipped; any all-zero inset now counts as unclipped.
+- **The sticky top bar is not motion.** The probe first counted the sticky header as covering a call to action. A call to action counts as covered only when the covering element is a scene's own layer or belongs to another scene.
+- **Reveal faded text below contrast.** With motion allowed, the opacity fade from 0.4 gave axe 114 `color-contrast` nodes on the challenger. Reveal is now a transform only; axe reports 0.
+- **Import order in `Section.astro.template`.** The PR 4 import order failed Biome's organizeImports in every realized tree. CI lints changed files only, so it surfaced only when PR 7 added new realized trees.
