@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:521d84a622ed920d1d72b7ce793a205a9dca77c9aa6cc92309e4a04ded17e055",
+      "sha256": "sha256:4fa3d823c6ab2dde474e56e84517e46382c28e28c5d6f191bb502b6c0f0da051",
       "files": 34
     },
     "expectation": {
@@ -19,17 +19,17 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:2c036c231ccaeb5fbc351e8093bfffe097f41dce0f21eab6e243678d3af4f68e"
+      "sha256": "sha256:1832e2fc6a3b16be3fb9572c82e6cd0517c27f3cb2976fbb68808725fafb749f"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
+      "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
       "files": 378
     }
   },
   "built_site": {
-    "sha256": "sha256:130f0a2f0fcc7edad60394f5c27caa65da9dc26c2e81d2cb12700d22647ecaf2",
+    "sha256": "sha256:889dc6a79d4d909fe5fa5a91658dd742b0ae195df70344b5e9a4cfb8f7acff6d",
     "files": 17
   },
   "reproducible": {
@@ -68,9 +68,9 @@
   "resolved_dependencies": {
     "command": "npm ls --all --json",
     "exit_code": 0,
-    "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
-    "raw_sha256": "sha256:3c81ee19d10ef742f692123cf36ce2a8fca096e42b2ac6e96bf7ae1dfd92845e",
-    "lockfile_sha256": "sha256:74b1f5e6a87e71abda2e125af5d90fa75719cfccf91ec24a408e42442c9f3466",
+    "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
+    "raw_sha256": "sha256:fba76c5286c73e6513f16ee69b9c48a9846dae3b63ca01b840d556a0a75636ae",
+    "lockfile_sha256": "sha256:7f21aa9d7ef6c2b9011f13d46131ad04fb916e247b8513dcb47f9646613fbe40",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
       "@astrojs/check@0.9.12",
@@ -213,12 +213,12 @@
       "@vercel/functions@UNRESOLVED",
       "@vercel/kv@UNRESOLVED",
       "@vitejs/devtools@UNRESOLVED",
-      "@volar/kit@2.4.34",
-      "@volar/language-core@2.4.34",
-      "@volar/language-server@2.4.34",
-      "@volar/language-service@2.4.34",
-      "@volar/source-map@2.4.34",
-      "@volar/typescript@2.4.34",
+      "@volar/kit@2.4.35",
+      "@volar/language-core@2.4.35",
+      "@volar/language-server@2.4.35",
+      "@volar/language-service@2.4.35",
+      "@volar/source-map@2.4.35",
+      "@volar/typescript@2.4.35",
       "@vscode/emmet-helper@2.11.0",
       "@vscode/l10n@0.0.18",
       "ajv-draft-04@1.0.0",
