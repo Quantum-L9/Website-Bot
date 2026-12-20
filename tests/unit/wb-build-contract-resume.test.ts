@@ -19,10 +19,10 @@ import { specDigest } from "../../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { StructuredContentProjectionStage } from "../../src/stages/StructuredContentProjectionStage.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
+import { CompilerPathFixtureStage } from "../helpers/compilerPathFixture.js";
 import { fakeAstroBuild, renderedReport } from "../helpers/fakeSiteBuild.js";
 import {
   BLUEPRINT,
@@ -83,7 +83,7 @@ async function buildThenResume(
   await change();
   ctx.resume = true;
   await runPipeline(ctx, stages());
-  for (const stage of ["site-assembler", "site-build", "rendered-site-validation"]) {
+  for (const stage of ["compiler-realization", "site-build", "rendered-site-validation"]) {
     const result = ctx.stageResults.get(stage);
     assert.equal(result?.ok, true, `${stage} passed`);
     assert.notEqual(result?.skipped, true, `${stage} re-ran on the changed input`);
@@ -91,15 +91,15 @@ async function buildThenResume(
 }
 
 const copyStages = (renderer: SiteRenderer) => (): Stage[] => [
-  new ImageAssetPlanningStage(),
-  new SiteAssemblerStage(),
+  new ImageAssetPlanningStage({ compilerRealization: true }),
+  new CompilerPathFixtureStage(),
   new SiteBuildStage(fakeAstroBuild(COPY_ROUTES)),
   new RenderedSiteValidationStage(renderer),
 ];
 
 const redesignStages = (renderer: SiteRenderer) => (): Stage[] => [
   new StructuredContentProjectionStage(),
-  new SiteAssemblerStage(),
+  new CompilerPathFixtureStage(),
   new SiteBuildStage(fakeAstroBuild(REDESIGN_ROUTES)),
   new RenderedSiteValidationStage(renderer),
 ];

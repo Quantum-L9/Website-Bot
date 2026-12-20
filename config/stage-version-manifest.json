@@ -288,8 +288,13 @@
           "fingerprint": "sha256:fa5e7b30ebc711762083bdecc452231201e0c66f437115b8b0740e07e4091d6e"
         },
         {
+          "version": "2.7.0",
+          "fingerprint": "sha256:6dff2559d6e9442571b17a4891431293cdcbeebc1027c0df190284339e3aa7f6",
+          "output_unchanged": "authoringCapabilities is a new export of the envelope generator; no realization path calls it, and validation and rendering are unchanged"
+        },
+        {
           "version": "2.8.0",
-          "fingerprint": "sha256:8613655f84492e34c90c2f01614c2562e09f926233ef6fbdd5ff4b6c2a026ad2"
+          "fingerprint": "sha256:cb6869ebf09f599a7e4538c0d09c01f5eb3578869e7ae9154e7de3842260fe23"
         }
       ]
     },
@@ -343,6 +348,10 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:fbf2a32a1d390bdab45da3a1367278595db22c41ee6ede415489501ae13923e0"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:eaf6bbda71d4199d11cc13b26dcabdc7349203288001054c5155a3a8cc87488c"
         }
       ]
     },
@@ -951,6 +960,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:76dc841ae8f1fc1fcad26c2afc8243460f5a5a692460ceca55a9e2f283919179",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:233dccf42d340b9e4c277e3ca0c90e34f7c8ae200159d1a8725d350d9acb1983",
+          "output_unchanged": "imports StaticDistServer from rendered-site.ts; the CTA selector change does not alter blind-judge output"
         }
       ]
     },
@@ -1025,6 +1039,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:d13c0a93860d0835b288d1f9c304d9121a8358bdfa912e1cf9a6f9c3cc862590",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:add41111f2805cb0d4fc099daed2ea7f1972113813efed4f62ca3d4e3baee31a",
+          "output_unchanged": "imports StaticDistServer from rendered-site.ts; the CTA selector change does not alter visual-QA output"
         }
       ]
     },
@@ -1671,6 +1690,10 @@
           "version": "1.5.0",
           "fingerprint": "sha256:6705792a2937ef440297ce66254856cdd1030df9ddfe9bbf6d31be86142c8e2a",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.5.1",
+          "fingerprint": "sha256:dec3fc657ceb20e8882b2fdbf7e348805aa6f3fcbb7f856c550cb98deaa75a36"
         }
       ]
     },

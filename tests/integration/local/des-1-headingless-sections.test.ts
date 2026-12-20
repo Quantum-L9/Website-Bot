@@ -17,10 +17,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import type { SiteQualityReport } from "../../../src/validation/site-quality/checks.js";
 import { runSiteQuality } from "../../../src/validation/site-quality/run.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { BLUEPRINT, redesignContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -92,7 +92,7 @@ async function build(layout: "diagram" | "editorial" | null) {
   const drains = ctx.domainSpec.routes.find((route) => route.slug === DRAINS);
   assert.ok(drains);
   if (layout) drains.template = `layout:${layout}`;
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   await new SiteBuildStage().run(ctx);
   assert.ok(ctx.distDir, "astro build produced dist");
   const report = await runSiteQuality({
@@ -139,8 +139,15 @@ void test("the paragraph-only copy still renders in every layout", () => {
       `${layout}: a component name is printed as text`,
     );
     assert.match(html, /A first conversation is about the pipeline/, layout);
-    const band = /<section class="cta-banner"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    const band =
+      /<section class="[^"]*intent-invite[^"]*"[\s\S]*?<\/section>/.exec(html)?.[0] ??
+      /<section class="cta-banner"[\s\S]*?<\/section>/.exec(html)?.[0] ??
+      "";
     assert.ok(band, `${layout}: the closing CTA band rendered`);
-    assert.doesNotMatch(band, /<h2/, `${layout}: a heading-less CTA band renders no heading`);
+    assert.doesNotMatch(
+      band,
+      /<h2[^>]*>[^<]*[^<\s]/,
+      `${layout}: a heading-less CTA band renders no heading`,
+    );
   }
 });

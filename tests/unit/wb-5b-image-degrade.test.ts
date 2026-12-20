@@ -24,7 +24,7 @@ import {
   ImageGenerationStage,
 } from "../../src/stages/ImageGenerationStage.js";
 import { ImageValidationStage } from "../../src/stages/ImageValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const PNG = Buffer.from(
@@ -100,7 +100,7 @@ const degradation = (ctx: BuildContext): ImageGenerationDegradation =>
 
 void test("WB-5b: with no image key, a build whose generated slots are all optional completes and validates", async () => {
   const ctx = contextWith("wb5b-no-key-client", OPTIONAL);
-  await new ImageAssetPlanningStage().run(ctx);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
   assert.deepEqual(
     ctx.imageAssetPlan?.assets.map((asset) => asset.resolution.source),
     ["generated", "generated"],
@@ -108,7 +108,7 @@ void test("WB-5b: with no image key, a build whose generated slots are all optio
   await new ImageGenerationStage().run(ctx);
   assert.equal(ctx.resolvedImages?.size ?? 0, 0, "no image was delivered for either slot");
   // The template fallback: the site assembles and image QA passes without them.
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   await new ImageValidationStage().run(ctx);
 
   const record = degradation(ctx);
@@ -127,7 +127,7 @@ void test("WB-5b: with no image key, a build whose generated slots are all optio
 void test("WB-5b: a failing provider degrades optional slots, is asked once, and no key reaches the record", async () => {
   const ctx = contextWith("wb5b-down-client", OPTIONAL);
   const provider = new DownGenerator();
-  await new ImageAssetPlanningStage().run(ctx);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
   await new ImageGenerationStage(provider).run(ctx);
   assert.equal(provider.calls, 1, "the second optional slot is not sent to a provider that failed");
   const record = degradation(ctx);
@@ -145,7 +145,7 @@ void test("WB-5b: a required slot still fails the build when the provider fails 
   const failing = contextWith("wb5b-required-down-client", [
     slot("og-image", "global:og-image", true),
   ]);
-  await new ImageAssetPlanningStage().run(failing);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(failing);
   await assert.rejects(
     new ImageGenerationStage(new DownGenerator()).run(failing),
     (error: unknown) =>
@@ -156,7 +156,7 @@ void test("WB-5b: a required slot still fails the build when the provider fails 
   const unconfigured = contextWith("wb5b-required-nokey-client", [
     slot("og-image", "global:og-image", true),
   ]);
-  await new ImageAssetPlanningStage().run(unconfigured);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(unconfigured);
   await assert.rejects(
     new ImageGenerationStage().run(unconfigured),
     (error: unknown) =>
@@ -169,7 +169,7 @@ void test("WB-5b: a required slot still fails the build when the provider fails 
 void test("WB-5b: with a working provider every slot is filled and no degradation is recorded", async () => {
   const ctx = contextWith("wb5b-working-client", OPTIONAL);
   const provider = new WorkingGenerator();
-  await new ImageAssetPlanningStage().run(ctx);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
   await new ImageGenerationStage(provider).run(ctx);
   assert.equal(provider.calls, 2);
   assert.equal(ctx.resolvedImages?.size, 2);
@@ -178,7 +178,7 @@ void test("WB-5b: with a working provider every slot is filled and no degradatio
 
 void test("WB-5b: a degraded image-generation stage does not stop the run, even as a mandatory stage", async () => {
   const ctx = contextWith("wb5b-mandatory-client", OPTIONAL);
-  await new ImageAssetPlanningStage().run(ctx);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
   const after: string[] = [];
   const runner = new PipelineRunner([], ["image-generation", "next"]);
   runner.register(new ImageGenerationStage(new DownGenerator())).register({

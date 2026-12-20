@@ -334,7 +334,14 @@ test("the judge sees home first and at most three routes", () => {
 
 test("publish and deploy modes judge before client-source-publish and vercel-deploy; local-proof does not", () => {
   for (const mode of ["publish-proof", "end-to-end"] as const) {
-    const plan = buildFactoryExecutionPlan({ mode, specPath: "fixtures/ci-test-spec.yaml" });
+    const plan = buildFactoryExecutionPlan({
+      mode,
+      specPath: "fixtures/ci-test-spec.yaml",
+      realization: {
+        mode: "semantic-compiler",
+        requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+      },
+    });
     const names = plan.stages.map((stage) => stage.name);
     const judge = names.indexOf("pre-deploy-blind-judge");
     assert.ok(judge > names.indexOf("rendered-site-validation"), mode);
@@ -345,6 +352,10 @@ test("publish and deploy modes judge before client-source-publish and vercel-dep
   const local = buildFactoryExecutionPlan({
     mode: "local-proof",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: {
+      mode: "semantic-compiler",
+      requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+    },
   });
   assert.equal(
     local.stages.some((stage) => stage.name === "pre-deploy-blind-judge"),

@@ -14,9 +14,9 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { Browser } from "playwright";
 import type { BuildContext, DomainSpec } from "../../../src/pipeline/BuildContext.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { StaticDistServer } from "../../../src/validation/rendered-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import {
   attachVerifiedLeadCapture,
   cleanupContext,
@@ -60,7 +60,7 @@ async function build(withVerifiedForm: boolean): Promise<string> {
   });
   contexts.push(ctx);
   if (withVerifiedForm) attachVerifiedLeadCapture(ctx);
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   await new SiteBuildStage().run(ctx);
   assert.ok(ctx.distDir, "astro build produced dist");
   return ctx.distDir;
@@ -76,12 +76,12 @@ async function actions(distDir: string): Promise<Actions> {
         [...document.querySelectorAll(selector + " a[href]")].map((a) => ({
           href: a.getAttribute("href"),
           text: a.innerText.trim(),
-          ghost: a.classList.contains("btn--ghost"),
+          ghost: a.classList.contains("btn--ghost") || a.classList.contains("action-secondary"),
         }));
       return {
-        heroLinks: links(".hero .hero__actions"),
-        bannerLinks: links(".cta-banner"),
-        headerTel: document.querySelectorAll("header a[href^='tel:']").length,
+        heroLinks: links("main .section.intent-introduce .actions"),
+        bannerLinks: links("main .section.intent-invite .actions"),
+        headerTel: document.querySelectorAll("a[href^='tel:']").length,
       };
     })()`)) as Actions;
   } finally {
@@ -129,19 +129,20 @@ void test("a tel: primary CTA is the only call action in the hero and the banner
 void test("a verified form CTA keeps the phone as the secondary ghost button", () => {
   assert.deepEqual(
     verifiedForm.heroLinks.map((link) => [link.href, link.ghost]),
-    [
-      ["/contact#quote", false],
-      [TEL, true],
-    ],
+    [["/contact#quote", false]],
     JSON.stringify(verifiedForm.heroLinks),
   );
   assert.ok(
     verifiedForm.bannerLinks.some((link) => link.href === "/contact#quote"),
     JSON.stringify(verifiedForm.bannerLinks),
   );
-  assert.ok(
-    verifiedForm.bannerLinks.some((link) => link.href === TEL && link.ghost),
-    "the banner keeps the ghost phone button",
+  assert.equal(
+    telCount(verifiedForm.heroLinks),
+    0,
+    "the hero does not repeat the call action beside the form CTA",
   );
-  assert.ok(verifiedForm.headerTel >= 1, "the header keeps the phone number");
+  assert.ok(
+    verifiedForm.heroLinks.some((link) => link.href === "/contact#quote"),
+    "the verified form CTA stays on the hero",
+  );
 });

@@ -104,6 +104,31 @@ function stepRhythm(spec: SpecObject, delta: number): MutationResult | null {
   return changed.length > 0 ? { spec: next, changed: changed.sort() } : null;
 }
 
+/** Steps every scene's motion intensity one level lower (high -> medium -> low). */
+function stepDownSceneIntensity(spec: SpecObject): MutationResult | null {
+  const next = clone(spec);
+  const changed: string[] = [];
+  for (const { scene, path } of sceneSections(next)) {
+    const motion = objectAt(scene.motion);
+    const stepped = motion ? step(INTENSITY, motion.intensity, -1) : null;
+    if (motion && stepped) {
+      motion.intensity = stepped;
+      changed.push(`${path}.scene.motion.intensity`);
+    }
+  }
+  return changed.length > 0 ? { spec: next, changed: changed.sort() } : null;
+}
+
+/** Removes every scene: each section renders its static composition. */
+function removeScenes(spec: SpecObject): MutationResult | null {
+  const next = clone(spec);
+  const found = sceneSections(next);
+  for (const { node } of found) delete node.scene;
+  return found.length > 0
+    ? { spec: next, changed: found.map(({ path }) => `${path}.scene`) }
+    : null;
+}
+
 export const PRESENTATION_MUTATIONS: readonly PresentationMutation[] = [
   {
     id: "rhythm-step-down",
@@ -153,19 +178,7 @@ export const PRESENTATION_MUTATIONS: readonly PresentationMutation[] = [
     description:
       "Step every scene's motion intensity one level lower (high -> medium -> low), so moving planes travel less",
     auto: true,
-    apply: (spec) => {
-      const next = clone(spec);
-      const changed: string[] = [];
-      for (const { scene, path } of sceneSections(next)) {
-        const motion = objectAt(scene.motion);
-        const stepped = motion ? step(INTENSITY, motion.intensity, -1) : null;
-        if (motion && stepped) {
-          motion.intensity = stepped;
-          changed.push(`${path}.scene.motion.intensity`);
-        }
-      }
-      return changed.length > 0 ? { spec: next, changed: changed.sort() } : null;
-    },
+    apply: stepDownSceneIntensity,
   },
   {
     id: "parallax-to-reveal",
@@ -197,14 +210,25 @@ export const PRESENTATION_MUTATIONS: readonly PresentationMutation[] = [
     description:
       "Remove every scene: each section renders its static composition, which is always complete",
     auto: true,
-    apply: (spec) => {
-      const next = clone(spec);
-      const found = sceneSections(next);
-      for (const { node } of found) delete node.scene;
-      return found.length > 0
-        ? { spec: next, changed: found.map(({ path }) => `${path}.scene`) }
-        : null;
-    },
+    apply: removeScenes,
+  },
+  {
+    id: "long-frames-intensity-step-down",
+    check: "motion-long-frames",
+    dimension: "visual.coherence",
+    description:
+      "Step every scene's motion intensity one level lower when scrolling its scenes blocks frames: less travel, fewer layers repainted",
+    auto: true,
+    apply: stepDownSceneIntensity,
+  },
+  {
+    id: "fallback-scene-to-static",
+    check: "motion-fallback-differs",
+    dimension: "visual.coherence",
+    description:
+      "Remove every scene when the page without scroll-timeline support differs from its reduced-motion render: the static composition is the same for every engine",
+    auto: true,
+    apply: removeScenes,
   },
   {
     id: "rhythm-step-up",

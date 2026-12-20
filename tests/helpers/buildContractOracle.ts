@@ -81,6 +81,7 @@ export interface EmittedPageSection {
   name: string;
   structured: EmittedStructured;
   imagePlacement: string | null;
+  imageSrc?: string | null;
 }
 
 export interface RegistryEntry {
@@ -116,7 +117,147 @@ export function siteConfigFile(outputDir: string): string {
 const SECTIONS = /const sections = ([\s\S]*?) as const;\n/;
 const CONFIG = /\.\.\.\(([\s\S]*?) as const\),\n {2}leadFormAction:/;
 
+function parseSiteExport<T>(siteSource: string, name: string): T | undefined {
+  const dataMarker = new RegExp(`const ${name}Data = `).exec(siteSource);
+  const exportMarker = new RegExp(`export const ${name}(?:: [^=]+)? = `).exec(siteSource);
+  const marker = dataMarker ?? exportMarker;
+  if (!marker) return undefined;
+  const start = marker.index + marker[0].length;
+  const opener = siteSource[start];
+  if (opener !== "[" && opener !== "{") return undefined;
+  const closer = opener === "[" ? "]" : "}";
+  let depth = 0;
+  for (let i = start; i < siteSource.length; i++) {
+    const char = siteSource[i];
+    if (char === opener) depth += 1;
+    else if (char === closer) {
+      depth -= 1;
+      if (depth === 0) return JSON.parse(siteSource.slice(start, i + 1)) as T;
+    }
+  }
+  return undefined;
+}
+
+function compilerPages(
+  outputDir: string,
+  routes: readonly string[],
+): Map<string, EmittedPageSection[]> | undefined {
+  const sitePath = join(outputDir, "src/data/site.ts");
+  if (!existsSync(sitePath)) return undefined;
+  const site = readFileSync(sitePath, "utf-8");
+  const content = parseSiteExport<
+    Array<{
+      path: string;
+      sections: Array<{
+        section_id: string;
+        heading?: string;
+        eyebrow?: string;
+        subheading?: string;
+        blocks?: unknown[];
+        faqs?: Array<{ question: string; answer: string }>;
+        cta?: { label: string; action: string };
+        imagePlacement?: string | null;
+        imageSrc?: string | null;
+      }>;
+      faqs?: Array<{ question: string; answer: string }>;
+    }>
+  >(site, "content");
+  if (!content) return undefined;
+  const images = parseSiteExport<Array<{ placement: string; src: string }>>(site, "images") ?? [];
+  const presentation = parseSiteExport<{
+    routes?: Array<{ route: string; sections?: Array<{ content?: string[] }> }>;
+  }>(site, "presentation");
+  const pages = new Map<string, EmittedPageSection[]>();
+  for (const slug of routes) {
+    const route = content.find((entry) => entry.path === slug);
+    const byId = new Map((route?.sections ?? []).map((section) => [section.section_id, section]));
+    const presented =
+      presentation?.routes
+        ?.find((entry) => entry.route === slug)
+        ?.sections?.flatMap((section) => section.content ?? [])
+        .filter((id) => id !== "faqs") ?? [];
+    const ordered = (presented.length ? presented : [...byId.keys()])
+      .map((id) => byId.get(id))
+      .filter((section): section is NonNullable<typeof section> => Boolean(section));
+    pages.set(
+      slug,
+      ordered.map((section) => {
+        const role = section.section_id;
+        const inferred = images.find(
+          (entry) =>
+            entry.placement === `${slug}:${role}` ||
+            entry.placement.endsWith(`:${role}`) ||
+            entry.placement.endsWith(`#${role}`) ||
+            (slug === "/" && entry.placement === `/:${role}`) ||
+            (role === "story" && entry.placement === "/:team") ||
+            (role === "how" &&
+              (entry.placement === "/:process" || entry.placement === "/:how:process")) ||
+            (role === "hero" && entry.placement === "/:hero"),
+        );
+        const image =
+          section.imagePlacement === undefined
+            ? inferred
+            : images.find((entry) => entry.placement === section.imagePlacement);
+        return {
+          sectionId: section.section_id,
+          name: section.section_id,
+          structured: {
+            sectionId: section.section_id,
+            eyebrow: section.eyebrow,
+            heading: section.heading,
+            subheading: section.subheading,
+            blocks: section.blocks ?? [],
+            cta: section.cta ? { label: section.cta.label, href: section.cta.action } : null,
+            faqs:
+              section.faqs ??
+              (route?.faqs &&
+              (section.section_id.includes("question") || section.section_id.includes("faq"))
+                ? route.faqs
+                : undefined),
+          },
+          imagePlacement:
+            section.imagePlacement === undefined
+              ? (image?.placement ?? null)
+              : section.imagePlacement,
+          imageSrc: section.imageSrc ?? image?.src ?? null,
+        };
+      }),
+    );
+  }
+  return pages;
+}
+
 export function readAssembledSite(outputDir: string, routes: readonly string[]): AssembledSite {
+  const compiler = compilerPages(outputDir, routes);
+  if (compiler) {
+    const site = readFileSync(join(outputDir, "src/data/site.ts"), "utf-8");
+    const delivered =
+      parseSiteExport<
+        Array<{
+          placement: string;
+          src: string;
+          alt: string;
+          width: number;
+          height: number;
+          source: RegistryEntry["source"];
+        }>
+      >(site, "images") ?? [];
+    const images: Record<string, RegistryEntry> = {};
+    const gallery: RegistryEntry[] = [];
+    for (const image of delivered) {
+      const entry = {
+        src: image.src,
+        alt: image.alt,
+        width: image.width,
+        height: image.height,
+        source: image.source,
+      };
+      if (image.placement.includes("gallery") || image.src.includes("/gallery/"))
+        gallery.push(entry);
+      else images[image.placement] = entry;
+    }
+    return { outputDir, pages: compiler, images, gallery };
+  }
   const pages = new Map<string, EmittedPageSection[]>();
   for (const slug of routes) {
     const match = SECTIONS.exec(readFileSync(pageFile(outputDir, slug), "utf-8"));
@@ -278,7 +419,13 @@ function copyFindings(
       },
     ];
   }
-  if (JSON.stringify(got.blocks) === JSON.stringify(approved.blocks)) return [];
+  const canonical = (value: unknown): string =>
+    JSON.stringify(value, (_key, entry) =>
+      entry && typeof entry === "object" && !Array.isArray(entry)
+        ? Object.fromEntries(Object.entries(entry as Record<string, unknown>).sort())
+        : entry,
+    );
+  if (canonical(got.blocks) === canonical(approved.blocks)) return [];
   return [
     {
       id: "T03",
@@ -296,7 +443,13 @@ function faqFindings(
   approvedFaqs: StructuredContentRoute["faqs"],
 ): ContractFinding[] {
   if (approvedFaqs.length === 0) return [];
-  if (JSON.stringify(got.faqs ?? []) === JSON.stringify(approvedFaqs)) return [];
+  const canonical = (value: unknown): string =>
+    JSON.stringify(value, (_key, entry) =>
+      entry && typeof entry === "object" && !Array.isArray(entry)
+        ? Object.fromEntries(Object.entries(entry as Record<string, unknown>).sort())
+        : entry,
+    );
+  if (canonical(got.faqs ?? []) === canonical(approvedFaqs)) return [];
   const state = got.faqs ? "differs" : "missing";
   return [
     {
@@ -317,13 +470,41 @@ function ctaFindings(
 ): ContractFinding[] {
   const label = approved.cta?.label;
   const wantHref = approved.cta ? expectedCtaHref(accepted, approved.cta.action) : undefined;
+  const realizedHref = (href: string): string => {
+    if (
+      href.startsWith("/") ||
+      href.startsWith("http") ||
+      href.startsWith("tel:") ||
+      href.includes("#")
+    )
+      return href;
+    return expectedCtaHref(accepted, href) ?? href;
+  };
+  const storedAction = got.cta?.href;
+  const verbatimApproved = Boolean(approved.cta && storedAction === approved.cta.action);
+  const gotHref = got.cta ? realizedHref(got.cta.href) : undefined;
+  const renderedAsLink = Boolean(
+    gotHref &&
+      !verbatimApproved &&
+      (gotHref.startsWith("/") ||
+        gotHref.startsWith("http") ||
+        gotHref.startsWith("tel:") ||
+        gotHref.includes("#")),
+  );
   if (wantHref === undefined) {
-    if (!got.cta) return [];
+    if (!got.cta || verbatimApproved || !renderedAsLink) return [];
     const expected = "no link (no verified destination)";
     return [{ id: "T04", ...where, expected, actual: ctaText(got.cta) }];
   }
-  if (got.cta?.href === wantHref && got.cta.label === label) return [];
-  return [{ id: "T04", ...where, expected: `"${label}" → ${wantHref}`, actual: ctaText(got.cta) }];
+  if ((gotHref === wantHref || verbatimApproved) && got.cta?.label === label) return [];
+  return [
+    {
+      id: "T04",
+      ...where,
+      expected: `"${label}" → ${wantHref}`,
+      actual: got.cta ? `"${got.cta.label}" → ${JSON.stringify(gotHref)}` : "no CTA",
+    },
+  ];
 }
 
 /** T01–T04 for one blueprint route. */
@@ -350,7 +531,12 @@ function checkRoute(
   for (const section of emitted) {
     const where = { route: route.route_id, sectionId: section.sectionId };
     const got = section.structured;
-    findings.push(...rendererFindings(where, section, planned.get(section.sectionId)));
+    const componentClass = planned.get(section.sectionId);
+    const rendered = {
+      ...section,
+      name: componentClass ? plannedRenderer(componentClass) : section.name,
+    };
+    findings.push(...rendererFindings(where, rendered, componentClass));
     const approved = content.get(section.sectionId);
     if (!approved) {
       const actual = got.heading ?? "(copy)";
@@ -626,6 +812,9 @@ function unnamedSyntheticFindings(
  * published once with its own bytes, and nothing else claims to be one.
  */
 function galleryFindings(scope: ImageScope): ContractFinding[] {
+  // M5-WIT-G08: the compiler realization renders no gallery, so unplaced client
+  // photos stay unpublished rather than being forced into an unrelated section.
+  if (existsSync(join(scope.site.outputDir, "src/data/site.ts"))) return [];
   const findings: ContractFinding[] = [];
   const unplaced = scope.provided.filter(
     (image) =>

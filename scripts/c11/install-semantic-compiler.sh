@@ -30,8 +30,15 @@ unavailable() {
 }
 
 workspace="$(git rev-parse --show-toplevel 2>/dev/null || pwd -P)"
-workspace="$(realpath -m -- "$workspace")"
-root="$(realpath -m -- "$root")"
+canonical_path() {
+  if realpath -m -- "$1" >/dev/null 2>&1; then
+    realpath -m -- "$1"
+  else
+    python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1"
+  fi
+}
+workspace="$(canonical_path "$workspace")"
+root="$(canonical_path "$root")"
 if [[ "$root" == "$workspace" || "$root" == "$workspace"/* ]]; then
   unavailable "compiler root $root lies inside the repository $workspace; E11 forbids a compiler copy in Website-Bot, so install it outside (L9_SEMANTIC_COMPILER_ROOT)"
 fi

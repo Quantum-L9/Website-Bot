@@ -96,6 +96,8 @@ const MOTION_DIMENSION: Record<MotionCheckId, QualityDimension> = {
   "motion-covers-cta": "conversion.primary_cta",
   "motion-layout-shift": "visual.coherence",
   "motion-under-reduced-motion": "accessibility.structure",
+  "motion-fallback-differs": "visual.coherence",
+  "motion-long-frames": "visual.coherence",
 };
 
 export interface EvidenceLike {

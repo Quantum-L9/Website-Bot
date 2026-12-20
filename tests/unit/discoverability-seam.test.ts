@@ -52,6 +52,10 @@ function plans(): Array<[string, FactoryExecutionPlan]> {
               mode,
               buildIntent,
               specPath: "fixtures/ci-test-spec.yaml",
+              realization: {
+                mode: "semantic-compiler",
+                requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+              },
             }),
           ]);
         }
@@ -78,6 +82,10 @@ test("the bypass guard fails a plan whose publish path skips the gate (phase 3 p
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: {
+      mode: "semantic-compiler",
+      requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+    },
   });
   const bypass = plan.stages.filter((stage) => stage.name !== GATE);
   assert.deepEqual(ungatedPublishers(bypass), [
@@ -103,6 +111,10 @@ test("the gate cannot be skipped in a publishing mode", () => {
           mode,
           specPath: "fixtures/ci-test-spec.yaml",
           skipStages: [GATE],
+          realization: {
+            mode: "semantic-compiler",
+            requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+          },
         }),
       /Cannot skip mandatory/,
     );

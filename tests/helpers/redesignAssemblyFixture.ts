@@ -7,7 +7,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
@@ -26,9 +26,13 @@ import { compilePageContentContract } from "../../src/intelligence/compile-page-
 import { deriveVisualRequirements } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { primaryNavigationFor } from "../../src/services/content/primaryNavigation.js";
-import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
+import {
+  ImageAssetPlanningStage,
+  imagePlanningFor,
+} from "../../src/stages/ImageAssetPlanningStage.js";
 import { StructuredContentProjectionStage } from "../../src/stages/StructuredContentProjectionStage.js";
 import { makeRedesignAuthorities, type RedesignRouteFixture } from "../unit/redesign-fixtures.js";
+import { prepareCompilerPathFixture } from "./compilerPathFixture.js";
 import { attachVerifiedLeadCapture, fixtureContext } from "./siteFactoryFixture.js";
 
 export const LEAD_FORM = "https://forms.example.com/submit";
@@ -342,13 +346,19 @@ export async function redesignContext(options: RedesignFixtureOptions = {}): Pro
     },
   });
   await new StructuredContentProjectionStage().run(ctx);
-  if (options.provided) await new ImageAssetPlanningStage().run(ctx);
+  if (options.provided) {
+    const { requestPath } = prepareCompilerPathFixture(ctx);
+    await new ImageAssetPlanningStage(imagePlanningFor({ requestPath })).run(ctx);
+  }
   return ctx;
 }
 
 export function page(ctx: BuildContext, slug: string): string {
   const path = slug === "/" ? "src/pages/index.astro" : `src/pages${slug}/index.astro`;
-  return readFileSync(join(ctx.outputDir, path), "utf-8");
+  const source = readFileSync(join(ctx.outputDir, path), "utf-8");
+  const sitePath = join(ctx.outputDir, "src/data/site.ts");
+  // Compiler-path pages select copy from src/data/site.ts at render time.
+  return existsSync(sitePath) ? `${source}\n${readFileSync(sitePath, "utf-8")}` : source;
 }
 
 export interface EmittedSection {
@@ -368,10 +378,78 @@ export interface EmittedSection {
   imagePlacement: string | null;
 }
 
+function parseSiteExport<T>(siteSource: string, name: string): T | undefined {
+  const dataMarker = new RegExp(`const ${name}Data = `).exec(siteSource);
+  const exportMarker = new RegExp(`export const ${name}(?:: [^=]+)? = `).exec(siteSource);
+  const marker = dataMarker ?? exportMarker;
+  if (!marker) return undefined;
+  const start = marker.index + marker[0].length;
+  const opener = siteSource[start];
+  if (opener !== "[" && opener !== "{") return undefined;
+  const closer = opener === "[" ? "]" : "}";
+  let depth = 0;
+  for (let i = start; i < siteSource.length; i++) {
+    const char = siteSource[i];
+    if (char === opener) depth += 1;
+    else if (char === closer) {
+      depth -= 1;
+      if (depth === 0) return JSON.parse(siteSource.slice(start, i + 1)) as T;
+    }
+  }
+  return undefined;
+}
+
 export function sections(source: string): EmittedSection[] {
   const match = /const sections = ([\s\S]*?) as const;\n/.exec(source);
-  assert.ok(match, "generated page declares its sections");
-  return JSON.parse(match[1]) as EmittedSection[];
+  if (match) return JSON.parse(match[1]) as EmittedSection[];
+  // Compiler-path pages select sections at render time from src/data/site.ts.
+  const route = /const routePath = "([^"]+)";/.exec(source)?.[1];
+  assert.ok(route, "generated page declares its sections");
+  const content = parseSiteExport<
+    Array<{
+      path: string;
+      sections: Array<{
+        section_id: string;
+        heading?: string;
+        blocks?: unknown[];
+        faqs?: Array<{ question: string; answer: string }>;
+        cta?: { label: string; action: string };
+      }>;
+      faqs?: Array<{ question: string; answer: string }>;
+    }>
+  >(source, "content");
+  const presentation = parseSiteExport<{
+    routes?: Array<{ route: string; sections?: Array<{ content?: string[] }> }>;
+  }>(source, "presentation");
+  const page = content?.find((entry) => entry.path === route);
+  const byId = new Map((page?.sections ?? []).map((section) => [section.section_id, section]));
+  const presented =
+    presentation?.routes
+      ?.find((entry) => entry.route === route)
+      ?.sections?.flatMap((section) => section.content ?? [])
+      .filter((id) => id !== "faqs") ?? [];
+  const ordered = (presented.length ? presented : [...byId.keys()])
+    .map((id) => byId.get(id))
+    .filter((section): section is NonNullable<typeof section> => Boolean(section));
+  return ordered.map((section) => ({
+    sectionId: section.section_id,
+    name: section.section_id,
+    layout: null,
+    content: section.heading ?? "",
+    structured: {
+      sectionId: section.section_id,
+      heading: section.heading,
+      blocks: section.blocks ?? [],
+      cta: section.cta ? { label: section.cta.label, href: section.cta.action } : null,
+      faqs:
+        section.faqs ??
+        (page?.faqs &&
+        (section.section_id.includes("question") || section.section_id.includes("faq"))
+          ? page.faqs
+          : undefined),
+    },
+    imagePlacement: null,
+  }));
 }
 
 /**

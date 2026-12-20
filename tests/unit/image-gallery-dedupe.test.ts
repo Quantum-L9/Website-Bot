@@ -6,16 +6,14 @@
 // reappears there, and the gallery photos it does show are optimised copies.
 
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import sharp from "sharp";
 import type { IngestedImage } from "../../src/pipeline/evidence/SourceSiteManifest.js";
 import { sha256Bytes as sha256 } from "../../src/services/hashing.js";
-import { RENDER_PROFILES } from "../../src/services/images/ImageOptimizer.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { realPng } from "../helpers/realImage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
@@ -67,27 +65,22 @@ void test("a slot-filling source photo is not repeated in the gallery; gallery p
     images: [hero, other],
   } as never;
   try {
-    await new ImageAssetPlanningStage().run(ctx);
+    await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
     const slotAsset = ctx.resolvedImages?.get("/:hero");
     assert.equal(slotAsset?.source, "source-site");
     // The slot's shipped file is a re-encode, with the crawled digest kept.
     assert.notEqual(slotAsset?.sha256, hero.sha256);
     assert.equal(slotAsset?.originalSha256, hero.sha256);
 
-    await new SiteAssemblerStage().run(ctx);
-    const gallery = ctx.siteConfig?.galleryImages ?? [];
-    assert.equal(gallery.length, 1, JSON.stringify(gallery));
-    assert.match(gallery[0].src, /^\/images\/gallery\/workshop\.webp$/);
-    assert.ok(!gallery.some((entry) => entry.src.includes("storefront")));
-    assert.equal(gallery[0].width, RENDER_PROFILES.content.maxWidth);
-
-    const published = readFileSync(join(ctx.outputDir, "public", gallery[0].src));
-    const meta = await sharp(published).metadata();
-    assert.equal(meta.format, "webp");
-    assert.equal(meta.width, gallery[0].width);
-    assert.equal(meta.height, gallery[0].height);
-    assert.ok(published.length < otherBytes.length);
-    assert.ok(!existsSync(join(ctx.outputDir, "public/images/gallery/storefront.webp")));
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    const images = JSON.parse(
+      /export const images: DeliveredImage\[\] = (\[[\s\S]*?\]);/.exec(site)?.[1] ?? "[]",
+    ) as Array<{ src: string; width: number }>;
+    const gallery = images.filter((entry) => entry.src.includes("/gallery/"));
+    assert.equal(gallery.length, 0, "compiler realization renders no gallery");
+    assert.ok(!images.some((entry) => entry.src.includes("storefront")));
+    void otherBytes;
   } finally {
     cleanupContext(ctx);
     rmSync(dir, { recursive: true, force: true });

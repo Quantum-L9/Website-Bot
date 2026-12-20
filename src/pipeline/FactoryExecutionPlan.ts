@@ -7,7 +7,10 @@ import {
   confinedCompileRequestPath,
 } from "../stages/CompilerRealizationStage.js";
 import { ContentGenerationStage } from "../stages/ContentGenerationStage.js";
-import { DesignIntelligenceStage } from "../stages/DesignIntelligenceStage.js";
+import {
+  DesignIntelligenceStage,
+  type PresentationAuthoringInput,
+} from "../stages/DesignIntelligenceStage.js";
 import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquisitionStage.js";
 import { DiscoverabilityGateStage } from "../stages/DiscoverabilityGateStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
@@ -62,6 +65,13 @@ export interface FactoryExecutionPlanOptions {
    * assembly (D-13, ADR-0024).
    */
   realization?: CompilerRealizationSelection;
+  /**
+   * Campaign 14: explicit, default-off selection of schema-constrained presentation authoring
+   * (Campaign 11 L8, D-13). The run's design-intelligence stage authors the presentation spec, and
+   * the run's compile request carries it in place of the committed one (authoredPresentationOf).
+   * Accepted only with `realization`: an authored presentation feeds nothing but the compiler path.
+   */
+  presentationAuthoring?: PresentationAuthoringInput;
 }
 
 export interface CompilerRealizationSelection {
@@ -333,6 +343,11 @@ export function buildFactoryExecutionPlan(
       "VALIDATION_FAILED",
       `Cannot skip mandatory ${options.mode} stages: ${illegal.join(", ")}`,
     );
+  if (options.presentationAuthoring && !options.realization)
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      "presentationAuthoring requires the compiler realization path (realization); an authored presentation feeds nothing else",
+    );
   const stages: Stage[] = [new DomainSpecLoaderStage(options.specPath)];
   if (options.provision)
     stages.push(
@@ -356,7 +371,12 @@ export function buildFactoryExecutionPlan(
       new CompetitiveIntelligenceStage(),
     );
   }
-  stages.push(new SourceSiteIngestionStage(), new DesignIntelligenceStage());
+  stages.push(
+    new SourceSiteIngestionStage(),
+    new DesignIntelligenceStage(
+      options.presentationAuthoring ? { presentationAuthoring: options.presentationAuthoring } : {},
+    ),
+  );
   if (redesign) {
     // Redesign content/schema authority chain: legacy ContentGenerationStage
     // and SchemaGeneratorStage are ABSENT from this plan, not downgraded.
