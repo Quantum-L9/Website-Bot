@@ -80,7 +80,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/vercel.json.template
-    digest: sha256:e05b939c206aba2b94ea92ee06d11e682f05b6fe5c0f5cbacccdaea41bb3506f
+    digest: sha256:3bb782b16ece0ec1f0786871b829865abeaade238cdfb3d78ff1b3462a551d7d
   values:
     csp_header:
       $select:

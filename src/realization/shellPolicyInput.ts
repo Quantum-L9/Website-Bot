@@ -8,7 +8,6 @@
 // add an origin.
 
 import { posthogConfiguration, shellPolicy } from "../build-sandbox/shell-policy.js";
-import type { BuildContext } from "../pipeline/BuildContext.js";
 import { verifiedContactAction } from "../stages/LeadEndpointVerificationStage.js";
 import { leadCaptureDocument } from "./leadCapture.js";
 

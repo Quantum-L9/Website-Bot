@@ -108,8 +108,16 @@ test("every request binds the shell policy into the vercel.json header and the s
     "templates/sce-gdr-02/vercel.json.template",
     "templates/sce-gdr-02/src/layouts/BaseLayout.astro.template",
   ];
-  for (const path of templates)
-    assert.doesNotMatch(read(path), /https?:\/\/(?!schema\.org)/, `${path} names no origin`);
+  // The only absolute URL a shell template may carry is the schema.org vocabulary of its JSON-LD.
+  for (const path of templates) {
+    const text = read(path);
+    const origins = text
+      .split(/\b(?=https?:)/)
+      .slice(1)
+      .map((rest) => rest.slice(0, rest.search(/["'`\s]|$/)))
+      .filter((url) => url !== "https://schema.org");
+    assert.deepEqual(origins, [], `${path} names no origin`);
+  }
 });
 
 for (const [name] of [CLIENTS[0], CLIENTS[2]]) {

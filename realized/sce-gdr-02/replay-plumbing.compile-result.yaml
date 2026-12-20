@@ -113,7 +113,7 @@ provenance:
         src/styles/global.css: sha256:f2d1e6f09609b7721e022fd726cd2c8db7d745c68d57b7b9abc3a7516fca0ea5
         src/styles/tokens.css: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
         tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
-        vercel.json: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+        vercel.json: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
       output_fingerprints:
         astro.config.mjs: sha256:73bc33d3ce881045c4488ee5b691fd9c289d640c383ecc67ccf26320c4efdd05
         package.json: sha256:836a2de6d9e0b2a1e71e52c3914310c6a47d850619ff14c8c6b729b17514dd70
@@ -143,7 +143,7 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:53a1e1ebbe617fb1cd5334bd17feaf26cd5a380577052fcd851517b668542cab
+  output_digest: sha256:f6b1f21c23b6adfd0180dd7e584f992f2770ba347cbf3affdf7c717abaff46b9
   pinned_inputs:
   - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-02/package.json.template
@@ -157,7 +157,7 @@ provenance:
     path: templates/sce-gdr-02/tsconfig.json.template
     ref: l9.pinned-input/tsconfig.json/template
     role: template
-  - digest: sha256:e05b939c206aba2b94ea92ee06d11e682f05b6fe5c0f5cbacccdaea41bb3506f
+  - digest: sha256:3bb782b16ece0ec1f0786871b829865abeaade238cdfb3d78ff1b3462a551d7d
     path: templates/sce-gdr-02/vercel.json.template
     ref: l9.pinned-input/vercel.json/template
     role: template
@@ -308,10 +308,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+      observed_content_digest: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+      planned_content_digest: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
       profile_digest: null
       profile_ref: null
       relative_path: vercel.json
@@ -684,7 +684,7 @@ receipt:
         src/styles/global.css: sha256:f2d1e6f09609b7721e022fd726cd2c8db7d745c68d57b7b9abc3a7516fca0ea5
         src/styles/tokens.css: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
         tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
-        vercel.json: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+        vercel.json: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
       output_fingerprints:
         astro.config.mjs: sha256:73bc33d3ce881045c4488ee5b691fd9c289d640c383ecc67ccf26320c4efdd05
         package.json: sha256:836a2de6d9e0b2a1e71e52c3914310c6a47d850619ff14c8c6b729b17514dd70
@@ -748,7 +748,7 @@ receipt:
     path: templates/sce-gdr-02/tsconfig.json.template
     ref: l9.pinned-input/tsconfig.json/template
     role: template
-  - digest: sha256:e05b939c206aba2b94ea92ee06d11e682f05b6fe5c0f5cbacccdaea41bb3506f
+  - digest: sha256:3bb782b16ece0ec1f0786871b829865abeaade238cdfb3d78ff1b3462a551d7d
     path: templates/sce-gdr-02/vercel.json.template
     ref: l9.pinned-input/vercel.json/template
     role: template
@@ -842,7 +842,7 @@ receipt:
     ref: l9.requested-output/astro.config.mjs
   - digest: sha256:2d44981b2684b617a3a70d0229ba49f22a2975694ff01f27d7ee1bf84aaf33ae
     ref: l9.requested-output/tsconfig.json
-  - digest: sha256:35dab1c03f6908d24908cd607da94ce6b53fbe04d5d3924c37fd3a1fcf982a6e
+  - digest: sha256:851c8bfc0e39139d863390fcdca1b99beb0fd3790a1b1ba57bc7376f48a76291
     ref: l9.requested-output/vercel.json
   - digest: sha256:70d56d7f5d9d214f901376526e3702cef934f4100954dcb70edaee64122a760c
     ref: l9.requested-output/src/lib/types.ts
@@ -886,7 +886,7 @@ receipt:
     ref: l9.requested-output/public/fonts/OFL-inter.txt
   operation: rendering
   output:
-    digest: sha256:53a1e1ebbe617fb1cd5334bd17feaf26cd5a380577052fcd851517b668542cab
+    digest: sha256:f6b1f21c23b6adfd0180dd7e584f992f2770ba347cbf3affdf7c717abaff46b9
     ref: l9.compiled-artifact-set/website-bot.domain-spec/replay-plumbing
   producer_identity:
     compiler: l9-semantic-compiler
@@ -895,8 +895,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:ac3fe513891bfc4dc98351b569951d4ac49b681a4d9e5d49c6f5e9a1de8dbce1
-  receipt_identity: l9.receipt-instance/9a79c081c666046fe97685e7410f2b5f1480d76a693f689817fe562475ed1941
+  receipt_digest: sha256:327d42be2a7bfd981fa84e5fb6506ebf9a9d26dfb57a77abfcadb62d2d7e3c9a
+  receipt_identity: l9.receipt-instance/6018e03c3aa10348a83b6cdedccda2bc87bb5fd97909eb1bee33b791238df28a
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -977,7 +977,7 @@ receipt:
         relative_path: tsconfig.json
         target: templated-text
       - artifact_ref: vercel.json
-        observed_content_digest: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+        observed_content_digest: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
         reason: target_semantic_projection_unavailable
         relative_path: vercel.json
         target: templated-text
@@ -1136,10 +1136,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+        observed_content_digest: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:47518e3a713bb11d7c1b7ffc8777e67ed8b69b0acb1a6b963f2823b91b26d39e
+        planned_content_digest: sha256:a8a4ad34ea71c59601fda165b182b14aa300db5ce68f7bcd6ad683a50c43913b
         profile_digest: null
         profile_ref: null
         relative_path: vercel.json
