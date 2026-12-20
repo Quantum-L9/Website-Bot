@@ -1,0 +1,75 @@
+{
+  "project": {
+    "id": "prj_7JrZJJv46oR2YjlBLN5sTpfwBA6a",
+    "name": "qap-compiled-preview",
+    "created_by_this_run": false,
+    "domains": ["qap-compiled-preview.vercel.app"]
+  },
+  "deployment": {
+    "id": "dpl_AfGFqdTyg2L4ydumMLNMSANJfbys",
+    "url": "qap-compiled-preview-efy1vdb9c-igor-beylins-projects.vercel.app",
+    "readyState": "READY",
+    "target": null,
+    "alias": [],
+    "inspectorUrl": "https://vercel.com/igor-beylins-projects/qap-compiled-preview/AfGFqdTyg2L4ydumMLNMSANJfbys"
+  },
+  "artifact": {
+    "files": [
+      {
+        "file": "_astro/BaseLayout.D7y54tNx.css",
+        "sha": "903d0f3d4fe9806650655281638395447df35ffe",
+        "sha256": "dae545987515b67f856572eaaffee37ec82355f6cc94ff91f31a3beaa3174088",
+        "size": 19159
+      },
+      {
+        "file": "contact/index.html",
+        "sha": "067f03b91ae5041f24ed2e4248b33545499d4a93",
+        "sha256": "5384005e20d2637acf672a0ca35b8da0cbe3ec1f822d4cdf17b3e57db54305e6",
+        "size": 3518
+      },
+      {
+        "file": "fonts/OFL-inter.txt",
+        "sha": "3f7694ca276b572e201be2691b9a69032469f1d8",
+        "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+        "size": 4477
+      },
+      {
+        "file": "fonts/inter-latin-wght.woff2",
+        "sha": "f11d729bb0a4d8350d2ea3d0fc062cf6ef2d5298",
+        "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "size": 48256
+      },
+      {
+        "file": "index.html",
+        "sha": "43f35290881ac4eb16fe79e76b332e2fa06612c0",
+        "sha256": "70b16246f5761c930bca68e0fe3798b4e0e1e7abf0503c6d52d0edb97f541349",
+        "size": 8696
+      },
+      {
+        "file": "robots.txt",
+        "sha": "fac4bba59a077c6fe9c40808c55130c584b69142",
+        "sha256": "b9d6ebe46fcbbd6f4298323ba78761d5351d97d66f5ec118da89d5e4ebbea62e",
+        "size": 76
+      },
+      {
+        "file": "sitemap-0.xml",
+        "sha": "a4909ff740e02ca42facdac44ef1f7dec31e9e69",
+        "sha256": "7119560b4901ff5add40e25fb36b22ce43c7b43cd26eb96d3ff0d1018b896519",
+        "size": 218
+      },
+      {
+        "file": "sitemap-index.xml",
+        "sha": "3d0283b966176936e26be8d04495792af4d0a270",
+        "sha256": "81d136ab2f9b5639aec9fb6f7ad9bc5300d0bb74e767e3cf88187531a2db7773",
+        "size": 193
+      },
+      {
+        "file": "theme.css",
+        "sha": "95ed50edda4a55d0454d2fbf10f035c0149436c7",
+        "sha256": "38b811fb07b0466df0f34f2fb5fd01723542af1768d85903455897528c5d1a21",
+        "size": 690
+      }
+    ],
+    "tree_sha256": "2e7a63e1d86580980509bcf37dcb968f4643bc1f72ef303c9a0ab00b3d133a81"
+  }
+}
