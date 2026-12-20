@@ -29,6 +29,8 @@ import { startSeoBotReplayServer } from "../../tests/e2e-replay/seo-bot-replay-s
 const REPO = resolve(import.meta.dirname, "..", "..");
 const FIXTURES = join(REPO, "fixtures", "replay");
 export const REPLAY_SPEC = join(FIXTURES, "replay-spec.yaml");
+// Campaign 11 M4: this build realizes through the pinned semantic compiler (witness W5).
+const COMPILE_REQUEST = "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml";
 const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const CLIENT_ID = "replay-plumbing";
 const BUILD_ID = "replay-build";
@@ -41,6 +43,7 @@ const PASSTHROUGH = [
   "TMPDIR",
   "LANG",
   "PLAYWRIGHT_BROWSERS_PATH",
+  "L9_SEMANTIC_COMPILER_ROOT",
   "npm_config_cache",
   "NPM_CONFIG_CACHE",
   "npm_config_registry",
@@ -121,6 +124,10 @@ async function main(): Promise<number> {
       DEEPSEEK_API_KEY: "replay-not-a-key",
       GEMINI_API_KEY: "replay-not-a-key",
       L9_MEMORY_MODE: "disabled",
+      // D-20 Q-1 (gap G-04): the compiled templates' dependency set is not the build sandbox
+      // image's, so the compiler path builds under host isolation in local-proof, as the M2
+      // witness does. The sandbox itself is exercised by tests/e2e-replay/build-sandbox-replay.
+      SITE_BUILD_ISOLATION: "host",
       INFISICAL_CLIENT_ID: "",
       INFISICAL_CLIENT_SECRET: "",
       INFISICAL_PROJECT_ID: "",
@@ -132,6 +139,7 @@ async function main(): Promise<number> {
       `--build-id=${BUILD_ID}`,
       `--evidence-dir=${evidenceDir}`,
       `--output-dir=${outputDir}`,
+      `--compile-request=${COMPILE_REQUEST}`,
     ]);
     const entries: ReplayEntry[] = existsSync(log)
       ? readFileSync(log, "utf-8")

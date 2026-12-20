@@ -22,7 +22,7 @@
     "spec_id": {
       "description": "<client_id>.<variant>, e.g. quantumaipartners_com.v1",
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9_]{0,62}\\.[a-z0-9][a-z0-9-]{0,30}$"
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,62}\\.[a-z0-9][a-z0-9-]{0,30}$"
     },
     "client_id": { "$ref": "#/$defs/client_id" },
     "domain_spec": {
@@ -33,7 +33,7 @@
       "properties": {
         "ref": {
           "type": "string",
-          "pattern": "^website-bot\\.domain-spec/[a-z0-9][a-z0-9_]{0,62}$"
+          "pattern": "^website-bot\\.domain-spec/[a-z0-9][a-z0-9_-]{0,62}$"
         },
         "revision": { "$ref": "#/$defs/sha256" }
       }
@@ -66,7 +66,7 @@
     }
   },
   "$defs": {
-    "client_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]{0,62}$" },
+    "client_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,62}$" },
     "sha256": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "colour": { "type": "string", "pattern": "^#[0-9A-F]{6}$" },
     "font_family": {

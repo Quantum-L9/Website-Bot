@@ -1,0 +1,78 @@
+{
+  "C0": {
+    "status": "built",
+    "spec_sha256": "sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525",
+    "request_sha256": "sha256:e58473cbc47efe4f748be89778e3cdd44606e42185489ae3db691070fd35d44d",
+    "output_digest": "sha256:dfd17f46daff3c2cc67b382137b1b88756328709de41d04bc9d85a91629cd7c5",
+    "receipt_digest": "sha256:26a2ce457e791077c6639006f0189e079da1eb3f039e9032a29920b0a3314942",
+    "files": 29,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS"
+    },
+    "dimensions": {
+      "PASS": 14,
+      "INCONCLUSIVE": 9,
+      "FAIL": 1
+    },
+    "hard_gate_failures": []
+  },
+  "C1": {
+    "status": "built",
+    "spec_sha256": "sha256:8aab673b229d1b8e34599f63dbe50e16b4a853b83db3a3dfa524690dd89ab145",
+    "request_sha256": "sha256:815a76f1d0a84e3cc344efde01105b27ba8f826fb219d27eae158c49ed7361fa",
+    "output_digest": "sha256:46bd42c8d266c7cfc152e30217dd306f2d6711d55753e0296935a2ca3a3eabe0",
+    "receipt_digest": "sha256:281639301e56d80612afaba3f1099e00dfc79784f64c98db9b8c7bb4ddb02911",
+    "files": 29,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS"
+    },
+    "dimensions": {
+      "PASS": 14,
+      "INCONCLUSIVE": 9,
+      "FAIL": 1
+    },
+    "hard_gate_failures": []
+  },
+  "C2": {
+    "status": "built",
+    "spec_sha256": "sha256:655d116f082132eca63316a827919e28bc5c52920264b9e18c66f66e8a52c30d",
+    "request_sha256": "sha256:92dc5a73bd5f9a2614b81e6b70978d9070ca442e93a07463d9d3fe67fb67a09b",
+    "output_digest": "sha256:36b461e9fbde8533be8d455b92a1a099e6a0be151a24c660a47b831460855e0c",
+    "receipt_digest": "sha256:30cd244e60a69bd47cbe51c7312a803b133110cc647dd8dad90fa10b485ab3fb",
+    "files": 29,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS"
+    },
+    "dimensions": {
+      "PASS": 14,
+      "INCONCLUSIVE": 9,
+      "FAIL": 1
+    },
+    "hard_gate_failures": []
+  },
+  "C3": {
+    "status": "built",
+    "spec_sha256": "sha256:6d9f2cae55eebbcdde6f4a17c7cb33bb1e1d021a5dfa76c20e373583e59813aa",
+    "request_sha256": "sha256:aae147e38de4c5db10da2c2b1513493af1084b0040bf7365039785dbc8809d78",
+    "output_digest": "sha256:830bc700dff4e685eb6f4f700285521429980ff16d3e140594f93b5d83817649",
+    "receipt_digest": "sha256:50300a0f8177f964e924353464e42f67f7c08c5535c8abd093ab91edd89954b1",
+    "files": 29,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS"
+    },
+    "dimensions": {
+      "PASS": 14,
+      "INCONCLUSIVE": 9,
+      "FAIL": 1
+    },
+    "hard_gate_failures": []
+  }
+}

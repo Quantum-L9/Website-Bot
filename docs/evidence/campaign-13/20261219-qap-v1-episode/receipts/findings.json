@@ -1,0 +1,44 @@
+{
+  "C0": {
+    "counts": {
+      "label-truncated": 5,
+      "vertical-gap-excess": 26
+    },
+    "excess_px": {
+      "label-truncated": 499,
+      "vertical-gap-excess": 4829
+    }
+  },
+  "C1": {
+    "counts": {
+      "vertical-gap-excess": 26
+    },
+    "excess_px": {
+      "vertical-gap-excess": 4829
+    }
+  },
+  "C2": {
+    "counts": {
+      "vertical-gap-excess": 25
+    },
+    "excess_px": {
+      "vertical-gap-excess": 2020
+    }
+  },
+  "C3": {
+    "counts": {
+      "vertical-gap-excess": 25
+    },
+    "excess_px": {
+      "vertical-gap-excess": 2020
+    }
+  },
+  "C4": {
+    "counts": {
+      "vertical-gap-excess": 8
+    },
+    "excess_px": {
+      "vertical-gap-excess": 754
+    }
+  }
+}

@@ -666,6 +666,10 @@
         {
           "version": "2.5.0",
           "fingerprint": "sha256:4aaa4addc5d3fb3896bbc7de76bdf6dea3fad9b94cf6cf2c626feff27eaa67cc"
+        },
+        {
+          "version": "2.6.0",
+          "fingerprint": "sha256:b6e55579f52a957cd8b14a8f25c577bd6f64d948c8f1cb9e60dc53119bd5fce3"
         }
       ]
     },
@@ -716,6 +720,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:ae1ba58b7fb19fb31d03ac4e515041d57359126e32cef7b0f50e9f62b2d97a43",
           "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:5d3fe894ed46a1d66e2a93e2de496967ac800ac44409f2ba7d9c894872f8338a",
+          "output_unchanged": "ImageAssetPlanningStage now plans a slotless REDESIGN_IMPROVE run; the empty plan has no generated slot, so image generation still skips and its output is unchanged"
         }
       ]
     },

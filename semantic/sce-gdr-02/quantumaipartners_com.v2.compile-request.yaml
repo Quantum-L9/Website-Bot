@@ -17,7 +17,7 @@ semantic_inputs:
   path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.semantic-spec.yaml
   revision: sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:eaa0a4f77b9633ce9a92af94e9f6425b44af7cb901998dc93fbec8a2fba06890
+  digest: sha256:d453eb8c5dbdbdbdcdfb28c4b829b1682cbb12442a860b3fd7bc921b6194ca67
 - ref: website-bot.delivered-images/quantumaipartners_com
   path: semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json
   revision: sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356
@@ -167,7 +167,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:7251e6022f7a60c2d7c1cfef04a0e9412d3e4d86c4bc0999aaadd4ae716e0b5b
+    digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

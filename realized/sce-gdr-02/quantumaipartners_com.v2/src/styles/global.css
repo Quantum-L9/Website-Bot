@@ -249,9 +249,10 @@ img { max-width: 100%; height: auto; }
 .list-glyph-fractured li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--color-rule) 35%, transparent); }
 .list-glyph-fractured li::before { flex: none; }
 @media (min-width: 52.0625rem) {
-  /* In a split without a figure, a list runs the full width under the heading and its blocks. */
-  .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets,
-  .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
+  /* In a split without a figure, a list that closes the section runs the full width under the heading
+   * and its blocks; a list between blocks stays in the blocks' column, in reading order. */
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets:last-child,
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps:last-child { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
   /* With questions, the heading and its blocks keep the first column and the questions the second. */
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .content-unit { display: block; }
@@ -264,4 +265,18 @@ img { max-width: 100%; height: auto; }
 @media (min-width: 52.0625rem) {
   .layout-overlay .figure svg { inset: 0 0 0 auto; margin: auto 0; max-width: min(45%, 32rem); opacity: 0.22; }
   .layout-overlay .copy { max-width: min(100%, 44rem); }
+}
+
+/* Navigation and action tokens the schema admits beside the dock: a top bar (the navigation follows
+ * the page in the document, so the body orders it first), a solid material, and the underline and
+ * pill active states. */
+body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
+.nav-top-bar { order: -1; position: sticky; top: 0; justify-content: space-between; padding: 0.75rem var(--gutter); }
+.nav-top-bar .nav-routes { margin-left: auto; }
+.nav-solid { background: var(--color-surface, var(--color-ground)); border-bottom: 1px solid var(--color-rule); }
+.active-underline [aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; font-weight: 600; }
+.active-pill [aria-current="page"] { background: var(--color-accent-strong, var(--color-accent)); }
+.scheme-light .active-pill [aria-current="page"] { color: var(--color-ground); }
+@media (max-width: 52rem) {
+  .nav-top-bar .nav-narrow { margin-left: auto; }
 }
