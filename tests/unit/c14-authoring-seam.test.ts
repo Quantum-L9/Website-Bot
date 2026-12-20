@@ -73,10 +73,13 @@ test("authoring without the compiler realization path is refused at plan time", 
         specPath: "fixtures/ci-test-spec.yaml",
         presentationAuthoring: qapInput(),
       }),
+    // Refused either by the authoring guard or, once legacy assembly is retired (M5-RET-ASM), by
+    // the plan's own realization requirement, which comes first. Either way nothing is authored.
     (error: unknown) =>
       error instanceof BuildError &&
-      error.code === "VALIDATION_FAILED" &&
-      /requires the compiler realization path/.test(error.message),
+      ((error.code === "VALIDATION_FAILED" &&
+        /requires the compiler realization path/.test(error.message)) ||
+        error.code === "LEGACY_REALIZATION_REFUSED"),
   );
 });
 
