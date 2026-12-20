@@ -6,8 +6,8 @@
 //
 // Plan PR 1 oracle (CREATIVE_REALIZATION_PLAN.md; ADR-0023 §3): the replay
 // fixture, with the quality overlay, builds through the sandbox twice to an
-// identical `dist` digest, and each build records sandbox isolation and a
-// registry presentation that fails creative acceptance (OD-2). No live model
+// identical `dist` digest, and each build records sandbox isolation and the
+// compiled presentation of its realization (Campaign 11 M4; G-04, G-06). No live model
 // or network call is made: the replay preload answers every request from the
 // committed fixtures, and the build itself runs with --network none.
 //
@@ -76,6 +76,9 @@ async function replayBuild(run: string): Promise<{ digest: string; record: Sandb
       "--build-id=replay-build",
       `--evidence-dir=${join(work, "evidence")}`,
       `--output-dir=${outputDir}`,
+      // Campaign 11 M4: realized through the pinned semantic compiler (witness W5). The sandbox
+      // image carries exactly the compiled templates' dependency set (gap G-04 closed).
+      "--compile-request=semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml",
     ]);
     assert.equal(
       code,
@@ -103,8 +106,10 @@ void test("the replay fixture with the quality overlay builds in the sandbox to 
     assert.match(record.imageId, /^sha256:[0-9a-f]{64}$/);
     assert.match(record.lockfileSha256, /^[0-9a-f]{64}$/);
     assert.equal(record.postvalidation.verdict, "PASS");
-    assert.equal(record.presentation.source, "registry");
-    assert.equal(record.presentation.creative_acceptance, "FAIL");
+    // A compiler-realized source: its presentation is the compiled realization, which carries
+    // no creative-acceptance verdict of its own (SiteBuildStage decidePresentation, G-06).
+    assert.equal(record.presentation.source, "compiled");
+    assert.equal(record.presentation.creative_acceptance, "NOT_EVALUATED");
   }
   assert.equal(first.record.imageId, second.record.imageId);
   assert.equal(first.digest, second.digest, "two sandboxed replay builds give identical dist");
