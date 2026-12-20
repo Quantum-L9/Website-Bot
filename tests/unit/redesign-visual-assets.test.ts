@@ -588,3 +588,31 @@ void test("an explicit provided placement naming no route or section fails inste
     );
   }
 });
+
+// ---- Compiler path (M5-WIT-G08/G09): a redesign with no slot still states its plan ----------
+
+void test("a compiler-path redesign with no image slot records an empty plan and rejects every source asset with a reason", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-noslot-"));
+  const photo = makeSourceImage("jobphoto", dir, {
+    referringPageUrl: "https://source.example.com/gallery",
+  });
+  const ctx = makeCtx(dir, { sourceSiteManifest: { images: [photo] } as never });
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
+  assert.deepEqual(ctx.imageAssetPlan?.assets, [], "an empty plan, not a missing one");
+  assert.equal(ctx.sourceAssetDecisions?.length, 1, "no silent loss");
+  const [decision] = ctx.sourceAssetDecisions ?? [];
+  assert.equal(
+    decision?.decision,
+    "REJECTED",
+    "nothing claims a gallery the compiler does not render",
+  );
+  assert.match(decision?.reason ?? "", /renders no gallery/);
+});
+
+void test("a non-redesign build with no image slot still skips image planning", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-noslot-copy-"));
+  const ctx = makeCtx(dir, { buildIntent: "COPY" } as Partial<BuildContext>);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
+  assert.equal(ctx.imageAssetPlan, undefined);
+  assert.equal(ctx.sourceAssetDecisions, undefined);
+});

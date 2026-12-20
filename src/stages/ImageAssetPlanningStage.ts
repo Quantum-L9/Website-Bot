@@ -351,7 +351,7 @@ export interface ImageAssetPlanningOptions {
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.5.0";
+  version = "2.6.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -373,7 +373,9 @@ export class ImageAssetPlanningStage implements Stage {
     const redesign = ctx.buildIntent === "REDESIGN_IMPROVE";
     const providedSpecs = withIdentifiedLogo(assets?.providedImages ?? []);
     const slots = this.resolveSlots(ctx, assets, providedSpecs, redesign);
-    if ((!assets && !redesign) || slots.length === 0) {
+    // A REDESIGN_IMPROVE run plans even with no slot: its integrity receipt reads the plan and
+    // the source asset ledger, and an empty plan is a statement, not missing evidence.
+    if ((!assets && !redesign) || (slots.length === 0 && !redesign)) {
       logger.info("No image slots declared; skipping image asset planning");
       return;
     }
@@ -616,6 +618,13 @@ export class ImageAssetPlanningStage implements Stage {
           decision: "REJECTED",
           reason:
             "brand mark (logo/favicon/OG card) not required by any unfilled blueprint visual slot",
+        });
+      } else if (this.options.compilerRealization) {
+        // The compiler realization renders no gallery (M5-WIT-G08), so nothing reuses it.
+        decisions.push({
+          assetPath: image.localPath,
+          decision: "REJECTED",
+          reason: "no image slot required it and the compiler realization renders no gallery",
         });
       } else {
         decisions.push({
