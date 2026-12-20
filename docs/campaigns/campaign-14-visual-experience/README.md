@@ -14,7 +14,7 @@ The Campaign 13 comparison (`docs/evidence/campaign-13/20261219-live-vs-compiled
 | 4 | `section.scene` and CSS-only capabilities `layered-parallax@1`, `scroll-reveal@1`, `kinetic-heading@1` | merged (#496) |
 | 5 | Motion qualification probe beside the stable harness | merged (#497) |
 | 6 | Motion in the learning loop: a `motion` evaluator, three bounded motion mutations; a run's authored presentation reaches its compile request | merged (#498) |
-| 7 | `l9-showcase` fixture client and the QAP v3 challenger; evidence in [`docs/evidence/campaign-14/20261220-showcase-and-challenger`](../../evidence/campaign-14/20261220-showcase-and-challenger/README.md) | this PR |
+| 7 | `l9-showcase` fixture client and the QAP v3 challenger; evidence in [`docs/evidence/campaign-14/20261220-showcase-and-challenger`](../../evidence/campaign-14/20261220-showcase-and-challenger/outcome.md) | merged (#499) |
 
 ## Capability census at `origin/main` 88ea9f79
 
