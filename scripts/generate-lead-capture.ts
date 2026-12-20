@@ -17,8 +17,11 @@ import type { BuildContext } from "../src/pipeline/BuildContext.js";
 import { type LeadCaptureDocument, leadCaptureDocument } from "../src/realization/leadCapture.js";
 import { LeadEndpointVerificationStage } from "../src/stages/LeadEndpointVerificationStage.js";
 
-/** The committed document of a DomainSpec envelope: shape checks only, no submission. */
-export async function committedLeadCapture(envelopePath: string): Promise<LeadCaptureDocument> {
+/**
+ * A run context for a committed request, from a DomainSpec envelope: the lead and contact checks run
+ * by shape only, and no test submission is made, so no form action is ever verified.
+ */
+export async function committedContext(envelopePath: string): Promise<BuildContext> {
   const envelope = parse(readFileSync(envelopePath, "utf-8")) as {
     body?: BuildContext["domainSpec"];
   };
@@ -33,7 +36,12 @@ export async function committedLeadCapture(envelopePath: string): Promise<LeadCa
     evidenceStore: { rootDir: "memory://committed" },
   } as unknown as BuildContext;
   await new LeadEndpointVerificationStage(offline as never, () => new Date(0)).run(ctx);
-  return leadCaptureDocument(ctx);
+  return ctx;
+}
+
+/** The committed document of a DomainSpec envelope: shape checks only, no submission. */
+export async function committedLeadCapture(envelopePath: string): Promise<LeadCaptureDocument> {
+  return leadCaptureDocument(await committedContext(envelopePath));
 }
 
 export const leadCaptureText = (document: LeadCaptureDocument) =>

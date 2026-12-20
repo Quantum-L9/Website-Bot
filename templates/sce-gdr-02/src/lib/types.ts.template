@@ -89,6 +89,15 @@ export interface LeadCapture {
   phone_action: { label: string; href: string } | null;
 }
 
+/** The trusted shell's Content-Security-Policy (website-bot.shell-policy/v1), from verified configuration. */
+export interface ShellPolicy {
+  schema: string;
+  client_id: string;
+  header: string;
+  meta: string;
+  declared_origins: string[];
+}
+
 /** A picture a section declares: the visual role and how it sits, never a file. */
 export interface SectionImage {
   role: string;

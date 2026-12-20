@@ -8,7 +8,7 @@
 // spec chooses only how they look (navigation placement and material, footer composition, theme).
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
-import { presentation, spec } from "../data/site";
+import { presentation, shellPolicy, spec } from "../data/site";
 import { documentClasses, typeFaces } from "../lib/presentation";
 import { canonicalUrl, siteConfig } from "../lib/siteConfig";
 
@@ -61,6 +61,7 @@ const persistentAction =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={shellPolicy.meta} />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}

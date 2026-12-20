@@ -235,9 +235,7 @@ void test("R-02 parity (lead capture from verified evidence, retain): compiler o
   );
 });
 
-void test("R-03 parity (CSP, retain): compiler output carries the trusted-shell Content-Security-Policy header and meta from verified configuration, equal to the legacy shell policy (open gap M5-WIT-G05)", {
-  todo: "M5-WIT-G05: recorded vercel.json has no headers and BaseLayout has no CSP meta; the layout also sets an inline style attribute that the legacy policy's style-src-attr 'none' forbids. Owner: L3 shell templates (trusted shell, ADR-0023) + L6 seam.",
-}, () => {
+void test("R-03 parity (CSP, retain): compiler output carries the trusted-shell Content-Security-Policy header and meta from verified configuration, equal to the legacy shell policy (M5-WIT-G05 closed)", () => {
   const policy = shellPolicy();
   const vercel = JSON.parse(recorded("vercel.json")) as {
     headers?: Array<{ headers: Array<{ key: string; value: string }> }>;
