@@ -44,9 +44,10 @@ const secondary =
   semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
     ? secondaryAction(sections)
     : null;
-const groundStyle = semantics.ground
-  ? `--light-x: ${semantics.ground.light_x ?? "center"}; --light-y: ${semantics.ground.light_y ?? "middle"}`
-  : undefined;
+// Where the ground's light stands: two closed tokens, rendered as classes (never a style attribute).
+const groundClasses = semantics.ground
+  ? [`light-x-${semantics.ground.light_x ?? "center"}`, `light-y-${semantics.ground.light_y ?? "middle"}`]
+  : [];
 // An eyebrow is a short label. Text longer than that keeps its own case instead of being set as a
 // run of capitals (the rendered-site quality checker reads a long capitalised line as a run-on).
 const eyebrowClass = (text: string) =>
@@ -60,9 +61,8 @@ const splitParts =
 const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-plain";
 ---
 <section
-  class={[...sectionClasses(semantics), fold ? "fold" : ""].filter(Boolean).join(" ")}
+  class={[...sectionClasses(semantics), ...groundClasses, fold ? "fold" : ""].filter(Boolean).join(" ")}
   data-fold={fold ? fold.entries.join(" ") : undefined}
-  style={groundStyle}
   data-intent={semantics.intent}
   aria-label={semantics.label}
 >
