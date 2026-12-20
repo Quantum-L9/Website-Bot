@@ -85,6 +85,22 @@ function within<T>(files: Record<string, string>, check: (root: string) => T): T
   }
 }
 
+/** Copy a requestVariant fixture into the repo so confinedCompileRequestPath can read it. */
+function repoRelativeRequestVariant(edit: (request: CompileRequestLike) => void): {
+  path: string;
+  dispose: () => void;
+} {
+  const variant = requestVariant(edit);
+  mkdirSync(join(ROOT, "build"), { recursive: true });
+  const dir = mkdtempSync(join(ROOT, "build", "c11-l7b-request-"));
+  writeFileSync(join(dir, "request.yaml"), readFileSync(variant.path));
+  variant.dispose();
+  return {
+    path: join("build", dir.slice(join(ROOT, "build").length + 1), "request.yaml"),
+    dispose: () => rmSync(dir, { recursive: true, force: true }),
+  };
+}
+
 /* ---------------- E2: no fallback to another realization mechanism ---------------- */
 
 void test("E2 positive: a failed or absent presentation is a typed failure, never a substituted preset", () => {
@@ -188,7 +204,7 @@ for (const [trigger, setup] of FALLBACK_TRIGGERS) {
       ["compiler-realization"],
       "no other realizer is reachable",
     );
-    const variant = setup.edit ? requestVariant(setup.edit) : undefined;
+    const variant = setup.edit ? repoRelativeRequestVariant(setup.edit) : undefined;
     const previous = process.env.L9_SEMANTIC_COMPILER_ROOT;
     delete process.env.L9_SEMANTIC_COMPILER_ROOT;
     try {
@@ -245,7 +261,7 @@ const MISSING_DEPENDENCY = (request: CompileRequestLike) => {
 };
 
 void test("E2 negative (unavailable dependency): no legacy assembler or other realizer runs and nothing is released", async () => {
-  const variant = requestVariant(MISSING_DEPENDENCY);
+  const variant = repoRelativeRequestVariant(MISSING_DEPENDENCY);
   try {
     await withContext(async (ctx) => {
       const { stage, runner, dispose } = realStage({ requestPath: variant.path });
@@ -266,7 +282,7 @@ void test("E2 negative (unavailable dependency): no legacy assembler or other re
 void test("E2 negative (unavailable dependency, typed): a missing pinned input is a typed COMPILER_REALIZATION_FAILED naming the input (open finding C11-L7-F08)", {
   todo: "C11-L7-F08: CompilerRealizationStage.verifyPins reads each pinned file with readFileSync, so a missing input throws a raw ENOENT Error instead of a typed BuildError (src/stages/CompilerRealizationStage.ts verifyPins); owner L6",
 }, async () => {
-  const variant = requestVariant(MISSING_DEPENDENCY);
+  const variant = repoRelativeRequestVariant(MISSING_DEPENDENCY);
   try {
     await withContext(async (ctx) => {
       const { stage, dispose } = realStage({ requestPath: variant.path });
