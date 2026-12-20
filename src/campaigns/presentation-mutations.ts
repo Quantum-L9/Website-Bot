@@ -12,6 +12,7 @@
  * is reported, not attempted.
  */
 
+import type { MotionCheckId } from "../validation/motion-probe.js";
 import type { LayoutCheckId } from "../validation/rendered-layout/checks.js";
 import type { QualityDimension } from "./types.js";
 
@@ -26,7 +27,7 @@ export interface MutationResult {
 
 export interface PresentationMutation {
   id: string;
-  check: LayoutCheckId;
+  check: LayoutCheckId | MotionCheckId;
   dimension: QualityDimension;
   description: string;
   /**
@@ -39,6 +40,25 @@ export interface PresentationMutation {
 }
 
 const RHYTHM = ["tight", "normal", "chapter"] as const;
+const INTENSITY = ["low", "medium", "high"] as const;
+const PARALLAX = "website-bot.capability/layered-parallax@1";
+const REVEAL = "website-bot.capability/scroll-reveal@1";
+
+/** Every section that carries a scene, with its dotted path. */
+function sceneSections(
+  spec: SpecObject,
+): Array<{ node: SpecObject; scene: SpecObject; path: string }> {
+  const routes = Array.isArray(spec.routes) ? spec.routes : [];
+  return routes.flatMap((route, r) => {
+    const sections = objectAt(route)?.sections;
+    if (!Array.isArray(sections)) return [];
+    return sections.flatMap((section, s) => {
+      const node = objectAt(section);
+      const scene = objectAt(node?.scene);
+      return node && scene ? [{ node, scene, path: `routes[${r}].sections[${s}]` }] : [];
+    });
+  });
+}
 const GUTTER = ["compact", "normal", "generous"] as const;
 
 const clone = (spec: SpecObject): SpecObject => structuredClone(spec);
@@ -122,6 +142,68 @@ export const PRESENTATION_MUTATIONS: readonly PresentationMutation[] = [
       if (narrow?.show_current_route !== true) return null;
       narrow.show_current_route = false;
       return { spec: next, changed: ["navigation.narrow.show_current_route"] };
+    },
+  },
+  /* Campaign 14: motion. Each repairs a motion-probe finding by changing the scene's closed
+   * tokens, never its implementation; the static fallback is always the last step. */
+  {
+    id: "scene-intensity-step-down",
+    check: "motion-covers-cta",
+    dimension: "conversion.primary_cta",
+    description:
+      "Step every scene's motion intensity one level lower (high -> medium -> low), so moving planes travel less",
+    auto: true,
+    apply: (spec) => {
+      const next = clone(spec);
+      const changed: string[] = [];
+      for (const { scene, path } of sceneSections(next)) {
+        const motion = objectAt(scene.motion);
+        const stepped = motion ? step(INTENSITY, motion.intensity, -1) : null;
+        if (motion && stepped) {
+          motion.intensity = stepped;
+          changed.push(`${path}.scene.motion.intensity`);
+        }
+      }
+      return changed.length > 0 ? { spec: next, changed: changed.sort() } : null;
+    },
+  },
+  {
+    id: "parallax-to-reveal",
+    check: "motion-static-plane",
+    dimension: "visual.coherence",
+    description:
+      "Replace each layered parallax with a scroll reveal of the section's content: the same section, no decorative planes",
+    auto: true,
+    apply: (spec) => {
+      const next = clone(spec);
+      const changed: string[] = [];
+      for (const { node, scene, path } of sceneSections(next)) {
+        if (scene.capability !== PARALLAX) continue;
+        const intensity = objectAt(scene.motion)?.intensity ?? "low";
+        node.scene = {
+          capability: REVEAL,
+          motion: { kind: "reveal", intensity },
+          fallback: "static",
+        };
+        changed.push(`${path}.scene`);
+      }
+      return changed.length > 0 ? { spec: next, changed } : null;
+    },
+  },
+  {
+    id: "scene-to-static",
+    check: "motion-incomplete",
+    dimension: "visual.legibility",
+    description:
+      "Remove every scene: each section renders its static composition, which is always complete",
+    auto: true,
+    apply: (spec) => {
+      const next = clone(spec);
+      const found = sceneSections(next);
+      for (const { node } of found) delete node.scene;
+      return found.length > 0
+        ? { spec: next, changed: found.map(({ path }) => `${path}.scene`) }
+        : null;
     },
   },
   {

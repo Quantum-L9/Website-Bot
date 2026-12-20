@@ -28,6 +28,7 @@ import {
   verifyCompilerInstallation,
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
+import { probeMotion } from "../validation/motion-probe.js";
 import { measureLayout } from "../validation/rendered-layout/probe.js";
 import { runSiteQuality } from "../validation/site-quality/run.js";
 import type { CandidatePipeline, CompileStep, SiteCampaignConfig } from "./compiler-deps.js";
@@ -124,7 +125,11 @@ export function compilerPipeline(options: {
         ? ((JSON.parse(readFileSync(axePath, "utf8")) as { results?: AxeRouteLike[] }).results ??
           [])
         : [];
-      return { layout, siteQuality, evidence: { gates: summary.gates, axe } };
+      // Campaign 14: motion is measured with no reduced-motion preference; every other evaluator
+      // above renders with one.
+      const motion = await probeMotion({ dist });
+      writeFileSync(join(dist, "..", "motion.json"), `${JSON.stringify(motion, null, 2)}\n`);
+      return { layout, siteQuality, evidence: { gates: summary.gates, axe }, motion };
     },
   };
 }
