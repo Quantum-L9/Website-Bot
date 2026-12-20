@@ -70,6 +70,35 @@ test("judging: planes must move, in depth order", () => {
   );
 });
 
+test("judging: a drifting plane travels sideways, and drift keeps depth order", () => {
+  assert.deepEqual(
+    judgeScene(
+      scene({
+        planes: [
+          { depth: "far", offsets: [-2, 0, 2], offsets_x: [-60, 0, 60] },
+          { depth: "mid", offsets: [-1, 0, 1], offsets_x: [-30, 0, 30] },
+        ],
+      }),
+      WHERE,
+    ),
+    [],
+  );
+  assert.match(
+    judgeScene(
+      scene({
+        planes: [
+          { depth: "far", offsets: [0, 0, 0], offsets_x: [-10, 0, 10] },
+          { depth: "mid", offsets: [0, 0, 0], offsets_x: [-30, 0, 30] },
+        ],
+      }),
+      WHERE,
+    )
+      .map((f) => f.message)
+      .join(),
+    /mid plane moves as much as far/,
+  );
+});
+
 test("judging: reveal never hides content and arrives opaque; a kinetic heading arrives whole; nothing covers a call to action", () => {
   assert.match(
     judgeScene(scene({ capability: "scroll-reveal", reveal_opacity: [0, 0.5, 1] }), {

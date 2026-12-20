@@ -8,7 +8,7 @@ semantic_spec:
   path: semantic/l9-showcase.semantic-spec.yaml
   ref: website-bot.domain-spec/l9-showcase
   revision: sha256:e7501dc50ac6310c5176f174809e92ad4b415bf282788f26b6a18c23a93b6f41
-  digest: sha256:92dcceefcccfa5d37a318c4de5b14b3dba656255aa5a9aedbc6952571a2aafda
+  digest: sha256:80e4bb2ccdd92465de61ac5be7e8135a15c5330f0faf87aff88e2080b6e68e27
 semantic_inputs:
 - ref: seo-bot.structured-content-package/l9-showcase
   path: fixtures/l9-showcase/structured-content.json
@@ -17,14 +17,14 @@ semantic_inputs:
   digest: sha256:d3ba524e08142842c65caba29735840cd5374d3540d27f196434efa832e3595f
 - ref: website-bot.presentation-spec/l9-showcase.v1
   path: semantic/sce-gdr-02/presentation/l9-showcase.v1.semantic-spec.yaml
-  revision: sha256:1127bdf1df91e86727dc5a86467be2f70373ad6262f05f0fb2e7f73c64145e54
+  revision: sha256:217276c1c460eacc68edbeb61770cdeef2d007da1a7ad2584eed51cc179909d7
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:2e0212dced4d5f602f4e3655dad6ddccc0d54edce99fbe713330d42dac5e8aa1
+  digest: sha256:91ba3f7746ef4854fa583775d11de95818b36cf1b5621ba4cd04295c24e8491b
 - ref: website-bot.delivered-images/l9-showcase
   path: semantic/sce-gdr-02/l9-showcase.delivered-images.json
-  revision: sha256:d73c4a8cec071de600a98d67da7b82b7feda3919cd65976486b9b7c556fe005c
+  revision: sha256:c29b1f631d0c4adad897e18adf08a1db390076c9a6fe3defdf33e823f99667f7
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:d73c4a8cec071de600a98d67da7b82b7feda3919cd65976486b9b7c556fe005c
+  digest: sha256:c29b1f631d0c4adad897e18adf08a1db390076c9a6fe3defdf33e823f99667f7
 - ref: website-bot.lead-capture/l9-showcase
   path: semantic/sce-gdr-02/l9-showcase.lead-capture.json
   revision: sha256:778e2a443373e355e3dab5d807658b6fe947cfeaab9adc5b418d0bd597dee90a
@@ -227,7 +227,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:92042e44ace7bdcb785766c59ed431b47ca4230f63a014c1f6a83b17edc196fc
+    digest: sha256:18eb534a826d62001ae726747d9669a7dd5a2e002f9519e2e76f16e9e9dc7d8a
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css
@@ -316,5 +316,13 @@ outputs:
   asset:
     path: astro_template/public/fonts/OFL-inter.txt
     digest: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
+- id: public/images/home-background.webp
+  path: public/images/home-background.webp
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: inputs/l9-showcase/assets/home-background.webp
+    digest: sha256:a8fafa3bf4cf5c10834fb823128ce021e377c4a9eea03da20bf7bff59ca1aa3f
 equivalence_mode: STRUCTURAL
 output_root: realized/sce-gdr-02/l9-showcase

@@ -28,6 +28,19 @@ routes:
     title: Contact
     components:
       - contact-form
+# One generated image: the far plane of the drift scene on /. In tests it is produced by the real
+# image stages against a recorded Gemini reply (fixtures/c14-showcase/gemini), never a live call.
+assets:
+  imageSlots:
+    - id: home-background
+      placement: /:background
+      required: true
+      preferredSources:
+        - generated
+      aspectRatio: "16:9"
+  generation:
+    enabled: true
+    budgetUsd: 0.1
 seo_contract:
   target_keywords:
     - compiled website capabilities

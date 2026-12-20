@@ -38,7 +38,7 @@
         "output": "src/components/capabilities/LayeredParallax.astro"
       },
       "accepts": ["layers", "motion", "fallback"],
-      "motion_kinds": ["parallax"],
+      "motion_kinds": ["parallax", "drift"],
       "layers": {
         "min": 2,
         "max": 3

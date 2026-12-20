@@ -19,7 +19,7 @@ semantic_inputs:
   path: semantic/sce-gdr-02/presentation/replay-plumbing.v1.semantic-spec.yaml
   revision: sha256:4254704c2edd1714620582740481b1c5aa63a7f36985f2d64b314c3d9521f642
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:c1df32fe1c5ec9135ffd57bca891dbeb9f0c00a48f12662dea665fc875be68a3
+  digest: sha256:22c2423b1c897c6f311bcd99c4a4119db031350a7464ad80311986a25511c07c
 - ref: website-bot.delivered-images/replay-plumbing
   path: semantic/sce-gdr-02/replay-plumbing.delivered-images.json
   revision: sha256:24e31dddf4d5e61709ec1d38460e91ea55f5c87fac4d8371f4eb56f7a419d18a
@@ -227,7 +227,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:92042e44ace7bdcb785766c59ed431b47ca4230f63a014c1f6a83b17edc196fc
+    digest: sha256:18eb534a826d62001ae726747d9669a7dd5a2e002f9519e2e76f16e9e9dc7d8a
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

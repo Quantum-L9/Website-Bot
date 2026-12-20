@@ -73,8 +73,11 @@ export interface MotionFinding {
 export interface SceneMotion {
   capability: string;
   section_index: number;
-  /** Parallax planes: vertical offset (px) at each position, keyed by depth. */
-  planes: { depth: string; offsets: number[] }[];
+  /**
+   * Parallax and drift planes: vertical offset (px) at each position, keyed by depth, and the
+   * horizontal offset where the plane also moves sideways (drift).
+   */
+  planes: { depth: string; offsets: number[]; offsets_x?: number[] }[];
   /** Reveal targets: the lowest opacity seen at each position. */
   reveal_opacity: number[];
   /** Kinetic heading: whether it was unclipped at each position. */
@@ -130,10 +133,11 @@ const SCENES_SOURCE = `(() => {
 const SAMPLE_SOURCE = `((index) => {
   const sections = Array.from(new Set(document.querySelectorAll("main section, main > .section, section.section")));
   const section = sections[index];
-  const translateY = (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform === "none" ? undefined : getComputedStyle(el).transform).m42;
+  const matrix = (el) => new DOMMatrixReadOnly(getComputedStyle(el).transform === "none" ? undefined : getComputedStyle(el).transform);
   const planes = Array.from(section.querySelectorAll(".scene-layer")).map((el) => ({
     depth: (Array.from(el.classList).find((c) => c.startsWith("depth-")) || "depth-?").slice(6),
-    offset: translateY(el),
+    offset: matrix(el).m42,
+    offset_x: matrix(el).m41,
   }));
   const opacity = (el) => { let o = 1; for (let n = el; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity); return o; };
   const targets = Array.from(section.querySelectorAll(".content-unit, .picture, .faq"));
@@ -170,11 +174,20 @@ const LONG_FRAMES_RESET = "window.__l9LongFrames = []; true";
 const LONG_FRAMES_READ =
   "({ frames: window.__l9LongFrames || [], unsupported: window.__l9LongFramesUnsupported || null })";
 const FONTS_SETTLED = "document.fonts.ready.then(() => true)";
+/**
+ * Before two renders are compared, every image is loaded and decoded: a lazy image still loading in
+ * one render and drawn in the other is load timing, not a different composition.
+ */
+const IMAGES_SETTLED = `Promise.all(Array.from(document.images).map((img) => {
+  img.loading = "eager";
+  return img.complete ? null : new Promise((done) => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); });
+})).then(() => Promise.all(Array.from(document.images).map((img) => img.decode().catch(() => null))))
+  .then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true)))))`;
 
 const RUNNING_SOURCE = `document.getAnimations().filter((a) => a.playState === "running" || (a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming().progress !== null && a.timeline && a.timeline.constructor.name !== "DocumentTimeline")).length`;
 
 interface Sample {
-  planes: { depth: string; offset: number }[];
+  planes: { depth: string; offset: number; offset_x: number }[];
   reveal: number;
   unclipped: boolean;
   covered: string[];
@@ -198,9 +211,12 @@ export function judgeScene(
       message: `${where.route} ${where.viewport} section ${scene.section_index} ${scene.capability}: ${detail}`,
     });
   if (scene.capability === "layered-parallax") {
+    // A plane travels along whichever axis it moves most: vertically for parallax, diagonally for
+    // drift.
+    const range = (values: number[]) => Math.max(...values) - Math.min(...values);
     const travel = scene.planes.map((plane) => ({
       depth: plane.depth,
-      travel: Math.max(...plane.offsets) - Math.min(...plane.offsets),
+      travel: Math.max(range(plane.offsets), plane.offsets_x ? range(plane.offsets_x) : 0),
     }));
     for (const plane of travel)
       if (plane.travel < MIN_TRAVEL_PX)
@@ -264,20 +280,29 @@ async function sampleScene(
     covered_ctas: [],
   };
   const planes = new Map<string, number[]>();
+  const planesX = new Map<string, number[]>();
   for (const position of MOTION_POSITIONS) {
     // From the section's top at the viewport's bottom edge to its bottom at the top edge.
     await scrollTo(page, scene.top - viewport.height + position * (viewport.height + scene.height));
     const sample = (await page.evaluate(`${SAMPLE_SOURCE}(${scene.index})`)) as Sample;
     const shot = SHOT_POSITIONS.get(position);
     if (shoot && shot) await shoot(shot);
-    for (const plane of sample.planes)
+    for (const plane of sample.planes) {
       planes.set(plane.depth, [...(planes.get(plane.depth) ?? []), plane.offset]);
+      planesX.set(plane.depth, [...(planesX.get(plane.depth) ?? []), plane.offset_x]);
+    }
     motion.reveal_opacity.push(sample.reveal);
     motion.heading_unclipped.push(sample.unclipped);
     for (const cta of sample.covered)
       if (!motion.covered_ctas.includes(cta)) motion.covered_ctas.push(cta);
   }
-  motion.planes = [...planes.entries()].map(([depth, offsets]) => ({ depth, offsets }));
+  motion.planes = [...planes.entries()].map(([depth, offsets]) => {
+    const offsetsX = planesX.get(depth) ?? [];
+    // Horizontal offsets are recorded only for a plane that moves sideways.
+    return offsetsX.some((x) => Math.abs(x) > 0)
+      ? { depth, offsets, offsets_x: offsetsX }
+      : { depth, offsets };
+  });
   return motion;
 }
 
@@ -375,6 +400,8 @@ export async function probeMotion(invocation: {
           await scrollTo(fallback as unknown as PageLike, 0);
           const stillAnimating = (await still.evaluate(RUNNING_SOURCE)) as number;
           const fallbackAnimating = (await fallback.evaluate(RUNNING_SOURCE)) as number;
+          await still.evaluate(IMAGES_SETTLED);
+          await fallback.evaluate(IMAGES_SETTLED);
           const stillShot = await still.screenshot({ fullPage: true, type: "png" });
           const fallbackShot = await fallback.screenshot({ fullPage: true, type: "png" });
           const identical = stillShot.equals(fallbackShot);
