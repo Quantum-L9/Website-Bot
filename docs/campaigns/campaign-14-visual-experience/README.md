@@ -15,10 +15,10 @@ The Campaign 13 comparison (`docs/evidence/campaign-13/20261219-live-vs-compiled
 | 5 | Motion qualification probe beside the stable harness | merged (#497) |
 | 6 | Motion in the learning loop: a `motion` evaluator, three bounded motion mutations; a run's authored presentation reaches its compile request | merged (#498) |
 | 7 | `l9-showcase` fixture client and the QAP v3 challenger; evidence in [`docs/evidence/campaign-14/20261220-showcase-and-challenger`](../../evidence/campaign-14/20261220-showcase-and-challenger/outcome.md) | merged (#499) |
-| 8 | Authoring seam: the factory plan selects authoring on the compiler path; the authoring request lists every registered capability | this PR |
-| 9 | Motion probe completion: static-fallback and reduced-motion pixel identity, long-animation-frame budget; motion in W6 evidence | planned |
-| 10 | `drift` motion kind; scene image layers generated once through the pipeline on replay | planned |
-| 11 | QAP v3 through the campaign loop; full evidence and previews | planned |
+| 8 | Authoring seam: the factory plan selects authoring on the compiler path; the authoring request lists every registered capability | merged (#501) |
+| 9 | Motion probe completion: static-fallback and reduced-motion pixel identity, long-animation-frame budget; motion in W6 evidence | merged (#503) |
+| 10 | `drift` motion kind; scene image layers generated once through the pipeline on replay | merged (#504) |
+| 11 | QAP v3 through the campaign loop; final builds, evidence and previews; image planes cover their scene. Evidence in [`final-builds`](../../evidence/campaign-14/20261220-final-builds/outcome.md) and [`qap-v3-episode`](../../evidence/campaign-14/20261220-qap-v3-episode/outcome.md) | this PR |
 
 ## Capability census at `origin/main` 88ea9f79
 
@@ -70,6 +70,7 @@ No compiler gap is filed.
 | W0-G3 | CSS scroll-driven animation support outside Chromium is UNKNOWN. | Website-Bot capabilities | PR 4: `@supports` gate, static fallback. The probe measures Chromium only; other engines get the static composition by design |
 | W0-G4 | In the factory plan, design intelligence (where authoring runs) comes before the run receives its SEO-Bot content package, so a normal run cannot author against its own content. Since PR 8 a run selects authoring through `buildFactoryExecutionPlan({ presentationAuthoring, realization })`, with an accepted, pinned content package (as M1 does), and its request carries the authored presentation (PR 6). | Website-Bot plan order | narrowed by PR 8: the selection exists and the authoring request lists every registered capability; authoring after content acceptance in the same run is still open |
 | W0-G5 | Image planning reads the placed pictures from the committed presentation in the request, not from a presentation the run authored. | Website-Bot image planning | open, with W0-G4 |
+| W0-G6 | On a build that is not REDESIGN_IMPROVE, image planning does not read the presentation's placed pictures (scene image layers included): slots come only from the DomainSpec's `assets.imageSlots` (`src/stages/ImageAssetPlanningStage.ts` `resolveSlots`). The showcase therefore declares its `/:background` slot in its spec. | Website-Bot image planning | open: found in PR 10; a COPY build should plan the pictures its presentation places, as a redesign does |
 
 No Semantic Compiler gap.
 
@@ -81,3 +82,6 @@ No Semantic Compiler gap.
 - **The sticky top bar is not motion.** The probe first counted the sticky header as covering a call to action. A call to action counts as covered only when the covering element is a scene's own layer or belongs to another scene.
 - **Reveal faded text below contrast.** With motion allowed, the opacity fade from 0.4 gave axe 114 `color-contrast` nodes on the challenger. Reveal is now a transform only; axe reports 0.
 - **Import order in `Section.astro.template`.** The PR 4 import order failed Biome's organizeImports in every realized tree. CI lints changed files only, so it surfaced only when PR 7 added new realized trees.
+- **Line citations move with their files (PR 8).** The Campaign 11 integration maps cite `file:line` with an anchor. Lines added above an anchor break the citation test, and the parked #456 recomputes the same lines, so the two conflicted on derived data only. Each citation is re-anchored to where its anchor text now is.
+- **A lazy image raced the fallback comparison (PR 10).** The showcase's first image plane was still loading in one render when the full-page screenshot fired, so the probe reported load timing as a composition difference. Images are now loaded and decoded before renders are compared.
+- **An image plane showed its edge (PR 11).** The template's global `img { max-width: 100% }` capped the drift scene's image plane, pulling its right edge into the scene. Image planes now bleed 6rem and set `max-width: none`; the probe's new `motion-exposed-edge` check guards it.

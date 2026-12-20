@@ -1,0 +1,251 @@
+{
+  "summary": {
+    "site": "L9 Visual Capability Showcase",
+    "layout_findings": 2,
+    "layout_by_check": {
+      "vertical-gap-excess": 2
+    },
+    "site_quality": {
+      "status": "PASS",
+      "fail": 0,
+      "warn": 0
+    },
+    "axe_violation_nodes": {
+      "reduce": 0,
+      "no-preference": 0
+    },
+    "motion": {
+      "status": "PASS",
+      "scenes": 10,
+      "findings": 0
+    }
+  },
+  "motion": {
+    "schema": "website-bot.motion-probe/v1",
+    "status": "PASS",
+    "routes": [
+      {
+        "route": "/",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "kinetic-heading",
+            "section_index": 0,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "layered-parallax",
+            "section_index": 1,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-78.9649, -39.5007, -0.0365479, 39.5476, 79.0118]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-47.379, -23.7004, -0.0219287, 23.7286, 47.4071]
+              },
+              {
+                "depth": "near",
+                "offsets": [-23.6895, -11.8502, -0.0109644, 11.8643, 23.7035]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "layered-parallax",
+            "section_index": 4,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-22.1014, -11.06, 0.0145063, 1.73868, 1.73868],
+                "offsets_x": [-44.2028, -22.12, 0.0290126, 3.47737, 3.47737]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-14.1817, -7.09718, 0.00864294, 1.11494, 1.11494],
+                "offsets_x": [-28.3635, -14.1944, 0.0172859, 2.22988, 2.22988]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/contact",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "kinetic-heading",
+            "section_index": 0,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "kinetic-heading",
+            "section_index": 0,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "layered-parallax",
+            "section_index": 1,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-77.7987, -38.9371, 0.0381727, 38.8998, 77.875]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-46.6792, -23.3622, 0.0229036, 23.3399, 46.725]
+              },
+              {
+                "depth": "near",
+                "offsets": [-23.3396, -11.6811, 0.0114518, 11.6699, 23.3625]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "layered-parallax",
+            "section_index": 4,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-22.4558, -11.2132, -0.000467196, 5.74043, 5.74043],
+                "offsets_x": [-44.9115, -22.4263, -0.000934391, 11.4809, 11.4809]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-13.8479, -6.91465, 0.000144058, 3.54052, 3.54052],
+                "offsets_x": [-27.6958, -13.8293, 0.000288117, 7.08104, 7.08104]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/contact",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "kinetic-heading",
+            "section_index": 0,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      }
+    ],
+    "findings": [],
+    "errors": []
+  }
+}

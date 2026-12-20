@@ -1,0 +1,120 @@
+[15:51:47] BASELINE created c14-v3-final
+[15:51:47] CHAMPION C0
+c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × No files were processed in the specified paths.
+  
+  i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
+  
+  i These paths were provided but ignored:
+  
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/discoverability-report.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/rendered-site-validation.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/axe.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/lab-vitals.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/motion.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/run.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/volatile.json
+  
+
+
+[15:53:25] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[15:53:25] LEARNING 0 relevant events retrieved
+[15:53:25] HYPOTHESIS visual.spacing @ PRESENTATION
+[15:53:25] INVALIDATION presentation → render → quality
+c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × No files were processed in the specified paths.
+  
+  i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
+  
+  i These paths were provided but ignored:
+  
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/discoverability-report.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/rendered-site-validation.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/axe.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/lab-vitals.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/motion.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/run.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/volatile.json
+  
+
+
+[15:55:02] CANDIDATE C1 built
+[15:55:02] PROBE PASS
+[15:55:02] QUALITY improves 0 / regresses 0
+[15:55:02] REJECT C1 (first challenger: target dimension did not materially improve)
+[15:55:02] CHAMPION C0
+[15:55:02] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[15:55:02] LEARNING 0 relevant events retrieved
+[15:55:02] HYPOTHESIS visual.spacing @ PRESENTATION
+[15:55:02] INVALIDATION presentation → render → quality
+c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × No files were processed in the specified paths.
+  
+  i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
+  
+  i These paths were provided but ignored:
+  
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/discoverability-report.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/rendered-site-validation.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/axe.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/lab-vitals.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/motion.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/run.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/volatile.json
+  
+
+
+[15:56:39] CANDIDATE C2 built
+[15:56:39] PROBE PASS
+[15:56:39] QUALITY improves 1 / regresses 0
+[15:56:39] PROMOTE C2
+[15:56:39] CHAMPION C2
+[15:56:39] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[15:56:39] LEARNING 0 relevant events retrieved
+[15:56:39] HYPOTHESIS visual.spacing @ PRESENTATION
+[15:56:39] INVALIDATION presentation → render → quality
+c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × No files were processed in the specified paths.
+  
+  i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
+  
+  i These paths were provided but ignored:
+  
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/discoverability-report.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/rendered-site-validation.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/axe.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/lab-vitals.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/motion.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/run.json
+  - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/volatile.json
+  
+
+
+[15:58:17] CANDIDATE C3 built
+[15:58:17] PROBE PASS
+[15:58:17] QUALITY improves 1 / regresses 0
+[15:58:17] REJECT C3 (challenger utility does not exceed champion utility)
+[15:58:17] CHAMPION C2
+[15:58:17] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[15:58:17] LEARNING 1 relevant events retrieved
+[15:58:17] BLOCKED no presentation mutation applies to visual.spacing (vertical-gap-excess main section:nth-of-type(2)); its responsible layer is PRESENTATION, outside the presentation catalog
+CAMPAIGN c14-v3-final -> BLOCKED
+{
+  "campaign_id": "c14-v3-final",
+  "terminal": "BLOCKED",
+  "champion": "C2",
+  "candidates": 3,
+  "last_error": "no presentation mutation applies to visual.spacing (vertical-gap-excess main section:nth-of-type(2)); its responsible layer is PRESENTATION, outside the presentation catalog",
+  "compiled": [
+    "C0",
+    "C1",
+    "C2",
+    "C3"
+  ],
+  "reused": [],
+  "wall_seconds": 390
+}
