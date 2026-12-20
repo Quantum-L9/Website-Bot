@@ -1,7 +1,7 @@
 {
   "schema": "website-bot.presentation-authoring-contract/v1",
   "contract": "website-bot.presentation-authoring/v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "owner": "Quantum-L9/Website-Bot",
   "authority": [
     "docs/adr/ADR-0024-compiler-only-website-realization.md",
@@ -10,7 +10,7 @@
   ],
   "spec": "docs/campaigns/campaign-11-sce-gdr-02/lanes/L8-semantic-authoring.md",
   "implementation": "src/stages/DesignIntelligenceStage.ts#authorPresentationSpec",
-  "selection": "explicit: DesignIntelligenceStage({ presentationAuthoring }); off by default (D-13)",
+  "selection": "explicit: buildFactoryExecutionPlan({ presentationAuthoring, realization }) or DesignIntelligenceStage({ presentationAuthoring }); off by default (D-13); refused without the compiler realization path",
   "provider": {
     "client": "src/services/llm.ts (ADR-0020, direct DeepSeek)",
     "method": "strategize",
@@ -25,6 +25,7 @@
     "content_package": "pinned { ref, path, sha256 } of the accepted SEO-Bot structured content package, with its routes and section_ids; a route's non-empty FAQ list is the section id faqs",
     "design_references": "digest-pinned design-reference evidence; abstract statements only, never values to copy",
     "schema": "exact bytes of schemas/presentation-spec.schema.json",
+    "capabilities": "every capability in capabilities/registry.json: id, slot, kind, accepted parameters, motion kinds and layer bounds (authoringCapabilities); never its implementation paths",
     "revision": "optional: the accepted prior spec and the acceptance findings (axe, discoverability, auditor, judge) a targeted edit must address"
   },
   "output": {

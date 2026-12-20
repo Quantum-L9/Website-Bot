@@ -341,6 +341,33 @@ function capabilityRegistry(): Record<string, RegistryEntry> {
   return registry.capabilities ?? {};
 }
 
+/**
+ * What an author may select from the registry: each capability's id, slot and the parameters it
+ * accepts. Component paths, runtime and qualification stay out: an author chooses capabilities, it
+ * never names their implementation. Sorted by id, so the authoring request is byte-stable.
+ */
+export interface AuthoringCapability {
+  readonly id: string;
+  readonly slot: string;
+  readonly kind?: string;
+  readonly accepts: readonly string[];
+  readonly motion_kinds?: readonly string[];
+  readonly layers?: { readonly min: number; readonly max: number };
+}
+
+export function authoringCapabilities(): AuthoringCapability[] {
+  return Object.entries(capabilityRegistry())
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id, entry]) => ({
+      id,
+      slot: entry.slot,
+      ...(entry.kind ? { kind: entry.kind } : {}),
+      accepts: [...entry.accepts],
+      ...(entry.motion_kinds ? { motion_kinds: [...entry.motion_kinds] } : {}),
+      ...(entry.layers ? { layers: { min: entry.layers.min, max: entry.layers.max } } : {}),
+    }));
+}
+
 /** A named capability must be registered for this slot, and the figure may set only what it accepts. */
 function capabilityErrors(figure: Figure, at: string): string[] {
   const entry = capabilityRegistry()[figure.capability ?? ""];
