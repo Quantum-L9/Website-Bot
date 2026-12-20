@@ -480,7 +480,9 @@
       "additionalProperties": false,
       "required": ["role", "treatment"],
       "properties": {
-        "role": { "enum": ["hero", "service", "project_proof", "team", "trust", "process", "material"] },
+        "role": {
+          "enum": ["hero", "service", "project_proof", "team", "trust", "process", "material"]
+        },
         "treatment": {
           "description": "inset: within the copy column. beside: the second column of a split. full_bleed: the section's width.",
           "enum": ["inset", "beside", "full_bleed"]

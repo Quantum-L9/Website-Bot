@@ -103,8 +103,8 @@ provenance:
       dependency_coordinates:
         seo-bot.structured-content-package/quantumaipartners_com: sha256:c26f70ac12eb2c740abb50876e99c40f6a215b4fe77507333d17ed73869ea007
         website-bot.delivered-images/quantumaipartners_com: sha256:6f86b81739b8ba46b17b3aa8122093451b4b60dbe293ee946991d4b03dbce3c2
-        website-bot.presentation-spec/quantumaipartners_com.v2: sha256:9bf8846276a5ddc6ec19ea3593242fcc9d03a7a3633c0327ef61038841b852a0
-      dependency_set_digest: sha256:d95522169ccd88a06aee67cef609c7a74f342ff461c3afaabcfe1373527fae76
+        website-bot.presentation-spec/quantumaipartners_com.v2: sha256:95018a29c55559935a9961b4f66327d7783e756e40040301a6e723e9f7a4a2e2
+      dependency_set_digest: sha256:d2194256c82bfaa2e22f316e823e4791388c69d30f50ab269326c140afe16305
       output_content_digests:
         astro.config.mjs: sha256:5a465ea2c42505bca134a0223705718007e6d77c42e9f0c9d1439403c3c4af0d
         package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
@@ -167,7 +167,7 @@ provenance:
         src/styles/tokens.css: sha256:7fd50bc27211cccb2848c82a18b5d750c256264026aa2f04fb10492220e6568b
         tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
         vercel.json: sha256:466a32f6a053de10703838e6cd1c3c8d8852fb5129a0af1514d8d92043d6f5b3
-      semantic_inputs_digest: sha256:17a4a91db5aab797a36ece8c1877d37053ce49b12533f97d39548dc58f482618
+      semantic_inputs_digest: sha256:cd18b6838e93721016f2c8dbe401dde035271b165a3b4eaf820b592fd82bff79
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
@@ -804,8 +804,8 @@ receipt:
       dependency_coordinates:
         seo-bot.structured-content-package/quantumaipartners_com: sha256:c26f70ac12eb2c740abb50876e99c40f6a215b4fe77507333d17ed73869ea007
         website-bot.delivered-images/quantumaipartners_com: sha256:6f86b81739b8ba46b17b3aa8122093451b4b60dbe293ee946991d4b03dbce3c2
-        website-bot.presentation-spec/quantumaipartners_com.v2: sha256:9bf8846276a5ddc6ec19ea3593242fcc9d03a7a3633c0327ef61038841b852a0
-      dependency_set_digest: sha256:d95522169ccd88a06aee67cef609c7a74f342ff461c3afaabcfe1373527fae76
+        website-bot.presentation-spec/quantumaipartners_com.v2: sha256:95018a29c55559935a9961b4f66327d7783e756e40040301a6e723e9f7a4a2e2
+      dependency_set_digest: sha256:d2194256c82bfaa2e22f316e823e4791388c69d30f50ab269326c140afe16305
       output_content_digests:
         astro.config.mjs: sha256:5a465ea2c42505bca134a0223705718007e6d77c42e9f0c9d1439403c3c4af0d
         package.json: sha256:ec4cebf093daa4b9314462e1ccbcfc570c6849de7fa47b354a04e9190ab91bac
@@ -868,7 +868,7 @@ receipt:
         src/styles/tokens.css: sha256:7fd50bc27211cccb2848c82a18b5d750c256264026aa2f04fb10492220e6568b
         tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
         vercel.json: sha256:466a32f6a053de10703838e6cd1c3c8d8852fb5129a0af1514d8d92043d6f5b3
-      semantic_inputs_digest: sha256:17a4a91db5aab797a36ece8c1877d37053ce49b12533f97d39548dc58f482618
+      semantic_inputs_digest: sha256:cd18b6838e93721016f2c8dbe401dde035271b165a3b4eaf820b592fd82bff79
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
   inputs:
   - digest: sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9
@@ -882,7 +882,7 @@ receipt:
     ref: website-bot.delivered-images/quantumaipartners_com
     revision: sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356
     semantic_owner: Quantum-L9/Website-Bot
-  - digest: sha256:d9d7aef8fd2e3d163f51a9220393227486c76f6895ccb556fd073ef66f851c6f
+  - digest: sha256:2b06d32af9d03514090a1a1afd8e9389443d0a0f61b3df88a0c584ae41d42910
     ref: website-bot.presentation-spec/quantumaipartners_com.v2
     revision: sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
     semantic_owner: Quantum-L9/Website-Bot
@@ -1081,8 +1081,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:dd50e000eda57e776eeb53fd931f6fd4374688726a26668ceed2c189d35d18ec
-  receipt_identity: l9.receipt-instance/e3da9aec197cf41b40337f359206ad829aafe6de97e70def0129c4952e92929e
+  receipt_digest: sha256:7758836698197670ca52711509770eee1babc62bde6f52026a5d066d9105dc82
+  receipt_identity: l9.receipt-instance/b8bcda25c3d478ad19ed998351db472efb4354758cfffc9658d7a1a74ccd4b6d
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1

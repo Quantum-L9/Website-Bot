@@ -19,7 +19,7 @@ semantic_inputs:
   path: semantic/sce-gdr-02/presentation/replay-plumbing.v1.semantic-spec.yaml
   revision: sha256:8889686201b7c40e5164a74079cedadffe5f456a6543377656981c11c2e0b410
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:62c11accb4440cf6bb497d21ec542c20110dd914f1be6d3ed381c9753dad075f
+  digest: sha256:fb491f0ed3771e854c020d19d29ae8fd043ad3f06faff3b60d6049102ede2bb2
 - ref: website-bot.delivered-images/replay-plumbing
   path: semantic/sce-gdr-02/replay-plumbing.delivered-images.json
   revision: sha256:24e31dddf4d5e61709ec1d38460e91ea55f5c87fac4d8371f4eb56f7a419d18a
