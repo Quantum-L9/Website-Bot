@@ -57,6 +57,7 @@ export const MOTION_CHECK_IDS = [
   "motion-under-reduced-motion",
   "motion-fallback-differs",
   "motion-long-frames",
+  "motion-exposed-edge",
 ] as const;
 export type MotionCheckId = (typeof MOTION_CHECK_IDS)[number];
 
@@ -84,6 +85,8 @@ export interface SceneMotion {
   heading_unclipped: boolean[];
   /** Calls to action covered by something else at a position where they were in view. */
   covered_ctas: string[];
+  /** Image planes (by depth) whose edge came inside the scene at some position. */
+  exposed_planes?: string[];
 }
 
 export interface RouteMotion {
@@ -158,7 +161,13 @@ const SAMPLE_SOURCE = `((index) => {
     const byMotion = hit && (hit.closest(".scene-layers") || (scene && !scene.contains(cta)));
     if (byMotion && hit !== cta && !cta.contains(hit) && !hit.contains(cta)) covered.push((cta.textContent || "").trim().slice(0, 40));
   }
-  return { planes, reveal, unclipped, covered };
+  // An image plane must cover its scene at every position: unlike a field it has visible edges.
+  const box = section.getBoundingClientRect();
+  const exposed = Array.from(section.querySelectorAll(".scene-layer.scene-image")).filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.left > box.left + 1 || r.right < box.right - 1 || r.top > box.top + 1 || r.bottom < box.bottom - 1;
+  }).map((el) => (Array.from(el.classList).find((c) => c.startsWith("depth-")) || "depth-?").slice(6));
+  return { planes, reveal, unclipped, covered, exposed };
 })`;
 
 /** Installed before any page script: records every long animation frame (PerformanceObserver). */
@@ -191,6 +200,7 @@ interface Sample {
   reveal: number;
   unclipped: boolean;
   covered: string[];
+  exposed: string[];
 }
 
 const DEPTH_ORDER = ["far", "mid", "near"];
@@ -243,6 +253,8 @@ export function judgeScene(
   if (scene.capability === "kinetic-heading" && !scene.heading_unclipped.at(-1))
     add("motion-incomplete", "heading still clipped at the end of its pass");
   for (const cta of scene.covered_ctas) add("motion-covers-cta", `call to action "${cta}" covered`);
+  for (const depth of scene.exposed_planes ?? [])
+    add("motion-exposed-edge", `${depth} image plane does not cover the scene`);
   return findings;
 }
 
@@ -295,6 +307,10 @@ async function sampleScene(
     motion.heading_unclipped.push(sample.unclipped);
     for (const cta of sample.covered)
       if (!motion.covered_ctas.includes(cta)) motion.covered_ctas.push(cta);
+    for (const depth of sample.exposed) {
+      motion.exposed_planes ??= [];
+      if (!motion.exposed_planes.includes(depth)) motion.exposed_planes.push(depth);
+    }
   }
   motion.planes = [...planes.entries()].map(([depth, offsets]) => {
     const offsetsX = planesX.get(depth) ?? [];
