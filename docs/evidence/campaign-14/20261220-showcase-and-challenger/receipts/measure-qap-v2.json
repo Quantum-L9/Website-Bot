@@ -1,0 +1,151 @@
+{
+  "summary": {
+    "site": "Quantum AI Partners",
+    "layout_findings": 7,
+    "layout_by_check": {
+      "vertical-gap-excess": 7
+    },
+    "site_quality": {
+      "status": "PASS",
+      "fail": 0,
+      "warn": 0
+    },
+    "axe_violation_nodes": {
+      "reduce": 0,
+      "no-preference": 0
+    },
+    "motion": {
+      "status": "NO_SCENES",
+      "scenes": 0,
+      "findings": 0
+    }
+  },
+  "motion": {
+    "schema": "website-bot.motion-probe/v1",
+    "status": "NO_SCENES",
+    "routes": [
+      {
+        "route": "/",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/contact",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/revops",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/contact",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      },
+      {
+        "route": "/revops",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "findings": []
+      }
+    ],
+    "findings": [],
+    "errors": []
+  }
+}

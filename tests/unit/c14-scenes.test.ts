@@ -229,7 +229,7 @@ test("every motion rule is behind both gates, never hides content, and scenes cl
   assert.match(gated, /animation-timeline: view\(\)/);
   assert.doesNotMatch(gated, /\banimation\s*:/, "longhands only inside the gate");
   for (const keyframes of css.matchAll(/@keyframes scene-[a-z]+ \{([\s\S]*?)\n\}/g))
-    assert.doesNotMatch(keyframes[1] ?? "", /opacity:\s*0(?![.\d])/, "no keyframe hides content");
+    assert.doesNotMatch(keyframes[1] ?? "", /opacity/, "no keyframe fades content");
   assert.match(
     css,
     /\.scene \{[^}]*overflow: clip;/,
