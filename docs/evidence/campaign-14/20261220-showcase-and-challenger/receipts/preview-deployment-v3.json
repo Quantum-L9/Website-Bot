@@ -1,0 +1,123 @@
+{
+  "project": {
+    "id": "prj_7JrZJJv46oR2YjlBLN5sTpfwBA6a",
+    "name": "qap-compiled-preview",
+    "created_by_this_run": false,
+    "domains": ["qap-compiled-preview.vercel.app"]
+  },
+  "deployment": {
+    "id": "dpl_5NtvxuChvbfdmGh8aVp5E2jBLmpN",
+    "url": "qap-compiled-preview-9yureijei-igor-beylins-projects.vercel.app",
+    "readyState": "READY",
+    "target": null,
+    "alias": [],
+    "inspectorUrl": "https://vercel.com/igor-beylins-projects/qap-compiled-preview/5NtvxuChvbfdmGh8aVp5E2jBLmpN"
+  },
+  "artifact": {
+    "files": [
+      {
+        "file": "_astro/BaseLayout.D7y54tNx.css",
+        "sha": "903d0f3d4fe9806650655281638395447df35ffe",
+        "sha256": "dae545987515b67f856572eaaffee37ec82355f6cc94ff91f31a3beaa3174088",
+        "size": 19159
+      },
+      {
+        "file": "contact/index.html",
+        "sha": "1ca5a0dc7de91c91f4619bb217239148c0ef7f27",
+        "sha256": "eb19f81dfc1411de4c0afad50e4acedbfb0e1477605009094bcbdf33f3e7468a",
+        "size": 5793
+      },
+      {
+        "file": "crm-transformation/index.html",
+        "sha": "f69364e46f235b19b63043ac2f59ca2c48490c88",
+        "sha256": "f981038a41b4e06fd390be5bbb1fe3645c7581717bf86bce3c6617529dd16ea7",
+        "size": 9671
+      },
+      {
+        "file": "fonts/OFL-inter.txt",
+        "sha": "3f7694ca276b572e201be2691b9a69032469f1d8",
+        "sha256": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+        "size": 4477
+      },
+      {
+        "file": "fonts/OFL-source-serif-4.txt",
+        "sha": "56a8a07d0b23932a3584969fb8f95cc3d9976a94",
+        "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+        "size": 4314
+      },
+      {
+        "file": "fonts/OFL-space-grotesk.txt",
+        "sha": "ef9c027a38fd98022b230a940038f0addb877fe7",
+        "sha256": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+        "size": 4401
+      },
+      {
+        "file": "fonts/inter-latin-wght.woff2",
+        "sha": "f11d729bb0a4d8350d2ea3d0fc062cf6ef2d5298",
+        "sha256": "3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62",
+        "size": 48256
+      },
+      {
+        "file": "fonts/source-serif-4-latin-wght.woff2",
+        "sha": "f80eac99309ab59c151026b0c5e0e3f25ee78e64",
+        "sha256": "382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a",
+        "size": 50936
+      },
+      {
+        "file": "fonts/space-grotesk-latin-wght.woff2",
+        "sha": "c0781ea2f29013826dc1eb8db40f4d400d9df710",
+        "sha256": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+        "size": 22288
+      },
+      {
+        "file": "how-it-works/index.html",
+        "sha": "0222ddc671fbf7a144e310697a99b3157bbfb594",
+        "sha256": "77dcc51ece8f47565db1856e76a73355cf8b12ceeebe6f36a98b97f0a741554e",
+        "size": 8748
+      },
+      {
+        "file": "images/locked-quantum-logo.jpg",
+        "sha": "9d0ee990576bd942449316a2d403798798cb99b2",
+        "sha256": "0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02",
+        "size": 348237
+      },
+      {
+        "file": "index.html",
+        "sha": "436bf26f3d44e17537b36e36423f7b3cf8de2c19",
+        "sha256": "d118edc2aa1ed57ad6c6674f50154c10dbf3c6daf10224bd224de17df6e76d30",
+        "size": 10546
+      },
+      {
+        "file": "revops/index.html",
+        "sha": "6cb09b19eba68ebfb70d94441ad58c272a7b5cc3",
+        "sha256": "7338068bab26d4bfcc02f68572053ff104f56899b62c6a732ab41226cf7608ee",
+        "size": 8542
+      },
+      {
+        "file": "robots.txt",
+        "sha": "a6612515426a13a296c6a2e858013fa193bd1818",
+        "sha256": "8e1c2a0ac049aa40df96dad092dace760eaaf86c3f827c5fb4a2d2049427ec5b",
+        "size": 85
+      },
+      {
+        "file": "sitemap-0.xml",
+        "sha": "2d480dbdde2d1910b9b3b3001fffd0d1b67bd7dc",
+        "sha256": "9536c6881b451ec2acf410a981dd8e63038d0f294751a17f41a145225b6a202b",
+        "size": 452
+      },
+      {
+        "file": "sitemap-index.xml",
+        "sha": "49949876480786b604760915300e4e7bbdfd8672",
+        "sha256": "6201332aab8cc394fbcbaffe3f4b35d7ba7cd55da612e504819745e32c107940",
+        "size": 202
+      },
+      {
+        "file": "theme.css",
+        "sha": "b912575fcaa5a79f08fc7b4d97c88027a6093381",
+        "sha256": "85791bb6818ffd54b3b9139a4fa1eea89db8facf00440724e06a711f4b5b9b9f",
+        "size": 727
+      }
+    ],
+    "tree_sha256": "06b883115ff29c6f5eea76ec1af21c3481426a89acc1a403e0c106ad9e1b4711"
+  }
+}

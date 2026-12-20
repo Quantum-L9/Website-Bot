@@ -5,6 +5,7 @@ import { stringify as stringifyYaml } from "yaml";
 import { FONT_CATALOG, findCatalogFont } from "../../astro_template/src/styles/fontCatalog.js";
 import { SECTION_VARIANT_OPTIONS } from "../../astro_template/src/styles/variants.js";
 import {
+  authoringCapabilities,
   executableFragments,
   PRESENTATION_SPEC_SCHEMA,
   PresentationSpecError,
@@ -641,7 +642,7 @@ const RETRYABLE = { retryable: true } as const;
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.3.0";
+  version = "1.4.0";
 
   /**
    * Schema-constrained presentation authoring (Campaign 11 L8, ADR-0024) runs only
@@ -1086,6 +1087,9 @@ function authoringUserPrompt(
     },
     design_references: input.designReferences,
     presentation_spec_schema: JSON.parse(new TextDecoder().decode(input.schemaBytes)),
+    // The only capabilities a figure or scene may name (capabilities/registry.json, Campaign 14),
+    // and what each accepts. The validator refuses any other, so the author is told up front.
+    capabilities: authoringCapabilities(),
   };
   if (input.revision) {
     request.revision = {

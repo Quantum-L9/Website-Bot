@@ -14,7 +14,11 @@ The Campaign 13 comparison (`docs/evidence/campaign-13/20261219-live-vs-compiled
 | 4 | `section.scene` and CSS-only capabilities `layered-parallax@1`, `scroll-reveal@1`, `kinetic-heading@1` | merged (#496) |
 | 5 | Motion qualification probe beside the stable harness | merged (#497) |
 | 6 | Motion in the learning loop: a `motion` evaluator, three bounded motion mutations; a run's authored presentation reaches its compile request | merged (#498) |
-| 7 | `l9-showcase` fixture client and the QAP v3 challenger; evidence in [`docs/evidence/campaign-14/20261220-showcase-and-challenger`](../../evidence/campaign-14/20261220-showcase-and-challenger/README.md) | this PR |
+| 7 | `l9-showcase` fixture client and the QAP v3 challenger; evidence in [`docs/evidence/campaign-14/20261220-showcase-and-challenger`](../../evidence/campaign-14/20261220-showcase-and-challenger/outcome.md) | merged (#499) |
+| 8 | Authoring seam: the factory plan selects authoring on the compiler path; the authoring request lists every registered capability | this PR |
+| 9 | Motion probe completion: static-fallback and reduced-motion pixel identity, long-animation-frame budget; motion in W6 evidence | planned |
+| 10 | `drift` motion kind; scene image layers generated once through the pipeline on replay | planned |
+| 11 | QAP v3 through the campaign loop; full evidence and previews | planned |
 
 ## Capability census at `origin/main` 88ea9f79
 
@@ -64,7 +68,7 @@ No compiler gap is filed.
 | W0-G1 | With the shipped `astro.config.mjs.template`, Astro inlines any processed script or stylesheet under 4 KiB. An inline `<script>` or `<style>` breaks the strict CSP and is refused by the sandbox post-build validator (`src/build-sandbox/postvalidate.ts`). Today's pages pass only because `global.css` is larger than the limit and the shell has no script. | Website-Bot shell template | PR 2: `build.inlineStylesheets: "never"` and `vite.build.assetsInlineLimit: 0`, with a test that a small component script and stylesheet are emitted as files |
 | W0-G2 | The compiled shell sends no Content-Security-Policy (M5-WIT-G05). | Website-Bot shell template and realization input | PR 2 |
 | W0-G3 | CSS scroll-driven animation support outside Chromium is UNKNOWN. | Website-Bot capabilities | PR 4: `@supports` gate, static fallback. The probe measures Chromium only; other engines get the static composition by design |
-| W0-G4 | In the factory plan, design intelligence (where authoring runs) comes before the run receives its SEO-Bot content package, so a normal run cannot author against its own content. PR 6 makes a run's request carry any presentation the run authored, but the plan still selects no authoring (D-13 default off). | Website-Bot plan order | open: needs authoring after content acceptance, or a re-authoring step; not in this campaign |
+| W0-G4 | In the factory plan, design intelligence (where authoring runs) comes before the run receives its SEO-Bot content package, so a normal run cannot author against its own content. Since PR 8 a run selects authoring through `buildFactoryExecutionPlan({ presentationAuthoring, realization })`, with an accepted, pinned content package (as M1 does), and its request carries the authored presentation (PR 6). | Website-Bot plan order | narrowed by PR 8: the selection exists and the authoring request lists every registered capability; authoring after content acceptance in the same run is still open |
 | W0-G5 | Image planning reads the placed pictures from the committed presentation in the request, not from a presentation the run authored. | Website-Bot image planning | open, with W0-G4 |
 
 No Semantic Compiler gap.
