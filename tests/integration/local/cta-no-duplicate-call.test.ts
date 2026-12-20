@@ -14,9 +14,9 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import type { Browser } from "playwright";
 import type { BuildContext, DomainSpec } from "../../../src/pipeline/BuildContext.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { StaticDistServer } from "../../../src/validation/rendered-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import {
   attachVerifiedLeadCapture,
   cleanupContext,
@@ -60,7 +60,7 @@ async function build(withVerifiedForm: boolean): Promise<string> {
   });
   contexts.push(ctx);
   if (withVerifiedForm) attachVerifiedLeadCapture(ctx);
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   await new SiteBuildStage().run(ctx);
   assert.ok(ctx.distDir, "astro build produced dist");
   return ctx.distDir;

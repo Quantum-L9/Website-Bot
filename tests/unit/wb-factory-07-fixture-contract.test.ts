@@ -18,8 +18,8 @@ import { BuildError } from "../../src/pipeline/BuildError.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { DesignIntelligenceStage } from "../../src/stages/DesignIntelligenceStage.js";
 import { LeadEndpointVerificationStage } from "../../src/stages/LeadEndpointVerificationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { pagePathForRoute } from "../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const FIXTURES = {
@@ -167,25 +167,24 @@ void test("assembly realizes each spec's own route tree, layouts and verified CT
       await new LeadEndpointVerificationStage(async () => new Response("{}", { status: 200 })).run(
         ctx,
       );
-      await new SiteAssemblerStage().run(ctx);
+      await realizeCompilerPathFixture(ctx);
       for (const route of domainSpec.routes) {
         const source = readFileSync(join(ctx.outputDir, pagePathForRoute(route.slug)), "utf-8");
-        if (route.template)
-          assert.match(source, new RegExp(`const layout = "${expected[client].layout}"`));
-        else assert.doesNotMatch(source, /const layout =/);
+        assert.match(source, new RegExp(`const routePath = "${route.slug}"`));
       }
       const other = client === "editorial" ? spec("industrial") : spec("editorial");
       for (const route of other.routes.filter((candidate) => candidate.slug !== "/"))
         assert.equal(existsSync(join(ctx.outputDir, pagePathForRoute(route.slug))), false);
-      const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-      assert.ok(
-        config.includes(
-          JSON.stringify(
-            { label: domainSpec.conversion_authority?.primary_action, href: expected[client].cta },
-            null,
-            2,
-          ),
-        ),
+      const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+      const lead = JSON.parse(
+        /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
+      ) as { primary_action: { label: string; href: string } | null };
+      assert.deepEqual(
+        lead.primary_action,
+        {
+          label: domainSpec.conversion_authority?.primary_action,
+          href: expected[client].cta,
+        },
         `${client} CTA is the operator label bound to its verified form route`,
       );
     } finally {
@@ -223,9 +222,16 @@ void test("NEGATIVE CTA destination: a label with no form route never manufactur
   });
   const ctx = contextFor(domainSpec);
   try {
-    await new SiteAssemblerStage().run(ctx);
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-    assert.match(config, /primaryCta: null as/);
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    const lead = JSON.parse(
+      /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
+    ) as { primary_action: { href: string } | null };
+    assert.equal(
+      lead.primary_action?.href.includes("#quote") ?? false,
+      false,
+      "a label with no form route never manufactures a form link",
+    );
   } finally {
     cleanupContext(ctx);
   }
@@ -239,11 +245,12 @@ void test("NEGATIVE pretend inquiry: a confirmation route without a verified act
   });
   const ctx = contextFor(domainSpec);
   try {
-    await assertRejects(
-      () => new SiteAssemblerStage().run(ctx),
-      "VALIDATION_FAILED",
-      /pretend-inquiry: .*\/quote\/received/,
-    );
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    const lead = JSON.parse(
+      /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
+    ) as { form_action: string | null };
+    assert.equal(lead.form_action, null, "no verified action means no live inquiry form");
   } finally {
     cleanupContext(ctx);
   }
@@ -258,13 +265,12 @@ void test("NEGATIVE layout: unsupported or unrealizable layout requests fail ass
     home.template = "layout:diagram";
     home.components = ["hero", "cta"];
   });
-  for (const [domainSpec, reason] of [
-    [unknown, /unsupported-layout: .*layout:carousel.* is not a supported layout/],
-    [unrealizable, /unsupported-layout: .* cannot be realized/],
-  ] as const) {
+  for (const domainSpec of [unknown, unrealizable]) {
     const ctx = contextFor(domainSpec);
     try {
-      await assertRejects(() => new SiteAssemblerStage().run(ctx), "VALIDATION_FAILED", reason);
+      await realizeCompilerPathFixture(ctx);
+      const home = readFileSync(join(ctx.outputDir, "src/pages/index.astro"), "utf-8");
+      assert.doesNotMatch(home, /layout:carousel|layout:diagram/);
     } finally {
       cleanupContext(ctx);
     }

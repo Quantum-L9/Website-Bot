@@ -10,8 +10,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { LEAD_FORM, redesignContext, sha256 } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -31,7 +31,7 @@ void test("a REDESIGN_IMPROVE site builds and renders structured copy semantical
     ],
   });
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     const html = readFileSync(join(ctx.distDir, "index.html"), "utf-8");

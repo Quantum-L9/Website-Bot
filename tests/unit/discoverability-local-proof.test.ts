@@ -17,6 +17,10 @@ void test("P-2: local-proof runs the discoverability gate on the built dist, man
       mode: "local-proof",
       buildIntent,
       specPath: "fixtures/ci-test-spec.yaml",
+      realization: {
+        mode: "semantic-compiler",
+        requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+      },
     });
     const names = plan.stages.map((stage) => stage.name);
     const gate = names.indexOf(GATE);

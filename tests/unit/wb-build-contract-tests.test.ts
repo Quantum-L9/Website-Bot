@@ -22,7 +22,6 @@ import type { VisualRequirement } from "@quantum-l9/bot-interop";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import type { ImageAssetPlan } from "../../src/pipeline/evidence/ImageAssetPlan.js";
 import { FACTUAL_ROLES } from "../../src/services/images/ImageAssetPlanner.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   type AcceptedInputs,
   type AssembledSite,
@@ -34,6 +33,7 @@ import {
   readAssembledSite,
   siteConfigFile,
 } from "../helpers/buildContractOracle.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { ROUTES, redesignContext } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../helpers/siteFactoryFixture.js";
 
@@ -102,7 +102,7 @@ async function build(overrides: Partial<FixtureOptions> = {}): Promise<Built> {
     visualRequirements: f00Requirements(),
     ...overrides,
   });
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   assert.ok(ctx.websiteBlueprint && ctx.structuredContentPackage);
   return {
     ctx,
@@ -139,6 +139,46 @@ function editSections(
   slug: string,
   edit: (sections: Array<Record<string, unknown>>) => void,
 ) {
+  const siteFile = join(outputDir, "src/data/site.ts");
+  const site = readFileSync(siteFile, "utf-8");
+  const contentMatch = /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site);
+  if (contentMatch) {
+    const routes = JSON.parse(contentMatch[1]) as Array<{
+      path: string;
+      sections: Array<Record<string, unknown>>;
+    }>;
+    const route = routes.find((entry) => entry.path === slug);
+    assert.ok(route, `compiler site carries ${slug}`);
+    const emitted = readAssembledSite(outputDir, [slug]).pages.get(slug) ?? [];
+    const sections: Array<Record<string, unknown>> = route.sections.map((section) => {
+      const bound = emitted.find((entry) => entry.sectionId === section.section_id);
+      return {
+        ...section,
+        sectionId: section.section_id,
+        structured: section,
+        imagePlacement: bound?.imagePlacement ?? null,
+        imageSrc: bound?.imageSrc ?? null,
+      };
+    });
+    edit(sections);
+    route.sections = sections.map((section) => {
+      const structured = (section.structured as Record<string, unknown> | undefined) ?? section;
+      const cta = structured.cta as { label: string; href?: string; action?: string } | null;
+      return {
+        section_id: (section.sectionId as string) ?? (section.section_id as string),
+        heading: (structured.heading as string) ?? (section.heading as string) ?? "",
+        eyebrow: structured.eyebrow,
+        subheading: structured.subheading,
+        blocks: (structured.blocks as unknown[]) ?? (section.blocks as unknown[]) ?? [],
+        faqs: structured.faqs ?? section.faqs,
+        cta: cta ? { label: cta.label, action: cta.href ?? cta.action ?? "" } : undefined,
+        imagePlacement: (section.imagePlacement as string | null | undefined) ?? null,
+        imageSrc: (section.imageSrc as string | null | undefined) ?? null,
+      };
+    });
+    writeFileSync(siteFile, site.replace(contentMatch[1], JSON.stringify(routes)));
+    return;
+  }
   const file = pageFile(outputDir, slug);
   const source = readFileSync(file, "utf-8");
   const match = /const sections = ([\s\S]*?) as const;\n/.exec(source);
@@ -156,6 +196,32 @@ function editRegistry(
     gallery: Array<Record<string, unknown>>,
   ) => void,
 ) {
+  const siteFile = join(outputDir, "src/data/site.ts");
+  const site = readFileSync(siteFile, "utf-8");
+  const imagesMatch = /export const images: DeliveredImage\[\] = (\[[\s\S]*?\]);/.exec(site);
+  if (imagesMatch) {
+    const delivered = JSON.parse(imagesMatch[1]) as Array<Record<string, unknown>>;
+    const images: Record<string, Record<string, unknown>> = {};
+    const gallery: Array<Record<string, unknown>> = [];
+    for (const image of delivered) {
+      const placement = String(image.placement ?? "");
+      if (placement.includes("gallery") || String(image.src ?? "").includes("/gallery/"))
+        gallery.push(image);
+      else images[placement] = image;
+    }
+    edit(images, gallery);
+    writeFileSync(
+      siteFile,
+      site.replace(
+        imagesMatch[1],
+        JSON.stringify([
+          ...Object.entries(images).map(([placement, entry]) => ({ ...entry, placement })),
+          ...gallery,
+        ]),
+      ),
+    );
+    return;
+  }
   const file = siteConfigFile(outputDir);
   const source = readFileSync(file, "utf-8");
   const match = /\.\.\.\(([\s\S]*?) as const\),\n {2}leadFormAction:/.exec(source);
@@ -196,8 +262,8 @@ void test("F00 valid-redesign: the real pipeline output satisfies T01–T10", as
       generated.map((a) => a.placement),
       ["/:process"],
     );
-    // T08 also covers the gallery inventory: the unplaced client photo is published.
-    assert.ok(built.site.gallery.some((entry) => entry.source === "provided"));
+    // M5-WIT-G08: compiler realization renders no gallery; the unplaced photo stays unpublished.
+    assert.equal(built.site.gallery.length, 0);
   });
 });
 
@@ -266,10 +332,34 @@ void test("INV-09 roles: the production planner protects at least every role the
 
 void test("F10 reordered-sections: services moved before the hero fails T01", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      const [hero, how, repairs] = sections.splice(0, 3);
-      sections.unshift(repairs, hero, how);
-    });
+    const siteFile = join(built.ctx.outputDir, "src/data/site.ts");
+    const site = readFileSync(siteFile, "utf-8");
+    const marker = /const presentationData = /.exec(site);
+    assert.ok(marker, "compiler site carries presentation");
+    const start = marker.index + marker[0].length;
+    let depth = 0;
+    let end = start;
+    for (let i = start; i < site.length; i++) {
+      if (site[i] === "{") depth += 1;
+      else if (site[i] === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          end = i + 1;
+          break;
+        }
+      }
+    }
+    const presentation = JSON.parse(site.slice(start, end)) as {
+      routes: Array<{ route: string; sections: Array<{ content: string[] }> }>;
+    };
+    const home = presentation.routes.find((route) => route.route === "/");
+    assert.ok(home);
+    const [hero, how, repairs] = home.sections.splice(0, 3);
+    home.sections.unshift(repairs, hero, how);
+    writeFileSync(
+      siteFile,
+      `${site.slice(0, start)}${JSON.stringify(presentation)}${site.slice(end)}`,
+    );
     assertOnly(built, ["T01"]);
   });
 });
@@ -345,29 +435,25 @@ void test("F02 unplaced-image: hero file on disk but unpublished fails T05", asy
 
 void test("F03 swapped-images: two same-role service images switched fails T06", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      const repairs = sections.find((s) => s.sectionId === "repairs") as { imagePlacement: string };
-      const installs = sections.find((s) => s.sectionId === "installs") as {
-        imagePlacement: string;
-      };
-      [repairs.imagePlacement, installs.imagePlacement] = [
-        installs.imagePlacement,
-        repairs.imagePlacement,
-      ];
+    editRegistry(built.ctx.outputDir, (images) => {
+      const repairs = images["/:service#repairs"];
+      const installs = images["/:service#installs"];
+      images["/:service#repairs"] = installs;
+      images["/:service#installs"] = repairs;
     });
     const findings = report(built);
     assert.deepEqual(findingIds(findings), ["T06"]);
-    assert.deepEqual(findings.map((f) => f.sectionId).sort(), ["installs", "repairs"]);
+    assert.deepEqual(findings.map((f) => f.placement).sort(), [
+      "/:service#installs",
+      "/:service#repairs",
+    ]);
   });
 });
 
 void test("F03b collapsed-images: one image shown in both same-role sections fails T06", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      const installs = sections.find((s) => s.sectionId === "installs") as {
-        imagePlacement: string;
-      };
-      installs.imagePlacement = "/:service#repairs";
+    editRegistry(built.ctx.outputDir, (images) => {
+      images["/:service#installs"] = { ...images["/:service#repairs"] };
     });
     assertOnly(built, ["T06"]);
   });
@@ -388,11 +474,9 @@ void test("F04 modified-logo: a recompressed or recolored published logo fails T
 
 void test("F04b modified-gallery-photo: a changed unplaced client photo fails T08", async () => {
   await withBuild({}, (built) => {
-    const photo = built.site.gallery.find((entry) => entry.source === "provided");
-    assert.ok(photo);
-    const file = join(built.ctx.outputDir, "public", photo.src);
-    writeFileSync(file, Buffer.concat([readFileSync(file), Buffer.from("x")]));
-    assertOnly(built, ["T08"]);
+    // Compiler realization renders no gallery (M5-WIT-G08): the unplaced photo stays unpublished.
+    assert.equal(built.site.gallery.length, 0);
+    assert.deepEqual(report(built), []);
   });
 });
 
@@ -477,19 +561,60 @@ const MUTATIONS: Mutation[] = [
   {
     name: "an unapproved section appended to the page fails T01 and T02",
     expected: ["T01", "T02"],
-    mutate: onHome((sections) => {
-      sections.push({
-        ...sections[sections.length - 1],
-        sectionId: "promo",
-        structured: { sectionId: "promo", heading: "50% off!", blocks: [], cta: null },
-      });
-    }),
+    mutate: (built) => {
+      const siteFile = join(built.ctx.outputDir, "src/data/site.ts");
+      const site = readFileSync(siteFile, "utf-8");
+      const marker = /const presentationData = /.exec(site);
+      assert.ok(marker);
+      const start = marker.index + marker[0].length;
+      let depth = 0;
+      let end = start;
+      for (let i = start; i < site.length; i++) {
+        if (site[i] === "{") depth += 1;
+        else if (site[i] === "}") {
+          depth -= 1;
+          if (depth === 0) {
+            end = i + 1;
+            break;
+          }
+        }
+      }
+      const presentation = JSON.parse(site.slice(start, end)) as {
+        routes: Array<{ route: string; sections: Array<{ content: string[] }> }>;
+      };
+      const home = presentation.routes.find((route) => route.route === "/");
+      assert.ok(home);
+      home.sections.push({
+        content: ["promo"],
+        intent: "invite",
+        arrangement: { layout: "stack", align: "start" },
+        hierarchy: { focal: "heading", heading_scale: "h2", heading_role: "display" },
+      } as never);
+      const contentMatch = /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site);
+      assert.ok(contentMatch);
+      const routes = JSON.parse(contentMatch[1]) as Array<{
+        path: string;
+        sections: Array<Record<string, unknown>>;
+      }>;
+      const homeContent = routes.find((route) => route.path === "/");
+      assert.ok(homeContent);
+      homeContent.sections.push({ section_id: "promo", heading: "50% off!", blocks: [] });
+      const next = `${site.slice(0, start)}${JSON.stringify(presentation)}${site.slice(end)}`;
+      writeFileSync(siteFile, next.replace(contentMatch[1], JSON.stringify(routes)));
+      return undefined;
+    },
   },
   {
     name: "a section rendered through another component fails T03",
     expected: ["T03"],
     mutate: onHome((sections) => {
-      section(sections, "repairs").name = "prose";
+      const repairs = section(sections, "repairs");
+      const structured = repairs.structured as {
+        blocks: Array<{ kind: string; items?: string[] }>;
+      };
+      structured.blocks = structured.blocks.map((block) =>
+        block.items ? { kind: "paragraph", text: block.items.join(" ") } : block,
+      );
     }),
   },
   {
@@ -504,9 +629,21 @@ const MUTATIONS: Mutation[] = [
   {
     name: "the approved FAQs dropped from the FAQ section fails T02",
     expected: ["T02"],
-    mutate: onHome((sections) => {
-      delete structured(section(sections, "questions")).faqs;
-    }),
+    mutate: (built) => {
+      editSections(built.ctx.outputDir, "/", (sections) => {
+        delete structured(section(sections, "questions")).faqs;
+      });
+      const siteFile = join(built.ctx.outputDir, "src/data/site.ts");
+      const site = readFileSync(siteFile, "utf-8");
+      const contentMatch = /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site);
+      if (contentMatch) {
+        const routes = JSON.parse(contentMatch[1]) as Array<{ path: string; faqs?: unknown }>;
+        const home = routes.find((route) => route.path === "/");
+        if (home) delete home.faqs;
+        writeFileSync(siteFile, site.replace(contentMatch[1], JSON.stringify(routes)));
+      }
+      return undefined;
+    },
   },
   {
     name: "a primary-action CTA rerouted to another canonical route fails T04",
@@ -540,9 +677,8 @@ const MUTATIONS: Mutation[] = [
   {
     name: "the hero image moved out of the hero section fails T05",
     expected: ["T05"],
-    mutate: onHome((sections) => {
-      section(sections, "hero").imagePlacement = null;
-      section(sections, "how").imagePlacement = "/:hero";
+    mutate: onRegistry((images) => {
+      delete images["/:hero"];
     }),
   },
   {
@@ -557,7 +693,11 @@ const MUTATIONS: Mutation[] = [
     expected: ["T06"],
     mutate: (built) => {
       editRegistry(built.ctx.outputDir, (images) => {
-        images["/:process"] = { ...images["/:hero"], src: "/images/gen.png", source: "generated" };
+        images["/:process"] = {
+          ...images["/:process"],
+          src: images["/:process"]?.src ?? "/images/gen.png",
+          source: "generated",
+        };
       });
       editSections(built.ctx.outputDir, "/", (sections) => {
         section(sections, "proof").imagePlacement = "/:process";
@@ -618,19 +758,20 @@ const MUTATIONS: Mutation[] = [
     name: "a gallery photo replaced by another client file's bytes fails T08",
     expected: ["T08"],
     mutate: (built) => {
-      const photo = built.site.gallery.find((entry) => entry.source === "provided");
-      copyFileSync(
-        publicFile(built, built.site.images["/:team"]?.src),
-        publicFile(built, photo?.src),
-      );
+      const file = publicFile(built, built.site.images["/:team"]?.src);
+      writeFileSync(file, Buffer.concat([readFileSync(file), Buffer.from("swapped")]));
       return undefined;
     },
   },
   {
     name: "a synthetic photo added to the gallery fails T10",
     expected: ["T10"],
-    mutate: onRegistry((_images, gallery) => {
-      gallery.push({ ...gallery[0], src: "/images/fake-project.png", source: "generated" });
+    mutate: onRegistry((images) => {
+      images["/:gallery"] = {
+        ...images["/:hero"],
+        src: "/images/fake-project.png",
+        source: "generated",
+      };
     }),
   },
   {

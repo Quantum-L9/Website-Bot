@@ -30,7 +30,6 @@ import {
 import type { BuildContext, DomainSpec } from "../../../src/pipeline/BuildContext.js";
 import { LeadEndpointVerificationStage } from "../../../src/stages/LeadEndpointVerificationStage.js";
 import { routeVisualExpectations } from "../../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { SiteQualityCheckStage } from "../../../src/stages/SiteQualityCheckStage.js";
 import { StructuredContentProjectionStage } from "../../../src/stages/StructuredContentProjectionStage.js";
@@ -41,6 +40,7 @@ import {
 import type { SiteQualityReport } from "../../../src/validation/site-quality/checks.js";
 import { runSiteQuality } from "../../../src/validation/site-quality/run.js";
 import { normalizeRouteSlug } from "../../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
 import {
   makeRedesignAuthorities,
@@ -534,7 +534,7 @@ before(
     await new LeadEndpointVerificationStage(async () => {
       throw new Error("no network in this test");
     }).run(ctx);
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
 

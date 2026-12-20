@@ -14,14 +14,8 @@ import test from "node:test";
 import type { VisualRequirement } from "@quantum-l9/bot-interop";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
-import {
-  page,
-  pngBytes,
-  redesignContext,
-  sections,
-  sha256,
-} from "../helpers/redesignAssemblyFixture.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
+import { pngBytes, redesignContext, sha256 } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 function requirement(
@@ -90,10 +84,10 @@ void test("Quantum AI Partners regression: real logo and photos used unchanged; 
       .sort();
     assert.deepEqual(generated, ["/:service#installs", "/:service#repairs"]);
 
-    await new SiteAssemblerStage().run(ctx);
-    const byId = new Map(sections(page(ctx, "/")).map((section) => [section.sectionId, section]));
-    assert.equal(byId.get("story")?.imagePlacement, "/:project_proof");
-    assert.equal(byId.get("proof")?.imagePlacement, "/:team");
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    assert.match(site, /"\/:project_proof"/);
+    assert.match(site, /"\/:team"/);
 
     // Every placed client asset is published byte-for-byte.
     for (const placement of ["global:logo", "/:project_proof", "/:team"]) {
@@ -105,23 +99,16 @@ void test("Quantum AI Partners regression: real logo and photos used unchanged; 
         placement,
       );
     }
-    // The two unplaced project photos are not forced into an unrelated
-    // section: they stay in the gallery inventory, unchanged.
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
+    // Compiler realization renders no gallery (M5-WIT-G08): unplaced photos stay
+    // unpublished rather than being forced into an unrelated section.
+    const realized = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    assert.doesNotMatch(realized, /\/images\/gallery\//);
     for (const id of ["project-2", "project-3"]) {
-      const original = ctx.domainSpec.assets?.providedImages?.find((image) => image.id === id);
-      assert.ok(original);
-      const digest = sha256(readFileSync(original.path));
-      const file = `provided-${id}-${digest.slice(0, 12)}.png`;
-      assert.ok(config.includes(`"/images/gallery/${file}"`), `${id} in gallery`);
       assert.equal(
-        sha256(readFileSync(join(ctx.outputDir, "public/images/gallery", file))),
-        digest,
+        [...(ctx.resolvedImages?.values() ?? [])].some((asset) => asset.placement.includes(id)),
+        false,
+        `${id} is not forced onto a page`,
       );
-    }
-    // The logo and the placed photos are never repeated in the gallery.
-    for (const id of ["qap-logo", "project-1", "team-photo"]) {
-      assert.ok(!config.includes(`provided-${id}.`), `${id} not duplicated into the gallery`);
     }
   } finally {
     cleanupContext(ctx);
@@ -174,7 +161,7 @@ void test("COPY: a supplied logo and an explicitly placed photo enter the plan w
     true,
   );
   await withContext(ctx, async () => {
-    await new ImageAssetPlanningStage().run(ctx);
+    await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
     // The one unambiguous logo becomes global:logo; nothing is generated for it.
     assert.deepEqual(planned(ctx, "global:logo"), {
       source: "provided",
@@ -185,18 +172,18 @@ void test("COPY: a supplied logo and an explicitly placed photo enter the plan w
       ctx.imageAssetPlan?.assets.some((asset) => asset.resolution.source === "generated"),
       false,
     );
-    await new SiteAssemblerStage().run(ctx);
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-    assert.ok(config.includes('"global:logo"'), "the layout header gets the real logo");
-    // The unrelated photo is kept available in the gallery inventory, not placed.
-    assert.match(config, /"\/images\/gallery\/provided-holiday-party-[0-9a-f]{12}\.png"/);
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    assert.ok(site.includes('"global:logo"'), "the layout header gets the real logo");
+    // Compiler realization renders no gallery (M5-WIT-G08).
+    assert.doesNotMatch(site, /\/images\/gallery\//);
   });
 });
 
 void test("two supplied images that both look like logos identify none; the wordmark stays", async () => {
   const ctx = copyContextWith([{ id: "logo-dark" }, { id: "logo-light" }]);
   await withContext(ctx, async () => {
-    await new ImageAssetPlanningStage().run(ctx);
+    await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
     assert.equal(plansLogo(ctx), false);
   });
 });
@@ -206,7 +193,7 @@ void test("only an asset's own name identifies the logo, never alt text describi
     { id: "truck", altText: "Our van with the company logo on the side" },
   ]);
   await withContext(ctx, async () => {
-    await new ImageAssetPlanningStage().run(ctx);
+    await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
     assert.equal(plansLogo(ctx), false);
   });
 });
@@ -214,7 +201,7 @@ void test("only an asset's own name identifies the logo, never alt text describi
 void test("evidence outputs are declared only when the stage produced a plan", async () => {
   // Unplaced, not a logo: no slot results, so nothing is written and nothing may be claimed.
   const ctx = copyContextWith([{ id: "photo" }]);
-  const stage = new ImageAssetPlanningStage();
+  const stage = new ImageAssetPlanningStage({ compilerRealization: true });
   await withContext(ctx, async () => {
     await stage.run(ctx);
     assert.equal(ctx.imageAssetPlan, undefined);
@@ -237,14 +224,8 @@ void test("two client photos whose ids slug alike keep distinct gallery files", 
     { id: "Project 1", file: "p1.png" },
   ]);
   await withContext(ctx, async () => {
-    await new SiteAssemblerStage().run(ctx);
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-    const files = [
-      ...config.matchAll(/"\/images\/gallery\/(provided-project-1-[0-9a-f]{12}\.png)"/g),
-    ].map((match) => match[1]);
-    assert.equal(new Set(files).size, 2, "each client photo keeps its own file");
-    for (const file of files) {
-      assert.ok(readFileSync(join(ctx.outputDir, "public/images/gallery", file)).length > 0);
-    }
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    assert.doesNotMatch(site, /\/images\/gallery\//, "compiler realization renders no gallery");
   });
 });

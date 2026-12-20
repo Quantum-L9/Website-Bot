@@ -21,7 +21,6 @@ import { FileEvidenceStore } from "../../../src/pipeline/evidence/FileEvidenceSt
 import { validateDomainSpec } from "../../../src/pipeline/validateDomainSpec.js";
 import { DesignIntelligenceStage } from "../../../src/stages/DesignIntelligenceStage.js";
 import { RenderedSiteValidationStage } from "../../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import {
   DEFAULT_RENDER_VIEWPORTS,
@@ -33,6 +32,7 @@ import {
   distPathForRoute,
   validateGeneratedSite,
 } from "../../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { attachVerifiedLeadCapture } from "../../helpers/siteFactoryFixture.js";
 
 const CLIENTS = {
@@ -99,7 +99,7 @@ async function buildClient(client: Client): Promise<Built> {
   await new DesignIntelligenceStage().run(ctx);
   // The golden CTA/form expectations assume a verified lead receiver.
   attachVerifiedLeadCapture(ctx);
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   validateGeneratedSite(ctx.outputDir, spec.routes);
   await new SiteBuildStage().run(ctx);
   await new RenderedSiteValidationStage().run(ctx);

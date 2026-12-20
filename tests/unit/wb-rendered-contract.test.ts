@@ -12,7 +12,6 @@ import {
   RenderedSiteValidationStage,
   routeVisualExpectations,
 } from "../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import {
   evaluateVisualFacts,
@@ -20,6 +19,7 @@ import {
   type RenderSiteOptions,
   type RouteVisualExpectation,
 } from "../../src/validation/rendered-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { fakeAstroBuild, renderedReport } from "../helpers/fakeSiteBuild.js";
 import { redesignContext } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
@@ -186,7 +186,7 @@ void test("the stage hands each route its blueprint order and identity-bound ima
     ],
   });
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage(fakeAstroBuild(["/", "/contact", "/services/drains"])).run(ctx);
     let seen: RenderSiteOptions | undefined;
     await new RenderedSiteValidationStage({

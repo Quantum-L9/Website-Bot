@@ -17,13 +17,13 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
 import { routeVisualExpectations } from "../../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import {
   PlaywrightSiteRenderer,
   type RenderedSiteValidationReport,
 } from "../../../src/validation/rendered-site.js";
 import { normalizeRouteSlug } from "../../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { redesignContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -42,7 +42,7 @@ before(
         { id: "crew-photo", intendedPlacement: "/:team#story" },
       ],
     });
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     distDir = ctx.distDir;

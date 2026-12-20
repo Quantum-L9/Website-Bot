@@ -14,10 +14,10 @@ import { join } from "node:path";
 import test from "node:test";
 import { setSection } from "../../../src/services/content/sectionContent.js";
 import { RedesignSchemaSerializerStage } from "../../../src/stages/RedesignSchemaSerializerStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { faqOptions } from "../../../src/stages/SiteQualityCheckStage.js";
 import { runSiteQuality } from "../../../src/validation/site-quality/run.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { drainFaqContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -32,7 +32,7 @@ void test("built redesign pages carry route-local FAQPage JSON-LD that matches t
   ]);
   try {
     await new RedesignSchemaSerializerStage().run(ctx);
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     const options = faqOptions(ctx);
@@ -103,7 +103,7 @@ void test("built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a
     ],
   });
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     const options = faqOptions(ctx);

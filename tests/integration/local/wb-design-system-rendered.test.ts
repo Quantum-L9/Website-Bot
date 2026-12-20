@@ -28,9 +28,9 @@ import {
   normalizeDesignTokens,
 } from "../../../src/stages/DesignIntelligenceStage.js";
 import { RenderedSiteValidationStage } from "../../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { StaticDistServer } from "../../../src/validation/rendered-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { redesignContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -66,7 +66,7 @@ before(
       ...deriveDesignSystem(["bold", "confident"]),
       ...deriveContrastTokens(tokens),
     };
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     // The site must still pass the real rendered-site gate (no off-screen or
