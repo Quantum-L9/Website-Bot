@@ -121,7 +121,11 @@ const SAMPLE_SOURCE = `((index) => {
     const x = Math.min(Math.max(b.left + b.width / 2, 0), innerWidth - 1);
     const y = Math.min(Math.max(b.top + b.height / 2, 0), innerHeight - 1);
     const hit = document.elementFromPoint(x, y);
-    if (hit && hit !== cta && !cta.contains(hit) && !hit.contains(cta)) covered.push((cta.textContent || "").trim().slice(0, 40));
+    // Only what motion adds can count: a decorative plane, or a scene section that is not the
+    // call to action's own. A sticky navigation over scrolled content is not motion's doing.
+    const scene = hit && hit.closest(".scene");
+    const byMotion = hit && (hit.closest(".scene-layers") || (scene && !scene.contains(cta)));
+    if (byMotion && hit !== cta && !cta.contains(hit) && !hit.contains(cta)) covered.push((cta.textContent || "").trim().slice(0, 40));
   }
   return { planes, reveal, unclipped, covered };
 })`;
