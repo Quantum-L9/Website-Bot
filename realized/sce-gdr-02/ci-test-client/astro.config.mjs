@@ -5,7 +5,11 @@ import { defineConfig } from "astro/config";
 const siteUrl = "ci-test.example.com";
 const site = siteUrl && !/^[a-z][a-z0-9+.-]*:/i.test(siteUrl) ? `https://${siteUrl}` : siteUrl;
 
+// The trusted shell's Content-Security-Policy admits no inline script or style (ADR-0023), so no
+// processed script or stylesheet is ever inlined, whatever its size: each is a file under /_astro/.
 export default defineConfig({
   site: site || undefined,
   output: "static",
+  build: { inlineStylesheets: "never" },
+  vite: { build: { assetsInlineLimit: 0 } },
 });
