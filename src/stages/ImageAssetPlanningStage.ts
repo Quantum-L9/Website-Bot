@@ -30,6 +30,7 @@ import {
 } from "../pipeline/evidence/ImageAssetPlan.js";
 import type { IngestedImage } from "../pipeline/evidence/SourceSiteManifest.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { presentationImagePlacements } from "../realization/presentationPlacements.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
 import {
   basePlacement,
@@ -347,11 +348,27 @@ export interface ImageAssetPlanningOptions {
    * home-hero illustration (a fixed preset, I02) is ever planned.
    */
   compilerRealization?: boolean;
+  /**
+   * Campaign 11 M4 (R-21): the base placements ("<route>:<role>") the compile request's
+   * presentation spec shows a picture for. On the compiler path a REDESIGN_IMPROVE run plans a
+   * blueprint visual slot only when it is one of these, so no image is produced that no page
+   * renders. Read when the stage runs, never at plan construction.
+   */
+  placedImages?: () => ReadonlySet<string>;
+}
+
+/** The planning options of a plan: the compiler path reads its placed pictures from the request. */
+export function imagePlanningFor(realization?: { requestPath: string }): ImageAssetPlanningOptions {
+  if (!realization) return { compilerRealization: false };
+  return {
+    compilerRealization: true,
+    placedImages: () => presentationImagePlacements(process.cwd(), realization.requestPath),
+  };
 }
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.6.0";
+  version = "2.7.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -471,7 +488,7 @@ export class ImageAssetPlanningStage implements Stage {
     redesign: boolean,
   ): ImageSlotSpec[] {
     const slots = assets?.imageSlots ?? [];
-    if (!redesign || this.options.compilerRealization) {
+    if (!redesign || (this.options.compilerRealization && !this.options.placedImages)) {
       // One asset-selection rule for every build: explicitly placed (or the one
       // unambiguous) client images enter the slot inventory without being
       // repeated under imageSlots. COPY routes carry no blueprint sections.
@@ -491,10 +508,11 @@ export class ImageAssetPlanningStage implements Stage {
         "REDESIGN_IMPROVE image planning requires the sealed WebsiteBuildBlueprint",
       );
     }
-    const blueprintSlots = slotsFromVisualRequirements(blueprint.payload.visual_requirements, {
+    const derivedSlots = slotsFromVisualRequirements(blueprint.payload.visual_requirements, {
       vertical: ctx.domainSpec.vertical,
       locality: ctx.domainSpec.geography?.primary_state,
     });
+    const blueprintSlots = this.placedOnly(derivedSlots);
     const routeSections = new Map(
       blueprint.payload.routes.map((route) => [
         route.route_id,
@@ -581,6 +599,24 @@ export class ImageAssetPlanningStage implements Stage {
         ],
       },
     };
+  }
+
+  /**
+   * On the compiler path, the blueprint slots the presentation spec places. A slot it does not
+   * place is not planned: the realized site would not show it, so it must not be generated or
+   * required. Site-wide slots (the logo) stay with the spec's own declared slots, as before.
+   */
+  private placedOnly(blueprintSlots: ImageSlotSpec[]): ImageSlotSpec[] {
+    if (!this.options.compilerRealization || !this.options.placedImages) return blueprintSlots;
+    const placed = this.options.placedImages();
+    const kept = blueprintSlots.filter((slot) => placed.has(basePlacement(slot.placement)));
+    const dropped = blueprintSlots.filter((slot) => !kept.includes(slot));
+    if (dropped.length > 0)
+      logger.info(
+        { notPlaced: dropped.map((slot) => slot.placement) },
+        "Blueprint visual slots the presentation spec does not place were not planned",
+      );
+    return kept;
   }
 
   private recordSourceAssetDecisions(

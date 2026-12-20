@@ -1,0 +1,37 @@
+---
+// L9_META: layer=generated_site, role=section_image, status=generated (SCE-GDR-02).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The picture a presentation section declares (section.image). The spec names a visual role and a
+// treatment only; the file, its alt text and its size come from the run's delivered images
+// (D-23 Q3), found by placement. A role the run delivered no image for renders nothing: the image
+// plan, not this component, decides whether a missing image stops the build.
+import { sectionImage } from "../lib/presentation";
+import type { SectionImage } from "../lib/types";
+
+interface Props {
+  image: SectionImage;
+  route: string;
+  sectionIds: string[];
+  /** Set on the first section of a route: the picture is in or near the first viewport. */
+  lead?: boolean;
+}
+
+const { image, route, sectionIds, lead = false } = Astro.props;
+const delivered = sectionImage(route, image.role, sectionIds);
+// The content section the picture belongs to: the one its placement names, else the entry's first.
+// Rendered-site validation reads it to check the picture sits in the section it was planned for.
+const owner = sectionIds.find((id) => delivered?.placement.endsWith(`#${id}`)) ?? sectionIds[0];
+const classes = [
+  "picture",
+  `picture-${image.treatment.replaceAll("_", "-")}`,
+  image.treatment === "beside" ? "figure" : "",
+  image.narrow ? `picture-narrow-${image.narrow}` : "",
+].filter(Boolean);
+---
+{delivered && (
+  <figure class={classes.join(" ")} data-section-for={owner}>
+    <img src={delivered.src} alt={delivered.alt} width={delivered.width} height={delivered.height} data-image-slot={delivered.placement} loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined} decoding="async" />
+  </figure>
+)}

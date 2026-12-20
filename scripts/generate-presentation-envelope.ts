@@ -310,6 +310,7 @@ interface Section {
   content: string[];
   arrangement: { layout: string };
   figure?: Figure;
+  image?: { role: string; treatment: string };
   block_roles?: { section: string }[];
 }
 
@@ -358,6 +359,10 @@ function sectionErrors(section: Section, used: Set<string>, route: string, at: s
     if (!section.content.includes(role.section))
       errors.push(`${at}: block_roles names ${role.section}, which this entry does not arrange`);
   if (section.figure) errors.push(...figureErrors(section.figure, section, `${at}/figure`));
+  if (section.image && section.figure)
+    errors.push(`${at}: an entry shows an image or a figure, not both`);
+  if (section.image?.treatment === "beside" && section.arrangement.layout !== "split")
+    errors.push(`${at}/image: beside needs a split arrangement`);
   return errors;
 }
 

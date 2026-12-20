@@ -79,6 +79,13 @@ export interface Figure {
   [extra: string]: unknown;
 }
 
+/** A picture a section declares: the visual role and how it sits, never a file. */
+export interface SectionImage {
+  role: string;
+  treatment: string;
+  narrow?: string;
+}
+
 export interface PresentationSection {
   content: string[];
   intent: string;
@@ -114,6 +121,7 @@ export interface PresentationSection {
   rhythm?: string;
   faq_presentation?: string;
   figure?: Figure;
+  image?: SectionImage;
   responsive?: { narrow?: string; align?: string };
 }
 

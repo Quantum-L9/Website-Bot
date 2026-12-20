@@ -50,10 +50,18 @@ jobs:
       # Chromium; a missing browser fails the gate, it never skips it.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
+      # Campaign 11 M4: the replayed site is realized by the pinned semantic compiler, installed
+      # from git at the pin and verified, outside the checkout, as ci.yml's M2 witness does.
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Replay the REDESIGN pipeline end-to-end
         run: npm run e2e:replay
         env:
           NODE_ENV: test
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
 
   # Five-route QAP rehearsal (campaign 8, lane V-1a): the committed QAP spec,
   # with SEO-Bot's recorded responses to it and no overlay, plus its resume and

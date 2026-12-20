@@ -69,6 +69,9 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
       DEEPSEEK_API_KEY: "replay-not-a-key",
       GEMINI_API_KEY: "replay-not-a-key",
       L9_MEMORY_MODE: "disabled",
+      // D-20 Q-1 (gap G-04): the compiled site's dependency set is not the sandbox image's, so
+      // the compiler path builds under host isolation here, as the M2 witness does.
+      SITE_BUILD_ISOLATION: "host",
       // Defined-but-empty: a developer's .env.local can never switch on live
       // Infisical hydration inside this run.
       INFISICAL_CLIENT_ID: "",
@@ -83,6 +86,8 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
       `--build-id=${BUILD_ID}`,
       `--evidence-dir=${evidenceDir}`,
       `--output-dir=${outputDir}`,
+      // Campaign 11 M4: realized through the pinned semantic compiler (witness W5).
+      "--compile-request=semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml",
     ]);
     const tail = output.split("\n").slice(-60).join("\n");
 

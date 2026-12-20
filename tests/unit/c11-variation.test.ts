@@ -279,6 +279,21 @@ test("W5: the realized Replay Plumbing tree is exactly the compiler's recorded o
   for (const [path, bytes] of realized) assert.equal(sha256(bytes), recorded.get(path), path);
 });
 
+test("W5: the Replay Plumbing spec places two pictures and the realized tree renders them by placement", () => {
+  const spec = parse(read(PLUMBING_SPEC).toString("utf8")) as {
+    routes: { route: string; sections: { image?: { role: string } }[] }[];
+  };
+  const placed = spec.routes.flatMap((route) =>
+    route.sections.flatMap((s) => (s.image ? [`${route.route}:${s.image.role}`] : [])),
+  );
+  assert.deepEqual(placed.sort(), ["/:hero", "/:service"]);
+  const realized = files(join(ROOT, request(PLUMBING).output_root));
+  const component = realized.get("src/components/Image.astro")?.toString("utf8") ?? "";
+  assert.match(component, /data-image-slot=\{delivered\.placement\}/);
+  assert.match(component, /width=\{delivered\.width\} height=\{delivered\.height\}/);
+  assert.match(realized.get("src/components/Section.astro")?.toString("utf8") ?? "", /<Image /);
+});
+
 test("W5: the realized Replay Plumbing tree carries no QAP residue", () => {
   const realized = files(join(ROOT, request(PLUMBING).output_root));
   for (const [path, bytes] of realized) {

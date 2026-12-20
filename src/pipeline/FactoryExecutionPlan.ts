@@ -9,7 +9,7 @@ import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquis
 import { DiscoverabilityGateStage } from "../stages/DiscoverabilityGateStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
 import { HandoffEmitterStage } from "../stages/HandoffEmitterStage.js";
-import { ImageAssetPlanningStage } from "../stages/ImageAssetPlanningStage.js";
+import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetPlanningStage.js";
 import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
 import { ImageValidationStage } from "../stages/ImageValidationStage.js";
 import { LeadEndpointVerificationStage } from "../stages/LeadEndpointVerificationStage.js";
@@ -345,7 +345,7 @@ export function buildFactoryExecutionPlan(
     stages.push(new ContentGenerationStage(), new SchemaGeneratorStage());
   }
   stages.push(
-    new ImageAssetPlanningStage({ compilerRealization: Boolean(options.realization) }),
+    new ImageAssetPlanningStage(imagePlanningFor(options.realization)),
     new ImageGenerationStage(),
     new PlaceholderScanStage(),
     // Lead capture is proven before assembly: SiteAssemblerStage renders the
