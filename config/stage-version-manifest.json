@@ -332,6 +332,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:3c05fd3f739f6fda97e7438eecf170aa6be7b6c4b793c0cff59824057e41e21c"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:fbf2a32a1d390bdab45da3a1367278595db22c41ee6ede415489501ae13923e0"
         }
       ]
     },
@@ -688,6 +692,10 @@
         {
           "version": "2.7.0",
           "fingerprint": "sha256:f9fcbbbf6fe002186a557c80bf51c1f4842b5d71cba53b1a3741c4206a4d3d8a"
+        },
+        {
+          "version": "2.8.0",
+          "fingerprint": "sha256:6ad3d5adeca2352680a056681f0bc50575c441867a3121a5f7d9df425ab65f5f"
         }
       ]
     },
@@ -748,6 +756,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:4b066b5983f51121e541b5e2b0b46571cd5f545eff18798c65c63ae27a4bd06c",
           "output_unchanged": "ImageAssetPlanningStage now plans placed blueprint slots on the compiler path; image generation's own code and its output for a given plan are unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:34bed9a5bfafaf95300c70fad307588c83400a175a68c46fe930fe611729802b",
+          "output_unchanged": "fingerprint moved only through ImageAssetPlanningStage's import of presentationPlacements; image generation's own code and its output for a given plan are unchanged"
         }
       ]
     },

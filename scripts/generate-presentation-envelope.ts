@@ -306,11 +306,18 @@ interface Figure {
   fictional?: boolean;
   caption?: string;
 }
+interface Scene {
+  capability: string;
+  layers?: { source: string; role?: string; depth: string }[];
+  motion: { kind: string; intensity: string };
+  fallback: string;
+}
 interface Section {
   content: string[];
   arrangement: { layout: string };
   figure?: Figure;
   image?: { role: string; treatment: string };
+  scene?: Scene;
   block_roles?: { section: string }[];
 }
 
@@ -321,6 +328,10 @@ interface RegistryEntry {
   slot: string;
   kind?: string;
   accepts: string[];
+  /** Scene capabilities: the motion kinds the capability realizes. */
+  motion_kinds?: string[];
+  /** Scene capabilities: how many layers it draws (absent: it draws none). */
+  layers?: { min: number; max: number };
 }
 
 function capabilityRegistry(): Record<string, RegistryEntry> {
@@ -341,6 +352,38 @@ function capabilityErrors(figure: Figure, at: string): string[] {
   return Object.keys(figure)
     .filter((key) => !accepted.has(key))
     .map((key) => `${at}: ${figure.capability} does not accept ${key}`);
+}
+
+/** A scene names a registered scene capability, and keeps to its motion kinds, layers and policy. */
+function sceneErrors(scene: Scene, motionPolicy: string | undefined, at: string): string[] {
+  const entry = capabilityRegistry()[scene.capability];
+  if (!entry || entry.slot !== "scene")
+    return [`${at}: capability ${scene.capability} is not a registered scene capability`];
+  const errors: string[] = [];
+  const accepted = new Set(["capability", ...entry.accepts]);
+  for (const key of Object.keys(scene))
+    if (!accepted.has(key)) errors.push(`${at}: ${scene.capability} does not accept ${key}`);
+  if (!entry.motion_kinds?.includes(scene.motion.kind))
+    errors.push(`${at}: ${scene.capability} does not realize ${scene.motion.kind} motion`);
+  const count = scene.layers?.length ?? 0;
+  const bounds = entry.layers ?? { min: 0, max: 0 };
+  if (count < bounds.min || count > bounds.max)
+    errors.push(
+      `${at}: ${scene.capability} draws ${bounds.min} to ${bounds.max} layers, not ${count}`,
+    );
+  for (const [index, layer] of (scene.layers ?? []).entries()) {
+    if (layer.source === "image" && !layer.role)
+      errors.push(`${at}/layers/${index}: an image layer names its role`);
+    if (layer.source === "field" && layer.role)
+      errors.push(`${at}/layers/${index}: a field layer has no image role`);
+  }
+  const depths = (scene.layers ?? []).map((layer) => layer.depth);
+  if (new Set(depths).size !== depths.length) errors.push(`${at}: two layers share a depth`);
+  if (motionPolicy === "none" || motionPolicy === undefined)
+    errors.push(`${at}: the visual system's motion policy ${String(motionPolicy)} admits no scene`);
+  if (motionPolicy === "subtle" && scene.motion.intensity !== "low")
+    errors.push(`${at}: a subtle motion policy admits only low intensity`);
+  return errors;
 }
 
 function illustrationErrors(figure: Figure, section: Section, at: string): string[] {
@@ -377,7 +420,13 @@ function figureErrors(figure: Figure, section: Section, at: string): string[] {
   return errors;
 }
 
-function sectionErrors(section: Section, used: Set<string>, route: string, at: string): string[] {
+function sectionErrors(
+  section: Section,
+  used: Set<string>,
+  route: string,
+  at: string,
+  motionPolicy?: string,
+): string[] {
   const errors: string[] = [];
   for (const id of section.content) {
     if (used.has(id)) errors.push(`${at}: content ${id} is arranged twice on ${route}`);
@@ -391,6 +440,7 @@ function sectionErrors(section: Section, used: Set<string>, route: string, at: s
   if (section.figure) errors.push(...figureErrors(section.figure, section, `${at}/figure`));
   if (section.image && section.figure)
     errors.push(`${at}: an entry shows an image or a figure, not both`);
+  if (section.scene) errors.push(...sceneErrors(section.scene, motionPolicy, `${at}/scene`));
   if (section.image?.treatment === "beside" && section.arrangement.layout !== "split")
     errors.push(`${at}/image: beside needs a split arrangement`);
   return errors;
@@ -405,8 +455,12 @@ export function crossFieldErrors(spec: Record<string, unknown>): string[] {
     if (seenRoutes.has(route.route)) errors.push(`/routes/${r}: duplicate route ${route.route}`);
     seenRoutes.add(route.route);
     const used = new Set<string>();
+    const motionPolicy = (spec.visual_system as { motion?: { policy?: string } } | undefined)
+      ?.motion?.policy;
     for (const [s, section] of route.sections.entries())
-      errors.push(...sectionErrors(section, used, route.route, `/routes/${r}/sections/${s}`));
+      errors.push(
+        ...sectionErrors(section, used, route.route, `/routes/${r}/sections/${s}`, motionPolicy),
+      );
   }
   return errors;
 }

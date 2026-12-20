@@ -363,6 +363,7 @@
         "label": { "$ref": "#/$defs/interface_label" },
         "figure": { "$ref": "#/$defs/figure" },
         "image": { "$ref": "#/$defs/image" },
+        "scene": { "$ref": "#/$defs/scene" },
         "responsive": { "$ref": "#/$defs/responsive" }
       }
     },
@@ -472,6 +473,43 @@
             "density": { "enum": ["full", "reduced"] }
           }
         }
+      }
+    },
+    "scene": {
+      "description": "A composed visual treatment of the section, realized by a registered scene capability (capabilities/registry.json): what moves, how much, behind or with the content. Closed tokens only; the shell always renders the static fallback under reduced motion or where the browser has no scroll-linked timelines.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability", "motion", "fallback"],
+      "properties": {
+        "capability": { "$ref": "#/$defs/capability_ref" },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "depth"],
+            "properties": {
+              "source": {
+                "description": "image: a delivered picture of this role; field: a palette field the shell draws.",
+                "enum": ["image", "field"]
+              },
+              "role": { "enum": ["background", "material", "decorative"] },
+              "depth": { "enum": ["far", "mid", "near"] }
+            }
+          }
+        },
+        "motion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "intensity"],
+          "properties": {
+            "kind": { "enum": ["parallax", "reveal", "kinetic"] },
+            "intensity": { "$ref": "#/$defs/step3" }
+          }
+        },
+        "fallback": { "enum": ["static"] }
       }
     },
     "image": {
