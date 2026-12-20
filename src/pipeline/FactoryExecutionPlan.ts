@@ -2,7 +2,10 @@
 
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
-import { CompilerRealizationStage } from "../stages/CompilerRealizationStage.js";
+import {
+  CompilerRealizationStage,
+  confinedCompileRequestPath,
+} from "../stages/CompilerRealizationStage.js";
 import { ContentGenerationStage } from "../stages/ContentGenerationStage.js";
 import {
   DesignIntelligenceStage,
@@ -307,6 +310,8 @@ export function requiredEvidenceFor(
   return base.length > 0 ? [...base, "realization"] : [...base];
 }
 
+export { confinedCompileRequestPath };
+
 /**
  * The realization selection, or the one typed refusal: with legacy assembly retired there is
  * nothing to fall back to (D-13, ADR-0024 Decision 5).
@@ -314,7 +319,10 @@ export function requiredEvidenceFor(
 function requireRealization(options: FactoryExecutionPlanOptions): CompilerRealizationSelection {
   const realization = options.realization;
   if (realization?.mode === "semantic-compiler" && realization.requestPath?.trim())
-    return realization;
+    return {
+      ...realization,
+      requestPath: confinedCompileRequestPath(realization.requestPath),
+    };
   throw new BuildError(
     "LEGACY_REALIZATION_REFUSED",
     `${options.mode}: no compiler realization selected (pass --compile-request); legacy assembly is retired and realizes no website (D-13)`,
