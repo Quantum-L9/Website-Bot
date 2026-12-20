@@ -1,0 +1,177 @@
+{
+  "description": "Fixture structured content package for l9-showcase (fixtures/l9-showcase-spec.yaml). Placeholder copy written for the Campaign 14 capability showcase; no producer made it and it describes no real business.",
+  "seal": {
+    "artifact_type": "structured_content_package",
+    "client_id": "l9-showcase",
+    "build_id": "showcase-fixture",
+    "producer": {
+      "repo": "Website-Bot",
+      "version": "fixture"
+    },
+    "produced_at": "2026-12-20T00:00:00.000Z"
+  },
+  "payload": {
+    "schema": "l9://website-intelligence/structured-content-package/v1",
+    "routes": [
+      {
+        "route_id": "/",
+        "path": "/",
+        "metadata": {
+          "title": "L9 Visual Capability Showcase",
+          "description": "Every visual capability the L9 website factory compiles, shown once, each with its static fallback."
+        },
+        "sections": [
+          {
+            "section_id": "hero",
+            "heading": "Every capability, compiled once",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "This page is built by the same compiler path as a client site. Each section below uses one registered capability."
+              },
+              {
+                "kind": "paragraph",
+                "text": "Reduce motion in your system settings and every section shows its static composition instead, with the same layout."
+              },
+              {
+                "kind": "paragraph",
+                "text": "Every effect here is declared in a closed presentation vocabulary, compiled by the pinned semantic compiler, and checked in a real browser before it is accepted."
+              }
+            ]
+          },
+          {
+            "section_id": "depth",
+            "heading": "Layered depth",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Three palette planes sit behind this section. As it scrolls past, the far plane travels most and the near plane least, so the section reads as having depth."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Far plane: widest travel",
+                  "Middle plane: moderate travel",
+                  "Near plane: least travel"
+                ]
+              },
+              {
+                "kind": "paragraph",
+                "text": "The planes are drawn from the site's own palette, so a different palette gives the same depth in different colours. No image is needed, and none is generated."
+              }
+            ]
+          },
+          {
+            "section_id": "reveal",
+            "heading": "Content that arrives",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "The text and lists in this section rise into place as they enter the viewport. They move but never fade, so every word keeps its full contrast at every moment."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Starts a little lower than its resting place",
+                  "Settles exactly where the static layout puts it",
+                  "Stays still under reduced motion"
+                ]
+              },
+              {
+                "kind": "paragraph",
+                "text": "The amount of travel is a token in the specification, low, medium or high, and the learning loop can step it down when the motion probe finds a problem."
+              }
+            ]
+          },
+          {
+            "section_id": "graph",
+            "heading": "Relationships as a graph",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "An illustration capability draws the named states of a process as a graph beside the copy."
+              },
+              {
+                "kind": "steps",
+                "items": [
+                  "Declare the states",
+                  "Bind each to a line of copy",
+                  "Draw them as one figure"
+                ]
+              },
+              {
+                "kind": "paragraph",
+                "text": "The capability is chosen by name from the registry. A name that is not registered stops the build, so a specification can never fall back silently to some other drawing."
+              }
+            ]
+          },
+          {
+            "section_id": "invite",
+            "heading": "Ask for a capability by name",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A presentation specification can name any capability on this page. The factory refuses a name it does not carry."
+              },
+              {
+                "kind": "paragraph",
+                "text": "New capabilities join this page as they are qualified. Each one must have a static fallback with the same layout, run with no script, and pass the motion probe on every route."
+              }
+            ]
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Does any of this need a script?",
+            "answer": "No. Every capability on this page is drawn with stylesheet rules alone."
+          },
+          {
+            "question": "What happens in an older browser?",
+            "answer": "It shows the static composition, which is complete on its own."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/contact",
+            "anchor_text": "Contact"
+          }
+        ]
+      },
+      {
+        "route_id": "/contact",
+        "path": "/contact",
+        "metadata": {
+          "title": "Contact | L9 Visual Capability Showcase",
+          "description": "The showcase contact page, with a heading drawn by the kinetic heading capability."
+        },
+        "sections": [
+          {
+            "section_id": "form",
+            "heading": "Kinetic heading",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "This heading is drawn in as it enters the viewport."
+              },
+              {
+                "kind": "paragraph",
+                "text": "The form below appears only when a build verifies a form action, which this showcase never declares."
+              },
+              {
+                "kind": "paragraph",
+                "text": "To ask for one of these capabilities, name it in the presentation specification. The factory compiles it, measures it in a browser, and keeps it only when every check passes."
+              }
+            ]
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/",
+            "anchor_text": "Capabilities"
+          }
+        ]
+      }
+    ]
+  }
+}

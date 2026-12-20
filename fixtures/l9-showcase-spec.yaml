@@ -1,0 +1,36 @@
+# L9_META: layer=configuration, role=tracked_file, status=active, version=1.0.0
+# The L9 Visual Capability Showcase (Campaign 14): a fixture site that uses every registered
+# realization capability once, compiled through the same Website-Bot -> Semantic Compiler path as a
+# client site. It describes the factory's own vocabulary; it names no real client, offer or person.
+client_id: l9-showcase
+business_name: L9 Visual Capability Showcase
+vertical: example_services
+geography:
+  states:
+    - XX
+  primary_state: XX
+design:
+  status: resolved
+  palette:
+    primary: "#1E1B4B"
+    secondary: "#4338CA"
+  fonts:
+    heading: Inter
+    body: Inter
+routes:
+  - slug: /
+    title: Capabilities
+    components:
+      - hero
+      - services-overview
+      - faq
+  - slug: /contact
+    title: Contact
+    components:
+      - contact-form
+seo_contract:
+  target_keywords:
+    - compiled website capabilities
+  site_url: showcase.example
+  # Reserved .example host (RFC 2606): never verified, so no live form is ever rendered.
+  lead_form_action: https://showcase.example/f/showcase-fixture
