@@ -1,0 +1,50 @@
+---
+// L9_META: layer=generated_site, role=lead_form, status=generated (SCE-GDR-02).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The lead form: trusted shell, with no key in the presentation spec (R-25). It stands in the
+// contact-intent section of the form route; the spec cannot set where it posts. The action comes only from the run's lead-capture input
+// (website-bot.lead-capture/v1), which carries a form action only when this build's test
+// submission passed for it. Without one, no form is rendered: the section says inquiries are not
+// enabled and offers the phone when the spec has one, never a submit that reaches nobody.
+import { leadCapture, spec } from "../data/site";
+
+const action = leadCapture.form_action;
+const primary = leadCapture.primary_action;
+const phone = leadCapture.phone_action;
+// The button carries the operator's label only when that label is the form's own call to action.
+const submitLabel = primary && primary.href.endsWith("#quote") ? primary.label : "Send";
+const services = spec.routes.filter((route) => route.slug.startsWith("/services/") && route.slug !== "/services/");
+---
+<div class="lead-form" id={action ? "quote" : undefined} data-lead-capture={action ? "form" : "unavailable"}>
+  {action ? (
+    <form method="post" action={action} data-lead-form>
+      <div class="lead-form-grid">
+        <label><span data-wb-template-copy>Name</span> <input name="name" autocomplete="name" required /></label>
+        <label><span data-wb-template-copy>Phone</span> <input type="tel" name="phone" autocomplete="tel" required /></label>
+        <label><span data-wb-template-copy>Email</span> <input type="email" name="email" autocomplete="email" required /></label>
+        {services.length > 0 && (
+          <label><span data-wb-template-copy>Service needed</span>
+            <select name="service" required>
+              <option value="" data-wb-template-copy>Select a service</option>
+              {services.map((service) => <option value={service.slug}>{service.title}</option>)}
+              <option value="other" data-wb-template-copy>Something else</option>
+            </select>
+          </label>
+        )}
+      </div>
+      <label><span data-wb-template-copy>Project details</span> <textarea name="message" rows="5" required></textarea></label>
+      <p class="lead-form-consent" data-wb-template-copy>By submitting, you agree to be contacted by phone, text, or email about your project.</p>
+      <div class="actions">
+        <button class="action action-primary" type="submit" data-cta>{submitLabel}</button>
+        {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
+      </div>
+    </form>
+  ) : (
+    <>
+      <p class="lead-form-unavailable" role="note" data-wb-template-copy>Online inquiries are not yet enabled in this preview.</p>
+      {phone && <div class="actions"><a class="action action-primary" data-cta href={phone.href}>{phone.label}</a></div>}
+    </>
+  )}
+</div>
