@@ -1,0 +1,179 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "axe",
+  "site": "quantumaipartners_com",
+  "status": "PASS",
+  "inputs": {
+    "source": {
+      "kind": "dist-dir",
+      "path": ".l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/work/dist",
+      "sha256": "sha256:70879b88e3721a144bae4c48767031394ddfd5fae6c9c75ee00709de5146429b",
+      "files": 17
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:70879b88e3721a144bae4c48767031394ddfd5fae6c9c75ee00709de5146429b",
+    "files": 17
+  },
+  "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
+  "tags": ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
+  "engine": {
+    "axe-core": "4.14.1",
+    "@axe-core/playwright": "4.14.1"
+  },
+  "summary": {
+    "renders": 10,
+    "violations": 0,
+    "routes_with_violations": 0,
+    "not_run": 0
+  },
+  "blocked_requests": [],
+  "results": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 6
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 25,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "inapplicable": 39
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "inapplicable": 43
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "status": "PASS",
+      "violations": [],
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 13
+        }
+      ],
+      "inapplicable": 45
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 5
+        }
+      ],
+      "inapplicable": 42
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 26,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 8
+        }
+      ],
+      "inapplicable": 38
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "inapplicable": 42
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 22,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "inapplicable": 42
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "status": "PASS",
+      "violations": [],
+      "passes": 20,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 9
+        }
+      ],
+      "inapplicable": 44
+    }
+  ]
+}

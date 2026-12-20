@@ -1,0 +1,607 @@
+{
+  "summary": {
+    "site": "Quantum AI Partners",
+    "layout_findings": 7,
+    "layout_by_check": {
+      "vertical-gap-excess": 7
+    },
+    "site_quality": {
+      "status": "PASS",
+      "fail": 0,
+      "warn": 0
+    },
+    "axe_violation_nodes": {
+      "reduce": 0,
+      "no-preference": 0
+    },
+    "motion": {
+      "status": "PASS",
+      "scenes": 32,
+      "findings": 0
+    }
+  },
+  "motion": {
+    "schema": "website-bot.motion-probe/v1",
+    "status": "PASS",
+    "routes": [
+      {
+        "route": "/",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 1,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 3,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 4,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/contact",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-5.7649, -5.7649, 0.0214132, 22.05, 22.05]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-3.45894, -3.45894, 0.0128479, 13.23, 13.23]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 1,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 3,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/revops",
+        "viewport": {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 1,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 3,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-4.42819, -4.42819, -0.0299559, 24.0476, 48.1251]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.65692, -2.65692, -0.0179736, 14.4285, 28.8751]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 1,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 3,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 4,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/contact",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-8.46777, -8.46777, -0.0237015, 23.8422, 29.4041]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-5.08066, -5.08066, -0.0142209, 14.3053, 17.6425]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/crm-transformation",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.91449, -3.91449, 0.0272243, 24.1345, 48.2418]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.3487, -2.3487, 0.0163346, 14.4807, 28.9451]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/how-it-works",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.91449, -3.91449, 0.0272243, 24.1345, 48.2418]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.3487, -2.3487, 0.0163346, 14.4807, 28.9451]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 1,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 3,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      },
+      {
+        "route": "/revops",
+        "viewport": {
+          "name": "mobile",
+          "width": 390,
+          "height": 844
+        },
+        "scenes": [
+          {
+            "capability": "layered-parallax",
+            "section_index": 0,
+            "planes": [
+              {
+                "depth": "far",
+                "offsets": [-3.91449, -3.91449, 0.0272243, 24.1345, 48.2418]
+              },
+              {
+                "depth": "mid",
+                "offsets": [-2.3487, -2.3487, 0.0163346, 14.4807, 28.9451]
+              }
+            ],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 1,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 2,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          },
+          {
+            "capability": "scroll-reveal",
+            "section_index": 3,
+            "planes": [],
+            "reveal_opacity": [1, 1, 1, 1, 1],
+            "heading_unclipped": [true, true, true, true, true],
+            "covered_ctas": []
+          }
+        ],
+        "layout_shift_px": 0,
+        "reduced_motion_animations": 0,
+        "fallback": {
+          "identical_to_reduced_motion": true,
+          "animations": 0
+        },
+        "long_frames": {
+          "count": 0,
+          "blocking": 0,
+          "max_blocking_ms": 0
+        },
+        "screenshots": [],
+        "findings": []
+      }
+    ],
+    "findings": [],
+    "errors": []
+  }
+}

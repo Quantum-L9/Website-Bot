@@ -1,0 +1,82 @@
+{
+  "C0": {
+    "status": "built",
+    "spec_sha256": "sha256:f91aa8f18677ee9bb33c89d1e560d3e9d9f4f44167244cb6d76b1c7eda27e135",
+    "request_sha256": "sha256:9628d28de17920358bd8b1a75912a7c14bc788ba351f367ea7d3c773365a080c",
+    "output_digest": "sha256:6cf24e815f19601c4b466b10acbf91315b5429d06ddedad8df75f31eaffbae82",
+    "receipt_digest": "sha256:93c6810ed3b7dccc28862b9cb9e756da9a9756a7689efe619cb76d6a66ed2769",
+    "files": 34,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS",
+      "motion": "PASS"
+    },
+    "dimensions": {
+      "FAIL": 1,
+      "INCONCLUSIVE": 9,
+      "PASS": 14
+    },
+    "hard_gate_failures": []
+  },
+  "C1": {
+    "status": "built",
+    "spec_sha256": "sha256:a1c1b4b7760e00e4e794994f95aa527f86c3403f55b282622a885a7e4608edbf",
+    "request_sha256": "sha256:2018cb6516830d850b6fbc9fa1214e8897838649d3a913f27bb51167577b5c09",
+    "output_digest": "sha256:1408a534378a44c8badbab4c686083af28800a66797af1b7bc2d5bab62a8ffdd",
+    "receipt_digest": "sha256:1af6129f7e0c4e4087949150441ba323144fd0176e9798ace3257950b3eac271",
+    "files": 34,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS",
+      "motion": "PASS"
+    },
+    "dimensions": {
+      "FAIL": 1,
+      "INCONCLUSIVE": 9,
+      "PASS": 14
+    },
+    "hard_gate_failures": []
+  },
+  "C2": {
+    "status": "built",
+    "spec_sha256": "sha256:3fdc74e75ed77a1c3e712c96da38618a73be049a9a52e583c9694e27ceb50681",
+    "request_sha256": "sha256:bc3bc3eae9b9e547908dca102cd697e295aac2ce6bf183b4c6ca842b4886ff5a",
+    "output_digest": "sha256:90ae581eede200e3710a3176a23eca24a54cded4342b173c5609aa9a5a84d5d6",
+    "receipt_digest": "sha256:72a687076324c0c8acf1e11b61e71649a6abb2bedaf2f518889c40eb775da115",
+    "files": 34,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS",
+      "motion": "PASS"
+    },
+    "dimensions": {
+      "FAIL": 1,
+      "INCONCLUSIVE": 9,
+      "PASS": 14
+    },
+    "hard_gate_failures": []
+  },
+  "C3": {
+    "status": "built",
+    "spec_sha256": "sha256:408adbf83b3b702f0f314ec85c12b84712313c27e106b8bb28e03866fe0f4f90",
+    "request_sha256": "sha256:a94c9bc2423f5c75688a40ba8168344756936c7d8099fe90ecb7a156b06e8aa9",
+    "output_digest": "sha256:6c0acd8e40fc6e05eec71fb360ea379b73241a3a26042062825eab96a22c1314",
+    "receipt_digest": "sha256:1c74aee2d565edec05f85426088072c0a14643dd56b8c61849bc6e691b5e73d2",
+    "files": 34,
+    "gates": {
+      "discoverability": "PASS",
+      "rendered_site": "PASS",
+      "axe": "PASS",
+      "motion": "PASS"
+    },
+    "dimensions": {
+      "FAIL": 1,
+      "INCONCLUSIVE": 9,
+      "PASS": 14
+    },
+    "hard_gate_failures": []
+  }
+}

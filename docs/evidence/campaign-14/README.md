@@ -21,6 +21,8 @@ The plan, gap register and findings are in
 
 | Record | What it holds |
 |---|---|
+| [Final builds](20261220-final-builds/outcome.md) | The v3 challenger and the showcase as shipped, after drift, the scene image layer and the image-plane fix: every probe, every route at both widths with motion frames, and two isolated preview deployments with the production baseline before and after |
+| [QAP v3 episode](20261220-qap-v3-episode/outcome.md) | The v3 challenger through the campaign loop with the motion evaluator: 4 compiles, champion C2, correct block; lab vitals for the champion |
 | [Showcase and challenger](20261220-showcase-and-challenger/outcome.md) | QAP v2, the v3 challenger and the showcase under the same checks. It also has v2 \| v3 side-by-side first viewports, every route at both widths with motion frames, and two isolated preview deployments with the production baseline before and after. |
 
 ## PRs
@@ -34,6 +36,11 @@ The plan, gap register and findings are in
 | #497 | Motion qualification probe |
 | #498 | Motion in the learning loop; a run's authored presentation reaches its compile request |
 | #499 | `l9-showcase` and the QAP v3 challenger |
+| #500 | Evidence for #499 |
+| #501 | Authoring seam: plan selection on the compiler path; the authoring request lists the registry |
+| #503 | Motion probe: static fallback identity, long-frame budget; motion in W6 evidence |
+| #504 | `drift`; a scene image layer generated once by the real image stages on replay |
+| this PR | QAP v3 through the campaign loop; final builds and previews; image planes cover their scene |
 
 ## Quality
 
@@ -41,7 +48,8 @@ The plan, gap register and findings are in
 |---|---|---|---|---|
 | Layout findings | 61 | 7 | 7 | 2 |
 | axe nodes (reduced motion / motion allowed) | 46 / not run | 0 / 0 | 0 / 0 | 0 / 0 |
-| Motion probe | — | no scenes | PASS, 0 findings | PASS, 0 findings |
+| Motion probe (final builds) | — | no scenes | PASS, 0 findings | PASS, 0 findings |
+| Fallback identical to reduced motion | — | — | every route | every route |
 
 ## Open
 

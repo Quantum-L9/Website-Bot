@@ -1,0 +1,563 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "volatile",
+  "site": "quantumaipartners_com",
+  "status": "PASS",
+  "inputs": {
+    "source": {
+      "kind": "dist-dir",
+      "path": ".l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/work/dist",
+      "sha256": "sha256:70879b88e3721a144bae4c48767031394ddfd5fae6c9c75ee00709de5146429b",
+      "files": 17
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:70879b88e3721a144bae4c48767031394ddfd5fae6c9c75ee00709de5146429b",
+    "files": 17
+  },
+  "note": "Values true of this run only. No reproducibility proof compares this file.",
+  "command_durations_ms": [],
+  "lab_vitals_timings": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "lcp_ms": 84,
+      "dom_content_loaded_ms": 13.099999999627471,
+      "load_ms": 22.5
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "lcp_ms": 72,
+      "dom_content_loaded_ms": 12.599999999627471,
+      "load_ms": 20.799999999813735
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "lcp_ms": 72,
+      "dom_content_loaded_ms": 19.5,
+      "load_ms": 34.90000000037253
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "lcp_ms": 68,
+      "dom_content_loaded_ms": 11.700000000186265,
+      "load_ms": 19.40000000037253
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "lcp_ms": 60,
+      "dom_content_loaded_ms": 10,
+      "load_ms": 17
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "lcp_ms": 48,
+      "dom_content_loaded_ms": 12.299999999813735,
+      "load_ms": 20.09999999962747
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "lcp_ms": 44,
+      "dom_content_loaded_ms": 12.400000000372529,
+      "load_ms": 32.299999999813735
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "lcp_ms": 48,
+      "dom_content_loaded_ms": 10.099999999627471,
+      "load_ms": 17.200000000186265
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "lcp_ms": 44,
+      "dom_content_loaded_ms": 10.799999999813735,
+      "load_ms": 17.699999999254942
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "lcp_ms": 48,
+      "dom_content_loaded_ms": 10.600000000558794,
+      "load_ms": 18.100000000558794
+    }
+  ],
+  "rendered_at": "2026-12-20T15:55:15.856Z",
+  "motion_measurements": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 4,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.66964, -3.66964, 0.0267857, 24.1339, 48.2411]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.20179, -2.20179, 0.0160714, 14.4804, 28.9446]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-5.7649, -5.7649, 0.0214132, 18.8523, 18.8523]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-3.45894, -3.45894, 0.0128479, 11.3114, 11.3114]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-4.42819, -4.42819, -0.0299559, 24.0476, 48.1251]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.65692, -2.65692, -0.0179736, 14.4285, 28.8751]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 4,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.91449, -3.91449, 0.0272243, 24.1345, 48.2418]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.3487, -2.3487, 0.0163346, 14.4807, 28.9451]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.91449, -3.91449, 0.0272243, 24.1345, 48.2418]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.3487, -2.3487, 0.0163346, 14.4807, 28.9451]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-3.91449, -3.91449, 0.0272243, 24.1345, 48.2418]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-2.3487, -2.3487, 0.0163346, 14.4807, 28.9451]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3,
+          "planes": [],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0,
+          "planes": [
+            {
+              "depth": "far",
+              "offsets": [-8.46777, -8.46777, -0.0237015, 23.8422, 26.2186]
+            },
+            {
+              "depth": "mid",
+              "offsets": [-5.08066, -5.08066, -0.0142209, 14.3053, 15.7312]
+            }
+          ],
+          "reveal_opacity": [1, 1, 1, 1, 1],
+          "heading_unclipped": [true, true, true, true, true],
+          "covered_ctas": []
+        }
+      ],
+      "long_frames": {
+        "count": 0,
+        "blocking": 0,
+        "max_blocking_ms": 0
+      }
+    }
+  ],
+  "started_at": "2026-12-20T15:55:11.186Z",
+  "finished_at": "2026-12-20T15:56:09.375Z",
+  "revision": {
+    "commit": "0e98082ac7f024b692fecdb36a269b8528d3a2a4",
+    "dirty_inputs": []
+  }
+}
