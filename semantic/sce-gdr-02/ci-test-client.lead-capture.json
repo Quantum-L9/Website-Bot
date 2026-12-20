@@ -1,0 +1,14 @@
+{
+  "schema": "website-bot.lead-capture/v1",
+  "client_id": "ci-test-client",
+  "form_action": null,
+  "form_route": "/contact",
+  "primary_action": {
+    "label": "Call +15555550100",
+    "href": "tel:+15555550100"
+  },
+  "phone_action": {
+    "label": "Call +15555550100",
+    "href": "tel:+15555550100"
+  }
+}
