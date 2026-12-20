@@ -308,3 +308,13 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 @media (min-width: 40rem) {
   .lead-form-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ground.light_x and ground.light_y: the token is the custom property's value, set by class so no
+ * element carries a style attribute. */
+.light-x-start { --light-x: start; }
+.light-x-center { --light-x: center; }
+.light-x-end { --light-x: end; }
+.light-y-top { --light-y: top; }
+.light-y-middle { --light-y: middle; }
+.light-y-bottom { --light-y: bottom; }
+.light-y-below { --light-y: below; }
