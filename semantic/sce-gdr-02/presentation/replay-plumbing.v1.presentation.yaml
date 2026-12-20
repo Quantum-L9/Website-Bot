@@ -53,7 +53,7 @@ visual_system:
     field: none
     horizon: none
   motion:
-    policy: none
+    policy: scroll_linked
 
 navigation:
   placement: top_bar
@@ -99,6 +99,10 @@ routes:
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
         list_style: bullet
         image: {role: service, treatment: beside, narrow: stack}
+        scene:
+          capability: website-bot.capability/scroll-reveal@1
+          motion: {kind: reveal, intensity: medium}
+          fallback: static
         responsive: {narrow: stack}
       - content: [questions, faqs]
         intent: answer
@@ -106,6 +110,13 @@ routes:
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
         faq_presentation: list
         actions: primary
+        scene:
+          capability: website-bot.capability/layered-parallax@1
+          layers:
+            - {source: field, depth: far}
+            - {source: field, depth: mid}
+          motion: {kind: parallax, intensity: medium}
+          fallback: static
 
   - route: /contact
     fold: [heading, lede]
@@ -117,4 +128,8 @@ routes:
         actions: none
         block_roles:
           - {section: form, block: 0, role: lede}
+        scene:
+          capability: website-bot.capability/kinetic-heading@1
+          motion: {kind: kinetic, intensity: low}
+          fallback: static
         responsive: {narrow: stack, align: center}

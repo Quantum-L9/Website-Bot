@@ -15,11 +15,13 @@ import {
   leadFormRoute,
   primaryAction,
   type ResolvedSection,
+  sceneClasses,
   secondaryAction,
   sectionClasses,
 } from "../lib/presentation";
 import Figure from "./Figure.astro";
 import Image from "./Image.astro";
+import LayeredParallax from "./capabilities/LayeredParallax.astro";
 import LeadForm from "./LeadForm.astro";
 import Mark from "./Mark.astro";
 
@@ -34,6 +36,25 @@ const inFold = (entry: string) => fold?.entries.includes(entry as FoldPlan["entr
 const { route, semantics, sections, faqs } = resolved;
 const sectionIds = sections.map((section) => section.section_id);
 const picture = semantics.image;
+// A scene is drawn by its registered capability (capabilities/registry.json): a component when the
+// capability has markup of its own, else only the stylesheet rules its classes select. A capability
+// this shell does not carry stops the build.
+const SCENE_COMPONENTS = {
+  "website-bot.capability/layered-parallax@1": LayeredParallax,
+} as const;
+const STYLE_ONLY_SCENES = [
+  "website-bot.capability/scroll-reveal@1",
+  "website-bot.capability/kinetic-heading@1",
+] as const;
+const scene = semantics.scene;
+const SceneComponent = scene
+  ? (SCENE_COMPONENTS[scene.capability as keyof typeof SCENE_COMPONENTS] ??
+    ((STYLE_ONLY_SCENES as readonly string[]).includes(scene.capability)
+      ? null
+      : (() => {
+          throw new Error(`scene capability ${scene.capability} is not a capability this shell carries`);
+        })()))
+  : null;
 // The lead form is trusted shell (R-25): the presentation spec has no key for it. It stands in the
 // first contact-intent section of the route the run's lead-capture input names as the form route.
 const placesLeadForm = semantics.intent === "contact" && route === leadFormRoute() && isFirstContactSection(route, semantics);
@@ -61,12 +82,13 @@ const splitParts =
 const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-plain";
 ---
 <section
-  class={[...sectionClasses(semantics), ...groundClasses, fold ? "fold" : ""].filter(Boolean).join(" ")}
+  class={[...sectionClasses(semantics), ...groundClasses, ...sceneClasses(semantics), fold ? "fold" : ""].filter(Boolean).join(" ")}
   data-fold={fold ? fold.entries.join(" ") : undefined}
   data-intent={semantics.intent}
   aria-label={semantics.label}
 >
   {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
+  {scene && SceneComponent && <SceneComponent scene={scene} route={route} sectionIds={sectionIds} />}
   {semantics.mark && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
   {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold />}
   {picture?.treatment === "full_bleed" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}

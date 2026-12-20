@@ -1,0 +1,35 @@
+---
+// L9_META: layer=generated_site, role=capability_layered_parallax, status=generated (Campaign 14).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Capability website-bot.capability/layered-parallax@1 (capabilities/registry.json): two or three
+// decorative planes behind the section's content, far to near. A field plane is drawn from the
+// palette; an image plane shows the run's delivered picture of that role, and is left out when the
+// run delivered none. The planes move at different rates only through the shell stylesheet's scroll
+// timeline, which applies under no reduced-motion preference and with CSS scroll timelines; otherwise
+// they stand still. They carry no text and are hidden from assistive technology.
+import { sectionImage } from "../../lib/presentation";
+import type { Scene } from "../../lib/types";
+
+interface Props {
+  scene: Scene;
+  route: string;
+  sectionIds: string[];
+}
+
+const { scene, route, sectionIds } = Astro.props;
+const planes = (scene.layers ?? []).map((layer) => ({
+  ...layer,
+  image: layer.source === "image" && layer.role ? sectionImage(route, layer.role, sectionIds) : undefined,
+}));
+---
+<div class="scene-layers" aria-hidden="true">
+  {planes.map((plane) =>
+    plane.source === "field" ? (
+      <div class={`scene-layer scene-field depth-${plane.depth}`}></div>
+    ) : plane.image ? (
+      <img class={`scene-layer scene-image depth-${plane.depth}`} src={plane.image.src} alt="" width={plane.image.width} height={plane.image.height} loading="lazy" decoding="async" />
+    ) : null,
+  )}
+</div>

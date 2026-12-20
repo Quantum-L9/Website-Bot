@@ -368,7 +368,7 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.7.0";
+  version = "2.8.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {

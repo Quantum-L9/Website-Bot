@@ -16,7 +16,9 @@ const read = (path: string) => readFileSync(join(ROOT, path), "utf-8");
 type Entry = {
   slot: string;
   kind?: string;
-  component: { template: string; output: string };
+  /** A capability with markup of its own; a style-only capability names its class instead. */
+  component?: { template: string; output: string };
+  style?: string;
   accepts: string[];
   runtime: string;
   fallback: string;
@@ -43,8 +45,14 @@ test("every registry entry is well formed and names a template that exists", () 
   const figureKeys = new Set(Object.keys(schema.$defs.figure.properties));
   for (const [id, entry] of Object.entries(registry.capabilities)) {
     assert.match(id, new RegExp(schema.$defs.capability_ref.pattern), id);
-    assert.ok(existsSync(join(ROOT, entry.component.template)), `${id}: template`);
-    assert.match(entry.component.output, /^src\/components\/capabilities\/[A-Z][A-Za-z]+\.astro$/);
+    assert.ok(Boolean(entry.component) !== Boolean(entry.style), `${id}: a component or a style`);
+    if (entry.component) {
+      assert.ok(existsSync(join(ROOT, entry.component.template)), `${id}: template`);
+      assert.match(
+        entry.component.output,
+        /^src\/components\/capabilities\/[A-Z][A-Za-z]+\.astro$/,
+      );
+    } else assert.match(entry.style ?? "", /^capability-[a-z]+(-[a-z]+)*$/, `${id}: style class`);
     assert.ok(["none", "bundled-script"].includes(entry.runtime), `${id}: runtime`);
     assert.ok(["static", "hidden"].includes(entry.fallback), `${id}: fallback`);
     assert.ok(existsSync(join(ROOT, entry.qualification)), `${id}: qualification test`);
@@ -61,8 +69,10 @@ test("every compile request realizes every registered component from its templat
       outputs: { path: string; template?: { path: string } }[];
     };
     for (const [id, entry] of Object.entries(registry.capabilities)) {
-      const output = request.outputs.find((candidate) => candidate.path === entry.component.output);
-      assert.equal(output?.template?.path, entry.component.template, `${name}: ${id}`);
+      if (!entry.component) continue;
+      const component = entry.component;
+      const output = request.outputs.find((candidate) => candidate.path === component.output);
+      assert.equal(output?.template?.path, component.template, `${name}: ${id}`);
     }
   }
 });
