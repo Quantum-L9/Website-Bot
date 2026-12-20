@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-semantic-spec.ts --spec fixtures/l9-showcase-spec.yaml --out <this file>.
 schema: l9.semantic-spec/v1
 id: website-bot.domain-spec/l9-showcase
-revision: sha256:e7501dc50ac6310c5176f174809e92ad4b415bf282788f26b6a18c23a93b6f41
+revision: sha256:92983406e8e5ad71d2c056e1cd906d2f5f635303c9a539b6a58bd6264a3f7b10
 body:
   client_id: l9-showcase
   business_name: L9 Visual Capability Showcase
@@ -30,6 +30,17 @@ body:
       title: Contact
       components:
         - contact-form
+  assets:
+    imageSlots:
+      - id: home-background
+        placement: /:background
+        required: true
+        preferredSources:
+          - generated
+        aspectRatio: 16:9
+    generation:
+      enabled: true
+      budgetUsd: 0.1
   seo_contract:
     target_keywords:
       - compiled website capabilities
@@ -42,7 +53,7 @@ provenance:
   generator: scripts/generate-semantic-spec.ts
   source:
     path: fixtures/l9-showcase-spec.yaml
-    sha256: e7501dc50ac6310c5176f174809e92ad4b415bf282788f26b6a18c23a93b6f41
+    sha256: 92983406e8e5ad71d2c056e1cd906d2f5f635303c9a539b6a58bd6264a3f7b10
   body_schema:
     path: schemas/domain-spec.schema.json
     sha256: c8de21e2e186e6d0221aa208d25599c63c5c0bb035d00292eff354e40b773e2a

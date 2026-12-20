@@ -1,5 +1,16 @@
 {
   "schema": "website-bot.delivered-images/v1",
   "client_id": "l9-showcase",
-  "images": []
+  "images": [
+    {
+      "id": "home-background",
+      "placement": "/:background",
+      "src": "/images/home-background.webp",
+      "alt": "",
+      "width": 1280,
+      "height": 720,
+      "source": "generated",
+      "sha256": "a8fafa3bf4cf5c10834fb823128ce021e377c4a9eea03da20bf7bff59ca1aa3f"
+    }
+  ]
 }

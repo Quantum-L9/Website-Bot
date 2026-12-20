@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/sce-gdr-02/presentation/l9-showcase.v1.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/l9-showcase.v1
-revision: sha256:1127bdf1df91e86727dc5a86467be2f70373ad6262f05f0fb2e7f73c64145e54
+revision: sha256:217276c1c460eacc68edbeb61770cdeef2d007da1a7ad2584eed51cc179909d7
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: l9-showcase.v1
@@ -188,6 +188,18 @@ body:
             heading_scale: h2
             heading_role: display
           faq_presentation: list
+          scene:
+            capability: website-bot.capability/layered-parallax@1
+            layers:
+              - source: image
+                role: background
+                depth: far
+              - source: field
+                depth: mid
+            motion:
+              kind: drift
+              intensity: medium
+            fallback: static
     - route: /contact
       fold:
         - heading
@@ -225,8 +237,8 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/sce-gdr-02/presentation/l9-showcase.v1.presentation.yaml
-    sha256: 1127bdf1df91e86727dc5a86467be2f70373ad6262f05f0fb2e7f73c64145e54
+    sha256: 217276c1c460eacc68edbeb61770cdeef2d007da1a7ad2584eed51cc179909d7
   body_schema:
     path: schemas/presentation-spec.schema.json
-    sha256: ca8d37e589d09ebaf21003171928cd13430435822c08f13c96b9a3f9e7b5547a
+    sha256: de37886cbbcbe4e4e00e928c7b0afb3dfb74ce1d9837585803d050702bac9dbc
   body_validator: scripts/generate-presentation-envelope.ts#validatePresentationSpec
