@@ -1,0 +1,7 @@
+{
+  "schema": "website-bot.shell-policy/v1",
+  "client_id": "replay-plumbing",
+  "header": "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; style-src-attr 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  "meta": "default-src 'self'; script-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; style-src-attr 'none'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  "declared_origins": []
+}

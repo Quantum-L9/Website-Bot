@@ -13,6 +13,8 @@
 //   public/images/* opaque-asset outputs       one per delivered image, pinned to its bytes
 //   website-bot.lead-capture/<id>              the form action and primary action this run
 //                                              verified (leadCaptureDocument)
+//   website-bot.shell-policy/<id>              the Content-Security-Policy from this run's
+//                                              verified configuration (shellPolicyDocument)
 //
 // Every file is written under a stable, workspace-relative directory and pinned by sha256, so a
 // resumed run rebuilds the same request bytes (I04). A missing run input is a typed failure,
@@ -32,6 +34,7 @@ import {
 } from "./deliveredImages.js";
 
 import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
+import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
 
 export const CONTENT_PACKAGE_REF_PREFIX = "seo-bot.structured-content-package/";
 const IMAGES_OUTPUT_DIR = "public/images/";
@@ -137,6 +140,12 @@ export function buildRunRequest(
       // R-02: only what this run verified. A committed document is never carried into a run.
       const document = leadCaptureDocument(ctx);
       const pin = write("lead-capture.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    if (input.ref.startsWith(SHELL_POLICY_REF_PREFIX)) {
+      // R-03: the policy from this run's verified configuration, never the committed document.
+      const document = shellPolicyDocument(ctx);
+      const pin = write("shell-policy.json", `${JSON.stringify(document, null, 2)}\n`);
       return { ...input, ...pin, revision: pin.digest };
     }
     return input;
