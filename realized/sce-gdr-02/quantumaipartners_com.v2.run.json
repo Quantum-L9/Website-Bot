@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:f6d915a6207b4b077de8b2c7c27279deaa58d97ff48011251caeb72a692076a2"
+      "digest": "sha256:b7a4d66b94bddac85ee9d3fc7201a8083439980e62d8fe3db913da94eb82fee7"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
