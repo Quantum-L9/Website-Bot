@@ -293,3 +293,18 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 @media (max-width: 52rem) {
   .picture-narrow-hide { display: none; }
 }
+
+/* section.form: the lead form. One column on a narrow viewport, two for the short fields. */
+.lead-form { width: 100%; max-width: 40rem; margin-block: calc(var(--gutter) * 1.25) 0; text-align: left; }
+.align-center .lead-form { margin-inline: auto; }
+.lead-form form { display: grid; gap: 1rem; }
+.lead-form-grid { display: grid; gap: 1rem; }
+.lead-form label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
+.lead-form input, .lead-form select, .lead-form textarea { font: inherit; font-weight: 400; color: var(--color-text); background: var(--color-ground); border: 1px solid var(--color-text); border-radius: var(--radius); padding: 0.65rem 0.75rem; min-height: 2.75rem; width: 100%; }
+.lead-form input:focus-visible, .lead-form select:focus-visible, .lead-form textarea:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.lead-form-consent { font-size: 0.8rem; margin: 0; }
+.lead-form button.action { cursor: pointer; font: inherit; font-weight: 600; border: 0; }
+.lead-form-unavailable { margin: 0 0 1rem; }
+@media (min-width: 40rem) {
+  .lead-form-grid { grid-template-columns: 1fr 1fr; }
+}

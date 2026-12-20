@@ -79,6 +79,16 @@ export interface Figure {
   [extra: string]: unknown;
 }
 
+/** What this run verified for lead capture (website-bot.lead-capture/v1). Null means: render none. */
+export interface LeadCapture {
+  schema: string;
+  client_id: string;
+  form_action: string | null;
+  form_route: string | null;
+  primary_action: { label: string; href: string } | null;
+  phone_action: { label: string; href: string } | null;
+}
+
 /** A picture a section declares: the visual role and how it sits, never a file. */
 export interface SectionImage {
   role: string;

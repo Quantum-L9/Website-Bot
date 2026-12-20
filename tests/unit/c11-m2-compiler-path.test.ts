@@ -153,6 +153,15 @@ function runContext(scratch: string, overrides: Partial<BuildContext> = {}): Bui
     clientId: CLIENT,
     buildId: `m2-unit-${process.pid}`,
     domainSpecPath: QAP_SPEC,
+    // The run's loaded DomainSpec: the lead-capture input is derived from it and the run's
+    // verification evidence (R-02). This context carries no evidence, so nothing is verified.
+    domainSpec: (
+      parse(
+        readFileSync(join(ROOT, "semantic/quantumaipartners_com.semantic-spec.yaml"), "utf-8"),
+      ) as {
+        body: BuildContext["domainSpec"];
+      }
+    ).body,
     structuredContentPackage: qapContentPackage(),
     resolvedImages: new Map([
       ["global:logo", asset],
@@ -207,6 +216,13 @@ void test("Q3 positive: the run's request pins the run's DomainSpec, content and
       ]),
       [["global:logo", "/images/locked-quantum-logo.jpg"]],
     );
+    // R-02: with no verification evidence in the run, no form action and no primary action ship,
+    // whatever the committed lead-capture document says.
+    const leadCapture = JSON.parse(
+      readFileSync(join(ROOT, inputsDir, "lead-capture.json"), "utf-8"),
+    );
+    assert.equal(leadCapture.form_action, null);
+    assert.equal(leadCapture.primary_action, null);
     const assets = run.request.outputs.filter((output) => output.path.startsWith("public/images/"));
     assert.deepEqual(
       assets.map((output) => [output.path, output.asset?.path]),
