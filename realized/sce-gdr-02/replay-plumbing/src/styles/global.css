@@ -318,3 +318,57 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .light-y-middle { --light-y: middle; }
 .light-y-bottom { --light-y: bottom; }
 .light-y-below { --light-y: below; }
+
+/* section.scene (Campaign 14): composed motion from registered capabilities. The static composition
+ * is the default and is complete on its own. Every motion rule sits inside both gates below, so under
+ * a reduced-motion preference, or without CSS scroll timelines, nothing moves and nothing shifts.
+ * Motion never takes an element to zero opacity, so content is never hidden by an animation. */
+/* overflow: clip, not hidden: a section with overflow: hidden is a scroll container, which would
+ * become the nearest scroller of its own view timelines and hold them still. */
+.scene { position: relative; isolation: isolate; overflow: clip; }
+.scene > .section-body, .scene > .fold-actions { position: relative; z-index: 1; }
+.scene-layers { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.scene-layer { position: absolute; inset: -12% 0; width: 100%; height: 124%; }
+.scene-image { object-fit: cover; opacity: 0.18; }
+.scene-field.depth-far { background: radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%); }
+.scene-field.depth-mid { background: radial-gradient(ellipse at 75% 60%, color-mix(in srgb, var(--color-accent-strong, var(--color-accent)) 12%, transparent), transparent 55%); }
+.scene-field.depth-near { background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--color-surface, var(--color-ground)) 70%, transparent)); }
+.scene-intensity-low { --motion-amplitude: 1.5rem; --reveal-shift: 0.75rem; }
+.scene-intensity-medium { --motion-amplitude: 3rem; --reveal-shift: 1.25rem; }
+.scene-intensity-high { --motion-amplitude: 5rem; --reveal-shift: 2rem; }
+.depth-far { --parallax-rate: 1; }
+.depth-mid { --parallax-rate: 0.6; }
+.depth-near { --parallax-rate: 0.3; }
+@keyframes scene-parallax {
+  from { transform: translate3d(0, calc(var(--motion-amplitude) * var(--parallax-rate) * -1), 0); }
+  to { transform: translate3d(0, calc(var(--motion-amplitude) * var(--parallax-rate)), 0); }
+}
+@keyframes scene-reveal {
+  from { opacity: 0.4; transform: translate3d(0, var(--reveal-shift), 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scene-kinetic {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Longhands only: a minifier that folds them into the animation shorthand would carry view()
+     * into it, where it is not valid, and drop the animation. */
+    .capability-layered-parallax .scene-layer,
+    .capability-scroll-reveal .content-unit,
+    .capability-scroll-reveal .picture,
+    .capability-scroll-reveal .faq,
+    .capability-kinetic-heading .content-unit > .heading {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+    .capability-layered-parallax .scene-layer { animation-name: scene-parallax; animation-range: cover; }
+    .capability-scroll-reveal .content-unit, .capability-scroll-reveal .picture, .capability-scroll-reveal .faq { animation-name: scene-reveal; animation-range: entry 0% entry 70%; }
+    /* entry, not cover: a heading already in view when the page opens, or on a page too short to
+     * scroll it further, is fully drawn. */
+    .capability-kinetic-heading .content-unit > .heading { animation-name: scene-kinetic; animation-range: entry 0% entry 100%; }
+  }
+}

@@ -105,6 +105,20 @@ export interface SectionImage {
   narrow?: string;
 }
 
+/** A composed visual treatment of a section, realized by a registered scene capability. */
+export interface SceneLayer {
+  source: string;
+  role?: string;
+  depth: string;
+}
+
+export interface Scene {
+  capability: string;
+  layers?: SceneLayer[];
+  motion: { kind: string; intensity: string };
+  fallback: string;
+}
+
 export interface PresentationSection {
   content: string[];
   intent: string;
@@ -141,6 +155,7 @@ export interface PresentationSection {
   faq_presentation?: string;
   figure?: Figure;
   image?: SectionImage;
+  scene?: Scene;
   responsive?: { narrow?: string; align?: string };
 }
 

@@ -17,7 +17,7 @@ semantic_inputs:
   path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.semantic-spec.yaml
   revision: sha256:7422724da96fdde6c2028a90f0f4b7fe374c34418e2794c910a1f2e3c52fe12b
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:d099255608e52ad9962bd81642649828953292ce6879886a135e53bef2948b1e
+  digest: sha256:1d7afb83e173d124147ce177793aa77b7e64fbb97f3c2edde35a108d8ace8681
 - ref: website-bot.delivered-images/quantumaipartners_com
   path: semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json
   revision: sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356
@@ -93,7 +93,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/types.ts.template
-    digest: sha256:0554d84dd8173bd92f7594f03a8a086564d0e1f63bd79b75c00a740619f27069
+    digest: sha256:57ee1b4fc4f67931085097673ec7f012611a3b9cec8983a4956be546cbae206f
   values: {}
 - id: src/data/site.ts
   path: src/data/site.ts
@@ -135,7 +135,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
-    digest: sha256:77f2599d6dfc09bee8b202f0a73f6275b6477b09f86f6500537b8e5b92ff4d88
+    digest: sha256:f77d760fed3892b911bdd92d5884d11dccce0609e98b2dbb4b5074d157fc7973
   values: {}
 - id: src/lib/siteConfig.ts
   path: src/lib/siteConfig.ts
@@ -162,7 +162,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:411f889d1136a04abfe042babb042065481a07d152dfdccefe667270b6686899
+    digest: sha256:9f54a10bf176829ce1a8a9e219986dcdc2c11689af71c991ce0d6fc20ff1383b
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -181,6 +181,15 @@ outputs:
   template:
     path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
     digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+  values: {}
+- id: src/components/capabilities/LayeredParallax.astro
+  path: src/components/capabilities/LayeredParallax.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
+    digest: sha256:6374cbbe7e61607429a4dbb82de13fbc7e68e741108ad5872c3aa55f8f062c79
   values: {}
 - id: src/components/Mark.astro
   path: src/components/Mark.astro
@@ -216,7 +225,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:f2d1e6f09609b7721e022fd726cd2c8db7d745c68d57b7b9abc3a7516fca0ea5
+    digest: sha256:a6145fa46f1929d1015c9d8da97b83b35c46458def2f8c7f22dde6cbcb14d969
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

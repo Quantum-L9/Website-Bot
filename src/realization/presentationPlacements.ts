@@ -17,7 +17,13 @@ interface RequestShape {
 
 interface EnvelopeShape {
   body?: {
-    routes?: { route?: string; sections?: { image?: { role?: string } }[] }[];
+    routes?: {
+      route?: string;
+      sections?: {
+        image?: { role?: string };
+        scene?: { layers?: { source?: string; role?: string }[] };
+      }[];
+    }[];
   };
 }
 
@@ -40,8 +46,13 @@ export function presentationImagePlacements(
   ) as EnvelopeShape;
   const placements = new Set<string>();
   for (const route of envelope?.body?.routes ?? [])
-    for (const section of route.sections ?? [])
+    for (const section of route.sections ?? []) {
       if (route.route && section.image?.role)
         placements.add(`${route.route}:${section.image.role}`);
+      // Campaign 14: an image plane of a scene is a placed picture too.
+      for (const layer of section.scene?.layers ?? [])
+        if (route.route && layer.source === "image" && layer.role)
+          placements.add(`${route.route}:${layer.role}`);
+    }
   return placements;
 }

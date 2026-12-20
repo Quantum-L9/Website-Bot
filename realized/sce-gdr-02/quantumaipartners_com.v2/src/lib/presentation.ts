@@ -173,6 +173,27 @@ export function sectionImage(route: string, role: string, sectionIds: string[]):
   return images.find((image) => image.placement === `${route}:${role}`);
 }
 
+/** The capability's short name: "website-bot.capability/layered-parallax@1" -> "layered-parallax". */
+export function capabilityName(ref: string): string {
+  return ref.replace(/^website-bot\.capability\//, "").replace(/@\d+$/, "");
+}
+
+/**
+ * Classes of a section's scene: the capability, its motion intensity and kind. The shell's stylesheet
+ * keys every motion rule to them, inside prefers-reduced-motion: no-preference and
+ * @supports (animation-timeline: view()), so without either the static composition renders.
+ */
+export function sceneClasses(section: PresentationSection): string[] {
+  const scene = section.scene;
+  if (!scene) return [];
+  return [
+    "scene",
+    `capability-${capabilityName(scene.capability)}`,
+    `scene-${scene.motion.kind}`,
+    `scene-intensity-${scene.motion.intensity}`,
+  ];
+}
+
 export function headingClasses(section: PresentationSection): string[] {
   const h = section.hierarchy;
   return [
