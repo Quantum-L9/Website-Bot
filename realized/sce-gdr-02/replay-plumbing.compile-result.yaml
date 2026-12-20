@@ -20,6 +20,7 @@ provenance:
   - - l9.binding/templated-text@1
   - - l9.binding/templated-text@1
   - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
   - - l9.binding/opaque-asset@1
   - - l9.binding/opaque-asset@1
   incremental:
@@ -36,6 +37,7 @@ provenance:
     - src/components/Section.astro
     - src/components/Figure.astro
     - src/components/Mark.astro
+    - src/components/Image.astro
     - src/styles/global.css
     - src/styles/tokens.css
     - src/pages/index.astro
@@ -63,6 +65,7 @@ provenance:
     - src/components/Section.astro
     - src/components/Figure.astro
     - src/components/Mark.astro
+    - src/components/Image.astro
     - src/styles/global.css
     - src/styles/tokens.css
     - src/pages/index.astro
@@ -76,27 +79,28 @@ provenance:
       dependency_coordinates:
         seo-bot.structured-content-package/replay-plumbing: sha256:6d57424cb183f7e4875ebec4fbd20f529316467c318eec00db70c386fa3327ed
         website-bot.delivered-images/replay-plumbing: sha256:d7510b860bb8f53a8e41eaee717aee44401f6d24182ab05d8bfff808c752ad0c
-        website-bot.presentation-spec/replay-plumbing.v1: sha256:bfa951465a9f70eec95f9c9717d755c125c4c3bbf29ba6cb9527405f43d78e8b
-      dependency_set_digest: sha256:b4d737b955782f24d90d6206a41c7d0393370855a06d149a12e0c85bbabeef62
+        website-bot.presentation-spec/replay-plumbing.v1: sha256:c8e1b770a8096ac347833d44a36d285237cdeeb9450967f7f62a98b02bdf8f59
+      dependency_set_digest: sha256:d7e34f9ab6ee72ccf655cdd4180bb9707b1d55d62e2244e3dcb582631a878ecf
       output_content_digests:
         astro.config.mjs: sha256:095803d659aefcec9b954d060e0c577fab8e1bc6d45298244c4ac37ed277a098
         package.json: sha256:6c8fb56f9cab0343543a79f9e9941a11c2b310ed32c67b2c64b5f437a6fac68f
         public/fonts/OFL-inter.txt: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
         public/fonts/inter-latin-wght.woff2: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
         src/components/Figure.astro: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        src/components/Image.astro: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
         src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
-        src/components/Section.astro: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
-        src/data/site.ts: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+        src/components/Section.astro: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
+        src/data/site.ts: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
         src/layouts/BaseLayout.astro: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
-        src/lib/presentation.ts: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+        src/lib/presentation.ts: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
         src/lib/siteConfig.ts: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
-        src/lib/types.ts: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+        src/lib/types.ts: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
         src/pages/contact/index.astro: sha256:d92ba8f55e6e11da9ee8887b99dc143a66acda1d782e44ba0781012543c1a55e
         src/pages/index.astro: sha256:f500bb8b309bc4f262b38574f330a0b55300441ad3e98b960ee3e3e78c5d69c9
         src/pages/robots.txt.ts: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
         src/pages/sitemap-0.xml.ts: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
         src/pages/sitemap-index.xml.ts: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
-        src/styles/global.css: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+        src/styles/global.css: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
         src/styles/tokens.css: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
         tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
         vercel.json: sha256:8f0e23811cba310c56c25307e56c058b39a4898d7289038ae6d47167f12721dc
@@ -106,6 +110,7 @@ provenance:
         public/fonts/OFL-inter.txt: sha256:466df4d1c92a46401cc2cc5ea0f74b30d1a4d04d0b802f690606e40a684e6c1d
         public/fonts/inter-latin-wght.woff2: sha256:6e21245628a2c3e45e516fda993882a57131201d2da7952130ca3307e2f84885
         src/components/Figure.astro: sha256:00ce5efd6ef7ff9c29ee800f46c99e0f8628ed82e815f1d524501de754888d10
+        src/components/Image.astro: sha256:1f815cc8421ad65c4576c0551f0eeb693d1f657218a2df5601f756a455678a25
         src/components/Mark.astro: sha256:cf61bb30bfc8f2473cb5ee20d524f518d4c438b30222d06efa21d4ec01ea2386
         src/components/Section.astro: sha256:f35c003e38ce6a7c782184b99629fc4830c6928dbdcd43e0dc1bfb2ff53a2b9a
         src/data/site.ts: sha256:c6083c46c082bc4d66bcc727cd1265ac271e1797e826bdba05f4e6e056d1396d
@@ -122,11 +127,11 @@ provenance:
         src/styles/tokens.css: sha256:7fd50bc27211cccb2848c82a18b5d750c256264026aa2f04fb10492220e6568b
         tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
         vercel.json: sha256:466a32f6a053de10703838e6cd1c3c8d8852fb5129a0af1514d8d92043d6f5b3
-      semantic_inputs_digest: sha256:b90f6e63b3cc5cd52f66a961877bde6a9ef3dc685ec0fec237a7b2973a5456b7
+      semantic_inputs_digest: sha256:e11d58877f36992270748d67a5a8a29009220f0052d61ac39329ef68e3941983
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:1527e313f025b7b5ae249ebf2e571fbdd51299a331e3fa2d093970ddd4ab2acc
+  output_digest: sha256:ab1607eaf058f6ec73731156cca55d5632bc9c3881cd18f3ff44bad91cf8f927
   pinned_inputs:
   - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-02/package.json.template
@@ -144,7 +149,7 @@ provenance:
     path: templates/sce-gdr-02/vercel.json.template
     ref: l9.pinned-input/vercel.json/template
     role: template
-  - digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+  - digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
     path: templates/sce-gdr-02/src/lib/types.ts.template
     ref: l9.pinned-input/src/lib/types.ts/template
     role: template
@@ -152,7 +157,7 @@ provenance:
     path: templates/sce-gdr-02/src/data/site.ts.template
     ref: l9.pinned-input/src/data/site.ts/template
     role: template
-  - digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+  - digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
     ref: l9.pinned-input/src/lib/presentation.ts/template
     role: template
@@ -164,7 +169,7 @@ provenance:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
     ref: l9.pinned-input/src/layouts/BaseLayout.astro/template
     role: template
-  - digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+  - digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
     path: templates/sce-gdr-02/src/components/Section.astro.template
     ref: l9.pinned-input/src/components/Section.astro/template
     role: template
@@ -176,7 +181,11 @@ provenance:
     path: templates/sce-gdr-02/src/components/Mark.astro.template
     ref: l9.pinned-input/src/components/Mark.astro/template
     role: template
-  - digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+  - digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+    path: templates/sce-gdr-02/src/components/Image.astro.template
+    ref: l9.pinned-input/src/components/Image.astro/template
+    role: template
+  - digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
     path: templates/sce-gdr-02/src/styles/global.css.template
     ref: l9.pinned-input/src/styles/global.css/template
     role: template
@@ -294,10 +303,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+      observed_content_digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+      planned_content_digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
       profile_digest: null
       profile_ref: null
       relative_path: src/lib/types.ts
@@ -309,10 +318,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+      observed_content_digest: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+      planned_content_digest: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
       profile_digest: null
       profile_ref: null
       relative_path: src/data/site.ts
@@ -324,10 +333,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+      observed_content_digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+      planned_content_digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
       profile_digest: null
       profile_ref: null
       relative_path: src/lib/presentation.ts
@@ -369,10 +378,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+      observed_content_digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+      planned_content_digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
       profile_digest: null
       profile_ref: null
       relative_path: src/components/Section.astro
@@ -409,15 +418,30 @@ provenance:
       semantic_projection_blocker: target_semantic_projection_unavailable
       semantics_available: false
       target: templated-text
+    - artifact_ref: src/components/Image.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/components/Image.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
     - artifact_ref: src/styles/global.css
       evidence:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+      observed_content_digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+      planned_content_digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
       profile_digest: null
       profile_ref: null
       relative_path: src/styles/global.css
@@ -573,33 +597,35 @@ receipt:
     - - l9.binding/templated-text@1
     - - l9.binding/templated-text@1
     - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
     - - l9.binding/opaque-asset@1
     - - l9.binding/opaque-asset@1
     incremental:
       dependency_coordinates:
         seo-bot.structured-content-package/replay-plumbing: sha256:6d57424cb183f7e4875ebec4fbd20f529316467c318eec00db70c386fa3327ed
         website-bot.delivered-images/replay-plumbing: sha256:d7510b860bb8f53a8e41eaee717aee44401f6d24182ab05d8bfff808c752ad0c
-        website-bot.presentation-spec/replay-plumbing.v1: sha256:bfa951465a9f70eec95f9c9717d755c125c4c3bbf29ba6cb9527405f43d78e8b
-      dependency_set_digest: sha256:b4d737b955782f24d90d6206a41c7d0393370855a06d149a12e0c85bbabeef62
+        website-bot.presentation-spec/replay-plumbing.v1: sha256:c8e1b770a8096ac347833d44a36d285237cdeeb9450967f7f62a98b02bdf8f59
+      dependency_set_digest: sha256:d7e34f9ab6ee72ccf655cdd4180bb9707b1d55d62e2244e3dcb582631a878ecf
       output_content_digests:
         astro.config.mjs: sha256:095803d659aefcec9b954d060e0c577fab8e1bc6d45298244c4ac37ed277a098
         package.json: sha256:6c8fb56f9cab0343543a79f9e9941a11c2b310ed32c67b2c64b5f437a6fac68f
         public/fonts/OFL-inter.txt: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
         public/fonts/inter-latin-wght.woff2: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
         src/components/Figure.astro: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        src/components/Image.astro: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
         src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
-        src/components/Section.astro: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
-        src/data/site.ts: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+        src/components/Section.astro: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
+        src/data/site.ts: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
         src/layouts/BaseLayout.astro: sha256:af8e0e0e32989c0d7e24702cb0e05f2ae0bd46d5f422b119934c32263c5f873b
-        src/lib/presentation.ts: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+        src/lib/presentation.ts: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
         src/lib/siteConfig.ts: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
-        src/lib/types.ts: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+        src/lib/types.ts: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
         src/pages/contact/index.astro: sha256:d92ba8f55e6e11da9ee8887b99dc143a66acda1d782e44ba0781012543c1a55e
         src/pages/index.astro: sha256:f500bb8b309bc4f262b38574f330a0b55300441ad3e98b960ee3e3e78c5d69c9
         src/pages/robots.txt.ts: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
         src/pages/sitemap-0.xml.ts: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
         src/pages/sitemap-index.xml.ts: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
-        src/styles/global.css: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+        src/styles/global.css: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
         src/styles/tokens.css: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
         tsconfig.json: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
         vercel.json: sha256:8f0e23811cba310c56c25307e56c058b39a4898d7289038ae6d47167f12721dc
@@ -609,6 +635,7 @@ receipt:
         public/fonts/OFL-inter.txt: sha256:466df4d1c92a46401cc2cc5ea0f74b30d1a4d04d0b802f690606e40a684e6c1d
         public/fonts/inter-latin-wght.woff2: sha256:6e21245628a2c3e45e516fda993882a57131201d2da7952130ca3307e2f84885
         src/components/Figure.astro: sha256:00ce5efd6ef7ff9c29ee800f46c99e0f8628ed82e815f1d524501de754888d10
+        src/components/Image.astro: sha256:1f815cc8421ad65c4576c0551f0eeb693d1f657218a2df5601f756a455678a25
         src/components/Mark.astro: sha256:cf61bb30bfc8f2473cb5ee20d524f518d4c438b30222d06efa21d4ec01ea2386
         src/components/Section.astro: sha256:f35c003e38ce6a7c782184b99629fc4830c6928dbdcd43e0dc1bfb2ff53a2b9a
         src/data/site.ts: sha256:c6083c46c082bc4d66bcc727cd1265ac271e1797e826bdba05f4e6e056d1396d
@@ -625,7 +652,7 @@ receipt:
         src/styles/tokens.css: sha256:7fd50bc27211cccb2848c82a18b5d750c256264026aa2f04fb10492220e6568b
         tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
         vercel.json: sha256:466a32f6a053de10703838e6cd1c3c8d8852fb5129a0af1514d8d92043d6f5b3
-      semantic_inputs_digest: sha256:b90f6e63b3cc5cd52f66a961877bde6a9ef3dc685ec0fec237a7b2973a5456b7
+      semantic_inputs_digest: sha256:e11d58877f36992270748d67a5a8a29009220f0052d61ac39329ef68e3941983
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
   inputs:
   - digest: sha256:b3526376f5a95812356999c9fe233f273750147df5300a6d9f70521b9cb3304a
@@ -639,9 +666,9 @@ receipt:
     ref: website-bot.delivered-images/replay-plumbing
     revision: sha256:24e31dddf4d5e61709ec1d38460e91ea55f5c87fac4d8371f4eb56f7a419d18a
     semantic_owner: Quantum-L9/Website-Bot
-  - digest: sha256:10b4353be97e1dc125716173da9074f6789300e6142e03e90aabf77185d195fe
+  - digest: sha256:fb491f0ed3771e854c020d19d29ae8fd043ad3f06faff3b60d6049102ede2bb2
     ref: website-bot.presentation-spec/replay-plumbing.v1
-    revision: sha256:da1609a8009171f6a69a0ce23464e6dbdb13a5ae2e7e67a22ad6cfa0cd06977d
+    revision: sha256:8889686201b7c40e5164a74079cedadffe5f456a6543377656981c11c2e0b410
     semantic_owner: Quantum-L9/Website-Bot
   - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-02/package.json.template
@@ -659,7 +686,7 @@ receipt:
     path: templates/sce-gdr-02/vercel.json.template
     ref: l9.pinned-input/vercel.json/template
     role: template
-  - digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+  - digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
     path: templates/sce-gdr-02/src/lib/types.ts.template
     ref: l9.pinned-input/src/lib/types.ts/template
     role: template
@@ -667,7 +694,7 @@ receipt:
     path: templates/sce-gdr-02/src/data/site.ts.template
     ref: l9.pinned-input/src/data/site.ts/template
     role: template
-  - digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+  - digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
     ref: l9.pinned-input/src/lib/presentation.ts/template
     role: template
@@ -679,7 +706,7 @@ receipt:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
     ref: l9.pinned-input/src/layouts/BaseLayout.astro/template
     role: template
-  - digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+  - digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
     path: templates/sce-gdr-02/src/components/Section.astro.template
     ref: l9.pinned-input/src/components/Section.astro/template
     role: template
@@ -691,7 +718,11 @@ receipt:
     path: templates/sce-gdr-02/src/components/Mark.astro.template
     ref: l9.pinned-input/src/components/Mark.astro/template
     role: template
-  - digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+  - digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+    path: templates/sce-gdr-02/src/components/Image.astro.template
+    ref: l9.pinned-input/src/components/Image.astro/template
+    role: template
+  - digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
     path: templates/sce-gdr-02/src/styles/global.css.template
     ref: l9.pinned-input/src/styles/global.css/template
     role: template
@@ -739,23 +770,25 @@ receipt:
     ref: l9.requested-output/tsconfig.json
   - digest: sha256:999a6bbc2613ffe0280cf10eb10115aaeddf0efe2d4b13d65dfde82becea5702
     ref: l9.requested-output/vercel.json
-  - digest: sha256:e99fc91c267c13aa9486c43a603baa1a762f54446f54585249cda843aad8a6c1
+  - digest: sha256:e7bbe8b6251d43f3e3fa0b70eefe2e3bc4c5c39b7c76a0c0aca5c85fee155163
     ref: l9.requested-output/src/lib/types.ts
   - digest: sha256:9a4dce7b949eadadfd370c263670959c8df9aac7080def918e189dbb40eb00aa
     ref: l9.requested-output/src/data/site.ts
-  - digest: sha256:c9c9bee386f828c1a6bbbc33c85a5459a5d1a1f732848df559ca1e067f77d0af
+  - digest: sha256:d9639e0caa276d5700018e2360becbcf0b9bdae2b798ce4fca19d6d1736ee2d4
     ref: l9.requested-output/src/lib/presentation.ts
   - digest: sha256:ede8c15a8fdfc9d5e4836512bd64a5a94f10ba0850624bb4bd367f47a882acf1
     ref: l9.requested-output/src/lib/siteConfig.ts
   - digest: sha256:1cf89c1a6aba6de4644cef17ddf97c8c81845ec617edf31cca1641ce913782fa
     ref: l9.requested-output/src/layouts/BaseLayout.astro
-  - digest: sha256:787151fea233499e1192e30cfcb5576c92c7567c66aa7c6b90f55e49bd5c6021
+  - digest: sha256:0350aa0dd3e0346d929a75092f481d8d349f4246c0676f8691ddc686f3e094ca
     ref: l9.requested-output/src/components/Section.astro
   - digest: sha256:d836090a573f01386b57705fb2ad22a71558da8062908642128c5dc375f673aa
     ref: l9.requested-output/src/components/Figure.astro
   - digest: sha256:62fd8f4351b16044a8251e3b9f8c2729c038a05c72614f9b086de960c0aae57f
     ref: l9.requested-output/src/components/Mark.astro
-  - digest: sha256:106ba25547f3b860de09819176d1fe3eaf3a19fc2d86e539ed14f19b635f9c70
+  - digest: sha256:152ffe9bf8ca70a8471af30a51d244220f6ddb78545d7ae0693ad3669c15c05e
+    ref: l9.requested-output/src/components/Image.astro
+  - digest: sha256:c237dc875aad609c843c500d56e81e3a2a00ee629548535bc396c18e4ec851de
     ref: l9.requested-output/src/styles/global.css
   - digest: sha256:4c36820a5ab6caf98da3ea2e1eec260b1756321415799b9ba51dbdb885a7d96c
     ref: l9.requested-output/src/styles/tokens.css
@@ -775,7 +808,7 @@ receipt:
     ref: l9.requested-output/public/fonts/OFL-inter.txt
   operation: rendering
   output:
-    digest: sha256:1527e313f025b7b5ae249ebf2e571fbdd51299a331e3fa2d093970ddd4ab2acc
+    digest: sha256:ab1607eaf058f6ec73731156cca55d5632bc9c3881cd18f3ff44bad91cf8f927
     ref: l9.compiled-artifact-set/website-bot.domain-spec/replay-plumbing
   producer_identity:
     compiler: l9-semantic-compiler
@@ -784,8 +817,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:d827cf8da581830255612111f26763f80c874400b0342dd315d1e8ff6c4eb084
-  receipt_identity: l9.receipt-instance/78df57832140709be18532a20c4ce78bb0e4ffc5c6b8d95acd2281d18e71c7a9
+  receipt_digest: sha256:e58dbdfec5f40d7a11479d6199928846349dcd8264ec9b6e1f4ae8924a33fcd4
+  receipt_identity: l9.receipt-instance/aec57b0fa31aaf254bde3120246bc8f7452377e258d0c06abb652ba0c1e216d7
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -803,6 +836,7 @@ receipt:
     - src/components/Section.astro
     - src/components/Figure.astro
     - src/components/Mark.astro
+    - src/components/Image.astro
     - src/styles/global.css
     - src/styles/tokens.css
     - src/pages/index.astro
@@ -826,6 +860,7 @@ receipt:
     - src/components/Section.astro
     - src/components/Figure.astro
     - src/components/Mark.astro
+    - src/components/Image.astro
     - src/styles/global.css
     - src/styles/tokens.css
     - src/pages/index.astro
@@ -865,17 +900,17 @@ receipt:
         relative_path: vercel.json
         target: templated-text
       - artifact_ref: src/lib/types.ts
-        observed_content_digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+        observed_content_digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
         reason: target_semantic_projection_unavailable
         relative_path: src/lib/types.ts
         target: templated-text
       - artifact_ref: src/data/site.ts
-        observed_content_digest: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+        observed_content_digest: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
         reason: target_semantic_projection_unavailable
         relative_path: src/data/site.ts
         target: templated-text
       - artifact_ref: src/lib/presentation.ts
-        observed_content_digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+        observed_content_digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
         reason: target_semantic_projection_unavailable
         relative_path: src/lib/presentation.ts
         target: templated-text
@@ -890,7 +925,7 @@ receipt:
         relative_path: src/layouts/BaseLayout.astro
         target: templated-text
       - artifact_ref: src/components/Section.astro
-        observed_content_digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+        observed_content_digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
         reason: target_semantic_projection_unavailable
         relative_path: src/components/Section.astro
         target: templated-text
@@ -904,8 +939,13 @@ receipt:
         reason: target_semantic_projection_unavailable
         relative_path: src/components/Mark.astro
         target: templated-text
+      - artifact_ref: src/components/Image.astro
+        observed_content_digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+        reason: target_semantic_projection_unavailable
+        relative_path: src/components/Image.astro
+        target: templated-text
       - artifact_ref: src/styles/global.css
-        observed_content_digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+        observed_content_digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
         reason: target_semantic_projection_unavailable
         relative_path: src/styles/global.css
         target: templated-text
@@ -1019,10 +1059,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+        observed_content_digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:236178952eb98da2c0d75097a9464bdc3b21d62e31e5866f56adca8e633bdc13
+        planned_content_digest: sha256:5167f00adb711d41e0de41353021b7d9a54f17e852795444bf60bf981c884950
         profile_digest: null
         profile_ref: null
         relative_path: src/lib/types.ts
@@ -1034,10 +1074,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+        observed_content_digest: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:754e14156b80b0f9831828edd9c4da8c2473a16280c22194dac095d45bc5fdbb
+        planned_content_digest: sha256:ec9037f9ce59950a3554a41c20f9975baf101b0f1adda9cc2c03d730a1087bf8
         profile_digest: null
         profile_ref: null
         relative_path: src/data/site.ts
@@ -1049,10 +1089,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+        observed_content_digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:2c7fca9a15fa1c208f9202c6e96d29900da90110be0b08350d5db53d71ea9c26
+        planned_content_digest: sha256:a9f0718ddf05efe296f3164ebcb0833da21fdc8965d802a837817dd611d2fe4d
         profile_digest: null
         profile_ref: null
         relative_path: src/lib/presentation.ts
@@ -1094,10 +1134,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+        observed_content_digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:68663ba00b354bde4f4923efd5aed4669ec1c3c2918263fb5d737fc923a06a38
+        planned_content_digest: sha256:d972f641529a1de7eaab19e1d90bbc061edc62da2712b87a4897d30705c20686
         profile_digest: null
         profile_ref: null
         relative_path: src/components/Section.astro
@@ -1134,15 +1174,30 @@ receipt:
         semantic_projection_blocker: target_semantic_projection_unavailable
         semantics_available: false
         target: templated-text
+      - artifact_ref: src/components/Image.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/components/Image.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
       - artifact_ref: src/styles/global.css
         evidence:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+        observed_content_digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:11f8b5a01d6127094eb99f5b1645e92483e5586cc6f4ade468e33c5cf7fa3152
+        planned_content_digest: sha256:6c26a706a14c04ba291bc5e03a622b7a63a594cd77da371f0ce90ca6e6502605
         profile_digest: null
         profile_ref: null
         relative_path: src/styles/global.css

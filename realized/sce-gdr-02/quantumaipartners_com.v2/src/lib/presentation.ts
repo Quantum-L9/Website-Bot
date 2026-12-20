@@ -7,6 +7,7 @@ import { content, images, presentation, spec } from "../data/site";
 import type {
   ContentRoute,
   ContentSection,
+  DeliveredImage,
   PresentationRoute,
   PresentationSection,
 } from "./types";
@@ -98,6 +99,8 @@ export function routeContent(path: string): ContentRoute | undefined {
 }
 
 export interface ResolvedSection {
+  /** The route the section is on; a section picture is found by it. */
+  route: string;
   semantics: PresentationSection;
   sections: ContentSection[];
   faqs: ContentRoute["faqs"];
@@ -123,7 +126,7 @@ export function resolveSections(path: string): ResolvedSection[] {
       if (!found) throw new Error(`presentation references ${ref}, absent from content route ${path}`);
       sections.push(found);
     }
-    return { semantics: section, sections, faqs };
+    return { route: path, semantics: section, sections, faqs };
   });
 }
 
@@ -153,7 +156,21 @@ export function sectionClasses(section: PresentationSection): string[] {
     section.ground?.intensity ? `ground-${section.ground.intensity}` : "",
     section.ground?.horizon ? "ground-horizon" : "",
     section.responsive?.narrow ? `narrow-${section.responsive.narrow}` : "",
+    section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
   ].filter(Boolean);
+}
+
+/**
+ * The delivered image for a section's declared role. Placements follow the image plan's keys:
+ * "<route>:<role>", or "<route>:<role>#<section>" when several sections of a route share a role.
+ * The section-qualified key wins, so two sections never show each other's picture.
+ */
+export function sectionImage(route: string, role: string, sectionIds: string[]): DeliveredImage | undefined {
+  for (const id of sectionIds) {
+    const qualified = images.find((image) => image.placement === `${route}:${role}#${id}`);
+    if (qualified) return qualified;
+  }
+  return images.find((image) => image.placement === `${route}:${role}`);
 }
 
 export function headingClasses(section: PresentationSection): string[] {
