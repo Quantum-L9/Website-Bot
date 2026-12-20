@@ -347,7 +347,9 @@ void test("fails closed, writing no evidence, when the compiler cannot be verifi
 });
 
 void test("refuses a stale pin and another client's request before running the compiler", async () => {
-  const work = mkdtempSync(join(tmpdir(), "c11-request-"));
+  mkdirSync(join(ROOT, "build"), { recursive: true });
+  const workAbs = mkdtempSync(join(ROOT, "build", "c11-request-"));
+  const workRel = workAbs.slice(ROOT.length + 1);
   const compilerRoot = fakeCompilerRoot();
   try {
     const request = parse(readFileSync(join(ROOT, REQUEST), "utf8"));
@@ -355,12 +357,12 @@ void test("refuses a stale pin and another client's request before running the c
       ...request,
       semantic_spec: { ...request.semantic_spec, digest: sha256("stale") },
     };
-    writeFileSync(join(work, "stale.yaml"), stringify(stale));
+    writeFileSync(join(workAbs, "stale.yaml"), stringify(stale));
     const other = {
       ...request,
       semantic_spec: { ...request.semantic_spec, ref: "website-bot.domain-spec/another_client" },
     };
-    writeFileSync(join(work, "other.yaml"), stringify(other));
+    writeFileSync(join(workAbs, "other.yaml"), stringify(other));
 
     for (const [file, code, pattern] of [
       ["stale.yaml", "COMPILER_REALIZATION_FAILED", /but the request pins/],
@@ -371,7 +373,7 @@ void test("refuses a stale pin and another client's request before running the c
       try {
         const stage = new CompilerRealizationStage({
           pin: FAKE_PIN,
-          requestPath: join(work, file),
+          requestPath: join(workRel, file),
           compilerRoot,
           runner,
         });
@@ -383,7 +385,7 @@ void test("refuses a stale pin and another client's request before running the c
       }
     }
   } finally {
-    rmSync(work, { recursive: true, force: true });
+    rmSync(workAbs, { recursive: true, force: true });
     rmSync(compilerRoot, { recursive: true, force: true });
   }
 });
