@@ -20,7 +20,7 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
+      "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
       "files": 378
     }
   },
