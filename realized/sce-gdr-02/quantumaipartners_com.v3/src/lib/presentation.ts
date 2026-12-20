@@ -1,0 +1,334 @@
+// L9_META: layer=generated_site, role=presentation_interpreter, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// Interprets website-bot.presentation-spec/v1 semantics against the pinned content. It holds no
+// client data: every value it renders comes from the presentation spec, the content package or
+// the DomainSpec, and each semantic token maps to a generic class or design-token value below.
+import { content, images, leadCapture, presentation, spec } from "../data/site";
+import type {
+  ContentRoute,
+  ContentSection,
+  DeliveredImage,
+  PresentationRoute,
+  PresentationSection,
+} from "./types";
+
+/** Generic scales: semantic token -> CSS value. No client value lives here. */
+const SCALE = {
+  base: { small: "1rem", medium: "1.0625rem", large: "1.125rem" },
+  contrast: { restrained: "1.2", standard: "1.333", dramatic: "1.5" },
+  gutter: { compact: "1rem", normal: "1.5rem", generous: "clamp(1.25rem, 4vw, 3rem)" },
+  width: { narrow: "48rem", normal: "64rem", wide: "76rem" },
+  radius: { square: "0", soft: "0.5rem", round: "1.25rem" },
+  tracking: { tight: "-0.02em", normal: "0", wide: "0.14em" },
+} as const;
+
+const pick = <T extends Record<string, string>>(table: T, key: string | undefined, fallback: keyof T) =>
+  table[(key ?? fallback) as keyof T] ?? table[fallback];
+
+const fontStack = (name: string | undefined, generic: string) =>
+  name ? `'${name.replace(/["'\\;]/g, "")}', ${generic}` : generic;
+
+/**
+ * A self-hosted face for a type role. The file name follows the factory's convention for vendored
+ * variable fonts, the family in kebab case then "-latin-wght.woff2", under public/fonts. A compile
+ * request ships a family by binding that file there; a family it does not ship keeps its fallback
+ * stack and nothing is fetched from a third party.
+ */
+export interface TypeFace {
+  family: string;
+  file: string;
+}
+
+export function typeFaces(): TypeFace[] {
+  const roles = presentation.visual_system.type.roles;
+  const faces: TypeFace[] = [];
+  for (const name of [roles.body, roles.display, roles.statement]) {
+    if (!name) continue;
+    const family = name.replace(/["'\\;]/g, "");
+    if (faces.some((face) => face.family === family)) continue;
+    const slug = family.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (slug) faces.push({ family, file: `/fonts/${slug}-latin-wght.woff2` });
+  }
+  return faces;
+}
+
+/** The design tokens of the presentation spec, as CSS custom properties on the document. */
+export function themeVariables(): Record<string, string> {
+  const vs = presentation.visual_system;
+  const roles = vs.palette.roles;
+  const vars: Record<string, string> = {};
+  for (const [role, value] of Object.entries(roles)) vars[`color-${role.replaceAll("_", "-")}`] = value;
+  vars["color-rule"] = roles[vs.palette.rule_tone ?? "accent"] ?? roles.accent ?? "";
+  vars["color-focus"] = roles[vs.palette.focus_tone ?? "accent"] ?? roles.accent ?? "";
+  vars["color-scheme"] = vs.palette.scheme;
+  vars["font-display"] = fontStack(vs.type.roles.display, "system-ui, sans-serif");
+  vars["font-body"] = fontStack(vs.type.roles.body, "system-ui, sans-serif");
+  vars["font-statement"] = fontStack(vs.type.roles.statement ?? vs.type.roles.display, "Georgia, serif");
+  vars["type-base"] = pick(SCALE.base, vs.type.scale?.base, "medium");
+  vars["type-ratio"] = pick(SCALE.contrast, vs.type.scale?.contrast, "standard");
+  vars["tracking-display"] = pick(SCALE.tracking, vs.type.tracking?.display, "normal");
+  vars["tracking-eyebrow"] = pick(SCALE.tracking, vs.type.tracking?.eyebrow, "normal");
+  vars.gutter = pick(SCALE.gutter, vs.space?.gutter, "normal");
+  vars["content-width"] = pick(SCALE.width, vs.space?.content_width, "normal");
+  vars.radius = pick(SCALE.radius, vs.surfaces?.radius, "soft");
+  return vars;
+}
+
+/** Document-level semantic classes (scheme, emphasis, motion, motifs, separators). */
+export function documentClasses(): string[] {
+  const vs = presentation.visual_system;
+  return [
+    `scheme-${vs.palette.scheme}`,
+    `nav-placement-${presentation.navigation.placement.replaceAll("_", "-")}`,
+    vs.palette.text_emphasis ? `emphasis-${vs.palette.text_emphasis}` : "",
+    vs.type.eyebrow_case ? `eyebrow-${vs.type.eyebrow_case}` : "",
+    vs.type.balanced_headings ? "balanced-headings" : "",
+    vs.surfaces?.separator ? `separator-${vs.surfaces.separator}` : "",
+    vs.motion?.policy ? `motion-${vs.motion.policy}` : "",
+    ...Object.entries(vs.motifs ?? {}).map(([motif, value]) => `motif-${motif}-${value}`),
+    `rhythm-${vs.space?.default_rhythm ?? "normal"}`,
+  ].filter(Boolean);
+}
+
+export function routePresentation(path: string): PresentationRoute | undefined {
+  return presentation.routes.find((route) => route.route === path);
+}
+
+export function routeContent(path: string): ContentRoute | undefined {
+  return content.find((route) => route.path === path);
+}
+
+export interface ResolvedSection {
+  /** The route the section is on; a section picture is found by it. */
+  route: string;
+  semantics: PresentationSection;
+  sections: ContentSection[];
+  faqs: ContentRoute["faqs"];
+}
+
+/**
+ * Binds each presentation section to the content it references, by section_id (and the
+ * reserved `faqs` reference). A reference the content does not carry is an error, never a gap.
+ */
+export function resolveSections(path: string): ResolvedSection[] {
+  const semantics = routePresentation(path);
+  const page = routeContent(path);
+  if (!semantics || !page) return [];
+  return semantics.sections.map((section) => {
+    const sections: ContentSection[] = [];
+    let faqs: ContentRoute["faqs"] = [];
+    for (const ref of section.content) {
+      if (ref === "faqs") {
+        faqs = page.faqs;
+        continue;
+      }
+      const found = page.sections.find((candidate) => candidate.section_id === ref);
+      if (!found) throw new Error(`presentation references ${ref}, absent from content route ${path}`);
+      sections.push(found);
+    }
+    return { route: path, semantics: section, sections, faqs };
+  });
+}
+
+/** Section ids the presentation places on a route; the content test requires all of them. */
+export function placedSectionIds(path: string): string[] {
+  return resolveSections(path).flatMap((resolved) => resolved.sections.map((s) => s.section_id));
+}
+
+/** Semantic classes for one presentation section. */
+export function sectionClasses(section: PresentationSection): string[] {
+  const a = section.arrangement;
+  const h = section.hierarchy;
+  return [
+    "section",
+    `intent-${section.intent}`,
+    `layout-${a.layout}`,
+    a.align ? `align-${a.align}` : "",
+    a.ratio ? `ratio-${a.ratio.replaceAll("_", "-")}` : "",
+    a.copy_side ? `copy-${a.copy_side}` : "",
+    a.divider ? `divider-${a.divider}` : "",
+    a.stagger ? "stagger" : "",
+    h.focal ? `focal-${h.focal}` : "",
+    h.measure ? `measure-${h.measure}` : "",
+    section.separator ? `rule-${section.separator}` : "",
+    section.rhythm ? `rhythm-${section.rhythm}` : "",
+    section.ground ? `ground-${section.ground.field}` : "",
+    section.ground?.intensity ? `ground-${section.ground.intensity}` : "",
+    section.ground?.horizon ? "ground-horizon" : "",
+    section.responsive?.narrow ? `narrow-${section.responsive.narrow}` : "",
+    section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
+  ].filter(Boolean);
+}
+
+/**
+ * The delivered image for a section's declared role. Placements follow the image plan's keys:
+ * "<route>:<role>", or "<route>:<role>#<section>" when several sections of a route share a role.
+ * The section-qualified key wins, so two sections never show each other's picture.
+ */
+export function sectionImage(route: string, role: string, sectionIds: string[]): DeliveredImage | undefined {
+  for (const id of sectionIds) {
+    const qualified = images.find((image) => image.placement === `${route}:${role}#${id}`);
+    if (qualified) return qualified;
+  }
+  return images.find((image) => image.placement === `${route}:${role}`);
+}
+
+/** The capability's short name: "website-bot.capability/layered-parallax@1" -> "layered-parallax". */
+export function capabilityName(ref: string): string {
+  return ref.replace(/^website-bot\.capability\//, "").replace(/@\d+$/, "");
+}
+
+/**
+ * Classes of a section's scene: the capability, its motion intensity and kind. The shell's stylesheet
+ * keys every motion rule to them, inside prefers-reduced-motion: no-preference and
+ * @supports (animation-timeline: view()), so without either the static composition renders.
+ */
+export function sceneClasses(section: PresentationSection): string[] {
+  const scene = section.scene;
+  if (!scene) return [];
+  return [
+    "scene",
+    `capability-${capabilityName(scene.capability)}`,
+    `scene-${scene.motion.kind}`,
+    `scene-intensity-${scene.motion.intensity}`,
+  ];
+}
+
+export function headingClasses(section: PresentationSection): string[] {
+  const h = section.hierarchy;
+  return [
+    "heading",
+    `scale-${h.heading_scale ?? "h2"}`,
+    `role-${h.heading_role ?? "display"}`,
+    h.heading_treatment ? `treatment-${h.heading_treatment}` : "",
+  ].filter(Boolean);
+}
+
+export function blockRole(section: PresentationSection, sectionId: string, block: number) {
+  return section.block_roles?.find((r) => r.section === sectionId && r.block === block)?.role;
+}
+
+/**
+ * The primary action, only as the run verified it (website-bot.lead-capture/v1): the operator's
+ * label to a verified form or contact action, else the business's own phone, else none. A label
+ * in the DomainSpec never makes a link by itself.
+ */
+export function primaryAction(): { label: string; href: string } | null {
+  return leadCapture.primary_action;
+}
+
+/** The route the lead form stands on, as the run's lead-capture input names it; null for none. */
+export function leadFormRoute(): string | null {
+  return leadCapture.form_route;
+}
+
+/** Whether this is the first section of its route whose intent is contact: the form stands once. */
+export function isFirstContactSection(path: string, section: PresentationSection): boolean {
+  return routePresentation(path)?.sections.find((candidate) => candidate.intent === "contact") === section;
+}
+
+/** Secondary action: the content's own call to action for the section, if it carries one. */
+export function secondaryAction(sections: ContentSection[]): { label: string; href: string } | null {
+  const cta = sections.find((s) => s.cta)?.cta;
+  return cta ? { label: cta.label, href: cta.action } : null;
+}
+
+/** The fold vocabulary of website-bot.presentation-spec/v1 (routes[].fold). */
+export const FOLD_ENTRIES = ["heading", "lede", "primary_action", "mark", "channel"] as const;
+export type FoldEntry = (typeof FOLD_ENTRIES)[number];
+
+export interface FoldPlan {
+  entries: FoldEntry[];
+  /** Block index of the lede in the first content section, when the fold asks for one. */
+  ledeBlock?: number;
+  primary?: { label: string; href: string };
+  channel?: { label: string; href: string };
+  markAsset?: string;
+}
+
+type FoldContext = {
+  primary: { label: string; href: string } | null;
+  contactEmail?: string;
+  markAsset?: string;
+  hasMarkImage: boolean;
+};
+
+/** Index of the paragraph a fold lede shows: the declared lede block, else the first paragraph. */
+function foldLedeBlock(
+  route: Pick<PresentationRoute, "route" | "sections">,
+  lead: ContentRoute["sections"][number] | undefined,
+): number {
+  const declared = route.sections[0]?.block_roles?.find((r) => r.role === "lede" && r.section === lead?.section_id);
+  const index = declared?.block ?? lead?.blocks.findIndex((b) => b.kind === "paragraph");
+  if (index === undefined || index < 0 || lead?.blocks[index]?.kind !== "paragraph")
+    throw new Error(`${route.route}: fold lede has no paragraph to show`);
+  return index;
+}
+
+/** Applies one fold entry to the plan, or throws when the inputs cannot satisfy it. */
+function applyFoldEntry(
+  plan: FoldPlan,
+  entry: FoldEntry,
+  route: Pick<PresentationRoute, "route" | "sections">,
+  lead: ContentRoute["sections"][number] | undefined,
+  context: FoldContext,
+): void {
+  const fail = (reason: string): never => {
+    throw new Error(`${route.route}: fold ${entry} ${reason}`);
+  };
+  switch (entry) {
+    case "heading":
+      if (!lead?.heading) fail("has no content");
+      return;
+    case "lede":
+      plan.ledeBlock = foldLedeBlock(route, lead);
+      return;
+    case "primary_action":
+      plan.primary = context.primary ?? fail("has no primary action");
+      return;
+    case "channel": {
+      const email = context.contactEmail || fail("has no contact address");
+      plan.channel = { label: email, href: `mailto:${email}` };
+      return;
+    }
+    case "mark":
+      if (!context.hasMarkImage) fail("has no brand mark image");
+      plan.markAsset = context.markAsset;
+      return;
+    default:
+      throw new Error(`${route.route}: unknown fold entry ${entry}`);
+  }
+}
+
+/**
+ * What the first section must show in the first viewport, above any navigation. Each fold entry
+ * resolves to something the spec or content actually carries; an entry it cannot honour is an
+ * error, never a silent omission (fail closed).
+ */
+export function foldPlan(
+  route: Pick<PresentationRoute, "route" | "fold" | "sections">,
+  page: Pick<ContentRoute, "sections">,
+  context: FoldContext,
+): FoldPlan {
+  const plan: FoldPlan = { entries: [] };
+  const lead = page.sections.find((s) => s.section_id === route.sections[0]?.content[0]);
+  for (const entry of route.fold as FoldEntry[]) {
+    applyFoldEntry(plan, entry, route, lead, context);
+    plan.entries.push(entry);
+  }
+  return plan;
+}
+
+/** The fold plan of a route in the pinned inputs. */
+export function routeFold(path: string): FoldPlan | undefined {
+  const semantics = routePresentation(path);
+  const page = routeContent(path);
+  if (!semantics || !page) return undefined;
+  const markAsset = presentation.visual_system.brand_mark?.asset;
+  return foldPlan(semantics, page, {
+    primary: primaryAction(),
+    contactEmail: spec.seo_contract?.contact_email,
+    markAsset,
+    hasMarkImage: images.some((image) => image.placement === markAsset),
+  });
+}

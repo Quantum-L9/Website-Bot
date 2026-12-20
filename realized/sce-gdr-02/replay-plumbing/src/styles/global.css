@@ -322,7 +322,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* section.scene (Campaign 14): composed motion from registered capabilities. The static composition
  * is the default and is complete on its own. Every motion rule sits inside both gates below, so under
  * a reduced-motion preference, or without CSS scroll timelines, nothing moves and nothing shifts.
- * Motion never takes an element to zero opacity, so content is never hidden by an animation. */
+ * Motion never changes an element's opacity, so content is never hidden or faded by an animation. */
 /* overflow: clip, not hidden: a section with overflow: hidden is a scroll container, which would
  * become the nearest scroller of its own view timelines and hold them still. */
 .scene { position: relative; isolation: isolate; overflow: clip; }
@@ -343,9 +343,11 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   from { transform: translate3d(0, calc(var(--motion-amplitude) * var(--parallax-rate) * -1), 0); }
   to { transform: translate3d(0, calc(var(--motion-amplitude) * var(--parallax-rate)), 0); }
 }
+/* Reveal moves content, never fades it: a faded element fails contrast while it is faded, and an
+ * accessibility audit reads every element, including those not yet scrolled to. */
 @keyframes scene-reveal {
-  from { opacity: 0.4; transform: translate3d(0, var(--reveal-shift), 0); }
-  to { opacity: 1; transform: none; }
+  from { transform: translate3d(0, var(--reveal-shift), 0); }
+  to { transform: none; }
 }
 @keyframes scene-kinetic {
   from { clip-path: inset(0 100% 0 0); }
