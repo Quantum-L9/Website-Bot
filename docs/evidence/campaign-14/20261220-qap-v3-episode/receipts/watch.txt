@@ -3,11 +3,11 @@
 c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × No files were processed in the specified paths.
-  
+
   i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
-  
+
   i These paths were provided but ignored:
-  
+
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/discoverability-report.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/rendered-site-validation.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/axe.json
@@ -15,7 +15,7 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/motion.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/run.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C0/evidence/volatile.json
-  
+
 
 
 [15:53:25] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
@@ -25,11 +25,11 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
 c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × No files were processed in the specified paths.
-  
+
   i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
-  
+
   i These paths were provided but ignored:
-  
+
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/discoverability-report.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/rendered-site-validation.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/axe.json
@@ -37,7 +37,7 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/motion.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/run.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C1/evidence/volatile.json
-  
+
 
 
 [15:55:02] CANDIDATE C1 built
@@ -52,11 +52,11 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
 c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × No files were processed in the specified paths.
-  
+
   i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
-  
+
   i These paths were provided but ignored:
-  
+
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/discoverability-report.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/rendered-site-validation.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/axe.json
@@ -64,7 +64,7 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/motion.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/run.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/evidence/volatile.json
-  
+
 
 
 [15:56:39] CANDIDATE C2 built
@@ -79,11 +79,11 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
 c11:evidence: formatting evidence JSON failed (left unformatted): format ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
   × No files were processed in the specified paths.
-  
+
   i Check your biome.json or biome.jsonc to ensure the paths are not ignored by the configuration.
-  
+
   i These paths were provided but ignored:
-  
+
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/discoverability-report.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/rendered-site-validation.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/axe.json
@@ -91,7 +91,7 @@ c11:evidence: formatting evidence JSON failed (left unformatted): format ━━�
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/motion.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/run.json
   - .l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C3/evidence/volatile.json
-  
+
 
 
 [15:58:17] CANDIDATE C3 built
