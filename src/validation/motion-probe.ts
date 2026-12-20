@@ -10,14 +10,30 @@
 //   - a kinetic heading arrives unclipped;
 //   - motion shifts no layout: every section box is where the reduced-motion render puts it;
 //   - motion covers no call to action at any position where one is in the viewport;
-//   - with reduced motion nothing animates.
+//   - with reduced motion nothing animates;
+//   - where an engine lacks CSS scroll timelines the static fallback renders, pixel for pixel the
+//     same page as with reduced motion (the engine's support query is forced false for that render);
+//   - scrolling through the scenes stays inside a long-animation-frame budget.
 // It never edits the site. It holds no client value: scenes are found by the shell's classes.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { discoverRoutes, serveDirectory } from "./site-quality/extract-page.js";
 
 export const MOTION_PROBE_SCHEMA = "website-bot.motion-probe/v1" as const;
 export const MOTION_POSITIONS = [0, 0.25, 0.5, 0.75, 1] as const;
 /** Smallest plane travel, in CSS pixels, that counts as motion. */
 export const MIN_TRAVEL_PX = 1;
+/**
+ * Long-animation-frame budget while the probe scrolls a route's scenes. Motion here is CSS only, so
+ * a frame that blocks on script is a defect: no frame may block for more than MAX_BLOCKING_MS, and
+ * at most MAX_BLOCKING_FRAMES frames may block at all. A long frame that does not block (a slow
+ * machine's style and paint) is recorded but not judged.
+ */
+export const MAX_BLOCKING_MS = 50;
+export const MAX_BLOCKING_FRAMES = 2;
+/** The support query every gated motion rule sits in, and what the fallback render replaces it with. */
+export const SCROLL_TIMELINE_SUPPORT = /@supports\s*\(\s*animation-timeline\s*:\s*view\(\)\s*\)/g;
+const UNSUPPORTED_QUERY = "@supports (animation-timeline:l9-unsupported-timeline)";
 
 export interface MotionViewport {
   name: string;
@@ -39,6 +55,8 @@ export const MOTION_CHECK_IDS = [
   "motion-covers-cta",
   "motion-layout-shift",
   "motion-under-reduced-motion",
+  "motion-fallback-differs",
+  "motion-long-frames",
 ] as const;
 export type MotionCheckId = (typeof MOTION_CHECK_IDS)[number];
 
@@ -73,6 +91,15 @@ export interface RouteMotion {
   layout_shift_px: number;
   /** Elements still animating in the reduced-motion render. */
   reduced_motion_animations: number;
+  /**
+   * The static-fallback render (scroll timelines unsupported, motion allowed): whether its full page
+   * is byte-identical to the reduced-motion render's, and how many elements still animate in it.
+   */
+  fallback: { identical_to_reduced_motion: boolean; animations: number };
+  /** Long animation frames seen while the scenes were scrolled (timings vary by machine). */
+  long_frames: { count: number; blocking: number; max_blocking_ms: number };
+  /** Screenshots of the route's first scene as it enters, crosses and leaves the viewport. */
+  screenshots: string[];
   findings: MotionFinding[];
 }
 
@@ -129,6 +156,20 @@ const SAMPLE_SOURCE = `((index) => {
   }
   return { planes, reveal, unclipped, covered };
 })`;
+
+/** Installed before any page script: records every long animation frame (PerformanceObserver). */
+const LONG_FRAMES_INIT = `(() => {
+  window.__l9LongFrames = [];
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) window.__l9LongFrames.push({ duration: e.duration, blocking: e.blockingDuration || 0 });
+    }).observe({ type: "long-animation-frame", buffered: true });
+  } catch (error) { window.__l9LongFramesUnsupported = String(error); }
+})()`;
+const LONG_FRAMES_RESET = "window.__l9LongFrames = []; true";
+const LONG_FRAMES_READ =
+  "({ frames: window.__l9LongFrames || [], unsupported: window.__l9LongFramesUnsupported || null })";
+const FONTS_SETTLED = "document.fonts.ready.then(() => true)";
 
 const RUNNING_SOURCE = `document.getAnimations().filter((a) => a.playState === "running" || (a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming().progress !== null && a.timeline && a.timeline.constructor.name !== "DocumentTimeline")).length`;
 
@@ -201,10 +242,18 @@ async function scrollTo(page: PageLike, y: number): Promise<void> {
   await page.waitForTimeout(120);
 }
 
+/** The scroll positions a scene's screenshots are taken at, and their names. */
+const SHOT_POSITIONS: ReadonlyMap<number, string> = new Map([
+  [0.25, "enter"],
+  [0.5, "middle"],
+  [0.75, "leave"],
+]);
+
 async function sampleScene(
   page: PageLike,
   scene: { index: number; capability: string; top: number; height: number },
   viewport: MotionViewport,
+  shoot?: (position: string) => Promise<void>,
 ): Promise<SceneMotion> {
   const motion: SceneMotion = {
     capability: scene.capability,
@@ -219,6 +268,8 @@ async function sampleScene(
     // From the section's top at the viewport's bottom edge to its bottom at the top edge.
     await scrollTo(page, scene.top - viewport.height + position * (viewport.height + scene.height));
     const sample = (await page.evaluate(`${SAMPLE_SOURCE}(${scene.index})`)) as Sample;
+    const shot = SHOT_POSITIONS.get(position);
+    if (shoot && shot) await shoot(shot);
     for (const plane of sample.planes)
       planes.set(plane.depth, [...(planes.get(plane.depth) ?? []), plane.offset]);
     motion.reveal_opacity.push(sample.reveal);
@@ -235,6 +286,11 @@ export async function probeMotion(invocation: {
   dist: string;
   routes?: string[];
   viewports?: readonly MotionViewport[];
+  /**
+   * When set, the first scene of each route is photographed as it enters, crosses and leaves the
+   * viewport, with motion allowed: `<route>-<viewport>-motion-<enter|middle|leave>.png`.
+   */
+  screenshotDir?: string;
 }): Promise<MotionProbeReport> {
   const viewports = invocation.viewports ?? DEFAULT_MOTION_VIEWPORTS;
   const results: RouteMotion[] = [];
@@ -248,26 +304,43 @@ export async function probeMotion(invocation: {
     const { chromium } = await import("playwright");
     const launched = await chromium.launch();
     browser = launched;
+    // Three renders of every route: motion allowed; reduced motion; and the static fallback, which
+    // allows motion but serves every stylesheet with the scroll-timeline support query forced false,
+    // as an engine without CSS scroll timelines would read it.
+    const modes = ["moving", "still", "fallback"] as const;
     for (const viewport of viewports) {
       const contexts = await Promise.all(
-        (["no-preference", "reduce"] as const).map(async (reducedMotion) => {
+        modes.map(async (mode) => {
           const context = await launched.newContext({
             viewport: { width: viewport.width, height: viewport.height },
-            reducedMotion,
+            reducedMotion: mode === "still" ? "reduce" : "no-preference",
           });
-          await context.route("**/*", (route) =>
-            new URL(route.request().url()).origin === origin ? route.continue() : route.abort(),
-          );
+          await context.route("**/*", async (route) => {
+            const url = new URL(route.request().url());
+            if (url.origin !== origin) return route.abort();
+            if (mode !== "fallback" || !url.pathname.endsWith(".css")) return route.continue();
+            const response = await route.fetch();
+            const body = (await response.text()).replace(
+              SCROLL_TIMELINE_SUPPORT,
+              UNSUPPORTED_QUERY,
+            );
+            return route.fulfill({ response, body });
+          });
+          if (mode === "moving") await context.addInitScript(LONG_FRAMES_INIT);
           return context;
         }),
       );
       try {
-        const [moving, still] = await Promise.all(contexts.map((context) => context.newPage()));
-        if (!moving || !still) throw new Error("no page");
+        const [moving, still, fallback] = await Promise.all(
+          contexts.map((context) => context.newPage()),
+        );
+        if (!moving || !still || !fallback) throw new Error("no page");
         for (const route of routes) {
           const url = `${server.url.replace(/\/+$/, "")}${route}`;
-          await moving.goto(url, { waitUntil: "load", timeout: 45_000 });
-          await still.goto(url, { waitUntil: "load", timeout: 45_000 });
+          for (const page of [moving, still, fallback]) {
+            await page.goto(url, { waitUntil: "load", timeout: 45_000 });
+            await page.evaluate(FONTS_SETTLED);
+          }
           const found = (await moving.evaluate(SCENES_SOURCE)) as {
             boxes: [number, number][];
             scenes: { index: number; capability: string; top: number; height: number }[];
@@ -277,31 +350,76 @@ export async function probeMotion(invocation: {
             const [rTop, rHeight] = reference.boxes[i] ?? [top, height];
             return Math.max(most, Math.abs(top - rTop), Math.abs(height - rHeight));
           }, 0);
+          await moving.evaluate(LONG_FRAMES_RESET);
           const scenes: SceneMotion[] = [];
-          for (const scene of found.scenes)
-            scenes.push(await sampleScene(moving as unknown as PageLike, scene, viewport));
+          const screenshots: string[] = [];
+          const slug = route.replace(/^\/+|\/+$/g, "").replace(/\//g, "-") || "home";
+          for (const [i, scene] of found.scenes.entries()) {
+            const dir = invocation.screenshotDir;
+            const shoot =
+              dir && i === 0
+                ? async (position: string) => {
+                    const file = `${slug}-${viewport.name}-motion-${position}.png`;
+                    mkdirSync(dir, { recursive: true });
+                    await moving.screenshot({ path: join(dir, file), type: "png" });
+                    screenshots.push(file);
+                  }
+                : undefined;
+            scenes.push(await sampleScene(moving as unknown as PageLike, scene, viewport, shoot));
+          }
+          const longFrames = (await moving.evaluate(LONG_FRAMES_READ)) as {
+            frames: { duration: number; blocking: number }[];
+            unsupported: string | null;
+          };
           await scrollTo(still as unknown as PageLike, 0);
+          await scrollTo(fallback as unknown as PageLike, 0);
           const stillAnimating = (await still.evaluate(RUNNING_SOURCE)) as number;
+          const fallbackAnimating = (await fallback.evaluate(RUNNING_SOURCE)) as number;
+          const stillShot = await still.screenshot({ fullPage: true, type: "png" });
+          const fallbackShot = await fallback.screenshot({ fullPage: true, type: "png" });
+          const identical = stillShot.equals(fallbackShot);
+          const blockingFrames = longFrames.frames.filter((frame) => frame.blocking > 0);
+          const maxBlocking = Math.max(0, ...longFrames.frames.map((frame) => frame.blocking));
           const where = { route, viewport: viewport.name };
           const findings = scenes.flatMap((scene) => judgeScene(scene, where));
-          if (shift > 1)
-            findings.push({
-              check: "motion-layout-shift",
-              ...where,
-              message: `${route} ${viewport.name}: motion shifts layout by ${shift}px`,
-            });
+          const page = (check: MotionCheckId, detail: string) =>
+            findings.push({ check, ...where, message: `${route} ${viewport.name}: ${detail}` });
+          if (shift > 1) page("motion-layout-shift", `motion shifts layout by ${shift}px`);
           if (stillAnimating > 0)
-            findings.push({
-              check: "motion-under-reduced-motion",
-              ...where,
-              message: `${route} ${viewport.name}: ${stillAnimating} animation(s) under reduced motion`,
-            });
+            page(
+              "motion-under-reduced-motion",
+              `${stillAnimating} animation(s) under reduced motion`,
+            );
+          if (found.scenes.length > 0 && !identical)
+            page(
+              "motion-fallback-differs",
+              "without scroll-timeline support the page differs from its reduced-motion render",
+            );
+          if (fallbackAnimating > 0)
+            page(
+              "motion-fallback-differs",
+              `${fallbackAnimating} animation(s) run without scroll-timeline support`,
+            );
+          if (longFrames.unsupported)
+            errors.push(`long-animation-frame timing unavailable: ${longFrames.unsupported}`);
+          if (maxBlocking > MAX_BLOCKING_MS || blockingFrames.length > MAX_BLOCKING_FRAMES)
+            page(
+              "motion-long-frames",
+              `${blockingFrames.length} blocking frame(s), longest ${Math.round(maxBlocking)}ms (budget: ${MAX_BLOCKING_FRAMES} frames, ${MAX_BLOCKING_MS}ms)`,
+            );
           results.push({
             route,
             viewport,
             scenes,
             layout_shift_px: shift,
             reduced_motion_animations: stillAnimating,
+            fallback: { identical_to_reduced_motion: identical, animations: fallbackAnimating },
+            long_frames: {
+              count: longFrames.frames.length,
+              blocking: blockingFrames.length,
+              max_blocking_ms: Math.round(maxBlocking),
+            },
+            screenshots,
             findings,
           });
         }

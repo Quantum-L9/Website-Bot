@@ -1,0 +1,180 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "motion",
+  "site": "sce-gdr-02-quantumaipartners_com.v1",
+  "status": "NO_SCENES",
+  "inputs": {
+    "source": {
+      "kind": "realized-tree",
+      "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
+      "sha256": "sha256:521d84a622ed920d1d72b7ce793a205a9dca77c9aa6cc92309e4a04ded17e055",
+      "files": 34
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    },
+    "compile_result": {
+      "kind": "compile-result",
+      "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
+      "sha256": "sha256:2c036c231ccaeb5fbc351e8093bfffe097f41dce0f21eab6e243678d3af4f68e"
+    },
+    "dependencies": {
+      "kind": "resolved-dependencies",
+      "path": "npm ls --all --json",
+      "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
+      "files": 378
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:130f0a2f0fcc7edad60394f5c27caa65da9dc26c2e81d2cb12700d22647ecaf2",
+    "files": 17
+  },
+  "probe": "website-bot.motion-probe/v1",
+  "note": "Motion allowed, reduced, and with CSS scroll timelines unsupported, in headless Chromium against a loopback server. Plane offsets and long-frame counts vary by machine and are recorded in volatile.json, not here.",
+  "conditions": {
+    "positions": [0, 0.25, 0.5, 0.75, 1],
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "long_frame_budget": {
+      "max_blocking_ms": 50,
+      "max_blocking_frames": 2
+    }
+  },
+  "findings": [],
+  "routes": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": false,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "scenes": [],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": []
+    }
+  ],
+  "screenshots": []
+}
