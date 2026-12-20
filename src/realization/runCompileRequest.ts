@@ -15,6 +15,10 @@
 //                                              verified (leadCaptureDocument)
 //   website-bot.shell-policy/<id>              the Content-Security-Policy from this run's
 //                                              verified configuration (shellPolicyDocument)
+//   website-bot.presentation-spec/<id>         only when this run's design-intelligence stage
+//                                              authored and admitted a presentation spec
+//                                              (Campaign 14): that spec's envelope, under its own
+//                                              ref; otherwise the committed presentation stays
 //
 // Every file is written under a stable, workspace-relative directory and pinned by sha256, so a
 // resumed run rebuilds the same request bytes (I04). A missing run input is a typed failure,
@@ -27,6 +31,10 @@ import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { sha256Bytes } from "../services/hashing.js";
 import {
+  authoredPresentationOf,
+  presentationCompileInput,
+} from "../stages/DesignIntelligenceStage.js";
+import {
   DELIVERED_IMAGES_REF_PREFIX,
   type DeliveredImage,
   deliveredImages,
@@ -35,6 +43,19 @@ import {
 
 import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
 import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
+
+const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
+
+/** Every string equal to `from`, anywhere in `value`, replaced by `to`. */
+function replaceRef(value: unknown, from: string, to: string): unknown {
+  if (value === from) return to;
+  if (Array.isArray(value)) return value.map((item) => replaceRef(item, from, to));
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, replaceRef(item, from, to)]),
+    );
+  return value;
+}
 
 export const CONTENT_PACKAGE_REF_PREFIX = "seo-bot.structured-content-package/";
 const IMAGES_OUTPUT_DIR = "public/images/";
@@ -181,6 +202,25 @@ export function buildRunRequest(
         };
       }),
     ];
+  }
+  // Campaign 14: a presentation this run authored and admitted replaces the committed one, under
+  // its own ref, and every binding that read the committed ref reads the authored one.
+  const authored = authoredPresentationOf(ctx);
+  if (authored) {
+    const previous = (request.semantic_inputs ?? []).filter((input) =>
+      input.ref.startsWith(PRESENTATION_REF_PREFIX),
+    );
+    if (previous.length !== 1)
+      fail("the compile request must pin exactly one presentation input to replace");
+    const pin = write("presentation.semantic-spec.yaml", authored.envelope);
+    if (pin.digest !== `sha256:${authored.envelopeSha256}`)
+      fail("the authored presentation envelope changed after authoring");
+    const input = presentationCompileInput(authored, String(pin.path));
+    const swapped = replaceRef(request, previous[0]?.ref ?? "", input.ref) as RunRequestTemplate;
+    swapped.semantic_inputs = (swapped.semantic_inputs ?? []).map((entry) =>
+      entry.ref === input.ref ? { ...entry, ...input } : entry,
+    );
+    Object.assign(request, swapped);
   }
   return { request, inputsDir: inputsRel, images, deliversImages };
 }

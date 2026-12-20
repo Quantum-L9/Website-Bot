@@ -41,6 +41,7 @@ import {
   type CandidateObservation,
   dimensionResultsFor,
   type EvidenceLike,
+  type MotionLike,
   type ObservedFinding,
   observeCandidate as observe,
 } from "./site-quality-dimensions.js";
@@ -96,6 +97,8 @@ export interface EvaluatedReports {
   layout: RenderedLayoutReport | null;
   siteQuality: SiteQualityReport | null;
   evidence: EvidenceLike | null;
+  /** Campaign 14: the motion qualification probe. */
+  motion?: MotionLike | null;
 }
 
 /**
