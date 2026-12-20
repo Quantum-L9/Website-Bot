@@ -1,0 +1,10 @@
+{
+  "campaign_id": "c14-v3-final",
+  "terminal": "BLOCKED",
+  "champion": "C2",
+  "candidates": 3,
+  "last_error": "no presentation mutation applies to visual.spacing (vertical-gap-excess main section:nth-of-type(2)); its responsible layer is PRESENTATION, outside the presentation catalog",
+  "compiled": ["C0", "C1", "C2", "C3"],
+  "reused": [],
+  "wall_seconds": 390
+}

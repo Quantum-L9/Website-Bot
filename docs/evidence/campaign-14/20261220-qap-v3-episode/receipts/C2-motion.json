@@ -1,0 +1,498 @@
+{
+  "schema": "website-bot.c11-evidence/v1",
+  "evidence": "motion",
+  "site": "quantumaipartners_com",
+  "status": "PASS",
+  "inputs": {
+    "source": {
+      "kind": "dist-dir",
+      "path": ".l9/campaigns/quantumaipartners_com/c14-v3-final/candidates/C2/work/dist",
+      "sha256": "sha256:70879b88e3721a144bae4c48767031394ddfd5fae6c9c75ee00709de5146429b",
+      "files": 17
+    },
+    "expectation": {
+      "kind": "semantic-spec",
+      "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+      "sha256": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+      "version": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5"
+    }
+  },
+  "built_site": {
+    "sha256": "sha256:70879b88e3721a144bae4c48767031394ddfd5fae6c9c75ee00709de5146429b",
+    "files": 17
+  },
+  "probe": "website-bot.motion-probe/v1",
+  "note": "Motion allowed, reduced, and with CSS scroll timelines unsupported, in headless Chromium against a loopback server. Plane offsets and long-frame counts vary by machine and are recorded in volatile.json, not here.",
+  "conditions": {
+    "positions": [0, 0.25, 0.5, 0.75, 1],
+    "viewports": [
+      {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "long_frame_budget": {
+      "max_blocking_ms": 50,
+      "max_blocking_frames": 2
+    }
+  },
+  "findings": [],
+  "routes": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 4
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/home-desktop-motion-enter.png",
+        "screenshots/home-desktop-motion-middle.png",
+        "screenshots/home-desktop-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/crm-transformation-desktop-motion-enter.png",
+        "screenshots/crm-transformation-desktop-motion-middle.png",
+        "screenshots/crm-transformation-desktop-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/revops",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/revops-desktop-motion-enter.png",
+        "screenshots/revops-desktop-motion-middle.png",
+        "screenshots/revops-desktop-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/how-it-works-desktop-motion-enter.png",
+        "screenshots/how-it-works-desktop-motion-middle.png",
+        "screenshots/how-it-works-desktop-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/contact",
+      "viewport": "desktop",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/contact-desktop-motion-enter.png",
+        "screenshots/contact-desktop-motion-middle.png",
+        "screenshots/contact-desktop-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 4
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/home-mobile-motion-enter.png",
+        "screenshots/home-mobile-motion-middle.png",
+        "screenshots/home-mobile-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/crm-transformation",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/crm-transformation-mobile-motion-enter.png",
+        "screenshots/crm-transformation-mobile-motion-middle.png",
+        "screenshots/crm-transformation-mobile-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/revops",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/revops-mobile-motion-enter.png",
+        "screenshots/revops-mobile-motion-middle.png",
+        "screenshots/revops-mobile-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/how-it-works",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 1
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 2
+        },
+        {
+          "capability": "scroll-reveal",
+          "section_index": 3
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/how-it-works-mobile-motion-enter.png",
+        "screenshots/how-it-works-mobile-motion-middle.png",
+        "screenshots/how-it-works-mobile-motion-leave.png"
+      ]
+    },
+    {
+      "route": "/contact",
+      "viewport": "mobile",
+      "scenes": [
+        {
+          "capability": "layered-parallax",
+          "section_index": 0
+        }
+      ],
+      "layout_shift_px": 0,
+      "reduced_motion_animations": 0,
+      "fallback": {
+        "identical_to_reduced_motion": true,
+        "animations": 0
+      },
+      "screenshots": [
+        "screenshots/contact-mobile-motion-enter.png",
+        "screenshots/contact-mobile-motion-middle.png",
+        "screenshots/contact-mobile-motion-leave.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "screenshots/contact-desktop-motion-enter.png",
+      "sha256": "sha256:0747c86c5aa4fa32ed97b039ad9e688c826a9f48de6273b9b6239ef422c465cd",
+      "bytes": 101949
+    },
+    {
+      "file": "screenshots/contact-desktop-motion-leave.png",
+      "sha256": "sha256:d7f098d05e19a83fbe079b6f862e0d1741e45a57d12db76cddd389a2c50d2312",
+      "bytes": 66654
+    },
+    {
+      "file": "screenshots/contact-desktop-motion-middle.png",
+      "sha256": "sha256:eacdc6c997fa4090466a1afe58f164b49a6e485c7d580694abcd4b0b82d1290e",
+      "bytes": 92331
+    },
+    {
+      "file": "screenshots/contact-mobile-motion-enter.png",
+      "sha256": "sha256:f14fbc5fe0ec51da9d27ffdbdadf8e04d540f6b281bec31b4ab5e7244c9bad38",
+      "bytes": 57161
+    },
+    {
+      "file": "screenshots/contact-mobile-motion-leave.png",
+      "sha256": "sha256:773ba8348804875d08588c479b5c252c5d247268377661ae6ddd98ee29c33863",
+      "bytes": 39206
+    },
+    {
+      "file": "screenshots/contact-mobile-motion-middle.png",
+      "sha256": "sha256:8bc576a7db24d195e32386909ec60cd38b00a9378c30c7334c3e543372cc493f",
+      "bytes": 59186
+    },
+    {
+      "file": "screenshots/crm-transformation-desktop-motion-enter.png",
+      "sha256": "sha256:6efc9977f168d61bb07c35ebef4947b3734064757b2f612ef5c59dacfcbeb0c1",
+      "bytes": 82455
+    },
+    {
+      "file": "screenshots/crm-transformation-desktop-motion-leave.png",
+      "sha256": "sha256:4253633e8798c89475b537f9a43b4784f3a3ea0a933c39342ba6ce2eaaa3862a",
+      "bytes": 56829
+    },
+    {
+      "file": "screenshots/crm-transformation-desktop-motion-middle.png",
+      "sha256": "sha256:ea772d24526ab6e4e2be72eed3f7fd1e3b453e585f87e25395f42467cfa9629f",
+      "bytes": 79079
+    },
+    {
+      "file": "screenshots/crm-transformation-mobile-motion-enter.png",
+      "sha256": "sha256:a4c91b41951a2d8e95d734b2886c02e88b2263950a39863280daab43b0bf1ede",
+      "bytes": 47481
+    },
+    {
+      "file": "screenshots/crm-transformation-mobile-motion-leave.png",
+      "sha256": "sha256:3b3d9826de09d90a053eb29b5c7ff8e3f823d320d326f380aa0fa90a2f6ed2ec",
+      "bytes": 32065
+    },
+    {
+      "file": "screenshots/crm-transformation-mobile-motion-middle.png",
+      "sha256": "sha256:13f36aa2425c58d1e4dc5e96cb29e2398f70a11dc3b6f3dc925c87a9525ef067",
+      "bytes": 47987
+    },
+    {
+      "file": "screenshots/home-desktop-motion-enter.png",
+      "sha256": "sha256:1363d5800fc58e6dfee90cb9ec43430ef5f3e267fb57e184bbccf2eed2e9f23b",
+      "bytes": 103551
+    },
+    {
+      "file": "screenshots/home-desktop-motion-leave.png",
+      "sha256": "sha256:0862cf814fb2e8686d8bdb4d3280d17251ae7e99bb58962996f8525dba008b5f",
+      "bytes": 59136
+    },
+    {
+      "file": "screenshots/home-desktop-motion-middle.png",
+      "sha256": "sha256:a6e2bc3d377f28f32a1a7ba5bcd5cc5c336af6330ec94f3972626edaf3a160c5",
+      "bytes": 88719
+    },
+    {
+      "file": "screenshots/home-mobile-motion-enter.png",
+      "sha256": "sha256:5220688b8ce1793e74a346c6547bf85caeac54e5eb8c4989596614ab0c747ca3",
+      "bytes": 59987
+    },
+    {
+      "file": "screenshots/home-mobile-motion-leave.png",
+      "sha256": "sha256:5701125458fb99691b78cc34a94a9093a30f1820ae2ccf9679e580d9dfdb3714",
+      "bytes": 39169
+    },
+    {
+      "file": "screenshots/home-mobile-motion-middle.png",
+      "sha256": "sha256:caa83adb950f84b7dd6433423a571f8310d9301a6da6a9a0d2f6ec91fd572f6b",
+      "bytes": 52903
+    },
+    {
+      "file": "screenshots/how-it-works-desktop-motion-enter.png",
+      "sha256": "sha256:8fc3f494fb70f351a378cca30900d4eb7f949b377aa7227f0d36ccfd4e598f21",
+      "bytes": 75188
+    },
+    {
+      "file": "screenshots/how-it-works-desktop-motion-leave.png",
+      "sha256": "sha256:6a6ff2559365ee518b4d74de5883faa618c570094c3a6a0b471bc7edf7d123d9",
+      "bytes": 62882
+    },
+    {
+      "file": "screenshots/how-it-works-desktop-motion-middle.png",
+      "sha256": "sha256:57758411b827257ba7238743a30bf6dae6aab450a139a108ebcff37f81f5fe4c",
+      "bytes": 73046
+    },
+    {
+      "file": "screenshots/how-it-works-mobile-motion-enter.png",
+      "sha256": "sha256:79a3691dc94c522a9fb3c3aec213ab0bbe698837259599e8dc388648c84472a7",
+      "bytes": 44389
+    },
+    {
+      "file": "screenshots/how-it-works-mobile-motion-leave.png",
+      "sha256": "sha256:2606aea3d7266c0a4821573c3e3b7872207478b4c45ba9ec88ec112fe3fbfa46",
+      "bytes": 30973
+    },
+    {
+      "file": "screenshots/how-it-works-mobile-motion-middle.png",
+      "sha256": "sha256:d8f7e781a19fa6aca8b8d476dcbaf7c758579179d9ca95cb57a4c913303a7538",
+      "bytes": 41845
+    },
+    {
+      "file": "screenshots/revops-desktop-motion-enter.png",
+      "sha256": "sha256:f1dc92953759653cde0a7f4a9b48821203943296a3e390dca025362c57dac2b0",
+      "bytes": 79246
+    },
+    {
+      "file": "screenshots/revops-desktop-motion-leave.png",
+      "sha256": "sha256:7927828e352def853cce1f89bd93309895fc17f8204cb202d2e703a3553184c6",
+      "bytes": 54054
+    },
+    {
+      "file": "screenshots/revops-desktop-motion-middle.png",
+      "sha256": "sha256:ca95f996dee434cfa5370cee0ba2d4adedfcece1198862ccb525390752db9433",
+      "bytes": 81443
+    },
+    {
+      "file": "screenshots/revops-mobile-motion-enter.png",
+      "sha256": "sha256:4c46e125e463bab75aed8a63299790c897249a14b2bf433443a9f553116bf268",
+      "bytes": 47991
+    },
+    {
+      "file": "screenshots/revops-mobile-motion-leave.png",
+      "sha256": "sha256:6800fbef8c9e0dc23be24e162d49729167174e44e39d9ee25c09a0db11006dae",
+      "bytes": 25263
+    },
+    {
+      "file": "screenshots/revops-mobile-motion-middle.png",
+      "sha256": "sha256:abe043b6b2cb5a22bc664379cbb2d3b011c95ba28ae9e0ccf54a5b081c2bfb82",
+      "bytes": 49091
+    }
+  ]
+}

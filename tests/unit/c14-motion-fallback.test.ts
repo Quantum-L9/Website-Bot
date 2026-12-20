@@ -15,6 +15,7 @@ import test from "node:test";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
 import { mutationsFor } from "../../src/campaigns/presentation-mutations.js";
 import {
+  judgeScene,
   MAX_BLOCKING_FRAMES,
   MAX_BLOCKING_MS,
   MOTION_CHECK_IDS,
@@ -124,4 +125,53 @@ test("negative control: a scroll handler that blocks the main thread breaks the 
     report.findings.map((finding) => finding.message).join("\n"),
   );
   assert.ok((report.routes[0]?.long_frames.max_blocking_ms ?? 0) > MAX_BLOCKING_MS);
+});
+
+test("judging: an image plane that stops covering its scene is an exposed edge", () => {
+  const findings = judgeScene(
+    {
+      capability: "layered-parallax",
+      section_index: 4,
+      planes: [],
+      reveal_opacity: [1],
+      heading_unclipped: [true],
+      covered_ctas: [],
+      exposed_planes: ["far"],
+    },
+    { route: "/", viewport: "desktop" },
+  );
+  assert.deepEqual(
+    findings.map((finding) => finding.check),
+    ["motion-exposed-edge"],
+  );
+});
+
+test("negative control: an image plane capped by the global image rule exposes its edge", {
+  timeout: 900_000,
+}, async () => {
+  // The defect the showcase's drift scene first showed: without max-width: none the global
+  // img { max-width: 100% } caps the plane, and its left bleed pulls its right edge into view.
+  const work = mkdtempSync(join(tmpdir(), "c14-exposed-"));
+  try {
+    const tree = join(work, "tree");
+    cpSync(join(ROOT, "realized/sce-gdr-02/l9-showcase"), tree, { recursive: true });
+    const css = join(tree, "src/styles/global.css");
+    const text = readFileSync(css, "utf-8");
+    const fixed =
+      ".scene-layer.scene-image { inset: -6rem; width: calc(100% + 12rem); height: calc(100% + 12rem); max-width: none; object-fit: cover; opacity: 0.18; }";
+    assert.ok(text.includes(fixed), "the shell sizes image planes to cover their scene");
+    writeFileSync(css, text.replace(fixed, ".scene-image { object-fit: cover; opacity: 0.18; }"));
+    const report = await probeMotion({
+      dist: await built(tree, work),
+      routes: ["/"],
+      viewports: DESKTOP,
+    });
+    assert.equal(report.status, "FAIL");
+    assert.ok(
+      report.findings.some((finding) => finding.check === "motion-exposed-edge"),
+      report.findings.map((finding) => finding.message).join("\n"),
+    );
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
 });
