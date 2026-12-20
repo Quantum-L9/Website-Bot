@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:472c4d3ce307003ac8feb3bec36388550f8e7a242c2fd29b6790fa7c166ca1ed",
-      "files": 31
+      "sha256": "sha256:10935d3c6fffe78bdba96cca2482ea1646536c97938314579c0b5bf308735d33",
+      "files": 32
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -25,8 +25,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:e7330063a873e7abd59a12b121e2de9d82a8e834489a5a2340fd9a4078d4d4c0",
-    "files": 16
+    "sha256": "sha256:36a91767fa1b40a0495e831a07b65de116292bf872764f21b51ac42e9827071c",
+    "files": 17
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
   "external_requests": [],
