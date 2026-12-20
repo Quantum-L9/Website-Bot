@@ -228,9 +228,7 @@ void test("R-01 parity (input validation, retain): the compiler stage refuses a 
   }
 });
 
-void test("R-02 parity (lead capture from verified evidence, retain): compiler output renders the lead form and primary CTA only from LeadEndpointVerification evidence (open gap M5-WIT-G04)", {
-  todo: "M5-WIT-G04: the compile request carries no lead-capture semantic input derived from LeadEndpointVerification evidence, and the sce-gdr-02 shell realizes no form component (R-02, R-25). Owner: L3 shell templates + L6 seam.",
-}, () => {
+void test("R-02 parity (lead capture from verified evidence, retain): compiler output renders the lead form and primary CTA only from LeadEndpointVerification evidence (M5-WIT-G04 closed)", () => {
   assert.ok(
     REQUEST.semantic_inputs.some((input) => /lead-capture/.test(input.ref)),
     "the compile request pins verified lead-capture evidence",
@@ -540,9 +538,7 @@ void test("R-24 parity (shell stylesheet and fonts, retain): compiler output shi
   );
 });
 
-void test("R-25 parity (lead form component, retain): the shell realizes the lead form bound to the verified action (open gap M5-WIT-G04)", {
-  todo: "M5-WIT-G04 (with R-02): no form component is realized by the sce-gdr-02 shell. Owner: L3 shell templates + L6 seam.",
-}, () => {
+void test("R-25 parity (lead form component, retain): the shell realizes the lead form bound to the verified action (M5-WIT-G04 closed)", () => {
   assert.match(allRecorded(), /<form method="post" action=\{[^}]+\} data-lead-form>/);
 });
 

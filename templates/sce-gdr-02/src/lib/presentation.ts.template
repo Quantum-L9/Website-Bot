@@ -3,7 +3,7 @@
 // Interprets website-bot.presentation-spec/v1 semantics against the pinned content. It holds no
 // client data: every value it renders comes from the presentation spec, the content package or
 // the DomainSpec, and each semantic token maps to a generic class or design-token value below.
-import { content, images, presentation, spec } from "../data/site";
+import { content, images, leadCapture, presentation, spec } from "../data/site";
 import type {
   ContentRoute,
   ContentSection,
@@ -187,11 +187,23 @@ export function blockRole(section: PresentationSection, sectionId: string, block
   return section.block_roles?.find((r) => r.section === sectionId && r.block === block)?.role;
 }
 
-/** Primary action from the DomainSpec's conversion authority, to its contact route. */
+/**
+ * The primary action, only as the run verified it (website-bot.lead-capture/v1): the operator's
+ * label to a verified form or contact action, else the business's own phone, else none. A label
+ * in the DomainSpec never makes a link by itself.
+ */
 export function primaryAction(): { label: string; href: string } | null {
-  const label = spec.conversion_authority?.primary_action;
-  const href = spec.seo_contract?.contact_route;
-  return label && href ? { label, href } : null;
+  return leadCapture.primary_action;
+}
+
+/** The route the lead form stands on, as the run's lead-capture input names it; null for none. */
+export function leadFormRoute(): string | null {
+  return leadCapture.form_route;
+}
+
+/** Whether this is the first section of its route whose intent is contact: the form stands once. */
+export function isFirstContactSection(path: string, section: PresentationSection): boolean {
+  return routePresentation(path)?.sections.find((candidate) => candidate.intent === "contact") === section;
 }
 
 /** Secondary action: the content's own call to action for the section, if it carries one. */

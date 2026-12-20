@@ -11,6 +11,8 @@ import {
   blockRole,
   type FoldPlan,
   headingClasses,
+  isFirstContactSection,
+  leadFormRoute,
   primaryAction,
   type ResolvedSection,
   secondaryAction,
@@ -18,6 +20,7 @@ import {
 } from "../lib/presentation";
 import Figure from "./Figure.astro";
 import Image from "./Image.astro";
+import LeadForm from "./LeadForm.astro";
 import Mark from "./Mark.astro";
 
 interface Props {
@@ -31,6 +34,9 @@ const inFold = (entry: string) => fold?.entries.includes(entry as FoldPlan["entr
 const { route, semantics, sections, faqs } = resolved;
 const sectionIds = sections.map((section) => section.section_id);
 const picture = semantics.image;
+// The lead form is trusted shell (R-25): the presentation spec has no key for it. It stands in the
+// first contact-intent section of the route the run's lead-capture input names as the form route.
+const placesLeadForm = semantics.intent === "contact" && route === leadFormRoute() && isFirstContactSection(route, semantics);
 const lead = sections[0];
 const HeadingTag = index === 0 ? "h1" : "h2";
 const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction() : null);
@@ -114,6 +120,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           })}
         </div>
       ))}
+      {placesLeadForm && <LeadForm />}
       {picture?.treatment === "inset" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
       {faqs.length > 0 && (
         <dl class={`faqs faq-${semantics.faq_presentation ?? "list"}`}>
