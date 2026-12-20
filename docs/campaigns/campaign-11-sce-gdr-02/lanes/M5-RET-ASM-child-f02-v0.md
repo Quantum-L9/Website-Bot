@@ -25,6 +25,11 @@ The fix:
 - the plan check passes the committed compiler request fixture as its selection;
 - it asserts `compiler-realization` mandatory and `site-assembler` absent;
 - it asserts `realization` evidence required alongside `assembly` and `build`.
+- F02-V1 to F02-V7 pass `--compile-request=semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml`
+  on the local-proof planRun (this test's client is `replay-plumbing`; the compiler stage refuses
+  another client's request). `package.json` `pipeline:plan` already passes
+  `--compile-request=semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml` after the catch-up
+  onto live #456.
 
-Nothing is weakened. F02-V1 to F02-V7 still wait on #439 (per-run compile request) and stay red
-and named. The auditor block AUDIT-A1 in the same file is untouched.
+Nothing is weakened. #439 merged on 2026-12-09, so F02-V1 to F02-V7 no longer wait on that PR.
+The auditor block AUDIT-A1 in the same file is untouched.

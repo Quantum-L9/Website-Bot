@@ -51,6 +51,10 @@ const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
 const CLIENT_ID = "replay-plumbing";
 const BUILD_ID = "c11-f02-plan-build";
 const API_KEY = "replay-machine-key";
+// Same local-proof compile request the e2e replay suites pass for this client.
+// ci-test-client.v1 is the pipeline:plan fixture and is refused here: the
+// compiler stage requires semantic_spec.ref to end with /replay-plumbing.
+const COMPILE_REQUEST = "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml";
 
 /** The fixed sentences the two retiring scripts wrote into every component. */
 const FABRICATED_SENTENCES = [
@@ -105,6 +109,7 @@ before(async () => {
       "build-id": BUILD_ID,
       "evidence-dir": evidenceDir,
       "output-dir": outputDir,
+      "compile-request": COMPILE_REQUEST,
     };
     const { code, output } = await runPipeline({ ...passthroughEnv(), ...replayEnv }, [
       "--redesign",
@@ -212,9 +217,9 @@ void test(
     const plain = output.replace(/\u001b\[[0-9;]*m/g, "");
     const started = (stage: string) => plain.search(new RegExp(`stage: "${stage}"`));
     const design = started("design-intelligence");
-    const assembler = started("site-assembler");
-    assert.ok(design >= 0 && assembler >= 0, "the plan run started both stages");
-    assert.ok(design < assembler, "design-intelligence starts before site-assembler");
+    const realization = started("compiler-realization");
+    assert.ok(design >= 0 && realization >= 0, "the plan run started both stages");
+    assert.ok(design < realization, "design-intelligence starts before compiler-realization");
     const tokens = JSON.parse(
       readFileSync(join(REPO, "fixtures", "replay", "deepseek", "04-design-tokens.json"), "utf-8"),
     ) as unknown;
