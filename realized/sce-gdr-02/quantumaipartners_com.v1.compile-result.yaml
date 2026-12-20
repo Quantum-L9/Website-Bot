@@ -26,6 +26,7 @@ provenance:
   - - l9.binding/templated-text@1
   - - l9.binding/templated-text@1
   - - l9.binding/templated-text@1
+  - - l9.binding/templated-text@1
   - - l9.binding/opaque-asset@1
   - - l9.binding/opaque-asset@1
   - - l9.binding/opaque-asset@1
@@ -46,6 +47,7 @@ provenance:
     - src/layouts/BaseLayout.astro
     - src/components/Section.astro
     - src/components/Figure.astro
+    - src/components/capabilities/RelationshipGraphIllustration.astro
     - src/components/Mark.astro
     - src/components/Image.astro
     - src/components/LeadForm.astro
@@ -84,6 +86,7 @@ provenance:
     - src/layouts/BaseLayout.astro
     - src/components/Section.astro
     - src/components/Figure.astro
+    - src/components/capabilities/RelationshipGraphIllustration.astro
     - src/components/Mark.astro
     - src/components/Image.astro
     - src/components/LeadForm.astro
@@ -123,11 +126,12 @@ provenance:
         public/fonts/source-serif-4-latin-wght.woff2: sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a
         public/fonts/space-grotesk-latin-wght.woff2: sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d
         public/images/locked-quantum-logo.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
-        src/components/Figure.astro: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        src/components/Figure.astro: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
         src/components/Image.astro: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
         src/components/LeadForm.astro: sha256:784577a2bec9b468246384419abfd06c7d6b8437e00deff2da13edecea471577
         src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
         src/components/Section.astro: sha256:411f889d1136a04abfe042babb042065481a07d152dfdccefe667270b6686899
+        src/components/capabilities/RelationshipGraphIllustration.astro: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
         src/data/site.ts: sha256:7a23d5a41b39366d053af5d2a2f8bc452606fb37a46fa0a5602ace15d27edb83
         src/layouts/BaseLayout.astro: sha256:15e2edae6b0916a2ab072b0f2d5b6a1ef4255bd88e9a8ff626b873225433c45f
         src/lib/presentation.ts: sha256:77f2599d6dfc09bee8b202f0a73f6275b6477b09f86f6500537b8e5b92ff4d88
@@ -161,6 +165,7 @@ provenance:
         src/components/LeadForm.astro: sha256:5ce401f9ee2fb1bf65bfb00224cecf3f510a950014ee7b044fb8942b0fcde556
         src/components/Mark.astro: sha256:cf61bb30bfc8f2473cb5ee20d524f518d4c438b30222d06efa21d4ec01ea2386
         src/components/Section.astro: sha256:f35c003e38ce6a7c782184b99629fc4830c6928dbdcd43e0dc1bfb2ff53a2b9a
+        src/components/capabilities/RelationshipGraphIllustration.astro: sha256:2d2486e5d1144aa7531f24187e1824eda44b3c701fe28ba289918fdc89a59d30
         src/data/site.ts: sha256:c6083c46c082bc4d66bcc727cd1265ac271e1797e826bdba05f4e6e056d1396d
         src/layouts/BaseLayout.astro: sha256:af342f3a2d08907051aa80a86242c53afe77a202363b5d1d6e5ef40ac42dd4e2
         src/lib/presentation.ts: sha256:e342bf3a9d2262415a24dc0adba850494b22906ab3f2dcdfb271d78f474471b9
@@ -183,7 +188,7 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:86ea6fd62e5edba256915460cf05a3b759ad7f34c7def44936bcd716cb14cbc5
+  output_digest: sha256:e3e9f0925f241ea1312b5d06283ba5b762c4fddf49ac9a3f89fd8ce958aca360
   pinned_inputs:
   - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
     path: templates/sce-gdr-02/package.json.template
@@ -225,9 +230,13 @@ provenance:
     path: templates/sce-gdr-02/src/components/Section.astro.template
     ref: l9.pinned-input/src/components/Section.astro/template
     role: template
-  - digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+  - digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
     path: templates/sce-gdr-02/src/components/Figure.astro.template
     ref: l9.pinned-input/src/components/Figure.astro/template
+    role: template
+  - digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+    path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+    ref: l9.pinned-input/src/components/capabilities/RelationshipGraphIllustration.astro/template
     role: template
   - digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
     path: templates/sce-gdr-02/src/components/Mark.astro.template
@@ -485,13 +494,28 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+      observed_content_digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+      planned_content_digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
       profile_digest: null
       profile_ref: null
       relative_path: src/components/Figure.astro
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: templated-text
+    - artifact_ref: src/components/capabilities/RelationshipGraphIllustration.astro
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+      profile_digest: null
+      profile_ref: null
+      relative_path: src/components/capabilities/RelationshipGraphIllustration.astro
       semantic_projection_blocker: target_semantic_projection_unavailable
       semantics_available: false
       target: templated-text
@@ -845,6 +869,7 @@ receipt:
     - - l9.binding/templated-text@1
     - - l9.binding/templated-text@1
     - - l9.binding/templated-text@1
+    - - l9.binding/templated-text@1
     - - l9.binding/opaque-asset@1
     - - l9.binding/opaque-asset@1
     - - l9.binding/opaque-asset@1
@@ -870,11 +895,12 @@ receipt:
         public/fonts/source-serif-4-latin-wght.woff2: sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a
         public/fonts/space-grotesk-latin-wght.woff2: sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d
         public/images/locked-quantum-logo.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
-        src/components/Figure.astro: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        src/components/Figure.astro: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
         src/components/Image.astro: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
         src/components/LeadForm.astro: sha256:784577a2bec9b468246384419abfd06c7d6b8437e00deff2da13edecea471577
         src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
         src/components/Section.astro: sha256:411f889d1136a04abfe042babb042065481a07d152dfdccefe667270b6686899
+        src/components/capabilities/RelationshipGraphIllustration.astro: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
         src/data/site.ts: sha256:7a23d5a41b39366d053af5d2a2f8bc452606fb37a46fa0a5602ace15d27edb83
         src/layouts/BaseLayout.astro: sha256:15e2edae6b0916a2ab072b0f2d5b6a1ef4255bd88e9a8ff626b873225433c45f
         src/lib/presentation.ts: sha256:77f2599d6dfc09bee8b202f0a73f6275b6477b09f86f6500537b8e5b92ff4d88
@@ -908,6 +934,7 @@ receipt:
         src/components/LeadForm.astro: sha256:5ce401f9ee2fb1bf65bfb00224cecf3f510a950014ee7b044fb8942b0fcde556
         src/components/Mark.astro: sha256:cf61bb30bfc8f2473cb5ee20d524f518d4c438b30222d06efa21d4ec01ea2386
         src/components/Section.astro: sha256:f35c003e38ce6a7c782184b99629fc4830c6928dbdcd43e0dc1bfb2ff53a2b9a
+        src/components/capabilities/RelationshipGraphIllustration.astro: sha256:2d2486e5d1144aa7531f24187e1824eda44b3c701fe28ba289918fdc89a59d30
         src/data/site.ts: sha256:c6083c46c082bc4d66bcc727cd1265ac271e1797e826bdba05f4e6e056d1396d
         src/layouts/BaseLayout.astro: sha256:af342f3a2d08907051aa80a86242c53afe77a202363b5d1d6e5ef40ac42dd4e2
         src/lib/presentation.ts: sha256:e342bf3a9d2262415a24dc0adba850494b22906ab3f2dcdfb271d78f474471b9
@@ -992,9 +1019,13 @@ receipt:
     path: templates/sce-gdr-02/src/components/Section.astro.template
     ref: l9.pinned-input/src/components/Section.astro/template
     role: template
-  - digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+  - digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
     path: templates/sce-gdr-02/src/components/Figure.astro.template
     ref: l9.pinned-input/src/components/Figure.astro/template
+    role: template
+  - digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+    path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+    ref: l9.pinned-input/src/components/capabilities/RelationshipGraphIllustration.astro/template
     role: template
   - digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
     path: templates/sce-gdr-02/src/components/Mark.astro.template
@@ -1104,8 +1135,10 @@ receipt:
     ref: l9.requested-output/src/layouts/BaseLayout.astro
   - digest: sha256:63a51e31eea7601fdfc0bc3042cbc56aa3d21fefa70251e214e2bea085197d00
     ref: l9.requested-output/src/components/Section.astro
-  - digest: sha256:d836090a573f01386b57705fb2ad22a71558da8062908642128c5dc375f673aa
+  - digest: sha256:a082050dcc6ca63b1828585f3fa8c3492a167aaaada36b7aeebf567795296079
     ref: l9.requested-output/src/components/Figure.astro
+  - digest: sha256:6a90177aec8b25ede06bf09b1d341c1e16013bcf2caf98fa78c0ff339176e054
+    ref: l9.requested-output/src/components/capabilities/RelationshipGraphIllustration.astro
   - digest: sha256:62fd8f4351b16044a8251e3b9f8c2729c038a05c72614f9b086de960c0aae57f
     ref: l9.requested-output/src/components/Mark.astro
   - digest: sha256:152ffe9bf8ca70a8471af30a51d244220f6ddb78545d7ae0693ad3669c15c05e
@@ -1150,7 +1183,7 @@ receipt:
     ref: l9.requested-output/public/fonts/OFL-source-serif-4.txt
   operation: rendering
   output:
-    digest: sha256:86ea6fd62e5edba256915460cf05a3b759ad7f34c7def44936bcd716cb14cbc5
+    digest: sha256:e3e9f0925f241ea1312b5d06283ba5b762c4fddf49ac9a3f89fd8ce958aca360
     ref: l9.compiled-artifact-set/website-bot.domain-spec/quantumaipartners_com
   producer_identity:
     compiler: l9-semantic-compiler
@@ -1159,8 +1192,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:9f233c0cca4e21af5a4ec302e6ac83e55ea8fb2c1b050dc795453b99fce32ad4
-  receipt_identity: l9.receipt-instance/c478ba240aed532a5a9b9e88d5a3919bcfc6135bdcd431a1a01bb4ea7914f47f
+  receipt_digest: sha256:c181d9c0978242a1df17ef3aa98b5f1a6c42ab60cbf2b4037aad8421047ac54a
+  receipt_identity: l9.receipt-instance/1a110bb78cf145c51b4d007b0a53905a28fc5e6519246b19444765d93aaa3ccc
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -1177,6 +1210,7 @@ receipt:
     - src/layouts/BaseLayout.astro
     - src/components/Section.astro
     - src/components/Figure.astro
+    - src/components/capabilities/RelationshipGraphIllustration.astro
     - src/components/Mark.astro
     - src/components/Image.astro
     - src/components/LeadForm.astro
@@ -1211,6 +1245,7 @@ receipt:
     - src/layouts/BaseLayout.astro
     - src/components/Section.astro
     - src/components/Figure.astro
+    - src/components/capabilities/RelationshipGraphIllustration.astro
     - src/components/Mark.astro
     - src/components/Image.astro
     - src/components/LeadForm.astro
@@ -1292,9 +1327,14 @@ receipt:
         relative_path: src/components/Section.astro
         target: templated-text
       - artifact_ref: src/components/Figure.astro
-        observed_content_digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        observed_content_digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
         reason: target_semantic_projection_unavailable
         relative_path: src/components/Figure.astro
+        target: templated-text
+      - artifact_ref: src/components/capabilities/RelationshipGraphIllustration.astro
+        observed_content_digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+        reason: target_semantic_projection_unavailable
+        relative_path: src/components/capabilities/RelationshipGraphIllustration.astro
         target: templated-text
       - artifact_ref: src/components/Mark.astro
         observed_content_digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
@@ -1561,13 +1601,28 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        observed_content_digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+        planned_content_digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
         profile_digest: null
         profile_ref: null
         relative_path: src/components/Figure.astro
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: templated-text
+      - artifact_ref: src/components/capabilities/RelationshipGraphIllustration.astro
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+        profile_digest: null
+        profile_ref: null
+        relative_path: src/components/capabilities/RelationshipGraphIllustration.astro
         semantic_projection_blocker: target_semantic_projection_unavailable
         semantics_available: false
         target: templated-text

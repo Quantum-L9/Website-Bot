@@ -1,0 +1,35 @@
+{
+  "schema": "website-bot.capability-registry/v1",
+  "description": "The qualified, reusable realization capabilities a presentation spec may name (Campaign 14). A capability is a composable primitive, never a client component or a page design. The presentation validator refuses a capability not listed here and a parameter its entry does not accept; the shell dispatches each to its component and stops the build on anything else.",
+  "capabilities": {
+    "website-bot.capability/relationship-graph-illustration@1": {
+      "slot": "figure",
+      "kind": "illustration",
+      "component": {
+        "template": "templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template",
+        "output": "src/components/capabilities/RelationshipGraphIllustration.astro"
+      },
+      "accepts": [
+        "states",
+        "steps",
+        "current",
+        "highlight",
+        "annotations",
+        "fictional",
+        "caption",
+        "caption_detail",
+        "skip_label",
+        "stage_indicator",
+        "scroll_linked",
+        "copy_relation",
+        "pacing",
+        "active_step_emphasis",
+        "framed",
+        "narrow"
+      ],
+      "runtime": "none",
+      "fallback": "static",
+      "qualification": "tests/unit/c14-capabilities.test.ts"
+    }
+  }
+}
