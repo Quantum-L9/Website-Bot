@@ -328,6 +328,10 @@
           "version": "1.1.1",
           "fingerprint": "sha256:d368653393bb56ed0bcc05e554c4ea07cec75e9f11e550c395ef2380159fa69c",
           "output_unchanged": "the presentation schema gained the optional section.image property; a spec without it validates and authors exactly as before"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:3c05fd3f739f6fda97e7438eecf170aa6be7b6c4b793c0cff59824057e41e21c"
         }
       ]
     },

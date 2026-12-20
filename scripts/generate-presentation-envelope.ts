@@ -314,9 +314,39 @@ interface Section {
   block_roles?: { section: string }[];
 }
 
+/** The capability registry (Campaign 14): the only capabilities a spec may name, and what each accepts. */
+export const CAPABILITY_REGISTRY_PATH = "capabilities/registry.json";
+
+interface RegistryEntry {
+  slot: string;
+  kind?: string;
+  accepts: string[];
+}
+
+function capabilityRegistry(): Record<string, RegistryEntry> {
+  const registry = JSON.parse(
+    readFileSync(join(REPOSITORY_ROOT, CAPABILITY_REGISTRY_PATH), "utf8"),
+  ) as { capabilities?: Record<string, RegistryEntry> };
+  return registry.capabilities ?? {};
+}
+
+/** A named capability must be registered for this slot, and the figure may set only what it accepts. */
+function capabilityErrors(figure: Figure, at: string): string[] {
+  const entry = capabilityRegistry()[figure.capability ?? ""];
+  if (!entry || entry.slot !== "figure" || (entry.kind && entry.kind !== figure.kind))
+    return [
+      `${at}: capability ${String(figure.capability)} is not a registered ${figure.kind} capability`,
+    ];
+  const accepted = new Set(["kind", "capability", ...entry.accepts]);
+  return Object.keys(figure)
+    .filter((key) => !accepted.has(key))
+    .map((key) => `${at}: ${figure.capability} does not accept ${key}`);
+}
+
 function illustrationErrors(figure: Figure, section: Section, at: string): string[] {
   const errors: string[] = [];
   if (!figure.capability) errors.push(`${at}: an illustration names its qualified capability`);
+  else errors.push(...capabilityErrors(figure, at));
   if (figure.form) errors.push(`${at}: form belongs to diagrams`);
   if (!figure.states || figure.steps?.length !== figure.states.length)
     errors.push(`${at}: an illustration has one step per state`);
