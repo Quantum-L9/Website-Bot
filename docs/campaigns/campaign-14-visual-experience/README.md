@@ -8,12 +8,12 @@ The Campaign 13 comparison (`docs/evidence/campaign-13/20261219-live-vs-compiled
 
 | PR | Scope | Status |
 |---|---|---|
-| 1 | Wave 0 witness, capability census, gap register (this file) | this PR |
-| 2 | Strict CSP on the compiled shell; no inlined script or style (W0-G1); M5-WIT-G05 | planned |
-| 3 | Capability registry and `Figure` dispatch | planned |
-| 4 | `section.scene` and CSS-only capabilities `layered-parallax@1`, `scroll-reveal@1`, `kinetic-heading@1` | planned |
-| 5 | Motion qualification probe beside the stable harness | planned |
-| 6 | Bounded motion mutations; authoring seam behind its opt-in | planned |
+| 1 | Wave 0 witness, capability census, gap register (this file) | merged (#493) |
+| 2 | Strict CSP on the compiled shell; no inlined script or style (W0-G1); M5-WIT-G05 | merged (#494) |
+| 3 | Capability registry and `Figure` dispatch | merged (#495) |
+| 4 | `section.scene` and CSS-only capabilities `layered-parallax@1`, `scroll-reveal@1`, `kinetic-heading@1` | merged (#496) |
+| 5 | Motion qualification probe beside the stable harness | #497 |
+| 6 | Motion in the learning loop: a `motion` evaluator, three bounded motion mutations; a run's authored presentation reaches its compile request | this PR |
 | 7 | `l9-showcase` fixture client and a QAP v2 challenger | planned |
 
 ## Capability census at `origin/main` 88ea9f79
@@ -63,6 +63,14 @@ No compiler gap is filed.
 |---|---|---|---|
 | W0-G1 | With the shipped `astro.config.mjs.template`, Astro inlines any processed script or stylesheet under 4 KiB. An inline `<script>` or `<style>` breaks the strict CSP and is refused by the sandbox post-build validator (`src/build-sandbox/postvalidate.ts`). Today's pages pass only because `global.css` is larger than the limit and the shell has no script. | Website-Bot shell template | PR 2: `build.inlineStylesheets: "never"` and `vite.build.assetsInlineLimit: 0`, with a test that a small component script and stylesheet are emitted as files |
 | W0-G2 | The compiled shell sends no Content-Security-Policy (M5-WIT-G05). | Website-Bot shell template and realization input | PR 2 |
-| W0-G3 | CSS scroll-driven animation support outside Chromium is UNKNOWN. | Website-Bot capabilities | PR 4: `@supports` gate, static fallback; PR 5 probes the fallback |
+| W0-G3 | CSS scroll-driven animation support outside Chromium is UNKNOWN. | Website-Bot capabilities | PR 4: `@supports` gate, static fallback. The probe measures Chromium only; other engines get the static composition by design |
+| W0-G4 | In the factory plan, design intelligence (where authoring runs) comes before the run receives its SEO-Bot content package, so a normal run cannot author against its own content. PR 6 makes a run's request carry any presentation the run authored, but the plan still selects no authoring (D-13 default off). | Website-Bot plan order | open: needs authoring after content acceptance, or a re-authoring step; not in this campaign |
+| W0-G5 | Image planning reads the placed pictures from the committed presentation in the request, not from a presentation the run authored. | Website-Bot image planning | open, with W0-G4 |
 
 No Semantic Compiler gap.
+
+## Findings while building
+
+- **Minifier folds animation longhands.** Astro's CSS minifier merged `animation` and `animation-timeline: view()` into one shorthand, which drops the timeline. Every gated rule uses longhands only (tested).
+- **`overflow: hidden` freezes view timelines.** A section with `overflow: hidden` is a scroll container, so it became the nearest scroller of its own planes, and their timelines never advanced. Scene sections use `overflow: clip`. The motion probe's negative control reintroduces the defect and fails.
+- **The probe's own defect.** It first read `inset(0px 0% 0px 0px)` as clipped; any all-zero inset now counts as unclipped.

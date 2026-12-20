@@ -16,6 +16,7 @@
  * compare finding counts per dimension against the baseline candidate and the champion.
  */
 
+import type { MotionCheckId } from "../validation/motion-probe.js";
 import type { LayoutCheckId, RenderedLayoutReport } from "../validation/rendered-layout/checks.js";
 import type { CheckId, Direction, SiteQualityReport } from "../validation/site-quality/checks.js";
 import { buildQualityDimensionResult } from "./quality-dimension-result.js";
@@ -35,6 +36,7 @@ export const EVALUATOR_SOURCES = [
   "axe",
   "discoverability",
   "rendered-site",
+  "motion",
 ] as const;
 export type EvaluatorSource = (typeof EVALUATOR_SOURCES)[number];
 
@@ -70,6 +72,31 @@ export interface AxeRouteLike {
   status: string;
   violations: Array<{ id: string; nodes: Array<{ target: string }> }>;
 }
+
+/** The motion probe's report, as far as an observation reads it (src/validation/motion-probe.ts). */
+export interface MotionLike {
+  status: string;
+  findings: Array<{
+    check: MotionCheckId;
+    route: string;
+    viewport: string;
+    section_index?: number;
+    capability?: string;
+    message: string;
+  }>;
+  errors: string[];
+}
+
+/** Campaign 14: what each motion finding measures; every one is repaired in presentation semantics. */
+const MOTION_DIMENSION: Record<MotionCheckId, QualityDimension> = {
+  "motion-static-plane": "visual.coherence",
+  "motion-depth-order": "visual.coherence",
+  "motion-hidden-content": "visual.legibility",
+  "motion-incomplete": "visual.legibility",
+  "motion-covers-cta": "conversion.primary_cta",
+  "motion-layout-shift": "visual.coherence",
+  "motion-under-reduced-motion": "accessibility.structure",
+};
 
 export interface EvidenceLike {
   gates: { discoverability: string; rendered_site: string; axe: string };
@@ -149,10 +176,31 @@ export function observeCandidate(input: {
   layout: RenderedLayoutReport | null;
   siteQuality: SiteQualityReport | null;
   evidence: EvidenceLike | null;
+  /** Campaign 14: the motion probe; absent for a candidate measured before it existed. */
+  motion?: MotionLike | null;
 }): CandidateObservation {
   const findings: ObservedFinding[] = [];
   const errors: string[] = [];
   const { layout, siteQuality, evidence } = input;
+  const motion = input.motion ?? null;
+  if (motion) {
+    errors.push(...motion.errors.map((error) => `motion: ${error}`));
+    for (const finding of motion.findings)
+      findings.push({
+        source: "motion",
+        check: finding.check,
+        severity: "fail",
+        route: finding.route,
+        viewport: finding.viewport,
+        selector:
+          finding.section_index === undefined
+            ? ""
+            : `section:${finding.section_index} capability-${finding.capability ?? ""}`,
+        detail: finding.message,
+        dimension: MOTION_DIMENSION[finding.check],
+        layer: "PRESENTATION",
+      });
+  }
   if (layout) {
     errors.push(...layout.errors.map((error) => `layout: ${error}`));
     for (const finding of layout.findings) {
@@ -242,6 +290,9 @@ export function observeCandidate(input: {
       axe: evidence ? ranStatus(evidence.gates.axe) : false,
       discoverability: evidence ? ranStatus(evidence.gates.discoverability) : false,
       "rendered-site": evidence ? ranStatus(evidence.gates.rendered_site) : false,
+      motion: motion
+        ? ["PASS", "FAIL", "NO_SCENES"].includes(motion.status) && motion.errors.length === 0
+        : false,
     },
     findings,
     errors,

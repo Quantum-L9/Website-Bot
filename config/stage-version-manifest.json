@@ -282,6 +282,10 @@
           "version": "2.6.0",
           "fingerprint": "sha256:5020c1041fc7d76cc33784f66af2c0e458f2099cd1822ad4c1bbb144e3855b43",
           "output_unchanged": "removed an unused type import from src/realization/shellPolicyInput.ts; no code path changed"
+        },
+        {
+          "version": "2.7.0",
+          "fingerprint": "sha256:fa5e7b30ebc711762083bdecc452231201e0c66f437115b8b0740e07e4091d6e"
         }
       ]
     },
