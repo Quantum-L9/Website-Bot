@@ -269,10 +269,6 @@
           "version": "2.4.0",
           "fingerprint": "sha256:8e7edd9b18de59eb9de6b75d29ed87ad1e845fbc86e700e649abc24addc3d010",
           "output_unchanged": "runCompile now refuses a succeeded compile whose receipt verdict is not pass; accepted realizations are byte-identical"
-        },
-        {
-          "version": "2.5.0",
-          "fingerprint": "sha256:bb76a721629a8ade21f99bdb3d6737a5a14404f69089bb168c6bcf73bb604d5c"
         }
       ]
     },
