@@ -20,7 +20,7 @@ semantic_inputs:
   path: semantic/sce-gdr-02/presentation/ci-test-client.v1.semantic-spec.yaml
   revision: sha256:17bb4d4ef02309d5181394264ee1f8c48345fc90fe427351b5dc16b4bfa14859
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:a11fdf43bd9ac07768ee9bf50c1dfae8279c0173861fcf1e0a4d26c33d85572e
+  digest: sha256:f13290b6604d9d86a6167cec0568789b5e95a3003cd306aa79fc0da4519f4cac
 - ref: website-bot.delivered-images/ci-test-client
   path: semantic/sce-gdr-02/ci-test-client.delivered-images.json
   revision: sha256:d9f3107c774b1bc0ebcdaeb3a351402d03cfc27159fdcfc1eaee4297725c7c88
@@ -228,7 +228,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:92042e44ace7bdcb785766c59ed431b47ca4230f63a014c1f6a83b17edc196fc
+    digest: sha256:18eb534a826d62001ae726747d9669a7dd5a2e002f9519e2e76f16e9e9dc7d8a
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

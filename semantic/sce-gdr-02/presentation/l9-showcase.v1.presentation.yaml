@@ -131,6 +131,15 @@ routes:
         arrangement: {layout: stack, align: start}
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
         faq_presentation: list
+        # Drift: the parallax planes move diagonally. The far plane is the run's delivered
+        # background picture (one generated image, fixtures/c14-showcase); the mid plane is a field.
+        scene:
+          capability: website-bot.capability/layered-parallax@1
+          layers:
+            - {source: image, role: background, depth: far}
+            - {source: field, depth: mid}
+          motion: {kind: drift, intensity: medium}
+          fallback: static
 
   - route: /contact
     fold: [heading, lede]

@@ -61,6 +61,32 @@ test("the showcase uses every registered capability", () => {
     assert.ok(used.has(id), `the showcase does not use ${id}`);
 });
 
+test("the showcase uses every registered motion kind, and a scene image layer", () => {
+  const registry = JSON.parse(read("capabilities/registry.json").toString("utf8")) as {
+    capabilities: Record<string, { motion_kinds?: string[] }>;
+  };
+  const spec = parse(
+    read(`${DIR}/presentation/l9-showcase.v1.presentation.yaml`).toString("utf8"),
+  ) as {
+    routes: Array<{
+      sections: Array<{
+        scene?: { capability: string; motion: { kind: string }; layers?: { source: string }[] };
+      }>;
+    }>;
+  };
+  const scenes = spec.routes.flatMap((route) => route.sections.flatMap((s) => s.scene ?? []));
+  for (const [id, entry] of Object.entries(registry.capabilities))
+    for (const kind of entry.motion_kinds ?? [])
+      assert.ok(
+        scenes.some((scene) => scene.capability === id && scene.motion.kind === kind),
+        `the showcase does not use ${id} with ${kind} motion`,
+      );
+  assert.ok(
+    scenes.some((scene) => scene.layers?.some((layer) => layer.source === "image")),
+    "the showcase draws no scene image layer",
+  );
+});
+
 test("the showcase and the challenger are compiled on the shared templates, and their trees are the recorded output", () => {
   const qap = request(`${DIR}/quantumaipartners_com.v2.compile-request.yaml`);
   const shared = new Map(

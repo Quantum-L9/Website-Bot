@@ -505,7 +505,7 @@
           "additionalProperties": false,
           "required": ["kind", "intensity"],
           "properties": {
-            "kind": { "enum": ["parallax", "reveal", "kinetic"] },
+            "kind": { "enum": ["parallax", "drift", "reveal", "kinetic"] },
             "intensity": { "$ref": "#/$defs/step3" }
           }
         },
