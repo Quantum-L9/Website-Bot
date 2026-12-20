@@ -76,13 +76,13 @@ actions:
 
 exclusions: [ui_screenshot, logo_wall, chat_chip]
 
-# Folds name no primary_action: this client's DomainSpec declares no conversion_authority and no
-# contact route, so there is no primary action to show, and the shell refuses a fold entry it cannot
-# satisfy. The lead form its seo_contract names is not realized by the sce-gdr-02 templates yet
-# (legacy responsibility R-02, witness gap M5-WIT-G04).
+# The primary action is whatever the run verified (website-bot.lead-capture/v1): this client's
+# DomainSpec names no conversion label, so it is the business's own phone. The contact route places
+# the lead form in its contact-intent section; it posts only when the run's test submission passed
+# for the spec's form action.
 routes:
   - route: /
-    fold: [heading, lede]
+    fold: [heading, lede, primary_action]
     sections:
       - content: [hero]
         intent: introduce
@@ -114,7 +114,7 @@ routes:
         intent: contact
         arrangement: {layout: stack, align: center}
         hierarchy: {focal: channel, heading_scale: display, heading_role: display, measure: normal}
-        actions: primary
+        actions: none
         block_roles:
           - {section: form, block: 0, role: lede}
         responsive: {narrow: stack, align: center}

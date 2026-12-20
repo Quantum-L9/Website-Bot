@@ -11,6 +11,8 @@
 //                                              run accepted from SEO-Bot
 //   website-bot.delivered-images/<id>          the run's approved images (deliveredImages)
 //   public/images/* opaque-asset outputs       one per delivered image, pinned to its bytes
+//   website-bot.lead-capture/<id>              the form action and primary action this run
+//                                              verified (leadCaptureDocument)
 //
 // Every file is written under a stable, workspace-relative directory and pinned by sha256, so a
 // resumed run rebuilds the same request bytes (I04). A missing run input is a typed failure,
@@ -28,6 +30,8 @@ import {
   deliveredImages,
   deliveredImagesDocument,
 } from "./deliveredImages.js";
+
+import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
 
 export const CONTENT_PACKAGE_REF_PREFIX = "seo-bot.structured-content-package/";
 const IMAGES_OUTPUT_DIR = "public/images/";
@@ -127,6 +131,12 @@ export function buildRunRequest(
       deliversImages = true;
       const document = deliveredImagesDocument(ctx.clientId, images);
       const pin = write("delivered-images.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    if (input.ref.startsWith(LEAD_CAPTURE_REF_PREFIX)) {
+      // R-02: only what this run verified. A committed document is never carried into a run.
+      const document = leadCaptureDocument(ctx);
+      const pin = write("lead-capture.json", `${JSON.stringify(document, null, 2)}\n`);
       return { ...input, ...pin, revision: pin.digest };
     }
     return input;

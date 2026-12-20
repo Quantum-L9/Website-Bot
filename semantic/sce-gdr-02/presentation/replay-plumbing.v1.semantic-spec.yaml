@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/sce-gdr-02/presentation/replay-plumbing.v1.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/replay-plumbing.v1
-revision: sha256:8889686201b7c40e5164a74079cedadffe5f456a6543377656981c11c2e0b410
+revision: sha256:5aded32303aa424f1e34de8437f1813e48409bc3e713168538368241065507ff
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: replay-plumbing.v1
@@ -76,6 +76,7 @@ body:
       fold:
         - heading
         - lede
+        - primary_action
       sections:
         - content:
             - hero
@@ -146,7 +147,7 @@ body:
             heading_scale: display
             heading_role: display
             measure: normal
-          actions: primary
+          actions: none
           block_roles:
             - section: form
               block: 0
@@ -161,7 +162,7 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/sce-gdr-02/presentation/replay-plumbing.v1.presentation.yaml
-    sha256: 8889686201b7c40e5164a74079cedadffe5f456a6543377656981c11c2e0b410
+    sha256: 5aded32303aa424f1e34de8437f1813e48409bc3e713168538368241065507ff
   body_schema:
     path: schemas/presentation-spec.schema.json
     sha256: 5c385a2e67c9e0b0015eb57ba123ad8ba893ca63c89dae45c483f14252eafde6
