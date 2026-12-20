@@ -1835,15 +1835,16 @@ const siteScan = (() => {
       if (!fs.existsSync(file)) continue;
       const html = fs.readFileSync(file, "utf8");
       const withoutScripts = html
-        .replace(/<script[\s\S]*?<\/script>/gi, " ")
-        .replace(/<style[\s\S]*?<\/style>/gi, " ");
+        .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, " ")
+        .replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, " ");
       const text = stripHtmlTags(withoutScripts)
         .replace(/&nbsp;/gi, " ")
-        .replace(/&amp;/gi, "&")
         .replace(/&#39;/gi, "'")
         .replace(/&quot;/gi, '"')
         .replace(/&lt;/gi, "<")
-        .replace(/&gt;/gi, ">");
+        .replace(/&gt;/gi, ">")
+        // Last, so "&amp;lt;" is not unescaped twice.
+        .replace(/&amp;/gi, "&");
       for (const pattern of forbiddenPatterns) {
         try {
           const re = new RegExp(pattern, "gi");

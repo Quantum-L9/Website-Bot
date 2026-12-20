@@ -5,6 +5,7 @@ import test from "node:test";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import {
   buildFactoryExecutionPlan,
+  confinedCompileRequestPath,
   TerminalConvergenceStage,
 } from "../../src/pipeline/FactoryExecutionPlan.js";
 
@@ -13,6 +14,25 @@ const REALIZATION = {
   mode: "semantic-compiler" as const,
   requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
 };
+
+test("compile-request paths stay inside the workspace before any plan is built", () => {
+  assert.equal(
+    confinedCompileRequestPath("tests/fixtures/c11-compiler-realization/qap.compile-request.yaml"),
+    "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+  );
+  for (const hostile of ["../etc/passwd", "../..", "/etc/passwd", "foo/../../etc/passwd"]) {
+    assert.throws(
+      () =>
+        buildFactoryExecutionPlan({
+          mode: "plan",
+          specPath: "fixtures/ci-test-spec.yaml",
+          realization: { mode: "semantic-compiler", requestPath: hostile },
+        }),
+      /compile request path/,
+      hostile,
+    );
+  }
+});
 
 test("terminal convergence accepts a resume-skipped mandatory stage (valid checkpoint)", async () => {
   // Regression: resume marks checked stages {ok:true, skipped:true}; a resume

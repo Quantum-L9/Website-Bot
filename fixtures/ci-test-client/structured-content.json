@@ -1,0 +1,153 @@
+{
+  "description": "Fixture structured content package for ci-test-client (fixtures/ci-test-spec.yaml). Invented placeholder copy for the CI plan check; no producer made it and it describes no real business.",
+  "seal": {
+    "artifact_type": "structured_content_package",
+    "client_id": "ci-test-client",
+    "build_id": "ci-plan-fixture",
+    "producer": {
+      "repo": "Website-Bot",
+      "version": "fixture"
+    },
+    "produced_at": "2026-12-20T00:00:00.000Z"
+  },
+  "payload": {
+    "schema": "l9://website-intelligence/structured-content-package/v1",
+    "routes": [
+      {
+        "route_id": "/",
+        "path": "/",
+        "metadata": {
+          "title": "CI Test Business | Example services in XX",
+          "description": "A fixture home page for the CI plan check: example services, how they are delivered and how to get in touch."
+        },
+        "sections": [
+          {
+            "section_id": "hero",
+            "heading": "Example services for the CI plan check",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "CI Test Business is a fixture, not a company. This page exists so the factory's plan check has a complete, compilable client."
+              },
+              {
+                "kind": "paragraph",
+                "text": "Every sentence here is placeholder fixture copy written for that purpose and describes no real offer, price or person."
+              }
+            ]
+          },
+          {
+            "section_id": "services",
+            "heading": "What the fixture offers",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "The fixture names three example services so a list, a paragraph and a link are all exercised."
+              },
+              {
+                "kind": "bullets",
+                "items": ["Example service one", "Example service two", "Example service three"]
+              }
+            ]
+          },
+          {
+            "section_id": "trust",
+            "heading": "Why a fixture can be trusted",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Nothing on this page is a claim about a real business, so there is nothing here to verify and nothing that could mislead a visitor."
+              }
+            ]
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/services",
+            "anchor_text": "Example services"
+          },
+          {
+            "target_route_id": "/contact",
+            "anchor_text": "Contact"
+          }
+        ]
+      },
+      {
+        "route_id": "/services",
+        "path": "/services",
+        "metadata": {
+          "title": "Services | CI Test Business",
+          "description": "The fixture's example services, listed for the CI plan check."
+        },
+        "sections": [
+          {
+            "section_id": "list",
+            "heading": "Example services",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Each entry is a placeholder that stands for a service a real client would describe in its own words."
+              },
+              {
+                "kind": "steps",
+                "items": [
+                  "Ask for an example service",
+                  "Receive an example reply",
+                  "Finish the example"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "next",
+            "heading": "Ready when a real client is",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A real build replaces all of this with the client's approved content package."
+              }
+            ]
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/contact",
+            "anchor_text": "Contact"
+          }
+        ]
+      },
+      {
+        "route_id": "/contact",
+        "path": "/contact",
+        "metadata": {
+          "title": "Contact | CI Test Business",
+          "description": "The fixture's contact page for the CI plan check."
+        },
+        "sections": [
+          {
+            "section_id": "form",
+            "heading": "Contact the fixture",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "This page stands where a client's contact page would stand."
+              },
+              {
+                "kind": "paragraph",
+                "text": "The form below is rendered only when a build verifies the fixture's form action, which the plan check never does."
+              }
+            ]
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/",
+            "anchor_text": "Home"
+          }
+        ]
+      }
+    ]
+  }
+}

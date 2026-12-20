@@ -509,3 +509,43 @@ test("own __proto__, constructor and prototype keys are refused at any depth", (
   );
   assert.deepEqual(validatePresentationSpec(JSON.parse(base) as Obj, schema()), []);
 });
+
+/* ------------------------------------------------- section.image (M4, R-21) */
+
+test("section.image names a visual role and a treatment, and nothing that locates a file", () => {
+  const plain = (s: Obj) => sections(s).find((x) => !isObject(x.figure)) as Obj;
+  const withImage = mutate((s) => {
+    plain(s).image = { role: "hero", treatment: "inset", narrow: "hide" };
+  });
+  assert.deepEqual(validatePresentationSpec(withImage, schema()), []);
+  const refused: ReadonlyArray<readonly [string, Obj]> = [
+    ["an unknown role", { role: "banner", treatment: "inset" }],
+    ["an unknown treatment", { role: "hero", treatment: "parallax" }],
+    ["a missing treatment", { role: "hero" }],
+    ["a path", { role: "hero", treatment: "inset", src: "/images/hero.webp" }],
+    ["a placement key", { role: "hero", treatment: "inset", placement: "global:logo" }],
+    ["alt text", { role: "hero", treatment: "inset", alt: "words" }],
+  ];
+  for (const [name, image] of refused) {
+    const bad = mutate((s) => {
+      plain(s).image = image;
+    });
+    assert.ok(validatePresentationSpec(bad, schema()).length > 0, `${name} must be refused`);
+  }
+});
+
+test("an entry shows an image or a figure, and a beside image needs a split", () => {
+  const both = mutate((s) => {
+    figureSection(s).image = { role: "hero", treatment: "inset" };
+  });
+  assert.ok(
+    validatePresentationSpec(both, schema()).some((e) => /an image or a figure, not both/.test(e)),
+  );
+  const beside = mutate((s) => {
+    const stacked = sections(s).find(
+      (x) => !isObject(x.figure) && (x.arrangement as Obj).layout !== "split",
+    ) as Obj;
+    stacked.image = { role: "service", treatment: "beside" };
+  });
+  assert.ok(validatePresentationSpec(beside, schema()).some((e) => /beside needs a split/.test(e)));
+});

@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:b77ad0ff39a1b29ab16fb744ab38b11816f2c00f3a2db752681c4fea69ffed53",
-      "files": 23
+      "sha256": "sha256:b5a73f2caae9b85785b0d310eb76928f9c2d3d3b891bd95ebef92b7f72d71a7f",
+      "files": 34
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -20,8 +20,8 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:405d3b14d062743ed7e2afc0e968e73b9e08a63575f19637704ba69e2d664a78",
-      "files": 370
+      "sha256": "sha256:c4d3e871080fddca766f6c3d0942e6b49c8e836d215cd1a16b0f5256c161b845",
+      "files": 378
     },
     "check_contract": {
       "kind": "discoverability-check-contract",
@@ -31,8 +31,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:680cde4bfac89a134c993b16a64939685a3482af5d1565b04402ea2bd29de349",
-    "files": 10
+    "sha256": "sha256:130f0a2f0fcc7edad60394f5c27caa65da9dc26c2e81d2cb12700d22647ecaf2",
+    "files": 17
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
   "report": {
@@ -40,7 +40,7 @@
     "contract_version": "1.2.0",
     "contract_sha256": "49997d6749497a6336a1ad87754f9c50f825a296b31e79fed17505947c454b4d",
     "mode": "directory",
-    "target": "/tmp/c11-evidence-lffmc0/site/dist",
+    "target": "<scratch>/site/dist",
     "origin": "https://www.quantumaipartners.com",
     "status": "PASS",
     "summary": {
@@ -114,7 +114,7 @@
         "check_id": "page.no_js_content",
         "subject": "/",
         "status": "PASS",
-        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3800 chars"
+        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3412 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -162,7 +162,7 @@
         "check_id": "page.no_js_content",
         "subject": "/crm-transformation/",
         "status": "PASS",
-        "detail": "h1 \"CRM Transformation\", 2509 chars"
+        "detail": "h1 \"CRM Transformation\", 2402 chars"
       },
       {
         "check_id": "jsonld.valid",

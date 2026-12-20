@@ -21,17 +21,17 @@
 //   equal the committed realized/sce-gdr-01 tree, so its "identical bytes" claim stays reproducible.
 
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 
 const ROOT = process.cwd();
 const DIR = "docs/campaigns/campaign-11-sce-gdr-02/integration";
-const PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
-const BASELINE_PIN = "064cbf9e79e5fb0f6759abe520441228d7a184af";
+const PIN = "d3b87e5dc3159f83d8d020faba82e8a8220f739e";
+const BASELINE_PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
 const PLAN = "src/pipeline/FactoryExecutionPlan.ts";
 const ASSEMBLER = "src/stages/SiteAssemblerStage.ts";
 const REALIZERS = new Set(["SiteAssemblerStage.ts", "CompilerRealizationStage.ts"]);
@@ -164,17 +164,22 @@ function checkCitation(where: string, citation: Citation): void {
   );
 }
 
+/**
+ * Every repository file under dir: tracked, or untracked and not ignored. A path the repository's
+ * .gitignore declares as run output (astro_template/validation/*.jsonl, written by the template's
+ * verify:* scripts during the suite) is not a template file, so the inventory does not depend on
+ * which tests ran first. A new, unignored file is still counted.
+ */
 function filesUnder(dir: string): string[] {
-  const out: string[] = [];
-  const walk = (path: string) => {
-    for (const name of readdirSync(path).sort()) {
-      const child = join(path, name);
-      if (statSync(child).isDirectory()) walk(child);
-      else out.push(relative(ROOT, child));
-    }
-  };
-  walk(join(ROOT, dir));
-  return out;
+  const listed = spawnSync(
+    "git",
+    ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", dir],
+    { cwd: ROOT, encoding: "utf-8" },
+  );
+  assert.equal(listed.status, 0, `git ls-files ${dir} failed: ${listed.stderr}`);
+  return [...new Set(listed.stdout.split("\0").filter(Boolean))]
+    .filter((path) => existsSync(join(ROOT, path)))
+    .sort();
 }
 
 test("post-assembly-mutations: shape, classification and citations", () => {
@@ -378,7 +383,7 @@ test("compiler-qualification: pin, verdict and committed digests are reproducibl
   assert.equal(record.schema, "website-bot.compiler-qualification/v1");
   assert.equal(record.compiler.pin, PIN);
   assert.equal(record.compiler.baseline_pin, BASELINE_PIN);
-  assert.equal(record.compiler.version, "0.19.0");
+  assert.equal(record.compiler.version, "0.23.0");
   assert.ok(
     record.commands.some((command) => command.includes("python -m l9_semantic_compiler compile")),
   );
@@ -412,6 +417,6 @@ test("compiler-qualification: pin, verdict and committed digests are reproducibl
     assert.equal(
       sha(`realized/sce-gdr-01/${path}`),
       digests.committed,
-      `${path} is still the 064cbf9e witness`,
+      `${path} is the compile result committed at the qualified pin`,
     );
 });

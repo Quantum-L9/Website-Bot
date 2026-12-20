@@ -1,0 +1,77 @@
+---
+// L9_META: layer=generated_site, role=figure_interpreter, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Renders a presentation figure from its declared states. An illustration is drawn by its named,
+// registered capability; the stage indicator names each state and carries its bound content
+// item only as a tooltip, since the item itself is already rendered in the section; a diagram
+// draws its declared form (ranked_lane, gate, stage_track) over the same states. No literal data.
+import type { ContentSection, Figure } from "../lib/types";
+import RelationshipGraphIllustration from "./capabilities/RelationshipGraphIllustration.astro";
+
+interface Props {
+  figure: Figure;
+  sections: ContentSection[];
+}
+
+const { figure, sections } = Astro.props;
+const stepText = (step: { section: string; item?: number }) => {
+  const section = sections.find((s) => s.section_id === step.section);
+  if (!section) return "";
+  if (step.item === undefined) return section.heading;
+  const items = section.blocks.flatMap((block) => block.items ?? []);
+  return items[step.item] ?? "";
+};
+const steps = (figure.steps ?? []).map((step, index) => ({ state: figure.states[index] ?? "", text: stepText(step) }));
+// Each illustration is drawn by the capability it names (capabilities/registry.json). A capability
+// this shell does not carry stops the build: it is never replaced by another drawing.
+const CAPABILITIES = {
+  "website-bot.capability/relationship-graph-illustration@1": RelationshipGraphIllustration,
+} as const;
+const Capability =
+  figure.kind === "illustration"
+    ? (CAPABILITIES[figure.capability as keyof typeof CAPABILITIES] ??
+      (() => {
+        throw new Error(`figure capability ${String(figure.capability)} is not a capability this shell carries`);
+      })())
+    : null;
+const classes = [
+  "figure",
+  `figure-${figure.kind}`,
+  figure.form ? `form-${figure.form.replaceAll("_", "-")}` : "",
+  figure.copy_relation ? `relation-${figure.copy_relation}` : "",
+  figure.framed ? "framed" : "",
+  figure.scroll_linked ? "scroll-linked" : "",
+  figure.narrow?.layout ? `narrow-${figure.narrow.layout.replaceAll("_", "-")}` : "",
+].filter(Boolean);
+const skipId = `after-figure-${figure.states.join("-")}`;
+// A fictional figure always carries its disclosure (L4-G7): the declared caption_detail, or the
+// closed OD-3 label when the spec marks the figure fictional and declares none.
+const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional illustrative example" : undefined);
+---
+<figure class={classes.join(" ")} data-highlight={figure.highlight}>
+  {figure.skip_label && <a class="skip" href={`#${skipId}`}>{figure.skip_label}</a>}
+  {Capability ? (
+    <Capability figure={figure} />
+  ) : (
+    <ol class="diagram-states">
+      {figure.states.map((state) => (
+        <li class={state === figure.current ? "state current" : "state"} aria-current={state === figure.current ? "step" : undefined}>
+          {state}
+        </li>
+      ))}
+    </ol>
+  )}
+  {figure.stage_indicator && steps.length > 0 && (
+    <ol class="stage-indicator">
+      {steps.map((step) => <li data-state={step.state} title={step.text || undefined}><span class="state-name">{step.state}</span></li>)}
+    </ol>
+  )}
+  {figure.caption && (
+    <figcaption>
+      {figure.caption}{captionDetail && <span class="caption-detail"> ({captionDetail})</span>}
+    </figcaption>
+  )}
+</figure>
+<span id={skipId}></span>

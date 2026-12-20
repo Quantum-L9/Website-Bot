@@ -53,7 +53,7 @@ visual_system:
     field: none
     horizon: none
   motion:
-    policy: none
+    policy: scroll_linked
 
 navigation:
   placement: top_bar
@@ -76,6 +76,10 @@ actions:
 
 exclusions: [ui_screenshot, logo_wall, chat_chip]
 
+# The primary action is whatever the run verified (website-bot.lead-capture/v1): this client's
+# DomainSpec names no conversion label, so it is the business's own phone. The contact route places
+# the lead form in its contact-intent section; it posts only when the run's test submission passed
+# for the spec's form action.
 routes:
   - route: /
     fold: [heading, lede, primary_action]
@@ -87,12 +91,18 @@ routes:
         actions: primary
         block_roles:
           - {section: hero, block: 0, role: lede}
+        image: {role: hero, treatment: inset}
         responsive: {narrow: stack, align: center}
       - content: [services]
         intent: explain
         arrangement: {layout: split, align: start, ratio: narrow_wide}
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
         list_style: bullet
+        image: {role: service, treatment: beside, narrow: stack}
+        scene:
+          capability: website-bot.capability/scroll-reveal@1
+          motion: {kind: reveal, intensity: medium}
+          fallback: static
         responsive: {narrow: stack}
       - content: [questions, faqs]
         intent: answer
@@ -100,15 +110,26 @@ routes:
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
         faq_presentation: list
         actions: primary
+        scene:
+          capability: website-bot.capability/layered-parallax@1
+          layers:
+            - {source: field, depth: far}
+            - {source: field, depth: mid}
+          motion: {kind: parallax, intensity: medium}
+          fallback: static
 
   - route: /contact
-    fold: [heading, lede, primary_action]
+    fold: [heading, lede]
     sections:
       - content: [form]
         intent: contact
         arrangement: {layout: stack, align: center}
         hierarchy: {focal: channel, heading_scale: display, heading_role: display, measure: normal}
-        actions: primary
+        actions: none
         block_roles:
           - {section: form, block: 0, role: lede}
+        scene:
+          capability: website-bot.capability/kinetic-heading@1
+          motion: {kind: kinetic, intensity: low}
+          fallback: static
         responsive: {narrow: stack, align: center}

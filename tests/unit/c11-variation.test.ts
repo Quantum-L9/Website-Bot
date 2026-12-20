@@ -38,10 +38,12 @@ const V2_SPEC = `${DIR}/presentation/quantumaipartners_com.v2.presentation.yaml`
 const V2_ENVELOPE = `${DIR}/presentation/quantumaipartners_com.v2.semantic-spec.yaml`;
 const V2_RESULT = "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml";
 const V2_RUN = "realized/sce-gdr-02/quantumaipartners_com.v2.run.json";
+const PLUMBING = `${DIR}/replay-plumbing.v1.compile-request.yaml`;
+const PLUMBING_RESULT = "realized/sce-gdr-02/replay-plumbing.compile-result.yaml";
 const PLUMBING_SPEC = `${DIR}/presentation/replay-plumbing.v1.presentation.yaml`;
 const CONTENT = "fixtures/replay-qap/seo-bot/04-structured-content.json";
 const DIAGNOSTICS = "docs/campaigns/campaign-11-sce-gdr-02/evidence/variation-diagnostics.json";
-const COMPILER_PIN = "9294e4ef50621e922fb3d68335c1f9d36a004a0a";
+const COMPILER_PIN = "d3b87e5dc3159f83d8d020faba82e8a8220f739e";
 
 type Pin = { path: string; digest: string };
 type Request = {
@@ -231,15 +233,97 @@ test("the variation diagnostics cover every route and stay diagnostics (D-08)", 
     assert.ok(route.dom_tag_sequence_distance >= 0 && route.dom_tag_sequence_distance <= 1);
 });
 
-test("W5: the Replay Plumbing spec is refused for the identifier grammar alone (finding L4-G1)", () => {
+test("W5: the Replay Plumbing spec is admitted by the presentation schema (L4-G1 resolved)", () => {
   const schema = JSON.parse(read("schemas/presentation-spec.schema.json").toString("utf8"));
   const errors = validatePresentationSpec(parse(read(PLUMBING_SPEC).toString("utf8")), schema);
-  assert.ok(errors.length > 0, "L4-G1 is fixed: realize W5 and replace this witness");
-  for (const error of errors)
-    assert.match(error, /^\/(spec_id|client_id|domain_spec\/ref): /, error);
+  assert.deepEqual(errors, []);
+});
+
+test("W5: the Replay Plumbing request reuses the QAP templates and profile, and nothing of QAP's", () => {
+  const v1 = request(V1);
+  const w5 = request(PLUMBING);
+  assert.equal(w5.compilation_profile.digest, v1.compilation_profile.digest, "same profile");
+  const pinned = new Map(
+    v1.outputs.filter((o) => o.template).map((o) => [o.template?.path, o.template?.digest]),
+  );
+  const templates = w5.outputs.filter((o) => o.template);
+  assert.ok(templates.length > 0);
+  for (const output of templates) {
+    assert.ok(output.template?.path.startsWith(`${TEMPLATES}/`), output.id);
+    assert.equal(output.template?.digest, pinned.get(output.template?.path), output.id);
+  }
+  const qap = new Set(v1.semantic_inputs.map((input) => input.digest));
+  qap.add(v1.semantic_spec.digest);
+  assert.notEqual(w5.semantic_spec.digest, v1.semantic_spec.digest, "its own DomainSpec");
+  for (const input of w5.semantic_inputs)
+    assert.ok(!qap.has(input.digest), `${input.ref} is a QAP input`);
+  for (const pin of [w5.semantic_spec, ...w5.semantic_inputs])
+    assert.equal(sha256(read(pin.path)), pin.digest, pin.path);
+});
+
+test("W5: the realized Replay Plumbing tree is exactly the compiler's recorded output", () => {
+  const req = request(PLUMBING);
+  // biome-ignore lint/suspicious/noExplicitAny: the compiler's result document is read field by field.
+  const res: any = parse(read(PLUMBING_RESULT).toString("utf8"));
+  assert.equal(res.status, "succeeded");
+  const recorded = new Map<string, string>(
+    res.provenance.target_observation.observations.map(
+      (o: { relative_path: string; observed_content_digest: string }) => [
+        o.relative_path,
+        o.observed_content_digest,
+      ],
+    ),
+  );
+  const realized = files(join(ROOT, req.output_root));
+  assert.deepEqual([...realized.keys()].sort(), req.outputs.map((o) => o.path).sort());
+  for (const [path, bytes] of realized) assert.equal(sha256(bytes), recorded.get(path), path);
+});
+
+test("W5: the Replay Plumbing spec places two pictures and the realized tree renders them by placement", () => {
+  const spec = parse(read(PLUMBING_SPEC).toString("utf8")) as {
+    routes: { route: string; sections: { image?: { role: string } }[] }[];
+  };
+  const placed = spec.routes.flatMap((route) =>
+    route.sections.flatMap((s) => (s.image ? [`${route.route}:${s.image.role}`] : [])),
+  );
+  assert.deepEqual(placed.sort(), ["/:hero", "/:service"]);
+  const realized = files(join(ROOT, request(PLUMBING).output_root));
+  const component = realized.get("src/components/Image.astro")?.toString("utf8") ?? "";
+  assert.match(component, /data-image-slot=\{delivered\.placement\}/);
+  assert.match(component, /width=\{delivered\.width\} height=\{delivered\.height\}/);
+  assert.match(realized.get("src/components/Section.astro")?.toString("utf8") ?? "", /<Image /);
+});
+
+test("W5: the realized Replay Plumbing tree carries no QAP residue", () => {
+  const realized = files(join(ROOT, request(PLUMBING).output_root));
+  for (const [path, bytes] of realized) {
+    if (!/\.(astro|ts|mjs|css|json|md|txt)$/.test(path)) continue;
+    assert.doesNotMatch(bytes.toString("utf8"), /quantum|qap\b/i, path);
+  }
 });
 
 const compilerRoot = process.env.L9_SEMANTIC_COMPILER_ROOT;
+test("W5: a clean-root compile of Replay Plumbing is byte-identical to the committed tree", {
+  skip: compilerRoot
+    ? false
+    : "set L9_SEMANTIC_COMPILER_ROOT to a compiler checkout at the qualified pin",
+  timeout: 600_000,
+}, () => {
+  const root = compilerRoot as string;
+  const work = mkdtempSync(join(tmpdir(), "c11-w5-"));
+  try {
+    const path = join(work, "request.yaml");
+    writeFileSync(path, stringify({ ...request(PLUMBING), output_root: join(work, "out") }));
+    execFileSync(join(root, ".venv/bin/python"), ["-m", "l9_semantic_compiler", "compile", path], {
+      cwd: ROOT,
+      stdio: "pipe",
+    });
+    assert.deepEqual(files(join(work, "out")), files(join(ROOT, request(PLUMBING).output_root)));
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
 test("W4: a clean-root compile of v2 is byte-identical to the committed tree", {
   skip: compilerRoot
     ? false

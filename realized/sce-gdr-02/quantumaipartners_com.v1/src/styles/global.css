@@ -18,7 +18,7 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .progress, .figure * { animation: none !important; transition: none !important; } }
 
 /* Headings: scale from the type ratio; roles choose the face. */
-.heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; hyphens: auto; }
 .balanced-headings .heading { text-wrap: balance; }
 .role-display { font-family: var(--font-display); }
 .role-statement { font-family: var(--font-statement); font-weight: 400; }
@@ -28,7 +28,7 @@ img { max-width: 100%; height: auto; }
 .scale-monumental { font-size: clamp(2.5rem, 7vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio))); }
 .treatment-luminous { color: var(--color-accent-soft, var(--color-accent)); text-shadow: 0 0 1.5em var(--color-accent); }
 .eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-accent-soft, var(--color-accent)); }
-.eyebrow-uppercase .eyebrow { text-transform: uppercase; }
+.eyebrow-uppercase .eyebrow:not(.eyebrow-long) { text-transform: uppercase; }
 .emphasis-three_level .subheading, .emphasis-three_level .block { opacity: 0.86; }
 .emphasis-three_level .caption-detail, .emphasis-three_level figcaption { opacity: 0.7; }
 
@@ -48,13 +48,17 @@ img { max-width: 100%; height: auto; }
 .layout-pair.stagger .content-unit:nth-child(2) { margin-top: calc(var(--gutter) * 2); }
 .divider-axis .content-unit + .content-unit { border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .divider-hairline .figure, .rule-hairline .faq { border-top: 1px solid var(--color-rule); padding-top: 1rem; }
-.divider-beam::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: linear-gradient(transparent, var(--color-accent), transparent); }
+/* The beam leads into the section from its top padding and never runs through the copy (WB-1 P3-04). */
+.divider-beam::after { content: ""; position: absolute; left: 50%; top: 0; height: calc(var(--gutter) * 2); width: 1px; background: linear-gradient(transparent, var(--color-accent)); }
 .layout-overlay .section-body { grid-template-columns: 1fr; }
 /* Overlay: only the drawing sits dimmed behind the copy; its caption and stage indicator stay in flow
  * at full opacity, so their text keeps its contrast (W6 axe color-contrast, M1-F5). */
 .layout-overlay .figure { position: static; }
 .layout-overlay .figure svg { position: absolute; inset: 0; margin: auto; max-width: min(100%, 40rem); height: 100%; opacity: 0.35; pointer-events: none; z-index: 0; }
 .layout-overlay .copy { position: relative; z-index: 1; }
+/* Behind copy the drawing is atmosphere only: its labels would collide with the text, and the in-flow
+ * stage indicator already names every state (WB-1 P3-03). */
+.layout-overlay .figure svg text { display: none; }
 .layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .focal-statement .pull-quote { font-family: var(--font-statement); font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); margin: 0; }
 
@@ -64,7 +68,8 @@ img { max-width: 100%; height: auto; }
 .ground-medium { --ground-mix: 30%; }
 .ground-low { --ground-mix: 15%; }
 .ground-bloom { background: radial-gradient(circle at var(--light-x, center) var(--light-y, center), color-mix(in srgb, var(--color-accent) var(--ground-mix, 20%), transparent), transparent 60%), var(--color-surface, var(--color-ground)); }
-.horizon { position: absolute; left: -10%; right: -10%; bottom: -60%; height: 100%; border-radius: 50%; border-top: 1px solid var(--color-accent-soft, var(--color-accent)); opacity: 0.6; }
+/* The horizon crest sits in the section's bottom padding, below every line of copy (WB-1 P3-02). */
+.horizon { position: absolute; left: -10%; right: -10%; top: calc(100% - var(--gutter) * 1.5); height: 100%; border-radius: 50%; border-top: 1px solid var(--color-accent-soft, var(--color-accent)); opacity: 0.6; pointer-events: none; }
 .motif-horizon-arched .horizon { border-radius: 50% 50% 0 0; }
 
 /* Lists. */
@@ -97,11 +102,21 @@ img { max-width: 100%; height: auto; }
 
 /* Marks. */
 .mark img { display: block; }
-.mark-monumental img { width: clamp(10rem, 30vw, 22rem); margin-inline: auto; }
-.mark-prominent img { width: clamp(6rem, 16vw, 12rem); }
-.mark-seal img { width: 5rem; margin-inline: auto; }
-.mark-compact img { height: 2.25rem; width: auto; }
-.mark-ground-aperture img { border-radius: 50%; box-shadow: 0 0 2.5rem var(--color-accent); }
+.mark-monumental { --mark-size: clamp(10rem, 30vw, 22rem); }
+.mark-prominent { --mark-size: clamp(6rem, 16vw, 12rem); }
+.mark-seal { --mark-size: 5rem; }
+.mark-compact { --mark-size: 2.25rem; }
+.mark-monumental img { width: var(--mark-size); margin-inline: auto; }
+.mark-prominent img { width: var(--mark-size); }
+.mark-seal img { width: var(--mark-size); margin-inline: auto; }
+.mark-compact img { height: var(--mark-size); width: auto; }
+/* The aperture is a round ground behind the mark, never a crop of it: the inset keeps a square mark's
+ * corners (a wordmark) inside the circle, so the locked logo shows whole (WB-1 P3-01). */
+.mark-ground-aperture { box-sizing: border-box; width: var(--mark-size); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--color-ground); box-shadow: 0 0 2.5rem var(--color-accent); }
+.mark-monumental.mark-ground-aperture, .mark-seal.mark-ground-aperture, .align-center .mark-ground-aperture { margin-inline: auto; }
+/* 71% of the circle is the inscribed square, so every corner of a square mark stays inside the ground;
+ * lighten lets the ground show through the mark's own dark field, so no square edge shows. */
+.mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
 .mark-corner-end, .mark-beside-end { position: absolute; right: var(--gutter); top: var(--gutter); }
 
 /* Actions. */
@@ -140,6 +155,7 @@ img { max-width: 100%; height: auto; }
   .divider-axis .content-unit + .content-unit { border-left: 0; padding-left: 0; }
   .mark-corner-end, .mark-beside-end { position: static; }
   .layout-overlay .figure svg { position: static; height: auto; opacity: 1; }
+  .layout-overlay .figure svg text { display: inline; }
 }
 
 /* Footer. */
@@ -165,12 +181,17 @@ img { max-width: 100%; height: auto; }
 .section.fold .heading.scale-monumental { font-size: min(clamp(2.25rem, 7vw, 6rem), 8.5svh); }
 .section.fold [data-fold-entry="lede"] { font-size: min(1.125rem, 2.4svh); margin-block: 0.5em; }
 .section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
+/* In the fold an aperture takes the fold's mark size, and its mark keeps the inscribed-square inset. */
+.section.fold .mark-ground-aperture[data-fold-entry] { --mark-size: calc(min(clamp(5rem, 18svh, 14rem), 22vw) / 0.71); }
+.section.fold .mark-ground-aperture[data-fold-entry] img { width: 71%; height: auto; margin: 0; }
 .section.fold .mark-corner-end[data-fold-entry], .section.fold .mark-beside-end[data-fold-entry] { position: static; align-self: flex-end; }
 .section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
 .action-channel { align-self: center; }
 
 /* Navigation labels stay on one line in the dock. */
 .site-nav a, .site-nav summary { white-space: nowrap; }
+/* The home mark never shrinks: in a full dock it would otherwise collapse to zero width. */
+.site-nav .nav-home { flex: none; }
 
 /* Narrow viewports: the dock spans the width and its route label truncates, so the persistent
  * action always stays inside the viewport (rendered critical_elements_in_viewport, M1-F4). */
@@ -179,4 +200,177 @@ img { max-width: 100%; height: auto; }
   .site-nav .nav-home, .site-nav .action-primary { flex: none; }
   .site-nav .nav-narrow { flex: 1 1 auto; min-width: 0; }
   .site-nav .nav-narrow summary { display: block; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* mark.placement center_split: the mark stands between the heading's two sentences on a wide
+ * viewport; the second sentence carries the heading's treatment, the first the text colour. On a
+ * narrow viewport the mark sits above or below the heading (mark.narrow_placement). */
+.heading-split { display: grid; justify-items: center; gap: clamp(0.5rem, 2svh, 1.25rem); width: 100%; }
+.heading-split > .mark { order: -1; }
+.heading-split > .mark-narrow-below { order: 1; }
+.copy:has(> .content-unit > .heading-split) { max-width: none; width: 100%; }
+.align-center .content-unit > .block, .align-center .content-unit > .subheading { max-width: 46rem; margin-inline: auto; }
+.heading-split .heading-part-lead { color: var(--color-text); text-shadow: none; }
+@media (min-width: 52.0625rem) {
+  .heading-split { --split-mark: clamp(12rem, 26vw, 24rem); grid-template-columns: 1fr; align-items: center; }
+  .section.fold .heading-split { --split-mark: min(clamp(12rem, 26vw, 24rem), 46svh); }
+  .heading-split > .heading { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr var(--split-mark) 1fr; column-gap: clamp(1rem, 3vw, 3rem); align-items: center; width: 100%; margin: 0; }
+  .heading-split .heading-part-lead { grid-column: 1; text-align: right; }
+  .heading-split .heading-part-tail { grid-column: 3; text-align: left; }
+  .heading-split > .mark { grid-area: 1 / 1; order: 0; justify-self: center; }
+  .heading-split > .mark, .section.fold .heading-split > .mark-ground-aperture[data-fold-entry] { --mark-size: var(--split-mark); }
+  .section.fold .heading-split > .mark[data-fold-entry] img { height: auto; }
+}
+
+/* A split section without a figure: the heading keeps the first column and the section's blocks
+ * take the second, so neither half of the split stands empty. */
+@media (min-width: 52.0625rem) {
+  .layout-split .section-body:not(:has(> .figure)) { grid-template-columns: 1fr; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy { max-width: none; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .heading { grid-column: 1; grid-row: 1 / span 8; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > :not(.heading) { grid-column: 2; }
+}
+
+/* Fold copy: the lede reads at body size, and any block after the fold's actions is a supporting
+ * note set apart from them, so the first viewport keeps one clear reading order. */
+.section.fold [data-fold-entry="lede"] { font-size: min(1.0625rem, 2.2svh); line-height: 1.65; }
+.section.fold .fold-actions ~ .block { margin-top: clamp(1rem, 3svh, 2rem); font-size: 0.9rem; opacity: 0.7; }
+@media (max-width: 52rem) {
+  .section.fold .heading-split > .mark-monumental[data-fold-entry], .heading-split > .mark-monumental { --mark-size: min(56vw, 30svh); }
+  .section.fold .heading-split > .mark-monumental[data-fold-entry] img { width: 71%; height: auto; }
+  .section.fold { justify-content: flex-start; }
+}
+
+/* Statement pull quotes scale with the viewport instead of holding their widest size. */
+.focal-statement .pull-quote { font-size: clamp(1.3rem, 2.4vw, calc(1rem * var(--type-ratio) * var(--type-ratio))); line-height: 1.4; font-style: italic; }
+/* glyph_fractured lists are a ruled sequence of statements, each led by the glyph. */
+.list-glyph-fractured li { display: flex; gap: 1rem; align-items: baseline; padding: 0.9rem 0; border-top: 1px solid color-mix(in srgb, var(--color-rule) 35%, transparent); font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.2rem); }
+.list-glyph-fractured li:last-child { border-bottom: 1px solid color-mix(in srgb, var(--color-rule) 35%, transparent); }
+.list-glyph-fractured li::before { flex: none; }
+@media (min-width: 52.0625rem) {
+  /* In a split without a figure, a list that closes the section runs the full width under the heading
+   * and its blocks; a list between blocks stays in the blocks' column, in reading order. */
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets:last-child,
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps:last-child { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
+  /* With questions, the heading and its blocks keep the first column and the questions the second. */
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .content-unit { display: block; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .faqs { margin-top: 0; }
+}
+.faq:first-child dt { margin-top: 0; }
+
+/* Overlay drawings stay atmosphere: on a wide viewport the drawing keeps to the far side of the
+ * copy and is dim enough that no line of text reads through a stroke. */
+@media (min-width: 52.0625rem) {
+  .layout-overlay .figure svg { inset: 0 0 0 auto; margin: auto 0; max-width: min(45%, 32rem); opacity: 0.22; }
+  .layout-overlay .copy { max-width: min(100%, 44rem); }
+}
+
+/* Navigation and action tokens the schema admits beside the dock: a top bar (the navigation follows
+ * the page in the document, so the body orders it first), a solid material, and the underline and
+ * pill active states. */
+body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
+.nav-top-bar { order: -1; position: sticky; top: 0; justify-content: space-between; padding: 0.75rem var(--gutter); }
+.nav-top-bar .nav-routes { margin-left: auto; }
+.nav-solid { background: var(--color-surface, var(--color-ground)); border-bottom: 1px solid var(--color-rule); }
+.active-underline [aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; font-weight: 600; }
+.active-pill [aria-current="page"] { background: var(--color-accent-strong, var(--color-accent)); }
+.scheme-light .active-pill [aria-current="page"] { color: var(--color-ground); }
+@media (max-width: 52rem) {
+  .nav-top-bar .nav-narrow { margin-left: auto; }
+}
+
+/* section.image: a delivered picture. The box keeps the file's own aspect ratio (width and height
+ * are on the element), so nothing shifts when it loads. */
+.picture { margin: 0; }
+.picture img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.picture-inset { width: 100%; max-width: 44rem; margin-block: calc(var(--gutter) * 1.25) 0; }
+.align-center .picture-inset { margin-inline: auto; }
+.picture-full-bleed { width: 100%; }
+.picture-full-bleed img { border-radius: 0; max-height: 70svh; object-fit: cover; }
+.picture-beside img { max-width: none; }
+@media (max-width: 52rem) {
+  .picture-narrow-hide { display: none; }
+}
+
+/* section.form: the lead form. One column on a narrow viewport, two for the short fields. */
+.lead-form { width: 100%; max-width: 40rem; margin-block: calc(var(--gutter) * 1.25) 0; text-align: left; }
+.align-center .lead-form { margin-inline: auto; }
+.lead-form form { display: grid; gap: 1rem; }
+.lead-form-grid { display: grid; gap: 1rem; }
+.lead-form label { display: grid; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; }
+.lead-form input, .lead-form select, .lead-form textarea { font: inherit; font-weight: 400; color: var(--color-text); background: var(--color-ground); border: 1px solid var(--color-text); border-radius: var(--radius); padding: 0.65rem 0.75rem; min-height: 2.75rem; width: 100%; }
+.lead-form input:focus-visible, .lead-form select:focus-visible, .lead-form textarea:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.lead-form-consent { font-size: 0.8rem; margin: 0; }
+.lead-form button.action { cursor: pointer; font: inherit; font-weight: 600; border: 0; }
+.lead-form-unavailable { margin: 0 0 1rem; }
+@media (min-width: 40rem) {
+  .lead-form-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ground.light_x and ground.light_y: the token is the custom property's value, set by class so no
+ * element carries a style attribute. */
+.light-x-start { --light-x: start; }
+.light-x-center { --light-x: center; }
+.light-x-end { --light-x: end; }
+.light-y-top { --light-y: top; }
+.light-y-middle { --light-y: middle; }
+.light-y-bottom { --light-y: bottom; }
+.light-y-below { --light-y: below; }
+
+/* section.scene (Campaign 14): composed motion from registered capabilities. The static composition
+ * is the default and is complete on its own. Every motion rule sits inside both gates below, so under
+ * a reduced-motion preference, or without CSS scroll timelines, nothing moves and nothing shifts.
+ * Motion never changes an element's opacity, so content is never hidden or faded by an animation. */
+/* overflow: clip, not hidden: a section with overflow: hidden is a scroll container, which would
+ * become the nearest scroller of its own view timelines and hold them still. */
+.scene { position: relative; isolation: isolate; overflow: clip; }
+.scene > .section-body, .scene > .fold-actions { position: relative; z-index: 1; }
+.scene-layers { position: absolute; inset: 0; z-index: 0; overflow: clip; pointer-events: none; }
+.scene-layer { position: absolute; inset: -12% 0; width: 100%; height: 124%; }
+.scene-image { object-fit: cover; opacity: 0.18; }
+.scene-field.depth-far { background: radial-gradient(ellipse at 30% 20%, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 60%); }
+.scene-field.depth-mid { background: radial-gradient(ellipse at 75% 60%, color-mix(in srgb, var(--color-accent-strong, var(--color-accent)) 12%, transparent), transparent 55%); }
+.scene-field.depth-near { background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--color-surface, var(--color-ground)) 70%, transparent)); }
+.scene-intensity-low { --motion-amplitude: 1.5rem; --reveal-shift: 0.75rem; }
+.scene-intensity-medium { --motion-amplitude: 3rem; --reveal-shift: 1.25rem; }
+.scene-intensity-high { --motion-amplitude: 5rem; --reveal-shift: 2rem; }
+.depth-far { --parallax-rate: 1; }
+.depth-mid { --parallax-rate: 0.6; }
+.depth-near { --parallax-rate: 0.3; }
+@keyframes scene-parallax {
+  from { transform: translate3d(0, calc(var(--motion-amplitude) * var(--parallax-rate) * -1), 0); }
+  to { transform: translate3d(0, calc(var(--motion-amplitude) * var(--parallax-rate)), 0); }
+}
+/* Reveal moves content, never fades it: a faded element fails contrast while it is faded, and an
+ * accessibility audit reads every element, including those not yet scrolled to. */
+@keyframes scene-reveal {
+  from { transform: translate3d(0, var(--reveal-shift), 0); }
+  to { transform: none; }
+}
+@keyframes scene-kinetic {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* Longhands only: a minifier that folds them into the animation shorthand would carry view()
+     * into it, where it is not valid, and drop the animation. */
+    .capability-layered-parallax .scene-layer,
+    .capability-scroll-reveal .content-unit,
+    .capability-scroll-reveal .picture,
+    .capability-scroll-reveal .faq,
+    .capability-kinetic-heading .content-unit > .heading {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+    }
+    .capability-layered-parallax .scene-layer { animation-name: scene-parallax; animation-range: cover; }
+    .capability-scroll-reveal .content-unit, .capability-scroll-reveal .picture, .capability-scroll-reveal .faq { animation-name: scene-reveal; animation-range: entry 0% entry 70%; }
+    /* entry, not cover: a heading already in view when the page opens, or on a page too short to
+     * scroll it further, is fully drawn. */
+    .capability-kinetic-heading .content-unit > .heading { animation-name: scene-kinetic; animation-range: entry 0% entry 100%; }
+  }
 }

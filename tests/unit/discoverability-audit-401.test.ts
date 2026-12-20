@@ -54,11 +54,11 @@ function sourceFiles(dir: string): string[] {
 
 // AUDIT-401-1. Spec: "Every publish path calls that validator, and a test fails
 // if a path is added that bypasses it." Operator: no gate can be bypassed by any
-// publish path. scripts/run-disposable-site-factory-e2e.ts (npm run
-// site:disposable-e2e) runs ClientSourcePublishStage and VercelDeployStage
-// directly after SiteBuildStage, with no DiscoverabilityGateStage. The seam test
-// cannot see it: it inspects only FactoryExecutionPlan stage lists and raw API
-// primitives, and this script reaches publication by instantiating the stages.
+// publish path. A script that runs ClientSourcePublishStage and VercelDeployStage
+// directly after SiteBuildStage, with no DiscoverabilityGateStage, is invisible to
+// the seam test: it inspects only FactoryExecutionPlan stage lists and raw API
+// primitives, and such a script reaches publication by instantiating the stages.
+// (The disposable end-to-end script that once did so was retired, Campaign 11 D-23.)
 test("AUDIT-401-1: every file that runs a publishing stage runs the discoverability gate before it", () => {
   const publisher = /new\s+(ClientSourcePublishStage|VercelDeployStage)\s*\(/;
   const offenders = ["src", "scripts"]

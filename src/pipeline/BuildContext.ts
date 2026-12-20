@@ -376,6 +376,8 @@ export interface BuildContext {
   buildId: string;
   clientId: string;
   domainSpec: DomainSpec;
+  /** The DomainSpec file this run loaded (set by DomainSpecLoaderStage). */
+  domainSpecPath?: string;
   dryRun: boolean;
   mode: ExecutionMode;
   autoRegisterSeoBot: boolean;

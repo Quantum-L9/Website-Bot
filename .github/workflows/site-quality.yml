@@ -7,6 +7,8 @@ name: Site Quality
 # (fixtures/replay, with the richer structured-content response in
 # tests/quality/replay-overlay). No provider secret is read: SEO-Bot, DeepSeek,
 # Gemini and donor pages are replayed (tests/e2e-replay/replay-preload.mjs).
+# The one credential is the organization read token that fetches the pinned
+# semantic compiler, which realizes the site (Campaign 11 M4).
 # The deterministic checker (scripts/quality/check-site.ts) then renders every
 # built route in Chromium and fails on repeated filler, run-on labels, internal
 # component labels, empty FAQ answers or controls, cross-client literals, thin
@@ -60,10 +62,19 @@ jobs:
         run: npx --no-install playwright install --with-deps chromium
       - name: Quality checker unit tests (clean PASS, SafeHaven-style FAIL)
         run: npm run quality:test
+      # Campaign 11 M4: the replay site is realized by the pinned semantic compiler. It is
+      # installed from git at the pin and verified, outside the checkout, exactly as ci.yml's M2
+      # witness does; a token that cannot read it fails typed (COMPILER_UNAVAILABLE).
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Build the replay site through the real content and section path
         run: npm run quality:replay
         env:
           NODE_ENV: test
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Check the rendered site
         run: npm run quality:check:replay
       - name: Upload quality report

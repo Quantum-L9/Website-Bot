@@ -1,0 +1,59 @@
+{
+  "C0": {
+    "counts": {
+      "font-not-shipped": 26,
+      "label-truncated": 5,
+      "vertical-gap-excess": 26
+    },
+    "excess_px": {}
+  },
+  "C1": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 26
+    },
+    "excess_px": {}
+  },
+  "C2": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 24
+    },
+    "excess_px": {}
+  },
+  "C3": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 24
+    },
+    "excess_px": {}
+  },
+  "C4": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 7
+    },
+    "excess_px": {}
+  },
+  "C5": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 7
+    },
+    "excess_px": {}
+  },
+  "C6": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {}
+  },
+  "C7": {
+    "counts": {
+      "font-not-shipped": 26,
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {}
+  }
+}

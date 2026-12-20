@@ -1,0 +1,30 @@
+{
+  "schema": "website-bot.site-quality-report/v1",
+  "status": "PASS",
+  "target": "build/l9-showcase/dist",
+  "business_name": "L9 Visual Capability Showcase",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "words": 389,
+      "floor": 300,
+      "findings": 0
+    },
+    {
+      "path": "/contact",
+      "status": 200,
+      "words": 68,
+      "floor": 60,
+      "findings": 0
+    }
+  ],
+  "summary": {
+    "pages": 2,
+    "fail": 0,
+    "warn": 0,
+    "by_check": {}
+  },
+  "findings": [],
+  "errors": []
+}

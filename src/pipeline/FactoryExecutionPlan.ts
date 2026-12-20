@@ -2,14 +2,17 @@
 
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
-import { CompilerRealizationStage } from "../stages/CompilerRealizationStage.js";
+import {
+  CompilerRealizationStage,
+  confinedCompileRequestPath,
+} from "../stages/CompilerRealizationStage.js";
 import { ContentGenerationStage } from "../stages/ContentGenerationStage.js";
 import { DesignIntelligenceStage } from "../stages/DesignIntelligenceStage.js";
 import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquisitionStage.js";
 import { DiscoverabilityGateStage } from "../stages/DiscoverabilityGateStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
 import { HandoffEmitterStage } from "../stages/HandoffEmitterStage.js";
-import { ImageAssetPlanningStage } from "../stages/ImageAssetPlanningStage.js";
+import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetPlanningStage.js";
 import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
 import { ImageValidationStage } from "../stages/ImageValidationStage.js";
 import { LeadEndpointVerificationStage } from "../stages/LeadEndpointVerificationStage.js";
@@ -297,6 +300,8 @@ export function requiredEvidenceFor(
   return base.length > 0 ? [...base, "realization"] : [...base];
 }
 
+export { confinedCompileRequestPath };
+
 /**
  * The realization selection, or the one typed refusal: with legacy assembly retired there is
  * nothing to fall back to (D-13, ADR-0024 Decision 5).
@@ -304,7 +309,10 @@ export function requiredEvidenceFor(
 function requireRealization(options: FactoryExecutionPlanOptions): CompilerRealizationSelection {
   const realization = options.realization;
   if (realization?.mode === "semantic-compiler" && realization.requestPath?.trim())
-    return realization;
+    return {
+      ...realization,
+      requestPath: confinedCompileRequestPath(realization.requestPath),
+    };
   throw new BuildError(
     "LEGACY_REALIZATION_REFUSED",
     `${options.mode}: no compiler realization selected (pass --compile-request); legacy assembly is retired and realizes no website (D-13)`,
@@ -361,7 +369,7 @@ export function buildFactoryExecutionPlan(
     stages.push(new ContentGenerationStage(), new SchemaGeneratorStage());
   }
   stages.push(
-    new ImageAssetPlanningStage(),
+    new ImageAssetPlanningStage(imagePlanningFor(options.realization)),
     new ImageGenerationStage(),
     new PlaceholderScanStage(),
     // Lead capture is proven before assembly: its passing evidence is the only source
@@ -370,6 +378,7 @@ export function buildFactoryExecutionPlan(
     new CompilerRealizationStage({
       requestPath: realization.requestPath,
       compilerRoot: realization.compilerRoot,
+      specPath: options.specPath,
     }),
     new ImageValidationStage(),
     new PostHogSnippetStage(),

@@ -41,11 +41,16 @@ export interface ContentRoute {
   internal_links: { target_route_id: string; anchor_text: string }[];
 }
 
-export interface ProvidedImage {
+/** An image this run delivers (website-bot.delivered-images/v1): placement, public path, size. */
+export interface DeliveredImage {
   id: string;
-  path: string;
-  altText: string;
-  intendedPlacement: string;
+  placement: string;
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  source: string;
+  sha256: string;
 }
 
 export interface FigureStep {
@@ -72,6 +77,46 @@ export interface Figure {
   framed?: boolean;
   narrow?: { layout?: string; density?: string };
   [extra: string]: unknown;
+}
+
+/** What this run verified for lead capture (website-bot.lead-capture/v1). Null means: render none. */
+export interface LeadCapture {
+  schema: string;
+  client_id: string;
+  form_action: string | null;
+  form_route: string | null;
+  primary_action: { label: string; href: string } | null;
+  phone_action: { label: string; href: string } | null;
+}
+
+/** The trusted shell's Content-Security-Policy (website-bot.shell-policy/v1), from verified configuration. */
+export interface ShellPolicy {
+  schema: string;
+  client_id: string;
+  header: string;
+  meta: string;
+  declared_origins: string[];
+}
+
+/** A picture a section declares: the visual role and how it sits, never a file. */
+export interface SectionImage {
+  role: string;
+  treatment: string;
+  narrow?: string;
+}
+
+/** A composed visual treatment of a section, realized by a registered scene capability. */
+export interface SceneLayer {
+  source: string;
+  role?: string;
+  depth: string;
+}
+
+export interface Scene {
+  capability: string;
+  layers?: SceneLayer[];
+  motion: { kind: string; intensity: string };
+  fallback: string;
 }
 
 export interface PresentationSection {
@@ -109,6 +154,8 @@ export interface PresentationSection {
   rhythm?: string;
   faq_presentation?: string;
   figure?: Figure;
+  image?: SectionImage;
+  scene?: Scene;
   responsive?: { narrow?: string; align?: string };
 }
 

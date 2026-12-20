@@ -1,0 +1,37 @@
+---
+// L9_META: layer=generated_site, role=capability_relationship_graph_illustration, status=generated (Campaign 14).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Capability website-bot.capability/relationship-graph-illustration@1 (capabilities/registry.json):
+// a relationship graph whose nodes are the figure's states, in order, on a ring. Moved unchanged
+// from Figure, which now dispatches each illustration to its registered capability.
+import type { Figure } from "../../lib/types";
+
+interface Props {
+  figure: Figure;
+}
+
+const { figure } = Astro.props;
+const count = figure.states.length;
+const node = (index: number) => {
+  const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2;
+  return { x: 50 + 34 * Math.cos(angle), y: 50 + 34 * Math.sin(angle) };
+};
+---
+<svg viewBox="0 0 100 100" role="img" aria-label={figure.caption}>
+  {figure.states.map((_, index) => {
+    const from = node(index);
+    const to = node((index + 1) % count);
+    return <line class="edge" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />;
+  })}
+  {figure.states.map((state, index) => {
+    const at = node(index);
+    return (
+      <g class="node" data-state={state}>
+        <circle cx={at.x} cy={at.y} r="5" />
+        <text x={at.x} y={at.y + 11} text-anchor="middle">{state}</text>
+      </g>
+    );
+  })}
+</svg>

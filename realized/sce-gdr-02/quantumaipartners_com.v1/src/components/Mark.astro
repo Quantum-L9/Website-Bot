@@ -4,7 +4,7 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
 // biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
 // The brand mark named by visual_system.brand_mark.asset, placed and scaled by the section's mark
-// semantics. The image and its alt text come from the DomainSpec's provided images.
+// semantics. The image, its alt text and size come from the run's delivered images (D-23 Q3).
 import { images, presentation } from "../data/site";
 
 interface Props {
@@ -13,11 +13,16 @@ interface Props {
   narrow?: string;
   /** Set when the route's fold requires the mark in the first viewport. */
   fold?: boolean;
+  /**
+   * Set on the one instance that stands for the image's slot (the site navigation): it carries
+   * data-image-slot with the image's placement, so rendered-site validation finds it once.
+   */
+  imageSlot?: boolean;
 }
 
-const { placement, prominence, narrow, fold = false } = Astro.props;
+const { placement, prominence, narrow, fold = false, imageSlot = false } = Astro.props;
 const markAsset = presentation.visual_system.brand_mark?.asset;
-const image = images.find((candidate) => candidate.intendedPlacement === markAsset);
+const image = images.find((candidate) => candidate.placement === markAsset);
 const ground = presentation.visual_system.brand_mark?.ground;
 const classes = [
   "mark",
@@ -29,6 +34,6 @@ const classes = [
 ---
 {image && (
   <div class={classes.join(" ")} data-fold-entry={fold ? "mark" : undefined}>
-    <img src={`/images/${image.path.split("/").pop()}`} alt={image.altText} loading="eager" decoding="async" />
+    <img src={image.src} alt={image.alt} width={image.width} height={image.height} data-image-slot={imageSlot ? image.placement : undefined} loading="eager" decoding="async" />
   </div>
 )}

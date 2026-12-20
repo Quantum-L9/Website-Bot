@@ -1,0 +1,38 @@
+[21:55:22] BASELINE created c13-episode
+[21:55:22] CHAMPION C0
+[21:55:59] FAILURE responsive.navigation / label-truncated nav.site-nav.nav-low-dock > details.nav-narrow.nav-narrow-disclosure > summary / mobile
+[21:55:59] LEARNING 0 relevant events retrieved
+[21:55:59] HYPOTHESIS responsive.navigation @ PRESENTATION
+[21:55:59] INVALIDATION presentation → render → quality
+[21:56:34] CANDIDATE C1 built
+[21:56:34] PROBE PASS
+[21:56:34] QUALITY improves 1 / regresses 0
+[21:56:34] PROMOTE C1
+[21:56:34] CHAMPION C1
+[21:56:34] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[21:56:34] LEARNING 0 relevant events retrieved
+[21:56:34] HYPOTHESIS visual.spacing @ PRESENTATION
+[21:56:34] INVALIDATION presentation → render → quality
+[21:57:08] CANDIDATE C2 built
+[21:57:08] PROBE PASS
+[21:57:08] QUALITY improves 2 / regresses 0
+[21:57:08] PROMOTE C2
+[21:57:08] CHAMPION C2
+[21:57:08] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[21:57:08] LEARNING 1 relevant events retrieved
+[21:57:08] HYPOTHESIS visual.spacing @ PRESENTATION
+[21:57:08] INVALIDATION presentation → render → quality
+[21:57:43] CANDIDATE C3 built
+[21:57:43] PROBE PASS
+[21:57:43] QUALITY improves 2 / regresses 0
+[21:57:43] REJECT C3 (challenger utility does not exceed champion utility)
+[21:57:43] CHAMPION C2
+[21:57:43] FAILURE visual.spacing / vertical-gap-excess main section:nth-of-type(2) / desktop
+[21:57:43] LEARNING 2 relevant events retrieved
+[21:57:43] HYPOTHESIS visual.spacing @ PRESENTATION
+[21:57:43] INVALIDATION presentation → render → quality
+[21:58:16] CANDIDATE C4 built
+[21:58:16] PROBE PASS
+[21:58:16] QUALITY improves 2 / regresses 0
+[21:58:16] PROMOTE C4
+[21:58:16] EXHAUSTED

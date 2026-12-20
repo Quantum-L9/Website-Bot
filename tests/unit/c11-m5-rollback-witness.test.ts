@@ -37,6 +37,8 @@ import {
 } from "../../src/pipeline/evidence/AssemblyManifest.js";
 import { realizationDrift } from "../../src/pipeline/evidence/RealizationEvidence.js";
 import {
+  type RollbackRefusalCode,
+  RollbackRefusedError,
   type RollbackTarget,
   refuseLegacyRealization,
   resolveRollbackTarget,
@@ -273,9 +275,16 @@ void test("M5 rollback negative (tampered evidence): an accepted release whose a
   }
 });
 
-void test("M5 rollback negative (tampered evidence, typed): every refusal of tampered accepted evidence is a typed LEGACY_REALIZATION_REFUSED (open gap M5-WIT-G01)", {
-  todo: "M5-WIT-G01: resolveRollbackTarget (src/realization/rollback.ts) lets FileEvidenceStore.loadValidatedReleaseBundle's untyped Error ('<kind> evidence hash mismatch') escape for tampered assembly, build and receipt evidence; only a stale realization reference is typed. Owner: L6 (rollback seam); routed as CTO-QUESTION M5-Q2.",
-}, async () => {
+// G01 closed by #451: each tampered evidence file is refused as #451's typed RollbackRefusedError
+// (a BuildError LEGACY_REALIZATION_REFUSED) whose refusalCode names the evidence that failed.
+const TYPED_REFUSALS: Record<(typeof TAMPERED_EVIDENCE)[number], RollbackRefusalCode> = {
+  "assembly-manifest.json": "ROLLBACK_ASSEMBLY_EVIDENCE_TAMPERED",
+  "build-proof.json": "ROLLBACK_BUILD_EVIDENCE_TAMPERED",
+  "realization-evidence.json": "ROLLBACK_REALIZATION_EVIDENCE_TAMPERED",
+  "release-receipt.json": "ROLLBACK_RECEIPT_TAMPERED",
+};
+
+void test("M5 rollback negative (tampered evidence, typed): every refusal of tampered accepted evidence is a typed LEGACY_REALIZATION_REFUSED (G01 closed by #451)", async () => {
   for (const file of TAMPERED_EVIDENCE) {
     const { ctx, dispose } = await acceptedRelease();
     try {
@@ -283,8 +292,11 @@ void test("M5 rollback negative (tampered evidence, typed): every refusal of tam
       await assert.rejects(
         resolveRollbackTarget(ctx.evidenceStore),
         (error: unknown) =>
-          error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
-        `${file}: typed refusal`,
+          error instanceof RollbackRefusedError &&
+          error instanceof BuildError &&
+          error.code === "LEGACY_REALIZATION_REFUSED" &&
+          error.refusalCode === TYPED_REFUSALS[file],
+        `${file}: typed refusal ${TYPED_REFUSALS[file]}`,
       );
     } finally {
       dispose();

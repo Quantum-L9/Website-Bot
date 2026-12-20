@@ -328,6 +328,8 @@ export interface RepositoryAdapter {
     terminationSignal?: string | null;
     /** True when the command was killed for outliving its timeout. */
     timedOut?: boolean;
+    /** True when the runner killed the command for exceeding its output bound. */
+    outputLimitExceeded?: boolean;
   }>;
   storeEvidence(evidenceId: string, data: any): Promise<string>;
   loadBaseline?(testId: string): Promise<any>;

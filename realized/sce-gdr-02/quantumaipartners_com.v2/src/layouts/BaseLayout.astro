@@ -8,8 +8,8 @@
 // spec chooses only how they look (navigation placement and material, footer composition, theme).
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
-import { presentation, spec } from "../data/site";
-import { documentClasses, themeVariables } from "../lib/presentation";
+import { presentation, shellPolicy, spec } from "../data/site";
+import { documentClasses, typeFaces } from "../lib/presentation";
 import { canonicalUrl, siteConfig } from "../lib/siteConfig";
 
 interface Props {
@@ -20,9 +20,11 @@ interface Props {
 }
 
 const { title, description, currentPath, noindex = false } = Astro.props;
-const style = Object.entries(themeVariables())
-  .map(([name, value]) => `--${name}: ${value}`)
-  .join("; ");
+// The design tokens and the self-hosted @font-face rules are the theme stylesheet
+// (src/pages/theme.css.ts), linked below: the document carries no inline style. Each shipped face is
+// preloaded here so it is in use from the first paint.
+const shipped = new Set(Object.keys(import.meta.glob("/public/fonts/*.woff2")).map((path) => path.replace(/^\/public/, "")));
+const faces = typeFaces().filter((face) => shipped.has(face.file));
 const nav = presentation.navigation;
 const footer = presentation.footer;
 const canonical = canonicalUrl(currentPath);
@@ -55,10 +57,11 @@ const persistentAction =
     : null;
 ---
 <!doctype html>
-<html lang="en" class={documentClasses().join(" ")} style={style}>
+<html lang="en" class={documentClasses().join(" ")}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content={shellPolicy.meta} />
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
@@ -67,6 +70,8 @@ const persistentAction =
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
     <meta name="color-scheme" content={presentation.visual_system.palette.scheme} />
+    {faces.map((face) => <link rel="preload" href={face.file} as="font" type="font/woff2" crossorigin />)}
+    <link rel="stylesheet" href="/theme.css" />
     {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
   </head>
   <body>
@@ -77,7 +82,7 @@ const persistentAction =
     </main>
     <nav class={navClasses.join(" ")} aria-label="Primary">
       <a class="nav-home" href="/" aria-label={spec.business_name}>
-        <Mark placement="nav" prominence="compact" />
+        <Mark placement="nav" prominence="compact" imageSlot />
       </a>
       <details class={`nav-narrow nav-narrow-${nav.narrow?.pattern ?? "disclosure"}`}>
         <summary>

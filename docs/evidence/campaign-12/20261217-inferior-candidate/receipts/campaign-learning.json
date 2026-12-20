@@ -1,0 +1,49 @@
+[
+  {
+    "schema": "website-bot.learning-event/v1",
+    "schema_version": "1.0.0",
+    "artifact_type": "LearningEvent",
+    "learning_id": "LE-c12-w-inferior-C1",
+    "source": {
+      "campaign_id": "c12-w-inferior",
+      "candidate_id": "C1",
+      "parent_candidate_id": "C0"
+    },
+    "context": {
+      "vertical": "b2b-services",
+      "page_archetype": "/",
+      "component": "label-truncated",
+      "viewport": "mobile",
+      "quality_dimension": "visual.spacing"
+    },
+    "hypothesis": "presentation-mutation:rhythm-step-up on visual.spacing",
+    "mutation_ref": null,
+    "before": {
+      "quality_result": "FAIL"
+    },
+    "after": {
+      "quality_result": "REGRESSED"
+    },
+    "side_effects": {},
+    "outcome": "REJECTED",
+    "anti_pattern": null,
+    "counterfactual_pair": null,
+    "attribution_feedback": null,
+    "scope_recommendation": "SITE_CAMPAIGN",
+    "evidence_refs": [
+      ".l9/campaigns/quantumaipartners_com/c12-w-inferior/candidates/C1/observation.json"
+    ],
+    "confidence": {
+      "class": "LOW",
+      "causal_isolation": false,
+      "confirmations": 0,
+      "contradictions": 0,
+      "human_approval_correlation": 0,
+      "context_similarity": 0
+    },
+    "integrity": {
+      "algorithm": "sha256",
+      "payload_digest": "813690adae0178ff03a1989cf1b135fcf099944353b904e762f7ea736298f8a7"
+    }
+  }
+]

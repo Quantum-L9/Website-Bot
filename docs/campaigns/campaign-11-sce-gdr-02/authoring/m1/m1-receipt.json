@@ -9,30 +9,30 @@
   "authored": {
     "spec_id": "quantumaipartners_com.authored-replay",
     "spec_sha256": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628",
-    "envelope_sha256": "sha256:3644e7b92fd84a4aaecb6a1e98b010929bb39fd9eb80e8653f1ba2615ccf0c7c",
+    "envelope_sha256": "sha256:a26aab34998ae96360fd1f1583cdea0260f88dd9d954df504456c010625f37fc",
     "revision": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628"
   },
   "compile_request": {
-    "sha256": "sha256:84a52ba370589eeb38f55da3fa4043412d214a9093f06bd95d4694bde1cbb55e",
+    "sha256": "sha256:dc15f4f56bd8b7848c8e04b7c7c844c9122981c0e45ba0e43e5ffe2a2d36f55c",
     "presentation_input": {
       "ref": "website-bot.presentation-spec/quantumaipartners_com.authored-replay",
       "path": "build/c11-m1/quantumaipartners_com.authored-replay.semantic-spec.yaml",
       "revision": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628",
       "semantic_owner": "Quantum-L9/Website-Bot",
-      "digest": "sha256:3644e7b92fd84a4aaecb6a1e98b010929bb39fd9eb80e8653f1ba2615ccf0c7c"
+      "digest": "sha256:a26aab34998ae96360fd1f1583cdea0260f88dd9d954df504456c010625f37fc"
     }
   },
   "compiler": {
     "repository": "Quantum-L9/l9-semantic-compiler-engine",
-    "sha": "9294e4ef50621e922fb3d68335c1f9d36a004a0a",
-    "version": "0.19.0",
-    "executable_digest": "sha256:0ab8c712d4e969850e7ffaa52f5ba0b48851a3f53a9af83367e24a0139056f6f"
+    "sha": "d3b87e5dc3159f83d8d020faba82e8a8220f739e",
+    "version": "0.23.0",
+    "executable_digest": "sha256:be7e450cdf6ac328aa6c0453582adaceda367a1fcb7467ddd7e59bcce745e423"
   },
   "compile": {
     "status": "succeeded",
-    "output_digest": "sha256:26294268a0412a3f4b1f609782596c4fb709c7cb1373d8f7881393a6d9db219d",
-    "receipt_digest": "sha256:b7fd9cf3e6514b790ce68def168d46a4505a81efd01375eb85ac0da270f996b4",
-    "files": 23
+    "output_digest": "sha256:324952beaae9a833779426395806b13347b652365a57b97215f258574b74614c",
+    "receipt_digest": "sha256:dc57c53b04659120c0833a37d933c809f5de726ba9f60914bdd32e04ca781d46",
+    "files": 34
   },
   "w6": {
     "status": "PASS",

@@ -1,0 +1,320 @@
+# SCE-GDR-02 L4 compile request (Replay Plumbing Co v1, W5). The QAP-v1 request with the client's own
+# DomainSpec envelope, content package, presentation input and delivered images, and no logo asset: the
+# same templates and compilation profile. Every input is a fixture for an invented business (D-19;
+# docs/campaigns/campaign-11-sce-gdr-02/findings/W5-content-provenance.md).
+schema: l9.semantic-compile-request/v1
+authorized: true
+semantic_spec:
+  path: semantic/replay-plumbing.semantic-spec.yaml
+  ref: website-bot.domain-spec/replay-plumbing
+  revision: sha256:7c9732a555141fa525b1791cb68b69598d5f91e27c7810da40e7359929010d0a
+  digest: sha256:b3526376f5a95812356999c9fe233f273750147df5300a6d9f70521b9cb3304a
+semantic_inputs:
+- ref: seo-bot.structured-content-package/replay-plumbing
+  path: tests/quality/replay-overlay/seo-bot/05-structured-content.json
+  revision: fixture/replay-overlay
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:c6d24375b90db6e825ae7f672fb667a2173f56a6157de4d510c48f3c9a36065c
+- ref: website-bot.presentation-spec/replay-plumbing.v1
+  path: semantic/sce-gdr-02/presentation/replay-plumbing.v1.semantic-spec.yaml
+  revision: sha256:4254704c2edd1714620582740481b1c5aa63a7f36985f2d64b314c3d9521f642
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:c1df32fe1c5ec9135ffd57bca891dbeb9f0c00a48f12662dea665fc875be68a3
+- ref: website-bot.delivered-images/replay-plumbing
+  path: semantic/sce-gdr-02/replay-plumbing.delivered-images.json
+  revision: sha256:24e31dddf4d5e61709ec1d38460e91ea55f5c87fac4d8371f4eb56f7a419d18a
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:24e31dddf4d5e61709ec1d38460e91ea55f5c87fac4d8371f4eb56f7a419d18a
+- ref: website-bot.lead-capture/replay-plumbing
+  path: semantic/sce-gdr-02/replay-plumbing.lead-capture.json
+  revision: sha256:f9eca71a771315056db7aa11a718f462ee9d52ebcd0ebef2737f37cf1369fcbd
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:f9eca71a771315056db7aa11a718f462ee9d52ebcd0ebef2737f37cf1369fcbd
+- ref: website-bot.shell-policy/replay-plumbing
+  path: semantic/sce-gdr-02/replay-plumbing.shell-policy.json
+  revision: sha256:78bef8f2469db1834de9f07a7c482a089f993009d99722a34974b8d6bbb48c22
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:78bef8f2469db1834de9f07a7c482a089f993009d99722a34974b8d6bbb48c22
+compilation_profile:
+  ref: website-bot.compilation/sce-gdr-02-site@1
+  revision: version:1
+  digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
+outputs:
+- id: package.json
+  path: package.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/package.json.template
+    digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+  values:
+    package_name:
+      $select:
+        source: $root
+        selector: $.body.client_id
+- id: astro.config.mjs
+  path: astro.config.mjs
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/astro.config.mjs.template
+    digest: sha256:36ff6ba4707f675bdd9c55298896b8520935b7eb30661ffd68078679a5a22f8d
+  values:
+    site_url:
+      $select:
+        source: $root
+        selector: $.body.seo_contract.site_url
+- id: tsconfig.json
+  path: tsconfig.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/tsconfig.json.template
+    digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+  values: {}
+- id: vercel.json
+  path: vercel.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/vercel.json.template
+    digest: sha256:3bb782b16ece0ec1f0786871b829865abeaade238cdfb3d78ff1b3462a551d7d
+  values:
+    csp_header:
+      $select:
+        source: website-bot.shell-policy/replay-plumbing
+        selector: $.header
+- id: src/lib/types.ts
+  path: src/lib/types.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/types.ts.template
+    digest: sha256:57ee1b4fc4f67931085097673ec7f012611a3b9cec8983a4956be546cbae206f
+  values: {}
+- id: src/data/site.ts
+  path: src/data/site.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/data/site.ts.template
+    digest: sha256:6a94351919b2cfb352d2b1fe2b6e0fb188adc1db8a9056cecf7e1b80dce2e5ac
+  values:
+    spec:
+      $select:
+        source: $root
+        selector: $.body
+    presentation:
+      $select:
+        source: website-bot.presentation-spec/replay-plumbing.v1
+        selector: $.body
+    content:
+      $select:
+        source: seo-bot.structured-content-package/replay-plumbing
+        selector: $.payload.routes
+    images:
+      $select:
+        source: website-bot.delivered-images/replay-plumbing
+        selector: $.images
+    lead_capture:
+      $select:
+        source: website-bot.lead-capture/replay-plumbing
+        selector: $
+    shell_policy:
+      $select:
+        source: website-bot.shell-policy/replay-plumbing
+        selector: $
+- id: src/lib/presentation.ts
+  path: src/lib/presentation.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/presentation.ts.template
+    digest: sha256:f77d760fed3892b911bdd92d5884d11dccce0609e98b2dbb4b5074d157fc7973
+  values: {}
+- id: src/lib/siteConfig.ts
+  path: src/lib/siteConfig.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
+    digest: sha256:5fcd3f880c07b7e6943c3221825a800fac96c9b173eeafe3262a50cc7e7e8ac5
+  values: {}
+- id: src/layouts/BaseLayout.astro
+  path: src/layouts/BaseLayout.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
+    digest: sha256:15e2edae6b0916a2ab072b0f2d5b6a1ef4255bd88e9a8ff626b873225433c45f
+  values: {}
+- id: src/components/Section.astro
+  path: src/components/Section.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Section.astro.template
+    digest: sha256:ec21bbae61ee0c15cd55e5da5f4795d5ef713bc586778edca21d96ec99a19a85
+  values: {}
+- id: src/components/Figure.astro
+  path: src/components/Figure.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Figure.astro.template
+    digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
+  values: {}
+- id: src/components/capabilities/RelationshipGraphIllustration.astro
+  path: src/components/capabilities/RelationshipGraphIllustration.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+    digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+  values: {}
+- id: src/components/capabilities/LayeredParallax.astro
+  path: src/components/capabilities/LayeredParallax.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
+    digest: sha256:6374cbbe7e61607429a4dbb82de13fbc7e68e741108ad5872c3aa55f8f062c79
+  values: {}
+- id: src/components/Mark.astro
+  path: src/components/Mark.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Mark.astro.template
+    digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+  values: {}
+- id: src/components/Image.astro
+  path: src/components/Image.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Image.astro.template
+    digest: sha256:bf69a758c71a1aebeaa84ec80ed10f65c95aaf9723148eeae19a576cfbdf963e
+  values: {}
+- id: src/components/LeadForm.astro
+  path: src/components/LeadForm.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/LeadForm.astro.template
+    digest: sha256:784577a2bec9b468246384419abfd06c7d6b8437e00deff2da13edecea471577
+  values: {}
+- id: src/styles/global.css
+  path: src/styles/global.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/global.css.template
+    digest: sha256:92042e44ace7bdcb785766c59ed431b47ca4230f63a014c1f6a83b17edc196fc
+  values: {}
+- id: src/styles/tokens.css
+  path: src/styles/tokens.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/tokens.css.template
+    digest: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
+  values: {}
+- id: src/pages/index.astro
+  path: src/pages/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /
+    import_prefix:
+      $literal: ../
+- id: src/pages/contact/index.astro
+  path: src/pages/contact/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:1fb8aae533b278f5a6f8f30be5be8e5f87930d53778d9cd01ec929504ce41f73
+  values:
+    route_path:
+      $literal: /contact
+    import_prefix:
+      $literal: ../../
+- id: src/pages/robots.txt.ts
+  path: src/pages/robots.txt.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/robots.txt.ts.template
+    digest: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
+  values: {}
+- id: src/pages/theme.css.ts
+  path: src/pages/theme.css.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/theme.css.ts.template
+    digest: sha256:5b3340850f63497f9205e0059385f5f42010355f7d0f600808df516f2100d6b6
+  values: {}
+- id: src/pages/sitemap-index.xml.ts
+  path: src/pages/sitemap-index.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-index.xml.ts.template
+    digest: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
+  values: {}
+- id: src/pages/sitemap-0.xml.ts
+  path: src/pages/sitemap-0.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-0.xml.ts.template
+    digest: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
+  values: {}
+- id: public/fonts/inter-latin-wght.woff2
+  path: public/fonts/inter-latin-wght.woff2
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/inter-latin-wght.woff2
+    digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
+- id: public/fonts/OFL-inter.txt
+  path: public/fonts/OFL-inter.txt
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/OFL-inter.txt
+    digest: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
+equivalence_mode: STRUCTURAL
+output_root: realized/sce-gdr-02/replay-plumbing

@@ -178,7 +178,6 @@ const ENTRY_POINTS: Array<{ script: string; args: string[] }> = [
   { script: "scripts/provision-client.ts", args: [] },
   { script: "scripts/generate-spec.ts", args: [] },
   { script: "scripts/campaign.ts", args: [] },
-  { script: "scripts/run-disposable-site-factory-e2e.ts", args: [] },
   { script: "scripts/recursive/recursive-cli.ts", args: ["status"] },
   { script: "scripts/verify-secrets-live.mjs", args: [] },
   { script: "scripts/verify-launch-env.mjs", args: [] },

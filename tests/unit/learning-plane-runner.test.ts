@@ -243,6 +243,44 @@ test("runner promotes a challenger that beats the champion and converges", async
   assert.ok(events.includes("PROMOTE C1"));
 });
 
+test("a first challenger that moves nothing is rejected, not crowned", async () => {
+  // Campaign 12 v2 transfer run: C1 (rhythm-step-down) measured 464 px excess
+  // before and after, cleared every gate, and was promoted because the
+  // first-challenger branch never asked whether the target improved.
+  const root = mkdtempSync(join(tmpdir(), "lp-runner-"));
+  const manifest = buildCampaignManifest({
+    campaign_id: "fixture-001",
+    source_url: "https://www.safehavenrr.com",
+    site_slug: "safehavenrr",
+    context_signature: CONTEXT,
+    budget: { max_candidate_builds: 2, stop_after_no_improvement_rounds: 3 },
+  });
+  atomicWriteManifest(root, manifest);
+  const events: string[] = [];
+  await runCampaign({
+    campaignRoot: root,
+    until: "reviewable",
+    deps: {
+      ...memoryDeps({
+        C0: indexFor("C0", NON_REVIEWABLE_C0),
+        C1: indexFor("C1", [
+          ["conversion.primary_cta", "NON_REGRESSED"],
+          ["visual.hierarchy", "NON_REGRESSED"],
+        ]),
+      }),
+      watch: (event: string) => events.push(event),
+    },
+  });
+  assert.ok(!events.includes("PROMOTE C1"), events.join("\n"));
+  assert.ok(
+    events.some((event) =>
+      /^REJECT C1 \(first challenger: target dimension did not materially improve\)$/.test(event),
+    ),
+    events.join("\n"),
+  );
+  assert.notEqual(loadCampaignManifest(root).champion?.candidate_id, "C1");
+});
+
 test("runner blocks when reviewability fails but there is no failure to attribute", async () => {
   const root = mkdtempSync(join(tmpdir(), "lp-runner-"));
   const manifest = buildCampaignManifest({

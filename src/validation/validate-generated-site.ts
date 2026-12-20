@@ -21,12 +21,18 @@ export interface RouteContract {
   noindex?: boolean;
 }
 
-const REQUIRED_FILES = [
+/**
+ * Required shell files. An entry with alternatives is satisfied by any one of them: robots.txt
+ * is a static file in the legacy template and a page endpoint (src/pages/robots.txt.ts, which
+ * derives its sitemap line from the site URL) in the sce-gdr-02 shell. Either way the built
+ * dist/robots.txt is checked afterwards by rendered-site validation (robots_txt).
+ */
+const REQUIRED_FILES: ReadonlyArray<string | readonly string[]> = [
   "package.json",
   "astro.config.mjs",
   "tsconfig.json",
   "vercel.json",
-  "public/robots.txt",
+  ["public/robots.txt", "src/pages/robots.txt.ts"],
   "src/layouts/BaseLayout.astro",
   "src/lib/siteConfig.ts",
   "src/styles/global.css",
@@ -152,11 +158,12 @@ export function validateRouteContracts(routes: RouteContract[]): string[] {
 
 export function validateGeneratedSite(root: string, routes: RouteContract[]): void {
   const absoluteRoot = resolve(root);
-  for (const relativePath of REQUIRED_FILES) {
-    if (!existsSync(safeChild(absoluteRoot, relativePath))) {
+  for (const required of REQUIRED_FILES) {
+    const alternatives = typeof required === "string" ? [required] : required;
+    if (!alternatives.some((path) => existsSync(safeChild(absoluteRoot, path)))) {
       throw new BuildError(
         "SITE_ASSEMBLY_FAILED",
-        `Generated site is missing required file: ${relativePath}`,
+        `Generated site is missing required file: ${alternatives.join(" or ")}`,
       );
     }
   }

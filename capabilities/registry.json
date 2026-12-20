@@ -1,0 +1,69 @@
+{
+  "schema": "website-bot.capability-registry/v1",
+  "description": "The qualified, reusable realization capabilities a presentation spec may name (Campaign 14). A capability is a composable primitive, never a client component or a page design. The presentation validator refuses a capability not listed here and a parameter its entry does not accept; the shell dispatches each to its component, or to its stylesheet rules when it has no markup of its own, and stops the build on anything else.",
+  "capabilities": {
+    "website-bot.capability/relationship-graph-illustration@1": {
+      "slot": "figure",
+      "kind": "illustration",
+      "component": {
+        "template": "templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template",
+        "output": "src/components/capabilities/RelationshipGraphIllustration.astro"
+      },
+      "accepts": [
+        "states",
+        "steps",
+        "current",
+        "highlight",
+        "annotations",
+        "fictional",
+        "caption",
+        "caption_detail",
+        "skip_label",
+        "stage_indicator",
+        "scroll_linked",
+        "copy_relation",
+        "pacing",
+        "active_step_emphasis",
+        "framed",
+        "narrow"
+      ],
+      "runtime": "none",
+      "fallback": "static",
+      "qualification": "tests/unit/c14-capabilities.test.ts"
+    },
+    "website-bot.capability/layered-parallax@1": {
+      "slot": "scene",
+      "component": {
+        "template": "templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template",
+        "output": "src/components/capabilities/LayeredParallax.astro"
+      },
+      "accepts": ["layers", "motion", "fallback"],
+      "motion_kinds": ["parallax"],
+      "layers": {
+        "min": 2,
+        "max": 3
+      },
+      "runtime": "none",
+      "fallback": "static",
+      "qualification": "tests/unit/c14-scenes.test.ts"
+    },
+    "website-bot.capability/scroll-reveal@1": {
+      "slot": "scene",
+      "style": "capability-scroll-reveal",
+      "accepts": ["motion", "fallback"],
+      "motion_kinds": ["reveal"],
+      "runtime": "none",
+      "fallback": "static",
+      "qualification": "tests/unit/c14-scenes.test.ts"
+    },
+    "website-bot.capability/kinetic-heading@1": {
+      "slot": "scene",
+      "style": "capability-kinetic-heading",
+      "accepts": ["motion", "fallback"],
+      "motion_kinds": ["kinetic"],
+      "runtime": "none",
+      "fallback": "static",
+      "qualification": "tests/unit/c14-scenes.test.ts"
+    }
+  }
+}

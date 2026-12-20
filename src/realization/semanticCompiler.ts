@@ -15,7 +15,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { BuildError } from "../pipeline/BuildError.js";
-import { digestDirectory, sha256Bytes } from "../services/hashing.js";
+import { comparePaths, digestDirectory, sha256Bytes } from "../services/hashing.js";
 
 export const COMPILER_PIN_PATH = "config/semantic-compiler.json";
 export const COMPILER_ROOT_ENV = "L9_SEMANTIC_COMPILER_ROOT";
@@ -240,6 +240,15 @@ export async function runCompile(
         "COMPILER_REALIZATION_FAILED",
         "compiler reported success without output_digest, observations and a receipt",
       );
+    // Since compiler v0.23.0 a receipt carries its stage's real verdict instead of a hard-coded
+    // `pass`. A receipt that is unknown, unresolved or fail is not a realization, whatever the
+    // top-level status says: it stays explicit and is never read as success (L9-UNKNOWN-001).
+    const verdict = result.receipt.result;
+    if (verdict !== "pass")
+      throw new BuildError(
+        "COMPILER_REALIZATION_FAILED",
+        `compiler receipt verdict is ${verdict === undefined ? "absent" : JSON.stringify(verdict)}, not "pass"; the realization is not accepted`,
+      );
     return { status: "succeeded", stdout: outcome.stdout, result };
   }
   if (typeof record.typed_failure === "string")
@@ -254,7 +263,7 @@ export async function runCompile(
   );
 }
 
-const byPath = (left: string, right: string) => left.localeCompare(right);
+const byPath = comparePaths;
 
 function regularFiles(root: string): string[] {
   const out: string[] = [];

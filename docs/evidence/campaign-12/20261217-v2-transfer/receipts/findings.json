@@ -1,0 +1,38 @@
+{
+  "C0": {
+    "counts": {
+      "font-not-shipped": 10,
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {
+      "vertical-gap-excess": 464
+    }
+  },
+  "C1": {
+    "counts": {
+      "font-not-shipped": 10,
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {
+      "vertical-gap-excess": 464
+    }
+  },
+  "C2": {
+    "counts": {
+      "font-not-shipped": 10,
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {
+      "vertical-gap-excess": 376
+    }
+  },
+  "C3": {
+    "counts": {
+      "font-not-shipped": 10,
+      "vertical-gap-excess": 6
+    },
+    "excess_px": {
+      "vertical-gap-excess": 376
+    }
+  }
+}

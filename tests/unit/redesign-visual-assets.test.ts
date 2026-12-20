@@ -16,6 +16,7 @@ import { deriveVisualRequirements } from "../../src/intelligence/WebsiteBuildBlu
 import type { BuildContext, ImageSlotSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import type { IngestedImage } from "../../src/pipeline/evidence/SourceSiteManifest.js";
+import { presentationImagePlacements } from "../../src/realization/presentationPlacements.js";
 import {
   ImageAssetPlanningStage,
   mergeBlueprintAndSpecSlots,
@@ -587,4 +588,93 @@ void test("an explicit provided placement naming no route or section fails inste
       intendedPlacement,
     );
   }
+});
+
+// ---- Compiler path (M5-WIT-G08/G09): a redesign with no slot still states its plan ----------
+
+void test("a compiler-path redesign with no image slot records an empty plan and rejects every source asset with a reason", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-noslot-"));
+  const photo = makeSourceImage("jobphoto", dir, {
+    referringPageUrl: "https://source.example.com/gallery",
+  });
+  const ctx = makeCtx(dir, { sourceSiteManifest: { images: [photo] } as never });
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
+  assert.deepEqual(ctx.imageAssetPlan?.assets, [], "an empty plan, not a missing one");
+  assert.equal(ctx.sourceAssetDecisions?.length, 1, "no silent loss");
+  const [decision] = ctx.sourceAssetDecisions ?? [];
+  assert.equal(
+    decision?.decision,
+    "REJECTED",
+    "nothing claims a gallery the compiler does not render",
+  );
+  assert.match(decision?.reason ?? "", /renders no gallery/);
+});
+
+void test("a non-redesign build with no image slot still skips image planning", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-noslot-copy-"));
+  const ctx = makeCtx(dir, { buildIntent: "COPY" } as Partial<BuildContext>);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
+  assert.equal(ctx.imageAssetPlan, undefined);
+  assert.equal(ctx.sourceAssetDecisions, undefined);
+});
+
+// ---- Compiler path (M4, R-21): only the pictures the presentation places are planned ---------
+
+void test("a compiler-path redesign plans the blueprint slots the presentation places, and no other", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-placed-"));
+  const blueprint = makeWebsiteBlueprint(makeLandscape(), {
+    visual_requirements: deriveVisualRequirements(BLUEPRINT_ROUTES),
+  });
+  const derived = slotsFromVisualRequirements(blueprint.payload.visual_requirements);
+  assert.ok(derived.length > 1, "the fixture blueprint asks for more than the hero");
+  const ctx = makeCtx(dir, {
+    websiteBlueprint: blueprint,
+    sourceSiteManifest: { images: [] } as never,
+  });
+  await new ImageAssetPlanningStage({
+    compilerRealization: true,
+    placedImages: () => new Set(["/:hero"]),
+  }).run(ctx);
+  assert.deepEqual(
+    ctx.imageAssetPlan?.assets.map((asset) => asset.placement),
+    ["/:hero"],
+    "one placed picture, one planned slot",
+  );
+});
+
+void test("a compiler-path redesign whose presentation places no picture plans none", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-placed-none-"));
+  const blueprint = makeWebsiteBlueprint(makeLandscape(), {
+    visual_requirements: deriveVisualRequirements(BLUEPRINT_ROUTES),
+  });
+  const ctx = makeCtx(dir, {
+    websiteBlueprint: blueprint,
+    sourceSiteManifest: { images: [] } as never,
+  });
+  await new ImageAssetPlanningStage({
+    compilerRealization: true,
+    placedImages: () => new Set<string>(),
+  }).run(ctx);
+  assert.deepEqual(ctx.imageAssetPlan?.assets, []);
+});
+
+void test("the placed pictures of a request are read from its pinned presentation spec", () => {
+  assert.deepEqual(
+    [
+      ...presentationImagePlacements(
+        process.cwd(),
+        "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml",
+      ),
+    ].sort(),
+    ["/:hero", "/:service"],
+  );
+  assert.deepEqual(
+    [
+      ...presentationImagePlacements(
+        process.cwd(),
+        "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml",
+      ),
+    ],
+    [],
+  );
 });

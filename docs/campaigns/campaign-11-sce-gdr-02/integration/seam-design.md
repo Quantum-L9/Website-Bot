@@ -44,7 +44,7 @@ Downstream of assembly, the stages read exactly these:
 | SiteAssemblerStage | spec, tokens (required, `src/stages/SiteAssemblerStage.ts:500-504`), content and schemas, image plan, lead evidence | the tree, `siteConfig`, `deployTarget`, `assembly` (`src/stages/SiteAssemblerStage.ts:388-457`) | is the realizer | not in a compiler-path plan (section 1) |
 | ImageValidationStage | `ctx.siteConfig.images`, image plan, `image_assets`, `public/images` | `ctx.imageProvenanceWarnings` (`src/stages/ImageValidationStage.ts:44`, `src/stages/ImageValidationStage.ts:265`) | `siteConfig` is set only by the assembler (G-02) | none, if the new stage sets `siteConfig` |
 | PostHogSnippetStage | `src/layouts/BaseLayout.astro`, environment key and host | mutated layout, `public/l9-shell/analytics.js` (`src/stages/PostHogSnippetStage.ts:149-181`) | the layout anchor path (G-01) | section 3.3 |
-| SiteBuildStage | `assembly`, the tree | refreshed `assembly`, `build`, `dist/` (`src/stages/SiteBuildStage.ts:197-207`, `src/stages/SiteBuildStage.ts:579-586`) | REQUIRED_FILES and page paths (G-03); `templateVersion` and `templateDigest` (G-05); sandbox dependency parity (G-04); presentation mode registry or generated (G-06) | section 3.4 |
+| SiteBuildStage | `assembly`, the tree | refreshed `assembly`, `build`, `dist/` (`src/stages/SiteBuildStage.ts:184-194`, `src/stages/SiteBuildStage.ts:460-467`) | REQUIRED_FILES and page paths (G-03); `templateVersion` and `templateDigest` (G-05); sandbox dependency parity (G-04); presentation mode registry or generated (G-06) | section 3.4 |
 | RenderedSiteValidationStage | `build.distDir` (`src/stages/RenderedSiteValidationStage.ts:170`, `src/stages/RenderedSiteValidationStage.ts:193`) | report in the evidence root | none: it judges the built site | none expected. Re-run on compiler output is the parity witness |
 | SiteQualityCheckStage | `build.distDir` (`src/stages/SiteQualityCheckStage.ts:198`) | `client_build_quality_check` readiness (`src/stages/SiteQualityCheckStage.ts:253`) | none | none expected |
 | PreDeployVisualQAStage | `build.distDir`, `distDigest` (`src/stages/PreDeployVisualQAStage.ts:75`, `src/stages/PreDeployVisualQAStage.ts:107`) | QA verdict | none | none expected |
@@ -68,7 +68,7 @@ PipelineRunner keys three things on the stage name `site-assembler`:
 
 6c adds a `compiler-realization` entry there. It produces the same fields (`outputDir`, `siteConfig`, `deployTarget`). It consumes the five versioned inputs (section 5) plus `compileRequestDigest`, so a changed pin, template or input forces recompilation (L9-COORD-001, I04). It hydrates the assembly evidence and the realization record.
 
-The stage-version manifest needs the new stage (`config/stage-version-manifest.json:9`). Checkpoint validity is unchanged (`src/pipeline/StageCheckpoint.ts:76`, `src/pipeline/PipelineRunner.ts:390-419`). SiteBuild's own resume (`src/stages/SiteBuildStage.ts:202-207`) is unchanged.
+The stage-version manifest needs the new stage (`config/stage-version-manifest.json:9`). Checkpoint validity is unchanged (`src/pipeline/StageCheckpoint.ts:76`, `src/pipeline/PipelineRunner.ts:390-419`). SiteBuild's own resume (`src/stages/SiteBuildStage.ts:189-194`) is unchanged.
 
 ### 3.2 Trusted shell (I08)
 
@@ -94,10 +94,10 @@ The single key resolution shared with the CSP (`src/stages/PostHogSnippetStage.t
 
 ### 3.4 SiteBuildStage
 
-- **G-03.** `refreshAssemblyManifest` re-runs `validateGeneratedSite` (`src/stages/SiteBuildStage.ts:277`, `src/validation/validate-generated-site.ts:196`). The compiler tree must carry the nine REQUIRED_FILES (`src/validation/validate-generated-site.ts:24-34`) and the page paths (`src/validation/validate-generated-site.ts:125-128`) through sce-gdr-02 templates. The validator is not loosened.
+- **G-03.** `refreshAssemblyManifest` re-runs `validateGeneratedSite` (`src/stages/SiteBuildStage.ts:255`, `src/validation/validate-generated-site.ts:196`). The compiler tree must carry the nine REQUIRED_FILES (`src/validation/validate-generated-site.ts:24-34`) and the page paths (`src/validation/validate-generated-site.ts:125-128`) through sce-gdr-02 templates. The validator is not loosened.
 - **G-05.** The assembly manifest requires `templateVersion` and a sha256 `templateDigest` (`src/pipeline/evidence/AssemblyManifest.ts:36-44`, `src/pipeline/evidence/AssemblyManifest.ts:83`). On the compiler path they become the compilation profile revision and digest. That is a value mapping, not a schema relaxation.
-- **G-06.** Presentation evidence knows only the `registry` and `generated` modes (`src/build-sandbox/presentation.ts:60-106`, recorded by `src/stages/SiteBuildStage.ts:307`). 6c adds a `compiled` mode that requires the realization record. The superseded `generated` direct-body mode (D-02) is then refused for new sites (L7).
-- **G-04.** Sandbox dependency parity (`src/stages/SiteBuildStage.ts:366-373`); see Q-1.
+- **G-06.** Presentation evidence knows only the `registry` and `generated` modes (`src/build-sandbox/presentation.ts:93-138`, recorded by `src/stages/SiteBuildStage.ts:543`). 6c adds a `compiled` mode that requires the realization record. The superseded `generated` direct-body mode (D-02) is then refused for new sites (L7).
+- **G-04.** Sandbox dependency parity (`src/stages/SiteBuildStage.ts:330-337`); see Q-1.
 - **M-05.** The sandbox lockfile becomes a pinned input, so the source digest after the build equals the compiler `output_digest` plus only the recorded transformations (section 7).
 
 ### 3.5 Receipts and convergence
@@ -117,9 +117,9 @@ Each gap was observed against the SCE-GDR-01 compiled tree (`realized/sce-gdr-01
 | G-01 | PostHog needs `src/layouts/BaseLayout.astro`, but SCE-GDR-01 realizes `src/layouts/Base.astro`. With a key configured the stage throws `POSTHOG_INJECT_FAILED`; without one it skips analytics. | `src/stages/PostHogSnippetStage.ts:149-151`, `src/stages/PostHogSnippetStage.ts:129-136` | L3 shell layout at the anchor path; section 3.3 |
 | G-02 | ImageValidation reads `ctx.siteConfig`, which only the assembler sets. Unset, it reports "No site images". | `src/stages/ImageValidationStage.ts:44`, `src/stages/ImageValidationStage.ts:53-60` | the new stage sets `siteConfig` |
 | G-03 | `validateGeneratedSite` requires nine shell files (SCE-GDR-01 has three) and `src/pages/<slug>/index.astro` (SCE-GDR-01 writes `src/pages/<slug>.astro`). | `src/validation/validate-generated-site.ts:24-34`, `src/validation/validate-generated-site.ts:125-128`, `src/validation/validate-generated-site.ts:153-170` | L3 templates; section 3.2 |
-| G-04 | Compiled templates pin astro 7.4.14 (GDR-ASTRO floor). The sandbox image and the legacy assembler pin 5.16.9, and SiteBuild refuses the mismatch. | `build-sandbox/image/package.json:10`, `src/stages/SiteBuildStage.ts:366-373`, `src/stages/SiteAssemblerStage.ts:103` | Q-1 |
+| G-04 | Compiled templates pin astro 7.4.14 (GDR-ASTRO floor). The sandbox image and the legacy assembler pin 5.16.9, and SiteBuild refuses the mismatch. | `build-sandbox/image/package.json:10`, `src/stages/SiteBuildStage.ts:330-337`, `src/stages/SiteAssemblerStage.ts:103` | Q-1 |
 | G-05 | The assembly manifest needs `templateVersion` and a sha256 `templateDigest` that only the assembler supplies. | `src/pipeline/evidence/AssemblyManifest.ts:36-44`, `src/pipeline/evidence/AssemblyManifest.ts:83` | profile revision and digest (section 3.4) |
-| G-06 | Presentation evidence has no compiled mode. | `src/build-sandbox/presentation.ts:60-106` | section 3.4 |
+| G-06 | Presentation evidence has no compiled mode. | `src/build-sandbox/presentation.ts:93-138` | section 3.4 |
 
 ## 5. The five versioned inputs
 
@@ -164,7 +164,7 @@ The stage maps exit 2 to a `BuildError` carrying `typed_failure` and `failing_pa
 
 ## 10. Decisions (CTO answer D-20) and 6c dependencies
 
-- **Q-1 (G-04), answered D-20.** The Dockerfile stays forbidden, and G-04 stays a recorded gap. The sce-gdr-02 templates must not drop below the GDR-ASTRO floor to dodge it. Until the image owner moves the sandbox, the compiler path builds only under host isolation in local-proof (`src/stages/SiteBuildStage.ts:332`). If that blocks M2, L6 reports a CTO-STATUS blocker.
+- **Q-1 (G-04), answered D-20.** The Dockerfile stays forbidden, and G-04 stays a recorded gap. The sce-gdr-02 templates must not drop below the GDR-ASTRO floor to dodge it. Until the image owner moves the sandbox, the compiler path builds only under host isolation in local-proof (`src/stages/SiteBuildStage.ts:297`). If that blocks M2, L6 reports a CTO-STATUS blocker.
 - **Q-2, answered D-20.** The compiler is installed from git at the pinned sha, and the stage calls only its public CLI. Before running, the stage verifies the checkout sha and the executable (installed distribution) digest, and records both in the realization evidence (section 7). An absent or mismatched compiler is a typed failure (`COMPILER_REALIZATION_FAILED`, section 8). There is no vendored or forked copy (E11) and never a floating tag (D-09).
 - **Q-0, answered D-20.** QUALIFIED_WITH_FINDING satisfies D-09 because both runs at the pin are byte-identical and the only difference from 064cbf9e, F-6A-01, is recorded and classified (`compiler-qualification.yaml`).
 - **Q-4, answered D-20.** The lane spec lives in #422 only.

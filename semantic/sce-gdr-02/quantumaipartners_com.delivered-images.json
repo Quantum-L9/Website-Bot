@@ -1,0 +1,16 @@
+{
+  "schema": "website-bot.delivered-images/v1",
+  "client_id": "quantumaipartners_com",
+  "images": [
+    {
+      "id": "locked-quantum-logo",
+      "placement": "global:logo",
+      "src": "/images/locked-quantum-logo.jpg",
+      "alt": "Quantum AI Partners official logo",
+      "width": 1254,
+      "height": 1254,
+      "source": "provided",
+      "sha256": "0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02"
+    }
+  ]
+}

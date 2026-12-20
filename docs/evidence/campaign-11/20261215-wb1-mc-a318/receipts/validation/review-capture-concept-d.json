@@ -1,0 +1,1030 @@
+{
+  "label": "concept-d-live",
+  "base": "https://www.quantumaipartners.com",
+  "captured_at": "2026-12-15T20:34:04.323Z",
+  "routes": {
+    "/": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+        "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+        "canonical": "https://www.quantumaipartners.com/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "Your CRM has the data. We bring it to life."
+        ],
+        "h2": [
+          "Valuable data, hard to act on",
+          "Four steps from data to closed deals",
+          "CRM Transformation",
+          "AI RevOps",
+          "Built around closing deals",
+          "Questions",
+          "Start with a strategy conversation"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here",
+          "See How It Works"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 8049,
+        "words": 492,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps for B2B revenue teams",
+          "Quantum AI Partners helps revenue teams turn existing CRM records into opportunities they can act on. CRM Transformation enriches your records and reveals the relationships between accounts and contacts. AI RevOps then prioritizes those opportunities and proposes next actions your team approves.",
+          "Most CRMs hold more commercial knowledge than anyone can see. Records are disconnected, contact information is incomplete, and sales effort drifts toward low-value work.",
+          "Relationships between accounts and contacts that nobody can see",
+          "Prioritization that does not reflect real opportunity",
+          "CRM insights rarely turn into deals because records sit flat and fragmented across systems, the relationships between them stay hidden, and nobody is sure which opportunity deserves effort first.",
+          "Conceptual illustration · fictional illustrative example",
+          "01Connect: bring existing CRM and relevant enterprise records into a coherent analysis. Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden Logis…CustomerA02Brightwater …CustomerA03Corvane Syst…ProspectA04Meridel FoodsCustomerA06Lumenfield E…ProspectA05Ostrava FreightProspectA07Pellam & RoweCustomerA08Sundial Robo…ProspectP01Ines VargaOps DirectorP02Tomas ReyesRevOps LeadP03Mara LindqvistCFOP04Dev AnandIT ManagerP05Rhea OkaforVP OperationsP06Jonah PikeCTOP07Lucia FerroBuyerP08Sam WhitlowControllerP09Aiko MoriCOOP10Elias BrandtCEOP11Nadia HaasHead of FinanceP12Owen ClarkePartnerP13Priya ShahFounderP14Leo Marchetti—O01RenewalNegotiationO02PilotDiscoveryO03ExpansionProposalO04New logoDiscoveryO05RenewalProposalO06PilotQualification Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsA02Brightwater ClinicsA03Corvane SystemsA06Lumenfield EnergyP01Ines VargaP03Mara LindqvistP05Rhea OkaforP06Jonah PikeP10Elias BrandtP14Leo MarchettiO01RenewalO02PilotO04New logo",
+          "Connect: bring existing CRM and relevant enterprise records into a coherent analysis.",
+          "02Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsPilotExpansionRenewalPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane Systems",
+          "Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections.",
+          "03Activate RevOps: prioritize opportunities and present explainable next actions for human approval. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsSundial RoboticsPilotExpansionRenewalPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden Logistics",
+          "Activate RevOps: prioritize opportunities and present explainable next actions for human approval.",
+          "04Close Deals: support opportunity progression, follow-through and measurement of actual outcomes. Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logo · Discovery → ProposalRhea OkaforElias BrandtHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsExpansion Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesBrightwater ClinicsRhea OkaforElias BrandtHalden Logistics",
+          "Close Deals: support opportunity progression, follow-through and measurement of actual outcomes.",
+          "We connect your existing CRM and relevant enterprise records, enrich them, and infer relationships that the evidence supports. The result is a dimensional view of how your accounts and contacts relate, so opportunities that were buried in rows become visible. Your CRM stays the system of record.",
+          "AI RevOps turns relationship intelligence into a prioritized list of opportunities with explainable next actions. A person on your team approves every consequential step before any outreach or execution happens.",
+          "Closing deals is the commercial goal of the whole journey, not an afterthought. We support follow-through and pipeline progression and measure the outcomes that actually happen, rather than presuming them.",
+          "A few things buyers usually ask before a first conversation.",
+          "No. Your CRM records remain with your system of record. Integration is scoped for each engagement rather than presented as a ready-made connection.",
+          "No. Deal closure is the commercial goal and we measure actual outcomes, but no engagement can promise that a particular opportunity will close or produce a set return.",
+          "Tell us about your CRM and the opportunities you think it is hiding. We will talk through where CRM Transformation and AI RevOps could help, and what a scoped engagement would involve."
+        ],
+        "lcp_ms": 1576,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js",
+          "/assets/graph.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 737036,
+        "axe": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9,
+            "help": "Elements must meet minimum color contrast ratio thresholds"
+          }
+        ],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation & AI RevOps | Quantum AI Partners",
+        "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+        "canonical": "https://www.quantumaipartners.com/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "Your CRM has the data. We bring it to life."
+        ],
+        "h2": [
+          "Valuable data, hard to act on",
+          "Four steps from data to closed deals",
+          "CRM Transformation",
+          "AI RevOps",
+          "Built around closing deals",
+          "Questions",
+          "Start with a strategy conversation"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here",
+          "See How It Works"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 9064,
+        "words": 471,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps for B2B revenue teams",
+          "Quantum AI Partners helps revenue teams turn existing CRM records into opportunities they can act on. CRM Transformation enriches your records and reveals the relationships between accounts and contacts. AI RevOps then prioritizes those opportunities and proposes next actions your team approves.",
+          "Most CRMs hold more commercial knowledge than anyone can see. Records are disconnected, contact information is incomplete, and sales effort drifts toward low-value work.",
+          "Relationships between accounts and contacts that nobody can see",
+          "Prioritization that does not reflect real opportunity",
+          "CRM insights rarely turn into deals because records sit flat and fragmented across systems, the relationships between them stay hidden, and nobody is sure which opportunity deserves effort first.",
+          "Conceptual illustration · fictional illustrative example",
+          "01Connect: bring existing CRM and relevant enterprise records into a coherent analysis. Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden Logis…CustomerA02Brightwater …CustomerA03Corvane Syst…ProspectA04Meridel FoodsCustomerA06Lumenfield E…ProspectA05Ostrava FreightProspectA07Pellam & RoweCustomerA08Sundial Robo…ProspectP01Ines VargaOps DirectorP02Tomas ReyesRevOps LeadP03Mara LindqvistCFOP04Dev AnandIT ManagerP05Rhea OkaforVP OperationsP06Jonah PikeCTOP07Lucia FerroBuyerP08Sam WhitlowControllerP09Aiko MoriCOOP10Elias BrandtCEOP11Nadia HaasHead of FinanceP12Owen ClarkePartnerP13Priya ShahFounderP14Leo Marchetti—O01RenewalNegotiationO02PilotDiscoveryO03ExpansionProposalO04New logoDiscoveryO05RenewalProposalO06PilotQualification Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsA02Brightwater ClinicsA03Corvane SystemsA06Lumenfield EnergyP01Ines VargaP03Mara LindqvistP05Rhea OkaforP06Jonah PikeP10Elias BrandtP14Leo MarchettiO01RenewalO02PilotO04New logo",
+          "Connect: bring existing CRM and relevant enterprise records into a coherent analysis.",
+          "02Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsPilotExpansionRenewalPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane Systems",
+          "Enrich & Transform: enrich records, infer evidence-supported relationships and visualize the connections.",
+          "03Activate RevOps: prioritize opportunities and present explainable next actions for human approval. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsSundial RoboticsPilotExpansionRenewalPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden Logistics",
+          "Activate RevOps: prioritize opportunities and present explainable next actions for human approval.",
+          "04Close Deals: support opportunity progression, follow-through and measurement of actual outcomes. Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logo · Discovery → ProposalRhea OkaforElias BrandtHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsExpansion Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesBrightwater ClinicsRhea OkaforElias BrandtHalden Logistics",
+          "Close Deals: support opportunity progression, follow-through and measurement of actual outcomes.",
+          "We connect your existing CRM and relevant enterprise records, enrich them, and infer relationships that the evidence supports. The result is a dimensional view of how your accounts and contacts relate, so opportunities that were buried in rows become visible. Your CRM stays the system of record.",
+          "AI RevOps turns relationship intelligence into a prioritized list of opportunities with explainable next actions. A person on your team approves every consequential step before any outreach or execution happens.",
+          "Closing deals is the commercial goal of the whole journey, not an afterthought. We support follow-through and pipeline progression and measure the outcomes that actually happen, rather than presuming them.",
+          "A few things buyers usually ask before a first conversation.",
+          "No. Your CRM records remain with your system of record. Integration is scoped for each engagement rather than presented as a ready-made connection.",
+          "No. Deal closure is the commercial goal and we measure actual outcomes, but no engagement can promise that a particular opportunity will close or produce a set return.",
+          "Tell us about your CRM and the opportunities you think it is hiding. We will talk through where CRM Transformation and AI RevOps could help, and what a scoped engagement would involve."
+        ],
+        "lcp_ms": 360,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js",
+          "/assets/graph.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 737036,
+        "axe": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 9,
+            "help": "Elements must meet minimum color contrast ratio thresholds"
+          }
+        ],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/revops": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "AI RevOps | Quantum AI Partners",
+        "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+        "canonical": "https://www.quantumaipartners.com/revops/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "AI RevOps"
+        ],
+        "h2": [
+          "Finding the opportunities worth pursuing",
+          "Actions with human approval",
+          "Moving deals forward",
+          "Measuring what actually closes",
+          "AI RevOps questions",
+          "Discuss AI RevOps"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 4715,
+        "words": 399,
+        "paragraphs": [
+          "Revenue intelligence your team can act on",
+          "AI RevOps helps your sales team decide where to spend effort and supports pipeline advancement. It ranks opportunities on the evidence in your enriched CRM data and proposes explainable next actions, which a person approves before anything consequential happens.",
+          "Sales opportunity intelligence starts from relationships your records already contain. Opportunities are surfaced and prioritized with the reasons behind them, so a rep can see why one account deserves attention before another.",
+          "Lumenfield EnergyNew logo · Discovery Rhea Okafor advises Lumenfield Energyadvisor listing on account recordElias Brandt · CEOlisted contact role",
+          "Rhea Okafor advises Lumenfield Energyadvisor listing on account record",
+          "Corvane SystemsPilot · Discovery Jonah Pike · CTOlisted contact role",
+          "Sundial RoboticsPilot · Qualification Priya Shah · Founderlisted contact role",
+          "Every recommended action comes with its explanation, and your team approves it before outreach or execution. AI sales operations support the people doing the selling rather than acting on their behalf.",
+          "Once an action is approved, we support follow-through and help move opportunities along the pipeline, keeping the next step visible for each deal.",
+          "We measure the deals that actually close rather than presuming results. AI RevOps cannot guarantee more closed deals, and we do not publish uplift figures we cannot verify.",
+          "Common questions about approvals and measurement.",
+          "Your team does. Recommendations are presented with their reasoning and nothing consequential is executed until a person approves it.",
+          "Opportunity progression and the deals that actually close, recorded as they happen instead of projected in advance.",
+          "Tell us how your team prioritizes opportunities today and we will talk through how AI RevOps could support it, and what a scoped engagement would include.",
+          "Get AI HereExplore CRM TransformationSee How It Works"
+        ],
+        "lcp_ms": 284,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 515519,
+        "axe": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 3,
+            "help": "Elements must meet minimum color contrast ratio thresholds"
+          }
+        ],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "AI RevOps | Quantum AI Partners",
+        "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+        "canonical": "https://www.quantumaipartners.com/revops/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "AI RevOps"
+        ],
+        "h2": [
+          "Finding the opportunities worth pursuing",
+          "Actions with human approval",
+          "Moving deals forward",
+          "Measuring what actually closes",
+          "AI RevOps questions",
+          "Discuss AI RevOps"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 5470,
+        "words": 391,
+        "paragraphs": [
+          "Revenue intelligence your team can act on",
+          "AI RevOps helps your sales team decide where to spend effort and supports pipeline advancement. It ranks opportunities on the evidence in your enriched CRM data and proposes explainable next actions, which a person approves before anything consequential happens.",
+          "Sales opportunity intelligence starts from relationships your records already contain. Opportunities are surfaced and prioritized with the reasons behind them, so a rep can see why one account deserves attention before another.",
+          "Lumenfield EnergyNew logo · Discovery Rhea Okafor advises Lumenfield Energyadvisor listing on account recordElias Brandt · CEOlisted contact role",
+          "Rhea Okafor advises Lumenfield Energyadvisor listing on account record",
+          "Corvane SystemsPilot · Discovery Jonah Pike · CTOlisted contact role",
+          "Sundial RoboticsPilot · Qualification Priya Shah · Founderlisted contact role",
+          "Every recommended action comes with its explanation, and your team approves it before outreach or execution. AI sales operations support the people doing the selling rather than acting on their behalf.",
+          "Once an action is approved, we support follow-through and help move opportunities along the pipeline, keeping the next step visible for each deal.",
+          "We measure the deals that actually close rather than presuming results. AI RevOps cannot guarantee more closed deals, and we do not publish uplift figures we cannot verify.",
+          "Common questions about approvals and measurement.",
+          "Your team does. Recommendations are presented with their reasoning and nothing consequential is executed until a person approves it.",
+          "Opportunity progression and the deals that actually close, recorded as they happen instead of projected in advance.",
+          "Tell us how your team prioritizes opportunities today and we will talk through how AI RevOps could support it, and what a scoped engagement would include.",
+          "Get AI HereExplore CRM TransformationSee How It Works"
+        ],
+        "lcp_ms": 240,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 515519,
+        "axe": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 3,
+            "help": "Elements must meet minimum color contrast ratio thresholds"
+          }
+        ],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/crm-transformation": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation | Quantum AI Partners",
+        "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+        "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "CRM Transformation"
+        ],
+        "h2": [
+          "From rows to a relationship graph",
+          "Enrichment and evidence",
+          "A dimensional view",
+          "Where CRM Transformation fits",
+          "CRM Transformation questions",
+          "Talk about your CRM"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 6028,
+        "words": 355,
+        "paragraphs": [
+          "See the relationships your CRM records already contain",
+          "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence. Rows alone hide business relationships because each record describes one contact or account in isolation, while the commercial value sits in how they connect.",
+          "Conceptual illustration · fictional illustrative example",
+          "From rows to a relationship graphWe bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed. Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden Logis…CustomerA02Brightwater …CustomerA03Corvane Syst…ProspectA04Meridel FoodsCustomerA06Lumenfield E…ProspectA05Ostrava FreightProspectA07Pellam & RoweCustomerA08Sundial Robo…ProspectP01Ines VargaOps DirectorP02Tomas ReyesRevOps LeadP03Mara LindqvistCFOP04Dev AnandIT ManagerP05Rhea OkaforVP OperationsP06Jonah PikeCTOP07Lucia FerroBuyerP08Sam WhitlowControllerP09Aiko MoriCOOP10Elias BrandtCEOP11Nadia HaasHead of FinanceP12Owen ClarkePartnerP13Priya ShahFounderP14Leo Marchetti—O01RenewalNegotiationO02PilotDiscoveryO03ExpansionProposalO04New logoDiscoveryO05RenewalProposalO06PilotQualification Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsA02Brightwater ClinicsA03Corvane SystemsA06Lumenfield EnergyP01Ines VargaP03Mara LindqvistP05Rhea OkaforP06Jonah PikeP10Elias BrandtP14Leo MarchettiO01RenewalO02PilotO04New logo",
+          "We bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed.",
+          "Enrichment and evidenceCRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsRenewalPilotExpansionRenewal Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane Systems",
+          "CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box.",
+          "A dimensional viewA three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsMeridel FoodsPilotExpansionPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden Logistics",
+          "A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph.",
+          "Where CRM Transformation fits01Connect your existing CRM and enterprise records.02Enrich & Transform the records into evidence-supported relationships.03Hand the resulting account and opportunity clarity to AI RevOps. Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsNew logo · Discovery → ProposalRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPilotPilot Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesBrightwater ClinicsLumenfield EnergyNew logo · Discovery → ProposalRhea OkaforElias BrandtHalden Logistics",
+          "01Connect your existing CRM and enterprise records.",
+          "02Enrich & Transform the records into evidence-supported relationships.",
+          "03Hand the resulting account and opportunity clarity to AI RevOps.",
+          "What teams ask about data ownership and the visualization.",
+          "No. The graph views on this site are conceptual illustrations of the relationship model, not proof of a deployed interactive customer graph.",
+          "They stay in your own CRM, which remains the system of record. We analyze and enrich the data without taking ownership of it.",
+          "Bring a question about your CRM data and we will discuss what CRM Transformation could reveal, and how an engagement would be scoped.",
+          "Get AI HereExplore RevOpsSee How It Works"
+        ],
+        "lcp_ms": 264,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js",
+          "/assets/graph.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 681494,
+        "axe": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 11,
+            "help": "Elements must meet minimum color contrast ratio thresholds"
+          }
+        ],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "CRM Transformation | Quantum AI Partners",
+        "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+        "canonical": "https://www.quantumaipartners.com/crm-transformation/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "CRM Transformation"
+        ],
+        "h2": [
+          "From rows to a relationship graph",
+          "Enrichment and evidence",
+          "A dimensional view",
+          "Where CRM Transformation fits",
+          "CRM Transformation questions",
+          "Talk about your CRM"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here",
+          "Skip illustration"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 6073,
+        "words": 335,
+        "paragraphs": [
+          "See the relationships your CRM records already contain",
+          "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence. Rows alone hide business relationships because each record describes one contact or account in isolation, while the commercial value sits in how they connect.",
+          "Conceptual illustration · fictional illustrative example",
+          "From rows to a relationship graphWe bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed. Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden Logis…CustomerA02Brightwater …CustomerA03Corvane Syst…ProspectA04Meridel FoodsCustomerA06Lumenfield E…ProspectA05Ostrava FreightProspectA07Pellam & RoweCustomerA08Sundial Robo…ProspectP01Ines VargaOps DirectorP02Tomas ReyesRevOps LeadP03Mara LindqvistCFOP04Dev AnandIT ManagerP05Rhea OkaforVP OperationsP06Jonah PikeCTOP07Lucia FerroBuyerP08Sam WhitlowControllerP09Aiko MoriCOOP10Elias BrandtCEOP11Nadia HaasHead of FinanceP12Owen ClarkePartnerP13Priya ShahFounderP14Leo Marchetti—O01RenewalNegotiationO02PilotDiscoveryO03ExpansionProposalO04New logoDiscoveryO05RenewalProposalO06PilotQualification Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsA02Brightwater ClinicsA03Corvane SystemsA06Lumenfield EnergyP01Ines VargaP03Mara LindqvistP05Rhea OkaforP06Jonah PikeP10Elias BrandtP14Leo MarchettiO01RenewalO02PilotO04New logo",
+          "We bring your CRM and relevant enterprise records into one analysis and model them as a graph of accounts, contacts and the links between them, so relationships that were scattered across rows can be followed.",
+          "Enrichment and evidenceCRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsRenewalPilotExpansionRenewal Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane Systems",
+          "CRM enrichment fills gaps in contact and account information, and every inferred relationship is tied to the evidence behind it. That keeps the picture explainable instead of asking your team to trust a black box.",
+          "A dimensional viewA three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsMeridel FoodsPilotExpansionPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden Logistics",
+          "A three-dimensional relationship view makes the connections easier to grasp than a table. Any 3D CRM visualization shown on this site is a conceptual illustration, not a live product demo or a deployed customer graph.",
+          "Where CRM Transformation fits01Connect your existing CRM and enterprise records.02Enrich & Transform the records into evidence-supported relationships.03Hand the resulting account and opportunity clarity to AI RevOps. Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsNew logo · Discovery → ProposalRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPilotPilot Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesBrightwater ClinicsLumenfield EnergyNew logo · Discovery → ProposalRhea OkaforElias BrandtHalden Logistics",
+          "01Connect your existing CRM and enterprise records.",
+          "02Enrich & Transform the records into evidence-supported relationships.",
+          "03Hand the resulting account and opportunity clarity to AI RevOps.",
+          "What teams ask about data ownership and the visualization.",
+          "No. The graph views on this site are conceptual illustrations of the relationship model, not proof of a deployed interactive customer graph.",
+          "They stay in your own CRM, which remains the system of record. We analyze and enrich the data without taking ownership of it.",
+          "Bring a question about your CRM data and we will discuss what CRM Transformation could reveal, and how an engagement would be scoped.",
+          "Get AI HereExplore RevOpsSee How It Works"
+        ],
+        "lcp_ms": 236,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js",
+          "/assets/graph.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 681494,
+        "axe": [
+          {
+            "id": "color-contrast",
+            "impact": "serious",
+            "nodes": 11,
+            "help": "Elements must meet minimum color contrast ratio thresholds"
+          }
+        ],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/how-it-works": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "How It Works | Quantum AI Partners",
+        "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals.",
+        "canonical": "https://www.quantumaipartners.com/how-it-works/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "How It Works"
+        ],
+        "h2": [
+          "The four steps",
+          "An illustrative relationship graph",
+          "From opportunity to action",
+          "Where the journey ends",
+          "How It Works questions",
+          "See where your data could lead"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 6856,
+        "words": 599,
+        "paragraphs": [
+          "Turning CRM data into revenue follows four steps, from connecting the records you already have to closing the deals they point to. Each step builds on the one before it.",
+          "Conceptual illustration · fictional illustrative example",
+          "01 Connect: bring your existing CRM and relevant enterprise records together for analysis. Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsCustomerA02Brightwater ClinicsCustomerA03Corvane SystemsProspectA04Meridel FoodsCustomerA06Lumenfield EnergyProspectA05Ostrava FreightProspectA07Pellam & RoweCustomerA08Sundial RoboticsProspectP01Ines VargaOps DirectorP02Tomas ReyesRevOps LeadP03Mara LindqvistCFOP04Dev AnandIT ManagerP05Rhea OkaforVP OperationsP06Jonah PikeCTOP07Lucia FerroBuyerP08Sam WhitlowControllerP09Aiko MoriCOOP10Elias BrandtCEOP11Nadia HaasHead of FinanceP12Owen ClarkePartnerP13Priya ShahFounderP14Leo Marchetti—O01RenewalNegotiationO02PilotDiscoveryO03ExpansionProposalO04New logoDiscoveryO05RenewalProposalO06PilotQualification Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsA02Brightwater ClinicsA03Corvane SystemsA06Lumenfield EnergyP01Ines VargaP03Mara LindqvistP05Rhea OkaforP06Jonah PikeP10Elias BrandtP14Leo MarchettiO01RenewalO02PilotO04New logo",
+          "Connect: bring your existing CRM and relevant enterprise records together for analysis.",
+          "02 Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsRenewalPilotExpansionRenewal Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane Systems",
+          "Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links.",
+          "03 Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsPilotExpansionRenewalPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden Logistics",
+          "Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve.",
+          "04 Close Deals: support progression and follow-through, and measure the outcomes that actually happen. Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logo · Discovery → ProposalRhea OkaforElias BrandtHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsRenewalPilotExpansionRenewalPilot Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesBrightwater ClinicsLumenfield EnergyRhea OkaforElias BrandtHalden Logistics",
+          "Close Deals: support progression and follow-through, and measure the outcomes that actually happen.",
+          "A CRM knowledge graph links accounts, contacts and their relationships so they can be explored. The graph shown here is a conceptual illustration of that model, not a screenshot of a deployed customer graph.",
+          "In a fictional illustrative example, an enriched graph reveals that a contact at an existing account also advises a prospect. AI RevOps flags the connection and proposes an introduction, which a rep approves. This example is invented to show the flow and is not a real customer or a verified win.",
+          "The fourth step is the reason for the other three. We help keep approved opportunities moving and record what closes, without promising that any single deal will.",
+          "Answers to common questions about the process.",
+          "No. It is a fictional example written to illustrate how an opportunity can move from the graph to an approved action.",
+          "That depends on your data and goals, so timing is scoped for each engagement rather than fixed in advance.",
+          "If you want to know what the four steps would look like with your own CRM, start with a conversation about your data and goals.",
+          "Get AI HereExplore CRM TransformationExplore RevOps"
+        ],
+        "lcp_ms": 2088,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 684577,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "How It Works | Quantum AI Partners",
+        "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich & Transform, Activate RevOps and Close Deals.",
+        "canonical": "https://www.quantumaipartners.com/how-it-works/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "How It Works"
+        ],
+        "h2": [
+          "The four steps",
+          "An illustrative relationship graph",
+          "From opportunity to action",
+          "Where the journey ends",
+          "How It Works questions",
+          "See where your data could lead"
+        ],
+        "ld_types": [],
+        "faq_items": 3,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> /contact/"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": false,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 6046,
+        "words": 447,
+        "paragraphs": [
+          "Turning CRM data into revenue follows four steps, from connecting the records you already have to closing the deals they point to. Each step builds on the one before it.",
+          "Conceptual illustration · fictional illustrative example",
+          "01 Connect: bring your existing CRM and relevant enterprise records together for analysis. Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsCustomerA02Brightwater ClinicsCustomerA03Corvane SystemsProspectA04Meridel FoodsCustomerA06Lumenfield EnergyProspectA05Ostrava FreightProspectA07Pellam & RoweCustomerA08Sundial RoboticsProspectP01Ines VargaOps DirectorP02Tomas ReyesRevOps LeadP03Mara LindqvistCFOP04Dev AnandIT ManagerP05Rhea OkaforVP OperationsP06Jonah PikeCTOP07Lucia FerroBuyerP08Sam WhitlowControllerP09Aiko MoriCOOP10Elias BrandtCEOP11Nadia HaasHead of FinanceP12Owen ClarkePartnerP13Priya ShahFounderP14Leo Marchetti—O01RenewalNegotiationO02PilotDiscoveryO03ExpansionProposalO04New logoDiscoveryO05RenewalProposalO06PilotQualification Conceptual illustration, fictional data: connectFictional CRM records shown as flat rows: accounts, contacts and opportunities with no links between them.ACCOUNTSCONTACTSOPPORTUNITIESA01Halden LogisticsA02Brightwater ClinicsA03Corvane SystemsA06Lumenfield EnergyP01Ines VargaP03Mara LindqvistP05Rhea OkaforP06Jonah PikeP10Elias BrandtP14Leo MarchettiO01RenewalO02PilotO04New logo",
+          "Connect: bring your existing CRM and relevant enterprise records together for analysis.",
+          "02 Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsRenewalPilotExpansionRenewal Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane Systems",
+          "Enrich & Transform: enrich the records and build a CRM relationship graph from evidence-supported links.",
+          "03 Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve. Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsPilotExpansionRenewalPilot Conceptual illustration, fictional data: activateOne evidence-supported path lights up: Brightwater Clinics, its contact Rhea Okafor, who advises the prospect Lumenfield Energy, which owns the New logo opportunity.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logoRhea OkaforHalden Logistics",
+          "Activate RevOps: prioritize opportunities and propose explainable next actions for your team to approve.",
+          "04 Close Deals: support progression and follow-through, and measure the outcomes that actually happen. Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE02 P02 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE04 P04 works_at A02 · evidence: email domainE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE07 P07 works_at A04 · evidence: signature blockE08 P08 works_at A04 · evidence: email domainE09 P09 works_at A05 · evidence: CRM contact recordE10 P10 works_at A06 · evidence: email domainE11 P11 works_at A06 · evidence: signature blockE12 P12 works_at A07 · evidence: email domainE13 P13 works_at A08 · evidence: CRM contact recordE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE16 O03 belongs_to A04 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE18 O05 belongs_to A07 · evidence: opportunity account fieldE19 O06 belongs_to A08 · evidence: opportunity account fieldE20 P02 contact_role O01 · evidence: listed contact roleE21 P06 contact_role O02 · evidence: listed contact roleE22 P07 contact_role O03 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE24 P12 contact_role O05 · evidence: listed contact roleE25 P13 contact_role O06 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesEVIDENCE-SUPPORTED LINKRhea Okafor advises Lumenfield Energyadvisor listing on account recordBrightwater ClinicsLumenfield EnergyNew logo · Discovery → ProposalRhea OkaforElias BrandtHalden LogisticsCorvane SystemsMeridel FoodsPellam & RoweSundial RoboticsRenewalPilotExpansionRenewalPilot Conceptual illustration, fictional data: closeA proposed introduction from Rhea Okafor to Elias Brandt appears as the next action, and a rep approves it. Fictional example, not a verified win.E01 P01 works_at A01 · evidence: email domainE03 P03 works_at A02 · evidence: CRM contact recordE05 P05 works_at A02 · evidence: CRM contact recordE06 P06 works_at A03 · evidence: email domainE10 P10 works_at A06 · evidence: email domainE14 O01 belongs_to A01 · evidence: opportunity account fieldE15 O02 belongs_to A03 · evidence: opportunity account fieldE17 O04 belongs_to A06 · evidence: opportunity account fieldE21 P06 contact_role O02 · evidence: listed contact roleE23 P10 contact_role O04 · evidence: listed contact roleE26 P05 advises A06 · evidence: advisor listing on account recordE27 P05 proposes X01 · evidence: derived from highlighted pathE28 X01 proposes P10 · evidence: derived from highlighted pathPROPOSES AN INTRODUCTIONRhea Okafor → Elias Brandt✓ A rep approvesBrightwater ClinicsLumenfield EnergyRhea OkaforElias BrandtHalden Logistics",
+          "Close Deals: support progression and follow-through, and measure the outcomes that actually happen.",
+          "A CRM knowledge graph links accounts, contacts and their relationships so they can be explored. The graph shown here is a conceptual illustration of that model, not a screenshot of a deployed customer graph.",
+          "In a fictional illustrative example, an enriched graph reveals that a contact at an existing account also advises a prospect. AI RevOps flags the connection and proposes an introduction, which a rep approves. This example is invented to show the flow and is not a real customer or a verified win.",
+          "The fourth step is the reason for the other three. We help keep approved opportunities moving and record what closes, without promising that any single deal will.",
+          "Answers to common questions about the process.",
+          "No. It is a fictional example written to illustrate how an opportunity can move from the graph to an approved action.",
+          "That depends on your data and goals, so timing is scoped for each engagement rather than fixed in advance.",
+          "If you want to know what the four steps would look like with your own CRM, start with a conversation about your data and goals.",
+          "Get AI HereExplore CRM TransformationExplore RevOps"
+        ],
+        "lcp_ms": 324,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 684577,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    },
+    "/contact": {
+      "desktop": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "Start the Conversation | Quantum AI Partners",
+        "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+        "canonical": "https://www.quantumaipartners.com/contact/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "Start the Conversation"
+        ],
+        "h2": [
+          "Engagement options",
+          "How to get in touch",
+          "Email Quantum AI Partners"
+        ],
+        "ld_types": [],
+        "faq_items": 1,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> #contact"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "ib@quantumaipartners.com",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com",
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 2040,
+        "words": 182,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps engagements",
+          "Whether you are interested in CRM Transformation, AI RevOps or both, the first step is a conversation about your CRM data and what you want it to do for your revenue team.",
+          "Engagements start with discovery and scope, then cover the parts you need: a CRM data and enrichment plan, a relationship intelligence experience, RevOps action workflows, and a plan for measuring deal progression and outcomes. Pricing is consultative and depends on that scope.",
+          "The simplest way to reach Quantum AI Partners is by email at ib@quantumaipartners.com. Tell us about your CRM and what you want it to do for your revenue team, and we can arrange a first strategy conversation from there."
+        ],
+        "lcp_ms": 296,
+        "cls": 0.0023,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 511283,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      },
+      "mobile": {
+        "status": 200,
+        "headers_csp": null,
+        "title": "Start the Conversation | Quantum AI Partners",
+        "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+        "canonical": "https://www.quantumaipartners.com/contact/",
+        "robots": null,
+        "og_title": null,
+        "og_image": null,
+        "csp_meta": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+        "lang": "en",
+        "h1": [
+          "Start the Conversation"
+        ],
+        "h2": [
+          "Engagement options",
+          "How to get in touch",
+          "Email Quantum AI Partners"
+        ],
+        "ld_types": [],
+        "faq_items": 1,
+        "nav_links": [
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Home -> /",
+          "CRM Transformation -> /crm-transformation/",
+          "AI RevOps -> /revops/",
+          "How It Works -> /how-it-works/",
+          "Start the Conversation -> /contact/",
+          "Get AI Here -> #contact"
+        ],
+        "fold_actions": [
+          "Home",
+          "CRM Transformation",
+          "AI RevOps",
+          "How It Works",
+          "Start the Conversation",
+          "Get AI Here",
+          "ib@quantumaipartners.com",
+          "Get AI Here"
+        ],
+        "forms": [],
+        "mailto": [
+          "mailto:ib@quantumaipartners.com",
+          "mailto:ib@quantumaipartners.com"
+        ],
+        "images": [
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "Quantum AI Partners",
+            "ok": true,
+            "w": 1254
+          },
+          {
+            "src": "/assets/global-logo.jpg",
+            "alt": "",
+            "ok": true,
+            "w": 1254
+          }
+        ],
+        "h_overflow": false,
+        "scroll_height": 2285,
+        "words": 175,
+        "paragraphs": [
+          "CRM Transformation and AI RevOps engagements",
+          "Whether you are interested in CRM Transformation, AI RevOps or both, the first step is a conversation about your CRM data and what you want it to do for your revenue team.",
+          "Engagements start with discovery and scope, then cover the parts you need: a CRM data and enrichment plan, a relationship intelligence experience, RevOps action workflows, and a plan for measuring deal progression and outcomes. Pricing is consultative and depends on that scope.",
+          "The simplest way to reach Quantum AI Partners is by email at ib@quantumaipartners.com. Tell us about your CRM and what you want it to do for your revenue team, and we can arrange a first strategy conversation from there."
+        ],
+        "lcp_ms": 200,
+        "cls": 0,
+        "scripts": [
+          "/assets/boot.js",
+          "/assets/dock.js"
+        ],
+        "console_errors": [],
+        "off_origin": [],
+        "transfer_bytes": 511283,
+        "axe": [],
+        "reduced_motion_running_animations": 0
+      }
+    }
+  },
+  "files": {
+    "/robots.txt": {
+      "status": 200,
+      "body": "User-agent: *\nAllow: /\n\nSitemap: https://www.quantumaipartners.com/sitemap.xml\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>https://www.quantumaipartners.com/</loc></url>\n  <url><loc>https://www.quantumaipartners.com/crm-transformation/</loc></url>\n  <url><loc>https://www.quantumaipartners.com/revops/</loc></url>\n  <url><loc>https://www.quantumaipartners.com/how-it-works/</loc></url>\n  <url><loc>https://www.quantumaipartners.com/contact/</loc></url>\n</urlset>\n"
+    },
+    "/sitemap-index.xml": {
+      "status": 404
+    },
+    "/llms.txt": {
+      "status": 404
+    }
+  }
+}

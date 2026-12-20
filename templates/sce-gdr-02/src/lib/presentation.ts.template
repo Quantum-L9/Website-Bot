@@ -3,10 +3,11 @@
 // Interprets website-bot.presentation-spec/v1 semantics against the pinned content. It holds no
 // client data: every value it renders comes from the presentation spec, the content package or
 // the DomainSpec, and each semantic token maps to a generic class or design-token value below.
-import { content, images, presentation, spec } from "../data/site";
+import { content, images, leadCapture, presentation, spec } from "../data/site";
 import type {
   ContentRoute,
   ContentSection,
+  DeliveredImage,
   PresentationRoute,
   PresentationSection,
 } from "./types";
@@ -26,6 +27,30 @@ const pick = <T extends Record<string, string>>(table: T, key: string | undefine
 
 const fontStack = (name: string | undefined, generic: string) =>
   name ? `'${name.replace(/["'\\;]/g, "")}', ${generic}` : generic;
+
+/**
+ * A self-hosted face for a type role. The file name follows the factory's convention for vendored
+ * variable fonts, the family in kebab case then "-latin-wght.woff2", under public/fonts. A compile
+ * request ships a family by binding that file there; a family it does not ship keeps its fallback
+ * stack and nothing is fetched from a third party.
+ */
+export interface TypeFace {
+  family: string;
+  file: string;
+}
+
+export function typeFaces(): TypeFace[] {
+  const roles = presentation.visual_system.type.roles;
+  const faces: TypeFace[] = [];
+  for (const name of [roles.body, roles.display, roles.statement]) {
+    if (!name) continue;
+    const family = name.replace(/["'\\;]/g, "");
+    if (faces.some((face) => face.family === family)) continue;
+    const slug = family.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (slug) faces.push({ family, file: `/fonts/${slug}-latin-wght.woff2` });
+  }
+  return faces;
+}
 
 /** The design tokens of the presentation spec, as CSS custom properties on the document. */
 export function themeVariables(): Record<string, string> {
@@ -74,6 +99,8 @@ export function routeContent(path: string): ContentRoute | undefined {
 }
 
 export interface ResolvedSection {
+  /** The route the section is on; a section picture is found by it. */
+  route: string;
   semantics: PresentationSection;
   sections: ContentSection[];
   faqs: ContentRoute["faqs"];
@@ -99,7 +126,7 @@ export function resolveSections(path: string): ResolvedSection[] {
       if (!found) throw new Error(`presentation references ${ref}, absent from content route ${path}`);
       sections.push(found);
     }
-    return { semantics: section, sections, faqs };
+    return { route: path, semantics: section, sections, faqs };
   });
 }
 
@@ -129,7 +156,42 @@ export function sectionClasses(section: PresentationSection): string[] {
     section.ground?.intensity ? `ground-${section.ground.intensity}` : "",
     section.ground?.horizon ? "ground-horizon" : "",
     section.responsive?.narrow ? `narrow-${section.responsive.narrow}` : "",
+    section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
   ].filter(Boolean);
+}
+
+/**
+ * The delivered image for a section's declared role. Placements follow the image plan's keys:
+ * "<route>:<role>", or "<route>:<role>#<section>" when several sections of a route share a role.
+ * The section-qualified key wins, so two sections never show each other's picture.
+ */
+export function sectionImage(route: string, role: string, sectionIds: string[]): DeliveredImage | undefined {
+  for (const id of sectionIds) {
+    const qualified = images.find((image) => image.placement === `${route}:${role}#${id}`);
+    if (qualified) return qualified;
+  }
+  return images.find((image) => image.placement === `${route}:${role}`);
+}
+
+/** The capability's short name: "website-bot.capability/layered-parallax@1" -> "layered-parallax". */
+export function capabilityName(ref: string): string {
+  return ref.replace(/^website-bot\.capability\//, "").replace(/@\d+$/, "");
+}
+
+/**
+ * Classes of a section's scene: the capability, its motion intensity and kind. The shell's stylesheet
+ * keys every motion rule to them, inside prefers-reduced-motion: no-preference and
+ * @supports (animation-timeline: view()), so without either the static composition renders.
+ */
+export function sceneClasses(section: PresentationSection): string[] {
+  const scene = section.scene;
+  if (!scene) return [];
+  return [
+    "scene",
+    `capability-${capabilityName(scene.capability)}`,
+    `scene-${scene.motion.kind}`,
+    `scene-intensity-${scene.motion.intensity}`,
+  ];
 }
 
 export function headingClasses(section: PresentationSection): string[] {
@@ -146,11 +208,23 @@ export function blockRole(section: PresentationSection, sectionId: string, block
   return section.block_roles?.find((r) => r.section === sectionId && r.block === block)?.role;
 }
 
-/** Primary action from the DomainSpec's conversion authority, to its contact route. */
+/**
+ * The primary action, only as the run verified it (website-bot.lead-capture/v1): the operator's
+ * label to a verified form or contact action, else the business's own phone, else none. A label
+ * in the DomainSpec never makes a link by itself.
+ */
 export function primaryAction(): { label: string; href: string } | null {
-  const label = spec.conversion_authority?.primary_action;
-  const href = spec.seo_contract?.contact_route;
-  return label && href ? { label, href } : null;
+  return leadCapture.primary_action;
+}
+
+/** The route the lead form stands on, as the run's lead-capture input names it; null for none. */
+export function leadFormRoute(): string | null {
+  return leadCapture.form_route;
+}
+
+/** Whether this is the first section of its route whose intent is contact: the form stands once. */
+export function isFirstContactSection(path: string, section: PresentationSection): boolean {
+  return routePresentation(path)?.sections.find((candidate) => candidate.intent === "contact") === section;
 }
 
 /** Secondary action: the content's own call to action for the section, if it carries one. */
@@ -255,6 +329,6 @@ export function routeFold(path: string): FoldPlan | undefined {
     primary: primaryAction(),
     contactEmail: spec.seo_contract?.contact_email,
     markAsset,
-    hasMarkImage: images.some((image) => image.intendedPlacement === markAsset),
+    hasMarkImage: images.some((image) => image.placement === markAsset),
   });
 }

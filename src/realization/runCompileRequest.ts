@@ -1,0 +1,226 @@
+// L9_META: layer=realization, role=run_compile_request, status=active, version=1.0.0
+//
+// Campaign 11 L6 6c (D-23 Q3): each run compiles a request built from that run's own evidence,
+// never a committed request. The committed request is the realization's template: it fixes the
+// compilation profile, the Website-Bot templates, the outputs and their bindings, and the
+// presentation input. The inputs a run owns are re-pinned from the run:
+//
+//   semantic_spec                              the run's DomainSpec, enveloped
+//                                              (scripts/generate-semantic-spec.ts)
+//   seo-bot.structured-content-package/<id>    ctx.structuredContentPackage, the content the
+//                                              run accepted from SEO-Bot
+//   website-bot.delivered-images/<id>          the run's approved images (deliveredImages)
+//   public/images/* opaque-asset outputs       one per delivered image, pinned to its bytes
+//   website-bot.lead-capture/<id>              the form action and primary action this run
+//                                              verified (leadCaptureDocument)
+//   website-bot.shell-policy/<id>              the Content-Security-Policy from this run's
+//                                              verified configuration (shellPolicyDocument)
+//   website-bot.presentation-spec/<id>         only when this run's design-intelligence stage
+//                                              authored and admitted a presentation spec
+//                                              (Campaign 14): that spec's envelope, under its own
+//                                              ref; otherwise the committed presentation stays
+//
+// Every file is written under a stable, workspace-relative directory and pinned by sha256, so a
+// resumed run rebuilds the same request bytes (I04). A missing run input is a typed failure,
+// never a fallback to the committed file (I05).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { parse } from "yaml";
+import { generateSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
+import type { BuildContext } from "../pipeline/BuildContext.js";
+import { BuildError } from "../pipeline/BuildError.js";
+import { sha256Bytes } from "../services/hashing.js";
+import {
+  authoredPresentationOf,
+  presentationCompileInput,
+} from "../stages/DesignIntelligenceStage.js";
+import {
+  DELIVERED_IMAGES_REF_PREFIX,
+  type DeliveredImage,
+  deliveredImages,
+  deliveredImagesDocument,
+} from "./deliveredImages.js";
+
+import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
+import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
+
+const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
+
+/** Every string equal to `from`, anywhere in `value`, replaced by `to`. */
+function replaceRef(value: unknown, from: string, to: string): unknown {
+  if (value === from) return to;
+  if (Array.isArray(value)) return value.map((item) => replaceRef(item, from, to));
+  if (value && typeof value === "object")
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, replaceRef(item, from, to)]),
+    );
+  return value;
+}
+
+export const CONTENT_PACKAGE_REF_PREFIX = "seo-bot.structured-content-package/";
+const IMAGES_OUTPUT_DIR = "public/images/";
+const OPAQUE_ASSET = "l9.binding/opaque-asset@1";
+
+interface Pin {
+  path?: string;
+  digest?: string;
+  [key: string]: unknown;
+}
+
+export interface RunRequestTemplate {
+  schema: string;
+  semantic_spec: Pin & { ref: string };
+  semantic_inputs?: Array<Pin & { ref: string }>;
+  outputs: Array<
+    { id: string; path: string; binding_chain?: string[]; asset?: Pin } & Record<string, unknown>
+  >;
+  [key: string]: unknown;
+}
+
+export interface RunRequest {
+  request: RunRequestTemplate;
+  /** Workspace-relative directory holding the run's inputs. */
+  inputsDir: string;
+  images: DeliveredImage[];
+  /** Whether the template binds delivered images (otherwise none are shipped). */
+  deliversImages: boolean;
+}
+
+const fail = (message: string): never => {
+  throw new BuildError("COMPILER_REALIZATION_FAILED", message);
+};
+
+const digestOf = (bytes: Buffer | string) =>
+  `sha256:${sha256Bytes(typeof bytes === "string" ? Buffer.from(bytes) : bytes)}`;
+
+function workspaceRelative(workspaceRoot: string, path: string, what: string): string {
+  const rel = relative(workspaceRoot, resolve(workspaceRoot, path));
+  if (rel === "" || rel.startsWith("..") || isAbsolute(rel))
+    fail(`${what} (${path}) is outside the compiler workspace ${workspaceRoot}`);
+  return rel.replaceAll("\\", "/");
+}
+
+/**
+ * The run's compile request. `template` is the committed request after its own pins were
+ * verified; it is not modified.
+ */
+export function buildRunRequest(
+  template: RunRequestTemplate,
+  ctx: BuildContext,
+  options: { workspaceRoot: string; specPath: string | undefined },
+): RunRequest {
+  const { workspaceRoot } = options;
+  const inputsRel = workspaceRelative(
+    workspaceRoot,
+    join("build", "realization-inputs", ctx.clientId, ctx.buildId),
+    "the run's realization inputs",
+  );
+  const inputsAbs = resolve(workspaceRoot, inputsRel);
+  mkdirSync(inputsAbs, { recursive: true });
+  const write = (name: string, text: string): Pin => {
+    writeFileSync(join(inputsAbs, name), text, "utf-8");
+    return { path: `${inputsRel}/${name}`, digest: digestOf(text) };
+  };
+  const request = structuredClone(template);
+
+  // The DomainSpec envelope of the spec this run loaded.
+  if (!options.specPath)
+    fail("compiler realization needs the run's DomainSpec path to envelope its semantic spec");
+  const envelope = generateSemanticSpecEnvelope(options.specPath as string);
+  const envelopeId = (parse(envelope) as { id?: string; revision?: string }).id;
+  if (envelopeId !== template.semantic_spec.ref)
+    fail(
+      `the run's DomainSpec envelopes as ${String(envelopeId)}, but the request realizes ${template.semantic_spec.ref}`,
+    );
+  request.semantic_spec = {
+    ...template.semantic_spec,
+    ...write("domain-spec.semantic-spec.yaml", envelope),
+    revision: (parse(envelope) as { revision: string }).revision,
+  };
+
+  // Content and delivered images from this run's evidence.
+  const images = deliveredImages(ctx.resolvedImages?.values() ?? []);
+  let deliversImages = false;
+  request.semantic_inputs = (template.semantic_inputs ?? []).map((input) => {
+    if (input.ref.startsWith(CONTENT_PACKAGE_REF_PREFIX)) {
+      const contentPackage = ctx.structuredContentPackage;
+      if (!contentPackage)
+        fail(`${input.ref}: this run accepted no SEO-Bot structured content package`);
+      if (contentPackage?.client_id !== ctx.clientId)
+        fail(`${input.ref}: the run's content package is for ${String(contentPackage?.client_id)}`);
+      const pin = write("structured-content-package.json", `${JSON.stringify(contentPackage)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    if (input.ref.startsWith(DELIVERED_IMAGES_REF_PREFIX)) {
+      deliversImages = true;
+      const document = deliveredImagesDocument(ctx.clientId, images);
+      const pin = write("delivered-images.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    if (input.ref.startsWith(LEAD_CAPTURE_REF_PREFIX)) {
+      // R-02: only what this run verified. A committed document is never carried into a run.
+      const document = leadCaptureDocument(ctx);
+      const pin = write("lead-capture.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    if (input.ref.startsWith(SHELL_POLICY_REF_PREFIX)) {
+      // R-03: the policy from this run's verified configuration, never the committed document.
+      const document = shellPolicyDocument(ctx);
+      const pin = write("shell-policy.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    return input;
+  });
+
+  if (deliversImages) {
+    request.outputs = [
+      ...template.outputs.filter(
+        (output) =>
+          !(
+            output.path.startsWith(IMAGES_OUTPUT_DIR) &&
+            output.binding_chain?.includes(OPAQUE_ASSET)
+          ),
+      ),
+      ...images.map((image) => {
+        const path = `${IMAGES_OUTPUT_DIR}${image.src.slice("/images/".length)}`;
+        const assetPath = workspaceRelative(
+          workspaceRoot,
+          image.absolutePath,
+          `image ${image.placement}`,
+        );
+        const digest = digestOf(readFileSync(resolve(workspaceRoot, assetPath)));
+        if (digest !== `sha256:${image.sha256.replace(/^sha256:/, "")}`)
+          fail(
+            `image ${image.placement}: ${assetPath} is ${digest}, but the run recorded ${image.sha256}`,
+          );
+        return {
+          id: path,
+          path,
+          binding_chain: [OPAQUE_ASSET],
+          target_ir_contract: "l9.target-ir/opaque-asset@1",
+          asset: { path: assetPath, digest },
+        };
+      }),
+    ];
+  }
+  // Campaign 14: a presentation this run authored and admitted replaces the committed one, under
+  // its own ref, and every binding that read the committed ref reads the authored one.
+  const authored = authoredPresentationOf(ctx);
+  if (authored) {
+    const previous = (request.semantic_inputs ?? []).filter((input) =>
+      input.ref.startsWith(PRESENTATION_REF_PREFIX),
+    );
+    if (previous.length !== 1)
+      fail("the compile request must pin exactly one presentation input to replace");
+    const pin = write("presentation.semantic-spec.yaml", authored.envelope);
+    if (pin.digest !== `sha256:${authored.envelopeSha256}`)
+      fail("the authored presentation envelope changed after authoring");
+    const input = presentationCompileInput(authored, String(pin.path));
+    const swapped = replaceRef(request, previous[0]?.ref ?? "", input.ref) as RunRequestTemplate;
+    swapped.semantic_inputs = (swapped.semantic_inputs ?? []).map((entry) =>
+      entry.ref === input.ref ? { ...entry, ...input } : entry,
+    );
+    Object.assign(request, swapped);
+  }
+  return { request, inputsDir: inputsRel, images, deliversImages };
+}

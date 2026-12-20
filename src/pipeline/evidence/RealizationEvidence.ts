@@ -6,6 +6,8 @@
 // release receipt. It attests only to what the run observed (L9-EVIDENCE-001): the compiler's own
 // semantic-equivalence result is a producer self-check and is copied, never upgraded.
 
+import { comparePaths } from "../../services/hashing.js";
+
 export const REALIZATION_EVIDENCE_SCHEMA = "website-bot.realization-evidence/v1";
 
 const SHA256 = /^sha256:[a-f0-9]{64}$/;
@@ -38,7 +40,10 @@ export interface RealizationEvidence {
     version: string;
     executable_digest: string;
   };
+  /** The request this run compiled: built from the run's own evidence (D-23 Q3). */
   request_digest: string;
+  /** The committed request the run's request was built from (templates, profile, outputs). */
+  request_template_digest: string;
   inputs: RealizationInputDigest[];
   profile: { ref: string; revision: string; digest: string };
   status: "succeeded";
@@ -59,7 +64,7 @@ function fail(message: string): never {
   throw new Error(`realization evidence invalid: ${message}`);
 }
 
-const byPath = (left: string, right: string) => left.localeCompare(right);
+const byPath = comparePaths;
 
 function validateIdentity(record: Partial<RealizationEvidence>): void {
   if (record?.schema !== REALIZATION_EVIDENCE_SCHEMA) fail("schema");
@@ -72,6 +77,7 @@ function validateIdentity(record: Partial<RealizationEvidence>): void {
 
 function validateInputs(record: Partial<RealizationEvidence>): void {
   if (!SHA256.test(String(record.request_digest))) fail("request digest");
+  if (!SHA256.test(String(record.request_template_digest))) fail("request template digest");
   const inputs = record.inputs;
   if (!Array.isArray(inputs) || inputs.length === 0) fail("inputs");
   const bad = inputs.find(

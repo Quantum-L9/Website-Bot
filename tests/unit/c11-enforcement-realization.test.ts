@@ -47,7 +47,7 @@ import {
 import { QAP, QAP_REQUEST, QAP_RESULT, ROOT, withCopy } from "../fixtures/c11-enforcement/repo.js";
 import { cleanupContext, fixtureBuildProof } from "../helpers/siteFactoryFixture.js";
 
-const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.19.0" };
+const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.23.0" };
 
 async function rejectsTyped(
   promise: Promise<unknown>,
@@ -126,7 +126,7 @@ void test("E1 negative (forged compiler): a producer that is not the qualified p
         at(doc, "receipt.producer_identity").version = "0.18.9";
       }),
     (copy) =>
-      refused(integrity(copy.root), /producer version is 0\.18\.9, not the qualified 0\.19\.0/),
+      refused(integrity(copy.root), /producer version is 0\.18\.9, not the qualified 0\.23\.0/),
   );
   withCopy(
     (copy) =>
@@ -202,6 +202,26 @@ void test("E1 negative (compiler sha): evidence whose compiler sha or executable
       }),
     /executable digest/,
   );
+});
+
+void test("E1 negative (receipt verdict): a 'succeeded' compile whose receipt verdict is not pass is refused", async () => {
+  // Compiler v0.23.0 receipts carry the stage's real verdict. A top-level `succeeded` with an
+  // unknown, unresolved, failed or absent receipt verdict is not a realization (L9-UNKNOWN-001).
+  for (const verdict of ["unknown", "unresolved", "fail", null])
+    await withContext(async (ctx) => {
+      const { stage, runner, dispose } = realStage({ behaviour: { verdict } });
+      try {
+        await rejectsTyped(stage.run(ctx), "COMPILER_REALIZATION_FAILED", /receipt verdict is/);
+        assert.equal(runner.compiles, 1, `${verdict}: the compiler ran once`);
+        assert.equal(
+          await ctx.evidenceStore.readRealization(),
+          undefined,
+          `${verdict}: no evidence`,
+        );
+      } finally {
+        dispose();
+      }
+    });
 });
 
 /* ---------------- E3: realized source is never edited after compilation ---------------- */
