@@ -17,6 +17,7 @@ import {
   sectionClasses,
 } from "../lib/presentation";
 import Figure from "./Figure.astro";
+import Image from "./Image.astro";
 import Mark from "./Mark.astro";
 
 interface Props {
@@ -27,7 +28,9 @@ interface Props {
 
 const { resolved, index, fold } = Astro.props;
 const inFold = (entry: string) => fold?.entries.includes(entry as FoldPlan["entries"][number]) ?? false;
-const { semantics, sections, faqs } = resolved;
+const { route, semantics, sections, faqs } = resolved;
+const sectionIds = sections.map((section) => section.section_id);
+const picture = semantics.image;
 const lead = sections[0];
 const HeadingTag = index === 0 ? "h1" : "h2";
 const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction() : null);
@@ -60,6 +63,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
   {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
   {semantics.mark && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
   {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold />}
+  {picture?.treatment === "full_bleed" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   <div class="section-body">
     <div class="copy">
       {semantics.label && <p class={eyebrowClass(semantics.label)}>{semantics.label}</p>}
@@ -110,6 +114,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           })}
         </div>
       ))}
+      {picture?.treatment === "inset" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
       {faqs.length > 0 && (
         <dl class={`faqs faq-${semantics.faq_presentation ?? "list"}`}>
           {faqs.map((faq) => (
@@ -128,5 +133,6 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
       )}
     </div>
     {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
+    {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   </div>
 </section>

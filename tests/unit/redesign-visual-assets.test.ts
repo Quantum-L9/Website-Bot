@@ -16,6 +16,7 @@ import { deriveVisualRequirements } from "../../src/intelligence/WebsiteBuildBlu
 import type { BuildContext, ImageSlotSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import type { IngestedImage } from "../../src/pipeline/evidence/SourceSiteManifest.js";
+import { presentationImagePlacements } from "../../src/realization/presentationPlacements.js";
 import {
   ImageAssetPlanningStage,
   mergeBlueprintAndSpecSlots,
@@ -615,4 +616,65 @@ void test("a non-redesign build with no image slot still skips image planning", 
   await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
   assert.equal(ctx.imageAssetPlan, undefined);
   assert.equal(ctx.sourceAssetDecisions, undefined);
+});
+
+// ---- Compiler path (M4, R-21): only the pictures the presentation places are planned ---------
+
+void test("a compiler-path redesign plans the blueprint slots the presentation places, and no other", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-placed-"));
+  const blueprint = makeWebsiteBlueprint(makeLandscape(), {
+    visual_requirements: deriveVisualRequirements(BLUEPRINT_ROUTES),
+  });
+  const derived = slotsFromVisualRequirements(blueprint.payload.visual_requirements);
+  assert.ok(derived.length > 1, "the fixture blueprint asks for more than the hero");
+  const ctx = makeCtx(dir, {
+    websiteBlueprint: blueprint,
+    sourceSiteManifest: { images: [] } as never,
+  });
+  await new ImageAssetPlanningStage({
+    compilerRealization: true,
+    placedImages: () => new Set(["/:hero"]),
+  }).run(ctx);
+  assert.deepEqual(
+    ctx.imageAssetPlan?.assets.map((asset) => asset.placement),
+    ["/:hero"],
+    "one placed picture, one planned slot",
+  );
+});
+
+void test("a compiler-path redesign whose presentation places no picture plans none", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c11-placed-none-"));
+  const blueprint = makeWebsiteBlueprint(makeLandscape(), {
+    visual_requirements: deriveVisualRequirements(BLUEPRINT_ROUTES),
+  });
+  const ctx = makeCtx(dir, {
+    websiteBlueprint: blueprint,
+    sourceSiteManifest: { images: [] } as never,
+  });
+  await new ImageAssetPlanningStage({
+    compilerRealization: true,
+    placedImages: () => new Set<string>(),
+  }).run(ctx);
+  assert.deepEqual(ctx.imageAssetPlan?.assets, []);
+});
+
+void test("the placed pictures of a request are read from its pinned presentation spec", () => {
+  assert.deepEqual(
+    [
+      ...presentationImagePlacements(
+        process.cwd(),
+        "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml",
+      ),
+    ].sort(),
+    ["/:hero", "/:service"],
+  );
+  assert.deepEqual(
+    [
+      ...presentationImagePlacements(
+        process.cwd(),
+        "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml",
+      ),
+    ],
+    [],
+  );
 });

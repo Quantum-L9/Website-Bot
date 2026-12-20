@@ -280,3 +280,16 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 @media (max-width: 52rem) {
   .nav-top-bar .nav-narrow { margin-left: auto; }
 }
+
+/* section.image: a delivered picture. The box keeps the file's own aspect ratio (width and height
+ * are on the element), so nothing shifts when it loads. */
+.picture { margin: 0; }
+.picture img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
+.picture-inset { width: 100%; max-width: 44rem; margin-block: calc(var(--gutter) * 1.25) 0; }
+.align-center .picture-inset { margin-inline: auto; }
+.picture-full-bleed { width: 100%; }
+.picture-full-bleed img { border-radius: 0; max-height: 70svh; object-fit: cover; }
+.picture-beside img { max-width: none; }
+@media (max-width: 52rem) {
+  .picture-narrow-hide { display: none; }
+}

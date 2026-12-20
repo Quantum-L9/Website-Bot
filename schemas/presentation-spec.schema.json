@@ -362,6 +362,7 @@
         "faq_presentation": { "enum": ["list", "disclosure"] },
         "label": { "$ref": "#/$defs/interface_label" },
         "figure": { "$ref": "#/$defs/figure" },
+        "image": { "$ref": "#/$defs/image" },
         "responsive": { "$ref": "#/$defs/responsive" }
       }
     },
@@ -471,6 +472,22 @@
             "density": { "enum": ["full", "reduced"] }
           }
         }
+      }
+    },
+    "image": {
+      "description": "A photograph or generated picture the run delivers for this section. It names the visual role only; the route and section give the placement, and the bytes, alt text and size come from the run's delivered images. Never a path or URL.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "treatment"],
+      "properties": {
+        "role": {
+          "enum": ["hero", "service", "project_proof", "team", "trust", "process", "material"]
+        },
+        "treatment": {
+          "description": "inset: within the copy column. beside: the second column of a split. full_bleed: the section's width.",
+          "enum": ["inset", "beside", "full_bleed"]
+        },
+        "narrow": { "enum": ["stack", "hide"] }
       }
     },
     "responsive": {

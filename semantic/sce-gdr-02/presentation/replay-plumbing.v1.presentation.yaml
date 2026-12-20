@@ -91,12 +91,14 @@ routes:
         actions: primary
         block_roles:
           - {section: hero, block: 0, role: lede}
+        image: {role: hero, treatment: inset}
         responsive: {narrow: stack, align: center}
       - content: [services]
         intent: explain
         arrangement: {layout: split, align: start, ratio: narrow_wide}
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
         list_style: bullet
+        image: {role: service, treatment: beside, narrow: stack}
         responsive: {narrow: stack}
       - content: [questions, faqs]
         intent: answer

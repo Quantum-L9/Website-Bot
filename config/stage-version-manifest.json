@@ -310,6 +310,11 @@
         {
           "version": "1.1.1",
           "fingerprint": "sha256:2abcff554a89eff11ea4aafd546db07edca14afd51d63f9e256fa9f3f4ad8d9f"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:d368653393bb56ed0bcc05e554c4ea07cec75e9f11e550c395ef2380159fa69c",
+          "output_unchanged": "the presentation schema gained the optional section.image property; a spec without it validates and authors exactly as before"
         }
       ]
     },
@@ -662,6 +667,10 @@
         {
           "version": "2.6.0",
           "fingerprint": "sha256:b6e55579f52a957cd8b14a8f25c577bd6f64d948c8f1cb9e60dc53119bd5fce3"
+        },
+        {
+          "version": "2.7.0",
+          "fingerprint": "sha256:f9fcbbbf6fe002186a557c80bf51c1f4842b5d71cba53b1a3741c4206a4d3d8a"
         }
       ]
     },
@@ -717,6 +726,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:5d3fe894ed46a1d66e2a93e2de496967ac800ac44409f2ba7d9c894872f8338a",
           "output_unchanged": "ImageAssetPlanningStage now plans a slotless REDESIGN_IMPROVE run; the empty plan has no generated slot, so image generation still skips and its output is unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:4b066b5983f51121e541b5e2b0b46571cd5f545eff18798c65c63ae27a4bd06c",
+          "output_unchanged": "ImageAssetPlanningStage now plans placed blueprint slots on the compiler path; image generation's own code and its output for a given plan are unchanged"
         }
       ]
     },
