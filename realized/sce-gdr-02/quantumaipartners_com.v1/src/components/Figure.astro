@@ -3,11 +3,12 @@
 // biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
 // biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
 // biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
-// Renders a presentation figure from its declared states. An illustration is a relationship graph
-// whose nodes are the states; the stage indicator names each state and carries its bound content
+// Renders a presentation figure from its declared states. An illustration is drawn by its named,
+// registered capability; the stage indicator names each state and carries its bound content
 // item only as a tooltip, since the item itself is already rendered in the section; a diagram
 // draws its declared form (ranked_lane, gate, stage_track) over the same states. No literal data.
 import type { ContentSection, Figure } from "../lib/types";
+import RelationshipGraphIllustration from "./capabilities/RelationshipGraphIllustration.astro";
 
 interface Props {
   figure: Figure;
@@ -23,11 +24,18 @@ const stepText = (step: { section: string; item?: number }) => {
   return items[step.item] ?? "";
 };
 const steps = (figure.steps ?? []).map((step, index) => ({ state: figure.states[index] ?? "", text: stepText(step) }));
-const count = figure.states.length;
-const node = (index: number) => {
-  const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2;
-  return { x: 50 + 34 * Math.cos(angle), y: 50 + 34 * Math.sin(angle) };
-};
+// Each illustration is drawn by the capability it names (capabilities/registry.json). A capability
+// this shell does not carry stops the build: it is never replaced by another drawing.
+const CAPABILITIES = {
+  "website-bot.capability/relationship-graph-illustration@1": RelationshipGraphIllustration,
+} as const;
+const Capability =
+  figure.kind === "illustration"
+    ? (CAPABILITIES[figure.capability as keyof typeof CAPABILITIES] ??
+      (() => {
+        throw new Error(`figure capability ${String(figure.capability)} is not a capability this shell carries`);
+      })())
+    : null;
 const classes = [
   "figure",
   `figure-${figure.kind}`,
@@ -44,23 +52,8 @@ const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional il
 ---
 <figure class={classes.join(" ")} data-highlight={figure.highlight}>
   {figure.skip_label && <a class="skip" href={`#${skipId}`}>{figure.skip_label}</a>}
-  {figure.kind === "illustration" ? (
-    <svg viewBox="0 0 100 100" role="img" aria-label={figure.caption}>
-      {figure.states.map((_, index) => {
-        const from = node(index);
-        const to = node((index + 1) % count);
-        return <line class="edge" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />;
-      })}
-      {figure.states.map((state, index) => {
-        const at = node(index);
-        return (
-          <g class="node" data-state={state}>
-            <circle cx={at.x} cy={at.y} r="5" />
-            <text x={at.x} y={at.y + 11} text-anchor="middle">{state}</text>
-          </g>
-        );
-      })}
-    </svg>
+  {Capability ? (
+    <Capability figure={figure} />
   ) : (
     <ol class="diagram-states">
       {figure.states.map((state) => (

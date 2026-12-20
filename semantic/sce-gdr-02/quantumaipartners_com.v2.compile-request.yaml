@@ -171,7 +171,16 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Figure.astro.template
-    digest: sha256:3beb0e5890c71f5054a98c5dc90efbdf3968ec123cebd475ead18da7ecec0b15
+    digest: sha256:be208e19377c570e6010111325f94380ba88fae85dbd5a11bc95b83918b8867e
+  values: {}
+- id: src/components/capabilities/RelationshipGraphIllustration.astro
+  path: src/components/capabilities/RelationshipGraphIllustration.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+    digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
   values: {}
 - id: src/components/Mark.astro
   path: src/components/Mark.astro
