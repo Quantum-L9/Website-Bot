@@ -225,14 +225,15 @@ async function runStage(ctx: Awaited<ReturnType<typeof deployContext>>, serve: S
       VERCEL_TEAM_ID: undefined,
       VERCEL_AUTOMATION_BYPASS_SECRET: undefined,
     },
-    () =>
-      new VercelDeployStage(
+    async () => {
+      await new VercelDeployStage(
         vercelApi(site.fetchImpl),
         async () => {},
         () => new Date("2026-07-20T00:00:02.000Z"),
         0,
         2,
-      ).run(ctx),
+      ).run(ctx);
+    },
   );
 }
 
