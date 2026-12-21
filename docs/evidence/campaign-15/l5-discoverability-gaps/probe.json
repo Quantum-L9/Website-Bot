@@ -1,0 +1,441 @@
+{
+  "schema": "website-bot.c15-discoverability-gap-probe/v1",
+  "sites": [
+    {
+      "site": "ci-test-client",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Contact | CI Test Business",
+          "description": "The fixture's contact page for the CI plan check.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/services/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "CI Test Business | Example services in XX",
+          "description": "A fixture home page for the CI plan check: example services, how they are delivered and how to get in touch.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/services/"
+          ]
+        },
+        {
+          "file": "services/index.html",
+          "path": "/services/",
+          "indexable": true,
+          "title": "Services | CI Test Business",
+          "description": "The fixture's example services, listed for the CI plan check.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/services/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
+      "site": "l9-showcase",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Contact | L9 Visual Capability Showcase",
+          "description": "The showcase contact page, with a heading drawn by the kinetic heading capability.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "L9 Visual Capability Showcase",
+          "description": "Every visual capability the L9 website factory compiles, shown once, each with its static fallback.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 1,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
+      "site": "quantumaipartners_com.v1",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Start the Conversation | Quantum AI Partners",
+          "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "crm-transformation/index.html",
+          "path": "/crm-transformation/",
+          "indexable": true,
+          "title": "CRM Transformation | Quantum AI Partners",
+          "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "how-it-works/index.html",
+          "path": "/how-it-works/",
+          "indexable": true,
+          "title": "How It Works | Quantum AI Partners",
+          "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich &amp; Transform, Activate RevOps and Close Deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "CRM Transformation &amp; AI RevOps | Quantum AI Partners",
+          "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "revops/index.html",
+          "path": "/revops/",
+          "indexable": true,
+          "title": "AI RevOps | Quantum AI Partners",
+          "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
+      "site": "quantumaipartners_com.v2",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Start the Conversation | Quantum AI Partners",
+          "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "crm-transformation/index.html",
+          "path": "/crm-transformation/",
+          "indexable": true,
+          "title": "CRM Transformation | Quantum AI Partners",
+          "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "how-it-works/index.html",
+          "path": "/how-it-works/",
+          "indexable": true,
+          "title": "How It Works | Quantum AI Partners",
+          "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich &amp; Transform, Activate RevOps and Close Deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "CRM Transformation &amp; AI RevOps | Quantum AI Partners",
+          "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "revops/index.html",
+          "path": "/revops/",
+          "indexable": true,
+          "title": "AI RevOps | Quantum AI Partners",
+          "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
+      "site": "quantumaipartners_com.v3",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Start the Conversation | Quantum AI Partners",
+          "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "crm-transformation/index.html",
+          "path": "/crm-transformation/",
+          "indexable": true,
+          "title": "CRM Transformation | Quantum AI Partners",
+          "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "how-it-works/index.html",
+          "path": "/how-it-works/",
+          "indexable": true,
+          "title": "How It Works | Quantum AI Partners",
+          "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich &amp; Transform, Activate RevOps and Close Deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "CRM Transformation &amp; AI RevOps | Quantum AI Partners",
+          "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 3,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "revops/index.html",
+          "path": "/revops/",
+          "indexable": true,
+          "title": "AI RevOps | Quantum AI Partners",
+          "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 2,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
+      "site": "replay-plumbing",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Contact Replay Plumbing Co | Raleigh, NC Plumbers",
+          "description": "Tell us what needs fixing and a Raleigh plumber will follow up with a same-day appointment window.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "Replay Plumbing Co | Same-Day Plumbing in Raleigh, NC",
+          "description": "Same-day plumbing repairs, drain cleaning and water heater service across Raleigh, NC. Request service online.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/"
+          ]
+        }
+      ],
+      "findings": []
+    }
+  ]
+}
