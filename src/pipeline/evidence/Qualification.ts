@@ -1,0 +1,161 @@
+// L9_META: layer=pipeline, role=qualification_record, status=active, version=1.0.0
+//
+// Campaign 15 L6: one record in the release receipt that binds a release's security, performance
+// and discoverability evidence to the exact built artifact. The artifact is the build proof's
+// dist digest. Each component is read from the evidence its own stage wrote:
+//
+//   hosting            hostingHeaderFindings on the realized project's vercel.json (L1)
+//   performance        the performance-budget stage's report (L4), with its dist and conditions
+//                      digests, and whether its measurement was reused
+//   deployment_probe   the deployment evidence's probe summary (L2), when a deployment ran
+//   discoverability    the discoverability gate's report: contract version, status and digest
+//
+// A component measured on other bytes than the release's dist is not evidence for this release:
+// the record says so and the release is not qualified. "qualified" means every present component
+// passed. A refusal is decided by the stages and the finalizer, never by this record alone.
+
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { hostingHeaderFindings } from "../../build-sandbox/postvalidate.js";
+import type { DeploymentEvidence } from "./DeploymentEvidence.js";
+import { sha256Text } from "./EvidenceCanonicalizer.js";
+
+export const QUALIFICATION_SCHEMA = "website-bot.qualification/v1";
+export const PERFORMANCE_REPORT_FILE = "performance-report.json";
+
+export interface QualificationRecord {
+  schema: typeof QUALIFICATION_SCHEMA;
+  dist_digest: string;
+  status: "qualified" | "not_qualified";
+  /** Why the release is not qualified; empty when it is. */
+  reasons: string[];
+  hosting: { status: "PASS" | "FAIL"; findings: string[] };
+  performance:
+    | {
+        status: "PASS" | "BREACH" | "NOT_RUN";
+        enforcement: "advisory" | "blocking";
+        refuses_release: boolean;
+        report_sha256: string;
+        conditions_digest: string;
+        reused: boolean;
+      }
+    | { status: "MISSING"; detail: string };
+  deployment_probe?: {
+    status: "PASS" | "NOT_RUN";
+    report_sha256: string;
+    not_run_reason?: string;
+  };
+  discoverability:
+    | { status: string; contract_version: string; report_sha256: string }
+    | { status: "MISSING"; detail: string };
+}
+
+/** The persisted performance report, as the performance-budget stage writes it. */
+export interface PersistedPerformanceReport {
+  schema: "website-bot.performance-report/v1";
+  status: "PASS" | "BREACH" | "NOT_RUN";
+  enforcement: "advisory" | "blocking";
+  refuses_release: boolean;
+  dist_digest: string;
+  conditions_digest: string;
+  reused: boolean;
+}
+
+const read = (path: string): { text: string; json: unknown } | undefined => {
+  if (!existsSync(path)) return undefined;
+  const text = readFileSync(path, "utf8");
+  return { text, json: JSON.parse(text) };
+};
+
+export function qualificationRecord(inputs: {
+  distDigest: string;
+  projectDir: string;
+  evidenceRoot: string;
+  deployment?: DeploymentEvidence;
+}): QualificationRecord {
+  const reasons: string[] = [];
+  const hostingFindings = hostingHeaderFindings(inputs.projectDir).map(
+    (finding) => `${finding.file} ${finding.rule} (${finding.detail})`,
+  );
+  if (hostingFindings.length) reasons.push(`hosting: ${hostingFindings.join("; ")}`);
+
+  let performance: QualificationRecord["performance"];
+  const perf = read(resolve(inputs.evidenceRoot, PERFORMANCE_REPORT_FILE));
+  if (!perf) {
+    performance = { status: "MISSING", detail: "no performance report for this build" };
+    reasons.push("performance: no report");
+  } else {
+    const report = perf.json as PersistedPerformanceReport;
+    performance = {
+      status: report.status,
+      enforcement: report.enforcement,
+      refuses_release: report.refuses_release,
+      report_sha256: sha256Text(perf.text),
+      conditions_digest: report.conditions_digest,
+      reused: report.reused,
+    };
+    if (report.dist_digest !== inputs.distDigest)
+      reasons.push(
+        `performance: measured dist ${report.dist_digest.slice(0, 12)} is not this release's ${inputs.distDigest.slice(0, 12)}`,
+      );
+    else if (report.status !== "PASS")
+      reasons.push(`performance: ${report.status} (${report.enforcement})`);
+  }
+
+  let discoverability: QualificationRecord["discoverability"];
+  const disc = read(resolve(inputs.evidenceRoot, "discoverability-report.json"));
+  if (!disc) {
+    discoverability = { status: "MISSING", detail: "no discoverability report for this build" };
+    reasons.push("discoverability: no report");
+  } else {
+    const report = disc.json as { status?: string; contract_version?: string };
+    discoverability = {
+      status: String(report.status),
+      contract_version: String(report.contract_version),
+      report_sha256: sha256Text(disc.text),
+    };
+    if (report.status !== "PASS") reasons.push(`discoverability: ${String(report.status)}`);
+  }
+
+  const probe = inputs.deployment?.probe;
+  if (probe && probe.status !== "PASS")
+    reasons.push(
+      `deployment probe: ${probe.status}${probe.notRunReason ? ` (${probe.notRunReason})` : ""}`,
+    );
+
+  return {
+    schema: QUALIFICATION_SCHEMA,
+    dist_digest: inputs.distDigest,
+    status: reasons.length === 0 ? "qualified" : "not_qualified",
+    reasons,
+    hosting: { status: hostingFindings.length ? "FAIL" : "PASS", findings: hostingFindings },
+    performance,
+    ...(probe
+      ? {
+          deployment_probe: {
+            status: probe.status,
+            report_sha256: probe.reportSha256,
+            ...(probe.notRunReason ? { not_run_reason: probe.notRunReason } : {}),
+          },
+        }
+      : {}),
+    discoverability,
+  };
+}
+
+const SHA256 = /^[a-f0-9]{64}$/;
+
+export function validateQualificationRecord(value: unknown): asserts value is QualificationRecord {
+  const record = value as Partial<QualificationRecord> | undefined;
+  if (!record || record.schema !== QUALIFICATION_SCHEMA)
+    throw new Error("qualification record schema is invalid");
+  if (!SHA256.test(String(record.dist_digest)))
+    throw new Error("qualification record dist digest is invalid");
+  if (record.status !== "qualified" && record.status !== "not_qualified")
+    throw new Error("qualification record status is invalid");
+  if (
+    !Array.isArray(record.reasons) ||
+    (record.status === "qualified") !== (record.reasons.length === 0)
+  )
+    throw new Error("qualification record reasons disagree with its status");
+}

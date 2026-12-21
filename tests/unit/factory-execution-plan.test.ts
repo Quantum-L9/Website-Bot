@@ -84,6 +84,7 @@ test("end-to-end plan owns the complete proof-gated topology", () => {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "vercel-deploy",

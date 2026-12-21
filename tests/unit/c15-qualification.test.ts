@@ -1,0 +1,273 @@
+// L9_META: layer=test, role=c15_qualification, status=active, version=1.0.0
+//
+// Campaign 15 L6: the release receipt binds security, performance and discoverability evidence to
+// the build's dist digest, and reuses a performance measurement only when the same dist was
+// measured under the same conditions. Production finalizes only a fully qualified release; an
+// advisory performance breach (ADR-0025) is recorded and does not refuse it.
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import test from "node:test";
+import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
+import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { BuildError } from "../../src/pipeline/BuildError.js";
+import {
+  PERFORMANCE_REPORT_FILE,
+  type QualificationRecord,
+  qualificationRecord,
+} from "../../src/pipeline/evidence/Qualification.js";
+import { validateReleaseReceipt } from "../../src/pipeline/evidence/ReleaseReceipt.js";
+import { PerformanceBudgetStage } from "../../src/stages/PerformanceBudgetStage.js";
+import { qualificationRefusals } from "../../src/stages/ReleaseReceiptFinalizerStage.js";
+import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
+import {
+  type BudgetConfig,
+  loadBudgetConfig,
+  type RouteMeasurement,
+} from "../../src/validation/performance-budgets.js";
+import {
+  cleanupContext,
+  fixtureAssemblyManifest,
+  fixtureContext,
+  persistFixtureBuildProof,
+} from "../helpers/siteFactoryFixture.js";
+
+const fast = (overrides: Partial<RouteMeasurement["metrics"]> = {}): RouteMeasurement[] => [
+  {
+    route: "/",
+    metrics: {
+      lcp_ms: 900,
+      cls: 0,
+      total_blocking_time_ms: 0,
+      initial_js_bytes: 0,
+      page_bytes: 90_000,
+      content_without_js_ratio: 1,
+      ...overrides,
+    },
+  },
+];
+
+async function builtContext(): Promise<BuildContext> {
+  const ctx = fixtureContext();
+  const assembly = fixtureAssemblyManifest(ctx);
+  await ctx.evidenceStore.writeAssembly(assembly);
+  await persistFixtureBuildProof(ctx, assembly.sourceDigest);
+  // Per-client measurement cache: start each test from none.
+  rmSync(resolve("build", "assets", ctx.clientId, "_cache", "performance"), {
+    recursive: true,
+    force: true,
+  });
+  return ctx;
+}
+
+const reportOf = (ctx: BuildContext) =>
+  JSON.parse(readFileSync(resolve(ctx.evidenceStore.rootDir, PERFORMANCE_REPORT_FILE), "utf8"));
+
+test("the stage records the verdict bound to the dist, and reuses it for the same dist and conditions", async () => {
+  const ctx = await builtContext();
+  try {
+    let measured = 0;
+    const measure = async () => {
+      measured += 1;
+      return fast();
+    };
+    await new PerformanceBudgetStage(measure).run(ctx);
+    const first = reportOf(ctx);
+    assert.equal(first.status, "PASS");
+    assert.equal(first.dist_digest, ctx.buildProof?.distDigest);
+    assert.equal(first.reused, false);
+    await new PerformanceBudgetStage(measure).run(ctx);
+    assert.equal(measured, 1, "nothing relevant changed: the measurement is reused");
+    assert.equal(reportOf(ctx).reused, true);
+    // Budgets apply afresh to a reused measurement.
+    const strict: BudgetConfig = {
+      ...loadBudgetConfig(),
+      budgets: { ...loadBudgetConfig().budgets, lcp_ms: 500 },
+    };
+    await new PerformanceBudgetStage(measure, () => strict).run(ctx);
+    assert.equal(measured, 1);
+    assert.equal(reportOf(ctx).status, "BREACH");
+    // Other measurement conditions are a new measurement.
+    const slower: BudgetConfig = {
+      ...loadBudgetConfig(),
+      conditions: { ...loadBudgetConfig().conditions, cpu_slowdown: 6 },
+    };
+    await new PerformanceBudgetStage(measure, () => slower).run(ctx);
+    assert.equal(measured, 2);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("an advisory breach is recorded and passes; a blocking breach refuses the build", async () => {
+  const ctx = await builtContext();
+  try {
+    const slow = async () => fast({ lcp_ms: 4000 });
+    await new PerformanceBudgetStage(slow).run(ctx);
+    assert.equal(reportOf(ctx).status, "BREACH");
+    assert.equal(reportOf(ctx).refuses_release, false);
+    const blocking = (): BudgetConfig => ({ ...loadBudgetConfig(), enforcement: "blocking" });
+    await assert.rejects(new PerformanceBudgetStage(slow, blocking).run(ctx), (error: unknown) => {
+      assert.ok(error instanceof BuildError);
+      assert.equal(error.code, "PERFORMANCE_BUDGET_FAILED");
+      assert.match(error.message, /lcp_ms=4000/);
+      return true;
+    });
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+function project(root: string, withHeaders = true): string {
+  const dir = join(root, "project");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "vercel.json"),
+    JSON.stringify({ headers: withHeaders ? vercelHeaderRules(shellPolicy()) : [] }),
+  );
+  return dir;
+}
+
+function evidence(
+  root: string,
+  perf: Record<string, unknown> | undefined,
+  discoverability = "PASS",
+) {
+  const dir = join(root, "evidence");
+  mkdirSync(dir, { recursive: true });
+  if (perf) writeFileSync(join(dir, PERFORMANCE_REPORT_FILE), JSON.stringify(perf));
+  writeFileSync(
+    join(dir, "discoverability-report.json"),
+    JSON.stringify({ status: discoverability, contract_version: "1.3.0" }),
+  );
+  return dir;
+}
+
+const DIST = "d".repeat(64);
+const perfReport = (overrides: Record<string, unknown> = {}) => ({
+  schema: "website-bot.performance-report/v1",
+  status: "PASS",
+  enforcement: "advisory",
+  refuses_release: false,
+  dist_digest: DIST,
+  conditions_digest: "c".repeat(64),
+  reused: false,
+  ...overrides,
+});
+
+test("the record is qualified only when every component passed on this release's dist", () => {
+  const root = join("build", "test-c15-qualification");
+  rmSync(root, { recursive: true, force: true });
+  try {
+    const ok = qualificationRecord({
+      distDigest: DIST,
+      projectDir: project(root),
+      evidenceRoot: evidence(root, perfReport()),
+    });
+    assert.equal(ok.status, "qualified", ok.reasons.join("; "));
+    assert.equal(ok.discoverability.status, "PASS");
+
+    const elsewhere = qualificationRecord({
+      distDigest: DIST,
+      projectDir: project(root),
+      evidenceRoot: evidence(root, perfReport({ dist_digest: "e".repeat(64) })),
+    });
+    assert.equal(elsewhere.status, "not_qualified");
+    assert.match(elsewhere.reasons.join(), /measured dist eeeeeeeeeeee is not this release's/);
+
+    const bare = qualificationRecord({
+      distDigest: DIST,
+      projectDir: project(join(root, "bare"), false),
+      evidenceRoot: evidence(join(root, "bare"), undefined, "FAIL"),
+    });
+    assert.equal(bare.hosting.status, "FAIL");
+    assert.deepEqual(
+      bare.reasons.map((reason) => reason.split(":")[0]),
+      ["hosting", "performance", "discoverability"],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+const record = (overrides: Partial<QualificationRecord> = {}): QualificationRecord => ({
+  schema: "website-bot.qualification/v1",
+  dist_digest: DIST,
+  status: "qualified",
+  reasons: [],
+  hosting: { status: "PASS", findings: [] },
+  performance: {
+    status: "PASS",
+    enforcement: "advisory",
+    refuses_release: false,
+    report_sha256: "a".repeat(64),
+    conditions_digest: "c".repeat(64),
+    reused: false,
+  },
+  deployment_probe: { status: "PASS", report_sha256: "b".repeat(64) },
+  discoverability: { status: "PASS", contract_version: "1.3.0", report_sha256: "f".repeat(64) },
+  ...overrides,
+});
+
+test("the finalizer: advisory breaches pass, blocking ones refuse, production needs everything", () => {
+  assert.deepEqual(qualificationRefusals(undefined, false), [
+    "no qualification record bound to its dist",
+  ]);
+  assert.deepEqual(qualificationRefusals(record(), true), []);
+  const advisoryBreach = record({
+    status: "not_qualified",
+    reasons: ["performance: BREACH (advisory)"],
+    performance: {
+      ...(record().performance as object),
+      status: "BREACH",
+    } as QualificationRecord["performance"],
+  });
+  assert.deepEqual(
+    qualificationRefusals(advisoryBreach, true),
+    [],
+    "ADR-0025: recorded, not refused",
+  );
+  const blocking = record({
+    performance: {
+      ...(record().performance as object),
+      status: "BREACH",
+      enforcement: "blocking",
+      refuses_release: true,
+    } as QualificationRecord["performance"],
+  });
+  assert.match(qualificationRefusals(blocking, false)[0] ?? "", /blocking enforcement/);
+  const unprobed = record({ deployment_probe: undefined });
+  assert.deepEqual(qualificationRefusals(unprobed, false), [], "a preview needs no probe");
+  assert.deepEqual(qualificationRefusals(unprobed, true), [
+    "production release is not qualified: deployment probe: absent",
+  ]);
+  const protectedPreview = record({
+    status: "not_qualified",
+    reasons: ["deployment probe: NOT_RUN (protected)"],
+    deployment_probe: {
+      status: "NOT_RUN",
+      report_sha256: "b".repeat(64),
+      not_run_reason: "protected",
+    },
+  });
+  assert.equal(qualificationRefusals(protectedPreview, true).length, 1);
+});
+
+test("the receipt stage binds a qualification to the build's dist; another dist is invalid", async () => {
+  const ctx = await builtContext();
+  try {
+    ctx.mode = "local-proof";
+    await new PerformanceBudgetStage(async () => fast()).run(ctx);
+    await new ReleaseReceiptStage().run(ctx);
+    const receipt = ctx.releaseReceipt;
+    assert.ok(receipt?.qualification, "the receipt carries a qualification");
+    assert.equal(receipt.qualification.dist_digest, receipt.correlation.dist_digest);
+    assert.equal(receipt.qualification.performance.status, "PASS");
+    validateReleaseReceipt(receipt);
+    const tampered = structuredClone(receipt);
+    if (tampered.qualification) tampered.qualification.dist_digest = "e".repeat(64);
+    assert.throws(() => validateReleaseReceipt(tampered), /qualification is bound to another dist/);
+  } finally {
+    cleanupContext(ctx);
+  }
+});

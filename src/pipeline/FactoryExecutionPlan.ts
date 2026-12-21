@@ -19,6 +19,7 @@ import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetP
 import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
 import { ImageValidationStage } from "../stages/ImageValidationStage.js";
 import { LeadEndpointVerificationStage } from "../stages/LeadEndpointVerificationStage.js";
+import { PerformanceBudgetStage } from "../stages/PerformanceBudgetStage.js";
 import { PlaceholderScanStage } from "../stages/PlaceholderScanStage.js";
 import { PostHogSnippetStage } from "../stages/PostHogSnippetStage.js";
 import { PreDeployBlindJudgeStage } from "../stages/PreDeployBlindJudgeStage.js";
@@ -116,6 +117,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "release-receipt",
   ],
   "publish-proof": [
@@ -132,6 +134,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "release-receipt",
@@ -150,6 +153,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "vercel-deploy",
@@ -429,10 +433,14 @@ export function buildFactoryExecutionPlan(
   // Campaign 10 P-2: local-proof is gated too (gap D-2). It publishes nothing,
   // but its verdict is the local proof that the built site is discoverable, so
   // the gate judges the same built dist/ and fails closed there as well.
-  if (options.mode === "local-proof") stages.push(new DiscoverabilityGateStage());
+  // Campaign 15 L6: the performance budgets (ADR-0025) are measured on the same built dist/, after
+  // the gate and before anything leaves the process, so a blocking breach is never published.
+  if (options.mode === "local-proof")
+    stages.push(new DiscoverabilityGateStage(), new PerformanceBudgetStage());
   if (options.mode === "publish-proof" || options.mode === "end-to-end")
     stages.push(
       new DiscoverabilityGateStage(),
+      new PerformanceBudgetStage(),
       new PreDeployBlindJudgeStage(),
       new ClientSourcePublishStage(),
     );

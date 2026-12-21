@@ -868,6 +868,15 @@
         }
       ]
     },
+    "performance-budget": {
+      "module": "src/stages/PerformanceBudgetStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:c9f0ba227f4ae903958e2f1a35c923948b71ab451dfaceb0570d497394b22149"
+        }
+      ]
+    },
     "placeholder-scan": {
       "module": "src/stages/PlaceholderScanStage.ts",
       "history": [
@@ -1449,6 +1458,10 @@
         {
           "version": "2.5.0",
           "fingerprint": "sha256:499e70250ea8268d36e45295510d476b2dccc351c3d88d3b7a688dbc2a004fa7"
+        },
+        {
+          "version": "2.6.0",
+          "fingerprint": "sha256:5a2f50d353f2414b382405d28d881ff80f3ef20bc0e0f05b25abc36b1724ed3b"
         }
       ]
     },
@@ -1485,6 +1498,10 @@
           "version": "1.5.0",
           "fingerprint": "sha256:d112b1411870510b11c7bdd68fa172c993173b3ae6ddf366395dd7d9fea02702",
           "output_unchanged": "imports RealizationEvidence.ts only for isCompilerRealizedGenerator; it never calls realizationDrift, so the byte-order sort (L-WBDIGEST-2) does not change its output"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:cf8b83507ab1f1ee9cd63193ff042a7cd117620a4b371cc7a76314071ee345c5"
         }
       ]
     },

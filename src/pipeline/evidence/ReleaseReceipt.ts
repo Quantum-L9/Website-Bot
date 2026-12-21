@@ -1,7 +1,9 @@
-// L9_META: layer=pipeline, role=release_receipt_contract, status=active, version=2.1.0
+// L9_META: layer=pipeline, role=release_receipt_contract, status=active, version=2.2.0
+
 import type { ExecutionMode } from "../BuildContext.js";
 import type { EvidenceReference } from "./EvidenceReference.js";
 import { validateEvidenceReference } from "./EvidenceReference.js";
+import { type QualificationRecord, validateQualificationRecord } from "./Qualification.js";
 import { type ReadinessLadder, validateReadinessLadder } from "./ReadinessLadder.js";
 
 export type EvidenceGateStatus = "pending" | "passed" | "failed" | "skipped";
@@ -76,6 +78,11 @@ export interface ReleaseReceipt {
     visual_qa_report?: string;
   };
   lead_capture?: LeadCaptureReceipt;
+  /**
+   * Campaign 15 L6: security, performance and discoverability evidence bound to the built dist.
+   * Present whenever the build produced a dist; optional on read for receipts written before it.
+   */
+  qualification?: QualificationRecord;
   /**
    * Explicit readiness level per build. Every receipt this version writes
    * carries it; it stays optional on read so receipts persisted before it
@@ -255,6 +262,14 @@ export function validateReleaseReceipt(value: unknown): asserts value is Release
   validateReceiptQa(receipt);
   validateReceiptLeadCapture(receipt);
   validateReceiptReadiness(receipt);
+  if (receipt.qualification !== undefined) {
+    validateQualificationRecord(receipt.qualification);
+    if (
+      receipt.correlation?.dist_digest !== undefined &&
+      receipt.qualification.dist_digest !== receipt.correlation.dist_digest
+    )
+      throw new Error("release receipt qualification is bound to another dist");
+  }
   validateReceiptTimestamps(receipt);
   validateReceiptStatusConsistency(receipt);
 }
