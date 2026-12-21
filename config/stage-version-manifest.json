@@ -2425,6 +2425,10 @@
           "version": "4.4.0",
           "fingerprint": "sha256:8361b9cf5a23e71af0c229682e5d1f94f26a4ae33a1fa926f64d363cc1222b8f",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "4.5.0",
+          "fingerprint": "sha256:e73435ca81d033b3db7fec38d3d6ea5745fabb69165e1daa40ca7b9dae004a91"
         }
       ]
     },

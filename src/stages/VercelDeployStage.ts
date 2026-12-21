@@ -7,6 +7,7 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { DeploymentEvidence } from "../pipeline/evidence/DeploymentEvidence.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
+import { probeDeployment } from "../validation/deployment-probe.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
 import { critiquePath, readCritique } from "../validation/judge-report.js";
 
@@ -36,7 +37,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.4.0";
+  version = "4.5.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -190,6 +191,38 @@ export class VercelDeployStage implements Stage {
       target: deploymentTarget,
       status: "passed",
     };
+    // Campaign 15 L2: what the deployed URL serves must be the qualified build, with every
+    // header its vercel.json declares. A FAIL refuses the deployment; NOT_RUN is recorded and
+    // is not a qualification (the release receipt reads it).
+    const probe = await probeDeployment({
+      deploymentUrl,
+      projectDir: ctx.outputDir,
+      fetchImpl: this.fetchImpl,
+      bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
+    });
+    const probeText = `${JSON.stringify(probe, null, 2)}\n`;
+    const probePath = resolve(ctx.outputDir, ".l9/deployment-probe.json");
+    mkdirSync(dirname(probePath), { recursive: true });
+    writeFileSync(probePath, probeText, "utf-8");
+    if (probe.status === "FAIL")
+      throw new BuildError(
+        "DEPLOYMENT_PROBE_FAILED",
+        `Deployment ${deploymentId} does not serve the qualified build: ${probe.findings
+          .slice(0, 5)
+          .join("; ")}`,
+        false,
+        { findings: probe.findings.slice(0, 20) },
+      );
+    evidence.probe = {
+      schema: probe.schema,
+      status: probe.status,
+      reportSha256: sha256Text(probeText),
+      filesChecked: probe.files.checked,
+      headersChecked: probe.headers.length,
+      ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
+    };
+    if (probe.status === "NOT_RUN")
+      logger.warn({ deploymentId, reason: probe.notRunReason }, "Deployment probe NOT_RUN");
     const evidencePath = resolve(ctx.outputDir, ".l9/deployment-evidence.json");
     mkdirSync(dirname(evidencePath), { recursive: true });
     writeFileSync(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, "utf-8");

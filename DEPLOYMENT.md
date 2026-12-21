@@ -216,3 +216,14 @@ Rollback depends on Vercel deployment history. At minimum, record:
 - Do not call deployment successful without URL and verification evidence.
 - Do not treat local build success as deployment proof.
 - LLM calls go directly to DeepSeek (`src/services/llm.ts`, ADR-0020); there is no router build or runtime step.
+
+## Deployment probe (Campaign 15 L2)
+
+A qualification or preview deployment goes through `VercelDeployStage`, which deploys only by Git commit, through the API's `gitSource` or a deploy hook. A static upload of `dist/` is not a qualification route. It serves the right bytes but not the `vercel.json` headers, which is what happened to the Campaign 14 previews.
+
+After the deployment reaches READY, `src/validation/deployment-probe.ts` sends GET requests to the deployed URL. It requires every header the project's `vercel.json` declares, with its exact value, on a path each rule's `source` matches. It also requires every file of the built `dist/` to be served with byte-identical content.
+
+- A mismatch fails the stage with `DEPLOYMENT_PROBE_FAILED`, and no deployment evidence is written.
+- A protected preview that answers 401 or 403 is recorded as `NOT_RUN`, with its reason, in `probe` of the deployment evidence, and is not a qualification. To probe it, set `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel Protection Bypass for Automation). The secret is sent as `x-vercel-protection-bypass`.
+
+The full report is written to `.l9/deployment-probe.json` beside `.l9/deployment-evidence.json`.

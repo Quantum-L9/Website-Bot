@@ -1,4 +1,4 @@
-// L9_META: layer=pipeline, role=deployment_evidence_contract, status=active, version=2.1.0
+// L9_META: layer=pipeline, role=deployment_evidence_contract, status=active, version=2.2.0
 export interface DeploymentEvidence {
   schema: "website-bot.deployment-evidence/v2";
   deploymentEvidenceId: string;
@@ -21,6 +21,21 @@ export interface DeploymentEvidence {
   createdAt?: string;
   readyAt: string;
   status: "passed";
+  /**
+   * Campaign 15 L2: what the deployed URL served, compared with the qualified build
+   * (src/validation/deployment-probe.ts). A FAIL never reaches evidence: the stage refuses it.
+   */
+  probe?: DeploymentProbeSummary;
+}
+
+export interface DeploymentProbeSummary {
+  schema: "website-bot.deployment-probe/v1";
+  status: "PASS" | "NOT_RUN";
+  /** sha256 of the full probe report written beside the evidence. */
+  reportSha256: string;
+  filesChecked: number;
+  headersChecked: number;
+  notRunReason?: string;
 }
 
 const SHA1 = /^[a-f0-9]{40}$/;
@@ -79,4 +94,15 @@ export function validateDeploymentEvidence(value: unknown): asserts value is Dep
     throw new Error("deployment aliases are invalid");
   if (!evidence.readyAt || Number.isNaN(Date.parse(evidence.readyAt)))
     throw new Error("deployment readyAt is invalid");
+  if (evidence.probe !== undefined) {
+    const probe = evidence.probe;
+    if (
+      probe.schema !== "website-bot.deployment-probe/v1" ||
+      (probe.status !== "PASS" && probe.status !== "NOT_RUN") ||
+      !SHA256.test(String(probe.reportSha256))
+    )
+      throw new Error("deployment probe summary is invalid");
+    if (probe.status === "NOT_RUN" && !probe.notRunReason)
+      throw new Error("a NOT_RUN deployment probe must state its reason");
+  }
 }
