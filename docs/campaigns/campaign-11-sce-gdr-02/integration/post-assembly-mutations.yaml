@@ -199,7 +199,7 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 447, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
-      - {path: src/stages/VercelDeployStage.ts, line: 193, line_end: 195, anchor: ".l9/deployment-evidence.json"}
+      - {path: src/stages/VercelDeployStage.ts, line: 226, line_end: 228, anchor: ".l9/deployment-evidence.json"}
     inputs: [deployment response]
     classification: qualified_deterministic_transformation
     rationale: An evidence sidecar, excluded from the source digest (hashing.ts:45). Never run by this campaign (D-04).
