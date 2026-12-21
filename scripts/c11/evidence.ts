@@ -212,7 +212,7 @@ export function clsFromShifts(shifts: readonly LayoutShift[]): number {
 }
 
 /** Installed before the page's own code; buffered observers also see earlier entries. */
-const VITALS_INIT_SCRIPT = `(() => {
+export const VITALS_INIT_SCRIPT = `(() => {
   if (window.__c11Vitals) return;
   const state = { lcp: null, lcp_element: null, lcp_size: null, shifts: [], errors: [] };
   Object.defineProperty(window, "__c11Vitals", { value: state });
@@ -235,7 +235,7 @@ const VITALS_INIT_SCRIPT = `(() => {
   } catch (error) { state.errors.push("cls: " + String(error)); }
 })();`;
 
-const VITALS_READ_EXPRESSION = `(() => {
+export const VITALS_READ_EXPRESSION = `(() => {
   const state = window.__c11Vitals;
   const nav = performance.getEntriesByType("navigation")[0];
   return {
@@ -250,7 +250,7 @@ const VITALS_READ_EXPRESSION = `(() => {
   };
 })()`;
 
-interface RawVitals {
+export interface RawVitals {
   lcp: number | null;
   lcp_element: string | null;
   lcp_size: number | null;

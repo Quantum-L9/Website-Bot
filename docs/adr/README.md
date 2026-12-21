@@ -35,6 +35,7 @@ These decisions remain authoritative until superseded by a numbered ADR.
 | [ADR-0022](ADR-0022-retire-inngest-launcher.md) | Retire the Inngest Launcher | accepted | 2026-11-29 |
 | [ADR-0023](ADR-0023-generated-presentation-in-trusted-shell.md) | Generated Presentation Inside a Trusted Shell | accepted | 2026-12-04 |
 | [ADR-0024](ADR-0024-compiler-only-website-realization.md) | Compiler-Only Website Realization; supersedes ADR-0023's direct-generation provisions and ADR-0007 Decisions 1, 3, 4 and 6 in part | accepted | 2026-12-08 |
+| [ADR-0025](ADR-0025-performance-budgets-advisory-then-blocking.md) | Performance Budgets, Advisory Then Blocking | accepted | 2026-12-21 |
 
 > **Number collision — needs a human decision.** Two accepted ADRs both
 > self-title `ADR-0019`. The second was absent from this index entirely, so it
