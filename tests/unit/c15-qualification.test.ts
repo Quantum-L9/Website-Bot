@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
+import { calibrationVerdict } from "../../scripts/c15/calibration-verdict.js";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
@@ -22,6 +23,7 @@ import { qualificationRefusals } from "../../src/stages/ReleaseReceiptFinalizerS
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import {
   type BudgetConfig,
+  evaluateBudgets,
   loadBudgetConfig,
   type RouteMeasurement,
 } from "../../src/validation/performance-budgets.js";
@@ -270,4 +272,21 @@ test("the receipt stage binds a qualification to the build's dist; another dist 
   } finally {
     cleanupContext(ctx);
   }
+});
+
+test("calibration: three sites at three runs that all pass may become blocking; anything less stays advisory", () => {
+  const config = loadBudgetConfig();
+  const pass = evaluateBudgets(config, fast());
+  const slow = evaluateBudgets(config, fast({ lcp_ms: 1900 }));
+  const site = (name: string, runs: number, report = pass) => ({ site: name, runs, report });
+  assert.equal(
+    calibrationVerdict(config, [site("a", 3), site("b", 3), site("c", 3)]).recommendation,
+    "may_become_blocking",
+  );
+  const two = calibrationVerdict(config, [site("a", 3), site("b", 3), site("c", 1)]);
+  assert.equal(two.met, false, "a single-run site does not count");
+  assert.match(two.reasons[0] ?? "", /2 site\(s\) measured 3\+ times; 3 required/);
+  const breach = calibrationVerdict(config, [site("a", 3), site("b", 3), site("c", 3, slow)]);
+  assert.equal(breach.recommendation, "stays_advisory");
+  assert.match(breach.reasons.join(), /c: BREACH \(\/ lcp_ms=1900 \(limit 1800\)\)/);
 });
