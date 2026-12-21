@@ -51,7 +51,7 @@ export interface CheckRow {
    * only SEO-Bot's recurring monitor judges.
    */
   reason?: "not_applicable_offline" | "surveillance_only";
-  /** A PASS row that records an observation without a pass/fail criterion (HSTS in 1.2.0). */
+  /** A PASS row that records an observation without a pass/fail criterion (HSTS until 1.3.0). */
   informational?: true;
 }
 
@@ -815,7 +815,14 @@ function checkMixedContent(run: Run, responses: Fetched[]) {
   );
 }
 
-/** HSTS on the origin root, probed on its own whatever pages the spec declares. Record-only. */
+/** The shortest HSTS max-age contract 1.3.0 accepts: one year, in seconds. */
+export const HSTS_MIN_MAX_AGE = 31_536_000;
+
+/**
+ * HSTS on the origin root, probed on its own whatever pages the spec declares. Contract 1.3.0
+ * (Campaign 15 L1): the header is required, with a max-age of at least one year; an absent or
+ * shorter header fails. 1.2.0 recorded it only (aligned with SEO-Bot #213).
+ */
 async function checkHsts(run: Run) {
   const id = "transport.hsts";
   const root = await fetchSafely(run.source, "/");
@@ -823,18 +830,30 @@ async function checkHsts(run: Run) {
     add(run, id, "/", "NOT_RUN", `request failed: ${root.message}`);
     return;
   }
-  // 1.2.0: record-only (aligned with SEO-Bot #213). Presence and value, or
-  // absence, are evidence; raising absence to FAIL is a later contract change.
   const value = root.headers["strict-transport-security"];
-  run.rows.push({
-    check_id: id,
-    subject: "/",
-    status: "PASS",
-    detail: value
-      ? `Strict-Transport-Security: ${value}`
-      : "HSTS absent: no Strict-Transport-Security header on the origin's https response (informational)",
-    informational: true,
-  });
+  if (!value) {
+    add(
+      run,
+      id,
+      "/",
+      false,
+      "HSTS absent: no Strict-Transport-Security header on the origin's https response",
+    );
+    return;
+  }
+  const maxAge = /(?:^|;)\s*max-age\s*=\s*"?(\d+)"?/i.exec(value)?.[1];
+  const seconds = maxAge === undefined ? undefined : Number(maxAge);
+  add(
+    run,
+    id,
+    "/",
+    seconds !== undefined && seconds >= HSTS_MIN_MAX_AGE,
+    seconds === undefined
+      ? `Strict-Transport-Security has no max-age: ${value}`
+      : seconds >= HSTS_MIN_MAX_AGE
+        ? `Strict-Transport-Security: ${value}`
+        : `Strict-Transport-Security max-age ${seconds} is below ${HSTS_MIN_MAX_AGE}: ${value}`,
+  );
 }
 
 /**

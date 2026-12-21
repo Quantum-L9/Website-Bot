@@ -22,12 +22,21 @@
 // plan entries M5-POSTV-2 and M5-GCSS). The shell-integrity, text-authority and
 // slot checks below stay as independently tested functions.
 //
+// - hosting headers (Campaign 15 L1): the project's vercel.json carries the
+//   CSP and every security header and asset-cache rule shell-policy.ts owns,
+//   with exactly its values (hostingHeaderFindings).
+//
 // Scanning is linear over the markup; no regular expression here runs over
 // unbounded attacker-controlled spans with nested quantifiers.
 
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
+import {
+  HASHED_ASSET_CACHE_CONTROL,
+  HASHED_ASSET_SOURCE,
+  SECURITY_RESPONSE_HEADERS,
+} from "./shell-policy.js";
 
 export interface PostvalidateFinding {
   file: string;
@@ -255,6 +264,54 @@ export function externalReferenceFindings(
     if (!origin || allowed.has(origin) || IDENTIFIER_ORIGINS.has(origin)) continue;
     findings.push({ file, rule: "external-url", detail: match[0].slice(0, 120) });
   }
+  return findings;
+}
+
+type HostingRule = { source?: unknown; headers?: Array<{ key?: unknown; value?: unknown }> };
+
+/**
+ * The hosting configuration a compiled site must ship (Campaign 15 L1): `vercel.json` in the
+ * project root, a `/(.*)` rule carrying a Content-Security-Policy and every header in
+ * SECURITY_RESPONSE_HEADERS with exactly its value, and the immutable cache rule for Astro's
+ * hashed assets. A header is matched case-insensitively by name, as HTTP does.
+ */
+export function hostingHeaderFindings(projectDir: string): PostvalidateFinding[] {
+  const file = "vercel.json";
+  const path = join(projectDir, file);
+  if (!existsSync(path))
+    return [{ file, rule: "hosting-config-missing", detail: "no vercel.json" }];
+  let rules: HostingRule[];
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as { headers?: unknown };
+    rules = Array.isArray(parsed.headers) ? (parsed.headers as HostingRule[]) : [];
+  } catch (error) {
+    return [{ file, rule: "hosting-config-invalid", detail: String(error).slice(0, 120) }];
+  }
+  const headersFor = (source: string) =>
+    new Map(
+      rules
+        .filter((rule) => rule.source === source)
+        .flatMap((rule) => rule.headers ?? [])
+        .filter((h) => typeof h.key === "string" && typeof h.value === "string")
+        .map((h) => [(h.key as string).toLowerCase(), h.value as string]),
+    );
+  const findings: PostvalidateFinding[] = [];
+  const pages = headersFor("/(.*)");
+  if (!pages.get("content-security-policy"))
+    findings.push({ file, rule: "hosting-header-missing", detail: "Content-Security-Policy" });
+  for (const { key, value } of Object.values(SECURITY_RESPONSE_HEADERS)) {
+    const actual = pages.get(key.toLowerCase());
+    if (actual === undefined) findings.push({ file, rule: "hosting-header-missing", detail: key });
+    else if (actual !== value)
+      findings.push({ file, rule: "hosting-header-value", detail: `${key}: ${actual}` });
+  }
+  const cache = headersFor(HASHED_ASSET_SOURCE).get("cache-control");
+  if (cache !== HASHED_ASSET_CACHE_CONTROL)
+    findings.push({
+      file,
+      rule: cache === undefined ? "hosting-header-missing" : "hosting-header-value",
+      detail: `Cache-Control for ${HASHED_ASSET_SOURCE}${cache === undefined ? "" : `: ${cache}`}`,
+    });
   return findings;
 }
 

@@ -11,6 +11,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { parse, stringify } from "yaml";
+import { shellPolicy, vercelHeaderRules } from "../../../src/build-sandbox/shell-policy.js";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
 import {
   type CompilerPin,
@@ -125,7 +126,12 @@ export class CompilerDouble implements ProcessRunner {
       );
     }
     const written = (request.outputs as { path: string }[]).map(({ path }) => {
-      const recorded = `fixture output for ${path}\n`;
+      // vercel.json is a real hosting configuration: the realization stage refuses one without
+      // the headers shell-policy.ts owns (Campaign 15 L1).
+      const recorded =
+        path === "vercel.json"
+          ? `${JSON.stringify({ headers: vercelHeaderRules(shellPolicy()) }, null, 2)}\n`
+          : `fixture output for ${path}\n`;
       const file = join(request.output_root, path);
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, tamper === path ? "tampered" : recorded);

@@ -197,3 +197,9 @@ Contract 1.2.0 is additive. It adds a `transport` block (`redirect_statuses` [30
 - Every other `NOT_RUN` still fails, as before.
 - A URL-mode run (against the deployed preview in publish-proof and end-to-end) must PASS every non-surveillance transport check, or the gate fails. A URL-mode source without a transport probe reports them `NOT_RUN` and does not pass.
 - Production acceptance always means a URL-mode run against the production host itself.
+
+## Contract 1.3.0: HSTS is required (Campaign 15 L1)
+
+Contract 1.3.0 changes one check. `transport.hsts` (URL mode only) now fails when the origin root's https response has no `Strict-Transport-Security` header, has one without `max-age`, or has a `max-age` below 31536000 seconds (one year). A compliant header passes. The row is no longer `informational`. Every other check is unchanged.
+
+Every compiled site ships `Strict-Transport-Security: max-age=63072000` in its `vercel.json`. The value comes from `SECURITY_RESPONSE_HEADERS` in `src/build-sandbox/shell-policy.ts`, and `hostingHeaderFindings` in `src/build-sandbox/postvalidate.ts` refuses a build without it. SEO-Bot's surveillance still pins its 1.2.0 fixture (`tests/fixtures/discoverability/discoverability_check_contract.1.2.0.json`). Its adoption of 1.3.0 is a separate SEO-Bot change.

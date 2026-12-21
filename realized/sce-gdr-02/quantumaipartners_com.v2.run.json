@@ -7,7 +7,7 @@
     "command": "python -m l9_semantic_compiler compile semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
     "request": {
       "path": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
-      "digest": "sha256:a05a5997e6b045f1869a690658050fb1c514569d85c0d9f66d22bdee56e51e9d"
+      "digest": "sha256:e726248a81002dc5143993c239ec3097ddb1031efd699598d6b24353a51355bc"
     },
     "compiler": {
       "repository": "Quantum-L9/l9-semantic-compiler-engine",
@@ -20,8 +20,8 @@
       "path": "realized/sce-gdr-02/quantumaipartners_com.v2.compile-result.yaml",
       "status": "succeeded"
     },
-    "determinism": "re-baselined on 2026-12-19 at the D-25 pin: the realized tree is byte-identical to the one compiled at 9294e4ef. Earlier record: recompiled on 2026-12-19 through the pin after the sce-gdr-02 template repairs (self-hosted fonts, center_split mark, split sections): the v2 request is the v1 request with only the presentation input and the output root changed. Earlier record: recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
-    "realized_tree_digest": "sha256:3d9c117b6c1a861bd04b1c6213e43953119bd5ac72a3cc10c4806965c52aeea9"
+    "determinism": "recompiled on 2026-12-21 at the D-25 pin by Campaign 15 L1 (hosting security headers): only vercel.json, src/lib/types.ts and src/data/site.ts changed, from clean roots. Earlier record: re-baselined on 2026-12-19 at the D-25 pin: the realized tree is byte-identical to the one compiled at 9294e4ef. Earlier record: recompiled on 2026-12-19 through the pin after the sce-gdr-02 template repairs (self-hosted fonts, center_split mark, split sections): the v2 request is the v1 request with only the presentation input and the output root changed. Earlier record: recompiled by the 6c M2 PR (#439) through the pin after merging main (#440): the v2 request is the v1 request (now with the delivered-images input, the M2 template markers and the M2 template fixes) with only the presentation input and the output root changed",
+    "realized_tree_digest": "sha256:792a920a1546a42139541889b9ab92cc65bdf43179dcabdf5de608acf837c713"
   },
   "build": {
     "status": "PENDING: the previous CI build cited below was of the tree before #439; the W4 build in CI test reruns on this tree and prints a new C11-L4-CI-EVIDENCE line",

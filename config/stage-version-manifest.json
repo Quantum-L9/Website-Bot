@@ -295,6 +295,10 @@
         {
           "version": "2.8.0",
           "fingerprint": "sha256:cb6869ebf09f599a7e4538c0d09c01f5eb3578869e7ae9154e7de3842260fe23"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:7a6eaf12c93b3095a778ac70a5b7bd8c6bbfe08dc91f880aa030d3e102ea3ef5"
         }
       ]
     },
@@ -491,6 +495,10 @@
           "version": "1.8.0",
           "fingerprint": "sha256:5be8a6cbb319df3bc4cde6a0bb959edfbcdaace496e3ddc67af5df597effaf1e",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:e6ed08e1405800a4fec73559f7aa606cac180f3065c29f03f73934d72a84a320"
         }
       ]
     },
@@ -880,6 +888,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:4670d85f325d94b670576a43408a909a9455e80fa766ed2354c2462b58c80635",
           "output_unchanged": "escapeAttribute uses replaceAll with string literals instead of global regexes; identical escaping and output"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:33b790f0fc303892180c163317c46f883ded4cc50cd5ac3cee437d64b01799c2",
+          "output_unchanged": "Campaign 15 L1: shell-policy.ts gained the hosting security headers; the snippet's analytics origin and output are unchanged"
         }
       ]
     },
@@ -2182,6 +2195,11 @@
         {
           "version": "5.1.0",
           "fingerprint": "sha256:a69d2ead3d2ebf8b1d357dcdaad45b457ff543d0f68fdef033d88edd7e1612d8"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:5aa5518a79c3826919f87ba8447f7d9c73a23c41a88252e35697770952bdcb78",
+          "output_unchanged": "Campaign 15 L1: postvalidate.ts gained hostingHeaderFindings, which the build stage does not call; its output is unchanged"
         }
       ]
     },

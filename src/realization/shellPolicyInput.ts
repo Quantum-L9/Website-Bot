@@ -7,7 +7,13 @@
 // header for vercel.json and the meta policy for the shell layout. The presentation spec cannot
 // add an origin.
 
-import { posthogConfiguration, shellPolicy } from "../build-sandbox/shell-policy.js";
+import {
+  HASHED_ASSET_CACHE_CONTROL,
+  posthogConfiguration,
+  SECURITY_RESPONSE_HEADERS,
+  type SecurityHeaderName,
+  shellPolicy,
+} from "../build-sandbox/shell-policy.js";
 import { verifiedContactAction } from "../stages/LeadEndpointVerificationStage.js";
 import { leadCaptureDocument } from "./leadCapture.js";
 
@@ -23,6 +29,20 @@ export interface ShellPolicyDocument {
   meta: string;
   /** Origins other than 'self' the policy admits, each from verified configuration. */
   declared_origins: string[];
+  /** Every other response header value vercel.json binds (Campaign 15 L1), from shell-policy.ts. */
+  response_headers: Record<SecurityHeaderName, string> & { asset_cache_control: string };
+}
+
+/** The response-header values the compiled vercel.json binds, by document field. */
+export function responseHeaderValues(): ShellPolicyDocument["response_headers"] {
+  const entries = Object.entries(SECURITY_RESPONSE_HEADERS).map(([name, header]) => [
+    name,
+    header.value,
+  ]);
+  return {
+    ...(Object.fromEntries(entries) as Record<SecurityHeaderName, string>),
+    asset_cache_control: HASHED_ASSET_CACHE_CONTROL,
+  };
 }
 
 type Evidence = Parameters<typeof leadCaptureDocument>[0];
@@ -50,5 +70,6 @@ export function shellPolicyDocument(
     header: policy.header,
     meta: policy.meta,
     declared_origins: policy.declaredOrigins,
+    response_headers: responseHeaderValues(),
   };
 }

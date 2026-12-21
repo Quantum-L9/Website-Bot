@@ -13,6 +13,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { parse, stringify } from "yaml";
+import { hostingHeaderFindings } from "../build-sandbox/postvalidate.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
@@ -121,7 +122,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.8.0";
+  version = "2.9.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -223,6 +224,16 @@ export class CompilerRealizationStage implements Stage {
         );
       }
       verifyRealizedTree(realized, outcome.result);
+      // Campaign 15 L1: the realized hosting configuration ships every security header and the
+      // asset cache rule shell-policy.ts owns, or the realization is refused before it is used.
+      const hosting = hostingHeaderFindings(realized);
+      if (hosting.length > 0)
+        throw new BuildError(
+          "COMPILER_REALIZATION_FAILED",
+          `realized hosting configuration refused: ${hosting
+            .map((finding) => `${finding.file} ${finding.rule} (${finding.detail})`)
+            .join("; ")}`,
+        );
 
       const manifest = buildAssemblyManifest(
         realized,

@@ -9,6 +9,35 @@
         {
           "key": "Content-Security-Policy",
           "value": <<l9:json:csp_header>>
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": <<l9:json:strict_transport_security>>
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": <<l9:json:x_content_type_options>>
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": <<l9:json:x_frame_options>>
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": <<l9:json:referrer_policy>>
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": <<l9:json:permissions_policy>>
+        }
+      ]
+    },
+    {
+      "source": "/_astro/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": <<l9:json:asset_cache_control>>
         }
       ]
     }

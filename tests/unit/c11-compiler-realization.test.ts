@@ -31,6 +31,7 @@ import {
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
 import {
@@ -100,6 +101,8 @@ type Behaviour = {
   importedDir?: (root: string) => string;
   refuse?: boolean;
   tamper?: boolean;
+  /** The realized vercel.json omits Strict-Transport-Security (Campaign 15 L1). */
+  weakHosting?: boolean;
   /** `git status` reports a modified package path. */
   dirty?: boolean;
   /** Changes the checkout before the run (for example an edited editable install). */
@@ -139,7 +142,15 @@ class FakeRunner implements ProcessRunner {
       };
     const observations = [];
     for (const output of request.outputs as { path: string }[]) {
-      const bytes = `fixture output for ${output.path}\n`;
+      // vercel.json is a real hosting configuration: the stage refuses one without the headers
+      // shell-policy.ts owns (Campaign 15 L1).
+      const rules = vercelHeaderRules(shellPolicy());
+      if (this.behaviour.weakHosting)
+        rules[0].headers = rules[0].headers.filter((h) => h.key !== "Strict-Transport-Security");
+      const bytes =
+        output.path === "vercel.json"
+          ? `${JSON.stringify({ headers: rules }, null, 2)}\n`
+          : `fixture output for ${output.path}\n`;
       const target = join(request.output_root, output.path);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(
@@ -315,6 +326,11 @@ void test("fails closed, writing no evidence, when the compiler cannot be verifi
       "realized tree differs from the compiler's record",
       { tamper: true },
       /package\.json is sha256:/,
+    ],
+    [
+      "a realized vercel.json without a required security header (Campaign 15 L1)",
+      { weakHosting: true },
+      /realized hosting configuration refused: vercel\.json hosting-header-missing \(Strict-Transport-Security\)/,
     ],
   ];
   for (const [label, behaviour, pattern] of cases) {

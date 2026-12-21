@@ -33,9 +33,9 @@ semantic_inputs:
   digest: sha256:f7d68192af577876c5b149d4c7a0840c01504576b5c1af57d3d0321f476f70e0
 - ref: website-bot.shell-policy/ci-test-client
   path: semantic/sce-gdr-02/ci-test-client.shell-policy.json
-  revision: sha256:731581c2228c56b990a6b6aab0e686662feca800edd83e60ac13fab8bb9cd530
+  revision: sha256:2e458919739de6a2b74c18fdf7f901d3a389975cba05fab61d4cb7d079700f4f
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:731581c2228c56b990a6b6aab0e686662feca800edd83e60ac13fab8bb9cd530
+  digest: sha256:2e458919739de6a2b74c18fdf7f901d3a389975cba05fab61d4cb7d079700f4f
 compilation_profile:
   ref: website-bot.compilation/sce-gdr-02-site@1
   revision: version:1
@@ -83,12 +83,36 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/vercel.json.template
-    digest: sha256:3bb782b16ece0ec1f0786871b829865abeaade238cdfb3d78ff1b3462a551d7d
+    digest: sha256:3a84ac90013337a46cd1d47d5855e6bd50ad450455c99b52fc957285a2f6cbc8
   values:
     csp_header:
       $select:
         source: website-bot.shell-policy/ci-test-client
         selector: $.header
+    strict_transport_security:
+      $select:
+        source: website-bot.shell-policy/ci-test-client
+        selector: $.response_headers.strict_transport_security
+    x_content_type_options:
+      $select:
+        source: website-bot.shell-policy/ci-test-client
+        selector: $.response_headers.x_content_type_options
+    x_frame_options:
+      $select:
+        source: website-bot.shell-policy/ci-test-client
+        selector: $.response_headers.x_frame_options
+    referrer_policy:
+      $select:
+        source: website-bot.shell-policy/ci-test-client
+        selector: $.response_headers.referrer_policy
+    permissions_policy:
+      $select:
+        source: website-bot.shell-policy/ci-test-client
+        selector: $.response_headers.permissions_policy
+    asset_cache_control:
+      $select:
+        source: website-bot.shell-policy/ci-test-client
+        selector: $.response_headers.asset_cache_control
 - id: src/lib/types.ts
   path: src/lib/types.ts
   binding_chain:
@@ -96,7 +120,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/types.ts.template
-    digest: sha256:57ee1b4fc4f67931085097673ec7f012611a3b9cec8983a4956be546cbae206f
+    digest: sha256:e4b77ff6435f767ffdbc9d6593efb9645077f0edc2bbb6cbd8fe4fbc39b046aa
   values: {}
 - id: src/data/site.ts
   path: src/data/site.ts
