@@ -20,7 +20,7 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:9e815f1530ba3b0daa7aa1aeb0faf58cb298502034a8c3d22c7bdd8af2a7ac25",
+      "sha256": "sha256:dbaf15fa7c1c379ecfaaad004d1cb9990c15d48373af05af38f64e8fd37a826b",
       "files": 378
     }
   },
@@ -106,7 +106,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": true,
+        "identical_to_reduced_motion": false,
         "animations": 0
       },
       "screenshots": []
@@ -166,7 +166,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": false,
+        "identical_to_reduced_motion": true,
         "animations": 0
       },
       "screenshots": []
