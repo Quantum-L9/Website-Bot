@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:fcc8dcd8882efd3a5b37d3aeb18fd026e51279516ba31173277e76e78e3a8b84",
+      "sha256": "sha256:c92d0679adb48e01fc42fb394637616fe1268bed7ac104d486d9a4a84ed41ab1",
       "files": 34
     },
     "expectation": {
@@ -19,12 +19,12 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:6c0ce46517064a53fe32f79737c985995ba33513210c773e752275b4859f233b"
+      "sha256": "sha256:596e5a49f5e8c2aba35133ab6e57956c22c92da45f9c33168fc344b5ebd93fab"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
+      "sha256": "sha256:9e815f1530ba3b0daa7aa1aeb0faf58cb298502034a8c3d22c7bdd8af2a7ac25",
       "files": 378
     }
   },
@@ -69,9 +69,9 @@
   "resolved_dependencies": {
     "command": "npm ls --all --json",
     "exit_code": 0,
-    "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
-    "raw_sha256": "sha256:fba76c5286c73e6513f16ee69b9c48a9846dae3b63ca01b840d556a0a75636ae",
-    "lockfile_sha256": "sha256:7f21aa9d7ef6c2b9011f13d46131ad04fb916e247b8513dcb47f9646613fbe40",
+    "sha256": "sha256:9e815f1530ba3b0daa7aa1aeb0faf58cb298502034a8c3d22c7bdd8af2a7ac25",
+    "raw_sha256": "sha256:5f9b18677b758df72008295f9318a8d3a0bfcc48a6e4c90207838fed37b597e5",
+    "lockfile_sha256": "sha256:1791ea03ea24ddd4d6e85e10f424d9e9d4f841936a51b9ad0b6f621c39f1de70",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
       "@astrojs/check@0.9.12",
@@ -191,13 +191,13 @@
       "@rolldown/binding-win32-arm64-msvc@UNRESOLVED",
       "@rolldown/binding-win32-x64-msvc@UNRESOLVED",
       "@rolldown/pluginutils@1.1.2",
-      "@shikijs/core@4.6.1",
-      "@shikijs/engine-javascript@4.6.1",
-      "@shikijs/engine-oniguruma@4.6.1",
-      "@shikijs/langs@4.6.1",
-      "@shikijs/primitive@4.6.1",
-      "@shikijs/themes@4.6.1",
-      "@shikijs/types@4.6.1",
+      "@shikijs/core@4.6.2",
+      "@shikijs/engine-javascript@4.6.2",
+      "@shikijs/engine-oniguruma@4.6.2",
+      "@shikijs/langs@4.6.2",
+      "@shikijs/primitive@4.6.2",
+      "@shikijs/themes@4.6.2",
+      "@shikijs/types@4.6.2",
       "@shikijs/vscode-textmate@10.1.0",
       "@tybys/wasm-util@0.10.5",
       "@types/estree-jsx@1.0.5",
@@ -318,8 +318,8 @@
       "lightningcss-win32-arm64-msvc@UNRESOLVED",
       "lightningcss-win32-x64-msvc@UNRESOLVED",
       "lightningcss@1.33.0",
-      "lru-cache@11.6.3",
-      "magic-string@1.5.1",
+      "lru-cache@11.6.4",
+      "magic-string@1.5.2",
       "magicast@0.5.5",
       "mdast-util-to-hast@13.2.2",
       "mdn-data@2.0.28",
@@ -377,7 +377,7 @@
       "sax@1.6.1",
       "semver@7.8.6",
       "sharp@0.35.6",
-      "shiki@4.6.1",
+      "shiki@4.6.2",
       "sisteransi@2.0.1",
       "smol-toml@1.9.1",
       "source-map-js@1.3.0",
@@ -473,7 +473,7 @@
     "@axe-core/playwright": "4.14.1",
     "astro": "7.4.14",
     "sharp": "0.35.6",
-    "discoverability_contract": "1.2.0"
+    "discoverability_contract": "1.3.0"
   },
   "screenshots": {
     "transform": "full-page capture from the renderer, resized to at most 960px wide, 128-colour palette PNG",
