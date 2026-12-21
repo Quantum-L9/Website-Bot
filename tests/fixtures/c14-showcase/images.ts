@@ -21,6 +21,7 @@ import { parse } from "yaml";
 import type { DomainSpec } from "../../../src/pipeline/BuildContext.js";
 import {
   type DeliveredImage,
+  deliveredFiles,
   deliveredImages,
   deliveredImagesDocument,
 } from "../../../src/realization/deliveredImages.js";
@@ -95,8 +96,8 @@ export async function generateShowcaseImages(): Promise<ShowcaseImages> {
 export const sha256 = (bytes: Uint8Array): string =>
   createHash("sha256").update(bytes).digest("hex");
 
-/** The committed path of a delivered image's bytes. */
-export function assetPath(image: DeliveredImage): string {
+/** The committed path of a delivered file's bytes (an original or one of its renditions). */
+export function assetPath(image: Pick<DeliveredImage, "src">): string {
   return `${ASSET_DIR}/${image.src.slice("/images/".length)}`;
 }
 
@@ -104,11 +105,14 @@ if (process.argv.includes("--write")) {
   const { images, calls } = await generateShowcaseImages();
   if (images.length !== 1) throw new Error(`expected one delivered image, got ${images.length}`);
   mkdirSync(join(ROOT, ASSET_DIR), { recursive: true });
-  for (const image of images)
-    writeFileSync(join(ROOT, assetPath(image)), readFileSync(image.absolutePath));
+  // Each original and its srcset renditions (Campaign 15 L3).
+  for (const file of deliveredFiles(images))
+    writeFileSync(join(ROOT, assetPath(file)), readFileSync(file.absolutePath));
   writeFileSync(
     join(ROOT, DOCUMENT_PATH),
     `${JSON.stringify(deliveredImagesDocument("l9-showcase", images), null, 2)}\n`,
   );
-  console.log(JSON.stringify({ calls: calls.length, images: images.map(assetPath) }));
+  console.log(
+    JSON.stringify({ calls: calls.length, files: deliveredFiles(images).map(assetPath) }),
+  );
 }

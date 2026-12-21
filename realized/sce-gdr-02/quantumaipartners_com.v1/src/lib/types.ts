@@ -51,6 +51,8 @@ export interface DeliveredImage {
   height: number;
   source: string;
   sha256: string;
+  /** Narrower renditions for the srcset, ascending by width (Campaign 15 L3). */
+  variants?: Array<{ src: string; width: number; height: number; sha256: string }>;
 }
 
 export interface FigureStep {

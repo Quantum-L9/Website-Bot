@@ -37,6 +37,7 @@ import {
 import {
   DELIVERED_IMAGES_REF_PREFIX,
   type DeliveredImage,
+  deliveredFiles,
   deliveredImages,
   deliveredImagesDocument,
 } from "./deliveredImages.js";
@@ -181,7 +182,8 @@ export function buildRunRequest(
             output.binding_chain?.includes(OPAQUE_ASSET)
           ),
       ),
-      ...images.map((image) => {
+      // Every shipped file: each original and its srcset renditions (Campaign 15 L3).
+      ...deliveredFiles(images).map((image) => {
         const path = `${IMAGES_OUTPUT_DIR}${image.src.slice("/images/".length)}`;
         const assetPath = workspaceRelative(
           workspaceRoot,

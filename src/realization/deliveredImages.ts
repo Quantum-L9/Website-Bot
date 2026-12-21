@@ -5,8 +5,15 @@
 // disagree: the compile request's `website-bot.delivered-images/<client>` semantic input (the
 // templates bind it), the opaque-asset outputs that copy each file into public/images/, and
 // ctx.siteConfig.images, which ImageValidation and rendered-site validation read (gap G-02).
+//
+// Campaign 15 L3: an image also delivers the narrower renditions ImageOptimizer made for it
+// (ResolvedImageAsset.variants), so the compiled <img> can carry a srcset and a phone does not
+// download the desktop file. Each rendition is its own shipped file, pinned like the original.
 import type { SiteImageEntry } from "../pipeline/BuildContext.js";
-import type { ResolvedImageAsset } from "../pipeline/evidence/ImageAssetManifest.js";
+import {
+  type ResolvedImageAsset,
+  variantStagedPath,
+} from "../pipeline/evidence/ImageAssetManifest.js";
 
 export const DELIVERED_IMAGES_SCHEMA = "website-bot.delivered-images/v1";
 export const DELIVERED_IMAGES_REF_PREFIX = "website-bot.delivered-images/";
@@ -26,12 +33,48 @@ export interface DeliveredImage {
   sha256: string;
   /** The staged file the opaque-asset output copies. */
   absolutePath: string;
+  /** Narrower renditions for the <img srcset>, ascending by width (Campaign 15 L3). */
+  variants?: DeliveredVariant[];
 }
+
+export interface DeliveredVariant {
+  /** Public path in the realized site, "/images/<variant file name>". */
+  src: string;
+  width: number;
+  height: number;
+  sha256: string;
+  /** The staged rendition beside the full-size file (variantStagedPath). */
+  absolutePath: string;
+}
+
+export type DeliveredImageRecord = Omit<DeliveredImage, "absolutePath" | "variants"> & {
+  variants?: Array<Omit<DeliveredVariant, "absolutePath">>;
+};
 
 export interface DeliveredImagesDocument {
   schema: typeof DELIVERED_IMAGES_SCHEMA;
   client_id: string;
-  images: Array<Omit<DeliveredImage, "absolutePath">>;
+  images: DeliveredImageRecord[];
+}
+
+/** Every file the delivered images ship: each original, then its renditions. */
+export function deliveredFiles(
+  images: DeliveredImage[],
+): Array<{ placement: string; src: string; sha256: string; absolutePath: string }> {
+  return images.flatMap((image) => [
+    {
+      placement: image.placement,
+      src: image.src,
+      sha256: image.sha256,
+      absolutePath: image.absolutePath,
+    },
+    ...(image.variants ?? []).map((variant) => ({
+      placement: `${image.placement} ${variant.width}w`,
+      src: variant.src,
+      sha256: variant.sha256,
+      absolutePath: variant.absolutePath,
+    })),
+  ]);
 }
 
 /**
@@ -52,6 +95,20 @@ export function deliveredImages(resolved: Iterable<ResolvedImageAsset>): Deliver
       source: asset.source,
       sha256: asset.sha256,
       absolutePath: asset.absolutePath,
+      ...(asset.variants?.length
+        ? {
+            variants: [...asset.variants]
+              .filter((variant) => variant.width < asset.width)
+              .sort((a, b) => a.width - b.width)
+              .map((variant) => ({
+                src: `/images/${variant.fileName}`,
+                width: variant.width,
+                height: variant.height,
+                sha256: variant.sha256,
+                absolutePath: variantStagedPath(asset.absolutePath, variant.width),
+              })),
+          }
+        : {}),
     }))
     .sort((a, b) => a.placement.localeCompare(b.placement));
 }
@@ -63,7 +120,12 @@ export function deliveredImagesDocument(
   return {
     schema: DELIVERED_IMAGES_SCHEMA,
     client_id: clientId,
-    images: images.map(({ absolutePath: _path, ...image }) => image),
+    images: images.map(({ absolutePath: _path, variants, ...image }) => ({
+      ...image,
+      ...(variants?.length
+        ? { variants: variants.map(({ absolutePath: _variantPath, ...variant }) => variant) }
+        : {}),
+    })),
   };
 }
 
@@ -78,6 +140,9 @@ export function siteImageRegistry(images: DeliveredImage[]): Record<string, Site
         width: image.width,
         height: image.height,
         source: image.source,
+        ...(image.variants?.length
+          ? { variants: image.variants.map(({ src, width }) => ({ src, width })) }
+          : {}),
       },
     ]),
   );

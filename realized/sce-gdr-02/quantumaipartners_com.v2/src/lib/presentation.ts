@@ -173,6 +173,40 @@ export function sectionImage(route: string, role: string, sectionIds: string[]):
   return images.find((image) => image.placement === `${route}:${role}`);
 }
 
+/**
+ * Campaign 15 L3: `srcset` for a delivered image with narrower renditions, else undefined (a
+ * plain src). Ported unchanged from the legacy shell (astro_template/src/lib/responsiveImage.ts
+ * srcsetFor): every rendition narrower than the original, plus the original, ascending, so the
+ * browser can always pick the full width.
+ */
+export function srcsetFor(image: {
+  src: string;
+  width: number;
+  variants?: ReadonlyArray<{ src: string; width: number }>;
+}): string | undefined {
+  const variants = (image.variants ?? []).filter((variant) => variant.width < image.width);
+  if (variants.length === 0) return undefined;
+  return [...variants, { src: image.src, width: image.width }]
+    .sort((left, right) => left.width - right.width)
+    .map((entry) => `${entry.src} ${entry.width}w`)
+    .join(", ");
+}
+
+/**
+ * `sizes` for a section picture, mirroring global.css: an inset picture is at most 44rem wide, a
+ * picture beside the copy takes half the row from 52.0625rem, and a full-bleed picture the whole
+ * viewport. An unknown treatment is advertised at the full viewport, so it is never served a
+ * rendition too narrow for it.
+ */
+export function pictureSizes(treatment: string): string {
+  if (treatment === "inset") return "(min-width: 44rem) 44rem, 100vw";
+  if (treatment === "beside") return "(min-width: 52.0625rem) 50vw, 100vw";
+  return "100vw";
+}
+
+/** `sizes` for a scene image plane: the section's width plus the plane's 6rem overscan each side. */
+export const SCENE_IMAGE_SIZES = "calc(100vw + 12rem)";
+
 /** The capability's short name: "website-bot.capability/layered-parallax@1" -> "layered-parallax". */
 export function capabilityName(ref: string): string {
   return ref.replace(/^website-bot\.capability\//, "").replace(/@\d+$/, "");
