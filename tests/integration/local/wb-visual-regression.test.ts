@@ -208,8 +208,8 @@ const VARIANTS: Array<{
   },
   {
     name: "mobile-typography: the hero headline grows on phones only",
-    injectCss: mobileOnly(".hero h1 { font-size: 3.4rem !important; }"),
-    expected: ["/@mobile"],
+    injectCss: mobileOnly(".section.fold h1 { font-size: 3.4rem !important; }"),
+    expected: every("mobile"),
   },
   {
     name: "typography: body text tracking changes everywhere",
@@ -218,7 +218,8 @@ const VARIANTS: Array<{
   },
   {
     name: "cropping: the hero photo is cropped into a strip",
-    injectCss: () => ".hero__image { object-fit: cover !important; height: 90px !important; }",
+    injectCss: () =>
+      "figure.picture img, .picture img { object-fit: cover !important; height: 90px !important; }",
     expected: ["/@desktop", "/@mobile"],
   },
   {
@@ -228,7 +229,7 @@ const VARIANTS: Array<{
     // still stretches, so the fixture forces columns wider than the form.
     name: "form-overflow: the contact form's fields lose their column sizing again",
     injectCss: desktopOnly(
-      ".lead-form__grid { grid-template-columns: 20rem 20rem !important; } .lead-form__grid > label { min-width: 20rem !important; }",
+      ".lead-form-grid { grid-template-columns: 20rem 20rem !important; } .lead-form-grid > label { min-width: 20rem !important; }",
     ),
     expected: ["/contact@desktop"],
   },
@@ -236,7 +237,9 @@ const VARIANTS: Array<{
     name: "composition: the home page sections render in reverse order",
     injectCss: () =>
       "main { display: flex !important; flex-direction: column-reverse !important; }",
-    expected: [...every("desktop"), ...every("mobile")].sort(),
+    // Only the home page has more than one section, so only its pixels change
+    // when main is reversed.
+    expected: ["/@desktop", "/@mobile"],
   },
 ];
 

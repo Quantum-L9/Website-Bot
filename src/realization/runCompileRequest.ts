@@ -47,13 +47,36 @@ import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput
 
 const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
 
+/**
+ * Keys a compile request never declares. A parsed YAML or JSON document can carry them as own
+ * data properties; copied onto a live object with [[Set]] they reach its prototype
+ * (code-scanning Website-Bot #398), so the request schema refuses them, typed.
+ */
+const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
+
+/** Fails, typed, if any object anywhere in `value` declares a prototype key. */
+export function assertNoPrototypeKeys(value: unknown, at = "the compile request"): void {
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) assertNoPrototypeKeys(item, `${at}[${index}]`);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  for (const [key, item] of Object.entries(value)) {
+    if (PROTOTYPE_KEYS.has(key)) fail(`${at} declares the reserved key "${key}"`);
+    assertNoPrototypeKeys(item, `${at}.${key}`);
+  }
+}
+
 /** Every string equal to `from`, anywhere in `value`, replaced by `to`. */
 function replaceRef(value: unknown, from: string, to: string): unknown {
   if (value === from) return to;
   if (Array.isArray(value)) return value.map((item) => replaceRef(item, from, to));
   if (value && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, replaceRef(item, from, to)]),
+      Object.entries(value).map(([key, item]) => {
+        if (PROTOTYPE_KEYS.has(key)) fail(`the compile request declares the reserved key "${key}"`);
+        return [key, replaceRef(item, from, to)];
+      }),
     );
   return value;
 }
@@ -122,7 +145,8 @@ export function buildRunRequest(
     writeFileSync(join(inputsAbs, name), text, "utf-8");
     return { path: `${inputsRel}/${name}`, digest: digestOf(text) };
   };
-  const request = structuredClone(template);
+  assertNoPrototypeKeys(template);
+  let request = structuredClone(template);
 
   // The DomainSpec envelope of the spec this run loaded.
   if (!options.specPath)
@@ -222,7 +246,9 @@ export function buildRunRequest(
     swapped.semantic_inputs = (swapped.semantic_inputs ?? []).map((entry) =>
       entry.ref === input.ref ? { ...entry, ...input } : entry,
     );
-    Object.assign(request, swapped);
+    // `swapped` is a fresh copy of every key of `request` and replaces it. No [[Set]] copy, so no
+    // key of the parsed template can reach an object's prototype.
+    request = swapped;
   }
   return { request, inputsDir: inputsRel, images, deliversImages };
 }

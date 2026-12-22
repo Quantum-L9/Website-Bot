@@ -85,8 +85,10 @@ if (command === "show") {
   if (!publication || (mode === "end-to-end" && !deployment)) process.exitCode = 1;
 } else if (command === "resume") {
   const from = argValue("from");
-  const spec =
-    argValue("spec") ?? "examples/supplemental-insurance-pros/domain_spec.normalized.yaml";
+  // The build's own spec and compile request are reused from its economics record; pass either
+  // only to override it (a build recorded before the compile request was needs the latter).
+  const spec = argValue("spec");
+  const compileRequest = argValue("compile-request");
   if (!from) throw new Error("resume requires --from=<stage|auto>");
   const ordered = [
     "domain-spec-loader",
@@ -95,7 +97,7 @@ if (command === "show") {
     "design-intelligence",
     "content-generation",
     "schema-generator",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "client-source-publish",
@@ -116,7 +118,8 @@ if (command === "show") {
     "--resume",
     `--build-id=${buildId}`,
     `--evidence-dir=${rootDir}`,
-    `--spec=${spec}`,
+    ...(spec ? [`--spec=${spec}`] : []),
+    ...(compileRequest ? [`--compile-request=${compileRequest}`] : []),
     ...(skipped.length ? [`--skip=${skipped.join(",")}`] : []),
   ];
   if (flag("auto-register-seo-bot")) args.push("--auto-register-seo-bot");

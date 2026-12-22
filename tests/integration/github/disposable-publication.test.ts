@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { digestDirectory, isSourceDigestExcluded } from "../../../src/services/hashing.js";
 import { ClientSourcePublishStage } from "../../../src/stages/ClientSourcePublishStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import {
   cleanupContext,
   fixtureContext,
@@ -27,7 +27,7 @@ void test("publishes to an explicitly disposable GitHub repository", {
     },
   });
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     const source = digestDirectory(ctx.outputDir, { exclude: isSourceDigestExcluded });
     await persistFixtureBuildProof(ctx, source.digest);
     await new ClientSourcePublishStage().run(ctx);

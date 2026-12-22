@@ -96,6 +96,8 @@ export interface SpendLedgerIdentity {
   buildIntent: string;
   specPath: string;
   specDigest: string;
+  /** The compile request the build realizes; a resume without one reuses the recorded request. */
+  compileRequest?: string;
 }
 
 export interface OpenSpendLedgerOptions extends SpendLedgerIdentity {
@@ -177,6 +179,7 @@ export class SpendLedger {
       // A record written before SEO-Bot spend was recorded starts recording
       // from the next pass; the passes before it stay "not_recorded".
       existing.seo_bot ??= emptySeoBotRecord((existing.runs.at(-1)?.run ?? 0) + 1);
+      if (options.compileRequest) existing.compile_request = options.compileRequest;
       const ledger = new SpendLedger(existing, options.rootDir, reserves, seoBotBounds, now);
       if (options.capUsd !== undefined) ledger.record.cap_usd = options.capUsd;
       return ledger;
@@ -195,6 +198,7 @@ export class SpendLedger {
       build_intent: options.buildIntent,
       spec_path: options.specPath,
       spec_digest: options.specDigest,
+      ...(options.compileRequest ? { compile_request: options.compileRequest } : {}),
       currency: "USD",
       cap_usd: options.capUsd ?? DEFAULT_BUILD_CAP_USD,
       totals: { spend_usd: 0, by_class: zeroSpend(), wall_time_ms: 0, runs: 0, stage_attempts: 0 },

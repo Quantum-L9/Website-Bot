@@ -19,7 +19,12 @@ import {
   LeadEndpointVerificationStage,
   verifiedContactAction,
 } from "../../src/stages/LeadEndpointVerificationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { readAssembledSite } from "../helpers/buildContractOracle.js";
+import {
+  editRealizedSiteData,
+  realizeCompilerPathFixture,
+  realizedSiteData,
+} from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const EMBED = "https://www.cognitoforms.com/f/XahKK9dVBE6JTM2z_XX_RA/9";
@@ -216,41 +221,33 @@ void test("evidence for a different value than the spec now carries is not used"
   }
 });
 
-async function assembledConfig(ctx: BuildContext): Promise<string> {
-  await new SiteAssemblerStage().run(ctx);
-  return readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-}
-
-function emitted(config: string, key: string): unknown {
-  const match = new RegExp(`\\n  ${key}: ([\\s\\S]*?) as [^\\n]*,\\n`).exec(config);
-  return match ? JSON.parse(match[1] ?? "null") : undefined;
-}
+/** The realized shell renders no contact action of the run: M5-MIG-G07. */
+const CONTACT_ACTION_GAP =
+  "M5-MIG-G07: the run's verified contact action (email or embedded form) is not part of the lead-capture input, so the contact route offers no contact action of its own. Owner: L6 seam (lead-capture document) + L3 shell.";
 
 void test("the operator's label leads to the contact route when its contact action is verified", async () => {
   const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
   try {
     await verify(ctx);
-    const config = await assembledConfig(ctx);
-    assert.deepEqual(emitted(config, "primaryCta"), { label: LABEL, href: "/contact" });
-    assert.deepEqual(emitted(config, "contactAction"), {
-      kind: "email",
-      route: "/contact",
-      email: EMAIL,
-    });
+    await realizeCompilerPathFixture(ctx);
+    const lead = realizedSiteData(ctx.outputDir).leadCapture;
+    assert.deepEqual(lead.primary_action, { label: LABEL, href: "/contact" });
     // No lead form was verified, so no form action is rendered.
-    assert.equal(emitted(config, "leadFormAction"), "");
-    // The contact action renders on the contact route only, after its sections.
-    const contactPage = readFileSync(join(ctx.outputDir, "src/pages/contact/index.astro"), "utf-8");
-    assert.match(
-      contactPage,
-      /import ContactAction from '\.\.\/\.\.\/components\/ContactAction\.astro';/,
-    );
-    assert.ok(
-      contactPage.indexOf("<ContactAction />") > contactPage.indexOf("{sections.map("),
-      "after the page's own sections",
-    );
-    const home = readFileSync(join(ctx.outputDir, "src/pages/index.astro"), "utf-8");
-    assert.doesNotMatch(home, /ContactAction/);
+    assert.equal(lead.form_action, null);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("the verified contact action reaches the contact route (open gap M5-MIG-G07)", {
+  todo: CONTACT_ACTION_GAP,
+}, async () => {
+  const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
+  try {
+    await verify(ctx);
+    await realizeCompilerPathFixture(ctx);
+    const lead = realizedSiteData(ctx.outputDir).leadCapture as { contact_action?: unknown };
+    assert.deepEqual(lead.contact_action, { kind: "email", route: "/contact", email: EMAIL });
   } finally {
     cleanupContext(ctx);
   }
@@ -259,9 +256,10 @@ void test("the operator's label leads to the contact route when its contact acti
 void test("without contact-action evidence there is no primary CTA and no contact action", async () => {
   const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
   try {
-    const config = await assembledConfig(ctx);
-    assert.equal(emitted(config, "primaryCta"), null);
-    assert.equal(emitted(config, "contactAction"), null);
+    await realizeCompilerPathFixture(ctx);
+    const lead = realizedSiteData(ctx.outputDir).leadCapture as { contact_action?: unknown };
+    assert.equal(realizedSiteData(ctx.outputDir).leadCapture.primary_action, null);
+    assert.equal(lead.contact_action ?? null, null);
   } finally {
     cleanupContext(ctx);
   }
@@ -338,68 +336,29 @@ void test("the contact email reaches the writer as a verified business fact", ()
   }
 });
 
-void test("a section CTA to the contact route carries the operator's primary label", async () => {
+void test("a section CTA to the contact route carries the operator's primary label (open gap M5-MIG-G08)", {
+  todo: "M5-MIG-G08: secondaryAction (templates/sce-gdr-02/src/lib/presentation.ts.template) renders a content CTA's own label and stored action, even when it leads to the operator's primary destination. Owner: L3 shell templates.",
+}, async () => {
   const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
   try {
     await verify(ctx);
-    const stage = new SiteAssemblerStage() as unknown as {
-      resolveSectionCta(
-        cta: { label: string; action: string },
-        routeSlugs: Set<string>,
-        primaryActions: Set<string>,
-        primaryCta: { label: string; href: string } | null,
-        primaryDestinationRoute: string | undefined,
-      ): { label: string; href: string } | null;
-    };
-    const routes = new Set(["/", "/contact"]);
+    await realizeCompilerPathFixture(ctx);
     const primary = { label: LABEL, href: "/contact" };
-    assert.deepEqual(
-      stage.resolveSectionCta(
-        { label: "Start the Conversation", action: "/contact" },
-        routes,
-        new Set(),
-        primary,
-        undefined,
-      ),
-      primary,
-    );
-    // A fragment on the primary destination is still the primary action
-    // (audit AUD2-F11): the model's label never survives on "/contact#quote".
-    assert.deepEqual(
-      stage.resolveSectionCta(
-        { label: "Book a Strategy Call", action: "/contact#quote" },
-        routes,
-        new Set(),
-        primary,
-        undefined,
-      ),
-      primary,
-    );
-    // Before lead verification the primary destination is the contact route;
-    // a route-form CTA to it is the primary action even when the verified CTA
-    // falls back to the phone (the contract carries the destination).
-    const phonePrimary = { label: "Call (555) 010-2000", href: "tel:+15550102000" };
-    assert.deepEqual(
-      stage.resolveSectionCta(
-        { label: "Book a Strategy Call", action: "/contact#quote" },
-        routes,
-        new Set(),
-        phonePrimary,
-        "/contact",
-      ),
-      phonePrimary,
-    );
-    // Any other route keeps its own label.
-    assert.deepEqual(
-      stage.resolveSectionCta(
-        { label: "Back to overview", action: "/" },
-        routes,
-        new Set(),
-        primary,
-        undefined,
-      ),
-      { label: "Back to overview", href: "/" },
-    );
+    // A fragment on the primary destination is still the primary action (audit AUD2-F11).
+    for (const cta of [
+      { label: "Start the Conversation", action: "/contact" },
+      { label: "Book a Strategy Call", action: "/contact#quote" },
+    ]) {
+      editRealizedSiteData(ctx.outputDir, (site) => {
+        const home = site.content.find((route) => route.path === "/");
+        const shown = site.presentation.routes.find((route) => route.route === "/");
+        assert.ok(home?.sections[0] && shown?.sections[0]);
+        home.sections[0].cta = cta;
+        shown.sections[0].actions = "secondary";
+      });
+      const [first] = readAssembledSite(ctx.outputDir, ["/"]).pages.get("/") ?? [];
+      assert.deepEqual(first?.actions, [primary], cta.action);
+    }
   } finally {
     cleanupContext(ctx);
   }

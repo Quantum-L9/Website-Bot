@@ -13,7 +13,6 @@ import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   type CommandResult,
   type CommandRunner,
@@ -33,6 +32,7 @@ import {
   StaticDistServer,
 } from "../../src/validation/rendered-site.js";
 import { distPathForRoute } from "../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 class FakeBuildRunner implements CommandRunner {
@@ -285,7 +285,7 @@ void test("stage: requires build evidence, persists the report, and fails closed
       (error: unknown) => error instanceof BuildError && error.code === "EVIDENCE_ARTIFACT_MISSING",
     );
 
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage(
       new FakeBuildRunner(ctx.domainSpec.routes.map((route) => route.slug)),
     ).run(ctx);

@@ -25,6 +25,7 @@ import {
   type RealizationInputDigest,
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { assertNoPretendInquiry } from "../realization/leadCapture.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
@@ -37,6 +38,7 @@ import {
   verifyCompilerInstallation,
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
+import { shellPolicyDocument } from "../realization/shellPolicyInput.js";
 import { compilerSiteConfig } from "../realization/siteConfig.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
@@ -226,7 +228,8 @@ export class CompilerRealizationStage implements Stage {
       verifyRealizedTree(realized, outcome.result);
       // Campaign 15 L1: the realized hosting configuration ships every security header and the
       // asset cache rule shell-policy.ts owns, or the realization is refused before it is used.
-      const hosting = hostingHeaderFindings(realized);
+      // The policy compared is this run's own, not merely some policy.
+      const hosting = hostingHeaderFindings(realized, shellPolicyDocument(ctx).header);
       if (hosting.length > 0)
         throw new BuildError(
           "COMPILER_REALIZATION_FAILED",
@@ -328,6 +331,7 @@ export class CompilerRealizationStage implements Stage {
     if (!ctx.domainSpec.geography?.primary_state || !Array.isArray(ctx.domainSpec.geography.states))
       throw new BuildError("MISSING_INPUT", "domainSpec.geography is required");
     validateRouteContracts(ctx.domainSpec.routes);
+    assertNoPretendInquiry(ctx);
   }
 
   private assertRequestForClient(request: CompileRequest, clientId: string): void {

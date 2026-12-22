@@ -32,6 +32,10 @@
         {
           "version": "3.1.0",
           "fingerprint": "sha256:2395a2098abe32feff1cf97cbfacb50662ce4de8d8e92b59a4e505dc4b91e8b5"
+        },
+        {
+          "version": "3.1.1",
+          "fingerprint": "sha256:8d53c793d66e8d15d819baae7c7876f56527be1c286d2305a4bcc3e41b47b496"
         }
       ]
     },
@@ -224,6 +228,21 @@
           "version": "1.6.1",
           "fingerprint": "sha256:a0b0f28cf5b339a3d72403f7d2edf5d9cec7d85beae44f0e74bbc0a43032ff63",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:3801de278721286520ecbfffd22dfab5f4ca90fbcc22a070c4f4ca3f3f90eccc",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:33b04b644859a1b999bf74ad111e3e48d9779ae906f3e148d3fbc4f7044b8b0a",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:43697bafe60f4e27f8a0d368babd3adb0977151f71a2379b40fd04232f920a85",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -297,12 +316,42 @@
           "fingerprint": "sha256:cb6869ebf09f599a7e4538c0d09c01f5eb3578869e7ae9154e7de3842260fe23"
         },
         {
+          "version": "2.8.0",
+          "fingerprint": "sha256:afc2e20e27dd6a0f59431b4ecde1ae239f8c573bda5aeea213f26527050f2806",
+          "output_unchanged": "code-scanning #398 refuses prototype keys in the compile request and a confirmation route without a verified lead form action is refused; every accepted build's request and output bytes are unchanged"
+        },
+        {
           "version": "2.9.0",
           "fingerprint": "sha256:7a6eaf12c93b3095a778ac70a5b7bd8c6bbfe08dc91f880aa030d3e102ea3ef5"
         },
         {
+          "version": "2.9.0",
+          "fingerprint": "sha256:b2ff5c19118d109c164753290d327f7e386d66825de9c946d2814f8dcecb922f",
+          "output_unchanged": "the merge of #456 joins its request-key and confirmation-route refusals with this branch's hosting header check; no accepted build's output changes"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:bab0a2e11daa22893da54213fc73b3c604fcb3108b8e73c346753fa93523e13a",
+          "output_unchanged": "the hosting check compares the run's own CSP and refuses conditional or second header rules (F-507-2); every tree the templates realize still passes and its bytes are unchanged"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:af4c4d2b586b38698b40151c334fcd73f4ac7b2cff06ceef6bac22236172f893",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:2efe0092b313aa0784e53cf22e65cb89242265bc7ad4469e8fe9117a5f485cf1",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
           "version": "2.10.0",
           "fingerprint": "sha256:6e1faa355879d72e9186f7a33e30615d2103a8beb2d8807acb1cd02e3b673d88"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:73104522eaacaceb1928e16a34560ca391afa573a1673594644b50954a6d2ebf",
+          "output_unchanged": "the merge of #508's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -503,6 +552,21 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:e6ed08e1405800a4fec73559f7aa606cac180f3065c29f03f73934d72a84a320"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:ee01791265622efef2bb228f73e873b163f0a2ecf8fbfb5473e8e10f964f1885",
+          "output_unchanged": "the HSTS grammar check applies in URL mode only (F-507-3); the gate judges a directory, where transport is not run"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:d556ade4c8da8de55462075d545673e67711e17340e4417b14b161316d96c967",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:14be9d751516e819a7f610a54c1e519724ce71c413170855b6fe77e835a12671",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -643,6 +707,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:10b4280fe034fa0b92d09b86128b7c19978b19cffb6837f8b5da3874ed8d28ae",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:06f711d7da35998ee1904ea8ec09763414e2c129e144d91eea190d428b6d7fea",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -681,6 +750,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:47ead318d27135213256a7dc163f28b37ebf59cea6ecae5cdeb54ffbd8fe1cdc",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:b73aae0be12ba783b6116b0c67179869b1a16e207374d4302d8ef756b131697a",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -865,6 +939,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:bfc5aca6c6e6f2b8d5a7f72826f103143cc6cff10bfbdd658c7596cdebfe387c",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:213937e27f31e66dff408bbc9f431791f35a79e9d111cb334a4f8cf059955342",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -897,6 +976,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:33b790f0fc303892180c163317c46f883ded4cc50cd5ac3cee437d64b01799c2",
           "output_unchanged": "Campaign 15 L1: shell-policy.ts gained the hosting security headers; the snippet's analytics origin and output are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:682b9b2ed92b652dccd215b2ef6c9038f3a5f6a9341b80a63f993319e4d56ab6",
+          "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
         }
       ]
     },
@@ -977,6 +1061,21 @@
           "version": "2.2.1",
           "fingerprint": "sha256:76dc841ae8f1fc1fcad26c2afc8243460f5a5a692460ceca55a9e2f283919179",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:233dccf42d340b9e4c277e3ca0c90e34f7c8ae200159d1a8725d350d9acb1983",
+          "output_unchanged": "imports StaticDistServer from rendered-site.ts; the CTA selector change does not alter blind-judge output"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:d656c7462af279e6f563226a608e33911229bd8b36fa17b508e7b12f7d732297",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:d348beb501b42b327c7647afc3e2e9bc300d2b869cdd24dbc625cdb7351996a8",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1051,6 +1150,21 @@
           "version": "1.3.1",
           "fingerprint": "sha256:d13c0a93860d0835b288d1f9c304d9121a8358bdfa912e1cf9a6f9c3cc862590",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:add41111f2805cb0d4fc099daed2ea7f1972113813efed4f62ca3d4e3baee31a",
+          "output_unchanged": "imports StaticDistServer from rendered-site.ts; the CTA selector change does not alter visual-QA output"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:dd56a1531d9a5e31f4f11bb6b0ef894a870287693b1a4f49a3d0d2b6f0ac4c00",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:763849a3ada0f2f2e82d54ed3665141c6b8def9ecc27ccbdb35b2d2ebb2ae4f3",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1129,6 +1243,21 @@
           "version": "1.0.1",
           "fingerprint": "sha256:ded38fef79b6f8717c4b9c8bab16ecbdb5f63f014fa7bdd0635061a901ae44a1",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:c36ec8949f9349b14ec1fac82e775ade2c1c667eb9c475185923e088facedb19",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:9046d7edc55cdb8161ce7d639c881005a0f3dd16d496ab57b3ab537defad3543",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:72dc70b4c3b5e8a6e13cb36d43c7f7a6d928a0b00dd2ed517bd87bf8900ff841",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1324,6 +1453,21 @@
           "version": "1.8.2",
           "fingerprint": "sha256:5b6873648f76a2a2aa267754145f81a129cf68091ff3ed7791c7797974614314",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:a57efd54df39ee3a939d1295c3f6582f03e0d4c4ffafd928d0738215c634673b",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:f97bc05efdeb574fa73dc12be8d45dd9491eba3ebe21ab8f07810523a69f49ec",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:06d1353381c4e3b73c7c7ef7155b5f85f8b13ec900b61d48f70b2586def338b0",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1398,6 +1542,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:85e731d09e3d7ccdd330e01c1b20eee257f76efc18e774797a508fb4ed90ea8f",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:fa2ba8d7c8012745c59d6e1695ac6136a1ce755886d471923b564f74640bc077",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -1449,6 +1598,11 @@
         {
           "version": "2.5.0",
           "fingerprint": "sha256:499e70250ea8268d36e45295510d476b2dccc351c3d88d3b7a688dbc2a004fa7"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:36c3ddc68e99d181b8c8bce26ada8bf2ef490e8c6b556eb88b5012e4faf17434",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -1485,6 +1639,11 @@
           "version": "1.5.0",
           "fingerprint": "sha256:d112b1411870510b11c7bdd68fa172c993173b3ae6ddf366395dd7d9fea02702",
           "output_unchanged": "imports RealizationEvidence.ts only for isCompilerRealizedGenerator; it never calls realizationDrift, so the byte-order sort (L-WBDIGEST-2) does not change its output"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:3bd6cfd382b8dccc8a41e8daec21092ae91aab400d3307795d33d4e8472cc313",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -1697,6 +1856,19 @@
           "version": "1.5.0",
           "fingerprint": "sha256:6705792a2937ef440297ce66254856cdd1030df9ddfe9bbf6d31be86142c8e2a",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.5.1",
+          "fingerprint": "sha256:dec3fc657ceb20e8882b2fdbf7e348805aa6f3fcbb7f856c550cb98deaa75a36"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:9a6ffe12443436dfa833454bf3b95aa68a47e7650ac51c73f25c4bb8809b40c8",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.5.1",
+          "fingerprint": "sha256:c9808988ba761a8a08b8b34d91af2ebaf22fadc077a0b47412d9d6e4c8ad3939"
         }
       ]
     },
@@ -1743,6 +1915,11 @@
           "version": "3.0.1",
           "fingerprint": "sha256:9481e80bcd98a90b5af91d0cdd14e92df8fa4011851a079717ae338277b23026",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:f3dec71834f464deb66a4a15e57ff401291db4ef7a6eddd924421c9afb517664",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -1869,6 +2046,11 @@
         {
           "version": "1.1.1",
           "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:81a5abaafa5a5e6286047e4f8874552aa244f33b4b9ba37168528dcd2da520a5",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         }
       ]
     },
@@ -2204,6 +2386,21 @@
           "version": "5.1.0",
           "fingerprint": "sha256:5aa5518a79c3826919f87ba8447f7d9c73a23c41a88252e35697770952bdcb78",
           "output_unchanged": "Campaign 15 L1: postvalidate.ts gained hostingHeaderFindings, which the build stage does not call; its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:68fec0e6e7c1498b3be3d7d56f2c4db4e50ce2d29bf0ab788b4480ba47d04b55",
+          "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:bcf3f9b1e0a01dea312f474b3bbbfc0d9fc10685bd591a06229b18ff128e1e3d",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:6dff790b75be9f9d2bbe08ff0324b9517cff95b650bd17ed57f499925a7d3e79",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -2301,6 +2498,11 @@
           "version": "1.10.0",
           "fingerprint": "sha256:10c1b9ab6a80b6f965e1609f6d0ca23e7c35e87b6eb0b74e0f5bde6b1eab9486",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:48c8531c63dd482d1f48c5365e1722e938f923c1c92d8497a39a9cbb7183b481",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -2385,6 +2587,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:c68851bc9fb97d78092fcfa149e3b92ee8927ca262f1c9fa60cc125b1c646cee",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:4f872eec6dda9c80f5340d1161873913d5330d5226b6ee3db6bfb46598009ab5",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     },
@@ -2433,6 +2640,10 @@
         {
           "version": "4.5.0",
           "fingerprint": "sha256:e73435ca81d033b3db7fec38d3d6ea5745fabb69165e1daa40ca7b9dae004a91"
+        },
+        {
+          "version": "4.6.0",
+          "fingerprint": "sha256:642c6635a2a44f6e8d9b485156189c1a0b7f3079b8e9f0aff2439cd2dcbc6af0"
         }
       ]
     },
@@ -2500,6 +2711,11 @@
           "version": "5.3.1",
           "fingerprint": "sha256:7611d0b9c47d80b15b4ec48f764ad6c4eb7e49d3695d7c25a2201e09294aea77",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:5183e2c105cfb052056a9e0670a881c46f640c49eda310851ce6f562deb19e51",
+          "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
       ]
     }

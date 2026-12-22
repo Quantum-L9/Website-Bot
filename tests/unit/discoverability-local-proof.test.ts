@@ -9,6 +9,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 
+// These plans are only inspected. This request pins no SEO-Bot content package, so every intent
+// can plan on it.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+};
+
 const GATE = "discoverability-gate";
 
 void test("P-2: local-proof runs the discoverability gate on the built dist, mandatory", () => {
@@ -17,6 +24,7 @@ void test("P-2: local-proof runs the discoverability gate on the built dist, man
       mode: "local-proof",
       buildIntent,
       specPath: "fixtures/ci-test-spec.yaml",
+      realization: REALIZATION,
     });
     const names = plan.stages.map((stage) => stage.name);
     const gate = names.indexOf(GATE);
