@@ -15,8 +15,8 @@ import {
   sha256Text,
 } from "../../src/services/hashing.js";
 import { ClientSourcePublishStage } from "../../src/stages/ClientSourcePublishStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { normalizeManagedPath } from "../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import {
   cleanupContext,
   fixtureContext,
@@ -31,7 +31,7 @@ async function prepareContext() {
   const ctx = fixtureContext({
     deploy: { github_repo: "example/disposable-site", source_branch: "main" },
   });
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   const source = digestDirectory(ctx.outputDir, { exclude: isSourceDigestExcluded });
   await persistFixtureBuildProof(ctx, source.digest);
   return ctx;
@@ -138,7 +138,7 @@ void test("bootstraps a missing branch with a root commit (golden run #57)", asy
       source_branch: "golden-safehaven-2026-08-24",
     },
   });
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   const source = digestDirectory(ctx.outputDir, { exclude: isSourceDigestExcluded });
   await persistFixtureBuildProof(ctx, source.digest);
   try {

@@ -9,7 +9,7 @@ import type { ImageSlotSpec } from "../../src/pipeline/BuildContext.js";
 import type { SourceSiteManifest } from "../../src/pipeline/evidence/SourceSiteManifest.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { ImageValidationStage } from "../../src/stages/ImageValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { realPng } from "../helpers/realImage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
@@ -34,8 +34,8 @@ async function assembleWithProvidedHero(clientId: string, sourcePath: string) {
       ],
     },
   });
-  await new ImageAssetPlanningStage().run(ctx);
-  await new SiteAssemblerStage().run(ctx);
+  await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
+  await realizeCompilerPathFixture(ctx);
   return ctx;
 }
 
@@ -108,8 +108,8 @@ void test("surfaces source-site provenance warnings for release evidence", async
   ctx.sourceSiteManifest = manifest;
 
   try {
-    await new ImageAssetPlanningStage().run(ctx);
-    await new SiteAssemblerStage().run(ctx);
+    await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new ImageValidationStage().run(ctx);
     assert.ok((ctx.imageProvenanceWarnings?.length ?? 0) > 0);
     assert.match(ctx.imageProvenanceWarnings?.[0] ?? "", /\/:hero: /);

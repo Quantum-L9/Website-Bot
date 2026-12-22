@@ -52,7 +52,6 @@ import {
   type Behaviour,
   type CompileRequestLike,
   qapContext,
-  REQUEST,
   realStage,
   requestVariant,
   withContext,
@@ -186,12 +185,15 @@ const FALLBACK_TRIGGERS: Array<[string, Trigger]> = [
   ],
 ];
 
+/** A request without a SEO-Bot content package: both build intents can plan on it. */
+const PLAN_REQUEST = "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml";
+
 /** The plan a compiler-path build runs: the legacy assembler is not in it to fall back to. */
 function compilerPlanStages(): string[] {
   return buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "spec.yaml",
-    realization: { mode: "semantic-compiler", requestPath: REQUEST },
+    realization: { mode: "semantic-compiler", requestPath: PLAN_REQUEST },
   } as Parameters<typeof buildFactoryExecutionPlan>[0]).stages.map(
     (stage: { name: string }) => stage.name,
   );
@@ -682,7 +684,7 @@ void test("E13 positive: every execution mode and build intent has exactly one r
         mode,
         buildIntent,
         specPath: "spec.yaml",
-        realization: { mode: "semantic-compiler", requestPath: REQUEST },
+        realization: { mode: "semantic-compiler", requestPath: PLAN_REQUEST },
       } as Parameters<typeof buildFactoryExecutionPlan>[0]);
       const names = plan.stages.map((stage: { name: string }) => stage.name);
       assert.deepEqual(
@@ -823,7 +825,7 @@ void test("E13 positive (selection): selecting the compiler path removes the leg
     const names = buildFactoryExecutionPlan({
       mode,
       specPath: "spec.yaml",
-      realization: { mode: "semantic-compiler", requestPath: REQUEST },
+      realization: { mode: "semantic-compiler", requestPath: PLAN_REQUEST },
     } as Parameters<typeof buildFactoryExecutionPlan>[0]).stages.map(
       (stage: { name: string }) => stage.name,
     );

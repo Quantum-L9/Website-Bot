@@ -1,5 +1,6 @@
 // L9_META: layer=pipeline, role=canonical_execution_plan, status=active, version=1.0.0
 
+import { readCompileRequest, unrealizableIntent } from "../realization/compileRequestSelection.js";
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
 import {
@@ -318,11 +319,16 @@ export { confinedCompileRequestPath };
  */
 function requireRealization(options: FactoryExecutionPlanOptions): CompilerRealizationSelection {
   const realization = options.realization;
-  if (realization?.mode === "semantic-compiler" && realization.requestPath?.trim())
-    return {
-      ...realization,
-      requestPath: confinedCompileRequestPath(realization.requestPath),
-    };
+  if (realization?.mode === "semantic-compiler" && realization.requestPath?.trim()) {
+    const requestPath = confinedCompileRequestPath(realization.requestPath);
+    // A building mode pays for content before it realizes, so a request that is missing or that
+    // this intent can never realize is refused here. Plan mode builds and pays for nothing.
+    if (options.mode !== "plan") {
+      const reason = unrealizableIntent(options.buildIntent, readCompileRequest(requestPath));
+      if (reason) throw new BuildError("BUILD_INTENT_REQUIRED", `${options.mode}: ${reason}`);
+    }
+    return { ...realization, requestPath };
+  }
   throw new BuildError(
     "LEGACY_REALIZATION_REFUSED",
     `${options.mode}: no compiler realization selected (pass --compile-request); legacy assembly is retired and realizes no website (D-13)`,

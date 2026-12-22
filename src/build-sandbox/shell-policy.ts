@@ -10,16 +10,16 @@
 // JSON-LD stays inline: a `type="application/ld+json"` data block is not
 // executed and `script-src` does not govern it.
 //
-// SiteAssemblerStage writes the policy as a response header (vercel.json) and
-// as a meta tag; generated output cannot add an origin to either.
+// A compiled site carries the policy as a response header (vercel.json) and as
+// a meta tag; generated output cannot add an origin to either.
 //
 // Campaign 15 L1: this module is also the one owner of every other response
 // header a compiled site's hosting configuration must carry (HSTS, nosniff,
 // frame, referrer and permissions policy, and the immutable cache rule for
 // Astro's hashed assets). The compiled vercel.json binds these values through
-// the website-bot.shell-policy input, the legacy assembler writes them through
-// vercelHeaderRules, and the post-build validator refuses a project whose
-// vercel.json lacks any of them (hostingHeaderFindings in postvalidate.ts).
+// the website-bot.shell-policy input, and CompilerRealizationStage refuses a
+// realized tree whose vercel.json differs from vercelHeaderRules below
+// (hostingHeaderFindings in postvalidate.ts).
 
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 

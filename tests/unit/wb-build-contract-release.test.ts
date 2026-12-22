@@ -21,13 +21,20 @@ import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js
 import { ClientSourcePublishStage } from "../../src/stages/ClientSourcePublishStage.js";
 import { HandoffEmitterStage } from "../../src/stages/HandoffEmitterStage.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { VercelDeployStage } from "../../src/stages/VercelDeployStage.js";
 import type { SiteRenderer } from "../../src/validation/rendered-site.js";
+import { CompilerPathFixtureStage } from "../helpers/compilerPathFixture.js";
 import { fakeAstroBuild, renderedReport } from "../helpers/fakeSiteBuild.js";
 import { redesignContext } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
+
+// These plans are only inspected. This request pins no SEO-Bot content package, so every intent
+// can plan on it.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+};
 
 process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "wb-release-db-")), "build.db");
 
@@ -103,7 +110,7 @@ async function builtCopySite(): Promise<BuildContext> {
   const ctx = fixtureContext({ deploy: DEPLOY });
   ctx.mode = "end-to-end";
   const error = await run(ctx, [
-    new SiteAssemblerStage(),
+    new CompilerPathFixtureStage(),
     new SiteBuildStage(fakeAstroBuild(COPY_ROUTES)),
   ]);
   assert.equal(error, undefined, "assembly and build succeed");
@@ -138,6 +145,7 @@ void test("T14 order: in every mode and intent, nothing external runs before ren
         mode,
         buildIntent,
         specPath: "fixtures/ci-test-spec.yaml",
+        realization: REALIZATION,
       });
       const names = plan.stages.map((stage) => stage.name);
       const gate = names.indexOf("rendered-site-validation");
@@ -166,6 +174,7 @@ void test("T14 order: in every mode and intent, nothing external runs before ren
             buildIntent,
             specPath: "fixtures/ci-test-spec.yaml",
             skipStages: ["rendered-site-validation"],
+            realization: REALIZATION,
           }),
         /Cannot skip mandatory/,
       );
@@ -177,6 +186,7 @@ void test("T14 order: in every mode and intent, nothing external runs before ren
   const endToEnd = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
+    realization: REALIZATION,
   }).stages.map((stage) => stage.name);
   const used = releaseStages(passingRenderer, fetch).map((stage) => stage.name);
   assert.deepEqual(
@@ -259,7 +269,7 @@ void test("F14 lost-blueprint: a REDESIGN build whose blueprint is gone cannot b
     ctx.domainSpec.deploy = DEPLOY;
     ctx.mode = "end-to-end";
     const built = await run(ctx, [
-      new SiteAssemblerStage(),
+      new CompilerPathFixtureStage(),
       new SiteBuildStage(fakeAstroBuild(["/", "/contact", "/services/drains"])),
     ]);
     assert.equal(built, undefined, "assembly and build succeed");

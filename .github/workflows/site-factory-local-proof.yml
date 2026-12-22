@@ -7,7 +7,11 @@ on:
       spec_path:
         description: Flat normalized DomainSpec path
         required: true
-        default: fixtures/ci-test-spec.yaml
+        type: string
+      compile_request:
+        description: Compile request path (optional when the client has exactly one under semantic/sce-gdr-02)
+        required: false
+        default: ''
         type: string
       build_id:
         description: Stable build ID for evidence rehydration
@@ -50,6 +54,17 @@ jobs:
         run: |
           node scripts/validate-spec-path.mjs --input="$SPEC_PATH_INPUT" --copy-to=build/safe-input/domain-spec.yaml
           echo "SPEC_PATH=build/safe-input/domain-spec.yaml" >> "$GITHUB_ENV"
+      # The site is realized only by the semantic compiler (ADR-0024). A client without a compile
+      # request is refused here, before anything is paid for.
+      - name: Select the client's compile request
+        run: node --import tsx scripts/select-compile-request.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST_INPUT"
+        env:
+          COMPILE_REQUEST_INPUT: ${{ inputs.compile_request }}
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Validate implementation
         run: |
           npm run typecheck
@@ -57,11 +72,15 @@ jobs:
           npm run evidence:contract-parity
           npm run evidence:test
       - name: Execute local source and Astro build proof
-        run: npm run pipeline:local-proof -- --spec="$SPEC_PATH" --build-id="$BUILD_ID"
+        run: npm run pipeline:local-proof -- --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --build-id="$BUILD_ID"
         env:
           SPEC_PATH: build/safe-input/domain-spec.yaml
           BUILD_ID: ${{ inputs.build_id }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          # The compiler realizes SEO-Bot's structured content, so a build needs SEO-Bot.
+          SEO_BOT_URL: ${{ secrets.SEO_BOT_URL }}
+          SEO_BOT_API_KEY: ${{ secrets.SEO_BOT_API_KEY }}
           NODE_ENV: production
       - name: Assert real LLM output (no stub sentinel; Astro build materialized)
         run: node scripts/assert-llm-live.mjs --root=build/sites
@@ -69,7 +88,7 @@ jobs:
         run: npm run evidence:validate -- --client-id="$CLIENT_ID" --build-id="$BUILD_ID" --mode=local-proof
         env:
           BUILD_ID: ${{ inputs.build_id }}
-          CLIENT_ID: ${{ vars.CLIENT_ID }}
+          CLIENT_ID: ${{ env.SPEC_CLIENT_ID }}
       - name: Upload authoritative evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

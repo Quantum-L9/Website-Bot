@@ -225,7 +225,7 @@ function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRou
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.5.0";
+  version = "1.5.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

@@ -56,7 +56,7 @@ interface GitTreeResponse {
 
 export class ClientSourcePublishStage implements Stage {
   name = "client-source-publish";
-  version = "3.1.0";
+  version = "3.1.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => ["publication" as const],

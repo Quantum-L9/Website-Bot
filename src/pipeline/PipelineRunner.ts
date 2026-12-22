@@ -710,7 +710,31 @@ export class PipelineRunner {
       // unchanged; it simply re-runs.
       return false;
     }
+    await this.adoptResumedOutputs(ctx, stage, checkpoint);
     return true;
+  }
+
+  /**
+   * An external stage's canResume may complete evidence it had recorded as unresolved
+   * (vercel-deploy probes again). The checkpoint then follows the current revision of its own
+   * outputs, so the stages after it see a changed input instead of reusing work done on the
+   * superseded record.
+   */
+  private async adoptResumedOutputs(
+    ctx: BuildContext,
+    stage: Stage,
+    checkpoint: StageCheckpoint,
+  ): Promise<void> {
+    if (ctx.dryRun || !stage.evidence?.externalMutation) return;
+    const outputEvidence: EvidenceReference[] = [];
+    for (const reference of checkpoint.outputEvidence)
+      outputEvidence.push((await ctx.evidenceStore.referenceFor(reference.kind)) ?? reference);
+    const outputDigest = checkpointDigest(outputEvidence);
+    if (outputDigest === checkpoint.outputDigest) return;
+    Object.assign(checkpoint, { outputEvidence, outputDigest });
+    await ctx.evidenceStore.writeCheckpoint(checkpoint);
+    // Without a ledger no later stage compares input digests, so reuse ends here.
+    if (!this.reusing) ctx.resume = false;
   }
 
   /** The inputs a reused stage originally saw: the reuse view, else the live record. */
