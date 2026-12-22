@@ -19,6 +19,7 @@ import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { resolveDeployTarget } from "../pipeline/deployTarget.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
+import { writeHostingReport } from "../pipeline/evidence/Qualification.js";
 import {
   REALIZATION_EVIDENCE_SCHEMA,
   type RealizationEvidence,
@@ -122,7 +123,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.10.0";
+  version = "2.11.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -227,6 +228,9 @@ export class CompilerRealizationStage implements Stage {
       // Campaign 15 L1: the realized hosting configuration ships every security header and the
       // asset cache rule shell-policy.ts owns, or the realization is refused before it is used.
       const hosting = hostingHeaderFindings(realized);
+      // Campaign 15 L6: the verdict is evidence for the release qualification, which reads it from
+      // the evidence store rather than reaching into the site tree itself.
+      writeHostingReport(ctx.evidenceStore.rootDir, realized, hosting);
       if (hosting.length > 0)
         throw new BuildError(
           "COMPILER_REALIZATION_FAILED",

@@ -4,7 +4,8 @@
 // and discoverability evidence to the exact built artifact. The artifact is the build proof's
 // dist digest. Each component is read from the evidence its own stage wrote:
 //
-//   hosting            hostingHeaderFindings on the realized project's vercel.json (L1)
+//   hosting            the hosting report CompilerRealizationStage writes from hostingHeaderFindings
+//                      on the realized vercel.json (L1); the receipt never reads the site tree
 //   performance        the performance-budget stage's report (L4), with its dist and conditions
 //                      digests, and whether its measurement was reused
 //   deployment_probe   the deployment evidence's probe summary (L2), when a deployment ran
@@ -14,14 +15,38 @@
 // the record says so and the release is not qualified. "qualified" means every present component
 // passed. A refusal is decided by the stages and the finalizer, never by this record alone.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { hostingHeaderFindings } from "../../build-sandbox/postvalidate.js";
+import type { PostvalidateFinding } from "../../build-sandbox/postvalidate.js";
 import type { DeploymentEvidence } from "./DeploymentEvidence.js";
 import { sha256Text } from "./EvidenceCanonicalizer.js";
 
 export const QUALIFICATION_SCHEMA = "website-bot.qualification/v1";
 export const PERFORMANCE_REPORT_FILE = "performance-report.json";
+export const HOSTING_REPORT_FILE = "hosting-report.json";
+
+/** The hosting verdict CompilerRealizationStage records for the tree it realized (L1). */
+export function writeHostingReport(
+  evidenceRoot: string,
+  realizedDir: string,
+  findings: PostvalidateFinding[],
+): void {
+  const config = resolve(realizedDir, "vercel.json");
+  mkdirSync(evidenceRoot, { recursive: true });
+  writeFileSync(
+    resolve(evidenceRoot, HOSTING_REPORT_FILE),
+    `${JSON.stringify(
+      {
+        schema: "website-bot.hosting-report/v1",
+        status: findings.length ? "FAIL" : "PASS",
+        findings: findings.map((f) => `${f.file} ${f.rule} (${f.detail})`),
+        vercel_json_sha256: existsSync(config) ? sha256Text(readFileSync(config, "utf8")) : null,
+      },
+      null,
+      2,
+    )}\n`,
+  );
+}
 
 export interface QualificationRecord {
   schema: typeof QUALIFICATION_SCHEMA;
@@ -29,7 +54,7 @@ export interface QualificationRecord {
   status: "qualified" | "not_qualified";
   /** Why the release is not qualified; empty when it is. */
   reasons: string[];
-  hosting: { status: "PASS" | "FAIL"; findings: string[] };
+  hosting: { status: "PASS" | "FAIL" | "MISSING"; findings: string[]; report_sha256?: string };
   performance:
     | {
         status: "PASS" | "BREACH" | "NOT_RUN";
@@ -69,15 +94,24 @@ const read = (path: string): { text: string; json: unknown } | undefined => {
 
 export function qualificationRecord(inputs: {
   distDigest: string;
-  projectDir: string;
   evidenceRoot: string;
   deployment?: DeploymentEvidence;
 }): QualificationRecord {
   const reasons: string[] = [];
-  const hostingFindings = hostingHeaderFindings(inputs.projectDir).map(
-    (finding) => `${finding.file} ${finding.rule} (${finding.detail})`,
-  );
-  if (hostingFindings.length) reasons.push(`hosting: ${hostingFindings.join("; ")}`);
+  let hosting: QualificationRecord["hosting"];
+  const host = read(resolve(inputs.evidenceRoot, HOSTING_REPORT_FILE));
+  if (!host) {
+    hosting = { status: "MISSING", findings: [] };
+    reasons.push("hosting: no report");
+  } else {
+    const report = host.json as { status?: string; findings?: string[] };
+    hosting = {
+      status: report.status === "PASS" ? "PASS" : "FAIL",
+      findings: report.findings ?? [],
+      report_sha256: sha256Text(host.text),
+    };
+    if (hosting.status !== "PASS") reasons.push(`hosting: ${hosting.findings.join("; ")}`);
+  }
 
   let performance: QualificationRecord["performance"];
   const perf = read(resolve(inputs.evidenceRoot, PERFORMANCE_REPORT_FILE));
@@ -128,7 +162,7 @@ export function qualificationRecord(inputs: {
     dist_digest: inputs.distDigest,
     status: reasons.length === 0 ? "qualified" : "not_qualified",
     reasons,
-    hosting: { status: hostingFindings.length ? "FAIL" : "PASS", findings: hostingFindings },
+    hosting,
     performance,
     ...(probe
       ? {

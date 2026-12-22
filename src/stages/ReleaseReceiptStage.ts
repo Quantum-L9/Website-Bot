@@ -21,7 +21,7 @@ const logger = createModuleLogger("stage:release-receipt");
 
 export class ReleaseReceiptStage implements Stage {
   name = "release-receipt";
-  version = "2.6.0";
+  version = "2.7.0";
   evidence = {
     inputs: (ctx: BuildContext) => {
       if (ctx.mode === "end-to-end")
@@ -152,7 +152,6 @@ export class ReleaseReceiptStage implements Stage {
         ? {
             qualification: qualificationRecord({
               distDigest: build.value.distDigest,
-              projectDir: ctx.outputDir,
               evidenceRoot: ctx.evidenceStore.rootDir,
               ...(deployment ? { deployment: deployment.value } : {}),
             }),

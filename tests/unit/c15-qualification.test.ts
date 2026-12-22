@@ -9,6 +9,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { calibrationVerdict } from "../../scripts/c15/calibration-verdict.js";
+import { hostingHeaderFindings } from "../../src/build-sandbox/postvalidate.js";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
@@ -16,6 +17,7 @@ import {
   PERFORMANCE_REPORT_FILE,
   type QualificationRecord,
   qualificationRecord,
+  writeHostingReport,
 } from "../../src/pipeline/evidence/Qualification.js";
 import { validateReleaseReceipt } from "../../src/pipeline/evidence/ReleaseReceipt.js";
 import { PerformanceBudgetStage } from "../../src/stages/PerformanceBudgetStage.js";
@@ -130,13 +132,19 @@ function project(root: string, withHeaders = true): string {
   return dir;
 }
 
+/** The evidence a qualified build leaves: the realization's hosting report, perf, discoverability. */
 function evidence(
   root: string,
   perf: Record<string, unknown> | undefined,
   discoverability = "PASS",
+  hosting: "with headers" | "without headers" | "none" = "with headers",
 ) {
   const dir = join(root, "evidence");
   mkdirSync(dir, { recursive: true });
+  if (hosting !== "none") {
+    const tree = project(root, hosting === "with headers");
+    writeHostingReport(dir, tree, hostingHeaderFindings(tree));
+  }
   if (perf) writeFileSync(join(dir, PERFORMANCE_REPORT_FILE), JSON.stringify(perf));
   writeFileSync(
     join(dir, "discoverability-report.json"),
@@ -163,7 +171,6 @@ test("the record is qualified only when every component passed on this release's
   try {
     const ok = qualificationRecord({
       distDigest: DIST,
-      projectDir: project(root),
       evidenceRoot: evidence(root, perfReport()),
     });
     assert.equal(ok.status, "qualified", ok.reasons.join("; "));
@@ -171,7 +178,6 @@ test("the record is qualified only when every component passed on this release's
 
     const elsewhere = qualificationRecord({
       distDigest: DIST,
-      projectDir: project(root),
       evidenceRoot: evidence(root, perfReport({ dist_digest: "e".repeat(64) })),
     });
     assert.equal(elsewhere.status, "not_qualified");
@@ -179,14 +185,20 @@ test("the record is qualified only when every component passed on this release's
 
     const bare = qualificationRecord({
       distDigest: DIST,
-      projectDir: project(join(root, "bare"), false),
-      evidenceRoot: evidence(join(root, "bare"), undefined, "FAIL"),
+      evidenceRoot: evidence(join(root, "bare"), undefined, "FAIL", "without headers"),
     });
     assert.equal(bare.hosting.status, "FAIL");
     assert.deepEqual(
       bare.reasons.map((reason) => reason.split(":")[0]),
       ["hosting", "performance", "discoverability"],
     );
+
+    const unrealized = qualificationRecord({
+      distDigest: DIST,
+      evidenceRoot: evidence(join(root, "unrealized"), perfReport(), "PASS", "none"),
+    });
+    assert.equal(unrealized.hosting.status, "MISSING", "no realization verdict is not a pass");
+    assert.equal(unrealized.status, "not_qualified");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

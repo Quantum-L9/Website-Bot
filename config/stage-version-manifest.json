@@ -303,6 +303,10 @@
         {
           "version": "2.10.0",
           "fingerprint": "sha256:6e1faa355879d72e9186f7a33e30615d2103a8beb2d8807acb1cd02e3b673d88"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:95829597eab1388a672add2c8afb31f7c5aeea8c2d7a8d0998604227d718a19d"
         }
       ]
     },
@@ -874,6 +878,11 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:c9f0ba227f4ae903958e2f1a35c923948b71ab451dfaceb0570d497394b22149"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:b38d19366b63c725e8eed46d8ac371969f1d336313bf7392e49b4f4ae30b5403",
+          "output_unchanged": "Campaign 15 L6: Qualification.ts gained the hosting report; the stage imports only PERFORMANCE_REPORT_FILE from it, so its measurement and report are unchanged"
         }
       ]
     },
@@ -1462,6 +1471,10 @@
         {
           "version": "2.6.0",
           "fingerprint": "sha256:5a2f50d353f2414b382405d28d881ff80f3ef20bc0e0f05b25abc36b1724ed3b"
+        },
+        {
+          "version": "2.7.0",
+          "fingerprint": "sha256:e8a1d955f0ee8433ddef55a4a194c0c8bdc33fc6827e639f39fa4b3f25cbd154"
         }
       ]
     },
@@ -1502,6 +1515,11 @@
         {
           "version": "1.6.0",
           "fingerprint": "sha256:cf8b83507ab1f1ee9cd63193ff042a7cd117620a4b371cc7a76314071ee345c5"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:f6fd5ae49e4096674d8cf708321257a7e02010c60ed7d1903d6b6ffb26214b4d",
+          "output_unchanged": "Campaign 15 L6: Qualification.ts now reads the realization's hosting report; the finalizer's refusal rule (qualificationRefusals) is unchanged"
         }
       ]
     },
