@@ -151,6 +151,19 @@ function contextFingerprint(ctx: BuildContext, fields: ReadonlyArray<keyof Build
   );
 }
 
+/** A throw from a stage's own canResume, as distinct from the runner's verdict on its answer. */
+class ResumeCheckFailure extends Error {
+  constructor(override readonly cause: unknown) {
+    super("stage resume check failed");
+  }
+}
+
+async function checkResume(answer: Promise<boolean>): Promise<boolean> {
+  return answer.catch((error: unknown) => {
+    throw new ResumeCheckFailure(error);
+  });
+}
+
 /** The HTTP status of a failed provider answer, when the error carries one (SEO-Bot). */
 function providerStatusOf(error: BuildError | null): { providerStatus?: number } {
   const seoBot = error?.context?.seo_bot as { http_status?: unknown } | undefined;
@@ -405,11 +418,15 @@ export class PipelineRunner {
     );
     if (this.reusing)
       await this.assessReuse(ctx, stage, checkpoint, this.expectedInputs(inputEvidence));
-    if (
-      (await this.resumeStage(ctx, stage, checkpoint)) &&
-      checkpoint &&
-      this.contextStillHolds(ctx, stage, checkpoint)
-    ) {
+    // A stage whose own resume check throws has failed: the throw is recorded
+    // below exactly like one from run(), and the build is finished as failed.
+    let resumeCheck: ResumeCheckFailure | undefined;
+    const resumed = await this.resumeStage(ctx, stage, checkpoint).catch((error: unknown) => {
+      if (!(error instanceof ResumeCheckFailure)) throw error;
+      resumeCheck = error;
+      return false;
+    });
+    if (resumed && checkpoint && this.contextStillHolds(ctx, stage, checkpoint)) {
       try {
         await this.hydrateSkippedStage(ctx, stage, checkpoint);
       } catch (error) {
@@ -444,6 +461,7 @@ export class PipelineRunner {
     ledger?.beginStage(stage.name);
 
     try {
+      if (resumeCheck) throw resumeCheck.cause;
       if (ledger) settle = admitPaidStage(ctx, ledger, stage.name);
       let stageResult: StageRunResult | undefined;
       try {
@@ -674,13 +692,13 @@ export class PipelineRunner {
     if (!(await checkpointIsValid(ctx, checkpoint))) return false;
     if (checkpoint.stageVersion !== stage.version) return false;
     if (stage.evidence.externalMutation) {
-      if (!stage.canResume || !(await stage.canResume(ctx, checkpoint))) {
+      if (!stage.canResume || !(await checkResume(stage.canResume(ctx, checkpoint)))) {
         throw new BuildError(
           "EVIDENCE_RESUME_CONFLICT",
           `External state re-verification failed for ${stage.name}`,
         );
       }
-    } else if (stage.canResume && !(await stage.canResume(ctx, checkpoint))) {
+    } else if (stage.canResume && !(await checkResume(stage.canResume(ctx, checkpoint)))) {
       // A local stage may decline a checkpoint whose inputs it cannot prove
       // unchanged; it simply re-runs.
       return false;

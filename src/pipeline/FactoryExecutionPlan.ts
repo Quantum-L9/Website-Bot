@@ -14,7 +14,7 @@ import {
 import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquisitionStage.js";
 import { DiscoverabilityGateStage } from "../stages/DiscoverabilityGateStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
-import { HandoffEmitterStage } from "../stages/HandoffEmitterStage.js";
+import { HandoffEmitterStage, seoBotOnboardingRecorded } from "../stages/HandoffEmitterStage.js";
 import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetPlanningStage.js";
 import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
 import { ImageValidationStage } from "../stages/ImageValidationStage.js";
@@ -253,10 +253,10 @@ export class TerminalConvergenceStage implements Stage {
         "RELEASE_EVIDENCE_INCOMPLETE",
         "End-to-end convergence requires persisted handoff evidence",
       );
-    if (ctx.autoRegisterSeoBot && !(await ctx.evidenceStore.readRegistrationAck()))
+    if (ctx.autoRegisterSeoBot && !(await seoBotOnboardingRecorded(ctx)))
       throw new BuildError(
         "RELEASE_EVIDENCE_INCOMPLETE",
-        "Auto-registration requires a verified SEO-Bot acknowledgement",
+        "Auto-registration requires a verified SEO-Bot acknowledgement or a recorded pending registration",
       );
   }
 }

@@ -26,6 +26,7 @@ import { SpendLedger } from "../src/pipeline/SpendLedger.js";
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
 import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
+import { seoBotOnboardingPending } from "../src/stages/HandoffEmitterStage.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
 
@@ -306,6 +307,11 @@ try {
       );
   }
   console.log(`Pipeline complete. Build: ${ctx.buildId}. Mode: ${mode}`);
+  const onboarding = !dryRun && ctx.autoRegisterSeoBot ? await seoBotOnboardingPending(ctx) : null;
+  if (onboarding)
+    console.log(
+      `SEO-Bot onboarding: INCOMPLETE (${onboarding.registration}, reason: ${onboarding.reason.class}). The site is released; resume this build to retry registration.`,
+    );
   if (ctx.outputDir) console.log(`Generated source: ${ctx.outputDir}`);
   if (!dryRun) console.log(`Evidence root: ${ctx.evidenceStore.rootDir}`);
   if (!dryRun && ctx.buildIntent === "REDESIGN_IMPROVE")

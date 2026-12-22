@@ -686,6 +686,10 @@
           "version": "5.1.0",
           "fingerprint": "sha256:47ead318d27135213256a7dc163f28b37ebf59cea6ecae5cdeb54ffbd8fe1cdc",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "5.2.1",
+          "fingerprint": "sha256:9b5d8e426fb5d4cce64f128a5350a9073575bfd13146511c8da6fce3a7cd9379"
         }
       ]
     },

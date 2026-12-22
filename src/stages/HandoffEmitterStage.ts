@@ -1,6 +1,6 @@
 // L9_META: layer=stage, role=handoff_emitter, stage_index=16, status=active, version=5.0.0
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { type DiscoverabilitySiteSpecV1, sealWebsiteFactoryHandoff } from "@quantum-l9/bot-interop";
 import { stringify } from "yaml";
 import {
@@ -62,9 +62,124 @@ function assertAcknowledgement(
     throw new Error("SEO-Bot verified a different commit");
 }
 
+/**
+ * Onboarding-incomplete record, written beside the handoff evidence when the
+ * site is released but SEO-Bot has not acknowledged it. It is never an
+ * acknowledgement. It claims only what SEO-Bot answered: the client counts as
+ * registered and surveilled only when a 202 "stored, maintenance not ready"
+ * answer said `registered: true`; in every other class SEO-Bot never accepted
+ * the handoff and nothing is claimed.
+ */
+export const SEO_BOT_REGISTRATION_STATE_FILE = "seo-bot-registration-state.json";
+const REGISTRATION_STATE_SCHEMA = "website-bot.seo-bot-registration-state/v1";
+
+export type SeoBotRegistrationPendingClass =
+  | "registration_env_missing"
+  | "transport_error"
+  | "timeout"
+  | "server_error"
+  | "rate_limited"
+  | "unauthorized"
+  | "maintenance_not_ready";
+
+export interface SeoBotRegistrationPending {
+  schema: typeof REGISTRATION_STATE_SCHEMA;
+  /** "registered" only when SEO-Bot's own answer said so; the acknowledgement is pending either way. */
+  registration: "pending" | "registered";
+  onboarding: "incomplete";
+  surveillance_active: boolean;
+  /** SEO-Bot's 202 answer, verbatim fields; absent when it never accepted the handoff. */
+  seo_bot_response?: { registered: boolean; maintenance_ready: false };
+  client_id: string;
+  contract_id: string;
+  contract_digest: string;
+  reason: { class: SeoBotRegistrationPendingClass; http_status?: number; detail: string };
+  attempts: number;
+  recorded_at: string;
+  retry: string;
+}
+
+type PendingReason = SeoBotRegistrationPending["reason"];
+type RegistrationAttempt =
+  | { acknowledgement: SeoBotRegistrationAck }
+  | { pending: PendingReason; transient: boolean; registered?: boolean };
+
+const TRANSIENT_STATUS = new Set([429, 502, 503, 504]);
+const RESPONSE_DETAIL_LIMIT = 2_000;
+
+function registrationStatePath(ctx: BuildContext): string {
+  return join(ctx.evidenceStore.rootDir, SEO_BOT_REGISTRATION_STATE_FILE);
+}
+
+/** The recorded pending registration, when it describes exactly this handoff. */
+export function readSeoBotRegistrationPending(
+  ctx: BuildContext,
+  handoff: WebsiteFactoryHandoffV3,
+): SeoBotRegistrationPending | undefined {
+  const path = registrationStatePath(ctx);
+  if (!existsSync(path)) return undefined;
+  let record: Partial<SeoBotRegistrationPending>;
+  try {
+    record = JSON.parse(readFileSync(path, "utf-8")) as Partial<SeoBotRegistrationPending>;
+  } catch {
+    return undefined;
+  }
+  if (
+    record.schema !== REGISTRATION_STATE_SCHEMA ||
+    (record.registration !== "pending" && record.registration !== "registered") ||
+    record.client_id !== handoff.client.id ||
+    record.contract_id !== handoff.contract_id ||
+    record.contract_digest !== handoff.integrity.payload_digest ||
+    !record.reason?.class
+  )
+    return undefined;
+  return record as SeoBotRegistrationPending;
+}
+
+/**
+ * Where SEO-Bot onboarding stands for the persisted handoff: a verified
+ * acknowledgement of exactly that handoff, a recorded pending registration
+ * for it, or nothing.
+ */
+export async function seoBotRegistrationState(
+  ctx: BuildContext,
+  handoff: WebsiteFactoryHandoffV3,
+): Promise<"acknowledged" | "pending" | "missing"> {
+  const acknowledgement = await ctx.evidenceStore.readRegistrationAck();
+  if (acknowledgement) {
+    try {
+      assertAcknowledgement(acknowledgement, handoff);
+      return "acknowledged";
+    } catch {
+      // An acknowledgement of another handoff proves nothing about this one.
+    }
+  }
+  return readSeoBotRegistrationPending(ctx, handoff) ? "pending" : "missing";
+}
+
+/**
+ * Terminal convergence's question: a released site converges with onboarding
+ * incomplete, so the persisted handoff needs either SEO-Bot's verified
+ * acknowledgement of it or a recorded pending registration for it.
+ */
+export async function seoBotOnboardingRecorded(ctx: BuildContext): Promise<boolean> {
+  const handoff = await ctx.evidenceStore.readHandoff();
+  return handoff !== undefined && (await seoBotRegistrationState(ctx, handoff)) !== "missing";
+}
+
+/** The pending record of the persisted handoff, for the CLI's closing summary. */
+export async function seoBotOnboardingPending(
+  ctx: BuildContext,
+): Promise<SeoBotRegistrationPending | undefined> {
+  const handoff = await ctx.evidenceStore.readHandoff();
+  return handoff ? readSeoBotRegistrationPending(ctx, handoff) : undefined;
+}
+
 export class HandoffEmitterStage implements Stage {
   name = "handoff-emitter";
-  version = "5.1.0";
+  version = "5.2.1";
+  /** Set only when this run stored a verified acknowledgement. */
+  private acknowledged = false;
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -74,7 +189,8 @@ export class HandoffEmitterStage implements Stage {
       "release" as const,
     ],
     outputs: (ctx: BuildContext) =>
-      ctx.autoRegisterSeoBot
+      // A pending registration writes no acknowledgement, so none is declared.
+      ctx.autoRegisterSeoBot && this.acknowledged
         ? ["handoff" as const, "registration_ack" as const]
         : ["handoff" as const],
     resumable: true,
@@ -85,6 +201,7 @@ export class HandoffEmitterStage implements Stage {
     private readonly fetchImpl: typeof fetch = fetch,
     private readonly outputPath = CONVENIENCE_OUTPUT_PATH,
     private readonly ackPath = CONVENIENCE_ACK_PATH,
+    private readonly retryDelayMs = 1_500,
   ) {}
 
   async canResume(ctx: BuildContext, _checkpoint: StageCheckpoint): Promise<boolean> {
@@ -100,14 +217,13 @@ export class HandoffEmitterStage implements Stage {
     )
       return false;
     if (!ctx.autoRegisterSeoBot) return true;
-    const acknowledgement = await ctx.evidenceStore.readRegistrationAck();
-    if (!acknowledgement) return false;
-    try {
-      assertAcknowledgement(acknowledgement, handoff);
-      return true;
-    } catch {
-      return false;
-    }
+    const state = await seoBotRegistrationState(ctx, handoff);
+    if (state === "missing") return false;
+    // The handoff stands as persisted. A pending registration is retried here,
+    // and only it: the runner re-runs nothing else, and a registration that is
+    // still pending stays recorded as onboarding incomplete.
+    if (state === "pending" && !ctx.dryRun) await this.registerSeoBot(ctx, handoff);
+    return true;
   }
 
   async run(ctx: BuildContext): Promise<void> {
@@ -120,8 +236,7 @@ export class HandoffEmitterStage implements Stage {
     }
     const deployTarget = this.assertEmitAllowed(ctx);
     const bundle = await this.loadReleaseBundle(ctx);
-    const contract = this.buildContract(ctx, bundle, deployTarget);
-    await this.persistHandoff(ctx, contract);
+    const contract = await this.resolveContract(ctx, bundle, deployTarget);
     await recordWebsiteRelease(
       contract,
       ctx.domainSpec.routes.map((route) => ({
@@ -129,6 +244,22 @@ export class HandoffEmitterStage implements Stage {
         title: route.title,
       })),
     );
+    // A re-run of a build SEO-Bot already acknowledged posts nothing: the
+    // stored acknowledgement binds this handoff's digest, so the handoff is the
+    // persisted one, unchanged. Re-posting could only be answered 409 once
+    // SEO-Bot holds a newer release, failing a run that holds a valid ack.
+    if (
+      ctx.autoRegisterSeoBot &&
+      (await seoBotRegistrationState(ctx, contract)) === "acknowledged"
+    ) {
+      this.acknowledged = true;
+      rmSync(registrationStatePath(ctx), { force: true });
+      logger.info(
+        { clientId: contract.client.id, contractId: contract.contract_id },
+        "Stored SEO-Bot acknowledgement verifies against the reused handoff; registration not re-posted",
+      );
+      return;
+    }
     await this.registerSeoBot(ctx, contract);
   }
 
@@ -158,12 +289,49 @@ export class HandoffEmitterStage implements Stage {
     }
   }
 
+  /**
+   * The handoff to register. A re-run whose identity inputs are unchanged
+   * reuses the persisted sealed handoff (same digest, same emitted_at) so the
+   * contract_id never names two digests; anything else is sealed afresh.
+   */
+  private async resolveContract(
+    ctx: BuildContext,
+    bundle: Awaited<ReturnType<BuildContext["evidenceStore"]["loadValidatedReleaseBundle"]>>,
+    deployTarget: NonNullable<BuildContext["deployTarget"]>,
+  ): Promise<WebsiteFactoryHandoffV3> {
+    let existing: WebsiteFactoryHandoffV3 | undefined;
+    try {
+      existing = await ctx.evidenceStore.readHandoff();
+    } catch {
+      existing = undefined;
+    }
+    if (existing) {
+      const rebuilt = this.buildContract(ctx, bundle, deployTarget, existing.emitted_at);
+      if (rebuilt.integrity.payload_digest === existing.integrity.payload_digest) {
+        const reference = await ctx.evidenceStore.referenceFor("handoff");
+        if (reference) {
+          this.writeConvenienceHandoff(ctx, existing, reference.relative_path);
+          logger.info(
+            { contractId: existing.contract_id },
+            "Persisted canonical v3 handoff reused; identity inputs unchanged",
+          );
+          return existing;
+        }
+      }
+    }
+    const contract = this.buildContract(ctx, bundle, deployTarget);
+    await this.persistHandoff(ctx, contract);
+    return contract;
+  }
+
   private buildContract(
     ctx: BuildContext,
     bundle: Awaited<ReturnType<BuildContext["evidenceStore"]["loadValidatedReleaseBundle"]>>,
     deployTarget: NonNullable<BuildContext["deployTarget"]>,
+    emittedAt?: string,
   ): WebsiteFactoryHandoffV3 {
     try {
+      const siteSpec = siteSpecFromDomainSpec(ctx.domainSpec);
       const built = buildWebsiteFactoryHandoffV3({
         domainSpec: ctx.domainSpec,
         clientId: ctx.clientId,
@@ -174,6 +342,7 @@ export class HandoffEmitterStage implements Stage {
           seoBaseline: bundle.releaseReceipt.qa.seo_baseline,
           visualQa: bundle.releaseReceipt.qa.visual_qa,
         },
+        ...(emittedAt ? { emittedAt } : {}),
       });
       // Campaign 10 P-3 (bot-interop 1.9.0): the handoff carries the site spec
       // the discoverability gate judged, from the same derivation, inside the
@@ -182,7 +351,7 @@ export class HandoffEmitterStage implements Stage {
       const { integrity: _integrity, ...payload } = built;
       return sealWebsiteFactoryHandoff({
         ...payload,
-        discoverability_site_spec: handoffSiteSpec(siteSpecFromDomainSpec(ctx.domainSpec)),
+        discoverability_site_spec: handoffSiteSpec(siteSpec),
       });
     } catch (error) {
       throw new BuildError(
@@ -197,15 +366,29 @@ export class HandoffEmitterStage implements Stage {
     contract: WebsiteFactoryHandoffV3,
   ): Promise<void> {
     const handoffRecord = await ctx.evidenceStore.writeHandoff(contract);
-    mkdirSync(dirname(this.outputPath), { recursive: true });
-    const header = `# Convenience copy only. Authoritative evidence: ${ctx.evidenceStore.rootDir}/${handoffRecord.relativePath}\n`;
-    writeFileSync(this.outputPath, `${header}${stringify(contract)}`, "utf-8");
+    this.writeConvenienceHandoff(ctx, contract, handoffRecord.relativePath);
     logger.info(
       { contractId: contract.contract_id, evidencePath: handoffRecord.relativePath },
       "Canonical v3 handoff persisted",
     );
   }
 
+  private writeConvenienceHandoff(
+    ctx: BuildContext,
+    contract: WebsiteFactoryHandoffV3,
+    relativePath: string,
+  ): void {
+    mkdirSync(dirname(this.outputPath), { recursive: true });
+    const header = `# Convenience copy only. Authoritative evidence: ${ctx.evidenceStore.rootDir}/${relativePath}\n`;
+    writeFileSync(this.outputPath, `${header}${stringify(contract)}`, "utf-8");
+  }
+
+  /**
+   * Register the persisted handoff. The site is already released, so an
+   * unreachable, unauthorized or not-yet-ready SEO-Bot leaves onboarding
+   * recorded as incomplete and the run intact. A handoff SEO-Bot rejects as
+   * invalid, or an acknowledgement of anything else, still fails.
+   */
   private async registerSeoBot(
     ctx: BuildContext,
     contract: WebsiteFactoryHandoffV3,
@@ -221,15 +404,47 @@ export class HandoffEmitterStage implements Stage {
     const seoBotUrl = rawSeoBotUrl === undefined ? undefined : stripTrailingSlashes(rawSeoBotUrl);
     const seoBotKey = process.env.SEO_BOT_API_KEY;
     if (!seoBotUrl || !seoBotKey) {
-      throw new BuildError(
-        "HANDOFF_EMIT_FAILED",
-        "SEO_BOT_URL and SEO_BOT_API_KEY are required when auto-registration is enabled",
+      this.recordPending(
+        ctx,
+        contract,
+        {
+          class: "registration_env_missing",
+          detail: "SEO_BOT_URL and SEO_BOT_API_KEY are required when auto-registration is enabled",
+        },
+        0,
       );
+      return;
     }
 
-    let response: Response;
+    // At most one retry, and only for a failure that can clear by itself.
+    let attempts = 1;
+    let outcome = await this.postRegistration(seoBotUrl, seoBotKey, contract);
+    if ("pending" in outcome && outcome.transient) {
+      await new Promise((resolve) => setTimeout(resolve, this.retryDelayMs));
+      attempts = 2;
+      outcome = await this.postRegistration(seoBotUrl, seoBotKey, contract);
+    }
+    if ("pending" in outcome) {
+      this.recordPending(ctx, contract, outcome.pending, attempts, outcome.registered);
+      return;
+    }
+    await this.persistAcknowledgement(ctx, outcome.acknowledgement);
+  }
+
+  /** One POST. Returns an acknowledgement or a pending reason; throws on a hard failure. */
+  private async postRegistration(
+    seoBotUrl: string,
+    seoBotKey: string,
+    contract: WebsiteFactoryHandoffV3,
+  ): Promise<RegistrationAttempt> {
+    // The key never reaches a message, a log line or the pending record.
+    const safe = (text: string): string =>
+      text.split(seoBotKey).join("[redacted]").slice(0, RESPONSE_DETAIL_LIMIT);
+    let status: number;
+    let ok: boolean;
+    let raw: string;
     try {
-      response = await this.fetchImpl(`${seoBotUrl}/api/clients/register`, {
+      const response = await this.fetchImpl(`${seoBotUrl}/api/clients/register`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${seoBotKey}`,
@@ -239,23 +454,50 @@ export class HandoffEmitterStage implements Stage {
         body: JSON.stringify(contract),
         signal: AbortSignal.timeout(20_000),
       });
+      status = response.status;
+      ok = response.ok;
+      raw = await response.text();
     } catch (error) {
-      throw new BuildError(
-        "HANDOFF_EMIT_FAILED",
-        `SEO-Bot registration request failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      const timedOut =
+        error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        pending: {
+          class: timedOut ? "timeout" : "transport_error",
+          detail: safe(`SEO-Bot registration request failed: ${message}`),
+        },
+        transient: !timedOut,
+      };
     }
 
-    const raw = await response.text();
-    if (!response.ok)
+    const httpPending = (pendingClass: SeoBotRegistrationPendingClass): RegistrationAttempt => ({
+      pending: {
+        class: pendingClass,
+        http_status: status,
+        detail: safe(`SEO-Bot answered ${status}: ${raw}`),
+      },
+      transient: TRANSIENT_STATUS.has(status),
+    });
+    if (status === 429) return httpPending("rate_limited");
+    if (status >= 500) return httpPending("server_error");
+    if (status === 401 || status === 403) return httpPending("unauthorized");
+    if (!ok)
       throw new BuildError(
         "HANDOFF_EMIT_FAILED",
-        `SEO-Bot rejected canonical handoff (${response.status}): ${raw.slice(0, 2_000)}`,
+        safe(`SEO-Bot rejected canonical handoff (${status}): ${raw}`),
       );
 
     let acknowledgement: SeoBotRegistrationAck;
     try {
-      acknowledgement = JSON.parse(raw) as SeoBotRegistrationAck;
+      const body = JSON.parse(raw) as
+        | SeoBotRegistrationAck
+        | { maintenance_ready?: unknown; registered?: unknown };
+      // SEO-Bot's documented "stored, maintenance not ready" answer is not an
+      // acknowledgement and is never recorded as one. Whether the client is
+      // registered is taken from that answer and from nothing else.
+      if (status === 202 && body?.maintenance_ready === false)
+        return { ...httpPending("maintenance_not_ready"), registered: body.registered === true };
+      acknowledgement = body as SeoBotRegistrationAck;
       assertAcknowledgement(acknowledgement, contract);
     } catch (error) {
       throw new BuildError(
@@ -263,8 +505,58 @@ export class HandoffEmitterStage implements Stage {
         `SEO-Bot acknowledgement validation failed: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
+    return { acknowledgement };
+  }
 
+  private recordPending(
+    ctx: BuildContext,
+    contract: WebsiteFactoryHandoffV3,
+    reason: PendingReason,
+    attempts: number,
+    /** SEO-Bot's own `registered` answer; undefined when it never accepted the handoff. */
+    registered?: boolean,
+  ): void {
+    const record: SeoBotRegistrationPending = {
+      schema: REGISTRATION_STATE_SCHEMA,
+      registration: registered ? "registered" : "pending",
+      onboarding: "incomplete",
+      surveillance_active: registered === true,
+      ...(registered === undefined
+        ? {}
+        : { seo_bot_response: { registered, maintenance_ready: false as const } }),
+      client_id: contract.client.id,
+      contract_id: contract.contract_id,
+      contract_digest: contract.integrity.payload_digest,
+      reason,
+      attempts,
+      recorded_at: new Date().toISOString(),
+      retry:
+        "Resume this build once the cause is fixed; only SEO-Bot registration is retried, with the same handoff.",
+    };
+    const path = registrationStatePath(ctx);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
+    logger.warn(
+      {
+        contractId: contract.contract_id,
+        reasonClass: reason.class,
+        httpStatus: reason.http_status,
+        attempts,
+        statePath: path,
+      },
+      registered
+        ? "SEO-Bot onboarding incomplete: SEO-Bot answered registered, maintenance not ready; no acknowledgement yet"
+        : "SEO-Bot onboarding incomplete: registration pending, no acknowledgement, surveillance not active",
+    );
+  }
+
+  private async persistAcknowledgement(
+    ctx: BuildContext,
+    acknowledgement: SeoBotRegistrationAck,
+  ): Promise<void> {
     const ackRecord = await ctx.evidenceStore.writeRegistrationAck(acknowledgement);
+    this.acknowledged = true;
+    rmSync(registrationStatePath(ctx), { force: true });
     mkdirSync(dirname(this.ackPath), { recursive: true });
     const authoritativeEvidence = `${ctx.evidenceStore.rootDir}/${ackRecord.relativePath}`;
     writeFileSync(
