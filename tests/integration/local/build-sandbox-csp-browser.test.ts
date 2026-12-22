@@ -20,10 +20,10 @@ import { join } from "node:path";
 import test, { before } from "node:test";
 import { shellPolicy } from "../../../src/build-sandbox/shell-policy.js";
 import { PostHogSnippetStage } from "../../../src/stages/PostHogSnippetStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { PlaywrightSiteRenderer } from "../../../src/validation/rendered-site.js";
 import { ensureSandboxImage, sandboxSkipReason } from "../../helpers/buildSandbox.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
 
 const ANALYTICS_HOST = "https://eu.i.posthog.com";
@@ -46,7 +46,7 @@ async function renderBuiltSite(analytics: boolean) {
   const ctx = fixtureContext();
   const shots = mkdtempSync(join(tmpdir(), "csp-shots-"));
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new PostHogSnippetStage().run(ctx);
     await new SiteBuildStage().run(ctx);
     return await new PlaywrightSiteRenderer().render({

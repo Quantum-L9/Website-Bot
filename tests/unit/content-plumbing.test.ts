@@ -24,7 +24,7 @@ import type {
 } from "../../src/pipeline/evidence/SourceSiteManifest.js";
 import { getSection } from "../../src/services/content/sectionContent.js";
 import { ContentGenerationStage } from "../../src/stages/ContentGenerationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const HTML = readFileSync(resolve("tests/fixtures/content/safehaven-home.html"), "utf8");
@@ -203,23 +203,17 @@ void test("(2) structure is captured from the DOM: steps, FAQ pairs with answers
 });
 
 void test("(2) C-owned section templates render structure, never split strings or show internal labels", () => {
-  const read = (path: string) =>
-    readFileSync(resolve("astro_template/src/components", path), "utf8");
   const files = [
-    "sections/TrustBar.astro",
-    "sections/Process.astro",
-    "sections/Faq.astro",
-    "sections/ProseSection.astro",
-    "sections/ServiceArea.astro",
-    "LeadForm.astro",
+    "templates/sce-gdr-02/src/components/Section.astro.template",
+    "templates/sce-gdr-02/src/components/LeadForm.astro.template",
+    "templates/sce-gdr-02/src/pages/page.astro.template",
   ];
   for (const file of files) {
-    const source = read(file);
+    const source = readFileSync(resolve(file), "utf8");
     assert.doesNotMatch(source, /\.split\(\/\\n\{2,\}\//, `${file} splits content on blank lines`);
     assert.doesNotMatch(source, /replaceAll\("_", " "\)/, `${file} renders the component name`);
+    assert.doesNotMatch(source, /paragraphs\.slice\(1\)/, `${file} drops the first paragraph`);
   }
-  assert.doesNotMatch(read("sections/Faq.astro"), /answer: ""/);
-  assert.doesNotMatch(read("sections/Process.astro"), /paragraphs\.slice\(1\)/);
 });
 
 void test("(2) the COPY assembler hands every section its structured fields", async () => {
@@ -233,18 +227,27 @@ void test("(2) the COPY assembler hands every section its structured fields", as
     });
     await stage.run(source.ctx);
     ctx.generatedContent = source.generatedContent;
-    await new SiteAssemblerStage().run(ctx);
-    const home = readFileSync(join(ctx.outputDir, "src/pages/index.astro"), "utf-8");
-    assert.match(home, /structured=\{section\.structured \?\? undefined\}/);
-    const sections = JSON.parse(
-      /const sections = (\[[\s\S]*?\]) as const;/.exec(home)?.[1] ?? "[]",
-    );
-    const process = sections.find((section: { name: string }) => section.name === "process");
-    assert.deepEqual(process.structured.blocks.at(-1).kind, "steps");
-    const faq = sections.find((section: { name: string }) => section.name === "faq");
-    assert.equal(faq.structured.faqs.length, 2);
-    const trust = sections.find((section: { name: string }) => section.name === "trust_bar");
-    assert.deepEqual(trust.structured.badges, [
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    const content = JSON.parse(
+      /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site)?.[1] ?? "[]",
+    ) as Array<{
+      path: string;
+      sections: Array<{
+        section_id: string;
+        blocks: Array<{ kind: string; items?: string[] }>;
+        faqs?: unknown[];
+      }>;
+      faqs?: unknown[];
+    }>;
+    const home = content.find((route) => route.path === "/");
+    assert.ok(home, "compiler site carries the home route content");
+    const process = home.sections.find((section) => section.section_id === "process");
+    assert.equal(process?.blocks.at(-1)?.kind, "steps");
+    const faq = home.sections.find((section) => section.section_id === "faq");
+    assert.equal((faq?.faqs ?? home.faqs ?? []).length, 2);
+    const trust = home.sections.find((section) => section.section_id === "trust-bar");
+    assert.deepEqual(trust?.blocks.find((block) => block.kind === "bullets")?.items, [
       "Licensed and insured",
       "Locally owned in Charlotte",
       "Insurance claim assistance",
@@ -264,7 +267,7 @@ void test("(3) no hardcoded client or roofing literals reach a site", async () =
   const sources = [
     "src/services/content/sourceCopy.ts",
     "src/stages/ContentGenerationStage.ts",
-    "astro_template/src/components/sections/TrustBar.astro",
+    "templates/sce-gdr-02/src/components/Section.astro.template",
   ].map((path) => readFileSync(resolve(path), "utf8"));
   for (const source of sources) {
     assert.doesNotMatch(
@@ -429,14 +432,19 @@ void test("(6) with no verified lead endpoint the primary CTA calls the verified
         `${route.title} ${component}\n\nCopy.`,
       );
   try {
-    await new SiteAssemblerStage().run(ctx);
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-    const cta = JSON.parse(
-      /primaryCta: ([\s\S]*?) as \{ label: string; href: string \} \| null,/.exec(config)?.[1] ??
-        "null",
-    );
-    assert.deepEqual(cta, { label: "Call (704) 648-7252", href: "tel:7046487252" });
-    assert.match(config, /leadFormAction: "" as string,/);
+    await realizeCompilerPathFixture(ctx);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    const lead = JSON.parse(
+      /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
+    ) as {
+      form_action: string | null;
+      primary_action: { label: string; href: string } | null;
+    };
+    assert.deepEqual(lead.primary_action, {
+      label: "Call (704) 648-7252",
+      href: "tel:7046487252",
+    });
+    assert.equal(lead.form_action, null);
   } finally {
     cleanupContext(ctx);
   }
