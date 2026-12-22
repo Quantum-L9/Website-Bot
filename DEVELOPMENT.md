@@ -26,11 +26,12 @@ npm run pipeline:plan
 
 ## Build a Site
 
-`pipeline:local-proof` materializes the Astro project and runs `astro build` into
+`pipeline:local-proof` realizes the Astro project with the pinned semantic compiler
+(`bash scripts/c11/install-semantic-compiler.sh`, then `L9_SEMANTIC_COMPILER_ROOT`) and runs `astro build` into
 `build/sites/<client>/dist` (requires provider keys for content generation):
 
 ```bash
-npm run pipeline:local-proof -- --spec=<domain-spec>
+npm run pipeline:local-proof -- --spec=<domain-spec> --compile-request=<request>
 ```
 
 ## Image Evidence, QA, and Resume

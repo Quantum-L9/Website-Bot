@@ -46,6 +46,8 @@ const FIXTURES = join(REPO, "fixtures", "replay-qap");
 const SPEC = "inputs/quantum_ai_partners/domain_spec.normalized.yaml";
 const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const CLIENT_ID = "quantumaipartners_com";
+// The request qap-replay.test.ts realizes this recording with.
+const COMPILE_REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
 const BUILD_ID = "qap-replay";
 const API_KEY = "replay-machine-key";
 const RUN_TIMEOUT_MS = 600_000;
@@ -57,6 +59,7 @@ const PASSTHROUGH = [
   "TMPDIR",
   "LANG",
   "PLAYWRIGHT_BROWSERS_PATH",
+  "L9_SEMANTIC_COMPILER_ROOT",
   "npm_config_cache",
   "NPM_CONFIG_CACHE",
   "npm_config_registry",
@@ -360,7 +363,7 @@ function outcomeMd(input: {
 | Run | \`${input.runId}\`, ${input.started} UTC, lane VIS-1 (coding agent), \`npm run visual:gallery:qap\` |
 | Purpose | Campaign 9 objective 2 ("Seen"), lane VIS-1: desktop and mobile screenshots of every QAP page for the operator's visual judgement (D12) |
 | Revisions | Website-Bot \`${input.revision}\`${input.dirty ? " (working tree had uncommitted changes)" : ""}. SEO-Bot: no live SEO-Bot; its responses are the recording in \`fixtures/replay-qap/seo-bot\` (SEO-Bot \`02265d5\`, preflight re-recorded at \`7cbe2db\`; see \`fixtures/replay-qap/README.md\`) |
-| Mode and input | local-proof, \`--redesign\`, spec \`${SPEC}\`, build \`${BUILD_ID}\`, \`L9_MEMORY_MODE=disabled\`. Recorded providers only: SEO-Bot replay behind \`qap-seo-bot-proxy.ts\` with no fault, DeepSeek and Gemini via \`replay-preload.mjs\`. Same as \`tests/e2e-replay/qap-replay.test.ts\` case (a) |
+| Mode and input | local-proof, \`--redesign\`, spec \`${SPEC}\`, compile request \`${COMPILE_REQUEST}\`, build \`${BUILD_ID}\`, \`L9_MEMORY_MODE=disabled\`. Recorded providers only: SEO-Bot replay behind \`qap-seo-bot-proxy.ts\` with no fault, DeepSeek and Gemini via \`replay-preload.mjs\`. Same as \`tests/e2e-replay/qap-replay.test.ts\` case (a) |
 | Result | ${ok ? "completed" : "failed"}: pipeline exit ${String(input.pipelineCode)}, ${input.replayed} replayed provider requests, ${input.refused.length} refused; ${input.shots.length} screenshots of ${input.routes.length} routes |
 | Failure | ${input.error ? escapeHtml(input.error) : "none"} |
 | Measurements | build ${input.buildSeconds.toFixed(0)} s, capture ${input.captureSeconds.toFixed(0)} s, 0 live provider calls, 0 USD, ${Math.round(totalBytes / 1024)} KB of PNG |
@@ -392,11 +395,12 @@ ${rows}
 \`\`\`bash
 npm ci
 npx playwright install chromium      # the browser build this repository's Playwright pins
+bash scripts/c11/install-semantic-compiler.sh   # then export L9_SEMANTIC_COMPILER_ROOT
 npm run visual:gallery:qap            # writes docs/evidence/campaign-9/<YYYYMMDD>-qap-gallery-<n>/
 npm run visual:gallery:qap -- --out <dir>
 \`\`\`
 
-No credential. Network: the package registry, and Playwright's browser download once if that browser build is not already installed (CI installs it the same way). Open \`gallery.html\` from the directory; it makes no external request.
+No provider credential; the compiler installer reads its private repository. Network: the package registry, and Playwright's browser download once if that browser build is not already installed (CI installs it the same way). Open \`gallery.html\` from the directory; it makes no external request.
 `;
 }
 
@@ -438,6 +442,7 @@ async function buildReplaySite(
       "--mode=local-proof",
       "--redesign",
       `--spec=${SPEC}`,
+      `--compile-request=${COMPILE_REQUEST}`,
       `--build-id=${BUILD_ID}`,
       `--evidence-dir=${evidenceDir}`,
       `--output-dir=${outputDir}`,

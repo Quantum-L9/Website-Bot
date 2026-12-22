@@ -2,9 +2,8 @@
 //
 // Campaign 15 L1: every compiled site's hosting configuration carries the security response
 // headers and the hashed-asset cache rule that src/build-sandbox/shell-policy.ts owns. The values
-// reach a compiled vercel.json only through the website-bot.shell-policy input, the legacy
-// assembler writes the same rules through vercelHeaderRules, and the post-build validator refuses
-// a project whose vercel.json lacks any of them or changes a value.
+// reach a compiled vercel.json only through the website-bot.shell-policy input, and
+// CompilerRealizationStage refuses a realized tree whose vercel.json differs from them.
 import assert from "node:assert/strict";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -50,7 +49,9 @@ function withProject(config: unknown, check: (dir: string) => void): void {
   }
 }
 
-const legacyConfig = () => ({ headers: vercelHeaderRules(shellPolicy()) });
+const CSP = shellPolicy().header;
+const ownedConfig = () => ({ headers: vercelHeaderRules(shellPolicy()) });
+const hostingFindings = (dir: string) => hostingHeaderFindings(dir, CSP);
 
 test("the rules carry the CSP, every security header, and the immutable hashed-asset cache", () => {
   const [pages, assets] = vercelHeaderRules(shellPolicy());
@@ -80,31 +81,33 @@ test("every committed compile request realizes a vercel.json the hosting check a
   const all = requests();
   assert.ok(all.length >= 6, "every committed sce-gdr-02 request is covered");
   for (const [name, request] of all) {
-    assert.deepEqual(hostingHeaderFindings(join(ROOT, request.output_root)), [], name);
     const input = request.semantic_inputs.find((entry) =>
       entry.ref.startsWith("website-bot.shell-policy/"),
     );
     const doc = JSON.parse(read(input?.path ?? "")) as {
+      header: string;
       response_headers: Record<string, string>;
     };
+    const realized = join(ROOT, request.output_root);
+    assert.deepEqual(hostingHeaderFindings(realized, doc.header), [], name);
     assert.deepEqual(doc.response_headers, responseHeaderValues(), `${name}: committed input`);
   }
 });
 
-test("the legacy assembler's rules pass the same check", () => {
-  withProject(legacyConfig(), (dir) => assert.deepEqual(hostingHeaderFindings(dir), []));
+test("the rules shell-policy.ts owns pass the check", () => {
+  withProject(ownedConfig(), (dir) => assert.deepEqual(hostingFindings(dir), []));
 });
 
 test("a missing vercel.json, a missing header, a changed value or a missing cache rule is refused", () => {
-  const findings = (dir: string) => hostingHeaderFindings(dir).map((f) => `${f.rule}:${f.detail}`);
+  const findings = (dir: string) => hostingFindings(dir).map((f) => `${f.rule}:${f.detail}`);
   withProject(undefined, (dir) =>
     assert.deepEqual(findings(dir), ["hosting-config-missing:no vercel.json"]),
   );
   withProject("{not json", (dir) =>
-    assert.equal(hostingHeaderFindings(dir)[0]?.rule, "hosting-config-invalid"),
+    assert.equal(hostingFindings(dir)[0]?.rule, "hosting-config-invalid"),
   );
 
-  const noHsts = legacyConfig();
+  const noHsts = ownedConfig();
   noHsts.headers[0].headers = noHsts.headers[0].headers.filter(
     (h) => h.key !== "Strict-Transport-Security",
   );
@@ -112,21 +115,21 @@ test("a missing vercel.json, a missing header, a changed value or a missing cach
     assert.deepEqual(findings(dir), ["hosting-header-missing:Strict-Transport-Security"]),
   );
 
-  const weakened = legacyConfig();
+  const weakened = ownedConfig();
   const referrer = weakened.headers[0].headers.find((h) => h.key === "Referrer-Policy");
   if (referrer) referrer.value = "unsafe-url";
   withProject(weakened, (dir) =>
     assert.deepEqual(findings(dir), ["hosting-header-value:Referrer-Policy: unsafe-url"]),
   );
 
-  const noCache = { headers: legacyConfig().headers.slice(0, 1) };
+  const noCache = { headers: ownedConfig().headers.slice(0, 1) };
   withProject(noCache, (dir) =>
     assert.deepEqual(findings(dir), [
       `hosting-header-missing:Cache-Control for ${HASHED_ASSET_SOURCE}`,
     ]),
   );
 
-  const noCsp = legacyConfig();
+  const noCsp = ownedConfig();
   noCsp.headers[0].headers = noCsp.headers[0].headers.slice(1);
   withProject(noCsp, (dir) =>
     assert.deepEqual(findings(dir), ["hosting-header-missing:Content-Security-Policy"]),
@@ -134,7 +137,47 @@ test("a missing vercel.json, a missing header, a changed value or a missing cach
 });
 
 test("header names match case-insensitively, as HTTP does", () => {
-  const lower = legacyConfig();
+  const lower = ownedConfig();
   for (const header of lower.headers[0].headers) header.key = header.key.toLowerCase();
-  withProject(lower, (dir) => assert.deepEqual(hostingHeaderFindings(dir), []));
+  withProject(lower, (dir) => assert.deepEqual(hostingFindings(dir), []));
+});
+
+test("an altered CSP, a conditional rule and a second rule for an owned header are refused", () => {
+  const findings = (dir: string) => hostingFindings(dir).map((f) => f.rule);
+  const open = "default-src * 'unsafe-inline' 'unsafe-eval'";
+
+  const altered = ownedConfig();
+  altered.headers[0].headers[0].value = open;
+  withProject(altered, (dir) => assert.deepEqual(findings(dir), ["hosting-header-value"]));
+
+  const repeated = ownedConfig();
+  repeated.headers[0].headers.push({ key: "content-security-policy", value: open });
+  withProject(repeated, (dir) => assert.deepEqual(findings(dir), ["hosting-header-override"]));
+
+  for (const index of [0, 1])
+    for (const condition of ["has", "missing"]) {
+      const conditional = ownedConfig();
+      Object.assign(conditional.headers[index], { [condition]: [{ type: "header", key: "x-a" }] });
+      withProject(conditional, (dir) =>
+        assert.deepEqual(findings(dir), ["hosting-rule-conditional"], `${condition} ${index}`),
+      );
+    }
+
+  const second = ownedConfig();
+  second.headers.push({
+    source: "/:path*",
+    headers: [
+      { key: "Strict-Transport-Security", value: "max-age=0" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Content-Security-Policy", value: open },
+    ],
+  });
+  withProject(second, (dir) =>
+    assert.deepEqual(findings(dir), Array(3).fill("hosting-header-override")),
+  );
+
+  // A rule for a header the factory does not own is not its business.
+  const unrelated = ownedConfig();
+  unrelated.headers.push({ source: "/feed.xml", headers: [{ key: "X-Feed", value: "1" }] });
+  withProject(unrelated, (dir) => assert.deepEqual(findings(dir), []));
 });

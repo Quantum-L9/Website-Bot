@@ -231,6 +231,11 @@
         },
         {
           "version": "1.6.1",
+          "fingerprint": "sha256:3801de278721286520ecbfffd22dfab5f4ca90fbcc22a070c4f4ca3f3f90eccc",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
+        },
+        {
+          "version": "1.6.1",
           "fingerprint": "sha256:33b04b644859a1b999bf74ad111e3e48d9779ae906f3e148d3fbc4f7044b8b0a",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
@@ -306,8 +311,23 @@
           "fingerprint": "sha256:cb6869ebf09f599a7e4538c0d09c01f5eb3578869e7ae9154e7de3842260fe23"
         },
         {
+          "version": "2.8.0",
+          "fingerprint": "sha256:afc2e20e27dd6a0f59431b4ecde1ae239f8c573bda5aeea213f26527050f2806",
+          "output_unchanged": "code-scanning #398 refuses prototype keys in the compile request and a confirmation route without a verified lead form action is refused; every accepted build's request and output bytes are unchanged"
+        },
+        {
           "version": "2.9.0",
           "fingerprint": "sha256:7a6eaf12c93b3095a778ac70a5b7bd8c6bbfe08dc91f880aa030d3e102ea3ef5"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:b2ff5c19118d109c164753290d327f7e386d66825de9c946d2814f8dcecb922f",
+          "output_unchanged": "the merge of #456 joins its request-key and confirmation-route refusals with this branch's hosting header check; no accepted build's output changes"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:bab0a2e11daa22893da54213fc73b3c604fcb3108b8e73c346753fa93523e13a",
+          "output_unchanged": "the hosting check compares the run's own CSP and refuses conditional or second header rules (F-507-2); every tree the templates realize still passes and its bytes are unchanged"
         },
         {
           "version": "2.9.0",
@@ -513,6 +533,11 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:e6ed08e1405800a4fec73559f7aa606cac180f3065c29f03f73934d72a84a320"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:ee01791265622efef2bb228f73e873b163f0a2ecf8fbfb5473e8e10f964f1885",
+          "output_unchanged": "the HSTS grammar check applies in URL mode only (F-507-3); the gate judges a directory, where transport is not run"
         },
         {
           "version": "1.9.0",
@@ -927,6 +952,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:33b790f0fc303892180c163317c46f883ded4cc50cd5ac3cee437d64b01799c2",
           "output_unchanged": "Campaign 15 L1: shell-policy.ts gained the hosting security headers; the snippet's analytics origin and output are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:682b9b2ed92b652dccd215b2ef6c9038f3a5f6a9341b80a63f993319e4d56ab6",
+          "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
         }
       ]
     },
@@ -1172,6 +1202,11 @@
         },
         {
           "version": "1.0.1",
+          "fingerprint": "sha256:c36ec8949f9349b14ec1fac82e775ade2c1c667eb9c475185923e088facedb19",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
+        },
+        {
+          "version": "1.0.1",
           "fingerprint": "sha256:9046d7edc55cdb8161ce7d639c881005a0f3dd16d496ab57b3ab537defad3543",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
         }
@@ -1369,6 +1404,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:5b6873648f76a2a2aa267754145f81a129cf68091ff3ed7791c7797974614314",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:a57efd54df39ee3a939d1295c3f6582f03e0d4c4ffafd928d0738215c634673b",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         },
         {
           "version": "1.8.2",
@@ -1944,6 +1984,11 @@
         {
           "version": "1.1.1",
           "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:81a5abaafa5a5e6286047e4f8874552aa244f33b4b9ba37168528dcd2da520a5",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         }
       ]
     },
@@ -2279,6 +2324,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:5aa5518a79c3826919f87ba8447f7d9c73a23c41a88252e35697770952bdcb78",
           "output_unchanged": "Campaign 15 L1: postvalidate.ts gained hostingHeaderFindings, which the build stage does not call; its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:68fec0e6e7c1498b3be3d7d56f2c4db4e50ce2d29bf0ab788b4480ba47d04b55",
+          "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
         },
         {
           "version": "5.1.0",
