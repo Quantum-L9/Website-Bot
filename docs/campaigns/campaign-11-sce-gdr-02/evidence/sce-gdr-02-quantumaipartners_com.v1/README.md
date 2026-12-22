@@ -1,6 +1,6 @@
 # W6 on the re-realized QAP-v1 (M1 shell fixes)
 
-Produced by `npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1` on commit `8a10f535` (no dirty inputs, see `run.json`).
+Produced by `npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 --out docs/campaigns/campaign-11-sce-gdr-02/evidence/sce-gdr-02-quantumaipartners_com.v1 --realized realized/sce-gdr-02/quantumaipartners_com.v1` with every input committed (`volatile.json`: no dirty inputs). The commit named there is the one that recompiled the tree, before this evidence was folded into it, so it is not in the branch history; the tree and compile-result digests are what bind the evidence.
 
 | Gate | Result |
 |---|---|
