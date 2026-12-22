@@ -33,6 +33,13 @@ import {
   fixtureContext,
 } from "../helpers/siteFactoryFixture.js";
 
+// These plans are only inspected. This request pins no SEO-Bot content package, so every intent
+// can plan on it.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+};
+
 const BASELINE = "https://current-site.example.com";
 
 async function contextWithBuild(baseline: string | null = BASELINE): Promise<BuildContext> {
@@ -337,10 +344,7 @@ test("publish and deploy modes judge before client-source-publish and vercel-dep
     const plan = buildFactoryExecutionPlan({
       mode,
       specPath: "fixtures/ci-test-spec.yaml",
-      realization: {
-        mode: "semantic-compiler",
-        requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-      },
+      realization: REALIZATION,
     });
     const names = plan.stages.map((stage) => stage.name);
     const judge = names.indexOf("pre-deploy-blind-judge");
@@ -352,10 +356,7 @@ test("publish and deploy modes judge before client-source-publish and vercel-dep
   const local = buildFactoryExecutionPlan({
     mode: "local-proof",
     specPath: "fixtures/ci-test-spec.yaml",
-    realization: {
-      mode: "semantic-compiler",
-      requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-    },
+    realization: REALIZATION,
   });
   assert.equal(
     local.stages.some((stage) => stage.name === "pre-deploy-blind-judge"),

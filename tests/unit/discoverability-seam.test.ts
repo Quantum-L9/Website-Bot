@@ -21,6 +21,13 @@ import type { Stage } from "../../src/pipeline/PipelineRunner.js";
 import { DiscoverabilityGateStage } from "../../src/stages/DiscoverabilityGateStage.js";
 import { goodSiteFiles, jsonLd, page, writeSite } from "../helpers/discoverabilityFixtures.js";
 
+// These plans are only inspected. This request pins no SEO-Bot content package, so every intent
+// can plan on it.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+};
+
 const GATE = "discoverability-gate";
 const REPO = join(import.meta.dirname, "..", "..");
 
@@ -52,10 +59,7 @@ function plans(): Array<[string, FactoryExecutionPlan]> {
               mode,
               buildIntent,
               specPath: "fixtures/ci-test-spec.yaml",
-              realization: {
-                mode: "semantic-compiler",
-                requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-              },
+              realization: REALIZATION,
             }),
           ]);
         }
@@ -82,10 +86,7 @@ test("the bypass guard fails a plan whose publish path skips the gate (phase 3 p
   const plan = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
-    realization: {
-      mode: "semantic-compiler",
-      requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-    },
+    realization: REALIZATION,
   });
   const bypass = plan.stages.filter((stage) => stage.name !== GATE);
   assert.deepEqual(ungatedPublishers(bypass), [
@@ -111,10 +112,7 @@ test("the gate cannot be skipped in a publishing mode", () => {
           mode,
           specPath: "fixtures/ci-test-spec.yaml",
           skipStages: [GATE],
-          realization: {
-            mode: "semantic-compiler",
-            requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-          },
+          realization: REALIZATION,
         }),
       /Cannot skip mandatory/,
     );

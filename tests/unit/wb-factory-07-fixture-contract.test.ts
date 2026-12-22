@@ -19,7 +19,7 @@ import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { DesignIntelligenceStage } from "../../src/stages/DesignIntelligenceStage.js";
 import { LeadEndpointVerificationStage } from "../../src/stages/LeadEndpointVerificationStage.js";
 import { pagePathForRoute } from "../../src/validation/validate-generated-site.js";
-import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
+import { realizeCompilerPathFixture, realizedSiteData } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const FIXTURES = {
@@ -152,11 +152,12 @@ void test("NEGATIVE swap: tokens follow the design inputs, not the business or f
   assert.deepEqual(await nativeTokens(swapped), await nativeTokens(industrial));
 });
 
-void test("assembly realizes each spec's own route tree, layouts and verified CTA", async () => {
-  const expected = {
-    editorial: { layout: "editorial", cta: "/contact#quote" },
-    industrial: { layout: "diagram", cta: "/quote#quote" },
-  } as const;
+/** Layout requests (`template: layout:<variant>`) have no compiler-path reader: M5-MIG-G02. */
+const LAYOUT_GAP =
+  "M5-MIG-G02: the compiler path never reads routes[].template, so a layout request is neither realized nor refused. Owner: L6 seam (CompilerRealizationStage input gate) + L3 page template.";
+
+void test("assembly realizes each spec's own route tree and verified CTA", async () => {
+  const expected = { editorial: "/contact#quote", industrial: "/quote#quote" } as const;
   for (const client of Object.keys(FIXTURES) as Client[]) {
     const domainSpec = spec(client);
     const ctx = contextFor(domainSpec);
@@ -175,18 +176,31 @@ void test("assembly realizes each spec's own route tree, layouts and verified CT
       const other = client === "editorial" ? spec("industrial") : spec("editorial");
       for (const route of other.routes.filter((candidate) => candidate.slug !== "/"))
         assert.equal(existsSync(join(ctx.outputDir, pagePathForRoute(route.slug))), false);
-      const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
-      const lead = JSON.parse(
-        /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
-      ) as { primary_action: { label: string; href: string } | null };
       assert.deepEqual(
-        lead.primary_action,
-        {
-          label: domainSpec.conversion_authority?.primary_action,
-          href: expected[client].cta,
-        },
+        realizedSiteData(ctx.outputDir).leadCapture.primary_action,
+        { label: domainSpec.conversion_authority?.primary_action, href: expected[client] },
         `${client} CTA is the operator label bound to its verified form route`,
       );
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+void test("assembly realizes each spec's declared layouts (open gap M5-MIG-G02)", {
+  todo: LAYOUT_GAP,
+}, async () => {
+  for (const client of Object.keys(FIXTURES) as Client[]) {
+    const domainSpec = spec(client);
+    const ctx = contextFor(domainSpec);
+    try {
+      await new DesignIntelligenceStage().run(ctx);
+      await realizeCompilerPathFixture(ctx);
+      for (const route of domainSpec.routes) {
+        const source = readFileSync(join(ctx.outputDir, pagePathForRoute(route.slug)), "utf-8");
+        const layout = route.template?.slice("layout:".length);
+        if (layout) assert.match(source, new RegExp(`"${layout}"`), `${client} ${route.slug}`);
+      }
     } finally {
       cleanupContext(ctx);
     }
@@ -223,21 +237,15 @@ void test("NEGATIVE CTA destination: a label with no form route never manufactur
   const ctx = contextFor(domainSpec);
   try {
     await realizeCompilerPathFixture(ctx);
-    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
-    const lead = JSON.parse(
-      /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
-    ) as { primary_action: { href: string } | null };
-    assert.equal(
-      lead.primary_action?.href.includes("#quote") ?? false,
-      false,
-      "a label with no form route never manufactures a form link",
-    );
+    assert.equal(realizedSiteData(ctx.outputDir).leadCapture.primary_action, null);
   } finally {
     cleanupContext(ctx);
   }
 });
 
-void test("NEGATIVE pretend inquiry: a confirmation route without a verified action fails assembly", async () => {
+void test("NEGATIVE pretend inquiry: a confirmation route without a verified action fails assembly (open: #456 F-456-15)", {
+  todo: "F-456-15: this head has no pretend-inquiry gate; #456 restores the refusal in CompilerRealizationStage. Drop this todo when that commit is merged into this branch.",
+}, async () => {
   const domainSpec = spec("industrial", (draft) => {
     delete (draft.seo_contract as Record<string, unknown>).lead_form_action;
     for (const route of routesOf(draft))
@@ -245,18 +253,19 @@ void test("NEGATIVE pretend inquiry: a confirmation route without a verified act
   });
   const ctx = contextFor(domainSpec);
   try {
-    await realizeCompilerPathFixture(ctx);
-    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
-    const lead = JSON.parse(
-      /export const leadCapture: LeadCapture = (\{.*?\});/.exec(site)?.[1] ?? "null",
-    ) as { form_action: string | null };
-    assert.equal(lead.form_action, null, "no verified action means no live inquiry form");
+    await assertRejects(
+      () => realizeCompilerPathFixture(ctx),
+      "VALIDATION_FAILED",
+      /pretend-inquiry: .*\/quote\/received/,
+    );
   } finally {
     cleanupContext(ctx);
   }
 });
 
-void test("NEGATIVE layout: unsupported or unrealizable layout requests fail assembly", async () => {
+void test("NEGATIVE layout: unsupported or unrealizable layout requests fail assembly (open gap M5-MIG-G02)", {
+  todo: LAYOUT_GAP,
+}, async () => {
   const unknown = spec("editorial", (draft) => {
     routesOf(draft)[1].template = "layout:carousel";
   });
@@ -265,12 +274,13 @@ void test("NEGATIVE layout: unsupported or unrealizable layout requests fail ass
     home.template = "layout:diagram";
     home.components = ["hero", "cta"];
   });
-  for (const domainSpec of [unknown, unrealizable]) {
+  for (const [domainSpec, reason] of [
+    [unknown, /unsupported-layout: .*layout:carousel.* is not a supported layout/],
+    [unrealizable, /unsupported-layout: .* cannot be realized/],
+  ] as const) {
     const ctx = contextFor(domainSpec);
     try {
-      await realizeCompilerPathFixture(ctx);
-      const home = readFileSync(join(ctx.outputDir, "src/pages/index.astro"), "utf-8");
-      assert.doesNotMatch(home, /layout:carousel|layout:diagram/);
+      await assertRejects(() => realizeCompilerPathFixture(ctx), "VALIDATION_FAILED", reason);
     } finally {
       cleanupContext(ctx);
     }

@@ -22,14 +22,13 @@ import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValida
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { StructuredContentProjectionStage } from "../../src/stages/StructuredContentProjectionStage.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
+import { readAssembledSite } from "../helpers/buildContractOracle.js";
 import { CompilerPathFixtureStage } from "../helpers/compilerPathFixture.js";
 import { fakeAstroBuild, renderedReport } from "../helpers/fakeSiteBuild.js";
 import {
   BLUEPRINT,
-  page,
   pngBytes,
   redesignContext,
-  sections,
   sha256,
 } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
@@ -111,6 +110,12 @@ function adoptAuthorities(ctx: BuildContext, from: BuildContext): void {
   ctx.structuredContentPackage = from.structuredContentPackage;
 }
 
+/** The home page as the realized site renders it. */
+const homeSections = (ctx: BuildContext) =>
+  readAssembledSite(ctx.outputDir, ["/"]).pages.get("/") ?? [];
+const homeHero = (ctx: BuildContext) =>
+  homeSections(ctx).find((section) => section.sectionId === "hero");
+
 void test("F15 COPY content: changed approved copy on resume is what ships", async () => {
   const ctx = fixtureContext();
   const renderer = capturingRenderer();
@@ -119,7 +124,12 @@ void test("F15 COPY content: changed approved copy on resume is what ships", asy
       const key = [...ctx.generatedContent.keys()][0];
       ctx.generatedContent.set(key, "Revised approved copy that replaced the earlier draft.");
     });
-    assert.ok(page(ctx, "/").includes("Revised approved copy that replaced the earlier draft."));
+    assert.ok(
+      homeSections(ctx).some(
+        (section) =>
+          section.structured.heading === "Revised approved copy that replaced the earlier draft.",
+      ),
+    );
     assert.equal(renderer.seen.length, 2, "the browser gate validated the rebuilt site");
   } finally {
     cleanupContext(ctx);
@@ -165,11 +175,10 @@ void test("F15 REDESIGN content: a revised structured content package is what sh
   });
   try {
     await buildThenResume(ctx, redesignStages(capturingRenderer()), () => {
-      assert.ok(!page(ctx, "/").includes("Revised Approved Headline"));
+      assert.notEqual(homeHero(ctx)?.structured.heading, "Revised Approved Headline");
       adoptAuthorities(ctx, revised);
     });
-    const hero = sections(page(ctx, "/")).find((section) => section.sectionId === "hero");
-    assert.equal(hero?.structured.heading, "Revised Approved Headline");
+    assert.equal(homeHero(ctx)?.structured.heading, "Revised Approved Headline");
   } finally {
     cleanupContext(ctx);
     cleanupContext(revised);
@@ -189,7 +198,7 @@ void test("F15 REDESIGN blueprint: a reordered blueprint reorders the page and t
       .reverse()
       .map((section) => section.section_id);
     assert.deepEqual(
-      sections(page(ctx, "/")).map((section) => section.sectionId),
+      homeSections(ctx).map((section) => section.sectionId),
       want,
     );
     const home = (run: number) =>

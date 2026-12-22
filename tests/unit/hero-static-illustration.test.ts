@@ -15,7 +15,7 @@
 // redesign-visual-assets.test.ts pin that any other vertical stays UNRESOLVED.
 
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -398,15 +398,14 @@ void test("a client the illustration does not depict: the hero is not counted as
   );
 });
 
-// ---- downstream: assembly delivers it without a file; validation accepts ----
+// ---- downstream: the compiler path never uses it (D-23 Q2); validation still guards the legacy key ----
 
-void test("assembly delivers the illustration via siteConfig and image validation accepts it", async () => {
+void test("the compiler path plans no static illustration: a required home hero with no candidate stops planning (D-23 Q2)", async () => {
   const ctx = fixtureContext({
     vertical: FITTING_VERTICAL,
     assets: { imageSlots: [homeHero], generation: { enabled: false } },
   });
   try {
-    // D-23 Q2: the compiler path never plans the static home-hero illustration.
     await assert.rejects(
       () => new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx),
       (error: unknown) =>
@@ -462,7 +461,7 @@ void test("image validation rejects an illustration-only delivery that was never
   }
 });
 
-void test("assembly refuses an illustration whose route renders no hero section", async () => {
+void test("the compiler path plans no static illustration for a home route without a hero section either (D-23 Q2)", async () => {
   const ctx = fixtureContext({
     vertical: FITTING_VERTICAL,
     routes: [{ slug: "/", title: "Home", components: ["services-overview"] }],
@@ -521,17 +520,16 @@ void test("the template renders the conceptual illustration as labelled inline S
   assert.equal(conceptualIllustrationMarkup("unknown", "/:hero"), undefined);
 });
 
-void test("Hero.astro wires the illustration only when there is no hero image", () => {
-  const hero = readFileSync(
-    resolve("templates/sce-gdr-02/src/components/Section.astro.template"),
-    "utf8",
-  );
-  assert.match(hero, /Figure/);
-  const component = readFileSync(
-    resolve("templates/sce-gdr-02/src/components/Figure.astro.template"),
-    "utf8",
-  );
-  assert.doesNotMatch(component, /<script/i);
-  const css = readFileSync(resolve("templates/sce-gdr-02/src/styles/global.css.template"), "utf8");
-  assert.doesNotMatch(css, /<script/i);
+void test("no compiler template carries the static hero illustration (D-23 Q2)", () => {
+  const root = resolve("templates/sce-gdr-02/src");
+  const templates = readdirSync(root, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".template"));
+  assert.ok(templates.includes("components/Section.astro.template"));
+  for (const file of templates)
+    assert.doesNotMatch(
+      readFileSync(join(root, file), "utf8"),
+      /crm-to-graph|static-illustration|ConceptualIllustration/,
+      file,
+    );
 });

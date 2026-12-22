@@ -29,11 +29,14 @@ import {
   checkBuildContract,
   findingIds,
   INV09_FACTUAL_ROLES,
-  pageFile,
   readAssembledSite,
-  siteConfigFile,
 } from "../helpers/buildContractOracle.js";
-import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
+import {
+  compilerRealizationStage,
+  editRealizedSiteData,
+  type RealizedSiteData,
+  realizeCompilerPathFixture,
+} from "../helpers/compilerPathFixture.js";
 import { ROUTES, redesignContext } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../helpers/siteFactoryFixture.js";
 
@@ -81,9 +84,15 @@ const F00_PROVIDED = [
   { id: "repair-van", intendedPlacement: "/:service#repairs" },
   { id: "new-heater", intendedPlacement: "/:service#installs" },
   { id: "crew-photo", intendedPlacement: "/:team" },
-  // Unplaced client photo: kept in the gallery inventory, bytes unchanged.
+];
+
+/** F00 plus a client photo no slot asks for: it is owed to the gallery inventory, unchanged. */
+const WITH_SPARE_PHOTO = [
+  ...F00_PROVIDED,
   { id: "spare-photo", altText: "Completed bathroom remodel" },
 ];
+const GALLERY_GAP =
+  "M5-WIT-G08: the compiler path prepares no gallery, so an unplaced client photo is not published at all. Owner: L6 seam.";
 
 interface Built {
   ctx: BuildContext;
@@ -133,105 +142,56 @@ function report(built: Built, plan: ImageAssetPlan | undefined = built.plan) {
   return checkBuildContract(built.accepted, site, plan);
 }
 
-/** Rewrite one route's emitted sections in place (an output mutation). */
-function editSections(
-  outputDir: string,
-  slug: string,
-  edit: (sections: Array<Record<string, unknown>>) => void,
-) {
-  const siteFile = join(outputDir, "src/data/site.ts");
-  const site = readFileSync(siteFile, "utf-8");
-  const contentMatch = /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site);
-  if (contentMatch) {
-    const routes = JSON.parse(contentMatch[1]) as Array<{
-      path: string;
-      sections: Array<Record<string, unknown>>;
-    }>;
-    const route = routes.find((entry) => entry.path === slug);
-    assert.ok(route, `compiler site carries ${slug}`);
-    const emitted = readAssembledSite(outputDir, [slug]).pages.get(slug) ?? [];
-    const sections: Array<Record<string, unknown>> = route.sections.map((section) => {
-      const bound = emitted.find((entry) => entry.sectionId === section.section_id);
-      return {
-        ...section,
-        sectionId: section.section_id,
-        structured: section,
-        imagePlacement: bound?.imagePlacement ?? null,
-        imageSrc: bound?.imageSrc ?? null,
-      };
+type HomeRoute = {
+  /** The home route's presentation: what each section shows and how. */
+  presented: (id: string) => RealizedSiteData["presentation"]["routes"][number]["sections"][number];
+  /** The home route's content sections, the copy the presentation binds. */
+  copy: (id: string) => RealizedSiteData["content"][number]["sections"][number];
+  presentation: RealizedSiteData["presentation"]["routes"][number];
+  content: RealizedSiteData["content"][number];
+  site: RealizedSiteData;
+};
+
+/** Mutate what the realized home page renders (an output mutation). */
+function editHome(outputDir: string, edit: (home: HomeRoute) => void): void {
+  editRealizedSiteData(outputDir, (site) => {
+    const presentation = site.presentation.routes.find((route) => route.route === "/");
+    const content = site.content.find((route) => route.path === "/");
+    assert.ok(presentation && content, "the realized site carries the home route");
+    edit({
+      site,
+      presentation,
+      content,
+      presented: (id) => {
+        const found = presentation.sections.find((section) => section.content.includes(id));
+        assert.ok(found, `presentation section ${id}`);
+        return found;
+      },
+      copy: (id) => {
+        const found = content.sections.find((section) => section.section_id === id);
+        assert.ok(found, `content section ${id}`);
+        return found;
+      },
     });
-    edit(sections);
-    route.sections = sections.map((section) => {
-      const structured = (section.structured as Record<string, unknown> | undefined) ?? section;
-      const cta = structured.cta as { label: string; href?: string; action?: string } | null;
-      return {
-        section_id: (section.sectionId as string) ?? (section.section_id as string),
-        heading: (structured.heading as string) ?? (section.heading as string) ?? "",
-        eyebrow: structured.eyebrow,
-        subheading: structured.subheading,
-        blocks: (structured.blocks as unknown[]) ?? (section.blocks as unknown[]) ?? [],
-        faqs: structured.faqs ?? section.faqs,
-        cta: cta ? { label: cta.label, action: cta.href ?? cta.action ?? "" } : undefined,
-        imagePlacement: (section.imagePlacement as string | null | undefined) ?? null,
-        imageSrc: (section.imageSrc as string | null | undefined) ?? null,
-      };
-    });
-    writeFileSync(siteFile, site.replace(contentMatch[1], JSON.stringify(routes)));
-    return;
-  }
-  const file = pageFile(outputDir, slug);
-  const source = readFileSync(file, "utf-8");
-  const match = /const sections = ([\s\S]*?) as const;\n/.exec(source);
-  assert.ok(match, `page ${slug} declares its sections`);
-  const sections = JSON.parse(match[1]) as Array<Record<string, unknown>>;
-  edit(sections);
-  writeFileSync(file, source.replace(match[1], JSON.stringify(sections, null, 2)));
+  });
 }
 
-/** Rewrite the published image registry in place (an output mutation). */
-function editRegistry(
-  outputDir: string,
-  edit: (
-    images: Record<string, Record<string, unknown>>,
-    gallery: Array<Record<string, unknown>>,
-  ) => void,
-) {
-  const siteFile = join(outputDir, "src/data/site.ts");
-  const site = readFileSync(siteFile, "utf-8");
-  const imagesMatch = /export const images: DeliveredImage\[\] = (\[[\s\S]*?\]);/.exec(site);
-  if (imagesMatch) {
-    const delivered = JSON.parse(imagesMatch[1]) as Array<Record<string, unknown>>;
-    const images: Record<string, Record<string, unknown>> = {};
-    const gallery: Array<Record<string, unknown>> = [];
-    for (const image of delivered) {
-      const placement = String(image.placement ?? "");
-      if (placement.includes("gallery") || String(image.src ?? "").includes("/gallery/"))
-        gallery.push(image);
-      else images[placement] = image;
-    }
-    edit(images, gallery);
-    writeFileSync(
-      siteFile,
-      site.replace(
-        imagesMatch[1],
-        JSON.stringify([
-          ...Object.entries(images).map(([placement, entry]) => ({ ...entry, placement })),
-          ...gallery,
-        ]),
-      ),
-    );
-    return;
-  }
-  const file = siteConfigFile(outputDir);
-  const source = readFileSync(file, "utf-8");
-  const match = /\.\.\.\(([\s\S]*?) as const\),\n {2}leadFormAction:/.exec(source);
-  assert.ok(match, "siteConfig declares its registry");
-  const config = JSON.parse(match[1]) as {
-    images: Record<string, Record<string, unknown>>;
-    galleryImages: Array<Record<string, unknown>>;
-  };
-  edit(config.images, config.galleryImages);
-  writeFileSync(file, source.replace(match[1], JSON.stringify(config, null, 2)));
+type Images = Record<string, RealizedSiteData["images"][number]>;
+
+/** Mutate the delivered images of the realized site in place, keyed by placement. */
+function editRegistry(outputDir: string, edit: (images: Images) => void): void {
+  editRealizedSiteData(outputDir, (site) => {
+    const images: Images = Object.fromEntries(site.images.map((image) => [image.placement, image]));
+    edit(images);
+    site.images = Object.entries(images).map(([placement, entry]) => ({ ...entry, placement }));
+  });
+}
+
+/** Bullets and steps set as running paragraphs: the approved words, their structure lost. */
+function flattenBlocks(section: { blocks: Array<{ kind: string; items?: string[] }> }): void {
+  section.blocks = section.blocks.map((block) =>
+    block.items ? { kind: "paragraph", text: block.items.join(" ") } : block,
+  );
 }
 
 function generatedInPlan(plan: ImageAssetPlan | undefined, placement: string): ImageAssetPlan {
@@ -262,9 +222,51 @@ void test("F00 valid-redesign: the real pipeline output satisfies T01–T10", as
       generated.map((a) => a.placement),
       ["/:process"],
     );
-    // M5-WIT-G08: compiler realization renders no gallery; the unplaced photo stays unpublished.
-    assert.equal(built.site.gallery.length, 0);
   });
+});
+
+void test("F00 gallery: an unplaced client photo is published in the gallery, bytes unchanged (open gap M5-WIT-G08)", {
+  todo: GALLERY_GAP,
+}, async () => {
+  await withBuild({ provided: WITH_SPARE_PHOTO }, (built) => {
+    assert.ok(built.site.gallery.some((entry) => entry.source === "provided"));
+    assert.deepEqual(report(built), []);
+  });
+});
+
+void test("G08 witness: the oracle reports the unplaced client photo the compiler path leaves out", async () => {
+  await withBuild({ provided: WITH_SPARE_PHOTO }, (built) => {
+    const findings = report(built);
+    assert.deepEqual(
+      findings.map((finding) => [finding.id, finding.placement]),
+      [["T08", "gallery:spare-photo"]],
+    );
+  });
+});
+
+void test("T02 production: a quote and an eyebrow of the accepted package are rendered (open gap M5-MIG-G04)", {
+  todo: "M5-MIG-G04: CompilerRealizationStage realizes a package with a quote block or an eyebrow, and the shell shows neither, so approved copy is lost without an error. Owner: L6 seam (refuse or project them) + L3 shell templates.",
+}, async () => {
+  const ctx = await redesignContext({});
+  // The package exactly as accepted: the fixture's projection is not applied to it.
+  const accepted = structuredClone(ctx.structuredContentPackage);
+  assert.ok(ctx.websiteBlueprint && accepted);
+  try {
+    const stage = compilerRealizationStage(ctx);
+    ctx.structuredContentPackage = accepted;
+    await stage.run(ctx);
+    const inputs = {
+      blueprint: ctx.websiteBlueprint,
+      contentPackage: accepted,
+      domainSpec: ctx.domainSpec,
+    };
+    assert.deepEqual(
+      checkBuildContract(inputs, readAssembledSite(ctx.outputDir, SLUGS), undefined),
+      [],
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
 });
 
 void test("F07 shuffled-content: reordering every content-package section array changes nothing", async () => {
@@ -278,10 +280,10 @@ void test("F07 shuffled-content: reordering every content-package section array 
       (shuffled) => {
         assert.deepEqual(report(shuffled), []);
         for (const slug of SLUGS) {
-          assert.equal(
-            readFileSync(pageFile(shuffled.ctx.outputDir, slug), "utf-8"),
-            readFileSync(pageFile(reference.ctx.outputDir, slug), "utf-8"),
-            `${slug} page source is identical`,
+          assert.deepEqual(
+            shuffled.site.pages.get(slug),
+            reference.site.pages.get(slug),
+            `${slug} renders identically`,
           );
         }
       },
@@ -332,45 +334,21 @@ void test("INV-09 roles: the production planner protects at least every role the
 
 void test("F10 reordered-sections: services moved before the hero fails T01", async () => {
   await withBuild({}, (built) => {
-    const siteFile = join(built.ctx.outputDir, "src/data/site.ts");
-    const site = readFileSync(siteFile, "utf-8");
-    const marker = /const presentationData = /.exec(site);
-    assert.ok(marker, "compiler site carries presentation");
-    const start = marker.index + marker[0].length;
-    let depth = 0;
-    let end = start;
-    for (let i = start; i < site.length; i++) {
-      if (site[i] === "{") depth += 1;
-      else if (site[i] === "}") {
-        depth -= 1;
-        if (depth === 0) {
-          end = i + 1;
-          break;
-        }
-      }
-    }
-    const presentation = JSON.parse(site.slice(start, end)) as {
-      routes: Array<{ route: string; sections: Array<{ content: string[] }> }>;
-    };
-    const home = presentation.routes.find((route) => route.route === "/");
-    assert.ok(home);
-    const [hero, how, repairs] = home.sections.splice(0, 3);
-    home.sections.unshift(repairs, hero, how);
-    writeFileSync(
-      siteFile,
-      `${site.slice(0, start)}${JSON.stringify(presentation)}${site.slice(end)}`,
-    );
+    editHome(built.ctx.outputDir, ({ presentation }) => {
+      const [hero, how, repairs] = presentation.sections.splice(0, 3);
+      presentation.sections.unshift(repairs, hero, how);
+      // The repairs section carries no lede, and a fold that asks for one stops the build.
+      presentation.fold = ["heading"];
+    });
     assertOnly(built, ["T01"]);
   });
 });
 
 void test("F02-content: a section rendering another section's copy fails T02", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      const repairs = sections.find((s) => s.sectionId === "repairs") as { structured: object };
-      const installs = sections.find((s) => s.sectionId === "installs") as { structured: object };
-      const copy = { ...installs.structured, sectionId: "repairs" };
-      repairs.structured = copy;
+    editHome(built.ctx.outputDir, ({ copy }) => {
+      const { heading, blocks } = copy("installs");
+      Object.assign(copy("repairs"), { heading, blocks });
     });
     assertOnly(built, ["T02"]);
   });
@@ -378,16 +356,7 @@ void test("F02-content: a section rendering another section's copy fails T02", a
 
 void test("F08 flattened-content: bullets and steps rendered as paragraphs fail T03", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      for (const section of sections) {
-        const structured = section.structured as {
-          blocks: Array<{ kind: string; items?: string[] }>;
-        };
-        structured.blocks = structured.blocks.map((block) =>
-          block.items ? { kind: "paragraph", text: block.items.join(" ") } : block,
-        );
-      }
-    });
+    editHome(built.ctx.outputDir, ({ content }) => content.sections.forEach(flattenBlocks));
     const findings = report(built);
     assert.deepEqual(findingIds(findings), ["T03"], JSON.stringify(findings, null, 2));
     assert.deepEqual(
@@ -400,11 +369,9 @@ void test("F08 flattened-content: bullets and steps rendered as paragraphs fail 
 
 void test("F09 missing-cta-link: a CTA label with no destination fails T04", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      const hero = sections.find((s) => s.sectionId === "hero") as {
-        structured: { cta: { label: string; href: string } };
-      };
-      hero.structured.cta = { ...hero.structured.cta, href: "" };
+    editHome(built.ctx.outputDir, ({ copy }) => {
+      const hero = copy("hero");
+      hero.cta = { label: hero.cta?.label ?? "", action: "" };
     });
     const findings = report(built);
     assert.deepEqual(findingIds(findings), ["T04"]);
@@ -414,13 +381,28 @@ void test("F09 missing-cta-link: a CTA label with no destination fails T04", asy
 
 void test("F09b off-site-cta: a CTA pointing outside the canonical routes fails T04", async () => {
   await withBuild({}, (built) => {
-    editSections(built.ctx.outputDir, "/", (sections) => {
-      const closing = sections.find((s) => s.sectionId === "closing") as {
-        structured: { cta: { label: string; href: string } };
-      };
-      closing.structured.cta = { ...closing.structured.cta, href: "/nowhere" };
+    editHome(built.ctx.outputDir, ({ copy, presented }) => {
+      const closing = copy("closing");
+      closing.cta = { label: closing.cta?.label ?? "", action: "/nowhere" };
+      presented("closing").actions = "secondary";
     });
     assertOnly(built, ["T04"]);
+  });
+});
+
+void test("F09c raw-actions: every section showing its content CTA as stored fails T04 on each unverified link", async () => {
+  await withBuild({}, (built) => {
+    // Section.astro renders a secondary action's stored value as the href.
+    editHome(built.ctx.outputDir, ({ presentation }) => {
+      for (const section of presentation.sections) section.actions = "secondary";
+    });
+    const findings = report(built);
+    assert.deepEqual(findingIds(findings), ["T04"], JSON.stringify(findings, null, 2));
+    assert.deepEqual(
+      findings.map((f) => f.sectionId),
+      ["repairs", "story", "closing"],
+      "the external booking URL, the call action and the unbound primary action",
+    );
   });
 });
 
@@ -435,10 +417,10 @@ void test("F02 unplaced-image: hero file on disk but unpublished fails T05", asy
 
 void test("F03 swapped-images: two same-role service images switched fails T06", async () => {
   await withBuild({}, (built) => {
+    // A section finds its picture by placement, so switched pictures are switched placements.
     editRegistry(built.ctx.outputDir, (images) => {
       const repairs = images["/:service#repairs"];
-      const installs = images["/:service#installs"];
-      images["/:service#repairs"] = installs;
+      images["/:service#repairs"] = images["/:service#installs"];
       images["/:service#installs"] = repairs;
     });
     const findings = report(built);
@@ -472,11 +454,15 @@ void test("F04 modified-logo: a recompressed or recolored published logo fails T
   });
 });
 
-void test("F04b modified-gallery-photo: a changed unplaced client photo fails T08", async () => {
-  await withBuild({}, (built) => {
-    // Compiler realization renders no gallery (M5-WIT-G08): the unplaced photo stays unpublished.
-    assert.equal(built.site.gallery.length, 0);
-    assert.deepEqual(report(built), []);
+void test("F04b modified-gallery-photo: a changed unplaced client photo fails T08 (open gap M5-WIT-G08)", {
+  todo: GALLERY_GAP,
+}, async () => {
+  await withBuild({ provided: WITH_SPARE_PHOTO }, (built) => {
+    const photo = built.site.gallery.find((entry) => entry.source === "provided");
+    assert.ok(photo, "the unplaced client photo is published");
+    const file = join(built.ctx.outputDir, "public", photo.src);
+    writeFileSync(file, Buffer.concat([readFileSync(file), Buffer.from("x")]));
+    assertOnly(built, ["T08"]);
   });
 });
 
@@ -527,15 +513,6 @@ void test("F03c swapped-files: two client photos exchanged inside the published 
 // checks never trust the output's own labels: several rows relabel a
 // violation to look legitimate.
 
-type Section = Record<string, unknown> & { sectionId: string };
-type Structured = { cta: { label: string; href: string } | null; faqs?: unknown };
-
-const section = (sections: Array<Record<string, unknown>>, id: string): Section => {
-  const found = sections.find((entry) => entry.sectionId === id);
-  assert.ok(found, `section ${id}`);
-  return found as Section;
-};
-const structured = (entry: Section): Structured => entry.structured as Structured;
 const publicFile = (built: Built, src: unknown): string =>
   join(built.ctx.outputDir, "public", String(src));
 
@@ -546,10 +523,12 @@ interface Mutation {
   mutate: (built: Built) => ImageAssetPlan | undefined;
 }
 
-const onHome = (edit: (sections: Array<Record<string, unknown>>) => void) => (built: Built) => {
-  editSections(built.ctx.outputDir, "/", edit);
-  return undefined;
-};
+const onHome =
+  (edit: (home: HomeRoute) => void) =>
+  (built: Built): undefined => {
+    editHome(built.ctx.outputDir, edit);
+    return undefined;
+  };
 const onRegistry =
   (edit: Parameters<typeof editRegistry>[1]) =>
   (built: Built): undefined => {
@@ -561,131 +540,103 @@ const MUTATIONS: Mutation[] = [
   {
     name: "an unapproved section appended to the page fails T01 and T02",
     expected: ["T01", "T02"],
-    mutate: (built) => {
-      const siteFile = join(built.ctx.outputDir, "src/data/site.ts");
-      const site = readFileSync(siteFile, "utf-8");
-      const marker = /const presentationData = /.exec(site);
-      assert.ok(marker);
-      const start = marker.index + marker[0].length;
-      let depth = 0;
-      let end = start;
-      for (let i = start; i < site.length; i++) {
-        if (site[i] === "{") depth += 1;
-        else if (site[i] === "}") {
-          depth -= 1;
-          if (depth === 0) {
-            end = i + 1;
-            break;
-          }
-        }
-      }
-      const presentation = JSON.parse(site.slice(start, end)) as {
-        routes: Array<{ route: string; sections: Array<{ content: string[] }> }>;
-      };
-      const home = presentation.routes.find((route) => route.route === "/");
-      assert.ok(home);
-      home.sections.push({
-        content: ["promo"],
-        intent: "invite",
-        arrangement: { layout: "stack", align: "start" },
-        hierarchy: { focal: "heading", heading_scale: "h2", heading_role: "display" },
-      } as never);
-      const contentMatch = /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site);
-      assert.ok(contentMatch);
-      const routes = JSON.parse(contentMatch[1]) as Array<{
-        path: string;
-        sections: Array<Record<string, unknown>>;
-      }>;
-      const homeContent = routes.find((route) => route.path === "/");
-      assert.ok(homeContent);
-      homeContent.sections.push({ section_id: "promo", heading: "50% off!", blocks: [] });
-      const next = `${site.slice(0, start)}${JSON.stringify(presentation)}${site.slice(end)}`;
-      writeFileSync(siteFile, next.replace(contentMatch[1], JSON.stringify(routes)));
-      return undefined;
-    },
+    mutate: onHome(({ presentation, content }) => {
+      content.sections.push({ section_id: "promo", heading: "50% off!", blocks: [] });
+      presentation.sections.push({ content: ["promo"], intent: "explain" });
+    }),
   },
   {
-    name: "a section rendered through another component fails T03",
+    name: "a section rendered as another kind of section fails T03",
     expected: ["T03"],
-    mutate: onHome((sections) => {
-      const repairs = section(sections, "repairs");
-      const structured = repairs.structured as {
-        blocks: Array<{ kind: string; items?: string[] }>;
-      };
-      structured.blocks = structured.blocks.map((block) =>
-        block.items ? { kind: "paragraph", text: block.items.join(" ") } : block,
-      );
+    mutate: onHome(({ presented }) => {
+      presented("repairs").intent = "invite";
     }),
+  },
+  {
+    name: "a hero rendered as ordinary content fails T03",
+    expected: ["T03"],
+    mutate: onHome(({ presented }) => {
+      presented("hero").intent = "explain";
+    }),
+  },
+  {
+    name: "one section's bullets rendered as a paragraph fails T03",
+    expected: ["T03"],
+    mutate: onHome(({ copy }) => flattenBlocks(copy("repairs"))),
   },
   {
     name: "an approved FAQ answer rewritten fails T02",
     expected: ["T02"],
-    mutate: onHome((sections) => {
-      structured(section(sections, "questions")).faqs = [
-        { question: "Do you work weekends?", answer: "No, never." },
-      ];
+    mutate: onHome(({ content }) => {
+      content.faqs = [{ question: "Do you work weekends?", answer: "No, never." }];
     }),
   },
   {
     name: "the approved FAQs dropped from the FAQ section fails T02",
     expected: ["T02"],
-    mutate: (built) => {
-      editSections(built.ctx.outputDir, "/", (sections) => {
-        delete structured(section(sections, "questions")).faqs;
-      });
-      const siteFile = join(built.ctx.outputDir, "src/data/site.ts");
-      const site = readFileSync(siteFile, "utf-8");
-      const contentMatch = /export const content: ContentRoute\[\] = (\[[\s\S]*?\]);/.exec(site);
-      if (contentMatch) {
-        const routes = JSON.parse(contentMatch[1]) as Array<{ path: string; faqs?: unknown }>;
-        const home = routes.find((route) => route.path === "/");
-        if (home) delete home.faqs;
-        writeFileSync(siteFile, site.replace(contentMatch[1], JSON.stringify(routes)));
-      }
-      return undefined;
-    },
+    mutate: onHome(({ presented }) => {
+      presented("questions").content = ["questions"];
+    }),
   },
   {
     name: "a primary-action CTA rerouted to another canonical route fails T04",
     expected: ["T04"],
-    mutate: onHome((sections) => {
-      const closing = structured(section(sections, "closing"));
-      closing.cta = { label: closing.cta?.label ?? "", href: "/services/drains" };
+    mutate: onHome(({ site }) => {
+      assert.ok(site.leadCapture.primary_action);
+      site.leadCapture.primary_action.href = "/services/drains";
     }),
   },
   {
     name: "an unsupported external action manufactured as an internal link fails T04",
     expected: ["T04"],
-    mutate: onHome((sections) => {
-      structured(section(sections, "repairs")).cta = { label: "Book a repair", href: "/contact" };
+    mutate: onHome(({ copy, presented }) => {
+      copy("repairs").cta = { label: "Book a repair", action: "/contact" };
+      presented("repairs").actions = "secondary";
     }),
   },
   {
     name: "an unverified call action manufactured as an internal link fails T04",
     expected: ["T04"],
-    mutate: onHome((sections) => {
-      structured(section(sections, "story")).cta = { label: "Call now", href: "/contact" };
+    mutate: onHome(({ copy, presented }) => {
+      copy("story").cta = { label: "Call now", action: "/contact" };
+      presented("story").actions = "secondary";
+    }),
+  },
+  {
+    name: "a section's secondary action rendered from its raw external URL fails T04",
+    expected: ["T04"],
+    mutate: onHome(({ presented }) => {
+      presented("repairs").actions = "secondary";
     }),
   },
   {
     name: "an approved CTA dropped fails T04",
     expected: ["T04"],
-    mutate: onHome((sections) => {
-      structured(section(sections, "closing")).cta = null;
+    mutate: onHome(({ presented }) => {
+      delete presented("closing").actions;
     }),
   },
   {
     name: "the hero image moved out of the hero section fails T05",
     expected: ["T05"],
-    mutate: onRegistry((images) => {
-      delete images["/:hero"];
+    mutate: onHome(({ presented }) => {
+      presented("how").image = presented("hero").image;
+      delete presented("hero").image;
+    }),
+  },
+  {
+    name: "the hero image bound in place of another section's image fails T05 and T06",
+    expected: ["T05", "T06"],
+    mutate: onHome(({ presented }) => {
+      presented("installs").image = presented("hero").image;
+      delete presented("hero").image;
     }),
   },
   {
     name: "the hero image also shown in another section fails T05",
     expected: ["T05"],
-    mutate: onHome((sections) => {
-      section(sections, "proof").imagePlacement = "/:hero";
+    mutate: onHome(({ presented }) => {
+      presented("proof").image = presented("hero").image;
     }),
   },
   {
@@ -693,14 +644,11 @@ const MUTATIONS: Mutation[] = [
     expected: ["T06"],
     mutate: (built) => {
       editRegistry(built.ctx.outputDir, (images) => {
-        images["/:process"] = {
-          ...images["/:process"],
-          src: images["/:process"]?.src ?? "/images/gen.png",
-          source: "generated",
-        };
+        images["/:process"] = { ...images["/:hero"], src: "/images/gen.png", source: "generated" };
       });
-      editSections(built.ctx.outputDir, "/", (sections) => {
-        section(sections, "proof").imagePlacement = "/:process";
+      editHome(built.ctx.outputDir, ({ presented }) => {
+        presented("proof").image = presented("how").image;
+        delete presented("how").image;
       });
       return undefined;
     },
@@ -755,11 +703,11 @@ const MUTATIONS: Mutation[] = [
     },
   },
   {
-    name: "a gallery photo replaced by another client file's bytes fails T08",
+    name: "a placed client photo with altered bytes fails T08",
     expected: ["T08"],
     mutate: (built) => {
       const file = publicFile(built, built.site.images["/:team"]?.src);
-      writeFileSync(file, Buffer.concat([readFileSync(file), Buffer.from("swapped")]));
+      writeFileSync(file, Buffer.concat([readFileSync(file), Buffer.from("altered")]));
       return undefined;
     },
   },
@@ -795,3 +743,14 @@ for (const mutation of MUTATIONS) {
     });
   });
 }
+
+void test("oracle: a gallery photo replaced by another client file's bytes fails T08 (open gap M5-WIT-G08)", {
+  todo: GALLERY_GAP,
+}, async () => {
+  await withBuild({ provided: WITH_SPARE_PHOTO }, (built) => {
+    const photo = built.site.gallery.find((entry) => entry.source === "provided");
+    assert.ok(photo, "the unplaced client photo is published");
+    copyFileSync(publicFile(built, built.site.images["/:team"]?.src), publicFile(built, photo.src));
+    assertOnly(built, ["T08"]);
+  });
+});

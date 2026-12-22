@@ -237,8 +237,8 @@ const VARIANTS: Array<{
     name: "composition: the home page sections render in reverse order",
     injectCss: () =>
       "main { display: flex !important; flex-direction: column-reverse !important; }",
-    // Compiler fixture home carries two sections; the one-section service and
-    // contact routes do not change pixels when main is reversed.
+    // Only the home page has more than one section, so only its pixels change
+    // when main is reversed.
     expected: ["/@desktop", "/@mobile"],
   },
 ];

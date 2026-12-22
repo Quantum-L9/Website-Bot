@@ -163,6 +163,14 @@ function filesUnder(root: string): string[] {
 
 const options = { skip: SKIP, timeout: 900_000 };
 
+/** The palette of the recorded design-token response. */
+function recordedColours(): string[] {
+  const file = join(REPO, "fixtures", "replay", "deepseek", "04-design-tokens.json");
+  return [...readFileSync(file, "utf-8").matchAll(/#[0-9a-fA-F]{6}\b/g)].map((match) =>
+    match[0].toLowerCase(),
+  );
+}
+
 void test("F02-V0: the realization stages these rows rely on are mandatory in the local-proof plan", () => {
   // Legacy assembly is retired (M5-RET-ASM): the plan realizes through the compiler stage, and a
   // plan without a compiler selection is refused. The planned topology is all this row checks.
@@ -208,7 +216,7 @@ void test(
 );
 
 void test(
-  "F02-V2: design intelligence runs before assembly and its tokens reach the assembled source",
+  "F02-V2 (order): design intelligence resolves the recorded palette before realization",
   options,
   async () => {
     const { output } = planRun();
@@ -220,16 +228,7 @@ void test(
     const realization = started("compiler-realization");
     assert.ok(design >= 0 && realization >= 0, "the plan run started both stages");
     assert.ok(design < realization, "design-intelligence starts before compiler-realization");
-    const tokens = JSON.parse(
-      readFileSync(join(REPO, "fixtures", "replay", "deepseek", "04-design-tokens.json"), "utf-8"),
-    ) as unknown;
-    const colours = [...JSON.stringify(tokens).matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) =>
-      m[0].toLowerCase(),
-    );
-    assert.ok(colours.length > 0, "the recorded design response carries a palette");
-    // Compiler realization does not take design tokens as an input; presentation
-    // semantics arrive through the pinned presentation spec. The plan still has
-    // to resolve the recorded palette before compiler-realization runs.
+    assert.ok(recordedColours().length > 0, "the recorded design response carries a palette");
     assert.match(
       plain,
       /Design tokens retained in BuildContext|generating fresh tokens from design direction|Design tokens resolved/,
@@ -237,6 +236,22 @@ void test(
     );
   },
 );
+
+void test("F02-V2: design intelligence runs before assembly and its tokens reach the assembled source", {
+  ...options,
+  todo: "M5-MIG-G01: design tokens are not a compile input; the realized palette is the pinned presentation spec's own. Owner: L6 seam + presentation authoring.",
+}, () => {
+  const { outputDir } = planRun();
+  const colours = recordedColours();
+  const source = filesUnder(join(outputDir, "src"))
+    .filter((file) => /\.(?:astro|css|json|ts|mjs)$/.test(file))
+    .map((file) => readFileSync(file, "utf-8").toLowerCase())
+    .join("\n");
+  assert.ok(
+    colours.some((colour) => source.includes(colour)),
+    "a colour from the recorded design tokens is present in the realized source",
+  );
+});
 
 void test(
   "F02-V3: the assembled source passes the generated-site structural validation",

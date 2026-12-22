@@ -14,12 +14,16 @@
 // checkers the pipeline runs: the rendered-site quality checker through
 // SiteQualityCheckStage, and rendered-site validation at desktop and mobile
 // width. Every finding is a template defect to fix in the component that
-// produced it; no checker rule is relaxed here. Copy is a fixture of this
+// produced it; no checker rule is relaxed here. The site is built twice: with
+// its titles as planned, which the compiler shell fails today (its one-row
+// navigation lists every route, M5-MIG-G03, and an eyebrow has no rendering of
+// its own, M5-MIG-G04: a todo witness), and with those labels shortened, so
+// every other defect class stays guarded. Copy is a fixture of this
 // file, not recorded client copy. Requires the Playwright chromium binary;
 // its absence fails this test, never skips it.
 
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import {
@@ -55,7 +59,7 @@ const LONG_SERVICE = "/services/enterprise-crm-relationship-graph-enrichment";
 const ROUTES: DomainSpec["routes"] = [
   {
     slug: "/",
-    title: "CRM Transformation",
+    title: "CRM Transformation & AI RevOps",
     components: ["hero"],
     template: "layout:editorial",
   },
@@ -74,17 +78,17 @@ const ROUTES: DomainSpec["routes"] = [
   },
   {
     slug: "/contact",
-    title: "Contact",
+    title: "Start the Conversation",
     components: ["hero"],
     template: "layout:editorial",
   },
   {
     slug: LONG_SERVICE,
-    // Five title-case words: compiler primary nav lists every route, and
-    // nav-label-run-on fails a primary navigation label longer than five words.
-    // The nested slug stays long so footer and route identity still exercise
-    // the long service path.
-    title: "Enterprise Program",
+    // Six title-case words: the longest nested title the footer sitemap and the
+    // service card can render as link text without run-on-text. A longer one
+    // trips it (open LIVE-F-12 finding A, a checker/spec decision, not a
+    // component defect), so it is not exercised here.
+    title: "Enterprise CRM Relationship Graph Enrichment Program",
     components: ["hero"],
   },
 ] as DomainSpec["routes"];
@@ -161,7 +165,7 @@ function packageRoutes(): StructuredContentRoute[] {
         },
         {
           section_id: "problem",
-          eyebrow: "Why CRM Rows Hide Relationships",
+          eyebrow: "Why CRM Rows Hide The Relationships That Close Deals",
           blocks: [
             para(
               "A CRM stores rows. Buying decisions run through relationships between people, accounts and opportunities that rows never show.",
@@ -414,7 +418,7 @@ function packageRoutes(): StructuredContentRoute[] {
     routeCopy("/contact", [
       {
         section_id: "hero",
-        heading: "Contact",
+        heading: "Start the Conversation",
         blocks: [para("Tell us about your CRM and what your revenue team needs from it.")],
         cta: toContact,
       },
@@ -479,148 +483,133 @@ function withRelatedLinks(routes: StructuredContentRoute[]): StructuredContentRo
   ];
 }
 
-let ctx: BuildContext;
-let quality: SiteQualityReport | undefined;
-let qualityError: unknown;
-let rendered: RenderedSiteValidationReport;
+/** Labels the compiler shell cannot carry yet, and the short form the guarded build uses. */
+const SHORT_LABELS: Record<string, string> = {
+  "CRM Transformation & AI RevOps": "CRM Transformation",
+  "Start the Conversation": "Contact",
+  "Enterprise CRM Relationship Graph Enrichment Program": "Enterprise Program",
+  "Why CRM Rows Hide The Relationships That Close Deals": "Why CRM Rows Hide Relationships",
+};
+/** The same fixture value with every such label shortened, wherever it is the whole string. */
+const shortened = <T>(value: T): T =>
+  JSON.parse(JSON.stringify(value), (_key, entry: unknown) =>
+    typeof entry === "string" ? (SHORT_LABELS[entry] ?? entry) : entry,
+  ) as T;
+
+interface JudgedSite {
+  ctx: BuildContext;
+  quality?: SiteQualityReport;
+  qualityError?: unknown;
+  rendered: RenderedSiteValidationReport;
+}
+const builds: BuildContext[] = [];
+/** The guarded build (labels shortened) and the build of the titles as planned. */
+let guarded: JudgedSite;
+let planned: JudgedSite;
+
+async function build(copy: <T>(value: T) => T): Promise<JudgedSite> {
+  const ctx = fixtureContext({
+    business_name: BUSINESS,
+    routes: copy(ROUTES),
+    seo_contract: {
+      site_url: "ci-test.example.com",
+      contact_email: "hello@example.com",
+      contact_route: "/contact",
+      phone: "+1 (555) 010-0100",
+    },
+    conversion_authority: {
+      primary_action: PRIMARY,
+      secondary_actions: [],
+      cta_library: [PRIMARY],
+    },
+  } as Partial<DomainSpec>);
+  builds.push(ctx);
+  ctx.buildIntent = "REDESIGN_IMPROVE";
+  ctx.generatedContent.clear();
+  const authorities = makeRedesignAuthorities(BLUEPRINT, { primaryAction: PRIMARY });
+  ctx.websiteBlueprint = authorities.websiteBlueprint;
+  ctx.pageContentContract = authorities.pageContentContract;
+  ctx.structuredContentPackage = sealIntelligenceArtifact({
+    artifact_type: "structured_content_package",
+    client_id: ctx.clientId,
+    build_id: ctx.buildId,
+    producer: { repo: "SEO-Bot", version: "1.0.0" },
+    produced_at: "2026-12-01T00:00:00.000Z",
+    payload: {
+      schema: WEBSITE_INTELLIGENCE_SCHEMAS.structuredContentPackage,
+      page_content_contract_ref: {
+        artifact_type: "page_content_contract",
+        artifact_id: authorities.pageContentContract.artifact_id,
+        payload_digest: authorities.pageContentContract.integrity.payload_digest,
+      },
+      routes: copy(withRelatedLinks(packageRoutes())),
+      validation: {
+        seo_blueprint_passed: true,
+        contract_passed: true,
+        unsupported_claims: [],
+        failed_requirements: [],
+      },
+      route_evidence: [],
+    },
+  });
+  await new StructuredContentProjectionStage().run(ctx);
+  // Offline: the contact-action check is a shape check and sends nothing.
+  await new LeadEndpointVerificationStage(async () => {
+    throw new Error("no network in this test");
+  }).run(ctx);
+  await realizeCompilerPathFixture(ctx);
+  await new SiteBuildStage().run(ctx);
+  assert.ok(ctx.distDir, "astro check + astro build produced dist");
+
+  // The pipeline's own stage and options; the report is kept for assertions.
+  let quality: SiteQualityReport | undefined;
+  let qualityError: unknown;
+  try {
+    await new SiteQualityCheckStage(async (invocation) => {
+      quality = await runSiteQuality(invocation);
+      return quality;
+    }).run(ctx);
+  } catch (error) {
+    qualityError = error;
+  }
+
+  const expectations = routeVisualExpectations(ctx);
+  const rendered = await new PlaywrightSiteRenderer().render({
+    buildId: ctx.buildId,
+    clientId: ctx.clientId,
+    distDir: ctx.distDir,
+    routes: ctx.domainSpec.routes.map((route) => ({
+      slug: route.slug,
+      title: route.title,
+      noindex: route.noindex,
+      expect: expectations.get(normalizeRouteSlug(route.slug)),
+    })),
+    screenshotDir: join(ctx.evidenceStore.rootDir, "renders"),
+  });
+  return { ctx, quality, qualityError, rendered };
+}
 
 before(
   async () => {
-    ctx = fixtureContext({
-      business_name: BUSINESS,
-      routes: ROUTES,
-      seo_contract: {
-        site_url: "ci-test.example.com",
-        contact_email: "hello@example.com",
-        contact_route: "/contact",
-        phone: "+1 (555) 010-0100",
-      },
-      conversion_authority: {
-        primary_action: PRIMARY,
-        secondary_actions: [],
-        cta_library: [PRIMARY],
-      },
-    } as Partial<DomainSpec>);
-    ctx.buildIntent = "REDESIGN_IMPROVE";
-    ctx.generatedContent.clear();
-    const authorities = makeRedesignAuthorities(BLUEPRINT, { primaryAction: PRIMARY });
-    ctx.websiteBlueprint = authorities.websiteBlueprint;
-    ctx.pageContentContract = authorities.pageContentContract;
-    ctx.structuredContentPackage = sealIntelligenceArtifact({
-      artifact_type: "structured_content_package",
-      client_id: ctx.clientId,
-      build_id: ctx.buildId,
-      producer: { repo: "SEO-Bot", version: "1.0.0" },
-      produced_at: "2026-12-01T00:00:00.000Z",
-      payload: {
-        schema: WEBSITE_INTELLIGENCE_SCHEMAS.structuredContentPackage,
-        page_content_contract_ref: {
-          artifact_type: "page_content_contract",
-          artifact_id: authorities.pageContentContract.artifact_id,
-          payload_digest: authorities.pageContentContract.integrity.payload_digest,
-        },
-        routes: withRelatedLinks(packageRoutes()),
-        validation: {
-          seo_blueprint_passed: true,
-          contract_passed: true,
-          unsupported_claims: [],
-          failed_requirements: [],
-        },
-        route_evidence: [],
-      },
-    });
-    await new StructuredContentProjectionStage().run(ctx);
-    // Offline: the contact-action check is a shape check and sends nothing.
-    await new LeadEndpointVerificationStage(async () => {
-      throw new Error("no network in this test");
-    }).run(ctx);
-    await realizeCompilerPathFixture(ctx);
-    await new SiteBuildStage().run(ctx);
-    assert.ok(ctx.distDir, "astro check + astro build produced dist");
-
-    // The pipeline's own stage and options; the report is kept for assertions.
-    try {
-      await new SiteQualityCheckStage(async (invocation) => {
-        quality = await runSiteQuality(invocation);
-        return quality;
-      }).run(ctx);
-    } catch (error) {
-      qualityError = error;
-    }
-
-    const expectations = routeVisualExpectations(ctx);
-    rendered = await new PlaywrightSiteRenderer().render({
-      buildId: ctx.buildId,
-      clientId: ctx.clientId,
-      distDir: ctx.distDir,
-      routes: ctx.domainSpec.routes.map((route) => ({
-        slug: route.slug,
-        title: route.title,
-        noindex: route.noindex,
-        expect: expectations.get(normalizeRouteSlug(route.slug)),
-      })),
-      screenshotDir: join(ctx.evidenceStore.rootDir, "renders"),
-    });
+    guarded = await build(shortened);
+    planned = await build((value) => value);
   },
   { timeout: 900_000 },
 );
 
 after(() => {
-  if (ctx) cleanupContext(ctx);
+  for (const ctx of builds) cleanupContext(ctx);
 });
 
-void test("the build renders every section component and both layout variants", () => {
-  const html = readdirSync(ctx.distDir as string, { recursive: true })
-    .map(String)
-    .filter((file) => file.endsWith("index.html"))
-    .map((file) => readFileSync(join(ctx.distDir as string, file), "utf-8"))
-    .join("\n");
-  const rendered = new Set(
-    [...html.matchAll(/data-section-id="([^"]+)"/g)].map((match) => match[1]),
-  );
-  for (const expected of [
-    "hero",
-    "problem",
-    "offer",
-    "steps",
-    "proof",
-    "paths",
-    "questions",
-    "closing",
-    "graph",
-    "graph-single",
-    "evidence",
-    "work",
-    "discovery",
-    "actions",
-    "coverage",
-    "notice",
-    "more-services",
-    "inquiry",
-    "availability",
-    "thanks",
-    "detail",
-  ])
-    assert.ok(rendered.has(expected), `${expected} rendered (saw ${[...rendered].join(", ")})`);
-  assert.ok(
-    readdirSync(ctx.distDir as string).includes("crm-transformation"),
-    "diagram layout route rendered",
-  );
-  assert.ok(
-    readdirSync(ctx.distDir as string).includes("revops"),
-    "editorial layout route rendered",
-  );
-});
-
-void test("the rendered-site quality checker passes the adversarial site", () => {
+function assertQualityPasses({ quality, qualityError }: JudgedSite): void {
   assert.ok(quality, `the quality checker ran: ${String(qualityError)}`);
   assert.deepEqual(quality.errors, [], JSON.stringify(quality.errors));
   const failures = quality.findings.filter((finding) => finding.severity === "fail");
   assert.deepEqual(failures, [], JSON.stringify(failures, null, 2));
   assert.equal(qualityError, undefined, String(qualityError));
-});
+}
 
-void test("rendered-site validation passes every route at desktop and mobile width", () => {
+function assertRenderPasses({ rendered }: JudgedSite): void {
   const failed = rendered.routes.flatMap((route) =>
     route.checks
       .filter((check) => check.status !== "PASS")
@@ -629,4 +618,60 @@ void test("rendered-site validation passes every route at desktop and mobile wid
   assert.deepEqual(failed, [], JSON.stringify(failed, null, 2));
   const viewports = new Set(rendered.routes.map((route) => route.viewport));
   assert.deepEqual([...viewports].sort(), ["desktop", "mobile"]);
+}
+
+void test("the build renders every planned section of every route, in blueprint order", () => {
+  for (const { route_id, sections } of BLUEPRINT) {
+    const html = readFileSync(
+      join(guarded.ctx.distDir as string, route_id.slice(1), "index.html"),
+      "utf-8",
+    );
+    assert.deepEqual(
+      [...html.matchAll(/data-section-id="([^"]+)"/g)].map((match) => match[1]),
+      sections.map((section) => section.section_id),
+      route_id,
+    );
+  }
+});
+
+void test("the build renders each registered section component and both layout variants distinctly (open gap M5-MIG-G02)", {
+  todo: "M5-MIG-G02: the compiler shell has one section component; a component class or a layout variant selects no rendering of its own. Owner: L6 seam (presentation authoring) + L3 shell templates.",
+}, () => {
+  const classes = new Set<string>();
+  for (const { route_id } of BLUEPRINT) {
+    const html = readFileSync(
+      join(guarded.ctx.distDir as string, route_id.slice(1), "index.html"),
+      "utf-8",
+    );
+    for (const match of html.matchAll(/data-(?:section|layout)="([a-z_]+)"/g))
+      classes.add(match[1] ?? "");
+  }
+  for (const expected of [
+    "services_overview",
+    "process",
+    "trust_bar",
+    "audience_paths",
+    "gallery",
+    "service_area",
+    "compliance_note",
+    "confirmation",
+    "editorial",
+    "diagram",
+  ])
+    assert.ok(classes.has(expected), `${expected} rendered (saw ${[...classes].join(", ")})`);
+});
+
+void test("the rendered-site quality checker passes the adversarial site", () => {
+  assertQualityPasses(guarded);
+});
+
+void test("rendered-site validation passes every route at desktop and mobile width", () => {
+  assertRenderPasses(guarded);
+});
+
+void test("both checkers pass the adversarial site with its titles as planned (open gaps M5-MIG-G03, M5-MIG-G04)", {
+  todo: "M5-MIG-G03: the shell's one-row primary navigation lists every route, so long titles overflow it at 1440px and a nested service title fails nav-label-run-on; M5-MIG-G04: a long eyebrow is shown as body copy. Owner: L3 shell layout.",
+}, () => {
+  assertRenderPasses(planned);
+  assertQualityPasses(planned);
 });

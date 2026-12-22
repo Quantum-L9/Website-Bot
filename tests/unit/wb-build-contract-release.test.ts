@@ -29,6 +29,13 @@ import { fakeAstroBuild, renderedReport } from "../helpers/fakeSiteBuild.js";
 import { redesignContext } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
 
+// These plans are only inspected. This request pins no SEO-Bot content package, so every intent
+// can plan on it.
+const REALIZATION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+};
+
 process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "wb-release-db-")), "build.db");
 
 const COPY_ROUTES = ["/", "/services", "/contact"];
@@ -138,10 +145,7 @@ void test("T14 order: in every mode and intent, nothing external runs before ren
         mode,
         buildIntent,
         specPath: "fixtures/ci-test-spec.yaml",
-        realization: {
-          mode: "semantic-compiler",
-          requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-        },
+        realization: REALIZATION,
       });
       const names = plan.stages.map((stage) => stage.name);
       const gate = names.indexOf("rendered-site-validation");
@@ -170,10 +174,7 @@ void test("T14 order: in every mode and intent, nothing external runs before ren
             buildIntent,
             specPath: "fixtures/ci-test-spec.yaml",
             skipStages: ["rendered-site-validation"],
-            realization: {
-              mode: "semantic-compiler",
-              requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-            },
+            realization: REALIZATION,
           }),
         /Cannot skip mandatory/,
       );
@@ -185,10 +186,7 @@ void test("T14 order: in every mode and intent, nothing external runs before ren
   const endToEnd = buildFactoryExecutionPlan({
     mode: "end-to-end",
     specPath: "fixtures/ci-test-spec.yaml",
-    realization: {
-      mode: "semantic-compiler",
-      requestPath: "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
-    },
+    realization: REALIZATION,
   }).stages.map((stage) => stage.name);
   const used = releaseStages(passingRenderer, fetch).map((stage) => stage.name);
   assert.deepEqual(

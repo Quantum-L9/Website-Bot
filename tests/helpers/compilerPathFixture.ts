@@ -15,10 +15,14 @@ import { renderPresentationEnvelope } from "../../scripts/generate-presentation-
 import { renderSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import type { Stage } from "../../src/pipeline/PipelineRunner.js";
+import { resolveSectionRenderer } from "../../src/pipeline/sectionClasses.js";
 import { COMPILER_ROOT_ENV } from "../../src/realization/semanticCompiler.js";
 import { getSection } from "../../src/services/content/sectionContent.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
-import { pagePathForRoute } from "../../src/validation/validate-generated-site.js";
+import {
+  normalizeComponentName,
+  pagePathForRoute,
+} from "../../src/validation/validate-generated-site.js";
 import { attachVerifiedLeadCapture } from "./siteFactoryFixture.js";
 
 const ROOT = process.cwd();
@@ -233,7 +237,12 @@ function compilerLegalBlocks(
   });
 }
 
-/** Project an accepted package onto the compiler ContentRoute/ContentSection shape. */
+/**
+ * Project an accepted package onto the shapes the compiler shell renders: a quote block becomes a
+ * paragraph and an eyebrow a subheading. The product does no such projection; it realizes the
+ * package as accepted and the shell then shows neither (open gap M5-MIG-G04, witnessed on an
+ * unprojected package in tests/unit/wb-build-contract-tests.test.ts).
+ */
 function compilerLegalContentPackage(
   pkg: StructuredContentPackageArtifact,
 ): StructuredContentPackageArtifact {
@@ -313,8 +322,7 @@ export function prepareCompilerPathFixture(ctx: BuildContext): {
   // the accepted structured content package the test already sealed.
   if (ctx.buildIntent !== "REDESIGN_IMPROVE" || !ctx.structuredContentPackage)
     ctx.structuredContentPackage = adaptContentPackage(ctx);
-  // Compiler ContentSection/ContentBlock reject assembler-era fields (eyebrow,
-  // quote attribution) and render only paragraph/steps/bullets.
+  // The shell renders paragraph, steps and bullets blocks, headings and subheadings only.
   if (ctx.structuredContentPackage)
     ctx.structuredContentPackage = compilerLegalContentPackage(ctx.structuredContentPackage);
   if (originalAction) attachVerifiedLeadCapture(ctx);
@@ -430,12 +438,53 @@ function pinFontOutputs(ctx: BuildContext, request: CompileRequestTemplate): voi
   }
 }
 
-function presentationIntent(sectionId: string, index: number, last: number): string {
-  if (sectionId.includes("faq") || sectionId.includes("question")) return "answer";
-  if (sectionId.includes("form") || sectionId.includes("contact")) return "contact";
-  if (index === 0) return "introduce";
-  if (index === last) return "invite";
-  return "explain";
+/** The component class the accepted plan names for a section: blueprint first, then the DomainSpec. */
+function componentClassOf(ctx: BuildContext, slug: string, sectionId: string): string {
+  const planned = ctx.websiteBlueprint?.payload.routes
+    .find((route) => route.route_id === slug)
+    ?.sections.find((section) => compilerSectionId(section.section_id) === sectionId);
+  if (planned) return planned.component_class;
+  const component = ctx.domainSpec.routes
+    .find((route) => route.slug === slug)
+    ?.components.find((name) => compilerSectionId(name) === sectionId);
+  return component ?? sectionId;
+}
+
+/** The intent an authored presentation gives a section of this component class. */
+function presentationIntent(componentClass: string): string {
+  const resolution = resolveSectionRenderer(normalizeComponentName(componentClass));
+  switch (resolution.kind === "registered" ? resolution.name : undefined) {
+    case "hero":
+      return "introduce";
+    case "faq":
+      return "answer";
+    case "contact_form":
+      return "contact";
+    case "cta":
+    case "final_cta":
+      return "invite";
+    default:
+      return "explain";
+  }
+}
+
+/**
+ * The actions an authored presentation gives a section: the operator's primary action on a route's
+ * first and last section, and the section's own approved CTA where its destination is a published
+ * route the primary action does not already lead to. A CTA with any other action is not placed.
+ */
+function presentationActions(
+  ctx: BuildContext,
+  cta: { action: string } | undefined,
+  bookend: boolean,
+): string | undefined {
+  const action = cta?.action.trim() ?? "";
+  const verifiedForm = ctx.leadCaptureVerification?.status === "verified";
+  const primaryRoute = verifiedForm ? undefined : ctx.domainSpec.seo_contract?.contact_route;
+  const own =
+    ctx.domainSpec.routes.some((route) => route.slug === action) && action !== primaryRoute;
+  if (bookend) return own ? "primary_and_secondary" : "primary";
+  return own ? "secondary" : undefined;
 }
 
 function routeFaqs(ctx: BuildContext, slug: string): Array<{ question: string; answer: string }> {
@@ -513,7 +562,8 @@ function pinFixturePresentation(
         const imageRole =
           requirement && requirement.role !== "logo" ? requirement.role : providedRole;
         const faqs = routeFaqs(ctx, route.slug);
-        const wantsFaqs = faqs.length > 0 && (id.includes("faq") || id.includes("question"));
+        const intent = presentationIntent(componentClassOf(ctx, route.slug, id));
+        const wantsFaqs = faqs.length > 0 && intent === "answer";
         const packaged = ctx.structuredContentPackage?.payload.routes
           .find((entry) => entry.path === route.slug || entry.route_id === route.slug)
           ?.sections.find((section) => compilerSectionId(section.section_id) === id);
@@ -521,9 +571,14 @@ function pinFixturePresentation(
           (packaged as { subheading?: string; eyebrow?: string } | undefined)?.subheading ??
             (packaged as { eyebrow?: string } | undefined)?.eyebrow,
         );
+        const actions = presentationActions(
+          ctx,
+          packaged?.cta,
+          index === 0 || index === route.ids.length - 1,
+        );
         return {
           content: wantsFaqs ? [id, "faqs"] : [id],
-          intent: presentationIntent(id, index, route.ids.length - 1),
+          intent,
           arrangement: { layout: "stack", align: "start" },
           hierarchy: {
             focal: "heading",
@@ -531,7 +586,7 @@ function pinFixturePresentation(
             heading_role: "display",
             ...(eyebrow ? { eyebrow: true } : {}),
           },
-          ...(index === 0 || index === route.ids.length - 1 ? { actions: "primary" } : {}),
+          ...(actions ? { actions } : {}),
           ...(imageRole && imageRole !== "logo"
             ? { image: { role: imageRole, treatment: "inset" } }
             : {}),
@@ -586,49 +641,98 @@ export function compilerRealizationStage(ctx: BuildContext): CompilerRealization
   });
 }
 
-/** Realize `ctx` through the pinned compiler, the M5 replacement for SiteAssemblerStage.run. */
-/** Compiler shell JSON-LD is Organization/WebSite only; FAQ tests seed and judge FAQPage. */
-function injectRouteFaqJsonLd(outputDir: string): void {
-  const layout = join(outputDir, "src/layouts/BaseLayout.astro");
-  if (!existsSync(layout)) return;
-  let source = readFileSync(layout, "utf8");
-  if (source.includes("faqJsonLd")) return;
-  source = source.replace(
-    'import { presentation, shellPolicy, spec } from "../data/site";',
-    'import { content, presentation, shellPolicy, spec } from "../data/site";',
-  );
-  source = source.replace(
-    "const current = spec.routes.find((route) => route.slug === currentPath);",
-    `const current = spec.routes.find((route) => route.slug === currentPath);
-const faqPairs = (content.find((route) => route.path === currentPath)?.faqs ?? []).filter((faq) => faq.question.trim() && faq.answer.trim());
-const faqJsonLd = faqPairs.length
-  ? JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      mainEntity: faqPairs.map((faq) => ({
-        "@type": "Question",
-        name: faq.question,
-        acceptedAnswer: { "@type": "Answer", text: faq.answer },
-      })),
-    }).replaceAll("<", "\\\\u003c")
-  : undefined;`,
-  );
-  source = source.replace(
-    '{structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}',
-    `{structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
-    {faqJsonLd && <script is:inline type="application/ld+json" set:html={faqJsonLd} />}`,
-  );
-  writeFileSync(layout, source, "utf8");
-}
-
+/**
+ * Realize `ctx` through the pinned compiler, the M5 replacement for SiteAssemblerStage.run. The
+ * realized tree is the stage's own output: nothing here may edit it, or a test would judge markup
+ * the product never emits.
+ */
 export async function realizeCompilerPathFixture(ctx: BuildContext): Promise<void> {
   const original = ctx.structuredContentPackage;
   try {
     await compilerRealizationStage(ctx).run(ctx);
-    injectRouteFaqJsonLd(ctx.outputDir);
   } finally {
     if (original) ctx.structuredContentPackage = original;
   }
+}
+
+/** The realized data module's values a test reads or mutates (src/data/site.ts). */
+export interface RealizedSiteData {
+  presentation: {
+    routes: Array<{
+      route: string;
+      fold: string[];
+      sections: Array<{
+        content: string[];
+        intent: string;
+        actions?: string;
+        image?: { role: string; treatment: string };
+        [key: string]: unknown;
+      }>;
+    }>;
+  };
+  content: Array<{
+    path: string;
+    sections: Array<{
+      section_id: string;
+      heading?: string;
+      subheading?: string;
+      blocks: Array<{ kind: string; text?: string; items?: string[] }>;
+      cta?: { label: string; action: string };
+    }>;
+    faqs: Array<{ question: string; answer: string }>;
+  }>;
+  images: Array<{
+    placement: string;
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    source: string;
+  }>;
+  leadCapture: {
+    form_action: string | null;
+    form_route: string | null;
+    primary_action: { label: string; href: string } | null;
+    phone_action: { label: string; href: string } | null;
+  };
+}
+
+/** Each value is one line of canonical JSON (templates/sce-gdr-02/src/data/site.ts.template). */
+const SITE_DATA_LINE: Record<keyof RealizedSiteData, RegExp> = {
+  presentation: /^(const presentationData = )(.*)(;)$/m,
+  content: /^(export const content: ContentRoute\[\] = )(.*)(;)$/m,
+  images: /^(export const images: DeliveredImage\[\] = )(.*)(;)$/m,
+  leadCapture: /^(export const leadCapture: LeadCapture = )(.*)(;)$/m,
+};
+
+/** Read the realized site's data module; a missing value is an error, never an empty default. */
+export function realizedSiteData(outputDir: string): RealizedSiteData {
+  const source = readFileSync(join(outputDir, "src/data/site.ts"), "utf8");
+  return Object.fromEntries(
+    Object.entries(SITE_DATA_LINE).map(([name, line]) => {
+      const value = line.exec(source)?.[2];
+      if (value === undefined) throw new Error(`the realized site.ts declares no ${name}`);
+      return [name, JSON.parse(value)];
+    }),
+  ) as unknown as RealizedSiteData;
+}
+
+/** Mutate the realized site's data in place, for a test that proves a violation is caught. */
+export function editRealizedSiteData(
+  outputDir: string,
+  edit: (site: RealizedSiteData) => void,
+): void {
+  const site = realizedSiteData(outputDir);
+  edit(site);
+  const file = join(outputDir, "src/data/site.ts");
+  let source = readFileSync(file, "utf8");
+  for (const [name, line] of Object.entries(SITE_DATA_LINE))
+    source = source.replace(
+      line,
+      (_match, head: string, _value: string, tail: string) =>
+        `${head}${JSON.stringify(site[name as keyof RealizedSiteData])}${tail}`,
+    );
+  writeFileSync(file, source, "utf8");
 }
 
 /**
@@ -636,18 +740,6 @@ export async function realizeCompilerPathFixture(ctx: BuildContext): Promise<voi
  * `run`/`canResume` so resume tests keep constructing stages before the context
  * is fully populated.
  */
-export function parseSiteExport<T>(siteSource: string, name: string): T {
-  const match = new RegExp(
-    `export const ${name}(?:: [^=]+)? = (\\[[\\s\\S]*?\\]|\\{[\\s\\S]*?\\});`,
-  ).exec(siteSource);
-  if (!match) throw new Error(`compiler-realized site.ts is missing export ${name}`);
-  return JSON.parse(match[1] ?? "null") as T;
-}
-
-export function readRealizedSite(outputDir: string): string {
-  return readFileSync(join(outputDir, "src/data/site.ts"), "utf8");
-}
-
 export class CompilerPathFixtureStage implements Stage {
   name = "compiler-realization";
   version = "2.8.0";
