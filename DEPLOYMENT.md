@@ -221,9 +221,10 @@ Rollback depends on Vercel deployment history. At minimum, record:
 
 A qualification or preview deployment goes through `VercelDeployStage`, which deploys only by Git commit, through the API's `gitSource` or a deploy hook. A static upload of `dist/` is not a qualification route. It serves the right bytes but not the `vercel.json` headers, which is what happened to the Campaign 14 previews.
 
-After the deployment reaches READY, `src/validation/deployment-probe.ts` sends GET requests to the deployed URL. It requires every header the project's `vercel.json` declares, with its exact value, on a path each rule's `source` matches. It also requires every file of the built `dist/` to be served with byte-identical content.
+After the deployment reaches READY, `src/validation/deployment-probe.ts` sends GET requests to the deployment's own URL, not to an alias, because an alias can redirect. It requires every header the project's `vercel.json` declares, with its exact value, on a path each rule's `source` matches. It also requires every file of the built `dist/` to be served with byte-identical content.
 
 - A mismatch fails the stage with `DEPLOYMENT_PROBE_FAILED`, and no deployment evidence is written.
-- A protected preview that answers 401 or 403 is recorded as `NOT_RUN`, with its reason, in `probe` of the deployment evidence, and is not a qualification. To probe it, set `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel Protection Bypass for Automation). The secret is sent as `x-vercel-protection-bypass`.
+- A deployment the probe cannot read is recorded as `NOT_RUN`, with its reason, in `probe` of the deployment evidence, and is not a qualification. That covers a protected deployment (HTTP 401 or 403, or a redirect to the Vercel login) and a request that still fails, times out or answers 429 or 5xx after three attempts.
+- To probe a protected deployment, set `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel Protection Bypass for Automation) and resume the build. The secret is sent as `x-vercel-protection-bypass`. A resume probes the existing deployment again whenever its recorded probe is absent or `NOT_RUN`, and creates no new deployment. When the result changes, the release receipt and the stages after it run again.
 
 The full report is written to `.l9/deployment-probe.json` beside `.l9/deployment-evidence.json`.

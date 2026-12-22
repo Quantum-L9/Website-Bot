@@ -5,13 +5,19 @@
 // 14's previews were static uploads of dist/: the files matched but vercel.json never applied, so
 // none of its headers reached a visitor. That case is a FAIL here.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
+import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
+import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
+import { isPublicationExcluded } from "../../src/services/hashing.js";
+import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import { VercelDeployStage } from "../../src/stages/VercelDeployStage.js";
 import {
   probeDeployment,
@@ -27,6 +33,8 @@ import {
   persistFixturePublicationEvidence,
   withEnv,
 } from "../helpers/siteFactoryFixture.js";
+
+process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "c15-probe-db-")), "build.db");
 
 const DIST: Record<string, string> = {
   "index.html": "<!doctype html><title>Home</title>",
@@ -47,7 +55,16 @@ function writeProject(dir: string): void {
   }
 }
 
-type Serve = { headers: boolean; tamper?: string; status?: number; requireSecret?: string };
+type Serve = {
+  headers: boolean;
+  tamper?: string;
+  requireSecret?: string;
+  /** How protection answers: Vercel Authentication redirects to its login (Campaign 14 record). */
+  login?: string;
+  /** Answer for the nth request of a path (from 1) in place of the site's own. */
+  fault?: (path: string, nth: number, init: RequestInit) => Promise<Response> | undefined;
+};
+const VERCEL_LOGIN = "https://vercel.com/sso-api?url=preview";
 
 /** A deployment serving the project's dist/, applying its vercel.json rules when `headers`. */
 function deployment(projectDir: string, serve: Serve) {
@@ -57,9 +74,16 @@ function deployment(projectDir: string, serve: Serve) {
     const url = new URL(String(input));
     const sent = (init.headers ?? {}) as Record<string, string>;
     requests.push({ url: url.href, headers: sent });
-    if (serve.status) return new Response("", { status: serve.status });
+    const nth = requests.filter((request) => request.url === url.href).length;
+    const fault = serve.fault?.(url.pathname, nth, init);
+    if (fault) return fault;
     if (serve.requireSecret && sent[VERCEL_BYPASS_HEADER] !== serve.requireSecret)
-      return new Response("", { status: 401 });
+      return serve.login
+        ? new Response("Protected by Vercel Authentication", {
+            status: 302,
+            headers: { location: serve.login },
+          })
+        : new Response("", { status: 401 });
     const file = Object.keys(DIST).find((name) => servedPath(name) === url.pathname);
     if (!file) return new Response("not found", { status: 404 });
     const headers = new Headers();
@@ -138,13 +162,126 @@ void test("a protected deployment is NOT_RUN without the bypass secret, and prob
     );
   }));
 
+void test("a redirect to the Vercel login is protection, NOT_RUN, whether or not a secret was sent", () =>
+  withProject(async (dir) => {
+    const locked = deployment(dir, { headers: true, requireSecret: "s3cret", login: VERCEL_LOGIN });
+    const probe = (bypassSecret?: string) =>
+      probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: locked.fetchImpl,
+        bypassSecret,
+      });
+    const anonymous = await probe();
+    assert.equal(anonymous.status, "NOT_RUN");
+    assert.match(
+      anonymous.notRunReason ?? "",
+      /no bypass secret was sent .*302.*vercel\.com login/,
+    );
+    const refused = await probe("wrong");
+    assert.equal(refused.status, "NOT_RUN");
+    assert.match(refused.notRunReason ?? "", /refused the bypass secret .*302.*vercel\.com login/);
+    assert.equal((await probe("s3cret")).status, "PASS");
+  }));
+
+void test("a redirect anywhere but the Vercel login is the site's own answer, a FAIL", () =>
+  withProject(async (dir) => {
+    for (const login of ["https://elsewhere.example/", "https://notvercel.com/sso-api"]) {
+      const { fetchImpl } = deployment(dir, { headers: true, requireSecret: "s3cret", login });
+      const report = await probeDeployment({ deploymentUrl: URL_, projectDir: dir, fetchImpl });
+      assert.equal(report.status, "FAIL", login);
+      assert.ok(report.findings.includes("index.html: served with HTTP 302"));
+    }
+  }));
+
+void test("a transient failure is retried: a dropped, rate-limited or failing request then passes", () =>
+  withProject(async (dir) => {
+    const faults: (() => Promise<Response>)[] = [
+      () => Promise.reject(new TypeError("fetch failed")),
+      async () => new Response("", { status: 429, headers: { "retry-after": "7" } }),
+      async () => new Response("", { status: 503 }),
+    ];
+    const delays: number[] = [];
+    for (const fail of faults) {
+      const { fetchImpl } = deployment(dir, {
+        headers: true,
+        fault: (path, nth) => (path === "/about/" && nth === 1 ? fail() : undefined),
+      });
+      const report = await probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl,
+        sleep: async (milliseconds) => void delays.push(milliseconds),
+      });
+      assert.equal(report.status, "PASS", report.notRunReason ?? report.findings.join("\n"));
+    }
+    assert.deepEqual(delays, [500, 7_000, 500]);
+  }));
+
+void test("a file that stays unreadable is NOT_RUN, not a mismatch, and stops after its retries", () =>
+  withProject(async (dir) => {
+    const hang = (_path: string, _nth: number, init: RequestInit) =>
+      new Promise<Response>((_done, reject) => {
+        assert.ok(init.signal, "every request carries an abort signal");
+        init.signal.addEventListener("abort", () => reject(init.signal?.reason));
+      });
+    const cases: [NonNullable<Serve["fault"]>, RegExp][] = [
+      [() => Promise.reject(new TypeError("fetch failed")), /fetch failed/],
+      [async () => new Response("", { status: 503 }), /HTTP 503/],
+      [hang, /no answer within 20 ms/],
+    ];
+    for (const [fault, reason] of cases) {
+      const { fetchImpl, requests } = deployment(dir, {
+        headers: true,
+        fault: (path, nth, init) => (path === "/about/" ? fault(path, nth, init) : undefined),
+      });
+      const report = await probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl,
+        requestTimeoutMs: 20,
+        sleep: async () => {},
+      });
+      assert.equal(report.status, "NOT_RUN");
+      assert.match(report.notRunReason ?? "", /^\/about\/ could not be read after 3 attempts/);
+      assert.match(report.notRunReason ?? "", reason);
+      assert.deepEqual(report.findings, []);
+      assert.equal(requests.filter((r) => r.url.endsWith("/about/")).length, 3);
+    }
+  }));
+
+void test("a mismatch already observed stays a FAIL when a later file cannot be read", () =>
+  withProject(async (dir) => {
+    const { fetchImpl } = deployment(dir, {
+      headers: true,
+      tamper: "about/index.html",
+      fault: (path) =>
+        path === "/robots.txt" ? Promise.resolve(new Response("", { status: 500 })) : undefined,
+    });
+    const report = await probeDeployment({
+      deploymentUrl: URL_,
+      projectDir: dir,
+      fetchImpl,
+      sleep: async () => {},
+    });
+    assert.equal(report.status, "FAIL");
+    assert.deepEqual(report.findings, [
+      "about/index.html: served bytes differ from the qualified build",
+    ]);
+  }));
+
 void test("an unreachable host, a missing build or a non-https URL is NOT_RUN, never PASS", () =>
   withProject(async (dir) => {
     const down = async () => {
       throw new Error("ECONNREFUSED");
     };
     for (const report of [
-      await probeDeployment({ deploymentUrl: URL_, projectDir: dir, fetchImpl: down }),
+      await probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: down,
+        sleep: async () => {},
+      }),
       await probeDeployment({ deploymentUrl: URL_, projectDir: join(dir, "absent") }),
       await probeDeployment({ deploymentUrl: "http://preview.example", projectDir: dir }),
     ])
@@ -197,16 +334,21 @@ async function deployContext() {
   return ctx;
 }
 
-function vercelApi(site: ReturnType<typeof deployment>["fetchImpl"]) {
+type FetchImpl = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+
+function vercelApi(site: FetchImpl, options: { alias?: string[]; onCreate?: () => void } = {}) {
   return async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = String(input);
-    if (url.split("?")[0].endsWith("/v13/deployments"))
+    if (url.split("?")[0].endsWith("/v13/deployments")) {
+      options.onCreate?.();
       return Response.json({ id: "dep_123", url: "preview.example.vercel.app" });
+    }
     if (url.includes("/v13/deployments/dep_123"))
       return Response.json({
         id: "dep_123",
         readyState: "READY",
         url: "preview.example.vercel.app",
+        ...(options.alias ? { alias: options.alias } : {}),
         projectId: "prj_123",
         meta: { githubCommitSha: commit },
         createdAt: 1_721_436_000_000,
@@ -216,25 +358,34 @@ function vercelApi(site: ReturnType<typeof deployment>["fetchImpl"]) {
   };
 }
 
-async function runStage(ctx: Awaited<ReturnType<typeof deployContext>>, serve: Serve) {
-  const site = deployment(ctx.outputDir, serve);
+function stageFor(fetchImpl: FetchImpl): VercelDeployStage {
+  return new VercelDeployStage(
+    fetchImpl,
+    async () => {},
+    () => new Date("2026-07-20T00:00:02.000Z"),
+    0,
+    2,
+  );
+}
+
+async function withStageEnv(
+  secret: string | undefined,
+  body: () => Promise<unknown>,
+): Promise<void> {
   await withEnv(
     {
       VERCEL_TOKEN: "test-token",
       VERCEL_TARGET: "preview",
       VERCEL_TEAM_ID: undefined,
-      VERCEL_AUTOMATION_BYPASS_SECRET: undefined,
+      VERCEL_AUTOMATION_BYPASS_SECRET: secret,
     },
-    async () => {
-      await new VercelDeployStage(
-        vercelApi(site.fetchImpl),
-        async () => {},
-        () => new Date("2026-07-20T00:00:02.000Z"),
-        0,
-        2,
-      ).run(ctx);
-    },
+    async () => void (await body()),
   );
+}
+
+async function runStage(ctx: Awaited<ReturnType<typeof deployContext>>, serve: Serve) {
+  const site = deployment(ctx.outputDir, serve);
+  await withStageEnv(undefined, () => stageFor(vercelApi(site.fetchImpl)).run(ctx));
 }
 
 void test("the deploy stage records a passing probe in the deployment evidence", async () => {
@@ -273,6 +424,210 @@ void test("a protected preview without the bypass secret is recorded NOT_RUN, wi
     const probe = (await ctx.evidenceStore.readDeployment())?.value.probe;
     assert.equal(probe?.status, "NOT_RUN");
     assert.match(probe?.notRunReason ?? "", /protected/);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("a protected preview that redirects to the Vercel login completes the stage as NOT_RUN", async () => {
+  for (const [secret, reason] of [
+    [undefined, /no bypass secret was sent/],
+    ["wrong", /refused the bypass secret/],
+  ] as const) {
+    const ctx = await deployContext();
+    try {
+      const site = deployment(ctx.outputDir, {
+        headers: true,
+        requireSecret: "s3cret",
+        login: VERCEL_LOGIN,
+      });
+      await withStageEnv(secret, () => stageFor(vercelApi(site.fetchImpl)).run(ctx));
+      const probe = (await ctx.evidenceStore.readDeployment())?.value.probe;
+      assert.equal(probe?.status, "NOT_RUN");
+      assert.match(probe?.notRunReason ?? "", reason);
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+void test("the probe requests the deployment's own URL, so a redirecting first alias is no mismatch", async () => {
+  const ctx = await deployContext();
+  try {
+    const site = deployment(ctx.outputDir, { headers: true });
+    const fetchImpl: FetchImpl = async (input, init) =>
+      new URL(String(input)).hostname === "www.client.example"
+        ? new Response("", { status: 308, headers: { location: "https://client.example/" } })
+        : site.fetchImpl(input, init);
+    await withStageEnv(undefined, () =>
+      stageFor(vercelApi(fetchImpl, { alias: ["www.client.example", "client.example"] })).run(ctx),
+    );
+    const stored = await ctx.evidenceStore.readDeployment();
+    assert.equal(stored?.value.probe?.status, "PASS");
+    assert.equal(stored?.value.deploymentUrl, "https://www.client.example");
+    assert.ok(site.requests.every((request) => request.url.startsWith(URL_)));
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("a bypass secret that is not one line reaches no request and no file", async () => {
+  const ctx = await deployContext();
+  try {
+    const canary = "canary-first-half\ncanary-second-half";
+    const site = deployment(ctx.outputDir, { headers: true });
+    // The Headers constructor is what the real fetch refuses the value with, quoting it.
+    const strict: FetchImpl = async (input, init) => {
+      new Headers(init?.headers);
+      return site.fetchImpl(input, init);
+    };
+    await withStageEnv(canary, () => stageFor(vercelApi(strict)).run(ctx));
+    const stored = await ctx.evidenceStore.readDeployment();
+    assert.equal(stored?.value.probe?.status, "NOT_RUN");
+    assert.match(stored?.value.probe?.notRunReason ?? "", /not a valid header value/);
+    assert.equal(site.requests.length, 0);
+    const files = [".l9/deployment-probe.json", ".l9/deployment-evidence.json"].map((path) =>
+      readFileSync(join(ctx.outputDir, path), "utf8"),
+    );
+    for (const text of [...files, JSON.stringify(stored)]) assert.doesNotMatch(text, /canary-/);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("nor does it reach the log the stage writes", () => {
+  // The logger writes outside this process's stdout object, so the case above runs in a child.
+  const child = spawnSync(
+    process.execPath,
+    [
+      "--import",
+      "tsx",
+      "--test-name-pattern=reaches no request and no file",
+      fileURLToPath(import.meta.url),
+    ],
+    {
+      encoding: "utf8",
+      env: { ...process.env, NODE_ENV: "production", LOG_LEVEL: "debug", NODE_TEST_CONTEXT: "" },
+    },
+  );
+  const output = child.stdout + child.stderr;
+  assert.equal(child.status, 0, output);
+  assert.match(output, /Deployment probe NOT_RUN/, "the stage's warning was captured");
+  assert.doesNotMatch(output, /canary-/);
+});
+
+void test("request error text is redacted before it becomes the NOT_RUN reason", () =>
+  withProject(async (dir) => {
+    const report = await probeDeployment({
+      deploymentUrl: URL_,
+      projectDir: dir,
+      bypassSecret: "canary-secret",
+      fetchImpl: () => Promise.reject(new TypeError("bad header canary-secret")),
+      sleep: async () => {},
+    });
+    assert.match(report.notRunReason ?? "", /bad header \[REDACTED\]/);
+  }));
+
+void test("both files the deploy stage writes stay out of the published client source", async () => {
+  const ctx = await deployContext();
+  try {
+    await runStage(ctx, { headers: true });
+    const written = readdirSync(join(ctx.outputDir, ".l9")).filter((name) =>
+      name.startsWith("deployment-"),
+    );
+    assert.deepEqual(written.sort(), ["deployment-evidence.json", "deployment-probe.json"]);
+    for (const name of written) assert.equal(isPublicationExcluded(`.l9/${name}`), true, name);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+/** One run of the real runner over the deploy and receipt stages, as a build or its resume. */
+async function runPipeline(
+  ctx: Awaited<ReturnType<typeof deployContext>>,
+  fetchImpl: FetchImpl,
+  options: { resume: boolean; ledger: boolean; secret?: string },
+): Promise<void> {
+  ctx.resume = options.resume;
+  ctx.stageResults = new Map();
+  ctx.deploymentEvidence = undefined;
+  ctx.spendLedger = options.ledger
+    ? SpendLedger.open({
+        buildId: ctx.buildId,
+        clientId: ctx.clientId,
+        mode: ctx.mode,
+        buildIntent: ctx.buildIntent,
+        specPath: "fixtures/spec.yaml",
+        specDigest: "a".repeat(64),
+        rootDir: ctx.evidenceStore.rootDir,
+        resume: options.resume,
+      })
+    : undefined;
+  const stages: Stage[] = [stageFor(fetchImpl), new ReleaseReceiptStage()];
+  const runner = new PipelineRunner();
+  for (const stage of stages) runner.register(stage);
+  await withStageEnv(options.secret, () => runner.run(ctx));
+}
+
+void test("resuming with the bypass secret probes the existing deployment and re-judges the release", async () => {
+  for (const ledger of [true, false]) {
+    const ctx = await deployContext();
+    try {
+      let created = 0;
+      const serve: Serve = { headers: true, requireSecret: "s3cret", login: VERCEL_LOGIN };
+      const site = deployment(ctx.outputDir, serve);
+      const api = vercelApi(site.fetchImpl, { onCreate: () => created++ });
+      const receiptDeployment = async () =>
+        (await ctx.evidenceStore.readReleaseReceipt())?.value.evidence.deployment?.sha256;
+      const skipped = (stage: string) => ctx.stageResults.get(stage)?.skipped === true;
+
+      await runPipeline(ctx, api, { resume: false, ledger });
+      const first = await ctx.evidenceStore.readDeployment();
+      assert.equal(first?.value.probe?.status, "NOT_RUN");
+      assert.equal(await receiptDeployment(), first?.record.sha256);
+
+      // The same answer changes nothing: both stages are reused.
+      await runPipeline(ctx, api, { resume: true, ledger });
+      assert.equal((await ctx.evidenceStore.readDeployment())?.record.sha256, first?.record.sha256);
+      assert.deepEqual([skipped("vercel-deploy"), skipped("release-receipt")], [true, true]);
+
+      await runPipeline(ctx, api, { resume: true, ledger, secret: "s3cret" });
+      const second = await ctx.evidenceStore.readDeployment();
+      assert.equal(second?.value.probe?.status, "PASS");
+      assert.equal(ctx.deploymentEvidence?.probe?.status, "PASS");
+      assert.deepEqual(
+        { ...second?.value, probe: undefined },
+        { ...first?.value, probe: undefined },
+      );
+      assert.deepEqual([skipped("vercel-deploy"), skipped("release-receipt")], [true, false]);
+      assert.equal(await receiptDeployment(), second?.record.sha256, "the receipt binds the pass");
+
+      // A recorded pass is reused as it stands, without another probe.
+      const before = site.requests.length;
+      await runPipeline(ctx, api, { resume: true, ledger, secret: "s3cret" });
+      assert.deepEqual([skipped("vercel-deploy"), skipped("release-receipt")], [true, true]);
+      assert.equal(site.requests.length, before);
+      assert.equal(created, 1, "no resume created a deployment");
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
+void test("a resume whose probe finds a mismatch refuses the deployment and records no pass", async () => {
+  const ctx = await deployContext();
+  try {
+    const locked: Serve = { headers: true, requireSecret: "s3cret", tamper: "about/index.html" };
+    const api = vercelApi(deployment(ctx.outputDir, locked).fetchImpl);
+    await runPipeline(ctx, api, { resume: false, ledger: true });
+    await assert.rejects(
+      runPipeline(ctx, api, { resume: true, ledger: true, secret: "s3cret" }),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        error.code === "DEPLOYMENT_PROBE_FAILED" &&
+        /about\/index\.html/.test(error.message),
+    );
+    assert.equal((await ctx.evidenceStore.readDeployment())?.value.probe?.status, "NOT_RUN");
   } finally {
     cleanupContext(ctx);
   }

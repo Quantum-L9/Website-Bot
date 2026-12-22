@@ -98,12 +98,12 @@ mutations:
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 240, line_end: 241, anchor: "lockExists ? \"ci\" : \"install\""}
       - {path: src/stages/SiteBuildStage.ts, line: 249, line_end: 250, anchor: "cwd: ctx.outputDir"}
-      - {path: src/services/hashing.ts, line: 41, anchor: "root === \"node_modules\""}
+      - {path: src/services/hashing.ts, line: 42, anchor: "root === \"node_modules\""}
     inputs: [package.json, package-lock.json if present, npm registry]
     classification: qualified_deterministic_transformation
     rationale: >-
       Install is part of the trusted build. node_modules is outside the source digest
-      (hashing.ts:37-47). The lockfile it may add is re-digested by refreshAssemblyManifest
+      (hashing.ts:38-48). The lockfile it may add is re-digested by refreshAssemblyManifest
       (SiteBuildStage.ts:255). Its provenance record is the build proof's installCommand and
       sourceDigest (SiteBuildStage.ts:477-481).
     compiler_path_status: >-
@@ -141,7 +141,7 @@ mutations:
     inputs: [the realized source tree, routes, templateVersion, templateDigest]
     classification: qualified_deterministic_transformation
     rationale: >-
-      An evidence sidecar under .l9 (excluded from the source digest, hashing.ts:45). It is itself a
+      An evidence sidecar under .l9 (excluded from the source digest, hashing.ts:46). It is itself a
       provenance record: per-file digests owned by website-bot and the source digest.
     compiler_path_status: >-
       GAP G-03. buildAssemblyManifest calls validateGeneratedSite, which requires nine shell files
@@ -161,7 +161,7 @@ mutations:
     classification: qualified_deterministic_transformation
     rationale: >-
       The build. Its provenance is the build proof: sourceDigest and distDigest bound together in
-      proofSeed (SiteBuildStage.ts:468). dist is outside the source digest (hashing.ts:42).
+      proofSeed (SiteBuildStage.ts:468). dist is outside the source digest (hashing.ts:43).
     compiler_path_status: Unchanged; consumes the realized tree as-is.
   - id: M-08
     stage: site-build
@@ -174,7 +174,7 @@ mutations:
     inputs: [build proof, isolation and presentation evidence]
     classification: qualified_deterministic_transformation
     rationale: >-
-      Evidence sidecars, excluded from the source digest (hashing.ts:45). The isolation record carries
+      Evidence sidecars, excluded from the source digest (hashing.ts:46). The isolation record carries
       `presentation`, the generated or registry flag of ADR-0023 §5. A compiler-path build must report
       the compiler realization there, not a registry render.
     compiler_path_status: Unchanged location; the presentation field needs a compiler-realized value (seam-design.md section 6).
@@ -199,8 +199,8 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 447, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
-      - {path: src/stages/VercelDeployStage.ts, line: 226, line_end: 228, anchor: ".l9/deployment-evidence.json"}
+      - {path: src/stages/VercelDeployStage.ts, line: 304, anchor: ".l9/deployment-evidence.json"}
     inputs: [deployment response]
     classification: qualified_deterministic_transformation
-    rationale: An evidence sidecar, excluded from the source digest (hashing.ts:45). Never run by this campaign (D-04).
+    rationale: An evidence sidecar, excluded from the source digest (hashing.ts:46). Never run by this campaign (D-04).
     compiler_path_status: Unchanged; not exercised (no deploy, D-04).
