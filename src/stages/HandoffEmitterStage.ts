@@ -1,5 +1,5 @@
 // L9_META: layer=stage, role=handoff_emitter, stage_index=16, status=active, version=5.0.0
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { type DiscoverabilitySiteSpecV1, sealWebsiteFactoryHandoff } from "@quantum-l9/bot-interop";
 import { stringify } from "yaml";
@@ -62,13 +62,26 @@ function assertAcknowledgement(
     throw new Error("SEO-Bot verified a different commit");
 }
 
+/** Refuses a not-ready answer that names another client, contract or digest. */
+function assertAnswersHandoff(body: object, expected: WebsiteFactoryHandoffV3): void {
+  const answer = body as Record<string, unknown>;
+  const identity = {
+    client_id: expected.client.id,
+    contract_id: expected.contract_id,
+    contract_digest: expected.integrity.payload_digest,
+  };
+  for (const [field, wanted] of Object.entries(identity))
+    if (answer[field] !== undefined && answer[field] !== wanted)
+      throw new Error(`SEO-Bot answered for another handoff: ${field} differs`);
+}
+
 /**
  * Onboarding-incomplete record, written beside the handoff evidence when the
  * site is released but SEO-Bot has not acknowledged it. It is never an
  * acknowledgement. It claims only what SEO-Bot answered: the client counts as
- * registered and surveilled only when a 202 "stored, maintenance not ready"
- * answer said `registered: true`; in every other class SEO-Bot never accepted
- * the handoff and nothing is claimed.
+ * registered only when a 202 "stored, maintenance not ready" answer said
+ * `registered: true`; in every other class SEO-Bot never accepted the handoff
+ * and nothing is claimed. No answer reports surveillance, so none is recorded.
  */
 export const SEO_BOT_REGISTRATION_STATE_FILE = "seo-bot-registration-state.json";
 const REGISTRATION_STATE_SCHEMA = "website-bot.seo-bot-registration-state/v1";
@@ -87,7 +100,6 @@ export interface SeoBotRegistrationPending {
   /** "registered" only when SEO-Bot's own answer said so; the acknowledgement is pending either way. */
   registration: "pending" | "registered";
   onboarding: "incomplete";
-  surveillance_active: boolean;
   /** SEO-Bot's 202 answer, verbatim fields; absent when it never accepted the handoff. */
   seo_bot_response?: { registered: boolean; maintenance_ready: false };
   client_id: string;
@@ -109,6 +121,16 @@ const RESPONSE_DETAIL_LIMIT = 2_000;
 
 function registrationStatePath(ctx: BuildContext): string {
   return join(ctx.evidenceStore.rootDir, SEO_BOT_REGISTRATION_STATE_FILE);
+}
+
+/**
+ * True when a build left SEO-Bot registration outstanding under `rootDir`. The
+ * record is only written by a run that asked for registration, so a resume of
+ * the build retries it without the operator repeating the flag. A damaged
+ * record counts: the handoff stage registers again and replaces it.
+ */
+export function seoBotRegistrationOutstanding(rootDir: string): boolean {
+  return existsSync(join(rootDir, SEO_BOT_REGISTRATION_STATE_FILE));
 }
 
 /** The recorded pending registration, when it describes exactly this handoff. */
@@ -172,12 +194,14 @@ export async function seoBotOnboardingPending(
   ctx: BuildContext,
 ): Promise<SeoBotRegistrationPending | undefined> {
   const handoff = await ctx.evidenceStore.readHandoff();
-  return handoff ? readSeoBotRegistrationPending(ctx, handoff) : undefined;
+  // A verified acknowledgement always takes precedence over a leftover record.
+  if (!handoff || (await seoBotRegistrationState(ctx, handoff)) !== "pending") return undefined;
+  return readSeoBotRegistrationPending(ctx, handoff);
 }
 
 export class HandoffEmitterStage implements Stage {
   name = "handoff-emitter";
-  version = "5.2.1";
+  version = "5.2.2";
   /** Set only when this run stored a verified acknowledgement. */
   private acknowledged = false;
   evidence = {
@@ -216,13 +240,17 @@ export class HandoffEmitterStage implements Stage {
       handoff.site.repository.commit_sha !== bundle.publicationEvidence?.commitSha
     )
       return false;
-    if (!ctx.autoRegisterSeoBot) return true;
-    const state = await seoBotRegistrationState(ctx, handoff);
-    if (state === "missing") return false;
-    // The handoff stands as persisted. A pending registration is retried here,
-    // and only it: the runner re-runs nothing else, and a registration that is
-    // still pending stays recorded as onboarding incomplete.
-    if (state === "pending" && !ctx.dryRun) await this.registerSeoBot(ctx, handoff);
+    if (!ctx.autoRegisterSeoBot || ctx.dryRun) return true;
+    // The handoff stands as persisted. Registration is retried here, and only
+    // it, unless SEO-Bot's acknowledgement of exactly this handoff is stored;
+    // a pending record that is damaged or gone is no reason not to. A
+    // registration still pending stays recorded as onboarding incomplete.
+    if ((await seoBotRegistrationState(ctx, handoff)) === "acknowledged")
+      rmSync(registrationStatePath(ctx), { force: true });
+    else {
+      await ctx.evidenceStore.retireRegistrationAck();
+      await this.registerSeoBot(ctx, handoff);
+    }
     return true;
   }
 
@@ -248,10 +276,10 @@ export class HandoffEmitterStage implements Stage {
     // stored acknowledgement binds this handoff's digest, so the handoff is the
     // persisted one, unchanged. Re-posting could only be answered 409 once
     // SEO-Bot holds a newer release, failing a run that holds a valid ack.
-    if (
-      ctx.autoRegisterSeoBot &&
-      (await seoBotRegistrationState(ctx, contract)) === "acknowledged"
-    ) {
+    const acknowledged = (await seoBotRegistrationState(ctx, contract)) === "acknowledged";
+    // An acknowledgement of an earlier handoff is not this one's.
+    if (!acknowledged) await ctx.evidenceStore.retireRegistrationAck();
+    if (ctx.autoRegisterSeoBot && acknowledged) {
       this.acknowledged = true;
       rmSync(registrationStatePath(ctx), { force: true });
       logger.info(
@@ -495,8 +523,10 @@ export class HandoffEmitterStage implements Stage {
       // SEO-Bot's documented "stored, maintenance not ready" answer is not an
       // acknowledgement and is never recorded as one. Whether the client is
       // registered is taken from that answer and from nothing else.
-      if (status === 202 && body?.maintenance_ready === false)
+      if (status === 202 && body?.maintenance_ready === false) {
+        assertAnswersHandoff(body, contract);
         return { ...httpPending("maintenance_not_ready"), registered: body.registered === true };
+      }
       acknowledgement = body as SeoBotRegistrationAck;
       assertAcknowledgement(acknowledgement, contract);
     } catch (error) {
@@ -520,7 +550,6 @@ export class HandoffEmitterStage implements Stage {
       schema: REGISTRATION_STATE_SCHEMA,
       registration: registered ? "registered" : "pending",
       onboarding: "incomplete",
-      surveillance_active: registered === true,
       ...(registered === undefined
         ? {}
         : { seo_bot_response: { registered, maintenance_ready: false as const } }),
@@ -535,7 +564,9 @@ export class HandoffEmitterStage implements Stage {
     };
     const path = registrationStatePath(ctx);
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
+    const temporary = `${path}.${process.pid}.tmp`;
+    writeFileSync(temporary, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
+    renameSync(temporary, path);
     logger.warn(
       {
         contractId: contract.contract_id,
@@ -546,7 +577,7 @@ export class HandoffEmitterStage implements Stage {
       },
       registered
         ? "SEO-Bot onboarding incomplete: SEO-Bot answered registered, maintenance not ready; no acknowledgement yet"
-        : "SEO-Bot onboarding incomplete: registration pending, no acknowledgement, surveillance not active",
+        : "SEO-Bot onboarding incomplete: registration pending, no acknowledgement",
     );
   }
 

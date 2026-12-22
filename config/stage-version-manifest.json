@@ -700,6 +700,10 @@
         {
           "version": "5.2.1",
           "fingerprint": "sha256:9b5d8e426fb5d4cce64f128a5350a9073575bfd13146511c8da6fce3a7cd9379"
+        },
+        {
+          "version": "5.2.2",
+          "fingerprint": "sha256:de8b964d3aa2e3e664a7ef428308724ab4f62e4064e6514b9e63c255f4c46da3"
         }
       ]
     },

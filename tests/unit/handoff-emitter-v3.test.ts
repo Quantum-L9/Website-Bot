@@ -342,7 +342,6 @@ async function assertPending(
   if (expected.class !== "maintenance_not_ready") {
     // SEO-Bot never accepted the handoff: nothing is claimed.
     assert.equal(pending.registration, "pending");
-    assert.equal(pending.surveillance_active, false);
     assert.equal(pending.seo_bot_response, undefined);
   }
   assert.equal(pending.contract_id, handoff.contract_id);
@@ -458,7 +457,7 @@ void test("WB-2: a 202 maintenance-not-ready answer is pending, never an acknowl
     assert.equal(calls(), 1);
     // SEO-Bot said the client is registered; the record says exactly that.
     assert.equal(pending.registration, "registered");
-    assert.equal(pending.surveillance_active, true);
+    assert.ok(!("surveillance_active" in pending), "no answer reports surveillance");
     assert.deepEqual(pending.seo_bot_response, { registered: true, maintenance_ready: false });
   });
 });
@@ -474,8 +473,52 @@ void test("WB-2: a 202 not-ready answer that does not say registered claims no r
       attempts: 1,
     });
     assert.equal(pending.registration, "pending");
-    assert.equal(pending.surveillance_active, false);
     assert.deepEqual(pending.seo_bot_response, { registered: false, maintenance_ready: false });
+  });
+});
+
+for (const field of ["client_id", "contract_id", "contract_digest"])
+  void test(`WB-2: a 202 not-ready answer for another ${field} is a hard failure`, async () => {
+    const { fetchImpl } = countingFetch((_call, init) =>
+      Response.json(
+        { ...healthyAck(init), maintenance_ready: false, [field]: "another" },
+        { status: 202 },
+      ),
+    );
+    await withRegistration(fetchImpl, async (run, error) => {
+      assert.ok(error instanceof BuildError);
+      assert.equal(error.code, "HANDOFF_ACK_MISMATCH");
+      assert.match(error.message, new RegExp(field));
+      assert.equal(run.pending(), undefined, "nothing is recorded about another handoff");
+    });
+  });
+
+void test("WB-2: a new handoff still pending is released, not handed_off on an older acknowledgement", async () => {
+  let online = true;
+  const { fetchImpl } = countingFetch((_call, init) =>
+    online
+      ? Response.json(healthyAck(init), { status: 201 })
+      : new Response("down", { status: 503 }),
+  );
+  await withRegistration(fetchImpl, async (run, error) => {
+    assert.equal(error, undefined);
+    const store = run.ctx.evidenceStore;
+    assert.equal((await store.readIndex()).chain_status, "handed_off");
+
+    online = false;
+    run.ctx.domainSpec.business_name = `${run.ctx.domainSpec.business_name} Renamed`;
+    const rerun = new HandoffEmitterStage(
+      fetchImpl,
+      run.statePath.replace(/[^/]+$/, "h.yaml"),
+      run.statePath.replace(/[^/]+$/, "a.json"),
+      0,
+    );
+    await rerun.run(run.ctx);
+    assert.ok(run.pending());
+    assert.equal(await store.readRegistrationAck(), undefined);
+    assert.equal((await store.readIndex()).chain_status, "released");
+    // Rebuilding the index from disk does not bring the retired answer back.
+    assert.equal((await store.repairIndex()).chain_status, "released");
   });
 });
 

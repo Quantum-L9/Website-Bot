@@ -26,7 +26,10 @@ import { SpendLedger } from "../src/pipeline/SpendLedger.js";
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
 import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
-import { seoBotOnboardingPending } from "../src/stages/HandoffEmitterStage.js";
+import {
+  seoBotOnboardingPending,
+  seoBotRegistrationOutstanding,
+} from "../src/stages/HandoffEmitterStage.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
 
@@ -97,7 +100,11 @@ if (
   (!Number.isFinite(dataforseoReserve) || dataforseoReserve < 0)
 )
   throw new Error("--dataforseo-reserve-usd must be a non-negative number");
-const autoRegisterSeoBot = arguments_.includes("--auto-register-seo-bot");
+// A build that left registration pending retries it on resume; the operator
+// does not have to repeat the flag the build was started with.
+const autoRegisterSeoBot =
+  arguments_.includes("--auto-register-seo-bot") ||
+  (resumeTarget !== undefined && seoBotRegistrationOutstanding(resumeTarget.rootDir));
 const explicitSpec = argValue("spec") ?? resumeTarget?.economics.spec_path;
 const specPath = explicitSpec ?? "examples/supplemental-insurance-pros/domain_spec.normalized.yaml";
 const skipArg = argValue("skip");

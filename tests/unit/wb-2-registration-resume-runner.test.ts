@@ -7,17 +7,20 @@
 // it used to escape the runner with no failure evidence and a "running" build.
 
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
+import { onboardingReports } from "../../scripts/report-seo-bot-onboarding.mjs";
 import { getBuildDb } from "../../src/pipeline/BuildDB.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
-import { PipelineRunner } from "../../src/pipeline/PipelineRunner.js";
+import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
 import {
   HandoffEmitterStage,
   SEO_BOT_REGISTRATION_STATE_FILE,
+  seoBotOnboardingPending,
+  seoBotRegistrationOutstanding,
 } from "../../src/stages/HandoffEmitterStage.js";
 import { ReleaseReceiptFinalizerStage } from "../../src/stages/ReleaseReceiptFinalizerStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
@@ -120,6 +123,11 @@ function stageRuns(buildId: string): Array<{ stage_name: string; status: string 
   }
 }
 
+/** Make the first resume after the pending run see `damage` done to its evidence. */
+interface ResumeOptions {
+  damage?: (run: { ctx: Ctx; statePath: string }) => Promise<void> | void;
+}
+
 /**
  * A released build whose first run left registration pending (SEO-Bot answered
  * 403), then a resume of it through the real runner against `onResume`.
@@ -129,7 +137,9 @@ async function resumeAfterPending(
   body: (
     run: { ctx: Ctx; statePath: string; calls: () => number },
     error: unknown,
+    resumeAgain: () => Promise<unknown>,
   ) => Promise<void>,
+  options: ResumeOptions = {},
 ): Promise<void> {
   const ctx = fixtureContext();
   const outputRoot = mkdtempSync(join(tmpdir(), "wb-2-resume-output-"));
@@ -163,15 +173,19 @@ async function resumeAfterPending(
     assert.equal(buildRow(ctx.buildId).status, "success");
 
     resuming = true;
-    ctx.resume = true;
-    ctx.stageResults = new Map();
-    let error: unknown;
-    try {
-      await runner().run(ctx);
-    } catch (caught) {
-      error = caught;
-    }
-    await body({ ctx, statePath, calls: () => calls }, error);
+    const resume = async (): Promise<unknown> => {
+      ctx.resume = true;
+      // What the CLI decides when the operator does not repeat the flag.
+      ctx.autoRegisterSeoBot = seoBotRegistrationOutstanding(ctx.evidenceStore.rootDir);
+      ctx.stageResults = new Map();
+      try {
+        await runner().run(ctx);
+      } catch (caught) {
+        return caught;
+      }
+    };
+    await options.damage?.({ ctx, statePath });
+    await body({ ctx, statePath, calls: () => calls }, await resume(), resume);
   } finally {
     delete process.env.SEO_BOT_URL;
     delete process.env.SEO_BOT_API_KEY;
@@ -198,6 +212,40 @@ void test("WB-2: a resume with registration pending stores the acknowledgement a
   );
 });
 
+void test("WB-2: a truncated pending record is registered again, not a resume conflict", async () => {
+  await resumeAfterPending(
+    (init) => Response.json(healthyAck(init), { status: 201 }),
+    async ({ ctx, statePath, calls }, error) => {
+      assert.equal(error, undefined);
+      assert.equal(calls(), 2);
+      assert.ok(await ctx.evidenceStore.readRegistrationAck());
+      assert.ok(!existsSync(statePath));
+    },
+    { damage: ({ statePath }) => writeFileSync(statePath, '{"schema": "website-bot.seo') },
+  );
+});
+
+void test("WB-2: a pending record left beside a matching acknowledgement is removed and not reported", async () => {
+  let leftover = "";
+  await resumeAfterPending(
+    (init) => Response.json(healthyAck(init), { status: 201 }),
+    async ({ ctx, statePath, calls }, error, resumeAgain) => {
+      assert.equal(error, undefined);
+      // The process stopped after storing the acknowledgement, before removing the record.
+      writeFileSync(statePath, leftover);
+      assert.equal(await seoBotOnboardingPending(ctx), undefined, "onboarding is complete");
+      assert.equal(await resumeAgain(), undefined);
+      assert.equal(calls(), 2, "an acknowledged handoff is not posted again");
+      assert.ok(!existsSync(statePath));
+    },
+    {
+      damage: ({ statePath }) => {
+        leftover = readFileSync(statePath, "utf-8");
+      },
+    },
+  );
+});
+
 void test("WB-2: a 409 on the resumed registration is a recorded stage failure and a failed build", async () => {
   await resumeAfterPending(
     () => new Response("a newer release is registered", { status: 409 }),
@@ -217,4 +265,76 @@ void test("WB-2: a 409 on the resumed registration is a recorded stage failure a
       assert.equal(await ctx.evidenceStore.readRegistrationAck(), undefined);
     },
   );
+});
+
+void test("a resume check that throws keeps the passed checkpoint, so completed external work is not redone", async () => {
+  const ctx = fixtureContext();
+  let runs = 0;
+  let provider: "up" | "down" = "up";
+  /** An external mutation whose completed state is verified against a provider. */
+  const publish: Stage = {
+    name: "client-source-publish",
+    version: "1.0.0",
+    evidence: { inputs: () => [], outputs: () => [], resumable: true, externalMutation: true },
+    async canResume() {
+      if (provider === "down") throw new TypeError("fetch failed");
+      return true;
+    },
+    async run() {
+      runs += 1;
+    },
+  };
+  const run = async (resume: boolean): Promise<unknown> => {
+    ctx.resume = resume;
+    ctx.stageResults = new Map();
+    try {
+      await new PipelineRunner([], [publish.name]).register(publish).run(ctx);
+    } catch (caught) {
+      return caught;
+    }
+  };
+  try {
+    assert.equal(await run(false), undefined);
+    provider = "down";
+    assert.match(String(await run(true)), /fetch failed/);
+    assert.equal(buildRow(ctx.buildId).status, "failed");
+    assert.equal((await ctx.evidenceStore.readFailure())?.value.stage, publish.name);
+    assert.equal((await ctx.evidenceStore.readCheckpoint(publish.name))?.status, "passed");
+
+    provider = "up";
+    assert.equal(await run(true), undefined);
+    assert.equal(runs, 1, "the published source is not published again");
+    const index = await ctx.evidenceStore.readIndex();
+    assert.equal(index.failed_stage, undefined, "the reused stage clears its earlier failure");
+    assert.equal(index.artifacts.failure, undefined);
+    assert.equal(index.failure_history.length, 1);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("the CI report names every incomplete onboarding, damaged records included", async () => {
+  const root = mkdtempSync(join(tmpdir(), "wb-2-report-"));
+  try {
+    assert.deepEqual(onboardingReports(join(root, "absent")), []);
+    for (const [build, body] of [
+      ["a/one", '{"registration":"pending","reason":{"class":"unauthorized","http_status":403}}'],
+      ["a/two", "{"],
+    ] as const) {
+      mkdirSync(join(root, build), { recursive: true });
+      writeFileSync(join(root, build, SEO_BOT_REGISTRATION_STATE_FILE), body);
+    }
+    const reports = onboardingReports(root);
+    assert.equal(reports.length, 2);
+    assert.match(reports[0] ?? "", /a\/one: registration pending \(unauthorized, HTTP 403\)/);
+    assert.match(reports[1] ?? "", /a\/two: .*unreadable/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  for (const workflow of ["build-site", "deploy-to-vercel", "provision-and-build-client"]) {
+    const text = readFileSync(`.github/workflows/${workflow}.yml`, "utf-8");
+    assert.match(text, /--auto-register-seo-bot/);
+    assert.match(text, /if: always\(\)\n +run: node scripts\/report-seo-bot-onboarding\.mjs/);
+    assert.match(text, /build\/evidence\/\*\*/);
+  }
 });

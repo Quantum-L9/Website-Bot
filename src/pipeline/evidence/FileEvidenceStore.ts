@@ -393,6 +393,19 @@ export class FileEvidenceStore implements EvidenceStore {
     validateSeoBotRegistrationAck(stored.value);
     return stored.value;
   }
+  async retireRegistrationAck(): Promise<void> {
+    await this.withIndexLock(async () => {
+      const index = await this.readIndex();
+      if (!index.artifacts.registration_ack) return;
+      delete index.artifacts.registration_ack;
+      index.revision += 1;
+      index.chain_status = derivedChainStatus(index);
+      index.updated_at = this.now().toISOString();
+      this.atomicJson(this.indexPath, encodeIndex(index));
+      // The write-once snapshot under revisions/ keeps what SEO-Bot answered.
+      rmSync(join(this.rootDir, FILES.registration_ack), { force: true });
+    });
+  }
   async writeSourceSite(value: SourceSiteManifest): Promise<EvidenceRecord> {
     validateSourceSiteManifest(value);
     return this.write("source_site", value);
