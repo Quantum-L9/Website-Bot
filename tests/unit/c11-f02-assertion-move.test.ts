@@ -49,7 +49,9 @@ import { ensureSandboxImage, sandboxSkipReason } from "../helpers/buildSandbox.j
 
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
 const CLIENT_ID = "replay-plumbing";
-const BUILD_ID = "c11-f02-plan-build";
+// The recorded SEO-Bot artifacts are sealed for this build, and the client refuses an artifact
+// that names another one.
+const BUILD_ID = "replay-build";
 const API_KEY = "replay-machine-key";
 // Same local-proof compile request the e2e replay suites pass for this client.
 // ci-test-client.v1 is the pipeline:plan fixture and is refused here: the

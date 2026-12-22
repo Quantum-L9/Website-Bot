@@ -115,9 +115,8 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
         // seo-build-intelligence-preflight stage
         "GET /health",
         "GET /api/build-intelligence/preflight",
-        // competitive-intelligence re-proves readiness to stamp ordering evidence
-        "GET /health",
-        "GET /api/build-intelligence/preflight",
+        // competitive-intelligence stamps its ordering evidence from that proof;
+        // it does not ask for a second one
         "POST /api/build-intelligence/competitive-landscape",
         // after every leg, the build reads SEO-Bot's provider attempts to cost
         // it; while a read is unresolved, it re-reads once before the next leg

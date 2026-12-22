@@ -65,9 +65,9 @@ jobs:
 
   # Five-route QAP rehearsal (campaign 8, lane V-1a): the committed QAP spec,
   # with SEO-Bot's recorded responses to it and no overlay, plus its resume and
-  # fault cases. Several cases are red until their campaign lanes land, so it
-  # runs only on the nightly schedule and on dispatch, never on a pull request
-  # or a push, and is not a required check.
+  # fault cases, realized through the pinned semantic compiler. It runs only on
+  # the nightly schedule and on dispatch, never on a pull request or a push, and
+  # is not a required check.
   replay-qap:
     name: E2E replay — five-route QAP local-proof
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -89,7 +89,13 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Replay the five-route QAP pipeline and its resume and fault cases
         run: npm run e2e:replay:qap
         env:
           NODE_ENV: test
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
