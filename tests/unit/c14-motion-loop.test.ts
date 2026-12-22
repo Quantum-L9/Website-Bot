@@ -124,6 +124,7 @@ test("a presentation this run authored replaces the committed one in the run's c
       }
     ).body,
     structuredContentPackage: qapContentPackage(),
+    generatedSchemas: new Map(),
     resolvedImages: new Map(),
   } as unknown as BuildContext;
   // The authoring record is keyed by the context object; the run context is that same object.

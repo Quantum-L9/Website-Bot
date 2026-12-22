@@ -4,10 +4,8 @@
 // two routes is serialized, realized and built with the real SiteBuildStage
 // (astro check + astro build), then judged by the rendered-site quality checker
 // in Chromium with the options the factory stage derives. Each built page shows
-// its own answered questions. That each page's FAQPage JSON-LD matches them, and
-// that a seeded edit is caught, is unproven: the compiler path takes no
-// per-route schema input and its layout emits no FAQPage (M5-WIT-G06, #456
-// F-456-14). Those proofs run as todo witnesses on the product's own markup.
+// its own answered questions, its FAQPage JSON-LD matches them, and a seeded edit
+// of that JSON-LD is caught (M5-WIT-G06, #456 F-456-14).
 // Every business and question here is synthetic.
 
 import assert from "node:assert/strict";
@@ -26,8 +24,6 @@ import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture
 
 const FAQ_CHECKS = new Set(["faq-jsonld-mismatch", "required-faq-missing"]);
 
-const FAQ_SCHEMA_GAP =
-  "M5-WIT-G06: per-route schemas are not a compile input and the shell layout emits no FAQPage, so a built FAQ page carries no FAQ structured data (#456 F-456-14). Owner: L6 seam (pinned schema input) + L3 shell layout.";
 const BUILD = { timeout: 900_000 };
 
 let redesign: BuildContext;
@@ -112,9 +108,8 @@ void test("built pages show their own route's answered FAQs only", () => {
   assert.ok(!faq.includes("An invented question the page never shows?"));
 });
 
-void test("built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ (open gap M5-WIT-G06)", {
+void test("built redesign pages carry route-local FAQPage JSON-LD that matches the visible FAQ", {
   ...BUILD,
-  todo: FAQ_SCHEMA_GAP,
 }, async () => {
   assert.deepEqual(await judge(redesign, "clean"), []);
   const drains = pageFile(redesign, "/services/drains");
@@ -128,9 +123,8 @@ void test("built redesign pages carry route-local FAQPage JSON-LD that matches t
   ]);
 });
 
-void test("built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a mismatch fails (open gap M5-WIT-G06)", {
+void test("built COPY pages carry FAQPage JSON-LD grounded in the visible FAQ; a mismatch fails", {
   ...BUILD,
-  todo: FAQ_SCHEMA_GAP,
 }, async () => {
   assert.deepEqual(await judge(copy, "clean"), []);
   const faq = pageFile(copy, "/faq");

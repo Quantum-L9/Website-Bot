@@ -279,9 +279,7 @@ void test("R-04 parity (robots.txt and sitemap page set, retain): the compiler s
   assert.ok(renderRobotsTxt(legacy).includes(`${legacy.origin}/sitemap-index.xml`));
 });
 
-void test("R-05 parity (JSON-LD placement, retain): compiler output emits the site-wide Organization and WebSite schema the legacy site spec declares, and each route's SchemaGenerator schemas (open gap M5-WIT-G06)", {
-  todo: "M5-WIT-G06: the shell layout emits site-wide Organization and WebSite JSON-LD from the DomainSpec, but per-route schemas (legacy routeSchemas from SchemaGeneratorStage / RedesignSchemaSerializerStage) are not a compile input. Owner: L6 seam (pinned schema input) + L3 shell layout.",
-}, async () => {
+void test("R-05 parity (JSON-LD placement, retain): compiler output emits the site-wide Organization and WebSite schema the legacy site spec declares, and each route's SchemaGenerator schemas (M5-WIT-G06 closed)", async () => {
   const layout = recorded("src/layouts/BaseLayout.astro");
   assert.match(layout, /"@type": "Organization"/);
   assert.match(layout, /"@type": "WebSite"/);
@@ -291,8 +289,34 @@ void test("R-05 parity (JSON-LD placement, retain): compiler output emits the si
   assert.equal(siteConfig.businessName, legacy.organization.name);
   assert.equal(siteConfig.siteUrl, legacy.organization.url);
   assert.ok(
-    REQUEST.semantic_inputs.some((input) => /schema/.test(input.ref)),
+    REQUEST.semantic_inputs.some((input) => /structured-data/.test(input.ref)),
     "per-route schemas are a pinned compile input",
+  );
+  // The retired placement: a FAQPage on each route that shows questions, describing those, and
+  // on no other; every other document on every page (built page: c11-structured-data.test.ts).
+  const { content, structuredData } = await recordedModule<{
+    content: Array<{ path: string; faqs: Array<{ question: string }> }>;
+    structuredData: {
+      site_wide: Array<{ "@type": string }>;
+      per_route: Record<string, Array<{ "@type": string; mainEntity: Array<{ name: string }> }>>;
+    };
+  }>("src/data/site.ts");
+  assert.deepEqual(
+    Object.fromEntries(
+      Object.entries(structuredData.per_route).map(([route, documents]) => [
+        route,
+        documents.map((entry) => [entry["@type"], ...entry.mainEntity.map((item) => item.name)]),
+      ]),
+    ),
+    Object.fromEntries(
+      content
+        .filter((route) => route.faqs.length > 0)
+        .map((route) => [route.path, [["FAQPage", ...route.faqs.map((faq) => faq.question)]]]),
+    ),
+  );
+  assert.deepEqual(
+    structuredData.site_wide.map((entry) => entry["@type"]),
+    ["Service", "BreadcrumbList"],
   );
 });
 
