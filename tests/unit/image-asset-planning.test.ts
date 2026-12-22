@@ -16,7 +16,7 @@ import {
   scoreProvided,
 } from "../../src/services/images/ImageAssetPlanner.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { realPng } from "../helpers/realImage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
@@ -151,21 +151,22 @@ void test("provided images resolve, copy into public/images, and register in sit
   });
 
   try {
-    await new ImageAssetPlanningStage().run(ctx);
+    await new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx);
     assert.equal(ctx.imageAssetPlan?.assets.length, 2);
     assert.equal(ctx.resolvedImages?.get("/:hero")?.source, "provided");
     assert.equal(ctx.resolvedImages?.get("/:hero")?.width, 1920);
     assert.equal(ctx.resolvedImages?.get("global:logo")?.source, "provided");
     assert.equal(ctx.imageAssetManifest?.assets.length, 2);
 
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     assert.ok(existsSync(join(ctx.outputDir, "public/images/home-hero.png")), "hero image copied");
     assert.ok(existsSync(join(ctx.outputDir, "public/images/site-logo.png")), "logo image copied");
 
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-    assert.match(config, /\/images\/home-hero\.png/);
-    assert.match(config, /"global:logo"/);
-    assert.match(config, /"source": ?"provided"/);
+    const site = readFileSync(join(ctx.outputDir, "src/data/site.ts"), "utf-8");
+    assert.match(site, /\/images\/home-hero\.png/);
+    assert.match(site, /"global:logo"/);
+    assert.match(site, /"source": ?"provided"/);
+    assert.equal(ctx.siteConfig?.images?.["/:hero"]?.src, "/images/home-hero.png");
 
     assert.ok(
       ctx.assemblyManifest?.files.some((file) => file.path === "public/images/home-hero.png"),
