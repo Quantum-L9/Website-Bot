@@ -14,11 +14,17 @@ on:
   pull_request:
     paths:
       - 'packages/bot-interop/**'
+      - 'contracts/BOT_INTEROP_PARITY.json'
+      - 'contracts/WEBSITE_INTELLIGENCE_LOCK.json'
+      - 'scripts/validate-interop-parity.mjs'
       - '.github/workflows/bot-interop.yml'
   push:
     branches: [main]
     paths:
       - 'packages/bot-interop/**'
+      - 'contracts/BOT_INTEROP_PARITY.json'
+      - 'contracts/WEBSITE_INTELLIGENCE_LOCK.json'
+      - 'scripts/validate-interop-parity.mjs'
       - '.github/workflows/bot-interop.yml'
 
 permissions:
@@ -37,5 +43,10 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: packages/bot-interop/package-lock.json
+      # WBV2-014: the vendored sources match the manifest both repositories commit.
+      # First, and with no install: it needs only Node and the checkout.
+      - name: Bot-interop parity
+        run: node scripts/validate-interop-parity.mjs
+        working-directory: .
       - run: npm ci --ignore-scripts
       - run: npm run verify:all

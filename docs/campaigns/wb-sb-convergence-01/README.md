@@ -12,7 +12,7 @@ is `docs/campaigns/wb-sb-convergence-01/README.md` in that repository.
 | 1   | SEO-Bot's site-source write path is retired in code; handoff and ack contract fields are unchanged.                                 |
 | 2   | Surveillance activation no longer depends on the maintenance-write probe.                                                           |
 | 3   | A registration failure after a qualified publish ends the run with exit 0 and onboarding recorded as incomplete.                    |
-| 4   | A timed-out paid request is not re-sent; 429/502/503/504 keep one retry.                                                            |
+| 4   | A timed-out paid request is not re-sent; 429/503, and a 502/504 that SEO-Bot itself wrote, keep one retry.                          |
 | 5   | Website-Bot lanes are stacked on the Campaign 15 stack, because the stage manifest conflicts with #456–#512 when built from `main`. |
 
 ## Finding ledger
@@ -49,12 +49,20 @@ is `docs/campaigns/wb-sb-convergence-01/README.md` in that repository.
 | SEO-Bot answers 202 not-ready                                 | `HANDOFF_ACK_MISMATCH`            | Recorded as registered, maintenance not ready                                            |
 | Re-run with a valid acknowledgement                           | Re-sealed and re-posted           | Stored handoff reused, no request                                                        |
 | Acknowledgement contradicts the handoff                       | Hard failure                      | Hard failure (unchanged)                                                                 |
-| Parity drift between the two repositories                     | Detected only by hand             | `repo-validate` and `pr-check` fail                                                      |
+| Bot-interop sources differ from the committed manifest        | Detected only by hand             | `bot-interop.yml` (pull requests, any base), `repo-validate` and `pr-check` fail         |
+
+The validator compares a repository with its own committed manifest. A change
+made in one repository and followed by `--write` passes there, so it does not
+detect that the two manifests differ. That is still compared by hand: both
+repositories must commit the same `BOT_INTEROP_PARITY.json`.
 
 ## Qualification evidence
 
 Fixtures, replay server and injected fetch only. No paid call, deployment or
-production change. Full suites were not run locally; hosted CI owns them.
+production change. The full suites (`make test-fast`, `make test`) are **not
+run** for these branches: not locally, and not by a hosted check, because the
+workflows that run tests trigger only for pull requests into `main` and these
+target a stacked branch.
 
 | Scenario                          | Evidence                                                                                        | Result                                                        |
 | --------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
@@ -71,8 +79,10 @@ production change. Full suites were not run locally; hosted CI owns them.
 | Failed discoverability validation | Discoverability gate untouched by this campaign                                                 | Unchanged                                                     |
 | Improvement proposal              | SEO-Bot `plan-executor.test.ts`; no non-GET GitHub or Vercel path                               | Proposal recorded, no mutation                                |
 
-Not proven locally: the zero-request resume through the full pipeline
-(`tests/e2e-replay`) needs Chromium, which this environment lacks.
+The zero-request resume through the full pipeline is proven locally:
+`tests/e2e-replay/pipeline-replay-resume.test.ts` reaches a release receipt with
+SEO-Bot offline, with the pinned compiler and Chromium. `npm run e2e:replay`
+runs it; that workflow triggers for pull requests into `main`.
 
 ## Dependency evidence
 
@@ -98,8 +108,9 @@ after the Campaign 15 stack.
 
 ## Remaining items
 
-- The legacy assembler is still the default end-to-end plan; its retirement is
-  owned by C11 M5 (#456, #458).
+- The legacy assembler is retired by the stack these branches sit on (#456):
+  `compiler-realization` holds the realization slot in every mode, and a run
+  without `--compile-request` is refused. The remaining test migration is #458.
 - No proposal return path from SEO-Bot to Website-Bot exists. Proposals end as
   SEO-Bot records and an operator notification. Building one is new surface and
   was not done.
@@ -116,8 +127,9 @@ after the Campaign 15 stack.
   and so does the #456 head, which contains `main`. A repair for `main` exists
   locally (`agent/claude/wbsb-wb0`, one manifest entry) and is unpublished
   because it conflicts with #456 in the same history array.
-- Five tests in `wb-1-resume-after-build.test.ts` and the boundary validator
-  fail on the unmodified #511 head.
+- Suites that still construct the retired assembler, five tests in
+  `wb-1-resume-after-build.test.ts` among them, fail on this stack until #458
+  is in it.
 - The pending registration record is outside the evidence index.
 - A different handoff with an identical timestamp and a failed probe gets 202
   from SEO-Bot although nothing of it is stored.
