@@ -22,6 +22,10 @@ import {
   type ResolvedImageAsset,
   variantStagedPath,
 } from "./evidence/ImageAssetManifest.js";
+import {
+  REDESIGN_ARTIFACT_STAGES,
+  supersedeStaleRedesignIntelligence,
+} from "./evidence/RedesignIntelligenceArtifacts.js";
 import type { StageFailureEvidence } from "./evidence/StageFailureEvidence.js";
 import { admitPaidStage } from "./PaidStageAdmission.js";
 import { checkpointDigest, checkpointIsValid, type StageCheckpoint } from "./StageCheckpoint.js";
@@ -247,6 +251,7 @@ export class PipelineRunner {
         ctx.llm = budgetedLLM(ctx.llm, ledger);
       }
       await this.recordBuildStart(ctx, sqlite);
+      await this.supersedeStaleIntelligence(ctx);
       await this.restoreOutputDir(ctx);
 
       for (const stage of this.stages) {
@@ -293,6 +298,26 @@ export class PipelineRunner {
       { buildId: ctx.buildId, status: finalStatus, evidenceRoot: ctx.evidenceStore.rootDir },
       "Pipeline complete",
     );
+  }
+
+  /**
+   * Resume intent outlives a refused checkpoint, so sealed intelligence is
+   * reused by its own lineage. That must not reach a stage whose own version
+   * changed since it completed: its output is recomputed. Decided once, before
+   * any stage runs, because the SEO-Bot preflight and the spend admission ask
+   * what later stages will reuse. An unreadable checkpoint is left for the
+   * strict check of the stage that owns it.
+   */
+  private async supersedeStaleIntelligence(ctx: BuildContext): Promise<void> {
+    if (!ctx.resume || ctx.dryRun || ctx.buildIntent !== "REDESIGN_IMPROVE") return;
+    const changed = new Set<string>();
+    for (const stage of this.stages) {
+      if (!REDESIGN_ARTIFACT_STAGES.includes(stage.name)) continue;
+      const checkpoint = await ctx.evidenceStore.readCheckpoint(stage.name).catch(() => undefined);
+      if (checkpoint?.status === "passed" && checkpoint.stageVersion !== stage.version)
+        changed.add(stage.name);
+    }
+    supersedeStaleRedesignIntelligence(ctx, changed);
   }
 
   /**

@@ -229,6 +229,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:53b1549f793b35acac6baadaf6e9113e6fd51fc2170740d8ebef1a7df4dd194e",
           "output_unchanged": "WB-SB-CONVERGENCE-01 WB-1/WB-3: the preflight-evidence and credential guards moved below the reuse branch, reuse keys on the run's resume intent, and the ordering record takes preflight produced_at from the preflight stage's snapshot instead of a second probe; the landscape, donors and blueprint it buys or reuses are unchanged; the SEO-Bot HTTP client fails a timed-out paid request without re-sending it and rejects an artifact of the wrong type, schema, producer, client or build, so an accepted artifact yields identical stage output"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:0b976eb5a36bb10f11d797331f970262da8fcdb9883ae4df0f4eb42eec846cdb",
+          "output_unchanged": "persisted artifacts of another stage version or of replaced design references are superseded before a resume reuses them (F-515-1, F-515-2); what the stage produces from given inputs is unchanged"
         }
       ]
     },
@@ -428,6 +433,11 @@
         {
           "version": "1.0.1",
           "fingerprint": "sha256:5e9e90a1b3fec98a93573d6c0a95179f757f77a62a78a9c750c5adfcbec90aef"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:04d8d20fb9ca528f5f339c22f9d1235ceabb8b76625229a06a3fcf8963f73f23",
+          "output_unchanged": "reuse is keyed on the run's resume intent and a re-acquisition supersedes what was compiled from the old references (F-515-2); what an acquisition produces is unchanged"
         }
       ]
     },
@@ -1338,6 +1348,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:ddf9c8f141f001d7a9cb5b0c3e56134956efde0636a212751cf5300c25440dd9",
           "output_unchanged": "WB-SB-CONVERGENCE-01 WB-1/WB-3: the preflight-evidence guard moved below the full-chain reuse branch and reuse keys on the run's resume intent; the blueprint, contract and content package it buys or reuses, and every lineage check on them, are unchanged; the SEO-Bot HTTP client fails a timed-out paid request without re-sending it and rejects an artifact of the wrong type, schema, producer, client or build, so an accepted artifact yields identical stage output"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:0b0aca3d0af8559e5a9183c134a7a49cfc45c91b72c8519beeb2145162a65f11",
+          "output_unchanged": "persisted artifacts of another stage version or of replaced design references are superseded before a resume reuses them (F-515-1, F-515-2); what the stage produces from given inputs is unchanged"
         }
       ]
     },
@@ -1366,6 +1381,11 @@
           "version": "1.1.0",
           "fingerprint": "sha256:da1e5b31eca2b251eda804066eb2a1a2e970b6479be7a0bda6b64e6a3c22132a",
           "output_unchanged": "WB-5a: evidence sanitization now also redacts credential values the process holds; evidence that contains no held credential value is byte-identical, so output semantics are unchanged"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:d41844e724b1b1f75ebd1de57bbfcd3f43b883979998385aac1c9befa34fdea5",
+          "output_unchanged": "the shared redesign artifact module gained a supersede operation this stage does not use; its output is unchanged"
         }
       ]
     },
@@ -1888,6 +1908,10 @@
           "version": "1.1.1",
           "fingerprint": "sha256:73d49a86868f2027e91cf463935f8dd484089d338d895ef7bc4cb8b2232e7bc7",
           "output_unchanged": "WB-SB-CONVERGENCE-01 WB-1/WB-3: a resumed build whose SEO-Bot stages will both rehydrate their verified persisted artifacts skips the readiness probe; the snapshot a probed run records is unchanged and the stage writes no evidence; the SEO-Bot HTTP client fails a timed-out paid request without re-sending it and rejects an artifact of the wrong type, schema, producer, client or build, so an accepted artifact yields identical stage output"
+        },
+        {
+          "version": "1.1.2",
+          "fingerprint": "sha256:44a7efbf0ccd25fa92b79c4bd6425832fac2371a536354c8830f3557913bf731"
         }
       ]
     },

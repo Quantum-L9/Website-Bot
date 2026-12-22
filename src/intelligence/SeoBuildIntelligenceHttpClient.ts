@@ -153,16 +153,17 @@ function retryAfterMs(header: string | null | undefined, now = Date.now()): numb
 
 /**
  * The wait before retrying `error` once, or undefined when it is not retried.
- * Retried: SEO-Bot or its provider answered 429, 502, 503 or 504
- * (SEO_BOT_PROVIDER_FAILED); SEO-Bot answered, so no leg is still running.
- * Never retried: a timeout (SEO_BOT_TIMEOUT) — the paid leg may still be
- * running or already charged on SEO-Bot, so sending it again blind could buy
- * it twice; content, budget, auth and other refusals, an unreachable host, a
- * parse failure, or the build's own budget refusal.
+ * Retried: a 429 or 503, and a 502 or 504 SEO-Bot itself wrote
+ * (SEO_BOT_PROVIDER_FAILED, retryable); it answered, so no leg is still running.
+ * Never retried: a timeout (SEO_BOT_TIMEOUT), or a 502 or 504 written by a
+ * proxy in front of SEO-Bot — the paid leg may still be running or already
+ * charged on SEO-Bot, so sending it again blind could buy it twice; content,
+ * budget, auth and other refusals, an unreachable host, a parse failure, or
+ * the build's own budget refusal.
  */
 export function seoBotRetryDelayMs(error: unknown): number | undefined {
   if (!(error instanceof SeoBotIntelligenceError)) return undefined;
-  if (error.code !== "SEO_BOT_PROVIDER_FAILED") return undefined;
+  if (error.code !== "SEO_BOT_PROVIDER_FAILED" || !error.retryable) return undefined;
   const asked = error.details.retry_after_ms;
   return asked === undefined
     ? SEO_BOT_RETRY_BACKOFF_MS
@@ -171,22 +172,25 @@ export function seoBotRetryDelayMs(error: unknown): number | undefined {
 
 /** Timeout of a heavy build-intelligence call when the environment sets none. */
 export const SEO_BOT_HEAVY_CALL_TIMEOUT_DEFAULT_MS = 1_800_000;
+/** Longest delay a Node timer holds; a larger one fires after 1 ms or throws. */
+export const SEO_BOT_HEAVY_CALL_TIMEOUT_MAX_MS = 2_147_483_647;
 
 /**
  * The heavy-call timeout from SEO_BOT_HEAVY_CALL_TIMEOUT_MS. Unset or blank is
- * the default. Anything else must be a positive whole number of milliseconds:
- * a value that is not one is refused before any request, never coerced (NaN
- * and 0 would abort a paid call at once or throw inside the transport).
+ * the default. Anything else must be a positive whole number of milliseconds
+ * a timer can hold: a value that is not one is refused before any request,
+ * never coerced (NaN, 0 and a value past the timer limit would abort a paid
+ * call at once or throw inside the transport).
  */
 export function seoBotHeavyCallTimeoutMs(
   raw: string | undefined = process.env.SEO_BOT_HEAVY_CALL_TIMEOUT_MS,
 ): number {
   if (raw === undefined || raw.trim() === "") return SEO_BOT_HEAVY_CALL_TIMEOUT_DEFAULT_MS;
   const value = Number(raw.trim());
-  if (!Number.isSafeInteger(value) || value <= 0)
+  if (!Number.isSafeInteger(value) || value <= 0 || value > SEO_BOT_HEAVY_CALL_TIMEOUT_MAX_MS)
     throw new BuildError(
       "VALIDATION_FAILED",
-      `SEO_BOT_HEAVY_CALL_TIMEOUT_MS must be a positive whole number of milliseconds, not ${JSON.stringify(raw)}`,
+      `SEO_BOT_HEAVY_CALL_TIMEOUT_MS must be a positive whole number of milliseconds up to ${SEO_BOT_HEAVY_CALL_TIMEOUT_MAX_MS}, not ${JSON.stringify(raw)}`,
     );
   return value;
 }
@@ -261,8 +265,15 @@ export class SeoBotIntelligenceError extends BuildError {
       parsed = undefined;
     }
     const body = isRecord(parsed) ? parsed : {};
-    const { code, retryable } = classifyStatus(status);
+    const { code, retryable: transient } = classifyStatus(status);
     const seoBotCode = optionalString(body.error);
+    // A 502 or 504 with neither SEO-Bot's error code nor its run id was
+    // written by a proxy that gave up on it: the leg may still be running.
+    const answeredBySeoBot =
+      seoBotCode !== undefined ||
+      optionalString(body.run_id) !== undefined ||
+      optionalString(runIdHeader) !== undefined;
+    const retryable = transient && (answeredBySeoBot || (status !== 502 && status !== 504));
     const seoBotMessage = optionalString(body.message) ?? (parsed === undefined ? raw : undefined);
     const truncation =
       body.finish_reason !== undefined || body.max_tokens !== undefined
@@ -391,7 +402,6 @@ function assertLegArtifactContract(artifact: unknown, expected: ExpectedLegArtif
     `SEO-Bot ${expected.endpoint} answered with an artifact that is not the one requested: ${message}`,
     {
       endpoint: expected.endpoint,
-      http_status: 200,
       message,
       contract_field: field,
       ...(expected.runRef ? { run_ref: expected.runRef } : {}),

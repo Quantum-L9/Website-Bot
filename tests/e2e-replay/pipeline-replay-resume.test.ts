@@ -19,43 +19,25 @@ import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { fixtureTree, QUALITY_OVERLAY } from "./replay-fixture-tree.js";
+import { PRELOAD, passthroughEnv, REPO } from "./replay-harness.js";
 import { startSeoBotReplayServer } from "./seo-bot-replay-server.js";
 
-const REPO = resolve(import.meta.dirname, "..", "..");
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
-const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const CLIENT_ID = "replay-plumbing";
 const API_KEY = "replay-machine-key";
+// Legacy assembly realizes no website (D-13): every run and every resume names
+// the replay compile request, as pipeline-replay.test.ts does.
+const COMPILE_REQUEST =
+  "--compile-request=semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml";
 const PAID_SEO_BOT = [
   "POST /api/build-intelligence/competitive-landscape",
   "POST /api/build-intelligence/seo-content-blueprint",
   "POST /api/build-intelligence/structured-content",
-];
-
-/** Environment variables passed through from the runner; nothing credential-bearing. */
-const PASSTHROUGH = [
-  "PATH",
-  "HOME",
-  "TMPDIR",
-  "LANG",
-  "PLAYWRIGHT_BROWSERS_PATH",
-  "npm_config_cache",
-  "NPM_CONFIG_CACHE",
-  "npm_config_registry",
-  "NPM_CONFIG_REGISTRY",
-  "HTTPS_PROXY",
-  "HTTP_PROXY",
-  "NO_PROXY",
-  "https_proxy",
-  "http_proxy",
-  "no_proxy",
-  "NODE_EXTRA_CA_CERTS",
-  "SSL_CERT_FILE",
 ];
 
 interface Run {
@@ -141,11 +123,8 @@ async function withReplay(
   rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
   const replay = fixtureTree(work, QUALITY_OVERLAY);
   const seoBot = await startSeoBotReplayServer(join(replay.dir, "seo-bot"), API_KEY);
-  const passthrough = PASSTHROUGH.filter((variable) => process.env[variable]).map(
-    (variable) => [variable, process.env[variable]] as const,
-  );
   const env: NodeJS.ProcessEnv = {
-    ...Object.fromEntries(passthrough),
+    ...passthroughEnv(),
     REPLAY_FIXTURES_DIR: replay.dir,
     REPLAY_LOG: join(work, "replay.jsonl"),
     SEO_BOT_URL: seoBot.url,
@@ -153,6 +132,8 @@ async function withReplay(
     DEEPSEEK_API_KEY: "replay-not-a-key",
     GEMINI_API_KEY: "replay-not-a-key",
     L9_MEMORY_MODE: "disabled",
+    // The compiled site's dependency set is not the sandbox image's (gap G-04).
+    SITE_BUILD_ISOLATION: "host",
     INFISICAL_CLIENT_ID: "",
     INFISICAL_CLIENT_SECRET: "",
     INFISICAL_PROJECT_ID: "",
@@ -224,6 +205,7 @@ void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receip
         `--spec=${SPEC}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ];
       await runAndKillAfter(
         env,
@@ -239,6 +221,7 @@ void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receip
         `--resume=${buildId}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ]).done;
       assert.equal(resumed.code, 0, `resume exited ${String(resumed.code)}:\n${tail(resumed)}`);
       assert.match(resumed.output, /Receipt: \S+ \(\w+\)/);
@@ -265,6 +248,7 @@ void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receip
           `--build-id=${buildId}`,
           `--evidence-dir=${evidenceDir}`,
           `--output-dir=${outputDir}`,
+          COMPILE_REQUEST,
         ],
         evidenceDir,
         "redesign-content-authority",
@@ -281,6 +265,7 @@ void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receip
         `--resume=${buildId}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ]).done;
       assert.equal(resumed.code, 0, `resume exited ${String(resumed.code)}:\n${tail(resumed)}`);
       assert.match(resumed.output, /Receipt: \S+ \(\w+\)/);
@@ -305,6 +290,7 @@ void test("WB-1: a REDESIGN run killed after site-build resumes to a receipt in 
         `--build-id=${buildId}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ],
       evidenceDir,
       "site-build",
@@ -316,6 +302,7 @@ void test("WB-1: a REDESIGN run killed after site-build resumes to a receipt in 
     const resumed = await startPipeline(env, [
       `--resume=${buildId}`,
       `--evidence-dir=${evidenceDir}`,
+      COMPILE_REQUEST,
     ]).done;
     assert.equal(resumed.code, 0, `resume exited ${String(resumed.code)}:\n${tail(resumed)}`);
     assert.doesNotMatch(resumed.output, /CHECKPOINT_INVALID/);
