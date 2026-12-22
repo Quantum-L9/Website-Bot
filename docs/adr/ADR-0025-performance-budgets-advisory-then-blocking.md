@@ -20,8 +20,9 @@ A measurement that decides nothing improves nothing.
 ## Decision
 1. **Conditions.** A compiled site is measured under Lighthouse's DevTools mobile preset (live CDP
    Slow 4G: 562.5 ms request latency, 1,474.56 Kbps down, 675 Kbps up; a 4x CPU slowdown) at a
-   412×823 mobile viewport. The conditions are recorded in every report. They are lab values,
-   not field data.
+   412×823 mobile viewport. The loopback server gzips text files, as a host does, so the timings
+   and the byte figures describe the same delivery. The conditions are recorded in every report.
+   They are lab values, not field data.
 2. **Budgets.** The budgets are per route, set in `config/performance-budgets.json`:
 
    | Metric | Budget |
@@ -34,11 +35,14 @@ A measurement that decides nothing improves nothing.
    | Visible text present without JavaScript | 100% |
 
    Byte budgets are the gzip size of every built file the route requested, which makes them
-   deterministic.
+   deterministic for a self-hosted page. Files the page requests from another host are added at the
+   size that host sent. JavaScript is every script file plus the inline script in the page. When a
+   file from another host cannot be sized, the budgets it belongs to are `not_run`.
 3. **Evidence.** `scripts/c15/performance-budgets.ts` measures a built `dist/` or a compiled tree and
    writes a `website-bot.performance-report/v1` report. Each row is `pass`, `breach` or `not_run`.
-   A metric that could not be measured is `not_run`, never `pass`. The report's status is `PASS`
-   only when every row passes.
+   A metric that could not be measured is `not_run`, never `pass`. A route that does not load, or
+   that navigates away, is `not_run` with the reason, and the other routes are still measured. The
+   report's status is `PASS` only when every row passes.
 4. **Enforcement is one field.** While `enforcement` is `advisory`, a breach or a `not_run` row is
    recorded and refuses nothing. Once `enforcement` is `blocking`, any report whose status is not
    `PASS` sets `refuses_release`, and the release receipt refuses the release (Campaign 15 L6).
@@ -53,10 +57,19 @@ A measurement that decides nothing improves nothing.
 ## Consequences
 - Performance evidence exists for every qualified site from the day this lands, with no release
   refused until the budgets are shown to be reachable.
-- The first measurement, QAP-v1 under these conditions, recorded LCP 1.76–1.81 s, CLS 0,
-  total blocking time ≤ 22 ms, no JavaScript, about 478 KB per page, and every word present
-  without script. LCP breached by 4–8 ms on two routes, and nothing was refused. Page weight is
-  dominated by self-hosted fonts.
+- QAP-v1 (`realized/sce-gdr-02/quantumaipartners_com.v1`) under these conditions meets every
+  budget: LCP 1.50–1.60 s, CLS 0, total blocking time 13–61 ms, no JavaScript, 477–479 KB per
+  page, and every word present without script. Page weight is dominated by self-hosted fonts. These
+  are the route medians of three reports of three runs each, measured locally on 2026-12-22 with
+  headless Chromium 159.0.8154.112 (Playwright build 1243, not the build this repository's
+  Playwright pins), while the machine was quiet. They are not a calibration record.
+- An earlier version of this ADR recorded LCP breaches of 4–8 ms on two QAP-v1 routes. Those runs
+  served text uncompressed while counting it compressed. That procedure, repeated in the same
+  quiet period, gives 1.85–1.89 s. The breach was in the measurement, not in the site, and calls for
+  no template change.
+- A busy machine lengthens the timings. Two of three reports taken under heavy load put a QAP-v1
+  route over the LCP budget, at up to 1.90 s. Calibration needs an otherwise idle machine. The byte
+  figures do not depend on load.
 - Lowering a budget to clear a breach is not a calibration. The record must show the sites
   meeting the budget.
 
