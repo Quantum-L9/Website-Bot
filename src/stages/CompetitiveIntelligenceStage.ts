@@ -31,10 +31,7 @@ import {
   SeoBotIntelligenceError,
   SeoBuildIntelligenceHttpClient,
 } from "../intelligence/SeoBuildIntelligenceHttpClient.js";
-import {
-  SeoBotPreflightError,
-  type SeoBuildIntelligencePort,
-} from "../intelligence/SeoBuildIntelligencePort.js";
+import type { SeoBuildIntelligencePort } from "../intelligence/SeoBuildIntelligencePort.js";
 import {
   ALLOWED_DISPOSITIONS,
   compileWebsiteBuildBlueprint,
@@ -43,7 +40,7 @@ import {
   type PatternPortfolio,
 } from "../intelligence/WebsiteBuildBlueprintCompiler.js";
 import { textField } from "../lib/coerce-text.js";
-import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot, resumeIntended } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import {
   hydrateRedesignIntelligence,
@@ -356,22 +353,7 @@ export class CompetitiveIntelligenceStage implements Stage {
       this.sealFirstPartyBlueprint(ctx);
       return;
     }
-    if (!ctx.seoBuildIntelligencePreflight) {
-      throw new BuildError(
-        "REDESIGN_PIPELINE_INCOMPLETE",
-        "competitive intelligence requires a successful seo-build-intelligence-preflight",
-      );
-    }
-    const seoBotUrl = process.env.SEO_BOT_URL?.trim();
-    const seoBotKey = process.env.SEO_BOT_API_KEY?.trim();
-    if (!seoBotUrl || !seoBotKey) {
-      throw new BuildError(
-        "COMPETITIVE_INTELLIGENCE_REQUIRED",
-        "REDESIGN_IMPROVE requires SEO_BOT_URL and SEO_BOT_API_KEY (ADR-0004: research is a prerequisite, not an advisory)",
-      );
-    }
-
-    if (ctx.resume && !ctx.dryRun) {
+    if (resumeIntended(ctx) && !ctx.dryRun) {
       const hydrated = hydrateRedesignIntelligence(ctx, [
         "competitive-landscape",
         "accepted-donors",
@@ -394,16 +376,27 @@ export class CompetitiveIntelligenceStage implements Stage {
       }
     }
 
-    const port = this.portFactory(ctx);
-    let preflightSnapshot: Awaited<ReturnType<SeoBuildIntelligencePort["preflight"]>>;
-    try {
-      preflightSnapshot = await port.preflight();
-    } catch (error) {
-      if (error instanceof SeoBotPreflightError) {
-        throw new BuildError(error.code, `REDESIGN preflight failed: ${error.message}`);
-      }
-      throw error;
+    // Everything below buys from SEO-Bot, so the readiness proof and the
+    // credentials are required here — after the reuse branch, which needs
+    // neither. The proof is the preflight stage's snapshot; it is not asked
+    // for a second time.
+    const preflightSnapshot = ctx.seoBuildIntelligencePreflight;
+    if (!preflightSnapshot) {
+      throw new BuildError(
+        "REDESIGN_PIPELINE_INCOMPLETE",
+        "competitive intelligence requires a successful seo-build-intelligence-preflight",
+      );
     }
+    const seoBotUrl = process.env.SEO_BOT_URL?.trim();
+    const seoBotKey = process.env.SEO_BOT_API_KEY?.trim();
+    if (!seoBotUrl || !seoBotKey) {
+      throw new BuildError(
+        "COMPETITIVE_INTELLIGENCE_REQUIRED",
+        "REDESIGN_IMPROVE requires SEO_BOT_URL and SEO_BOT_API_KEY (ADR-0004: research is a prerequisite, not an advisory)",
+      );
+    }
+
+    const port = this.portFactory(ctx);
     ctx.seoBotOrdering = {
       preflight_produced_at: preflightSnapshot.produced_at ?? "",
       landscape_produced_at: "",
@@ -608,7 +601,7 @@ export class CompetitiveIntelligenceStage implements Stage {
    * No landscape purchase, no donor crawl, no donor-nugget synthesis.
    */
   private sealFirstPartyBlueprint(ctx: BuildContext): void {
-    if (ctx.resume && !ctx.dryRun) {
+    if (resumeIntended(ctx) && !ctx.dryRun) {
       const hydrated = hydrateRedesignIntelligence(ctx, [
         "first-party-authority",
         "website-build-blueprint",

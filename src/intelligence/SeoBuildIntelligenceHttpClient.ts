@@ -1,4 +1,4 @@
-// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.1.0
+// L9_META: layer=intelligence, role=seo_bot_http_client, status=active, version=2.2.0
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,6 +9,8 @@ import {
   type CompetitiveLandscapeArtifact,
   type SEOContentBlueprintArtifact,
   type StructuredContentPackageArtifact,
+  WEBSITE_INTELLIGENCE_SCHEMAS,
+  type WebsiteIntelligenceArtifact,
 } from "@quantum-l9/bot-interop";
 import { Agent, fetch as undiciFetch } from "undici";
 import { stripTrailingSlashes } from "../lib/text-trim.mjs";
@@ -40,7 +42,9 @@ import {
  *   any network traffic, so missing configuration surfaces in seconds
  *   instead of an empty-credential request failing twenty minutes in.
  *
- * Every response is re-validated against the sealed-artifact integrity contract.
+ * Every response is re-validated against the sealed-artifact integrity
+ * contract and against the leg that asked for it: artifact type, payload
+ * schema, producer and the request's client and build.
  */
 /**
  * Local dependency versions for preflight parity checks. Scoped package
@@ -125,6 +129,8 @@ export interface SeoBotFailureDetails {
   };
   detail?: unknown;
   retryable: boolean;
+  /** Artifact envelope field that broke the leg's contract, on a 2xx answer. */
+  contract_field?: string;
   /** Requests sent for this call, when the client retried it (AUD2-F9): 2. */
   transport_attempts?: number;
   /** SEO-Bot's Retry-After, in milliseconds, when it sent one with a 429 or 503. */
@@ -148,18 +154,41 @@ function retryAfterMs(header: string | null | undefined, now = Date.now()): numb
 /**
  * The wait before retrying `error` once, or undefined when it is not retried.
  * Retried: SEO-Bot or its provider answered 429, 502, 503 or 504
- * (SEO_BOT_PROVIDER_FAILED), or the request timed out (SEO_BOT_TIMEOUT).
- * Never retried: content, budget, auth and other refusals, an unreachable
- * host, a parse failure, or the build's own budget refusal.
+ * (SEO_BOT_PROVIDER_FAILED); SEO-Bot answered, so no leg is still running.
+ * Never retried: a timeout (SEO_BOT_TIMEOUT) — the paid leg may still be
+ * running or already charged on SEO-Bot, so sending it again blind could buy
+ * it twice; content, budget, auth and other refusals, an unreachable host, a
+ * parse failure, or the build's own budget refusal.
  */
 export function seoBotRetryDelayMs(error: unknown): number | undefined {
   if (!(error instanceof SeoBotIntelligenceError)) return undefined;
-  if (error.code !== "SEO_BOT_PROVIDER_FAILED" && error.code !== "SEO_BOT_TIMEOUT")
-    return undefined;
+  if (error.code !== "SEO_BOT_PROVIDER_FAILED") return undefined;
   const asked = error.details.retry_after_ms;
   return asked === undefined
     ? SEO_BOT_RETRY_BACKOFF_MS
     : Math.min(Math.max(asked, SEO_BOT_RETRY_BACKOFF_MS), SEO_BOT_RETRY_AFTER_CAP_MS);
+}
+
+/** Timeout of a heavy build-intelligence call when the environment sets none. */
+export const SEO_BOT_HEAVY_CALL_TIMEOUT_DEFAULT_MS = 1_800_000;
+
+/**
+ * The heavy-call timeout from SEO_BOT_HEAVY_CALL_TIMEOUT_MS. Unset or blank is
+ * the default. Anything else must be a positive whole number of milliseconds:
+ * a value that is not one is refused before any request, never coerced (NaN
+ * and 0 would abort a paid call at once or throw inside the transport).
+ */
+export function seoBotHeavyCallTimeoutMs(
+  raw: string | undefined = process.env.SEO_BOT_HEAVY_CALL_TIMEOUT_MS,
+): number {
+  if (raw === undefined || raw.trim() === "") return SEO_BOT_HEAVY_CALL_TIMEOUT_DEFAULT_MS;
+  const value = Number(raw.trim());
+  if (!Number.isSafeInteger(value) || value <= 0)
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `SEO_BOT_HEAVY_CALL_TIMEOUT_MS must be a positive whole number of milliseconds, not ${JSON.stringify(raw)}`,
+    );
+  return value;
 }
 
 /** Longest SEO-Bot message kept in the error message; the typed fields carry the rest. */
@@ -302,12 +331,15 @@ export class SeoBotIntelligenceError extends BuildError {
       endpoint,
       message: reason.slice(0, MESSAGE_LIMIT),
       ...(runRef ? { run_ref: runRef } : {}),
-      retryable: true,
+      // A timeout is never re-sent by this client (see seoBotRetryDelayMs):
+      // the paid leg may still be running on SEO-Bot. The flag records what
+      // the client does, not whether the operator may resume the run.
+      retryable: !timedOut,
     };
     return timedOut
       ? new SeoBotIntelligenceError(
           "SEO_BOT_TIMEOUT",
-          `SEO-Bot ${endpoint} did not answer within ${timeoutMs}ms (retryable): ${reason}`,
+          `SEO-Bot ${endpoint} did not answer within ${timeoutMs}ms (not re-sent: the paid leg may still be running; check the SEO-Bot run, then resume the build): ${reason}`,
           details,
         )
       : new SeoBotIntelligenceError(
@@ -316,6 +348,56 @@ export class SeoBotIntelligenceError extends BuildError {
           details,
         );
   }
+}
+
+/** What a build-intelligence leg must receive back, beyond a sound digest. */
+interface ExpectedLegArtifact {
+  endpoint: string;
+  artifactType: WebsiteIntelligenceArtifact["artifact_type"];
+  payloadSchema: string;
+  clientId: string;
+  buildId: string;
+  runRef?: string;
+}
+
+/**
+ * A sealed artifact proves only that its content matches its digest. This
+ * proves it is the artifact the leg asked for: the leg's artifact type, that
+ * type's payload schema, produced by SEO-Bot, for the request's client and
+ * build. Run after the integrity check; the first violation is a typed
+ * SEO_BOT_CAPABILITY_MISMATCH naming the field, never retried.
+ */
+function assertLegArtifactContract(artifact: unknown, expected: ExpectedLegArtifact): void {
+  const envelope = isRecord(artifact) ? artifact : {};
+  const payload = isRecord(envelope.payload) ? envelope.payload : {};
+  const producer = isRecord(envelope.producer) ? envelope.producer : {};
+  const checks: Array<[field: string, actual: unknown, wanted: string]> = [
+    ["artifact_type", envelope.artifact_type, expected.artifactType],
+    ["payload.schema", payload.schema, expected.payloadSchema],
+    ["producer.repo", producer.repo, "SEO-Bot"],
+    ["client_id", envelope.client_id, expected.clientId],
+    ["build_id", envelope.build_id, expected.buildId],
+  ];
+  const broken = checks.find(([, actual, wanted]) => actual !== wanted);
+  if (!broken) return;
+  const [field, actual, wanted] = broken;
+  const message =
+    `artifact ${field} is ${JSON.stringify(actual) ?? "undefined"}, not ${JSON.stringify(wanted)}`.slice(
+      0,
+      MESSAGE_LIMIT,
+    );
+  throw new SeoBotIntelligenceError(
+    "SEO_BOT_CAPABILITY_MISMATCH",
+    `SEO-Bot ${expected.endpoint} answered with an artifact that is not the one requested: ${message}`,
+    {
+      endpoint: expected.endpoint,
+      http_status: 200,
+      message,
+      contract_field: field,
+      ...(expected.runRef ? { run_ref: expected.runRef } : {}),
+      retryable: false,
+    },
+  );
 }
 
 /** Header SEO-Bot sets on every build-intelligence answer with the run it belongs to. */
@@ -505,10 +587,11 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     try {
       return await this.postOnce<T>(path, body);
     } catch (error) {
-      // AUD2-F9: one transient failure (429, 502, 503, 504, timeout) no longer
-      // ends the run. The call is sent once more after a bounded backoff,
-      // through the spend ledger again, so the cap still admits it and its
-      // spend is read; a second failure is final and says it was retried.
+      // AUD2-F9: one transient answer (429, 502, 503, 504) no longer ends the
+      // run. The call is sent once more after a bounded backoff, through the
+      // spend ledger again, so the cap still admits it and its spend is read;
+      // a second failure is final and says it was retried. A timeout is not
+      // such an answer and is final at once (see seoBotRetryDelayMs).
       const delay = seoBotRetryDelayMs(error);
       if (delay === undefined) throw error;
       await this.sleep(delay);
@@ -629,9 +712,7 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
       // 90s; several queries can push the endpoint past the 120s light cap
       // (golden run #37).
       path.includes("competitive-landscape");
-    const timeoutMs = heavy
-      ? Number(process.env.SEO_BOT_HEAVY_CALL_TIMEOUT_MS ?? 1_800_000)
-      : 120_000;
+    const timeoutMs = heavy ? seoBotHeavyCallTimeoutMs() : 120_000;
     // undici's default headersTimeout (300s) kills a request that is still
     // waiting for response headers while the server computes — the heavy
     // endpoints respond after ~5 minutes. The heavy calls therefore use the
@@ -706,10 +787,10 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
   /**
    * Authenticated REDESIGN preflight: the public health route proves the
    * network, the machine-authenticated build-intelligence preflight route
-   * proves auth, capabilities, provider configuration, bot-interop
-   * compatibility, and Router patch equality. Every failure maps to one of
-   * the four SEO_BOT_* codes and fails closed before any expensive pipeline
-   * work.
+   * proves auth, SEO-Bot's own readiness verdict, capabilities, provider
+   * configuration, and bot-interop compatibility (package version and
+   * contract digest). Every failure maps to one of the SeoBotPreflightError
+   * codes and fails closed before any expensive pipeline work.
    */
   async preflight(options?: { requireMarketResearch?: boolean }): Promise<SeoBotPreflightResult> {
     const requireMarketResearch = options?.requireMarketResearch !== false;
@@ -822,48 +903,75 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
     // assigned: SEO-Bot derives both (CTO decision 2026-12-04). Only the
     // legacy path, where no context can be built, sends the operator's
     // declared keywords in the API's {query, intent} shape.
-    const artifact = await this.post<CompetitiveLandscapeArtifact>(
-      "/api/build-intelligence/competitive-landscape",
-      {
-        client_id: request.client_id,
-        build_id: request.build_id,
-        run_ref: request.run_ref ?? request.build_id,
-        market: request.market,
-        ...(request.research_context
-          ? {}
-          : { seed_queries: seeds.map((query) => ({ query, intent: "commercial" })) }),
-        desired_donor_count: request.desired_donor_count,
-        // C10 F-006: the client's own domains (bare hosts; SEO-Bot
-        // canonicalizes each). Optional on SEO-Bot's request; omitted when empty.
-        ...(request.operator_exclusions.length > 0
-          ? { operator_exclusions: request.operator_exclusions }
-          : {}),
-        ...(request.research_context ? { research_context: request.research_context } : {}),
-      },
-    );
+    const endpoint = "/api/build-intelligence/competitive-landscape";
+    const runRef = request.run_ref ?? request.build_id;
+    const artifact = await this.post<CompetitiveLandscapeArtifact>(endpoint, {
+      client_id: request.client_id,
+      build_id: request.build_id,
+      run_ref: runRef,
+      market: request.market,
+      ...(request.research_context
+        ? {}
+        : { seed_queries: seeds.map((query) => ({ query, intent: "commercial" })) }),
+      desired_donor_count: request.desired_donor_count,
+      // C10 F-006: the client's own domains (bare hosts; SEO-Bot
+      // canonicalizes each). Optional on SEO-Bot's request; omitted when empty.
+      ...(request.operator_exclusions.length > 0
+        ? { operator_exclusions: request.operator_exclusions }
+        : {}),
+      ...(request.research_context ? { research_context: request.research_context } : {}),
+    });
     assertIntelligenceArtifactIntegrity(artifact);
+    assertLegArtifactContract(artifact, {
+      endpoint,
+      artifactType: "competitive_landscape",
+      payloadSchema: WEBSITE_INTELLIGENCE_SCHEMAS.competitiveLandscape,
+      clientId: request.client_id,
+      buildId: request.build_id,
+      runRef,
+    });
     return artifact;
   }
 
   async createSEOContentBlueprint(
     request: SEOContentBlueprintRequest,
   ): Promise<SEOContentBlueprintArtifact> {
-    const artifact = await this.post<SEOContentBlueprintArtifact>(
-      "/api/build-intelligence/seo-content-blueprint",
-      { ...request, run_ref: request.run_ref ?? request.build_id },
-    );
+    const endpoint = "/api/build-intelligence/seo-content-blueprint";
+    const runRef = request.run_ref ?? request.build_id;
+    const artifact = await this.post<SEOContentBlueprintArtifact>(endpoint, {
+      ...request,
+      run_ref: runRef,
+    });
     assertIntelligenceArtifactIntegrity(artifact);
+    assertLegArtifactContract(artifact, {
+      endpoint,
+      artifactType: "seo_content_blueprint",
+      payloadSchema: WEBSITE_INTELLIGENCE_SCHEMAS.seoContentBlueprint,
+      clientId: request.client_id,
+      buildId: request.build_id,
+      runRef,
+    });
     return artifact;
   }
 
   async createStructuredContent(
     request: StructuredContentRequest,
   ): Promise<StructuredContentPackageArtifact> {
-    const artifact = await this.post<StructuredContentPackageArtifact>(
-      "/api/build-intelligence/structured-content",
-      { ...request, run_ref: request.run_ref ?? request.build_id },
-    );
+    const endpoint = "/api/build-intelligence/structured-content";
+    const runRef = request.run_ref ?? request.build_id;
+    const artifact = await this.post<StructuredContentPackageArtifact>(endpoint, {
+      ...request,
+      run_ref: runRef,
+    });
     assertIntelligenceArtifactIntegrity(artifact);
+    assertLegArtifactContract(artifact, {
+      endpoint,
+      artifactType: "structured_content_package",
+      payloadSchema: WEBSITE_INTELLIGENCE_SCHEMAS.structuredContentPackage,
+      clientId: request.client_id,
+      buildId: request.build_id,
+      runRef,
+    });
     return artifact;
   }
 }

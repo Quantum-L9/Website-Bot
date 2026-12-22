@@ -223,6 +223,9 @@ export class PipelineRunner {
     // the build already completed; the first stage that cannot be reused is the
     // resume frontier and everything from it on executes normally.
     this.reusing = Boolean(ledger && ctx.resume);
+    // The run's resume intent, captured once. Refusing a checkpoint below ends
+    // checkpoint reuse (ctx.resume); it does not unbuy sealed intelligence.
+    ctx.resumeIntent = ctx.resume;
     this.reuseView = new Map();
 
     try {
@@ -611,6 +614,8 @@ export class PipelineRunner {
     // Reuse is keyed on the declared version (config/stage-version-manifest.json
     // keeps it honest): a checkpoint with no recorded version, or one recorded
     // by a stage that then declared one, is never matched.
+    // Sealed intelligence bought under another spec is not this spec's to reuse.
+    if (recorded && recorded.spec_digest !== ledger.specDigest) ctx.resumeIntent = false;
     if (checkpoint.stageVersion !== stage.version)
       return refuse(
         `stage version changed ${checkpoint.stageVersion ?? "unrecorded"} -> ${stage.version ?? "undeclared"}`,

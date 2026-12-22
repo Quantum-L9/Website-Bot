@@ -12,7 +12,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { marketResearchRequested } from "../intelligence/first-party-authority.js";
-import { type BuildContext, clientPersistentAssetRoot } from "./BuildContext.js";
+import { type BuildContext, clientPersistentAssetRoot, resumeIntended } from "./BuildContext.js";
 import { loadPersistedRedesignIntelligence } from "./evidence/RedesignIntelligenceArtifacts.js";
 import type { SpendLedger } from "./SpendLedger.js";
 
@@ -36,9 +36,14 @@ export function isSeoBotPaidStage(stage: string): boolean {
   return stage in SEO_BOT_PAID_STAGES;
 }
 
-/** True when a resumed SEO-Bot stage will rehydrate from sealed artifacts without a paid call. */
-function seoBotStageWillHydrate(ctx: BuildContext, stage: string): boolean {
-  if (!ctx.resume || ctx.dryRun) return false;
+/**
+ * True when a resumed SEO-Bot stage will rehydrate from sealed artifacts
+ * without a paid call. Keyed on the run's resume intent, not on `ctx.resume`:
+ * a refused earlier checkpoint does not make bought intelligence stale. The
+ * load verifies every artifact's digest, seal, build identity and lineage.
+ */
+export function seoBotStageWillHydrate(ctx: BuildContext, stage: string): boolean {
+  if (!resumeIntended(ctx) || ctx.dryRun) return false;
   const required = SEO_BOT_PAID_STAGES[stage] ?? [];
   try {
     const persisted = loadPersistedRedesignIntelligence(ctx);
@@ -47,6 +52,19 @@ function seoBotStageWillHydrate(ctx: BuildContext, stage: string): boolean {
     // Corrupt or broken lineage: the stage itself fails closed; treat as paid.
     return false;
   }
+}
+
+/**
+ * True when this resumed redesign build needs nothing from SEO-Bot: every
+ * stage that would call it will instead rehydrate its complete, verified,
+ * persisted artifacts. A first-party build (no market research) makes no
+ * SEO-Bot call in competitive-intelligence, so only the content-authority
+ * chain has to be present for it.
+ */
+export function seoBotContactNotRequired(ctx: BuildContext): boolean {
+  if (!seoBotStageWillHydrate(ctx, "redesign-content-authority")) return false;
+  if (!marketResearchRequested(ctx.domainSpec)) return true;
+  return seoBotStageWillHydrate(ctx, "competitive-intelligence");
 }
 
 function generatedCacheDir(ctx: BuildContext): string {

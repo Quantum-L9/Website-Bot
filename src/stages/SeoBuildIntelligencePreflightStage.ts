@@ -15,6 +15,7 @@ import {
 } from "../intelligence/SeoBuildIntelligencePort.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import { seoBotContactNotRequired } from "../pipeline/PaidStageAdmission.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 
 const logger = createModuleLogger("stage:seo-build-intelligence-preflight");
@@ -50,6 +51,19 @@ export class SeoBuildIntelligencePreflightStage implements Stage {
         "PLAN_MODE_UNSUPPORTED_FOR_REDESIGN",
         "REDESIGN_IMPROVE has no network-free plan mode: competitive intelligence and content authority require live SEO-Bot and donor evidence. Run --mode=local-proof or higher.",
       );
+    }
+
+    // A resumed build whose SEO-Bot stages will both rehydrate their complete,
+    // integrity- and lineage-verified persisted artifacts makes no SEO-Bot
+    // call, so SEO-Bot being offline must not stop it. No readiness evidence
+    // is invented: the snapshot stays absent, and a consumer stage that turns
+    // out to need SEO-Bot after all fails closed on its absence.
+    if (seoBotContactNotRequired(ctx)) {
+      logger.info(
+        { clientId: ctx.clientId, buildId: ctx.buildId },
+        "resume reuses the persisted SEO-Bot intelligence chain; preflight not required",
+      );
+      return;
     }
 
     // Fails closed with a mapped SEO_BOT_* BuildError code BEFORE the first

@@ -136,6 +136,7 @@ void test("WB-1: a run killed after site-build on a spec with an image resumes t
     }
     assert.equal(gate.calls, 0, "the browser gate was not re-run");
     assert.equal(runs.get("release-receipt"), 1);
+    assert.equal(ctx.resumeIntent, true, "the runner recorded the run's resume intent");
     const receipt = await ctx.evidenceStore.readReleaseReceipt();
     assert.ok(receipt, "the resumed run wrote a release receipt");
     assert.equal(ctx.outputDir, outputDir, "the skipped assembler restored its output directory");
@@ -239,6 +240,10 @@ void test("WB-1: a replaced client image on resume is a changed input and re-exe
     );
     assert.equal(runs.get("site-assembler"), 1, "the assembler re-ran on the new image");
     assert.equal(runs.get("site-build"), 1, "the build re-ran on the new assembly");
+    // The refusal ended checkpoint reuse; the run is still the resume the
+    // operator started, so sealed intelligence it bought stays reusable.
+    assert.equal(ctx.resume, false, "checkpoint reuse ended at the refused stage");
+    assert.equal(ctx.resumeIntent, true, "the run's resume intent survives the refusal");
     assert.ok(await ctx.evidenceStore.readReleaseReceipt());
   } finally {
     cleanupContext(ctx);

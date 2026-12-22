@@ -17,6 +17,7 @@ import {
 import { specDigest } from "../../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
 import { makeLandscape, makeSeoBlueprint, makeSeoRoute } from "./redesign-fixtures.js";
+import { issuedFor, legIdentityOf } from "./seo-bot-leg-fixtures.js";
 
 const CLIENT = "p7-client";
 const BLUEPRINT = "/api/build-intelligence/seo-content-blueprint";
@@ -39,7 +40,7 @@ function client(seen: Seen[], build: string): SeoBuildIntelligenceHttpClient {
     });
     const body =
       parsed.pathname === BLUEPRINT
-        ? makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")])
+        ? issuedFor(makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]), legIdentityOf(init))
         : {
             schema: "l9.seo-bot-provider-attempts/v1",
             run_id: SEO_RUN,

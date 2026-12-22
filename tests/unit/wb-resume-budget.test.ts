@@ -253,6 +253,89 @@ void test("resume refuses a checkpoint recorded before the stage declared a vers
   }
 });
 
+/** Records what a later, non-resumable stage sees of the run's resume state. */
+function resumeProbe(seen: Array<{ resume: boolean; intent: boolean | undefined }>): Stage {
+  return {
+    name: "probe",
+    version: "1.0.0",
+    evidence: { inputs: () => [], outputs: () => [], resumable: false, externalMutation: false },
+    async run(ctx) {
+      seen.push({ resume: ctx.resume, intent: ctx.resumeIntent });
+    },
+  };
+}
+
+void test("a refused earlier checkpoint ends checkpoint reuse but not the run's resume intent", async () => {
+  // Sealed intelligence is reused on the intent (plus its own lineage), so a
+  // version bump upstream must not make a later stage buy again.
+  const ctx = fixtureContext();
+  const counter: Counter = { runs: 0 };
+  const seen: Array<{ resume: boolean; intent: boolean | undefined }> = [];
+  try {
+    ctx.llm = fakeLLM(0.1);
+    ctx.spendLedger = openLedger(ctx, false);
+    await runOnce(ctx, [paidStage("research", counter), resumeProbe(seen)]);
+    assert.deepEqual(seen, [{ resume: false, intent: false }], "a first run is not a resume");
+
+    ctx.resume = true;
+    ctx.spendLedger = openLedger(ctx, true);
+    assert.equal(
+      await runOnce(ctx, [paidStage("research", counter, { version: "2.0.0" }), resumeProbe(seen)]),
+      undefined,
+    );
+    assert.equal(counter.runs, 2, "the changed stage re-executed");
+    assert.deepEqual(seen[1], { resume: false, intent: true });
+    assert.match(
+      economics(ctx).runs[1]?.refused_stages?.[0]?.reason ?? "",
+      /version changed 1\.0\.0 -> 2\.0\.0/,
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("a completed stage bound to another spec digest revokes the resume intent, even behind a version bump", async () => {
+  const ctx = fixtureContext();
+  const counter: Counter = { runs: 0 };
+  const seen: Array<{ resume: boolean; intent: boolean | undefined }> = [];
+  try {
+    ctx.llm = fakeLLM(0.1);
+    ctx.spendLedger = openLedger(ctx, false);
+    await runOnce(ctx, [paidStage("research", counter), resumeProbe(seen)]);
+
+    // The stage record says research completed under a different spec.
+    const path = join(ctx.evidenceStore.rootDir, BUILD_ECONOMICS_FILE);
+    const record = economics(ctx);
+    const research = record.stages.find((stage) => stage.stage === "research");
+    assert.ok(research);
+    research.spec_digest = specDigest({ spec: "another" });
+    writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
+
+    for (const version of ["1.0.0", "2.0.0"]) {
+      ctx.resume = true;
+      ctx.spendLedger = openLedger(ctx, true);
+      const before = seen.length;
+      assert.equal(
+        await runOnce(ctx, [paidStage("research", counter, { version }), resumeProbe(seen)]),
+        undefined,
+      );
+      assert.deepEqual(
+        seen[before],
+        { resume: false, intent: false },
+        `sealed intelligence bought under another spec is not reusable (research ${version})`,
+      );
+      // Put the record back as the first run left it for the next pass.
+      const again = economics(ctx);
+      const stage = again.stages.find((entry) => entry.stage === "research");
+      assert.ok(stage);
+      stage.spec_digest = specDigest({ spec: "another" });
+      writeFileSync(path, `${JSON.stringify(again, null, 2)}\n`, "utf-8");
+    }
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
 void test("resume refuses a changed spec, naming the completed stages bound to it", async () => {
   const ctx = fixtureContext();
   try {

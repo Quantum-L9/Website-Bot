@@ -224,6 +224,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:a0b0f28cf5b339a3d72403f7d2edf5d9cec7d85beae44f0e74bbc0a43032ff63",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:53b1549f793b35acac6baadaf6e9113e6fd51fc2170740d8ebef1a7df4dd194e",
+          "output_unchanged": "WB-SB-CONVERGENCE-01 WB-1/WB-3: the preflight-evidence and credential guards moved below the reuse branch, reuse keys on the run's resume intent, and the ordering record takes preflight produced_at from the preflight stage's snapshot instead of a second probe; the landscape, donors and blueprint it buys or reuses are unchanged; the SEO-Bot HTTP client fails a timed-out paid request without re-sending it and rejects an artifact of the wrong type, schema, producer, client or build, so an accepted artifact yields identical stage output"
         }
       ]
     },
@@ -1324,6 +1329,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:5b6873648f76a2a2aa267754145f81a129cf68091ff3ed7791c7797974614314",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:ddf9c8f141f001d7a9cb5b0c3e56134956efde0636a212751cf5300c25440dd9",
+          "output_unchanged": "WB-SB-CONVERGENCE-01 WB-1/WB-3: the preflight-evidence guard moved below the full-chain reuse branch and reuse keys on the run's resume intent; the blueprint, contract and content package it buys or reuses, and every lineage check on them, are unchanged; the SEO-Bot HTTP client fails a timed-out paid request without re-sending it and rejects an artifact of the wrong type, schema, producer, client or build, so an accepted artifact yields identical stage output"
         }
       ]
     },
@@ -1869,6 +1879,11 @@
         {
           "version": "1.1.1",
           "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:73d49a86868f2027e91cf463935f8dd484089d338d895ef7bc4cb8b2232e7bc7",
+          "output_unchanged": "WB-SB-CONVERGENCE-01 WB-1/WB-3: a resumed build whose SEO-Bot stages will both rehydrate their verified persisted artifacts skips the readiness probe; the snapshot a probed run records is unchanged and the stage writes no evidence; the SEO-Bot HTTP client fails a timed-out paid request without re-sending it and rejects an artifact of the wrong type, schema, producer, client or build, so an accepted artifact yields identical stage output"
         }
       ]
     },
