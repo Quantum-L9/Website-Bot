@@ -326,6 +326,8 @@ export interface BuildEconomics {
   build_intent: string;
   spec_path: string;
   spec_digest: string;
+  /** The compile request the build realizes; absent on records written before the field. */
+  compile_request?: string;
   currency: "USD";
   cap_usd: number;
   totals: {
@@ -379,6 +381,8 @@ export function validateBuildEconomics(value: unknown): asserts value is BuildEc
       throw new Error(`build economics ${key} is invalid`);
   if (!SHA256.test(String(record.spec_digest)))
     throw new Error("build economics spec_digest is invalid");
+  if (record.compile_request !== undefined && !String(record.compile_request).trim())
+    throw new Error("build economics compile_request is empty");
   if (record.currency !== "USD") throw new Error("build economics currency must be USD");
   nonNegative(record.cap_usd, "cap_usd");
   const totals = record.totals;

@@ -14,7 +14,9 @@
 # The product is FROZEN for the duration: this script never mutates source.
 #
 # Usage:
-#   L9_GOLDEN_RUN_ID=<id> bash scripts/golden-safehaven/run-golden-e2e.sh
+#   L9_GOLDEN_RUN_ID=<id> L9_SEMANTIC_COMPILER_ROOT=<compiler checkout> \
+#     bash scripts/golden-safehaven/run-golden-e2e.sh
+#   L9_GOLDEN_COMPILE_REQUEST=<path> names the compile request when the client has several.
 set -euo pipefail
 
 WT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -43,6 +45,11 @@ echo "== golden run ${RUN_ID} =="
 echo "website-bot sha: $(git rev-parse HEAD)"
 echo "vercel target: ${VERCEL_TARGET} (production hard-blocked)"
 
+# ---- 0. Compile request: a client without one realizes nothing, so stop before any spend ----
+COMPILE_REQUEST="$(npx tsx scripts/select-compile-request.ts --spec="${SPEC}" \
+  --compile-request="${L9_GOLDEN_COMPILE_REQUEST:-}")"
+echo "compile request: ${COMPILE_REQUEST}"
+
 # ---- 1. Pre-test gates (§25, §21/§22 must already be COMPLETE) ----
 node scripts/audit-safehaven-oracle-coverage.mjs
 node scripts/audit-safehaven-oracle-soundness.mjs
@@ -53,6 +60,7 @@ node scripts/golden-safehaven/calibrate-oracle.mjs >/dev/null && echo "calibrati
 npx tsx scripts/run-pipeline.ts \
   --mode=end-to-end \
   --spec="${SPEC}" \
+  --compile-request="${COMPILE_REQUEST}" \
   --build-id="${RUN_ID}" \
   --redesign \
   2>&1 | tee "${RUN_ROOT}/pipeline.log"

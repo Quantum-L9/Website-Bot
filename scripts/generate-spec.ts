@@ -305,4 +305,4 @@ writeSpec(validated);
 
 console.log(`[generate-spec] Wrote ${outPath}`);
 console.log(`[generate-spec] Next: review the spec, then run:`);
-console.log(`  npm run pipeline:local-proof -- --spec=${outPath}`);
+console.log(`  npm run pipeline:local-proof -- --spec=${outPath} --compile-request=<request>`);

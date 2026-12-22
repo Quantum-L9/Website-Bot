@@ -37,6 +37,7 @@ import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.j
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
 import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
+import type { ResolvedImageAsset } from "../../src/pipeline/evidence/ImageAssetManifest.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
 import {
   POSTHOG_BOOTSTRAP_PATH,
@@ -122,6 +123,8 @@ void test("M5 parity (plan): selecting the compiler path puts CompilerRealizatio
   for (const mode of ["local-proof", "publish-proof", "end-to-end"] as const) {
     const plan = buildFactoryExecutionPlan({
       mode,
+      // The recorded request pins SEO-Bot content, which only this intent produces.
+      buildIntent: "REDESIGN_IMPROVE",
       specPath: "unused.yaml",
       realization: SELECTION,
     } as never);
@@ -156,7 +159,8 @@ function planStageWithReplay(): {
 } {
   const plan = buildFactoryExecutionPlan({
     mode: "local-proof",
-    specPath: "unused.yaml",
+    buildIntent: "REDESIGN_IMPROVE",
+    specPath: "inputs/quantum_ai_partners/domain_spec.normalized.yaml",
     realization: SELECTION,
   } as never);
   const selected = plan.stages.find(
@@ -175,10 +179,28 @@ function planStageWithReplay(): {
   return { stage, replay, dispose: () => rmSync(compilerRoot, { recursive: true, force: true }) };
 }
 
-void test("M5 parity (stage accepts the recorded compiler output): the plan's compiler stage realizes the recorded QAP-v1 output and writes assembly and realization evidence (open gap M5-WIT-G02)", {
-  todo: "M5-WIT-G02: CompilerRealizationStage refuses the real QAP-v1 output with SITE_ASSEMBLY_FAILED 'missing required file: public/robots.txt'; validateGeneratedSite REQUIRED_FILES (src/validation/validate-generated-site.ts:24-34) demands a static robots.txt while the L3 shell realizes it as src/pages/robots.txt.ts. Owner: L6 seam (G-03 follow-on); routed as CTO-QUESTION M5-Q2.",
-}, async () => {
+void test("M5 parity (stage accepts the recorded compiler output): the plan's compiler stage realizes the recorded QAP-v1 output and writes assembly and realization evidence (M5-WIT-G02 closed)", async () => {
   const ctx = qapContext();
+  // The recorded run delivered the client's logo; the replayed run delivers the same bytes.
+  const delivered = JSON.parse(
+    readFileSync(
+      join(ROOT, "semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json"),
+      "utf8",
+    ),
+  ) as { images: { id: string; placement: string; src: string; alt: string; sha256: string }[] };
+  ctx.resolvedImages = new Map(
+    delivered.images.map((image) => [
+      image.placement,
+      {
+        ...image,
+        slotId: image.id,
+        altText: image.alt,
+        outputFileName: image.src.slice("/images/".length),
+        absolutePath: join(ROOT, RECORDED_TREE, "public", image.src),
+        disposition: "approved-client-owned",
+      } as unknown as ResolvedImageAsset,
+    ]),
+  );
   const { stage, replay, dispose } = planStageWithReplay();
   try {
     await stage.run(ctx);
@@ -191,9 +213,7 @@ void test("M5 parity (stage accepts the recorded compiler output): the plan's co
   }
 });
 
-void test("M5 parity (rendered acceptance, WAITS_ON #439): compiler output passes the integrated build, rendered-site validation (single H1, head checks), discoverability on dist, image validation and axe through FactoryExecutionPlan", {
-  todo: "WAITS_ON #439 (M2): the integrated compiler-native run through every existing stage is #439's witness. Covers the rendered halves of R-04, R-05, R-12, R-13, R-16, R-23 and R-24. It also needs M5-WIT-G02 fixed.",
-}, () => {
+void test("M5 parity (rendered acceptance, the M2 witness): compiler output passes the integrated build, rendered-site validation (single H1, head checks), discoverability on dist, image validation and axe through FactoryExecutionPlan", () => {
   assert.ok(
     existsSync(join(ROOT, "tests/e2e-replay/qap-replay.test.ts")) &&
       /compiler-realization/.test(
@@ -276,14 +296,14 @@ void test("R-05 parity (JSON-LD placement, retain): compiler output emits the si
   );
 });
 
-void test("R-06 parity (deploy identity, retain): the compiler stage resolves the deploy target exactly as the legacy assembler does (open gap M5-WIT-G07)", {
-  todo: "M5-WIT-G07: SiteAssemblerStage sets ctx.deployTarget (resolveDeployTarget); CompilerRealizationStage does not, so on the compiler path no deploy target is resolved. Owner: L6 (legacy-responsibilities R-06 says 'moves unchanged into the compiler-path stage').",
-}, async () => {
+void test("R-06 parity (deploy identity, retain): the compiler stage resolves the deploy target exactly as the legacy assembler does (M5-WIT-G07 closed)", async () => {
   await withContext(async (ctx) => {
+    // The fixture's DomainSpec names no repository; a spec that does is what a target comes from.
+    ctx.domainSpec.deploy = { github_repo: "quantum-l9-sites/qap-site", source_branch: "main" };
     const { stage, dispose } = realStage();
     try {
       await stage.run(ctx);
-      assert.ok(ctx.deployTarget, "the compiler path resolves a deploy target");
+      assert.equal(ctx.deployTarget?.githubRepo, "quantum-l9-sites/qap-site");
     } finally {
       dispose();
     }
@@ -346,9 +366,7 @@ void test("R-09 parity (template identity, replace): templateVersion and templat
   });
 });
 
-void test("R-10 parity (project scaffold, migrate): compiler output's pinned astro version builds in the sandbox image (open recorded gap G-04, D-20)", {
-  todo: "G-04 (seam-design, answered D-20): compiled templates pin astro above the sandbox image's version and SiteBuild refuses the mismatch. Owner: sandbox image owner; the compiler path builds only under host isolation until then.",
-}, () => {
+void test("R-10 parity (project scaffold, migrate): compiler output's pinned astro version builds in the sandbox image (G-04 closed)", () => {
   const realized = JSON.parse(recorded("package.json")) as { dependencies: Record<string, string> };
   const image = JSON.parse(
     readFileSync(join(ROOT, "build-sandbox/image/package.json"), "utf8"),
@@ -359,9 +377,7 @@ void test("R-10 parity (project scaffold, migrate): compiler output's pinned ast
   assert.equal(realized.dependencies.astro, image.dependencies.astro);
 });
 
-void test("R-11 parity (site configuration, migrate): compiler output carries src/lib/siteConfig.ts and the compiler stage sets ctx.siteConfig for ImageValidation (open recorded gap G-02)", {
-  todo: "G-02 (seam-design): ImageValidationStage reads ctx.siteConfig, which only SiteAssemblerStage sets; CompilerRealizationStage leaves it unset. D-23 Q3 settles its image source. Owner: L6.",
-}, async () => {
+void test("R-11 parity (site configuration, migrate): compiler output carries src/lib/siteConfig.ts and the compiler stage sets ctx.siteConfig for ImageValidation (G-02 closed)", async () => {
   assert.ok(recordedExists("src/lib/siteConfig.ts"));
   await withContext(async (ctx) => {
     const { stage, dispose } = realStage();
@@ -526,14 +542,11 @@ void test("R-23 parity (base layout head, retain): the shell layout emits title,
     );
 });
 
-void test("R-24 parity (shell stylesheet and fonts, retain): compiler output ships the shell stylesheet and self-hosted font assets (open gap M5-WIT-G10)", {
-  todo: "M5-WIT-G10: the recorded output ships src/styles/global.css but no public/fonts or @font-face; font asset delivery is a trusted-shell obligation (closure SITE-TYP-01). Owner: L3 shell templates.",
-}, () => {
-  const global = recorded("src/styles/global.css");
-  assert.ok(
-    /@font-face/.test(global) &&
-      [...OBSERVED.keys()].some((path) => path.startsWith("public/fonts/")),
-  );
+void test("R-24 parity (shell stylesheet and fonts, retain): compiler output ships the shell stylesheet and self-hosted font assets (M5-WIT-G10 closed)", () => {
+  assert.ok(recorded("src/styles/global.css").trim());
+  // The @font-face rules are the theme stylesheet's, one per shipped font file.
+  assert.match(recorded("src/pages/theme.css.ts"), /@font-face/);
+  assert.ok([...OBSERVED.keys()].some((path) => /^public\/fonts\/.+\.woff2$/.test(path)));
 });
 
 void test("R-25 parity (lead form component, retain): the shell realizes the lead form bound to the verified action (M5-WIT-G04 closed)", () => {

@@ -15,15 +15,15 @@ every wait below is cleared.
 
 | Wait             | What clears it                                                                                                                                                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| #439 (M2)        | compiler-native factory execution merged: the compiler stage builds each run's request from its own evidence (D-23 Q3, closes G-02 siteConfig) and the integrated witness runs in CI. Then `origin/main` is merged here. |
-| #442             | touches `src/stages/SiteAssemblerStage.ts`, `config/stage-version-manifest.json`, `scripts/validate-l9-boundaries.mjs` and other stages; merge `origin/main` after it lands.                                             |
-| G02              | robots path fix, carried by #439.                                                                                                                                                                                        |
-| M4               | operator flips the default to the compiler path; C11-L7-F07 closed. F07's E13 negative witness passes at this head and keeps its `todo` marker until then.                                                               |
-| M5-PLAN          | #448 merged (entries M5-FEP, M5-SVM, M5-SA, M5-SR).                                                                                                                                                                      |
-| M5-WIT           | #447 merged, and every R-row parity witness for a responsibility this PR removes runs without `todo` (rows marked WAITS_ON below).                                                                                       |
+| #439 (M2)        | compiler-native factory execution merged: the compiler stage builds each run's request from its own evidence (D-23 Q3, closes G-02 siteConfig) and the integrated witness runs in CI. Then `origin/main` is merged here. **Cleared**: merged 2026-12-09. |
+| #442             | touches `src/stages/SiteAssemblerStage.ts`, `config/stage-version-manifest.json`, `scripts/validate-l9-boundaries.mjs` and other stages; merge `origin/main` after it lands. **Cleared**: merged.                        |
+| G02              | robots path fix, carried by #439. **Cleared**: "M5 parity (stage accepts the recorded compiler output)" runs without `todo`.                                                                                             |
+| M4               | operator flips the default to the compiler path; C11-L7-F07 closed. F07's E13 negative witness passes at this head and keeps its `todo` marker until then. **Open**: the repository holds no record of the flip.         |
+| M5-PLAN          | #448 merged (entries M5-FEP, M5-SVM, M5-SA, M5-SR). **Cleared**.                                                                                                                                                         |
+| M5-WIT           | #447 merged, and every R-row parity witness for a responsibility this PR removes runs without `todo` (rows marked WAITS_ON below). **Open** for R-05 (G06), R-18 (G08), R-21 (G09) and the rollback executor (G03).      |
 | Rollback witness | `tests/unit/c11-m5-rollback-witness.test.ts` passes unchanged against this head (it imports the tombstone, which keeps its export).                                                                                      |
-| G-04             | compiled template astro 7.4.14 vs sandbox image 5.16.9 (R-10); SiteBuildStage refuses the mismatch.                                                                                                                      |
-| AUDIT PASS       | the auditor's AUDIT PASS comment on this PR at its live head is the acceptance (D-10).                                                                                                                                   |
+| G-04             | compiled template astro 7.4.14 vs sandbox image 5.16.9 (R-10); SiteBuildStage refuses the mismatch. **Cleared**: the sandbox image and the templates both pin astro 7.4.14 (R-10).                                       |
+| AUDIT PASS       | the auditor's AUDIT PASS comment on this PR at its live head is the acceptance (D-10). **Open**: no PASS verdict names the live head.                                                                                    |
 
 Deployed websites are preserved: the F04 legacy page-source grant for already-deployed legacy
 sites stays until their verified retirement (D-22) and is not part of this PR.
@@ -90,7 +90,7 @@ legacy assembly. M5-F02A (#446, merged) moved every pull-request assertion they 
 | package.json `site:validate`, `site:validate:build`                          | retired; removed from `verify:all`                                                                              |
 | .github/workflows/build-and-validate.yml "Site-factory structural proof"     | retired step                                                                                                    |
 | .github/workflows/ci.yml "Real generated Astro build and browser validation" | retired step; `ci-gate5-test-fast-dedupe` asserts Gate 5 no longer runs it                                      |
-| scripts/validation-executor.ts `source`, `build`, `ci` profiles              | `npm run site:validate` replaced by `make test-fast`                                                            |
+| scripts/validation-executor.ts `source`, `build`, `ci` profiles              | `npm run site:validate` removed; the list names only what the executor runs: `npm run evidence:test`, with site building in the `site:test:local` preflight gate |
 | packages/validation-executor WebsiteBotAdapter core E2E list                 | the `site:validate` entry removed (it already ran only when the script existed)                                 |
 | scripts/validate-site-factory.ts                                             | retired (deleted), with the preview below (CTO ANSWER M5-A15)                                                   |
 | scripts/validate-l9-boundaries.mjs `RECORDED_REALIZER_BYPASSES` entry        | removed after #450 (M5-F02B) merges: #450 deletes the adjacent entry, and both edits in one hunk would conflict |
@@ -185,16 +185,16 @@ the witness runs (no `todo`) against compiler-path output; WAITS_ON names what i
 | Row  | Classification | Compiler-path owner                                                          | Parity witness                                                                                                                                                   | Status                                         |
 | ---- | -------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | R-01 | retain         | CompilerRealizationStage.validateInputs (moved here)                         | R-01 parity (input validation, retain); R-01 migrate check (c11-m5-ret-asm)                                                                                      | PROVEN                                         |
-| R-02 | retain         | LeadEndpointVerification evidence as a pinned compile input                  | R-02 parity (lead capture from verified evidence, retain)                                                                                                        | WAITS_ON M5-WIT-G04 (L3 shell + L6 seam, #439) |
-| R-03 | retain         | src/build-sandbox/shell-policy.ts as a pinned shell input                    | R-03 parity (CSP, retain)                                                                                                                                        | WAITS_ON M5-WIT-G05                            |
+| R-02 | retain         | LeadEndpointVerification evidence as a pinned compile input                  | R-02 parity (lead capture from verified evidence, retain)                                                                                                        | PROVEN                                         |
+| R-03 | retain         | src/build-sandbox/shell-policy.ts as a pinned shell input                    | R-03 parity (CSP, retain)                                                                                                                                        | PROVEN                                         |
 | R-04 | retain         | src/discoverability generator as pinned shell outputs                        | R-04 parity (robots.txt and sitemap page set, retain)                                                                                                            | PROVEN                                         |
 | R-05 | retain         | SchemaGenerator / RedesignSchemaSerializer schemas as a pinned input         | R-05 parity (JSON-LD placement, retain)                                                                                                                          | WAITS_ON M5-WIT-G06                            |
-| R-06 | retain         | src/pipeline/deployTarget.ts called by CompilerRealizationStage (moved here) | R-06 migrate check (c11-m5-ret-asm) proves the code-side move; R-06 parity (deploy identity, retain) is still a todo in M5-WIT (its fixture has no deploy block) | WAITS_ON M5-WIT-G07                            |
+| R-06 | retain         | src/pipeline/deployTarget.ts called by CompilerRealizationStage (moved here) | R-06 parity (deploy identity, retain); R-06 migrate check (c11-m5-ret-asm) | PROVEN                                         |
 | R-07 | retain         | CompilerRealizationStage atomic swap                                         | R-07 parity (atomic materialization, retain)                                                                                                                     | PROVEN                                         |
 | R-08 | retain         | CompilerRealizationStage + website-bot.realization-evidence/v1               | R-08 parity (assembly manifest, retain)                                                                                                                          | PROVEN                                         |
 | R-09 | replace        | compilation profile ref and digest in the compile request                    | R-09 parity (template identity, replace)                                                                                                                         | PROVEN                                         |
-| R-10 | migrate        | templates/sce-gdr-02 scaffold templates                                      | R-10 parity (project scaffold, migrate)                                                                                                                          | WAITS_ON G-04 (D-20)                           |
-| R-11 | migrate        | templates/sce-gdr-02 templated output; compiler stage sets ctx.siteConfig    | R-11 parity (site configuration, migrate)                                                                                                                        | WAITS_ON #439 (G-02, D-23 Q3)                  |
+| R-10 | migrate        | templates/sce-gdr-02 scaffold templates                                      | R-10 parity (project scaffold, migrate)                                                                                                                          | PROVEN                                         |
+| R-11 | migrate        | templates/sce-gdr-02 templated output; compiler stage sets ctx.siteConfig    | R-11 parity (site configuration, migrate)                                                                                                                        | PROVEN                                         |
 | R-12 | migrate        | templates/sce-gdr-02 route templates over content-package metadata           | R-12 parity (route head, migrate)                                                                                                                                | PROVEN                                         |
 | R-13 | migrate        | templates/sce-gdr-02 per-route output                                        | R-13 parity (route pages, migrate)                                                                                                                               | PROVEN                                         |
 | R-14 | replace        | website-bot.presentation-spec/v1 + templates/sce-gdr-02                      | R-14 parity (section composition, replace)                                                                                                                       | PROVEN                                         |
@@ -207,15 +207,36 @@ the witness runs (no `todo`) against compiler-path output; WAITS_ON names what i
 | R-21 | replace        | accepted blueprint and content package as compile inputs                     | R-21 parity (REDESIGN_IMPROVE pages, replace)                                                                                                                    | WAITS_ON M5-WIT-G09                            |
 | R-22 | retire         | none (content is the pinned SEO-Bot package)                                 | R-22 parity (COPY content lookup, retire)                                                                                                                        | PROVEN                                         |
 | R-23 | retain         | pinned shell template src/layouts/BaseLayout.astro                           | R-23 parity (base layout head, retain)                                                                                                                           | PROVEN                                         |
-| R-24 | retain         | pinned shell stylesheet and fonts                                            | R-24 parity (shell stylesheet and fonts, retain)                                                                                                                 | WAITS_ON M5-WIT-G10                            |
-| R-25 | retain         | pinned shell lead-form component                                             | R-25 parity (lead form component, retain)                                                                                                                        | WAITS_ON M5-WIT-G04                            |
+| R-24 | retain         | pinned shell stylesheet and fonts                                            | R-24 parity (shell stylesheet and fonts, retain)                                                                                                                 | PROVEN                                         |
+| R-25 | retain         | pinned shell lead-form component                                             | R-25 parity (lead form component, retain)                                                                                                                        | PROVEN                                         |
 | R-26 | retire         | none (the compiler realizes only requested outputs)                          | R-26 parity (template verification scripts, retire)                                                                                                              | PROVEN                                         |
 
 Plan-level witnesses: "M5 parity (plan)" and "M5 parity (recorded output)" run;
-"M5 parity (stage accepts the recorded compiler output)" WAITS_ON M5-WIT-G02;
-"M5 parity (rendered acceptance, WAITS_ON #439)" WAITS_ON #439. Rollback (`c11-m5-rollback-witness`):
+"M5 parity (stage accepts the recorded compiler output)" and "M5 parity (rendered acceptance, the
+M2 witness)" run. Rollback (`c11-m5-rollback-witness`):
 "M5 rollback positive (no legacy assembler)", "(restore)" and "(target)" run;
 "M5 rollback (production restore executor)" WAITS_ON M5-WIT-G03.
+
+## Build entry points
+
+With no legacy plan to fall back to, every entry point that starts or resumes a build names a
+compile request, and `tests/unit/compile-request-selection.test.ts` fails if one stops doing so.
+`src/realization/compileRequestSelection.ts` selects it: the explicit `--compile-request`, else the
+client's only committed request under `semantic/sce-gdr-02`. A client with none, or with several and
+no choice, is refused before anything is paid for.
+
+| Entry point | Compile request |
+| --- | --- |
+| build-site.yml, deploy-to-vercel.yml, provision-and-build-client.yml, site-factory-local-proof.yml | `scripts/select-compile-request.ts` step (optional `compile_request` input), then the pinned compiler is installed |
+| `make website` | selected and shown with the preflight; the installed compiler is verified there too |
+| `run-pipeline.ts --resume`, `npm run evidence:resume` | the build's own request, recorded in `build-economics.json`; the printed resume command names it |
+| golden Safe Haven run, `recursive:improve` | selected before the run; neither client has a committed request today, so both are refused until one is committed or named |
+| live local-proof harness | selected in its preconditions; the QAP client has three, so `--compile-request` is required |
+| QAP recorder and gallery capture | the request `qap-replay.test.ts` realizes |
+
+A COPY build produces no SEO-Bot structured content package, which every committed SCE-GDR-02
+request pins, so the plan refuses it in every building mode (`BUILD_INTENT_REQUIRED`) before a paid
+stage. Plan mode still accepts it: it builds and pays for nothing, and says the plan cannot be built.
 
 ## Callers of SiteAssemblerStage | SectionRegistry
 
@@ -264,16 +285,16 @@ Plan-level witnesses: "M5 parity (plan)" and "M5 parity (recorded output)" run;
 | site-assembler: COPY drops a FAQPage when no route renders an FAQ pair (no leakage)                                                                  | R-05 parity (WAITS_ON M5-WIT-G06)                                                                                                     |
 | wb-qap-01-layout (whole file: layout variants editorial/diagram)                                                                                     | R-14 and R-15 parity; layout variants are presentation-spec semantics                                                                 |
 | wb-qap-02-visual-slot (10 tests: VisualEnhancementSlot and its allowlist)                                                                            | R-20 parity (no enhancement allowlist or block renderer is realized)                                                                  |
-| wb-qap-03-cta (11 tests: verified CTA destination, no manufactured label, pretend inquiry, phone, template offers, stage version)                    | R-02 and R-25 parity (WAITS_ON M5-WIT-G04); LeadEndpointVerification stays (lead-endpoint-verification.test.ts)                       |
+| wb-qap-03-cta (11 tests: verified CTA destination, no manufactured label, pretend inquiry, phone, template offers, stage version)                    | R-02 and R-25 parity; LeadEndpointVerification stays (lead-endpoint-verification.test.ts) The pretend-inquiry refusal is `assertNoPretendInquiry` in the compiler stage's input gate (compile-request-selection.test.ts) |
 | wb-glue-01-redesign-assembly (12 tests: redesign pages, CTAs, FAQ schema, unsupported/ambiguous classes, images, rebuild, resume)                    | R-21 parity (WAITS_ON M5-WIT-G09); unsupported/ambiguous class rejection stays in validateDomainSpec (c11-m5-ret-asm vocabulary test) |
 | wb-factory-05-seo-metadata (14 tests: REDESIGN heads from the content package, hostile metadata, producer route failures, COPY heads, stage version) | R-12 parity (route head, migrate)                                                                                                     |
 
-## Tests still failing at this head (WAITS_ON #439 + G-04)
+## Tests still failing at this head (WAITS_ON #458)
 
 These use the retired assembler only to produce a site tree for a retained downstream stage. They
-fail with the typed `LEGACY_REALIZATION_REFUSED`; none is skipped. They migrate onto the M2
-compiler-path fixture in this PR once #439 merges (CTO ANSWER M5-A10). Until then they are a stated
-wait, never a skip, and this PR is not reported ready while any check is red.
+fail with the typed `LEGACY_REALIZATION_REFUSED`; none is skipped. #439 and G-04 are
+cleared; the suites move onto the compiler-path fixture in the stacked child #458. Until that is on
+this head they are a stated wait, never a skip, and this PR is not reported ready.
 
 `build-sandbox-controls` (test-fast), `wb-1-resume-after-build` (test-fast),
 `wb-build-contract-resume` (test-fast), `wb-build-contract-tests`, `wb-build-contract-release`,

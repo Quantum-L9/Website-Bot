@@ -25,6 +25,7 @@ import {
   type RealizationInputDigest,
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { assertNoPretendInquiry } from "../realization/leadCapture.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
@@ -328,6 +329,7 @@ export class CompilerRealizationStage implements Stage {
     if (!ctx.domainSpec.geography?.primary_state || !Array.isArray(ctx.domainSpec.geography.states))
       throw new BuildError("MISSING_INPUT", "domainSpec.geography is required");
     validateRouteContracts(ctx.domainSpec.routes);
+    assertNoPretendInquiry(ctx);
   }
 
   private assertRequestForClient(request: CompileRequest, clientId: string): void {
