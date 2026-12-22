@@ -46,6 +46,7 @@ async function authoredRun(buildId: string): Promise<BuildContext> {
       parse(read("semantic/quantumaipartners_com.semantic-spec.yaml")) as { body: unknown }
     ).body,
     structuredContentPackage: qapContentPackage(),
+    generatedSchemas: new Map(),
     resolvedImages: new Map(),
   });
   return ctx;

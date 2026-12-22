@@ -352,6 +352,10 @@
           "version": "2.10.0",
           "fingerprint": "sha256:73104522eaacaceb1928e16a34560ca391afa573a1673594644b50954a6d2ebf",
           "output_unchanged": "the merge of #508's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:2dd68b6901b995a32405511777bb5563f7acb4afa24a65d09b83e85eddad42d9"
         }
       ]
     },
@@ -1547,6 +1551,10 @@
           "version": "1.3.0",
           "fingerprint": "sha256:fa2ba8d7c8012745c59d6e1695ac6136a1ce755886d471923b564f74640bc077",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:e5048c8b719e5001723be5013f8bc56cf31cd6b046e4e0bc901c189cc6cccba6"
         }
       ]
     },
@@ -2503,6 +2511,11 @@
           "version": "1.10.0",
           "fingerprint": "sha256:48c8531c63dd482d1f48c5365e1722e938f923c1c92d8497a39a9cbb7183b481",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:040a9d6439f64c78e2eb7fb655d7a44f26df3a7bb8936114895db0c03bd9a286",
+          "output_unchanged": "transitive only: redesign-schema-serializer omits a schema type every route opts out of; faqRenderingRoutes, the only function this stage reads from it, is unchanged"
         }
       ]
     },

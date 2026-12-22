@@ -35,6 +35,11 @@ semantic_inputs:
   revision: sha256:4a799419a1c50a5e4463e0d8d58da074e005531fb9a931f79a01351d22ba589f
   semantic_owner: Quantum-L9/Website-Bot
   digest: sha256:4a799419a1c50a5e4463e0d8d58da074e005531fb9a931f79a01351d22ba589f
+- ref: website-bot.structured-data/replay-plumbing
+  path: semantic/sce-gdr-02/replay-plumbing.structured-data.json
+  revision: sha256:2ccdeec33e7a5c98f21bbf168e68b842a1a65c268360cf3a6c6d04645e4d8f5d
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:2ccdeec33e7a5c98f21bbf168e68b842a1a65c268360cf3a6c6d04645e4d8f5d
 compilation_profile:
   ref: website-bot.compilation/sce-gdr-02-site@1
   revision: version:1
@@ -119,7 +124,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/types.ts.template
-    digest: sha256:cc1fa503ea8c185ab1034928b6607ccffc56d834afd2bab53ba25de0536e41d1
+    digest: sha256:a13dbf37745612e5c62e113147b9f8d4ff11bdbd0e7f42a6b6b79849b640144d
   values: {}
 - id: src/data/site.ts
   path: src/data/site.ts
@@ -128,7 +133,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/data/site.ts.template
-    digest: sha256:6a94351919b2cfb352d2b1fe2b6e0fb188adc1db8a9056cecf7e1b80dce2e5ac
+    digest: sha256:936238b3966e285c116a47ce8a50a9eca5d7a30591e0d8014a9055d00d8f4353
   values:
     spec:
       $select:
@@ -153,6 +158,10 @@ outputs:
     shell_policy:
       $select:
         source: website-bot.shell-policy/replay-plumbing
+        selector: $
+    structured_data:
+      $select:
+        source: website-bot.structured-data/replay-plumbing
         selector: $
 - id: src/lib/presentation.ts
   path: src/lib/presentation.ts
@@ -179,7 +188,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
-    digest: sha256:15e2edae6b0916a2ab072b0f2d5b6a1ef4255bd88e9a8ff626b873225433c45f
+    digest: sha256:16dad0b9ddfca8f75679c63cab574b61e25619b92366927f75e0a8351dcf91c6
   values: {}
 - id: src/components/Section.astro
   path: src/components/Section.astro

@@ -109,6 +109,16 @@ export interface ShellPolicy {
   };
 }
 
+/** The JSON-LD this run generated (website-bot.structured-data/v1), beside the shell's own identity. */
+export interface StructuredData {
+  schema: string;
+  client_id: string;
+  /** On every page. */
+  site_wide: Record<string, unknown>[];
+  /** On one route only, by its slug. */
+  per_route: Record<string, Record<string, unknown>[]>;
+}
+
 /** A picture a section declares: the visual role and how it sits, never a file. */
 export interface SectionImage {
   role: string;
