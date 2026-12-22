@@ -36,8 +36,8 @@ import {
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
-import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 import type { ResolvedImageAsset } from "../../src/pipeline/evidence/ImageAssetManifest.js";
+import { buildFactoryExecutionPlan } from "../../src/pipeline/FactoryExecutionPlan.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
 import {
   POSTHOG_BOOTSTRAP_PATH,

@@ -30,8 +30,8 @@ import {
   PresentationModeError,
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
+import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
 import {
