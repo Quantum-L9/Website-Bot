@@ -62,6 +62,12 @@ SEO-Bot registration happens in the `handoff-emitter` stage of an end-to-end
 run started with `--auto-register-seo-bot`. There is no standalone handoff
 job; the former `emit-handoff.yml` workflow is retired.
 
+If SEO-Bot is unreachable, unauthorized or not ready, the site stays released
+and the run ends with `SEO-Bot onboarding: INCOMPLETE`. Fix the cause and resume
+the build (`--resume <build>`): only registration is retried, and the flag does
+not have to be repeated. The build workflows show the same state as a warning
+and keep `build/evidence` as an artifact.
+
 ## Evidence operations
 
 ```bash

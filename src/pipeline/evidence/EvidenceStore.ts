@@ -53,6 +53,8 @@ export interface EvidenceStore {
   readHandoff(): Promise<WebsiteFactoryHandoffV3 | undefined>;
   writeRegistrationAck(value: SeoBotRegistrationAck): Promise<EvidenceRecord>;
   readRegistrationAck(): Promise<SeoBotRegistrationAck | undefined>;
+  /** Stop presenting the acknowledgement as current; its revision snapshot stays. */
+  retireRegistrationAck(): Promise<void>;
   writeSourceSite(value: SourceSiteManifest): Promise<EvidenceRecord>;
   readSourceSite(): Promise<StoredEvidence<SourceSiteManifest> | undefined>;
   writeImagePlan(value: ImageAssetPlan): Promise<EvidenceRecord>;

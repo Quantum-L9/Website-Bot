@@ -128,6 +128,9 @@ export class MemoryEvidenceStore implements EvidenceStore {
   async readRegistrationAck(): Promise<SeoBotRegistrationAck | undefined> {
     return undefined;
   }
+  async retireRegistrationAck(): Promise<void> {
+    return this.forbidden();
+  }
   async writeSourceSite(_value: SourceSiteManifest): Promise<EvidenceRecord> {
     return this.forbidden();
   }

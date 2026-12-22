@@ -444,7 +444,10 @@ export class PipelineRunner {
     if (this.reusing)
       await this.assessReuse(ctx, stage, checkpoint, this.expectedInputs(inputEvidence));
     // A stage whose own resume check throws has failed: the throw is recorded
-    // below exactly like one from run(), and the build is finished as failed.
+    // below like one from run(), and the build is finished as failed. Its
+    // passed checkpoint stays: the check could not say whether the completed
+    // work still holds (a provider was unreachable, a retry was refused), so
+    // the next resume asks again instead of doing that work a second time.
     let resumeCheck: ResumeCheckFailure | undefined;
     const resumed = await this.resumeStage(ctx, stage, checkpoint).catch((error: unknown) => {
       if (!(error instanceof ResumeCheckFailure)) throw error;
@@ -463,6 +466,10 @@ export class PipelineRunner {
       }
       for (const reference of checkpoint.outputEvidence)
         this.reuseView.set(reference.kind, reference);
+      // A resume check that failed earlier and holds now is no longer the
+      // build's active failure; nothing else would clear it for a reused stage.
+      if ((await ctx.evidenceStore.readIndex()).failed_stage === stage.name)
+        ctx.evidenceIndex = await ctx.evidenceStore.transitionStageSucceeded(stage.name);
       await this.recordSkip(ctx, sqlite, stage.name, "validated evidence checkpoint");
       ctx.spendLedger?.noteReuse(stage.name);
       return { status: "skipped" };
@@ -529,7 +536,18 @@ export class PipelineRunner {
       });
       const message = error instanceof Error ? error.message : String(error);
       ctx.stageResults.set(stage.name, { ok: false, error: message });
-      await this.persistFailure(ctx, stage, buildError, message, inputEvidence, startedAt, attempt);
+      await this.persistFailure(
+        ctx,
+        stage,
+        buildError,
+        message,
+        inputEvidence,
+        startedAt,
+        attempt,
+        {
+          keepCheckpoint: resumeCheck !== undefined,
+        },
+      );
       if (!ctx.dryRun) {
         sqlite
           .prepare(`UPDATE stage_runs SET status='failed', duration_ms=?, error_msg=? WHERE id=?`)
@@ -1013,6 +1031,7 @@ export class PipelineRunner {
     inputEvidence: EvidenceReference[],
     startedAt: Date,
     attempt: number,
+    options: { keepCheckpoint: boolean },
   ): Promise<void> {
     if (ctx.dryRun) return;
     const failure: StageFailureEvidence = {
@@ -1032,6 +1051,7 @@ export class PipelineRunner {
       failedAt: new Date().toISOString(),
     };
     const failureRecord = await ctx.evidenceStore.writeFailure(failure);
+    if (options.keepCheckpoint) return;
     const outputEvidence = [
       {
         kind: failureRecord.kind,
