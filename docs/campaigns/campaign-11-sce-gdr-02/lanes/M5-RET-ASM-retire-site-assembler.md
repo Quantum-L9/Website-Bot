@@ -8,8 +8,16 @@ enforcement E13; ADR-0024. Retirement plan entries: M5-FEP, M5-SVM, M5-SA, M5-SR
 (`retirement/m5-retirement-plan.yaml`, PR #448). Parity and rollback witnesses: M5-WIT (PR #447).
 Lane test: `tests/unit/c11-m5-ret-asm.test.ts`.
 
-This PR deletes production pipeline code. **It must not merge** until the master CTO confirms
-every wait below is cleared.
+This PR deletes production pipeline code. It was held until every wait below was cleared. **The
+operator lifted that hold on 2026-12-22**, with waits still open. The decision releases the merge. It
+does not clear a wait, and nothing below is recorded as done because of it:
+
+- **M4:** the operator's default flip is still not recorded, and C11-L7-F07 keeps its `todo` marker.
+- **M5-WIT:** R-05 (G06), R-18 (G08), R-21 (G09) and the rollback executor (G03) still have no passing
+  witness. R-05 is restored by the structured-data change on #509, which merges in the same batch.
+- **AUDIT PASS:** no PASS verdict names the live head.
+- **Gaps found by the test migration:** the open rows in `M5-RET-ASM-child-f02-v0.md` keep their
+  witnesses and owners.
 
 ## Waits
 
@@ -289,25 +297,13 @@ stage. Plan mode still accepts it: it builds and pays for nothing, and says the 
 | wb-glue-01-redesign-assembly (12 tests: redesign pages, CTAs, FAQ schema, unsupported/ambiguous classes, images, rebuild, resume)                    | R-21 parity (WAITS_ON M5-WIT-G09); unsupported/ambiguous class rejection stays in validateDomainSpec (c11-m5-ret-asm vocabulary test) |
 | wb-factory-05-seo-metadata (14 tests: REDESIGN heads from the content package, hostile metadata, producer route failures, COPY heads, stage version) | R-12 parity (route head, migrate)                                                                                                     |
 
-## Tests still failing at this head (WAITS_ON #458)
+## Tree-producer suites (moved by #458)
 
-These use the retired assembler only to produce a site tree for a retained downstream stage. They
-fail with the typed `LEGACY_REALIZATION_REFUSED`; none is skipped. #439 and G-04 are
-cleared; the suites move onto the compiler-path fixture in the stacked child #458. Until that is on
-this head they are a stated wait, never a skip, and this PR is not reported ready.
-
-`build-sandbox-controls` (test-fast), `wb-1-resume-after-build` (test-fast),
-`wb-build-contract-resume` (test-fast), `wb-build-contract-tests`, `wb-build-contract-release`,
-`client-source-publish`, `posthog-snippet`, `image-validation`, `image-gallery-dedupe`,
-`image-asset-planning` (1), `site-build`, `wb-reuse-first-assets`, `wb-5b-child-env` (1),
-`wb-5b-image-degrade` (1), `rendered-site-validation` (1), `wb-rendered-contract` (1),
-`wb-factory-07-fixture-contract` (4), `des-1-contact-action` (3), `content-plumbing` (4),
-`hero-static-illustration` (4), and the local-integration files that build through the assembler
-(`build-sandbox-csp-browser` in test-fast, `site-factory-local-proof`, `wb-factory-07-golden`,
-`wb-glue-01-redesign-build`, `faq-route-local-build`, `wb-build-contract-rendered`,
-`wb-design-system-rendered`, `content-rule-producer-renderer-parity`, `des-1-cta-band-controls`,
-`des-1-headingless-sections`, `cta-no-duplicate-call`, `live-f-12-template-adversarial`,
-`github/disposable-publication`), and the nightly `tests/e2e-replay/pipeline-replay-resume.test.ts`.
+These used the retired assembler only to produce a site tree for a retained downstream stage. #458 is
+merged into this branch, so they now realize their site through the compiler-path fixture. A property
+the compiler path does not have yet runs as a `todo` witness, named in `M5-RET-ASM-child-f02-v0.md`.
+`tests/integration/local/github/disposable-publication` and the nightly
+`tests/e2e-replay/pipeline-replay-resume.test.ts` have not been run on this head.
 
 Template-source tests over the deleted components, retired or adapted under CTO ANSWER M5-A10:
 
@@ -324,9 +320,8 @@ Template-source tests over the deleted components, retired or adapted under CTO 
 | live-1-content-rules: the template prints a section eyebrow only from the producer's authored eyebrow                                                  | retired     | R-14 and R-22 parity                                                                                                                       |
 | wb2a-template-self-check: no section's fallback heading is an internal component label; EditorialSection never prints the component name as an eyebrow | retired     | R-14 parity; the rendered internal-label rule stays in site-quality checks (wb2a-site-quality-rules)                                       |
 
-CI steps still red on this head: Analyze (central Core) `make test` (tree-producer suites and
-F02 rows). `npm run pipeline:plan` now passes a compile request. `npm run site:validate:build`
-remains a retired F02 script (lane M5-F02B).
+`ci.yml` Gate 5 runs `make test-fast` on pull requests again. `npm run pipeline:plan` passes a compile
+request. `npm run site:validate:build` remains a retired F02 script (lane M5-F02B).
 
 ## Appendix: retired citation ledger
 

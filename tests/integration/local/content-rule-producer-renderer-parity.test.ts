@@ -14,7 +14,6 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { after, before, test } from "node:test";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import {
   checkPage,
@@ -23,6 +22,7 @@ import {
 } from "../../../src/validation/site-quality/checks.js";
 import { extractSite, serveDirectory } from "../../../src/validation/site-quality/extract-page.js";
 import { launchChromium } from "../../../src/validation/site-quality/run.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { redesignContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -41,7 +41,7 @@ const crossRepo = JSON.parse(
 before(
   async () => {
     ctx = await redesignContext({ realContract: true });
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     const navLabels =
