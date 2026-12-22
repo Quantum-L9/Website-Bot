@@ -48,11 +48,12 @@ test("every reported gap is detected", () => {
         description: "Same",
         h1s: 2,
         lang: null,
-        body: '<img src="/a.webp"><img src="/b.webp" alt=""><a href="/about/">About</a>',
+        body: '<img src="/a.webp"><img src="/b.webp" alt=""><a href="/about/">About</a><a href="/untitled/">U</a>',
       }),
     ),
     probePage("about/index.html", page({ title: "Same", description: "Same" })),
     probePage("lost/index.html", page({ title: "Lost" })),
+    probePage("untitled/index.html", page({ title: "", description: "Untitled page" })),
   ];
   assert.deepEqual(siteFindings(pages).sort(), [
     "/: 1 img without alt",
@@ -61,6 +62,7 @@ test("every reported gap is detected", () => {
     "/: no html lang",
     "/lost/: no meta description",
     "/lost/: orphan",
+    "/untitled/: no title",
     "duplicate description on /, /about/",
     "duplicate title on /, /about/",
   ]);
@@ -86,4 +88,25 @@ test("noindex pages and 404.html are not held to indexable-page rules", () => {
   assert.equal(probePage("404.html", page({})).indexable, false);
   assert.deepEqual(siteFindings([probePage("index.html", page({ description: "d" })), hidden]), []);
   assert.equal(pagePath("about/index.html"), "/about/");
+});
+
+test("a void or self-closed aria-hidden element does not hide the content after it (F-511-2)", () => {
+  const masks = [
+    '<img src="/deco.webp" alt="" aria-hidden="true">',
+    '<hr aria-hidden="true">',
+    '<svg viewBox="0 0 1 1"><path d="M0 0" aria-hidden="true"/></svg>',
+  ];
+  for (const mask of masks) {
+    const probe = probePage(
+      "index.html",
+      page({ description: "d", body: `${mask}<main><img src="/photo.webp" alt=""></main>` }),
+    );
+    const decorativeMask = mask.startsWith("<img") ? 1 : 0;
+    assert.equal(
+      probe.non_decorative_empty_alt,
+      1,
+      `${mask}: the content image after it is still reported`,
+    );
+    assert.equal(probe.images, 1 + decorativeMask);
+  }
 });
