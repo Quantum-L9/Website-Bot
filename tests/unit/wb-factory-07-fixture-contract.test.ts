@@ -243,9 +243,7 @@ void test("NEGATIVE CTA destination: a label with no form route never manufactur
   }
 });
 
-void test("NEGATIVE pretend inquiry: a confirmation route without a verified action fails assembly (open: #456 F-456-15)", {
-  todo: "F-456-15: this head has no pretend-inquiry gate; #456 restores the refusal in CompilerRealizationStage. Drop this todo when that commit is merged into this branch.",
-}, async () => {
+void test("NEGATIVE pretend inquiry: a confirmation route without a verified action fails assembly", async () => {
   const domainSpec = spec("industrial", (draft) => {
     delete (draft.seo_contract as Record<string, unknown>).lead_form_action;
     for (const route of routesOf(draft))

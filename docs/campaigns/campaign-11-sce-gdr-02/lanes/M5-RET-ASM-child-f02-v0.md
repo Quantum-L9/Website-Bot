@@ -62,7 +62,6 @@ row is built or retired is its owner's decision.
 
 | Gap | What is lost | Witnesses (test file) | Owner |
 |---|---|---|---|
-| F-456-15 | A confirmation route with no verified lead action is refused. Restored on #456; the todo is dropped when that commit reaches this branch | `wb-factory-07-fixture-contract` | #456 |
 | M5-WIT-G06 | Built FAQ pages carry FAQPage JSON-LD that matches the visible FAQ (#456 F-456-14) | `faq-route-local-build` (2) | L6 seam + L3 layout |
 | M5-WIT-G08 | Unplaced client and source photos are published in a gallery, unchanged or optimised | `wb-build-contract-tests` (3), `wb-reuse-first-assets` (3), `image-gallery-dedupe` | L6 seam |
 | M5-MIG-G01 | Design tokens derived by `design-intelligence` reach the built site (palette, radius, content width) | `c11-f02-assertion-move` F02-V2, `wb-factory-07-golden` | L6 seam + presentation authoring |
