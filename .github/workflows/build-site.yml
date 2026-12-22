@@ -4,7 +4,7 @@ name: Build Site (on-demand)
 # Two triggers:
 #   - repository_dispatch (type: build-site)  — fired by SEO-Bot (or any system)
 #     via POST /repos/<owner>/<repo>/dispatches with a client_payload of
-#     { client_id, spec_path }. This is how the platform requests an initial
+#     { client_id, spec_path, compile_request? }. This is how the platform requests an initial
 #     site build for a client whose normalized domain spec already exists in
 #     this repo (the spec is authored upstream during onboarding — it is NOT
 #     synthesized here, and is intentionally not carried inline to avoid the
@@ -31,8 +31,11 @@ on:
         default: ''
       spec_path:
         description: 'Path to the normalized domain spec'
+        required: true
+      compile_request:
+        description: 'Compile request path (optional when the client has exactly one under semantic/sce-gdr-02)'
         required: false
-        default: 'examples/supplemental-insurance-pros/domain_spec.normalized.yaml'
+        default: ''
 
 permissions:
   contents: read
@@ -54,7 +57,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     env:
       CLIENT_ID: ${{ github.event.client_payload.client_id || github.event.inputs.client_id || vars.CLIENT_ID }}
-      SPEC_PATH: ${{ github.event.client_payload.spec_path || github.event.inputs.spec_path || 'examples/supplemental-insurance-pros/domain_spec.normalized.yaml' }}
+      SPEC_PATH: ${{ github.event.client_payload.spec_path || github.event.inputs.spec_path }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -91,6 +94,17 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 
+      # The site is realized only by the semantic compiler (ADR-0024). A client without a compile
+      # request is refused here, before anything is paid for.
+      - name: Select the client's compile request
+        run: node --import tsx scripts/select-compile-request.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST_INPUT"
+        env:
+          COMPILE_REQUEST_INPUT: ${{ github.event.client_payload.compile_request || github.event.inputs.compile_request }}
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       # Every non-plan mode renders and validates the built site in headless
       # Chromium (site-build, rendered-site-validation, site-quality-check); the
       # browser is provisioned here so the build does not fail after paid calls.
@@ -99,8 +113,9 @@ jobs:
       - name: Build + deploy + register (full pipeline)
         run: |
           node scripts/verify-deploy-secrets.mjs
-          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec="$SPEC_PATH" --auto-register-seo-bot
+          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --auto-register-seo-bot
         env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}

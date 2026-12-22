@@ -224,6 +224,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:a0b0f28cf5b339a3d72403f7d2edf5d9cec7d85beae44f0e74bbc0a43032ff63",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:3801de278721286520ecbfffd22dfab5f4ca90fbcc22a070c4f4ca3f3f90eccc",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         }
       ]
     },
@@ -295,6 +300,11 @@
         {
           "version": "2.8.0",
           "fingerprint": "sha256:cb6869ebf09f599a7e4538c0d09c01f5eb3578869e7ae9154e7de3842260fe23"
+        },
+        {
+          "version": "2.8.0",
+          "fingerprint": "sha256:afc2e20e27dd6a0f59431b4ecde1ae239f8c573bda5aeea213f26527050f2806",
+          "output_unchanged": "code-scanning #398 refuses prototype keys in the compile request and a confirmation route without a verified lead form action is refused; every accepted build's request and output bytes are unchanged"
         }
       ]
     },
@@ -1112,6 +1122,11 @@
           "version": "1.0.1",
           "fingerprint": "sha256:ded38fef79b6f8717c4b9c8bab16ecbdb5f63f014fa7bdd0635061a901ae44a1",
           "output_unchanged": "fingerprint moved only through imports of services/hashing.ts or pipeline/evidence/AssemblyManifest.ts; this stage neither computes nor emits a directory or assembly digest, so the byte-order sort (L-WBDIGEST) does not change its output"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:c36ec8949f9349b14ec1fac82e775ade2c1c667eb9c475185923e088facedb19",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         }
       ]
     },
@@ -1307,6 +1322,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:5b6873648f76a2a2aa267754145f81a129cf68091ff3ed7791c7797974614314",
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:a57efd54df39ee3a939d1295c3f6582f03e0d4c4ffafd928d0738215c634673b",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         }
       ]
     },
@@ -1852,6 +1872,11 @@
         {
           "version": "1.1.1",
           "fingerprint": "sha256:fd359788672a2ecd90c08d74459610b88a9318c9cfd07ddcdc3f654d37453849"
+        },
+        {
+          "version": "1.1.1",
+          "fingerprint": "sha256:81a5abaafa5a5e6286047e4f8874552aa244f33b4b9ba37168528dcd2da520a5",
+          "output_unchanged": "moved only through SpendLedger/BuildEconomics, which now record the build's compile request; this stage's output does not carry it"
         }
       ]
     },
