@@ -1,0 +1,84 @@
+{
+  "schema": "website-bot.structured-data/v1",
+  "client_id": "l9-showcase",
+  "site_wide": [
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "L9 Visual Capability Showcase",
+      "description": "example_services services in XX",
+      "url": "https://showcase.example",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "XX",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        {
+          "@type": "State",
+          "name": "XX"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "L9 Visual Capability Showcase — example_services",
+      "provider": {
+        "@type": "Organization",
+        "name": "L9 Visual Capability Showcase"
+      },
+      "serviceType": "example_services",
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "XX"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Capabilities",
+          "item": "https://showcase.example/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Contact",
+          "item": "https://showcase.example/contact"
+        }
+      ]
+    }
+  ],
+  "per_route": {
+    "/": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Does any of this need a script?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Every capability on this page is drawn with stylesheet rules alone."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens in an older browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It shows the static composition, which is complete on its own."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -163,6 +163,8 @@ function runContext(scratch: string, overrides: Partial<BuildContext> = {}): Bui
       }
     ).body,
     structuredContentPackage: qapContentPackage(),
+    // The schema stage's output (R-05). This run produced none, so none is placed.
+    generatedSchemas: new Map(),
     resolvedImages: new Map([
       ["global:logo", asset],
       ["/:gallery", reference as ResolvedImageAsset],
@@ -223,6 +225,11 @@ void test("Q3 positive: the run's request pins the run's DomainSpec, content and
     );
     assert.equal(leadCapture.form_action, null);
     assert.equal(leadCapture.primary_action, null);
+    // R-05: likewise its structured data.
+    const structuredData = JSON.parse(
+      readFileSync(join(ROOT, inputsDir, "structured-data.json"), "utf-8"),
+    );
+    assert.deepEqual([structuredData.site_wide, structuredData.per_route], [[], {}]);
     const assets = run.request.outputs.filter((output) => output.path.startsWith("public/images/"));
     assert.deepEqual(
       assets.map((output) => [output.path, output.asset?.path]),

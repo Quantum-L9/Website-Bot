@@ -201,10 +201,9 @@ export class WebsiteBotAdapter implements RepositoryAdapter {
     }
 
     // Core E2E tests - only add if scripts actually exist.
-    // Full profiles run the entire E2E suite. The fast (development) profile ran only the
-    // site:validate smoke test, which retired with legacy assembly (Campaign 11 M5-RET-ASM,
-    // decision M5D-6); its pull-request assertions run in make test-fast
-    // (tests/unit/c11-f02-assertion-move.test.ts).
+    // No factory check is listed here: site:validate retired with legacy assembly (Campaign 11
+    // M5-RET-ASM, decision M5D-6). Full profiles build sites through the site:test:local preflight
+    // gate above; the fast (development) profile builds none.
     const coreTests = [
       {
         script: "evidence:test",

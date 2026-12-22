@@ -8,6 +8,7 @@
 // form action is rendered only when this build's test submission passed for that exact action,
 // and with no verified form or contact action the primary action is the business's own phone.
 import type { BuildContext } from "../pipeline/BuildContext.js";
+import { BuildError } from "../pipeline/BuildError.js";
 import { normalizeHttpsUrl } from "../pipeline/deployTarget.js";
 import { firstSourcePhone } from "../services/content/sourceCopy.js";
 import {
@@ -59,15 +60,36 @@ function phoneAction(ctx: Evidence): LeadCaptureAction | null {
   return { label: `Call ${phone}`, href: `tel:${digits}` };
 }
 
-export function leadCaptureDocument(ctx: Evidence): LeadCaptureDocument {
-  const formAction =
+/** The spec's lead form action, only when this build's own test submission to it passed. */
+function verifiedFormAction(ctx: Evidence): string | null {
+  return (
     verifiedLeadFormAction(
       ctx,
       normalizeHttpsUrl(
         ctx.domainSpec.seo_contract?.lead_form_action,
         "seo_contract.lead_form_action",
       ),
-    ) ?? null;
+    ) ?? null
+  );
+}
+
+/**
+ * A confirmation section announces a received inquiry; without a verified lead form action
+ * nothing can have been received, so the build is refused (WB-QAP-03, moved here from the
+ * retired assembler).
+ */
+export function assertNoPretendInquiry(ctx: Evidence): void {
+  if (verifiedFormAction(ctx)) return;
+  for (const [index, route] of ctx.domainSpec.routes.entries())
+    if (route.components.some((component) => normalizeComponentName(component) === "confirmation"))
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `pretend-inquiry: domainSpec.routes[${index}] (${normalizeRouteSlug(route.slug)}) renders a confirmation section but this build verified no seo_contract.lead_form_action`,
+      );
+}
+
+export function leadCaptureDocument(ctx: Evidence): LeadCaptureDocument {
+  const formAction = verifiedFormAction(ctx);
   const formRoute = ctx.domainSpec.routes.find((route) =>
     route.components.some((component) => normalizeComponentName(component) === "contact_form"),
   );

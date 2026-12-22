@@ -5,8 +5,8 @@ on:
     branches: [main]
   # The whole factory-local suite and the aggregate validation-executor profile
   # (which runs that suite again) run nightly and on demand. pull_request does
-  # not run the bounded make-v2 test-fast selection here: the required check
-  # Analyze (central Core) already runs it on the same head (CI-LAT-5).
+  # not run the bounded make-v2 test-fast selection here: ci.yml Gate 5 already
+  # runs it on the same head.
   schedule:
     - cron: '7 6 * * *'
   workflow_dispatch:
@@ -61,13 +61,21 @@ jobs:
       # here exactly as ci.yml does.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
-      # No make test-fast step: on pull_request it ran the same argv as the
-      # required Analyze (central Core) check (CI-LAT-5, campaign
-      # ci-core-analyze-01; proven equal on PR #399), and this workflow has no
-      # push trigger. ci.yml Gate 5 keeps the push run.
+      # No make test-fast step: ci.yml Gate 5 runs it on pull_request and push.
+      # The local suite realizes its fixtures through the semantic compiler: it is
+      # installed from git at the pin and verified, outside the checkout, exactly
+      # as ci.yml's M2 witness does; a token that cannot read it fails typed.
+      - name: Install the pinned semantic compiler
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Site-factory deterministic local tests (whole local scope)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run site:test:local
+        env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Provisioning transaction tests
         run: npm run provision:test
       - name: Plan-mode pipeline proof
@@ -83,15 +91,17 @@ jobs:
           else
             echo "verify-launch-env.mjs not present; skipping"
           fi
-      # The ci profile re-runs make test-fast, evidence:test, site:test:local,
-      # provision:test, pipeline:plan and alignment:boundaries; every one except
-      # the whole local suite also runs on pull_request (above, or in make
-      # validate under Analyze (central Core)).
+      # The ci profile re-runs typecheck, normalize-spec:check, evidence:schemas,
+      # evidence:contract-parity, evidence:test, provision:test and pipeline:plan,
+      # which also run on pull_request above, and site:test:local, the whole local
+      # suite, which is where it builds sites. It does not run make test-fast.
       - name: Evidence-driven validation executor (aggregate profile)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         # --timeout is per command. site:test:local takes ~260s on hosted runners
         # (PR #279: 258.6s) and exceeded the 300000ms default on PR #281.
         run: node --import tsx packages/validation-executor/src/cli.ts run --profile ci --evidence-root validation --output validation_report.yaml --timeout 900000
+        env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Upload validation executor report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

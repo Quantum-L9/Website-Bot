@@ -15,7 +15,7 @@
 // redesign-visual-assets.test.ts pin that any other vertical stays UNRESOLVED.
 
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -39,7 +39,7 @@ import type { IngestedImage } from "../../src/pipeline/evidence/SourceSiteManife
 import { planImageAssets } from "../../src/services/images/ImageAssetPlanner.js";
 import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
 import { ImageValidationStage } from "../../src/stages/ImageValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { realPng } from "../helpers/realImage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 import {
@@ -398,35 +398,20 @@ void test("a client the illustration does not depict: the hero is not counted as
   );
 });
 
-// ---- downstream: assembly delivers it without a file; validation accepts ----
+// ---- downstream: the compiler path never uses it (D-23 Q2); validation still guards the legacy key ----
 
-void test("assembly delivers the illustration via siteConfig and image validation accepts it", async () => {
+void test("the compiler path plans no static illustration: a required home hero with no candidate stops planning (D-23 Q2)", async () => {
   const ctx = fixtureContext({
     vertical: FITTING_VERTICAL,
     assets: { imageSlots: [homeHero], generation: { enabled: false } },
   });
   try {
-    await new ImageAssetPlanningStage().run(ctx);
-    await new SiteAssemblerStage().run(ctx);
-    assert.deepEqual(ctx.siteConfig?.illustrations, {
-      "/:hero": { illustrationId: "crm-to-graph", source: "static-illustration" },
-    });
-    assert.equal(ctx.siteConfig?.images?.["/:hero"], undefined, "no image entry");
-    const imagesDir = join(ctx.outputDir, "public/images");
-    assert.ok(
-      !existsSync(imagesDir) || readdirSync(imagesDir).length === 0,
-      "no image file is copied for the illustration",
+    await assert.rejects(
+      () => new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        /Required image slots could not be resolved/.test(error.message),
     );
-    const config = readFileSync(join(ctx.outputDir, "src/lib/siteConfig.ts"), "utf-8");
-    const emitted =
-      /\n {2}illustrations: ([\s\S]*?) as Record<string, \{ illustrationId: string; source: string \}>,/.exec(
-        config,
-      )?.[1];
-    assert.ok(emitted, "siteConfig.ts emits a widened illustrations registry");
-    assert.deepEqual(JSON.parse(emitted), {
-      "/:hero": { illustrationId: "crm-to-graph", source: "static-illustration" },
-    });
-    await new ImageValidationStage().run(ctx);
   } finally {
     cleanupContext(ctx);
     rmSync(resolve("build", "assets", ctx.clientId, ctx.buildId), { recursive: true, force: true });
@@ -440,7 +425,7 @@ void test("image validation fails closed when a planned illustration was not del
   });
   try {
     await new ImageAssetPlanningStage().run(ctx);
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     if (ctx.siteConfig) ctx.siteConfig.illustrations = {};
     await assert.rejects(
       () => new ImageValidationStage().run(ctx),
@@ -476,21 +461,20 @@ void test("image validation rejects an illustration-only delivery that was never
   }
 });
 
-void test("assembly refuses an illustration whose route renders no hero section", async () => {
+void test("the compiler path plans no static illustration for a home route without a hero section either (D-23 Q2)", async () => {
   const ctx = fixtureContext({
     vertical: FITTING_VERTICAL,
     routes: [{ slug: "/", title: "Home", components: ["services-overview"] }],
     assets: { imageSlots: [homeHero], generation: { enabled: false } },
   });
   try {
-    await new ImageAssetPlanningStage().run(ctx);
     await assert.rejects(
-      () => new SiteAssemblerStage().run(ctx),
+      () => new ImageAssetPlanningStage({ compilerRealization: true }).run(ctx),
       (error: unknown) =>
         error instanceof BuildError &&
-        error.code === "SITE_ASSEMBLY_FAILED" &&
-        /illustration-unbound: \/:hero/.test(error.message),
+        /Required image slots could not be resolved/.test(error.message),
     );
+    assert.equal(ctx.siteConfig?.illustrations, undefined);
   } finally {
     cleanupContext(ctx);
     rmSync(resolve("build", "assets", ctx.clientId, ctx.buildId), { recursive: true, force: true });
@@ -536,33 +520,16 @@ void test("the template renders the conceptual illustration as labelled inline S
   assert.equal(conceptualIllustrationMarkup("unknown", "/:hero"), undefined);
 });
 
-void test("Hero.astro wires the illustration only when there is no hero image", () => {
-  const hero = readFileSync(resolve("astro_template/src/components/sections/Hero.astro"), "utf8");
-  assert.match(hero, /import ConceptualIllustration from "\.\.\/ConceptualIllustration\.astro";/);
-  assert.match(
-    hero,
-    /const heroIllustration = heroImage \? undefined : illustrations\[`\$\{path\}:hero`\];/,
-  );
-  assert.match(hero, /\{heroIllustration && \(\s*<ConceptualIllustration/);
-  const component = readFileSync(
-    resolve("astro_template/src/components/ConceptualIllustration.astro"),
-    "utf8",
-  );
-  assert.doesNotMatch(component, /<script/i);
-  assert.match(component, /set:html=\{markup\}/);
-  const css = readFileSync(resolve("astro_template/src/styles/global.css"), "utf8");
-  for (const rule of [".ci-head", ".ci-node", ".ci-edge", ".ci-flow"]) {
-    const line = css.split("\n").find((entry) => entry.startsWith(`${rule} {`));
-    assert.ok(line, rule);
-    assert.match(line, /var\(--color-(primary|accent|secondary|background|text)\)/, rule);
-  }
-  assert.doesNotMatch(
-    css.slice(css.indexOf(".hero__illustration"), css.indexOf(".hero__actions")),
-    /animation|transition/,
-  );
-  const placeholder = readFileSync(resolve("astro_template/src/lib/siteConfig.ts"), "utf8");
-  assert.match(
-    placeholder,
-    /illustrations: \{\} as Record<string, \{ illustrationId: string; source: string \}>/,
-  );
+void test("no compiler template carries the static hero illustration (D-23 Q2)", () => {
+  const root = resolve("templates/sce-gdr-02/src");
+  const templates = readdirSync(root, { recursive: true })
+    .map(String)
+    .filter((file) => file.endsWith(".template"));
+  assert.ok(templates.includes("components/Section.astro.template"));
+  for (const file of templates)
+    assert.doesNotMatch(
+      readFileSync(join(root, file), "utf8"),
+      /crm-to-graph|static-illustration|ConceptualIllustration/,
+      file,
+    );
 });
