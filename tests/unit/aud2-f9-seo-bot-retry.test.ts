@@ -1,20 +1,31 @@
-// L9_META: layer=test, role=seo_bot_transient_retry, status=active, version=1.0.0
+// L9_META: layer=test, role=seo_bot_transient_retry, status=active, version=1.1.0
 //
-// Issue #387 AUD2-F9: one 429, 502, 503, 504 or timeout from SEO-Bot used to
-// end the run (classified retryable, raised with recoverable=false). The
-// client now sends the call once more after a bounded backoff; a second
-// failure is final and records that it was retried. Content, budget, auth and
-// other refusals, an unreachable host and a 500 are never retried.
+// Issue #387 AUD2-F9: one 429, 502, 503 or 504 from SEO-Bot used to end the
+// run (classified retryable, raised with recoverable=false). The client now
+// sends the call once more after a bounded backoff; a second failure is final
+// and records that it was retried. Content, budget, auth and other refusals,
+// an unreachable host and a 500 are never retried.
+//
+// A timeout is never retried either (WB-SB-CONVERGENCE-01 F8): SEO-Bot gave no
+// answer, so the paid leg may still be running or already charged, and a
+// second request could buy it twice. It fails at once with SEO_BOT_TIMEOUT.
 
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
   SEO_BOT_RETRY_AFTER_CAP_MS,
   SEO_BOT_RETRY_BACKOFF_MS,
+  SEO_BOT_RUN_ID_HEADER,
   SeoBotIntelligenceError,
   SeoBuildIntelligenceHttpClient,
 } from "../../src/intelligence/SeoBuildIntelligenceHttpClient.js";
-import { makeLandscape, makeSeoBlueprint, makeSeoRoute } from "./redesign-fixtures.js";
+import {
+  BUILD_ID,
+  CLIENT_ID,
+  makeLandscape,
+  makeSeoBlueprint,
+  makeSeoRoute,
+} from "./redesign-fixtures.js";
 
 process.env.L9_MEMORY_MODE ??= "disabled";
 
@@ -53,8 +64,10 @@ function client(answers: Array<() => Response | Promise<Response>>) {
   // No spend ledger is open for this client and build: the plain call path.
   const call = () =>
     port.createSEOContentBlueprint({
-      client_id: "client-f9",
-      build_id: "build-f9",
+      // The fixture blueprint's own client and build: the client refuses an
+      // artifact issued for another one.
+      client_id: CLIENT_ID,
+      build_id: BUILD_ID,
       routes: [],
       business_facts: [],
     } as never);
@@ -79,11 +92,45 @@ for (const status of [429, 502, 503, 504])
     assert.deepEqual(seoBot.waits, [SEO_BOT_RETRY_BACKOFF_MS]);
   });
 
-void test("one timeout is retried once and the call succeeds", async () => {
+for (const status of [502, 504])
+  void test(`a ${status} written by a proxy is not re-sent: the paid leg may still be running`, async () => {
+    const proxyAnswer = () =>
+      new Response("<html><h1>Gateway Time-out</h1></html>", {
+        status,
+        headers: { "content-type": "text/html" },
+      });
+    const seoBot = client([proxyAnswer, () => json(200, blueprint())]);
+    await assert.rejects(seoBot.call(), (error: unknown) => {
+      assert.ok(error instanceof SeoBotIntelligenceError);
+      assert.equal(error.code, "SEO_BOT_PROVIDER_FAILED");
+      assert.equal(error.retryable, false);
+      assert.equal(error.details.transport_attempts, undefined);
+      return true;
+    });
+    assert.equal(seoBot.posts(), 1, "the paid POST is sent once");
+    assert.deepEqual(seoBot.waits, []);
+
+    // The same status carrying SEO-Bot's run id is SEO-Bot's own answer.
+    const own = client([
+      () => new Response("", { status, headers: { [SEO_BOT_RUN_ID_HEADER]: "run-1" } }),
+      () => json(200, blueprint()),
+    ]);
+    assert.ok(await own.call());
+    assert.equal(own.posts(), 2);
+  });
+
+void test("a timeout is not retried: no second request, even when one would succeed", async () => {
   const seoBot = client([timeout, () => json(200, blueprint())]);
-  await seoBot.call();
-  assert.equal(seoBot.posts(), 2);
-  assert.deepEqual(seoBot.waits, [SEO_BOT_RETRY_BACKOFF_MS]);
+  await assert.rejects(seoBot.call(), (error: unknown) => {
+    assert.ok(error instanceof SeoBotIntelligenceError);
+    assert.equal(error.code, "SEO_BOT_TIMEOUT");
+    assert.equal(error.recoverable, false);
+    assert.equal(error.details.transport_attempts, undefined);
+    assert.doesNotMatch(error.message, /after one retry/);
+    return true;
+  });
+  assert.equal(seoBot.posts(), 1, "the paid POST is sent once");
+  assert.deepEqual(seoBot.waits, [], "no backoff is waited");
 });
 
 void test("Retry-After is honoured, floored at the backoff and capped", async () => {
@@ -120,8 +167,11 @@ void test("a second transient failure is final, typed, and says it was retried",
   assert.deepEqual(seoBot.waits, [SEO_BOT_RETRY_BACKOFF_MS]);
 });
 
-void test("a persistent timeout is final after one retry", async () => {
-  const seoBot = client([timeout]);
+void test("a timeout on the retry of a transient failure is final", async () => {
+  const seoBot = client([
+    () => json(503, { error: "PROVIDER_UNAVAILABLE", message: "first" }),
+    timeout,
+  ]);
   await assert.rejects(
     seoBot.call(),
     (error: unknown) =>
@@ -129,7 +179,8 @@ void test("a persistent timeout is final after one retry", async () => {
       error.code === "SEO_BOT_TIMEOUT" &&
       error.details.transport_attempts === 2,
   );
-  assert.equal(seoBot.posts(), 2);
+  assert.equal(seoBot.posts(), 2, "never more than one retry");
+  assert.deepEqual(seoBot.waits, [SEO_BOT_RETRY_BACKOFF_MS]);
 });
 
 for (const [label, answer, code] of [

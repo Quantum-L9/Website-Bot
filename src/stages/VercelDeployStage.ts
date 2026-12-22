@@ -4,9 +4,13 @@ import { dirname, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
-import type { DeploymentEvidence } from "../pipeline/evidence/DeploymentEvidence.js";
+import type {
+  DeploymentEvidence,
+  DeploymentProbeSummary,
+} from "../pipeline/evidence/DeploymentEvidence.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
+import { probeDeployment } from "../validation/deployment-probe.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
 import { critiquePath, readCritique } from "../validation/judge-report.js";
 
@@ -36,7 +40,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.4.0";
+  version = "4.6.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -190,12 +194,14 @@ export class VercelDeployStage implements Stage {
       target: deploymentTarget,
       status: "passed",
     };
-    const evidencePath = resolve(ctx.outputDir, ".l9/deployment-evidence.json");
-    mkdirSync(dirname(evidencePath), { recursive: true });
-    writeFileSync(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, "utf-8");
-    await ctx.evidenceStore.writeDeployment(evidence);
-    ctx.deploymentEvidence = evidence;
-    ctx.deploymentUrl = evidence.deploymentUrl;
+    // Campaign 15 L2: the deployment's own URL must serve the qualified build, with every header
+    // its vercel.json declares. An alias can redirect to another alias, so it is not probed.
+    evidence.probe = await this.probe(
+      ctx,
+      deploymentId,
+      finalState.url ? this.normalizeUrl(finalState.url) : deploymentUrl,
+    );
+    await this.persistEvidence(ctx, evidence);
     logger.info(
       {
         deploymentId,
@@ -213,19 +219,98 @@ export class VercelDeployStage implements Stage {
     const stored = await ctx.evidenceStore.readDeployment();
     const token = process.env.VERCEL_TOKEN;
     if (!stored || !token) return false;
+    let status: VercelDeploymentResponse;
     try {
-      const status = await this.requestJson<VercelDeploymentResponse>(
+      status = await this.requestJson<VercelDeploymentResponse>(
         `${VERCEL_API}/v13/deployments/${encodeURIComponent(stored.value.deploymentId)}${this.teamQuery(process.env.VERCEL_TEAM_ID)}`,
         { headers: { Authorization: `Bearer ${token}` } },
         "Vercel resume verification failed",
       );
-      return (
-        (status.readyState ?? status.state) === "READY" &&
-        this.extractCommitSha(status) === stored.value.observedCommitSha
-      );
     } catch {
       return false;
     }
+    if (
+      (status.readyState ?? status.state) !== "READY" ||
+      this.extractCommitSha(status) !== stored.value.observedCommitSha
+    )
+      return false;
+    if (!ctx.dryRun) await this.probeAgain(ctx, stored.value, status.url);
+    return true;
+  }
+
+  /**
+   * A deployment recorded without a passing probe is probed again on resume: the bypass secret
+   * may be set now, or the host may answer. No deployment is created. A mismatch throws, as in
+   * run(). A new result is a new revision of the deployment evidence, which PipelineRunner binds
+   * to this stage's checkpoint so that later stages see a changed input.
+   */
+  private async probeAgain(
+    ctx: BuildContext,
+    stored: DeploymentEvidence,
+    url: string | undefined,
+  ): Promise<void> {
+    if (stored.probe?.status === "PASS") return;
+    const probe = await this.probe(
+      ctx,
+      stored.deploymentId,
+      url ? this.normalizeUrl(url) : stored.deploymentUrl,
+    );
+    if (stored.probe?.reportSha256 === probe.reportSha256) return;
+    await this.persistEvidence(ctx, { ...stored, probe });
+  }
+
+  /**
+   * Probe `url` and write the full report. A FAIL refuses the deployment. NOT_RUN is recorded in
+   * the deployment evidence with its reason and is not a qualification; the release receipt's
+   * vercel_deployment gate looks only at whether that evidence exists, not at the probe.
+   */
+  private async probe(
+    ctx: BuildContext,
+    deploymentId: string,
+    url: string,
+  ): Promise<DeploymentProbeSummary> {
+    const probe = await probeDeployment({
+      deploymentUrl: url,
+      projectDir: ctx.outputDir,
+      fetchImpl: this.fetchImpl,
+      bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
+      sleep: this.sleep,
+    });
+    const text = `${JSON.stringify(probe, null, 2)}\n`;
+    this.writeSidecar(ctx, ".l9/deployment-probe.json", text);
+    if (probe.status === "FAIL")
+      throw new BuildError(
+        "DEPLOYMENT_PROBE_FAILED",
+        `Deployment ${deploymentId} does not serve the qualified build: ${probe.findings
+          .slice(0, 5)
+          .join("; ")}`,
+        false,
+        { findings: probe.findings.slice(0, 20) },
+      );
+    if (probe.status === "NOT_RUN")
+      logger.warn({ deploymentId, reason: probe.notRunReason }, "Deployment probe NOT_RUN");
+    return {
+      schema: probe.schema,
+      status: probe.status,
+      reportSha256: sha256Text(text),
+      filesChecked: probe.files.checked,
+      headersChecked: probe.headers.length,
+      ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
+    };
+  }
+
+  private async persistEvidence(ctx: BuildContext, evidence: DeploymentEvidence): Promise<void> {
+    const text = `${JSON.stringify(evidence, null, 2)}\n`;
+    this.writeSidecar(ctx, ".l9/deployment-evidence.json", text);
+    await ctx.evidenceStore.writeDeployment(evidence);
+    ctx.deploymentEvidence = evidence;
+    ctx.deploymentUrl = evidence.deploymentUrl;
+  }
+
+  private writeSidecar(ctx: BuildContext, relativePath: string, text: string): void {
+    const path = resolve(ctx.outputDir, relativePath);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text, "utf-8");
   }
 
   private resolveTarget(ctx: BuildContext): "preview" | "production" {

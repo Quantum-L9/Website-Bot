@@ -1,8 +1,12 @@
 // L9_META: layer=pipeline, role=canonical_execution_plan, status=active, version=1.0.0
 
+import { readCompileRequest, unrealizableIntent } from "../realization/compileRequestSelection.js";
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
-import { CompilerRealizationStage } from "../stages/CompilerRealizationStage.js";
+import {
+  CompilerRealizationStage,
+  confinedCompileRequestPath,
+} from "../stages/CompilerRealizationStage.js";
 import { ContentGenerationStage } from "../stages/ContentGenerationStage.js";
 import {
   DesignIntelligenceStage,
@@ -11,11 +15,12 @@ import {
 import { DesignReferenceAcquisitionStage } from "../stages/DesignReferenceAcquisitionStage.js";
 import { DiscoverabilityGateStage } from "../stages/DiscoverabilityGateStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
-import { HandoffEmitterStage } from "../stages/HandoffEmitterStage.js";
+import { HandoffEmitterStage, seoBotOnboardingRecorded } from "../stages/HandoffEmitterStage.js";
 import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetPlanningStage.js";
 import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
 import { ImageValidationStage } from "../stages/ImageValidationStage.js";
 import { LeadEndpointVerificationStage } from "../stages/LeadEndpointVerificationStage.js";
+import { PerformanceBudgetStage } from "../stages/PerformanceBudgetStage.js";
 import { PlaceholderScanStage } from "../stages/PlaceholderScanStage.js";
 import { PostHogSnippetStage } from "../stages/PostHogSnippetStage.js";
 import { PreDeployBlindJudgeStage } from "../stages/PreDeployBlindJudgeStage.js";
@@ -30,7 +35,6 @@ import { RenderedSiteValidationStage } from "../stages/RenderedSiteValidationSta
 import { SchemaGeneratorStage } from "../stages/SchemaGeneratorStage.js";
 import { SEOBaselineStage } from "../stages/SEOBaselineStage.js";
 import { SeoBuildIntelligencePreflightStage } from "../stages/SeoBuildIntelligencePreflightStage.js";
-import { SiteAssemblerStage } from "../stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../stages/SiteBuildStage.js";
 import { SiteQualityCheckStage } from "../stages/SiteQualityCheckStage.js";
 import { SourceSiteIngestionStage } from "../stages/SourceSiteIngestionStage.js";
@@ -56,11 +60,11 @@ export interface FactoryExecutionPlanOptions {
   persistDeployBlock?: boolean;
   rollbackCreatedResources?: boolean;
   /**
-   * Campaign 11 L6 6c: explicit, default-off selection of the compiler-native realization path.
-   * When present, CompilerRealizationStage replaces SiteAssemblerStage in the plan (the assembler
-   * is absent, not downgraded), and a compiler failure fails the run: there is no fallback.
-   * Absence keeps today's plan for qualification only; it is not authority to realize a new
-   * commercial website through legacy assembly (D-13).
+   * The compiler-native realization selection (Campaign 11 L6 6c; legacy assembly retired by
+   * M5-RET-ASM). CompilerRealizationStage is the only realization stage in every execution
+   * mode, and a compiler failure fails the run: there is no fallback. A plan without a
+   * selection is refused with LEGACY_REALIZATION_REFUSED; it never falls back to legacy
+   * assembly (D-13, ADR-0024).
    */
   realization?: CompilerRealizationSelection;
   /**
@@ -96,7 +100,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "release-receipt",
   ],
@@ -107,13 +111,14 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "release-receipt",
   ],
   "publish-proof": [
@@ -123,13 +128,14 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "release-receipt",
@@ -141,13 +147,14 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "content-generation",
     "schema-generator",
     "placeholder-scan",
-    "site-assembler",
+    "compiler-realization",
     "posthog-snippet",
     "site-build",
     "rendered-site-validation",
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
     "vercel-deploy",
@@ -251,10 +258,10 @@ export class TerminalConvergenceStage implements Stage {
         "RELEASE_EVIDENCE_INCOMPLETE",
         "End-to-end convergence requires persisted handoff evidence",
       );
-    if (ctx.autoRegisterSeoBot && !(await ctx.evidenceStore.readRegistrationAck()))
+    if (ctx.autoRegisterSeoBot && !(await seoBotOnboardingRecorded(ctx)))
       throw new BuildError(
         "RELEASE_EVIDENCE_INCOMPLETE",
-        "Auto-registration requires a verified SEO-Bot acknowledgement",
+        "Auto-registration requires a verified SEO-Bot acknowledgement or a recorded pending registration",
       );
   }
 }
@@ -279,36 +286,63 @@ const REDESIGN_REPLACED_LEGACY: Record<string, string> = {
   "schema-generator": "redesign-schema-serializer",
 };
 
-/** Compiler-native realization replaces the legacy assembler under the same mandatory slot. */
-const REALIZATION_REPLACED_LEGACY: Record<string, string> = {
-  "site-assembler": "compiler-realization",
-};
-
+/**
+ * The mandatory stages of a mode. compiler-realization holds the one realization slot in every
+ * mode; the retired legacy assembler is in none (M5-RET-ASM). The realization argument is kept
+ * for callers that pass their selection; it no longer changes the list.
+ */
 export function mandatoryStagesFor(
   mode: ExecutionMode,
   buildIntent?: BuildIntent,
-  realization?: CompilerRealizationSelection,
+  _realization?: CompilerRealizationSelection,
 ): string[] {
-  const base = realization
-    ? MANDATORY[mode].map((stage) => REALIZATION_REPLACED_LEGACY[stage] ?? stage)
-    : MANDATORY[mode];
+  const base = MANDATORY[mode];
   if (buildIntent !== "REDESIGN_IMPROVE") return [...base];
   const replaced = base.map((stage) => REDESIGN_REPLACED_LEGACY[stage] ?? stage);
   return [...new Set([...replaced, ...REDESIGN_ADDED_MANDATORY])];
 }
 
-/** A compiler-path run converges only with the realization record of an actual compiler run (I09). */
+/**
+ * Every building mode converges only with the realization record of an actual compiler run
+ * (I09); legacy assembly evidence alone never suffices. The realization argument no longer
+ * changes the list.
+ */
 export function requiredEvidenceFor(
   mode: ExecutionMode,
-  realization?: CompilerRealizationSelection,
+  _realization?: CompilerRealizationSelection,
 ): string[] {
   const base = REQUIRED_EVIDENCE[mode];
-  return realization && base.length > 0 ? [...base, "realization"] : [...base];
+  return base.length > 0 ? [...base, "realization"] : [...base];
+}
+
+export { confinedCompileRequestPath };
+
+/**
+ * The realization selection, or the one typed refusal: with legacy assembly retired there is
+ * nothing to fall back to (D-13, ADR-0024 Decision 5).
+ */
+function requireRealization(options: FactoryExecutionPlanOptions): CompilerRealizationSelection {
+  const realization = options.realization;
+  if (realization?.mode === "semantic-compiler" && realization.requestPath?.trim()) {
+    const requestPath = confinedCompileRequestPath(realization.requestPath);
+    // A building mode pays for content before it realizes, so a request that is missing or that
+    // this intent can never realize is refused here. Plan mode builds and pays for nothing.
+    if (options.mode !== "plan") {
+      const reason = unrealizableIntent(options.buildIntent, readCompileRequest(requestPath));
+      if (reason) throw new BuildError("BUILD_INTENT_REQUIRED", `${options.mode}: ${reason}`);
+    }
+    return { ...realization, requestPath };
+  }
+  throw new BuildError(
+    "LEGACY_REALIZATION_REFUSED",
+    `${options.mode}: no compiler realization selected (pass --compile-request); legacy assembly is retired and realizes no website (D-13)`,
+  );
 }
 
 export function buildFactoryExecutionPlan(
   options: FactoryExecutionPlanOptions,
 ): FactoryExecutionPlan {
+  const realization = requireRealization(options);
   const redesign = options.buildIntent === "REDESIGN_IMPROVE";
   const skips = [...new Set(options.skipStages ?? [])];
   const mandatory = mandatoryStagesFor(options.mode, options.buildIntent, options.realization);
@@ -368,16 +402,14 @@ export function buildFactoryExecutionPlan(
     new ImageAssetPlanningStage(imagePlanningFor(options.realization)),
     new ImageGenerationStage(),
     new PlaceholderScanStage(),
-    // Lead capture is proven before assembly: SiteAssemblerStage renders the
-    // primary CTA and contact form only from this stage's passing evidence.
+    // Lead capture is proven before assembly: its passing evidence is the only source
+    // of the primary CTA and contact action (R-02, a pinned compile input).
     new LeadEndpointVerificationStage(),
-    options.realization
-      ? new CompilerRealizationStage({
-          requestPath: options.realization.requestPath,
-          compilerRoot: options.realization.compilerRoot,
-          specPath: options.specPath,
-        })
-      : new SiteAssemblerStage(),
+    new CompilerRealizationStage({
+      requestPath: realization.requestPath,
+      compilerRoot: realization.compilerRoot,
+      specPath: options.specPath,
+    }),
     new ImageValidationStage(),
     new PostHogSnippetStage(),
   );
@@ -407,10 +439,14 @@ export function buildFactoryExecutionPlan(
   // Campaign 10 P-2: local-proof is gated too (gap D-2). It publishes nothing,
   // but its verdict is the local proof that the built site is discoverable, so
   // the gate judges the same built dist/ and fails closed there as well.
-  if (options.mode === "local-proof") stages.push(new DiscoverabilityGateStage());
+  // Campaign 15 L6: the performance budgets (ADR-0025) are measured on the same built dist/, after
+  // the gate and before anything leaves the process, so a blocking breach is never published.
+  if (options.mode === "local-proof")
+    stages.push(new DiscoverabilityGateStage(), new PerformanceBudgetStage());
   if (options.mode === "publish-proof" || options.mode === "end-to-end")
     stages.push(
       new DiscoverabilityGateStage(),
+      new PerformanceBudgetStage(),
       new PreDeployBlindJudgeStage(),
       new ClientSourcePublishStage(),
     );

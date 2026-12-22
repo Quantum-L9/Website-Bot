@@ -403,6 +403,16 @@ export interface BuildContext {
   evidenceIndex: EvidenceIndex;
   resume: boolean;
   /**
+   * Whether the operator started this run as a resume. The runner records it
+   * once, before any stage runs, and never revokes it for a refused checkpoint
+   * (a stage version bump, a changed dependency or assembly context): those
+   * end checkpoint reuse (`resume`), not the build's right to reuse the sealed
+   * intelligence it already bought. It is revoked only when a completed stage
+   * is bound to a different spec. Absent for callers that drive a stage
+   * directly; `resumeIntended` then falls back to `resume`.
+   */
+  resumeIntent?: boolean;
+  /**
    * Persisted per-build spend ledger (build-economics.json). When present the
    * runner admits every paid call/stage against the build cap and enforces
    * strict resume (fail closed on missing/corrupt checkpoints). Absent for
@@ -521,4 +531,14 @@ export function clientAssetRoot(ctx: Pick<BuildContext, "clientId" | "buildId">)
 /** Client-scoped cache that survives new buildIds. */
 export function clientPersistentAssetRoot(ctx: Pick<BuildContext, "clientId">): string {
   return resolve("build", "assets", ctx.clientId, "_cache");
+}
+
+/**
+ * True when this run was started as a resume of its build, whatever became of
+ * individual stage checkpoints since. Sealed-artifact reuse keys on this plus
+ * the artifacts' own identity and lineage checks, never on the mutable
+ * `resume` flag the runner clears at the resume frontier.
+ */
+export function resumeIntended(ctx: Pick<BuildContext, "resume" | "resumeIntent">): boolean {
+  return ctx.resumeIntent ?? ctx.resume;
 }

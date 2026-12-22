@@ -313,6 +313,74 @@
           "pattern": "^[a-f0-9]{64}$"
         }
       }
+    },
+    "discoverability_site_spec": {
+      "description": "Optional, additive (bot-interop 1.9.0). Mirrors DiscoverabilitySiteSpecV1 in packages/bot-interop/src/handoff.ts: the site spec Website-Bot's discoverability gate judged, inside the payload digest.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "origin",
+        "pages"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l9.discoverability-site-spec/v1"
+        },
+        "origin": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/?#]+/?$"
+        },
+        "pages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "indexable"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^/"
+              },
+              "indexable": {
+                "type": "boolean"
+              },
+              "protected": {
+                "type": "boolean"
+              },
+              "access": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "organization": {
+          "type": "object"
+        },
+        "website": {
+          "type": "object"
+        },
+        "blocked_crawlers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   }
 }

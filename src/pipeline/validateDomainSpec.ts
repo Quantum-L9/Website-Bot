@@ -1,6 +1,5 @@
 // L9_META: layer=pipeline, role=spec_validator, status=active, version=2.0.0
 
-import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import { isForbiddenAddress, isForbiddenHostname } from "../ingestion/UrlPolicy.js";
 import { textField } from "../lib/coerce-text.js";
 import { isTopNavHref } from "../services/content/sourceCopy.js";
@@ -15,6 +14,7 @@ import {
 } from "../validation/validate-generated-site.js";
 import type { DomainSpec, ExecutionMode } from "./BuildContext.js";
 import { BuildError } from "./BuildError.js";
+import { resolveSectionRenderer } from "./sectionClasses.js";
 
 const NESTED_MARKERS = ["identity", "market", "audience", "offer", "compliance", "conversion"];
 
@@ -854,8 +854,8 @@ function checkRouteSlugUniqueness(
 }
 
 /**
- * Resolves each component name with the same resolver SiteAssemblerStage uses
- * (astro_template SectionRegistry). A name that resolves to a registered
+ * Resolves each component name with the component-class vocabulary
+ * (src/pipeline/sectionClasses.ts). A name that resolves to a registered
  * section, a layout variant or the generic prose renderer is buildable; a name
  * requesting a composition the template has no component for, or matching more
  * than one registered section, fails assembly after the paid content calls, so

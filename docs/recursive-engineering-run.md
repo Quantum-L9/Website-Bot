@@ -24,7 +24,8 @@ npm run recursive:schemas
 npm run recursive:test
 ```
 
-- `recursive:improve` materializes a DomainSpec for the source URL and runs the
+- `recursive:improve` takes `--compile-request <path>` for the run's client and is refused without a
+  request (ADR-0024). It materializes a DomainSpec for the source URL and runs the
   canonical real E2E entrypoint (`npm run pipeline:end-to-end -- --spec=...`),
   then harvests engineering signals from the produced release receipt and
   evidence store. `--waves` accepts only `3`.

@@ -28,6 +28,8 @@ import {
   persistRedesignArtifact,
   readRedesignIntelligenceIndex,
   redesignIntelligenceDir,
+  supersedeRedesignArtifacts,
+  supersedeStaleRedesignIntelligence,
 } from "../../src/pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import { CompetitiveIntelligenceStage } from "../../src/stages/CompetitiveIntelligenceStage.js";
 import { RedesignContentAuthorityStage } from "../../src/stages/RedesignContentAuthorityStage.js";
@@ -312,5 +314,57 @@ void test("resume: content authority reuses the persisted, lineage-verified chai
     fresh.pageContentContract?.payload.inputs.website_build_blueprint.artifact_id,
     chain.blueprint.artifact_id,
   );
+  rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+});
+
+void test("superseding a stage takes its artifacts and everything compiled from them out of reuse, durably", () => {
+  const ctx = ctxFor(BUILD_ID, { resume: true });
+  rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+  const chain = sealedChain();
+  persistRedesignArtifact(ctx, "design-reference-set", { accepted_references: [] });
+  persistRedesignArtifact(ctx, "competitive-landscape", chain.landscape);
+  persistRedesignArtifact(ctx, "website-build-blueprint", chain.blueprint);
+  persistRedesignArtifact(ctx, "seo-content-blueprint", chain.seoBlueprint);
+
+  assert.deepEqual(
+    supersedeRedesignArtifacts({ ...ctx, dryRun: true }, "competitive-intelligence"),
+    [],
+  );
+  assert.deepEqual(supersedeRedesignArtifacts(ctx, "competitive-intelligence"), [
+    "competitive-landscape",
+    "website-build-blueprint",
+    "seo-content-blueprint",
+  ]);
+  const left = loadPersistedRedesignIntelligence(ctx);
+  assert.ok(left.designReferenceSet, "an earlier stage's artifacts stay");
+  assert.equal(left.competitiveLandscape, undefined);
+  assert.equal(left.websiteBlueprint, undefined);
+  assert.equal(left.seoContentBlueprint, undefined);
+  assert.ok(
+    existsSync(resolve(redesignIntelligenceDir(ctx), "website-build-blueprint.superseded.json")),
+    "the superseded file is kept",
+  );
+  assert.deepEqual(supersedeRedesignArtifacts(ctx, "competitive-intelligence"), [], "idempotent");
+  rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+});
+
+void test("a blueprint compiled from other design references than the persisted ones is superseded on resume", () => {
+  const ctx = ctxFor(BUILD_ID, { resume: true });
+  rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+  const { landscape, blueprint } = sealedChain();
+  persistRedesignArtifact(ctx, "competitive-landscape", landscape);
+  persistRedesignArtifact(ctx, "website-build-blueprint", blueprint);
+  assert.deepEqual(
+    supersedeStaleRedesignIntelligence(ctx, new Set()),
+    [],
+    "no references: no claim",
+  );
+
+  persistRedesignArtifact(ctx, "design-reference-intelligence", { layout_principles: ["another"] });
+  assert.deepEqual(supersedeStaleRedesignIntelligence(ctx, new Set()), [
+    "competitive-landscape",
+    "website-build-blueprint",
+  ]);
+  assert.ok(loadPersistedRedesignIntelligence(ctx).designReferenceIntelligence);
   rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
 });

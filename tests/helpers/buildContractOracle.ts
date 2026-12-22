@@ -11,12 +11,22 @@
 // the factory certify its own mistake, so nothing here reads an expectation
 // from the generated project.
 //
+// What the output renders is read from what the realized project executes: its
+// own src/lib/presentation.ts over its own src/data/site.ts binds sections,
+// FAQs, pictures and actions, and `renderedSections` applies the choices
+// Section.astro and Image.astro make on top. A value the site stores but never
+// renders is not reported as rendered. The rendered-build suite
+// (wb-build-contract-rendered) compares this reading with the built HTML, so
+// the two cannot drift apart unnoticed.
+//
 // TEST support only: this is not a production gate (Wave 2 moves the browser
 // facts into src/validation/rendered-site.ts).
 
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, join, resolve } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import type {
   StructuredContentPackageArtifact,
   StructuredContentRoute,
@@ -24,16 +34,16 @@ import type {
   WebsiteBlueprintRoute,
   WebsiteBuildBlueprintArtifact,
 } from "@quantum-l9/bot-interop";
-import { resolveSectionRenderer } from "../../astro_template/src/components/SectionRegistry.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
 import type { ImageAssetPlan } from "../../src/pipeline/evidence/ImageAssetPlan.js";
+import { resolveSectionRenderer } from "../../src/pipeline/sectionClasses.js";
 import { normalizeComponentName } from "../../src/validation/validate-generated-site.js";
 
 /** Campaign test ids this oracle can report. */
 export type ContractTestId =
   | "T01" // blueprint section ordering
   | "T02" // content identity (section receives its own approved copy)
-  | "T03" // structured blocks keep their structure
+  | "T03" // section kind and structured blocks keep their structure
   | "T04" // CTA rendered with an approved destination
   | "T05" // required hero image actually placed
   | "T06" // distinct same-role slots keep distinct, correctly bound images
@@ -66,22 +76,45 @@ export const INV09_FACTUAL_ROLES: readonly string[] = [
   "trust",
 ];
 
-interface EmittedStructured {
+interface RenderedCopy {
   sectionId: string;
-  eyebrow?: string;
   heading?: string;
   subheading?: string;
   blocks: unknown[];
-  cta: { label: string; href: string } | null;
+  /** The FAQ pairs shown in this section; absent when it shows none. */
   faqs?: Array<{ question: string; answer: string }>;
+}
+
+/** A link of a section's action group, exactly as rendered. */
+export interface RenderedAction {
+  label: string;
+  href: string;
 }
 
 export interface EmittedPageSection {
   sectionId: string;
-  name: string;
-  structured: EmittedStructured;
+  /** What the section is rendered as: its presentation intent, in the oracle's vocabulary. */
+  name: RenderedKind;
+  structured: RenderedCopy;
+  /** The action links rendered in the section, in order. */
+  actions: RenderedAction[];
+  /** Placement of the picture rendered in the section, or null when it shows none. */
   imagePlacement: string | null;
+  imageSrc: string | null;
 }
+
+/**
+ * The compiler shell has one section component; a section's presentation intent
+ * (`data-intent`, `intent-*`) is what tells an opening, an FAQ, a call to action
+ * and the lead form apart. Every other component class renders as content.
+ */
+const INTENT_KIND = {
+  introduce: "hero",
+  answer: "faq",
+  invite: "cta",
+  contact: "contact_form",
+} as const;
+export type RenderedKind = (typeof INTENT_KIND)[keyof typeof INTENT_KIND] | "content";
 
 export interface RegistryEntry {
   src: string;
@@ -91,7 +124,7 @@ export interface RegistryEntry {
   source: "provided" | "source-site" | "generated";
 }
 
-/** The assembled project, read from disk exactly as Astro would consume it. */
+/** The realized project, read from disk exactly as Astro would consume it. */
 export interface AssembledSite {
   outputDir: string;
   pages: Map<string, EmittedPageSection[]>;
@@ -105,31 +138,122 @@ export interface AcceptedInputs {
   domainSpec: DomainSpec;
 }
 
-export function pageFile(outputDir: string, slug: string): string {
-  return join(outputDir, slug === "/" ? "src/pages/index.astro" : `src/pages${slug}/index.astro`);
+interface PresentedSection {
+  content: string[];
+  intent: string;
+  actions?: string;
+  image?: { role: string };
+}
+interface RealizedSection {
+  semantics: PresentedSection;
+  sections: Array<{
+    section_id: string;
+    heading?: string;
+    subheading?: string;
+    blocks: Array<{ kind: string; text?: string; items?: string[] }>;
+  }>;
+  faqs: Array<{ question: string; answer: string }>;
+}
+interface DeliveredImage extends RegistryEntry {
+  placement: string;
+}
+/** The functions of src/lib/presentation.ts the shell's components call. */
+interface PresentationModule {
+  resolveSections(path: string): RealizedSection[];
+  routeFold(path: string): { primary?: RenderedAction; channel?: RenderedAction } | undefined;
+  primaryAction(): RenderedAction | null;
+  secondaryAction(sections: RealizedSection["sections"]): RenderedAction | null;
+  sectionImage(route: string, role: string, sectionIds: string[]): DeliveredImage | undefined;
 }
 
-export function siteConfigFile(outputDir: string): string {
-  return join(outputDir, "src/lib/siteConfig.ts");
+/**
+ * The realized project's own presentation and data modules, evaluated. They are
+ * copied to a fresh directory first, so a project mutated between two reads is
+ * never answered from the module cache.
+ */
+function realizedModules(outputDir: string): {
+  presentation: PresentationModule;
+  images: DeliveredImage[];
+} {
+  const dir = mkdtempSync(join(tmpdir(), "wb-oracle-"));
+  try {
+    for (const path of ["src/data/site.ts", "src/lib/presentation.ts"]) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      copyFileSync(join(outputDir, path), join(dir, path));
+    }
+    const load = createRequire(join(dir, "oracle.cjs"));
+    const presentation = load("./src/lib/presentation.ts") as PresentationModule;
+    const { images } = load("./src/data/site.ts") as { images: DeliveredImage[] };
+    return { presentation, images };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
-const SECTIONS = /const sections = ([\s\S]*?) as const;\n/;
-const CONFIG = /\.\.\.\(([\s\S]*?) as const\),\n {2}leadFormAction:/;
+/**
+ * A content block as Section.astro shows it: a paragraph shows its text, every other kind is a
+ * list of its items, so the text of a kind the shell does not know (a quote) is not shown.
+ */
+function renderedBlock(block: { kind: string; text?: string; items?: string[] }): unknown {
+  if (block.kind === "paragraph") return { kind: block.kind, text: block.text };
+  return { kind: block.kind === "steps" ? "steps" : "bullets", items: block.items ?? [] };
+}
+
+/** One route as Section.astro renders it: one entry per content unit, in page order. */
+function renderedSections(realized: PresentationModule, slug: string): EmittedPageSection[] {
+  return realized.resolveSections(slug).flatMap((resolved, index) => {
+    const { semantics, sections, faqs } = resolved;
+    // The route's fold belongs to its first section (page.astro).
+    const fold = index === 0 ? realized.routeFold(slug) : undefined;
+    const secondary =
+      semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
+        ? realized.secondaryAction(sections)
+        : null;
+    // One action group per section: the fold's when it holds an action or a channel, else its own.
+    const group =
+      fold?.primary || fold?.channel
+        ? [fold.primary, secondary, fold.channel]
+        : [semantics.actions?.startsWith("primary") ? realized.primaryAction() : null, secondary];
+    const actions = group.filter((action): action is RenderedAction => Boolean(action));
+    const ids = sections.map((section) => section.section_id);
+    const picture = semantics.image
+      ? realized.sectionImage(slug, semantics.image.role, ids)
+      : undefined;
+    // Image.astro: the picture belongs to the content section its placement names, else the first.
+    const owner = ids.find((id) => picture?.placement.endsWith(`#${id}`)) ?? ids[0];
+    const name: RenderedKind =
+      INTENT_KIND[semantics.intent as keyof typeof INTENT_KIND] ?? "content";
+    return sections.map((section, position) => ({
+      sectionId: section.section_id,
+      name,
+      structured: {
+        sectionId: section.section_id,
+        heading: section.heading,
+        subheading: section.subheading,
+        blocks: section.blocks.map(renderedBlock),
+        ...(position === 0 && faqs.length > 0 ? { faqs } : {}),
+      },
+      actions: position === 0 ? actions : [],
+      imagePlacement: picture && section.section_id === owner ? picture.placement : null,
+      imageSrc: picture && section.section_id === owner ? picture.src : null,
+    }));
+  });
+}
 
 export function readAssembledSite(outputDir: string, routes: readonly string[]): AssembledSite {
-  const pages = new Map<string, EmittedPageSection[]>();
-  for (const slug of routes) {
-    const match = SECTIONS.exec(readFileSync(pageFile(outputDir, slug), "utf-8"));
-    pages.set(slug, match ? (JSON.parse(match[1]) as EmittedPageSection[]) : []);
+  const { presentation, images: delivered } = realizedModules(outputDir);
+  const images: Record<string, RegistryEntry> = {};
+  const gallery: RegistryEntry[] = [];
+  for (const { placement, ...entry } of delivered) {
+    if (placement.includes("gallery") || entry.src.includes("/gallery/")) gallery.push(entry);
+    else images[placement] = entry;
   }
-  const config = CONFIG.exec(readFileSync(siteConfigFile(outputDir), "utf-8"));
-  const parsed = config
-    ? (JSON.parse(config[1]) as {
-        images?: Record<string, RegistryEntry>;
-        galleryImages?: RegistryEntry[];
-      })
-    : {};
-  return { outputDir, pages, images: parsed.images ?? {}, gallery: parsed.galleryImages ?? [] };
+  return {
+    outputDir,
+    pages: new Map(routes.map((slug) => [slug, renderedSections(presentation, slug)])),
+    images,
+    gallery,
+  };
 }
 
 const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
@@ -175,7 +299,7 @@ function inputPath(path: string): string {
 }
 
 /**
- * The LeadForm section's anchor (astro_template/src/components/LeadForm.astro,
+ * The lead form's anchor (templates/sce-gdr-02/src/components/LeadForm.astro.template,
  * `id="quote"`): the only fragment a verified lead-form CTA may carry.
  */
 export const LEAD_FORM_ANCHOR = "quote";
@@ -226,13 +350,19 @@ function blueprintSectionRendering(
 }
 
 /**
- * The renderer a blueprint component class is entitled to: its registered
- * section component, else the normalized class the generic renderer keys on.
+ * The registered section a blueprint component class names, else its normalized class.
  */
 function plannedRenderer(componentClass: string): string {
   const normalized = normalizeComponentName(componentClass);
   const resolution = resolveSectionRenderer(normalized);
   return resolution.kind === "registered" ? resolution.name : normalized;
+}
+
+/** How the compiler shell has to render a blueprint component class. */
+export function plannedKind(componentClass: string): RenderedKind {
+  const planned = plannedRenderer(componentClass);
+  if (planned === "final_cta") return "cta";
+  return Object.values(INTENT_KIND).find((kind) => kind === planned) ?? "content";
 }
 
 /** Where a finding sits, for findings on an emitted section. */
@@ -241,33 +371,37 @@ interface SectionWhere {
   sectionId: string;
 }
 
-const ctaText = (cta: { label: string; href: string } | null): string =>
-  cta ? `"${cta.label}" → ${JSON.stringify(cta.href)}` : "no CTA";
+const actionText = (actions: readonly RenderedAction[]): string =>
+  actions.length === 0
+    ? "no link"
+    : actions.map((action) => `"${action.label}" → ${JSON.stringify(action.href)}`).join(", ");
 
-/** T03 (renderer): a section renders through the component its blueprint class names. */
+/** T03 (kind): a section renders as what its blueprint component class names. */
 function rendererFindings(
   where: SectionWhere,
   section: EmittedPageSection,
   componentClass: string | undefined,
 ): ContractFinding[] {
   if (!componentClass) return [];
-  const want = plannedRenderer(componentClass);
+  const want = plannedKind(componentClass);
   if (section.name === want) return [];
   return [
-    { id: "T03", ...where, expected: `renderer ${want}`, actual: `renderer ${section.name}` },
+    { id: "T03", ...where, expected: `rendered as ${want}`, actual: `rendered as ${section.name}` },
   ];
 }
 
 /** T02 / T03 (blocks): the approved copy, verbatim, in its approved structure. */
 function copyFindings(
   where: SectionWhere,
-  got: EmittedPageSection["structured"],
+  got: RenderedCopy,
   approved: StructuredContentRoute["sections"][number],
 ): ContractFinding[] {
+  // The shell renders no eyebrow of the content package (open gap M5-MIG-G04), so approved eyebrow
+  // text that is not carried as the subheading is reported, not ignored.
   const sameHeads =
     got.heading === approved.heading &&
-    got.eyebrow === approved.eyebrow &&
-    got.subheading === approved.subheading;
+    got.subheading === approved.subheading &&
+    approved.eyebrow === undefined;
   if (!sameHeads || blockText(got.blocks) !== blockText(approved.blocks)) {
     return [
       {
@@ -278,7 +412,13 @@ function copyFindings(
       },
     ];
   }
-  if (JSON.stringify(got.blocks) === JSON.stringify(approved.blocks)) return [];
+  const canonical = (value: unknown): string =>
+    JSON.stringify(value, (_key, entry) =>
+      entry && typeof entry === "object" && !Array.isArray(entry)
+        ? Object.fromEntries(Object.entries(entry as Record<string, unknown>).sort())
+        : entry,
+    );
+  if (canonical(got.blocks) === canonical(approved.blocks)) return [];
   return [
     {
       id: "T03",
@@ -292,11 +432,17 @@ function copyFindings(
 /** T02 (FAQs): the route's approved FAQs reach the planned FAQ section, verbatim. */
 function faqFindings(
   where: SectionWhere,
-  got: EmittedPageSection["structured"],
+  got: RenderedCopy,
   approvedFaqs: StructuredContentRoute["faqs"],
 ): ContractFinding[] {
   if (approvedFaqs.length === 0) return [];
-  if (JSON.stringify(got.faqs ?? []) === JSON.stringify(approvedFaqs)) return [];
+  const canonical = (value: unknown): string =>
+    JSON.stringify(value, (_key, entry) =>
+      entry && typeof entry === "object" && !Array.isArray(entry)
+        ? Object.fromEntries(Object.entries(entry as Record<string, unknown>).sort())
+        : entry,
+    );
+  if (canonical(got.faqs ?? []) === canonical(approvedFaqs)) return [];
   const state = got.faqs ? "differs" : "missing";
   return [
     {
@@ -308,22 +454,35 @@ function faqFindings(
   ];
 }
 
-/** T04: a CTA renders exactly when its approved action has a derivable destination. */
+/**
+ * T04: every link a section renders has a verified destination, and an approved
+ * CTA whose action has a derivable destination is one of them. A CTA with no
+ * derivable destination renders no link at all.
+ */
 function ctaFindings(
   accepted: AcceptedInputs,
   where: SectionWhere,
-  got: EmittedPageSection["structured"],
+  actions: readonly RenderedAction[],
   approved: StructuredContentRoute["sections"][number],
 ): ContractFinding[] {
-  const label = approved.cta?.label;
-  const wantHref = approved.cta ? expectedCtaHref(accepted, approved.cta.action) : undefined;
-  if (wantHref === undefined) {
-    if (!got.cta) return [];
-    const expected = "no link (no verified destination)";
-    return [{ id: "T04", ...where, expected, actual: ctaText(got.cta) }];
+  const want = approved.cta
+    ? { label: approved.cta.label, href: expectedCtaHref(accepted, approved.cta.action) }
+    : undefined;
+  // The operator's own primary action may accompany any section's copy.
+  const label = accepted.domainSpec.conversion_authority?.primary_action;
+  const operator = label ? { label, href: expectedCtaHref(accepted, label) } : undefined;
+  const same = (action: RenderedAction, entitled: { label: string; href?: string } | undefined) =>
+    entitled?.href !== undefined &&
+    action.href === entitled.href &&
+    action.label === entitled.label;
+  const unverified = actions.filter((action) => !same(action, want) && !same(action, operator));
+  if (unverified.length > 0) {
+    const expected = "only links with a verified destination";
+    return [{ id: "T04", ...where, expected, actual: actionText(unverified) }];
   }
-  if (got.cta?.href === wantHref && got.cta.label === label) return [];
-  return [{ id: "T04", ...where, expected: `"${label}" → ${wantHref}`, actual: ctaText(got.cta) }];
+  if (want?.href === undefined || actions.some((action) => same(action, want))) return [];
+  const expected = `"${want.label}" → ${want.href}`;
+  return [{ id: "T04", ...where, expected, actual: actionText(actions) }];
 }
 
 /** T01–T04 for one blueprint route. */
@@ -350,7 +509,8 @@ function checkRoute(
   for (const section of emitted) {
     const where = { route: route.route_id, sectionId: section.sectionId };
     const got = section.structured;
-    findings.push(...rendererFindings(where, section, planned.get(section.sectionId)));
+    const componentClass = planned.get(section.sectionId);
+    findings.push(...rendererFindings(where, section, componentClass));
     const approved = content.get(section.sectionId);
     if (!approved) {
       const actual = got.heading ?? "(copy)";
@@ -361,7 +521,7 @@ function checkRoute(
     if (section.sectionId === faqSection) {
       findings.push(...faqFindings(where, got, approvedRoute?.faqs ?? []));
     }
-    findings.push(...ctaFindings(accepted, where, got, approved));
+    findings.push(...ctaFindings(accepted, where, section.actions, approved));
   }
   return findings;
 }
@@ -515,7 +675,7 @@ function heroFindings(
   );
   const bound = boundTo(scope.site, placement);
   const elsewhere = bound.filter((key) => key !== `${requirement.route_id}#${heroSection}`);
-  const shown = heroEmitted?.name === "hero" || (bound.length === 1 && elsewhere.length === 0);
+  const shown = heroEmitted?.imagePlacement === placement;
   if (published && shown && elsewhere.length === 0) return [];
   return [
     {
@@ -524,9 +684,7 @@ function heroFindings(
       sectionId: heroSection,
       placement,
       expected: `published and shown only in section ${heroSection}`,
-      actual: published
-        ? `also bound to [${elsewhere.join(", ")}]`
-        : "not in the published image registry",
+      actual: published ? `shown in [${bound.join(", ")}]` : "not in the published image registry",
     },
   ];
 }

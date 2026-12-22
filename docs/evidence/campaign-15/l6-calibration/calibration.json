@@ -1,0 +1,45 @@
+{
+  "schema": "website-bot.performance-calibration/v1",
+  "criterion": "ADR-0025 Decision 5: at least 3 sites, each measured 3 times (median timings), every budget met",
+  "met": true,
+  "enforcement_now": "advisory",
+  "recommendation": "may_become_blocking",
+  "sites": [
+    {
+      "site": "quantumaipartners_com.v1",
+      "runs": 3,
+      "status": "PASS",
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "quantumaipartners_com.v3",
+      "runs": 3,
+      "status": "PASS",
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "l9-showcase",
+      "runs": 3,
+      "status": "PASS",
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "ci-test-client",
+      "runs": 3,
+      "status": "PASS",
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "replay-plumbing",
+      "runs": 3,
+      "status": "PASS",
+      "breaches": [],
+      "not_run": []
+    }
+  ],
+  "reasons": []
+}

@@ -15,17 +15,20 @@ docs) is client-agnostic and driven entirely by a client's DomainSpec.
 | `DRAFT_LEGAL_DISCLAIMER.md` | Draft (unapproved) legal disclaimer for this client's regulated vertical. |
 | `astro_site/` | The client's Astro site (currently hand-authored; see the note below). |
 
-This client is also the **default** the workflows and `run-pipeline.ts` build
-when no explicit spec is passed, so the factory always has a working reference.
+This client's spec is the one `run-pipeline.ts` loads when no explicit spec is passed. It cannot be
+built today: it declares no `build_intent` (COPY) and has no compile request under
+`semantic/sce-gdr-02/`, so a build of it is refused (ADR-0024). The workflows name their spec.
 
 ## Onboarding a new client
 
 1. Author `examples/<client>/domain_spec.source.yaml` (business/market/compliance detail).
 2. `npm run normalize-spec -- --in=examples/<client>/domain_spec.source.yaml --out=examples/<client>/domain_spec.normalized.yaml`
-3. Build: `CLIENT_ID=<client> npm run pipeline -- --spec=examples/<client>/domain_spec.normalized.yaml`
+3. Commit the client's compile request, `semantic/sce-gdr-02/<client>.v1.compile-request.yaml`.
+4. Build: `CLIENT_ID=<client> npm run pipeline -- --spec=examples/<client>/domain_spec.normalized.yaml --compile-request=<request>`
    (or dispatch `build-site` with `client_id` + `spec_path`).
 
-No factory code changes are required to add a client — only a new instance folder.
+No factory code changes are required to add a client — only a new instance
+folder and its compile request.
 
 ## Known follow-up (feature work, not client de-hardcoding)
 

@@ -2,8 +2,8 @@
 //
 // Campaign 11 lane L6 6c. Seam: docs/campaigns/campaign-11-sce-gdr-02/integration/seam-design.md.
 //
-// - Plan topology: default-off keeps today's plan (qualification only). Selecting
-//   `semantic-compiler` puts CompilerRealizationStage in the assembler's mandatory slot with the
+// - Plan topology: without a selection every mode is refused (legacy assembly retired, M5-RET-ASM).
+//   Selecting `semantic-compiler` puts CompilerRealizationStage in the assembler's mandatory slot with the
 //   assembler absent, and convergence then requires realization evidence (I01, I05, I09).
 // - The stage fails closed, with a typed failure and no evidence written, on: a missing compiler,
 //   a checkout at another sha, an imported package that is not the pinned source, a compiler
@@ -30,6 +30,7 @@ import {
   PresentationModeError,
   presentationEvidence,
 } from "../../src/build-sandbox/presentation.js";
+import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { computeAssemblySourceDigest } from "../../src/pipeline/evidence/AssemblyManifest.js";
@@ -100,6 +101,8 @@ type Behaviour = {
   importedDir?: (root: string) => string;
   refuse?: boolean;
   tamper?: boolean;
+  /** The realized vercel.json omits Strict-Transport-Security (Campaign 15 L1). */
+  weakHosting?: boolean;
   /** `git status` reports a modified package path. */
   dirty?: boolean;
   /** Changes the checkout before the run (for example an edited editable install). */
@@ -139,7 +142,15 @@ class FakeRunner implements ProcessRunner {
       };
     const observations = [];
     for (const output of request.outputs as { path: string }[]) {
-      const bytes = `fixture output for ${output.path}\n`;
+      // vercel.json is a real hosting configuration: the stage refuses one without the headers
+      // shell-policy.ts owns (Campaign 15 L1).
+      const rules = vercelHeaderRules(shellPolicy());
+      if (this.behaviour.weakHosting)
+        rules[0].headers = rules[0].headers.filter((h) => h.key !== "Strict-Transport-Security");
+      const bytes =
+        output.path === "vercel.json"
+          ? `${JSON.stringify({ headers: rules }, null, 2)}\n`
+          : `fixture output for ${output.path}\n`;
       const target = join(request.output_root, output.path);
       mkdirSync(dirname(target), { recursive: true });
       writeFileSync(
@@ -183,16 +194,24 @@ async function noRealizationEvidence(ctx: BuildContext) {
 
 // ── Plan topology ──────────────────────────────────────────────────────────────────────────
 
-void test("default-off: the plan is today's plan and selects no compiler stage", () => {
-  const plan = buildFactoryExecutionPlan({ mode: "local-proof", specPath: "spec.yaml" });
-  const names = plan.stages.map((stage) => stage.name);
-  assert.ok(names.includes("site-assembler"));
-  assert.ok(!names.includes("compiler-realization"));
-  assert.ok(!plan.requiredEvidence.includes("realization"));
+// M5-RET-ASM: the default-off qualification period is over (D-13, ADR-0024). Without a compiler
+// selection no plan is built; there is no legacy default to fall back to.
+void test("no selection: every mode refuses to plan, with no legacy fallback", () => {
+  for (const mode of ["plan", "local-proof", "publish-proof", "end-to-end"] as const)
+    assert.throws(
+      () => buildFactoryExecutionPlan({ mode, specPath: "spec.yaml" }),
+      (error: unknown) =>
+        error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED",
+      mode,
+    );
 });
 
 void test("semantic-compiler selection replaces the assembler; no assembler is reachable", () => {
-  const realization = { mode: "semantic-compiler" as const, requestPath: REQUEST };
+  // A request without a SEO-Bot content package: both intents can plan on it.
+  const realization = {
+    mode: "semantic-compiler" as const,
+    requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+  };
   for (const mode of ["plan", "local-proof", "publish-proof", "end-to-end"] as const) {
     const plan = buildFactoryExecutionPlan({ mode, specPath: "spec.yaml", realization });
     const names = plan.stages.map((stage) => stage.name);
@@ -312,6 +331,11 @@ void test("fails closed, writing no evidence, when the compiler cannot be verifi
       { tamper: true },
       /package\.json is sha256:/,
     ],
+    [
+      "a realized vercel.json without a required security header (Campaign 15 L1)",
+      { weakHosting: true },
+      /realized hosting configuration refused: vercel\.json hosting-header-missing \(Strict-Transport-Security\)/,
+    ],
   ];
   for (const [label, behaviour, pattern] of cases) {
     const ctx = qapContext();
@@ -343,7 +367,9 @@ void test("fails closed, writing no evidence, when the compiler cannot be verifi
 });
 
 void test("refuses a stale pin and another client's request before running the compiler", async () => {
-  const work = mkdtempSync(join(tmpdir(), "c11-request-"));
+  mkdirSync(join(ROOT, "build"), { recursive: true });
+  const workAbs = mkdtempSync(join(ROOT, "build", "c11-request-"));
+  const workRel = workAbs.slice(ROOT.length + 1);
   const compilerRoot = fakeCompilerRoot();
   try {
     const request = parse(readFileSync(join(ROOT, REQUEST), "utf8"));
@@ -351,12 +377,12 @@ void test("refuses a stale pin and another client's request before running the c
       ...request,
       semantic_spec: { ...request.semantic_spec, digest: sha256("stale") },
     };
-    writeFileSync(join(work, "stale.yaml"), stringify(stale));
+    writeFileSync(join(workAbs, "stale.yaml"), stringify(stale));
     const other = {
       ...request,
       semantic_spec: { ...request.semantic_spec, ref: "website-bot.domain-spec/another_client" },
     };
-    writeFileSync(join(work, "other.yaml"), stringify(other));
+    writeFileSync(join(workAbs, "other.yaml"), stringify(other));
 
     for (const [file, code, pattern] of [
       ["stale.yaml", "COMPILER_REALIZATION_FAILED", /but the request pins/],
@@ -367,7 +393,7 @@ void test("refuses a stale pin and another client's request before running the c
       try {
         const stage = new CompilerRealizationStage({
           pin: FAKE_PIN,
-          requestPath: join(work, file),
+          requestPath: join(workRel, file),
           compilerRoot,
           runner,
         });
@@ -379,7 +405,7 @@ void test("refuses a stale pin and another client's request before running the c
       }
     }
   } finally {
-    rmSync(work, { recursive: true, force: true });
+    rmSync(workAbs, { recursive: true, force: true });
     rmSync(compilerRoot, { recursive: true, force: true });
   }
 });

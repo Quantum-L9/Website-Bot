@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import {
   BUILD_ISOLATION_ENV,
   type CommandResult,
@@ -12,6 +11,7 @@ import {
   SiteBuildStage,
 } from "../../src/stages/SiteBuildStage.js";
 import { distPathForRoute } from "../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 class FakeRunner implements CommandRunner {
@@ -46,7 +46,7 @@ async function withAssembledFixture(
   if (isolation === undefined) delete process.env[BUILD_ISOLATION_ENV];
   else process.env[BUILD_ISOLATION_ENV] = isolation;
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await body(ctx, runner);
   } finally {
     if (previous === undefined) delete process.env[BUILD_ISOLATION_ENV];

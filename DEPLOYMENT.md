@@ -30,7 +30,7 @@ per-client `CLIENT_VERCEL_PROJECT_ID` / deploy hook — not legacy `VERCEL_ORG_I
 ### Vercel Deployment (required for deploy)
 
 Single per-client identity model. The deploy runtime
-(`src/stages/VercelDeployStage.ts`, `SiteAssemblerStage.ts`) reads only the global
+(`src/stages/VercelDeployStage.ts`, `CompilerRealizationStage.ts`) reads only the global
 `VERCEL_TOKEN` + `VERCEL_TEAM_ID`; project identity is per-client. The legacy shared
 `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` are not consumed and have been retired.
 
@@ -61,11 +61,13 @@ server-side only and must never be exposed to browser code.
 
 ## Deployment Preconditions
 
-Before any preview deployment:
+Before any preview deployment (the pinned semantic compiler realizes every site; `<request>` is the
+client's compile request under `semantic/sce-gdr-02/`):
 
 ```bash
 npm ci
-npm run pipeline:local-proof -- --spec=<domain-spec>
+bash scripts/c11/install-semantic-compiler.sh   # then export L9_SEMANTIC_COMPILER_ROOT
+npm run pipeline:local-proof -- --spec=<domain-spec> --compile-request=<request>
 npm run verify:all
 ```
 
@@ -78,7 +80,7 @@ A preview deploy is the Vercel stage of a full end-to-end run (`VERCEL_TARGET=pr
 ```bash
 npm ci
 npm run verify:all
-VERCEL_TARGET=preview npm run pipeline:end-to-end -- --spec=<domain-spec>
+VERCEL_TARGET=preview npm run pipeline:end-to-end -- --spec=<domain-spec> --compile-request=<request>
 ```
 
 After Vercel returns a preview URL:
@@ -121,7 +123,7 @@ Only after preview verification passes and the operator explicitly authorizes pr
 
 ```bash
 npm run verify:launch-env
-WEBSITE_BOT_ALLOW_PRODUCTION=true WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking VERCEL_TARGET=production npm run pipeline:end-to-end -- --spec=<domain-spec>
+WEBSITE_BOT_ALLOW_PRODUCTION=true WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking VERCEL_TARGET=production npm run pipeline:end-to-end -- --spec=<domain-spec> --compile-request=<request>
 ```
 
 `VercelDeployStage` refuses a production deployment unless enforcement is
@@ -153,7 +155,8 @@ be set in Vercel, Infisical, or a secure local secret store. Do not commit `.env
 
 `verify:launch-env` covers the launch/legal contract. The build+deploy pipeline additionally
 reads execution credentials at runtime; a triggered deploy must have these present or it fails.
-The deploy workflows (`build-site.yml`, `deploy-to-vercel.yml`) run this preflight before the
+The deploy workflows (`build-site.yml`, `deploy-to-vercel.yml`) take a spec path and, when the client
+has more than one, a compile request; a client without a compile request is refused. They run this preflight before the
 pipeline so a missing credential fails fast with a readable message:
 
 ```bash
@@ -182,7 +185,7 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 | `DEEPSEEK_API_KEY` | `src/services/llm.ts` | content/design/schema/vision generation via direct DeepSeek (required; ADR-0020) |
 | `VERCEL_TOKEN` | `VercelDeployStage` | Vercel deploy + correlation (required) |
 | `GITHUB_SITE_TOKEN` | `ClientSourcePublishStage` (`env://GITHUB_SITE_TOKEN`) | push generated source to the client repo (required) |
-| `CLIENT_VERCEL_DEPLOY_HOOK` | `SiteAssemblerStage` | deploy-hook trigger (or use API mode via project id) |
+| `CLIENT_VERCEL_DEPLOY_HOOK` | `CompilerRealizationStage` | deploy-hook trigger (or use API mode via project id) |
 | `POSTHOG_KEY` / `PUBLIC_POSTHOG_KEY` | `PostHogSnippetStage` | analytics snippet (optional; `PUBLIC_POSTHOG_KEY` preferred) |
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | SEO baseline | keyword data (optional) |
 | `SEO_BOT_URL` / `SEO_BOT_API_KEY` | SEO-Bot build intelligence and SEO handoff | required for `REDESIGN_IMPROVE` builds (SEO-Bot research runs before any paid stage; preflight fails without them); also used by `--auto-register-seo-bot` |
@@ -216,3 +219,15 @@ Rollback depends on Vercel deployment history. At minimum, record:
 - Do not call deployment successful without URL and verification evidence.
 - Do not treat local build success as deployment proof.
 - LLM calls go directly to DeepSeek (`src/services/llm.ts`, ADR-0020); there is no router build or runtime step.
+
+## Deployment probe (Campaign 15 L2)
+
+A qualification or preview deployment goes through `VercelDeployStage`, which deploys only by Git commit, through the API's `gitSource` or a deploy hook. A static upload of `dist/` is not a qualification route. It serves the right bytes but not the `vercel.json` headers, which is what happened to the Campaign 14 previews.
+
+After the deployment reaches READY, `src/validation/deployment-probe.ts` sends GET requests to the deployment's own URL, not to an alias, because an alias can redirect. It requires every header the project's `vercel.json` declares, with its exact value, on a path each rule's `source` matches. It also requires every file of the built `dist/` to be served with byte-identical content.
+
+- A mismatch fails the stage with `DEPLOYMENT_PROBE_FAILED`, and no deployment evidence is written.
+- A deployment the probe cannot read is recorded as `NOT_RUN`, with its reason, in `probe` of the deployment evidence, and is not a qualification. That covers a protected deployment (HTTP 401 or 403, or a redirect to the Vercel login) and a request that still fails, times out or answers 429 or 5xx after three attempts.
+- To probe a protected deployment, set `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel Protection Bypass for Automation) and resume the build. The secret is sent as `x-vercel-protection-bypass`. A resume probes the existing deployment again whenever its recorded probe is absent or `NOT_RUN`, and creates no new deployment. When the result changes, the release receipt and the stages after it run again.
+
+The full report is written to `.l9/deployment-probe.json` beside `.l9/deployment-evidence.json`.

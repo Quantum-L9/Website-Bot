@@ -44,8 +44,11 @@ for the type. Required shape:
   - `target_keywords?: string[]` — non-empty strings when present
 - optional: `wom_flags`
 
-Run with an explicit spec: `npm run pipeline -- --spec=<path>`, pointing at the client's
-normalized spec (for the reference client, `examples/supplemental-insurance-pros/domain_spec.normalized.yaml`).
+Run with an explicit spec and compile request:
+`npm run pipeline -- --spec=<path> --compile-request=<request>`, pointing at the client's normalized
+spec and at its request under `semantic/sce-gdr-02/`. The site is realized only by the pinned semantic
+compiler (ADR-0024): a build without a compile request is refused, and so is a COPY build
+(`build_intent` absent) on a request that pins SEO-Bot content, which every request there does.
 The rich, deeply-nested authoring format is **not** consumed directly — the loader detects it and
 fails with an actionable message.
 
@@ -62,7 +65,7 @@ committed flat spec doesn't equal `normalize(<source spec>)` or isn't a valid `D
 ### Generated-output quality gate (placeholder scan)
 
 Every build runs a mandatory `placeholder-scan` stage between generation
-(`content-generation`, `schema-generator`) and assembly (`site-assembler`). It scans all
+(`content-generation`, `schema-generator`) and realization (`compiler-realization`). It scans all
 LLM-generated copy and JSON-LD schemas against a typed pattern catalog
 (`src/validation/placeholderPatterns.ts`): bracketed fill-ins like `[phone number]`,
 unrendered template variables, lorem ipsum, TODO/TBD markers, RFC 2606 example domains,
@@ -79,7 +82,9 @@ The factory itself is not an Astro app — it *generates* Astro sites into
 ```bash
 npm ci                                                # Install dependencies
 npm run pipeline:plan                                 # Dry-run every stage — no keys, no files, no mutations
-npm run pipeline:local-proof -- --spec=<domain-spec>  # Materialize + Astro-build a site into build/sites/<client>
+bash scripts/c11/install-semantic-compiler.sh         # Pinned compiler; export L9_SEMANTIC_COMPILER_ROOT
+# Realize + Astro-build a site into build/sites/<client>
+npm run pipeline:local-proof -- --spec=<domain-spec> --compile-request=<request>
 ```
 
 Canonical operator commands are available through `make` (run `make help` for the full list):
@@ -163,7 +168,7 @@ Deployment runs through the pipeline and is Vercel preview-first. A preview depl
 Vercel stage of a full end-to-end run (`VERCEL_TARGET=preview`, the default):
 
 ```bash
-npm run pipeline:end-to-end -- --spec=<domain-spec>
+npm run pipeline:end-to-end -- --spec=<domain-spec> --compile-request=<request>
 ```
 
 Production deployment requires explicit operator authorization

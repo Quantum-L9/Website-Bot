@@ -6,11 +6,11 @@
 // Zero LLM calls — the legacy LLM-backed SchemaGeneratorStage is NOT in the
 // redesign execution plan.
 
-import { rendersRouteFaqs } from "../../astro_template/src/components/SectionRegistry.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { rendersRouteFaqs } from "../pipeline/sectionClasses.js";
 import {
   normalizeComponentName,
   normalizeRouteSlug,
@@ -19,9 +19,11 @@ import {
 
 const logger = createModuleLogger("stage:redesign-schema-serializer");
 
+type ContentPackage = NonNullable<BuildContext["structuredContentPackage"]>;
+
 export class RedesignSchemaSerializerStage implements Stage {
   name = "redesign-schema-serializer";
-  version = "1.3.0";
+  version = "1.4.0";
 
   async run(ctx: BuildContext): Promise<void> {
     if (ctx.buildIntent !== "REDESIGN_IMPROVE") {
@@ -45,7 +47,7 @@ export class RedesignSchemaSerializerStage implements Stage {
       redesignSchemaLlmCalls: 0,
     };
 
-    this.buildCoreSchemas(ctx);
+    this.buildCoreSchemas(ctx, contentPackage);
     this.buildFaqSchema(ctx, contentPackage);
     // Runtime proof for the receipt: this path performed zero LLM calls.
     if (ctx.redesignCounters.redesignSchemaLlmCalls !== 0) {
@@ -63,7 +65,12 @@ export class RedesignSchemaSerializerStage implements Stage {
     );
   }
 
-  private buildCoreSchemas(ctx: BuildContext): void {
+  private buildCoreSchemas(ctx: BuildContext, contentPackage: ContentPackage): void {
+    // SEO-Bot owns what the site may claim: a type every route opts out of is not produced, as a
+    // route's `faq: false` already omits its FAQPage. An input the package leaves out opts out of
+    // nothing.
+    const admits = (input: "service" | "local_business") =>
+      contentPackage.payload.routes.some((route) => route.schema_content_inputs[input] !== false);
     const { business_name, vertical, geography } = ctx.domainSpec;
     const seo = ctx.domainSpec.seo_contract ?? {};
     const siteUrl =
@@ -97,28 +104,35 @@ export class RedesignSchemaSerializerStage implements Stage {
       name: business_name,
       url: siteUrl,
     });
-    ctx.generatedSchemas.set("LocalBusiness", {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      name: business_name,
-      description: `${vertical} services in ${geography.states.join(", ")}`,
-      url: siteUrl,
-      ...(phone ? { telephone: phone } : {}),
-      address: {
-        "@type": "PostalAddress",
-        addressRegion: geography.primary_state,
-        addressCountry: "US",
-      },
-      areaServed: geography.states.map((state) => ({ "@type": "State", name: state })),
-    });
-    ctx.generatedSchemas.set("ServiceArea", {
-      "@context": "https://schema.org",
-      "@type": "Service",
-      name: `${business_name} — ${vertical}`,
-      provider: { "@type": "Organization", name: business_name },
-      serviceType: vertical,
-      areaServed: geography.states.map((state) => ({ "@type": "AdministrativeArea", name: state })),
-    });
+    if (admits("local_business")) {
+      ctx.generatedSchemas.set("LocalBusiness", {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        name: business_name,
+        description: `${vertical} services in ${geography.states.join(", ")}`,
+        url: siteUrl,
+        ...(phone ? { telephone: phone } : {}),
+        address: {
+          "@type": "PostalAddress",
+          addressRegion: geography.primary_state,
+          addressCountry: "US",
+        },
+        areaServed: geography.states.map((state) => ({ "@type": "State", name: state })),
+      });
+    }
+    if (admits("service")) {
+      ctx.generatedSchemas.set("ServiceArea", {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: `${business_name} — ${vertical}`,
+        provider: { "@type": "Organization", name: business_name },
+        serviceType: vertical,
+        areaServed: geography.states.map((state) => ({
+          "@type": "AdministrativeArea",
+          name: state,
+        })),
+      });
+    }
     ctx.generatedSchemas.set("BreadcrumbList", {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -131,10 +145,7 @@ export class RedesignSchemaSerializerStage implements Stage {
     });
   }
 
-  private buildFaqSchema(
-    ctx: BuildContext,
-    contentPackage: NonNullable<BuildContext["structuredContentPackage"]>,
-  ): void {
+  private buildFaqSchema(ctx: BuildContext, contentPackage: ContentPackage): void {
     // Only the complete pairs actually rendered by each route belong in its JSON-LD.
     // Remove stale entries before rebuilding from the current accepted package.
     for (const key of ctx.generatedSchemas.keys()) {

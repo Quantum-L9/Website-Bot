@@ -75,7 +75,8 @@ void test("the scan sees the fallback shapes the audit found", () => {
 void test("no template component falls back to the business name or a component name", () => {
   let chains = 0;
   const offenders: string[] = [];
-  for (const file of astroFiles(COMPONENTS)) {
+  // M5-RET-ASM retired the section components; the scan covers every retained shell file.
+  for (const file of [...astroFiles(COMPONENTS), ...astroFiles("astro_template/src/layouts")]) {
     const source = readFileSync(file, "utf-8");
     const labels = nameDerivedLocals(source);
     for (const operand of fallbackOperands(source)) {
@@ -83,16 +84,6 @@ void test("no template component falls back to the business name or a component 
       if (forbiddenFallback(operand, labels)) offenders.push(`${file}: ${operand}`);
     }
   }
-  assert.ok(chains >= 20, `scanned ${chains} fallback operands`);
+  assert.ok(chains >= 2, `scanned ${chains} fallback operands`);
   assert.deepEqual(offenders, []);
-});
-
-void test("the CTA band and hero render a heading or eyebrow only from authored copy", () => {
-  const band = readFileSync(join(COMPONENTS, "sections/CtaBanner.astro"), "utf-8");
-  assert.match(band, /\{heading && <h2>\{heading\}<\/h2>\}/);
-  const heading = /const heading =[^;]*;/.exec(band)?.[0] ?? "";
-  assert.ok(heading, "CtaBanner declares its heading");
-  assert.doesNotMatch(heading, /label|businessName/, heading);
-  const hero = readFileSync(join(COMPONENTS, "sections/Hero.astro"), "utf-8");
-  assert.match(hero, /\{eyebrow && <div class="eyebrow">\{eyebrow\}<\/div>\}/);
 });

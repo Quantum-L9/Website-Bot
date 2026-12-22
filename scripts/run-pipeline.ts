@@ -24,8 +24,17 @@ import {
 } from "../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../src/pipeline/SpendLedger.js";
 import { validateDomainSpec } from "../src/pipeline/validateDomainSpec.js";
+import {
+  readCompileRequest,
+  selectCompileRequest,
+  unrealizableIntent,
+} from "../src/realization/compileRequestSelection.js";
 import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
+import {
+  seoBotOnboardingPending,
+  seoBotRegistrationOutstanding,
+} from "../src/stages/HandoffEmitterStage.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
 
@@ -96,7 +105,11 @@ if (
   (!Number.isFinite(dataforseoReserve) || dataforseoReserve < 0)
 )
   throw new Error("--dataforseo-reserve-usd must be a non-negative number");
-const autoRegisterSeoBot = arguments_.includes("--auto-register-seo-bot");
+// A build that left registration pending retries it on resume; the operator
+// does not have to repeat the flag the build was started with.
+const autoRegisterSeoBot =
+  arguments_.includes("--auto-register-seo-bot") ||
+  (resumeTarget !== undefined && seoBotRegistrationOutstanding(resumeTarget.rootDir));
 const explicitSpec = argValue("spec") ?? resumeTarget?.economics.spec_path;
 const specPath = explicitSpec ?? "examples/supplemental-insurance-pros/domain_spec.normalized.yaml";
 const skipArg = argValue("skip");
@@ -110,10 +123,11 @@ const requestedOutputDir = argValue("output-dir") ?? process.env.SITE_OUTPUT_DIR
 const provisionRequested = arguments_.includes("--provision");
 const noPersistProvision = arguments_.includes("--no-persist-provision");
 const noRollbackProvision = arguments_.includes("--no-rollback-provision");
-// Campaign 11 L6 6c: --compile-request=<path> explicitly selects compiler-native realization
-// (default-off, qualification only, D-13). A build that was compiler-realized resumes only with
-// the same selection: resuming it on the legacy plan would be a silent fallback (I05).
-const compileRequest = argValue("compile-request");
+// Campaign 11 L6 6c: --compile-request=<path> selects the compiler realization, the only one
+// there is (M5-RET-ASM). A resume reuses the request the build was started with, from its
+// economics record; a compiler-realized build whose record names none (it predates the field)
+// resumes only when the operator names it (I05).
+const compileRequest = argValue("compile-request") ?? resumeTarget?.economics.compile_request;
 if (
   !compileRequest &&
   resumeTarget &&
@@ -168,6 +182,8 @@ if (process.env.CLIENT_ID && process.env.CLIENT_ID !== bootstrapSpec.client_id) 
   );
 }
 const clientId = bootstrapSpec.client_id;
+// Another client's request is refused before anything is recorded or paid for.
+if (compileRequest) selectCompileRequest({ clientId, requested: compileRequest });
 const buildId = explicitBuildId ?? makeBuildId(clientId);
 const evidenceStore = dryRun
   ? new MemoryEvidenceStore(clientId, buildId, mode)
@@ -187,6 +203,12 @@ if (dryRun)
 const buildIntent = redesignSurface
   ? requireRedesignIntent(bootstrapSpec.build_intent, "run-pipeline --redesign")
   : parseBuildIntent(bootstrapSpec.build_intent);
+// A plan proves topology and pins, not buildability: say so when no building mode would accept it.
+const planOnly =
+  dryRun && compileRequest
+    ? unrealizableIntent(buildIntent, readCompileRequest(compileRequest))
+    : undefined;
+if (planOnly) console.warn(`[PLAN MODE] This plan cannot be built: ${planOnly}`);
 const spendLedger = dryRun
   ? undefined
   : SpendLedger.open({
@@ -196,6 +218,7 @@ const spendLedger = dryRun
       buildIntent,
       specPath,
       specDigest: specDigest(parsedSpec),
+      compileRequest,
       rootDir: evidenceStore.rootDir,
       capUsd: budgetUsd,
       resume,
@@ -306,6 +329,11 @@ try {
       );
   }
   console.log(`Pipeline complete. Build: ${ctx.buildId}. Mode: ${mode}`);
+  const onboarding = !dryRun && ctx.autoRegisterSeoBot ? await seoBotOnboardingPending(ctx) : null;
+  if (onboarding)
+    console.log(
+      `SEO-Bot onboarding: INCOMPLETE (${onboarding.registration}, reason: ${onboarding.reason.class}). The site is released; resume this build to retry registration.`,
+    );
   if (ctx.outputDir) console.log(`Generated source: ${ctx.outputDir}`);
   if (!dryRun) console.log(`Evidence root: ${ctx.evidenceStore.rootDir}`);
   if (!dryRun && ctx.buildIntent === "REDESIGN_IMPROVE")
@@ -324,7 +352,7 @@ try {
   console.error(`Pipeline FAILED: ${error instanceof Error ? error.message : String(error)}`);
   if (!dryRun)
     console.error(
-      `Resume after fixing the cause: npm run pipeline -- --resume ${buildId}${evidenceDir ? ` --evidence-dir=${evidenceDir}` : ""}`,
+      `Resume after fixing the cause: npm run pipeline -- --resume ${buildId}${evidenceDir ? ` --evidence-dir=${evidenceDir}` : ""}${compileRequest ? ` --compile-request=${compileRequest}` : ""}`,
     );
   process.exitCode = 1;
 } finally {

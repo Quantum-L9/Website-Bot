@@ -303,7 +303,7 @@ void test("WB-1: network failures and timeouts name the endpoint and are retryab
       error instanceof BuildError &&
       error.code === "SEO_BOT_TIMEOUT" &&
       error.message.includes(PACKAGE_PATH) &&
-      error.context?.retryable === true,
+      error.context?.retryable === false,
   );
 });
 

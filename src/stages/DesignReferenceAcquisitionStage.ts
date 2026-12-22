@@ -39,11 +39,12 @@ import {
   resolveClientVision,
   resolveDesignReferenceSet,
 } from "../intelligence/design-authority.js";
-import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot, resumeIntended } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import {
   hydrateRedesignIntelligence,
   persistRedesignArtifact,
+  supersedeRedesignArtifacts,
 } from "../pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 
@@ -103,8 +104,10 @@ export class DesignReferenceAcquisitionStage implements Stage {
     }
 
     // Resume: reuse a persisted, verified acquisition for this exact build
-    // rather than re-fetching and re-spending.
-    if (ctx.resume) {
+    // rather than re-fetching and re-spending. Keyed on the run's resume
+    // intent, like the stages that compile from it: a refused earlier
+    // checkpoint must not replace the references under a reused blueprint.
+    if (resumeIntended(ctx)) {
       const hydrated = hydrateRedesignIntelligence(ctx, [
         "design-reference-acquisition",
         "design-reference-set",
@@ -118,6 +121,10 @@ export class DesignReferenceAcquisitionStage implements Stage {
         return;
       }
     }
+
+    // The references are produced again below, so nothing compiled from the
+    // previous ones may be reused with them.
+    supersedeRedesignArtifacts(ctx, this.name);
 
     if (acquirable.length === 0) {
       ctx.designReferenceSet = declared;

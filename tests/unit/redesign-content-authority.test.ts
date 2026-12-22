@@ -6,6 +6,7 @@
 // serialization, and the legacy-authority bypass tripwires.
 
 import assert from "node:assert/strict";
+import { rmSync } from "node:fs";
 import test from "node:test";
 import {
   refForArtifact,
@@ -24,7 +25,7 @@ import type {
 } from "../../src/intelligence/SeoBuildIntelligencePort.js";
 import { verifiedBusinessFactsFromSpec } from "../../src/intelligence/verified-business-facts.js";
 import { assignContentSlots } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { ContentGenerationStage } from "../../src/stages/ContentGenerationStage.js";
 import { RedesignContentAuthorityStage } from "../../src/stages/RedesignContentAuthorityStage.js";
@@ -699,4 +700,121 @@ void test("the SEO content blueprint request carries each route's available slot
     );
     assert.deepEqual(new Set(route.available_slots), sectionSlots);
   }
+});
+
+// ---- WB-1: accepted content is not bought twice ----------------------------
+//
+// The runner clears ctx.resume when an earlier stage's checkpoint is refused
+// (a version bump, a changed dependency). That ends checkpoint reuse; it does
+// not make the content this build already bought stale. Reuse keys on the
+// run's resume intent plus the persisted chain's own lineage.
+
+/** A first run that bought and persisted the whole content chain. */
+async function boughtChain(): Promise<BuildContext> {
+  rmSync(clientAssetRoot({ clientId: CLIENT_ID, buildId: BUILD_ID }), {
+    recursive: true,
+    force: true,
+  });
+  return acceptedChain();
+}
+
+function resumedAfter(first: BuildContext, overrides: Partial<BuildContext>): BuildContext {
+  return makeCtx({
+    websiteBlueprint: first.websiteBlueprint,
+    competitiveLandscape: first.competitiveLandscape,
+    ...overrides,
+  });
+}
+
+function recordingFor(first: BuildContext): RecordingPort {
+  return new RecordingPort(
+    new FakePort(makeSeoBlueprint(first.competitiveLandscape as ReturnType<typeof makeLandscape>)),
+  );
+}
+
+void test("WB-1: a refused earlier checkpoint with intact lineage does not re-buy accepted content", async () => {
+  const first = await boughtChain();
+  // resume cleared by the runner's refusal; the run is still a resume. SEO-Bot
+  // was never preflighted on this run and is not needed.
+  const ctx = resumedAfter(first, {
+    resume: false,
+    resumeIntent: true,
+    seoBuildIntelligencePreflight: undefined,
+  });
+  const recording = recordingFor(first);
+  await new RedesignContentAuthorityStage(() => recording).run(ctx);
+  assert.deepEqual(recording.calls, [], "nothing was bought again");
+  assert.equal(ctx.seoContentBlueprint?.artifact_id, first.seoContentBlueprint?.artifact_id);
+  assert.equal(ctx.pageContentContract?.artifact_id, first.pageContentContract?.artifact_id);
+  assert.equal(
+    ctx.structuredContentPackage?.artifact_id,
+    first.structuredContentPackage?.artifact_id,
+    "the accepted prose is the prose the build keeps",
+  );
+});
+
+void test("WB-1: a run whose resume intent was revoked for a changed spec digest buys the chain again", async () => {
+  const first = await boughtChain();
+  // The runner revokes the intent when a completed stage is bound to another
+  // spec digest; a run that is not a resume never reuses either.
+  for (const flags of [{ resume: false, resumeIntent: false }, { resume: false }]) {
+    const ctx = resumedAfter(first, flags);
+    const recording = recordingFor(first);
+    await new RedesignContentAuthorityStage(() => recording).run(ctx);
+    assert.deepEqual(recording.calls, ["createSEOContentBlueprint", "createStructuredContent"]);
+  }
+});
+
+void test("WB-1: a re-purchase still requires preflight evidence", async () => {
+  const first = await boughtChain();
+  const ctx = resumedAfter(first, {
+    resume: false,
+    resumeIntent: false,
+    seoBuildIntelligencePreflight: undefined,
+  });
+  const recording = recordingFor(first);
+  await assert.rejects(
+    () => new RedesignContentAuthorityStage(() => recording).run(ctx),
+    (error: unknown) =>
+      error instanceof BuildError && error.code === "REDESIGN_PIPELINE_INCOMPLETE",
+  );
+  assert.deepEqual(recording.calls, []);
+});
+
+void test("WB-1: a persisted chain whose lineage no longer matches the run is refused, never reused", async () => {
+  const first = await boughtChain();
+  // The spec's route set changed under the same build: the persisted
+  // blueprint no longer answers this spec.
+  const routesChanged = resumedAfter(first, { resume: false, resumeIntent: true });
+  routesChanged.domainSpec.routes = [
+    ...routesChanged.domainSpec.routes,
+    { slug: "/pricing", title: "Pricing", components: ["hero"] },
+  ] as BuildContext["domainSpec"]["routes"];
+  const recording = recordingFor(first);
+  await assert.rejects(
+    () => new RedesignContentAuthorityStage(() => recording).run(routesChanged),
+    (error: unknown) => error instanceof BuildError && error.code === "ROUTE_SET_MISMATCH",
+  );
+  assert.deepEqual(
+    recording.calls,
+    [],
+    "a mismatched chain is neither reused nor silently re-bought",
+  );
+
+  // This run accepted a different landscape than the persisted chain cites.
+  const other = makeLandscape({
+    donorDomains: Array.from({ length: 10 }, (_, index) => `other-${index}.example.com`),
+  });
+  const landscapeChanged = makeCtx({
+    websiteBlueprint: makeWebsiteBlueprint(other),
+    competitiveLandscape: other,
+    resume: false,
+    resumeIntent: true,
+  });
+  await assert.rejects(
+    () => new RedesignContentAuthorityStage(() => recording).run(landscapeChanged),
+    (error: unknown) =>
+      error instanceof BuildError && error.code === "COMPETITIVE_LANDSCAPE_MISMATCH",
+  );
+  assert.deepEqual(recording.calls, []);
 });

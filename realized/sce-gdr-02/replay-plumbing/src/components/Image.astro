@@ -7,7 +7,7 @@
 // treatment only; the file, its alt text and its size come from the run's delivered images
 // (D-23 Q3), found by placement. A role the run delivered no image for renders nothing: the image
 // plan, not this component, decides whether a missing image stops the build.
-import { sectionImage } from "../lib/presentation";
+import { pictureSizes, sectionImage, srcsetFor } from "../lib/presentation";
 import type { SectionImage } from "../lib/types";
 
 interface Props {
@@ -16,9 +16,11 @@ interface Props {
   sectionIds: string[];
   /** Set on the first section of a route: the picture is in or near the first viewport. */
   lead?: boolean;
+  /** The section's layout: how wide a picture beside the copy is drawn depends on it. */
+  layout?: string;
 }
 
-const { image, route, sectionIds, lead = false } = Astro.props;
+const { image, route, sectionIds, lead = false, layout } = Astro.props;
 const delivered = sectionImage(route, image.role, sectionIds);
 // The content section the picture belongs to: the one its placement names, else the entry's first.
 // Rendered-site validation reads it to check the picture sits in the section it was planned for.
@@ -29,9 +31,12 @@ const classes = [
   image.treatment === "beside" ? "figure" : "",
   image.narrow ? `picture-narrow-${image.narrow}` : "",
 ].filter(Boolean);
+// Campaign 15 L3: the delivered renditions, so a phone is not sent the desktop file.
+const srcset = delivered ? srcsetFor(delivered) : undefined;
+const sizes = srcset ? pictureSizes(image.treatment, layout) : undefined;
 ---
 {delivered && (
   <figure class={classes.join(" ")} data-section-for={owner}>
-    <img src={delivered.src} alt={delivered.alt} width={delivered.width} height={delivered.height} data-image-slot={delivered.placement} loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined} decoding="async" />
+    <img src={delivered.src} srcset={srcset} sizes={sizes} alt={delivered.alt} width={delivered.width} height={delivered.height} data-image-slot={delivered.placement} loading={lead ? "eager" : "lazy"} fetchpriority={lead ? "high" : undefined} decoding="async" />
   </figure>
 )}

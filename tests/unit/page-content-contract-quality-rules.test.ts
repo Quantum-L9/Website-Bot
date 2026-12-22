@@ -30,7 +30,6 @@ import {
   WEBSITE_INTELLIGENCE_SCHEMAS,
 } from "@quantum-l9/bot-interop";
 import { parse } from "yaml";
-import { isRegisteredSection } from "../../astro_template/src/components/SectionRegistry.js";
 import { compilePageContentContract } from "../../src/intelligence/compile-page-content-contract.js";
 import {
   deriveDesignReferenceIntelligence,
@@ -43,6 +42,7 @@ import {
   type CompileWebsiteBuildBlueprintInput,
   compileWebsiteBuildBlueprint,
 } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
+import { isRegisteredSection } from "../../src/pipeline/sectionClasses.js";
 import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import {
   DEFAULT_OPTIONS,

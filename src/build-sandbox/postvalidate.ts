@@ -22,12 +22,17 @@
 // plan entries M5-POSTV-2 and M5-GCSS). The shell-integrity, text-authority and
 // slot checks below stay as independently tested functions.
 //
+// - hosting headers (Campaign 15 L1): the project's vercel.json carries the
+//   CSP and every security header and asset-cache rule shell-policy.ts owns,
+//   with exactly its values (hostingHeaderFindings).
+//
 // Scanning is linear over the markup; no regular expression here runs over
 // unbounded attacker-controlled spans with nested quantifiers.
 
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
+import { HASHED_ASSET_SOURCE, vercelHeaderRules } from "./shell-policy.js";
 
 export interface PostvalidateFinding {
   file: string;
@@ -254,6 +259,70 @@ export function externalReferenceFindings(
     const origin = originOf(`${match[1] ?? "https:"}//${match[2]}${match[3] ?? ""}`);
     if (!origin || allowed.has(origin) || IDENTIFIER_ORIGINS.has(origin)) continue;
     findings.push({ file, rule: "external-url", detail: match[0].slice(0, 120) });
+  }
+  return findings;
+}
+
+type HostingRule = {
+  source?: unknown;
+  has?: unknown;
+  missing?: unknown;
+  headers?: Array<{ key?: unknown; value?: unknown }>;
+};
+
+/**
+ * The hosting configuration a compiled site must ship (Campaign 15 L1): `vercel.json` in the
+ * project root, one unconditional `/(.*)` rule carrying the run's own Content-Security-Policy and
+ * every header in SECURITY_RESPONSE_HEADERS with exactly its value, and one unconditional immutable
+ * cache rule for Astro's hashed assets. No other rule may set one of those headers: Vercel applies
+ * every rule that matches a path, so an extra one could weaken the page rule for some requests. A
+ * header is matched case-insensitively by name, as HTTP does.
+ */
+export function hostingHeaderFindings(projectDir: string, csp: string): PostvalidateFinding[] {
+  const file = "vercel.json";
+  const path = join(projectDir, file);
+  if (!existsSync(path))
+    return [{ file, rule: "hosting-config-missing", detail: "no vercel.json" }];
+  let rules: HostingRule[];
+  try {
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as { headers?: unknown };
+    rules = Array.isArray(parsed.headers) ? (parsed.headers as HostingRule[]) : [];
+  } catch (error) {
+    return [{ file, rule: "hosting-config-invalid", detail: String(error).slice(0, 120) }];
+  }
+  const findings: PostvalidateFinding[] = [];
+  const settings = rules.flatMap((rule, index) =>
+    (rule.headers ?? []).map((header) => ({
+      rule: index,
+      source: String(rule.source),
+      name: String(header.key).toLowerCase(),
+      value: String(header.value),
+    })),
+  );
+  const expected = vercelHeaderRules({ header: csp });
+  for (const { source, headers } of expected) {
+    const own = rules.findIndex((rule) => rule.source === source);
+    const rule = rules[own];
+    if (rule && (rule.has !== undefined || rule.missing !== undefined))
+      findings.push({ file, rule: "hosting-rule-conditional", detail: source });
+    for (const { key, value } of headers) {
+      const subject = source === HASHED_ASSET_SOURCE ? `${key} for ${source}` : key;
+      const set = settings.filter((setting) => setting.name === key.toLowerCase());
+      const [actual, ...repeated] = set.filter((setting) => setting.rule === own);
+      if (!actual) findings.push({ file, rule: "hosting-header-missing", detail: subject });
+      else if (actual.value !== value)
+        findings.push({
+          file,
+          rule: "hosting-header-value",
+          detail: `${subject}: ${actual.value}`.slice(0, 200),
+        });
+      for (const other of [...repeated, ...set.filter((setting) => setting.rule !== own)])
+        findings.push({
+          file,
+          rule: "hosting-header-override",
+          detail: `${key} set again for ${other.source}`,
+        });
+    }
   }
   return findings;
 }

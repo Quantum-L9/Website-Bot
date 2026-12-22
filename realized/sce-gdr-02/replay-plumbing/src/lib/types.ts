@@ -51,6 +51,8 @@ export interface DeliveredImage {
   height: number;
   source: string;
   sha256: string;
+  /** Narrower renditions for the srcset, ascending by width (Campaign 15 L3). */
+  variants?: Array<{ src: string; width: number; height: number; sha256: string }>;
 }
 
 export interface FigureStep {
@@ -96,6 +98,25 @@ export interface ShellPolicy {
   header: string;
   meta: string;
   declared_origins: string[];
+  /** The other response-header values vercel.json binds (Campaign 15 L1). */
+  response_headers: {
+    strict_transport_security: string;
+    x_content_type_options: string;
+    x_frame_options: string;
+    referrer_policy: string;
+    permissions_policy: string;
+    asset_cache_control: string;
+  };
+}
+
+/** The JSON-LD this run generated (website-bot.structured-data/v1), beside the shell's own identity. */
+export interface StructuredData {
+  schema: string;
+  client_id: string;
+  /** On every page. */
+  site_wide: Record<string, unknown>[];
+  /** On one route only, by its slug. */
+  per_route: Record<string, Record<string, unknown>[]>;
 }
 
 /** A picture a section declares: the visual role and how it sits, never a file. */

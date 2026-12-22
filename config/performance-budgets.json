@@ -1,0 +1,27 @@
+{
+  "schema": "website-bot.performance-budgets/v1",
+  "decision": "docs/adr/ADR-0025-performance-budgets-advisory-then-blocking.md",
+  "enforcement": "advisory",
+  "conditions": {
+    "name": "lighthouse-devtools-mobile-slow4g",
+    "source": "Lighthouse DevTools throttling preset for mobile (docs/throttling.md): live CDP Slow 4G and a 4x CPU slowdown",
+    "viewport": { "width": 412, "height": 823, "device_scale_factor": 1.75 },
+    "request_latency_ms": 562.5,
+    "download_kbps": 1474.56,
+    "upload_kbps": 675,
+    "cpu_slowdown": 4,
+    "settle_ms_after_load": 1500
+  },
+  "budgets": {
+    "lcp_ms": 1800,
+    "cls": 0.05,
+    "total_blocking_time_ms": 150,
+    "initial_js_bytes": 51200,
+    "page_bytes": 512000,
+    "content_without_js_ratio": 1
+  },
+  "blocking_requires": {
+    "calibrated_sites": 3,
+    "runs_per_site": 3
+  }
+}

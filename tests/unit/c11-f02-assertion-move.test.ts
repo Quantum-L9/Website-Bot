@@ -49,8 +49,14 @@ import { ensureSandboxImage, sandboxSkipReason } from "../helpers/buildSandbox.j
 
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
 const CLIENT_ID = "replay-plumbing";
-const BUILD_ID = "c11-f02-plan-build";
+// The recorded SEO-Bot artifacts are sealed for this build, and the client refuses an artifact
+// that names another one.
+const BUILD_ID = "replay-build";
 const API_KEY = "replay-machine-key";
+// Same local-proof compile request the e2e replay suites pass for this client.
+// ci-test-client.v1 is the pipeline:plan fixture and is refused here: the
+// compiler stage requires semantic_spec.ref to end with /replay-plumbing.
+const COMPILE_REQUEST = "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml";
 
 /** The fixed sentences the two retiring scripts wrote into every component. */
 const FABRICATED_SENTENCES = [
@@ -105,6 +111,7 @@ before(async () => {
       "build-id": BUILD_ID,
       "evidence-dir": evidenceDir,
       "output-dir": outputDir,
+      "compile-request": COMPILE_REQUEST,
     };
     const { code, output } = await runPipeline({ ...passthroughEnv(), ...replayEnv }, [
       "--redesign",
@@ -158,23 +165,43 @@ function filesUnder(root: string): string[] {
 
 const options = { skip: SKIP, timeout: 900_000 };
 
+/** The palette of the recorded design-token response. */
+function recordedColours(): string[] {
+  const file = join(REPO, "fixtures", "replay", "deepseek", "04-design-tokens.json");
+  return [...readFileSync(file, "utf-8").matchAll(/#[0-9a-fA-F]{6}\b/g)].map((match) =>
+    match[0].toLowerCase(),
+  );
+}
+
 void test("F02-V0: the realization stages these rows rely on are mandatory in the local-proof plan", () => {
+  // Legacy assembly is retired (M5-RET-ASM): the plan realizes through the compiler stage, and a
+  // plan without a compiler selection is refused. The planned topology is all this row checks.
   const plan = buildFactoryExecutionPlan({
     mode: "local-proof",
     buildIntent: "REDESIGN_IMPROVE",
     specPath: SPEC,
+    realization: {
+      mode: "semantic-compiler",
+      requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+    },
   });
   for (const stage of [
     "domain-spec-loader",
     "design-intelligence",
-    "site-assembler",
+    "compiler-realization",
     "site-build",
     "rendered-site-validation",
   ])
     assert.ok(plan.mandatoryStages.includes(stage), `${stage} is mandatory in local-proof`);
+  assert.ok(
+    !plan.mandatoryStages.includes("site-assembler"),
+    "the retired assembler is not planned",
+  );
   assert.deepEqual(
-    plan.requiredEvidence.filter((kind) => kind === "assembly" || kind === "build"),
-    ["assembly", "build"],
+    plan.requiredEvidence.filter(
+      (kind) => kind === "assembly" || kind === "build" || kind === "realization",
+    ),
+    ["assembly", "build", "realization"],
   );
 });
 
@@ -191,35 +218,42 @@ void test(
 );
 
 void test(
-  "F02-V2: design intelligence runs before assembly and its tokens reach the assembled source",
+  "F02-V2 (order): design intelligence resolves the recorded palette before realization",
   options,
   async () => {
-    const { output, outputDir } = planRun();
+    const { output } = planRun();
     // The runner logs `Stage start` with the stage name for every stage it executes.
     // biome-ignore lint/suspicious/noControlCharactersInRegex: strips ANSI colour codes
     const plain = output.replace(/\u001b\[[0-9;]*m/g, "");
     const started = (stage: string) => plain.search(new RegExp(`stage: "${stage}"`));
     const design = started("design-intelligence");
-    const assembler = started("site-assembler");
-    assert.ok(design >= 0 && assembler >= 0, "the plan run started both stages");
-    assert.ok(design < assembler, "design-intelligence starts before site-assembler");
-    const tokens = JSON.parse(
-      readFileSync(join(REPO, "fixtures", "replay", "deepseek", "04-design-tokens.json"), "utf-8"),
-    ) as unknown;
-    const colours = [...JSON.stringify(tokens).matchAll(/#[0-9a-fA-F]{6}\b/g)].map((m) =>
-      m[0].toLowerCase(),
-    );
-    assert.ok(colours.length > 0, "the recorded design response carries a palette");
-    const source = filesUnder(join(outputDir, "src"))
-      .filter((file) => /\.(?:astro|css|json|ts|mjs)$/.test(file))
-      .map((file) => readFileSync(file, "utf-8").toLowerCase())
-      .join("\n");
-    assert.ok(
-      colours.some((colour) => source.includes(colour)),
-      "a colour from the recorded design tokens is present in the assembled source",
+    const realization = started("compiler-realization");
+    assert.ok(design >= 0 && realization >= 0, "the plan run started both stages");
+    assert.ok(design < realization, "design-intelligence starts before compiler-realization");
+    assert.ok(recordedColours().length > 0, "the recorded design response carries a palette");
+    assert.match(
+      plain,
+      /Design tokens retained in BuildContext|generating fresh tokens from design direction|Design tokens resolved/,
+      "design-intelligence resolved a palette before realization",
     );
   },
 );
+
+void test("F02-V2: design intelligence runs before assembly and its tokens reach the assembled source", {
+  ...options,
+  todo: "M5-MIG-G01: design tokens are not a compile input; the realized palette is the pinned presentation spec's own. Owner: L6 seam + presentation authoring.",
+}, () => {
+  const { outputDir } = planRun();
+  const colours = recordedColours();
+  const source = filesUnder(join(outputDir, "src"))
+    .filter((file) => /\.(?:astro|css|json|ts|mjs)$/.test(file))
+    .map((file) => readFileSync(file, "utf-8").toLowerCase())
+    .join("\n");
+  assert.ok(
+    colours.some((colour) => source.includes(colour)),
+    "a colour from the recorded design tokens is present in the realized source",
+  );
+});
 
 void test(
   "F02-V3: the assembled source passes the generated-site structural validation",

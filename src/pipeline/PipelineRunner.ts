@@ -22,6 +22,10 @@ import {
   type ResolvedImageAsset,
   variantStagedPath,
 } from "./evidence/ImageAssetManifest.js";
+import {
+  REDESIGN_ARTIFACT_STAGES,
+  supersedeStaleRedesignIntelligence,
+} from "./evidence/RedesignIntelligenceArtifacts.js";
 import type { StageFailureEvidence } from "./evidence/StageFailureEvidence.js";
 import { admitPaidStage } from "./PaidStageAdmission.js";
 import { checkpointDigest, checkpointIsValid, type StageCheckpoint } from "./StageCheckpoint.js";
@@ -151,6 +155,19 @@ function contextFingerprint(ctx: BuildContext, fields: ReadonlyArray<keyof Build
   );
 }
 
+/** A throw from a stage's own canResume, as distinct from the runner's verdict on its answer. */
+class ResumeCheckFailure extends Error {
+  constructor(override readonly cause: unknown) {
+    super("stage resume check failed");
+  }
+}
+
+async function checkResume(answer: Promise<boolean>): Promise<boolean> {
+  return answer.catch((error: unknown) => {
+    throw new ResumeCheckFailure(error);
+  });
+}
+
 /** The HTTP status of a failed provider answer, when the error carries one (SEO-Bot). */
 function providerStatusOf(error: BuildError | null): { providerStatus?: number } {
   const seoBot = error?.context?.seo_bot as { http_status?: unknown } | undefined;
@@ -223,6 +240,9 @@ export class PipelineRunner {
     // the build already completed; the first stage that cannot be reused is the
     // resume frontier and everything from it on executes normally.
     this.reusing = Boolean(ledger && ctx.resume);
+    // The run's resume intent, captured once. Refusing a checkpoint below ends
+    // checkpoint reuse (ctx.resume); it does not unbuy sealed intelligence.
+    ctx.resumeIntent = ctx.resume;
     this.reuseView = new Map();
 
     try {
@@ -231,6 +251,7 @@ export class PipelineRunner {
         ctx.llm = budgetedLLM(ctx.llm, ledger);
       }
       await this.recordBuildStart(ctx, sqlite);
+      await this.supersedeStaleIntelligence(ctx);
       await this.restoreOutputDir(ctx);
 
       for (const stage of this.stages) {
@@ -277,6 +298,26 @@ export class PipelineRunner {
       { buildId: ctx.buildId, status: finalStatus, evidenceRoot: ctx.evidenceStore.rootDir },
       "Pipeline complete",
     );
+  }
+
+  /**
+   * Resume intent outlives a refused checkpoint, so sealed intelligence is
+   * reused by its own lineage. That must not reach a stage whose own version
+   * changed since it completed: its output is recomputed. Decided once, before
+   * any stage runs, because the SEO-Bot preflight and the spend admission ask
+   * what later stages will reuse. An unreadable checkpoint is left for the
+   * strict check of the stage that owns it.
+   */
+  private async supersedeStaleIntelligence(ctx: BuildContext): Promise<void> {
+    if (!ctx.resume || ctx.dryRun || ctx.buildIntent !== "REDESIGN_IMPROVE") return;
+    const changed = new Set<string>();
+    for (const stage of this.stages) {
+      if (!REDESIGN_ARTIFACT_STAGES.includes(stage.name)) continue;
+      const checkpoint = await ctx.evidenceStore.readCheckpoint(stage.name).catch(() => undefined);
+      if (checkpoint?.status === "passed" && checkpoint.stageVersion !== stage.version)
+        changed.add(stage.name);
+    }
+    supersedeStaleRedesignIntelligence(ctx, changed);
   }
 
   /**
@@ -402,11 +443,18 @@ export class PipelineRunner {
     );
     if (this.reusing)
       await this.assessReuse(ctx, stage, checkpoint, this.expectedInputs(inputEvidence));
-    if (
-      (await this.resumeStage(ctx, stage, checkpoint)) &&
-      checkpoint &&
-      this.contextStillHolds(ctx, stage, checkpoint)
-    ) {
+    // A stage whose own resume check throws has failed: the throw is recorded
+    // below like one from run(), and the build is finished as failed. Its
+    // passed checkpoint stays: the check could not say whether the completed
+    // work still holds (a provider was unreachable, a retry was refused), so
+    // the next resume asks again instead of doing that work a second time.
+    let resumeCheck: ResumeCheckFailure | undefined;
+    const resumed = await this.resumeStage(ctx, stage, checkpoint).catch((error: unknown) => {
+      if (!(error instanceof ResumeCheckFailure)) throw error;
+      resumeCheck = error;
+      return false;
+    });
+    if (resumed && checkpoint && this.contextStillHolds(ctx, stage, checkpoint)) {
       try {
         await this.hydrateSkippedStage(ctx, stage, checkpoint);
       } catch (error) {
@@ -418,6 +466,10 @@ export class PipelineRunner {
       }
       for (const reference of checkpoint.outputEvidence)
         this.reuseView.set(reference.kind, reference);
+      // A resume check that failed earlier and holds now is no longer the
+      // build's active failure; nothing else would clear it for a reused stage.
+      if ((await ctx.evidenceStore.readIndex()).failed_stage === stage.name)
+        ctx.evidenceIndex = await ctx.evidenceStore.transitionStageSucceeded(stage.name);
       await this.recordSkip(ctx, sqlite, stage.name, "validated evidence checkpoint");
       ctx.spendLedger?.noteReuse(stage.name);
       return { status: "skipped" };
@@ -441,6 +493,7 @@ export class PipelineRunner {
     ledger?.beginStage(stage.name);
 
     try {
+      if (resumeCheck) throw resumeCheck.cause;
       if (ledger) settle = admitPaidStage(ctx, ledger, stage.name);
       let stageResult: StageRunResult | undefined;
       try {
@@ -483,7 +536,18 @@ export class PipelineRunner {
       });
       const message = error instanceof Error ? error.message : String(error);
       ctx.stageResults.set(stage.name, { ok: false, error: message });
-      await this.persistFailure(ctx, stage, buildError, message, inputEvidence, startedAt, attempt);
+      await this.persistFailure(
+        ctx,
+        stage,
+        buildError,
+        message,
+        inputEvidence,
+        startedAt,
+        attempt,
+        {
+          keepCheckpoint: resumeCheck !== undefined,
+        },
+      );
       if (!ctx.dryRun) {
         sqlite
           .prepare(`UPDATE stage_runs SET status='failed', duration_ms=?, error_msg=? WHERE id=?`)
@@ -611,6 +675,8 @@ export class PipelineRunner {
     // Reuse is keyed on the declared version (config/stage-version-manifest.json
     // keeps it honest): a checkpoint with no recorded version, or one recorded
     // by a stage that then declared one, is never matched.
+    // Sealed intelligence bought under another spec is not this spec's to reuse.
+    if (recorded && recorded.spec_digest !== ledger.specDigest) ctx.resumeIntent = false;
     if (checkpoint.stageVersion !== stage.version)
       return refuse(
         `stage version changed ${checkpoint.stageVersion ?? "unrecorded"} -> ${stage.version ?? "undeclared"}`,
@@ -669,18 +735,42 @@ export class PipelineRunner {
     if (!(await checkpointIsValid(ctx, checkpoint))) return false;
     if (checkpoint.stageVersion !== stage.version) return false;
     if (stage.evidence.externalMutation) {
-      if (!stage.canResume || !(await stage.canResume(ctx, checkpoint))) {
+      if (!stage.canResume || !(await checkResume(stage.canResume(ctx, checkpoint)))) {
         throw new BuildError(
           "EVIDENCE_RESUME_CONFLICT",
           `External state re-verification failed for ${stage.name}`,
         );
       }
-    } else if (stage.canResume && !(await stage.canResume(ctx, checkpoint))) {
+    } else if (stage.canResume && !(await checkResume(stage.canResume(ctx, checkpoint)))) {
       // A local stage may decline a checkpoint whose inputs it cannot prove
       // unchanged; it simply re-runs.
       return false;
     }
+    await this.adoptResumedOutputs(ctx, stage, checkpoint);
     return true;
+  }
+
+  /**
+   * An external stage's canResume may complete evidence it had recorded as unresolved
+   * (vercel-deploy probes again). The checkpoint then follows the current revision of its own
+   * outputs, so the stages after it see a changed input instead of reusing work done on the
+   * superseded record.
+   */
+  private async adoptResumedOutputs(
+    ctx: BuildContext,
+    stage: Stage,
+    checkpoint: StageCheckpoint,
+  ): Promise<void> {
+    if (ctx.dryRun || !stage.evidence?.externalMutation) return;
+    const outputEvidence: EvidenceReference[] = [];
+    for (const reference of checkpoint.outputEvidence)
+      outputEvidence.push((await ctx.evidenceStore.referenceFor(reference.kind)) ?? reference);
+    const outputDigest = checkpointDigest(outputEvidence);
+    if (outputDigest === checkpoint.outputDigest) return;
+    Object.assign(checkpoint, { outputEvidence, outputDigest });
+    await ctx.evidenceStore.writeCheckpoint(checkpoint);
+    // Without a ledger no later stage compares input digests, so reuse ends here.
+    if (!this.reusing) ctx.resume = false;
   }
 
   /** The inputs a reused stage originally saw: the reuse view, else the live record. */
@@ -965,6 +1055,7 @@ export class PipelineRunner {
     inputEvidence: EvidenceReference[],
     startedAt: Date,
     attempt: number,
+    options: { keepCheckpoint: boolean },
   ): Promise<void> {
     if (ctx.dryRun) return;
     const failure: StageFailureEvidence = {
@@ -984,6 +1075,7 @@ export class PipelineRunner {
       failedAt: new Date().toISOString(),
     };
     const failureRecord = await ctx.evidenceStore.writeFailure(failure);
+    if (options.keepCheckpoint) return;
     const outputEvidence = [
       {
         kind: failureRecord.kind,

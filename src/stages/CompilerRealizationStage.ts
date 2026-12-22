@@ -2,28 +2,31 @@
 //
 // Campaign 11 lane L6 6c (docs/campaigns/campaign-11-sce-gdr-02/integration/seam-design.md).
 // Realizes the client site by an actual run of the pinned L9 semantic compiler, in place of
-// SiteAssemblerStage when the plan selects `realization: "semantic-compiler"`. It produces the
-// same downstream contract as the assembler (ctx.outputDir, the `assembly` evidence) plus the
-// `realization` evidence record. Downstream stages read nothing else.
+// the retired SiteAssemblerStage in every execution mode (M5-RET-ASM). It produces the same
+// downstream contract the assembler did (ctx.outputDir, ctx.deployTarget, the `assembly`
+// evidence) plus the `realization` evidence record. Downstream stages read nothing else.
 //
 // Fail closed (COMPILER_NATIVE_INVARIANTS I05): a stale pin, an unverifiable compiler, a compiler
 // refusal or a realized tree that differs from the compiler's recorded output is a typed stage
 // failure. Nothing here can reach the legacy assembler.
 
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { parse, stringify } from "yaml";
+import { hostingHeaderFindings } from "../build-sandbox/postvalidate.js";
 import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { resolveDeployTarget } from "../pipeline/deployTarget.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
+import { writeHostingReport } from "../pipeline/evidence/Qualification.js";
 import {
   REALIZATION_EVIDENCE_SCHEMA,
   type RealizationEvidence,
   type RealizationInputDigest,
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { assertNoPretendInquiry } from "../realization/leadCapture.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
@@ -36,16 +39,50 @@ import {
   verifyCompilerInstallation,
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
+import { shellPolicyDocument } from "../realization/shellPolicyInput.js";
 import { compilerSiteConfig } from "../realization/siteConfig.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
   buildAssemblyManifest,
   safePathSegment,
+  validateRouteContracts,
   writeAssemblyManifest,
 } from "../validation/validate-generated-site.js";
 
 const logger = createModuleLogger("stage:compiler-realization");
 const SHA256 = /^sha256:[a-f0-9]{64}$/;
+
+/**
+ * Confine a compile-request path to the workspace before any read. Absolute paths and `..`
+ * segments are refused; the resolved file must stay inside workspaceRoot.
+ */
+export function confinedCompileRequestPath(
+  requestPath: string,
+  workspaceRoot: string = process.cwd(),
+): string {
+  const trimmed = requestPath.trim();
+  if (!trimmed) throw new BuildError("VALIDATION_FAILED", "compile request path is empty");
+  if (isAbsolute(trimmed))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `compile request path must be repository-relative: ${trimmed}`,
+    );
+  const segments = trimmed.split(/[\\/]+/).filter(Boolean);
+  if (segments.includes(".."))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `compile request path escapes the repository: ${trimmed}`,
+    );
+  const root = resolve(workspaceRoot);
+  const resolved = resolve(root, trimmed);
+  const prefix = root.endsWith(sep) ? root : `${root}${sep}`;
+  if (resolved !== root && !resolved.startsWith(prefix))
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `compile request path escapes the repository: ${trimmed}`,
+    );
+  return trimmed;
+}
 
 interface Pin {
   path: string;
@@ -88,7 +125,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.7.0";
+  version = "2.12.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -119,10 +156,7 @@ export class CompilerRealizationStage implements Stage {
   async canResume(ctx: BuildContext): Promise<boolean> {
     const stored = await ctx.evidenceStore.readRealization();
     if (!stored) return false;
-    const requestText = readFileSync(
-      resolve(this.workspaceRoot, this.options.requestPath),
-      "utf-8",
-    );
+    const requestText = readFileSync(this.confinedRequestFile(), "utf-8");
     try {
       const template = parse(requestText) as CompileRequest;
       this.verifyPins(template);
@@ -135,12 +169,10 @@ export class CompilerRealizationStage implements Stage {
   }
 
   async run(ctx: BuildContext): Promise<void> {
-    if (ctx.domainSpec.client_id !== ctx.clientId)
-      throw new BuildError(
-        "VALIDATION_FAILED",
-        `BuildContext clientId (${ctx.clientId}) does not match DomainSpec (${ctx.domainSpec.client_id})`,
-      );
-    const requestPath = resolve(this.workspaceRoot, this.options.requestPath);
+    this.validateInputs(ctx);
+    // R-06 (retain): the deploy target is resolved here, exactly as the retired assembler did.
+    ctx.deployTarget = resolveDeployTarget(ctx);
+    const requestPath = this.confinedRequestFile();
     const requestText = readFileSync(requestPath, "utf-8");
     const request = parse(requestText) as CompileRequest;
     this.assertRequestForClient(request, ctx.clientId);
@@ -195,6 +227,20 @@ export class CompilerRealizationStage implements Stage {
         );
       }
       verifyRealizedTree(realized, outcome.result);
+      // Campaign 15 L1: the realized hosting configuration ships every security header and the
+      // asset cache rule shell-policy.ts owns, or the realization is refused before it is used.
+      // The policy compared is this run's own, not merely some policy.
+      const hosting = hostingHeaderFindings(realized, shellPolicyDocument(ctx).header);
+      // Campaign 15 L6: the verdict is evidence for the release qualification, which reads it from
+      // the evidence store rather than reaching into the site tree itself.
+      writeHostingReport(ctx.evidenceStore.rootDir, realized, hosting);
+      if (hosting.length > 0)
+        throw new BuildError(
+          "COMPILER_REALIZATION_FAILED",
+          `realized hosting configuration refused: ${hosting
+            .map((finding) => `${finding.file} ${finding.rule} (${finding.detail})`)
+            .join("; ")}`,
+        );
 
       const manifest = buildAssemblyManifest(
         realized,
@@ -262,7 +308,36 @@ export class CompilerRealizationStage implements Stage {
     }
   }
 
+  /** Resolve the compile request only after confinement to this workspace. */
+  private confinedRequestFile(): string {
+    return resolve(
+      this.workspaceRoot,
+      confinedCompileRequestPath(this.options.requestPath, this.workspaceRoot),
+    );
+  }
+
   /** The request names this client's DomainSpec, so another client's pins cannot be realized. */
+  /**
+   * R-01 (retain): the pre-realization input gate of the retired assembler. A failure is a typed
+   * stage failure before any compile; design tokens are not a compiler input, so they are not
+   * required here (presentation semantics arrive through the pinned presentation spec).
+   */
+  private validateInputs(ctx: BuildContext): void {
+    if (!ctx.domainSpec.business_name?.trim())
+      throw new BuildError("MISSING_INPUT", "domainSpec.business_name is required");
+    if (!ctx.domainSpec.client_id?.trim())
+      throw new BuildError("MISSING_INPUT", "domainSpec.client_id is required");
+    if (ctx.domainSpec.client_id !== ctx.clientId)
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `BuildContext clientId (${ctx.clientId}) does not match DomainSpec (${ctx.domainSpec.client_id})`,
+      );
+    if (!ctx.domainSpec.geography?.primary_state || !Array.isArray(ctx.domainSpec.geography.states))
+      throw new BuildError("MISSING_INPUT", "domainSpec.geography is required");
+    validateRouteContracts(ctx.domainSpec.routes);
+    assertNoPretendInquiry(ctx);
+  }
+
   private assertRequestForClient(request: CompileRequest, clientId: string): void {
     if (request?.schema !== "l9.semantic-compile-request/v1")
       throw new BuildError(

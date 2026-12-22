@@ -249,11 +249,12 @@ obligations:
       - {file: lifecycle, title: "E14 positive"}
       - {file: lifecycle, title: "E14 positive (declared gap)"}
     negative:
+      - {attack: a local workaround through the retired validator, file: lifecycle, title: "E14 negative (local workaround, validator retired)", status: RUN}
       - {attack: a fabricated value, file: lifecycle, title: "E14 negative (fabricated value)", status: RUN, finding: C11-L7-F03}
       - {attack: a fabricated value behind an embedded, unconventional or error-severity placeholder, file: lifecycle, title: "E14 negative (fabricated value, any placeholder shape and severity)", status: RUN, finding: C11-L7-F03}
       - {attack: an unauthorized default, file: lifecycle, title: "E14 negative (unauthorized default)", status: OPEN_FINDING, finding: C11-L7-F06}
       - {attack: a local workaround (retired script), file: lifecycle, title: "E14 negative (local workaround, retired)", status: RUN, finding: C11-L7-F02}
-      - {attack: a local workaround (remaining script), file: lifecycle, title: "E14 negative (local workaround, open)", status: OPEN_FINDING, finding: C11-L7-F02}
+      - {attack: a local workaround (remaining script), file: lifecycle, title: "E14 negative (local workaround, open)", status: RUN, finding: C11-L7-F02}
 
   - id: E15
     statement: Mandatory regeneration at the qualification boundary.
@@ -271,10 +272,13 @@ findings:
     obligations: [E13, E14]
     record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F02.md
     invariants: [I05, I06, I10]
+    closed_for: "scripts/validate-site-factory.ts, site:validate, site:validate:build and their two pull-request CI steps: retired with legacy assembly by M5-RET-ASM (decision M5D-6, CTO answer M5-A18); F02-V2b is RETIRED_WITH_SCRIPT; witness E14 negative (local workaround, validator retired) passes"
     subject: "scripts/run-disposable-site-factory-e2e.ts and scripts/validate-site-factory.ts construct SiteAssemblerStage and SiteBuildStage outside FactoryExecutionPlan and fabricate content (run-disposable-site-factory-e2e.ts:72-75, validate-site-factory.ts:48-50)."
     owner: Website-Bot pipeline (L6 routing)
     required_outcome: Route both through the plan on recorded fixtures, or retire them; remove them from RECORDED_REALIZER_BYPASSES in the boundary validator.
     progress: "M5-F02B (decision M5D-6): run-disposable-site-factory-e2e.ts, site:disposable-e2e and site-factory-disposable-e2e.yml retired and its bypass entry removed; validate-site-factory.ts stays open, its retirement waits on M5-RET-ASM (cutover, E13) because F02 map row F02-V2b has no replacement"
+    status: closed
+    closed_by: "Both scripts retired: run-disposable-site-factory-e2e.ts by M5-F02B (#450) and validate-site-factory.ts with site:validate, site:validate:build and their CI steps by M5-RET-ASM (#456, decisions M5D-6, CTO answers M5-A18 and M5-A22); RECORDED_REALIZER_BYPASSES is empty; every F02 map row is replaced in make test-fast or RETIRED_WITH_SCRIPT"
   - id: C11-L7-F03
     obligations: [E14]
     record: docs/campaigns/campaign-11-sce-gdr-02/enforcement/findings/C11-L7-F03.md

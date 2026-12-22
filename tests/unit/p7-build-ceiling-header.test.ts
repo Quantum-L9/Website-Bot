@@ -16,8 +16,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  type CompetitiveLandscapeArtifact,
   type PageContentContractArtifact,
   refForArtifact,
+  type SEOContentBlueprintArtifact,
   sealIntelligenceArtifact,
 } from "@quantum-l9/bot-interop";
 import {
@@ -38,6 +40,7 @@ import {
   seoBotLegUpperBoundUsd,
 } from "../../src/pipeline/SeoBotSpendBounds.js";
 import { readBuildEconomics, SpendLedger } from "../../src/pipeline/SpendLedger.js";
+import { issuedFor, legIdentityOf } from "./seo-bot-leg-fixtures.js";
 
 const CLIENT = "p7-client";
 const LANDSCAPE = "/api/build-intelligence/competitive-landscape";
@@ -50,9 +53,10 @@ const CEILING = SEO_BOT_BUILD_ECONOMICS_HEADERS.buildCeilingUsd;
 function fixture(path: string): Record<string, unknown> {
   return JSON.parse(readFileSync(path, "utf-8")) as Record<string, unknown>;
 }
-const RECORDED_LANDSCAPE = fixture("fixtures/replay/seo-bot/03-competitive-landscape.json").body;
+const RECORDED_LANDSCAPE = fixture("fixtures/replay/seo-bot/03-competitive-landscape.json")
+  .body as CompetitiveLandscapeArtifact;
 const RECORDED_BLUEPRINT = fixture("fixtures/replay-qap/seo-bot/03-seo-content-blueprint.json")
-  .body as { payload: { routes: Array<{ route_id: string; path: string }> } };
+  .body as SEOContentBlueprintArtifact;
 const RECORDED_CONTENT = fixture("fixtures/replay-qap/seo-bot/04-structured-content.json") as {
   seal: Parameters<typeof sealIntelligenceArtifact>[0];
   payload: Record<string, unknown>;
@@ -129,14 +133,20 @@ function seoBot(
     if (ceiling !== null && counted + add > ceiling + 1e-9)
       return json(402, { error: "BUILD_CEILING_EXHAUSTED" }, summary(counted));
     counted += add;
-    if (parsed.pathname === LANDSCAPE) return json(200, RECORDED_LANDSCAPE, summary(counted));
-    if (parsed.pathname === BLUEPRINT) return json(201, RECORDED_BLUEPRINT, summary(counted));
+    // The recorded artifacts, issued for this request's client and build as
+    // SEO-Bot seals them; the client refuses an answer naming another build.
+    const identity = legIdentityOf(init);
+    if (parsed.pathname === LANDSCAPE)
+      return json(200, issuedFor(RECORDED_LANDSCAPE, identity), summary(counted));
+    if (parsed.pathname === BLUEPRINT)
+      return json(201, issuedFor(RECORDED_BLUEPRINT, identity), summary(counted));
     const request = JSON.parse(String(init?.body)) as {
       page_content_contract: PageContentContractArtifact;
     };
     const contractRef = refForArtifact(request.page_content_contract);
     const artifact = sealIntelligenceArtifact({
       ...RECORDED_CONTENT.seal,
+      ...identity,
       input_refs: [contractRef],
       payload: { ...RECORDED_CONTENT.payload, page_content_contract_ref: contractRef },
     });

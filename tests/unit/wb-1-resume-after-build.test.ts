@@ -22,9 +22,9 @@ import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStag
 import { ImageValidationStage } from "../../src/stages/ImageValidationStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
+import { CompilerPathFixtureStage } from "../helpers/compilerPathFixture.js";
 import { fakeAstroBuild, renderedReport } from "../helpers/fakeSiteBuild.js";
 import { pngBytes } from "../helpers/redesignAssemblyFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
@@ -83,8 +83,8 @@ function openLedger(ctx: BuildContext, resume: boolean): SpendLedger {
 }
 
 const throughBuild = (gate: SiteRenderer): Stage[] => [
-  new ImageAssetPlanningStage(),
-  new SiteAssemblerStage(),
+  new ImageAssetPlanningStage({ compilerRealization: true }),
+  new CompilerPathFixtureStage(),
   new ImageValidationStage(),
   new SiteBuildStage(fakeAstroBuild(ROUTES)),
   new RenderedSiteValidationStage(gate),
@@ -130,12 +130,13 @@ void test("WB-1: a run killed after site-build on a spec with an image resumes t
       true,
     );
 
-    for (const reused of ["site-assembler", "site-build", "rendered-site-validation"]) {
+    for (const reused of ["compiler-realization", "site-build", "rendered-site-validation"]) {
       assert.equal(ctx.stageResults.get(reused)?.skipped, true, `${reused} reused`);
       assert.equal(runs.get(reused), undefined, `${reused} did not run again`);
     }
     assert.equal(gate.calls, 0, "the browser gate was not re-run");
     assert.equal(runs.get("release-receipt"), 1);
+    assert.equal(ctx.resumeIntent, true, "the runner recorded the run's resume intent");
     const receipt = await ctx.evidenceStore.readReleaseReceipt();
     assert.ok(receipt, "the resumed run wrote a release receipt");
     assert.equal(ctx.outputDir, outputDir, "the skipped assembler restored its output directory");
@@ -151,7 +152,7 @@ void test("WB-1: a run killed after site-build on a spec with an image resumes t
     ) as { runs: Array<{ resumed_from?: string; reused_stages: string[] }> };
     assert.equal(economics.runs.at(-1)?.resumed_from, "release-receipt", "resume frontier");
     assert.deepEqual(economics.runs.at(-1)?.reused_stages, [
-      "site-assembler",
+      "compiler-realization",
       "site-build",
       "rendered-site-validation",
     ]);
@@ -164,7 +165,7 @@ void test("WB-1: a checkpoint stays valid after a later stage rewrites the evide
   const ctx = imageContext();
   try {
     await run(ctx, throughBuild(renderer()), false);
-    const assembler = await ctx.evidenceStore.readCheckpoint("site-assembler");
+    const assembler = await ctx.evidenceStore.readCheckpoint("compiler-realization");
     assert.ok(assembler);
     const produced = assembler.outputEvidence.find((reference) => reference.kind === "assembly");
     const current = await ctx.evidenceStore.referenceFor("assembly");
@@ -208,7 +209,11 @@ void test("WB-1: a tampered assembler context snapshot fails closed instead of r
   const ctx = imageContext();
   try {
     await run(ctx, throughBuild(renderer()), false);
-    const path = join(ctx.evidenceStore.rootDir, "checkpoints", "site-assembler.context.json");
+    const path = join(
+      ctx.evidenceStore.rootDir,
+      "checkpoints",
+      "compiler-realization.context.json",
+    );
     const snapshot = JSON.parse(readFileSync(path, "utf-8")) as {
       context: { outputDir: string };
     };
@@ -237,8 +242,12 @@ void test("WB-1: a replaced client image on resume is a changed input and re-exe
       [...throughBuild(renderer()), new ReleaseReceiptStage()].map((stage) => counted(stage, runs)),
       true,
     );
-    assert.equal(runs.get("site-assembler"), 1, "the assembler re-ran on the new image");
+    assert.equal(runs.get("compiler-realization"), 1, "the assembler re-ran on the new image");
     assert.equal(runs.get("site-build"), 1, "the build re-ran on the new assembly");
+    // The refusal ended checkpoint reuse; the run is still the resume the
+    // operator started, so sealed intelligence it bought stays reusable.
+    assert.equal(ctx.resume, false, "checkpoint reuse ended at the refused stage");
+    assert.equal(ctx.resumeIntent, true, "the run's resume intent survives the refusal");
     assert.ok(await ctx.evidenceStore.readReleaseReceipt());
   } finally {
     cleanupContext(ctx);

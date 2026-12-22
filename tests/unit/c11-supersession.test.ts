@@ -179,6 +179,8 @@ test("C11-L0-7: the census is reproducible and every record has a disposition", 
   assert.ok(census.method.roots.length > 0, "census states no search roots");
   assert.ok(census.records.length > 0, "census has no records");
   const ids = new Set<string>();
+  // The census is a snapshot at its base revision; a file a later lane retired (M5-RET-ASM) is
+  // accounted for by that lane's retirement plan instead of the working tree.
   for (const record of census.records) {
     assert.ok(!ids.has(record.id), `duplicate census id ${record.id}`);
     ids.add(record.id);

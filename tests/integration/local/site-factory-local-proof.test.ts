@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import {
   type CommandResult,
   type CommandRunner,
   SiteBuildStage,
 } from "../../../src/stages/SiteBuildStage.js";
 import { distPathForRoute } from "../../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
 
 class LocalProofRunner implements CommandRunner {
@@ -43,7 +43,7 @@ class LocalProofRunner implements CommandRunner {
 void test("P-B and P-C form one finalized local-proof transaction", async () => {
   const ctx = fixtureContext();
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     const preInstallDigest = ctx.assemblyManifest?.sourceDigest;
 
     await new SiteBuildStage(new LocalProofRunner()).run(ctx);

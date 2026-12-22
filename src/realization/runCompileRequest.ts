@@ -15,6 +15,9 @@
 //                                              verified (leadCaptureDocument)
 //   website-bot.shell-policy/<id>              the Content-Security-Policy from this run's
 //                                              verified configuration (shellPolicyDocument)
+//   website-bot.structured-data/<id>           the JSON-LD this run's schema stage produced,
+//                                              placed site-wide or on its route
+//                                              (structuredDataDocument)
 //   website-bot.presentation-spec/<id>         only when this run's design-intelligence stage
 //                                              authored and admitted a presentation spec
 //                                              (Campaign 14): that spec's envelope, under its own
@@ -37,12 +40,14 @@ import {
 import {
   DELIVERED_IMAGES_REF_PREFIX,
   type DeliveredImage,
+  deliveredFiles,
   deliveredImages,
   deliveredImagesDocument,
 } from "./deliveredImages.js";
 
 import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
 import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
+import { STRUCTURED_DATA_REF_PREFIX, structuredDataDocument } from "./structuredDataInput.js";
 
 const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
 
@@ -193,6 +198,12 @@ export function buildRunRequest(
       const pin = write("shell-policy.json", `${JSON.stringify(document, null, 2)}\n`);
       return { ...input, ...pin, revision: pin.digest };
     }
+    if (input.ref.startsWith(STRUCTURED_DATA_REF_PREFIX)) {
+      // R-05: the JSON-LD this run generated, never the committed document.
+      const document = structuredDataDocument(ctx);
+      const pin = write("structured-data.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
     return input;
   });
 
@@ -205,7 +216,8 @@ export function buildRunRequest(
             output.binding_chain?.includes(OPAQUE_ASSET)
           ),
       ),
-      ...images.map((image) => {
+      // Every shipped file: each original and its srcset renditions (Campaign 15 L3).
+      ...deliveredFiles(images).map((image) => {
         const path = `${IMAGES_OUTPUT_DIR}${image.src.slice("/images/".length)}`;
         const assetPath = workspaceRelative(
           workspaceRoot,

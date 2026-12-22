@@ -61,6 +61,9 @@
         "assembly": {
           "$ref": "#/$defs/reference"
         },
+        "realization": {
+          "$ref": "#/$defs/reference"
+        },
         "build": {
           "$ref": "#/$defs/reference"
         },
@@ -83,6 +86,10 @@
         "source_digest": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
+        },
+        "realization_output_digest": {
+          "type": "string",
+          "minLength": 1
         },
         "dist_digest": {
           "type": "string",
@@ -160,6 +167,9 @@
         }
       }
     },
+    "qualification": {
+      "$ref": "#/$defs/qualification"
+    },
     "readiness": {
       "$ref": "#/$defs/readiness_ladder"
     },
@@ -173,6 +183,132 @@
     }
   },
   "$defs": {
+    "qualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Security, performance and discoverability evidence bound to this release's dist (Campaign 15 L6).",
+      "required": [
+        "schema",
+        "dist_digest",
+        "status",
+        "reasons",
+        "hosting",
+        "performance",
+        "discoverability"
+      ],
+      "properties": {
+        "schema": {
+          "const": "website-bot.qualification/v1"
+        },
+        "dist_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": ["qualified", "not_qualified"]
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "hosting": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "findings"],
+          "properties": {
+            "status": {
+              "enum": ["PASS", "FAIL", "MISSING"]
+            },
+            "findings": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "enum": ["PASS", "BREACH", "NOT_RUN", "MISSING"]
+            },
+            "enforcement": {
+              "enum": ["advisory", "blocking"]
+            },
+            "refuses_release": {
+              "type": "boolean"
+            },
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "conditions_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "reused": {
+              "type": "boolean"
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "deployment_probe": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "report_sha256"],
+          "properties": {
+            "status": {
+              "enum": ["PASS", "NOT_RUN"]
+            },
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "not_run_reason": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "discoverability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "contract_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "detail": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "reference": {
       "type": "object",
       "additionalProperties": false,

@@ -19,6 +19,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "yaml";
+import { selectCompileRequest } from "../../../src/realization/compileRequestSelection.js";
 import { Resources, resolveExecutable } from "../infisical-boot/lib/docker.mjs";
 import { classifyError, readProject } from "../infisical-boot/lib/infisical.mjs";
 import { pickLines, Scrubber } from "../infisical-boot/lib/scrub.mjs";
@@ -194,6 +196,25 @@ function researchCheck(args: HarnessArgs): Check {
   };
 }
 
+/** The pipeline would refuse the build only after the stack is up; name the request first. */
+function compileRequestCheck(args: HarnessArgs): Check {
+  const name = "compile request";
+  try {
+    const spec = parseYaml(readFileSync(resolve(WEBSITE_REPO, args.spec), "utf-8")) as {
+      client_id: string;
+    };
+    const detail = selectCompileRequest({
+      clientId: spec.client_id,
+      requested: args.compileRequest,
+      workspaceRoot: WEBSITE_REPO,
+    });
+    args.compileRequest = detail;
+    return { name, ok: true, detail };
+  } catch (error) {
+    return { name, ok: false, detail: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 function budgetCheck(args: HarnessArgs, budget: ConfiguredBudget): Check {
   const refusal = capBelowBudget(args.capUsd, budget.value);
   if (refusal) return { name: "cap and budget", ok: false, detail: refusal };
@@ -231,6 +252,7 @@ async function preconditions(args: HarnessArgs, budget: ConfiguredBudget): Promi
     seoCheckoutCheck(args),
     websiteCheckoutCheck(),
     researchCheck(args),
+    compileRequestCheck(args),
     budgetCheck(args, budget),
     evidenceCheck(args),
   ];
@@ -251,7 +273,7 @@ function printPlan(args: HarnessArgs): void {
       ? `${slot.evidenceDir}/outcome.md`
       : "in the work directory only";
     log(
-      `plan: build ${index + 1}/${args.runs} ${slot.buildId}: preflight-website --spec=${args.spec} --mode=local-proof --redesign --build-cap-usd=${args.capUsd} --budget-usd=${args.capUsd}${onFailure}; record ${record}`,
+      `plan: build ${index + 1}/${args.runs} ${slot.buildId}: preflight-website --spec=${args.spec} --compile-request=${args.compileRequest ?? "<none>"} --mode=local-proof --redesign --build-cap-usd=${args.capUsd} --budget-usd=${args.capUsd}${onFailure}; record ${record}`,
     );
   }
   log("plan: tear everything down and verify nothing named with the run prefix remains");
@@ -265,6 +287,7 @@ const CHILD_BASICS = [
   "TMPDIR",
   "LANG",
   "PLAYWRIGHT_BROWSERS_PATH",
+  "L9_SEMANTIC_COMPILER_ROOT",
   "npm_config_cache",
   "NPM_CONFIG_CACHE",
   "npm_config_registry",
@@ -525,6 +548,7 @@ async function runBuild(
   mkdirSync(buildDir, { recursive: true, mode: 0o700 });
   const common = [
     `--spec=${args.spec}`,
+    `--compile-request=${args.compileRequest}`,
     "--mode=local-proof",
     "--redesign",
     `--build-cap-usd=${args.capUsd}`,

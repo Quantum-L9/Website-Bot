@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:b2515f0a6539e6421cf4f1a00d67f029508f23ba05973cede6a15544cf675e42",
+      "sha256": "sha256:e28dc03540a78a6a6786ccca855f8187e29ebf27f140ce28a7da82e9bbd1f1aa",
       "files": 34
     },
     "expectation": {
@@ -20,19 +20,19 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:41ddcfcdc093d19c5152a129bc83bee71eaf1af5cc1015db4c09e63f8f79fca2",
-      "files": 378
+      "sha256": "sha256:baacdda9d53fd06b9b9f01773ccb85874610a98c7d303b7444a00141e4f16a96",
+      "files": 374
     }
   },
   "built_site": {
-    "sha256": "sha256:8c3dfc6e48fa2f85857b335af3fcd71b92570f9cc1183a6ad67644fcc8e28a80",
+    "sha256": "sha256:b059cbf768f7d87fa603f2afc141246ce8cfee076e5fe1caa58f5d2ec53bcff9",
     "files": 17
   },
   "kind": "lab",
   "note": "Lab measurement in headless Chromium against a loopback server. Not field data; no threshold decides pass.",
   "timings": "lcp_ms, dom_content_loaded_ms, load_ms are measured per run and recorded in volatile.json, not here",
   "conditions": {
-    "browser": "chromium 159.0.8154.6",
+    "browser": "chromium 160.0.8195.19",
     "network": "loopback only, no throttling",
     "cpu_throttling": "none",
     "settle_ms_after_load": 1000,
@@ -58,7 +58,7 @@
       "lcp_size": 216258,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 506077,
+      "transfer_bytes": 507736,
       "status": "RECORDED"
     },
     {
@@ -68,7 +68,7 @@
       "lcp_size": 383269,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 503422,
+      "transfer_bytes": 505038,
       "status": "RECORDED"
     },
     {
@@ -78,7 +78,7 @@
       "lcp_size": 52632,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 503280,
+      "transfer_bytes": 504862,
       "status": "RECORDED"
     },
     {
@@ -88,7 +88,7 @@
       "lcp_size": 44620,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 503438,
+      "transfer_bytes": 505006,
       "status": "RECORDED"
     },
     {
@@ -98,7 +98,7 @@
       "lcp_size": 53600,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 499158,
+      "transfer_bytes": 500179,
       "status": "RECORDED"
     },
     {
@@ -108,7 +108,7 @@
       "lcp_size": 88400,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 506077,
+      "transfer_bytes": 507736,
       "status": "RECORDED"
     },
     {
@@ -118,7 +118,7 @@
       "lcp_size": 93100,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 503422,
+      "transfer_bytes": 505038,
       "status": "RECORDED"
     },
     {
@@ -128,7 +128,7 @@
       "lcp_size": 57768,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 503280,
+      "transfer_bytes": 504862,
       "status": "RECORDED"
     },
     {
@@ -138,7 +138,7 @@
       "lcp_size": 31992,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 503438,
+      "transfer_bytes": 505006,
       "status": "RECORDED"
     },
     {
@@ -148,7 +148,7 @@
       "lcp_size": 48160,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 499158,
+      "transfer_bytes": 500179,
       "status": "RECORDED"
     }
   ]

@@ -4,6 +4,7 @@ import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import { recordToReference } from "../pipeline/evidence/EvidenceReference.js";
+import { qualificationRecord } from "../pipeline/evidence/Qualification.js";
 import { buildReadinessLadder } from "../pipeline/evidence/ReadinessLadder.js";
 import {
   isCompilerRealizedGenerator,
@@ -20,7 +21,7 @@ const logger = createModuleLogger("stage:release-receipt");
 
 export class ReleaseReceiptStage implements Stage {
   name = "release-receipt";
-  version = "2.5.0";
+  version = "2.7.0";
   evidence = {
     inputs: (ctx: BuildContext) => {
       if (ctx.mode === "end-to-end")
@@ -146,6 +147,16 @@ export class ReleaseReceiptStage implements Stage {
         visual_qa: ctx.qualityEvidence.visualQa,
       },
       lead_capture: leadCapture,
+      // Campaign 15 L6: security, performance and discoverability evidence, bound to the dist.
+      ...(build
+        ? {
+            qualification: qualificationRecord({
+              distDigest: build.value.distDigest,
+              evidenceRoot: ctx.evidenceStore.rootDir,
+              ...(deployment ? { deployment: deployment.value } : {}),
+            }),
+          }
+        : {}),
       // Every level this build did not observe is NOT_RUN, never inferred.
       readiness: buildReadinessLadder(ctx.readiness),
       created_at: createdAt,
@@ -159,6 +170,7 @@ export class ReleaseReceiptStage implements Stage {
         receiptId: receipt.receipt_id,
         missingGates: receipt.missing_gates,
         leadCapture: leadCapture.status,
+        qualification: receipt.qualification?.status,
       },
       "Partial release receipt persisted",
     );

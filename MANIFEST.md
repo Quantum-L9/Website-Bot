@@ -45,9 +45,9 @@ scripts/evidence.ts
 scripts/provision-client.ts
 scripts/run-pipeline.ts
 scripts/run-site-factory-tests.mjs
+scripts/select-compile-request.ts
 scripts/validate-contract-lock.mjs
 scripts/validate-evidence-schemas.mjs
-scripts/validate-site-factory.ts
 src/contracts/SeoBotRegistrationAck.ts
 src/contracts/WebsiteFactoryHandoffV3.ts
 src/core/logger.ts
@@ -122,7 +122,6 @@ tests/unit/provisioning-request.test.ts
 tests/unit/provisioning-transaction.test.ts
 tests/unit/release-receipt-stage.test.ts
 tests/unit/release-receipt.test.ts
-tests/unit/site-assembler.test.ts
 tests/unit/site-build.test.ts
 tests/unit/stage-checkpoint.test.ts
 tests/unit/vercel-deploy.test.ts

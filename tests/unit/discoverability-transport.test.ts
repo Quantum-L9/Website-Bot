@@ -69,9 +69,9 @@ function statusOf(report: DiscoverabilityReport, id: string, subject?: string): 
     .map((row) => row.status);
 }
 
-void test("P-1: contract 1.2.0 declares five URL-mode and two surveillance transport checks", () => {
+void test("P-1: contract 1.3.0 declares five URL-mode and two surveillance transport checks", () => {
   const { contract } = loadCheckContract();
-  assert.equal(contract.version, "1.2.0");
+  assert.equal(contract.version, "1.3.0");
   for (const id of TRANSPORT) {
     const check = contract.checks.find((candidate) => candidate.id === id);
     assert.ok(check, id);
@@ -215,16 +215,58 @@ void test("P-1: an http subresource on any public page is mixed content", async 
   assert.match(rows(report, "transport.no_mixed_content")[0].detail, /app\.js/);
 });
 
-void test("P-1: a missing Strict-Transport-Security header is recorded, not failed (1.2.0)", async () => {
+void test("C15-L1: a missing Strict-Transport-Security header fails (1.3.0)", async () => {
   const report = await validateDiscoverability(
     urlModeSource(goodSiteFiles(), probe(), {}),
     goodSpec({ aliases: [TWIN] }),
   );
-  assert.deepEqual(statusOf(report, "transport.hsts"), ["PASS"]);
+  assert.deepEqual(statusOf(report, "transport.hsts"), ["FAIL"]);
   const [row] = rows(report, "transport.hsts");
-  assert.equal(row.informational, true);
+  assert.equal(row.informational, undefined);
   assert.match(row.detail, /HSTS absent/);
-  assert.equal(report.status, "PASS");
+  assert.equal(report.status, "FAIL");
+});
+
+void test("C15-L1: an HSTS max-age below one year, or none, fails; one year or more passes", async () => {
+  const judge = async (value: string) =>
+    statusOf(
+      await validateDiscoverability(
+        urlModeSource(goodSiteFiles(), probe(), { "strict-transport-security": value }),
+        goodSpec({ aliases: [TWIN] }),
+      ),
+      "transport.hsts",
+    );
+  assert.deepEqual(await judge("max-age=86400"), ["FAIL"]);
+  assert.deepEqual(await judge("includeSubDomains"), ["FAIL"]);
+  assert.deepEqual(await judge("max-age=31536000"), ["PASS"]);
+  assert.deepEqual(await judge("max-age=63072000"), ["PASS"]);
+});
+
+void test("an HSTS value a browser must ignore (RFC 6797 6.1) fails, whatever digits it holds", async () => {
+  const judge = async (value: string) =>
+    statusOf(
+      await validateDiscoverability(
+        urlModeSource(goodSiteFiles(), probe(), { "strict-transport-security": value }),
+        goodSpec({ aliases: [TWIN] }),
+      ),
+      "transport.hsts",
+    );
+  for (const malformed of [
+    "max-age=63072000 includeSubDomains",
+    "max-age=63072000abc",
+    "max-age=63072000; max-age=0",
+    "max-age=63072000; includeSubDomains; includeSubDomains",
+    "max-age=-1",
+    "max-age",
+    'max-age="63072000',
+  ])
+    assert.deepEqual(await judge(malformed), ["FAIL"], malformed);
+  for (const valid of [
+    'max-age="63072000"',
+    "Max-Age = 63072000 ; includeSubDomains; preload",
+    "max-age=63072000;",
+  ])
+    assert.deepEqual(await judge(valid), ["PASS"], valid);
 });
 void test("P-1: every declared alias must be served by https and redirected from http", async () => {
   const alias = "example-client.net";

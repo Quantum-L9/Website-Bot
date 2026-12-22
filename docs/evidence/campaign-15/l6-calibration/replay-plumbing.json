@@ -1,0 +1,144 @@
+{
+  "schema": "website-bot.performance-report/v1",
+  "status": "PASS",
+  "enforcement": "advisory",
+  "refuses_release": false,
+  "conditions": {
+    "name": "lighthouse-devtools-mobile-slow4g",
+    "source": "Lighthouse DevTools throttling preset for mobile (docs/throttling.md): live CDP Slow 4G and a 4x CPU slowdown",
+    "viewport": {
+      "width": 412,
+      "height": 823,
+      "device_scale_factor": 1.75
+    },
+    "request_latency_ms": 562.5,
+    "download_kbps": 1474.56,
+    "upload_kbps": 675,
+    "cpu_slowdown": 4,
+    "settle_ms_after_load": 1500
+  },
+  "budgets": {
+    "lcp_ms": 1800,
+    "cls": 0.05,
+    "total_blocking_time_ms": 150,
+    "initial_js_bytes": 51200,
+    "page_bytes": 512000,
+    "content_without_js_ratio": 1
+  },
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
+  "rows": [
+    {
+      "route": "/",
+      "metric": "lcp_ms",
+      "value": 1400,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "total_blocking_time_ms",
+      "value": 16,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "page_bytes",
+      "value": 56270,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "lcp_ms",
+      "value": 1384,
+      "limit": 1800,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "cls",
+      "value": 0,
+      "limit": 0.05,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "total_blocking_time_ms",
+      "value": 0,
+      "limit": 150,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "initial_js_bytes",
+      "value": 0,
+      "limit": 51200,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "page_bytes",
+      "value": 55114,
+      "limit": 512000,
+      "status": "pass"
+    },
+    {
+      "route": "/contact",
+      "metric": "content_without_js_ratio",
+      "value": 1,
+      "limit": 1,
+      "status": "pass"
+    }
+  ],
+  "routes": [
+    {
+      "route": "/",
+      "metrics": {
+        "lcp_ms": 1400,
+        "cls": 0,
+        "total_blocking_time_ms": 16,
+        "initial_js_bytes": 0,
+        "page_bytes": 56270,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p"
+    },
+    {
+      "route": "/contact",
+      "metrics": {
+        "lcp_ms": 1384,
+        "cls": 0,
+        "total_blocking_time_ms": 0,
+        "initial_js_bytes": 0,
+        "page_bytes": 55114,
+        "content_without_js_ratio": 1
+      },
+      "lcp_element": "p"
+    }
+  ],
+  "source": "realized/sce-gdr-02/replay-plumbing",
+  "measure_version": "1.1.0",
+  "runs": 3
+}

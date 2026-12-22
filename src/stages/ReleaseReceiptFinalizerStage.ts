@@ -5,6 +5,7 @@ import { relative } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
 import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
+import type { QualificationRecord } from "../pipeline/evidence/Qualification.js";
 import { buildReadinessLadder } from "../pipeline/evidence/ReadinessLadder.js";
 import { isCompilerRealizedGenerator } from "../pipeline/evidence/RealizationEvidence.js";
 import type { ReleaseReceipt } from "../pipeline/evidence/ReleaseReceipt.js";
@@ -16,7 +17,7 @@ const logger = createModuleLogger("stage:release-receipt-finalizer");
 
 export class ReleaseReceiptFinalizerStage implements Stage {
   name = "release-receipt-finalizer";
-  version = "1.5.0";
+  version = "1.6.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -68,6 +69,15 @@ export class ReleaseReceiptFinalizerStage implements Stage {
         `Release cannot finalize because the site renders a live lead form whose endpoint is ${lead.status}`,
       );
     }
+    // Campaign 15 L6: a release carries its qualification (qualificationRefusals).
+    const refusals = qualificationRefusals(receipt.qualification, production);
+    if (refusals.length)
+      throw new BuildError(
+        "RELEASE_EVIDENCE_INCOMPLETE",
+        `Release cannot finalize: ${refusals.join("; ")}`,
+        false,
+        { reasons: refusals },
+      );
     if (!receipt.correlation.all_required_identities_match) {
       throw new BuildError(
         "EVIDENCE_IDENTITY_MISMATCH",
@@ -103,4 +113,28 @@ export class ReleaseReceiptFinalizerStage implements Stage {
       "Release receipt finalized and chain revalidated",
     );
   }
+}
+
+/**
+ * Campaign 15 L6: why a release may not finalize on its qualification record. Every release needs a
+ * record bound to its dist, and a blocking performance breach refuses at any target. Production
+ * also needs every component measured on these bytes and passed, a deployment probe included,
+ * except an advisory performance breach, which ADR-0025 records without refusing.
+ */
+export function qualificationRefusals(
+  qualification: QualificationRecord | undefined,
+  production: boolean,
+): string[] {
+  if (!qualification) return ["no qualification record bound to its dist"];
+  const performance = qualification.performance;
+  if (performance.status !== "MISSING" && performance.refuses_release)
+    return [`performance budgets ${performance.status} under blocking enforcement`];
+  if (!production) return [];
+  const advisory =
+    performance.status !== "MISSING" && performance.enforcement === "advisory"
+      ? `performance: ${performance.status} (advisory)`
+      : undefined;
+  const refusals = qualification.reasons.filter((reason) => reason !== advisory);
+  if (!qualification.deployment_probe) refusals.push("deployment probe: absent");
+  return refusals.map((reason) => `production release is not qualified: ${reason}`);
 }

@@ -10,8 +10,16 @@
 // JSON-LD stays inline: a `type="application/ld+json"` data block is not
 // executed and `script-src` does not govern it.
 //
-// SiteAssemblerStage writes the policy as a response header (vercel.json) and
-// as a meta tag; generated output cannot add an origin to either.
+// A compiled site carries the policy as a response header (vercel.json) and as
+// a meta tag; generated output cannot add an origin to either.
+//
+// Campaign 15 L1: this module is also the one owner of every other response
+// header a compiled site's hosting configuration must carry (HSTS, nosniff,
+// frame, referrer and permissions policy, and the immutable cache rule for
+// Astro's hashed assets). The compiled vercel.json binds these values through
+// the website-bot.shell-policy input, and CompilerRealizationStage refuses a
+// realized tree whose vercel.json differs from vercelHeaderRules below
+// (hostingHeaderFindings in postvalidate.ts).
 
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
@@ -50,6 +58,50 @@ function originOrUndefined(value: string | undefined): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * The security response headers every page of a compiled site carries, besides the CSP.
+ * HSTS omits includeSubDomains and preload: a client domain's other subdomains are not the
+ * factory's to pin to HTTPS, and preload is an operator decision.
+ */
+export const SECURITY_RESPONSE_HEADERS = {
+  strict_transport_security: { key: "Strict-Transport-Security", value: "max-age=63072000" },
+  x_content_type_options: { key: "X-Content-Type-Options", value: "nosniff" },
+  x_frame_options: { key: "X-Frame-Options", value: "DENY" },
+  referrer_policy: { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  permissions_policy: {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+  },
+} as const;
+
+/** Astro's content-hashed build output: a changed file has a new name, so it never goes stale. */
+export const HASHED_ASSET_SOURCE = "/_astro/(.*)";
+export const HASHED_ASSET_CACHE_CONTROL = "public, max-age=31536000, immutable";
+
+export type SecurityHeaderName = keyof typeof SECURITY_RESPONSE_HEADERS;
+
+export interface HeaderRule {
+  source: string;
+  headers: Array<{ key: string; value: string }>;
+}
+
+/** The vercel.json `headers` rules for a policy: every page's security headers, then the asset cache. */
+export function vercelHeaderRules(policy: Pick<ShellPolicy, "header">): HeaderRule[] {
+  return [
+    {
+      source: "/(.*)",
+      headers: [
+        { key: "Content-Security-Policy", value: policy.header },
+        ...Object.values(SECURITY_RESPONSE_HEADERS).map(({ key, value }) => ({ key, value })),
+      ],
+    },
+    {
+      source: HASHED_ASSET_SOURCE,
+      headers: [{ key: "Cache-Control", value: HASHED_ASSET_CACHE_CONTROL }],
+    },
+  ];
 }
 
 export interface ShellPolicy {

@@ -173,6 +173,75 @@ export function sectionImage(route: string, role: string, sectionIds: string[]):
   return images.find((image) => image.placement === `${route}:${role}`);
 }
 
+/**
+ * Campaign 15 L3: `srcset` for a delivered image with narrower renditions, else undefined (a
+ * plain src). Ported unchanged from the legacy shell (astro_template/src/lib/responsiveImage.ts
+ * srcsetFor): every rendition narrower than the original, plus the original, ascending, so the
+ * browser can always pick the full width.
+ */
+export function srcsetFor(image: {
+  src: string;
+  width: number;
+  variants?: ReadonlyArray<{ src: string; width: number }>;
+}): string | undefined {
+  const variants = (image.variants ?? []).filter((variant) => variant.width < image.width);
+  if (variants.length === 0) return undefined;
+  return [...variants, { src: image.src, width: image.width }]
+    .sort((left, right) => left.width - right.width)
+    .map((entry) => `${entry.src} ${entry.width}w`)
+    .join(", ");
+}
+
+/**
+ * A length global.css states in rem, as the rem of a `sizes` attribute. The page sets its own root
+ * font size (--type-base); `sizes`, like a media query, always reads rem at the browser's initial
+ * one. So the stylesheet's 44rem is 46.75rem here when the base is 1.0625rem.
+ */
+const pageRem = (rem: number): string => {
+  const base = Number.parseFloat(pick(SCALE.base, presentation.visual_system.type.scale?.base, "medium"));
+  return `${Number((rem * base).toFixed(4))}rem`;
+};
+
+/** The layouts global.css sets in two columns above its 52rem breakpoint. */
+const COLUMN_LAYOUTS = ["split", "pair", "sequence"];
+
+/**
+ * `sizes` for a section picture: never less than the width global.css draws it at, so the browser
+ * never enlarges a rendition that is too narrow. An inset picture is at most 44rem wide. A picture
+ * beside the copy sits in one column of the row, and the widest column any ratio gives is 3fr of
+ * 5fr, of a row no wider than the content width. One bound covers every ratio: an even split is
+ * advertised about a quarter wider than it is drawn, which can cost a desktop one rendition step and
+ * costs a phone nothing. Everything else, and every picture below the breakpoint, is advertised at
+ * the viewport width.
+ */
+export function pictureSizes(treatment: string, layout?: string): string {
+  if (treatment === "inset") return `(min-width: ${pageRem(44)}) ${pageRem(44)}, 100vw`;
+  if (treatment === "beside" && layout && COLUMN_LAYOUTS.includes(layout)) {
+    const content = Number.parseFloat(pick(SCALE.width, presentation.visual_system.space?.content_width, "normal"));
+    return `(min-width: 52.0625rem) min(60vw, ${pageRem(content * 0.6)}), 100vw`;
+  }
+  return "100vw";
+}
+
+/**
+ * `sizes` for a scene image plane. Its box is the section plus 6rem of overscan on each side, and
+ * object-fit: cover scales the picture to whichever of the box's width and height needs more. The
+ * height of a section follows its copy, which no viewport unit knows, so this allows for a section
+ * two screens tall.
+ *
+ * The trade-off: on a phone the plane is as tall as the copy, so a landscape picture is drawn
+ * several times wider than the screen and the phone is normally sent the original. That is how many
+ * pixels the plane covers; advertising less would send a file the browser then enlarges. The
+ * narrower renditions serve a plane only when the original is wider than it needs. Section pictures,
+ * which a phone draws no wider than its screen, are where they save. In a section taller than two
+ * screens the plane can still be drawn wider than advertised.
+ */
+export function sceneImageSizes(image: { width: number; height: number }): string {
+  const overscan = pageRem(12);
+  const ratio = Number((image.width / image.height).toFixed(4));
+  return `max(100vw + ${overscan}, ${ratio} * (200vh + ${overscan}))`;
+}
+
 /** The capability's short name: "website-bot.capability/layered-parallax@1" -> "layered-parallax". */
 export function capabilityName(ref: string): string {
   return ref.replace(/^website-bot\.capability\//, "").replace(/@\d+$/, "");

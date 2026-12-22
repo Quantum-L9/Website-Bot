@@ -7,9 +7,18 @@
 // assembly or any other recorded mechanism.
 
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join, relative } from "node:path";
 import test from "node:test";
+import { parse } from "yaml";
 import {
   declaredPresentationMode,
   PresentationModeError,
@@ -20,8 +29,11 @@ import {
 } from "../../src/build-sandbox/presentation.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { type CommandRunner, SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
+import {
+  buildAssemblyManifest,
+  writeAssemblyManifest,
+} from "../../src/validation/validate-generated-site.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -43,9 +55,37 @@ const NEVER_SANDBOX = (): never => {
   throw new Error("a refused presentation request must not reach the sandbox");
 };
 
+/**
+ * A context whose site source is a compiler-realized tree (the committed QAP-v1 realization).
+ * Legacy assembly is retired (M5-RET-ASM), so the source a build would receive is compiler output.
+ */
 async function assembled(): Promise<BuildContext> {
   const ctx = fixtureContext();
-  await new SiteAssemblerStage().run(ctx);
+  cpSync(join(ROOT, "realized/sce-gdr-02/quantumaipartners_com.v1"), ctx.outputDir, {
+    recursive: true,
+  });
+  // The realized tree is the QAP site, so the context carries the QAP routes it was realized for.
+  ctx.domainSpec.routes = (
+    parse(
+      readFileSync(join(ROOT, "semantic/quantumaipartners_com.semantic-spec.yaml"), "utf8"),
+    ) as {
+      body: { routes: BuildContext["domainSpec"]["routes"] };
+    }
+  ).body.routes;
+  // The assembly evidence the realization stage persists before a build (CompilerRealizationStage).
+  const manifest = buildAssemblyManifest(
+    ctx.outputDir,
+    ctx.buildId,
+    ctx.clientId,
+    "l9-semantic-compiler@fixture",
+    ctx.domainSpec.routes,
+    "version:1",
+    "0".repeat(64),
+  );
+  writeAssemblyManifest(ctx.outputDir, manifest);
+  manifest.outputDir = ctx.outputDir;
+  await ctx.evidenceStore.writeAssembly(manifest);
+  ctx.assemblyManifest = manifest;
   return ctx;
 }
 

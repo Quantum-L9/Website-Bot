@@ -215,7 +215,7 @@ outputs:
     target_ir_contract: l9.target-ir/templated-text@1
     template:
       path: tests/fixtures/c11-compiler-realization/shell/vercel.json
-      digest: sha256:0d7cd1513de1a75e8b75579592a1206d7bd0c32f205b9df4e5d56916f6516171
+      digest: sha256:fda2efed18eb557c0191fdc81e01189c85d02db94d80049dc18c8666990cc17c
     values: {}
 equivalence_mode: STRUCTURAL
 output_root: build/c11-compiler-realization/quantumaipartners_com

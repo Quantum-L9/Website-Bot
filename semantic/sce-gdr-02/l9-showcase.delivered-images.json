@@ -10,7 +10,21 @@
       "width": 1280,
       "height": 720,
       "source": "generated",
-      "sha256": "a8fafa3bf4cf5c10834fb823128ce021e377c4a9eea03da20bf7bff59ca1aa3f"
+      "sha256": "a8fafa3bf4cf5c10834fb823128ce021e377c4a9eea03da20bf7bff59ca1aa3f",
+      "variants": [
+        {
+          "src": "/images/home-background-480w.webp",
+          "width": 480,
+          "height": 270,
+          "sha256": "0ebeb6a69eeac392d0c9b2d53d9df0976dc353416ecb2705af7043a96ea06b0f"
+        },
+        {
+          "src": "/images/home-background-800w.webp",
+          "width": 800,
+          "height": 450,
+          "sha256": "8d3eecd97de83ef82749934f478658f345d8f102bbdee72c24a239251be26cfa"
+        }
+      ]
     }
   ]
 }

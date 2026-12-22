@@ -1,6 +1,6 @@
 // L9_META: layer=recursive, role=operator_cli_entrypoint, status=active, version=1.0.0
 // Operator surface for bounded recursive engineering runs.
-//   npm run recursive:improve -- --source <SOURCE_URL> --waves 3
+//   npm run recursive:improve -- --source <SOURCE_URL> --waves 3 [--compile-request <path>]
 //   npm run recursive:status  [--run <id>]
 //   npm run recursive:resume  -- --run <id>
 //   npm run recursive:simulate
@@ -26,7 +26,7 @@ const STATE_ROOT = resolve(".l9/recursive");
 
 function usage(): never {
   console.error("usage: recursive-cli.ts <improve|status|resume|simulate> [options]");
-  console.error("  improve --source <URL> --waves 3");
+  console.error("  improve --source <URL> --waves 3 [--compile-request <path>]");
   console.error("  status  [--run <id>]");
   console.error("  resume  --run <id>");
   console.error("  simulate");
@@ -78,7 +78,15 @@ async function writeSourceSpec(runId: string, sourceUrl: string): Promise<string
   return path;
 }
 
-async function runRealE2E(specPath: string, runId: string): Promise<void> {
+/** The run client's compile request; a client without one is refused before any spend. */
+async function compileRequestFor(specPath: string, requested?: string): Promise<string> {
+  const { parse } = await import("yaml");
+  const { selectCompileRequest } = await import("../../src/realization/compileRequestSelection.js");
+  const { client_id } = parse(readFileSync(specPath, "utf-8")) as { client_id: string };
+  return selectCompileRequest({ clientId: client_id, requested });
+}
+
+async function runRealE2E(specPath: string, compileRequest: string, runId: string): Promise<void> {
   console.error(`[recursive] running real E2E with spec ${specPath}`);
   const result = spawnSync(
     process.execPath,
@@ -89,6 +97,7 @@ async function runRealE2E(specPath: string, runId: string): Promise<void> {
       "--mode=end-to-end",
       "--redesign",
       `--spec=${specPath}`,
+      `--compile-request=${compileRequest}`,
     ],
     { stdio: "inherit", env: { ...process.env, PATH: TRUSTED_PATH } },
   );
@@ -128,7 +137,8 @@ async function commandImprove(args: string[]): Promise<void> {
   const runId = await runIdFor(parsedSource.href);
   mkdirSync(statePath(runId, ""), { recursive: true });
   const specPath = await writeSourceSpec(runId, sourceUrl);
-  await runRealE2E(specPath, runId);
+  const compileRequest = await compileRequestFor(specPath, argValue(args, "--compile-request"));
+  await runRealE2E(specPath, compileRequest, runId);
   console.error(
     `[recursive] run ${runId} started; use 'npm run recursive:status -- --run ${runId}'`,
   );
