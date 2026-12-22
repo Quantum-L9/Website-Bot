@@ -7,9 +7,8 @@ on:
   push:
     branches:
       - main
-  # The whole factory-local suite runs nightly and on demand; push runs the
-  # bounded make-v2 test-fast selection (see the Gate 5 steps). pull_request
-  # does not: Analyze (central Core) already runs it there (CI-LAT-5).
+  # The whole factory-local suite runs nightly and on demand; pull_request and
+  # push run the bounded make-v2 test-fast selection (see the Gate 5 steps).
   schedule:
     - cron: '23 5 * * *'
   workflow_dispatch:
@@ -34,7 +33,7 @@ jobs:
   gate5:
     name: Gate 5 — site-factory local (SQLite)
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -62,31 +61,34 @@ jobs:
       # is private: it is read with the organization read token (L9_GITHUB_READ_TOKEN, as in
       # governance.yml); if that token cannot read it the step fails typed (COMPILER_UNAVAILABLE).
       # The compiler is installed in the runner's temp directory, outside the checkout: E11
-      # (Website-Bot holds no compiler copy) scans the working tree, and on push make test-fast
-      # runs below in the same workspace (L6-FIX1). The installer refuses a root inside the repo.
+      # (Website-Bot holds no compiler copy) scans the working tree, and make test-fast runs below
+      # in the same workspace (L6-FIX1). The installer refuses a root inside the repo. The suites
+      # below realize their fixtures through the compiler this step installed and verified.
       - name: M2 compiler-native factory witness (make repo-c11-m2)
         run: make repo-c11-m2
         env:
           NODE_ENV: test
           L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
-      # push runs the bounded make-v2 selection; Core's org-ci.yml has no push
-      # trigger, so this is the only post-merge run of it. pull_request skips
-      # it: the required "Analyze (central Core)" check runs the identical
-      # `make test-fast` argv on the same head (CI-LAT-5, campaign
-      # ci-core-analyze-01; proven equal on PR #399). The whole local suite,
-      # including the rendered-browser and visual regression files, runs on
-      # the nightly schedule and on workflow_dispatch.
+      # The bounded make-v2 selection, on every pull request and push. CI-LAT-5
+      # left it to the "Analyze (central Core)" check on pull requests; that check
+      # no longer reports on this repository, so no pull-request job ran these
+      # suites (#456 F-456-1, F-456-4). They include the real build, browser and
+      # evidence assertions of tests/unit/c11-f02-assertion-move.test.ts. The whole
+      # local suite, including the rendered-browser and visual regression files,
+      # runs on the nightly schedule and on workflow_dispatch.
       - name: Gate 5 bounded suite (make test-fast)
-        if: github.event_name == 'push'
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
         run: make test-fast
         env:
           NODE_ENV: test
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Gate 5 factory-local suite (whole local scope)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run site:test:local
         env:
           NODE_ENV: test
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           # Keeps the visual regression captures, expected/actual/diff PNGs
           # and reports so a failure can be inspected after the run.
           WB_VISUAL_EVIDENCE_DIR: ${{ runner.temp }}/wb-visual-evidence

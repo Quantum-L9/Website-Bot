@@ -2,18 +2,23 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import type { BuildContext, ExecutionMode } from "../../src/pipeline/BuildContext.js";
+import { BuildError } from "../../src/pipeline/BuildError.js";
+import type { BuildIntent } from "../../src/pipeline/BuildIntent.js";
 import {
   buildFactoryExecutionPlan,
   confinedCompileRequestPath,
   TerminalConvergenceStage,
 } from "../../src/pipeline/FactoryExecutionPlan.js";
 
-// Legacy assembly is retired (M5-RET-ASM): every plan names its compiler realization.
+// Legacy assembly is retired (M5-RET-ASM): every plan names its compiler realization. This request
+// pins no SEO-Bot content package, so both intents can plan on it.
 const REALIZATION = {
   mode: "semantic-compiler" as const,
-  requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
 };
+/** A request that pins the run's SEO-Bot structured content package. */
+const CONTENT_PACKAGE_REQUEST = "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml";
 
 test("compile-request paths stay inside the workspace before any plan is built", () => {
   assert.equal(
@@ -244,6 +249,38 @@ test("COPY intent (legacy default) keeps the original stage topology", () => {
   const names = plan.stages.map((stage) => stage.name);
   assert.equal(names.includes("competitive-intelligence"), false);
   assert.equal(names.includes("seo-build-intelligence-preflight"), false);
+});
+
+test("a COPY build on a request that pins SEO-Bot content is refused when the plan is built", () => {
+  const build = (mode: ExecutionMode, buildIntent?: BuildIntent, requestPath?: string) => () =>
+    buildFactoryExecutionPlan({
+      mode,
+      buildIntent,
+      specPath: "fixtures/ci-test-spec.yaml",
+      realization: {
+        mode: "semantic-compiler",
+        requestPath: requestPath ?? CONTENT_PACKAGE_REQUEST,
+      },
+    });
+  for (const mode of ["local-proof", "publish-proof", "end-to-end"] as const) {
+    for (const intent of ["COPY", undefined] as const)
+      assert.throws(
+        build(mode, intent),
+        (error: unknown) =>
+          error instanceof BuildError &&
+          error.code === "BUILD_INTENT_REQUIRED" &&
+          /seo-bot\.structured-content-package\/quantumaipartners_com/.test(error.message),
+        `${mode}/${String(intent)}`,
+      );
+    assert.ok(build(mode, "REDESIGN_IMPROVE")());
+    assert.throws(
+      build(mode, "REDESIGN_IMPROVE", "semantic/sce-gdr-02/absent.compile-request.yaml"),
+      /compile request does not exist/,
+      mode,
+    );
+  }
+  // Plan mode builds and pays for nothing; it stays the offline topology and pin proof.
+  assert.ok(build("plan", "COPY")());
 });
 
 test("lead capture is verified after inputs exist and before assembly and the receipt", () => {

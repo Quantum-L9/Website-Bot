@@ -54,7 +54,7 @@ function recordingPlan(failing: string, started: string[]) {
     // Legacy assembly is retired (M5-RET-ASM): the plan realizes through the compiler stage.
     realization: {
       mode: "semantic-compiler",
-      requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+      requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
     },
   });
   const stages: Stage[] = plan.stages.map((stage) => ({

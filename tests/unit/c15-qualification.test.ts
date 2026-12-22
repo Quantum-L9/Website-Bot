@@ -143,7 +143,7 @@ function evidence(
   mkdirSync(dir, { recursive: true });
   if (hosting !== "none") {
     const tree = project(root, hosting === "with headers");
-    writeHostingReport(dir, tree, hostingHeaderFindings(tree));
+    writeHostingReport(dir, tree, hostingHeaderFindings(tree, shellPolicy().header));
   }
   if (perf) writeFileSync(join(dir, PERFORMANCE_REPORT_FILE), JSON.stringify(perf));
   writeFileSync(

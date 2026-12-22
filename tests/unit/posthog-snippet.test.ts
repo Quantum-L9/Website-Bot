@@ -10,8 +10,8 @@ import {
   POSTHOG_SITE_EMITTED_EVENTS,
 } from "@quantum-l9/bot-interop";
 import { PostHogSnippetStage } from "../../src/stages/PostHogSnippetStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { validateGeneratedSite } from "../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
 
 async function injectedLayout(): Promise<{
@@ -21,7 +21,7 @@ async function injectedLayout(): Promise<{
 }> {
   const ctx = fixtureContext();
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await withEnv(
       {
         PUBLIC_POSTHOG_KEY: "fixture-public-project-key",
@@ -129,7 +129,7 @@ void test("legacy alias events keep their pre-contract property shape during the
 void test("does not expose an ambiguous legacy PostHog credential", async () => {
   const ctx = fixtureContext();
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await withEnv(
       {
         PUBLIC_POSTHOG_KEY: undefined,

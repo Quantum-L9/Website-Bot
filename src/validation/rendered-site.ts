@@ -555,7 +555,8 @@ const PAGE_VISUAL_FACTS_FUNCTION = `async () => {
   // Every call to action the template renders: button-styled links, the CTA
   // banner's whole-card link (its inner .btn is a presentational span), the
   // gallery link, and form buttons.
-  const ctaSelector = "main a.btn, main a.cta-banner__link, main a.gallery-cta, main button";
+  const ctaSelector =
+    "main a.btn, main a.cta-banner__link, main a.gallery-cta, main a.action[data-cta], main a[data-cta], main button";
   const main = document.querySelector("main, #main-content");
   const label = (element) => {
     const text = (element.textContent || "").replace(/\\s+/g, " ").trim().slice(0, 60);

@@ -1,0 +1,101 @@
+{
+  "schema": "website-bot.structured-data/v1",
+  "client_id": "replay-plumbing",
+  "site_wide": [
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "Replay Plumbing Co",
+      "description": "plumbing services in NC",
+      "url": "https://replay-plumbing.example",
+      "telephone": "(919) 555-0100",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "NC",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        {
+          "@type": "State",
+          "name": "NC"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "Replay Plumbing Co — plumbing",
+      "provider": {
+        "@type": "Organization",
+        "name": "Replay Plumbing Co"
+      },
+      "serviceType": "plumbing",
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "NC"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://replay-plumbing.example/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Contact",
+          "item": "https://replay-plumbing.example/contact"
+        }
+      ]
+    }
+  ],
+  "per_route": {
+    "/": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do you offer same-day service?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Most Raleigh calls received before noon are scheduled the same day."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will I get a price before work starts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. After the problem is diagnosed you receive a written price, and the repair begins only after you approve it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you protect my home during the visit?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Plumbers lay drop cloths at the work area, wear shoe covers indoors and clean up before they leave."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I do while I wait for the plumber?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If water is leaking, close the fixture shutoff or the main valve and move valuables away from the area. Leave the drain unused until it has been cleared."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

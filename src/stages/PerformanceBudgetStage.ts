@@ -50,7 +50,7 @@ export function measurementConditionsDigest(config: BudgetConfig): string {
 
 export class PerformanceBudgetStage implements Stage {
   name = "performance-budget";
-  version = "1.0.0";
+  version = "1.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

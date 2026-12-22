@@ -26,6 +26,7 @@ import {
   type RealizationInputDigest,
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { assertNoPretendInquiry } from "../realization/leadCapture.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
@@ -38,6 +39,7 @@ import {
   verifyCompilerInstallation,
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
+import { shellPolicyDocument } from "../realization/shellPolicyInput.js";
 import { compilerSiteConfig } from "../realization/siteConfig.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
@@ -123,7 +125,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.11.0";
+  version = "2.12.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -227,7 +229,8 @@ export class CompilerRealizationStage implements Stage {
       verifyRealizedTree(realized, outcome.result);
       // Campaign 15 L1: the realized hosting configuration ships every security header and the
       // asset cache rule shell-policy.ts owns, or the realization is refused before it is used.
-      const hosting = hostingHeaderFindings(realized);
+      // The policy compared is this run's own, not merely some policy.
+      const hosting = hostingHeaderFindings(realized, shellPolicyDocument(ctx).header);
       // Campaign 15 L6: the verdict is evidence for the release qualification, which reads it from
       // the evidence store rather than reaching into the site tree itself.
       writeHostingReport(ctx.evidenceStore.rootDir, realized, hosting);
@@ -332,6 +335,7 @@ export class CompilerRealizationStage implements Stage {
     if (!ctx.domainSpec.geography?.primary_state || !Array.isArray(ctx.domainSpec.geography.states))
       throw new BuildError("MISSING_INPUT", "domainSpec.geography is required");
     validateRouteContracts(ctx.domainSpec.routes);
+    assertNoPretendInquiry(ctx);
   }
 
   private assertRequestForClient(request: CompileRequest, clientId: string): void {
