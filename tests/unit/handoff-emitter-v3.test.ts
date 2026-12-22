@@ -645,3 +645,169 @@ void test("WB-2: convergence accepts a pending registration but not a missing ha
     cleanupContext(ctx);
   }
 });
+
+// WB-4: contracts/website-factory-handoff.v3.schema.json is closed at the root
+// (additionalProperties: false) and did not declare discoverability_site_spec,
+// which the stage always emits, so no emitted handoff satisfied the pack
+// schema. The installed ajv (6.x, transitive) cannot load draft 2020-12, so the
+// emitted handoff is checked by this walker over exactly the keywords the
+// schema uses; an unknown keyword fails the test instead of being skipped.
+type Schema = Record<string, unknown>;
+const HANDLED_KEYWORDS = new Set([
+  "$schema",
+  "$id",
+  "title",
+  "description",
+  "type",
+  "const",
+  "enum",
+  "required",
+  "properties",
+  "additionalProperties",
+  "items",
+  "minItems",
+  "uniqueItems",
+  "minLength",
+  "maxLength",
+  "pattern",
+  "format",
+  "allOf",
+  "contains",
+  "minContains",
+]);
+
+function typeMatches(type: unknown, value: unknown): boolean {
+  if (type === "object")
+    return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+  if (type === "array") return Array.isArray(value);
+  return typeof value === type;
+}
+
+function checkFormat(format: unknown, value: string, path: string): string[] {
+  if (format === "date-time")
+    return Number.isNaN(Date.parse(value)) ? [`${path} is not a date-time`] : [];
+  if (format === "uri") return URL.canParse(value) ? [] : [`${path} is not a uri`];
+  return [`${path} uses unhandled format ${String(format)}`];
+}
+
+function checkString(schema: Schema, value: string, path: string): string[] {
+  const errors: string[] = [];
+  if (typeof schema.minLength === "number" && value.length < schema.minLength)
+    errors.push(`${path} is shorter than ${schema.minLength}`);
+  if (typeof schema.maxLength === "number" && value.length > schema.maxLength)
+    errors.push(`${path} is longer than ${schema.maxLength}`);
+  if (typeof schema.pattern === "string" && !new RegExp(schema.pattern, "u").test(value))
+    errors.push(`${path} does not match ${schema.pattern}`);
+  if (schema.format !== undefined) errors.push(...checkFormat(schema.format, value, path));
+  return errors;
+}
+
+function checkArray(schema: Schema, value: unknown[], path: string): string[] {
+  const errors: string[] = [];
+  if (typeof schema.minItems === "number" && value.length < schema.minItems)
+    errors.push(`${path} has fewer than ${schema.minItems} items`);
+  if (
+    schema.uniqueItems === true &&
+    new Set(value.map((v) => JSON.stringify(v))).size !== value.length
+  )
+    errors.push(`${path} has duplicate items`);
+  if (schema.items !== undefined)
+    value.forEach((item, index) => {
+      errors.push(...schemaErrors(schema.items as Schema, item, `${path}[${index}]`));
+    });
+  if (schema.contains !== undefined) {
+    const matches = value.filter(
+      (item) => schemaErrors(schema.contains as Schema, item, path).length === 0,
+    ).length;
+    if (matches < (typeof schema.minContains === "number" ? schema.minContains : 1))
+      errors.push(`${path} does not contain ${JSON.stringify(schema.contains)}`);
+  }
+  return errors;
+}
+
+function checkObject(schema: Schema, value: Record<string, unknown>, path: string): string[] {
+  const errors: string[] = [];
+  const properties = (schema.properties ?? {}) as Record<string, Schema>;
+  for (const key of (schema.required ?? []) as string[])
+    if (!(key in value)) errors.push(`${path}.${key} is required`);
+  for (const [key, child] of Object.entries(value)) {
+    if (key in properties) errors.push(...schemaErrors(properties[key], child, `${path}.${key}`));
+    else if (schema.additionalProperties === false) errors.push(`${path}.${key} is not allowed`);
+  }
+  return errors;
+}
+
+function schemaErrors(schema: Schema, value: unknown, path: string): string[] {
+  const errors: string[] = [];
+  for (const keyword of Object.keys(schema))
+    if (!HANDLED_KEYWORDS.has(keyword)) errors.push(`${path}: unhandled keyword ${keyword}`);
+  if ("const" in schema && value !== schema.const)
+    errors.push(`${path} must be ${JSON.stringify(schema.const)}`);
+  if (Array.isArray(schema.enum) && !schema.enum.includes(value))
+    errors.push(`${path} is not one of ${JSON.stringify(schema.enum)}`);
+  if (schema.type !== undefined && !typeMatches(schema.type, value))
+    return [...errors, `${path} must be ${String(schema.type)}`];
+  for (const part of (schema.allOf ?? []) as Schema[])
+    errors.push(...schemaErrors(part, value, path));
+  if (typeof value === "string") errors.push(...checkString(schema, value, path));
+  else if (Array.isArray(value)) errors.push(...checkArray(schema, value, path));
+  else if (value && typeof value === "object")
+    errors.push(...checkObject(schema, value as Record<string, unknown>, path));
+  return errors;
+}
+
+const HANDOFF_SCHEMA = JSON.parse(
+  readFileSync("contracts/website-factory-handoff.v3.schema.json", "utf-8"),
+) as Schema;
+
+void test("WB-4: an emitted handoff carrying discoverability_site_spec satisfies the pack schema", async () => {
+  const ctx = fixtureContext();
+  const outputRoot = mkdtempSync(join(tmpdir(), "handoff-output-"));
+  try {
+    await prepareSucceededRelease(ctx);
+    await new HandoffEmitterStage(
+      fetch,
+      join(outputRoot, "handoff.yaml"),
+      join(outputRoot, "ack.json"),
+    ).run(ctx);
+    const stored = JSON.parse(JSON.stringify(await ctx.evidenceStore.readHandoff())) as Record<
+      string,
+      unknown
+    >;
+    assert.ok(stored.discoverability_site_spec, "the stage emits the site spec");
+    assert.deepEqual(schemaErrors(HANDOFF_SCHEMA, stored, "handoff"), []);
+
+    // The schema stays closed: an undeclared field is still refused, at the
+    // root and inside the site spec, and a wrong spec schema id is refused.
+    assert.deepEqual(schemaErrors(HANDOFF_SCHEMA, { ...stored, extra: 1 }, "handoff"), [
+      "handoff.extra is not allowed",
+    ]);
+    const spec = stored.discoverability_site_spec as Record<string, unknown>;
+    assert.deepEqual(
+      schemaErrors(
+        HANDOFF_SCHEMA,
+        { ...stored, discoverability_site_spec: { ...spec, search_console_property: "x" } },
+        "handoff",
+      ),
+      ["handoff.discoverability_site_spec.search_console_property is not allowed"],
+    );
+    assert.deepEqual(
+      schemaErrors(
+        HANDOFF_SCHEMA,
+        { ...stored, discoverability_site_spec: { ...spec, schema: "other/v1" } },
+        "handoff",
+      ),
+      ['handoff.discoverability_site_spec.schema must be "l9.discoverability-site-spec/v1"'],
+    );
+  } finally {
+    cleanupContext(ctx);
+    rmSync(outputRoot, { recursive: true, force: true });
+  }
+});
+
+void test("WB-4: the committed handoff example satisfies the pack schema", () => {
+  const example = JSON.parse(
+    readFileSync("contracts/website-factory-handoff.v3.example.json", "utf-8"),
+  ) as unknown;
+  assert.deepEqual(schemaErrors(HANDOFF_SCHEMA, example, "example"), []);
+});

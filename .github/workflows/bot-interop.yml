@@ -35,7 +35,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-          registry-url: 'https://npm.pkg.github.com'
           cache: npm
           cache-dependency-path: packages/bot-interop/package-lock.json
       - run: npm ci --ignore-scripts

@@ -43,6 +43,7 @@ repo-validate: ## Non-mutating contract validation (spec, evidence schemas, boun
 	npm run normalize-spec:check
 	npm run evidence:schemas
 	npm run evidence:contract-parity
+	node scripts/validate-interop-parity.mjs
 	npm run alignment:boundaries
 	npm run llm:wiring
 
@@ -293,6 +294,7 @@ pr-check:
 	npm run normalize-spec:check
 	npm run evidence:schemas
 	npm run evidence:contract-parity
+	node scripts/validate-interop-parity.mjs
 	node scripts/run-site-factory-tests.mjs --scope=local
 	node scripts/validate-recursive-schemas.mjs
 	node scripts/run-recursive-tests.mjs
