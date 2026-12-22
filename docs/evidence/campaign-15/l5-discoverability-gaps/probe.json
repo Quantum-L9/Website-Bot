@@ -2,6 +2,320 @@
   "schema": "website-bot.c15-discoverability-gap-probe/v1",
   "sites": [
     {
+      "site": "quantumaipartners_com",
+      "pages": [
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Start the Conversation | Quantum AI Partners",
+          "description": "Start a conversation with Quantum AI Partners about CRM Transformation or AI RevOps. Pricing is consultative and every engagement is scoped.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 1,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "crm-transformation/index.html",
+          "path": "/crm-transformation/",
+          "indexable": true,
+          "title": "CRM Transformation | Quantum AI Partners",
+          "description": "CRM transformation from Quantum AI Partners: enrich CRM records, infer evidence-supported relationships and see accounts and opportunities clearly.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 1,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "how-it-works/index.html",
+          "path": "/how-it-works/",
+          "indexable": true,
+          "title": "How It Works | Quantum AI Partners",
+          "description": "How Quantum AI Partners helps turn CRM data into revenue in four steps: Connect, Enrich &amp; Transform, Activate RevOps and Close Deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 1,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "CRM Transformation &amp; AI RevOps | Quantum AI Partners",
+          "description": "Quantum AI Partners turns the CRM data you already have into enriched relationship intelligence and AI RevOps actions your team can approve and pursue.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 1,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        },
+        {
+          "file": "revops/index.html",
+          "path": "/revops/",
+          "indexable": true,
+          "title": "AI RevOps | Quantum AI Partners",
+          "description": "AI RevOps from Quantum AI Partners: evidence-based prioritization, explainable next actions your team approves, and measurement of actual closed deals.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 1,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/contact/",
+            "/crm-transformation/",
+            "/how-it-works/",
+            "/revops/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
+      "site": "supplementalinsurancepros_com",
+      "pages": [
+        {
+          "file": "about/index.html",
+          "path": "/about/",
+          "indexable": true,
+          "title": "About | Supplemental Insurance Pros",
+          "description": "Build trust around licensed public adjuster status and experience.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "contact/index.html",
+          "path": "/contact/",
+          "indexable": true,
+          "title": "Contact | Supplemental Insurance Pros",
+          "description": "Lead form, phone CTA, service email placeholder, and contact instructions.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "contractors/index.html",
+          "path": "/contractors/",
+          "indexable": true,
+          "title": "Contractors | Supplemental Insurance Pros",
+          "description": "Explain supplement support for contractors handling property restoration or repair work.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "faq/index.html",
+          "path": "/faq/",
+          "indexable": true,
+          "title": "FAQ | Supplemental Insurance Pros",
+          "description": "Answer supplementing, process, homeowner, contractor, and compliance questions.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "homeowners/index.html",
+          "path": "/homeowners/",
+          "indexable": true,
+          "title": "Homeowners | Supplemental Insurance Pros",
+          "description": "Explain claim review help for homeowners and set realistic expectations.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "index.html",
+          "path": "/",
+          "indexable": true,
+          "title": "Home | Supplemental Insurance Pros",
+          "description": "Position the company, route homeowners and contractors, explain trust points, capture leads.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "insurance-supplementing/index.html",
+          "path": "/insurance-supplementing/",
+          "indexable": true,
+          "title": "Insurance Supplementing | Supplemental Insurance Pros",
+          "description": "Explain insurance supplementing, estimate review, documentation, and supplement support.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "service-area/index.html",
+          "path": "/service-area/",
+          "indexable": true,
+          "title": "Service Area | Supplemental Insurance Pros",
+          "description": "Cover Tennessee and bordering states without premature city-page bloat.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        },
+        {
+          "file": "thank-you/index.html",
+          "path": "/thank-you/",
+          "indexable": true,
+          "title": "Thank You | Supplemental Insurance Pros",
+          "description": "Post-submit confirmation page.",
+          "h1_count": 1,
+          "lang": "en",
+          "images": 0,
+          "images_without_alt": 0,
+          "non_decorative_empty_alt": 0,
+          "links_to": [
+            "/",
+            "/about/",
+            "/contact/",
+            "/contractors/",
+            "/faq/",
+            "/homeowners/",
+            "/insurance-supplementing/",
+            "/service-area/",
+            "/thank-you/"
+          ]
+        }
+      ],
+      "findings": []
+    },
+    {
       "site": "ci-test-client",
       "pages": [
         {

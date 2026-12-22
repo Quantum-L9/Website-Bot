@@ -15,23 +15,18 @@
 // It changes nothing and judges nothing as PASS by default: a property it could not read is
 // reported as unread. The committed result is docs/evidence/campaign-15/l5-discoverability-gaps.
 //
-//   npx tsx scripts/c15/discoverability-gap-probe.ts --out <json> [--site <name>]...
+//   npx tsx scripts/c15/discoverability-gap-probe.ts --out <json> --realized <compiled tree>...
+//
+// The compiled trees are arguments, as for scripts/c15/performance-budgets.ts and
+// scripts/c11/evidence.ts: nothing outside the compiler addresses the realized source by path
+// (scripts/validate-l9-boundaries.mjs, enforcement E9).
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
 import { directiveNoindex, extractPage, parseAttributes } from "../../src/discoverability/html.js";
-
-export const DEFAULT_SITES = [
-  "ci-test-client",
-  "l9-showcase",
-  "quantumaipartners_com.v1",
-  "quantumaipartners_com.v2",
-  "quantumaipartners_com.v3",
-  "replay-plumbing",
-] as const;
 
 export interface PageProbe {
   file: string;
@@ -70,11 +65,32 @@ function normalizeHref(href: string): string | undefined {
   return path.endsWith("/") ? path : `${path}/`;
 }
 
-/** Whether `at` lies inside an element that carries aria-hidden="true". */
+/** HTML elements that never have content or a closing tag. */
+const VOID_ELEMENTS: ReadonlySet<string> = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+
+/**
+ * Whether `at` lies inside an element that carries aria-hidden="true". A void element (img, hr)
+ * or a self-closed one (an SVG <path/>) contains nothing, so it never hides what follows it.
+ */
 export function insideHidden(html: string, at: number): boolean {
   const before = html.slice(0, at);
   for (const match of before.matchAll(/<([a-z][a-z0-9-]*)\b[^>]*\saria-hidden="true"[^>]*>/gi)) {
     const name = (match[1] ?? "").toLowerCase();
+    if (VOID_ELEMENTS.has(name) || match[0].endsWith("/>")) continue;
     const inner = before.slice((match.index ?? 0) + match[0].length);
     const opens = (inner.match(new RegExp(`<${name}\\b`, "gi")) ?? []).length;
     const closes = (inner.match(new RegExp(`</${name}>`, "gi")) ?? []).length;
@@ -163,11 +179,13 @@ function builtPages(dist: string): PageProbe[] {
   return out.sort((a, b) => a.file.localeCompare(b.file));
 }
 
-export async function probeSite(root: string, site: string): Promise<SiteProbe> {
+/** Build one compiled tree (read only: the pipeline copies it to a scratch directory) and probe it. */
+export async function probeSite(root: string, realizedTree: string): Promise<SiteProbe> {
+  const site = basename(resolve(realizedTree));
   const work = mkdtempSync(join(tmpdir(), "c15-gap-"));
   try {
     const built = await compilerPipeline({ root, config: {} as never }).build(
-      join(root, "realized/sce-gdr-02", site),
+      resolve(realizedTree),
       join(work, "site"),
     );
     if (!("dist" in built))
@@ -185,12 +203,12 @@ export async function probeSite(root: string, site: string): Promise<SiteProbe> 
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
-    options: { out: { type: "string" }, site: { type: "string", multiple: true } },
+    options: { out: { type: "string" }, realized: { type: "string", multiple: true } },
   });
-  if (!values.out) throw new Error("usage: --out <json> [--site <name>]...");
-  const sites = values.site?.length ? values.site : [...DEFAULT_SITES];
+  if (!values.out || !values.realized?.length)
+    throw new Error("usage: --out <json> --realized <compiled tree> [--realized <tree>]...");
   const results: SiteProbe[] = [];
-  for (const site of sites) results.push(await probeSite(process.cwd(), site));
+  for (const tree of values.realized) results.push(await probeSite(process.cwd(), tree));
   mkdirSync(dirname(resolve(values.out)), { recursive: true });
   writeFileSync(
     resolve(values.out),
