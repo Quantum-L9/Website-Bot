@@ -31,6 +31,9 @@ on:
       - src/services/hashing.ts
       - src/pipeline/evidence/AssemblyManifest.ts
       - config/semantic-compiler.json
+      # run.json records the installed Playwright and Chromium versions.
+      - package.json
+      - package-lock.json
       - docs/campaigns/campaign-11-sce-gdr-02/authoring/m1/**
 
 permissions:

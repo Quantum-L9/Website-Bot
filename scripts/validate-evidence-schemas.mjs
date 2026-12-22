@@ -46,7 +46,7 @@ function validateArray(schema, value, path, validate) {
   if (!Array.isArray(value)) return `${path} must be array`;
   if (value.length < (schema.minItems ?? 0)) return `${path} has too few items`;
   for (let i = 0; i < value.length; i++) {
-    const e = validate(schema.items ?? {}, value[i], `${path}[${i}]`);
+    const e = validate(schema.prefixItems?.[i] ?? schema.items ?? {}, value[i], `${path}[${i}]`);
     if (e) return e;
   }
   return null;
@@ -82,8 +82,11 @@ function validateNumber(schema, value, path) {
   return null;
 }
 
-function compile(root) {
+/** The subset of JSON Schema 2020-12 the committed evidence schemas use. */
+export function compile(root) {
   const validate = (schema, value, path = "$") => {
+    if (schema === true) return null;
+    if (schema === false) return `${path} is not allowed`;
     if (schema.$ref) return validate(resolveRef(root, schema.$ref), value, path);
     if ("const" in schema && value !== schema.const) return `${path} must equal const`;
     if (schema.enum && !schema.enum.includes(value)) return `${path} must be in enum`;
@@ -140,61 +143,68 @@ function sampleString(schema) {
   if (p.includes("A-Za-z0-9._/-")) return "main";
   return "x".repeat(Math.max(1, schema.minLength ?? 1));
 }
-const results = [];
-for (const [file, schemaConst] of Object.entries(required)) {
-  const doc = JSON.parse(readFileSync(resolve(directory, file), "utf8"));
-  if (doc.$schema !== "https://json-schema.org/draft/2020-12/schema")
-    throw new Error(`${file}: wrong meta-schema`);
-  if (doc.type !== "object" || doc.additionalProperties !== false)
-    throw new Error(`${file}: object must fail closed`);
-  if (doc.properties?.schema?.const !== schemaConst) throw new Error(`${file}: schema const drift`);
-  const camel = [];
-  const scan = (node) => {
-    if (!node || typeof node !== "object") {
-      return;
-    }
-    if (node.properties) {
-      for (const key of Object.keys(node.properties)) {
-        if (!snake.test(key)) {
-          camel.push(key);
+function main() {
+  const results = [];
+  for (const [file, schemaConst] of Object.entries(required)) {
+    const doc = JSON.parse(readFileSync(resolve(directory, file), "utf8"));
+    if (doc.$schema !== "https://json-schema.org/draft/2020-12/schema")
+      throw new Error(`${file}: wrong meta-schema`);
+    if (doc.type !== "object" || doc.additionalProperties !== false)
+      throw new Error(`${file}: object must fail closed`);
+    if (doc.properties?.schema?.const !== schemaConst)
+      throw new Error(`${file}: schema const drift`);
+    const camel = [];
+    const scan = (node) => {
+      if (!node || typeof node !== "object") {
+        return;
+      }
+      if (node.properties) {
+        for (const key of Object.keys(node.properties)) {
+          if (!snake.test(key)) {
+            camel.push(key);
+          }
+          scan(node.properties[key]);
         }
-        scan(node.properties[key]);
       }
-    }
-    if (node.$defs) {
-      for (const child of Object.values(node.$defs)) {
-        scan(child);
+      if (node.$defs) {
+        for (const child of Object.values(node.$defs)) {
+          scan(child);
+        }
       }
-    }
-    if (node.items) {
-      scan(node.items);
-    }
-  };
-  scan(doc);
-  if (camel.length)
-    throw new Error(`${file}: non-snake_case persisted fields: ${[...new Set(camel)].join(", ")}`);
-  const validator = compile(doc);
-  const positive = sample(doc);
-  const pass = validator(positive);
-  if (!pass.valid) throw new Error(`${file}: generated positive fixture failed: ${pass.error}`);
-  const negative = { ...positive };
-  delete negative.schema;
-  const fail = validator(negative);
-  if (fail.valid) throw new Error(`${file}: negative fixture unexpectedly passed`);
-  results.push({
-    file,
-    schema: schemaConst,
-    positive_fixture: "passed",
-    negative_fixture: "rejected",
-  });
+      if (node.items) {
+        scan(node.items);
+      }
+    };
+    scan(doc);
+    if (camel.length)
+      throw new Error(
+        `${file}: non-snake_case persisted fields: ${[...new Set(camel)].join(", ")}`,
+      );
+    const validator = compile(doc);
+    const positive = sample(doc);
+    const pass = validator(positive);
+    if (!pass.valid) throw new Error(`${file}: generated positive fixture failed: ${pass.error}`);
+    const negative = { ...positive };
+    delete negative.schema;
+    const fail = validator(negative);
+    if (fail.valid) throw new Error(`${file}: negative fixture unexpectedly passed`);
+    results.push({
+      file,
+      schema: schemaConst,
+      positive_fixture: "passed",
+      negative_fixture: "rejected",
+    });
+  }
+  const extras = readdirSync(directory).filter(
+    (name) => name.endsWith(".schema.json") && !(name in required),
+  );
+  console.log(
+    JSON.stringify(
+      { ok: true, draft: "2020-12", validated: results, additionalSchemas: extras.sort() },
+      null,
+      2,
+    ),
+  );
 }
-const extras = readdirSync(directory).filter(
-  (name) => name.endsWith(".schema.json") && !(name in required),
-);
-console.log(
-  JSON.stringify(
-    { ok: true, draft: "2020-12", validated: results, additionalSchemas: extras.sort() },
-    null,
-    2,
-  ),
-);
+
+if (import.meta.main) main();

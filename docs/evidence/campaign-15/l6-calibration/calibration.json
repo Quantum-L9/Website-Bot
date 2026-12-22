@@ -1,15 +1,15 @@
 {
   "schema": "website-bot.performance-calibration/v1",
   "criterion": "ADR-0025 Decision 5: at least 3 sites, each measured 3 times (median timings), every budget met",
-  "met": false,
+  "met": true,
   "enforcement_now": "advisory",
-  "recommendation": "stays_advisory",
+  "recommendation": "may_become_blocking",
   "sites": [
     {
       "site": "quantumaipartners_com.v1",
       "runs": 3,
-      "status": "BREACH",
-      "breaches": ["/ lcp_ms=1804 (limit 1800)", "/crm-transformation lcp_ms=1816 (limit 1800)"],
+      "status": "PASS",
+      "breaches": [],
       "not_run": []
     },
     {
@@ -41,7 +41,5 @@
       "not_run": []
     }
   ],
-  "reasons": [
-    "quantumaipartners_com.v1: BREACH (/ lcp_ms=1804 (limit 1800); /crm-transformation lcp_ms=1816 (limit 1800))"
-  ]
+  "reasons": []
 }

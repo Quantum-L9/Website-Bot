@@ -98,8 +98,8 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1839, anchor: "function placeSchema("}
       - {path: astro_template/src/layouts/BaseLayout.astro, line: 32, anchor: "siteConfig.schemas.siteWide"}
     classification: retain
-    compiler_path: Schema objects come from SchemaGeneratorStage or RedesignSchemaSerializerStage as a pinned input; the shell layout emits them.
-    parity_witness: tests/unit/schema-generator.test.ts plus rendered-site-validation schema checks on compiler output
+    compiler_path: Done (M5-WIT-G06 closed). The schema stage's documents are the pinned website-bot.structured-data input (src/realization/structuredDataInput.ts, the placeSchema rules); the shell layout emits the site-wide ones and each route's own.
+    parity_witness: tests/unit/c11-structured-data.test.ts (placement, refusals, a built FAQ page) and R-05 parity in tests/unit/c11-m5-parity-witness.test.ts; tests/unit/schema-generator.test.ts
     retirement_precondition: not retired (trusted shell)
   - id: R-06
     responsibility: Deploy target resolution

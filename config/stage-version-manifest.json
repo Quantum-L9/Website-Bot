@@ -360,6 +360,11 @@
         {
           "version": "2.12.0",
           "fingerprint": "sha256:426e0771c0b684245302fa6aba882ce2823d84d918a081f6370d1843058f323b"
+        },
+        {
+          "version": "2.12.0",
+          "fingerprint": "sha256:2d6445ff66219313c3aef644be40a69275ac552b7ef931cb776b8fc8797ee742",
+          "output_unchanged": "only src/pipeline/evidence/Qualification.ts changed: its validator derives refusals from the record's own components (F-512-7); the records and reports this stage writes are unchanged"
         }
       ]
     },
@@ -970,6 +975,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:206874d6995c6c593bd8a81dc793ab06490c7f3f52228b04dbe511a3c3320ca6"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be"
         }
       ]
     },
@@ -1646,6 +1655,11 @@
           "version": "2.7.0",
           "fingerprint": "sha256:2f3ecfc15d72aa90c1a8181ca4d7f53ffe7a6ce404c0f839b9b9cc48e756acff",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "2.7.0",
+          "fingerprint": "sha256:0ebc6f30147a94c561a78962be097d72db1fbcb0753532e52076b5aab67aef3e",
+          "output_unchanged": "only src/pipeline/evidence/Qualification.ts changed: its validator derives refusals from the record's own components (F-512-7); the records and reports this stage writes are unchanged"
         }
       ]
     },

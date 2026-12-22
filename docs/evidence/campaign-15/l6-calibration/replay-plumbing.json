@@ -25,12 +25,12 @@
     "page_bytes": 512000,
     "content_without_js_ratio": 1
   },
-  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server. Not field data. Byte figures are the gzip size of each requested built file.",
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
   "rows": [
     {
       "route": "/",
       "metric": "lcp_ms",
-      "value": 1516,
+      "value": 1400,
       "limit": 1800,
       "status": "pass"
     },
@@ -44,7 +44,7 @@
     {
       "route": "/",
       "metric": "total_blocking_time_ms",
-      "value": 0,
+      "value": 16,
       "limit": 150,
       "status": "pass"
     },
@@ -58,7 +58,7 @@
     {
       "route": "/",
       "metric": "page_bytes",
-      "value": 55947,
+      "value": 56270,
       "limit": 512000,
       "status": "pass"
     },
@@ -72,7 +72,7 @@
     {
       "route": "/contact",
       "metric": "lcp_ms",
-      "value": 1512,
+      "value": 1384,
       "limit": 1800,
       "status": "pass"
     },
@@ -100,7 +100,7 @@
     {
       "route": "/contact",
       "metric": "page_bytes",
-      "value": 54889,
+      "value": 55114,
       "limit": 512000,
       "status": "pass"
     },
@@ -116,11 +116,11 @@
     {
       "route": "/",
       "metrics": {
-        "lcp_ms": 1516,
+        "lcp_ms": 1400,
         "cls": 0,
-        "total_blocking_time_ms": 0,
+        "total_blocking_time_ms": 16,
         "initial_js_bytes": 0,
-        "page_bytes": 55947,
+        "page_bytes": 56270,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -128,16 +128,17 @@
     {
       "route": "/contact",
       "metrics": {
-        "lcp_ms": 1512,
+        "lcp_ms": 1384,
         "cls": 0,
         "total_blocking_time_ms": 0,
         "initial_js_bytes": 0,
-        "page_bytes": 54889,
+        "page_bytes": 55114,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
     }
   ],
   "source": "realized/sce-gdr-02/replay-plumbing",
+  "measure_version": "1.1.0",
   "runs": 3
 }

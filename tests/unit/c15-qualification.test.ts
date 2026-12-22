@@ -5,10 +5,12 @@
 // measured under the same conditions. Production finalizes only a fully qualified release; an
 // advisory performance breach (ADR-0025) is recorded and does not refuse it.
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { calibrationVerdict } from "../../scripts/c15/calibration-verdict.js";
+import { compile } from "../../scripts/validate-evidence-schemas.mjs";
 import { hostingHeaderFindings } from "../../src/build-sandbox/postvalidate.js";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
@@ -17,9 +19,11 @@ import {
   PERFORMANCE_REPORT_FILE,
   type QualificationRecord,
   qualificationRecord,
+  validateQualificationRecord,
   writeHostingReport,
 } from "../../src/pipeline/evidence/Qualification.js";
 import { validateReleaseReceipt } from "../../src/pipeline/evidence/ReleaseReceipt.js";
+import { PipelineRunner } from "../../src/pipeline/PipelineRunner.js";
 import { PerformanceBudgetStage } from "../../src/stages/PerformanceBudgetStage.js";
 import { qualificationRefusals } from "../../src/stages/ReleaseReceiptFinalizerStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
@@ -117,6 +121,89 @@ test("an advisory breach is recorded and passes; a blocking breach refuses the b
       assert.match(error.message, /lcp_ms=4000/);
       return true;
     });
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+const blockingConfig = (): BudgetConfig => ({ ...loadBudgetConfig(), enforcement: "blocking" });
+
+test("a measurement that cannot be taken is NOT_RUN with its reason; only blocking enforcement refuses", async () => {
+  const ctx = await builtContext();
+  try {
+    const failing = async (): Promise<RouteMeasurement[]> => {
+      throw new Error("page.goto: Timeout exceeded");
+    };
+    await new PerformanceBudgetStage(failing).run(ctx);
+    assert.equal(reportOf(ctx).status, "NOT_RUN");
+    assert.equal(reportOf(ctx).refuses_release, false);
+    assert.match(reportOf(ctx).measurement_error, /Timeout exceeded/);
+    await assert.rejects(
+      new PerformanceBudgetStage(failing, blockingConfig).run(ctx),
+      (error: unknown) =>
+        error instanceof BuildError &&
+        error.code === "PERFORMANCE_BUDGET_FAILED" &&
+        /NOT_RUN under blocking enforcement.*Timeout exceeded/.test(error.message),
+    );
+    assert.equal(reportOf(ctx).status, "NOT_RUN", "the refusal leaves its report");
+    // Nothing was kept: the next build of the same dist measures.
+    await new PerformanceBudgetStage(async () => fast()).run(ctx);
+    assert.equal(reportOf(ctx).status, "PASS");
+    assert.equal(reportOf(ctx).reused, false);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("only a complete measurement is reused; an incomplete or truncated one is taken again", async () => {
+  const ctx = await builtContext();
+  try {
+    let measured = 0;
+    const measure = async () => {
+      measured += 1;
+      return fast(measured === 1 ? { lcp_ms: null } : {});
+    };
+    await new PerformanceBudgetStage(measure).run(ctx);
+    assert.equal(reportOf(ctx).status, "NOT_RUN");
+    await new PerformanceBudgetStage(measure).run(ctx);
+    assert.equal(measured, 2, "a missing metric is measured again");
+    assert.equal(reportOf(ctx).status, "PASS");
+
+    const dir = resolve("build", "assets", ctx.clientId, "_cache", "performance");
+    const [kept] = readdirSync(dir);
+    assert.ok(kept);
+    writeFileSync(join(dir, kept), '{"dist_digest": "');
+    await new PerformanceBudgetStage(measure).run(ctx);
+    assert.equal(measured, 3, "a truncated file is a miss, not a failure");
+    await new PerformanceBudgetStage(measure).run(ctx);
+    assert.equal(measured, 3);
+    assert.equal(reportOf(ctx).reused, true);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("a resume judges again: the runner re-runs the stage and the current enforcement applies", async () => {
+  process.env.BUILD_DB_PATH = join(mkdtempSync(join(tmpdir(), "c15-resume-")), "build.db");
+  const ctx = await builtContext();
+  const run = async (config: () => BudgetConfig): Promise<unknown> => {
+    ctx.stageResults = new Map();
+    try {
+      await new PipelineRunner([], ["performance-budget"])
+        .register(new PerformanceBudgetStage(async () => fast({ lcp_ms: 4000 }), config))
+        .run(ctx);
+    } catch (error) {
+      return error;
+    }
+  };
+  try {
+    ctx.resume = false;
+    assert.equal(await run(loadBudgetConfig), undefined);
+    ctx.resume = true;
+    rmSync(resolve(ctx.evidenceStore.rootDir, PERFORMANCE_REPORT_FILE));
+    assert.equal(await run(loadBudgetConfig), undefined);
+    assert.equal(reportOf(ctx).status, "BREACH", "a missing report is written again");
+    assert.match(String(await run(blockingConfig)), /blocking enforcement/);
   } finally {
     cleanupContext(ctx);
   }
@@ -223,6 +310,37 @@ const record = (overrides: Partial<QualificationRecord> = {}): QualificationReco
   ...overrides,
 });
 
+test("a record is refused when a component is absent or did not pass and no reason says so", () => {
+  validateQualificationRecord(record());
+  const performance = record().performance as object;
+  const contradictions: Array<[Partial<QualificationRecord>, RegExp]> = [
+    [{ hosting: { status: "FAIL", findings: ["x"] } }, /no reason for hosting FAIL/],
+    [
+      { performance: { ...performance, status: "BREACH" } as QualificationRecord["performance"] },
+      /no reason for performance BREACH/,
+    ],
+    [
+      { deployment_probe: { status: "NOT_RUN", report_sha256: "b".repeat(64) } },
+      /no reason for deployment probe NOT_RUN/,
+    ],
+    [
+      { discoverability: { status: "MISSING", detail: "none" } },
+      /no reason for discoverability MISSING/,
+    ],
+    [{ performance: undefined }, /no performance component/],
+    [
+      {
+        status: "not_qualified",
+        reasons: ["hosting: x"],
+        discoverability: { status: "FAIL" },
+      } as Partial<QualificationRecord>,
+      /no reason for discoverability FAIL/,
+    ],
+  ];
+  for (const [overrides, message] of contradictions)
+    assert.throws(() => validateQualificationRecord(record(overrides)), message);
+});
+
 test("the finalizer: advisory breaches pass, blocking ones refuse, production needs everything", () => {
   assert.deepEqual(qualificationRefusals(undefined, false), [
     "no qualification record bound to its dist",
@@ -278,6 +396,12 @@ test("the receipt stage binds a qualification to the build's dist; another dist 
     assert.equal(receipt.qualification.dist_digest, receipt.correlation.dist_digest);
     assert.equal(receipt.qualification.performance.status, "PASS");
     validateReleaseReceipt(receipt);
+    // The published schema describes the receipt the stage writes, qualification included.
+    const schema = compile(JSON.parse(readFileSync("schemas/release-receipt.schema.json", "utf8")));
+    const written = JSON.parse(JSON.stringify(receipt));
+    assert.equal(schema(written).error, null);
+    written.qualification.hosting.status = "UNKNOWN";
+    assert.match(schema(written).error ?? "", /qualification\.hosting\.status/);
     const tampered = structuredClone(receipt);
     if (tampered.qualification) tampered.qualification.dist_digest = "e".repeat(64);
     assert.throws(() => validateReleaseReceipt(tampered), /qualification is bound to another dist/);

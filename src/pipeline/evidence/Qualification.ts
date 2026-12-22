@@ -192,4 +192,18 @@ export function validateQualificationRecord(value: unknown): asserts value is Qu
     (record.status === "qualified") !== (record.reasons.length === 0)
   )
     throw new Error("qualification record reasons disagree with its status");
+  // The finalizer decides on the reasons, so every component that did not pass must have one.
+  const components: Array<[prefix: string, status: string | undefined, required: boolean]> = [
+    ["hosting", record.hosting?.status, true],
+    ["performance", record.performance?.status, true],
+    ["discoverability", record.discoverability?.status, true],
+    ["deployment probe", record.deployment_probe?.status, record.deployment_probe !== undefined],
+  ];
+  for (const [prefix, status, required] of components) {
+    if (!required) continue;
+    if (typeof status !== "string")
+      throw new Error(`qualification record has no ${prefix} component`);
+    if (status !== "PASS" && !record.reasons.some((reason) => reason.startsWith(`${prefix}:`)))
+      throw new Error(`qualification record gives no reason for ${prefix} ${status}`);
+  }
 }

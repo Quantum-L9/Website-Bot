@@ -25,12 +25,12 @@
     "page_bytes": 512000,
     "content_without_js_ratio": 1
   },
-  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server. Not field data. Byte figures are the gzip size of each requested built file.",
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
   "rows": [
     {
       "route": "/",
       "metric": "lcp_ms",
-      "value": 1512,
+      "value": 1380,
       "limit": 1800,
       "status": "pass"
     },
@@ -44,7 +44,7 @@
     {
       "route": "/",
       "metric": "total_blocking_time_ms",
-      "value": 0,
+      "value": 4,
       "limit": 150,
       "status": "pass"
     },
@@ -58,7 +58,7 @@
     {
       "route": "/",
       "metric": "page_bytes",
-      "value": 55039,
+      "value": 55287,
       "limit": 512000,
       "status": "pass"
     },
@@ -72,7 +72,7 @@
     {
       "route": "/contact",
       "metric": "lcp_ms",
-      "value": 1512,
+      "value": 1384,
       "limit": 1800,
       "status": "pass"
     },
@@ -100,7 +100,7 @@
     {
       "route": "/contact",
       "metric": "page_bytes",
-      "value": 54759,
+      "value": 55009,
       "limit": 512000,
       "status": "pass"
     },
@@ -114,7 +114,7 @@
     {
       "route": "/services",
       "metric": "lcp_ms",
-      "value": 1512,
+      "value": 1404,
       "limit": 1800,
       "status": "pass"
     },
@@ -128,7 +128,7 @@
     {
       "route": "/services",
       "metric": "total_blocking_time_ms",
-      "value": 0,
+      "value": 19,
       "limit": 150,
       "status": "pass"
     },
@@ -142,7 +142,7 @@
     {
       "route": "/services",
       "metric": "page_bytes",
-      "value": 54809,
+      "value": 55061,
       "limit": 512000,
       "status": "pass"
     },
@@ -158,11 +158,11 @@
     {
       "route": "/",
       "metrics": {
-        "lcp_ms": 1512,
+        "lcp_ms": 1380,
         "cls": 0,
-        "total_blocking_time_ms": 0,
+        "total_blocking_time_ms": 4,
         "initial_js_bytes": 0,
-        "page_bytes": 55039,
+        "page_bytes": 55287,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -170,11 +170,11 @@
     {
       "route": "/contact",
       "metrics": {
-        "lcp_ms": 1512,
+        "lcp_ms": 1384,
         "cls": 0,
         "total_blocking_time_ms": 0,
         "initial_js_bytes": 0,
-        "page_bytes": 54759,
+        "page_bytes": 55009,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -182,16 +182,17 @@
     {
       "route": "/services",
       "metrics": {
-        "lcp_ms": 1512,
+        "lcp_ms": 1404,
         "cls": 0,
-        "total_blocking_time_ms": 0,
+        "total_blocking_time_ms": 19,
         "initial_js_bytes": 0,
-        "page_bytes": 54809,
+        "page_bytes": 55061,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
     }
   ],
   "source": "realized/sce-gdr-02/ci-test-client",
+  "measure_version": "1.1.0",
   "runs": 3
 }

@@ -25,12 +25,12 @@
     "page_bytes": 512000,
     "content_without_js_ratio": 1
   },
-  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server. Not field data. Byte figures are the gzip size of each requested built file.",
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
   "rows": [
     {
       "route": "/",
       "metric": "lcp_ms",
-      "value": 1520,
+      "value": 1372,
       "limit": 1800,
       "status": "pass"
     },
@@ -44,7 +44,7 @@
     {
       "route": "/",
       "metric": "total_blocking_time_ms",
-      "value": 0,
+      "value": 15,
       "limit": 150,
       "status": "pass"
     },
@@ -58,7 +58,7 @@
     {
       "route": "/",
       "metric": "page_bytes",
-      "value": 62160,
+      "value": 62463,
       "limit": 512000,
       "status": "pass"
     },
@@ -72,7 +72,7 @@
     {
       "route": "/contact",
       "metric": "lcp_ms",
-      "value": 1516,
+      "value": 1360,
       "limit": 1800,
       "status": "pass"
     },
@@ -100,7 +100,7 @@
     {
       "route": "/contact",
       "metric": "page_bytes",
-      "value": 54809,
+      "value": 55040,
       "limit": 512000,
       "status": "pass"
     },
@@ -116,11 +116,11 @@
     {
       "route": "/",
       "metrics": {
-        "lcp_ms": 1520,
+        "lcp_ms": 1372,
         "cls": 0,
-        "total_blocking_time_ms": 0,
+        "total_blocking_time_ms": 15,
         "initial_js_bytes": 0,
-        "page_bytes": 62160,
+        "page_bytes": 62463,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -128,16 +128,17 @@
     {
       "route": "/contact",
       "metrics": {
-        "lcp_ms": 1516,
+        "lcp_ms": 1360,
         "cls": 0,
         "total_blocking_time_ms": 0,
         "initial_js_bytes": 0,
-        "page_bytes": 54809,
+        "page_bytes": 55040,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
     }
   ],
   "source": "realized/sce-gdr-02/l9-showcase",
+  "measure_version": "1.1.0",
   "runs": 3
 }

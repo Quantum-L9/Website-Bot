@@ -25,12 +25,12 @@
     "page_bytes": 512000,
     "content_without_js_ratio": 1
   },
-  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server. Not field data. Byte figures are the gzip size of each requested built file.",
+  "note": "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
   "rows": [
     {
       "route": "/",
       "metric": "lcp_ms",
-      "value": 1588,
+      "value": 1520,
       "limit": 1800,
       "status": "pass"
     },
@@ -44,7 +44,7 @@
     {
       "route": "/",
       "metric": "total_blocking_time_ms",
-      "value": 8,
+      "value": 43,
       "limit": 150,
       "status": "pass"
     },
@@ -58,7 +58,7 @@
     {
       "route": "/",
       "metric": "page_bytes",
-      "value": 407437,
+      "value": 407711,
       "limit": 512000,
       "status": "pass"
     },
@@ -72,7 +72,7 @@
     {
       "route": "/contact",
       "metric": "lcp_ms",
-      "value": 1572,
+      "value": 1476,
       "limit": 1800,
       "status": "pass"
     },
@@ -86,7 +86,7 @@
     {
       "route": "/contact",
       "metric": "total_blocking_time_ms",
-      "value": 0,
+      "value": 21,
       "limit": 150,
       "status": "pass"
     },
@@ -100,7 +100,7 @@
     {
       "route": "/contact",
       "metric": "page_bytes",
-      "value": 406234,
+      "value": 406431,
       "limit": 512000,
       "status": "pass"
     },
@@ -114,7 +114,7 @@
     {
       "route": "/crm-transformation",
       "metric": "lcp_ms",
-      "value": 1584,
+      "value": 1532,
       "limit": 1800,
       "status": "pass"
     },
@@ -128,7 +128,7 @@
     {
       "route": "/crm-transformation",
       "metric": "total_blocking_time_ms",
-      "value": 8,
+      "value": 49,
       "limit": 150,
       "status": "pass"
     },
@@ -142,7 +142,7 @@
     {
       "route": "/crm-transformation",
       "metric": "page_bytes",
-      "value": 407332,
+      "value": 407609,
       "limit": 512000,
       "status": "pass"
     },
@@ -156,7 +156,7 @@
     {
       "route": "/how-it-works",
       "metric": "lcp_ms",
-      "value": 1580,
+      "value": 1516,
       "limit": 1800,
       "status": "pass"
     },
@@ -170,7 +170,7 @@
     {
       "route": "/how-it-works",
       "metric": "total_blocking_time_ms",
-      "value": 5,
+      "value": 49,
       "limit": 150,
       "status": "pass"
     },
@@ -184,7 +184,7 @@
     {
       "route": "/how-it-works",
       "metric": "page_bytes",
-      "value": 407039,
+      "value": 407315,
       "limit": 512000,
       "status": "pass"
     },
@@ -198,7 +198,7 @@
     {
       "route": "/revops",
       "metric": "lcp_ms",
-      "value": 1576,
+      "value": 1496,
       "limit": 1800,
       "status": "pass"
     },
@@ -212,7 +212,7 @@
     {
       "route": "/revops",
       "metric": "total_blocking_time_ms",
-      "value": 0,
+      "value": 30,
       "limit": 150,
       "status": "pass"
     },
@@ -226,7 +226,7 @@
     {
       "route": "/revops",
       "metric": "page_bytes",
-      "value": 406931,
+      "value": 407200,
       "limit": 512000,
       "status": "pass"
     },
@@ -242,11 +242,11 @@
     {
       "route": "/",
       "metrics": {
-        "lcp_ms": 1588,
+        "lcp_ms": 1520,
         "cls": 0,
-        "total_blocking_time_ms": 8,
+        "total_blocking_time_ms": 43,
         "initial_js_bytes": 0,
-        "page_bytes": 407437,
+        "page_bytes": 407711,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -254,11 +254,11 @@
     {
       "route": "/contact",
       "metrics": {
-        "lcp_ms": 1572,
+        "lcp_ms": 1476,
         "cls": 0,
-        "total_blocking_time_ms": 0,
+        "total_blocking_time_ms": 21,
         "initial_js_bytes": 0,
-        "page_bytes": 406234,
+        "page_bytes": 406431,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -266,11 +266,11 @@
     {
       "route": "/crm-transformation",
       "metrics": {
-        "lcp_ms": 1584,
+        "lcp_ms": 1532,
         "cls": 0,
-        "total_blocking_time_ms": 8,
+        "total_blocking_time_ms": 49,
         "initial_js_bytes": 0,
-        "page_bytes": 407332,
+        "page_bytes": 407609,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -278,11 +278,11 @@
     {
       "route": "/how-it-works",
       "metrics": {
-        "lcp_ms": 1580,
+        "lcp_ms": 1516,
         "cls": 0,
-        "total_blocking_time_ms": 5,
+        "total_blocking_time_ms": 49,
         "initial_js_bytes": 0,
-        "page_bytes": 407039,
+        "page_bytes": 407315,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
@@ -290,16 +290,17 @@
     {
       "route": "/revops",
       "metrics": {
-        "lcp_ms": 1576,
+        "lcp_ms": 1496,
         "cls": 0,
-        "total_blocking_time_ms": 0,
+        "total_blocking_time_ms": 30,
         "initial_js_bytes": 0,
-        "page_bytes": 406931,
+        "page_bytes": 407200,
         "content_without_js_ratio": 1
       },
       "lcp_element": "p"
     }
   ],
   "source": "realized/sce-gdr-02/quantumaipartners_com.v3",
+  "measure_version": "1.1.0",
   "runs": 3
 }
