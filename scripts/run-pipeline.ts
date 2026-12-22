@@ -31,6 +31,10 @@ import {
 } from "../src/realization/compileRequestSelection.js";
 import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
+import {
+  seoBotOnboardingPending,
+  seoBotRegistrationOutstanding,
+} from "../src/stages/HandoffEmitterStage.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
 
@@ -101,7 +105,11 @@ if (
   (!Number.isFinite(dataforseoReserve) || dataforseoReserve < 0)
 )
   throw new Error("--dataforseo-reserve-usd must be a non-negative number");
-const autoRegisterSeoBot = arguments_.includes("--auto-register-seo-bot");
+// A build that left registration pending retries it on resume; the operator
+// does not have to repeat the flag the build was started with.
+const autoRegisterSeoBot =
+  arguments_.includes("--auto-register-seo-bot") ||
+  (resumeTarget !== undefined && seoBotRegistrationOutstanding(resumeTarget.rootDir));
 const explicitSpec = argValue("spec") ?? resumeTarget?.economics.spec_path;
 const specPath = explicitSpec ?? "examples/supplemental-insurance-pros/domain_spec.normalized.yaml";
 const skipArg = argValue("skip");
@@ -321,6 +329,11 @@ try {
       );
   }
   console.log(`Pipeline complete. Build: ${ctx.buildId}. Mode: ${mode}`);
+  const onboarding = !dryRun && ctx.autoRegisterSeoBot ? await seoBotOnboardingPending(ctx) : null;
+  if (onboarding)
+    console.log(
+      `SEO-Bot onboarding: INCOMPLETE (${onboarding.registration}, reason: ${onboarding.reason.class}). The site is released; resume this build to retry registration.`,
+    );
   if (ctx.outputDir) console.log(`Generated source: ${ctx.outputDir}`);
   if (!dryRun) console.log(`Evidence root: ${ctx.evidenceStore.rootDir}`);
   if (!dryRun && ctx.buildIntent === "REDESIGN_IMPROVE")

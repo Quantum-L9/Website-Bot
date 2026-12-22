@@ -135,6 +135,21 @@ jobs:
           SEO_BOT_API_KEY: ${{ secrets.SEO_BOT_API_KEY }}
           NODE_ENV: production
 
+      # Registration that did not complete does not fail a released site; it is
+      # surfaced here, and the evidence a resume needs is kept.
+      - name: Report SEO-Bot onboarding
+        if: always()
+        run: node scripts/report-seo-bot-onboarding.mjs build/evidence
+
+      - name: Upload build evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-evidence
+          path: build/evidence/**
+          if-no-files-found: warn
+          retention-days: 90
+
       - name: Upload handoff contract artifact
         if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -11,48 +11,33 @@
 // receipt; the first makes zero new SEO-Bot purchases (no landscape,
 // blueprint or structured-content request), and the second does not rebuild
 // the site and keeps it in the same output directory.
+//
+//   3. as (1), with SEO-Bot stopped before the resume: the resume needs
+//      nothing from SEO-Bot, so it reaches a receipt with zero requests.
 
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { fixtureTree, QUALITY_OVERLAY } from "./replay-fixture-tree.js";
+import { PRELOAD, passthroughEnv, REPO } from "./replay-harness.js";
 import { startSeoBotReplayServer } from "./seo-bot-replay-server.js";
 
-const REPO = resolve(import.meta.dirname, "..", "..");
 const SPEC = join(REPO, "fixtures", "replay", "replay-spec.yaml");
-const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
 const CLIENT_ID = "replay-plumbing";
 const API_KEY = "replay-machine-key";
+// Legacy assembly realizes no website (D-13): every run and every resume names
+// the replay compile request, as pipeline-replay.test.ts does.
+const COMPILE_REQUEST =
+  "--compile-request=semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml";
 const PAID_SEO_BOT = [
   "POST /api/build-intelligence/competitive-landscape",
   "POST /api/build-intelligence/seo-content-blueprint",
   "POST /api/build-intelligence/structured-content",
-];
-
-/** Environment variables passed through from the runner; nothing credential-bearing. */
-const PASSTHROUGH = [
-  "PATH",
-  "HOME",
-  "TMPDIR",
-  "LANG",
-  "PLAYWRIGHT_BROWSERS_PATH",
-  "npm_config_cache",
-  "NPM_CONFIG_CACHE",
-  "npm_config_registry",
-  "NPM_CONFIG_REGISTRY",
-  "HTTPS_PROXY",
-  "HTTP_PROXY",
-  "NO_PROXY",
-  "https_proxy",
-  "http_proxy",
-  "no_proxy",
-  "NODE_EXTRA_CA_CERTS",
-  "SSL_CERT_FILE",
 ];
 
 interface Run {
@@ -131,17 +116,15 @@ async function withReplay(
     requests: () => string[];
     mark: () => void;
     sinceMark: () => string[];
+    stopSeoBot: () => Promise<void>;
   }) => Promise<void>,
 ): Promise<void> {
   const work = mkdtempSync(join(tmpdir(), `wb-e2e-resume-${name}-`));
   rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
   const replay = fixtureTree(work, QUALITY_OVERLAY);
   const seoBot = await startSeoBotReplayServer(join(replay.dir, "seo-bot"), API_KEY);
-  const passthrough = PASSTHROUGH.filter((variable) => process.env[variable]).map(
-    (variable) => [variable, process.env[variable]] as const,
-  );
   const env: NodeJS.ProcessEnv = {
-    ...Object.fromEntries(passthrough),
+    ...passthroughEnv(),
     REPLAY_FIXTURES_DIR: replay.dir,
     REPLAY_LOG: join(work, "replay.jsonl"),
     SEO_BOT_URL: seoBot.url,
@@ -149,12 +132,22 @@ async function withReplay(
     DEEPSEEK_API_KEY: "replay-not-a-key",
     GEMINI_API_KEY: "replay-not-a-key",
     L9_MEMORY_MODE: "disabled",
+    // The compiled site's dependency set is not the sandbox image's (gap G-04).
+    SITE_BUILD_ISOLATION: "host",
     INFISICAL_CLIENT_ID: "",
     INFISICAL_CLIENT_SECRET: "",
     INFISICAL_PROJECT_ID: "",
   };
   const requests = () => seoBot.requests.map((request) => `${request.method} ${request.path}`);
   let marked = 0;
+  let stopped = false;
+  // Take SEO-Bot offline: later requests are refused at the socket. Requests
+  // already recorded stay readable.
+  const stopSeoBot = async (): Promise<void> => {
+    if (stopped) return;
+    stopped = true;
+    await seoBot.close();
+  };
   try {
     await body({
       env,
@@ -165,9 +158,10 @@ async function withReplay(
         marked = seoBot.requests.length;
       },
       sinceMark: () => requests().slice(marked),
+      stopSeoBot,
     });
   } finally {
-    await seoBot.close();
+    await stopSeoBot();
     rmSync(work, { recursive: true, force: true });
     rmSync(join(REPO, "build", "assets", CLIENT_ID), { recursive: true, force: true });
   }
@@ -211,6 +205,7 @@ void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receip
         `--spec=${SPEC}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ];
       await runAndKillAfter(
         env,
@@ -226,11 +221,56 @@ void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receip
         `--resume=${buildId}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ]).done;
       assert.equal(resumed.code, 0, `resume exited ${String(resumed.code)}:\n${tail(resumed)}`);
       assert.match(resumed.output, /Receipt: \S+ \(\w+\)/);
       for (const paid of PAID_SEO_BOT)
         assert.ok(!sinceMark().includes(paid), `the resume did not buy again: ${paid}`);
+      await assertReleased(evidenceDir, buildId);
+    },
+  );
+});
+
+void test("WB-1: a REDESIGN run killed after the SEO-Bot leg resumes to a receipt with SEO-Bot offline", {
+  timeout: 1_200_000,
+}, async () => {
+  await withReplay(
+    "seo-offline",
+    async ({ env, evidenceDir, outputDir, requests, mark, sinceMark, stopSeoBot }) => {
+      const buildId = "replay-build";
+      await runAndKillAfter(
+        env,
+        [
+          "--mode=local-proof",
+          "--redesign",
+          `--spec=${SPEC}`,
+          `--build-id=${buildId}`,
+          `--evidence-dir=${evidenceDir}`,
+          `--output-dir=${outputDir}`,
+          COMPILE_REQUEST,
+        ],
+        evidenceDir,
+        "redesign-content-authority",
+      );
+      for (const paid of PAID_SEO_BOT.slice(1))
+        assert.ok(requests().includes(paid), `the first run bought ${paid}`);
+
+      // SEO-Bot goes away. Everything the build needs from it is already
+      // persisted and verified, so the resume must not need it — not even
+      // for the readiness preflight.
+      mark();
+      await stopSeoBot();
+      const resumed = await startPipeline(env, [
+        `--resume=${buildId}`,
+        `--evidence-dir=${evidenceDir}`,
+        `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
+      ]).done;
+      assert.equal(resumed.code, 0, `resume exited ${String(resumed.code)}:\n${tail(resumed)}`);
+      assert.match(resumed.output, /Receipt: \S+ \(\w+\)/);
+      assert.doesNotMatch(resumed.output, /SEO_BOT_UNREACHABLE/);
+      assert.deepEqual(sinceMark(), [], "the resume made no SEO-Bot request of any kind");
       await assertReleased(evidenceDir, buildId);
     },
   );
@@ -250,6 +290,7 @@ void test("WB-1: a REDESIGN run killed after site-build resumes to a receipt in 
         `--build-id=${buildId}`,
         `--evidence-dir=${evidenceDir}`,
         `--output-dir=${outputDir}`,
+        COMPILE_REQUEST,
       ],
       evidenceDir,
       "site-build",
@@ -261,6 +302,7 @@ void test("WB-1: a REDESIGN run killed after site-build resumes to a receipt in 
     const resumed = await startPipeline(env, [
       `--resume=${buildId}`,
       `--evidence-dir=${evidenceDir}`,
+      COMPILE_REQUEST,
     ]).done;
     assert.equal(resumed.code, 0, `resume exited ${String(resumed.code)}:\n${tail(resumed)}`);
     assert.doesNotMatch(resumed.output, /CHECKPOINT_INVALID/);

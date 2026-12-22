@@ -44,7 +44,7 @@ import { effectiveForbiddenClaims } from "../intelligence/contentGuardrails.js";
 import { SeoBuildIntelligenceHttpClient } from "../intelligence/SeoBuildIntelligenceHttpClient.js";
 import type { SeoBuildIntelligencePort } from "../intelligence/SeoBuildIntelligencePort.js";
 import { verifiedBusinessFactsFromSpec } from "../intelligence/verified-business-facts.js";
-import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js";
+import { type BuildContext, clientAssetRoot, resumeIntended } from "../pipeline/BuildContext.js";
 import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
 import {
   hydrateRedesignIntelligence,
@@ -181,12 +181,6 @@ export class RedesignContentAuthorityStage implements Stage {
       return;
     }
     const { blueprint, authority } = this.assertPrerequisites(ctx);
-    if (!ctx.seoBuildIntelligencePreflight) {
-      throw new BuildError(
-        "REDESIGN_PIPELINE_INCOMPLETE",
-        "redesign content authority requires successful SEO-Bot preflight evidence",
-      );
-    }
     // Resume reuses what SEO-Bot already sold this build. With the whole chain
     // persisted nothing is requested; with the blueprint and contract
     // persisted but no content package (the package request failed or the run
@@ -194,7 +188,7 @@ export class RedesignContentAuthorityStage implements Stage {
     // requested. A persisted artifact is reused only after the same lineage
     // checks a fresh one passes.
     let reusedSeoBlueprint: NonNullable<BuildContext["seoContentBlueprint"]> | undefined;
-    if (ctx.resume && !ctx.dryRun) {
+    if (resumeIntended(ctx) && !ctx.dryRun) {
       const hydrated = hydrateRedesignIntelligence(ctx, [
         "seo-content-blueprint",
         "page-content-contract",
@@ -237,6 +231,14 @@ export class RedesignContentAuthorityStage implements Stage {
         >;
         this.assertSeoBlueprintLineage(ctx, reusedSeoBlueprint, blueprint, authority, specRoutes);
       }
+    }
+    // Everything below buys from SEO-Bot, so the readiness proof is required
+    // here — after the full-chain reuse branch above, which makes no call.
+    if (!ctx.seoBuildIntelligencePreflight) {
+      throw new BuildError(
+        "REDESIGN_PIPELINE_INCOMPLETE",
+        "redesign content authority requires successful SEO-Bot preflight evidence",
+      );
     }
     ctx.redesignCounters ??= {
       pageContentContractLlmCalls: 0,

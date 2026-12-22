@@ -116,6 +116,12 @@ jobs:
           DATAFORSEO_LOGIN: ${{ secrets.DATAFORSEO_LOGIN }}
           DATAFORSEO_PASSWORD: ${{ secrets.DATAFORSEO_PASSWORD }}
           NODE_ENV: production
+      # Registration that did not complete does not fail a released site; it is
+      # surfaced here, and the evidence a resume needs is kept.
+      - name: Report SEO-Bot onboarding
+        if: always()
+        run: node scripts/report-seo-bot-onboarding.mjs build/evidence
+
       - name: Upload provisioning and release evidence
         if: always() && inputs.action != 'plan'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

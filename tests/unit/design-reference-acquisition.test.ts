@@ -31,6 +31,10 @@ import {
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import {
+  persistRedesignArtifact,
+  readRedesignIntelligenceIndex,
+} from "../../src/pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import type { WebsiteFactoryLLM } from "../../src/services/llm.js";
 import { resolveDesignAuthorities } from "../../src/stages/CompetitiveIntelligenceStage.js";
 import { DesignReferenceAcquisitionStage } from "../../src/stages/DesignReferenceAcquisitionStage.js";
@@ -518,6 +522,39 @@ void test("stage: every URL-bearing reference unreachable fails closed with DESI
     (error: unknown) => error instanceof BuildError && error.code === "DESIGN_REFERENCE_UNACQUIRED",
   );
   rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+});
+
+void test("stage: a resume keeps its references after an earlier checkpoint was refused; re-acquiring supersedes what was compiled from them", async () => {
+  const references = [{ reference_id: "r", url: `${base}/good`, selection_reason: "x" }];
+  const stage = () =>
+    new DesignReferenceAcquisitionStage({
+      allowPrivateHosts: true,
+      screenshots: () => new NoopScreenshotCapturer(),
+    });
+  const first = makeCtx(spec(references));
+  const again = (flags: Partial<BuildContext>) =>
+    makeCtx(spec(references), { ...flags, buildId: first.buildId });
+  rmSync(clientAssetRoot(first), { recursive: true, force: true });
+  await stage().run(first);
+  // Stands for what the next stage compiled from these references.
+  persistRedesignArtifact(first, "accepted-donors", []);
+  const recorded = () => readRedesignIntelligenceIndex(first)?.artifacts;
+  const before = recorded()?.["design-reference-intelligence"];
+
+  // The runner cleared `resume` for another stage; the run is still a resume.
+  const resumed = again({ resume: false, resumeIntent: true });
+  await stage().run(resumed);
+  assert.deepEqual(recorded()?.["design-reference-intelligence"], before, "nothing re-acquired");
+  assert.deepEqual(resumed.designReferenceIntelligence, first.designReferenceIntelligence);
+  assert.ok(recorded()?.["accepted-donors"], "what was compiled stays with its references");
+
+  await stage().run(again({ resume: false, resumeIntent: false }));
+  assert.equal(
+    recorded()?.["accepted-donors"],
+    undefined,
+    "what was compiled from replaced references is not reusable",
+  );
+  rmSync(clientAssetRoot(first), { recursive: true, force: true });
 });
 
 void test("stage: COPY builds and dry runs never fetch", async () => {

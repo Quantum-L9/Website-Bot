@@ -36,6 +36,7 @@ import {
   seoBotSpendLedgerFor,
 } from "../../src/pipeline/SpendLedger.js";
 import { makeLandscape, makeSeoBlueprint, makeSeoRoute } from "./redesign-fixtures.js";
+import { issuedFor, legIdentityOf } from "./seo-bot-leg-fixtures.js";
 
 const CLIENT = "cost-1-client";
 const BLUEPRINT = "/api/build-intelligence/seo-content-blueprint";
@@ -116,13 +117,17 @@ function json(status: number, body: unknown): Response {
   });
 }
 
-type Answer = (path: string) => Response | Promise<Response>;
+type Answer = (path: string, init?: RequestInit) => Response | Promise<Response>;
+
+/** The fixture blueprint, issued for the request's client and build as SEO-Bot does. */
+const blueprintFor = (landscape: ReturnType<typeof makeLandscape>, init?: RequestInit) =>
+  issuedFor(makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]), legIdentityOf(init));
 
 function seoBot(answer: Answer, seen: string[]): SeoBuildIntelligenceHttpClient {
   const fake = async (url: string | URL | Request, init?: RequestInit) => {
     const parsed = new URL(String(url));
     seen.push(`${init?.method ?? "GET"} ${parsed.pathname}`);
-    return answer(parsed.pathname);
+    return answer(parsed.pathname, init);
   };
   return new SeoBuildIntelligenceHttpClient(
     "https://seo-bot.example",
@@ -207,10 +212,10 @@ void test("a build with a failed pass and a resumed pass reports both passes and
     const landscape = makeLandscape();
     const seen2: string[] = [];
     let blueprintCalled = false;
-    const client2 = seoBot((path) => {
+    const client2 = seoBot((path, init) => {
       if (path === BLUEPRINT) {
         blueprintCalled = true;
-        return json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]));
+        return json(200, blueprintFor(landscape, init));
       }
       return json(
         200,
@@ -409,9 +414,9 @@ void test("the cap check trips on the combined measured figure before the next S
     const landscape = makeLandscape();
     const seen: string[] = [];
     const client = seoBot(
-      (path) =>
+      (path, init) =>
         path === BLUEPRINT
-          ? json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]))
+          ? json(200, blueprintFor(landscape, init))
           : json(200, attemptsDoc(build, [receipt("c1", "SEO_CONTENT_BLUEPRINT", 1.2)])),
       seen,
     );
@@ -469,9 +474,9 @@ void test("an unresolved read is re-read before the next leg; if still unresolve
     const landscape = makeLandscape();
     const seen: string[] = [];
     const client = seoBot(
-      (path) =>
+      (path, init) =>
         path === BLUEPRINT
-          ? json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]))
+          ? json(200, blueprintFor(landscape, init))
           : path === CONTENT
             ? json(502, { error: "TRANSPORT_ERROR", message: "reset" })
             : json(503, { error: "UNAVAILABLE", message: "evidence store down" }),
@@ -541,9 +546,8 @@ void test("a re-read that recovers the unresolved evidence admits the next leg w
   try {
     const landscape = makeLandscape();
     let evidenceReads = 0;
-    const client = seoBot((path) => {
-      if (path === BLUEPRINT)
-        return json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]));
+    const client = seoBot((path, init) => {
+      if (path === BLUEPRINT) return json(200, blueprintFor(landscape, init));
       if (path === CONTENT) return json(502, { error: "TRANSPORT_ERROR", message: "reset" });
       evidenceReads += 1;
       return evidenceReads === 1
@@ -591,9 +595,9 @@ void test("an unresolved pass is recovered by a later read of the same run that 
     // Pass 2 reads SEO-Bot's ledger for the run, which still holds pass 1's attempts.
     const landscape = makeLandscape();
     const healthy = seoBot(
-      (path) =>
+      (path, init) =>
         path === BLUEPRINT
-          ? json(200, makeSeoBlueprint(landscape, [makeSeoRoute("/", "/")]))
+          ? json(200, blueprintFor(landscape, init))
           : json(200, attemptsDoc(build, attempts)),
       [],
     );
