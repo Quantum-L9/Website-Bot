@@ -11,12 +11,17 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { setTimeout as delay } from "node:timers/promises";
+import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
   BUILD_ECONOMICS_FILE,
   type BuildEconomics,
 } from "../../src/pipeline/evidence/BuildEconomics.js";
+import {
+  persistRedesignArtifact,
+  readRedesignIntelligenceIndex,
+} from "../../src/pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
 import {
   parseResumeArgument,
@@ -25,6 +30,7 @@ import {
 } from "../../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
 import type { UsageRecord, WebsiteFactoryLLM } from "../../src/services/llm.js";
+import { CompetitiveIntelligenceStage } from "../../src/stages/CompetitiveIntelligenceStage.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 process.env.BUILD_DB_PATH ??= join(mkdtempSync(join(tmpdir(), "wb-budget-db-")), "build.db");
@@ -635,3 +641,74 @@ function assertMatchesSchema(record: unknown): void {
   };
   check(root, record, "$");
 }
+
+/** The real competitive-intelligence stage, optionally as another version of itself. */
+function competitive(version?: string): CompetitiveIntelligenceStage {
+  const stage = new CompetitiveIntelligenceStage(() => {
+    throw new Error("a first-party build asks SEO-Bot for nothing");
+  });
+  if (version) stage.version = version;
+  return stage;
+}
+
+void test("a version bump of a redesign stage recomputes its output on resume; an upstream bump does not", async () => {
+  const ctx = fixtureContext();
+  ctx.buildIntent = "REDESIGN_IMPROVE";
+  const counter: Counter = { runs: 0 };
+  const written = () =>
+    readRedesignIntelligenceIndex(ctx)?.artifacts["website-build-blueprint"]?.written_at;
+  /** One run of the build in a fresh process: nothing carried over in memory. */
+  const run = async (resume: boolean, stages: Stage[]) => {
+    ctx.resume = resume;
+    ctx.websiteBlueprint = undefined;
+    ctx.firstPartyAuthority = undefined;
+    ctx.clientVision = undefined;
+    ctx.designReferenceSet = undefined;
+    ctx.designReferenceIntelligence = undefined;
+    ctx.spendLedger = openLedger(ctx, resume);
+    const failure = await runOnce(ctx, stages);
+    await delay(5);
+    return failure;
+  };
+  try {
+    ctx.llm = fakeLLM(0.1);
+    assert.equal(await run(false, [paidStage("research", counter), competitive()]), undefined);
+    const first = written();
+    assert.ok(first);
+    // What the later content stage compiled from this blueprint.
+    persistRedesignArtifact(ctx, "redesign-counters", { redesignSchemaLlmCalls: 0 });
+
+    // An upstream stage's bump ends checkpoint reuse, not the blueprint's.
+    const bumped = paidStage("research", counter, { version: "2.0.0" });
+    assert.equal(await run(true, [bumped, competitive()]), undefined);
+    assert.equal(written(), first, "the blueprint is reused");
+    assert.ok(readRedesignIntelligenceIndex(ctx)?.artifacts["redesign-counters"]);
+
+    // Its own bump recomputes it, and drops what was compiled from it.
+    assert.equal(await run(true, [bumped, competitive("9.9.9")]), undefined);
+    const second = written();
+    assert.notEqual(second, first, "the blueprint is recompiled by the new version");
+    assert.equal(readRedesignIntelligenceIndex(ctx)?.artifacts["redesign-counters"], undefined);
+    assert.equal(
+      (await ctx.evidenceStore.readCheckpoint("competitive-intelligence"))?.stageVersion,
+      "9.9.9",
+    );
+
+    // The recomputed output is reused from then on.
+    assert.equal(await run(true, [bumped, competitive("9.9.9")]), undefined);
+    assert.equal(written(), second);
+
+    // A bump whose recomputation fails does not fall back to the old output later.
+    const failing = competitive("10.0.0");
+    failing.run = async () => {
+      throw new BuildError("INTELLIGENCE_UNAVAILABLE", "transient upstream failure");
+    };
+    assert.equal((await run(true, [bumped, failing]))?.code, "INTELLIGENCE_UNAVAILABLE");
+    assert.equal(written(), undefined);
+    assert.equal(await run(true, [bumped, competitive("10.0.0")]), undefined);
+    assert.ok(written());
+  } finally {
+    rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+});

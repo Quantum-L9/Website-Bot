@@ -15,6 +15,7 @@ import test from "node:test";
 import {
   SEO_BOT_RETRY_AFTER_CAP_MS,
   SEO_BOT_RETRY_BACKOFF_MS,
+  SEO_BOT_RUN_ID_HEADER,
   SeoBotIntelligenceError,
   SeoBuildIntelligenceHttpClient,
 } from "../../src/intelligence/SeoBuildIntelligenceHttpClient.js";
@@ -89,6 +90,33 @@ for (const status of [429, 502, 503, 504])
     assert.ok(result);
     assert.equal(seoBot.posts(), 2);
     assert.deepEqual(seoBot.waits, [SEO_BOT_RETRY_BACKOFF_MS]);
+  });
+
+for (const status of [502, 504])
+  void test(`a ${status} written by a proxy is not re-sent: the paid leg may still be running`, async () => {
+    const proxyAnswer = () =>
+      new Response("<html><h1>Gateway Time-out</h1></html>", {
+        status,
+        headers: { "content-type": "text/html" },
+      });
+    const seoBot = client([proxyAnswer, () => json(200, blueprint())]);
+    await assert.rejects(seoBot.call(), (error: unknown) => {
+      assert.ok(error instanceof SeoBotIntelligenceError);
+      assert.equal(error.code, "SEO_BOT_PROVIDER_FAILED");
+      assert.equal(error.retryable, false);
+      assert.equal(error.details.transport_attempts, undefined);
+      return true;
+    });
+    assert.equal(seoBot.posts(), 1, "the paid POST is sent once");
+    assert.deepEqual(seoBot.waits, []);
+
+    // The same status carrying SEO-Bot's run id is SEO-Bot's own answer.
+    const own = client([
+      () => new Response("", { status, headers: { [SEO_BOT_RUN_ID_HEADER]: "run-1" } }),
+      () => json(200, blueprint()),
+    ]);
+    assert.ok(await own.call());
+    assert.equal(own.posts(), 2);
   });
 
 void test("a timeout is not retried: no second request, even when one would succeed", async () => {
