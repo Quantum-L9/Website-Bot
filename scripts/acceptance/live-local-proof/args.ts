@@ -29,6 +29,8 @@ export interface HarnessArgs {
   resumeOnce: boolean;
   dryRun: boolean;
   spec: string;
+  /** Required when the client has several committed compile requests (the QAP client does). */
+  compileRequest?: string;
   /** Build ids are `${buildIdPrefix}-${n}`, n from firstNumber. */
   buildIdPrefix: string;
   firstNumber: number;
@@ -50,6 +52,7 @@ const KNOWN = new Set([
   "resume-once",
   "dry-run",
   "spec",
+  "compile-request",
   "build-id-prefix",
   "first-number",
   "evidence-dir",
@@ -127,6 +130,7 @@ export function parseHarnessArgs(
   const firstNumber = positiveInteger(value(argv, "first-number"), 1, "--first-number");
   const evidenceDir = parseEvidenceDir(argv, runs);
   const buildIdPrefix = parsePrefix(argv, now);
+  const compileRequest = value(argv, "compile-request");
   const seoBotCheckout = value(argv, "seo-bot-checkout") ?? env.SEO_BOT_CHECKOUT;
   return {
     runs,
@@ -136,6 +140,7 @@ export function parseHarnessArgs(
     spec: value(argv, "spec") ?? QAP_SPEC,
     buildIdPrefix,
     firstNumber,
+    ...(compileRequest ? { compileRequest } : {}),
     ...(evidenceDir === undefined ? {} : { evidenceDir }),
     ...(seoBotCheckout ? { seoBotCheckout } : {}),
   };

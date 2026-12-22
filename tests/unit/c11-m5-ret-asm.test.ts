@@ -42,14 +42,18 @@ import {
   sectionShowsBoundImage,
 } from "../../src/pipeline/sectionClasses.js";
 import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
-import { QAP, REQUEST, realStage, withContext } from "../fixtures/c11-enforcement/compiler.js";
+import { QAP, realStage, withContext } from "../fixtures/c11-enforcement/compiler.js";
 
 const ROOT = process.cwd();
 const CAMPAIGN = "docs/campaigns/campaign-11-sce-gdr-02";
 const SPEC = `${CAMPAIGN}/lanes/M5-RET-ASM-retire-site-assembler.md`;
 const MODES: ExecutionMode[] = ["plan", "local-proof", "publish-proof", "end-to-end"];
 const INTENTS = ["COPY", "REDESIGN_IMPROVE"] as const;
-const SELECTION = { mode: "semantic-compiler" as const, requestPath: REQUEST };
+// A request without a SEO-Bot content package: both intents can plan on it.
+const SELECTION = {
+  mode: "semantic-compiler" as const,
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+};
 const REALIZERS = new Set(["site-assembler", "compiler-realization"]);
 const isLegacyRefusal = (error: unknown) =>
   error instanceof BuildError && error.code === "LEGACY_REALIZATION_REFUSED";

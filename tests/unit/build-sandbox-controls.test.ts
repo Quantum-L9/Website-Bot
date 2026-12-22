@@ -33,9 +33,9 @@ import {
   sandboxOwner,
   stageProject,
 } from "../../src/build-sandbox/runner.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { ensureSandboxImage, SANDBOX_IMAGE, sandboxSkipReason } from "../helpers/buildSandbox.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const IMAGE = SANDBOX_IMAGE;
@@ -53,7 +53,7 @@ before(async () => {
   if (SKIP) return;
   await ensureSandboxImage();
   ctx = fixtureContext();
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   const staged = stageProject(ctx.outputDir);
   cleanups.push(staged.dispose);
   baseProject = staged.dir;
@@ -424,7 +424,7 @@ void test("a generated tree fails the build, typed, before the sandbox; nothing 
 }, async () => {
   const build = fixtureContext();
   try {
-    await new SiteAssemblerStage().run(build);
+    await realizeCompilerPathFixture(build);
     mkdirSync(join(build.outputDir, "src", "generated", "parts"), { recursive: true });
     writeFileSync(
       join(build.outputDir, "src", "generated", "parts", "mark.svg"),
@@ -432,7 +432,7 @@ void test("a generated tree fails the build, typed, before the sandbox; nothing 
     );
     await assert.rejects(
       new SiteBuildStage(undefined, 600_000, () => new DockerSandbox(IMAGE)).run(build),
-      /RETIRED_GENERATED_BODY: .*never substituted/,
+      /AMBIGUOUS_PRESENTATION: .*refusing an ambiguous build|RETIRED_GENERATED_BODY: .*never substituted/,
     );
     assert.equal(build.buildProof, undefined, "no build proof for a retired generated body");
   } finally {

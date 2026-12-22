@@ -22,6 +22,18 @@ endif
 # phases below use it so `make test` matches the repository's own gates.
 SITE_TESTS := node scripts/run-site-factory-tests.mjs
 
+# The suites that realize a site run the pinned semantic compiler, named by
+# L9_SEMANTIC_COMPILER_ROOT (the workflows install, verify and export it). Where it is not set,
+# a checkout the installer already put at its default root is used, so `make repo-c11-m2` (or
+# scripts/c11/install-semantic-compiler.sh) followed by `make test-fast` needs no export. With
+# neither, those suites fail typed (COMPILER_UNAVAILABLE); they are never skipped.
+ifndef L9_SEMANTIC_COMPILER_ROOT
+SEMANTIC_COMPILER_DEFAULT_ROOT := $(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/l9-semantic-compiler-engine
+ifneq ($(wildcard $(SEMANTIC_COMPILER_DEFAULT_ROOT)/.git),)
+export L9_SEMANTIC_COMPILER_ROOT := $(SEMANTIC_COMPILER_DEFAULT_ROOT)
+endif
+endif
+
 # ── make-v2 ABI leaves (Repository Execution V2) ────────────────────────────
 # Each reuses a gate the repository's own CI already runs green
 # (.github/workflows/ci.yml Gate 5 and pr-check below); none adds a second
@@ -88,7 +100,7 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	# Compiler-native path decisions (Campaign 11 6c, D-23 Q1-Q3): presentation order, no static hero illustration, run-built compile request.
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m2-compiler-path.test.ts
 
-	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-ret-asm.test.ts
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-ret-asm.test.ts tests/unit/compile-request-selection.test.ts
 	# On-accent contrast and fictional-figure disclosure (Campaign 11, L4-G6 and L4-G7 fixed at the L3 templates).
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-l4-on-accent-disclosure.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c11-m5-retirement-plan.test.ts
@@ -160,7 +172,7 @@ commands:
 	@printf '%-30s %s\n' 'make pipeline-local-proof' 'Materialize + Astro build a site locally (needs provider keys)'
 	@printf '%-30s %s\n' 'make pipeline-publish-proof' 'Local proof + publish source to the client GitHub repo'
 	@printf '%-30s %s\n' 'make pipeline-end-to-end' 'Full run: build, publish, Vercel deploy, SEO handoff'
-	@printf '%s\n' '  (pass a spec: make pipeline-local-proof ARGS="--spec=<path> --build-id=<id>")'
+	@printf '%s\n' '  (pass a spec: make pipeline-local-proof ARGS="--spec=<path> --compile-request=<path> --build-id=<id>")'
 	@printf '%s\n' ''
 	@printf '%s\n' '── Spec & provisioning ──'
 	@printf '%-30s %s\n' 'make generate-spec' 'Generate a flat DomainSpec from a target URL (crawl + LLM)'

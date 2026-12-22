@@ -10,8 +10,8 @@
 import { join, resolve } from "node:path";
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
+import { realizeCompilerPathFixture } from "./compilerPathFixture.js";
 import { redesignContext } from "./redesignAssemblyFixture.js";
 
 export const VISUAL_DESIGN_ID = "wb-fixture-redesign";
@@ -41,7 +41,7 @@ export async function buildReferenceSite(): Promise<BuiltReferenceSite> {
       { id: "crew-photo", intendedPlacement: "/:team#story" },
     ],
   });
-  await new SiteAssemblerStage().run(ctx);
+  await realizeCompilerPathFixture(ctx);
   await new SiteBuildStage().run(ctx);
   if (!ctx.distDir) throw new Error("astro build produced no dist/");
   try {

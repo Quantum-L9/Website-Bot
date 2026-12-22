@@ -14,6 +14,11 @@ on:
         default: plan
         type: choice
         options: [plan, provision, provision-and-build]
+      compile_request:
+        description: Compile request path for provision-and-build (optional when the client has exactly one under semantic/sce-gdr-02)
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -66,6 +71,19 @@ jobs:
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           CLIENT_PUBLIC_SITE_URL: ${{ vars.CLIENT_PUBLIC_SITE_URL }}
 
+      # The site is realized only by the semantic compiler (ADR-0024). A client without a compile
+      # request is refused here, before anything is paid for.
+      - name: Select the client's compile request
+        if: inputs.action == 'provision-and-build'
+        run: node --import tsx scripts/select-compile-request.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST_INPUT"
+        env:
+          COMPILE_REQUEST_INPUT: ${{ inputs.compile_request }}
+      - name: Install the pinned semantic compiler
+        if: inputs.action == 'provision-and-build'
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       # The end-to-end build renders and validates the site in headless Chromium,
       # and its build database is better-sqlite3, whose native module
       # `npm ci --ignore-scripts` leaves unbuilt.
@@ -76,8 +94,9 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Provision, build, publish, deploy, and register
         if: inputs.action == 'provision-and-build'
-        run: npm run pipeline:end-to-end -- --spec="${SPEC_PATH}" --provision --auto-register-seo-bot
+        run: npm run pipeline:end-to-end -- --spec="${SPEC_PATH}" --compile-request="${COMPILE_REQUEST}" --provision --auto-register-seo-bot
         env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}

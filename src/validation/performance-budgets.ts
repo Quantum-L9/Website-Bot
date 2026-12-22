@@ -6,11 +6,10 @@
 // until ADR-0025's calibration criterion is met; a breach is always recorded, and refuses a release
 // only once enforcement is "blocking".
 //
-// The measurement reuses the W6 harness's own observers (scripts/c11/evidence.ts
-// VITALS_INIT_SCRIPT, VITALS_READ_EXPRESSION, clsFromShifts) and the loopback server
-// (serveDirectory). Byte budgets are the gzip size of every file a route requested, computed from
-// the built bytes, so they are deterministic; timings are lab values for these conditions, not
-// field data. A metric that could not be measured is not_run, never pass.
+// scripts/c15/performance-budgets.ts takes the measurement. Byte budgets are the gzip size of every
+// built file a route requested, computed from the built bytes, plus what other hosts sent; timings
+// are lab values for these conditions, not field data. A metric that could not be measured is
+// not_run, never pass.
 
 import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -48,6 +47,15 @@ export interface BudgetConfig {
 }
 
 export type BudgetMetric = keyof BudgetConfig["budgets"];
+
+const BUDGET_METRICS = [
+  "lcp_ms",
+  "cls",
+  "total_blocking_time_ms",
+  "initial_js_bytes",
+  "page_bytes",
+  "content_without_js_ratio",
+] as const satisfies readonly BudgetMetric[];
 
 /** Lower is better for every metric except the no-JavaScript content ratio. */
 const HIGHER_IS_BETTER: ReadonlySet<BudgetMetric> = new Set(["content_without_js_ratio"]);
@@ -87,10 +95,33 @@ export function loadBudgetConfig(path: string = DEFAULT_BUDGETS_PATH): BudgetCon
     throw new Error(`${path}: schema must be ${PERFORMANCE_BUDGETS_SCHEMA}`);
   if (config.enforcement !== "advisory" && config.enforcement !== "blocking")
     throw new Error(`${path}: enforcement must be advisory or blocking`);
-  for (const [metric, limit] of Object.entries(config.budgets))
+  for (const metric of BUDGET_METRICS) {
+    const limit: unknown = config.budgets?.[metric];
+    if (limit === undefined) throw new Error(`${path}: budget ${metric} is missing`);
     if (typeof limit !== "number" || !Number.isFinite(limit) || limit < 0)
       throw new Error(`${path}: budget ${metric} must be a non-negative number`);
+  }
+  for (const metric of Object.keys(config.budgets))
+    if (!(BUDGET_METRICS as readonly string[]).includes(metric))
+      throw new Error(`${path}: budget ${metric} is not a measured metric`);
   return config;
+}
+
+/** A route that could not be measured: every metric is not_run, for the stated reason. */
+export function notRunRoute(route: string, detail: string): RouteMeasurement {
+  return {
+    route,
+    metrics: {
+      lcp_ms: null,
+      cls: null,
+      total_blocking_time_ms: null,
+      initial_js_bytes: null,
+      page_bytes: null,
+      content_without_js_ratio: null,
+    },
+    lcp_element: null,
+    detail,
+  };
 }
 
 export function evaluateBudgets(
@@ -98,7 +129,7 @@ export function evaluateBudgets(
   routes: RouteMeasurement[],
 ): PerformanceReport {
   const rows: BudgetRow[] = routes.flatMap((route) =>
-    (Object.keys(config.budgets) as BudgetMetric[]).map((metric) => {
+    BUDGET_METRICS.map((metric) => {
       const limit = config.budgets[metric];
       const value = route.metrics[metric];
       const status: BudgetRow["status"] =
@@ -123,7 +154,7 @@ export function evaluateBudgets(
     refuses_release: config.enforcement === "blocking" && status !== "PASS",
     conditions: config.conditions,
     budgets: config.budgets,
-    note: "Lab measurement in headless Chromium under the named mobile conditions against a loopback server. Not field data. Byte figures are the gzip size of each requested built file.",
+    note: "Lab measurement in headless Chromium under the named mobile conditions against a loopback server that gzips text. Not field data. Byte figures are the gzip size of each requested built file and inline script, plus what other hosts sent.",
     rows,
     routes,
   };
@@ -131,12 +162,15 @@ export function evaluateBudgets(
 
 const COMPRESSIBLE = new Set([".html", ".css", ".js", ".mjs", ".svg", ".json", ".xml", ".txt"]);
 
+/** Whether a built file is text, which a visitor receives compressed. */
+export function isCompressible(file: string): boolean {
+  return COMPRESSIBLE.has(extname(file).toLowerCase());
+}
+
 /** The bytes a visitor transfers for one built file: gzip for text, the file itself otherwise. */
 export function transferBytes(distDir: string, file: string): number {
   const bytes = readFileSync(join(distDir, file));
-  return COMPRESSIBLE.has(extname(file).toLowerCase())
-    ? gzipSync(bytes, { level: 9 }).length
-    : bytes.length;
+  return isCompressible(file) ? gzipSync(bytes, { level: 9 }).length : bytes.length;
 }
 
 /** Words of visible text, normalised, for the with- and without-JavaScript comparison. */

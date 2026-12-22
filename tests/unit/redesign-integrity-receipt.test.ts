@@ -30,10 +30,11 @@ import {
   makeWebsiteBlueprint,
 } from "./redesign-fixtures.js";
 
-// Legacy assembly is retired (M5-RET-ASM): every plan names its compiler realization.
+// Legacy assembly is retired (M5-RET-ASM): every plan names its compiler realization. This
+// request pins no SEO-Bot content package, so both intents can plan on it.
 const REALIZATION = {
   mode: "semantic-compiler" as const,
-  requestPath: "tests/fixtures/c11-compiler-realization/qap.compile-request.yaml",
+  requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
 };
 
 function completeCtx(overrides?: Partial<BuildContext>): BuildContext {

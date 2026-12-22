@@ -8,7 +8,7 @@
 // spec chooses only how they look (navigation placement and material, footer composition, theme).
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
-import { presentation, shellPolicy, spec } from "../data/site";
+import { presentation, shellPolicy, spec, structuredData } from "../data/site";
 import { documentClasses, typeFaces } from "../lib/presentation";
 import { canonicalUrl, siteConfig } from "../lib/siteConfig";
 
@@ -29,9 +29,9 @@ const nav = presentation.navigation;
 const footer = presentation.footer;
 const canonical = canonicalUrl(currentPath);
 // Organization and WebSite structured data: every fact is the DomainSpec's own (business name, site
-// URL, telephone). Serialized with "<" escaped so no value can close the script element.
-const structuredData = siteConfig.siteUrl
-  ? JSON.stringify({
+// URL, telephone).
+const identity = siteConfig.siteUrl
+  ? {
       "@context": "https://schema.org",
       "@graph": [
         {
@@ -42,8 +42,16 @@ const structuredData = siteConfig.siteUrl
         },
         { "@type": "WebSite", name: siteConfig.businessName, url: siteConfig.siteUrl },
       ],
-    }).replaceAll("<", "\\u003c")
+    }
   : undefined;
+// Then the documents this run generated: the site-wide ones, and the ones of this route alone (its
+// FAQPage). Each is one data block, serialized with "<" escaped so no value can close the script
+// element.
+const dataBlocks = [
+  ...(identity ? [identity] : []),
+  ...structuredData.site_wide,
+  ...(structuredData.per_route[currentPath] ?? []),
+].map((document) => JSON.stringify(document).replaceAll("<", "\\u003c"));
 const current = spec.routes.find((route) => route.slug === currentPath);
 const navClasses = [
   "site-nav",
@@ -72,7 +80,7 @@ const persistentAction =
     <meta name="color-scheme" content={presentation.visual_system.palette.scheme} />
     {faces.map((face) => <link rel="preload" href={face.file} as="font" type="font/woff2" crossorigin />)}
     <link rel="stylesheet" href="/theme.css" />
-    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
+    {dataBlocks.map((block) => <script is:inline type="application/ld+json" set:html={block} />)}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

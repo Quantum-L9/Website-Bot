@@ -5,9 +5,8 @@
 // agree by section identity, with the package's section order deliberately
 // shuffled. TEST input only; every business, route, copy and image is synthetic.
 
-import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
@@ -26,9 +25,13 @@ import { compilePageContentContract } from "../../src/intelligence/compile-page-
 import { deriveVisualRequirements } from "../../src/intelligence/WebsiteBuildBlueprintCompiler.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { primaryNavigationFor } from "../../src/services/content/primaryNavigation.js";
-import { ImageAssetPlanningStage } from "../../src/stages/ImageAssetPlanningStage.js";
+import {
+  ImageAssetPlanningStage,
+  imagePlanningFor,
+} from "../../src/stages/ImageAssetPlanningStage.js";
 import { StructuredContentProjectionStage } from "../../src/stages/StructuredContentProjectionStage.js";
 import { makeRedesignAuthorities, type RedesignRouteFixture } from "../unit/redesign-fixtures.js";
+import { prepareCompilerPathFixture } from "./compilerPathFixture.js";
 import { attachVerifiedLeadCapture, fixtureContext } from "./siteFactoryFixture.js";
 
 export const LEAD_FORM = "https://forms.example.com/submit";
@@ -342,36 +345,11 @@ export async function redesignContext(options: RedesignFixtureOptions = {}): Pro
     },
   });
   await new StructuredContentProjectionStage().run(ctx);
-  if (options.provided) await new ImageAssetPlanningStage().run(ctx);
+  if (options.provided) {
+    const { requestPath } = prepareCompilerPathFixture(ctx);
+    await new ImageAssetPlanningStage(imagePlanningFor({ requestPath })).run(ctx);
+  }
   return ctx;
-}
-
-export function page(ctx: BuildContext, slug: string): string {
-  const path = slug === "/" ? "src/pages/index.astro" : `src/pages${slug}/index.astro`;
-  return readFileSync(join(ctx.outputDir, path), "utf-8");
-}
-
-export interface EmittedSection {
-  sectionId: string;
-  name: string;
-  layout: string | null;
-  content: string;
-  structured: {
-    sectionId: string;
-    eyebrow?: string;
-    heading?: string;
-    blocks: unknown[];
-    cta: { label: string; href: string } | null;
-    serviceCards?: boolean;
-    faqs?: Array<{ question: string; answer: string }>;
-  };
-  imagePlacement: string | null;
-}
-
-export function sections(source: string): EmittedSection[] {
-  const match = /const sections = ([\s\S]*?) as const;\n/.exec(source);
-  assert.ok(match, "generated page declares its sections");
-  return JSON.parse(match[1]) as EmittedSection[];
 }
 
 /**

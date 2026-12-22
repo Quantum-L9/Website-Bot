@@ -47,6 +47,8 @@ const FIXTURES = join(REPO, "fixtures", "replay-qap");
 const MODEL_DIR = join(FIXTURES, "record", "model");
 const SPEC = "inputs/quantum_ai_partners/domain_spec.normalized.yaml";
 const CLIENT_ID = "quantumaipartners_com";
+// The request qap-replay.test.ts realizes this recording with.
+const COMPILE_REQUEST = "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml";
 export const QAP_BUILD_ID = "qap-replay";
 const API_KEY = "replay-machine-key";
 const PRELOAD = join(REPO, "tests", "e2e-replay", "replay-preload.mjs");
@@ -350,6 +352,7 @@ async function main(): Promise<void> {
     PATH: process.env.PATH,
     HOME: process.env.HOME,
     PLAYWRIGHT_BROWSERS_PATH: process.env.PLAYWRIGHT_BROWSERS_PATH,
+    L9_SEMANTIC_COMPILER_ROOT: process.env.L9_SEMANTIC_COMPILER_ROOT,
     REPLAY_FIXTURES_DIR: FIXTURES,
     REPLAY_LOG: join(work, "replay.jsonl"),
     SEO_BOT_URL: proxyUrl,
@@ -383,6 +386,7 @@ async function main(): Promise<void> {
         "--mode=local-proof",
         "--redesign",
         `--spec=${SPEC}`,
+        `--compile-request=${COMPILE_REQUEST}`,
         `--build-id=${QAP_BUILD_ID}`,
         `--evidence-dir=${join(work, "evidence")}`,
         `--output-dir=${join(work, "site")}`,
