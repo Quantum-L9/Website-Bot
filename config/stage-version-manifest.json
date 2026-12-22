@@ -238,6 +238,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:33b04b644859a1b999bf74ad111e3e48d9779ae906f3e148d3fbc4f7044b8b0a",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:43697bafe60f4e27f8a0d368babd3adb0977151f71a2379b40fd04232f920a85",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -333,6 +338,11 @@
           "version": "2.9.0",
           "fingerprint": "sha256:af4c4d2b586b38698b40151c334fcd73f4ac7b2cff06ceef6bac22236172f893",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:2efe0092b313aa0784e53cf22e65cb89242265bc7ad4469e8fe9117a5f485cf1",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -543,6 +553,11 @@
           "version": "1.9.0",
           "fingerprint": "sha256:d556ade4c8da8de55462075d545673e67711e17340e4417b14b161316d96c967",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:14be9d751516e819a7f610a54c1e519724ce71c413170855b6fe77e835a12671",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1209,6 +1224,11 @@
           "version": "1.0.1",
           "fingerprint": "sha256:9046d7edc55cdb8161ce7d639c881005a0f3dd16d496ab57b3ab537defad3543",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:72dc70b4c3b5e8a6e13cb36d43c7f7a6d928a0b00dd2ed517bd87bf8900ff841",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1414,6 +1434,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:f97bc05efdeb574fa73dc12be8d45dd9491eba3ebe21ab8f07810523a69f49ec",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:06d1353381c4e3b73c7c7ef7155b5f85f8b13ec900b61d48f70b2586def338b0",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -2334,6 +2359,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:bcf3f9b1e0a01dea312f474b3bbbfc0d9fc10685bd591a06229b18ff128e1e3d",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:6dff790b75be9f9d2bbe08ff0324b9517cff95b650bd17ed57f499925a7d3e79",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
