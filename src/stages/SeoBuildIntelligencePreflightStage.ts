@@ -22,7 +22,7 @@ const logger = createModuleLogger("stage:seo-build-intelligence-preflight");
 
 export class SeoBuildIntelligencePreflightStage implements Stage {
   name = "seo-build-intelligence-preflight";
-  version = "1.1.1";
+  version = "1.1.2";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],

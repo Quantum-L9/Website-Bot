@@ -59,9 +59,11 @@ export function seoBotStageWillHydrate(ctx: BuildContext, stage: string): boolea
  * stage that would call it will instead rehydrate its complete, verified,
  * persisted artifacts. A first-party build (no market research) makes no
  * SEO-Bot call in competitive-intelligence, so only the content-authority
- * chain has to be present for it.
+ * chain has to be present for it. A golden run records the readiness snapshot
+ * in its runtime evidence, so it always needs the preflight.
  */
 export function seoBotContactNotRequired(ctx: BuildContext): boolean {
+  if (ctx.goldenRun) return false;
   if (!seoBotStageWillHydrate(ctx, "redesign-content-authority")) return false;
   if (!marketResearchRequested(ctx.domainSpec)) return true;
   return seoBotStageWillHydrate(ctx, "competitive-intelligence");

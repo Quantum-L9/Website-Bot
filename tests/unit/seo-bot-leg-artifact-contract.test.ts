@@ -155,6 +155,7 @@ async function assertRefused(leg: Leg, answer: unknown, field: string): Promise<
     assert.equal(error.details.contract_field, field);
     assert.equal(error.details.endpoint, leg);
     assert.equal(error.details.run_ref, BUILD_ID);
+    assert.equal(error.details.http_status, undefined, "no status is recorded that was not read");
     assert.equal(error.details.transport_attempts, undefined);
     assert.ok(error.message.includes(leg));
     assert.ok(error.message.includes(field));
@@ -236,9 +237,10 @@ void test("the heavy-call timeout defaults when unset or blank and accepts a pos
   assert.equal(seoBotHeavyCallTimeoutMs("  "), SEO_BOT_HEAVY_CALL_TIMEOUT_DEFAULT_MS);
   assert.equal(seoBotHeavyCallTimeoutMs("900000"), 900_000);
   assert.equal(seoBotHeavyCallTimeoutMs(" 1 "), 1);
+  assert.equal(seoBotHeavyCallTimeoutMs("2147483647"), 2_147_483_647, "the longest timer delay");
 });
 
-for (const raw of ["abc", "NaN", "0", "-5", "1.5", "Infinity", "30m", "1e400"])
+for (const raw of ["abc", "NaN", "0", "-5", "1.5", "Infinity", "30m", "1e400", "2147483648"])
   void test(`the heavy-call timeout ${JSON.stringify(raw)} is refused, never coerced`, () => {
     assert.throws(
       () => seoBotHeavyCallTimeoutMs(raw),

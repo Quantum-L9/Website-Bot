@@ -37,10 +37,11 @@ import {
 import { createModuleLogger } from "../../core/logger.js";
 import type { DesignReferenceAcquisitionManifest } from "../../intelligence/DesignReferenceAcquisition.js";
 import type { AcceptedDonorEvidence } from "../../intelligence/DonorIngestion.js";
-import type {
-  ClientVision,
-  DesignReferenceIntelligence,
-  DesignReferenceSet,
+import {
+  type ClientVision,
+  type DesignReferenceIntelligence,
+  type DesignReferenceSet,
+  digestDesignAuthority,
 } from "../../intelligence/design-authority.js";
 import { type BuildContext, clientAssetRoot } from "../BuildContext.js";
 import { BuildError } from "../BuildError.js";
@@ -249,6 +250,133 @@ export function loadRedesignArtifact<T>(
     }
   }
   return value as T;
+}
+
+/**
+ * What each redesign stage persists, in plan order. A later stage's artifacts
+ * are compiled from the earlier ones, so when a stage's output is recomputed
+ * everything from that stage on is stale together.
+ */
+const REDESIGN_STAGE_ARTIFACTS: ReadonlyArray<
+  readonly [stage: string, artifacts: readonly RedesignArtifactName[]]
+> = [
+  [
+    "design-reference-acquisition",
+    [
+      "client-vision",
+      "design-reference-acquisition",
+      "design-reference-set",
+      "design-reference-intelligence",
+    ],
+  ],
+  [
+    "competitive-intelligence",
+    [
+      "competitive-landscape",
+      "first-party-authority",
+      "accepted-donors",
+      "seo-bot-ordering",
+      "website-build-blueprint",
+    ],
+  ],
+  [
+    "redesign-content-authority",
+    [
+      "seo-content-blueprint",
+      "page-content-contract",
+      "pcc-determinism",
+      "structured-content-package",
+      "redesign-counters",
+    ],
+  ],
+];
+
+/** The redesign stages whose persisted artifacts let a resume skip them, in plan order. */
+export const REDESIGN_ARTIFACT_STAGES: readonly string[] = REDESIGN_STAGE_ARTIFACTS.map(
+  ([stage]) => stage,
+);
+
+/**
+ * Take the persisted artifacts of `fromStage` and of every redesign stage
+ * after it out of reuse. Their index records are dropped first, then the files
+ * are kept beside the live ones as `<name>.superseded.json`, so an interrupted
+ * call never leaves a record without its file. Durable: a later resume of the
+ * same build does not find them either. Returns the names superseded.
+ */
+export function supersedeRedesignArtifacts(
+  ctx: Pick<BuildContext, "clientId" | "buildId" | "dryRun">,
+  fromStage: string,
+): RedesignArtifactName[] {
+  if (ctx.dryRun) return [];
+  const from = REDESIGN_ARTIFACT_STAGES.indexOf(fromStage);
+  if (from < 0) throw new Error(`${fromStage} persists no redesign intelligence`);
+  const index = readRedesignIntelligenceIndex(ctx);
+  if (!index) return [];
+  const superseded = REDESIGN_STAGE_ARTIFACTS.slice(from)
+    .flatMap(([, names]) => names)
+    .filter((name) => index.artifacts[name] !== undefined);
+  if (superseded.length === 0) return [];
+  for (const name of superseded) delete index.artifacts[name];
+  index.updated_at = new Date().toISOString();
+  atomicWrite(indexPath(ctx), `${JSON.stringify(index, null, 2)}\n`);
+  const dir = redesignIntelligenceDir(ctx);
+  for (const name of superseded) {
+    const path = resolve(dir, `${name}.json`);
+    if (existsSync(path)) renameSync(path, resolve(dir, `${name}.superseded.json`));
+  }
+  logger.info({ fromStage, superseded }, "persisted redesign artifacts superseded");
+  return superseded;
+}
+
+/**
+ * At the start of a resume: take out of reuse whatever the current code or the
+ * persisted references no longer stand behind.
+ *   - `versionChanged`: redesign stages whose completed checkpoint was written
+ *     by another version of the stage. A version bump declares that the output
+ *     semantics changed, so the output is recomputed, with everything compiled
+ *     from it.
+ *   - a website blueprint compiled from other design references than the ones
+ *     persisted now (an earlier resume re-acquired them, then stopped).
+ */
+export function supersedeStaleRedesignIntelligence(
+  ctx: BuildContext,
+  versionChanged: ReadonlySet<string>,
+): RedesignArtifactName[] {
+  const changed = REDESIGN_ARTIFACT_STAGES.find((stage) => versionChanged.has(stage));
+  const superseded = changed ? supersedeRedesignArtifacts(ctx, changed) : [];
+  if (!blueprintCitesPersistedReferences(ctx))
+    superseded.push(...supersedeRedesignArtifacts(ctx, "competitive-intelligence"));
+  return superseded;
+}
+
+/**
+ * False only when both are persisted and readable and the blueprint names
+ * another reference digest. An invalid artifact is not judged here: the stage
+ * that loads it refuses it (REDESIGN_ARTIFACT_INVALID).
+ */
+function blueprintCitesPersistedReferences(ctx: Identity): boolean {
+  try {
+    const references = loadRedesignArtifact<DesignReferenceIntelligence>(
+      ctx,
+      "design-reference-intelligence",
+    );
+    const blueprint = loadRedesignArtifact<WebsiteBuildBlueprintArtifact>(
+      ctx,
+      "website-build-blueprint",
+      { sealed: "website_build_blueprint" },
+    );
+    if (!references || !blueprint) return true;
+    return (
+      blueprint.payload.provenance.design_reference_intelligence_digest ===
+      digestDesignAuthority(references)
+    );
+  } catch (error) {
+    logger.warn(
+      { error: error instanceof Error ? error.message : String(error) },
+      "persisted redesign artifacts are not readable; the stage that owns them decides",
+    );
+    return true;
+  }
 }
 
 export interface PersistedRedesignIntelligence {

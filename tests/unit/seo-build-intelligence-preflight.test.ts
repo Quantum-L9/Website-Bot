@@ -346,6 +346,19 @@ void test("WB-1: the same resume after a refused earlier checkpoint still makes 
   });
 });
 
+void test("WB-1: a resumed golden run is preflighted: its runtime evidence records the snapshot", async () => {
+  await withSeoBotOffline(async () => {
+    await persistFirstRun({ contentLeg: true });
+    const ctx = resumedCtx({
+      goldenRun: { casePath: "case", oraclePath: "oracle", identityManifestPath: "identity" },
+    } as Partial<BuildContext>);
+    const port = new PreflightOnlyPort();
+    await new SeoBuildIntelligencePreflightStage(() => port).run(ctx);
+    assert.deepEqual(port.calls, ["preflight"]);
+    assert.ok(ctx.seoBuildIntelligencePreflight, "the snapshot the golden evidence needs exists");
+  });
+});
+
 void test("WB-1: a resume missing the content leg still fails closed at preflight with the typed code", async () => {
   await withSeoBotOffline(async () => {
     await persistFirstRun({ contentLeg: false });
