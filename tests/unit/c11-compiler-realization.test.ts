@@ -207,7 +207,11 @@ void test("no selection: every mode refuses to plan, with no legacy fallback", (
 });
 
 void test("semantic-compiler selection replaces the assembler; no assembler is reachable", () => {
-  const realization = { mode: "semantic-compiler" as const, requestPath: REQUEST };
+  // A request without a SEO-Bot content package: both intents can plan on it.
+  const realization = {
+    mode: "semantic-compiler" as const,
+    requestPath: "semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+  };
   for (const mode of ["plan", "local-proof", "publish-proof", "end-to-end"] as const) {
     const plan = buildFactoryExecutionPlan({ mode, specPath: "spec.yaml", realization });
     const names = plan.stages.map((stage) => stage.name);

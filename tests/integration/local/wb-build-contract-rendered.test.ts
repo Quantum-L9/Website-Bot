@@ -17,13 +17,14 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
 import { routeVisualExpectations } from "../../../src/stages/RenderedSiteValidationStage.js";
-import { SiteAssemblerStage } from "../../../src/stages/SiteAssemblerStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import {
   PlaywrightSiteRenderer,
   type RenderedSiteValidationReport,
 } from "../../../src/validation/rendered-site.js";
 import { normalizeRouteSlug } from "../../../src/validation/validate-generated-site.js";
+import { readAssembledSite } from "../../helpers/buildContractOracle.js";
+import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { redesignContext } from "../../helpers/redesignAssemblyFixture.js";
 import { cleanupContext } from "../../helpers/siteFactoryFixture.js";
 
@@ -42,7 +43,7 @@ before(
         { id: "crew-photo", intendedPlacement: "/:team#story" },
       ],
     });
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
     distDir = ctx.distDir;
@@ -53,6 +54,58 @@ before(
 after(() => {
   rmSync(scratch, { recursive: true, force: true });
   if (ctx) cleanupContext(ctx);
+});
+
+void test("the build-contract oracle reads the realized source exactly as the built pages render it", () => {
+  const routes = ctx.domainSpec.routes.map((route) => route.slug);
+  const { pages } = readAssembledSite(ctx.outputDir, routes);
+  const text = (html: string): string =>
+    html
+      .replace(/<[^>]+>/g, " ")
+      .replaceAll("&amp;", "&")
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'")
+      .replace(/\s+/g, " ")
+      .trim();
+  for (const slug of routes) {
+    const html = readFileSync(join(distDir, slug.slice(1), "index.html"), "utf-8");
+    // One presentation section per content unit in this fixture.
+    const built = [...html.matchAll(/<section [\s\S]*?<\/section>/g)].map(([section]) => ({
+      sectionId: /data-section-id="([^"]+)"/.exec(section)?.[1],
+      intent: /data-intent="([^"]+)"/.exec(section)?.[1],
+      heading: text(/<h[12][^>]*>([\s\S]*?)<\/h[12]>/.exec(section)?.[1] ?? ""),
+      items: [...section.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((match) => text(match[1] ?? "")),
+      faqs: [...section.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>/g)].map((m) => text(m[1] ?? "")),
+      // The lead form's own controls are not section actions.
+      actions: [
+        ...section
+          .replace(/<div class="lead-form"[\s\S]*?<\/form>/, "")
+          .matchAll(/<a class="action [^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g),
+      ].map((match) => ({ label: text(match[2] ?? ""), href: match[1] })),
+      image: /<figure [^>]*data-section-for="([^"]+)"[\s\S]*?data-image-slot="([^"]+)"/
+        .exec(section)
+        ?.slice(1, 3),
+    }));
+    const read = (pages.get(slug) ?? []).map((section) => ({
+      sectionId: section.sectionId,
+      intent: {
+        hero: "introduce",
+        faq: "answer",
+        cta: "invite",
+        contact_form: "contact",
+        content: "explain",
+      }[section.name],
+      heading: section.structured.heading,
+      items: section.structured.blocks.flatMap(
+        (block) => (block as { items?: string[] }).items ?? [],
+      ),
+      faqs: (section.structured.faqs ?? []).map((faq) => faq.question),
+      actions: section.actions,
+      image: section.imagePlacement ? [section.sectionId, section.imagePlacement] : undefined,
+    }));
+    assert.ok(read.length > 0, `${slug} renders sections`);
+    assert.deepEqual(built, read, slug);
+  }
 });
 
 async function render(dir: string): Promise<RenderedSiteValidationReport> {
@@ -221,13 +274,15 @@ const MUTATIONS: Array<{ name: string; edit: (html: string) => string; expected:
   {
     name: "F11e covered-banner: the CTA banner's conversion link sits under an overlay",
     edit: injectStyle(
-      '.cta-banner{position:relative!important}.cta-banner::after{content:"";position:absolute;inset:0;z-index:50}',
+      'main .section.intent-invite{position:relative!important}main .section.intent-invite::after{content:"";position:absolute;inset:0;z-index:50}',
     ),
     expected: both("cta_not_obstructed"),
   },
   {
     name: "F11d offscreen-cta: a call to action pushed past the viewport edge",
-    edit: injectStyle("main a.btn{position:relative!important;left:-3000px!important}"),
+    edit: injectStyle(
+      "main a.btn, main a[data-cta]{position:relative!important;left:-3000px!important}",
+    ),
     expected: both("critical_elements_in_viewport"),
   },
 ];

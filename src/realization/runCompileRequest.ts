@@ -15,6 +15,9 @@
 //                                              verified (leadCaptureDocument)
 //   website-bot.shell-policy/<id>              the Content-Security-Policy from this run's
 //                                              verified configuration (shellPolicyDocument)
+//   website-bot.structured-data/<id>           the JSON-LD this run's schema stage produced,
+//                                              placed site-wide or on its route
+//                                              (structuredDataDocument)
 //   website-bot.presentation-spec/<id>         only when this run's design-intelligence stage
 //                                              authored and admitted a presentation spec
 //                                              (Campaign 14): that spec's envelope, under its own
@@ -44,8 +47,29 @@ import {
 
 import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
 import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
+import { STRUCTURED_DATA_REF_PREFIX, structuredDataDocument } from "./structuredDataInput.js";
 
 const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
+
+/**
+ * Keys a compile request never declares. A parsed YAML or JSON document can carry them as own
+ * data properties; copied onto a live object with [[Set]] they reach its prototype
+ * (code-scanning Website-Bot #398), so the request schema refuses them, typed.
+ */
+const PROTOTYPE_KEYS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
+
+/** Fails, typed, if any object anywhere in `value` declares a prototype key. */
+export function assertNoPrototypeKeys(value: unknown, at = "the compile request"): void {
+  if (Array.isArray(value)) {
+    for (const [index, item] of value.entries()) assertNoPrototypeKeys(item, `${at}[${index}]`);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  for (const [key, item] of Object.entries(value)) {
+    if (PROTOTYPE_KEYS.has(key)) fail(`${at} declares the reserved key "${key}"`);
+    assertNoPrototypeKeys(item, `${at}.${key}`);
+  }
+}
 
 /** Every string equal to `from`, anywhere in `value`, replaced by `to`. */
 function replaceRef(value: unknown, from: string, to: string): unknown {
@@ -53,7 +77,10 @@ function replaceRef(value: unknown, from: string, to: string): unknown {
   if (Array.isArray(value)) return value.map((item) => replaceRef(item, from, to));
   if (value && typeof value === "object")
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, replaceRef(item, from, to)]),
+      Object.entries(value).map(([key, item]) => {
+        if (PROTOTYPE_KEYS.has(key)) fail(`the compile request declares the reserved key "${key}"`);
+        return [key, replaceRef(item, from, to)];
+      }),
     );
   return value;
 }
@@ -122,7 +149,8 @@ export function buildRunRequest(
     writeFileSync(join(inputsAbs, name), text, "utf-8");
     return { path: `${inputsRel}/${name}`, digest: digestOf(text) };
   };
-  const request = structuredClone(template);
+  assertNoPrototypeKeys(template);
+  let request = structuredClone(template);
 
   // The DomainSpec envelope of the spec this run loaded.
   if (!options.specPath)
@@ -168,6 +196,12 @@ export function buildRunRequest(
       // R-03: the policy from this run's verified configuration, never the committed document.
       const document = shellPolicyDocument(ctx);
       const pin = write("shell-policy.json", `${JSON.stringify(document, null, 2)}\n`);
+      return { ...input, ...pin, revision: pin.digest };
+    }
+    if (input.ref.startsWith(STRUCTURED_DATA_REF_PREFIX)) {
+      // R-05: the JSON-LD this run generated, never the committed document.
+      const document = structuredDataDocument(ctx);
+      const pin = write("structured-data.json", `${JSON.stringify(document, null, 2)}\n`);
       return { ...input, ...pin, revision: pin.digest };
     }
     return input;
@@ -222,7 +256,9 @@ export function buildRunRequest(
     swapped.semantic_inputs = (swapped.semantic_inputs ?? []).map((entry) =>
       entry.ref === input.ref ? { ...entry, ...input } : entry,
     );
-    Object.assign(request, swapped);
+    // `swapped` is a fresh copy of every key of `request` and replaces it. No [[Set]] copy, so no
+    // key of the parsed template can reach an object's prototype.
+    request = swapped;
   }
   return { request, inputsDir: inputsRel, images, deliversImages };
 }

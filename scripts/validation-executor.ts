@@ -205,12 +205,12 @@ function getProfileE2ECommands(profile: string): string[] {
   switch (profile) {
     case "preflight":
       return [];
-    // site:validate retired with legacy assembly (M5-RET-ASM, decision M5D-6); its pull-request
-    // assertions run in make test-fast (tests/unit/c11-f02-assertion-move.test.ts, M5-F02A).
+    // What the executor runs is WebsiteBotAdapter's discovery; this list must name nothing it does
+    // not run. site:validate retired with legacy assembly (M5-RET-ASM, decision M5D-6), and the
+    // site-building suites run in these profiles through the site:test:local preflight gate.
     case "source":
-      return ["make test-fast"];
     case "build":
-      return ["make test-fast", "npm run evidence:test"];
+      return ["npm run evidence:test"];
     case "smoke":
       return ["npm run site:test:local"];
     case "form":
@@ -221,7 +221,6 @@ function getProfileE2ECommands(profile: string): string[] {
       return [`npm --prefix astro_template run verify:${profile}`];
     default:
       return [
-        "make test-fast",
         "npm run evidence:test",
         "npm run site:test:local",
         "npm run provision:test",

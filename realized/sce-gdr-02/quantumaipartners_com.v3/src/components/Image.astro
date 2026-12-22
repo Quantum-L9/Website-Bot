@@ -16,9 +16,11 @@ interface Props {
   sectionIds: string[];
   /** Set on the first section of a route: the picture is in or near the first viewport. */
   lead?: boolean;
+  /** The section's layout: how wide a picture beside the copy is drawn depends on it. */
+  layout?: string;
 }
 
-const { image, route, sectionIds, lead = false } = Astro.props;
+const { image, route, sectionIds, lead = false, layout } = Astro.props;
 const delivered = sectionImage(route, image.role, sectionIds);
 // The content section the picture belongs to: the one its placement names, else the entry's first.
 // Rendered-site validation reads it to check the picture sits in the section it was planned for.
@@ -31,7 +33,7 @@ const classes = [
 ].filter(Boolean);
 // Campaign 15 L3: the delivered renditions, so a phone is not sent the desktop file.
 const srcset = delivered ? srcsetFor(delivered) : undefined;
-const sizes = srcset ? pictureSizes(image.treatment) : undefined;
+const sizes = srcset ? pictureSizes(image.treatment, layout) : undefined;
 ---
 {delivered && (
   <figure class={classes.join(" ")} data-section-for={owner}>

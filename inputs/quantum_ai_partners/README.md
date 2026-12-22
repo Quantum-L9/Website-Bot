@@ -31,7 +31,8 @@ The domain-spec loader (`src/stages/DomainSpecLoaderStage.ts`) reads normalized 
 ## Run
 
 ```bash
-npm run pipeline:local-proof -- --spec=inputs/quantum_ai_partners/domain_spec.normalized.yaml --redesign
+npm run pipeline:local-proof -- --spec=inputs/quantum_ai_partners/domain_spec.normalized.yaml --redesign \
+  --compile-request=semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml
 ```
 
 Run it from the repository root; `providedImages[].path` is resolved against the working directory.

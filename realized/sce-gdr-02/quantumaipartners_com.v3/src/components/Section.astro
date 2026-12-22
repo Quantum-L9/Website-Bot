@@ -162,6 +162,6 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
       )}
     </div>
     {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
-    {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
+    {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} layout={semantics.arrangement.layout} />}
   </div>
 </section>

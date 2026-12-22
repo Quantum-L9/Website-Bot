@@ -8,7 +8,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -36,6 +36,7 @@ import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationSt
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import {
   type Behaviour,
+  type CompileRequestLike,
   FAKE_PIN,
   PIN,
   qapContext,
@@ -48,6 +49,22 @@ import { QAP, QAP_REQUEST, QAP_RESULT, ROOT, withCopy } from "../fixtures/c11-en
 import { cleanupContext, fixtureBuildProof } from "../helpers/siteFactoryFixture.js";
 
 const PRODUCER = { compiler: "l9-semantic-compiler", version: "0.23.0" };
+
+/** Copy a requestVariant fixture into the repo so confinedCompileRequestPath can read it. */
+function repoRelativeRequestVariant(edit: (request: CompileRequestLike) => void): {
+  path: string;
+  dispose: () => void;
+} {
+  const variant = requestVariant(edit);
+  mkdirSync(join(ROOT, "build"), { recursive: true });
+  const dir = mkdtempSync(join(ROOT, "build", "c11-l7b-request-"));
+  writeFileSync(join(dir, "request.yaml"), readFileSync(variant.path));
+  variant.dispose();
+  return {
+    path: join("build", dir.slice(join(ROOT, "build").length + 1), "request.yaml"),
+    dispose: () => rmSync(dir, { recursive: true, force: true }),
+  };
+}
 
 async function rejectsTyped(
   promise: Promise<unknown>,
@@ -542,7 +559,7 @@ void test("E15 negative: a qualification verdict from a stored receipt or commit
   // A stored realization is reused only for the exact request whose pins still verify.
   await withContext(async (resumed) => {
     const { stage, dispose } = realStage();
-    const variant = requestVariant((request) => {
+    const variant = repoRelativeRequestVariant((request) => {
       request.semantic_spec = { ...request.semantic_spec, digest: `sha256:${"f".repeat(64)}` };
     });
     try {

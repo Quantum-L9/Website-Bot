@@ -16,13 +16,26 @@ import { accessSync, constants, existsSync, readFileSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { GraphitiMemoryClient } from "@quantum-l9/graphiti-memory-client";
 import { chromium } from "playwright";
+import { parse } from "yaml";
 import { SeoBuildIntelligenceHttpClient } from "../src/intelligence/SeoBuildIntelligenceHttpClient.js";
+import type { DomainSpec } from "../src/pipeline/BuildContext.js";
 import {
   formatPreflightTable,
   parseWebsiteArgs,
   runWebsitePreflight,
 } from "../src/preflight/run.js";
 import type { PreflightDeps } from "../src/preflight/types.js";
+import {
+  readCompileRequest,
+  selectCompileRequest,
+  unrealizableIntent,
+} from "../src/realization/compileRequestSelection.js";
+import {
+  COMPILER_ROOT_ENV,
+  ExecFileProcessRunner,
+  readCompilerPin,
+  verifyCompilerInstallation,
+} from "../src/realization/semanticCompiler.js";
 import { inspectImage } from "../src/services/images/ImageInspector.js";
 import {
   DEEPSEEK_DEFAULT_MODEL,
@@ -118,6 +131,33 @@ const report = await runWebsitePreflight(
 );
 console.log(formatPreflightTable(report));
 if (!report.ok) process.exit(1);
+
+// Realization has two more preconditions the pipeline would otherwise meet only after the paid
+// content stages: a compile request this client's build can realize, and the pinned compiler.
+const REQUEST_FLAG = "--compile-request=";
+let compileRequest: string;
+try {
+  const spec = parse(readFileSync(args.specPath, "utf8")) as DomainSpec;
+  compileRequest = selectCompileRequest({
+    clientId: spec.client_id,
+    requested: args.passthrough
+      .find((argument) => argument.startsWith(REQUEST_FLAG))
+      ?.slice(REQUEST_FLAG.length),
+  });
+  const reason = unrealizableIntent(spec.build_intent, readCompileRequest(compileRequest));
+  if (reason) throw new Error(reason);
+  await verifyCompilerInstallation(
+    readCompilerPin(process.cwd()),
+    process.env[COMPILER_ROOT_ENV],
+    new ExecFileProcessRunner(),
+  );
+} catch (error) {
+  console.error(
+    `PREFLIGHT FAIL realization: ${error instanceof Error ? error.message : String(error)}; pipeline NOT started, nothing spent.`,
+  );
+  process.exit(1);
+}
+console.log(`Compile request: ${compileRequest}`);
 if (args.preflightOnly) process.exit(0);
 
 console.log(`Starting pipeline: mode=${args.mode} spec=${args.specPath}`);
@@ -129,7 +169,8 @@ const child = spawnSync(
     "scripts/run-pipeline.ts",
     `--mode=${args.mode}`,
     `--spec=${args.specPath}`,
-    ...args.passthrough,
+    `${REQUEST_FLAG}${compileRequest}`,
+    ...args.passthrough.filter((argument) => !argument.startsWith(REQUEST_FLAG)),
   ],
   { stdio: "inherit", env: process.env },
 );

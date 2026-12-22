@@ -1,0 +1,74 @@
+{
+  "schema": "website-bot.structured-data/v1",
+  "client_id": "ci-test-client",
+  "site_wide": [
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "CI Test Business",
+      "description": "example_services services in XX, YY",
+      "url": "https://ci-test.example.com",
+      "telephone": "+15555550100",
+      "address": {
+        "@type": "PostalAddress",
+        "addressRegion": "XX",
+        "addressCountry": "US"
+      },
+      "areaServed": [
+        {
+          "@type": "State",
+          "name": "XX"
+        },
+        {
+          "@type": "State",
+          "name": "YY"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "CI Test Business — example_services",
+      "provider": {
+        "@type": "Organization",
+        "name": "CI Test Business"
+      },
+      "serviceType": "example_services",
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "XX"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "YY"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ci-test.example.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Services",
+          "item": "https://ci-test.example.com/services"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Contact",
+          "item": "https://ci-test.example.com/contact"
+        }
+      ]
+    }
+  ],
+  "per_route": {}
+}

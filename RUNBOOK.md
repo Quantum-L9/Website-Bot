@@ -14,7 +14,8 @@ Start real builds here. It checks every environmental precondition in a few
 seconds, before any paid call, and starts the pipeline only if all of them pass:
 
 ```bash
-make website SPEC=inputs/quantum_ai_partners/domain_spec.normalized.yaml            # local-proof
+make website SPEC=inputs/quantum_ai_partners/domain_spec.normalized.yaml \
+  ARGS="--compile-request=semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml"  # local-proof
 make website SPEC=<spec> MODE=end-to-end ARGS="--build-id=<build>"
 make website SPEC=<spec> PREFLIGHT_ONLY=1                                            # check only
 ```
@@ -40,6 +41,12 @@ printed: only whether they are present.
 | `publish.target` / `secret.github_publish_token` | publish modes: spec has `deploy` or `provision`; the `publish_credential_ref` env var (default `GITHUB_SITE_TOKEN`) is set | add the deploy block or the token |
 | `secret.VERCEL_TOKEN` / `vercel.project` | end-to-end: token plus a project id, deploy hook or provisioning | add the Vercel token / project |
 
+After the table, the front door selects the client's compile request and verifies the pinned semantic
+compiler at `L9_SEMANTIC_COMPILER_ROOT` (`bash scripts/c11/install-semantic-compiler.sh`). A client's
+only request under `semantic/sce-gdr-02/` is used as is; with several, name one with
+`ARGS="--compile-request=<request>"`. No request, a COPY spec or no compiler stops here, with the
+reason and nothing spent.
+
 SEO-Bot probes time out after `--timeout-ms` (default 5000).
 
 LLM judges (blind judge, visual QA) follow `WEBSITE_BOT_JUDGE_ENFORCEMENT`:
@@ -52,11 +59,14 @@ alias for `advisory`.
 ## Pipeline modes
 
 ```bash
-npm run pipeline:plan -- --spec=<spec>
-npm run pipeline:local-proof -- --spec=<spec> --build-id=<build>
-npm run pipeline:publish-proof -- --spec=<spec> --build-id=<build>
-npm run pipeline:end-to-end -- --spec=<spec> --build-id=<build> --auto-register-seo-bot
+npm run pipeline:plan                    # dry run of the CI fixture client; builds nothing
+npm run pipeline:local-proof -- --spec=<spec> --compile-request=<request> --build-id=<build>
+npm run pipeline:publish-proof -- --spec=<spec> --compile-request=<request> --build-id=<build>
+npm run pipeline:end-to-end -- --spec=<spec> --compile-request=<request> --build-id=<build> --auto-register-seo-bot
 ```
+
+A building mode needs a `REDESIGN_IMPROVE` spec, the client's compile request and the pinned compiler
+(`L9_SEMANTIC_COMPILER_ROOT`).
 
 SEO-Bot registration happens in the `handoff-emitter` stage of an end-to-end
 run started with `--auto-register-seo-bot`. There is no standalone handoff
@@ -74,8 +84,11 @@ and keep `build/evidence` as an artifact.
 npm run evidence:show -- --client-id=<client> --build-id=<build> --mode=<mode>
 npm run evidence:validate -- --client-id=<client> --build-id=<build> --mode=<mode>
 npm run evidence:repair-index -- --client-id=<client> --build-id=<build> --mode=<mode>
-npm run evidence:resume -- --client-id=<client> --build-id=<build> --mode=<mode> --from=auto --spec=<spec>
+npm run evidence:resume -- --client-id=<client> --build-id=<build> --mode=<mode> --from=auto
 ```
+
+A resume reuses the build's own spec and compile request. Only a build recorded before the request
+was kept (`compile_request` absent from `build-economics.json`) needs `--compile-request=<request>`.
 
 ## Spec from a live site
 
