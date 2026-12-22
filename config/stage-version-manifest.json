@@ -314,6 +314,11 @@
           "version": "2.9.0",
           "fingerprint": "sha256:b2ff5c19118d109c164753290d327f7e386d66825de9c946d2814f8dcecb922f",
           "output_unchanged": "the merge of #456 joins its request-key and confirmation-route refusals with this branch's hosting header check; no accepted build's output changes"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:bab0a2e11daa22893da54213fc73b3c604fcb3108b8e73c346753fa93523e13a",
+          "output_unchanged": "the hosting check compares the run's own CSP and refuses conditional or second header rules (F-507-2); every tree the templates realize still passes and its bytes are unchanged"
         }
       ]
     },
@@ -514,6 +519,11 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:e6ed08e1405800a4fec73559f7aa606cac180f3065c29f03f73934d72a84a320"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:ee01791265622efef2bb228f73e873b163f0a2ecf8fbfb5473e8e10f964f1885",
+          "output_unchanged": "the HSTS grammar check applies in URL mode only (F-507-3); the gate judges a directory, where transport is not run"
         }
       ]
     },
@@ -908,6 +918,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:33b790f0fc303892180c163317c46f883ded4cc50cd5ac3cee437d64b01799c2",
           "output_unchanged": "Campaign 15 L1: shell-policy.ts gained the hosting security headers; the snippet's analytics origin and output are unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:682b9b2ed92b652dccd215b2ef6c9038f3a5f6a9341b80a63f993319e4d56ab6",
+          "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
         }
       ]
     },
@@ -2230,6 +2245,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:5aa5518a79c3826919f87ba8447f7d9c73a23c41a88252e35697770952bdcb78",
           "output_unchanged": "Campaign 15 L1: postvalidate.ts gained hostingHeaderFindings, which the build stage does not call; its output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:68fec0e6e7c1498b3be3d7d56f2c4db4e50ce2d29bf0ab788b4480ba47d04b55",
+          "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
         }
       ]
     },

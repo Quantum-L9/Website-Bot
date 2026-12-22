@@ -109,7 +109,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 396, anchor: "ctx.deployTarget = this.resolveDeployTarget(ctx)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1439, anchor: "private resolveDeployTarget(ctx: BuildContext)"}
       - {path: src/pipeline/deployTarget.ts, line: 23, anchor: "export function resolveDeployTarget(ctx: BuildContext)"}
-      - {path: src/stages/CompilerRealizationStage.ts, line: 290, anchor: "ctx.deployTarget = resolveDeployTarget(ctx)"}
+      - {path: src/stages/CompilerRealizationStage.ts, line: 292, anchor: "ctx.deployTarget = resolveDeployTarget(ctx)"}
     classification: retain
     compiler_path: Done (6c M2). The resolution moved unchanged out of the assembler into src/pipeline/deployTarget.ts, which both realization stages call; not a realization concern.
     parity_witness: tests/unit/site-assembler.test.ts deploy-target cases; the (m2) witness in tests/e2e-replay/qap-replay.test.ts runs the compiler-path stage through the release receipt

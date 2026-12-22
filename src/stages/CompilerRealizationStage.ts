@@ -38,6 +38,7 @@ import {
   verifyCompilerInstallation,
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
+import { shellPolicyDocument } from "../realization/shellPolicyInput.js";
 import { compilerSiteConfig } from "../realization/siteConfig.js";
 import { digestDirectory, sha256Bytes, sha256Text } from "../services/hashing.js";
 import {
@@ -227,7 +228,8 @@ export class CompilerRealizationStage implements Stage {
       verifyRealizedTree(realized, outcome.result);
       // Campaign 15 L1: the realized hosting configuration ships every security header and the
       // asset cache rule shell-policy.ts owns, or the realization is refused before it is used.
-      const hosting = hostingHeaderFindings(realized);
+      // The policy compared is this run's own, not merely some policy.
+      const hosting = hostingHeaderFindings(realized, shellPolicyDocument(ctx).header);
       if (hosting.length > 0)
         throw new BuildError(
           "COMPILER_REALIZATION_FAILED",

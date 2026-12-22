@@ -241,6 +241,33 @@ void test("C15-L1: an HSTS max-age below one year, or none, fails; one year or m
   assert.deepEqual(await judge("max-age=31536000"), ["PASS"]);
   assert.deepEqual(await judge("max-age=63072000"), ["PASS"]);
 });
+
+void test("an HSTS value a browser must ignore (RFC 6797 6.1) fails, whatever digits it holds", async () => {
+  const judge = async (value: string) =>
+    statusOf(
+      await validateDiscoverability(
+        urlModeSource(goodSiteFiles(), probe(), { "strict-transport-security": value }),
+        goodSpec({ aliases: [TWIN] }),
+      ),
+      "transport.hsts",
+    );
+  for (const malformed of [
+    "max-age=63072000 includeSubDomains",
+    "max-age=63072000abc",
+    "max-age=63072000; max-age=0",
+    "max-age=63072000; includeSubDomains; includeSubDomains",
+    "max-age=-1",
+    "max-age",
+    'max-age="63072000',
+  ])
+    assert.deepEqual(await judge(malformed), ["FAIL"], malformed);
+  for (const valid of [
+    'max-age="63072000"',
+    "Max-Age = 63072000 ; includeSubDomains; preload",
+    "max-age=63072000;",
+  ])
+    assert.deepEqual(await judge(valid), ["PASS"], valid);
+});
 void test("P-1: every declared alias must be served by https and redirected from http", async () => {
   const alias = "example-client.net";
   const spec = goodSpec({ aliases: [TWIN, alias] });
