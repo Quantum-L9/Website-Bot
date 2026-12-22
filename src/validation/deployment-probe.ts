@@ -9,17 +9,25 @@
 // - files: every file of the built dist/ is served at its URL with byte-identical content
 //   (sha256), so the deployed artifact is the qualified one.
 //
-// A protected preview that answers 401/403 without a usable bypass secret, an unreachable host,
-// or a missing local build is NOT_RUN, never PASS. Validation is observational: the probe sends
-// GET requests only and changes nothing (L9-VALIDATION-001).
+// FAIL means the deployment served something other than the qualified build. NOT_RUN means the
+// probe could not read it: a protected deployment (HTTP 401 or 403, or a redirect to the Vercel
+// login) without a usable bypass secret, a request that still fails, times out or answers 429 or
+// 5xx after its retries, or a missing local build. Neither is ever PASS. Validation is
+// observational: the probe sends GET requests only and changes nothing (L9-VALIDATION-001).
 
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { sanitizeEvidenceText } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import { collectRegularFiles, sha256Bytes } from "../services/hashing.js";
+import { redactHeldSecrets } from "../services/secret-redaction.js";
 
 export const DEPLOYMENT_PROBE_SCHEMA = "website-bot.deployment-probe/v1";
 /** Vercel's Protection Bypass for Automation header. */
 export const VERCEL_BYPASS_HEADER = "x-vercel-protection-bypass";
+
+const MAX_ATTEMPTS = 3;
+/** Upper bound on an honoured Retry-After, so a host cannot park the stage. */
+const MAX_RETRY_DELAY_MS = 30_000;
 
 type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
@@ -35,7 +43,7 @@ export interface ProbedHeader {
 export interface ProbedFile {
   path: string;
   url: string;
-  status: number | null;
+  status: number;
   expected: string;
   actual: string | null;
 }
@@ -44,7 +52,7 @@ export interface DeploymentProbeReport {
   schema: typeof DEPLOYMENT_PROBE_SCHEMA;
   status: "PASS" | "FAIL" | "NOT_RUN";
   deploymentUrl: string;
-  /** Present when the probe could not be evaluated. */
+  /** Present when the probe stopped before it could read everything it compares. */
   notRunReason?: string;
   headers: ProbedHeader[];
   files: { expected: number; checked: number; mismatched: ProbedFile[] };
@@ -59,7 +67,13 @@ export interface DeploymentProbeOptions {
   bypassSecret?: string;
   /** Upper bound on files compared; a larger build is NOT_RUN rather than partially passed. */
   maxFiles?: number;
+  /** Bound on one request, headers and body together. */
+  requestTimeoutMs?: number;
+  sleep?: (milliseconds: number) => Promise<void>;
 }
+
+type Served = { response: Response; bytes: Uint8Array };
+type Read = Served | { unread: string };
 
 interface HeaderRule {
   source: string;
@@ -90,6 +104,27 @@ function readRules(projectDir: string): HeaderRule[] | string {
   } catch (error) {
     return `vercel.json is unreadable: ${String(error).slice(0, 160)}`;
   }
+}
+
+/** Where Vercel Authentication sends an anonymous visitor, when `response` is that redirect. */
+function vercelLogin(response: Response, origin: string): string | undefined {
+  if (response.status < 300 || response.status > 399) return undefined;
+  try {
+    const { hostname } = new URL(response.headers.get("location") ?? "", origin);
+    return hostname === "vercel.com" || hostname.endsWith(".vercel.com") ? hostname : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Why a response is Vercel's deployment protection and not the site, or undefined. */
+function protection(response: Response, origin: string, sentSecret: boolean): string | undefined {
+  const login = vercelLogin(response, origin);
+  if (!login && response.status !== 401 && response.status !== 403) return undefined;
+  const answer = `HTTP ${response.status}${login ? `, redirected to the ${login} login` : ""}`;
+  return sentSecret
+    ? `the deployment is protected and refused the bypass secret (${answer})`
+    : `the deployment is protected and no bypass secret was sent (${answer}); set VERCEL_AUTOMATION_BYPASS_SECRET`;
 }
 
 function notRun(deploymentUrl: string, reason: string): DeploymentProbeReport {
@@ -133,30 +168,76 @@ export async function probeDeployment(
   if (built.length > maxFiles)
     return notRun(deploymentUrl, `dist/ holds ${built.length} files, above the ${maxFiles} cap`);
 
+  const secret = options.bypassSecret?.trim();
   const headers: Record<string, string> = { "user-agent": "website-bot-deployment-probe/1" };
-  if (options.bypassSecret) headers[VERCEL_BYPASS_HEADER] = options.bypassSecret;
-  const get = async (path: string) => {
-    const response = await fetchImpl(`${origin}${path}`, { headers, redirect: "manual" });
-    return { response, bytes: new Uint8Array(await response.arrayBuffer()) };
-  };
-
-  // The root page first: it decides whether the deployment can be evaluated at all.
-  let root: Awaited<ReturnType<typeof get>>;
+  if (secret) headers[VERCEL_BYPASS_HEADER] = secret;
   try {
-    root = await get("/");
-  } catch (error) {
-    return notRun(deploymentUrl, `request failed: ${String(error).slice(0, 160)}`);
-  }
-  if (root.response.status === 401 || root.response.status === 403)
+    new Headers(headers);
+  } catch {
+    // The error quotes the value, so it is not repeated.
     return notRun(
       deploymentUrl,
-      options.bypassSecret
-        ? `the deployment refused the bypass secret (HTTP ${root.response.status})`
-        : `the deployment is protected (HTTP ${root.response.status}); set VERCEL_AUTOMATION_BYPASS_SECRET`,
+      "VERCEL_AUTOMATION_BYPASS_SECRET is not a valid header value (it must be one line)",
     );
+  }
+  const errorText = (error: unknown) =>
+    sanitizeEvidenceText(redactHeldSecrets(String(error), secret ? [secret] : [])).slice(0, 160);
+  const requestTimeoutMs = options.requestTimeoutMs ?? 20_000;
+  const sleep =
+    options.sleep ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
+
+  /** One GET with its retries. `unread` says why the deployment's answer could not be judged. */
+  const read = async (path: string): Promise<Read> => {
+    let reason = "";
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(
+        () => controller.abort(new Error(`no answer within ${requestTimeoutMs} ms`)),
+        requestTimeoutMs,
+      );
+      let delay = attempt * 500;
+      try {
+        const response = await fetchImpl(`${origin}${path}`, {
+          headers,
+          redirect: "manual",
+          signal: controller.signal,
+        });
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        const refused = protection(response, origin, Boolean(secret));
+        if (refused) return { unread: refused };
+        if (response.status !== 429 && response.status < 500) return { response, bytes };
+        reason = `HTTP ${response.status}`;
+        const retryAfter = Number(response.headers.get("retry-after") ?? 0);
+        if (retryAfter > 0) delay = Math.min(retryAfter * 1_000, MAX_RETRY_DELAY_MS);
+      } catch (error) {
+        reason = errorText(error);
+      } finally {
+        clearTimeout(timer);
+      }
+      if (attempt < MAX_ATTEMPTS) await sleep(delay);
+    }
+    return { unread: `${path} could not be read after ${MAX_ATTEMPTS} attempts: ${reason}` };
+  };
 
   const findings: string[] = [];
   const probedHeaders: ProbedHeader[] = [];
+  const mismatched: ProbedFile[] = [];
+  let checked = 0;
+  /** A mismatch already observed stays a FAIL; without one, stopping early is NOT_RUN. */
+  const report = (unread?: string): DeploymentProbeReport => ({
+    schema: DEPLOYMENT_PROBE_SCHEMA,
+    status: findings.length > 0 ? "FAIL" : unread ? "NOT_RUN" : "PASS",
+    deploymentUrl,
+    ...(unread ? { notRunReason: unread } : {}),
+    headers: probedHeaders,
+    files: { expected: built.length, checked, mismatched },
+    findings,
+  });
+
+  // The root page first: it decides whether the deployment can be evaluated at all.
+  const root = await read("/");
+  if ("unread" in root) return report(root.unread);
+
   const responses = new Map<string, Response>([["/", root.response]]);
   for (const rule of rules) {
     const matcher = sourceMatcher(rule.source);
@@ -173,12 +254,10 @@ export async function probeDeployment(
     }
     let response = responses.get(path);
     if (!response) {
-      try {
-        response = (await get(path)).response;
-        responses.set(path, response);
-      } catch (error) {
-        return notRun(deploymentUrl, `request for ${path} failed: ${String(error).slice(0, 160)}`);
-      }
+      const served = await read(path);
+      if ("unread" in served) return report(served.unread);
+      response = served.response;
+      responses.set(path, response);
     }
     for (const { key, value } of rule.headers) {
       const actual = response.headers.get(key);
@@ -191,37 +270,22 @@ export async function probeDeployment(
     }
   }
 
-  const mismatched: ProbedFile[] = [];
-  let checked = 0;
   for (const file of built) {
     const path = servedPath(file);
     const expected = sha256Bytes(readFileSync(join(projectDir, "dist", file)));
-    let status: number | null = null;
-    let actual: string | null = null;
-    try {
-      const { response, bytes } = path === "/" ? root : await get(path);
-      status = response.status;
-      if (response.status === 200) actual = sha256Bytes(bytes);
-    } catch {
-      // recorded below as an unreachable file
-    }
+    const served = path === "/" ? root : await read(path);
+    if ("unread" in served) return report(served.unread);
+    const { status } = served.response;
+    const actual = status === 200 ? sha256Bytes(served.bytes) : null;
     checked += 1;
-    if (status !== 200 || actual !== expected) {
+    if (actual !== expected) {
       mismatched.push({ path: file, url: `${origin}${path}`, status, expected, actual });
       findings.push(
         status === 200
           ? `${file}: served bytes differ from the qualified build`
-          : `${file}: served with ${status === null ? "no response" : `HTTP ${status}`}`,
+          : `${file}: served with HTTP ${status}`,
       );
     }
   }
-
-  return {
-    schema: DEPLOYMENT_PROBE_SCHEMA,
-    status: findings.length === 0 ? "PASS" : "FAIL",
-    deploymentUrl,
-    headers: probedHeaders,
-    files: { expected: built.length, checked, mismatched },
-    findings,
-  };
+  return report();
 }

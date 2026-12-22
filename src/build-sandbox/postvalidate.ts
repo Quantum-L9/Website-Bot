@@ -32,11 +32,7 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { extname, join, relative } from "node:path";
 import { parseAttributes } from "../discoverability/html.js";
-import {
-  HASHED_ASSET_CACHE_CONTROL,
-  HASHED_ASSET_SOURCE,
-  SECURITY_RESPONSE_HEADERS,
-} from "./shell-policy.js";
+import { HASHED_ASSET_SOURCE, vercelHeaderRules } from "./shell-policy.js";
 
 export interface PostvalidateFinding {
   file: string;
@@ -267,15 +263,22 @@ export function externalReferenceFindings(
   return findings;
 }
 
-type HostingRule = { source?: unknown; headers?: Array<{ key?: unknown; value?: unknown }> };
+type HostingRule = {
+  source?: unknown;
+  has?: unknown;
+  missing?: unknown;
+  headers?: Array<{ key?: unknown; value?: unknown }>;
+};
 
 /**
  * The hosting configuration a compiled site must ship (Campaign 15 L1): `vercel.json` in the
- * project root, a `/(.*)` rule carrying a Content-Security-Policy and every header in
- * SECURITY_RESPONSE_HEADERS with exactly its value, and the immutable cache rule for Astro's
- * hashed assets. A header is matched case-insensitively by name, as HTTP does.
+ * project root, one unconditional `/(.*)` rule carrying the run's own Content-Security-Policy and
+ * every header in SECURITY_RESPONSE_HEADERS with exactly its value, and one unconditional immutable
+ * cache rule for Astro's hashed assets. No other rule may set one of those headers: Vercel applies
+ * every rule that matches a path, so an extra one could weaken the page rule for some requests. A
+ * header is matched case-insensitively by name, as HTTP does.
  */
-export function hostingHeaderFindings(projectDir: string): PostvalidateFinding[] {
+export function hostingHeaderFindings(projectDir: string, csp: string): PostvalidateFinding[] {
   const file = "vercel.json";
   const path = join(projectDir, file);
   if (!existsSync(path))
@@ -287,31 +290,40 @@ export function hostingHeaderFindings(projectDir: string): PostvalidateFinding[]
   } catch (error) {
     return [{ file, rule: "hosting-config-invalid", detail: String(error).slice(0, 120) }];
   }
-  const headersFor = (source: string) =>
-    new Map(
-      rules
-        .filter((rule) => rule.source === source)
-        .flatMap((rule) => rule.headers ?? [])
-        .filter((h) => typeof h.key === "string" && typeof h.value === "string")
-        .map((h) => [(h.key as string).toLowerCase(), h.value as string]),
-    );
   const findings: PostvalidateFinding[] = [];
-  const pages = headersFor("/(.*)");
-  if (!pages.get("content-security-policy"))
-    findings.push({ file, rule: "hosting-header-missing", detail: "Content-Security-Policy" });
-  for (const { key, value } of Object.values(SECURITY_RESPONSE_HEADERS)) {
-    const actual = pages.get(key.toLowerCase());
-    if (actual === undefined) findings.push({ file, rule: "hosting-header-missing", detail: key });
-    else if (actual !== value)
-      findings.push({ file, rule: "hosting-header-value", detail: `${key}: ${actual}` });
+  const settings = rules.flatMap((rule, index) =>
+    (rule.headers ?? []).map((header) => ({
+      rule: index,
+      source: String(rule.source),
+      name: String(header.key).toLowerCase(),
+      value: String(header.value),
+    })),
+  );
+  const expected = vercelHeaderRules({ header: csp });
+  for (const { source, headers } of expected) {
+    const own = rules.findIndex((rule) => rule.source === source);
+    const rule = rules[own];
+    if (rule && (rule.has !== undefined || rule.missing !== undefined))
+      findings.push({ file, rule: "hosting-rule-conditional", detail: source });
+    for (const { key, value } of headers) {
+      const subject = source === HASHED_ASSET_SOURCE ? `${key} for ${source}` : key;
+      const set = settings.filter((setting) => setting.name === key.toLowerCase());
+      const [actual, ...repeated] = set.filter((setting) => setting.rule === own);
+      if (!actual) findings.push({ file, rule: "hosting-header-missing", detail: subject });
+      else if (actual.value !== value)
+        findings.push({
+          file,
+          rule: "hosting-header-value",
+          detail: `${subject}: ${actual.value}`.slice(0, 200),
+        });
+      for (const other of [...repeated, ...set.filter((setting) => setting.rule !== own)])
+        findings.push({
+          file,
+          rule: "hosting-header-override",
+          detail: `${key} set again for ${other.source}`,
+        });
+    }
   }
-  const cache = headersFor(HASHED_ASSET_SOURCE).get("cache-control");
-  if (cache !== HASHED_ASSET_CACHE_CONTROL)
-    findings.push({
-      file,
-      rule: cache === undefined ? "hosting-header-missing" : "hosting-header-value",
-      detail: `Cache-Control for ${HASHED_ASSET_SOURCE}${cache === undefined ? "" : `: ${cache}`}`,
-    });
   return findings;
 }
 

@@ -4,7 +4,7 @@ Produced by `npm run c11:evidence -- --site sce-gdr-02-quantumaipartners_com.v1 
 
 | Gate | Result |
 |---|---|
-| Discoverability (contract 1.2.0, directory mode) | PASS |
+| Discoverability (contract 1.3.0, directory mode) | PASS |
 | Rendered site (desktop 1440x900, mobile 390x844) | PASS |
 | axe WCAG 2.2 A/AA | PASS |
 | Lab vitals | RECORDED (lab evidence, never field data) |

@@ -28,6 +28,7 @@ export const LOCAL_EVIDENCE_PATHS = new Set([
   ".l9/build-proof.json",
   ".l9/publication-evidence.json",
   ".l9/deployment-evidence.json",
+  ".l9/deployment-probe.json",
 ]);
 
 export function normalizeRelativePath(path: string): string {

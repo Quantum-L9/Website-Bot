@@ -6,6 +6,13 @@ on:
         description: 'Reason for manual deployment'
         required: false
         default: 'Manual deployment'
+      spec_path:
+        description: 'Path to the normalized domain spec to build and deploy'
+        required: true
+      compile_request:
+        description: 'Compile request path (optional when the client has exactly one under semantic/sce-gdr-02)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -35,6 +42,23 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 
+      - name: Validate and stage DomainSpec path
+        env:
+          SPEC_PATH_INPUT: ${{ inputs.spec_path }}
+        run: |
+          node scripts/validate-spec-path.mjs --input="$SPEC_PATH_INPUT" --copy-to=build/safe-input/domain-spec.yaml
+          echo "SPEC_PATH=build/safe-input/domain-spec.yaml" >> "$GITHUB_ENV"
+      # The site is realized only by the semantic compiler (ADR-0024). A client without a compile
+      # request is refused here, before anything is paid for.
+      - name: Select the client's compile request
+        run: node --import tsx scripts/select-compile-request.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST_INPUT"
+        env:
+          COMPILE_REQUEST_INPUT: ${{ inputs.compile_request }}
+      - name: Install the pinned semantic compiler
+        run: bash scripts/c11/install-semantic-compiler.sh
+        env:
+          L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       # Every non-plan mode renders and validates the built site in headless
       # Chromium (site-build, rendered-site-validation, site-quality-check); the
       # browser is provisioned here so the build does not fail after paid calls.
@@ -44,9 +68,10 @@ jobs:
         id: pipeline
         run: |
           node scripts/verify-deploy-secrets.mjs
-          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec=examples/supplemental-insurance-pros/domain_spec.normalized.yaml --auto-register-seo-bot
+          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --auto-register-seo-bot
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
         env:
+          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
