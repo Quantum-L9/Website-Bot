@@ -1064,8 +1064,18 @@
         },
         {
           "version": "2.2.1",
+          "fingerprint": "sha256:233dccf42d340b9e4c277e3ca0c90e34f7c8ae200159d1a8725d350d9acb1983",
+          "output_unchanged": "imports StaticDistServer from rendered-site.ts; the CTA selector change does not alter blind-judge output"
+        },
+        {
+          "version": "2.2.1",
           "fingerprint": "sha256:d656c7462af279e6f563226a608e33911229bd8b36fa17b508e7b12f7d732297",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:d348beb501b42b327c7647afc3e2e9bc300d2b869cdd24dbc625cdb7351996a8",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1143,8 +1153,18 @@
         },
         {
           "version": "1.3.1",
+          "fingerprint": "sha256:add41111f2805cb0d4fc099daed2ea7f1972113813efed4f62ca3d4e3baee31a",
+          "output_unchanged": "imports StaticDistServer from rendered-site.ts; the CTA selector change does not alter visual-QA output"
+        },
+        {
+          "version": "1.3.1",
           "fingerprint": "sha256:dd56a1531d9a5e31f4f11bb6b0ef894a870287693b1a4f49a3d0d2b6f0ac4c00",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:763849a3ada0f2f2e82d54ed3665141c6b8def9ecc27ccbdb35b2d2ebb2ae4f3",
+          "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
         }
       ]
     },
@@ -1838,9 +1858,17 @@
           "output_unchanged": "M5-RET-ASM: the section component-class resolver moved unchanged from astro_template SectionRegistry (and sectionShowsBoundImage from SiteAssemblerStage) to src/pipeline/sectionClasses.ts; identical resolution, so this stage output is unchanged"
         },
         {
+          "version": "1.5.1",
+          "fingerprint": "sha256:dec3fc657ceb20e8882b2fdbf7e348805aa6f3fcbb7f856c550cb98deaa75a36"
+        },
+        {
           "version": "1.5.0",
           "fingerprint": "sha256:9a6ffe12443436dfa833454bf3b95aa68a47e7650ac51c73f25c4bb8809b40c8",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.5.1",
+          "fingerprint": "sha256:c9808988ba761a8a08b8b34d91af2ebaf22fadc077a0b47412d9d6e4c8ad3939"
         }
       ]
     },

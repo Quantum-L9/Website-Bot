@@ -9,10 +9,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { CHILD_PROCESS_ENV_ALLOWLIST, childProcessEnv } from "../../src/pipeline/child-env.js";
-import { SiteAssemblerStage } from "../../src/stages/SiteAssemblerStage.js";
 import type { CommandResult, CommandRunner } from "../../src/stages/SiteBuildStage.js";
 import { BUILD_ISOLATION_ENV, SiteBuildStage } from "../../src/stages/SiteBuildStage.js";
 import { distPathForRoute } from "../../src/validation/validate-generated-site.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 /**
@@ -98,7 +98,7 @@ void test("WB-5b: the generated site's npm/astro commands receive no factory sec
   const ctx = fixtureContext();
   const runner = new CapturingRunner(ctx.domainSpec.routes.map((route) => route.slug));
   try {
-    await new SiteAssemblerStage().run(ctx);
+    await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage(runner).run(ctx);
     assert.equal(runner.envs.length, 4, "install, check, build and npm --version");
     for (const env of runner.envs) {

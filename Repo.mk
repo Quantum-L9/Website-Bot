@@ -22,6 +22,18 @@ endif
 # phases below use it so `make test` matches the repository's own gates.
 SITE_TESTS := node scripts/run-site-factory-tests.mjs
 
+# The suites that realize a site run the pinned semantic compiler, named by
+# L9_SEMANTIC_COMPILER_ROOT (the workflows install, verify and export it). Where it is not set,
+# a checkout the installer already put at its default root is used, so `make repo-c11-m2` (or
+# scripts/c11/install-semantic-compiler.sh) followed by `make test-fast` needs no export. With
+# neither, those suites fail typed (COMPILER_UNAVAILABLE); they are never skipped.
+ifndef L9_SEMANTIC_COMPILER_ROOT
+SEMANTIC_COMPILER_DEFAULT_ROOT := $(or $(RUNNER_TEMP),$(TMPDIR),/tmp)/l9-semantic-compiler-engine
+ifneq ($(wildcard $(SEMANTIC_COMPILER_DEFAULT_ROOT)/.git),)
+export L9_SEMANTIC_COMPILER_ROOT := $(SEMANTIC_COMPILER_DEFAULT_ROOT)
+endif
+endif
+
 # ── make-v2 ABI leaves (Repository Execution V2) ────────────────────────────
 # Each reuses a gate the repository's own CI already runs green
 # (.github/workflows/ci.yml Gate 5 and pr-check below); none adds a second
