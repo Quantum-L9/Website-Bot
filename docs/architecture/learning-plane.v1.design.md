@@ -1,6 +1,6 @@
 # Learning Plane v1 — Design Contract (Campaign 6)
 
-Status: LOCKED (program GATE-002). Sections 7, 9 and 10 amended 2026-12-23 by campaign rules v2
+Status: LOCKED (program GATE-002). Sections 7, 9 and 10 amended 2026-12-23 by campaign rules v2 and v3
 (WB-SB-ACCELERATION-01 Wave 2, operator-approved).
 Campaign: `website-campaign-learning-loop-v1`
 Design source: `.cursor-commands/WIP/Website Learning Loop.md`
@@ -278,7 +278,8 @@ inconclusive_reason: not_run | undecided | person   (only with INCONCLUSIVE)
 A dimension is PASS only when every check it needs ran, and decided, on every page and viewport
 (`REQUIRED_CHECKS` in `src/campaigns/site-quality-dimensions.ts`). A check that did not run on one
 page, or could not decide, leaves the dimension INCONCLUSIVE. A finding is a FAIL whatever else is
-missing. Verdicts compare two complete measurements only.
+missing. Verdicts compare two complete measurements only. A check that finds several faults on a page
+reports each one as a finding, so a version that fixes one of three is IMPROVED, not NON_REGRESSED.
 
 Deterministic measurements permitted (design source list): `contrast_ratio`, `dom_depth`,
 `cta_count`, `scroll_depth`, `lcp`, `heading_count`, `link_errors`, `viewport_overflow_pixels`,
@@ -318,7 +319,7 @@ must not trigger donor crawl, DataForSEO, pattern synthesis, or content generati
 gate GATE-005). If a BLUEPRINT mutation actually changes inputs relevant to intelligence, the layer
 is reclassified INTELLIGENCE. Reuse is recorded as `experimental_control`.
 
-## 9. Deterministic REVIEWABLE gate (rules v2)
+## 9. Deterministic REVIEWABLE gate (rules v3)
 
 The gate runs when no useful change or no budget is left (§10), on the best version. `REVIEWABLE` is
 a pure boolean over `QualityDeltaIndex` + campaign state:
@@ -331,14 +332,17 @@ AND artifact_lineage == PASS        (every inherited ref resolves; digests verif
 AND blueprint_conformance == PASS   (architecture.route_coverage + section_conformance PASS)
 AND seo_content_contract == PASS    (seo.metadata + internal_links + intent_alignment PASS)
 AND every hard-gate dimension PASS  (a missing result is not a PASS; one exception, below)
-AND, for a changed version:
-      conversion_clarity IN {IMPROVED, NON_REGRESSED}   (best of primary_cta, mobile_cta)
-      visual_hierarchy   IN {IMPROVED, NON_REGRESSED}
-      candidate >= champion         (no regression vs champion on any hard-gate dimension)
-AND, for the unmutated starting version (C0):
-      visual_hierarchy PASS         (it has nothing to be compared with)
+AND visual_hierarchy PASS
+AND candidate >= champion           (no regression vs champion on any hard-gate dimension)
 AND campaign confidence sufficient
+AND its review package is written
 ```
+
+**Every version needs a PASS on every required dimension**, the unchanged starting version (C0) and a
+changed one alike. A verdict of IMPROVED or NON_REGRESSED orders candidates and decides promotion
+(§10). It never makes a version with a defect reviewable: a defect the starting version had too is
+still a defect. Visual hierarchy is required for review but is not a hard gate for promotion, so a
+campaign can go on improving a site whose hierarchy only a template change can repair.
 
 Two things go to a person instead of the gate. Neither is reported as a pass:
 
@@ -346,11 +350,20 @@ Two things go to a person instead of the gate. Neither is reported as a pass:
   review package asks about it, with the screenshots.
 - **Undecided contrast.** Axe cannot read the colour behind text over a gradient or a picture. When
   contrast ran on every page and found no violation, its undecided nodes do not block on their own.
-  The review package lists each one with its page, selector and colours. Contrast that did not run on
-  some page blocks, and so does any other undecided hard gate.
+  Contrast that did not run on some page blocks, and so does any other undecided hard gate.
 
-The review package is `review-package.json` and `review-package.md` in the campaign root. It also lists
-the findings that remain on dimensions that are not gates.
+**Review package.** `review-package.json` and `review-package.md` in the campaign root, in this order:
+
+1. failures a machine found on dimensions that do not stop a review;
+2. the questions only a person can answer, with the screenshots;
+3. every dimension that was not completely measured, and what is missing;
+4. what changed against C0: better, worse, and contrast that is newly undecided;
+5. the other open findings;
+6. undecided contrast, one row per element and colour with every page it is on.
+
+The runner writes it before it sets `REVIEWABLE`. A campaign that cannot make one, because a candidate
+has no measurements or no screenshots, is `BLOCKED` and says so. This holds for authored campaigns
+(`--source`) as well.
 
 Subjective dimensions may be judged by vision or reasoning models upstream, but the final boolean is
 deterministic: identical inputs ⇒ identical output (test `TASK-028` determinism suite). QualityDelta
@@ -359,17 +372,22 @@ operator escalation (best candidate, persistent blocking dimension, earliest res
 attempt count, recommendation) — never a normal design review of a non-reviewable candidate.
 
 **Rules version.** Manifests, quality-delta indexes and observations carry the rules they were judged
-under (`website-bot.campaign-rules/v2`). A record without a version is v1. Results of two versions are
-never compared: a v1 campaign is refused, unchanged, and a new campaign is started instead.
+under (`website-bot.campaign-rules/v3`). A record without a version is v1. Results of two versions are
+never compared: an older campaign is refused, unchanged, and a new campaign is started instead.
+Learnings recorded under older rules are refused too (`--learn-from`), as ordering hints included.
 
-| | v1 | v2 |
-|---|---|---|
-| Rendered-site failures | all filed as `responsive.overflow` | each check on its own dimension |
-| Hard gates without a source | 8, so no campaign could pass | none |
-| Trust | hard gate | a person |
-| Stops | at the first version that passes | when nothing useful or no budget is left |
-| Nothing left to change | `BLOCKED` | the gate runs on the best version |
-| Clean C0 | never passes (no verdicts) | passes when every required check passes |
+| | v1 | v2 | v3 |
+|---|---|---|---|
+| Rendered-site failures | all filed as `responsive.overflow` | each check on its own dimension | same |
+| Hard gates without a source | 8, so no campaign could pass | none | none |
+| Trust | hard gate | a person | a person |
+| Stops | at the first version that passes | when nothing useful or no budget is left | same |
+| Nothing left to change | `BLOCKED` | the gate runs on the best version | same |
+| Clean C0 | never passes (no verdicts) | passes when every required check passes | same |
+| Changed version with a defect C0 had | blocked by hard gates only | passes if hierarchy is not worse | never passes |
+| Several faults of one check on a page | one finding | one finding | one finding each |
+| Accepted content missing from its page | not measured | not measured | `content.requirement_coverage` FAIL |
+| Title, description, alt text, labels, stylesheet text | not measured | not measured | held to the accepted inputs |
 
 ## 10. Budgets, runner, no-progress
 

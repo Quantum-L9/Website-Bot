@@ -12,6 +12,8 @@ import type {
   QualityVerdict,
 } from "./quality-dimensions.js";
 
+import type { ReviewPackage } from "./review-package.js";
+
 export type {
   ArtifactRef,
   ConfidenceClass,
@@ -442,6 +444,11 @@ export interface CampaignDeps {
    * default fingerprint. Returning null means no failure to work on.
    */
   selectFailure?(index: QualityDeltaIndex): FailureFingerprint | null;
+  /**
+   * What a person needs to review the candidate. The runner writes it before it calls the campaign
+   * REVIEWABLE; without it, or when it throws, no version is.
+   */
+  reviewPackage?(candidateId: string): Promise<ReviewPackage>;
   watch?: RunnerWatchSink;
 }
 

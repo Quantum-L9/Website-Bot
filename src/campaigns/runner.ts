@@ -1,6 +1,6 @@
 // L9_META: layer=campaign, role=campaign_runner, status=active, version=1.0.0
 /**
- * Resumable Campaign Runner state machine (design contract §10, rules v2).
+ * Resumable Campaign Runner state machine (design contract §10, rules v3).
  * The central loop: load → assert integrity → evaluate champion → diagnose earliest
  * failure → retrieve learnings → propose bounded hypothesis → assert envelope → build
  * incrementally → cheapest adequate test → promote only on measured improvement →
@@ -15,6 +15,7 @@
  * is justified.
  */
 
+import { existsSync } from "node:fs";
 import {
   atomicWriteManifest,
   cleanStaleTempFiles,
@@ -25,6 +26,7 @@ import { evaluateChampionPromotion, lostMeasurements } from "./candidate-evaluat
 import { assertFrontier } from "./invalidation-frontier.js";
 import { assertMutationEnvelope } from "./mutation-plan.js";
 import { assertCurrentRules } from "./quality-dimensions.js";
+import { reviewPackagePath, writeReviewPackage } from "./review-package.js";
 import { buildExhaustionEscalation, type ReviewBlocker, reviewBlockers } from "./reviewable.js";
 import {
   type CampaignDeps,
@@ -58,12 +60,11 @@ export class CampaignRunnerError extends Error {
 
 type RoundPlan = Awaited<ReturnType<RunnerConfig["deps"]["proposeMutation"]>>;
 
-function blockersOf(manifest: CampaignManifest, index: QualityDeltaIndex): ReviewBlocker[] {
+function blockersOf(index: QualityDeltaIndex): ReviewBlocker[] {
   const failed = (...dimensions: string[]): boolean =>
     index.aggregate.hard_gate_failures.some((dimension) => dimensions.includes(dimension));
   return reviewBlockers({
     index,
-    is_baseline: manifest.champion === null,
     build_passed: true,
     business_truth_passed: !failed("business.fact_accuracy"),
     artifact_lineage_passed: true,
@@ -83,7 +84,7 @@ function blockersOf(manifest: CampaignManifest, index: QualityDeltaIndex): Revie
 
 /**
  * The review check, once no useful change or no budget is left: the best version is REVIEWABLE when
- * it passes. Otherwise the campaign stops for the reason it ran out, with every blocker named.
+ * it passes and its review package is written. Otherwise the campaign stops for the reason it ran out, with every blocker named.
  */
 async function concludeCampaign(
   config: RunnerConfig,
@@ -94,8 +95,11 @@ async function concludeCampaign(
   const bestId = manifest.champion?.candidate_id ?? "C0";
   watch(`REVIEW CHECK ${bestId} (${stopped.why})`);
   const index = await config.deps.evaluateCandidate(bestId);
-  const blockers = blockersOf(manifest, index);
+  const blockers = blockersOf(index);
   if (blockers.length === 0) {
+    if (!config.deps.reviewPackage)
+      throw new Error(`${bestId} passes every check, but this campaign can make no review package`);
+    writeReviewPackage(config.campaignRoot, await config.deps.reviewPackage(bestId));
     const campaign = updateCampaignManifest(manifest, {
       status: "REVIEWABLE",
       reviewable: true,
@@ -117,6 +121,7 @@ async function concludeCampaign(
     .find((result) => result !== undefined);
   const campaign = updateCampaignManifest(manifest, {
     status: unmeasured ? "BLOCKED" : "EXHAUSTED",
+    reviewable: false,
     last_error: `${stopped.why}; ${bestId} cannot be reviewed: ${reasons}`,
     persistent_blocking_dimension: blocking?.dimension ?? null,
     persistent_responsible_layer: blocking?.responsible_layer ?? null,
@@ -237,7 +242,11 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
   const block = (error: unknown): RunnerOutcome => {
     const message = error instanceof Error ? error.message : String(error);
     watch(`BLOCKED ${message}`);
-    const blocked = updateCampaignManifest(manifest, { status: "BLOCKED", last_error: message });
+    const blocked = updateCampaignManifest(manifest, {
+      status: "BLOCKED",
+      reviewable: false,
+      last_error: message,
+    });
     atomicWriteManifest(config.campaignRoot, blocked);
     return { terminal: "BLOCKED", campaign: blocked, escalation: null };
   };
@@ -245,6 +254,13 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
   for (;;) {
     try {
       if (manifest.reviewable || manifest.status === "REVIEWABLE") {
+        if (!existsSync(reviewPackagePath(config.campaignRoot)))
+          return await concludeCampaign(
+            config,
+            manifest,
+            { terminal: "EXHAUSTED", why: "its review package is missing" },
+            watch,
+          );
         watch("CONVERGED REVIEWABLE");
         return { terminal: "REVIEWABLE", campaign: manifest, escalation: null };
       }

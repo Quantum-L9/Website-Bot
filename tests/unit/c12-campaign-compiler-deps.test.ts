@@ -9,6 +9,7 @@
 // mapping.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
@@ -94,8 +95,10 @@ function fakePipeline(campaignRoot: string): CandidatePipeline & { compiles: str
       mkdirSync(join(workDir, "dist"), { recursive: true });
       return { dist: join(workDir, "dist") };
     },
-    async evaluate(dist) {
+    async evaluate(dist, evidenceDir) {
       const id = candidateOf(dist);
+      mkdirSync(join(evidenceDir, "screenshots"), { recursive: true });
+      writeFileSync(join(evidenceDir, "screenshots", "home-mobile.png"), "png");
       const spec = parse(
         readFileSync(join(campaignRoot, "candidates", id, "presentation.yaml"), "utf8"),
       );
@@ -284,7 +287,7 @@ void test("loop: fixes the hard gate, then spacing, then reviews the best versio
       ["conversion.trust_visibility"],
     );
     assert.deepEqual(
-      [...new Set(review.open_findings.map((finding) => finding.check))],
+      [...new Set(review.failures.map((finding) => finding.check))],
       ["font-not-shipped"],
     );
     const ledger = JSON.parse(readFileSync(join(run.campaignRoot, "proposals.json"), "utf8"));
@@ -411,6 +414,50 @@ void test("resume: a finished candidate is reused, and an interrupted proposal i
     assert.equal(planA.candidate_id, "C1");
     assert.equal(planB.candidate_id, "C1", "the interrupted round's proposal, not a new one");
     assert.equal(planB.integrity.payload_digest, planA.integrity.payload_digest);
+  } finally {
+    run.dispose();
+  }
+});
+
+void test("resume: every candidate, not only C0, is measured again when its inputs are not the recorded ones", async () => {
+  const run = campaign("resume-inputs");
+  try {
+    const first = run.make();
+    await runCampaign({
+      campaignRoot: run.campaignRoot,
+      deps: first,
+      until: "reviewable",
+      maxCandidates: 1,
+    });
+    assert.deepEqual(run.pipeline.compiles, ["C0", "C1"]);
+    const measured = () => run.pipeline.compiles.splice(0);
+    measured();
+    await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), [], "nothing changed: nothing is built");
+
+    // Another compiler: C1's old measurements are another build's.
+    run.pipeline.identity = "fake-compiler@1";
+    await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), ["C0", "C1"]);
+
+    // Measurements that are not the ones the recorded build wrote.
+    const observation = join(run.campaignRoot, "candidates/C1/observation.json");
+    writeFileSync(observation, readFileSync(observation, "utf8").replace('"C1"', '"C9"'));
+    const index = await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), ["C1"]);
+    assert.equal(index.candidate_id, "C1");
+
+    // A receipt from before the rules were an input.
+    const dir = join(run.campaignRoot, "candidates/C1");
+    const receipt = JSON.parse(readFileSync(join(dir, "build-receipt.json"), "utf8"));
+    const sha = (text: string | Buffer) =>
+      `sha256:${createHash("sha256").update(text).digest("hex")}`;
+    receipt.input_digest = sha(
+      [receipt.spec_sha256, receipt.request_sha256, run.pipeline.identity].join("\n"),
+    );
+    writeFileSync(join(dir, "build-receipt.json"), JSON.stringify(receipt));
+    await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), ["C1"], "the rules version is part of the input digest");
   } finally {
     run.dispose();
   }

@@ -275,6 +275,44 @@ test("the release receipt records the audit; what its enforcement does not refus
   }
 });
 
+test("a page that never answers is NOT_RUN at the deadline, and blocking enforcement refuses it", async () => {
+  const dist = mkdtempSync(join(tmpdir(), "axe-hang-"));
+  const ctx = await builtContext();
+  try {
+    const page = (script: string) =>
+      `<!doctype html><html lang="en"><head><title>t</title></head><body><main><h1>Hi</h1></main>${script}</body></html>`;
+    writeFileSync(join(dist, "index.html"), page(""));
+    mkdirSync(join(dist, "stuck"));
+    // The page loads, then never gives the browser another turn.
+    writeFileSync(
+      join(dist, "stuck", "index.html"),
+      page('<script>addEventListener("load", () => setTimeout(() => { for (;;); }, 0))</script>'),
+    );
+    const started = Date.now();
+    const audit = await auditAxeSite({ distDir: dist, deadlineMs: 6_000 });
+    assert.ok(Date.now() - started < 30_000, "the audit ends");
+    assert.deepEqual(
+      audit.pages.map(({ result }) => [result.route, result.viewport, result.status]),
+      [
+        ["/", "desktop", "PASS"],
+        ["/stuck", "desktop", "NOT_RUN"],
+        ["/", "mobile", "PASS"],
+        ["/stuck", "mobile", "NOT_RUN"],
+      ],
+    );
+    assert.match(audit.pages[1]?.result.error ?? "", /did not finish within 6 s/);
+    await new AccessibilityAuditStage(async () => audit).run(ctx);
+    assert.equal(reportOf(ctx).status, "NOT_RUN", "advisory: recorded, and the build goes on");
+    await assert.rejects(
+      new AccessibilityAuditStage(async () => audit, blocking).run(ctx),
+      /NOT_RUN under blocking enforcement.*\/stuck@desktop not audited: .*within 6 s/,
+    );
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+});
+
 test("a real browser: a violation, an undecided gradient and a missing page are told apart", async () => {
   const dist = mkdtempSync(join(tmpdir(), "axe-site-"));
   try {

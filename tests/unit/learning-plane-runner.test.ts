@@ -23,6 +23,7 @@ import type {
   FailureFingerprint,
   QualityDeltaIndex,
 } from "../../src/campaigns/types.js";
+import { emptyReviewPackage } from "../helpers/campaignReports.js";
 
 const CONTEXT = {
   vertical: "roofing",
@@ -155,6 +156,9 @@ function memoryDeps(records: Record<string, QualityDeltaIndex>): CampaignDeps {
     },
     async runCheapestAdequateTests() {
       return { viable: true };
+    },
+    async reviewPackage(candidateId) {
+      return emptyReviewPackage(candidateId);
     },
   };
 }

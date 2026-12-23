@@ -220,6 +220,87 @@ test("an evaluator that did not run, or skipped a page, leaves its dimensions op
   assert.equal(resultOf(observe(onePage), "architecture.route_coverage").status, "INCONCLUSIVE");
 });
 
+test("each fault is a finding, so a version that fixes one of three is better, not unchanged", () => {
+  const withFaults = (id: string, faults: string[]) => {
+    const reports = completeReports(ROUTES);
+    const page = reports.evidence.rendered_site?.routes[0];
+    const row = page?.checks.find((check) => check.name === "internal_links_resolve");
+    assert.ok(row);
+    Object.assign(row, { status: "FAIL", detail: "unresolved: many", faults });
+    const heading = reports.acceptance.rows.find((entry) => entry.check === "heading_hierarchy");
+    assert.ok(heading);
+    Object.assign(heading, { status: "FAIL", faults });
+    reports.evidence.axe[0]?.violations.push({
+      id: "target-size",
+      nodes: faults.map((target) => ({ target })),
+    });
+    return observe(reports, id);
+  };
+  const start = withFaults("C0", ["/a", "/b", "/c"]);
+  const results = dimensionResultsFor({
+    campaign_id: "t",
+    current: withFaults("C1", ["/a", "/b"]),
+    baseline: start,
+    champion: null,
+  });
+  for (const dimension of [
+    "runtime.broken_links",
+    "visual.hierarchy",
+    "responsive.touch_targets",
+  ]) {
+    const result = results.find((entry) => entry.dimension === dimension);
+    assert.equal(result?.measurements.findings, 2, dimension);
+    assert.equal(result?.verdict_vs_baseline, "IMPROVED", dimension);
+  }
+});
+
+test("an evaluator that did not finish measured nothing, whatever it managed to say", () => {
+  const complete = () => completeReports(ROUTES);
+  const status = (reports: EvaluatedReports, dimension: QualityDimension) =>
+    resultOf(observe(reports), dimension).status;
+  const layout = complete();
+  layout.layout.status = "NOT_RUN";
+  assert.equal(status(layout, "visual.spacing"), "INCONCLUSIVE", "layout");
+  const quality = complete();
+  quality.siteQuality.errors = ["/contact did not render"];
+  assert.equal(status(quality, "business.fact_accuracy"), "INCONCLUSIVE", "site-quality errors");
+  const motion = complete();
+  motion.motion.errors = ["the browser closed"];
+  assert.equal(status(motion, "conversion.primary_cta"), "INCONCLUSIVE", "motion errors");
+  const gate = complete();
+  gate.evidence.gates.discoverability = "NOT_RUN";
+  assert.equal(status(gate, "seo.metadata"), "INCONCLUSIVE", "discoverability gate");
+  const crashed = complete();
+  const page = crashed.evidence.axe[0];
+  const detail = crashed.evidence.axe_detail?.[0];
+  assert.ok(page && detail);
+  Object.assign(page, { status: "NOT_RUN", error: "the audit did not finish within 60 s" });
+  detail.rules = {};
+  const observation = observe(crashed);
+  for (const dimension of [
+    "accessibility.structure",
+    "accessibility.contrast",
+    "responsive.touch_targets",
+  ] as const)
+    assert.equal(resultOf(observation, dimension).inconclusive_reason, "not_run", dimension);
+  assert.deepEqual(observation.errors, ["axe: /@desktop: the audit did not finish within 60 s"]);
+});
+
+test("a gate that fails without a row, and a page that asks another origin, are failures", () => {
+  const reports = completeReports(ROUTES);
+  reports.evidence.gates = { discoverability: "FAIL", rendered_site: "FAIL", axe: "PASS" };
+  reports.evidence.rendered_site = null;
+  reports.evidence.discoverability = [];
+  const observation = observe(reports);
+  assert.equal(resultOf(observation, "seo.metadata").status, "FAIL");
+  assert.equal(resultOf(observation, "architecture.route_coverage").status, "FAIL");
+  const outside = completeReports(ROUTES);
+  const page = outside.evidence.rendered_site?.routes[1];
+  assert.ok(page);
+  page.external_requests = ["https://a.test/x.js", "https://b.test/y.js", "https://a.test/x.js"];
+  assert.equal(resultOf(observe(outside), "runtime.asset_failures").measurements.findings, 2);
+});
+
 test("a failure outweighs a gap, and an incomplete measurement is never compared", () => {
   const reports = changed({ source: "axe", check: "color-contrast" }, "UNKNOWN");
   reports.evidence?.axe[0]?.violations.push({ id: "color-contrast", nodes: [{ target: "p" }] });
@@ -246,5 +327,5 @@ test("an observation of the first rules is never compared with a current one", (
     () => dimensionResultsFor({ campaign_id: "t", current, baseline: old, champion: null }),
     /never compared/,
   );
-  assert.equal(CAMPAIGN_RULES_VERSION, "website-bot.campaign-rules/v2");
+  assert.equal(CAMPAIGN_RULES_VERSION, "website-bot.campaign-rules/v3");
 });

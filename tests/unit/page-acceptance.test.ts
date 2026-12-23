@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { packageValidation, siteExpectations } from "../../src/campaigns/site-expectations.js";
 import {
+  contentPresentVerdict,
   headingHierarchyVerdict,
   isAcceptedCopy,
   measurePageAcceptance,
@@ -22,9 +23,9 @@ const expectation = (
   over: Partial<PageAcceptanceExpectation["action"]> = {},
 ): PageAcceptanceExpectation => ({
   routes: [
-    { slug: "/", noindex: false },
-    { slug: "/contact", noindex: false },
-    { slug: "/privacy", noindex: true },
+    { slug: "/", noindex: false, content: [] },
+    { slug: "/contact", noindex: false, content: [] },
+    { slug: "/privacy", noindex: true, content: [] },
   ],
   action: {
     asked: "Get a quote",
@@ -44,6 +45,8 @@ const page = (route: string, over: Partial<PageAcceptanceFacts> = {}): PageAccep
   frames: [],
   visible_ids: [],
   copy: [],
+  hidden_copy: [],
+  blocks: [],
   ...over,
 });
 type Link = PageAcceptanceFacts["links"][number];
@@ -154,6 +157,11 @@ test("one <h1> in the first screen, and no heading larger than the one it stands
     "PASS",
     "its own parent counts",
   );
+  assert.deepEqual(
+    headings([1, 36], [2, 40], [2, 41], [3, 20]).faults?.length,
+    2,
+    "one fault per heading, so fixing one of two shows",
+  );
   assert.match(headings([1, 40, 830]).detail, /outside the first screen/);
   assert.equal(headings([2, 30]).status, "FAIL", "an <h1> nobody can see");
   assert.match(headingHierarchyVerdict(page("/", { h1_count: 2 })).detail, /2 <h1>/);
@@ -181,6 +189,53 @@ test("visible copy is a whole accepted text, whole sentences of one, or a fixed 
   assert.equal(verdict(["Contact us"], null).status, "UNDECIDED");
   assert.equal(verdict(["Rated 5 of 5"], null).status, "FAIL", "foreign text fails regardless");
   assert.equal(verdict(["Contact us"], { passed: false, detail: "x" }).status, "FAIL");
+});
+
+test("a title, a description, an alt text or a stylesheet's words are held to the accepted inputs too", () => {
+  const verdict = visibleCopyVerdict(
+    page("/", {
+      copy: ["Contact us"],
+      hidden_copy: [
+        { from: "title", text: "The best roofer in town" },
+        { from: "alt", text: "Contact us" },
+        { from: "stylesheet ::after", text: "Award winning" },
+      ],
+    }),
+    { texts: ["Contact us"], package_validation: { passed: true, detail: "" } },
+  );
+  assert.deepEqual(verdict.faults, [
+    'text from no accepted input (title): "The best roofer in town"',
+    'text from no accepted input (stylesheet ::after): "Award winning"',
+  ]);
+});
+
+test("every text the accepted content gives a page has to be on it, whole", () => {
+  const expected = expectation();
+  const [home] = expected.routes;
+  assert.ok(home);
+  home.content = ["Heading. In two parts.", "A paragraph.", "An item"];
+  const verdict = (blocks: string[]) => contentPresentVerdict(page("/", { blocks }), expected);
+  assert.equal(
+    verdict(["Heading. In two  parts.", "A paragraph.", "An item", "More"]).status,
+    "PASS",
+  );
+  assert.deepEqual(verdict(["Heading. In two parts.", "A paragraph. With more."]).faults, [
+    'not on the page: "A paragraph."',
+    'not on the page: "An item"',
+  ]);
+});
+
+test("only the presentation fields a page renders as words are accepted copy", () => {
+  const { copy, routes } = siteExpectations(
+    process.cwd(),
+    "semantic/sce-gdr-02/quantumaipartners_com.v3.compile-request.yaml",
+  ).acceptance;
+  const known = new Set(copy.texts);
+  for (const token of ["none", "card_grid", "filled", "disclosure", "top_bar", "primary", "stack"])
+    assert.ok(!isAcceptedCopy(token, known), token);
+  assert.ok(!copy.texts.some((text) => /^#[0-9a-f]{3,8}$|^(\/|website-bot\.)/i.test(text)));
+  assert.ok(known.has("Menu"), "the menu's label is rendered");
+  assert.ok(routes.every((route) => route.content.length > 0));
 });
 
 test("a package's own validation: absent is undecided, a problem is a failure", () => {
@@ -232,6 +287,60 @@ test("the expectations of the committed sites come from their pinned inputs", ()
   assert.equal(showcase.acceptance.copy.package_validation, null);
 });
 
+test("a real browser: words outside the text, missing content and an action off the screen are found", async () => {
+  const dist = mkdtempSync(join(tmpdir(), "acceptance-"));
+  mkdirSync(join(dist, "contact"));
+  const html = (title: string, style: string, body: string) =>
+    `<!doctype html><html lang="en"><head><title>${title}</title><meta name="description" content="Fine text."><meta name="viewport" content="width=device-width"><style>html{overflow-x:hidden}${style}</style></head><body><main><h1>Title</h1>${body}</main></body></html>`;
+  try {
+    writeFileSync(
+      join(dist, "index.html"),
+      html(
+        "No. 1 in town",
+        '.badge::after{content:"Award winning"}.off{position:absolute;left:3000px;white-space:nowrap}@media(max-width:600px){.off{left:0}}',
+        '<p class="badge">Fine text.</p><img src="x.png" alt="Happy customers"><section aria-label="Trusted by all"></section><p><a class="off" href="/contact">Get a quote</a></p>',
+      ),
+    );
+    writeFileSync(
+      join(dist, "contact/index.html"),
+      html("Title", "", '<p><a href="mailto:hi@example.test">hi@example.test</a></p>'),
+    );
+    const expected = expectation();
+    expected.routes = [
+      { slug: "/", noindex: false, content: ["Fine text.", "Lost paragraph."] },
+      { slug: "/contact", noindex: false, content: ["hi@example.test"] },
+    ];
+    expected.copy.texts = ["Title", "Fine text.", "Get a quote", "hi@example.test"];
+    const report = await measurePageAcceptance({ dist, expectation: expected });
+    const desktop = report.rows.filter((row) => row.viewport === "desktop" && row.faults);
+    assert.deepEqual(
+      desktop.map((row) => [row.check, row.route, row.faults]),
+      [
+        ["primary_action", "/", ['"Get a quote": it stands outside the screen']],
+        [
+          "visible_copy",
+          "/",
+          [
+            'text from no accepted input (title): "No. 1 in town"',
+            'text from no accepted input (alt): "Happy customers"',
+            'text from no accepted input (aria-label): "Trusted by all"',
+            'text from no accepted input (stylesheet ::after): "Award winning"',
+          ],
+        ],
+        ["content_present", "/", ['not on the page: "Lost paragraph."']],
+      ],
+    );
+    assert.ok(
+      report.rows.some(
+        (row) =>
+          row.check === "primary_action" && row.viewport === "mobile" && row.status === "PASS",
+      ),
+    );
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
 test("a real browser: a covered action, a large h2 and a foreign sentence are found where they are", async () => {
   const dist = mkdtempSync(join(tmpdir(), "acceptance-"));
   const write = (file: string, body: string) => {
@@ -253,8 +362,15 @@ test("a real browser: a covered action, a large h2 and a foreign sentence are fo
     );
     write("privacy/index.html", `<main><h1>Title</h1>${cta}<div class="cover"></div></main>`);
     const expected = expectation();
-    expected.routes[2] = { slug: "/privacy", noindex: false };
-    expected.copy.texts = ["Title", "Part", "Accepted text.", "Get a quote", "hi@example.test"];
+    expected.routes[2] = { slug: "/privacy", noindex: false, content: [] };
+    expected.copy.texts = [
+      "t",
+      "Title",
+      "Part",
+      "Accepted text.",
+      "Get a quote",
+      "hi@example.test",
+    ];
     const report = await measurePageAcceptance({ dist, expectation: expected });
     assert.deepEqual(report.errors, []);
     assert.deepEqual(

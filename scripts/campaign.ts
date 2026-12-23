@@ -30,13 +30,14 @@ import { transferableLearnings } from "../src/campaigns/learning-transfer.js";
 import { buildCandidateMutationPlan } from "../src/campaigns/mutation-plan.js";
 import { buildQualityDeltaIndex } from "../src/campaigns/quality-delta-index.js";
 import { assertCurrentRules, CAMPAIGN_RULES_VERSION } from "../src/campaigns/quality-dimensions.js";
-import { renderReviewPackage } from "../src/campaigns/review-package.js";
+import { reviewPackageFromFiles } from "../src/campaigns/review-package.js";
 import { runCampaign } from "../src/campaigns/runner.js";
 import {
   type CampaignDeps,
   type CandidateMutationPlan,
   NothingLeftToChangeError,
   type QualityDimensionResult,
+  type RunnerOutcome,
 } from "../src/campaigns/types.js";
 import {
   defaultCampaignId,
@@ -121,9 +122,17 @@ async function main(): Promise<void> {
     maxNoProgressRounds,
   });
   console.log(`CAMPAIGN ${resolvedCampaignId} -> ${outcome.terminal}`);
+  announceReview(campaignRoot, outcome);
+  if (outcome.campaign.last_error) console.log(outcome.campaign.last_error);
   if (outcome.escalation) {
     console.log(JSON.stringify(outcome.escalation, null, 2));
   }
+}
+
+/** The runner wrote the package before it called the campaign REVIEWABLE; this says where. */
+function announceReview(campaignRoot: string, outcome: RunnerOutcome): void {
+  if (outcome.terminal === "REVIEWABLE")
+    console.log(`REVIEW ${join(campaignRoot, "review-package.md")}`);
 }
 
 /** A campaign whose candidates are compiled, built and measured (Campaign 12). */
@@ -193,15 +202,7 @@ async function runCompilerCampaign(
     maxNoProgressRounds: optionalInt(args, "max-no-progress"),
   });
   deps.settle();
-  if (outcome.terminal === "REVIEWABLE") {
-    const review = await deps.reviewPackage(outcome.campaign.champion?.candidate_id ?? "C0");
-    writeFileSync(
-      join(campaignRoot, "review-package.json"),
-      `${JSON.stringify(review, null, 2)}\n`,
-    );
-    writeFileSync(join(campaignRoot, "review-package.md"), renderReviewPackage(review));
-    console.log(`REVIEW ${join(campaignRoot, "review-package.md")}`);
-  }
+  announceReview(campaignRoot, outcome);
   const summary = {
     campaign_id: campaignId,
     rules_version: CAMPAIGN_RULES_VERSION,
@@ -232,7 +233,7 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { campaign_id: string };
     return manifest.campaign_id;
   };
-  return {
+  const deps: CampaignDeps = {
     async evaluateCandidate(candidateId) {
       const path = join(campaignRoot, "candidates", candidateId, "quality-delta.json");
       if (!existsSync(path)) {
@@ -342,7 +343,13 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
       );
       return { viable };
     },
+    // An authored record says a check passed; only its own measurements and screenshots can be
+    // handed to a person. A campaign without them is not REVIEWABLE.
+    async reviewPackage(candidateId) {
+      return reviewPackageFromFiles(campaignRoot, await deps.evaluateCandidate(candidateId));
+    },
   };
+  return deps;
 }
 
 /** CandidateMutationPlan records authored under hypotheses/ (planning-time inputs). */

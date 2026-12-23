@@ -156,45 +156,74 @@ function ruleOutcomes(results: AxeResults): Record<string, AxeRuleOutcome> {
   return outcomes;
 }
 
-/** Audits the page as it stands. An audit that throws is NOT_RUN with its reason. */
-export async function auditAxe(page: Page, route: string, viewport: string): Promise<AxePageAudit> {
+/** How long one page may take. Axe needs well under a second for a page of these sites. */
+export const AXE_PAGE_DEADLINE_MS = 60_000;
+/** How long the audit of a whole site may take, every page and viewport together. */
+export const AXE_SITE_DEADLINE_MS = 180_000;
+
+/** The work's result, or a rejection naming the deadline. The timer never keeps the process alive. */
+async function within<T>(work: Promise<T>, ms: number, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} within ${ms / 1000} s`)), ms);
+  });
+  // The abandoned work still settles; its late rejection is not an unhandled one.
+  work.catch(() => undefined);
   try {
-    // Loaded here, like the browser package: importing this module never needs either.
-    const { default: Builder } = await import("@axe-core/playwright");
-    const results = await new Builder({ page }).withTags([...AXE_WCAG_TAGS]).analyze();
-    const violations = results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact ?? null,
-      tags: violation.tags,
-      help: violation.help,
-      help_url: violation.helpUrl,
-      nodes: violation.nodes.map((node) => ({
-        target: node.target.map(String).join(" "),
-        html: node.html.slice(0, 300),
-        failure_summary: (node.failureSummary ?? "").slice(0, 600),
-      })),
-    }));
-    return {
-      engine: results.testEngine.version,
-      result: {
-        route,
-        viewport,
-        status: violations.length === 0 ? "PASS" : "FAIL",
-        violations,
-        passes: results.passes.length,
-        incomplete: results.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
-        inapplicable: results.inapplicable.length,
-      },
-      detail: {
-        route,
-        viewport,
-        rules: ruleOutcomes(results),
-        undecided: await undecidedNodes(page, results, route, viewport),
-      },
-    };
+    return await Promise.race([work, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Audits the page as it stands. An audit that throws or overruns is NOT_RUN with its reason. */
+export async function auditAxe(
+  page: Page,
+  route: string,
+  viewport: string,
+  deadlineMs: number = AXE_PAGE_DEADLINE_MS,
+): Promise<AxePageAudit> {
+  try {
+    return await within(auditNow(page, route, viewport), deadlineMs, "the audit did not finish");
   } catch (error) {
     return notRunAudit(route, viewport, error);
   }
+}
+
+async function auditNow(page: Page, route: string, viewport: string): Promise<AxePageAudit> {
+  // Loaded here, like the browser package: importing this module never needs either.
+  const { default: Builder } = await import("@axe-core/playwright");
+  const results = await new Builder({ page }).withTags([...AXE_WCAG_TAGS]).analyze();
+  const violations = results.violations.map((violation) => ({
+    id: violation.id,
+    impact: violation.impact ?? null,
+    tags: violation.tags,
+    help: violation.help,
+    help_url: violation.helpUrl,
+    nodes: violation.nodes.map((node) => ({
+      target: node.target.map(String).join(" "),
+      html: node.html.slice(0, 300),
+      failure_summary: (node.failureSummary ?? "").slice(0, 600),
+    })),
+  }));
+  return {
+    engine: results.testEngine.version,
+    result: {
+      route,
+      viewport,
+      status: violations.length === 0 ? "PASS" : "FAIL",
+      violations,
+      passes: results.passes.length,
+      incomplete: results.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
+      inapplicable: results.inapplicable.length,
+    },
+    detail: {
+      route,
+      viewport,
+      rules: ruleOutcomes(results),
+      undecided: await undecidedNodes(page, results, route, viewport),
+    },
+  };
 }
 
 function notRunAudit(route: string, viewport: string, error: unknown): AxePageAudit {
@@ -220,31 +249,55 @@ export interface AxeSiteAudit {
 
 /**
  * Audits every built route of a dist at every viewport, on loopback only. A page that does not
- * answer 200 is NOT_RUN with its reason, and the other pages are still audited.
+ * answer 200 is NOT_RUN with its reason, and the other pages are still audited. When the deadline
+ * passes, every page without an answer is NOT_RUN, whatever the browser is still doing.
  */
 export async function auditAxeSite(options: {
   distDir: string;
   viewports?: readonly RenderViewport[];
+  deadlineMs?: number;
 }): Promise<AxeSiteAudit> {
   const routes = discoverRoutes(options.distDir);
+  const viewports = options.viewports ?? DEFAULT_RENDER_VIEWPORTS;
+  const done = new Map<string, AxePageAudit>();
+  const key = (route: string, viewport: string): string => `${viewport} ${route}`;
   const { chromium } = await import("playwright");
   const served = await new StaticDistServer().start(options.distDir);
   let browser: Browser | undefined;
+  let overrun: unknown;
   try {
-    browser = await chromium.launch({ headless: true });
-    const launched = browser;
-    // One context per viewport, side by side: the audit is the page's own CPU time.
-    const pages = (
+    const audit = async (): Promise<void> => {
+      browser = await chromium.launch({ headless: true });
+      const launched = browser;
+      // One context per viewport, side by side: the audit is the page's own CPU time.
       await Promise.all(
-        (options.viewports ?? DEFAULT_RENDER_VIEWPORTS).map((viewport) =>
-          auditViewport(launched, served.baseUrl, routes, viewport),
+        viewports.map((viewport) =>
+          auditViewport(launched, served.baseUrl, routes, viewport, (page) =>
+            done.set(key(page.result.route, viewport.name), page),
+          ),
         ),
-      )
-    ).flat();
+      );
+    };
+    await within(
+      audit(),
+      options.deadlineMs ?? AXE_SITE_DEADLINE_MS,
+      "the site's audit did not finish",
+    ).catch((error: unknown) => {
+      // Without a browser there is no page to report on.
+      if (!browser) throw error;
+      overrun = error;
+    });
+    // A copy: a page that answers after the deadline changes nothing.
+    const answered = new Map(done);
+    const pages = viewports.flatMap(({ name }) =>
+      routes.map((route) => answered.get(key(route, name)) ?? notRunAudit(route, name, overrun)),
+    );
     return { engine: pages.find((page) => page.engine)?.engine ?? null, pages };
   } finally {
-    await browser?.close();
-    await served.close();
+    // A browser stuck in a page's script may not close either; the audit does not wait for it.
+    if (browser)
+      await within(browser.close(), 5_000, "the browser did not close").catch(() => undefined);
+    await within(served.close(), 5_000, "the server did not close").catch(() => undefined);
   }
 }
 
@@ -253,7 +306,8 @@ async function auditViewport(
   baseUrl: string,
   routes: readonly string[],
   viewport: RenderViewport,
-): Promise<AxePageAudit[]> {
+  answer: (page: AxePageAudit) => void,
+): Promise<void> {
   const context = await browser.newContext({
     viewport: { width: viewport.width, height: viewport.height },
   });
@@ -262,7 +316,6 @@ async function auditViewport(
       ? route.continue()
       : route.abort("blockedbyclient"),
   );
-  const pages: AxePageAudit[] = [];
   for (const route of routes) {
     const page = await context.newPage();
     try {
@@ -272,14 +325,14 @@ async function auditViewport(
       });
       if (response?.status() !== 200)
         throw new Error(`HTTP ${response?.status() ?? "no response"}`);
-      await page.evaluate("document.fonts.ready.then(() => true)");
-      pages.push(await auditAxe(page, route, viewport.name));
+      const fonts = page.evaluate("document.fonts.ready.then(() => true)");
+      await within(fonts, 10_000, "the page's fonts did not load");
+      answer(await auditAxe(page, route, viewport.name));
     } catch (error) {
-      pages.push(notRunAudit(route, viewport.name, error));
+      answer(notRunAudit(route, viewport.name, error));
     } finally {
-      await page.close();
+      await within(page.close(), 5_000, "the page did not close").catch(() => undefined);
     }
   }
   await context.close();
-  return pages;
 }

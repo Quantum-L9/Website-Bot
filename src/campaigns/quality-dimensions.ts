@@ -103,9 +103,12 @@ export function assertQualityDimension(value: string): QualityDimension {
  *   v1  Campaigns 6 to 14: every rendered-site failure counted as page overflow, nine required
  *       measures had no source, and trust visibility was an automatic gate
  *   v2  every check has its own dimension, a pass needs every page and viewport, a person judges
- *       trust, and the review check runs when nothing useful is left to change (design §9)
+ *       trust, and the review check runs when nothing useful is left to change
+ *   v3  every version, changed or not, needs a PASS on every required measure; checks count one
+ *       finding per fault; a page must show the accepted content, and its title, description,
+ *       labels and stylesheet text are held to it too (design §9)
  */
-export const CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v2" as const;
+export const CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v3" as const;
 export const FIRST_CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v1" as const;
 
 export const rulesVersionOf = (record: { rules_version?: string }): string =>
@@ -151,6 +154,16 @@ export const HARD_GATE_DIMENSIONS: readonly QualityDimension[] = [
   "responsive.touch_targets",
   "runtime.broken_links",
   "runtime.asset_failures",
+];
+
+/**
+ * Everything a reviewable version needs a PASS on. Visual hierarchy is required for review but does
+ * not stop a better candidate from becoming the champion, so a campaign can improve a site whose
+ * hierarchy only a template change can repair.
+ */
+export const REVIEW_DIMENSIONS: readonly QualityDimension[] = [
+  ...HARD_GATE_DIMENSIONS,
+  "visual.hierarchy",
 ];
 
 export function isHardGateDimension(dimension: QualityDimension): boolean {

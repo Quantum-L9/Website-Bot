@@ -27,6 +27,7 @@ import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
 
 const CONTENT_REF_PREFIX = "seo-bot.structured-content-package/";
 const PRESENTATION_REF_PREFIX = "website-bot.presentation-spec/";
+const IMAGES_REF_PREFIX = "website-bot.delivered-images/";
 
 export interface SiteExpectations {
   /** Every route of the site, normalized, in the spec's order. */
@@ -36,9 +37,24 @@ export interface SiteExpectations {
   acceptance: PageAcceptanceExpectation;
 }
 
-interface PresentationBody {
-  routes?: Array<{ route: string; sections: Array<{ content?: string[] }> }>;
+interface PresentedFigure {
+  skip_label?: string;
+  states?: string[];
+  caption?: string;
+  caption_detail?: string;
 }
+interface PresentedSection {
+  content?: string[];
+  label?: string;
+  actions?: string;
+  figure?: PresentedFigure;
+}
+interface PresentationBody {
+  routes?: Array<{ route: string; sections: PresentedSection[] }>;
+  navigation?: { narrow?: { label?: string } };
+}
+
+type PackageRoute = StructuredContentPackageV1["routes"][number];
 
 /** The content package's own validation verdict, or null when it carries none. */
 export function packageValidation(
@@ -55,11 +71,70 @@ export function packageValidation(
   return { passed: problems.length === 0, detail: problems.join("; ") || "passed" };
 }
 
-function strings(value: unknown): string[] {
-  if (typeof value === "string") return [value];
-  if (Array.isArray(value)) return value.flatMap(strings);
-  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
-  return [];
+const texts = (...values: Array<string | undefined>): string[] =>
+  values.filter((text): text is string => typeof text === "string" && text.trim() !== "");
+
+/** The texts of a package route that a page may give, wherever it gives them. */
+function packageTexts(route: PackageRoute): string[] {
+  return texts(
+    route.metadata.title,
+    route.metadata.description,
+    ...route.sections.flatMap((section) => [
+      section.eyebrow,
+      section.heading,
+      section.subheading,
+      section.cta?.label,
+      ...blockTexts(section),
+    ]),
+    ...route.faqs.flatMap((faq) => [faq.question, faq.answer]),
+    ...route.internal_links.map((link) => link.anchor_text),
+  );
+}
+
+const blockTexts = (section: PackageRoute["sections"][number]): string[] =>
+  section.blocks.flatMap((block) => {
+    if ("items" in block) return block.items ?? [];
+    return texts(block.text, block.kind === "quote" ? block.attribution : undefined);
+  });
+
+/**
+ * The fields of a presentation spec the shell renders as text (Section, Figure and the navigation
+ * summary in templates/sce-gdr-02). Every other field is a token, a colour or a reference: a page
+ * that showed one as words would be a defect.
+ */
+function presentationTexts(presentation: PresentationBody): string[] {
+  return texts(
+    presentation.navigation?.narrow?.label,
+    ...(presentation.routes ?? []).flatMap((route) =>
+      route.sections.flatMap(({ label, figure }) => [
+        label,
+        figure?.skip_label,
+        figure?.caption,
+        figure?.caption_detail,
+        ...(figure?.states ?? []),
+      ]),
+    ),
+  );
+}
+
+/**
+ * What the accepted content gives a page to show: every heading, subheading and block of the
+ * sections the presentation places, its questions and answers where it places them, and a
+ * section's own call to action where the presentation asks for one.
+ */
+function pageContent(route: PackageRoute, presented: PresentedSection[]): string[] {
+  const byId = new Map(route.sections.map((section) => [section.section_id, section]));
+  return presented.flatMap((unit) => {
+    const placed = (unit.content ?? []).flatMap((id) => byId.get(id) ?? []);
+    const secondary = unit.actions === "secondary" || unit.actions === "primary_and_secondary";
+    return texts(
+      ...placed.flatMap((section) => [section.heading, section.subheading, ...blockTexts(section)]),
+      secondary ? placed.find((section) => section.cta)?.cta?.label : undefined,
+      ...(unit.content?.includes("faqs")
+        ? route.faqs.flatMap((faq) => [faq.question, faq.answer])
+        : []),
+    );
+  });
 }
 
 /**
@@ -67,13 +142,14 @@ function strings(value: unknown): string[] {
  * questions and briefing notes, and a page that showed one of those would be a defect.
  */
 function specTexts(spec: DomainSpec): string[] {
-  return [
+  return texts(
     spec.business_name,
+    `${spec.business_name} contact form`,
     ...spec.routes.map((route) => route.title),
     spec.seo_contract?.phone,
     spec.seo_contract?.contact_email,
     spec.conversion_authority?.primary_action,
-  ].filter((text): text is string => typeof text === "string" && text.trim() !== "");
+  );
 }
 
 function actionExpectation(spec: DomainSpec, lead: LeadCaptureDocument): ActionExpectation {
@@ -112,6 +188,7 @@ export function siteExpectations(root: string, requestPath: string): SiteExpecta
   const spec = (read(request.semantic_spec.path) as { body: DomainSpec }).body;
   const content = (input(CONTENT_REF_PREFIX) as { payload: StructuredContentPackageV1 }).payload;
   const presentation = (input(PRESENTATION_REF_PREFIX) as { body: PresentationBody }).body;
+  const images = (input(IMAGES_REF_PREFIX) as { images?: Array<{ alt?: string }> }).images ?? [];
   const lead = input(LEAD_CAPTURE_REF_PREFIX) as LeadCaptureDocument;
   if (lead.schema !== LEAD_CAPTURE_SCHEMA)
     throw new Error(`${requestPath}: lead capture schema must be ${LEAD_CAPTURE_SCHEMA}`);
@@ -155,13 +232,18 @@ export function siteExpectations(root: string, requestPath: string): SiteExpecta
       routes: spec.routes.map((route) => ({
         slug: normalizeRouteSlug(route.slug),
         noindex: route.noindex === true,
+        content: pageContent(
+          written.get(normalizeRouteSlug(route.slug)) as PackageRoute,
+          presented.get(normalizeRouteSlug(route.slug))?.sections ?? [],
+        ),
       })),
       action: actionExpectation(spec, lead),
       copy: {
         texts: [
-          ...strings(content.routes),
-          ...strings(presentation),
+          ...content.routes.flatMap(packageTexts),
+          ...presentationTexts(presentation),
           ...specTexts(spec),
+          ...texts(...images.map((image) => image.alt)),
           ...[lead.primary_action, lead.phone_action, lead.email_action].flatMap((action) =>
             action ? [action.label] : [],
           ),

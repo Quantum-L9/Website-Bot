@@ -1,6 +1,6 @@
 // L9_META: layer=test, role=recorded_campaign_replay, status=active, version=1.0.0
 //
-// The nine recorded campaigns (docs/evidence/campaign-12 to 14) run again under rules v2, from what
+// The nine recorded campaigns (docs/evidence/campaign-12 to 14) run again under rules v3, from what
 // each one recorded: its proposals in order and the layout findings of every candidate. The records
 // end under rules v1 and are not compared with these results; the replay shows what the rules change.
 //
@@ -27,7 +27,11 @@ import {
 } from "../../src/campaigns/site-quality-dimensions.js";
 import { NothingLeftToChangeError, type RunnerTerminalState } from "../../src/campaigns/types.js";
 import type { LayoutCheckId, LayoutFinding } from "../../src/validation/rendered-layout/checks.js";
-import { type CompleteReports, completeReports } from "../helpers/campaignReports.js";
+import {
+  type CompleteReports,
+  completeReports,
+  emptyReviewPackage,
+} from "../helpers/campaignReports.js";
 
 const ROUTES = ["/", "/crm-transformation", "/revops", "/how-it-works", "/contact"];
 type Findings = Record<
@@ -47,9 +51,9 @@ interface Expected {
 }
 
 const NOTHING_LEFT =
-  "v1 called an empty catalog BLOCKED; v2 asks whether the best version can be reviewed";
+  "v1 called an empty catalog BLOCKED; v3 asks whether the best version can be reviewed";
 const BUDGET =
-  "v1 ended EXHAUSTED on a used-up budget; v2 asks whether the best version can be reviewed";
+  "v1 ended EXHAUSTED on a used-up budget; v3 asks whether the best version can be reviewed";
 const CAMPAIGNS: Expected[] = [
   ...[
     ["campaign-12/20261217-autonomy-episode", "C6"],
@@ -232,6 +236,9 @@ async function replay(expected: Expected, checksAddedSince: "missing" | "pass") 
         },
         async runCheapestAdequateTests() {
           return { viable: true };
+        },
+        async reviewPackage(id) {
+          return emptyReviewPackage(id);
         },
       },
     });

@@ -1,16 +1,20 @@
 // L9_META: layer=validation, role=page_acceptance, status=active, version=1.0.0
 //
-// Three questions about a rendered page that no other evaluator answers, asked of every route at
+// Four questions about a rendered page that no other evaluator answers, asked of every route at
 // every viewport in a real browser:
 //
 //   primary_action     the site's own call to action is there, can be seen and clicked, and leads to
 //                      a contact this build verified (website-bot.lead-capture/v1)
 //   heading_hierarchy  one <h1>, in the first screen, and no heading larger than the one it stands under
-//   visible_copy       every visible word comes from the content package, the site's specs or the
-//                      shell's own fixed interface labels, and the package passed its own validation
+//   visible_copy       every word a visitor or a search engine is given (visible text, title,
+//                      description, image alt text, labels, text the stylesheet adds) comes from the
+//                      content package, the rendered texts of the site's specs or the shell's own
+//                      fixed interface labels, and the package passed its own validation
+//   content_present    every text the accepted content gives this page is on it
 //
 // What to expect comes from accepted inputs, never from the page. The checks are pure over the facts
-// the probe collects. A question that cannot be answered is UNDECIDED, never PASS.
+// the probe collects. Each fault is listed on its own, so two versions of a page can be compared. A
+// question that cannot be answered is UNDECIDED, never PASS.
 
 import {
   DEFAULT_RENDER_VIEWPORTS,
@@ -25,6 +29,7 @@ export const PAGE_ACCEPTANCE_CHECKS = [
   "primary_action",
   "heading_hierarchy",
   "visible_copy",
+  "content_present",
 ] as const;
 export type PageAcceptanceCheckId = (typeof PAGE_ACCEPTANCE_CHECKS)[number];
 
@@ -34,6 +39,8 @@ export interface PageAcceptanceRow {
   viewport: string;
   status: "PASS" | "FAIL" | "UNDECIDED";
   detail: string;
+  /** Every fault of a FAIL, one by one. */
+  faults?: string[];
 }
 
 export interface ActionExpectation {
@@ -53,7 +60,12 @@ export interface CopyExpectation {
 }
 
 export interface PageAcceptanceExpectation {
-  routes: Array<{ slug: string; noindex: boolean }>;
+  routes: Array<{
+    slug: string;
+    noindex: boolean;
+    /** The texts the accepted content gives this page to show. */
+    content: string[];
+  }>;
   action: ActionExpectation;
   copy: CopyExpectation;
 }
@@ -78,11 +90,17 @@ export interface PageAcceptanceFacts {
   visible_ids: string[];
   /** Visible text outside the template's own marked labels, one entry per text node. */
   copy: string[];
+  /** Text given without standing in the page's text, with where it came from. */
+  hidden_copy: Array<{ from: string; text: string }>;
+  /** The whole text of every visible heading, paragraph, list item, quote, term and link. */
+  blocks: string[];
 }
 
 /** Words the shell itself renders without marking them (templates/sce-gdr-02). */
 export const FIXED_INTERFACE_LABELS = [
   "Skip to content",
+  "Primary",
+  "Related pages",
   "Send",
   "fictional illustrative example",
 ] as const;
@@ -124,9 +142,14 @@ function offersContact(facts: PageAcceptanceFacts, contact: ActionExpectation["c
   );
 }
 
-type Verdict = Pick<PageAcceptanceRow, "status" | "detail">;
+type Verdict = Pick<PageAcceptanceRow, "status" | "detail" | "faults">;
 const pass = (detail: string): Verdict => ({ status: "PASS", detail });
-const fail = (detail: string): Verdict => ({ status: "FAIL", detail });
+/** A FAIL for every fault given; its detail shows the first few. */
+const fail = (...faults: string[]): Verdict => ({
+  status: "FAIL",
+  detail: `${faults.slice(0, 5).join("; ")}${faults.length > 5 ? ` and ${faults.length - 5} more` : ""}`,
+  faults,
+});
 const undecided = (detail: string): Verdict => ({ status: "UNDECIDED", detail });
 
 /** Whether the primary action's own destination is, or shows, a verified contact. */
@@ -191,16 +214,18 @@ export function headingHierarchyVerdict(facts: PageAcceptanceFacts): Verdict {
     return fail(
       `the <h1> starts ${Math.round(h1.top)} px down, outside the first screen (${facts.viewport.height} px)`,
     );
+  const faults: string[] = [];
   const outline: PageAcceptanceFacts["headings"] = [];
   for (const heading of facts.headings) {
     while (outline.length > 0 && (outline.at(-1)?.level ?? 0) >= heading.level) outline.pop();
     const above = outline.at(-1);
     if (above && heading.size > above.size + SIZE_TOLERANCE_PX)
-      return fail(
+      faults.push(
         `h${heading.level} "${heading.text.slice(0, 60)}" is ${heading.size} px under h${above.level} "${above.text.slice(0, 60)}" at ${above.size} px`,
       );
     outline.push(heading);
   }
+  if (faults.length > 0) return fail(...faults);
   return pass(`one <h1> in the first screen, ${facts.headings.length} heading(s) in size order`);
 }
 
@@ -223,21 +248,33 @@ export function isAcceptedCopy(text: string, texts: ReadonlySet<string>): boolea
 
 export function visibleCopyVerdict(facts: PageAcceptanceFacts, copy: CopyExpectation): Verdict {
   const known = new Set([...copy.texts, ...FIXED_INTERFACE_LABELS].map(collapse));
-  const foreign = [...new Set(facts.copy.map(collapse))].filter(
-    (text) => !isAcceptedCopy(text, known),
-  );
-  if (foreign.length > 0)
-    return fail(
-      `text from no accepted input: ${foreign
-        .slice(0, 5)
-        .map((text) => `"${text.slice(0, 80)}"`)
-        .join("; ")}${foreign.length > 5 ? ` and ${foreign.length - 5} more` : ""}`,
-    );
+  const given = [
+    ...facts.copy.map((text) => ({ from: "", text })),
+    ...facts.hidden_copy.map(({ from, text }) => ({ from: ` (${from})`, text })),
+  ];
+  const foreign = given
+    .map(({ from, text }) => ({ from, text: collapse(text) }))
+    .filter(({ text }) => !isAcceptedCopy(text, known))
+    .map(({ from, text }) => `text from no accepted input${from}: "${text.slice(0, 80)}"`);
+  if (foreign.length > 0) return fail(...new Set(foreign));
   if (!copy.package_validation)
     return undecided("the content package carries no validation of its own");
   if (!copy.package_validation.passed)
     return fail(`the content package failed its validation: ${copy.package_validation.detail}`);
-  return pass(`${facts.copy.length} visible text(s), all from accepted inputs`);
+  return pass(`${given.length} text(s), all from accepted inputs`);
+}
+
+/** Whether the page shows, whole, every text the accepted content gives it. */
+export function contentPresentVerdict(
+  facts: PageAcceptanceFacts,
+  expectation: PageAcceptanceExpectation,
+): Verdict {
+  const content = expectation.routes.find((route) => route.slug === facts.route)?.content ?? [];
+  const shown = new Set(facts.blocks.map(collapse));
+  const missing = [...new Set(content.map(collapse))].filter((text) => !shown.has(text));
+  if (missing.length > 0)
+    return fail(...missing.map((text) => `not on the page: "${text.slice(0, 80)}"`));
+  return pass(`${content.length} text(s) of the accepted content are on the page`);
 }
 
 export function evaluatePageAcceptance(
@@ -255,6 +292,7 @@ export function evaluatePageAcceptance(
       },
       { check: "heading_hierarchy" as const, ...at, ...headingHierarchyVerdict(facts) },
       { check: "visible_copy" as const, ...at, ...visibleCopyVerdict(facts, expectation.copy) },
+      { check: "content_present" as const, ...at, ...contentPresentVerdict(facts, expectation) },
     ];
   });
 }
@@ -277,6 +315,8 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
   const fault = (el) => {
     if (!shown(el)) return "it is not visible";
     el.scrollIntoView({ block: "center", inline: "nearest" });
+    // A script can scroll a page sideways that a visitor cannot (overflow-x: hidden).
+    window.scrollTo(0, window.scrollY);
     const rect = el.getBoundingClientRect();
     if (rect.left < -1 || rect.right > window.innerWidth + 1) return "it stands outside the screen";
     const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -310,7 +350,26 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
     if (parent.tagName === "OPTION" ? shown(parent.closest("select")) : parent.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
       copy.push(text);
   }
-  return { h1_count: document.querySelectorAll("h1").length, headings, links, forms, frames, visible_ids: visibleIds, copy };
+  const hidden = [];
+  const give = (from, text) => { if (collapse(text)) hidden.push({ from, text: collapse(text) }); };
+  const own = (el) => el.closest("[data-wb-template-copy]") === null;
+  give("title", document.title);
+  for (const meta of document.querySelectorAll("meta[name='description'], meta[property='og:title'], meta[property='og:description'], meta[property='og:image:alt']"))
+    give(meta.getAttribute("name") || meta.getAttribute("property"), meta.getAttribute("content"));
+  for (const [selector, attribute] of [["img", "alt"], ["[aria-label]", "aria-label"], ["body [title]", "title"], ["[placeholder]", "placeholder"]])
+    for (const el of document.querySelectorAll(selector)) if (own(el)) give(attribute, el.getAttribute(attribute));
+  for (const el of document.querySelectorAll("body, body *"))
+    for (const pseudo of ["::before", "::after"]) {
+      const content = getComputedStyle(el, pseudo).content;
+      if (content === "none" || content === "normal" || !own(el)) continue;
+      // A counter numbers the page's own items; a quoted or attribute text is words.
+      for (const quoted of content.matchAll(/"((?:[^"\\]|\\.)*)"/g)) give("stylesheet " + pseudo, quoted[1].replace(/\\(.)/g, "$1"));
+      for (const named of content.matchAll(/attr\(\s*([\w-]+)/g)) give("stylesheet " + pseudo, el.getAttribute(named[1]));
+    }
+  const blocks = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, a, button")]
+    .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+    .map((el) => collapse(el.textContent));
+  return { h1_count: document.querySelectorAll("h1").length, headings, links, forms, frames, visible_ids: visibleIds, copy, hidden_copy: hidden, blocks };
 })()`;
 
 export interface PageAcceptanceReport {
@@ -332,7 +391,7 @@ export function pageAcceptanceReport(
   return { schema: PAGE_ACCEPTANCE_SCHEMA, status, rows, errors };
 }
 
-/** Renders every expected route at every viewport on loopback and answers the three questions. */
+/** Renders every expected route at every viewport on loopback and answers the four questions. */
 export async function measurePageAcceptance(options: {
   dist: string;
   expectation: PageAcceptanceExpectation;

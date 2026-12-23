@@ -19,14 +19,7 @@
  */
 
 import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  renameSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { renderPresentationEnvelope } from "../../scripts/generate-presentation-envelope.js";
@@ -49,7 +42,7 @@ import {
   HARD_GATE_DIMENSIONS,
   isHardGateDimension,
 } from "./quality-dimensions.js";
-import { buildReviewPackage, type ReviewPackage } from "./review-package.js";
+import { type ReviewPackage, reviewPackageFromFiles } from "./review-package.js";
 import { siteExpectations } from "./site-expectations.js";
 import {
   type CandidateObservation,
@@ -163,6 +156,8 @@ export interface CandidateBuildReceipt {
   files: number;
   dist: string | null;
   detail: string | null;
+  /** The observation this build was measured with; null when it was not measured. */
+  observation_sha256: string | null;
 }
 
 export interface Proposal {
@@ -222,6 +217,12 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
   const candidateRel = (id: string) => relative(root, candidateDir(id)).split("\\").join("/");
   const ledgerPath = join(campaignRoot, "proposals.json");
   const manifestPath = join(campaignRoot, "campaign-manifest.json");
+
+  const observationPath = (id: string): string => join(candidateDir(id), "observation.json");
+  const observationOf = (id: string): CandidateObservation | null =>
+    readJson<CandidateObservation>(observationPath(id));
+  const observationDigest = (id: string): string | null =>
+    existsSync(observationPath(id)) ? sha256(readFileSync(observationPath(id))) : null;
 
   const loadManifest = (): CampaignManifest => {
     const manifest = readJson<CampaignManifest>(manifestPath);
@@ -285,26 +286,34 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     return { requestRel, specBytes };
   };
 
-  /** Compiles, builds and evaluates a candidate unless an earlier run already did. */
-  const realize = async (id: string): Promise<CandidateBuildReceipt> => {
+  const receiptPath = (id: string): string => join(candidateDir(id), "build-receipt.json");
+
+  /**
+   * Compiles, builds and evaluates a candidate, unless an earlier run already did with exactly these
+   * inputs: the receipt has to name their digest, and the observation beside it has to be the one
+   * that build wrote.
+   */
+  const realizeNow = async (id: string): Promise<CandidateBuildReceipt> => {
     const dir = candidateDir(id);
     const { requestRel, specBytes } = await writeRequest(id);
     const requestBytes = readFileSync(join(root, requestRel));
     const inputDigest = sha256(
-      // The rules are an input too: a candidate judged under others is measured again.
+      // The rules decide what is measured and how it is filed, so an observation taken under other
+      // rules is not reused: the candidate is built and measured again.
       [sha256(specBytes), sha256(requestBytes), pipeline.identity, CAMPAIGN_RULES_VERSION].join(
         "\n",
       ),
     );
-    const receiptPath = join(dir, "build-receipt.json");
-    const prior = readJson<CandidateBuildReceipt>(receiptPath);
+    const prior = readJson<CandidateBuildReceipt>(receiptPath(id));
     // Only deterministic outcomes are reused: a compile refusal, or a finished build with
     // its observation. A failed build may be transient (npm install needs the registry),
     // so it is built again.
     const reusable =
       prior?.status === "compile-refused" ||
-      (prior?.status === "built" && existsSync(join(dir, "observation.json")));
-    if (prior?.input_digest === inputDigest && reusable) {
+      (prior?.status === "built" &&
+        prior.observation_sha256 !== null &&
+        prior.observation_sha256 === observationDigest(id));
+    if (prior && prior.input_digest === inputDigest && reusable) {
       reused.push(id);
       options.watch?.(`REUSE ${id} (inputs ${inputDigest.slice(7, 19)} already built)`);
       return prior;
@@ -322,11 +331,12 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       files: 0,
       dist: null,
       detail: null,
+      observation_sha256: null,
     };
     const compile = await pipeline.compile(requestRel);
     if (compile.status !== "succeeded") {
       receipt.detail = compile.detail;
-      writeJson(receiptPath, receipt);
+      writeJson(receiptPath(id), receipt);
       return receipt;
     }
     receipt.output_digest = compile.output_digest;
@@ -336,7 +346,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     if ("error" in built) {
       receipt.status = "build-failed";
       receipt.detail = built.error;
-      writeJson(receiptPath, receipt);
+      writeJson(receiptPath(id), receipt);
       return receipt;
     }
     const reports = await pipeline.evaluate(built.dist, join(dir, "evidence"), requestRel);
@@ -345,15 +355,29 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       expected: { routes: siteExpectations(root, requestRel).routes },
       ...reports,
     });
-    writeJson(join(dir, "observation.json"), observation);
+    writeJson(observationPath(id), observation);
+    receipt.observation_sha256 = observationDigest(id);
     receipt.status = "built";
     receipt.dist = relative(root, built.dist).split("\\").join("/");
-    writeJson(receiptPath, receipt);
+    writeJson(receiptPath(id), receipt);
     return receipt;
   };
 
-  const observationOf = (id: string): CandidateObservation | null =>
-    readJson<CandidateObservation>(join(candidateDir(id), "observation.json"));
+  /**
+   * Each candidate is checked against its input digest once per process, before anything it measured
+   * is used; its inputs do not change after that.
+   */
+  const settled = new Map<string, Promise<CandidateBuildReceipt>>();
+  const realize = (id: string): Promise<CandidateBuildReceipt> => {
+    const known = settled.get(id);
+    if (known) return known;
+    const started = realizeNow(id).catch((error: unknown) => {
+      settled.delete(id);
+      throw error;
+    });
+    settled.set(id, started);
+    return started;
+  };
 
   let baselineObservation: CandidateObservation | null = null;
   const baseline = async (): Promise<CandidateObservation> => {
@@ -510,17 +534,24 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
 
   const evaluateCandidate = async (candidateId: string): Promise<QualityDeltaIndex> => {
     const base = await baseline();
-    if (candidateId !== BASELINE_CANDIDATE && !observationOf(candidateId))
-      await realize(candidateId);
-    const current = observationOf(candidateId);
-    if (!current) throw new Error(`candidate ${candidateId} has no observation`);
+    const measured = async (id: string): Promise<CandidateObservation> => {
+      if (id === BASELINE_CANDIDATE) return base;
+      const receipt = await realize(id);
+      const observation = observationOf(id);
+      if (receipt.status !== "built" || !observation)
+        throw new Error(
+          `candidate ${id} did not build (${receipt.status}: ${receipt.detail ?? "no observation"})`,
+        );
+      return observation;
+    };
+    const current = await measured(candidateId);
     const champion = championId();
     const manifest = loadManifest();
     const results = dimensionResultsFor({
       campaign_id: manifest.campaign_id,
       current,
       baseline: base,
-      champion: observationOf(champion),
+      champion: await measured(champion),
       evidence_refs: [`${candidateRel(candidateId)}/observation.json`],
     });
     const index = buildQualityDeltaIndex({
@@ -635,20 +666,11 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     selectFailure,
     evaluateCandidate,
     async reviewPackage(candidateId) {
-      const index = await evaluateCandidate(candidateId);
-      const observation = observationOf(candidateId);
-      if (!observation) throw new Error(`candidate ${candidateId} has no observation`);
-      const shots = join(candidateDir(candidateId), "evidence", "screenshots");
-      return buildReviewPackage({
-        index,
-        observation,
-        screenshots: existsSync(shots)
-          ? readdirSync(shots)
-              .filter((name) => /-(desktop|mobile)\.png$/.test(name))
-              .sort()
-              .map((name) => `candidates/${candidateId}/evidence/screenshots/${name}`)
-          : [],
-      });
+      return reviewPackageFromFiles(
+        campaignRoot,
+        await evaluateCandidate(candidateId),
+        BASELINE_CANDIDATE,
+      );
     },
     async retrieveLearnings(query) {
       const result = retrieveRelevantLearnings(learnings(), {
@@ -678,10 +700,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       };
     },
     async runCheapestAdequateTests(plan: CandidateMutationPlan) {
-      const receipt = readJson<CandidateBuildReceipt>(
-        join(candidateDir(plan.candidate_id), "build-receipt.json"),
-      );
-      return { viable: receipt?.status === "built" && observationOf(plan.candidate_id) !== null };
+      return { viable: (await realize(plan.candidate_id)).status === "built" };
     },
   };
 }

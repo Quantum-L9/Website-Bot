@@ -3,6 +3,8 @@
 // Evaluator reports of a site on which every campaign check ran, on every page and viewport, and
 // passed. A test changes the one thing it is about.
 import type { EvaluatedReports } from "../../src/campaigns/compiler-deps.js";
+import { CAMPAIGN_RULES_VERSION } from "../../src/campaigns/quality-dimensions.js";
+import type { ReviewPackage } from "../../src/campaigns/review-package.js";
 import { REQUIRED_CHECKS } from "../../src/campaigns/site-quality-dimensions.js";
 import { PAGE_ACCEPTANCE_CHECKS } from "../../src/validation/page-acceptance.js";
 import {
@@ -109,5 +111,22 @@ export function completeReports(routes: readonly string[]): CompleteReports {
       ),
       errors: [],
     },
+  };
+}
+
+/** A review package with nothing in it, for a runner test that is not about its content. */
+export function emptyReviewPackage(candidateId: string): ReviewPackage {
+  return {
+    schema: "website-bot.campaign-review-package/v1",
+    rules_version: CAMPAIGN_RULES_VERSION,
+    campaign_id: "test",
+    candidate_id: candidateId,
+    screenshots: ["home-mobile.png"],
+    failures: [],
+    questions: [],
+    unmeasured: [],
+    against_start: null,
+    open_findings: [],
+    undecided_contrast: [],
   };
 }

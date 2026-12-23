@@ -1,10 +1,10 @@
 // L9_META: layer=test, role=campaign_rules, status=active, version=1.0.0
 //
-// Campaign rules v2 (design contract section 9 and 10): a campaign improves until no useful change or
-// budget is left, then the best version meets the review gate. The clean starting version has its own
-// rule. A person decides trust and the contrast nodes axe could not; neither is a pass.
+// Campaign rules v3 (design contract section 9 and 10): a campaign improves until no useful change or
+// budget is left, then the best version meets the review gate. Every version,
+// changed or not, needs a pass on every required measure. A person decides trust and the contrast nodes axe could not; neither is a pass.
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -20,15 +20,19 @@ import { HARD_GATE_DIMENSIONS } from "../../src/campaigns/quality-dimensions.js"
 import { buildReviewPackage, renderReviewPackage } from "../../src/campaigns/review-package.js";
 import { isReviewable, reviewBlockers } from "../../src/campaigns/reviewable.js";
 import { runCampaign } from "../../src/campaigns/runner.js";
-import { observeCandidate } from "../../src/campaigns/site-quality-dimensions.js";
+import {
+  dimensionResultsFor,
+  observeCandidate,
+} from "../../src/campaigns/site-quality-dimensions.js";
 import {
   type CampaignBudget,
+  type CampaignDeps,
   type InconclusiveReason,
   NothingLeftToChangeError,
   type QualityDeltaIndex,
   type QualityVerdict,
 } from "../../src/campaigns/types.js";
-import { completeReports } from "../helpers/campaignReports.js";
+import { completeReports, emptyReviewPackage } from "../helpers/campaignReports.js";
 
 type Entry =
   | { status: "PASS" | "FAIL"; verdict?: QualityVerdict | null }
@@ -102,6 +106,7 @@ async function campaign(
   indexes: QualityDeltaIndex[],
   budget: Partial<CampaignBudget> = {},
   reworkManifest: (manifest: Record<string, unknown>) => void = () => {},
+  review: CampaignDeps["reviewPackage"] | null = async (id) => emptyReviewPackage(id),
 ) {
   const root = mkdtempSync(join(tmpdir(), "campaign-rules-"));
   try {
@@ -142,12 +147,14 @@ async function campaign(
         async runCheapestAdequateTests() {
           return { viable: true };
         },
+        ...(review ? { reviewPackage: review } : {}),
       },
     }).catch((error: Error) => {
       assert.equal(readFileSync(join(root, "campaign-manifest.json"), "utf8"), before);
       throw error;
     });
-    return { outcome, events };
+    const written = existsSync(join(root, "review-package.json"));
+    return { outcome, events, written };
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -205,35 +212,91 @@ test("a best version that does not pass is never REVIEWABLE, and every blocker i
   );
 });
 
-test("the clean starting version is reviewable when every required check passes, and only then", () => {
-  const clean = (entries: Record<string, Entry> = {}) =>
-    isReviewable({ index: index("C0", entries), is_baseline: true, ...FLAGS });
-  assert.equal(clean(), true);
-  for (const dimension of [...HARD_GATE_DIMENSIONS, "visual.hierarchy"]) {
-    assert.equal(clean({ [dimension]: { status: "FAIL" } }), false, `${dimension} FAIL`);
-    assert.equal(
-      clean({ [dimension]: { status: "INCONCLUSIVE", reason: "not_run" } }),
-      false,
-      `${dimension} not run`,
-    );
-    const absent = index("C0");
-    absent.results = absent.results.filter((result) => result.dimension !== dimension);
-    assert.equal(
-      isReviewable({ index: absent, is_baseline: true, ...FLAGS }),
-      false,
-      `${dimension} absent`,
-    );
+test("every version, changed or not, is reviewable when every required check passes, and only then", () => {
+  for (const id of ["C0", "C1"]) {
+    const reviewable = (entries: Record<string, Entry> = {}) =>
+      isReviewable({ index: index(id, entries), ...FLAGS });
+    assert.equal(reviewable(), true, id);
+    for (const dimension of [...HARD_GATE_DIMENSIONS, "visual.hierarchy"]) {
+      // Not worse than the start, even better than it, and still a defect.
+      for (const verdict of ["NON_REGRESSED", "IMPROVED"] as const)
+        assert.equal(
+          reviewable({ [dimension]: { status: "FAIL", verdict } }),
+          false,
+          `${id} ${dimension} FAIL ${verdict}`,
+        );
+      assert.equal(
+        reviewable({ [dimension]: { status: "INCONCLUSIVE", reason: "not_run" } }),
+        false,
+        `${id} ${dimension} not run`,
+      );
+      const absent = index(id);
+      absent.results = absent.results.filter((result) => result.dimension !== dimension);
+      assert.equal(isReviewable({ index: absent, ...FLAGS }), false, `${id} ${dimension} absent`);
+    }
   }
-  // A changed version is still compared with the start.
-  assert.equal(isReviewable({ index: index("C0"), ...FLAGS }), false);
-  assert.equal(isReviewable({ index: index("C1"), ...FLAGS }), true);
   assert.deepEqual(
     reviewBlockers({
-      index: index("C1", { "visual.hierarchy": { status: "FAIL", verdict: "REGRESSED" } }),
+      index: index("C1", { "visual.hierarchy": { status: "FAIL", verdict: "NON_REGRESSED" } }),
       ...FLAGS,
     }).map((blocker) => [blocker.subject, blocker.kind]),
-    [["visual.hierarchy", "regressed"]],
+    [["visual.hierarchy", "failed"]],
   );
+});
+
+test("a defect the start had too keeps an improved version out of review, and the campaign says so", async () => {
+  const hierarchy: Record<string, Entry> = {
+    "visual.hierarchy": { status: "FAIL", verdict: "NON_REGRESSED" },
+  };
+  const { outcome } = await campaign([
+    index("C0", { ...GAPS, ...hierarchy }),
+    index("C1", { ...FEWER_GAPS, ...hierarchy }),
+  ]);
+  assert.equal(outcome.campaign.champion?.candidate_id, "C1", "it still orders the candidates");
+  assert.equal(outcome.terminal, "EXHAUSTED");
+  assert.equal(outcome.escalation?.persistent_blocking_dimension, "visual.hierarchy");
+});
+
+test("a mix of failed and missing results is EXHAUSTED, not BLOCKED", async () => {
+  const { outcome } = await campaign([
+    index("C0", {
+      "seo.internal_links": { status: "FAIL" },
+      "seo.metadata": { status: "INCONCLUSIVE", reason: "not_run" },
+    }),
+  ]);
+  assert.equal(outcome.terminal, "EXHAUSTED");
+});
+
+test("a first challenger that lost a measurement the start had is not crowned", async () => {
+  const { outcome, events } = await campaign([
+    index("C0", GAPS),
+    index("C1", { ...FEWER_GAPS, "seo.metadata": { status: "INCONCLUSIVE", reason: "not_run" } }),
+  ]);
+  assert.equal(outcome.campaign.champion, null);
+  assert.ok(
+    events.includes("REJECT C1 (first challenger: no longer measured: seo.metadata)"),
+    events.join("\n"),
+  );
+});
+
+test("no campaign is REVIEWABLE without a review package", async () => {
+  const passing = [index("C0")];
+  const ready = await campaign(passing);
+  assert.deepEqual([ready.outcome.terminal, ready.written], ["REVIEWABLE", true]);
+  const none = await campaign(passing, {}, () => {}, null);
+  assert.equal(none.outcome.terminal, "BLOCKED");
+  assert.match(none.outcome.campaign.last_error ?? "", /can make no review package/);
+  const broken = await campaign(
+    passing,
+    {},
+    () => {},
+    async () => {
+      throw new Error("candidate C0 has no screenshots for a person to judge");
+    },
+  );
+  assert.equal(broken.outcome.terminal, "BLOCKED");
+  assert.equal(broken.outcome.campaign.reviewable, false);
+  assert.match(broken.outcome.campaign.last_error ?? "", /no screenshots/);
 });
 
 test("undecided contrast alone does not block; contrast that did not run, or another undecided check, does", () => {
@@ -248,37 +311,113 @@ test("undecided contrast alone does not block; contrast that did not run, or ano
   assert.equal(with_("content.unsupported_claims", "undecided"), false);
 });
 
-test("a person gets trust with the screenshots and every undecided contrast node with its colours", () => {
-  const reports = completeReports(["/"]);
-  const node = {
+test("the review page: failures first, then the questions, what is unmeasured, what changed, and contrast last, grouped", () => {
+  const node = (route: string, viewport: string, target = "h1") => ({
     rule: "color-contrast",
-    route: "/",
-    viewport: "mobile",
-    target: "h1",
+    route,
+    viewport,
+    target,
     html: "<h1>",
     reason: "a background gradient",
     foreground: "rgb(1, 2, 3)",
     background: "linear-gradient(red, blue)",
-  };
-  reports.evidence.axe_detail?.[1]?.undecided.push(node);
-  const observation = observeCandidate({
-    candidate_id: "C1",
-    expected: { routes: ["/"] },
-    ...reports,
   });
+  const observed = (id: string, gaps: number, nodes: ReturnType<typeof node>[]) => {
+    const reports = completeReports(["/", "/contact"]);
+    reports.layout.findings = Array.from({ length: gaps }, (_, position) => ({
+      check: "vertical-gap-excess" as const,
+      severity: "warn" as const,
+      route: "/",
+      viewport: "mobile",
+      selector: `s${position}`,
+      detail: `gap ${position}`,
+      measurements: {},
+    }));
+    reports.layout.findings.push({
+      check: "font-not-shipped",
+      severity: "fail",
+      route: "/",
+      viewport: "mobile",
+      selector: "body",
+      detail: "no font",
+      measurements: {},
+    });
+    reports.siteQuality.errors = ["crashed"];
+    reports.evidence.axe_detail?.[0]?.undecided.push(...nodes);
+    return observeCandidate({
+      candidate_id: id,
+      expected: { routes: ["/", "/contact"] },
+      ...reports,
+    });
+  };
+  const start = observed("C0", 3, [node("/", "desktop")]);
+  const current = observed("C1", 2, [
+    node("/", "desktop"),
+    node("/", "mobile"),
+    node("/contact", "mobile"),
+    node("/", "mobile", ".lede"),
+  ]);
   const review = buildReviewPackage({
-    index: index("C1"),
-    observation,
+    index: buildQualityDeltaIndex({
+      campaign_id: "rules",
+      candidate_id: "C1",
+      results: dimensionResultsFor({
+        campaign_id: "rules",
+        current,
+        baseline: start,
+        champion: null,
+      }),
+    }),
+    observation: current,
+    start,
     screenshots: ["candidates/C1/evidence/screenshots/home-mobile.png"],
   });
-  assert.deepEqual(review.undecided_contrast, [node]);
-  assert.equal(review.questions[0]?.dimension, "conversion.trust_visibility");
-  assert.deepEqual(review.questions[0]?.screenshots, review.screenshots);
-  const page = renderReviewPackage(review);
-  assert.match(page, /home-mobile\.png/);
-  assert.match(
-    page,
-    /\| \/ \| mobile \| `h1` \| rgb\(1, 2, 3\) \| linear-gradient\(red, blue\) \|/,
+  assert.deepEqual(
+    review.failures.map((finding) => finding.check),
+    ["font-not-shipped"],
+  );
+  assert.deepEqual(
+    review.open_findings.map((finding) => finding.detail),
+    ["gap 0", "gap 1"],
+    "every open finding is handed over",
+  );
+  assert.ok(review.unmeasured.some((entry) => entry.dimension === "performance.asset_weight"));
+  assert.ok(!review.unmeasured.some((entry) => /contrast|trust/.test(entry.dimension)));
+  assert.deepEqual(review.against_start?.better, [
+    { dimension: "visual.spacing", before: 3, after: 2 },
+  ]);
+  assert.deepEqual(review.against_start?.worse, []);
+  assert.deepEqual(
+    review.against_start?.new_undecided_contrast.map((group) => [
+      group.target,
+      group.places.length,
+    ]),
+    [
+      ["h1", 2],
+      [".lede", 1],
+    ],
+  );
+  assert.equal(review.undecided_contrast.length, 2, "one row per element and colour");
+  const text = renderReviewPackage(review);
+  const order = [
+    "## Failures a machine found",
+    "## Questions only you can answer",
+    "## Not measured",
+    "## What changed against the starting version",
+    "## Other open findings a machine measured",
+    "## Contrast no machine could decide (2 element(s))",
+  ].map((heading) => text.indexOf(heading));
+  assert.ok(order.every((at) => at > 0));
+  assert.deepEqual(
+    order,
+    [...order].sort((a, b) => a - b),
+  );
+  assert.match(text, /\/ \(desktop\); \/, \/contact \(mobile\)/);
+  assert.doesNotMatch(text, /not decided by a machine/);
+  assert.match(text, /- \*\*Better\*\*: visual\.spacing \(3 finding\(s\) before, 2 now\)/);
+  assert.throws(
+    () => buildReviewPackage({ index: index("C1"), observation: current, start, screenshots: [] }),
+    /no screenshots/,
   );
 });
 
@@ -313,7 +452,7 @@ test("a campaign or a result of the first rules is refused, and its record is le
   );
   const old = index("C0");
   delete old.rules_version;
-  assert.throws(() => isReviewable({ index: old, is_baseline: true, ...FLAGS }), /never compared/);
+  assert.throws(() => isReviewable({ index: old, ...FLAGS }), /never compared/);
   assert.throws(
     () =>
       evaluateChampionPromotion({

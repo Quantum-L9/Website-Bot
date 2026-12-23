@@ -195,6 +195,7 @@ const ACCEPTANCE_DIMENSION: Record<
 > = {
   heading_hierarchy: { dimension: "visual.hierarchy", layer: "TEMPLATE" },
   visible_copy: { dimension: "content.unsupported_claims", layer: "CONTENT" },
+  content_present: { dimension: "content.requirement_coverage", layer: "TEMPLATE" },
 };
 
 const MOBILE = "mobile";
@@ -296,7 +297,11 @@ export const REQUIRED_CHECKS: Partial<Record<QualityDimension, readonly Required
     { source: "discoverability", check: "sitemap.exact_indexable_set", site: true },
   ],
   "architecture.section_conformance": rendered("blueprint_section_order"),
-  "content.requirement_coverage": [all("site-quality"), ...rendered("final_content_present")],
+  "content.requirement_coverage": [
+    all("site-quality"),
+    { source: "acceptance", check: "content_present" },
+    ...rendered("final_content_present"),
+  ],
   "content.unsupported_claims": [{ source: "acceptance", check: "visible_copy" }],
   "business.fact_accuracy": [all("site-quality")],
   "seo.intent_alignment": [all("site-quality")],
@@ -498,18 +503,19 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
       const status = row.status === "UNDECIDED" ? "undecided" : "decided";
       answers.add("acceptance", row.check, row.route, row.viewport, status, row.detail);
       if (row.status !== "FAIL") continue;
-      findings.push({
-        source: "acceptance",
-        check: row.check,
-        severity: "fail",
-        route: row.route,
-        viewport: row.viewport,
-        selector: "",
-        detail: row.detail,
-        ...(row.check === "primary_action"
-          ? { dimension: ctaDimension(row.viewport), layer: "TEMPLATE" }
-          : ACCEPTANCE_DIMENSION[row.check]),
-      });
+      for (const detail of faultsOf(row))
+        findings.push({
+          source: "acceptance",
+          check: row.check,
+          severity: "fail",
+          route: row.route,
+          viewport: row.viewport,
+          selector: "",
+          detail,
+          ...(row.check === "primary_action"
+            ? { dimension: ctaDimension(row.viewport), layer: "TEMPLATE" }
+            : ACCEPTANCE_DIMENSION[row.check]),
+        });
     }
   }
   if (evidence) {
@@ -523,7 +529,8 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
       a.check.localeCompare(b.check) ||
       a.route.localeCompare(b.route) ||
       a.viewport.localeCompare(b.viewport) ||
-      a.selector.localeCompare(b.selector),
+      a.selector.localeCompare(b.selector) ||
+      a.detail.localeCompare(b.detail),
   );
   const ran: Record<EvaluatorSource, boolean> = {
     layout: layout ? ranStatus(layout.status) : false,
@@ -552,6 +559,10 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
   };
 }
 
+/** One entry per fault, so a page that fixes one of three counts as better, not as unchanged. */
+const faultsOf = (check: { detail: string; faults?: string[] }): string[] =>
+  check.faults?.length ? check.faults : [check.detail];
+
 function observeAxe(
   evidence: EvidenceLike,
   answers: Answers,
@@ -562,17 +573,18 @@ function observeAxe(
     if (page.status === "NOT_RUN")
       errors.push(`axe: ${page.route}@${page.viewport}: ${page.error ?? "not audited"}`);
     for (const violation of page.violations)
-      findings.push({
-        source: "axe",
-        check: `axe:${violation.id}`,
-        severity: "fail",
-        route: page.route,
-        viewport: page.viewport,
-        selector: violation.nodes[0]?.target ?? "",
-        detail: `${violation.id} on ${violation.nodes.length} node(s)`,
-        dimension: axeDimension(violation.id),
-        layer: "TEMPLATE",
-      });
+      for (const node of violation.nodes)
+        findings.push({
+          source: "axe",
+          check: `axe:${violation.id}`,
+          severity: "fail",
+          route: page.route,
+          viewport: page.viewport,
+          selector: node.target,
+          detail: `${violation.id} at ${node.target}`,
+          dimension: axeDimension(violation.id),
+          layer: "TEMPLATE",
+        });
   }
   for (const page of evidence.axe_detail ?? []) {
     if (Object.keys(page.rules).length === 0) continue;
@@ -634,23 +646,24 @@ function observeRenderedSite(
       check.detail,
     );
     if (check.status === "FAIL")
-      findings.push({
-        source: "rendered-site",
-        check: check.name,
-        severity: "fail",
-        route,
-        viewport,
-        selector: "",
-        detail: check.detail,
-        dimension,
-        layer: "TEMPLATE",
-      });
+      for (const detail of faultsOf(check))
+        findings.push({
+          source: "rendered-site",
+          check: check.name,
+          severity: "fail",
+          route,
+          viewport,
+          selector: "",
+          detail,
+          dimension,
+          layer: "TEMPLATE",
+        });
   };
   for (const check of report.site_checks) row(check, WHOLE, "all");
   for (const page of report.routes) {
     for (const check of page.checks) row(check, page.route, page.viewport);
     // The evidence harness fails a page that asks for anything beyond its own origin.
-    if (page.external_requests?.length)
+    for (const url of new Set(page.external_requests ?? []))
       findings.push({
         source: "rendered-site",
         check: "external_requests",
@@ -658,7 +671,7 @@ function observeRenderedSite(
         route: page.route,
         viewport: page.viewport,
         selector: "",
-        detail: `requests ${page.external_requests.slice(0, 3).join(", ")}`,
+        detail: `requests ${url}`,
         dimension: "runtime.asset_failures",
         layer: "TEMPLATE",
       });

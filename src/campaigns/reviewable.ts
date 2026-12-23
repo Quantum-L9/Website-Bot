@@ -1,8 +1,12 @@
 // L9_META: layer=campaign, role=reviewable_gate, status=active, version=1.0.0
 /**
- * The deterministic REVIEWABLE gate (design contract §9, rules v2).
+ * The deterministic REVIEWABLE gate (design contract §9, rules v3).
  * A pure decision over QualityDimensionResult statuses, verdicts and campaign state.
  * An LLM never decides it. Identical inputs produce an identical output.
+ *
+ * Every version needs a PASS on every required dimension, the unchanged starting version and a
+ * changed one alike. "Not worse than before" orders candidates (candidate-evaluation.ts); it never
+ * makes a version with a defect reviewable.
  *
  * Two dimensions reach a person instead of the gate: trust visibility, which no evaluator can
  * measure, and contrast nodes axe could not decide. Neither is a pass; the review package lists
@@ -10,22 +14,20 @@
  */
 
 import { dimensionResultOf, isLeftToReviewer } from "./quality-delta-index.js";
-import { assertCurrentRules, HARD_GATE_DIMENSIONS } from "./quality-dimensions.js";
+import {
+  assertCurrentRules,
+  HARD_GATE_DIMENSIONS,
+  REVIEW_DIMENSIONS,
+} from "./quality-dimensions.js";
 import type {
   CampaignManifest,
   MutationLayer,
   QualityDeltaIndex,
   QualityDimension,
-  QualityDimensionResult,
 } from "./types.js";
 
 export interface ReviewableInput {
   index: QualityDeltaIndex;
-  /**
-   * True for the campaign's own unmutated starting version (C0). Nothing exists to compare it
-   * with, so its rule is absolute: every required check passes.
-   */
-  is_baseline?: boolean;
   build_passed: boolean;
   business_truth_passed: boolean;
   artifact_lineage_passed: boolean;
@@ -43,8 +45,6 @@ export interface ReviewBlocker {
   kind: "failed" | "unmeasured" | "regressed";
   detail: string;
 }
-
-const ALLOWED_VERDICTS = new Set(["IMPROVED", "NON_REGRESSED"]);
 
 function campaignBlockers(input: ReviewableInput): ReviewBlocker[] {
   return (
@@ -85,28 +85,6 @@ function requiredBlocker(
   };
 }
 
-/** Conversion clarity and visual hierarchy may not be worse than the version it started from. */
-function comparisonBlockers(index: QualityDeltaIndex): ReviewBlocker[] {
-  const blockers: ReviewBlocker[] = [];
-  const compared = (subject: string, verdict: QualityDimensionResult["verdict_vs_baseline"]) => {
-    if (verdict !== null && ALLOWED_VERDICTS.has(verdict)) return;
-    blockers.push({
-      subject,
-      kind: verdict === null ? "unmeasured" : "regressed",
-      detail: verdict === null ? "not compared with the starting version" : verdict,
-    });
-  };
-  compared(
-    "conversion clarity",
-    bestVerdictOf(index, ["conversion.primary_cta", "conversion.mobile_cta"]),
-  );
-  compared(
-    "visual.hierarchy",
-    dimensionResultOf(index, "visual.hierarchy")?.verdict_vs_baseline ?? null,
-  );
-  return blockers;
-}
-
 /** candidate >= champion: no regression against it on any hard-gate dimension. */
 function championBlockers(input: ReviewableInput): ReviewBlocker[] {
   const champion = input.champion_index;
@@ -127,35 +105,15 @@ function championBlockers(input: ReviewableInput): ReviewBlocker[] {
 export function reviewBlockers(input: ReviewableInput): ReviewBlocker[] {
   const { index } = input;
   assertCurrentRules(index, `candidate ${index.candidate_id}`);
-  const required = HARD_GATE_DIMENSIONS.flatMap(
-    (dimension) => requiredBlocker(index, dimension) ?? [],
-  );
-  const hierarchy = requiredBlocker(index, "visual.hierarchy");
   return [
     ...campaignBlockers(input),
-    ...required,
-    ...(input.is_baseline ? (hierarchy ? [hierarchy] : []) : comparisonBlockers(index)),
+    ...REVIEW_DIMENSIONS.flatMap((dimension) => requiredBlocker(index, dimension) ?? []),
     ...championBlockers(input),
   ];
 }
 
 export function isReviewable(input: ReviewableInput): boolean {
   return reviewBlockers(input).length === 0;
-}
-
-/** Best (highest) verdict across a set of dimensions. */
-function bestVerdictOf(
-  index: QualityDeltaIndex,
-  dimensions: QualityDimension[],
-): QualityDimensionResult["verdict_vs_baseline"] {
-  const rank: Record<string, number> = { REGRESSED: -1, NON_REGRESSED: 0, IMPROVED: 1 };
-  let best: QualityDimensionResult["verdict_vs_baseline"] = null;
-  for (const dimension of dimensions) {
-    const verdict = dimensionResultOf(index, dimension)?.verdict_vs_baseline ?? null;
-    if (verdict === null) continue;
-    if (best === null || rank[verdict] > rank[best]) best = verdict;
-  }
-  return best;
 }
 
 /**
