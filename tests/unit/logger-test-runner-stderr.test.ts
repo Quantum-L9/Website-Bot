@@ -78,6 +78,12 @@ function runInnerTestRun(marker: string, isolation: "process" | "none") {
     // top-level runner of its own, exactly like `make test-fast`.
     delete env.NODE_TEST_CONTEXT;
     delete env.NODE_ENV;
+    // Nor may it inherit a reporter the outer run was given through NODE_OPTIONS: node refuses
+    // two reporters without a destination for each.
+    env.NODE_OPTIONS = (env.NODE_OPTIONS ?? "")
+      .split(/\s+/)
+      .filter((option) => !option.startsWith("--test-reporter"))
+      .join(" ");
     const reporterArgs =
       isolation === "process"
         ? [`--test-reporter=${pathToFileURL(reporter).href}`]
