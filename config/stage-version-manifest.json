@@ -266,6 +266,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:3b4056ef554300d8fbba7d986ec061661d964cadf8a9dba05240ae6ad3188544",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:c57477595614c044a994c260279e9be35f0c7f270f6b2b7c54c3b99c6f16892d",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -1132,6 +1137,11 @@
         {
           "version": "3.4.0",
           "fingerprint": "sha256:594220bf3727e97e6992db92fdd6083c31d604072a1175fff900c1cfacdb614b"
+        },
+        {
+          "version": "3.4.0",
+          "fingerprint": "sha256:b7c0c53793f487cd6d0df8b011f966fd8ed3016d7e08ab9ce5e60f5e6eacf513",
+          "output_unchanged": "the layout is read once and a missing one is told from the read error; same bytes written"
         }
       ]
     },
@@ -1433,6 +1443,11 @@
         {
           "version": "1.0.2",
           "fingerprint": "sha256:af0d202c1046832c2fe3e3bd7d5a4deeb3462c8897bf69f72a4ee5244920ac11"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:461b704229c82d1ad9fbc367ac8e8966f5921bd59af6f5928a34ef9fbd8664a0",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -1658,6 +1673,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:7b91f7c09e9d74e2b79f93051462a70c105631a6674a6454693eaf4126b2ada9",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:0a647e32c430ffb7549aeda392c29d4959b7cbd7e0a9e3d4f7943cc5e13f640d",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -2312,6 +2332,11 @@
           "version": "1.1.2",
           "fingerprint": "sha256:deabe1962b2c163525e8a6cdb8172ccc2ecfae19f70814bc2653b508e290a6cd",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.1.2",
+          "fingerprint": "sha256:bd1bb330ff91f6bc1aeeaa3c2eea66c4b298b8bab933c9433797418465ef3fa8",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -2950,6 +2975,11 @@
         {
           "version": "4.9.0",
           "fingerprint": "sha256:a719767144593d62cbdc8b380921f2bc7b2633f43ce076b577999cd0e9dd6581"
+        },
+        {
+          "version": "4.9.0",
+          "fingerprint": "sha256:ef7f0f0c3f1dcdfd7bb9dd43a827c39b29ac74cb8d4f3298e2013390da51cc38",
+          "output_unchanged": "the probe refuses a path that would name another host; validated redirect sources never do, so no report changes"
         }
       ]
     },
