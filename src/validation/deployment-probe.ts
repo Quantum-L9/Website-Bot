@@ -7,7 +7,13 @@
 //   built path the rule's `source` matches (the root page for "/(.*)", a hashed asset for
 //   "/_astro/(.*)") and requires each declared header with exactly the declared value;
 // - files: every file of the built dist/ is served at its URL with byte-identical content
-//   (sha256), so the deployed artifact is the qualified one.
+//   (sha256), so the deployed artifact is the qualified one. A 404.html is also what an unknown
+//   path answers, with status 404;
+// - redirects: every rule in vercel.json `redirects` answers 308 with exactly its destination;
+// - robots, when the caller names the target: a preview serves X-Robots-Tag noindex, and the
+//   production domain does not. Vercel adds the header to every deployment requested at its unique
+//   URL, a production one included (vercel.com/docs/headers/response-headers#x-robots-tag, read
+//   2026-12-23), so production is judged on the domain visitors use, never on that URL.
 //
 // FAIL means the deployment served something other than the qualified build. NOT_RUN means the
 // probe could not read it: a protected deployment (HTTP 401 or 403, or a redirect to the Vercel
@@ -26,6 +32,8 @@ export const DEPLOYMENT_PROBE_SCHEMA = "website-bot.deployment-probe/v1";
 export const VERCEL_BYPASS_HEADER = "x-vercel-protection-bypass";
 
 const MAX_ATTEMPTS = 3;
+/** The static build's not-found page; the host serves it, with status 404, for an unknown path. */
+const NOT_FOUND_FILE = "404.html";
 /** Upper bound on an honoured Retry-After, so a host cannot park the stage. */
 const MAX_RETRY_DELAY_MS = 30_000;
 
@@ -56,7 +64,29 @@ export interface DeploymentProbeReport {
   notRunReason?: string;
   headers: ProbedHeader[];
   files: { expected: number; checked: number; mismatched: ProbedFile[] };
+  /** Every vercel.json redirect, as answered. Present when the project declares any. */
+  redirects?: ProbedRedirect[];
+  /** Present when the caller named the deployment's target. */
+  robots?: ProbedRobots;
   findings: string[];
+}
+
+export interface ProbedRedirect {
+  path: string;
+  expected: string;
+  status: number;
+  actual: string | null;
+  ok: boolean;
+}
+
+/** Whether search engines are kept out of a preview and let into production. */
+export interface ProbedRobots {
+  target: "preview" | "production";
+  /** Null when no address could answer for the target. */
+  url: string | null;
+  status: "PASS" | "FAIL" | "NOT_RUN";
+  header: string | null;
+  detail: string;
 }
 
 export interface DeploymentProbeOptions {
@@ -70,6 +100,10 @@ export interface DeploymentProbeOptions {
   /** Bound on one request, headers and body together. */
   requestTimeoutMs?: number;
   sleep?: (milliseconds: number) => Promise<void>;
+  /** The deployment's target. When given, its robots header is judged. */
+  target?: "preview" | "production";
+  /** The production domain this deployment is assigned to; needed to judge a production target. */
+  productionUrl?: string;
 }
 
 type Served = { response: Response; bytes: Uint8Array };
@@ -95,16 +129,58 @@ export function sourceMatcher(source: string): RegExp | undefined {
   return new RegExp(`^${parts.join(".*")}$`);
 }
 
-function readRules(projectDir: string): HeaderRule[] | string {
+interface RedirectRule {
+  source: string;
+  has?: Array<{ type?: string; key?: string; value?: { eq?: string } }>;
+  destination: string;
+}
+
+function readRules(
+  projectDir: string,
+): { headers: HeaderRule[]; redirects: RedirectRule[] } | string {
   try {
     const config = JSON.parse(readFileSync(join(projectDir, "vercel.json"), "utf8")) as {
       headers?: HeaderRule[];
+      redirects?: RedirectRule[];
     };
-    return Array.isArray(config.headers) ? config.headers : [];
+    return {
+      headers: Array.isArray(config.headers) ? config.headers : [],
+      redirects: Array.isArray(config.redirects) ? config.redirects : [],
+    };
   } catch (error) {
     return `vercel.json is unreadable: ${String(error).slice(0, 160)}`;
   }
 }
+
+/** The address that triggers a redirect rule: its path, and the query its `has` conditions name. */
+function redirectRequest(rule: RedirectRule): string {
+  const query = new URLSearchParams(
+    (rule.has ?? []).map((condition): [string, string] => [
+      condition.key ?? "",
+      condition.value?.eq ?? "",
+    ]),
+  ).toString();
+  return query ? `${rule.source}?${query}` : rule.source;
+}
+
+/** The path a Location header names on this origin, or the header itself when it leaves it. */
+function locationPath(location: string | null, origin: string): string | null {
+  if (location === null) return null;
+  try {
+    const url = new URL(location, origin);
+    return url.origin === origin ? url.pathname : location;
+  } catch {
+    return location;
+  }
+}
+
+/** Whether an X-Robots-Tag value keeps the page out of search results. */
+export function robotsNoindex(value: string | null): boolean {
+  return /(^|[\s,:])(noindex|none)([\s,]|$)/i.test(value ?? "");
+}
+
+/** A path no built site has: it must answer with the site's own not-found page. */
+const UNKNOWN_PATH = "/website-bot-deployment-probe/no-such-page";
 
 /** Where Vercel Authentication sends an anonymous visitor, when `response` is that redirect. */
 function vercelLogin(response: Response, origin: string): string | undefined {
@@ -187,7 +263,7 @@ export async function probeDeployment(
     options.sleep ?? ((milliseconds) => new Promise((done) => setTimeout(done, milliseconds)));
 
   /** One GET with its retries. `unread` says why the deployment's answer could not be judged. */
-  const read = async (path: string): Promise<Read> => {
+  const read = async (path: string, base = origin, sent = headers): Promise<Read> => {
     let reason = "";
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const controller = new AbortController();
@@ -197,13 +273,13 @@ export async function probeDeployment(
       );
       let delay = attempt * 500;
       try {
-        const response = await fetchImpl(`${origin}${path}`, {
-          headers,
+        const response = await fetchImpl(`${base}${path}`, {
+          headers: sent,
           redirect: "manual",
           signal: controller.signal,
         });
         const bytes = new Uint8Array(await response.arrayBuffer());
-        const refused = protection(response, origin, Boolean(secret));
+        const refused = protection(response, base, sent[VERCEL_BYPASS_HEADER] !== undefined);
         if (refused) return { unread: refused };
         if (response.status !== 429 && response.status < 500) return { response, bytes };
         reason = `HTTP ${response.status}`;
@@ -222,6 +298,8 @@ export async function probeDeployment(
   const findings: string[] = [];
   const probedHeaders: ProbedHeader[] = [];
   const mismatched: ProbedFile[] = [];
+  const redirects: ProbedRedirect[] = [];
+  let robots: ProbedRobots | undefined;
   let checked = 0;
   /** A mismatch already observed stays a FAIL; without one, stopping early is NOT_RUN. */
   const report = (unread?: string): DeploymentProbeReport => ({
@@ -231,15 +309,68 @@ export async function probeDeployment(
     ...(unread ? { notRunReason: unread } : {}),
     headers: probedHeaders,
     files: { expected: built.length, checked, mismatched },
+    ...(rules.redirects.length > 0 ? { redirects } : {}),
+    ...(robots ? { robots } : {}),
     findings,
   });
+
+  /** The production domain's own answer: read without the bypass secret, as a visitor reads it. */
+  const production = async (): Promise<ProbedRobots> => {
+    const notRunRobots = (detail: string): ProbedRobots => ({
+      target: "production",
+      url: options.productionUrl ?? null,
+      status: "NOT_RUN",
+      header: null,
+      detail,
+    });
+    let url: URL;
+    try {
+      url = new URL(options.productionUrl ?? "");
+    } catch {
+      return notRunRobots(
+        "the deployment is not assigned to the site's production domain, and Vercel marks every other address of it noindex",
+      );
+    }
+    const { [VERCEL_BYPASS_HEADER]: _secret, ...visitor } = headers;
+    const served = await read("/", url.origin, visitor);
+    if ("unread" in served) return notRunRobots(served.unread);
+    if (served.response.status !== 200)
+      return notRunRobots(`the production domain answered HTTP ${served.response.status}`);
+    const header = served.response.headers.get("x-robots-tag");
+    const blocked = robotsNoindex(header);
+    return {
+      target: "production",
+      url: url.origin,
+      status: blocked ? "FAIL" : "PASS",
+      header,
+      detail: blocked
+        ? "the production domain asks search engines not to index the site"
+        : "the production domain serves no noindex",
+    };
+  };
 
   // The root page first: it decides whether the deployment can be evaluated at all.
   const root = await read("/");
   if ("unread" in root) return report(root.unread);
 
+  if (options.target === "production") robots = await production();
+  else if (options.target === "preview") {
+    const header = root.response.headers.get("x-robots-tag");
+    const kept = robotsNoindex(header);
+    robots = {
+      target: "preview",
+      url: origin,
+      status: kept ? "PASS" : "FAIL",
+      header,
+      detail: kept
+        ? "the preview asks search engines not to index it"
+        : "the preview serves no X-Robots-Tag noindex, so a search engine may index it",
+    };
+  }
+  if (robots?.status === "FAIL") findings.push(`robots: ${robots.detail}`);
+
   const responses = new Map<string, Response>([["/", root.response]]);
-  for (const rule of rules) {
+  for (const rule of rules.headers) {
     const matcher = sourceMatcher(rule.source);
     if (!matcher) {
       findings.push(`unsupported vercel.json source pattern: ${rule.source}`);
@@ -276,16 +407,40 @@ export async function probeDeployment(
     const served = path === "/" ? root : await read(path);
     if ("unread" in served) return report(served.unread);
     const { status } = served.response;
-    const actual = status === 200 ? sha256Bytes(served.bytes) : null;
+    // The not-found page may answer its own address with either status; its bytes decide.
+    const answered = status === 200 || (file === NOT_FOUND_FILE && status === 404);
+    const actual = answered ? sha256Bytes(served.bytes) : null;
     checked += 1;
     if (actual !== expected) {
       mismatched.push({ path: file, url: `${origin}${path}`, status, expected, actual });
       findings.push(
-        status === 200
+        answered
           ? `${file}: served bytes differ from the qualified build`
           : `${file}: served with HTTP ${status}`,
       );
     }
   }
-  return report();
+  if (built.includes(NOT_FOUND_FILE)) {
+    const served = await read(UNKNOWN_PATH);
+    if ("unread" in served) return report(served.unread);
+    const page = sha256Bytes(readFileSync(join(projectDir, "dist", NOT_FOUND_FILE)));
+    if (served.response.status !== 404)
+      findings.push(`an unknown path answers HTTP ${served.response.status}, not 404`);
+    else if (sha256Bytes(served.bytes) !== page)
+      findings.push("an unknown path does not answer with the site's own 404.html");
+  }
+  for (const rule of rules.redirects) {
+    const path = redirectRequest(rule);
+    const served = await read(path);
+    if ("unread" in served) return report(served.unread);
+    const { status } = served.response;
+    const actual = locationPath(served.response.headers.get("location"), origin);
+    const ok = status === 308 && actual === rule.destination;
+    redirects.push({ path, expected: rule.destination, status, actual, ok });
+    if (!ok)
+      findings.push(
+        `${path}: answers HTTP ${status}${actual ? ` to ${actual}` : ""}, not a permanent redirect to ${rule.destination}`,
+      );
+  }
+  return report(robots?.status === "NOT_RUN" ? `robots: ${robots.detail}` : undefined);
 }

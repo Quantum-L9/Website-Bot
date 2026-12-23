@@ -61,6 +61,11 @@ type Serve = {
   requireSecret?: string;
   /** How protection answers: Vercel Authentication redirects to its login (Campaign 14 record). */
   login?: string;
+  /**
+   * X-Robots-Tag this address serves. Vercel sends noindex at every deployment's unique URL, so that
+   * is the default; null serves none, as a production domain does.
+   */
+  robots?: string | null;
   /** Answer for the nth request of a path (from 1) in place of the site's own. */
   fault?: (path: string, nth: number, init: RequestInit) => Promise<Response> | undefined;
 };
@@ -87,6 +92,8 @@ function deployment(projectDir: string, serve: Serve) {
     const file = Object.keys(DIST).find((name) => servedPath(name) === url.pathname);
     if (!file) return new Response("not found", { status: 404 });
     const headers = new Headers();
+    const robots = serve.robots === undefined ? "noindex" : serve.robots;
+    if (robots !== null) headers.set("x-robots-tag", robots);
     if (serve.headers)
       for (const rule of rules)
         if (sourceMatcher(rule.source)?.test(url.pathname))
@@ -297,6 +304,132 @@ void test("served paths and vercel.json sources map as Vercel serves them", () =
   assert.equal(sourceMatcher("/_astro/(.*)")?.test("/about/"), false);
   assert.equal(sourceMatcher("/:path*"), undefined, "an unsupported pattern is not guessed");
 });
+
+void test("a preview must serve noindex; one that does not is refused", () =>
+  withProject(async (dir) => {
+    const probe = (robots: string | null) =>
+      probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: deployment(dir, { headers: true, robots }).fetchImpl,
+        target: "preview",
+      });
+    const kept = await probe("noindex");
+    assert.equal(kept.status, "PASS", kept.findings.join("\n"));
+    assert.equal(kept.robots?.status, "PASS");
+    for (const header of [null, "nofollow", "all"]) {
+      const open = await probe(header);
+      assert.equal(open.status, "FAIL", String(header));
+      assert.match(open.findings.join("\n"), /preview serves no X-Robots-Tag noindex/);
+    }
+  }));
+
+void test("production is judged on its own domain, never on the deployment's unique URL", () =>
+  withProject(async (dir) => {
+    const DOMAIN = "https://client.example";
+    const probe = async (domain: Serve, productionUrl?: string) => {
+      const unique = deployment(dir, { headers: true, requireSecret: "s3cret" });
+      const live = deployment(dir, domain);
+      const report = await probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: (input, init) =>
+          String(input).startsWith(DOMAIN)
+            ? live.fetchImpl(input as string, init)
+            : unique.fetchImpl(input as string, init),
+        bypassSecret: "s3cret",
+        target: "production",
+        ...(productionUrl ? { productionUrl } : {}),
+      });
+      return { report, live };
+    };
+    // The unique URL carries Vercel's noindex, and the build still passes.
+    const open = await probe({ headers: true, robots: null }, DOMAIN);
+    assert.equal(open.report.status, "PASS", open.report.findings.join("\n"));
+    assert.equal(open.report.robots?.url, DOMAIN);
+    assert.ok(
+      open.live.requests.every((request) => !(VERCEL_BYPASS_HEADER in request.headers)),
+      "the bypass secret is never sent to the public domain",
+    );
+    const blocked = await probe({ headers: true, robots: "noindex, nofollow" }, DOMAIN);
+    assert.equal(blocked.report.status, "FAIL");
+    assert.match(blocked.report.findings.join("\n"), /asks search engines not to index the site/);
+    // With no domain to ask, production is not verified: NOT_RUN, never PASS.
+    const unassigned = await probe({ headers: true, robots: null });
+    assert.equal(unassigned.report.status, "NOT_RUN");
+    assert.match(
+      unassigned.report.notRunReason ?? "",
+      /not assigned to the site's production domain/,
+    );
+    const locked = await probe({ headers: true, requireSecret: "other" }, DOMAIN);
+    assert.equal(locked.report.status, "NOT_RUN");
+  }));
+
+void test("every declared redirect must answer 308 to its destination", () =>
+  withProject(async (dir) => {
+    const redirects = [
+      { source: "/old", destination: "/about/", permanent: true },
+      {
+        source: "/",
+        has: [{ type: "query", key: "p", value: { eq: "12" } }],
+        destination: "/about/",
+        permanent: true,
+      },
+    ];
+    writeFileSync(
+      join(dir, "vercel.json"),
+      JSON.stringify({ redirects, headers: vercelHeaderRules(shellPolicy()) }),
+    );
+    const probe = (answers: Record<string, [number, string]>) => {
+      const site = deployment(dir, { headers: true });
+      return probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: async (input, init) => {
+          const url = new URL(String(input));
+          const answer = answers[`${url.pathname}${url.search}`];
+          return answer
+            ? new Response("", { status: answer[0], headers: { location: answer[1] } })
+            : site.fetchImpl(String(input), init);
+        },
+      });
+    };
+    const good = await probe({ "/old": [308, "/about/"], "/?p=12": [308, `${URL_}/about/?p=12`] });
+    assert.equal(good.status, "PASS", good.findings.join("\n"));
+    assert.equal(good.redirects?.length, 2);
+    const bad = await probe({
+      "/old": [307, "/about/"],
+      "/?p=12": [308, "https://other.example/"],
+    });
+    assert.equal(bad.status, "FAIL");
+    assert.equal(bad.findings.length, 2);
+    const missing = await probe({ "/?p=12": [308, "/about/"] });
+    assert.match(missing.findings.join("\n"), /^\/old: answers HTTP 404, not a permanent redirect/);
+  }));
+
+void test("an unknown path must answer 404 with the site's own not-found page", () =>
+  withProject(async (dir) => {
+    const page = "<!doctype html><title>Page not found</title>";
+    writeFileSync(join(dir, "dist", "404.html"), page);
+    const probe = (unknown: Response) => {
+      const site = deployment(dir, { headers: true });
+      return probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: async (input, init) => {
+          const { pathname } = new URL(String(input));
+          if (pathname === "/404.html") return new Response(page, { status: 404 });
+          return pathname.includes("no-such-page") ? unknown : site.fetchImpl(String(input), init);
+        },
+      });
+    };
+    const own = await probe(new Response(page, { status: 404 }));
+    assert.equal(own.status, "PASS", own.findings.join("\n"));
+    const soft = await probe(new Response(page, { status: 200 }));
+    assert.match(soft.findings.join("\n"), /answers HTTP 200, not 404/);
+    const foreign = await probe(new Response("NOT_FOUND", { status: 404 }));
+    assert.match(foreign.findings.join("\n"), /own 404\.html/);
+  }));
 
 // ── The stage ───────────────────────────────────────────────────────────────────────────────
 

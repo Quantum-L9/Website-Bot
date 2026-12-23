@@ -40,7 +40,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.6.0";
+  version = "4.7.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -200,6 +200,8 @@ export class VercelDeployStage implements Stage {
       ctx,
       deploymentId,
       finalState.url ? this.normalizeUrl(finalState.url) : deploymentUrl,
+      deploymentTarget,
+      aliases,
     );
     await this.persistEvidence(ctx, evidence);
     logger.info(
@@ -254,6 +256,8 @@ export class VercelDeployStage implements Stage {
       ctx,
       stored.deploymentId,
       url ? this.normalizeUrl(url) : stored.deploymentUrl,
+      stored.target,
+      stored.aliases,
     );
     if (stored.probe?.reportSha256 === probe.reportSha256) return;
     await this.persistEvidence(ctx, { ...stored, probe });
@@ -268,13 +272,18 @@ export class VercelDeployStage implements Stage {
     ctx: BuildContext,
     deploymentId: string,
     url: string,
+    target: "preview" | "production",
+    aliases: readonly string[],
   ): Promise<DeploymentProbeSummary> {
+    const productionUrl = this.productionDomain(ctx, aliases);
     const probe = await probeDeployment({
       deploymentUrl: url,
       projectDir: ctx.outputDir,
       fetchImpl: this.fetchImpl,
       bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
       sleep: this.sleep,
+      target,
+      ...(productionUrl ? { productionUrl } : {}),
     });
     const text = `${JSON.stringify(probe, null, 2)}\n`;
     this.writeSidecar(ctx, ".l9/deployment-probe.json", text);
@@ -297,6 +306,20 @@ export class VercelDeployStage implements Stage {
       headersChecked: probe.headers.length,
       ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
     };
+  }
+
+  /** The alias on the site's own domain, when the host assigned this deployment to it. */
+  private productionDomain(ctx: BuildContext, aliases: readonly string[]): string | undefined {
+    const siteUrl = ctx.domainSpec.seo_contract?.site_url;
+    if (!siteUrl?.trim()) return undefined;
+    const host = (value: string) => new URL(value).hostname.replace(/^www\./, "");
+    const site = host(this.normalizeUrl(siteUrl));
+    // The exact host the site declares first: its www twin may only redirect to it.
+    return (
+      aliases.find(
+        (alias) => new URL(alias).hostname === new URL(this.normalizeUrl(siteUrl)).hostname,
+      ) ?? aliases.find((alias) => host(alias) === site)
+    );
   }
 
   private async persistEvidence(ctx: BuildContext, evidence: DeploymentEvidence): Promise<void> {
