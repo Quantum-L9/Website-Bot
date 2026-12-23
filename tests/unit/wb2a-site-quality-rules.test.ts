@@ -422,6 +422,10 @@ void test("the finding rule table covers every check with a reason and a directi
     "image-oversized",
     "image-missing-alt",
     "no-h1",
+    "empty-title",
+    "empty-description",
+    "duplicate-title",
+    "duplicate-description",
     "page-unrenderable",
   ] as const;
   assert.deepEqual(Object.keys(table).sort(), [...checks].sort());

@@ -85,6 +85,10 @@ export type CheckId =
   | "image-oversized"
   | "image-missing-alt"
   | "no-h1"
+  | "empty-title"
+  | "empty-description"
+  | "duplicate-title"
+  | "duplicate-description"
   | "page-unrenderable";
 
 /**
@@ -188,6 +192,13 @@ export interface PageModel {
   /** HTTP status of the document request. */
   status: number;
   title: string;
+  /**
+   * The meta description, "" when the page has none. Absent on models that predate it; then neither
+   * the title nor the description is judged as metadata.
+   */
+  description?: string;
+  /** True when the page's robots meta keeps it out of search results. */
+  noindex?: boolean;
   headings: HeadingModel[];
   /** Visible body-copy blocks (p, blockquote, dd, li outside nav) in document order. */
   paragraphs: string[];
@@ -844,6 +855,14 @@ function checkStructure(page: PageModel, options: SiteQualityOptions, add: Add):
         heading.text,
       );
   if (!page.headings.some((heading) => heading.level === 1)) add("no-h1", "fail", "page has no H1");
+  if (page.description !== undefined) {
+    if (!page.title.trim())
+      add("empty-title", "fail", "page has no title", { selector: "head > title" });
+    if (!page.description.trim())
+      add("empty-description", "fail", "page has no meta description", {
+        selector: 'meta[name="description"]',
+      });
+  }
   const count = wordCount(page.mainText);
   const floor = floorFor(page.path, options.wordFloors, page);
   const floorVerdict = wordFloorVerdict(count, floor, options.wordFloorWarnRatio);
@@ -1076,7 +1095,42 @@ export function checkSite(pages: PageModel[], options: SiteQualityOptions): Find
         ),
       );
   findings.push(...crossPageNearDuplicates(owners, options));
+  findings.push(...sharedMetadata(pages, "title", "duplicate-title"));
+  findings.push(...sharedMetadata(pages, "description", "duplicate-description"));
   return findings;
+}
+
+/**
+ * Two pages a search engine may index under one title or one description compete with each other in
+ * its results (the rule the Campaign 15 L5 gap probe measured). A noindex page is in no result list.
+ */
+function sharedMetadata(
+  pages: PageModel[],
+  field: "title" | "description",
+  check: "duplicate-title" | "duplicate-description",
+): Finding[] {
+  const owners = new Map<string, { text: string; paths: string[] }>();
+  for (const page of pages) {
+    if (page.description === undefined || page.noindex === true || isHttpError(page.status))
+      continue;
+    const text = collapse(page[field] ?? "");
+    if (!text) continue;
+    const key = text.toLowerCase();
+    const entry = owners.get(key) ?? { text, paths: [] };
+    entry.paths.push(page.path);
+    owners.set(key, entry);
+  }
+  return [...owners.values()]
+    .filter((entry) => entry.paths.length > 1)
+    .map((entry) =>
+      makeFinding(
+        [...entry.paths].sort((a, b) => a.localeCompare(b)).join(","),
+        check,
+        "fail",
+        `${entry.paths.length} indexable pages share one ${field}`,
+        { evidence: entry.text },
+      ),
+    );
 }
 
 /**
