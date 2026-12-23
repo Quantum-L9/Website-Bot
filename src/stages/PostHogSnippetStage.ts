@@ -134,6 +134,12 @@ export function posthogScriptHost(
  * features on from the project (remote config also lives on the `-assets` host), and
  * `disable_external_dependency_loading` stops the extension scripts such features need.
  *
+ * A query string or fragment can carry personal data (an address in a link from an email, a search),
+ * so it never leaves the page: `before_send` is posthog-js's last step before sending, and URL_FILTER
+ * cuts both from every URL in the event, the utm parameters excepted, and drops the search keyword
+ * read from the referrer. posthog-js also copies advertising click ids into properties of their own;
+ * `mask_personal_data_properties` masks the ones it lists, and the custom list the other two it reads.
+ *
  * Persistence is left at posthog-js's default, so a visitor gets first-party cookies and
  * browser-storage entries; DEPLOYMENT.md ("What analytics collects and stores") lists them and the
  * options that would change that.
@@ -146,7 +152,29 @@ const INIT_OPTIONS = [
   "disable_surveys: true",
   "advanced_disable_flags: true",
   "disable_external_dependency_loading: true",
+  "mask_personal_data_properties: true",
+  "custom_personal_data_properties: ['gad_source', 'mc_cid']",
+  "before_send: withoutQueries",
 ].join(", ");
+
+const URL_FILTER = [
+  "  function withoutQuery(url) {",
+  "    var parts = url.split('#')[0].split('?');",
+  "    var kept = parts.slice(1).join('?').split('&').filter(function(pair) {",
+  "      return /^utm_(source|medium|campaign|term|content|id)=/.test(pair);",
+  "    });",
+  "    return parts[0] + (kept.length ? '?' + kept.join('&') : '');",
+  "  }",
+  "  function withoutQueries(node) {",
+  "    Object.keys(node).forEach(function(name) {",
+  "      var value = node[name];",
+  "      if (/(^|_)ph_keyword$/.test(name)) delete node[name];",
+  "      else if (typeof value === 'string' && /^[a-z][a-z0-9+.-]*:\\/\\//i.test(value)) node[name] = withoutQuery(value);",
+  "      else if (value && typeof value === 'object') withoutQueries(value);",
+  "    });",
+  "    return node;",
+  "  }",
+].join("\n");
 
 /**
  * The bootstrap file: PostHog's loader, initialized from the data- attributes
@@ -155,7 +183,7 @@ const INIT_OPTIONS = [
  */
 export function posthogBootstrapScript(): string {
   return [
-    "/* L9_META: layer=generated_site, role=analytics_bootstrap, status=generated, version=2.1.0 */",
+    "/* L9_META: layer=generated_site, role=analytics_bootstrap, status=generated, version=2.2.0 */",
     "(function () {",
     "  var self = document.currentScript;",
     "  if (!self) return;",
@@ -163,6 +191,7 @@ export function posthogBootstrapScript(): string {
     "  var posthogHost = self.getAttribute('data-posthog-host');",
     "  if (!posthogKey || !posthogHost) return;",
     "  var scriptHost = self.getAttribute('data-posthog-script-host') || posthogHost;",
+    URL_FILTER,
     `  ${LOADER_STUB}`,
     `  posthog.init(posthogKey, { api_host: posthogHost, ${INIT_OPTIONS} });`,
     eventWiringScript(),
@@ -215,7 +244,7 @@ export class PostHogSnippetStage implements Stage {
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
   // No evidence declaration: the stage always re-runs on resume and is idempotent, so its
   // checkpoint never names a realization revision the stage itself replaced.
-  version = "3.1.0";
+  version = "3.2.0";
 
   async run(ctx: BuildContext): Promise<void> {
     // One resolution, shared with SiteAssemblerStage's CSP (OD-4).

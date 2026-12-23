@@ -18,6 +18,7 @@ import {
 import {
   ClientSourcePublishStage,
   isBuildAffectingPath,
+  ownershipCheck,
 } from "../../src/stages/ClientSourcePublishStage.js";
 import { normalizeManagedPath } from "../../src/validation/validate-generated-site.js";
 import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
@@ -205,7 +206,7 @@ void test("refuses publication when source changed after persisted build proof",
     );
     await assert.rejects(
       () => new ClientSourcePublishStage().run(ctx),
-      /changed after local proof/,
+      /changed after local proof .*start a new build without --resume/,
     );
     assert.equal(await ctx.evidenceStore.readPublication(), undefined);
   } finally {
@@ -424,7 +425,10 @@ void test("deletes only stale generated paths and preserves human-owned files", 
 interface RemoteEntry {
   path: string;
   type?: "blob" | "commit";
+  mode?: string;
   sha?: string;
+  /** What the repository's blob holds; its sha is derived. */
+  content?: string;
 }
 
 /** Publish onto a branch holding `tree`, last generated as `manifestPaths` (undefined: never). */
@@ -455,7 +459,21 @@ async function publishOnto(
       return Response.json({
         sha: gitSha("b"),
         truncated: false,
-        tree: tree.map((entry) => ({ type: "blob", mode: "100644", sha: gitSha("9"), ...entry })),
+        tree: tree.map(({ content, ...entry }) => ({
+          type: "blob",
+          mode: "100644",
+          sha: content === undefined ? gitSha("9") : gitBlobSha(Buffer.from(content)),
+          ...entry,
+        })),
+      });
+    const read = tree.find(
+      ({ content }) =>
+        content !== undefined && url.endsWith(`/git/blobs/${gitBlobSha(Buffer.from(content))}`),
+    );
+    if (read)
+      return Response.json({
+        encoding: "base64",
+        content: Buffer.from(read.content ?? "").toString("base64"),
       });
     if (url.includes(`/contents/${MANIFEST_PATH}`))
       return manifestPaths
@@ -497,6 +515,7 @@ void test("refuses to publish beside build-affecting files Website-Bot did not g
         { path: "src/pages/promo.astro" },
         { path: "public/old/index.html" },
         { path: "vercel.ts" },
+        { path: "node_modules/left/index.js" },
         { path: "src/vendor", type: "commit" },
         { path: "README.md" },
         { path: ".github/workflows/notes.yml" },
@@ -509,7 +528,7 @@ void test("refuses to publish beside build-affecting files Website-Bot did not g
     assert.equal(error.code, "SOURCE_PUBLISH_CONFLICT");
     assert.match(
       error.message,
-      /example\/disposable-site@main holds files .*: public\/old\/index\.html, src\/pages\/promo\.astro, src\/vendor, vercel\.ts\. Nothing was published/,
+      /example\/disposable-site@main holds files .*: node_modules\/left\/index\.js, public\/old\/index\.html, src\/pages\/promo\.astro, src\/vendor, vercel\.ts\. Nothing was published/,
     );
     assert.doesNotMatch(error.message, /README|obsolete|notes\.yml/);
     assert.deepEqual(writes, [], "nothing was written to the repository");
@@ -553,6 +572,7 @@ void test("build-affecting paths are the ones the client's build or host reads",
     "src/content/blog/post.md",
     "public/robots.txt",
     "api/hello.ts",
+    "node_modules/astro/package.json",
     ".vercel/output/config.json",
     "vercel.json",
     "astro.config.ts",
@@ -573,4 +593,70 @@ void test("build-affecting paths are the ones the client's build or host reads",
     "docs/vercel.json",
   ])
     assert.equal(isBuildAffectingPath(path), false, path);
+});
+
+const GOOGLE = "google0123456789abcdef.html";
+const INDEXNOW_KEY = "5f0c1e2d3b4a4f6e8d7c6b5a49382716";
+void test("site-ownership files are kept beside the generated site", async () => {
+  const ctx = await prepareContext();
+  try {
+    const { error, submitted } = await publishOnto(
+      ctx,
+      [
+        { path: `public/${GOOGLE}`, content: `google-site-verification: ${GOOGLE}` },
+        { path: `public/${INDEXNOW_KEY}.txt`, content: `${INDEXNOW_KEY}\n` },
+        { path: "public/.well-known/security.txt", content: "Contact: mailto:a@example.com" },
+      ],
+      [MANIFEST_PATH],
+    );
+    assert.equal(error, undefined);
+    assert.ok(!submitted.some((entry) => /google|well-known/.test(entry.path)));
+    assert.deepEqual((await ctx.evidenceStore.readPublication())?.value.deletedPaths, []);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("a page, a script or a link under a verification name is refused", async () => {
+  const ctx = await prepareContext();
+  try {
+    const proof = `google-site-verification: ${GOOGLE}`;
+    for (const entry of [
+      { path: `public/${GOOGLE}`, content: `${proof}<script src="/x.js"></script>` },
+      {
+        path: `public/${GOOGLE}`,
+        content: "google-site-verification: googleffffffffffffffff.html",
+      },
+      { path: `public/${GOOGLE}`, content: proof, mode: "120000" },
+      // Microsoft documents no format for it, so nothing can prove its content.
+      { path: "public/BingSiteAuth.xml", content: "<users><user>0123456789ABCDEF</user></users>" },
+      { path: `public/${INDEXNOW_KEY}.txt`, content: "another-key" },
+      { path: "public/llms-full.txt", content: "# Everything about us" },
+      { path: "public/.well-known/page.html", content: proof },
+    ]) {
+      const { error, writes } = await publishOnto(ctx, [entry], [MANIFEST_PATH]);
+      assert.ok(error instanceof BuildError, entry.path);
+      assert.equal(error.code, "SOURCE_PUBLISH_CONFLICT");
+      assert.ok(error.message.includes(entry.path));
+      assert.deepEqual(writes, []);
+    }
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("only exact verification names are considered", () => {
+  for (const path of [
+    `public/verify/${GOOGLE}`,
+    "public/google.html",
+    "public/googleanalytics.html",
+    "public/BingSiteAuth.xml",
+    "public/.well-known/nested/file.txt",
+    "public/.well-known/app.js",
+    "public/.well-known/.hidden",
+    "public/short.txt",
+    `src/pages/${GOOGLE}`,
+  ])
+    assert.equal(ownershipCheck(path), undefined, path);
+  assert.ok(ownershipCheck("public/.well-known/apple-app-site-association"));
 });

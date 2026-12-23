@@ -36,15 +36,24 @@ function launch(): Promise<Browser> {
 }
 
 const ARRAY_JS = `(function () {
+  var REFERRER = "https://www.google.com/search?q=jane+roe&utm_source=news";
   var snippet = window.posthog;
   if (!snippet || !Array.isArray(snippet._i)) return;
   window.__inits = [];
   function Instance() {}
   Instance.prototype.capture = function (event, properties) {
+    // before_send is the last step before an event is sent (posthog-core.ts, _runBeforeSend).
+    var data = { event: event, properties: properties || {} };
+    if (event === "$pageview") {
+      data.properties = { $current_url: location.href, $referrer: REFERRER, ph_keyword: "jane roe" };
+      data.$set_once = { $initial_current_url: location.href, $initial_ph_keyword: "jane roe" };
+    }
+    if (this.config.before_send) data = this.config.before_send(data);
+    data.key = this.key;
     fetch(this.config.api_host + "/e/", {
       method: "POST",
       keepalive: true,
-      body: JSON.stringify({ key: this.key, event: event, properties: properties || {} }),
+      body: JSON.stringify(data),
     });
   };
   Instance.prototype.replay = function (queue) {
@@ -76,6 +85,7 @@ interface Sent {
   key: string;
   event: string;
   properties: Record<string, unknown>;
+  $set_once?: Record<string, unknown>;
 }
 
 interface Session {
@@ -107,7 +117,11 @@ async function emitted(): Promise<{ tag: string; bootstrap: string }> {
   }
 }
 
-async function withSession(extraScript: string, body: (session: Session) => Promise<void>) {
+async function withSession(
+  extraScript: string,
+  body: (session: Session) => Promise<void>,
+  query = "",
+) {
   const { tag, bootstrap } = await emitted();
   const headers = Object.fromEntries(
     (vercelHeaderRules(shellPolicy({ analyticsOrigin: HOST }))[0]?.headers ?? []).map((header) => [
@@ -127,7 +141,7 @@ async function withSession(extraScript: string, body: (session: Session) => Prom
     [POSTHOG_BOOTSTRAP_PATH]: ["text/javascript", bootstrap],
   };
   const server = createServer((request, response) => {
-    const file = files[request.url ?? ""];
+    const file = files[new URL(request.url ?? "/", "http://localhost").pathname];
     response.writeHead(file ? 200 : 404, { ...headers, "content-type": file?.[0] ?? "text/plain" });
     response.end(file?.[1] ?? "");
   });
@@ -164,7 +178,7 @@ async function withSession(extraScript: string, body: (session: Session) => Prom
         } else await route.abort();
       },
     );
-    await page.goto(`${origin}/`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${origin}/${query}`, { waitUntil: "domcontentloaded" });
     await body({
       page,
       sent,
@@ -206,7 +220,8 @@ void test("the emitted snippet initializes posthog-js with the key; pageview, qu
     assert.equal(inits[0]?.name, "posthog");
     assert.equal(inits[0]?.config.api_host, HOST);
     // Only pageviews and the explicit events: nothing the library could collect on its own.
-    assert.deepEqual(inits[0]?.config, {
+    const { before_send: _filter, ...config } = inits[0]?.config ?? {};
+    assert.deepEqual(config, {
       api_host: HOST,
       autocapture: false,
       capture_pageview: true,
@@ -215,6 +230,8 @@ void test("the emitted snippet initializes posthog-js with the key; pageview, qu
       disable_surveys: true,
       advanced_disable_flags: true,
       disable_external_dependency_loading: true,
+      mask_personal_data_properties: true,
+      custom_personal_data_properties: ["gad_source", "mc_cid"],
     });
     const cta = sent.find((entry) => entry.event === POSTHOG_EVENTS.CTA_CLICKED);
     assert.deepEqual(cta?.properties, { label: "Book a visit", page_path: "/" });
@@ -239,6 +256,28 @@ void test("the emitted snippet initializes posthog-js with the key; pageview, qu
     assert.doesNotMatch(JSON.stringify(sent), /visitor@example\.net|a private message/);
     for (const url of external) assert.match(new URL(url).origin, POSTHOG_ORIGIN, url);
   });
+});
+
+void test("no query string or fragment leaves the page, the utm parameters excepted", {
+  timeout: 120_000,
+}, async () => {
+  await withSession(
+    "",
+    async ({ sent, releaseArrayJs }) => {
+      releaseArrayJs();
+      await eventually("the pageview", () => sent.length > 0);
+      const [pageview] = sent;
+      const url = String(pageview?.properties.$current_url);
+      assert.match(url, /^http:\/\/127\.0\.0\.1:\d+\/\?utm_source=mail&utm_campaign=may$/);
+      assert.deepEqual(pageview?.properties, {
+        $current_url: url,
+        $referrer: "https://www.google.com/search?utm_source=news",
+      });
+      assert.deepEqual(pageview?.$set_once, { $initial_current_url: url });
+      assert.doesNotMatch(JSON.stringify(sent), /visitor|jane|private/);
+    },
+    "?email=visitor@example.net&utm_source=mail&next=/a?b=private&utm_campaign=may&utm_email=visitor#private",
+  );
 });
 
 void test("a named instance keeps its own key beside the unnamed one, whose queue stays its own", {
