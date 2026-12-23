@@ -1,4 +1,4 @@
-// L9_META: layer=source, role=tracked_file, status=active, version=1.0.0
+// L9_META: layer=source, role=tracked_file, status=active, version=1.1.0
 
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -22,6 +22,12 @@ function json(status: number, body: unknown): Response {
 function headerOf(init: RequestInit | undefined, name: string): string | undefined {
   const headers = (init?.headers ?? {}) as Record<string, string>;
   return headers[name];
+}
+
+/** Vercel's answer to the policy PATCH: the project, carrying the policy it was sent. */
+function policyApplied(init: RequestInit | undefined): Response {
+  const { deploymentPolicy } = JSON.parse(String(init?.body)) as { deploymentPolicy: unknown };
+  return json(200, { id: "prj_1", name: "acme-site", deploymentPolicy });
 }
 
 const repository: GitHubProvisioningResult = {
@@ -85,6 +91,7 @@ void test("creates and links an Astro project, then upserts declared environment
           productionBranch: "main",
         },
       });
+    if (url.endsWith("/v9/projects/prj_1") && method === "PATCH") return policyApplied(init);
     if (url.includes("/v10/projects/prj_1/env?upsert=true") && method === "POST")
       return json(201, { created: [], failed: [] });
     return json(500, { error: { message: `unexpected ${method} ${url}` } });
@@ -133,6 +140,7 @@ void test("authenticates and pins the Astro build contract on project creation a
         },
       });
     }
+    if (url.endsWith("/v9/projects/prj_1") && method === "PATCH") return policyApplied(init);
     if (url.includes("/v10/projects/prj_1/env?upsert=true") && method === "POST") {
       envInit = init;
       return json(201, { created: [], failed: [] });
@@ -210,6 +218,7 @@ void test("exposes a newly created project for compensation when environment con
           productionBranch: "main",
         },
       });
+    if (method === "PATCH") return policyApplied(init);
     return json(500, { error: { message: "env write failed" } });
   };
   try {
@@ -221,4 +230,96 @@ void test("exposes a newly created project for compensation when environment con
   } finally {
     delete process.env.ACME_SITE_URL;
   }
+});
+
+const LINKED = {
+  id: "prj_1",
+  name: "acme-site",
+  link: {
+    type: "github",
+    org: "Quantum-L9",
+    repo: "acme-site",
+    repoId: 42,
+    productionBranch: "main",
+  },
+};
+const PRODUCTION = { type: "system", target: "production" };
+const PREVIEW = { type: "system", target: "preview" };
+
+/** Provision against an existing project carrying `policy`; returns the result and the PATCH bodies. */
+async function provisionWithPolicy(
+  policy: unknown,
+  answer: (init: RequestInit | undefined) => Response = policyApplied,
+) {
+  const patches: Array<{ deploymentPolicy: { [field: string]: unknown } }> = [];
+  const fetchImpl: FetchLike = async (_input, init) => {
+    if ((init?.method ?? "GET") !== "PATCH")
+      return json(200, { ...LINKED, deploymentPolicy: policy });
+    patches.push(JSON.parse(String(init?.body)));
+    return answer(init);
+  };
+  const result = await new VercelProvisioner(fetchImpl).provision(
+    { ...request(), vercel: { project: "acme-site", environment: [] } },
+    repository,
+    "token",
+  );
+  return { result, patches };
+}
+
+void test("takes only Git pushes away from production: the API and deploy-hook triggers stay allowed", async () => {
+  const { result, patches } = await provisionWithPolicy(null);
+  assert.equal(patches.length, 1);
+  assert.deepEqual(patches[0], {
+    deploymentPolicy: {
+      deploymentSources: [
+        {
+          enabled: true,
+          environments: [PRODUCTION],
+          // VercelDeployStage deploys with a token (rest-api) or a project deploy hook.
+          sources: ["cli", "deploy-hook", "integration", "rest-api", "v0"],
+        },
+      ],
+    },
+  });
+  assert.equal(result.gitProductionDeployments, "blocked");
+  assert.equal(result.gitPolicyDetail, undefined);
+});
+
+void test("keeps the project's other deployment rules and leaves an existing Git block alone", async () => {
+  const gitSources = [{ enabled: true, environments: [PREVIEW], sources: [] }];
+  const { patches } = await provisionWithPolicy({
+    gitSources,
+    deploymentSources: [
+      { enabled: true, environments: [PRODUCTION, PREVIEW], sources: ["git", "rest-api"] },
+    ],
+  });
+  assert.deepEqual(patches[0]?.deploymentPolicy, {
+    gitSources,
+    deploymentSources: [
+      { enabled: true, environments: [PREVIEW], sources: ["git", "rest-api"] },
+      { enabled: true, environments: [PRODUCTION], sources: ["rest-api"] },
+    ],
+  });
+
+  const blocked = await provisionWithPolicy({
+    deploymentSources: [{ enabled: true, environments: [PRODUCTION], sources: ["rest-api"] }],
+  });
+  assert.deepEqual(blocked.patches, []);
+  assert.equal(blocked.result.gitProductionDeployments, "blocked");
+});
+
+void test("a plan or token without deployment policies is recorded, and any other failure is refused", async () => {
+  const { result } = await provisionWithPolicy(null, () =>
+    json(403, { error: { message: "requires an Owner" } }),
+  );
+  assert.equal(result.gitProductionDeployments, "not_blocked");
+  assert.match(result.gitPolicyDetail ?? "", /403.*requires an Owner/);
+
+  const ignored = await provisionWithPolicy(null, () => json(200, LINKED));
+  assert.equal(ignored.result.gitProductionDeployments, "not_blocked");
+
+  await assert.rejects(
+    provisionWithPolicy(null, () => json(500, { error: { message: "unavailable" } })),
+    VercelProvisioningError,
+  );
 });

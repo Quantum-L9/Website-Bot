@@ -1,5 +1,6 @@
-// L9_META: layer=provisioning, role=vercel_project_provisioner, status=active, version=1.0.0
+// L9_META: layer=provisioning, role=vercel_project_provisioner, status=active, version=1.1.0
 
+import { createModuleLogger } from "../core/logger.js";
 import { isBotSecretName, presentBotSecretNames } from "../services/bot-secrets.js";
 import { comparePaths } from "../services/hashing.js";
 import type { FetchLike } from "./http.js";
@@ -12,6 +13,7 @@ import type {
 } from "./types.js";
 
 const API = "https://api.vercel.com";
+const logger = createModuleLogger("provisioning:vercel");
 
 /**
  * The client-site variables provisioning may set in a client's Vercel project (campaign
@@ -96,10 +98,29 @@ export class VercelProvisioningError extends Error {
   }
 }
 
+/**
+ * Vercel's deployment sources (REST API, `deploymentPolicy.deploymentSources`): every deployment
+ * classifies to exactly one. `git` is the Git provider's webhook, a push. `rest-api` is a request
+ * made with a user or team token, which is how VercelDeployStage deploys, `gitSource` included;
+ * `deploy-hook` is its other trigger.
+ */
+const DEPLOYMENT_SOURCES = ["cli", "deploy-hook", "git", "integration", "rest-api", "v0"] as const;
+type DeploymentSource = (typeof DEPLOYMENT_SOURCES)[number];
+
+interface DeploymentSourceRule {
+  enabled: boolean;
+  environments: Array<{ type: string; target?: string; environmentId?: string }>;
+  sources: DeploymentSource[];
+}
+
 interface VercelProject {
   id: string;
   name: string;
   accountId?: string;
+  deploymentPolicy?: {
+    deploymentSources?: DeploymentSourceRule[] | null;
+    gitSources?: unknown[] | null;
+  } | null;
   link?: {
     type?: string;
     org?: string;
@@ -109,6 +130,24 @@ interface VercelProject {
     deployHooks?: Array<{ id?: string; name?: string; ref?: string; url?: string }>;
   };
 }
+
+const isProduction = (environment: DeploymentSourceRule["environments"][number]) =>
+  environment.type === "system" && environment.target === "production";
+
+/** The project's own deployment-source rules, or none (null inherits the team's). */
+const sourceRules = (project: VercelProject) => project.deploymentPolicy?.deploymentSources ?? [];
+
+const productionRule = (project: VercelProject) =>
+  sourceRules(project).find((rule) => rule.environments.some(isProduction));
+
+/** An enforced rule for production that does not list `git` (its list is what may deploy). */
+function gitBlockedInProduction(project: VercelProject): boolean {
+  const rule = productionRule(project);
+  return Boolean(rule?.enabled && !rule.sources.includes("git"));
+}
+
+/** Answers that mean the plan (Pro or Enterprise, beta) or the token's role (Owner) has no policy. */
+const POLICY_UNAVAILABLE: ReadonlySet<number> = new Set([400, 402, 403]);
 
 export class VercelProvisioner {
   constructor(private readonly fetchImpl: FetchLike = fetch) {}
@@ -178,6 +217,7 @@ export class VercelProvisioner {
     try {
       this.assertProjectIdentity(project, request, repository);
       if (!request.planOnly) {
+        Object.assign(result, await this.blockGitProductionDeployments(project, query, headers));
         await this.upsertEnvironment(project.id, request, token);
         this.assertDeployHookReference(project, request);
       }
@@ -274,6 +314,70 @@ export class VercelProvisioner {
         `Vercel production branch is ${project.link.productionBranch}, expected ${repository.sourceBranch}`,
       );
     }
+  }
+
+  /**
+   * The production branch is the publish branch, so a publish push would deploy to production
+   * before the release gates have run. The deployment policy takes `git`, and nothing else, away
+   * from the production environment; every other rule of the project is kept. The generated
+   * vercel.json turns Git deployments off as well (`git.deploymentEnabled`), so a plan or token
+   * without deployment policies is recorded and warned about, not refused.
+   *
+   * `gitProviderOptions.createDeployments` is not this setting: it governs GitHub's own
+   * `deployment_status` events, not whether a push deploys.
+   */
+  private async blockGitProductionDeployments(
+    project: VercelProject,
+    query: string,
+    headers: Record<string, string>,
+  ): Promise<Pick<VercelProvisioningResult, "gitProductionDeployments" | "gitPolicyDetail">> {
+    if (gitBlockedInProduction(project)) return { gitProductionDeployments: "blocked" };
+    const current = productionRule(project);
+    const allowed = current?.enabled ? current.sources : DEPLOYMENT_SOURCES;
+    const kept = sourceRules(project)
+      .map((rule) => ({
+        ...rule,
+        environments: rule.environments.filter((environment) => !isProduction(environment)),
+      }))
+      .filter((rule) => rule.environments.length > 0);
+    const gitSources = project.deploymentPolicy?.gitSources;
+    let detail: string;
+    try {
+      const updated = await requestJson<VercelProject>(
+        this.fetchImpl,
+        "vercel",
+        `${API}/v9/projects/${encodeURIComponent(project.id)}${query}`,
+        {
+          method: "PATCH",
+          headers,
+          body: JSON.stringify({
+            deploymentPolicy: {
+              ...(gitSources ? { gitSources } : {}),
+              deploymentSources: [
+                ...kept,
+                {
+                  enabled: true,
+                  environments: [{ type: "system", target: "production" }],
+                  sources: allowed.filter((source) => source !== "git"),
+                },
+              ],
+            },
+          }),
+        },
+        [200],
+      );
+      if (gitBlockedInProduction(updated.body)) return { gitProductionDeployments: "blocked" };
+      detail = "Vercel accepted the deployment policy but did not report it on the project";
+    } catch (error) {
+      if (!(error instanceof ProvisioningHttpError) || !POLICY_UNAVAILABLE.has(error.status))
+        throw error;
+      detail = error.message;
+    }
+    logger.warn(
+      { projectId: project.id, detail },
+      "Git pushes are not blocked from production by a deployment policy; only vercel.json git.deploymentEnabled stops them",
+    );
+    return { gitProductionDeployments: "not_blocked", gitPolicyDetail: detail };
   }
 
   private async upsertEnvironment(
