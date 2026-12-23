@@ -90,21 +90,5 @@
   "page-unrenderable": {
     "reason": "the document did not render",
     "direction": "template"
-  },
-  "empty-title": {
-    "reason": "a page with no title has no name in a tab or a search result",
-    "direction": "content"
-  },
-  "empty-description": {
-    "reason": "a page with no meta description leaves its search result to chance",
-    "direction": "content"
-  },
-  "duplicate-title": {
-    "reason": "indexable pages with one title cannot be told apart and compete in search results",
-    "direction": "content"
-  },
-  "duplicate-description": {
-    "reason": "indexable pages with one description cannot be told apart in search results",
-    "direction": "content"
   }
 }

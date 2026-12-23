@@ -281,30 +281,3 @@ test("report status: PASS clean, FAIL on a fail finding, PASS with only warnings
   assert.equal(buildReport("t", [], OPTIONS).status, "BLOCKED");
   assert.equal(buildReport("t", [page()], OPTIONS, ["browser missing"]).status, "BLOCKED");
 });
-
-test("an empty title or description fails; a page model that carries no metadata is not judged", () => {
-  const described = { title: "Drain cleaning", description: "How we clear a blocked drain." };
-  assert.deepEqual(checksOf(page(described)), []);
-  assert.deepEqual(checksOf(page({ ...described, title: " " })), ["empty-title"]);
-  assert.deepEqual(checksOf(page({ ...described, description: "" })), ["empty-description"]);
-  assert.deepEqual(checksOf(page({ title: "" })), []);
-});
-
-test("indexable pages that share a title or a description fail; a noindex page is left out", () => {
-  const home = page({ title: "Harbor Light", description: "Plumbing repairs in the harbor." });
-  const twin = (overrides: Partial<PageModel>) =>
-    checkSite(
-      [home, page({ path: "/b", title: "Other", description: "Other text.", ...overrides })],
-      { ...OPTIONS, minDuplicateWords: 99 },
-    );
-  assert.deepEqual(twin({}), []);
-  const [title] = twin({ title: "HARBOR  light" });
-  assert.equal(title?.check, "duplicate-title");
-  assert.equal(title?.severity, "fail");
-  assert.deepEqual(title?.location.routes, ["/", "/b"]);
-  assert.deepEqual(
-    twin({ description: "Plumbing repairs in the harbor." }).map((finding) => finding.check),
-    ["duplicate-description"],
-  );
-  assert.deepEqual(twin({ title: "Harbor Light", noindex: true }), []);
-});

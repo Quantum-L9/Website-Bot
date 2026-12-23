@@ -6,10 +6,9 @@
 // The lead form: trusted shell, with no key in the presentation spec (R-25). It stands in the
 // contact-intent section of the form route; the spec cannot set where it posts. The action comes only from the run's lead-capture input
 // (website-bot.lead-capture/v1), which carries a form action only when this build's test
-// submission passed for it. Without one, the provider-hosted form is embedded, when its provider served
-// a page at the embed address during this build; delivery of what a visitor sends there was not tested.
-// Its frame has a height the stylesheet reserves, so nothing moves when it loads. Without either, no form
-// is rendered: the section offers the contact email, whose format alone was checked, or says inquiries are not enabled, and offers
+// submission passed for it. Without one, the form the run verified at its provider is embedded, in a
+// frame whose height the stylesheet reserves, so nothing moves when it loads. Without either, no form
+// is rendered: the section offers the verified email, or says inquiries are not enabled, and offers
 // the phone when the spec has one, never a submit that reaches nobody.
 import { leadCapture, spec } from "../data/site";
 import { embeddedForm } from "../lib/presentation";

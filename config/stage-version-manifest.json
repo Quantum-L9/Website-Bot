@@ -400,6 +400,11 @@
         {
           "version": "2.15.0",
           "fingerprint": "sha256:a2108bfb5ba5a9f7a0b54ee48e3f08c4466c2cec8b8870133bd9fb8b351dd329"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:aafba99bddca10118299f970ab572a29c5faa38d71307b0a6d5c0461cd752985",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them, and the lead form template comments were restored: every realized tree reproduces"
         }
       ]
     },
@@ -775,6 +780,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:0b551f7b30540aecedc69cf25718d70fc831a10f254be290dd5005886150e4f6",
           "output_unchanged": "only the embedded-form network check of the module it imports cognitoFormsEmbedProblem and contactEmailProblem from changed; spec validation is as it was"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:e17f6ad2a65c84d9e2ec194848fd477498a69918eeb3475832ffaaf1f892fc49",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
         }
       ]
     },
@@ -1051,6 +1061,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:1a18ec5d0e24c1db87929efadd1317a3dfb57a359cb47e87bd4777da86e97916",
           "output_unchanged": "transitive only: site-quality/extract-page.ts reads two metadata fields; discoverRoutes, serveDirectory and the other functions this stage uses are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
         }
       ]
     },
@@ -2751,10 +2766,6 @@
           "version": "1.10.0",
           "fingerprint": "sha256:040a9d6439f64c78e2eb7fb655d7a44f26df3a7bb8936114895db0c03bd9a286",
           "output_unchanged": "transitive only: redesign-schema-serializer omits a schema type every route opts out of; faqRenderingRoutes, the only function this stage reads from it, is unchanged"
-        },
-        {
-          "version": "1.11.0",
-          "fingerprint": "sha256:9c7af88abf9df6b2f09b75d7500cadc6c074031693824a9c4a8db47a9c65540b"
         }
       ]
     },
@@ -2858,6 +2869,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:965e55b4ee70a82bf741f2f49765bfc7b105eaa7418cb63eec47274df02e0e34",
           "output_unchanged": "only the embedded-form network check of the module it imports cognitoFormsEmbedProblem and contactEmailProblem from changed; spec validation is as it was"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:afda1ba3c7587621565de2fe27c490693a5d0919917aa0a04367000d12734b05",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
         }
       ]
     },

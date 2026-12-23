@@ -169,7 +169,7 @@ export function specFactsFrom(
 
 export class SiteQualityCheckStage implements Stage {
   name = "site-quality-check";
-  version = "1.11.0";
+  version = "1.10.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

@@ -323,15 +323,8 @@ export const EXTRACT_SOURCE = String.raw`(async () => {
     }));
   const hasForm = Boolean(main.querySelector("form, [data-section='contact_form']"));
 
-  const metaContent = (name) => {
-    const meta = document.querySelector("meta[name='" + name + "' i]");
-    return meta ? meta.getAttribute("content") || "" : "";
-  };
-
   return {
     title: document.title || "",
-    description: metaContent("description"),
-    noindex: /(^|[\s,])(noindex|none)([\s,]|$)/i.test(metaContent("robots")),
     sections,
     paragraphContext,
     hasForm,

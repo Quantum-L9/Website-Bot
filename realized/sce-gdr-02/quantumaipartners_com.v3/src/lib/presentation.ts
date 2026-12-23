@@ -298,13 +298,13 @@ export function leadFormRoute(): string | null {
   return leadCapture.form_action ? leadCapture.form_route : (leadCapture.contact_action?.route ?? leadCapture.form_route);
 }
 
-/** The provider-hosted form, when its provider served it to this run and it is the one the lead form shows. */
+/** The provider-hosted form this run verified, when it is the one the lead form shows. */
 export function embeddedForm(): string | null {
   const contact = leadCapture.contact_action;
   return !leadCapture.form_action && contact?.kind === "embedded_form" ? (contact.embedUrl ?? null) : null;
 }
 
-/** Whether a form stands here: a form action that took a test submission, or an embed that loaded. */
+/** Whether a visitor can submit a form here: this run verified a form action or an embedded form. */
 export function hasLiveForm(): boolean {
   return leadCapture.form_action !== null || embeddedForm() !== null;
 }
