@@ -17,13 +17,14 @@ img { max-width: 100%; height: auto; }
 @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .progress, .figure * { animation: none !important; transition: none !important; } }
 
-/* Headings: scale from the type ratio; roles choose the face. */
+/* Headings: scale from the type ratio; roles choose the face. The two lower scales shrink with the
+ * screen as the display scales do, so an h2 never outgrows the h1 above it. */
 .heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; hyphens: auto; }
 .balanced-headings .heading { text-wrap: balance; }
 .role-display { font-family: var(--font-display); }
 .role-statement { font-family: var(--font-statement); font-weight: 400; }
-.scale-h3 { font-size: calc(1rem * var(--type-ratio)); }
-.scale-h2 { font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); }
+.scale-h3 { font-size: min(calc(1rem * var(--type-ratio)), max(1.25rem, 3vw)); }
+.scale-h2 { font-size: min(calc(1rem * var(--type-ratio) * var(--type-ratio)), max(1.6rem, min(4vw, 6svh))); }
 .scale-display { font-size: clamp(2rem, 5vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio))); }
 .scale-monumental { font-size: clamp(2.5rem, 7vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio))); }
 .treatment-luminous { color: var(--color-accent-soft, var(--color-accent)); text-shadow: 0 0 1.5em var(--color-accent); }
@@ -177,7 +178,7 @@ img { max-width: 100%; height: auto; }
   justify-content: center;
 }
 .section.fold .section-body { gap: clamp(0.5rem, 2svh, 1.5rem); }
-.section.fold .heading.scale-display { font-size: min(clamp(2rem, 5vw, 4.5rem), 7svh); }
+.section.fold .heading.scale-display { font-size: min(clamp(2rem, 5vw, 4.5rem), max(1.75rem, 7svh)); }
 .section.fold .heading.scale-monumental { font-size: min(clamp(2.25rem, 7vw, 6rem), 8.5svh); }
 .section.fold [data-fold-entry="lede"] { font-size: min(1.125rem, 2.4svh); margin-block: 0.5em; }
 .section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
