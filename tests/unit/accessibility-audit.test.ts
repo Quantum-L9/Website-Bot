@@ -137,6 +137,24 @@ test("the audit is bound to the dist, reused for the same dist, and enforcement 
     writeFileSync(join(cacheDir(ctx), kept), '{"dist_digest": "');
     await new AccessibilityAuditStage(audit).run(ctx);
     assert.equal(audits, 2, "a truncated file is a miss, not a failure");
+    // The audit of other bytes: under their own digest, or wrongly under this one.
+    const other = "e".repeat(64);
+    const text = readFileSync(join(cacheDir(ctx), kept), "utf8");
+    writeFileSync(
+      join(cacheDir(ctx), kept),
+      text.replace(String(ctx.buildProof?.distDigest), other),
+    );
+    await new AccessibilityAuditStage(audit).run(ctx);
+    assert.equal(audits, 3, "an audit that names another dist is not reused");
+    const build = await ctx.evidenceStore.readBuild();
+    assert.ok(build);
+    ctx.evidenceStore.readBuild = async () => ({
+      ...build,
+      value: { ...build.value, distDigest: other },
+    });
+    await new AccessibilityAuditStage(audit).run(ctx);
+    assert.equal(audits, 4, "another dist is another audit");
+    assert.equal(reportOf(ctx).dist_digest, other);
   } finally {
     cleanupContext(ctx);
   }

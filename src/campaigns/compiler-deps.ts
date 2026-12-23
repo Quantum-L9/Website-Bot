@@ -19,10 +19,18 @@
  */
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { renderPresentationEnvelope } from "../../scripts/generate-presentation-envelope.js";
+import type { PageAcceptanceRow } from "../validation/page-acceptance.js";
 import type { RenderedLayoutReport } from "../validation/rendered-layout/checks.js";
 import type { SiteQualityReport } from "../validation/site-quality/checks.js";
 import { appendLearningEvent, loadLearningEvents } from "./campaign-files.js";
@@ -36,7 +44,13 @@ import {
   type SpecObject,
 } from "./presentation-mutations.js";
 import { buildQualityDeltaIndex } from "./quality-delta-index.js";
-import { HARD_GATE_DIMENSIONS, isHardGateDimension } from "./quality-dimensions.js";
+import {
+  CAMPAIGN_RULES_VERSION,
+  HARD_GATE_DIMENSIONS,
+  isHardGateDimension,
+} from "./quality-dimensions.js";
+import { buildReviewPackage, type ReviewPackage } from "./review-package.js";
+import { siteExpectations } from "./site-expectations.js";
 import {
   type CandidateObservation,
   dimensionResultsFor,
@@ -45,16 +59,17 @@ import {
   type ObservedFinding,
   observeCandidate as observe,
 } from "./site-quality-dimensions.js";
-import type {
-  CampaignDeps,
-  CampaignManifest,
-  CandidateMutationPlan,
-  ContextSignature,
-  FailureFingerprint,
-  LearningEvent,
-  QualityDeltaIndex,
-  QualityDimension,
-  QualityDimensionResult,
+import {
+  type CampaignDeps,
+  type CampaignManifest,
+  type CandidateMutationPlan,
+  type ContextSignature,
+  type FailureFingerprint,
+  type LearningEvent,
+  NothingLeftToChangeError,
+  type QualityDeltaIndex,
+  type QualityDimension,
+  type QualityDimensionResult,
 } from "./types.js";
 
 export const SITE_CAMPAIGN_CONFIG_SCHEMA = "website-bot.site-campaign-config/v1" as const;
@@ -99,6 +114,8 @@ export interface EvaluatedReports {
   evidence: EvidenceLike | null;
   /** Campaign 14: the motion qualification probe. */
   motion?: MotionLike | null;
+  /** The call to action, heading and copy checks (src/validation/page-acceptance.ts). */
+  acceptance?: { rows: PageAcceptanceRow[]; errors: string[] } | null;
 }
 
 /**
@@ -110,8 +127,8 @@ export interface CandidatePipeline {
   compile(requestPath: string): Promise<CompileStep>;
   /** Install and `astro build` a realized tree; the dist directory, or an error. */
   build(realizedDir: string, workDir: string): Promise<{ dist: string } | { error: string }>;
-  /** Run every evaluator on a built dist. */
-  evaluate(dist: string, evidenceDir: string): Promise<EvaluatedReports>;
+  /** Run every evaluator on a built dist, against what the candidate's request requires. */
+  evaluate(dist: string, evidenceDir: string, requestPath: string): Promise<EvaluatedReports>;
   /** Compiler identity bound into each candidate's input digest. */
   identity: string;
 }
@@ -184,6 +201,8 @@ export interface CompilerDeps extends CampaignDeps {
   settle(): void;
   /** Builds the baseline once and returns its observation. */
   baseline(): Promise<CandidateObservation>;
+  /** What a person needs to review a candidate, from its own measurements and screenshots. */
+  reviewPackage(candidateId: string): Promise<ReviewPackage>;
   /** Candidates whose build this process reused from an earlier run's receipt. */
   reused: string[];
   /** Candidates this process compiled. */
@@ -272,7 +291,10 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     const { requestRel, specBytes } = await writeRequest(id);
     const requestBytes = readFileSync(join(root, requestRel));
     const inputDigest = sha256(
-      [sha256(specBytes), sha256(requestBytes), pipeline.identity].join("\n"),
+      // The rules are an input too: a candidate judged under others is measured again.
+      [sha256(specBytes), sha256(requestBytes), pipeline.identity, CAMPAIGN_RULES_VERSION].join(
+        "\n",
+      ),
     );
     const receiptPath = join(dir, "build-receipt.json");
     const prior = readJson<CandidateBuildReceipt>(receiptPath);
@@ -317,8 +339,12 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       writeJson(receiptPath, receipt);
       return receipt;
     }
-    const reports = await pipeline.evaluate(built.dist, join(dir, "evidence"));
-    const observation = observe({ candidate_id: id, ...reports });
+    const reports = await pipeline.evaluate(built.dist, join(dir, "evidence"), requestRel);
+    const observation = observe({
+      candidate_id: id,
+      expected: { routes: siteExpectations(root, requestRel).routes },
+      ...reports,
+    });
     writeJson(join(dir, "observation.json"), observation);
     receipt.status = "built";
     receipt.dist = relative(root, built.dist).split("\\").join("/");
@@ -541,7 +567,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
         choice = applicable(parent, finding)[0] ?? null;
       }
       if (!choice)
-        throw new Error(
+        throw new NothingLeftToChangeError(
           `no presentation mutation applies to ${failure.primary_dimension} (${failure.location.component}); ` +
             `its responsible layer is ${failure.suspected_layer}, outside the presentation catalog`,
         );
@@ -608,6 +634,22 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     baseline,
     selectFailure,
     evaluateCandidate,
+    async reviewPackage(candidateId) {
+      const index = await evaluateCandidate(candidateId);
+      const observation = observationOf(candidateId);
+      if (!observation) throw new Error(`candidate ${candidateId} has no observation`);
+      const shots = join(candidateDir(candidateId), "evidence", "screenshots");
+      return buildReviewPackage({
+        index,
+        observation,
+        screenshots: existsSync(shots)
+          ? readdirSync(shots)
+              .filter((name) => /-(desktop|mobile)\.png$/.test(name))
+              .sort()
+              .map((name) => `candidates/${candidateId}/evidence/screenshots/${name}`)
+          : [],
+      });
+    },
     async retrieveLearnings(query) {
       const result = retrieveRelevantLearnings(learnings(), {
         layer: query.layer,

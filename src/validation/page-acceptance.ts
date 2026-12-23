@@ -12,7 +12,11 @@
 // What to expect comes from accepted inputs, never from the page. The checks are pure over the facts
 // the probe collects. A question that cannot be answered is UNDECIDED, never PASS.
 
-import { DEFAULT_RENDER_VIEWPORTS, type RenderViewport, StaticDistServer } from "./rendered-site.js";
+import {
+  DEFAULT_RENDER_VIEWPORTS,
+  type RenderViewport,
+  StaticDistServer,
+} from "./rendered-site.js";
 import { normalizeRouteSlug } from "./validate-generated-site.js";
 
 export const PAGE_ACCEPTANCE_SCHEMA = "website-bot.page-acceptance-report/v1" as const;

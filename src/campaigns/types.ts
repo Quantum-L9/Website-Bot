@@ -7,11 +7,19 @@ import type { ArtifactRef } from "@quantum-l9/bot-interop";
 import type {
   ConfidenceClass,
   DimensionStatus,
+  InconclusiveReason,
   QualityDimension,
   QualityVerdict,
 } from "./quality-dimensions.js";
 
-export type { ArtifactRef, ConfidenceClass, DimensionStatus, QualityDimension, QualityVerdict };
+export type {
+  ArtifactRef,
+  ConfidenceClass,
+  DimensionStatus,
+  InconclusiveReason,
+  QualityDimension,
+  QualityVerdict,
+};
 
 /**
  * Shape-compatible reference for learning-plane artifacts. bot-interop's
@@ -182,6 +190,8 @@ export interface HumanMachineGap {
 export interface CampaignManifest {
   schema: "website-bot.campaign-manifest/v1";
   schema_version: "1.0.0";
+  /** The rules the campaign runs under; absent on a campaign of the first rules. */
+  rules_version?: string;
   campaign_id: string;
   source_url: string;
   site_slug: string;
@@ -263,12 +273,16 @@ export interface QualityDimensionResult {
   confidence: ConfidenceClass;
   measurements: Partial<Record<string, number>>;
   status: DimensionStatus;
+  /** Set on an INCONCLUSIVE result the evaluators can explain. */
+  inconclusive_reason?: InconclusiveReason;
   evidence_refs: string[];
 }
 
 export interface QualityDeltaIndex {
   schema: "website-bot.quality-delta-index/v1";
   schema_version: "1.0.0";
+  /** The rules the results were judged under; absent on a record of the first rules. */
+  rules_version?: string;
   campaign_id: string;
   candidate_id: string;
   results: QualityDimensionResult[];
@@ -409,6 +423,10 @@ export interface CampaignDeps {
     fingerprint: FailureFingerprint;
     layer: MutationLayer;
   }): Promise<unknown[]>;
+  /**
+   * The next bounded change. Throws NothingLeftToChangeError when no untried change applies: the
+   * runner then asks whether the best version can be reviewed.
+   */
   proposeMutation(args: {
     campaign: CampaignManifest;
     failure: FailureFingerprint;
@@ -426,6 +444,9 @@ export interface CampaignDeps {
   selectFailure?(index: QualityDeltaIndex): FailureFingerprint | null;
   watch?: RunnerWatchSink;
 }
+
+/** Thrown by proposeMutation when nothing useful is left to try. Not a fault of the campaign. */
+export class NothingLeftToChangeError extends Error {}
 
 export interface RunnerOutcome {
   terminal: RunnerTerminalState;

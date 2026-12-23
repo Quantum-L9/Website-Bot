@@ -1,6 +1,7 @@
 # Learning Plane v1 — Design Contract (Campaign 6)
 
-Status: LOCKED (program GATE-002)
+Status: LOCKED (program GATE-002). Sections 7, 9 and 10 amended 2026-12-23 by campaign rules v2
+(WB-SB-ACCELERATION-01 Wave 2, operator-approved).
 Campaign: `website-campaign-learning-loop-v1`
 Design source: `.cursor-commands/WIP/Website Learning Loop.md`
 (sha256 `46f45a64321b950923aa4845801dcae870b334fba2633f72c76775d287e69f9b`, 53105 B)
@@ -56,6 +57,7 @@ candidates/C<n>/
   parent-ref.json            ArtifactRef to parent candidate
 hypotheses/LH-<nnn>.json     hypothesis records
 champion-history.json        append-only champion promotions
+review-package.json, .md     what a person decides (§9), written when the campaign is REVIEWABLE
 campaign-learning.json       LearningEvents index for the campaign
 human-review.json            HumanReviewReceipt (created by campaign:review)
 campaign-manifest.json       CampaignManifest — written ATOMICALLY (temp file + rename)
@@ -270,7 +272,13 @@ responsible_layer: mutation-layer
 confidence: LOW | MEDIUM | HIGH
 measurements: {name: number} (deterministic measurements only, below)
 status: PASS | FAIL | INCONCLUSIVE
+inconclusive_reason: not_run | undecided | person   (only with INCONCLUSIVE)
 ```
+
+A dimension is PASS only when every check it needs ran, and decided, on every page and viewport
+(`REQUIRED_CHECKS` in `src/campaigns/site-quality-dimensions.ts`). A check that did not run on one
+page, or could not decide, leaves the dimension INCONCLUSIVE. A finding is a FAIL whatever else is
+missing. Verdicts compare two complete measurements only.
 
 Deterministic measurements permitted (design source list): `contrast_ratio`, `dom_depth`,
 `cta_count`, `scroll_depth`, `lcp`, `heading_count`, `link_errors`, `viewport_overflow_pixels`,
@@ -310,9 +318,10 @@ must not trigger donor crawl, DataForSEO, pattern synthesis, or content generati
 gate GATE-005). If a BLUEPRINT mutation actually changes inputs relevant to intelligence, the layer
 is reclassified INTELLIGENCE. Reuse is recorded as `experimental_control`.
 
-## 9. Deterministic REVIEWABLE gate
+## 9. Deterministic REVIEWABLE gate (rules v2)
 
-`REVIEWABLE` is a pure boolean over `QualityDeltaIndex` + campaign state:
+The gate runs when no useful change or no budget is left (§10), on the best version. `REVIEWABLE` is
+a pure boolean over `QualityDeltaIndex` + campaign state:
 
 ```text
 REVIEWABLE =
@@ -321,22 +330,46 @@ AND business_truth == PASS          (business.fact_accuracy PASS)
 AND artifact_lineage == PASS        (every inherited ref resolves; digests verified)
 AND blueprint_conformance == PASS   (architecture.route_coverage + section_conformance PASS)
 AND seo_content_contract == PASS    (seo.metadata + internal_links + intent_alignment PASS)
-AND no blocking accessibility regression   (accessibility.* status != FAIL)
-AND no blocking responsive regression      (responsive.* status != FAIL)
-AND conversion_clarity IN {IMPROVED, NON_REGRESSED}
-AND visual_hierarchy  IN {IMPROVED, NON_REGRESSED}
-AND trust_presentation IN {IMPROVED, NON_REGRESSED}
-AND no hard-gate dimension FAIL
-AND no hard-gate dimension INCONCLUSIVE
-AND candidate >= champion            (no regression vs champion on any hard-gate dimension)
-AND campaign confidence sufficient  (no unknown blocking verdicts)
+AND every hard-gate dimension PASS  (a missing result is not a PASS; one exception, below)
+AND, for a changed version:
+      conversion_clarity IN {IMPROVED, NON_REGRESSED}   (best of primary_cta, mobile_cta)
+      visual_hierarchy   IN {IMPROVED, NON_REGRESSED}
+      candidate >= champion         (no regression vs champion on any hard-gate dimension)
+AND, for the unmutated starting version (C0):
+      visual_hierarchy PASS         (it has nothing to be compared with)
+AND campaign confidence sufficient
 ```
+
+Two things go to a person instead of the gate. Neither is reported as a pass:
+
+- **Trust** (`conversion.trust_visibility`). No evaluator measures it, so it is not a hard gate. The
+  review package asks about it, with the screenshots.
+- **Undecided contrast.** Axe cannot read the colour behind text over a gradient or a picture. When
+  contrast ran on every page and found no violation, its undecided nodes do not block on their own.
+  The review package lists each one with its page, selector and colours. Contrast that did not run on
+  some page blocks, and so does any other undecided hard gate.
+
+The review package is `review-package.json` and `review-package.md` in the campaign root. It also lists
+the findings that remain on dimensions that are not gates.
 
 Subjective dimensions may be judged by vision or reasoning models upstream, but the final boolean is
 deterministic: identical inputs ⇒ identical output (test `TASK-028` determinism suite). QualityDelta
 PASS means technically acceptable; REVIEWABLE means worth the operator's time. Exhaustion produces an
 operator escalation (best candidate, persistent blocking dimension, earliest responsible layer,
 attempt count, recommendation) — never a normal design review of a non-reviewable candidate.
+
+**Rules version.** Manifests, quality-delta indexes and observations carry the rules they were judged
+under (`website-bot.campaign-rules/v2`). A record without a version is v1. Results of two versions are
+never compared: a v1 campaign is refused, unchanged, and a new campaign is started instead.
+
+| | v1 | v2 |
+|---|---|---|
+| Rendered-site failures | all filed as `responsive.overflow` | each check on its own dimension |
+| Hard gates without a source | 8, so no campaign could pass | none |
+| Trust | hard gate | a person |
+| Stops | at the first version that passes | when nothing useful or no budget is left |
+| Nothing left to change | `BLOCKED` | the gate runs on the best version |
+| Clean C0 | never passes (no verdicts) | passes when every required check passes |
 
 ## 10. Budgets, runner, no-progress
 
@@ -345,14 +378,21 @@ CampaignBudget (defaults): `max_candidate_builds: 4`, `max_targeted_repairs_per_
 `require_reviewable: true`.
 
 Runner terminal states: `REVIEWABLE | EXHAUSTED | BLOCKED | NO_PROGRESS | FATAL`. Central loop:
-load manifest (assert integrity) → evaluate champion incrementally → REVIEWABLE? stop : diagnose
+load manifest (assert integrity and rules version) → evaluate champion incrementally → diagnose
 earliest responsible failure → retrieve learnings → propose bounded hypothesis → assert envelope →
 build incrementally (frontier reuse) → cheapest adequate test → promote only if challenger beats
 champion on the promotion predicate → persist atomically → loop.
 
+The loop ends when no finding is left, no untried change applies, the budget is used up, or
+`stop_after_no_improvement_rounds` rounds improved nothing. Every one of these ends in the review check
+(§9) of the best version. When it does not pass, `last_error` names every blocker. The campaign is then
+`EXHAUSTED` (or `NO_PROGRESS`), or `BLOCKED` when the only blockers are missing results, which no
+change to the site could supply. A fault (a baseline that does not build, for example) is `BLOCKED` too.
+
 Champion promotion predicate (all required): target dimension materially improves; all hard gates
-pass; no new blocking regression; absolute baseline comparison still passes; challenger utility >
-champion utility. Champion is immutable; challenger failure never destroys it.
+pass; no hard gate the champion passed has lost its result; no new blocking regression; absolute
+baseline comparison still passes; challenger utility > champion utility. Champion is immutable;
+challenger failure never destroys it.
 
 No-progress: counts when a challenger does not beat the champion, the same failure fingerprint
 persists, or a repair yields no material target improvement. Two rounds trip attribution

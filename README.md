@@ -158,8 +158,9 @@ npm run campaign:review -- --campaign=<id> --decision=APPROVED
 Optional flags: `--max-candidates=<n>`, `--max-no-progress=<n>`, `--watch` (progress
 events only; never changes runtime semantics), `--campaign-root=<dir>` (defaults to
 `.l9/campaigns`, gitignored). The runner maintains an immutable baseline, champion,
-and challenger per campaign; only candidates that pass the deterministic REVIEWABLE
-gate reach the operator. Terminal states: `REVIEWABLE`, `EXHAUSTED`, `BLOCKED`,
+and challenger per campaign. It improves the site until no useful change or no budget is
+left; the best version reaches the operator only when it passes the deterministic REVIEWABLE
+gate, with `review-package.md` listing what a person has to decide. Terminal states: `REVIEWABLE`, `EXHAUSTED`, `BLOCKED`,
 `NO_PROGRESS`, `FATAL`. Design contract: `docs/architecture/learning-plane.v1.design.md`.
 
 ## Deployment

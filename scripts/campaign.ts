@@ -29,11 +29,14 @@ import { retrieveRelevantLearnings } from "../src/campaigns/learning-registry.js
 import { transferableLearnings } from "../src/campaigns/learning-transfer.js";
 import { buildCandidateMutationPlan } from "../src/campaigns/mutation-plan.js";
 import { buildQualityDeltaIndex } from "../src/campaigns/quality-delta-index.js";
+import { assertCurrentRules, CAMPAIGN_RULES_VERSION } from "../src/campaigns/quality-dimensions.js";
+import { renderReviewPackage } from "../src/campaigns/review-package.js";
 import { runCampaign } from "../src/campaigns/runner.js";
-import type {
-  CampaignDeps,
-  CandidateMutationPlan,
-  QualityDimensionResult,
+import {
+  type CampaignDeps,
+  type CandidateMutationPlan,
+  NothingLeftToChangeError,
+  type QualityDimensionResult,
 } from "../src/campaigns/types.js";
 import {
   defaultCampaignId,
@@ -190,8 +193,18 @@ async function runCompilerCampaign(
     maxNoProgressRounds: optionalInt(args, "max-no-progress"),
   });
   deps.settle();
+  if (outcome.terminal === "REVIEWABLE") {
+    const review = await deps.reviewPackage(outcome.campaign.champion?.candidate_id ?? "C0");
+    writeFileSync(
+      join(campaignRoot, "review-package.json"),
+      `${JSON.stringify(review, null, 2)}\n`,
+    );
+    writeFileSync(join(campaignRoot, "review-package.md"), renderReviewPackage(review));
+    console.log(`REVIEW ${join(campaignRoot, "review-package.md")}`);
+  }
   const summary = {
     campaign_id: campaignId,
+    rules_version: CAMPAIGN_RULES_VERSION,
     terminal: outcome.terminal,
     champion: outcome.campaign.champion?.candidate_id ?? null,
     candidates: outcome.campaign.attempts.total_candidates,
@@ -228,8 +241,10 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
       const parsed = JSON.parse(readFileSync(path, "utf8")) as {
         campaign_id: string;
         candidate_id: string;
+        rules_version?: string;
         results: QualityDimensionResult[];
       };
+      assertCurrentRules(parsed, path);
       return buildQualityDeltaIndex({
         campaign_id: parsed.campaign_id,
         candidate_id: parsed.candidate_id,
@@ -258,9 +273,9 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
         .filter((plan) => plan.mutation.layer === failure.suspected_layer)
         .sort((a, b) => b.confidence_before - a.confidence_before);
       if (candidates.length === 0) {
-        throw new Error(
+        throw new NothingLeftToChangeError(
           `no hypothesis for layer ${failure.suspected_layer} in ${campaignRoot}/hypotheses; ` +
-            "author a CandidateMutationPlan record and retry (campaign is BLOCKED otherwise)",
+            "author a CandidateMutationPlan record and run again to try one",
         );
       }
       const plan = candidates[0];

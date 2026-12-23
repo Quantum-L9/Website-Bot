@@ -25,20 +25,20 @@ import {
 } from "../../src/campaigns/compiler-deps.js";
 import { mutationById, mutationsFor } from "../../src/campaigns/presentation-mutations.js";
 import { runCampaign } from "../../src/campaigns/runner.js";
+import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import {
   type CandidateObservation,
   dimensionResultsFor,
   observeCandidate,
 } from "../../src/campaigns/site-quality-dimensions.js";
-import {
-  buildLayoutReport,
-  DEFAULT_LAYOUT_OPTIONS,
-  type LayoutModel,
-} from "../../src/validation/rendered-layout/checks.js";
+import type { LayoutModel } from "../../src/validation/rendered-layout/checks.js";
+import { completeReports, layoutReport } from "../helpers/campaignReports.js";
 
 const ROOT = process.cwd();
 const CONFIG = loadSiteCampaignConfig(ROOT, "config/campaigns/quantumaipartners_com.json");
 const QAP_SPEC = parse(readFileSync(join(ROOT, CONFIG.presentation_source), "utf8"));
+
+const ROUTES = siteExpectations(ROOT, CONFIG.compile_request).routes;
 
 /** Layout measured from a spec, the way the real probe measured the QAP v1 build. */
 function layoutOf(spec: Record<string, unknown>): EvaluatedReports["layout"] {
@@ -70,10 +70,7 @@ function layoutOf(spec: Record<string, unknown>): EvaluatedReports["layout"] {
     fonts: [{ role: "body", family: "Inter" }],
     fontFaces: [],
   };
-  return buildLayoutReport([model], {
-    ...DEFAULT_LAYOUT_OPTIONS,
-    businessName: CONFIG.business_name,
-  });
+  return layoutReport(ROUTES, [model]);
 }
 
 function fakePipeline(campaignRoot: string): CandidatePipeline & { compiles: string[] } {
@@ -102,23 +99,7 @@ function fakePipeline(campaignRoot: string): CandidatePipeline & { compiles: str
       const spec = parse(
         readFileSync(join(campaignRoot, "candidates", id, "presentation.yaml"), "utf8"),
       );
-      return {
-        layout: layoutOf(spec),
-        siteQuality: {
-          schema: "website-bot.site-quality-report/v1",
-          status: "PASS",
-          target: dist,
-          business_name: CONFIG.business_name,
-          pages: [],
-          summary: { pages: 5, fail: 0, warn: 0, by_check: {} },
-          findings: [],
-          errors: [],
-        } as unknown as EvaluatedReports["siteQuality"],
-        evidence: {
-          gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" },
-          axe: [],
-        },
-      };
+      return { ...completeReports(ROUTES), layout: layoutOf(spec) };
     },
   };
 }
@@ -200,9 +181,10 @@ void test("mapper: unmeasured dimensions are INCONCLUSIVE; verdicts compare find
   ): CandidateObservation =>
     observeCandidate({
       candidate_id: id,
+      expected: { routes: ROUTES },
+      ...completeReports(ROUTES),
       layout: ranLayout ? layoutOf(spec) : null,
       siteQuality: null,
-      evidence: { gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" }, axe: [] },
     });
   const c0 = observe("C0", QAP_SPEC);
   const c1 = observe("C1", mutationById("narrow-hide-current-route").apply(QAP_SPEC)?.spec ?? {});
@@ -218,7 +200,7 @@ void test("mapper: unmeasured dimensions are INCONCLUSIVE; verdicts compare find
   assert.equal(by("visual.coherence")?.status, "FAIL");
   assert.equal(by("visual.coherence")?.verdict_vs_baseline, "NON_REGRESSED");
   assert.equal(by("seo.metadata")?.status, "PASS");
-  assert.equal(by("conversion.primary_cta")?.status, "INCONCLUSIVE", "no evaluator measures it");
+  assert.equal(by("conversion.trust_visibility")?.inconclusive_reason, "person");
   const noLayout = observe("C2", QAP_SPEC, false);
   const blind = dimensionResultsFor({
     campaign_id: "t",
@@ -257,12 +239,9 @@ void test("mapper: with the same number of findings, a materially larger overrun
     };
     return observeCandidate({
       candidate_id: id,
-      layout: buildLayoutReport([model], {
-        ...DEFAULT_LAYOUT_OPTIONS,
-        businessName: CONFIG.business_name,
-      }),
-      siteQuality: null,
-      evidence: { gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" }, axe: [] },
+      expected: { routes: ROUTES },
+      ...completeReports(ROUTES),
+      layout: layoutReport(ROUTES, [model]),
     });
   };
   // Limit 211 px at 844 px tall: a 400 px gap overruns by 189 px.
@@ -278,7 +257,7 @@ void test("mapper: with the same number of findings, a materially larger overrun
   assert.equal(spacing(withGap("C1", 1800))?.measurements.excess_px, 489);
 });
 
-void test("loop: fixes the hard gate, then spacing, then stops BLOCKED on the template-only font finding", async () => {
+void test("loop: fixes the hard gate, then spacing, then reviews the best version with the template-only font finding open", async () => {
   const run = campaign("loop");
   try {
     const deps = run.make();
@@ -288,9 +267,26 @@ void test("loop: fixes the hard gate, then spacing, then stops BLOCKED on the te
       until: "reviewable",
     });
     deps.settle();
-    assert.equal(outcome.terminal, "BLOCKED");
-    assert.match(outcome.campaign.last_error ?? "", /visual\.coherence.*TEMPLATE/);
+    // C1 already clears every gate; the loop goes on while a useful change is left.
+    assert.ok(
+      run.events.some((event) =>
+        /^REVIEW CHECK C2 \(nothing useful is left to change: .*visual\.coherence.*TEMPLATE/.test(
+          event,
+        ),
+      ),
+      run.events.join("\n"),
+    );
+    assert.equal(outcome.terminal, "REVIEWABLE");
     assert.equal(outcome.campaign.champion?.candidate_id, "C2");
+    const review = await deps.reviewPackage("C2");
+    assert.deepEqual(
+      review.questions.map((question) => question.dimension),
+      ["conversion.trust_visibility"],
+    );
+    assert.deepEqual(
+      [...new Set(review.open_findings.map((finding) => finding.check))],
+      ["font-not-shipped"],
+    );
     const ledger = JSON.parse(readFileSync(join(run.campaignRoot, "proposals.json"), "utf8"));
     assert.deepEqual(
       ledger.proposals.map((p: { mutation_id: string; settled: string }) => [
