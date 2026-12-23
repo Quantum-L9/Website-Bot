@@ -49,7 +49,7 @@ import {
 } from "./deliveredImages.js";
 
 import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
-import { assertRedirects, REDIRECTS_REF_PREFIX, type RedirectsDocument } from "./redirects.js";
+import { assertRedirects, pinnedRedirects } from "./redirects.js";
 import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
 import { STRUCTURED_DATA_REF_PREFIX, structuredDataDocument } from "./structuredDataInput.js";
 
@@ -116,18 +116,6 @@ export interface RunRequest {
   images: DeliveredImage[];
   /** Whether the template binds delivered images (otherwise none are shipped). */
   deliversImages: boolean;
-}
-
-/** The redirect map a compile request pins, or undefined when it pins none. */
-export function pinnedRedirects(
-  template: Pick<RunRequestTemplate, "semantic_inputs">,
-  workspaceRoot: string,
-): RedirectsDocument | undefined {
-  const input = template.semantic_inputs?.find((entry) =>
-    entry.ref.startsWith(REDIRECTS_REF_PREFIX),
-  );
-  if (!input?.path) return undefined;
-  return JSON.parse(readFileSync(resolve(workspaceRoot, input.path), "utf-8")) as RedirectsDocument;
 }
 
 const fail = (message: string): never => {

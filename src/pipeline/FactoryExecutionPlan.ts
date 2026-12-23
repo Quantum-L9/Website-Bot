@@ -1,6 +1,7 @@
 // L9_META: layer=pipeline, role=canonical_execution_plan, status=active, version=1.0.0
 
 import { readCompileRequest, unrealizableIntent } from "../realization/compileRequestSelection.js";
+import { requireOldAddresses } from "../realization/redirects.js";
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
 import {
@@ -382,7 +383,11 @@ export function buildFactoryExecutionPlan(
     );
   }
   stages.push(
-    new SourceSiteIngestionStage(),
+    // Which old addresses a redesign would lose is known once the crawl is done, so an undecided
+    // one is refused here, before design, content or images are bought.
+    new SourceSiteIngestionStage((ctx) =>
+      requireOldAddresses(ctx, readCompileRequest(realization.requestPath)),
+    ),
     new DesignIntelligenceStage(
       options.presentationAuthoring ? { presentationAuthoring: options.presentationAuthoring } : {},
     ),

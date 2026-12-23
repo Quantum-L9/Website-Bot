@@ -34,7 +34,7 @@ const logger = createModuleLogger("stage:source-site-ingestion");
 
 export class SourceSiteIngestionStage implements Stage {
   name = "source-site-ingestion";
-  version = "2.0.0";
+  version = "2.1.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -43,7 +43,18 @@ export class SourceSiteIngestionStage implements Stage {
     externalMutation: false,
   };
 
+  /**
+   * `accept` judges the ingested evidence once it is persisted, before a later stage is paid for:
+   * the plan passes the redirect gate (requireOldAddresses).
+   */
+  constructor(private readonly accept?: (ctx: BuildContext) => void) {}
+
   async run(ctx: BuildContext): Promise<void> {
+    await this.ingest(ctx);
+    if (!ctx.dryRun) this.accept?.(ctx);
+  }
+
+  private async ingest(ctx: BuildContext): Promise<void> {
     const sourceSite = ctx.domainSpec.assets?.sourceSite;
     if (sourceSite?.enabled !== true) {
       logger.info("Source-site ingestion not enabled; skipping");

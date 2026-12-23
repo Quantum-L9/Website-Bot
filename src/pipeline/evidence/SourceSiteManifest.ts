@@ -115,6 +115,33 @@ export function emptySourceSiteManifest(
   };
 }
 
+/** An address the crawl requested and holds no page for. */
+export interface UnreadPage {
+  url: string;
+  /** The HTTP status of the answer; absent when nothing answered. */
+  status?: number;
+}
+
+/**
+ * The crawler's two warnings about a page it could not take in, and their reader. They are kept in
+ * one place because the manifest records them as text only: a field of their own would change the
+ * digested manifest, and a manifest cached from an earlier crawl would not carry it.
+ */
+export const pageFetchFailedWarning = (url: string, error: unknown): string =>
+  `page fetch failed ${url}: ${String(error)}`;
+export const pageSkippedWarning = (url: string, status: number): string =>
+  `skipped non-HTML or error page ${url} (status ${status})`;
+
+/** Every address the crawl requested and could not take in, in crawl order. */
+export function unreadPages(manifest: Pick<SourceSiteManifest, "warnings">): UnreadPage[] {
+  return manifest.warnings.flatMap((warning): UnreadPage[] => {
+    const skipped = /^skipped non-HTML or error page (\S+) \(status (\d+)\)$/.exec(warning);
+    if (skipped) return [{ url: skipped[1] as string, status: Number(skipped[2]) }];
+    const failed = /^page fetch failed (\S+): /.exec(warning);
+    return failed ? [{ url: failed[1] as string }] : [];
+  });
+}
+
 const SHA256 = /^[a-f0-9]{64}$/;
 
 /** Assert an object is a structurally valid source-site manifest (persisted evidence). */

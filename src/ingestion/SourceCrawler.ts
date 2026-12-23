@@ -12,11 +12,13 @@ import { lookup } from "node:dns/promises";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
-import type {
-  IngestedImage,
-  IngestedPage,
-  RejectedImage,
-  SourceSiteManifest,
+import {
+  type IngestedImage,
+  type IngestedPage,
+  pageFetchFailedWarning,
+  pageSkippedWarning,
+  type RejectedImage,
+  type SourceSiteManifest,
 } from "../pipeline/evidence/SourceSiteManifest.js";
 import { EXTENSION_BY_MIME, inspectImage } from "../services/images/ImageInspector.js";
 import { crawlPagePriority } from "./CrawlPriority.js";
@@ -241,11 +243,11 @@ export class SourceCrawler {
     try {
       fetched = await pageFetcher.fetch(url);
     } catch (error) {
-      warnings.push(`page fetch failed ${url}: ${String(error)}`);
+      warnings.push(pageFetchFailedWarning(url, error));
       return null;
     }
     if (fetched.status >= 400 || !isHtml(fetched.contentType)) {
-      warnings.push(`skipped non-HTML or error page ${url} (status ${fetched.status})`);
+      warnings.push(pageSkippedWarning(url, fetched.status));
       return null;
     }
     return fetched;

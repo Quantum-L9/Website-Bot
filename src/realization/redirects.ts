@@ -9,8 +9,9 @@
 //              the compile request. A proposal is never a map: it has another schema and carries no
 //              approval, so nothing suggested here ships until a person approves it;
 //   rules      the map rendered as vercel.json `redirects`, all permanent (308);
-//   coverage   a REDESIGN_IMPROVE build whose old addresses are not all accounted for is refused
-//              before it compiles, naming them.
+//   coverage   a REDESIGN_IMPROVE build whose old addresses are not all accounted for is refused,
+//              naming them: right after the old site is crawled, before content or images are bought,
+//              and again before it compiles (requireOldAddresses).
 //
 // A COPY build, and a build with no source site, has no old address to account for.
 //
@@ -20,10 +21,21 @@
 // is written with and without its trailing slash; a query is matched with `has`; the visitor's own
 // query is passed on to the destination; at most 2,048 rules; `source` and `destination` hold at most
 // 4,096 characters; /.well-known cannot be redirected.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext, DomainSpec } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
-import type { SourceSiteManifest } from "../pipeline/evidence/SourceSiteManifest.js";
+import {
+  type SourceSiteManifest,
+  type UnreadPage,
+  unreadPages,
+} from "../pipeline/evidence/SourceSiteManifest.js";
+import { sha256Bytes } from "../services/hashing.js";
 import { normalizeRouteSlug, normalizeSiteUrl } from "../validation/validate-generated-site.js";
+
+const logger = createModuleLogger("realization:redirects");
 
 export const REDIRECTS_SCHEMA = "website-bot.redirects/v1";
 export const REDIRECT_PROPOSAL_SCHEMA = "website-bot.redirect-proposal/v1";
@@ -84,6 +96,8 @@ const TRACKING_PARAMETER = /^(utm_.*|gclid|gbraid|wbraid|fbclid|msclkid|mc_cid|m
 interface Address {
   /** The path without its trailing slash or a directory's index.html ("/" for the root). */
   path: string;
+  /** The path exactly as the address names it. */
+  exact: string;
   /** Page-selecting query parameters, sorted. */
   query: Array<[string, string]>;
 }
@@ -96,11 +110,22 @@ function addressOf(url: URL): Address {
   const query = [...url.searchParams]
     .filter(([key]) => !TRACKING_PARAMETER.test(key))
     .sort(([a, x], [b, y]) => compareText(a, b) || compareText(x, y));
-  return { path, query };
+  return { path, exact: url.pathname, query };
 }
 
-const addressKey = ({ path, query }: Address) =>
+const withQuery = (path: string, query: Address["query"]) =>
   query.length > 0 ? `${path}?${new URLSearchParams(query)}` : path;
+
+const addressKey = ({ path, query }: Address) => withQuery(path, query);
+
+/**
+ * Every path one map entry is served for: the address with and without its trailing slash (a file
+ * has none), and exactly as it was written, which a directory's index.html is not otherwise.
+ */
+function rulePaths({ path, exact }: Pick<Address, "path" | "exact">): string[] {
+  const isFile = /\.[A-Za-z][A-Za-z0-9]*$/.test(path);
+  return [...new Set([path, ...(path === "/" || isFile ? [] : [`${path}/`]), exact])];
+}
 
 /** A map's own address: site-relative. Undefined when it is not one. */
 function parseSource(source: string): Address | undefined {
@@ -152,10 +177,7 @@ export function renderVercelRedirects(
       key,
       value: { eq: value },
     }));
-    const isFile = /\.[A-Za-z0-9]+$/.test(address.path);
-    const paths =
-      address.path === "/" || isFile ? [address.path] : [address.path, `${address.path}/`];
-    return paths.map((path) => ({
+    return rulePaths(address).map((path) => ({
       source: path,
       ...(has.length > 0 ? { has } : {}),
       destination: target,
@@ -168,10 +190,49 @@ export function renderVercelRedirects(
 /** Characters Vercel reads as a pattern in `source`; an entry is one address, never a pattern. */
 const PATTERN_CHARACTER = /[():*+?{}[\]|^$]/;
 
-function sourceProblem(source: string, address: Address | undefined): string | undefined {
+/** The templates every compiled site is generated from; what they write at the root is the site's. */
+const PAGE_TEMPLATES = fileURLToPath(
+  new URL("../../templates/sce-gdr-02/src/pages", import.meta.url),
+);
+
+/**
+ * The addresses of the files the generator writes beside its routes: an endpoint `x.ts` is served at
+ * /x and the not-found page at /404.html. The route template (page.astro) is each route's own page.
+ */
+const generatedFiles = new Set(
+  readdirSync(PAGE_TEMPLATES).flatMap((name) => {
+    const file = name.replace(/\.template$/, "");
+    if (file.endsWith(".ts")) return [`/${file.slice(0, -".ts".length)}`];
+    return file === "404.astro" ? ["/404.html"] : [];
+  }),
+);
+
+/** Directories the build or the host serves the site's own scripts, styles, fonts and images from. */
+const ASSET_DIRECTORY = /^\/(_astro|_vercel|l9-shell|fonts|images)(\/|$)/i;
+
+/** Root files a browser or a crawler reads by name, whether or not this build writes one. */
+const WELL_KNOWN_FILE =
+  /^\/(robots\.txt|sitemap[\w.-]*\.xml|llms(-full)?\.txt|favicon\.\w+|apple-touch-icon[\w-]*\.png|manifest\.json|[\w-]+\.webmanifest)$/i;
+
+/**
+ * Whether `path` is one of the site's own files. The host applies a redirect before it looks for a
+ * file, so a redirect there would hide it.
+ */
+const isSiteFile = (path: string) =>
+  generatedFiles.has(path) || ASSET_DIRECTORY.test(path) || WELL_KNOWN_FILE.test(path);
+
+function sourceProblem(
+  source: string,
+  address: Address | undefined,
+  kind: "redirect" | "retired",
+): string | undefined {
   if (!address) return "is not a site path (it must start with one / and hold no space, \\ or #)";
   if (source.length > MAX_REDIRECT_LENGTH)
     return `is longer than ${MAX_REDIRECT_LENGTH} characters`;
+  // A retired address renders no rule, so nothing the host reads into a rule's source concerns it.
+  if (kind === "retired") return undefined;
+  if (isSiteFile(address.path))
+    return "is a file or asset path of the new site, which the redirect would hide";
   if (PATTERN_CHARACTER.test(address.path))
     return "holds a character the host reads as a pattern; retire it here and redirect it in the host's own configuration";
   if (/^\/\.well-known(\/|$)/.test(address.path)) return "is under /.well-known, which is reserved";
@@ -207,9 +268,9 @@ export function validateRedirects(
 
   const known = routePaths(routes);
   const seen = new Map<string, Address>();
-  const claim = (source: string, kind: string): Address | undefined => {
+  const claim = (source: string, kind: "redirect" | "retired"): Address | undefined => {
     const address = parseSource(source);
-    const problem = sourceProblem(source, address);
+    const problem = sourceProblem(source, address, kind);
     if (problem || !address) {
       problems.push(`${kind} ${source}: ${problem}`);
       return undefined;
@@ -281,6 +342,13 @@ export function validateRedirects(
 /* Proposal and coverage                                               */
 /* ------------------------------------------------------------------ */
 
+/** How many addresses one message quotes; the proposal file holds all of them. */
+const QUOTED = 20;
+
+const quoted = (names: string[]) =>
+  names.slice(0, QUOTED).join(", ") +
+  (names.length > QUOTED ? `, +${names.length - QUOTED} more` : "");
+
 export type OldAddressStatus = "preserved" | "redirected" | "retired" | "unresolved";
 
 export interface RedirectProposal {
@@ -301,11 +369,15 @@ export interface RedirectProposal {
     reasons: string[];
     /** Same-site navigation links the crawl saw and never fetched. */
     seen_not_crawled: string[];
+    /** Addresses that already answered 404 or 410: dead before the redesign, so nothing is lost. */
+    already_gone: string[];
   };
   addresses: Array<{
     source: string;
     url: string;
     title?: string;
+    /** Set when the crawl requested the address and got no page, and why. */
+    unread?: string;
     status: OldAddressStatus;
     destination?: string;
     reason?: string;
@@ -342,38 +414,75 @@ function suggest(path: string, title: string | undefined, routes: Routes): strin
 interface OldPage {
   url: string;
   title?: string;
+  unread?: string;
   address: Address;
+  /** Every spelling of the address the old site used: with a trailing slash, with index.html. */
+  exact: Set<string>;
 }
 
 /**
- * The addresses the old site asked search engines to index: each crawled page under its own canonical
- * address when it declares one on the same host. The crawl does not record a page's robots directive,
- * so a page the old site kept out of search is listed too, and is settled by retiring it.
+ * An image a page links to (a gallery's full-size file). It is named among what the crawl could not
+ * read, but it is no page the redesign replaces, so it does not hold the build up address by address.
+ */
+const isImageFile = ({ url, status = 0 }: UnreadPage) =>
+  status >= 200 &&
+  status < 300 &&
+  /\.(avif|gif|ico|jpe?g|png|svg|webp)$/i.test(new URL(url).pathname);
+
+/** A dead address: the old site itself said there is nothing there. */
+const isGone = (status: number | undefined) => status === 404 || status === 410;
+
+const unreadReason = (status: number | undefined) =>
+  status === undefined
+    ? "could not be fetched"
+    : status >= 400
+      ? `answered HTTP ${status}`
+      : `answered HTTP ${status} with no HTML page`;
+
+/**
+ * The addresses the old site served: each crawled page at its own address and, when it declares one,
+ * at its canonical address too. A visitor or a link uses the first and a search engine may list the
+ * second, and a canonical that names another page (a theme that writes "/" on every page) must not
+ * make the page disappear. An address the crawl requested and could not take in (a server error, a
+ * PDF, a timeout) is listed as well, unless it was already gone or is an image. The crawl does not record a page's robots directive, so a page the old
+ * site kept out of search is listed too, and is settled by retiring it.
  */
 function oldPages(manifest: SourceSiteManifest, host: string) {
   const pages = new Map<string, OldPage>();
   const otherHosts = new Set<string>();
-  for (const page of manifest.pages) {
-    let url = new URL(page.url);
-    if (page.canonicalUrl) {
-      try {
-        const canonical = new URL(page.canonicalUrl, page.url);
-        if (hostOf(canonical.href) === hostOf(page.url)) url = canonical;
-      } catch {
-        // An unreadable canonical declares nothing: the page keeps its own address.
-      }
-    }
+  const add = (url: URL, facts: Pick<OldPage, "title" | "unread">) => {
     if (hostOf(url.href) !== host) {
       otherHosts.add(url.href);
-      continue;
+      return;
     }
     const address = addressOf(url);
     const key = addressKey(address);
-    if (!pages.has(key))
-      pages.set(key, { url: url.href, ...(page.title ? { title: page.title } : {}), address });
+    const listed = pages.get(key);
+    if (listed) listed.exact.add(address.exact);
+    else pages.set(key, { url: url.href, ...facts, address, exact: new Set([address.exact]) });
+  };
+  const titleOf = (page: { title?: string }) => (page.title ? { title: page.title } : {});
+  // Every page's own address first, so that a page keeps its own title when another names it.
+  for (const page of manifest.pages) add(new URL(page.url), titleOf(page));
+  for (const page of manifest.pages) {
+    if (!page.canonicalUrl) continue;
+    let canonical: URL;
+    try {
+      canonical = new URL(page.canonicalUrl, page.url);
+    } catch {
+      continue; // An unreadable canonical declares nothing.
+    }
+    if ([host, hostOf(page.url)].includes(hostOf(canonical.href))) add(canonical, titleOf(page));
   }
+  for (const page of unreadPages(manifest))
+    if (!isGone(page.status) && !isImageFile(page))
+      add(new URL(page.url), { unread: unreadReason(page.status) });
   return { pages, otherHosts: [...otherHosts].sort(compareText) };
 }
+
+/** Same-site addresses, or the whole URL when it is on another host. */
+const nameOf = (url: string, host: string) =>
+  hostOf(url) === host ? addressKey(addressOf(new URL(url))) : url;
 
 function crawlCoverage(
   manifest: SourceSiteManifest,
@@ -387,11 +496,19 @@ function crawlCoverage(
   if (manifest.pages.some((page) => page.depth >= limits.maxDepth))
     reasons.push(`links on pages at the depth limit (${limits.maxDepth}) were not followed`);
   reasons.push(...manifest.warnings.filter((warning) => warning.startsWith("crawl stopped")));
-  const failed = manifest.warnings.filter((warning) => warning.startsWith("page fetch failed"));
-  if (failed.length > 0) reasons.push(`${failed.length} page(s) could not be fetched`);
+  const requested = unreadPages(manifest);
+  const unread = requested.filter(({ status }) => !isGone(status));
+  if (unread.length > 0)
+    reasons.push(
+      `${unread.length} address(es) could not be read as pages: ${quoted(
+        unread.map(({ url, status }) => `${nameOf(url, host)} ${unreadReason(status)}`),
+      )}`,
+    );
+  const gone = requested.filter(({ status }) => isGone(status)).map(({ url }) => nameOf(url, host));
   const crawled = new Set([
     ...known.keys(),
     ...manifest.pages.map((page) => addressKey(addressOf(new URL(page.url)))),
+    ...requested.map(({ url }) => nameOf(url, host)),
   ]);
   const unseen = new Set<string>();
   for (const page of manifest.pages)
@@ -415,6 +532,7 @@ function crawlCoverage(
     max_depth: limits.maxDepth,
     reasons,
     seen_not_crawled: [...unseen].sort(compareText),
+    already_gone: [...new Set(gone)].sort(compareText),
   };
 }
 
@@ -430,10 +548,14 @@ export function proposeRedirects(input: {
   const sourceHost = hostOf(manifest.sourceUrl) ?? "";
   const { pages, otherHosts } = oldPages(manifest, sourceHost);
   const known = routePaths(routes);
-  const redirected = new Map<string, string>();
+  const redirected = new Map<string, { destination: string; paths: string[] }>();
   for (const entry of map?.redirects ?? []) {
     const address = parseSource(entry.source);
-    if (address) redirected.set(addressKey(address), entry.destination);
+    if (address)
+      redirected.set(addressKey(address), {
+        destination: entry.destination,
+        paths: rulePaths(address),
+      });
   }
   const retired = new Map<string, string>();
   for (const entry of map?.retired ?? []) {
@@ -448,15 +570,26 @@ export function proposeRedirects(input: {
 
   const addresses = [...pages.entries()]
     .sort(([a], [b]) => compareText(a, b))
-    .map(([source, page]): RedirectProposal["addresses"][number] => {
-      const base = { source, url: page.url, ...(page.title ? { title: page.title } : {}) };
+    .map(([key, page]): RedirectProposal["addresses"][number] => {
+      const { path, query } = page.address;
+      // Named the way a map entry must write it to have a rule for the address the old site used.
+      const spelled = [...page.exact].find(
+        (exact) => !rulePaths({ path, exact: path }).includes(exact),
+      );
+      const base = {
+        source: spelled === undefined ? key : withQuery(spelled, query),
+        url: page.url,
+        ...(page.title ? { title: page.title } : {}),
+        ...(page.unread ? { unread: page.unread } : {}),
+      };
       const covered = pathCovers(page);
-      const destination =
-        redirected.get(source) ?? (covered ? redirected.get(page.address.path) : undefined);
-      if (destination !== undefined) return { ...base, status: "redirected", destination };
-      const reason = retired.get(source) ?? (covered ? retired.get(page.address.path) : undefined);
+      const rule = redirected.get(key) ?? (covered ? redirected.get(path) : undefined);
+      if (rule && [...page.exact].every((exact) => rule.paths.includes(exact)))
+        return { ...base, status: "redirected", destination: rule.destination };
+      const reason = retired.get(key) ?? (covered ? retired.get(path) : undefined);
       if (reason !== undefined) return { ...base, status: "retired", reason };
-      if (covered && known.has(page.address.path)) return { ...base, status: "preserved" };
+      if (covered && (known.has(path) || generatedFiles.has(path)))
+        return { ...base, status: "preserved" };
       const suggestion = suggest(page.address.path, page.title, routes);
       return {
         ...base,
@@ -483,9 +616,6 @@ export function proposeRedirects(input: {
 }
 
 type Run = Pick<BuildContext, "buildIntent" | "clientId" | "domainSpec" | "sourceSiteManifest">;
-
-/** How many addresses the refusal quotes; the proposal file holds all of them. */
-const QUOTED = 20;
 
 /**
  * The run's redirect obligation: undefined when it has none, else the proposal and, when the build
@@ -517,12 +647,9 @@ export function redirectObligation(
     };
   }
   if (proposal.unresolved.length === 0) return { proposal };
-  const quoted = proposal.unresolved.slice(0, QUOTED).join(", ");
-  const more =
-    proposal.unresolved.length > QUOTED ? `, +${proposal.unresolved.length - QUOTED} more` : "";
   return {
     proposal,
-    refusal: `${proposal.unresolved.length} address(es) of the old site are neither kept, redirected nor retired: ${quoted}${more}`,
+    refusal: `${proposal.unresolved.length} address(es) of the old site are neither kept, redirected nor retired: ${quoted(proposal.unresolved)}`,
   };
 }
 
@@ -535,5 +662,65 @@ export function assertRedirects(document: RedirectsDocument, ctx: Run): void {
       `redirect map refused: ${problems.join("; ")}`,
       false,
       { problems },
+    );
+}
+
+/** The redirect map a compile request pins, or undefined when it pins none. A stale pin is refused. */
+export function pinnedRedirects(
+  request: { semantic_inputs?: Array<{ ref: string; path?: string; digest?: string }> },
+  workspaceRoot: string,
+): RedirectsDocument | undefined {
+  const input = request.semantic_inputs?.find((entry) =>
+    entry.ref.startsWith(REDIRECTS_REF_PREFIX),
+  );
+  if (!input?.path) return undefined;
+  const bytes = readFileSync(resolve(workspaceRoot, input.path));
+  if (input.digest !== undefined && input.digest !== `sha256:${sha256Bytes(bytes)}`)
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `the redirect map ${input.path} changed after the compile request pinned it; run scripts/c11/recompile.ts`,
+    );
+  return JSON.parse(bytes.toString("utf-8")) as RedirectsDocument;
+}
+
+/**
+ * The redirect gate of a run. The map the compile request pins must be one that can ship, and a
+ * redesign must keep, redirect or retire every address of the crawled old site, or the build stops.
+ * The proposal is written either way, and the log says when the crawl was incomplete.
+ *
+ * It depends on the spec, the crawl and the committed map alone, so it runs as soon as the crawl is
+ * done, before content and images are bought (the plan wires it into source-site-ingestion), and
+ * again before the compile, where a resumed run may carry a map changed since.
+ */
+export function requireOldAddresses(
+  ctx: Run & Pick<BuildContext, "evidenceStore">,
+  request: Parameters<typeof pinnedRedirects>[0],
+  workspaceRoot: string = process.cwd(),
+): void {
+  const map = pinnedRedirects(request, workspaceRoot);
+  if (map) assertRedirects(map, ctx);
+  const obligation = redirectObligation(ctx, map);
+  if (!obligation) return;
+  const { proposal, refusal } = obligation;
+  const root = ctx.evidenceStore.rootDir;
+  if (!root.includes("://")) {
+    mkdirSync(root, { recursive: true });
+    writeFileSync(
+      join(root, REDIRECT_PROPOSAL_FILE),
+      `${JSON.stringify(proposal, null, 2)}\n`,
+      "utf-8",
+    );
+  }
+  if (proposal.crawl.status === "incomplete")
+    logger.warn(
+      { reasons: proposal.crawl.reasons, pages: proposal.crawl.pages },
+      "The old site's crawl is incomplete: addresses it did not reach are not covered",
+    );
+  if (refusal)
+    throw new BuildError(
+      "VALIDATION_FAILED",
+      `redesign redirects: ${refusal} (proposal: ${REDIRECT_PROPOSAL_FILE}; decide them in the redirect map the compile request pins)`,
+      false,
+      { unresolved: proposal.unresolved, crawl: proposal.crawl },
     );
 }
