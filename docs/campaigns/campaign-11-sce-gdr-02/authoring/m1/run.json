@@ -20,7 +20,7 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:baacdda9d53fd06b9b9f01773ccb85874610a98c7d303b7444a00141e4f16a96",
+      "sha256": "sha256:1537c67106baf048b4cacf7be3e2802244edd352fe949f0a48bd0eaeceaa6d0c",
       "files": 374
     }
   },
@@ -65,9 +65,9 @@
   "resolved_dependencies": {
     "command": "npm ls --all --json",
     "exit_code": 0,
-    "sha256": "sha256:baacdda9d53fd06b9b9f01773ccb85874610a98c7d303b7444a00141e4f16a96",
-    "raw_sha256": "sha256:807cea382eca3547ef949cff15c0bcd42ae44f7ed26e5dcba2298023e1f4868a",
-    "lockfile_sha256": "sha256:8103d390ecddcb7ddda2e9d4787ca00b1952d38de9980cea23ba2b21fa6141cc",
+    "sha256": "sha256:1537c67106baf048b4cacf7be3e2802244edd352fe949f0a48bd0eaeceaa6d0c",
+    "raw_sha256": "sha256:370f64ba6b8c274dfab9cc769581b8984c73370122f514ab51452d345fc9b69c",
+    "lockfile_sha256": "sha256:07e5cdd92b26d659c120076f3f7395353d74c4f1734b62cf5a87194cbed456b1",
     "packages": [
       "@astrojs/astro2tsx@0.1.6",
       "@astrojs/check@0.9.12",
@@ -313,7 +313,7 @@
       "lightningcss-win32-x64-msvc@UNRESOLVED",
       "lightningcss@1.33.0",
       "lru-cache@11.6.6",
-      "magic-string@1.5.2",
+      "magic-string@1.5.3",
       "magicast@0.5.5",
       "mdast-util-to-hast@13.2.2",
       "mdn-data@2.0.28",
@@ -460,7 +460,7 @@
   "tools": {
     "node": "v22.24.0",
     "playwright": "1.66.0",
-    "chromium": "159.0.8154.112",
+    "chromium": "160.0.8195.19",
     "axe-core": "4.14.1",
     "@axe-core/playwright": "4.14.1",
     "astro": "7.4.14",
@@ -493,8 +493,8 @@
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:7f9185cf3dc80f363eff4d68f1f3bd1018a2219334a87d4d60e44369412816c1",
-        "bytes": 51323
+        "sha256": "sha256:185d68349c1d4bb5c8470e2e732bdebd2e11fa9f3d7a3502fc6802ad1366bbe9",
+        "bytes": 53406
       },
       {
         "file": "screenshots/contact-mobile.png",
@@ -503,8 +503,8 @@
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:b86c1486f48c4b0aee4d41f327dbf8d88254d86a90156bed4e82ea64142c5fea",
-        "bytes": 99220
+        "sha256": "sha256:d1eff716911947f55d5cb494f79131f90deaa9b3bd46cbed9cebe0be993d2913",
+        "bytes": 103715
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
@@ -513,18 +513,18 @@
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:076209c72b3606ecc502b6e626eabcf658f013abd5b78e038ccc8324392ea0c1",
-        "bytes": 166833
+        "sha256": "sha256:4b1abe3b2ac39ee038b7686041822c8d81db608783dcb8795da36f54240c6791",
+        "bytes": 165872
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:fe263174fd16b8f6e20978e0ff4fe1fa9b6e9506c309bbefe71352ca6c4daf75",
-        "bytes": 138102
+        "sha256": "sha256:944c419a31bbcd4fbebc98d7667b70938af87caf21c5a2495195d9dbeebccb25",
+        "bytes": 138126
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:0132f4c2f228b275f266f6286241c836c13106d39e73d4f6c239c04a65f812ab",
-        "bytes": 106958
+        "sha256": "sha256:eeb908d1d0dc83024a30ff23a8369dd3688b23dbab2b80b4dfb97ba45fa35610",
+        "bytes": 106925
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
@@ -533,13 +533,13 @@
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:b4b2c972daafa330c537e006ed5b33cdbe817e739c79501cda1afedbed3f2f11",
-        "bytes": 141057
+        "sha256": "sha256:97afabc842548cc38e23fbe589d1ed183b34faf8d0a1590437a983a7e3cbc94e",
+        "bytes": 140211
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:18694adb1cc14c3381a084102fe46d7f02122b24f953aca4e64ab977ece9e628",
-        "bytes": 118088
+        "sha256": "sha256:80387f2585c34f3f34ac50d8e91546c7201ef8ff38dc4c853f43517ef338ce47",
+        "bytes": 115744
       }
     ]
   },
