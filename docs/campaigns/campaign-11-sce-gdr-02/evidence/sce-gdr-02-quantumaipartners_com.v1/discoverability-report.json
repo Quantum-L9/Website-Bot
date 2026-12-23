@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:44bded81c8d06d53b0ec3b789df75d1578c2d1d5509e71e94679def81c84c127",
-      "files": 34
+      "sha256": "sha256:94d479352d7ae425c5a6c5afad2b8f891b1632c20be9b75d652c426b5eed526b",
+      "files": 36
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:6b957df3101c6f220ecf000a68c6d8dc904967ea7f65b1acf866bf0c90822440"
+      "sha256": "sha256:73c61efe8493a86aca2868dfc6fb3452d0f1b1815013383af1e8d4d867d3a217"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -35,8 +35,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b059cbf768f7d87fa603f2afc141246ce8cfee076e5fe1caa58f5d2ec53bcff9",
-    "files": 17
+    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "files": 18
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
   "report": {
@@ -118,7 +118,7 @@
         "check_id": "page.no_js_content",
         "subject": "/",
         "status": "PASS",
-        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3412 chars"
+        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3471 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -166,7 +166,7 @@
         "check_id": "page.no_js_content",
         "subject": "/crm-transformation/",
         "status": "PASS",
-        "detail": "h1 \"CRM Transformation\", 2402 chars"
+        "detail": "h1 \"CRM Transformation\", 2434 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -214,7 +214,7 @@
         "check_id": "page.no_js_content",
         "subject": "/revops/",
         "status": "PASS",
-        "detail": "h1 \"AI RevOps\", 2401 chars"
+        "detail": "h1 \"AI RevOps\", 2445 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -262,7 +262,7 @@
         "check_id": "page.no_js_content",
         "subject": "/how-it-works/",
         "status": "PASS",
-        "detail": "h1 \"How It Works\", 2441 chars"
+        "detail": "h1 \"How It Works\", 2483 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -310,7 +310,7 @@
         "check_id": "page.no_js_content",
         "subject": "/contact/",
         "status": "PASS",
-        "detail": "h1 \"Start the Conversation\", 1204 chars"
+        "detail": "h1 \"Start the Conversation\", 1238 chars"
       },
       {
         "check_id": "jsonld.valid",

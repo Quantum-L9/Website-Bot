@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:e28dc03540a78a6a6786ccca855f8187e29ebf27f140ce28a7da82e9bbd1f1aa",
-      "files": 34
+      "sha256": "sha256:7a73571761180543420b8243395afba311286db44693789b0c891442a2051d40",
+      "files": 36
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -31,8 +31,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b059cbf768f7d87fa603f2afc141246ce8cfee076e5fe1caa58f5d2ec53bcff9",
-    "files": 17
+    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "files": 18
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",
   "report": {
@@ -114,7 +114,7 @@
         "check_id": "page.no_js_content",
         "subject": "/",
         "status": "PASS",
-        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3412 chars"
+        "detail": "h1 \"Your CRM has the data. We bring it to life.\", 3471 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -162,7 +162,7 @@
         "check_id": "page.no_js_content",
         "subject": "/crm-transformation/",
         "status": "PASS",
-        "detail": "h1 \"CRM Transformation\", 2402 chars"
+        "detail": "h1 \"CRM Transformation\", 2434 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -210,7 +210,7 @@
         "check_id": "page.no_js_content",
         "subject": "/revops/",
         "status": "PASS",
-        "detail": "h1 \"AI RevOps\", 2401 chars"
+        "detail": "h1 \"AI RevOps\", 2445 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -258,7 +258,7 @@
         "check_id": "page.no_js_content",
         "subject": "/how-it-works/",
         "status": "PASS",
-        "detail": "h1 \"How It Works\", 2441 chars"
+        "detail": "h1 \"How It Works\", 2483 chars"
       },
       {
         "check_id": "jsonld.valid",
@@ -306,7 +306,7 @@
         "check_id": "page.no_js_content",
         "subject": "/contact/",
         "status": "PASS",
-        "detail": "h1 \"Start the Conversation\", 1204 chars"
+        "detail": "h1 \"Start the Conversation\", 1238 chars"
       },
       {
         "check_id": "jsonld.valid",
