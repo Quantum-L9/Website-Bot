@@ -44,6 +44,7 @@ import {
   type ChargeBasis,
   deriveCombinedEconomics,
   type EconomicsRunStatus,
+  type ImprovementSnapshotRecord,
   type RunEconomics,
   SEO_BOT_PROVIDER_ATTEMPTS_SCHEMA,
   type SeoBotBuildSpendReport,
@@ -98,6 +99,8 @@ export interface SpendLedgerIdentity {
   specDigest: string;
   /** The compile request the build realizes; a resume without one reuses the recorded request. */
   compileRequest?: string;
+  /** The proposals a new build answers. A resume keeps the recorded ones and ignores this. */
+  improvementSnapshot?: ImprovementSnapshotRecord;
 }
 
 export interface OpenSpendLedgerOptions extends SpendLedgerIdentity {
@@ -199,6 +202,7 @@ export class SpendLedger {
       spec_path: options.specPath,
       spec_digest: options.specDigest,
       ...(options.compileRequest ? { compile_request: options.compileRequest } : {}),
+      ...(options.improvementSnapshot ? { improvement_snapshot: options.improvementSnapshot } : {}),
       currency: "USD",
       cap_usd: options.capUsd ?? DEFAULT_BUILD_CAP_USD,
       totals: { spend_usd: 0, by_class: zeroSpend(), wall_time_ms: 0, runs: 0, stage_attempts: 0 },

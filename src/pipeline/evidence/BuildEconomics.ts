@@ -318,6 +318,13 @@ export interface CombinedEconomics {
   cap_warnings: string[];
 }
 
+/** Which improvement snapshot a build was started with (src/intelligence/improvement-snapshot.ts). */
+export interface ImprovementSnapshotRecord {
+  /** The file named at the start; the build reads its own copy. */
+  path: string;
+  digest: string;
+}
+
 export interface BuildEconomics {
   schema: typeof BUILD_ECONOMICS_SCHEMA;
   build_id: string;
@@ -328,6 +335,8 @@ export interface BuildEconomics {
   spec_digest: string;
   /** The compile request the build realizes; absent on records written before the field. */
   compile_request?: string;
+  /** The accepted proposals the build answers; absent when it was started without any. */
+  improvement_snapshot?: ImprovementSnapshotRecord;
   currency: "USD";
   cap_usd: number;
   totals: {
@@ -383,6 +392,12 @@ export function validateBuildEconomics(value: unknown): asserts value is BuildEc
     throw new Error("build economics spec_digest is invalid");
   if (record.compile_request !== undefined && !String(record.compile_request).trim())
     throw new Error("build economics compile_request is empty");
+  const snapshot = record.improvement_snapshot;
+  if (
+    snapshot !== undefined &&
+    (typeof snapshot?.path !== "string" || !snapshot.path || !SHA256.test(String(snapshot.digest)))
+  )
+    throw new Error("build economics improvement_snapshot is invalid");
   if (record.currency !== "USD") throw new Error("build economics currency must be USD");
   nonNegative(record.cap_usd, "cap_usd");
   const totals = record.totals;

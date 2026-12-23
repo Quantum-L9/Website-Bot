@@ -4,9 +4,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  assertImprovementProposalV1,
   assertIntelligenceArtifactIntegrity,
   BOT_INTEROP_CONTRACT_DIGEST,
+  boundedUntrustedText,
   type CompetitiveLandscapeArtifact,
+  type ImprovementProposalV1,
+  isUtcInstant,
   type SEOContentBlueprintArtifact,
   type StructuredContentPackageArtifact,
   WEBSITE_INTELLIGENCE_SCHEMAS,
@@ -17,6 +21,7 @@ import { stripTrailingSlashes } from "../lib/text-trim.mjs";
 import { BuildError, type BuildErrorCode } from "../pipeline/BuildError.js";
 import type { SeoBotLeg } from "../pipeline/evidence/BuildEconomics.js";
 import { seoBotSpendLedgerFor } from "../pipeline/SpendLedger.js";
+import type { ImprovementListing } from "./improvement-snapshot.js";
 import {
   type CompetitiveLandscapeRequest,
   type SEOContentBlueprintRequest,
@@ -557,6 +562,75 @@ function legRouteCount(leg: SeoBotLeg, body: Record<string, unknown>): number | 
   return routes.length;
 }
 
+/** The accepted proposals of one client that wait for a release (SEO-Bot ADR-0022). */
+export const SEO_BOT_IMPROVEMENT_PROPOSALS_PATH = "/api/build-intelligence/improvement-proposals";
+const IMPROVEMENT_PAGE_SIZE = 100;
+/** Far more than an operator accepts between two releases; a list that never ends stops here. */
+const IMPROVEMENT_MAX_PAGES = 50;
+
+/** One page of the list, checked against the client that asked and this build's contract. */
+function improvementPage(raw: string, clientId: string) {
+  const invalid = (reason: string) =>
+    new BuildError("INTELLIGENCE_PARSE_FAILED", `SEO-Bot's proposal list is not usable: ${reason}`);
+  let page: unknown;
+  try {
+    page = JSON.parse(raw);
+  } catch {
+    throw invalid("it is not JSON");
+  }
+  if (!isRecord(page)) throw invalid("it is not an object");
+  // First: another contract explains every other difference.
+  if (page.contract_digest !== BOT_INTEROP_CONTRACT_DIGEST)
+    throw new BuildError(
+      "SEO_BOT_CAPABILITY_MISMATCH",
+      `SEO-Bot lists proposals under bot-interop contract ${typeof page.contract_digest === "string" ? boundedUntrustedText(page.contract_digest, 64).text : "(none reported)"}, and Website-Bot was built from ${BOT_INTEROP_CONTRACT_DIGEST}; deploy both bots from the same contract`,
+    );
+  if (page.client_id !== clientId) throw invalid("it is for another client");
+  if (!isUtcInstant(page.listed_at)) throw invalid("listed_at is not a UTC timestamp");
+  if (!Array.isArray(page.proposals)) throw invalid("it holds no list of proposals");
+  const { next_cursor: next } = page;
+  if (next !== undefined && (typeof next !== "string" || !next))
+    throw invalid("next_cursor is not a cursor");
+  for (const proposal of page.proposals) {
+    try {
+      assertImprovementProposalV1(proposal);
+    } catch (error) {
+      throw invalid((error as Error).message);
+    }
+    if (proposal.client_id !== clientId)
+      throw invalid(`proposal ${proposal.proposal_id} belongs to another client`);
+  }
+  return { listedAt: page.listed_at, proposals: page.proposals as ImprovementProposalV1[], next };
+}
+
+/** Why SEO-Bot did not list proposals, in words an operator can act on. */
+function improvementListRefusal(status: number, raw: string, clientId: string): BuildError {
+  let body: unknown;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    // A proxy page or an empty body: the status says enough.
+  }
+  const code = isRecord(body) ? body.code : undefined;
+  if (status === 401 || status === 403)
+    return new BuildError(
+      "SEO_BOT_AUTH_FAILED",
+      `SEO-Bot refused SEO_BOT_API_KEY for the proposal list (${status})`,
+    );
+  if (status === 404)
+    return new BuildError(
+      "SEO_BOT_REQUEST_REJECTED",
+      code === "unknown_client"
+        ? `SEO-Bot has no client ${JSON.stringify(clientId)}; a client is known after its first registered release`
+        : "SEO-Bot has no proposal list: it runs a version from before the improvement loop",
+    );
+  const error = isRecord(body) && typeof body.error === "string" ? body.error : "";
+  return new BuildError(
+    status === 429 || status >= 500 ? "SEO_BOT_UNREACHABLE" : "SEO_BOT_REQUEST_REJECTED",
+    `SEO-Bot did not list the proposals (${status})${error ? `: ${boundedUntrustedText(error, 300).text.replace(/\s+/g, " ")}` : ""}`,
+  );
+}
+
 export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort {
   constructor(
     private readonly baseUrl: string,
@@ -792,6 +866,62 @@ export class SeoBuildIntelligenceHttpClient implements SeoBuildIntelligencePort 
         `SEO-Bot ${path} unreachable: ${(error as Error).message}`,
       );
     }
+  }
+
+  /**
+   * Every accepted proposal of one client that waits for a release. Reads only; it is free of
+   * charge and nothing is retried, so an unavailable SEO-Bot is an error at once. Either the whole
+   * list is returned or it throws: a list cut short would look like proposals withdrawn.
+   */
+  async listImprovementProposals(clientId: string): Promise<ImprovementListing> {
+    const proposals = new Map<string, ImprovementProposalV1>();
+    let listedAt: string | undefined;
+    let cursor: string | undefined;
+    const cursors = new Set<string>();
+    for (let page = 1; page <= IMPROVEMENT_MAX_PAGES; page += 1) {
+      const query = new URLSearchParams({
+        client_id: clientId,
+        limit: String(IMPROVEMENT_PAGE_SIZE),
+        ...(cursor ? { cursor } : {}),
+      });
+      let response: Response;
+      let raw: string;
+      try {
+        response = await this.fetchImpl(
+          `${stripTrailingSlashes(this.baseUrl)}${SEO_BOT_IMPROVEMENT_PROPOSALS_PATH}?${query}`,
+          {
+            headers: { Authorization: `Bearer ${this.apiKey}` },
+            signal: AbortSignal.timeout(30_000),
+          },
+        );
+        raw = await response.text();
+      } catch (error) {
+        throw new BuildError(
+          "SEO_BOT_UNREACHABLE",
+          `SEO-Bot could not be reached for the proposal list: ${(error as Error).message}`,
+        );
+      }
+      if (!response.ok) throw improvementListRefusal(response.status, raw, clientId);
+      const listed = improvementPage(raw, clientId);
+      // The first page's time: the age of the list is the age of its oldest part.
+      listedAt ??= listed.listedAt;
+      // A proposal seen again moved while the pages were read; the later one is current.
+      for (const proposal of listed.proposals) proposals.set(proposal.proposal_id, proposal);
+      if (listed.next === undefined)
+        return {
+          client_id: clientId,
+          listed_at: listedAt,
+          contract_digest: BOT_INTEROP_CONTRACT_DIGEST,
+          proposals: [...proposals.values()],
+        };
+      if (cursors.has(listed.next)) break;
+      cursors.add(listed.next);
+      cursor = listed.next;
+    }
+    throw new BuildError(
+      "INTELLIGENCE_PARSE_FAILED",
+      `SEO-Bot's proposal list does not end (${proposals.size} proposals read)`,
+    );
   }
 
   /**
