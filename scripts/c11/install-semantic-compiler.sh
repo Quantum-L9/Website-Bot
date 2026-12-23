@@ -16,6 +16,9 @@
 # Fails typed (exit 2, COMPILER_UNAVAILABLE / COMPILER_REALIZATION_FAILED), never skips.
 set -euo pipefail
 
+# A git hook runs with these set, and every git call below would then work on that repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
+
 pin_field() {
   local field="$1"
   node -e "process.stdout.write(String(require('./config/semantic-compiler.json')[process.argv[1]]))" "$field"
@@ -40,6 +43,9 @@ canonical_path() {
 }
 workspace="$(canonical_path "$workspace")"
 root="$(canonical_path "$root")"
+if [[ "$root" == "/" ]]; then
+  unavailable "compiler root / is the whole file system; name a directory of its own (L9_SEMANTIC_COMPILER_ROOT)"
+fi
 if [[ "$root" == "$workspace" || "$root" == "$workspace"/* ]]; then
   unavailable "compiler root $root lies inside the repository $workspace; E11 forbids a compiler copy in Website-Bot, so install it outside (L9_SEMANTIC_COMPILER_ROOT)"
 fi
@@ -84,18 +90,33 @@ fi
 
 if [[ -n "${install_compiler:-}" ]]; then
   mkdir -p "$(dirname -- "$root")"
-  # Removed on every exit but a finished install; it only ever names what this run created.
+  # Every exit but a finished install removes what this run created, an interrupt included: the
+  # directory beside the root, or the root itself once that directory has become it.
+  unfinished=""
+  moving=""
+  remove_unfinished() {
+    [[ -n "$unfinished" ]] || return 0
+    if [[ -e "$unfinished" ]]; then
+      rm -rf -- "$unfinished"
+    elif [[ -n "$moving" ]]; then
+      rm -rf -- "${root:?}"
+    fi
+  }
+  trap remove_unfinished EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   unfinished="$(mktemp -d "${root}.XXXXXX")"
   chmod 755 "$unfinished"
-  trap '[[ -z "$unfinished" ]] || rm -rf -- "$unfinished"' EXIT
   fetch_pin "$unfinished"
   if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
     rm -rf -- "${root:?}"
-  elif [[ -d "$root" ]]; then
-    rmdir -- "$root"
   fi
-  mv -- "$unfinished" "$root"
-  unfinished="$root"
+  # One rename, which takes the place of an empty directory and refuses any other: a second install
+  # that finished meanwhile is never replaced, and this one never lands inside it (as mv would).
+  moving=1
+  python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$unfinished" "$root" 2>/dev/null ||
+    unavailable "$root was filled while the compiler was fetched, by another install perhaps; it is left as it is"
   python3 -m venv "$root/.venv"
   "$root/.venv/bin/pip" install --quiet --disable-pip-version-check --retries 5 --timeout 30 \
     -e "$root" ||
