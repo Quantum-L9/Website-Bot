@@ -621,8 +621,8 @@ export class SpendLedger {
       at: this.now().toISOString(),
       status: "absent",
       http_status: httpStatus,
+      ...(header !== null ? parseBuildSpendSummary(header, this) : {}),
     };
-    if (header !== null) Object.assign(entry, parseBuildSpendSummary(header, this));
     const seo = this.seoBotRecord();
     seo.build_spend ??= [];
     seo.build_spend.push(entry);

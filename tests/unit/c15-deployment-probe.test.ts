@@ -117,6 +117,26 @@ function withProject(check: (dir: string) => Promise<void>): Promise<void> {
 
 const URL_ = "https://preview.example.vercel.app";
 
+void test("a redirect source that would name another host is never requested, nor sent the secret", () =>
+  withProject(async (dir) => {
+    const file = join(dir, "vercel.json");
+    const config = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+    for (const source of [".evil.example/x", "@evil.example/x", ":x"]) {
+      config.redirects = [{ source, destination: "/", permanent: true }];
+      writeFileSync(file, JSON.stringify(config));
+      const site = deployment(dir, { headers: true, requireSecret: "s3cret" });
+      const report = await probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        fetchImpl: site.fetchImpl,
+        bypassSecret: "s3cret",
+      });
+      assert.notEqual(report.status, "PASS");
+      assert.match(report.notRunReason ?? "", /is not a path of/);
+      assert.ok(site.requests.every((request) => new URL(request.url).origin === URL_));
+    }
+  }));
+
 void test("a deployment serving the qualified build with every declared header passes", () =>
   withProject(async (dir) => {
     const { fetchImpl } = deployment(dir, { headers: true });
@@ -168,7 +188,7 @@ void test("a protected deployment is NOT_RUN without the bypass secret, and prob
     });
     assert.equal(opened.status, "PASS", opened.findings.join("\n"));
     assert.ok(
-      locked.requests.every((r) => r.url.startsWith(URL_)),
+      locked.requests.every((r) => new URL(r.url).origin === URL_),
       "only the deployment origin",
     );
   }));
@@ -338,7 +358,7 @@ void test("production is judged on its own domain, never on the deployment's uni
         deploymentUrl: URL_,
         projectDir: dir,
         fetchImpl: (input, init) =>
-          String(input).startsWith(DOMAIN)
+          new URL(String(input)).origin === DOMAIN
             ? live.fetchImpl(input as string, init)
             : unique.fetchImpl(input as string, init),
         bypassSecret: "s3cret",
@@ -617,7 +637,7 @@ void test("the probe requests the deployment's own URL, so a redirecting first a
     const stored = await ctx.evidenceStore.readDeployment();
     assert.equal(stored?.value.probe?.status, "PASS");
     assert.equal(stored?.value.deploymentUrl, "https://www.client.example");
-    assert.ok(site.requests.every((request) => request.url.startsWith(URL_)));
+    assert.ok(site.requests.every((request) => new URL(request.url).origin === URL_));
   } finally {
     cleanupContext(ctx);
   }

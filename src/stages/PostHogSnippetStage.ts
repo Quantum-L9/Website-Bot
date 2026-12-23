@@ -1,5 +1,5 @@
 // L9_META: layer=stage, role=posthog_injection, stage_index=7, status=active, version=3.3.0
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
   POSTHOG_EVENTS,
@@ -280,9 +280,14 @@ export class PostHogSnippetStage implements Stage {
     }
 
     const layoutPath = join(ctx.outputDir, LAYOUT_PATH);
-    if (!existsSync(layoutPath))
+    let current: string;
+    try {
+      current = readFileSync(layoutPath, "utf-8");
+    } catch (error) {
+      const { code } = error as NodeJS.ErrnoException;
+      if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
       throw new BuildError("POSTHOG_INJECT_FAILED", `${layoutPath} not found`);
-    const current = readFileSync(layoutPath, "utf-8");
+    }
     // A re-run starts again from the realized layout, so it converges on the same bytes.
     const realized = current.replace(INSERTED, "");
     if (!realized.includes("</head>"))

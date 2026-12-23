@@ -221,7 +221,7 @@ export class VercelProvisioner {
       created = true;
     }
 
-    const result: VercelProvisioningResult = {
+    let result: VercelProvisioningResult = {
       provider: "vercel",
       created,
       projectId: project.id,
@@ -235,10 +235,8 @@ export class VercelProvisioner {
     try {
       this.assertProjectIdentity(project, request, repository);
       if (!request.planOnly) {
-        Object.assign(
-          result,
-          await this.blockGitProductionDeployments(project, request, query, headers),
-        );
+        const policy = await this.blockGitProductionDeployments(project, request, query, headers);
+        result = { ...result, ...policy };
         await this.upsertEnvironment(project.id, request, token);
         this.assertDeployHookReference(project, request);
       }

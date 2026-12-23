@@ -286,6 +286,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:1216f2ba4d0ccc0dccc08673387aa6725f75428ca40612b614ff3750b507d97f",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:750f26b3eb48c3efbbc30933524ef6cb3354656b0fa6cae66ea4573199f2b35f",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -1219,6 +1224,11 @@
         {
           "version": "3.4.0",
           "fingerprint": "sha256:594220bf3727e97e6992db92fdd6083c31d604072a1175fff900c1cfacdb614b"
+        },
+        {
+          "version": "3.4.0",
+          "fingerprint": "sha256:9ae5d9b8b3ab2848b45e8c6d602c4e253e9118886a8d3353a52e48ef726063c7",
+          "output_unchanged": "the layout is read once and a missing one is told from the read error; same bytes written"
         }
       ]
     },
@@ -1560,6 +1570,11 @@
           "version": "1.0.2",
           "fingerprint": "sha256:2bba4b964bc6a5a99d3a671ec31a4fb8f208a47cd5a599f535a075620d95e52a",
           "output_unchanged": "ResumeTarget.ts gained the printed resume command; the stage uses only specDigest; this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:af12362272706398eb25cafdfb9379192f3cc10300b2e1270026366b37387691",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -1795,6 +1810,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:c8a17ebadea545ee6ecb3e26f5655c7471c4483fe05bc13144a8471660e3363e",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:a2051f2bd4591188f3966e173912b6466de31b1bf4cb67efbe2d9f4d28f38480",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -2496,6 +2516,11 @@
           "version": "1.1.2",
           "fingerprint": "sha256:1f71c8245e08cd9d159267474abe28c17481d74b20cbae2b3515370884f6a959",
           "output_unchanged": "the SEO-Bot client gained listImprovementProposals, which only the import command calls; build economics gained the optional improvement_snapshot record; this stage's output is unchanged"
+        },
+        {
+          "version": "1.1.2",
+          "fingerprint": "sha256:591199719b3bffed8c3fce9976b00d1762a7c4e896d496ee78da391f455c5482",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -3197,6 +3222,11 @@
         {
           "version": "4.15.0",
           "fingerprint": "sha256:24d60aa50a4cf4038b30583d59931af5b83795fd2c0108ab81c9a72a2a48447d"
+        },
+        {
+          "version": "4.15.0",
+          "fingerprint": "sha256:ed4dcb94fc1b4110ceea607f9eac648917806888b0267ace7893b7730c6f811f",
+          "output_unchanged": "the probe refuses a path that would name another host; validated redirect sources never do, so no report changes"
         }
       ]
     },

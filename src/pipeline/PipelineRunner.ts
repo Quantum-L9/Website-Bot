@@ -767,7 +767,8 @@ export class PipelineRunner {
       outputEvidence.push((await ctx.evidenceStore.referenceFor(reference.kind)) ?? reference);
     const outputDigest = checkpointDigest(outputEvidence);
     if (outputDigest === checkpoint.outputDigest) return;
-    Object.assign(checkpoint, { outputEvidence, outputDigest });
+    checkpoint.outputEvidence = outputEvidence;
+    checkpoint.outputDigest = outputDigest;
     await ctx.evidenceStore.writeCheckpoint(checkpoint);
     // Without a ledger no later stage compares input digests, so reuse ends here.
     if (!this.reusing) ctx.resume = false;
