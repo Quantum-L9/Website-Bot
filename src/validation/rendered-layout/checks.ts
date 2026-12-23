@@ -23,6 +23,7 @@ export type LayoutCheckId =
   | "vertical-gap-excess"
   | "label-truncated"
   | "navigation-off-screen"
+  | "action-off-screen"
   | "nav-label-is-site-name"
   | "font-not-shipped";
 
@@ -35,6 +36,7 @@ export const LAYOUT_CHECK_IDS: readonly LayoutCheckId[] = [
   "vertical-gap-excess",
   "label-truncated",
   "navigation-off-screen",
+  "action-off-screen",
   "nav-label-is-site-name",
   "font-not-shipped",
 ];
@@ -101,13 +103,17 @@ export interface MarkImage {
   visibleShare?: number;
 }
 
-/** A navigation entry that ends outside the screen at one width. */
-export interface NavigationOverrun {
+/** A link or button that ends outside the screen at one size of it. */
+export interface ScreenOverrun {
   width: number;
+  height: number;
   selector: string;
   text: string;
   left: number;
   right: number;
+  /** Given where scrolling the page cannot bring it back: an open menu of a bar that stays put. */
+  top?: number;
+  bottom?: number;
 }
 
 /** How one section of main uses its width, in document coordinates. */
@@ -147,8 +153,10 @@ export interface LayoutModel {
   /** Positioned content; absent in a model measured before the overlay check existed. */
   overlays?: Overlay[];
   labels: LabelBox[];
-  /** Navigation entries off the screen, at NAVIGATION_WIDTHS; absent where they were not tried. */
-  navigation?: NavigationOverrun[];
+  /** Navigation entries off the screen, its menu closed and open; absent where not tried. */
+  navigation?: ScreenOverrun[];
+  /** Calls to action of the page's own content off the screen; absent where not tried. */
+  actions?: ScreenOverrun[];
   marks: MarkImage[];
   bands: ContentBand[];
   /** Absent in a model measured before the column check existed. */
@@ -468,27 +476,54 @@ export function checkLabelTruncated(model: LayoutModel): LayoutFinding[] {
     }));
 }
 
-/** The screen widths the navigation is tried at, between and beyond the viewports of a page's own. */
-export const NAVIGATION_WIDTHS = [320, 833, 1024, 1280, 1600, 1920] as const;
+/** The screens a page's navigation and actions are tried on, between and beyond its own viewports. */
+export const OVERRUN_WIDTHS = [320, 833, 1024, 1280, 1600, 1920] as const;
+/** A phone held sideways: the lowest screen an open menu must fit. */
+export const LOW_SCREEN = { width: 640, height: 360 } as const;
 
-/** A navigation wider than its screen: its last entries and its action cannot be reached. */
-export function checkNavigationOffScreen(model: LayoutModel): LayoutFinding[] {
-  const worst = new Map<number, NavigationOverrun>();
-  const over = ({ left, right, width }: NavigationOverrun) => Math.max(-left, right - width);
-  for (const entry of model.navigation ?? []) {
-    const known = worst.get(entry.width);
-    if (!known || over(entry) > over(known)) worst.set(entry.width, entry);
+/** One finding per screen size something stands off, naming what stands furthest off it. */
+function offScreen(
+  model: LayoutModel,
+  check: "navigation-off-screen" | "action-off-screen",
+  entries: readonly ScreenOverrun[],
+): LayoutFinding[] {
+  const across = ({ left, right, width }: ScreenOverrun) => Math.max(-left, right - width);
+  const down = ({ top = 0, bottom = 0, height }: ScreenOverrun) => Math.max(-top, bottom - height);
+  const over = (entry: ScreenOverrun) => Math.max(across(entry), down(entry));
+  const worst = new Map<string, ScreenOverrun>();
+  for (const entry of entries) {
+    const size = `${entry.width}x${entry.height}`;
+    const known = worst.get(size);
+    if (!known || over(entry) > over(known)) worst.set(size, entry);
   }
-  return [...worst.values()].map((entry) => ({
-    check: "navigation-off-screen" as const,
-    severity: "fail" as const,
-    route: model.route,
-    viewport: model.viewport.name,
-    selector: entry.selector,
-    detail: `at ${entry.width} px "${entry.text.slice(0, 60)}" stands from ${Math.round(entry.left)} to ${Math.round(entry.right)} px`,
-    measurements: { width_px: entry.width, off_screen_px: Math.round(over(entry)) },
-  }));
+  return [...worst].map(([size, entry]) => {
+    const sideways = across(entry) >= down(entry);
+    const [from = 0, to = 0] = sideways
+      ? [entry.left, entry.right]
+      : [entry.top ?? 0, entry.bottom ?? 0];
+    return {
+      check,
+      severity: "fail",
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: entry.selector,
+      detail: `on ${size} "${entry.text.slice(0, 60)}" stands from ${Math.round(from)} to ${Math.round(to)} px ${sideways ? "across" : "down"}`,
+      measurements: {
+        width_px: entry.width,
+        height_px: entry.height,
+        off_screen_px: Math.round(over(entry)),
+      },
+    };
+  });
 }
+
+/** A navigation larger than its screen, its menu open or closed: some of it cannot be reached. */
+export const checkNavigationOffScreen = (model: LayoutModel): LayoutFinding[] =>
+  offScreen(model, "navigation-off-screen", model.navigation ?? []);
+
+/** A call to action wider than the screen: its words are cut off, and the page may hide that. */
+export const checkActionOffScreen = (model: LayoutModel): LayoutFinding[] =>
+  offScreen(model, "action-off-screen", model.actions ?? []);
 
 /** A route link labelled with the site's name instead of the route's (P3-11 / D7). */
 export function checkNavLabelIsSiteName(
@@ -548,6 +583,7 @@ export function checkLayout(model: LayoutModel, options: LayoutOptions): LayoutF
     ...checkVerticalGapExcess(model, options),
     ...checkLabelTruncated(model),
     ...checkNavigationOffScreen(model),
+    ...checkActionOffScreen(model),
     ...checkNavLabelIsSiteName(model, options),
     ...checkFontNotShipped(model),
   ];

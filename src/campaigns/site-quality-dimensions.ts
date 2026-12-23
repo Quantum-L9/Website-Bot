@@ -231,6 +231,7 @@ const LAYOUT_DIMENSION: Record<
   "vertical-gap-excess": { dimension: "visual.spacing", layer: "PRESENTATION" },
   "label-truncated": { dimension: "responsive.navigation", layer: "PRESENTATION" },
   "navigation-off-screen": { dimension: "responsive.navigation", layer: "TEMPLATE" },
+  "action-off-screen": { dimension: "responsive.overflow", layer: "TEMPLATE" },
   "nav-label-is-site-name": { dimension: "responsive.navigation", layer: "TEMPLATE" },
   "font-not-shipped": { dimension: "visual.coherence", layer: "TEMPLATE" },
 };
@@ -307,7 +308,10 @@ export const REQUIRED_CHECKS: Partial<Record<QualityDimension, readonly Required
     all("site-quality"),
     ...rendered("navigation_present"),
   ],
-  "responsive.overflow": rendered("no_horizontal_overflow", "critical_elements_in_viewport"),
+  "responsive.overflow": [
+    ...rendered("no_horizontal_overflow", "critical_elements_in_viewport"),
+    { source: "layout", check: "action-off-screen" },
+  ],
   "responsive.touch_targets": [{ source: "axe", check: "target-size" }],
   "architecture.route_coverage": [
     ...rendered("route_returns_success", "route_exists_in_dist"),

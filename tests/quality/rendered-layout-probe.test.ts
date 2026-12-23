@@ -21,6 +21,7 @@ const STYLE = `body{margin:0;font-family:system-ui} main{position:relative} sect
 const mark = (fill: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="15" fill="${fill}"/></svg>`)}`;
 
+const LONG_MENU = `<details><summary>Menu</summary><ul>${'<li style="height:60px"><a href="/">Entry</a></li>'.repeat(8)}</ul></details>`;
 const PAGES: Record<string, string> = {
   // A visible paragraph struck by a decorative rule: reported.
   strike: `<section><div class="rule" aria-hidden="true"></div><p style="margin-top:30px">Visible copy the rule crosses.</p></section>`,
@@ -43,6 +44,13 @@ const PAGES: Record<string, string> = {
   // A bar that fits at 1280 px and at no width under 900, and one that wraps.
   widebar: `<section><nav><a href="/" style="display:inline-block;width:900px">Wide</a></nav></section>`,
   wrapbar: `<section><nav><a href="/" style="display:inline-block;max-width:100%">Narrow</a></nav></section>`,
+  // A menu longer than a phone held sideways, open upwards from a bar at the bottom: with a height of
+  // its own it scrolls inside the screen, in a bar that scrolls away with the page nothing is lost.
+  tallmenu: `<section><nav style="position:fixed;bottom:0">${LONG_MENU}</nav></section>`,
+  scrollmenu: `<section><nav style="position:fixed;bottom:0">${LONG_MENU.replace("<ul", '<ul style="max-height:200px;overflow-y:auto;margin:0"')}</nav></section>`,
+  staticmenu: `<section><nav>${LONG_MENU}</nav></section>`,
+  // A call to action of the page wider than a narrow phone, in a page that hides what runs over.
+  wideaction: `<section style="overflow:hidden"><a class="action" href="/" style="display:inline-block;width:380px">Go</a></section>`,
   // Two declared columns with copy in one of them, and in both.
   half: `<section style="display:grid;grid-template-columns:1fr 1fr"><div><p>${"Copy in one column. ".repeat(9)}</p></div></section>`,
   halves: `<section style="display:grid;grid-template-columns:1fr 1fr"><p>${"First column. ".repeat(9)}</p><p>${"Second column. ".repeat(9)}</p></section>`,
@@ -125,7 +133,23 @@ void test("nav-label-is-site-name: the entry home of a route list is reported, t
 void test("navigation-off-screen: tried between the viewports, one finding per width it fails at", () => {
   assert.deepEqual(
     on("/widebar", "navigation-off-screen").map((finding) => finding.measurements.width_px),
-    [320, 833],
+    [320, 833, 640],
   );
   assert.deepEqual(on("/wrapbar", "navigation-off-screen"), []);
+});
+
+void test("navigation-off-screen: a menu is opened, and held to the screen where the bar stays put", () => {
+  const [found, ...more] = on("/tallmenu", "navigation-off-screen");
+  assert.deepEqual(more, []);
+  assert.match(found?.detail ?? "", /^on 640x360 "Menu" stands from -\d+ to -?\d+ px down$/);
+  assert.deepEqual(on("/scrollmenu", "navigation-off-screen"), []);
+  assert.deepEqual(on("/staticmenu", "navigation-off-screen"), []);
+});
+
+void test("action-off-screen: an action of the page's own content wider than the screen is reported", () => {
+  assert.deepEqual(
+    on("/wideaction", "action-off-screen").map(({ measurements }) => measurements.width_px),
+    [320],
+  );
+  assert.deepEqual(on("/widebar", "action-off-screen"), []);
 });

@@ -304,17 +304,20 @@ function pageAnchors(path: string): string[] {
 
 /**
  * Whether a link only leads to the page it stands on. The link is read as a browser reads it: "./",
- * "#", a query and the site's own absolute address all name this page. A link to a part the page has
- * leads somewhere; one to a part it has not does not.
+ * "#", a query, a doubled slash, the page's own .html file and the site's own absolute address all name
+ * this page, and a script leads to no other. A link to a part the page has leads somewhere; one to a
+ * part it has not does not.
  */
 export function leadsNowhere(href: string, path: string): boolean {
+  const served = (at: string) => canonicalPath(at.replace(/\/{2,}/g, "/").replace(/(\/index)?\.html$/, ""));
   const page = new URL(`${siteConfig.siteUrl || "https://site.invalid"}${canonicalPath(path)}`);
   if (!URL.canParse(href, page.href)) return false;
   const target = new URL(href, page.href);
+  if (target.protocol === "javascript:") return true;
   const host = (url: URL) => url.host.replace(/^www\./, "");
   if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return false;
-  const place = canonicalPath(target.pathname.replace(/\/index\.html$/, "/"));
-  if (place !== canonicalPath(path) && place !== canonicalPath(page.pathname)) return false;
+  const place = served(target.pathname);
+  if (place !== served(path) && place !== served(page.pathname)) return false;
   return !pageAnchors(path).includes(target.hash.slice(1));
 }
 

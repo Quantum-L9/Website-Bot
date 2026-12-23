@@ -394,7 +394,8 @@ Learnings recorded under older rules are refused too (`--learn-from`), as orderi
 | Text cut off or covered, or not inspected | blocks (as overflow) | reported only | blocks (`visual.legibility`) |
 | A gate that contradicts its own rows | not noticed | not noticed | FAIL, or nothing counts when it says it did not run |
 | Screenshots in the review package | any | any | one per page and viewport |
-| Navigation at widths between the two viewports (320 to 1920 px) | not measured | not measured | `responsive.navigation` FAIL when an entry stands off the screen |
+| Navigation at widths between the two viewports (320 to 1920 px) and on a phone held sideways (640x360), its menu closed and open | not measured | not measured | `responsive.navigation` FAIL when an entry stands off the screen, or an open menu of a bar that stays put is higher than it |
+| Calls to action in the page's own content, on the same screens | not measured | not measured | `responsive.overflow` FAIL when one is wider than the screen |
 | Brand mark | not cut off | same | not cut off, and at least 5% of its rendered pixels stand out from their ground; required for review |
 | Copy squeezed on a phone, or a declared column left empty on a desktop | not measured | not measured | `visual.hierarchy` FAIL |
 

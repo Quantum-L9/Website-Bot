@@ -20,10 +20,11 @@ import {
   DEFAULT_LAYOUT_OPTIONS,
   type LayoutModel,
   type LayoutOptions,
+  LOW_SCREEN,
   MARK_PIXEL_CONTRAST,
-  NAVIGATION_WIDTHS,
-  type NavigationOverrun,
+  OVERRUN_WIDTHS,
   type RenderedLayoutReport,
+  type ScreenOverrun,
 } from "./checks.js";
 
 /**
@@ -303,22 +304,49 @@ export async function measurePageLayout(page: Page): Promise<Measured> {
   return measureMarkPaint(page, measured);
 }
 
-/** The entries of every navigation that end outside the screen, as the page now stands. */
-const NAVIGATION_SOURCE = `[...document.querySelectorAll("nav, header")].flatMap((bar) => [...bar.querySelectorAll("a, button, summary, img")])
-  .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-  .map((el) => { const r = el.getBoundingClientRect(); return { width: innerWidth, selector: el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0] : ""), text: (el.textContent || el.getAttribute("alt") || "").replace(/\\s+/g, " ").trim(), left: r.left, right: r.right, shown: r.width > 0 && r.height > 0 }; })
-  .filter((r) => r.shown && (r.left < -1 || r.right > r.width + 1))
-  .map(({ shown, ...entry }) => entry)`;
-
-/** Tries the page's navigation at every width of NAVIGATION_WIDTHS; the page keeps the last one. */
-export async function measureNavigation(page: Page): Promise<NavigationOverrun[]> {
-  const overruns: NavigationOverrun[] = [];
-  const height = page.viewportSize()?.height ?? 900;
-  for (const width of NAVIGATION_WIDTHS) {
-    await page.setViewportSize({ width, height });
-    overruns.push(...((await page.evaluate(NAVIGATION_SOURCE)) as NavigationOverrun[]));
+/**
+ * What stands off the screen as it now is: every entry of a navigation, and every call to action of
+ * the page's own content. A menu that is a disclosure is read open as well, and left as it was; in a
+ * bar that stays put its entries are held to the screen's height too, or, where the menu scrolls, the
+ * box they scroll in, as scrolling the page never brings them back.
+ */
+const OVERRUN_SOURCE = `(() => {
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0;
+  const read = (els, held) => els.filter(shown).map((el) => {
+    const r = el.getBoundingClientRect();
+    const words = { width: innerWidth, height: innerHeight, selector: el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0] : ""), text: (el.textContent || el.getAttribute("alt") || "").replace(/\\s+/g, " ").trim(), left: r.left, right: r.right };
+    const box = held && held(el);
+    return box ? { ...words, top: box.top, bottom: box.bottom } : words;
+  }).filter((r) => r.left < -1 || r.right > r.width + 1 || r.top < -1 || r.bottom > r.height + 1);
+  const bars = [...document.querySelectorAll("nav, header")];
+  const navigation = bars.flatMap((bar) => read([...bar.querySelectorAll("a, button, summary, img")]));
+  for (const menu of new Set(bars.flatMap((bar) => [...bar.querySelectorAll("details")]))) {
+    if (!shown(menu)) continue;
+    const was = menu.open;
+    menu.open = true;
+    let bar = menu;
+    while (bar && !/fixed|sticky/.test(getComputedStyle(bar).position)) bar = bar.parentElement;
+    const scroller = (el) => { for (let at = el.parentElement; at && at !== bar.parentElement; at = at.parentElement) if (/auto|scroll/.test(getComputedStyle(at).overflowY) && at.scrollHeight > at.clientHeight) return at; return el; };
+    navigation.push(...read([...menu.querySelectorAll("a, button, summary")], bar && ((el) => scroller(el).getBoundingClientRect())));
+    menu.open = was;
   }
-  return overruns;
+  const actions = read([...document.querySelectorAll("main .action, main [data-cta], main button")]);
+  return { navigation, actions };
+})()`;
+
+/** Tries the page's navigation and actions on every screen of checks.ts; the last one is kept. */
+export async function measureOverruns(
+  page: Page,
+): Promise<{ navigation: ScreenOverrun[]; actions: ScreenOverrun[] }> {
+  const found = { navigation: [] as ScreenOverrun[], actions: [] as ScreenOverrun[] };
+  const height = page.viewportSize()?.height ?? 900;
+  for (const size of [...OVERRUN_WIDTHS.map((width) => ({ width, height })), LOW_SCREEN]) {
+    await page.setViewportSize(size);
+    const { navigation, actions } = (await page.evaluate(OVERRUN_SOURCE)) as typeof found;
+    found.navigation.push(...navigation);
+    found.actions.push(...actions);
+  }
+  return found;
 }
 
 export interface LayoutProbeInvocation {
@@ -366,9 +394,9 @@ export async function measureLayout(
             timeout: 45_000,
           });
           const measured = await measurePageLayout(page);
-          // Once per page: these widths do not depend on the viewport the page was opened at.
+          // Once per page: these screens do not depend on the viewport the page was opened at.
           if (viewport === viewports.at(-1)) {
-            measured.navigation = await measureNavigation(page);
+            Object.assign(measured, await measureOverruns(page));
             await page.setViewportSize({ width: viewport.width, height: viewport.height });
           }
           models.push({

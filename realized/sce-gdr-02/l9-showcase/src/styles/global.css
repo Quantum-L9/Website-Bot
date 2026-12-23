@@ -152,6 +152,8 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 /* Actions. */
 .actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
 .align-center .actions { justify-content: center; }
+/* One long word breaks inside the button before the button leaves the screen. */
+.action { max-width: 100%; overflow-wrap: anywhere; }
 .action-primary { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--color-accent-strong, var(--color-accent)); color: var(--color-text); text-decoration: none; font-weight: 600; }
 .action-luminous { box-shadow: 0 0 1.5rem var(--color-accent); }
 /* On-accent text (L4-G6): the strong accent is dark on a light scheme, so text on it takes the
@@ -180,7 +182,9 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .nav-name { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
 .nav-narrow { display: none; }
 .nav-narrow summary { display: block; cursor: pointer; }
-.nav-narrow ul { list-style: none; padding: 0.5rem 0; margin: 0; }
+/* The open menu keeps to its own height (below) and scrolls inside it, so the button that closes it
+ * stays on the screen. */
+.nav-narrow ul { list-style: none; padding: 0.5rem 0; margin: 0; max-height: var(--menu-height); overflow-y: auto; overscroll-behavior: contain; }
 .nav-narrow a { display: block; padding: 0.35rem 0.6rem; border-radius: 999px; text-decoration: none; }
 .nav-current { margin-left: 0.5rem; opacity: 0.7; }
 /* A navigation shows its routes only on a screen they fit on (presentation.ts navigationFit), and
@@ -202,7 +206,7 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 
 /* Footer. */
 /* The footer stands on the same column as the sections, and all of it on one side of it. */
-.site-footer { padding: calc(var(--rhythm) / 2) max(var(--gutter), (100% - var(--content-width)) / 2) calc(var(--rhythm) / 2 + var(--dock-space)); border-top: 1px solid var(--color-rule); }
+.site-footer { padding: calc(var(--rhythm) / 2) max(var(--gutter), (100% - var(--content-width)) / 2) calc(var(--rhythm) / 2 + var(--dock-space) + var(--dock-menu)); border-top: 1px solid var(--color-rule); }
 .footer-routes { list-style: none; padding: 0; display: flex; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .site-footer.align-center { text-align: center; }
 .site-footer.align-center .footer-routes { justify-content: center; }
@@ -217,7 +221,15 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .nav-placement-top-bar { --bar-space: 6rem; }
 .nav-placement-top-bar:has(.nav-action-long) { --bar-space: 9rem; }
 /* What a visitor tabs or jumps to stops clear of the bar that is fixed over the page. */
-html { scroll-padding-block: var(--bar-space) calc(var(--dock-space) + 2rem); }
+html { scroll-padding-block: calc(var(--bar-space) + var(--bar-menu)) calc(var(--dock-space) + var(--dock-menu) + 2rem); }
+/* An open menu covers that much more: at most half the screen, and never the last lines of it. The page
+ * keeps as much clear while it is open, the footer included, which could not scroll above it. */
+:root { --menu-height: max(4rem, min(50svh, 100svh - var(--dock-space) - var(--bar-space) - 7rem)); --bar-menu: 0px; --dock-menu: 0px; }
+.nav-placement-low-dock:has(.nav-narrow[open]) { --dock-menu: var(--menu-height); }
+.nav-placement-top-bar:has(.nav-narrow[open]) { --bar-menu: var(--menu-height); }
+/* What the keyboard reaches inside the bar is on the screen already: clear of nothing, or the page
+ * would jump up at every entry. */
+html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 /* The page fades out as it runs under the dock, so no line of it is cut in half beside or above it. */
 .nav-placement-low-dock body::after { content: ""; position: fixed; inset: auto 0 0; height: calc(var(--dock-space) + 2rem); z-index: 5; pointer-events: none; background: linear-gradient(to top, var(--color-ground) calc(var(--dock-space) + 0.25rem), transparent); }
 .section.fold { padding-top: min(9svh, 10vw, 7rem); display: flex; flex-direction: column; }
@@ -253,8 +265,8 @@ html { scroll-padding-block: var(--bar-space) calc(var(--dock-space) + 2rem); }
 @media (max-width: 52rem) {
   .nav-low-dock { left: 0.75rem; right: 0.75rem; width: auto; max-width: none; margin-inline: 0; border-radius: 1.25rem; }
   .nav-low-dock .nav-narrow { flex-grow: 1; }
-  /* A dock holds the menu and the action; on a phone nothing else fits. */
-  .nav-low-dock .nav-name { display: none; }
+  /* A dock holds the menu and the action; the name gives way to a mark that says it. */
+  .nav-low-dock .nav-home:has(.mark) .nav-name { display: none; }
 }
 @media (max-width: 40rem) {
   .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }

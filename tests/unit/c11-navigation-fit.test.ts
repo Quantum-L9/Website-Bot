@@ -10,8 +10,9 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { type Browser, chromium } from "playwright";
+import { type Browser, chromium, type Page } from "playwright";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
+import { measureLayout } from "../../src/validation/rendered-layout/probe.js";
 import { StaticDistServer } from "../../src/validation/rendered-site.js";
 
 const ROOT = process.cwd();
@@ -29,7 +30,7 @@ const SPANISH = [
 interface Words {
   name: string;
   routes: string[];
-  action: string;
+  action: string | null;
 }
 const CASES: Record<string, Words> = {
   "eight Spanish entries": {
@@ -46,6 +47,12 @@ const CASES: Record<string, Words> = {
     name: "Müller Beratung",
     routes: ["Start", "Leistungen", "Kontakt"],
     action: "Versicherungsberatungsanfragen24",
+  },
+  // The test client has no logo either, so the home link has only the name to show.
+  "no logo and no action": {
+    name: "García y Asociados",
+    routes: ["Inicio", "Servicios", "Contacto"],
+    action: null,
   },
 };
 
@@ -72,11 +79,14 @@ function withWords(source: string, words: Words, placement: string): string {
     }));
   });
   out = edit(out, "leadCapture", (lead) => {
-    lead.primary_action = { label: words.action, href: "tel:+15555550100" };
+    lead.primary_action = words.action && { label: words.action, href: "tel:+15555550100" };
   });
   return edit(out, "presentationData", (presentation) => {
     Object.assign(presentation.navigation as SiteData, { placement });
     Object.assign(presentation.actions as SiteData, { persistent: "navigation" });
+    if (!words.action)
+      for (const route of presentation.routes as { fold?: string[] }[])
+        route.fold = route.fold?.filter((entry) => entry !== "primary_action");
   });
 }
 
@@ -89,7 +99,9 @@ interface Bar {
   routes: boolean;
   /** Rows the routes stand in, where they show. */
   rows: number;
-  action: string;
+  action: string | null;
+  /** The width of what the home link shows; null where the bar leaves the link out. */
+  home: number | null;
   /** How much of the screen the page keeps clear of the bar for what the keyboard reaches. */
   clear: number;
 }
@@ -103,10 +115,30 @@ const BAR = `(() => {
   const visible = (selector) => nav.querySelector(selector).checkVisibility();
   const root = getComputedStyle(document.documentElement);
   const rows = new Set([...nav.querySelectorAll(".nav-routes a")].filter((el) => el.checkVisibility()).map((el) => Math.round(el.getBoundingClientRect().top))).size;
-  return { rows, clear: parseFloat(nav.matches(".nav-low-dock") ? root.scrollPaddingBottom : root.scrollPaddingTop), page: document.documentElement.scrollWidth, bar: { left: box.left, right: box.right, top: box.top, bottom: box.bottom }, outside: [...outside, ...cut], overlapping, menu: visible(".nav-narrow"), routes: visible(".nav-routes"), action: nav.querySelector(".action-primary").textContent.trim() };
+  return { rows, clear: parseFloat(nav.matches(".nav-low-dock") ? root.scrollPaddingBottom : root.scrollPaddingTop), page: document.documentElement.scrollWidth, bar: { left: box.left, right: box.right, top: box.top, bottom: box.bottom }, outside: [...outside, ...cut], overlapping, menu: visible(".nav-narrow"), routes: visible(".nav-routes"), action: nav.querySelector(".action-primary")?.textContent.trim() ?? null, home: visible(".nav-home") ? Math.max(0, ...[...nav.querySelectorAll(".nav-home *")].filter((el) => el.checkVisibility()).map((el) => el.getBoundingClientRect().width)) : null };
 })()`;
 
-async function measure(browser: Browser, dist: string): Promise<Map<number, Bar>> {
+/** With its menu open: how the button that closes it and each entry the keyboard reaches stand. */
+const OPEN = `(() => {
+  const el = document.activeElement;
+  const r = el.getBoundingClientRect(), s = document.querySelector(".nav-narrow summary").getBoundingClientRect();
+  const on = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+  return { entry: el.textContent.trim(), button: s.top >= 0 && s.bottom <= innerHeight, seen: r.top >= 0 && r.bottom <= innerHeight && el.contains(on) };
+})()`;
+async function checkOpenMenu(page: Page, at: string, routes: string[]): Promise<void> {
+  await page.click(".nav-narrow summary");
+  for (const entry of routes) {
+    await page.keyboard.press("Tab");
+    assert.deepEqual(await page.evaluate(OPEN), { entry, button: true, seen: true }, at);
+  }
+}
+
+async function measure(
+  browser: Browser,
+  dist: string,
+  at: string,
+  routes: string[],
+): Promise<Map<number, Bar>> {
   const served = await new StaticDistServer().start(dist);
   const bars = new Map<number, Bar>();
   const page = await browser.newPage();
@@ -115,6 +147,15 @@ async function measure(browser: Browser, dist: string): Promise<Map<number, Bar>
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`${served.baseUrl}/`, { waitUntil: "load" });
       bars.set(width, (await page.evaluate(BAR)) as Bar);
+    }
+    for (const [width, height] of [
+      [640, 360],
+      [320, 568],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${served.baseUrl}/`, { waitUntil: "load" });
+      await checkOpenMenu(page, `${at}, the menu open on ${width}x${height}`, routes);
     }
   } finally {
     await page.close();
@@ -147,8 +188,15 @@ test("no navigation leaves the screen, whatever its words, at any width", {
           env: { ...process.env, ASTRO_TELEMETRY_DISABLED: "1" },
           stdio: "pipe",
         });
-        for (const [width, bar] of await measure(browser, dist)) {
+        for (const [width, bar] of await measure(
+          browser,
+          dist,
+          `${name}, ${placement}`,
+          words.routes,
+        )) {
           const at = `${name}, ${placement}, ${width} px`;
+          assert.ok(bar.home === null || bar.home >= 24, `${at}: a home link ${bar.home} px wide`);
+          if (!words.action) assert.notEqual(bar.home, null, `${at}: room for the home link`);
           assert.ok(bar.page <= width, `${at}: the page is ${bar.page} px wide`);
           assert.ok(bar.bar.left >= -1 && bar.bar.right <= width + 1, `${at}: the bar`);
           assert.deepEqual(bar.outside, [], at);
@@ -159,6 +207,14 @@ test("no navigation leaves the screen, whatever its words, at any width", {
           const taken = placement === "low_dock" ? 900 - bar.bar.top : bar.bar.bottom - bar.bar.top;
           assert.ok(taken <= bar.clear, `${at}: the bar takes ${taken} px, ${bar.clear} are kept`);
         }
+        // The same by the check every build runs, for the actions in the page's own content as well.
+        const layout = await measureLayout({ dist, businessName: words.name });
+        assert.deepEqual(layout.errors, []);
+        assert.deepEqual(
+          layout.findings.filter((finding) => finding.check.endsWith("-off-screen")),
+          [],
+          `${name}, ${placement}`,
+        );
       }
   } finally {
     await browser.close();

@@ -340,9 +340,20 @@ test("on the page it leads to, the primary action goes to the form, else the ema
     "/contact#quote",
     "https://www.quantumaipartners.com/contact",
     "https://quantumaipartners.com/contact/#",
+    "/contact//",
+    "/contact.html",
+    "/contact/index.html",
+    "javascript:void(0)",
   ])
     assert.equal(cta(action), null, action);
-  for (const action of ["/", "/contact#main", "/contact/team", "https://elsewhere.test/contact"])
+  for (const action of [
+    "/",
+    "/contact#main",
+    "/contact/team",
+    "/contacts.html",
+    "/index.html",
+    "https://elsewhere.test/contact",
+  ])
     assert.deepEqual(cta(action), { label: "Start", href: action });
   assert.deepEqual(cta("/contact#quote", unanchored), { label: "Start", href: "/contact#quote" });
   const unformed = shellWith({

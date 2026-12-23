@@ -106,9 +106,28 @@ const FOCUS = `(() => {
   return { name: el.tagName + " " + el.textContent.trim().slice(0, 40), over, inside, last: el === [...document.querySelectorAll("a[href], summary, iframe, input, select, textarea, button")].filter((n) => n.checkVisibility({ visibilityProperty: true }) && n.getClientRects().length).at(-1) };
 })()`;
 
-/** Tabs from the top of the page to its last link and back: nothing it reaches is under the bar. */
-async function checkFocus(page: Page, at: string): Promise<void> {
-  await page.evaluate("window.scrollTo(0, 0)");
+/**
+ * Tabs from the top of the page to its last link and back: nothing it reaches is under the bar, whose
+ * menu is `open` or closed all the way. Moving through the bar itself never moves the page.
+ */
+async function checkFocus(page: Page, where: string, open: boolean): Promise<void> {
+  const at = `${where}, the menu ${open ? "open" : "closed"}`;
+  await page.evaluate(`document.activeElement.blur(); window.scrollTo(0, 0)`);
+  if (open) {
+    const stands = `Math.round(document.querySelector(".site-footer").getBoundingClientRect().top)`;
+    await page.evaluate(
+      `window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2)`,
+    );
+    await page.focus(".nav-narrow summary");
+    await page.keyboard.press("Enter");
+    const before = (await page.evaluate(stands)) as number;
+    for (let entry = 0; entry < 3; entry++) await page.keyboard.press("Tab");
+    const moved = Math.abs(((await page.evaluate(stands)) as number) - before);
+    assert.ok(moved <= 1, `${at}: the page moved ${moved} px from entry to entry`);
+    assert.ok(await page.evaluate(`document.activeElement.closest(".nav-narrow") !== null`), at);
+    await page.focus(".skip-link");
+    await page.evaluate("window.scrollTo(0, 0)");
+  }
   for (let step = 0; step < 80; step++) {
     await page.keyboard.press("Tab");
     const focus = (await page.evaluate(FOCUS)) as {
@@ -221,7 +240,8 @@ async function checkPages(browser: Browser, site: string, baseUrl: string): Prom
           `${at}: names shown ${names} times`,
         );
       await checkDock(page, at);
-      await checkFocus(page, at);
+      await checkFocus(page, at, false);
+      if (await page.isVisible(".nav-narrow summary")) await checkFocus(page, at, true);
       if (site === "quantumaipartners_com.v3" && route === "/")
         assert.equal(facts.marks, 0, `${at}: the home page repeats the logo the header shows`);
     }

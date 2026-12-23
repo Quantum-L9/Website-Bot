@@ -123,6 +123,12 @@ test("every call to action is judged as a browser reads it, whatever its label o
     "https://www.example.test/contact",
     "https://example.test/contact/?a=b",
     "http://www.example.test/contact/index.html",
+    "/contact//",
+    "//example.test//contact",
+    "/contact.html",
+    "/contact.html#missing",
+    "javascript:void(0)",
+    "JavaScript:;",
   ]) {
     assert.equal(on(href).status, "FAIL", JSON.stringify(href));
     assert.match(on(href).detail, /"Learn more" \(main\) leads to .*the page it stands on/);
@@ -133,6 +139,10 @@ test("every call to action is judged as a browser reads it, whatever its label o
     "/contact#main",
     "https://www.example.test/contact#team",
     "/contact/team",
+    "/contact/team.html",
+    "/contact.html#team",
+    "/contacts.html",
+    "/index.html",
     "https://elsewhere.test/contact",
     "tel:1",
     "mailto:a@b.test",

@@ -151,24 +151,27 @@ function offersContact(facts: PageAcceptanceFacts, contact: ActionExpectation["c
 /**
  * The part of the page `route` a link on it names ("" for the page itself), or null when the link
  * leads elsewhere. It is read as a browser reads it, so "./", "#", a query and the site's own
- * absolute address all name the page.
+ * absolute address all name the page, and so do a doubled slash and the page's own .html file. A
+ * script leads to no other page either.
  */
 export function ownPageFragment(
   href: string,
   route: string,
   siteUrl?: string | null,
 ): string | null {
-  const slashed = (path: string) => (path.endsWith("/") ? path : `${path}/`);
+  const served = (path: string) =>
+    `${path.replace(/\/{2,}/g, "/").replace(/(\/index)?\.html$/, "")}/`.replace(/\/{2,}$/, "/");
   const origin = (siteUrl ?? "").trim().replace(/\/+$/, "") || "https://site.invalid";
   const page = new URL(
-    `${/^https?:/i.test(origin) ? origin : `https://${origin}`}${slashed(route)}`,
+    `${/^https?:/i.test(origin) ? origin : `https://${origin}`}${served(route)}`,
   );
   if (!URL.canParse(href, page.href)) return null;
   const target = new URL(href, page.href);
+  if (target.protocol === "javascript:") return "";
   const host = (url: URL) => url.host.replace(/^www\./, "");
   if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return null;
-  const place = slashed(target.pathname.replace(/\/index\.html$/, "/"));
-  return place === slashed(route) || place === page.pathname ? target.hash.slice(1) : null;
+  const place = served(target.pathname);
+  return place === served(route) || place === served(page.pathname) ? target.hash.slice(1) : null;
 }
 
 /**
