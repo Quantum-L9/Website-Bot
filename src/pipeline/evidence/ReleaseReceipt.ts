@@ -36,6 +36,15 @@ export interface LeadCaptureReceipt {
   evidence_sha256?: string;
   checked_at?: string;
   cta_rendered: boolean;
+  /**
+   * The contact route's own action and what this build checked of it: never that a message is
+   * delivered. Absent when the spec configures none, and on receipts written before it existed.
+   */
+  contact_action?: {
+    kind: "embedded_form" | "email" | "none";
+    evidence: string;
+    evidence_sha256: string;
+  };
 }
 
 export interface ReleaseReceipt {
@@ -193,6 +202,14 @@ function validateReceiptLeadCapture(receipt: Partial<ReleaseReceipt>): void {
     throw new Error("release receipt lead_capture evidence digest is invalid");
   if (lead.checked_at !== undefined && Number.isNaN(Date.parse(lead.checked_at)))
     throw new Error("release receipt lead_capture checked_at is invalid");
+  const contact = lead.contact_action;
+  if (
+    contact !== undefined &&
+    (!["embedded_form", "email", "none"].includes(contact?.kind) ||
+      !contact.evidence?.trim() ||
+      !SHA256.test(contact.evidence_sha256))
+  )
+    throw new Error("release receipt lead_capture contact_action is invalid");
   if (lead.status === "verified" && (!lead.evidence_sha256 || lead.method !== "test_submission"))
     throw new Error("verified lead capture requires test-submission evidence");
   // A live CTA without verification can never be a clean release.

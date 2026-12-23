@@ -46,8 +46,9 @@ export interface LeadCaptureDocument {
   /** The contact email as a link, only when this build's check of that address passed. */
   email_action: LeadCaptureAction | null;
   /**
-   * The contact route's own action as this build verified it (operator decision D15): the
-   * provider-hosted form, else the contact email. Null: the contact route offers no action of its own.
+   * The contact route's own action as this build checked it (operator decision D15): the
+   * provider-hosted form, when its provider served it, else the contact email. Neither check tests
+   * delivery. Null: the contact route offers no action of its own.
    */
   contact_action: VerifiedContactAction | null;
 }

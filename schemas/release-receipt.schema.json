@@ -164,6 +164,24 @@
         },
         "cta_rendered": {
           "type": "boolean"
+        },
+        "contact_action": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "evidence", "evidence_sha256"],
+          "properties": {
+            "kind": {
+              "enum": ["embedded_form", "email", "none"]
+            },
+            "evidence": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
         }
       }
     },

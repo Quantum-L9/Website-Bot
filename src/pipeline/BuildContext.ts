@@ -344,17 +344,21 @@ export interface LeadCaptureVerification {
   digest: string;
 }
 
-/** One contact action and the shape check that admitted or refused it. */
+/** One contact action and the check that admitted or refused it; `reason` says what was checked. */
 export interface ContactActionCheck {
   subject: "embedded_form" | "email" | "route";
-  status: "verified" | "failed" | "not_configured";
+  /** `skipped`: a well-formed embed address that this run did not request (plan, dry run). */
+  status: "verified" | "failed" | "skipped" | "not_configured";
   reason: string;
+  /** The provider's answer to the embed address, when it was requested and answered. */
+  httpStatus?: number;
 }
 
 /**
  * LeadEndpointVerificationStage's record of the contact action the contact
  * route may render: a provider-hosted embedded form, else a mailto address.
- * Shape checks only; a provider-hosted form is never test-submitted.
+ * The form's address must answer with a page at its provider; the email's is
+ * checked by format. Nothing is submitted or sent, so delivery is not tested.
  */
 export interface ContactActionVerification {
   schema: "website-bot.contact-action-verification/v1";

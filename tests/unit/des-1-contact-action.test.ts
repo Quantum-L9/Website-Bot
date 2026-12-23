@@ -2,8 +2,9 @@
 //
 // DES-1 (operator decision D15): the contact route renders a verified contact
 // action, a provider-hosted Cognito Forms embed or else the contact email, and
-// the primary CTA leads there. Shape checks only; nothing is sent to the
-// provider or the mailbox. A malformed or unconfigured value renders nothing.
+// the primary CTA leads there. The provider is asked for the form's page once
+// and nothing is submitted to it or sent to the mailbox; the email's format is
+// all that is checked. A malformed, unproven or unconfigured value renders nothing.
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -40,10 +41,16 @@ const ROUTES: DomainSpec["routes"] = [
   },
 ];
 
-/** A fetch that fails the test if anything is sent anywhere. */
+/** A fetch that fails the test if anything is requested anywhere. */
 const noNetwork = async (): Promise<Response> => {
-  throw new Error("contact-action verification must not touch the network");
+  assert.fail("only a well-formed embed address is ever requested");
 };
+
+/** The provider serving the form's page, as Cognito Forms does for a real embed address. */
+const providerServes = async (): Promise<Response> =>
+  new Response("<!doctype html><title>Form</title>", {
+    headers: { "content-type": "text/html; charset=utf-8" },
+  });
 
 function context(contract: Record<string, unknown>, primary: string | undefined = LABEL) {
   const ctx = fixtureContext({
@@ -65,8 +72,10 @@ function context(contract: Record<string, unknown>, primary: string | undefined 
   return ctx;
 }
 
-async function verify(ctx: BuildContext) {
-  await new LeadEndpointVerificationStage(noNetwork, NOW).run(ctx);
+type FetchImpl = ConstructorParameters<typeof LeadEndpointVerificationStage>[0];
+
+async function verify(ctx: BuildContext, fetchImpl: FetchImpl = noNetwork, timeoutMs = 1_000) {
+  await new LeadEndpointVerificationStage(fetchImpl, NOW, timeoutMs).run(ctx);
   return ctx.contactActionVerification;
 }
 
@@ -118,9 +127,19 @@ void test("a verified embed is the contact action and keeps the email beside it"
     contact_form: { provider: "cognito_forms", embed_url: EMBED },
   });
   try {
-    const verification = await verify(ctx);
+    const requests: { url: string; init: RequestInit }[] = [];
+    const verification = await verify(ctx, async (input, init = {}) => {
+      requests.push({ url: String(input), init });
+      return await providerServes();
+    });
+    assert.deepEqual(
+      requests.map(({ url, init }) => [url, init.method, init.redirect, init.body]),
+      [[EMBED, "GET", "manual", undefined]],
+      "one GET of the embed address, and nothing submitted",
+    );
     assert.equal(verification?.status, "verified");
     assert.equal(verification?.kind, "embedded_form");
+    assert.match(verification?.reason ?? "", /form loads at its provider; delivery not tested/);
     assert.equal(verification?.embedUrl, EMBED);
     assert.equal(verification?.email, EMAIL);
     const { digest, ...body } = verification ?? ({} as never);
@@ -141,6 +160,77 @@ void test("a verified embed is the contact action and keeps the email beside it"
   }
 });
 
+void test("an embed the provider does not serve is not verified, and the reason says what it answered", async () => {
+  const html = { "content-type": "text/html" };
+  const login = `https://www.cognitoforms.com/login?returnUrl=${encodeURIComponent(EMBED)}`;
+  const cases: [string, NonNullable<FetchImpl>, RegExp, number | undefined][] = [
+    [
+      // What Cognito Forms answers for a wrong key or form number; the login page itself is a 200.
+      "a redirect to the login page",
+      async () => new Response(null, { status: 302, headers: { location: login } }),
+      /redirects the embed address to https:\/\/www\.cognitoforms\.com\/login \(HTTP 302\)/,
+      302,
+    ],
+    ["an error", async () => new Response("x", { status: 404, headers: html }), /HTTP 404/, 404],
+    ["an empty success", async () => new Response(null, { status: 204 }), /HTTP 204/, 204],
+    ["another type", async () => Response.json({}), /application\/json, not HTML/, 200],
+    [
+      "a network error",
+      async () => {
+        throw new TypeError("getaddrinfo ENOTFOUND");
+      },
+      /unreachable: getaddrinfo ENOTFOUND/,
+      undefined,
+    ],
+    [
+      "no answer",
+      (_input, init) =>
+        new Promise((_, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        }),
+      /did not answer the embed address within 20ms/,
+      undefined,
+    ],
+  ];
+  for (const [name, answer, reason, httpStatus] of cases)
+    for (const contact_email of [undefined, EMAIL]) {
+      const ctx = context({
+        contact_route: "/contact",
+        contact_email,
+        contact_form: { provider: "cognito_forms", embed_url: EMBED },
+      });
+      try {
+        const verification = await verify(ctx, answer, 20);
+        const check = verification?.checks.find((entry) => entry.subject === "embedded_form");
+        assert.equal(check?.status, "failed", name);
+        assert.match(check?.reason ?? "", reason, name);
+        assert.equal(check?.httpStatus, httpStatus, name);
+        // It never renders: the email stands in when there is one, else nothing does.
+        assert.equal(verifiedContactAction(ctx)?.kind, contact_email ? "email" : undefined, name);
+        assert.match(verification?.reason ?? "", reason, name);
+      } finally {
+        cleanupContext(ctx);
+      }
+    }
+});
+
+void test("a plan or a dry run asks the provider nothing and verifies no embed", async () => {
+  for (const planned of [{ mode: "plan" as const }, { dryRun: true }]) {
+    const ctx = context({
+      contact_route: "/contact",
+      contact_form: { provider: "cognito_forms", embed_url: EMBED },
+    });
+    try {
+      Object.assign(ctx, planned);
+      const check = (await verify(ctx))?.checks.find((entry) => entry.subject === "embedded_form");
+      assert.equal(check?.status, "skipped");
+      assert.equal(verifiedContactAction(ctx), undefined);
+    } finally {
+      cleanupContext(ctx);
+    }
+  }
+});
+
 void test("without the form's embed address the email is the contact action", async () => {
   const ctx = context({
     contact_email: EMAIL,
@@ -150,6 +240,7 @@ void test("without the form's embed address the email is the contact action", as
   try {
     const verification = await verify(ctx);
     assert.equal(verification?.kind, "email");
+    assert.match(verification?.reason ?? "", /address format checked only/);
     assert.equal(
       verification?.checks.find((check) => check.subject === "embedded_form")?.status,
       "not_configured",
@@ -176,10 +267,9 @@ void test("a malformed embed falls back to the email and records the refusal", a
   try {
     const verification = await verify(ctx);
     assert.equal(verification?.kind, "email");
-    assert.equal(
-      verification?.checks.find((check) => check.subject === "embedded_form")?.status,
-      "failed",
-    );
+    const check = verification?.checks.find((entry) => entry.subject === "embedded_form");
+    assert.equal(check?.status, "failed");
+    assert.match(check?.reason ?? "", /is not a Cognito Forms host/, "refused without a request");
   } finally {
     cleanupContext(ctx);
   }
