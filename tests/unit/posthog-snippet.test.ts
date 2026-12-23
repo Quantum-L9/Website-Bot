@@ -144,3 +144,23 @@ void test("does not expose an ambiguous legacy PostHog credential", async () => 
     cleanupContext(ctx);
   }
 });
+
+void test("an end-to-end run that targets production refuses to ship without analytics", async () => {
+  const ctx = fixtureContext();
+  try {
+    ctx.mode = "end-to-end";
+    const absent = {
+      PUBLIC_POSTHOG_KEY: undefined,
+      POSTHOG_KEY: undefined,
+      POSTHOG_REQUIRED: undefined,
+    };
+    await withEnv({ ...absent, VERCEL_TARGET: "production" }, () =>
+      assert.rejects(() => new PostHogSnippetStage().run(ctx), /PUBLIC_POSTHOG_KEY/),
+    );
+    await withEnv({ ...absent, VERCEL_TARGET: "preview" }, () =>
+      new PostHogSnippetStage().run(ctx),
+    );
+  } finally {
+    cleanupContext(ctx);
+  }
+});

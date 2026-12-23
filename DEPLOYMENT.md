@@ -186,7 +186,7 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 | `VERCEL_TOKEN` | `VercelDeployStage` | Vercel deploy + correlation (required) |
 | `GITHUB_SITE_TOKEN` | `ClientSourcePublishStage` (`env://GITHUB_SITE_TOKEN`) | push generated source to the client repo (required) |
 | `CLIENT_VERCEL_DEPLOY_HOOK` | `CompilerRealizationStage` | deploy-hook trigger (or use API mode via project id) |
-| `POSTHOG_KEY` / `PUBLIC_POSTHOG_KEY` | `PostHogSnippetStage` | analytics snippet (optional; `PUBLIC_POSTHOG_KEY` preferred) |
+| `POSTHOG_KEY` / `PUBLIC_POSTHOG_KEY` | `PostHogSnippetStage` | analytics snippet (`PUBLIC_POSTHOG_KEY` preferred); required when `VERCEL_TARGET=production`, a warning otherwise (`scripts/check-analytics.ts`) |
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | SEO baseline | keyword data (optional) |
 | `SEO_BOT_URL` / `SEO_BOT_API_KEY` | SEO-Bot build intelligence and SEO handoff | required for `REDESIGN_IMPROVE` builds (SEO-Bot research runs before any paid stage; preflight fails without them); also used by `--auto-register-seo-bot` |
 

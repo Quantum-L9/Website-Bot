@@ -603,6 +603,67 @@ test("judge enforcement is read with the judges' resolver and gates a production
   assert.equal((await run({}, "end-to-end")).status, "PASS");
 });
 
+test("analytics is required for a production deployment and reported for every other publishing run", async () => {
+  const run = (env: Record<string, string | undefined>, mode: PreflightOptions["mode"]) =>
+    runWebsitePreflight(
+      options({ env, mode }),
+      fakeDeps({ files: { [SPEC_PATH]: specYaml() } }),
+    ).then((report) => find(report, "analytics.posthog"));
+  const production = { VERCEL_TARGET: "production" };
+
+  const refused = await run(production, "end-to-end");
+  assert.equal(refused.status, "FAIL");
+  assert.match(refused.detail, /missing: PUBLIC_POSTHOG_KEY .*production deployment/);
+  assert.match(refused.remediation ?? "", /Add PUBLIC_POSTHOG_KEY/);
+  // An unset repository secret reaches the environment as an empty string.
+  assert.equal((await run({ ...production, PUBLIC_POSTHOG_KEY: "" }, "end-to-end")).status, "FAIL");
+  const personal = await run(
+    { ...production, POSTHOG_KEY: "personal-looking-value" },
+    "end-to-end",
+  );
+  assert.equal(personal.status, "FAIL");
+  assert.match(personal.detail, /POSTHOG_KEY is set but is not a public project key/);
+  assert.doesNotMatch(personal.detail, /personal-looking-value/);
+
+  const key = "fixture-public-project-key";
+  const ready = await run({ ...production, PUBLIC_POSTHOG_KEY: key }, "end-to-end");
+  assert.equal(ready.status, "PASS");
+  assert.doesNotMatch(ready.detail, new RegExp(key));
+
+  const preview = await run({}, "end-to-end");
+  assert.equal(preview.status, "WARN");
+  assert.match(preview.detail, /ships without analytics/);
+  assert.equal((await run({}, "publish-proof")).status, "WARN");
+  assert.equal((await run({}, "local-proof")).status, "SKIP");
+  assert.equal((await run({ POSTHOG_REQUIRED: "true" }, "end-to-end")).status, "FAIL");
+  assert.equal(
+    (await run({ PUBLIC_POSTHOG_KEY: key, POSTHOG_HOST: "http://insecure" }, "local-proof")).status,
+    "FAIL",
+  );
+  assert.equal((await run({ PUBLIC_POSTHOG_KEY: "short" }, "local-proof")).status, "FAIL");
+});
+
+test("the end-to-end workflows check analytics before the compiler and the pipeline run", () => {
+  for (const workflow of ["build-site", "deploy-to-vercel", "provision-and-build-client"]) {
+    const { jobs } = parse(readFileSync(`.github/workflows/${workflow}.yml`, "utf8")) as {
+      jobs: Record<string, { steps: Array<{ run?: string; if?: string; env?: object }> }>;
+    };
+    const steps = Object.values(jobs).flatMap((job) => job.steps);
+    const at = (pattern: RegExp) => steps.findIndex((step) => pattern.test(step.run ?? ""));
+    const check = at(/scripts\/check-analytics\.ts/);
+    const pipeline = at(/run-pipeline\.ts|pipeline:end-to-end/);
+    assert.ok(check >= 0 && check < at(/install-semantic-compiler/) && check < pipeline, workflow);
+    assert.equal(steps[check]?.if, steps[pipeline]?.if, `${workflow}: same condition as the build`);
+    // Same settings as the pipeline step, so both resolve one target and one key.
+    const pipelineEnv = Object.entries(steps[pipeline]?.env ?? {});
+    for (const entry of Object.entries(steps[check]?.env ?? {}))
+      assert.ok(
+        pipelineEnv.some(([name, value]) => name === entry[0] && value === entry[1]),
+        `${workflow}: ${entry[0]}`,
+      );
+  }
+});
+
 test("preflight on a bare host lists every missing dependency in one run", async () => {
   // No browser, no DeepSeek or Gemini key, no SEO-Bot settings, memory
   // explicitly required: a loadable redesign spec that would generate a

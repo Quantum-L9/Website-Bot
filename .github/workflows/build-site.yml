@@ -100,6 +100,16 @@ jobs:
         run: node --import tsx scripts/select-compile-request.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST_INPUT"
         env:
           COMPILE_REQUEST_INPUT: ${{ github.event.client_payload.compile_request || github.event.inputs.compile_request }}
+      # A production target (VERCEL_TARGET, from the environment or Infisical) without a PostHog
+      # key is refused here, before anything is paid for; any other target gets a warning.
+      - name: Check analytics configuration
+        run: node --import tsx scripts/check-analytics.ts
+        env:
+          INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+          INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
+          INFISICAL_ENV: prod
+          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
       - name: Install the pinned semantic compiler
         run: bash scripts/c11/install-semantic-compiler.sh
         env:
