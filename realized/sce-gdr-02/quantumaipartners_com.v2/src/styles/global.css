@@ -250,6 +250,10 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 }
 @media (max-width: 40rem) {
   .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }
+  /* Beside an action, a home link with no mark has nothing left to show. A long action wraps, so the
+   * menu beside it stays on the screen. */
+  .site-nav:has(> .action-primary) .nav-home:not(:has(.mark)) { display: none; }
+  .nav-top-bar .action-primary { flex: 0 1 auto; padding: 0.6rem 1rem; line-height: 1.25; text-align: center; white-space: normal; }
 }
 @media (max-width: 22.5rem) {
   .nav-low-dock { gap: 0.6rem; padding-inline: 0.6rem; }
