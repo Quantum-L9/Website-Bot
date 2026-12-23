@@ -43,7 +43,6 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, type Page } from "playwright";
 import sharp from "sharp";
 import { parse as parseYaml } from "yaml";
@@ -56,6 +55,12 @@ import {
 import { directorySource } from "../../src/discoverability/source.js";
 import { validateDiscoverability } from "../../src/discoverability/validate.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
+import {
+  AXE_WCAG_TAGS,
+  type AxeRouteDetail,
+  type AxeRouteResult,
+  auditAxe,
+} from "../../src/validation/axe.js";
 import {
   clsFromShifts,
   type LayoutShift,
@@ -83,8 +88,8 @@ import { resolveNodeTool, resolveSystemCommand } from "../lib/exec-path.mjs";
 export const EVIDENCE_SCHEMA = "website-bot.c11-evidence/v1" as const;
 export const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** The axe-core tags that select WCAG 2.2 Level A and AA rules (OD-7). */
-export const AXE_WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] as const;
+// The audit itself lives in src/validation/axe.ts, so every build runs exactly what W6 runs.
+export { AXE_WCAG_TAGS, type AxeRouteResult } from "../../src/validation/axe.js";
 
 /** Directories never part of a realized tree's identity or its scratch copy. */
 const TREE_EXCLUDES = new Set(["node_modules", "dist", ".astro"]);
@@ -584,24 +589,6 @@ function routeUrl(baseUrl: string, slug: string): string {
   return trimmed ? `${baseUrl}/${trimmed}/` : `${baseUrl}/`;
 }
 
-export interface AxeRouteResult {
-  route: string;
-  viewport: string;
-  status: GateStatus;
-  error?: string;
-  violations: Array<{
-    id: string;
-    impact: string | null;
-    tags: string[];
-    help: string;
-    help_url: string;
-    nodes: Array<{ target: string; html: string; failure_summary: string }>;
-  }>;
-  passes: number;
-  incomplete: Array<{ id: string; nodes: number }>;
-  inapplicable: number;
-}
-
 export interface VitalsRouteResult {
   route: string;
   viewport: string;
@@ -619,6 +606,8 @@ export interface VitalsRouteResult {
 
 export interface BrowserPassResult {
   axe: AxeRouteResult[];
+  /** What axe decided per rule, and what it could not; returned to the caller, never in axe.json. */
+  axeDetail?: AxeRouteDetail[];
   vitals: VitalsRouteResult[];
   blockedRequests: string[];
   chromiumVersion: string;
@@ -640,6 +629,7 @@ async function browserPass(
     throw error;
   }
   const axe: AxeRouteResult[] = [];
+  const axeDetail: AxeRouteDetail[] = [];
   const vitals: VitalsRouteResult[] = [];
   const blocked = new Set<string>();
   let axeEngineVersion: string | undefined;
@@ -665,6 +655,7 @@ async function browserPass(
             const result = await auditAxe(page, route.slug, viewport.name);
             axeEngineVersion ??= result.engine;
             axe.push(result.result);
+            axeDetail.push(result.detail);
           } finally {
             await page.close();
           }
@@ -675,6 +666,7 @@ async function browserPass(
     }
     return {
       axe,
+      axeDetail,
       vitals,
       blockedRequests: [...blocked].sort(compareText),
       chromiumVersion: browser.version(),
@@ -735,53 +727,6 @@ async function measureVitals(
     };
   } catch (error) {
     return unknown(error instanceof Error ? error.message : String(error));
-  }
-}
-
-async function auditAxe(
-  page: Page,
-  route: string,
-  viewport: string,
-): Promise<{ result: AxeRouteResult; engine?: string }> {
-  try {
-    const results = await new AxeBuilder({ page }).withTags([...AXE_WCAG_TAGS]).analyze();
-    const violations = results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact ?? null,
-      tags: violation.tags,
-      help: violation.help,
-      help_url: violation.helpUrl,
-      nodes: violation.nodes.map((node) => ({
-        target: node.target.map(String).join(" "),
-        html: node.html.slice(0, 300),
-        failure_summary: (node.failureSummary ?? "").slice(0, 600),
-      })),
-    }));
-    return {
-      engine: results.testEngine.version,
-      result: {
-        route,
-        viewport,
-        status: violations.length === 0 ? "PASS" : "FAIL",
-        violations,
-        passes: results.passes.length,
-        incomplete: results.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
-        inapplicable: results.inapplicable.length,
-      },
-    };
-  } catch (error) {
-    return {
-      result: {
-        route,
-        viewport,
-        status: "NOT_RUN",
-        error: error instanceof Error ? error.message : String(error),
-        violations: [],
-        passes: 0,
-        incomplete: [],
-        inapplicable: 0,
-      },
-    };
   }
 }
 

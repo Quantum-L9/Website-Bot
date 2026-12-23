@@ -7,6 +7,15 @@
   ],
   "extra_sources": {},
   "stages": {
+    "accessibility-audit": {
+      "module": "src/stages/AccessibilityAuditStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:97c36596833f2ce2fdc39ba99fdab3172d093d33c1f0229714bcadd00c649253"
+        }
+      ]
+    },
     "client-source-publish": {
       "module": "src/stages/ClientSourcePublishStage.ts",
       "history": [
@@ -409,6 +418,11 @@
         {
           "version": "2.16.0",
           "fingerprint": "sha256:c40332ea16d313cd7c3921815f12ac41626043a942206be1a859441771c7b755"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:d36f932b2d5c44d70c3f78db703a1de39c67e6c964d0a59434bb59688fc92d91",
+          "output_unchanged": "Qualification.ts gained the accessibility component; this stage only imports a report file name or the hosting writer from it"
         }
       ]
     },
@@ -1070,6 +1084,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:ba91ce2e33d6004f048cf6344d01e918e84fb4538bd5b127f8a7e1a4c17a3ed7",
+          "output_unchanged": "Qualification.ts gained the accessibility component; this stage only imports a report file name or the hosting writer from it"
         }
       ]
     },
@@ -1832,6 +1851,10 @@
         {
           "version": "2.10.0",
           "fingerprint": "sha256:73cc4887d74187dff422ed0aac3d884c4ceffc8a32a2703dab759146698a9c4c"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:1d1e3562fa3d37f312db22b130dba2e16395434214740200e0ca9d7b7950237a"
         }
       ]
     },
@@ -1887,6 +1910,10 @@
           "version": "1.6.0",
           "fingerprint": "sha256:7a68f7c2f3c6afb25df60ed0fd52cbd78718777722b66ffa2325a9882bd33118",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:f24236fbfc1156be3a5a92c6643a5edfa8439ed713e0ba5b5e90ba57fc64da36"
         }
       ]
     },
