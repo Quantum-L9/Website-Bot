@@ -39,7 +39,7 @@ printed: only whether they are present.
 | `seo_bot.preflight` | REDESIGN only: `SEO_BOT_URL` and `SEO_BOT_API_KEY` set, SEO-Bot reachable and its machine-authed `/api/build-intelligence/preflight` reports `ready` with the same bot-interop version and `bot_interop_contract_digest` as this build | start SEO-Bot; rotate `SEO_BOT_API_KEY`; fix SEO-Bot's DataForSEO/LLM config; deploy the same bot-interop contract on both sides |
 | `judge.enforcement` | `WEBSITE_BOT_JUDGE_ENFORCEMENT` is `advisory` or `blocking` (WARN for the deprecated `WEBSITE_BOT_BLIND_JUDGE_WAIVER`); an end-to-end run with `VERCEL_TARGET=production` also needs `WEBSITE_BOT_ALLOW_PRODUCTION=true` and `blocking` | fix the value; set both for production |
 | `publish.target` / `secret.github_publish_token` | publish modes: spec has `deploy` or `provision`; the `publish_credential_ref` env var (default `GITHUB_SITE_TOKEN`) is set | add the deploy block or the token |
-| `secret.VERCEL_TOKEN` / `vercel.project` | end-to-end: token plus a project id, deploy hook or provisioning | add the Vercel token / project |
+| `secret.VERCEL_TOKEN` / `vercel.project` | end-to-end: token plus a project id or provisioning. A deploy hook without a project id fails; with one it is a WARN, because the site's `vercel.json` turns Git deployments off and Vercel does not say whether hooks still deploy | add the Vercel token / project; remove the hook |
 
 After the table, the front door selects the client's compile request and verifies the pinned semantic
 compiler at `L9_SEMANTIC_COMPILER_ROOT` (`bash scripts/c11/install-semantic-compiler.sh`). A client's

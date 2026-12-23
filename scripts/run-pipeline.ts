@@ -8,6 +8,7 @@ import {
   makeBuildId,
 } from "../src/pipeline/BuildContext.js";
 import { parseBuildIntent, requireRedesignIntent } from "../src/pipeline/BuildIntent.js";
+import { deployHookFinding } from "../src/pipeline/deployHook.js";
 import { formatEconomicsLine } from "../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../src/pipeline/evidence/FileEvidenceStore.js";
 import { MemoryEvidenceStore } from "../src/pipeline/evidence/MemoryEvidenceStore.js";
@@ -296,6 +297,22 @@ const shouldProvision =
     !bootstrapSpec.deploy &&
     bootstrapSpec.provision?.enabled !== false &&
     bootstrapSpec.provision !== undefined);
+if (mode === "end-to-end" || (mode === "publish-proof" && process.env.VERCEL_TOKEN)) {
+  // Same resolution as resolveDeployTarget, said here because the stage itself runs after the paid
+  // stages and the publication.
+  const hook = deployHookFinding({
+    hook: Boolean(
+      bootstrapSpec.deploy?.vercel_deploy_hook ?? process.env.CLIENT_VERCEL_DEPLOY_HOOK?.trim(),
+    ),
+    projectId:
+      shouldProvision ||
+      Boolean(
+        bootstrapSpec.deploy?.vercel_project_id ?? process.env.CLIENT_VERCEL_PROJECT_ID?.trim(),
+      ),
+  });
+  if (hook?.status === "refused") throw new Error(`[deploy] ${hook.detail}. ${hook.remediation}`);
+  if (hook) console.warn(`[deploy] ${hook.detail}. ${hook.remediation}`);
+}
 const plan = buildFactoryExecutionPlan({
   mode,
   specPath,

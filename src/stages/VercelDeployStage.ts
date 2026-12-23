@@ -40,7 +40,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.7.0";
+  version = "4.8.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -415,6 +415,12 @@ export class VercelDeployStage implements Stage {
     }
     if (parsed.protocol !== "https:")
       throw new BuildError("VERCEL_DEPLOY_FAILED", "Vercel deploy hook must use HTTPS");
+    // Refused before the hook is called: a deployment nobody can identify is not started.
+    if (!token || !projectId)
+      throw new BuildError(
+        "DEPLOYMENT_CORRELATION_FAILED",
+        "Deploy hook acceptance is not release proof; VERCEL_TOKEN and project ID are required to correlate the resulting deployment. The hook was not called",
+      );
     const response = await this.fetchImpl(parsed, { method: "POST" });
     if (!response.ok)
       throw new BuildError("VERCEL_DEPLOY_FAILED", `Vercel deploy hook failed: ${response.status}`);
@@ -425,14 +431,6 @@ export class VercelDeployStage implements Stage {
         "DEPLOYMENT_CORRELATION_FAILED",
         "Vercel deploy hook response did not include a job ID",
       );
-    if (!token || !projectId) {
-      throw new BuildError(
-        "DEPLOYMENT_CORRELATION_FAILED",
-        "Deploy hook acceptance is not release proof; VERCEL_TOKEN and project ID are required to correlate the resulting deployment",
-        false,
-        { jobId },
-      );
-    }
 
     for (let attempt = 1; attempt <= this.maxPolls; attempt++) {
       const list = await this.requestJson<VercelDeploymentList>(
@@ -448,7 +446,7 @@ export class VercelDeployStage implements Stage {
     }
     throw new BuildError(
       "DEPLOYMENT_CORRELATION_FAILED",
-      "Deploy hook was accepted but no deployment matching the published commit was observed",
+      "Deploy hook was accepted but no deployment matching the published commit was observed. The site's vercel.json sets git.deploymentEnabled: false, under which Vercel may ignore deploy hooks; deploy through the API instead (remove the hook, set the Vercel project id and GitHub repository id)",
       false,
       { jobId, commitSha },
     );

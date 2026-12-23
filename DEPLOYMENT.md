@@ -39,7 +39,7 @@ Single per-client identity model. The deploy runtime
 | `VERCEL_TOKEN` | global (secret) | Vercel deployment token |
 | `VERCEL_TEAM_ID` | global (identifier) | team-scoped deploys |
 | `CLIENT_VERCEL_PROJECT_ID` | per-client | project identity (or embed `deploy.vercel_project_id` in the DomainSpec) |
-| `CLIENT_VERCEL_DEPLOY_HOOK` | per-client (secret) | deploy-hook trigger (optional; API mode uses token + project id) |
+| `CLIENT_VERCEL_DEPLOY_HOOK` | per-client (secret) | deploy-hook trigger (not recommended: see [No deployment on push](#no-deployment-on-push)); needs the token and the project id too |
 
 ### Site Runtime (required for launch)
 
@@ -224,7 +224,14 @@ Rollback depends on Vercel deployment history. At minimum, record:
 
 Every compiled site's `vercel.json` sets `"git": { "deploymentEnabled": false }`, which turns off [automatic deployments for all branches](https://vercel.com/docs/project-configuration/git-configuration#turning-off-all-automatic-deployments). Publishing the client repository therefore deploys nothing: a deployment exists only when `VercelDeployStage` asks for one after the gates, with `POST /v13/deployments`. That setting governs deployments triggered by commits; a deployment created through the API is not one.
 
-Vercel does not say whether deploy hooks keep working under this setting. It says they do not under the older `github.enabled: false`, which this setting replaces ([deploy hooks](https://vercel.com/docs/deploy-hooks#triggering-a-deploy-hook)). Use API mode (a project id and token) until a hook has been seen to deploy such a site.
+Vercel does not say whether deploy hooks keep working under this setting. It says they do not under the older `github.enabled: false`, which this setting replaces ([deploy hooks](https://vercel.com/docs/deploy-hooks#triggering-a-deploy-hook)). Use API mode (`VERCEL_TOKEN`, the project id and `deploy.github_repo_id`) until a hook has been seen to deploy such a site. `VercelDeployStage` uses a configured hook even when a project id is set, so remove the hook to use the API.
+
+What a build with a hook does (`src/pipeline/deployHook.ts`, checked by the preflight and again when the pipeline starts, before anything is paid for):
+
+- a hook without a project id is refused, because the deployment it triggers could never be identified;
+- a hook with a project id gets a warning and goes on. When no deployment of the published commit appears, the stage fails with `DEPLOYMENT_CORRELATION_FAILED`.
+
+SEO-Bot's own maintenance hook (`deploy.seo_bot_vercel_deploy_hook_ref`, passed on in the handoff) carries the same doubt: a hook that Vercel ignores leaves a maintenance commit undeployed. Website-Bot does not call it and cannot check it.
 
 ## Redirects for a redesign
 

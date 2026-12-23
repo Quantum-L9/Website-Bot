@@ -74,12 +74,38 @@ void test("P-4: end-to-end without a Vercel project lists every accepted source"
   );
   const project = result(checks, "vercel.project");
   assert.equal(project.status, "FAIL");
-  for (const source of [
-    "deploy.vercel_project_id",
-    "deploy.vercel_deploy_hook",
-    "CLIENT_VERCEL_PROJECT_ID",
-    "CLIENT_VERCEL_DEPLOY_HOOK",
-    "provision",
-  ])
+  for (const source of ["deploy.vercel_project_id", "CLIENT_VERCEL_PROJECT_ID", "provision"])
     assert.ok(project.detail.includes(source), `${source} in: ${project.detail}`);
+});
+
+void test("a deploy hook alone is refused; beside a project id it is a warning that names the setting", () => {
+  const hook = "https://api.vercel.com/v1/integrations/deploy/prj_x/abc";
+  const project = (deploy: object, env: Record<string, string> = {}) =>
+    result(
+      checkPublish(
+        spec({
+          deploy: { github_repo: "example-org/site", ...deploy },
+        } as unknown as Partial<DomainSpec>),
+        options("end-to-end", env),
+      ),
+      "vercel.project",
+    );
+  for (const alone of [
+    project({ vercel_deploy_hook: hook }),
+    project({}, { CLIENT_VERCEL_DEPLOY_HOOK: hook }),
+  ]) {
+    assert.equal(alone.status, "FAIL");
+    assert.match(alone.detail, /without a Vercel project id/);
+    assert.match(alone.remediation ?? "", /CLIENT_VERCEL_PROJECT_ID/);
+  }
+  const both = project({ vercel_project_id: "prj_x", vercel_deploy_hook: hook });
+  assert.equal(both.status, "WARN");
+  assert.match(both.detail, /git\.deploymentEnabled: false/);
+  assert.doesNotMatch(both.detail, /integrations\/deploy/, "the hook URL is a secret");
+  assert.equal(project({ vercel_project_id: "prj_x" }).status, "PASS");
+  // An unset repository secret reaches the environment as an empty string.
+  assert.equal(
+    project({ vercel_project_id: "prj_x" }, { CLIENT_VERCEL_DEPLOY_HOOK: "" }).status,
+    "PASS",
+  );
 });
