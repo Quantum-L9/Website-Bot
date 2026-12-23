@@ -32,6 +32,7 @@ import {
   type QualityDeltaIndex,
   type QualityVerdict,
 } from "../../src/campaigns/types.js";
+import { screenshotName } from "../../src/validation/rendered-site.js";
 import { completeReports, emptyReviewPackage } from "../helpers/campaignReports.js";
 
 type Entry =
@@ -444,6 +445,23 @@ test("the review page: failures first, then the questions, what is unmeasured, w
         }),
       new RegExp(`no screenshot ${absent.split("/").at(-1)}`),
     );
+  // Two addresses that read alike are two pages, each with its own pictures.
+  const alike = {
+    ...current,
+    expected: { ...current.expected, routes: ["/services/roofing", "/services-roofing"] },
+  };
+  const shots = (route: string) =>
+    alike.expected.viewports.map((viewport) => screenshotName(route, viewport));
+  assert.throws(
+    () =>
+      buildReviewPackage({
+        index: index("C1"),
+        observation: alike,
+        start,
+        screenshots: shots("/services-roofing"),
+      }),
+    /no screenshot services-roofing-[0-9a-f]{8}-desktop\.png/,
+  );
   assert.doesNotMatch(text, /Every required automatic check passed/, "it lists a failure");
   assert.match(text, /Not everything passed: 1 failure\(s\) and \d+ dimension\(s\)/);
   assert.match(text, /A review requires [^\n]*business\.fact_accuracy/);

@@ -12,7 +12,7 @@
       "history": [
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:416bebfa5243b3f9c6232b7c7395ff446e8e5f4bc81c7356104ecaec407d9e02"
+          "fingerprint": "sha256:edf9c79598fb90d2c73f77ca27886268c64ccfd5447b0f52e832380fbf08ffa2"
         }
       ]
     },
@@ -1383,6 +1383,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:c5bd7aa7bf163c0352ca5038127e51c3116ed9ae9fee64a53cfab433fa7fcedd",
           "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:b40f963671a47da0fbceda7296c6b6a4966c5050d8fd73a2ce240d7ff4304273",
+          "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
         }
       ]
     },
@@ -1502,6 +1507,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:5a477e82d7f5970fdcec97a456128aed06664890f1bcb09503a335841e3c49dc",
           "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:c2d92eb8f5e206a4a46cf2e43724295092a0479d87fa874eff3262f8791f4e6f",
+          "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
         }
       ]
     },
@@ -2376,6 +2386,10 @@
         {
           "version": "1.10.0",
           "fingerprint": "sha256:3d3fd5470351338095d88296c41300552ffc4f0328d3f87ae1b90963942b72ea"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:15f74c26aad7bee89fc3d7d79044b0f1bfa63a154e599e1d270913b429fcb3a0"
         }
       ]
     },

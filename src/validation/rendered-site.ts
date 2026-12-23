@@ -25,6 +25,7 @@ import {
   ROUTE_CONTENT_EXPRESSION,
   type RouteContent,
 } from "./route-content-digest.js";
+import { routeFileName } from "./route-file-name.js";
 import { distPathForRoute, normalizeRouteSlug } from "./validate-generated-site.js";
 
 export const RENDERED_SITE_VALIDATION_SCHEMA = "website-bot.rendered-site-validation/v1" as const;
@@ -758,11 +759,7 @@ export const PAGE_VISUAL_FACTS_EXPRESSION = `(${PAGE_VISUAL_FACTS_FUNCTION})()`;
 
 /** The file a route's page is captured in at one viewport. */
 export const screenshotName = (slug: string, viewport: string): string =>
-  `${safeName(slug === "/" ? "home" : slug)}-${viewport}.png`;
-
-function safeName(value: string): string {
-  return value.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "root";
-}
+  `${routeFileName(slug)}-${viewport}.png`;
 
 type Browser = {
   version(): string;
