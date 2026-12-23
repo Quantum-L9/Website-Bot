@@ -596,7 +596,7 @@ void test("build-affecting paths are the ones the client's build or host reads",
 });
 
 const GOOGLE = "google0123456789abcdef.html";
-const INDEXNOW_KEY = "5f0c1e2d3b4a4f6e8d7c6b5a49382716";
+const INDEXNOW_NAME = "example-indexnow-file";
 void test("site-ownership files are kept beside the generated site", async () => {
   const ctx = await prepareContext();
   try {
@@ -604,7 +604,7 @@ void test("site-ownership files are kept beside the generated site", async () =>
       ctx,
       [
         { path: `public/${GOOGLE}`, content: `google-site-verification: ${GOOGLE}` },
-        { path: `public/${INDEXNOW_KEY}.txt`, content: `${INDEXNOW_KEY}\n` },
+        { path: `public/${INDEXNOW_NAME}.txt`, content: `${INDEXNOW_NAME}\n` },
         { path: "public/.well-known/security.txt", content: "Contact: mailto:a@example.com" },
       ],
       [MANIFEST_PATH],
@@ -630,7 +630,7 @@ void test("a page, a script or a link under a verification name is refused", asy
       { path: `public/${GOOGLE}`, content: proof, mode: "120000" },
       // Microsoft documents no format for it, so nothing can prove its content.
       { path: "public/BingSiteAuth.xml", content: "<users><user>0123456789ABCDEF</user></users>" },
-      { path: `public/${INDEXNOW_KEY}.txt`, content: "another-key" },
+      { path: `public/${INDEXNOW_NAME}.txt`, content: "another-key" },
       { path: "public/llms-full.txt", content: "# Everything about us" },
       { path: "public/.well-known/page.html", content: proof },
     ]) {
