@@ -15,6 +15,7 @@ import {
   measurePageAcceptance,
   type PageAcceptanceExpectation,
   type PageAcceptanceFacts,
+  pageAcceptanceReport,
   primaryActionVerdict,
   visibleCopyVerdict,
 } from "../../src/validation/page-acceptance.js";
@@ -236,6 +237,19 @@ test("only the presentation fields a page renders as words are accepted copy", (
   assert.ok(!copy.texts.some((text) => /^#[0-9a-f]{3,8}$|^(\/|website-bot\.)/i.test(text)));
   assert.ok(known.has("Menu"), "the menu's label is rendered");
   assert.ok(routes.every((route) => route.content.length > 0));
+});
+
+test("a report with a page it could not measure is NOT_RUN, whatever the other pages say", () => {
+  const row = {
+    check: "visible_copy" as const,
+    route: "/",
+    viewport: "mobile",
+    status: "PASS" as const,
+    detail: "",
+  };
+  assert.equal(pageAcceptanceReport([row], []).status, "PASS");
+  assert.equal(pageAcceptanceReport([row], ["/contact@mobile: HTTP 404"]).status, "NOT_RUN");
+  assert.equal(pageAcceptanceReport([], []).status, "NOT_RUN");
 });
 
 test("a package's own validation: absent is undecided, a problem is a failure", () => {

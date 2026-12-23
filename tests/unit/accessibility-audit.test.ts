@@ -4,7 +4,15 @@
 // a build; a blocking one does. An audit that did not run is NOT_RUN, a node axe could not decide is
 // listed with its place and colours, and neither is ever a pass.
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -146,6 +154,11 @@ test("the audit is bound to the dist, reused for the same dist, and enforcement 
     );
     await new AccessibilityAuditStage(audit).run(ctx);
     assert.equal(audits, 3, "an audit that names another dist is not reused");
+    const mine = readFileSync(join(cacheDir(ctx), kept), "utf8");
+    const conditions = reportOf(ctx).conditions_digest;
+    writeFileSync(join(cacheDir(ctx), kept), mine.replace(conditions, other));
+    await new AccessibilityAuditStage(audit).run(ctx);
+    assert.equal(audits, 4, "nor one taken under other conditions");
     const build = await ctx.evidenceStore.readBuild();
     assert.ok(build);
     ctx.evidenceStore.readBuild = async () => ({
@@ -153,7 +166,7 @@ test("the audit is bound to the dist, reused for the same dist, and enforcement 
       value: { ...build.value, distDigest: other },
     });
     await new AccessibilityAuditStage(audit).run(ctx);
-    assert.equal(audits, 4, "another dist is another audit");
+    assert.equal(audits, 5, "another dist is another audit");
     assert.equal(reportOf(ctx).dist_digest, other);
   } finally {
     cleanupContext(ctx);
@@ -179,6 +192,10 @@ test("an audit that did not run is NOT_RUN with its reason, is not kept, and ref
     assert.deepEqual(reportOf(ctx).not_run, [
       { route: "/", viewport: "mobile", detail: "HTTP 500" },
     ]);
+    assert.ok(
+      !existsSync(cacheDir(ctx)) || readdirSync(cacheDir(ctx)).length === 0,
+      "an audit with a missing page is not kept",
+    );
     await new AccessibilityAuditStage(async () => site()).run(ctx);
     assert.equal(reportOf(ctx).status, "PASS");
     assert.equal(reportOf(ctx).reused, false, "an incomplete audit was not kept");
