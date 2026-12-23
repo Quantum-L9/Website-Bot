@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:44bded81c8d06d53b0ec3b789df75d1578c2d1d5509e71e94679def81c84c127",
-      "files": 34
+      "sha256": "sha256:94d479352d7ae425c5a6c5afad2b8f891b1632c20be9b75d652c426b5eed526b",
+      "files": 36
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:6b957df3101c6f220ecf000a68c6d8dc904967ea7f65b1acf866bf0c90822440"
+      "sha256": "sha256:73c61efe8493a86aca2868dfc6fb3452d0f1b1815013383af1e8d4d867d3a217"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,8 +29,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b059cbf768f7d87fa603f2afc141246ce8cfee076e5fe1caa58f5d2ec53bcff9",
-    "files": 17
+    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "files": 18
   },
   "probe": "website-bot.motion-probe/v1",
   "note": "Motion allowed, reduced, and with CSS scroll timelines unsupported, in headless Chromium against a loopback server. Plane offsets and long-frame counts vary by machine and are recorded in volatile.json, not here.",
@@ -110,7 +110,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": false,
+        "identical_to_reduced_motion": true,
         "animations": 0
       },
       "screenshots": []

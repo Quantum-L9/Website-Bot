@@ -30,9 +30,10 @@ export function canonicalPath(slug: string): string {
 
 export const siteConfig = {
   businessName: spec.business_name,
+  /** The document language: the DomainSpec's own, else English. */
+  language: spec.language ?? "en",
   siteUrl: normalizeSiteUrl(spec.seo_contract?.site_url),
   contactRoute: spec.seo_contract?.contact_route ?? "",
-  contactEmail: spec.seo_contract?.contact_email ?? "",
   phone: spec.seo_contract?.phone ?? "",
   primaryAction: spec.conversion_authority?.primary_action ?? "",
 } as const;
@@ -45,4 +46,19 @@ export function canonicalUrl(slug: string): string | undefined {
 /** The routes the DomainSpec declares indexable (every route not marked noindex). */
 export function indexableRoutes(): typeof spec.routes {
   return spec.routes.filter((route) => route.noindex !== true);
+}
+
+/** Last path segments that name a legal page a visitor must be able to reach. */
+const LEGAL_PAGE = /(^|-)(privacy|terms|cookies?|legal|accessibility|disclaimer)(-|$)/i;
+
+/**
+ * The routes the footer lists: every indexable route, and a noindex route that is a legal page. A
+ * legal page can be kept out of search and still has to be reachable by a visitor. Any other noindex
+ * route (a confirmation page, for example) is reached only by the step that leads to it, so no menu
+ * lists it. The primary navigation lists indexableRoutes() alone.
+ */
+export function footerRoutes(): typeof spec.routes {
+  return spec.routes.filter(
+    (route) => route.noindex !== true || LEGAL_PAGE.test(route.slug.split("/").filter(Boolean).at(-1) ?? ""),
+  );
 }

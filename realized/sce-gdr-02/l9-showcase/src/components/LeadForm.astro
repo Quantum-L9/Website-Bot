@@ -6,18 +6,24 @@
 // The lead form: trusted shell, with no key in the presentation spec (R-25). It stands in the
 // contact-intent section of the form route; the spec cannot set where it posts. The action comes only from the run's lead-capture input
 // (website-bot.lead-capture/v1), which carries a form action only when this build's test
-// submission passed for it. Without one, no form is rendered: the section says inquiries are not
-// enabled and offers the phone when the spec has one, never a submit that reaches nobody.
+// submission passed for it. Without one, the form the run verified at its provider is embedded, in a
+// frame whose height the stylesheet reserves, so nothing moves when it loads. Without either, no form
+// is rendered: the section offers the verified email, or says inquiries are not enabled, and offers
+// the phone when the spec has one, never a submit that reaches nobody.
 import { leadCapture, spec } from "../data/site";
+import { embeddedForm } from "../lib/presentation";
 
 const action = leadCapture.form_action;
 const primary = leadCapture.primary_action;
 const phone = leadCapture.phone_action;
+const email = leadCapture.contact_action ? leadCapture.email_action : null;
+const embed = embeddedForm();
+const state = action ? "form" : embed ? "embedded_form" : email ? "email" : "unavailable";
 // The button carries the operator's label only when that label is the form's own call to action.
 const submitLabel = primary && primary.href.endsWith("#quote") ? primary.label : "Send";
 const services = spec.routes.filter((route) => route.slug.startsWith("/services/") && route.slug !== "/services/");
 ---
-<div class="lead-form" id={action ? "quote" : undefined} data-lead-capture={action ? "form" : "unavailable"}>
+<div class="lead-form" id={action || embed ? "quote" : undefined} data-lead-capture={state}>
   {action ? (
     <form method="post" action={action} data-lead-form>
       <div class="lead-form-grid">
@@ -41,6 +47,21 @@ const services = spec.routes.filter((route) => route.slug.startsWith("/services/
         {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
       </div>
     </form>
+  ) : embed ? (
+    <>
+      <iframe class="lead-form-embed" src={embed} title={`${spec.business_name} contact form`}></iframe>
+      {(email || phone) && (
+        <div class="actions">
+          {email && <a class="action action-secondary" data-cta href={email.href}>{email.label}</a>}
+          {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
+        </div>
+      )}
+    </>
+  ) : email ? (
+    <div class="actions">
+      <a class="action action-primary" data-cta href={email.href}>{email.label}</a>
+      {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
+    </div>
   ) : (
     <>
       <p class="lead-form-unavailable" role="note" data-wb-template-copy>Online inquiries are not yet enabled in this preview.</p>

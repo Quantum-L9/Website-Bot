@@ -200,6 +200,14 @@ void test("Q3 positive: the run's request pins the run's DomainSpec, content and
     const pinned = [run.request.semantic_spec, ...(run.request.semantic_inputs ?? [])];
     for (const pin of pinned) {
       if (pin.ref.startsWith("website-bot.presentation-spec/")) continue;
+      // The operator's redirect map is a decision, not run evidence: it ships exactly as committed.
+      if (pin.ref.startsWith("website-bot.redirects/")) {
+        assert.deepEqual(
+          pin,
+          committed.semantic_inputs?.find((input) => input.ref === pin.ref),
+        );
+        continue;
+      }
       assert.ok(String(pin.path).startsWith(`${inputsDir}/`), `${pin.ref} is a run input`);
       assert.equal(pin.digest, `sha256:${sha256(readFileSync(join(ROOT, String(pin.path))))}`);
     }

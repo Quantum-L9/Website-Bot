@@ -40,7 +40,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.6.0";
+  version = "4.9.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -151,13 +151,7 @@ export class VercelDeployStage implements Stage {
       );
     }
 
-    const aliases = [
-      ...new Set(
-        [...(finalState.alias ?? []), ...(finalState.aliases ?? [])].map((value) =>
-          this.normalizeUrl(value),
-        ),
-      ),
-    ];
+    const aliases = this.aliasesOf(finalState);
     const deploymentUrl = aliases[0] ?? this.normalizeUrl(finalState.url ?? "");
     if (!deploymentUrl)
       throw new BuildError(
@@ -200,6 +194,8 @@ export class VercelDeployStage implements Stage {
       ctx,
       deploymentId,
       finalState.url ? this.normalizeUrl(finalState.url) : deploymentUrl,
+      deploymentTarget,
+      aliases,
     );
     await this.persistEvidence(ctx, evidence);
     logger.info(
@@ -234,29 +230,37 @@ export class VercelDeployStage implements Stage {
       this.extractCommitSha(status) !== stored.value.observedCommitSha
     )
       return false;
-    if (!ctx.dryRun) await this.probeAgain(ctx, stored.value, status.url);
+    if (!ctx.dryRun) await this.probeAgain(ctx, stored.value, status);
     return true;
   }
 
   /**
    * A deployment recorded without a passing probe is probed again on resume: the bypass secret
-   * may be set now, or the host may answer. No deployment is created. A mismatch throws, as in
+   * may be set now, or the host may answer. The host may also have assigned a domain since, so the
+   * aliases are the ones it reports now, and those are recorded. No deployment is created. A mismatch throws, as in
    * run(). A new result is a new revision of the deployment evidence, which PipelineRunner binds
    * to this stage's checkpoint so that later stages see a changed input.
    */
   private async probeAgain(
     ctx: BuildContext,
     stored: DeploymentEvidence,
-    url: string | undefined,
+    status: VercelDeploymentResponse,
   ): Promise<void> {
     if (stored.probe?.status === "PASS") return;
+    const aliases = this.aliasesOf(status);
     const probe = await this.probe(
       ctx,
       stored.deploymentId,
-      url ? this.normalizeUrl(url) : stored.deploymentUrl,
+      status.url ? this.normalizeUrl(status.url) : stored.deploymentUrl,
+      stored.target,
+      aliases,
     );
-    if (stored.probe?.reportSha256 === probe.reportSha256) return;
-    await this.persistEvidence(ctx, { ...stored, probe });
+    if (
+      stored.probe?.reportSha256 === probe.reportSha256 &&
+      aliases.join() === stored.aliases.join()
+    )
+      return;
+    await this.persistEvidence(ctx, { ...stored, aliases, probe });
   }
 
   /**
@@ -268,13 +272,18 @@ export class VercelDeployStage implements Stage {
     ctx: BuildContext,
     deploymentId: string,
     url: string,
+    target: "preview" | "production",
+    aliases: readonly string[],
   ): Promise<DeploymentProbeSummary> {
+    const productionUrl = this.productionDomain(ctx, aliases);
     const probe = await probeDeployment({
       deploymentUrl: url,
       projectDir: ctx.outputDir,
       fetchImpl: this.fetchImpl,
       bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
       sleep: this.sleep,
+      target,
+      ...(productionUrl ? { productionUrl } : {}),
     });
     const text = `${JSON.stringify(probe, null, 2)}\n`;
     this.writeSidecar(ctx, ".l9/deployment-probe.json", text);
@@ -297,6 +306,26 @@ export class VercelDeployStage implements Stage {
       headersChecked: probe.headers.length,
       ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
     };
+  }
+
+  /** Every address the host reports for a deployment, once each, in its order. */
+  private aliasesOf(status: VercelDeploymentResponse): string[] {
+    const reported = [...(status.alias ?? []), ...(status.aliases ?? [])];
+    return [...new Set(reported.map((value) => this.normalizeUrl(value)))];
+  }
+
+  /** The alias on the site's own domain, when the host assigned this deployment to it. */
+  private productionDomain(ctx: BuildContext, aliases: readonly string[]): string | undefined {
+    const siteUrl = ctx.domainSpec.seo_contract?.site_url;
+    if (!siteUrl?.trim()) return undefined;
+    const host = (value: string) => new URL(value).hostname.replace(/^www\./, "");
+    const site = host(this.normalizeUrl(siteUrl));
+    // The exact host the site declares first: its www twin may only redirect to it.
+    return (
+      aliases.find(
+        (alias) => new URL(alias).hostname === new URL(this.normalizeUrl(siteUrl)).hostname,
+      ) ?? aliases.find((alias) => host(alias) === site)
+    );
   }
 
   private async persistEvidence(ctx: BuildContext, evidence: DeploymentEvidence): Promise<void> {
@@ -392,6 +421,12 @@ export class VercelDeployStage implements Stage {
     }
     if (parsed.protocol !== "https:")
       throw new BuildError("VERCEL_DEPLOY_FAILED", "Vercel deploy hook must use HTTPS");
+    // Refused before the hook is called: a deployment nobody can identify is not started.
+    if (!token || !projectId)
+      throw new BuildError(
+        "DEPLOYMENT_CORRELATION_FAILED",
+        "Deploy hook acceptance is not release proof; VERCEL_TOKEN and project ID are required to correlate the resulting deployment. The hook was not called",
+      );
     const response = await this.fetchImpl(parsed, { method: "POST" });
     if (!response.ok)
       throw new BuildError("VERCEL_DEPLOY_FAILED", `Vercel deploy hook failed: ${response.status}`);
@@ -402,14 +437,6 @@ export class VercelDeployStage implements Stage {
         "DEPLOYMENT_CORRELATION_FAILED",
         "Vercel deploy hook response did not include a job ID",
       );
-    if (!token || !projectId) {
-      throw new BuildError(
-        "DEPLOYMENT_CORRELATION_FAILED",
-        "Deploy hook acceptance is not release proof; VERCEL_TOKEN and project ID are required to correlate the resulting deployment",
-        false,
-        { jobId },
-      );
-    }
 
     for (let attempt = 1; attempt <= this.maxPolls; attempt++) {
       const list = await this.requestJson<VercelDeploymentList>(
@@ -425,7 +452,7 @@ export class VercelDeployStage implements Stage {
     }
     throw new BuildError(
       "DEPLOYMENT_CORRELATION_FAILED",
-      "Deploy hook was accepted but no deployment matching the published commit was observed",
+      "Deploy hook was accepted but no deployment matching the published commit was observed. The site's vercel.json sets git.deploymentEnabled: false, under which Vercel may ignore deploy hooks; deploy through the API instead (remove the hook, set the Vercel project id and GitHub repository id)",
       false,
       { jobId, commitSha },
     );

@@ -2,8 +2,9 @@
 //
 // Campaign 11 M4 (R-02): write the committed `website-bot.lead-capture/v1` input of a compile
 // request from a DomainSpec envelope. A committed request is a realization template, compiled
-// with no network: the contact action is checked by shape exactly as a run checks it, and the
-// lead form's test submission is not made, so a committed document never carries a form action.
+// with no network: the contact route and email are checked exactly as a run checks them, but no
+// provider is asked for an embedded form and no test submission is made, so a committed document
+// never carries a form of either kind.
 // A run replaces this input with what it verified (src/realization/runCompileRequest.ts).
 //
 //   npx tsx scripts/generate-lead-capture.ts --spec semantic/<client>.semantic-spec.yaml \
@@ -18,8 +19,8 @@ import { type LeadCaptureDocument, leadCaptureDocument } from "../src/realizatio
 import { LeadEndpointVerificationStage } from "../src/stages/LeadEndpointVerificationStage.js";
 
 /**
- * A run context for a committed request, from a DomainSpec envelope: the lead and contact checks run
- * by shape only, and no test submission is made, so no form action is ever verified.
+ * A run context for a committed request, from a DomainSpec envelope: the checks that need no network
+ * run, and none that need it, so no form action and no embedded form is ever verified.
  */
 export async function committedContext(envelopePath: string): Promise<BuildContext> {
   const envelope = parse(readFileSync(envelopePath, "utf-8")) as {

@@ -1,0 +1,22 @@
+---
+// L9_META: layer=generated_site, role=related_links, status=generated (SCE-GDR-02).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The route's related pages: the content package's internal links, with its own anchor text. A route
+// with none renders nothing. The row carries an accessible label and no visible heading.
+import { relatedLinks } from "../lib/presentation";
+
+interface Props {
+  path: string;
+}
+
+const links = relatedLinks(Astro.props.path);
+---
+{links.length > 0 && (
+  <nav class="related" aria-label="Related pages">
+    <ul>
+      {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+    </ul>
+  </nav>
+)}

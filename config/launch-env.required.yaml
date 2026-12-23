@@ -69,7 +69,7 @@ launch_env_contract:
         VERCEL_TOKEN: "Secret deployment token (Infisical/AWS — never commit)."
         VERCEL_TEAM_ID: "Vercel team id for team-scoped deploys (global identifier; committed in launch-env.values.yaml)."
         CLIENT_VERCEL_PROJECT_ID: "Per-client Vercel project id (DomainSpec.deploy or env). Not a factory MVP gate."
-        CLIENT_VERCEL_DEPLOY_HOOK: "Optional per-client deploy hook; alternative to API token + project id."
+        CLIENT_VERCEL_DEPLOY_HOOK: "Optional per-client deploy hook; also needs the API token and project id. Unconfirmed with git.deploymentEnabled false (DEPLOYMENT.md, No deployment on push)."
         VERCEL_PRODUCTION_DEPLOYMENT: "Must be true only when production deploy is explicitly authorized."
     legal:
       required_for_launch: false

@@ -216,10 +216,10 @@ void test("route trees and page metadata in the built output follow each spec", 
   for (const [name, entry] of built) {
     assert.deepEqual(
       htmlFiles(entry.distDir),
-      entry.spec.routes
-        .map((route) => distPathForRoute(route.slug))
-        .sort((a, b) => a.localeCompare(b)),
-      `${name} dist route tree is exactly the declared routes`,
+      [...entry.spec.routes.map((route) => distPathForRoute(route.slug)), "404.html"].sort((a, b) =>
+        a.localeCompare(b),
+      ),
+      `${name} dist route tree is exactly the declared routes and the not-found page`,
     );
     const siteUrl = `https://${entry.spec.seo_contract?.site_url}`;
     for (const route of entry.spec.routes) {
@@ -254,9 +254,7 @@ void test("each route's declared layout is realized, and no other (open gap M5-M
     }
 });
 
-void test("a noindex route is left out of the primary navigation (open gap M5-MIG-G03)", {
-  todo: "M5-MIG-G03: the compiler shell's navigation lists every route of the spec, noindex and confirmation routes included. Owner: L3 shell layout.",
-}, () => {
+void test("a noindex route is left out of the primary navigation (M5-MIG-G03)", () => {
   const entry = client("industrial");
   const hidden = entry.spec.routes.filter((route) => route.noindex);
   assert.ok(hidden.length > 0, "the industrial spec declares a noindex route");

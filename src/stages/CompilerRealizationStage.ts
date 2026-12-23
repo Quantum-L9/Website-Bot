@@ -27,6 +27,7 @@ import {
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { assertNoPretendInquiry } from "../realization/leadCapture.js";
+import { requireOldAddresses } from "../realization/redirects.js";
 import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
@@ -125,7 +126,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.12.0";
+  version = "2.16.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -186,6 +187,9 @@ export class CompilerRealizationStage implements Stage {
       );
       return;
     }
+
+    // A redesign stops here, before anything compiles, when an old address would be lost.
+    requireOldAddresses(ctx, request, this.workspaceRoot);
 
     const pin = this.options.pin ?? readCompilerPin(this.workspaceRoot);
     const installation = await verifyCompilerInstallation(

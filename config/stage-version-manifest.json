@@ -388,6 +388,27 @@
           "version": "2.12.0",
           "fingerprint": "sha256:2d6445ff66219313c3aef644be40a69275ac552b7ef931cb776b8fc8797ee742",
           "output_unchanged": "only src/pipeline/evidence/Qualification.ts changed: its validator derives refusals from the record's own components (F-512-7); the records and reports this stage writes are unchanged"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:107953bac97187c83031e1e03e0fcb7894442effd3ac078b12725efe817a528f"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:069046ee3f2a8ed67723e10f38c22ecc6921a8d995a838247f962164685e0e00"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:a2108bfb5ba5a9f7a0b54ee48e3f08c4466c2cec8b8870133bd9fb8b351dd329"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:aafba99bddca10118299f970ab572a29c5faa38d71307b0a6d5c0461cd752985",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them, and the lead form template comments were restored: every realized tree reproduces"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:c40332ea16d313cd7c3921815f12ac41626043a942206be1a859441771c7b755"
         }
       ]
     },
@@ -753,6 +774,21 @@
           "version": "2.4.0",
           "fingerprint": "sha256:06f711d7da35998ee1904ea8ec09763414e2c129e144d91eea190d428b6d7fea",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:f12d96bec5ad5bfe44c2982f234116dc6f1ec88c4d2e3c5e19ed460d246357ca",
+          "output_unchanged": "the validator also checks the new optional language field; every spec it accepts is loaded unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:0b551f7b30540aecedc69cf25718d70fc831a10f254be290dd5005886150e4f6",
+          "output_unchanged": "only the embedded-form network check of the module it imports cognitoFormsEmbedProblem and contactEmailProblem from changed; spec validation is as it was"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:e17f6ad2a65c84d9e2ec194848fd477498a69918eeb3475832ffaaf1f892fc49",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
         }
       ]
     },
@@ -998,6 +1034,10 @@
           "version": "1.2.0",
           "fingerprint": "sha256:213937e27f31e66dff408bbc9f431791f35a79e9d111cb334a4f8cf059955342",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:7036f0cd25c6a2973372e1823e8ea1f1b83ef776639066d4a926f442042bf2f6"
         }
       ]
     },
@@ -1020,6 +1060,16 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:1a18ec5d0e24c1db87929efadd1317a3dfb57a359cb47e87bd4777da86e97916",
+          "output_unchanged": "transitive only: site-quality/extract-page.ts reads two metadata fields; discoverRoutes, serveDirectory and the other functions this stage uses are unchanged"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
         }
       ]
     },
@@ -1059,6 +1109,11 @@
           "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
         },
         {
+          "version": "2.0.0",
+          "fingerprint": "sha256:ab265730c17d6f3ceba11178181e3c1551e87819170cd51fa4dae07f1815e231",
+          "output_unchanged": "shell-policy.ts gained PostHog Cloud's assets origin in the CSP; the snippet reads only posthogConfiguration, which is unchanged"
+        },
+        {
           "version": "3.0.0",
           "fingerprint": "sha256:c0b1cdf70d9bd670fc3d907e40bdbfa78510fd5c0e9c3567aa98b9712d65078a"
         },
@@ -1073,6 +1128,10 @@
         {
           "version": "3.3.0",
           "fingerprint": "sha256:f7c7bbf876f24c5387269e7ad6519460f9d224091e98047faeb2c94970519a13"
+        },
+        {
+          "version": "3.4.0",
+          "fingerprint": "sha256:594220bf3727e97e6992db92fdd6083c31d604072a1175fff900c1cfacdb614b"
         }
       ]
     },
@@ -1168,6 +1227,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:d348beb501b42b327c7647afc3e2e9bc300d2b869cdd24dbc625cdb7351996a8",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:9f16cde6ffb32c1fec1671c56fd59215a3bb7b250a0cfb967e846d6709d0f884",
+          "output_unchanged": "transitive only: rendered-site.ts gains the required_internal_links check; StaticDistServer, the only export this stage uses, is unchanged"
         }
       ]
     },
@@ -1257,6 +1321,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:763849a3ada0f2f2e82d54ed3665141c6b8def9ecc27ccbdb35b2d2ebb2ae4f3",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:d697fb3ec1bb2e73021d679246fb08b21aa7ddae16d4d5bb971b74ed26339f14",
+          "output_unchanged": "transitive only: rendered-site.ts gains the required_internal_links check; StaticDistServer, the only export this stage uses, is unchanged"
         }
       ]
     },
@@ -1751,6 +1820,18 @@
           "version": "2.7.0",
           "fingerprint": "sha256:0ebc6f30147a94c561a78962be097d72db1fbcb0753532e52076b5aab67aef3e",
           "output_unchanged": "only src/pipeline/evidence/Qualification.ts changed: its validator derives refusals from the record's own components (F-512-7); the records and reports this stage writes are unchanged"
+        },
+        {
+          "version": "2.8.0",
+          "fingerprint": "sha256:ab009d2e6716c153420a85103a4e9641c1fbaccef14a830c18240c6898dc9e6c"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:270d05e5217625a9c923753cd15047f81e8274380823b0b32d8dd222b3225e69"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:73cc4887d74187dff422ed0aac3d884c4ceffc8a32a2703dab759146698a9c4c"
         }
       ]
     },
@@ -2031,6 +2112,10 @@
         {
           "version": "1.5.1",
           "fingerprint": "sha256:c9808988ba761a8a08b8b34d91af2ebaf22fadc077a0b47412d9d6e4c8ad3939"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:03f52df239c455102e692aca899c19496bbdb2e6592d38fc9d7f9147f060e67b"
         }
       ]
     },
@@ -2577,6 +2662,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:6dff790b75be9f9d2bbe08ff0324b9517cff95b650bd17ed57f499925a7d3e79",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:e1b9b938fc5d1c2291c18d8ae60d03ed92ee8f4fd007cf74cf525be4c5eb9220",
+          "output_unchanged": "the declared origins it admits are read from the realized vercel.json; only shell-policy.ts, which writes that policy, changed"
         }
       ]
     },
@@ -2723,6 +2813,14 @@
           "version": "2.0.0",
           "fingerprint": "sha256:a7c208700e1ad7dd89b82bcb2bb503a2f878f09b5778e6df7c113e686a83e4ca",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:1fbc134bf890e9796e1a9b7c4085749823852f07eafcae1d55599d407b6fcb5e"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:a8578d22577a82d82e48b8b182d38f2b09406b4e33f70c43273a1e6fe75cdd71"
         }
       ]
     },
@@ -2773,6 +2871,21 @@
           "version": "4.1.1",
           "fingerprint": "sha256:4f872eec6dda9c80f5340d1161873913d5330d5226b6ee3db6bfb46598009ab5",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:5bfd7771a5759d29f0c21ba4292ad6272618a126147d0a81e992b82830258c88",
+          "output_unchanged": "transitive only: the validator also checks the new optional language field; the resolver's own output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:965e55b4ee70a82bf741f2f49765bfc7b105eaa7418cb63eec47274df02e0e34",
+          "output_unchanged": "only the embedded-form network check of the module it imports cognitoFormsEmbedProblem and contactEmailProblem from changed; spec validation is as it was"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:afda1ba3c7587621565de2fe27c490693a5d0919917aa0a04367000d12734b05",
+          "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
         }
       ]
     },
@@ -2825,6 +2938,18 @@
         {
           "version": "4.6.0",
           "fingerprint": "sha256:642c6635a2a44f6e8d9b485156189c1a0b7f3079b8e9f0aff2439cd2dcbc6af0"
+        },
+        {
+          "version": "4.7.0",
+          "fingerprint": "sha256:e70e6d92025cec6a9bd05c664c464f0310341bb497c9c25f69bd1496697766ab"
+        },
+        {
+          "version": "4.8.0",
+          "fingerprint": "sha256:ab500709165d5c5b91542ce1e0f8746d5e04c0cce6837f279fcdb882610a5ef9"
+        },
+        {
+          "version": "4.9.0",
+          "fingerprint": "sha256:a719767144593d62cbdc8b380921f2bc7b2633f43ce076b577999cd0e9dd6581"
         }
       ]
     },

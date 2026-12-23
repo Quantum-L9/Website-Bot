@@ -11,6 +11,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test, { after, before } from "node:test";
 import type { BuildContext } from "../../../src/pipeline/BuildContext.js";
+import { routeVisualExpectations } from "../../../src/stages/RenderedSiteValidationStage.js";
 import { SiteBuildStage } from "../../../src/stages/SiteBuildStage.js";
 import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js";
 import { LEAD_FORM, redesignContext, sha256 } from "../../helpers/redesignAssemblyFixture.js";
@@ -37,6 +38,10 @@ before(
         { id: "crew-photo", intendedPlacement: "/:team#story" },
       ],
     });
+    // This suite's package also links a page the site does not have.
+    ctx.structuredContentPackage?.payload.routes
+      .find((route) => route.path === "/")
+      ?.internal_links.push({ target_route_id: "/nowhere", anchor_text: "Unpublished page" });
     await realizeCompilerPathFixture(ctx);
     await new SiteBuildStage().run(ctx);
     assert.ok(ctx.distDir, "astro check + astro build produced dist");
@@ -131,8 +136,11 @@ void test("a REDESIGN_IMPROVE site builds and renders structured copy semantical
   for (const absent of ["Call now", "Book a repair"]) {
     assert.ok(!html.includes(absent), `${absent} must not render`);
   }
-  // An internal link to an unpublished route is never rendered.
+  // An internal link to an unpublished route is never rendered, and validation refuses the build.
   assert.doesNotMatch(html, /\/nowhere/);
+  assert.deepEqual(routeVisualExpectations(ctx).get("/")?.internal_links?.problems, [
+    'internal link "Unpublished page" targets /nowhere, which is not a page of this site',
+  ]);
 
   // A trust section renders its accepted bullets semantically, with no template heading.
   assert.match(html, /<ul[^>]*>\s*<li[^>]*>Licensed<\/li>\s*<li[^>]*>Insured<\/li>\s*<\/ul>/);
@@ -157,11 +165,15 @@ void test("an approved quote renders as a quotation with its attribution (open g
   );
 });
 
-void test("internal links render as related pages, and a services section links each published service (open gap M5-MIG-G05)", {
-  todo: "M5-MIG-G05: the shell renders neither the content package's internal_links nor a service-card grid. Owner: L3 shell templates.",
-}, () => {
+void test("internal links render as related pages (M5-MIG-G05)", () => {
   const main = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? "";
   assert.match(main, /href="\/contact"[^>]*>Contact our team<\/a>/);
+});
+
+void test("a services section links each published service (open gap M5-MIG-G05)", {
+  todo: "M5-MIG-G05: the shell renders no service-card grid. Owner: L3 shell templates.",
+}, () => {
+  const main = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? "";
   assert.equal(count(main, /href="\/services\/drains"[^>]*>Drain Services<\/a>/g), 1);
 });
 

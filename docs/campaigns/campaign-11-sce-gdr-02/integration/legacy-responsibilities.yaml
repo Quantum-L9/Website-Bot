@@ -58,7 +58,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 1366, anchor: "private primaryCta(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1403, anchor: "private contactAction(ctx: BuildContext)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1426, anchor: "private assertNoPretendInquiry(ctx: BuildContext)"}
-      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 405, line_end: 407, anchor: "Lead capture is proven before assembly"}
+      - {path: src/pipeline/FactoryExecutionPlan.ts, line: 410, line_end: 412, anchor: "Lead capture is proven before assembly"}
     classification: retain
     compiler_path: >-
       The verified values enter the compile request as a pinned semantic input derived from
@@ -109,7 +109,7 @@ responsibilities:
       - {path: src/stages/SiteAssemblerStage.ts, line: 396, anchor: "ctx.deployTarget = this.resolveDeployTarget(ctx)"}
       - {path: src/stages/SiteAssemblerStage.ts, line: 1439, anchor: "private resolveDeployTarget(ctx: BuildContext)"}
       - {path: src/pipeline/deployTarget.ts, line: 23, anchor: "export function resolveDeployTarget(ctx: BuildContext)"}
-      - {path: src/stages/CompilerRealizationStage.ts, line: 296, anchor: "ctx.deployTarget = resolveDeployTarget(ctx)"}
+      - {path: src/stages/CompilerRealizationStage.ts, line: 300, anchor: "ctx.deployTarget = resolveDeployTarget(ctx)"}
     classification: retain
     compiler_path: Done (6c M2). The resolution moved unchanged out of the assembler into src/pipeline/deployTarget.ts, which both realization stages call; not a realization concern.
     parity_witness: tests/unit/site-assembler.test.ts deploy-target cases; the (m2) witness in tests/e2e-replay/qap-replay.test.ts runs the compiler-path stage through the release receipt
@@ -337,7 +337,7 @@ responsibilities:
     citations:
       - {path: astro_template/src/layouts/BaseLayout.astro, line: 31, anchor: "canonicalUrl"}
       - {path: astro_template/src/layouts/BaseLayout.astro, line: 106, line_end: 122, anchor: "</head>"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 203, anchor: "src/layouts/BaseLayout.astro"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
     classification: retain
     compiler_path: >-
       Trusted shell. Realized from a pinned shell template at src/layouts/BaseLayout.astro, so that

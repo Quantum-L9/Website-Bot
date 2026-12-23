@@ -7,8 +7,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:44bded81c8d06d53b0ec3b789df75d1578c2d1d5509e71e94679def81c84c127",
-      "files": 34
+      "sha256": "sha256:94d479352d7ae425c5a6c5afad2b8f891b1632c20be9b75d652c426b5eed526b",
+      "files": 36
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:6b957df3101c6f220ecf000a68c6d8dc904967ea7f65b1acf866bf0c90822440"
+      "sha256": "sha256:73c61efe8493a86aca2868dfc6fb3452d0f1b1815013383af1e8d4d867d3a217"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,8 +29,8 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:b059cbf768f7d87fa603f2afc141246ce8cfee076e5fe1caa58f5d2ec53bcff9",
-    "files": 17
+    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "files": 18
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
   "external_requests": [],
@@ -110,7 +110,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3280 characters of body text"
+            "detail": "3339 characters of body text"
           },
           {
             "name": "meta_description",
@@ -140,7 +140,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "21 internal link(s) resolve"
+            "detail": "24 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -225,7 +225,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2252 characters of body text"
+            "detail": "2284 characters of body text"
           },
           {
             "name": "meta_description",
@@ -255,7 +255,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "22 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -340,7 +340,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2290 characters of body text"
+            "detail": "2334 characters of body text"
           },
           {
             "name": "meta_description",
@@ -370,7 +370,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "22 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -455,7 +455,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2327 characters of body text"
+            "detail": "2369 characters of body text"
           },
           {
             "name": "meta_description",
@@ -485,7 +485,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "22 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -570,7 +570,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1080 characters of body text"
+            "detail": "1114 characters of body text"
           },
           {
             "name": "meta_description",
@@ -600,7 +600,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "18 internal link(s) resolve"
+            "detail": "20 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -685,7 +685,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3219 characters of body text"
+            "detail": "3278 characters of body text"
           },
           {
             "name": "meta_description",
@@ -715,7 +715,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "21 internal link(s) resolve"
+            "detail": "24 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -800,7 +800,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2209 characters of body text"
+            "detail": "2241 characters of body text"
           },
           {
             "name": "meta_description",
@@ -830,7 +830,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "22 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -915,7 +915,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2208 characters of body text"
+            "detail": "2252 characters of body text"
           },
           {
             "name": "meta_description",
@@ -945,7 +945,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "22 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -1030,7 +1030,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2248 characters of body text"
+            "detail": "2290 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1060,7 +1060,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "22 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -1145,7 +1145,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1011 characters of body text"
+            "detail": "1045 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1175,7 +1175,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "18 internal link(s) resolve"
+            "detail": "20 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",

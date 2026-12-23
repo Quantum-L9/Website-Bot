@@ -4,7 +4,7 @@
 // no unsafe-inline, nonce or hash, and a real browser records zero
 // `securitypolicyviolation` events on every route, with analytics configured
 // and without it. `external_requests` (rendered-site.ts) shows the only
-// external origin a page reaches is the declared analytics origin.
+// external origins a page reaches are PostHog's: the ingestion host and its region's assets host.
 //
 // The negative control proves the probe is live: a page carrying the same CSP
 // and an inline script, an inline style and an undeclared image records a
@@ -27,6 +27,7 @@ import { realizeCompilerPathFixture } from "../../helpers/compilerPathFixture.js
 import { cleanupContext, fixtureContext } from "../../helpers/siteFactoryFixture.js";
 
 const ANALYTICS_HOST = "https://eu.i.posthog.com";
+const ANALYTICS_ORIGINS = [ANALYTICS_HOST, "https://eu-assets.i.posthog.com"];
 
 const SKIP = await sandboxSkipReason();
 
@@ -81,7 +82,7 @@ void test("registry build without analytics: zero CSP violations and no external
   }
 });
 
-void test("registry build with analytics: zero CSP violations; only the declared analytics origin is reached", {
+void test("registry build with analytics: zero CSP violations; only the declared analytics origins are reached", {
   skip: SKIP,
   timeout: 300_000,
 }, async () => {
@@ -90,7 +91,10 @@ void test("registry build with analytics: zero CSP violations; only the declared
   for (const route of report.routes) {
     assert.deepEqual(route.csp_violations, [], `${route.route} ${route.viewport}`);
     for (const url of route.external_requests ?? [])
-      assert.equal(new URL(url).origin, ANALYTICS_HOST, `undeclared origin reached: ${url}`);
+      assert.ok(
+        ANALYTICS_ORIGINS.includes(new URL(url).origin),
+        `undeclared origin reached: ${url}`,
+      );
   }
 });
 

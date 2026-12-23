@@ -10,5 +10,7 @@
   "phone_action": {
     "label": "Call (919) 555-0100",
     "href": "tel:9195550100"
-  }
+  },
+  "email_action": null,
+  "contact_action": null
 }

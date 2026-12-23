@@ -8,6 +8,10 @@
 > semantic-compiler only. The trusted shell, sandbox, CSP, content-authority, economics
 > and acceptance obligations below are retained. The text below is unchanged history.
 
+> **Amended on one point (2026-12-23, operator)** by
+> [ADR-0026](ADR-0026-analytics-script-origin.md): a site on PostHog Cloud may also declare that
+> region's assets origin in §1's `script-src` and `connect-src`.
+
 **Accepted** (2026-12-04, operator), option (c). The operator's decision, verbatim: "accept OD-1 to OD-9 as proposed, approve OD-10".
 The resolution of each open decision is recorded in
 [`CREATIVE_REALIZATION_PLAN.md`](../campaigns/campaign-10/CREATIVE_REALIZATION_PLAN.md) §0.

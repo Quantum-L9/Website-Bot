@@ -7,5 +7,14 @@
     "label": "Get AI Here",
     "href": "/contact"
   },
-  "phone_action": null
+  "phone_action": null,
+  "email_action": {
+    "label": "ib@quantumaipartners.com",
+    "href": "mailto:ib@quantumaipartners.com"
+  },
+  "contact_action": {
+    "kind": "email",
+    "route": "/contact",
+    "email": "ib@quantumaipartners.com"
+  }
 }
