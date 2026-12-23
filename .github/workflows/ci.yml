@@ -58,8 +58,8 @@ jobs:
       # Campaign 11 milestone M2 (D-20 Q-2, D-23): on every pull request and push, install the
       # semantic compiler from git at the pin, verify its sha and executable digest, and run the
       # integrated compiler-native factory witness to a release receipt. The compiler repository
-      # is private: it is read with the organization read token (L9_GITHUB_READ_TOKEN, as in
-      # governance.yml); if that token cannot read it the step fails typed (COMPILER_UNAVAILABLE).
+      # is read with the organization read token (L9_GITHUB_READ_TOKEN, as in governance.yml); if
+      # that token cannot read it the step fails typed (COMPILER_UNAVAILABLE).
       # The compiler is installed in the runner's temp directory, outside the checkout: E11
       # (Website-Bot holds no compiler copy) scans the working tree, and make test-fast runs below
       # in the same workspace (L6-FIX1). The installer refuses a root inside the repo. The suites
