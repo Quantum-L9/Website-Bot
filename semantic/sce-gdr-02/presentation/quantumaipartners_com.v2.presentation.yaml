@@ -227,6 +227,26 @@ routes:
         intent: explain
         arrangement: {layout: sequence, align: start}
         hierarchy: {focal: heading, heading_scale: h3, heading_role: statement, measure: narrow}
+        # The copy speaks of "the graph shown here", so the section shows it. Its nodes are the ones the
+        # copy's own example connects: a contact at an account who also advises a prospect.
+        figure:
+          kind: illustration
+          capability: website-bot.capability/relationship-graph-illustration@1
+          states: [account, contact, prospect]
+          steps:
+            - {section: spec-component-3}
+            - {section: spec-component-4}
+            - {section: spec-component-4}
+          highlight: none
+          annotations: none
+          fictional: true
+          caption: Conceptual illustration
+          caption_detail: fictional illustrative example
+          skip_label: Skip illustration
+          stage_indicator: false
+          scroll_linked: false
+          framed: true
+          narrow: {layout: figure_below_copy, density: reduced}
         separator: hairline
       - content: [spec-component-6, faqs]
         intent: answer

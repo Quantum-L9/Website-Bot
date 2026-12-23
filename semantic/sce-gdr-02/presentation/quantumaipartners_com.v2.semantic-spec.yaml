@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/quantumaipartners_com.v2
-revision: sha256:df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
+revision: sha256:9c9d453a2e135ecf85c4742898ea357968c0f3bf185144307629abd91ee5d3fa
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: quantumaipartners_com.v2
@@ -393,6 +393,29 @@ body:
             heading_scale: h3
             heading_role: statement
             measure: narrow
+          figure:
+            kind: illustration
+            capability: website-bot.capability/relationship-graph-illustration@1
+            states:
+              - account
+              - contact
+              - prospect
+            steps:
+              - section: spec-component-3
+              - section: spec-component-4
+              - section: spec-component-4
+            highlight: none
+            annotations: none
+            fictional: true
+            caption: Conceptual illustration
+            caption_detail: fictional illustrative example
+            skip_label: Skip illustration
+            stage_indicator: false
+            scroll_linked: false
+            framed: true
+            narrow:
+              layout: figure_below_copy
+              density: reduced
           separator: hairline
         - content:
             - spec-component-6
@@ -453,7 +476,7 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.presentation.yaml
-    sha256: df9ddd4eddd876d71548a45107b2e16b64f4dc4360cdf9ddbb8784e213c9b525
+    sha256: 9c9d453a2e135ecf85c4742898ea357968c0f3bf185144307629abd91ee5d3fa
   body_schema:
     path: schemas/presentation-spec.schema.json
     sha256: de37886cbbcbe4e4e00e928c7b0afb3dfb74ce1d9837585803d050702bac9dbc

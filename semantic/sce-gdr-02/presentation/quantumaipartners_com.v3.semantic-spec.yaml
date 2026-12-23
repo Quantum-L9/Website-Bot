@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/sce-gdr-02/presentation/quantumaipartners_com.v3.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/quantumaipartners_com.v3
-revision: sha256:f91aa8f18677ee9bb33c89d1e560d3e9d9f4f44167244cb6d76b1c7eda27e135
+revision: sha256:2b72407753b1954199da00584277e6c366ed41d41f00454c875f1f5f9edb1ba8
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: quantumaipartners_com.v3
@@ -491,13 +491,30 @@ body:
             heading_scale: h3
             heading_role: statement
             measure: narrow
+          figure:
+            kind: illustration
+            capability: website-bot.capability/relationship-graph-illustration@1
+            states:
+              - account
+              - contact
+              - prospect
+            steps:
+              - section: spec-component-3
+              - section: spec-component-4
+              - section: spec-component-4
+            highlight: none
+            annotations: none
+            fictional: true
+            caption: Conceptual illustration
+            caption_detail: fictional illustrative example
+            skip_label: Skip illustration
+            stage_indicator: false
+            scroll_linked: false
+            framed: true
+            narrow:
+              layout: figure_below_copy
+              density: reduced
           separator: hairline
-          scene:
-            capability: website-bot.capability/scroll-reveal@1
-            motion:
-              kind: reveal
-              intensity: low
-            fallback: static
         - content:
             - spec-component-6
             - faqs
@@ -574,7 +591,7 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v3.presentation.yaml
-    sha256: f91aa8f18677ee9bb33c89d1e560d3e9d9f4f44167244cb6d76b1c7eda27e135
+    sha256: 2b72407753b1954199da00584277e6c366ed41d41f00454c875f1f5f9edb1ba8
   body_schema:
     path: schemas/presentation-spec.schema.json
     sha256: de37886cbbcbe4e4e00e928c7b0afb3dfb74ce1d9837585803d050702bac9dbc

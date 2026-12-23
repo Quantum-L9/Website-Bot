@@ -116,8 +116,11 @@ img { max-width: 100%; height: auto; }
 .mark-ground-aperture { box-sizing: border-box; width: var(--mark-size); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--color-ground); box-shadow: 0 0 2.5rem var(--color-accent); }
 .mark-monumental.mark-ground-aperture, .mark-seal.mark-ground-aperture, .align-center .mark-ground-aperture { margin-inline: auto; }
 /* 71% of the circle is the inscribed square, so every corner of a square mark stays inside the ground;
- * lighten lets the ground show through the mark's own dark field, so no square edge shows. */
+ * lighten lets the ground show through the mark's own dark field, so no square edge shows. That needs a
+ * ground darker than the mark: on a light scheme the disc is the text's ink, never the page's colour,
+ * which would wash the whole mark out. */
 .mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
+.scheme-light .mark-ground-aperture { background: var(--color-text); }
 .mark-corner-end, .mark-beside-end { position: absolute; right: var(--gutter); top: var(--gutter); }
 
 /* Actions. */
@@ -241,6 +244,10 @@ img { max-width: 100%; height: auto; }
   .section.fold .heading-split > .mark-monumental[data-fold-entry], .heading-split > .mark-monumental { --mark-size: min(56vw, 30svh); }
   .section.fold .heading-split > .mark-monumental[data-fold-entry] img { width: 71%; height: auto; }
   .section.fold { justify-content: flex-start; }
+  .mark-narrow-hidden { display: none; }
+  /* A first section of words alone is as tall as its words, so the next section shows below it instead of
+   * half a screen of nothing. */
+  .section.fold:not(:has(.mark:not(.mark-narrow-hidden), .figure, .picture)) { min-height: 0; padding-bottom: calc(var(--gutter) * 2.5); }
 }
 
 /* Statement pull quotes scale with the viewport instead of holding their widest size. */
@@ -260,6 +267,19 @@ img { max-width: 100%; height: auto; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .faqs { margin-top: 0; }
 }
 .faq:first-child dt { margin-top: 0; }
+
+/* A sequence without a figure: its units stand two by two wherever 18rem fits each, so no half of the
+ * section stands empty, and share one column where it does not. Of an odd number the first, which
+ * carries the section's heading, takes the whole row. What is not a unit (actions, questions, the
+ * lead form) keeps the full width. */
+.layout-sequence .section-body:not(:has(> .figure)) { grid-template-columns: 1fr; }
+.layout-sequence .section-body:not(:has(> .figure)) > .copy:has(> .content-unit + .content-unit) { max-width: none; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, 50% - var(--gutter) * 0.75 - 1px)), 1fr)); gap: calc(var(--gutter) * 1.5); align-items: start; }
+.layout-sequence .section-body:not(:has(> .figure)) > .copy:has(> .content-unit + .content-unit) > :not(.content-unit) { grid-column: 1 / -1; }
+.layout-sequence .section-body:not(:has(> .figure)) > .copy > .content-unit:nth-child(1 of .content-unit):nth-last-child(odd of .content-unit) { grid-column: 1 / -1; max-width: 46rem; }
+/* On a narrow viewport a pair or a sequence is one column, whether or not it carries a figure. */
+@media (max-width: 52rem) {
+  .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: 1fr; }
+}
 
 /* Overlay drawings stay atmosphere: on a wide viewport the drawing keeps to the far side of the
  * copy and is dim enough that no line of text reads through a stroke. */
