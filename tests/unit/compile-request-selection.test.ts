@@ -284,6 +284,31 @@ test("every workflow step that builds a site names a compile request and has the
   ]);
 });
 
+test("every workflow that builds a site takes an optional improvement snapshot and passes it on", () => {
+  for (const file of [
+    "build-site.yml",
+    "deploy-to-vercel.yml",
+    "provision-and-build-client.yml",
+    "site-factory-local-proof.yml",
+  ]) {
+    const workflow = parse(readFileSync(join(ROOT, ".github/workflows", file), "utf8")) as {
+      on: {
+        workflow_dispatch: { inputs: Record<string, { required?: boolean; default?: string }> };
+      };
+      jobs: Record<string, { steps?: Step[] }>;
+    };
+    const input = workflow.on.workflow_dispatch.inputs.improvements;
+    assert.equal(input?.required, false, file);
+    assert.equal(input?.default, "", file);
+    const build = Object.values(workflow.jobs)
+      .flatMap(({ steps = [] }) => steps)
+      .find((step) => BUILDS_A_SITE.test(step.run ?? ""));
+    // Through the environment, so the value is never part of the script.
+    assert.match(build?.run ?? "", /--improvements="\$\{?IMPROVEMENTS\}?"/, file);
+    assert.match(build?.env?.IMPROVEMENTS ?? "", /inputs\.improvements/, file);
+  }
+});
+
 test("every script that spawns the pipeline passes a compile request", () => {
   const spawning: string[] = [];
   const walk = (dir: string) => {

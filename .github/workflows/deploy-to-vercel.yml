@@ -13,6 +13,10 @@ on:
         description: 'Compile request path (optional when the client has exactly one under semantic/sce-gdr-02)'
         required: false
         default: ''
+      improvements:
+        description: 'Improvement snapshot this release answers, from npm run improvements:import (optional; semantic/improvements/<client>/<digest>.json)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -59,6 +63,7 @@ jobs:
       - name: Check analytics configuration
         run: node --import tsx scripts/check-analytics.ts
         env:
+          PUBLIC_POSTHOG_PROJECT_ID: ${{ vars.PUBLIC_POSTHOG_PROJECT_ID }}
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
@@ -78,7 +83,7 @@ jobs:
         id: pipeline
         run: |
           node scripts/verify-deploy-secrets.mjs
-          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --auto-register-seo-bot
+          ./node_modules/.bin/tsx scripts/run-pipeline.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --improvements="$IMPROVEMENTS" --auto-register-seo-bot
           echo "deployment_url=$DEPLOYMENT_URL" >> "$GITHUB_OUTPUT"
         env:
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
@@ -89,6 +94,8 @@ jobs:
           CLIENT_ID: ${{ vars.CLIENT_ID }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY || secrets.POSTHOG_KEY }}
+          PUBLIC_POSTHOG_PROJECT_ID: ${{ vars.PUBLIC_POSTHOG_PROJECT_ID }}
+          IMPROVEMENTS: ${{ inputs.improvements }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           CLIENT_VERCEL_PROJECT_ID: ${{ vars.CLIENT_VERCEL_PROJECT_ID }}

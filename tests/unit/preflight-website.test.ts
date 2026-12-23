@@ -641,6 +641,25 @@ test("analytics is required for a production deployment and reported for every o
     "FAIL",
   );
   assert.equal((await run({ PUBLIC_POSTHOG_KEY: "short" }, "local-proof")).status, "FAIL");
+
+  // The project number is optional, and an unset workflow variable is an empty string.
+  for (const id of ["4711", ""])
+    assert.equal(
+      (
+        await run(
+          { ...production, PUBLIC_POSTHOG_KEY: key, PUBLIC_POSTHOG_PROJECT_ID: id },
+          "end-to-end",
+        )
+      ).status,
+      "PASS",
+    );
+  const wrongId = await run(
+    { ...production, PUBLIC_POSTHOG_KEY: key, PUBLIC_POSTHOG_PROJECT_ID: "phc_a-key" },
+    "end-to-end",
+  );
+  assert.equal(wrongId.status, "FAIL");
+  assert.match(wrongId.detail, /PUBLIC_POSTHOG_PROJECT_ID must be the numeric/);
+  assert.doesNotMatch(wrongId.detail, /phc_a-key/);
 });
 
 test("the end-to-end workflows check analytics before the compiler and the pipeline run", () => {

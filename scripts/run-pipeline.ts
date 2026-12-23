@@ -2,6 +2,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
+import { posthogProjectId } from "../src/contracts/HandoffImprovementLoop.js";
+import {
+  admitImprovementSnapshot,
+  keepImprovementSnapshot,
+  resumeImprovementSnapshot,
+} from "../src/intelligence/improvement-snapshot.js";
 import {
   type BuildContext,
   type ExecutionMode,
@@ -11,6 +17,7 @@ import { parseBuildIntent, requireRedesignIntent } from "../src/pipeline/BuildIn
 import { deployHookFinding, gitDeploymentWarnings } from "../src/pipeline/deployHook.js";
 import { formatEconomicsLine } from "../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../src/pipeline/evidence/FileEvidenceStore.js";
+import { describeImprovementOutcomes } from "../src/pipeline/evidence/ImprovementOutcomes.js";
 import { MemoryEvidenceStore } from "../src/pipeline/evidence/MemoryEvidenceStore.js";
 import { redesignIntelligenceDir } from "../src/pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import {
@@ -33,6 +40,7 @@ import {
 import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
 import {
+  seoBotImprovementOutcomes,
   seoBotOnboardingPending,
   seoBotRegistrationOutstanding,
 } from "../src/stages/HandoffEmitterStage.js";
@@ -137,6 +145,12 @@ if (
   refuseLegacyRealization(
     `resume of compiler-realized build ${resumeTarget.buildId} without --compile-request`,
   );
+// --improvements=<file>: the accepted SEO-Bot proposals this release answers, as imported by
+// scripts/import-improvements.ts. They change nothing in the build; the handoff names them. The
+// workflows pass an empty value when none are given.
+if (arguments_.includes("--improvements"))
+  throw new Error("--improvements needs its file in one argument: --improvements=<file>");
+const improvementsFile = argValue("improvements")?.trim() || undefined;
 
 // Campaign 7 R2: --redesign marks this invocation as a redesign product
 // surface. On that surface a missing/COPY intent fails closed
@@ -185,6 +199,25 @@ if (process.env.CLIENT_ID && process.env.CLIENT_ID !== bootstrapSpec.client_id) 
 const clientId = bootstrapSpec.client_id;
 // Another client's request is refused before anything is recorded or paid for.
 if (compileRequest) selectCompileRequest({ clientId, requested: compileRequest });
+// So are proposals that are not this client's, not this site's, altered or out of date. A resume
+// keeps the ones the build was started with.
+const improvementSnapshot = resumeTarget
+  ? resumeImprovementSnapshot({
+      buildId: resumeTarget.buildId,
+      rootDir: resumeTarget.rootDir,
+      recorded: resumeTarget.economics.improvement_snapshot,
+      requested: improvementsFile,
+    })
+  : improvementsFile
+    ? admitImprovementSnapshot({
+        file: improvementsFile,
+        clientId,
+        siteUrl: bootstrapSpec.seo_contract?.site_url,
+        now: new Date(),
+      })
+    : undefined;
+// The handoff reports the PostHog project after the release; a wrong value is refused now.
+posthogProjectId();
 const buildId = explicitBuildId ?? makeBuildId(clientId);
 const evidenceStore = dryRun
   ? new MemoryEvidenceStore(clientId, buildId, mode)
@@ -220,11 +253,26 @@ const spendLedger = dryRun
       specPath,
       specDigest: specDigest(parsedSpec),
       compileRequest,
+      ...(improvementSnapshot && improvementsFile
+        ? {
+            improvementSnapshot: {
+              path: improvementsFile,
+              digest: improvementSnapshot.integrity.payload_digest,
+            },
+          }
+        : {}),
       rootDir: evidenceStore.rootDir,
       capUsd: budgetUsd,
       resume,
       reserves: dataforseoReserve === undefined ? undefined : { dataforseo: dataforseoReserve },
     });
+// After the ledger opened: it refuses a build id that already ran, whose copy must stay as it is.
+if (improvementSnapshot && !resume && !dryRun)
+  keepImprovementSnapshot(evidenceStore.rootDir, improvementSnapshot);
+if (improvementSnapshot)
+  console.log(
+    `Improvement proposals: ${improvementSnapshot.proposals.length}${mode === "end-to-end" ? "" : ` (checked; ${mode} emits no handoff, so SEO-Bot is not told)`}`,
+  );
 if (resume)
   console.log(
     `[RESUME MODE] Build ${buildId}: reusing verified checkpoints; spent $${spendLedger?.spentUsd.toFixed(4)} of cap $${spendLedger?.capUsd.toFixed(2)}`,
@@ -254,6 +302,7 @@ const ctx: BuildContext = {
   evidenceIndex,
   resume,
   spendLedger,
+  improvementSnapshot,
   qualityEvidence: { seoBaseline: "pending", visualQa: "pending" },
   generatedContent: new Map(),
   generatedSchemas: new Map(),
@@ -363,6 +412,9 @@ try {
     console.log(
       `SEO-Bot onboarding: INCOMPLETE (${onboarding.registration}, reason: ${onboarding.reason.class}). The site is released; resume this build to retry registration.`,
     );
+  const improvements = dryRun ? undefined : await seoBotImprovementOutcomes(ctx);
+  for (const line of improvements ? describeImprovementOutcomes(improvements) : [])
+    console.log(line);
   if (ctx.outputDir) console.log(`Generated source: ${ctx.outputDir}`);
   if (!dryRun) console.log(`Evidence root: ${ctx.evidenceStore.rootDir}`);
   if (!dryRun && ctx.buildIntent === "REDESIGN_IMPROVE")
