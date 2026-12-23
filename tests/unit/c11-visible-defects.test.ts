@@ -157,7 +157,7 @@ test("two units stand side by side on a desktop, and never narrower than 18rem",
   assert.equal(new Set(phone.map(([left]) => left)).size, 1, "one column on a phone");
 });
 
-test("a phone's first section of words alone ends with its words, and the next one shows", async () => {
+test("a first section of words alone ends with its words, and the next one shows", async () => {
   const opening = (mark: string) =>
     `<section class="section fold layout-stack">${mark}<div class="section-body"><div class="copy"><div class="content-unit"><h1 class="heading scale-display">How It Works</h1><p class="block" data-fold-entry="lede">${COPY}</p></div></div></div></section><section class="section"><h2 class="heading scale-h2" id="next">Next</h2></section>`;
   const nextTop = (screen: readonly [number, number], mark = "") =>
@@ -175,10 +175,13 @@ test("a phone's first section of words alone ends with its words, and the next o
     [SCREENS[4], 1],
   ] as const)
     assert.equal((await layoutOf(screen, document("light", opening(hidden)))).marks.length, marks);
-  // On a wide screen, and with a mark that shows, the first section keeps the whole screen.
-  assert.ok((await nextTop(SCREENS[4])) > SCREENS[4][1]);
-  const shown = hidden.replace("mark-narrow-hidden", "mark-narrow-above");
-  assert.ok((await nextTop(SCREENS[1], shown)) > SCREENS[1][1]);
+  // On a wide screen too; only a mark that is the scene itself takes the whole screen.
+  assert.ok((await nextTop(SCREENS[4])) <= SCREENS[4][1]);
+  const scene = hidden
+    .replace("mark-narrow-hidden", "mark-narrow-above")
+    .replace("mark-seal", "mark-monumental");
+  for (const screen of [SCREENS[1], SCREENS[4]])
+    assert.ok((await nextTop(screen, scene)) > screen[1], `the scene at ${screen.join("x")}`);
 });
 
 interface Spec {

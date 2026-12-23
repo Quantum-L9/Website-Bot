@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/sce-gdr-02/presentation/quantumaipartners_com.v3.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/quantumaipartners_com.v3
-revision: sha256:2b72407753b1954199da00584277e6c366ed41d41f00454c875f1f5f9edb1ba8
+revision: sha256:5fd70f8d918e434f33695a8cc6710bc6ba5f0c1263f4ddc2046ae876fc541b3a
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: quantumaipartners_com.v3
@@ -92,10 +92,6 @@ body:
             heading_scale: display
             heading_role: statement
             measure: narrow
-          mark:
-            placement: beside_end
-            prominence: seal
-            narrow_placement: hidden
           actions: primary
           block_roles:
             - section: spec-component-1
@@ -591,7 +587,7 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v3.presentation.yaml
-    sha256: 2b72407753b1954199da00584277e6c366ed41d41f00454c875f1f5f9edb1ba8
+    sha256: 5fd70f8d918e434f33695a8cc6710bc6ba5f0c1263f4ddc2046ae876fc541b3a
   body_schema:
     path: schemas/presentation-spec.schema.json
     sha256: de37886cbbcbe4e4e00e928c7b0afb3dfb74ce1d9837585803d050702bac9dbc

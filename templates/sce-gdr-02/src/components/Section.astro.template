@@ -9,8 +9,10 @@
 // placed above any later block, so the first viewport shows it (presentation-spec routes[].fold).
 import {
   blockRole,
+  declaredLede,
   type FoldPlan,
   headingClasses,
+  headingLevel,
   isFirstContactSection,
   leadFormAddsContact,
   leadFormRoute,
@@ -33,6 +35,9 @@ interface Props {
 }
 
 const { resolved, index, fold } = Astro.props;
+// The lede stands under the heading and above the actions, also where the route's fold does not ask
+// for it: a visitor reads what is offered before the button that offers it.
+const ledeBlock = fold ? (fold.ledeBlock ?? declaredLede(resolved.semantics, resolved.sections[0])) : undefined;
 const inFold = (entry: string) => fold?.entries.includes(entry as FoldPlan["entries"][number]) ?? false;
 const { route, semantics, sections, faqs } = resolved;
 const sectionIds = sections.map((section) => section.section_id);
@@ -62,10 +67,12 @@ const SceneComponent = scene
 const placesLeadForm = semantics.intent === "contact" && route === leadFormRoute() && isFirstContactSection(route, semantics) && leadFormAddsContact(route);
 const lead = sections[0];
 const HeadingTag = index === 0 ? "h1" : "h2";
-const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction() : null);
+// The other headings of the section: one level, one size, and the face of the one that leads it.
+const Sibling = headingLevel(semantics, sections.length, index);
+const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction(route) : null);
 const secondary =
   semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
-    ? secondaryAction(sections)
+    ? secondaryAction(sections, route)
     : null;
 // Where the ground's light stands: two closed tokens, rendered as classes (never a style attribute).
 const groundClasses = semantics.ground
@@ -108,11 +115,11 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           ) : position === 0 ? (
             <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
           ) : (
-            <h3 class="heading scale-h3">{section.heading}</h3>
+            <Sibling.tag class={Sibling.classes.join(" ")}>{section.heading}</Sibling.tag>
           )}
           {!semantics.hierarchy.eyebrow && section.subheading && <p class="subheading">{section.subheading}</p>}
-          {position === 0 && fold?.ledeBlock !== undefined && (
-            <p class="block role-lede" data-fold-entry="lede">{section.blocks[fold.ledeBlock]?.text}</p>
+          {position === 0 && ledeBlock !== undefined && (
+            <p class="block role-lede" data-fold-entry={inFold("lede") ? "lede" : undefined}>{section.blocks[ledeBlock]?.text}</p>
           )}
           {position === 0 && fold && (fold.primary || fold.channel) && (
             <div class="actions fold-actions">
@@ -122,7 +129,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
             </div>
           )}
           {section.blocks.map((block, blockIndex) => {
-            if (position === 0 && blockIndex === fold?.ledeBlock) return null;
+            if (position === 0 && blockIndex === ledeBlock) return null;
             const role = blockRole(semantics, section.section_id, blockIndex);
             if (block.kind === "paragraph")
               return role === "pull_quote" ? (
@@ -163,7 +170,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
         </div>
       )}
     </div>
-    {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
+    {semantics.figure && <Figure figure={semantics.figure} />}
     {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} layout={semantics.arrangement.layout} />}
   </div>
 </section>

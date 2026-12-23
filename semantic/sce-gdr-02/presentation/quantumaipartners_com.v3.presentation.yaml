@@ -91,10 +91,6 @@ routes:
       heading_scale: display
       heading_role: statement
       measure: narrow
-    mark:
-      placement: beside_end
-      prominence: seal
-      narrow_placement: hidden
     actions: primary
     block_roles:
     - section: spec-component-1

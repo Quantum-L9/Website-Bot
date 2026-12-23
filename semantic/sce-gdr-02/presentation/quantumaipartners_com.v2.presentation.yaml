@@ -86,7 +86,6 @@ routes:
         intent: introduce
         arrangement: {layout: split, align: start, ratio: wide_narrow}
         hierarchy: {focal: heading, heading_scale: display, heading_role: statement, measure: narrow}
-        mark: {placement: beside_end, prominence: seal, narrow_placement: hidden}
         actions: primary
         block_roles:
           - {section: spec-component-1, block: 0, role: lede}

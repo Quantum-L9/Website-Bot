@@ -18,15 +18,32 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) { .progress, .figure * { animation: none !important; transition: none !important; } }
 
 /* Headings: scale from the type ratio; roles choose the face. The two lower scales shrink with the
- * screen as the display scales do, so an h2 never outgrows the h1 above it. */
-.heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; hyphens: auto; }
+ * screen as the display scales do. A lower heading set in a display scale keeps that look but is held
+ * under the page's own h1 (--h1), so an h2 never outgrows the h1 above it, on any screen. No word is
+ * hyphenated: a heading breaks between words. */
+.heading { margin: 0 0 0.5em; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; hyphens: manual; }
+:root {
+  --size-h3: min(calc(1rem * var(--type-ratio)), max(1.25rem, 3vw));
+  --size-h2: min(calc(1rem * var(--type-ratio) * var(--type-ratio)), max(1.6rem, min(4vw, 6svh)));
+  --size-display: clamp(2rem, 5vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio)));
+  --size-monumental: clamp(2.5rem, 7vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio)));
+  /* In the fold a heading also scales with the height of the screen. */
+  --size-fold-display: min(clamp(2rem, 5vw, 4.5rem), max(1.75rem, 7svh));
+  --size-fold-monumental: min(clamp(2.25rem, 7vw, 6rem), max(1.875rem, 9svh));
+  --h1: var(--size-display);
+}
+main:has(h1.scale-monumental) { --h1: var(--size-monumental); }
+main:has(.fold h1.scale-display) { --h1: var(--size-fold-display); }
+main:has(.fold h1.scale-monumental) { --h1: var(--size-fold-monumental); }
 .balanced-headings .heading { text-wrap: balance; }
 .role-display { font-family: var(--font-display); }
 .role-statement { font-family: var(--font-statement); font-weight: 400; }
-.scale-h3 { font-size: min(calc(1rem * var(--type-ratio)), max(1.25rem, 3vw)); }
-.scale-h2 { font-size: min(calc(1rem * var(--type-ratio) * var(--type-ratio)), max(1.6rem, min(4vw, 6svh))); }
-.scale-display { font-size: clamp(2rem, 5vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio))); }
-.scale-monumental { font-size: clamp(2.5rem, 7vw, calc(1rem * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio) * var(--type-ratio))); }
+.scale-h3 { font-size: var(--size-h3); }
+.scale-h2 { font-size: var(--size-h2); }
+.scale-display { font-size: var(--size-display); }
+.scale-monumental { font-size: var(--size-monumental); }
+h2.scale-display { font-size: min(var(--size-display), max(var(--h1) * 0.86, var(--size-h2))); }
+h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
 .treatment-luminous { color: var(--color-accent-soft, var(--color-accent)); text-shadow: 0 0 1.5em var(--color-accent); }
 .eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-accent-soft, var(--color-accent)); }
 .eyebrow-uppercase .eyebrow:not(.eyebrow-long) { text-transform: uppercase; }
@@ -34,9 +51,12 @@ img { max-width: 100%; height: auto; }
 .emphasis-three_level .caption-detail, .emphasis-three_level figcaption { opacity: 0.7; }
 
 /* Sections: rhythm, measure, arrangement. */
-.section { position: relative; overflow: hidden; padding: calc(var(--gutter) * 2.5) var(--gutter); }
-.rhythm-chapter .section, .section.rhythm-chapter { padding-block: calc(var(--gutter) * 4); }
-.section.rhythm-normal { padding-block: calc(var(--gutter) * 2.5); }
+/* One spacing rhythm: --rhythm is the whole distance between the content of two sections, half of it
+ * in each. It is 6.5 to 8.5rem on a wide screen and 3.5 to 4.5rem on a phone. */
+:root, .section.rhythm-normal { --rhythm: clamp(3.5rem, 7.5vw, 6.5rem); }
+.rhythm-chapter { --rhythm: clamp(4.5rem, 9.5vw, 8.5rem); }
+.rhythm-tight { --rhythm: clamp(3rem, 5.5vw, 4.5rem); }
+.section { position: relative; overflow: hidden; padding: calc(var(--rhythm) / 2) var(--gutter); }
 .section-body { position: relative; z-index: 1; max-width: var(--content-width); margin: 0 auto; display: grid; gap: calc(var(--gutter) * 1.5); }
 .measure-narrow .copy { max-width: 36rem; }
 .measure-normal .copy { max-width: 46rem; }
@@ -46,35 +66,35 @@ img { max-width: 100%; height: auto; }
 .ratio-narrow-wide .section-body { grid-template-columns: 2fr 3fr; }
 .ratio-wide-narrow .section-body { grid-template-columns: 3fr 2fr; }
 .layout-pair .copy { display: contents; }
+.layout-pair .copy > .eyebrow { grid-column: 1 / -1; margin: 0 0 calc(var(--gutter) * -1); }
 .layout-pair.stagger .content-unit:nth-child(2) { margin-top: calc(var(--gutter) * 2); }
 .divider-axis .content-unit + .content-unit { border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
-.divider-hairline .figure, .rule-hairline .faq { border-top: 1px solid var(--color-rule); padding-top: 1rem; }
+.divider-hairline .figure { border-top: 1px solid var(--color-rule); padding-top: 1rem; }
+.rule-hairline .faq { border-top: 1px solid var(--color-rule); }
 /* The beam leads into the section from its top padding and never runs through the copy (WB-1 P3-04). */
 .divider-beam::after { content: ""; position: absolute; left: 50%; top: 0; height: calc(var(--gutter) * 2); width: 1px; background: linear-gradient(transparent, var(--color-accent)); }
+/* Overlay: the drawing and the copy share one plane. On a narrow screen the drawing follows the copy;
+ * on a wide one it stands beside it, in full, so its own names can be read and no line of copy runs
+ * through a stroke (WB-1 P3-03). */
 .layout-overlay .section-body { grid-template-columns: 1fr; }
-/* Overlay: only the drawing sits dimmed behind the copy; its caption and stage indicator stay in flow
- * at full opacity, so their text keeps its contrast (W6 axe color-contrast, M1-F5). */
-.layout-overlay .figure { position: static; }
-.layout-overlay .figure svg { position: absolute; inset: 0; margin: auto; max-width: min(100%, 40rem); height: 100%; opacity: 0.35; pointer-events: none; z-index: 0; }
-.layout-overlay .copy { position: relative; z-index: 1; }
-/* Behind copy the drawing is atmosphere only: its labels would collide with the text, and the in-flow
- * stage indicator already names every state (WB-1 P3-03). */
-.layout-overlay .figure svg text { display: none; }
 .layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .focal-statement .pull-quote { font-family: var(--font-statement); font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); margin: 0; }
 
 /* Grounds: field, light position, intensity, horizon. */
-.ground-atmospheric, .ground-bloom { background: radial-gradient(ellipse at var(--light-x, center) var(--light-y, bottom), color-mix(in srgb, var(--color-accent-strong, var(--color-accent)) var(--ground-mix, 30%), transparent), transparent 70%), var(--color-ground); }
+/* Every light fades out before the section ends, so no edge of it is cut where the next begins. */
+.ground-atmospheric { background: linear-gradient(to top, var(--color-ground), transparent 40%), radial-gradient(ellipse at var(--light-x, 50%) var(--light-y, 100%), color-mix(in srgb, var(--color-accent-strong, var(--color-accent)) var(--ground-mix, 30%), transparent), transparent 70%), var(--color-ground); }
 .ground-high { --ground-mix: 45%; }
 .ground-medium { --ground-mix: 30%; }
 .ground-low { --ground-mix: 15%; }
-.ground-bloom { background: radial-gradient(circle at var(--light-x, center) var(--light-y, center), color-mix(in srgb, var(--color-accent) var(--ground-mix, 20%), transparent), transparent 60%), var(--color-surface, var(--color-ground)); }
+.ground-bloom { background: radial-gradient(ellipse closest-side at var(--light-x, 50%) var(--light-y, 50%), color-mix(in srgb, var(--color-accent) var(--ground-mix, 20%), transparent), transparent), var(--color-ground); }
 /* The horizon crest sits in the section's bottom padding, below every line of copy (WB-1 P3-02). */
-.horizon { position: absolute; left: -10%; right: -10%; top: calc(100% - var(--gutter) * 1.5); height: 100%; border-radius: 50%; border-top: 1px solid var(--color-accent-soft, var(--color-accent)); opacity: 0.6; pointer-events: none; }
+.section.ground-horizon { padding-bottom: calc(var(--rhythm) * 0.6); }
+.horizon { position: absolute; left: -10%; right: -10%; top: calc(100% - var(--rhythm) * 0.35); height: 100%; border-radius: 50%; border-top: 1px solid var(--color-accent-soft, var(--color-accent)); opacity: 0.6; pointer-events: none; }
 .motif-horizon-arched .horizon { border-radius: 50% 50% 0 0; }
 
 /* Lists. */
 .block { margin: 0 0 1em; }
+.content-unit > :last-child { margin-bottom: 0; }
 .steps, .bullets { padding-left: 1.4em; }
 .list-numbered-caps { list-style: none; counter-reset: step; padding-left: 0; }
 .list-numbered-caps li { counter-increment: step; margin-bottom: 0.75em; }
@@ -91,8 +111,6 @@ img { max-width: 100%; height: auto; }
 .figure .node text { fill: var(--color-text); font-size: 4px; font-family: var(--font-display); }
 .figure.framed { border: 1px solid var(--color-rule); border-radius: var(--radius); padding: var(--gutter); }
 .figure figcaption { font-size: 0.8rem; margin-top: 0.75rem; }
-.stage-indicator { list-style: none; padding: 0; display: grid; gap: 0.5rem; font-size: 0.9rem; }
-.state-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: var(--tracking-eyebrow); color: var(--color-accent); }
 .diagram-states { list-style: none; padding: 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 .diagram-states .state { border: 1px solid var(--color-rule); border-radius: var(--radius); padding: 0.4rem 0.8rem; }
 .diagram-states .current { background: var(--color-accent-strong, var(--color-accent)); }
@@ -100,6 +118,8 @@ img { max-width: 100%; height: auto; }
 .form-gate .diagram-states .state + .state::before { content: "→ "; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { position: static; }
+/* Where the skip link lands: a place, not a row of the section. */
+.figure-end { position: absolute; }
 
 /* Marks. */
 .mark img { display: block; }
@@ -121,7 +141,6 @@ img { max-width: 100%; height: auto; }
  * which would wash the whole mark out. */
 .mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
 .scheme-light .mark-ground-aperture { background: var(--color-text); }
-.mark-corner-end, .mark-beside-end { position: absolute; right: var(--gutter); top: var(--gutter); }
 
 /* Actions. */
 .actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
@@ -137,35 +156,47 @@ img { max-width: 100%; height: auto; }
 
 /* FAQ. */
 .faqs { margin: 1.5rem 0 0; }
-.faq dt { font-weight: 600; margin-top: 1rem; }
-.faq dd { margin: 0.25rem 0 0; }
+.faq { padding-block: 1.25rem; }
+.faq dt { font-weight: 600; }
+.faq dd { margin: 0.35rem 0 0; }
 
 /* Navigation: placement and material from the spec. */
 .site-nav { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; z-index: 6; }
-.nav-low-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); border-radius: 999px; max-width: calc(100vw - 2rem); }
+.nav-low-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); border-radius: 2.25rem; max-width: calc(100vw - 2rem); }
 .nav-glass { background: color-mix(in srgb, var(--color-surface, var(--color-ground)) 70%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--color-rule); }
-.nav-routes { display: flex; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
-.nav-routes a { text-decoration: none; padding: 0.35rem 0.75rem; border-radius: 999px; }
+.nav-routes { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.nav-routes a { text-decoration: none; padding: 0.35rem 0.6rem; border-radius: 999px; }
 .active-pill-and-glyph [aria-current="page"] { background: var(--color-accent-strong, var(--color-accent)); }
 .active-pill-and-glyph [aria-current="page"]::before { content: "● "; font-size: 0.6em; }
+/* The home link: the mark, and beside it the name the mark is too small to say. */
+.nav-home { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.nav-name { font-family: var(--font-display); font-weight: 600; line-height: 1.2; }
 .nav-narrow { display: none; }
+.nav-narrow summary { display: block; cursor: pointer; }
+.nav-narrow ul { list-style: none; padding: 0.5rem 0; margin: 0; }
+.nav-narrow a { display: block; padding: 0.35rem 0.6rem; border-radius: 999px; text-decoration: none; }
+.nav-current { margin-left: 0.5rem; opacity: 0.7; }
+/* A navigation shows its routes only on a screen they fit on (presentation.ts navigationFit), and
+ * the disclosure below that, so no action ever stands outside the screen. */
+@media (max-width: 63.99rem) { .nav-fit-64 .nav-routes { display: none; } .nav-fit-64 .nav-narrow { display: block; } }
+@media (max-width: 79.99rem) { .nav-fit-80 .nav-routes { display: none; } .nav-fit-80 .nav-narrow { display: block; } }
+@media (max-width: 84.99rem) { .nav-fit-85 .nav-routes { display: none; } .nav-fit-85 .nav-narrow { display: block; } }
+@media (max-width: 99.99rem) { .nav-fit-100 .nav-routes { display: none; } .nav-fit-100 .nav-narrow { display: block; } }
 @media (max-width: 52rem) {
   .nav-routes { display: none; }
   .nav-narrow { display: block; }
-  .nav-narrow ul { list-style: none; padding: 0.5rem 0; margin: 0; }
-  .nav-current { margin-left: 0.5rem; opacity: 0.7; }
   .narrow-stack .section-body { grid-template-columns: 1fr; }
   .layout-pair .copy { display: block; }
+  .layout-pair .copy > .eyebrow { margin: 0 0 0.75rem; }
   .divider-axis .content-unit + .content-unit { border-left: 0; padding-left: 0; }
-  .mark-corner-end, .mark-beside-end { position: static; }
-  .layout-overlay .figure svg { position: static; height: auto; opacity: 1; }
-  .layout-overlay .figure svg text { display: inline; }
 }
 
 /* Footer. */
-.site-footer { padding: calc(var(--gutter) * 2) var(--gutter) calc(var(--gutter) * 5); border-top: 1px solid var(--color-rule); }
+/* The footer stands on the same column as the sections, and all of it on one side of it. */
+.site-footer { padding: calc(var(--rhythm) / 2) max(var(--gutter), (100% - var(--content-width)) / 2) calc(var(--rhythm) / 2 + var(--dock-space)); border-top: 1px solid var(--color-rule); }
+.footer-routes { list-style: none; padding: 0; display: flex; gap: 0.5rem 1rem; flex-wrap: wrap; }
 .site-footer.align-center { text-align: center; }
-.footer-routes { list-style: none; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.site-footer.align-center .footer-routes { justify-content: center; }
 .footer-mark-and-routes .mark { display: flex; justify-content: center; }
 
 /* Fold (routes[].fold): the first section shows its fold entries in the first viewport, above any
@@ -173,22 +204,22 @@ img { max-width: 100%; height: auto; }
  * height so the entries fit at every governed viewport. */
 :root { --dock-space: 0px; }
 .nav-placement-low-dock { --dock-space: 5.25rem; }
-.section.fold {
+.section.fold { padding-top: min(9svh, 10vw, 7rem); display: flex; flex-direction: column; }
+/* A first section fills the screen only where the mark or a picture is the scene itself. Any other is
+ * as tall as what it says, and the next section shows below it. */
+.section.fold:has(.mark-center-split, .mark-monumental, .picture-full-bleed) {
   min-height: calc(100svh - var(--dock-space));
   padding-block: clamp(0.75rem, 3svh, 2.5rem) calc(var(--dock-space) + clamp(0.5rem, 2svh, 1.5rem));
-  display: flex;
-  flex-direction: column;
   justify-content: center;
 }
-.section.fold .section-body { gap: clamp(0.5rem, 2svh, 1.5rem); }
-.section.fold .heading.scale-display { font-size: min(clamp(2rem, 5vw, 4.5rem), max(1.75rem, 7svh)); }
-.section.fold .heading.scale-monumental { font-size: min(clamp(2.25rem, 7vw, 6rem), 8.5svh); }
-.section.fold [data-fold-entry="lede"] { font-size: min(1.125rem, 2.4svh); margin-block: 0.5em; }
+/* Its body keeps the column of the sections below it. */
+.section.fold .section-body { width: 100%; gap: clamp(0.5rem, 2svh, 1.5rem); }
+.section.fold h1.scale-display { font-size: var(--size-fold-display); }
+.section.fold h1.scale-monumental { font-size: var(--size-fold-monumental); }
 .section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
 /* In the fold an aperture takes the fold's mark size, and its mark keeps the inscribed-square inset. */
 .section.fold .mark-ground-aperture[data-fold-entry] { --mark-size: calc(min(clamp(5rem, 18svh, 14rem), 22vw) / 0.71); }
 .section.fold .mark-ground-aperture[data-fold-entry] img { width: 71%; height: auto; margin: 0; }
-.section.fold .mark-corner-end[data-fold-entry], .section.fold .mark-beside-end[data-fold-entry] { position: static; align-self: flex-end; }
 .section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
 .action-channel { align-self: center; }
 
@@ -203,7 +234,19 @@ img { max-width: 100%; height: auto; }
   .nav-low-dock { left: 0.75rem; right: 0.75rem; transform: none; max-width: none; border-radius: 1.25rem; }
   .site-nav .nav-home, .site-nav .action-primary { flex: none; }
   .site-nav .nav-narrow { flex: 1 1 auto; min-width: 0; }
-  .site-nav .nav-narrow summary { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .site-nav .nav-narrow summary { overflow: hidden; text-overflow: ellipsis; }
+  /* A dock holds the menu and the action; on a phone nothing else fits. */
+  .nav-low-dock .nav-name { display: none; }
+  .nav-top-bar .nav-home { flex: 0 1 auto; min-width: 0; }
+  .nav-top-bar .nav-narrow { flex: none; }
+  .nav-top-bar .nav-name { white-space: normal; }
+}
+@media (max-width: 40rem) {
+  .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }
+}
+@media (max-width: 22.5rem) {
+  .nav-low-dock { gap: 0.6rem; padding-inline: 0.6rem; }
+  .nav-low-dock .action-primary { padding-inline: 1rem; }
 }
 
 /* mark.placement center_split: the mark stands between the heading's two sentences on a wide
@@ -238,16 +281,30 @@ img { max-width: 100%; height: auto; }
 
 /* Fold copy: the lede reads at body size, and any block after the fold's actions is a supporting
  * note set apart from them, so the first viewport keeps one clear reading order. */
-.section.fold [data-fold-entry="lede"] { font-size: min(1.0625rem, 2.2svh); line-height: 1.65; }
+.section.fold .role-lede { margin-block: 0.5em; font-size: min(1.0625rem, max(0.95rem, 2.2svh)); line-height: 1.65; }
 .section.fold .fold-actions ~ .block { margin-top: clamp(1rem, 3svh, 2rem); font-size: 0.9rem; opacity: 0.7; }
 @media (max-width: 52rem) {
   .section.fold .heading-split > .mark-monumental[data-fold-entry], .heading-split > .mark-monumental { --mark-size: min(56vw, 30svh); }
   .section.fold .heading-split > .mark-monumental[data-fold-entry] img { width: 71%; height: auto; }
-  .section.fold { justify-content: flex-start; }
+  .section.fold.fold { justify-content: flex-start; }
   .mark-narrow-hidden { display: none; }
-  /* A first section of words alone is as tall as its words, so the next section shows below it instead of
-   * half a screen of nothing. */
-  .section.fold:not(:has(.mark:not(.mark-narrow-hidden), .figure, .picture)) { min-height: 0; padding-bottom: calc(var(--gutter) * 2.5); }
+  .mark-narrow-corner-start { align-self: flex-start; }
+}
+
+/* A mark at the end of the first section has a column of its own on a wide screen: the copy never runs
+ * under it, and both keep to the sections' column. */
+@media (min-width: 52.0625rem) {
+  .section.fold:has(> .mark-corner-end, > .mark-beside-end) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--gutter) * 1.5); align-items: center; padding-inline: max(var(--gutter), (100% - var(--content-width)) / 2); }
+  .section.fold:has(> .mark-corner-end, > .mark-beside-end) > .section-body { grid-area: 1 / 1; max-width: none; margin: 0; }
+  .section.fold > .mark-corner-end, .section.fold > .mark-beside-end { grid-area: 1 / 2; }
+  .section.fold:has(> .mark-corner-end, > .mark-beside-end) .content-unit.content-unit.content-unit { display: block; }
+  .section.fold:has(> .mark-corner-end, > .mark-beside-end) .block { max-width: 46rem; }
+}
+
+/* A screen as low as a phone held sideways: the scene gives way, so the action stays above the dock. */
+@media (min-width: 52.0625rem) and (max-height: 30rem) {
+  .section.fold .heading-split { --split-mark: 30svh; }
+  .section.fold .fold-actions { margin-top: 0; }
 }
 
 /* Statement pull quotes scale with the viewport instead of holding their widest size. */
@@ -266,7 +323,6 @@ img { max-width: 100%; height: auto; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .content-unit { display: block; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .faqs { margin-top: 0; }
 }
-.faq:first-child dt { margin-top: 0; }
 
 /* A sequence without a figure: its units stand two by two wherever 18rem fits each, so no half of the
  * section stands empty, and share one column where it does not. Of an odd number the first, which
@@ -281,11 +337,9 @@ img { max-width: 100%; height: auto; }
   .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: 1fr; }
 }
 
-/* Overlay drawings stay atmosphere: on a wide viewport the drawing keeps to the far side of the
- * copy and is dim enough that no line of text reads through a stroke. */
 @media (min-width: 52.0625rem) {
-  .layout-overlay .figure svg { inset: 0 0 0 auto; margin: auto 0; max-width: min(45%, 32rem); opacity: 0.22; }
-  .layout-overlay .copy { max-width: min(100%, 44rem); }
+  .layout-overlay .section-body { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); align-items: center; }
+  .layout-overlay .figure svg { max-width: 32rem; }
 }
 
 /* Navigation and action tokens the schema admits beside the dock: a top bar (the navigation follows
@@ -337,19 +391,23 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 }
 
 /* Related pages: a row of links after the page's last section, each a full touch target. */
-.related { max-width: var(--content-width); margin: 0 auto; padding: 0 var(--gutter) calc(var(--gutter) * 1.5); }
+.related { padding: 0 max(var(--gutter), (100% - var(--content-width)) / 2) calc(var(--gutter) * 1.5); }
+/* Under a horizon the crest already closes the page's last section. */
+.ground-horizon + .related ul { border-top: 0; }
+.align-center + .related ul { justify-content: center; }
 .related ul { list-style: none; margin: 0; padding: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0 1.5rem; border-top: 1px solid var(--color-rule); }
 .related a { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; text-underline-offset: 0.25em; }
 
-/* ground.light_x and ground.light_y: the token is the custom property's value, set by class so no
- * element carries a style attribute. */
-.light-x-start { --light-x: start; }
-.light-x-center { --light-x: center; }
-.light-x-end { --light-x: end; }
-.light-y-top { --light-y: top; }
-.light-y-middle { --light-y: middle; }
-.light-y-bottom { --light-y: bottom; }
-.light-y-below { --light-y: below; }
+/* ground.light_x and ground.light_y: the token's place in the section, set by class so no element
+ * carries a style attribute. The value is a CSS position: a word that is none (start, middle, below)
+ * would make the whole ground invalid and leave it flat. */
+.light-x-start { --light-x: 15%; }
+.light-x-center { --light-x: 50%; }
+.light-x-end { --light-x: 85%; }
+.light-y-top { --light-y: 0%; }
+.light-y-middle { --light-y: 50%; }
+.light-y-bottom { --light-y: 90%; }
+.light-y-below { --light-y: 110%; }
 
 /* section.scene (Campaign 14): composed motion from registered capabilities. The static composition
  * is the default and is complete on its own. Every motion rule sits inside both gates below, so under
