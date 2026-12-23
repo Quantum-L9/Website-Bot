@@ -370,18 +370,30 @@ void test("stage: requires build evidence, persists the report, and fails closed
       new FakeBuildRunner(ctx.domainSpec.routes.map((route) => route.slug)),
     ).run(ctx);
 
+    let buildYear: number | undefined;
     const passing: SiteRenderer = {
-      async render() {
+      async render(options) {
+        buildYear = options.buildYear;
         return report("PASS", ctx);
       },
     };
+    // A resume can render in January what was built in December.
+    const proof = (await ctx.evidenceStore.readBuild())?.value;
+    assert.ok(proof);
+    await ctx.evidenceStore.writeBuild({ ...proof, completedAt: "2019-07-01T12:00:00.000Z" });
     await new RenderedSiteValidationStage(passing).run(ctx);
+    assert.equal(buildYear, 2019, "the year of the build proof, not of the render");
     assert.ok(ctx.renderedSiteValidationPath && existsSync(ctx.renderedSiteValidationPath));
     const persisted = JSON.parse(
       readFileSync(ctx.renderedSiteValidationPath, "utf-8"),
     ) as RenderedSiteValidationReport;
     assert.equal(persisted.schema, RENDERED_SITE_VALIDATION_SCHEMA);
     assert.equal(persisted.status, "PASS");
+    assert.equal(
+      persisted.dist_digest,
+      (await ctx.evidenceStore.readBuild())?.value.distDigest,
+      "the report names the files it is about",
+    );
 
     const failing: SiteRenderer = {
       async render() {

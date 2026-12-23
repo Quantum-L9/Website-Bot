@@ -127,6 +127,9 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 	LOG_LEVEL=warn L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=600000 tests/unit/c11-m5-g01-rollback-refusal.test.ts
 	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/logger-test-runner-stderr.test.ts
 
+	# What a release tells SEO-Bot, and what the deployment probe refuses (WB-SB-ACCELERATION-01).
+	L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=240000 tests/unit/c15-deployment-probe.test.ts tests/unit/handoff-improvement-loop.test.ts tests/unit/improvement-snapshot.test.ts tests/unit/route-content-digest.test.ts
+
 # Campaign 11 milestone M2 (D-20 Q-2, D-23): install the semantic compiler from git at the pin,
 # verify its sha and executable digest, then run the integrated compiler-native factory witness:
 # the five-route QAP replay through every stage to a release receipt carrying the realization

@@ -2,6 +2,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
+import { posthogProjectId } from "../src/contracts/HandoffImprovementLoop.js";
+import {
+  admitImprovementSnapshot,
+  keepImprovementSnapshot,
+  resumeImprovementSnapshot,
+} from "../src/intelligence/improvement-snapshot.js";
 import {
   type BuildContext,
   type ExecutionMode,
@@ -11,6 +17,7 @@ import { parseBuildIntent, requireRedesignIntent } from "../src/pipeline/BuildIn
 import { deployHookFinding, gitDeploymentWarnings } from "../src/pipeline/deployHook.js";
 import { formatEconomicsLine } from "../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../src/pipeline/evidence/FileEvidenceStore.js";
+import { describeImprovementOutcomes } from "../src/pipeline/evidence/ImprovementOutcomes.js";
 import { MemoryEvidenceStore } from "../src/pipeline/evidence/MemoryEvidenceStore.js";
 import { redesignIntelligenceDir } from "../src/pipeline/evidence/RedesignIntelligenceArtifacts.js";
 import {
@@ -21,6 +28,7 @@ import {
   parseResumeArgument,
   type ResumeTarget,
   resolveResumeTarget,
+  resumeCommand,
   specDigest,
 } from "../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../src/pipeline/SpendLedger.js";
@@ -33,6 +41,7 @@ import {
 import { refuseLegacyRealization } from "../src/realization/rollback.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
 import {
+  seoBotImprovementOutcomes,
   seoBotOnboardingPending,
   seoBotRegistrationOutstanding,
 } from "../src/stages/HandoffEmitterStage.js";
@@ -137,6 +146,12 @@ if (
   refuseLegacyRealization(
     `resume of compiler-realized build ${resumeTarget.buildId} without --compile-request`,
   );
+// --improvements=<file>: the accepted SEO-Bot proposals this release answers, as imported by
+// scripts/import-improvements.ts. They change nothing in the build; the handoff names them. The
+// workflows pass an empty value when none are given.
+if (arguments_.includes("--improvements"))
+  throw new Error("--improvements needs its file in one argument: --improvements=<file>");
+const improvementsFile = argValue("improvements")?.trim() || undefined;
 
 // Campaign 7 R2: --redesign marks this invocation as a redesign product
 // surface. On that surface a missing/COPY intent fails closed
@@ -185,6 +200,25 @@ if (process.env.CLIENT_ID && process.env.CLIENT_ID !== bootstrapSpec.client_id) 
 const clientId = bootstrapSpec.client_id;
 // Another client's request is refused before anything is recorded or paid for.
 if (compileRequest) selectCompileRequest({ clientId, requested: compileRequest });
+// So are proposals that are not this client's, not this site's, altered or out of date. A resume
+// keeps the ones the build was started with.
+const improvementSnapshot = resumeTarget
+  ? resumeImprovementSnapshot({
+      buildId: resumeTarget.buildId,
+      rootDir: resumeTarget.rootDir,
+      recorded: resumeTarget.economics.improvement_snapshot,
+      requested: improvementsFile,
+    })
+  : improvementsFile
+    ? admitImprovementSnapshot({
+        file: improvementsFile,
+        clientId,
+        siteUrl: bootstrapSpec.seo_contract?.site_url,
+        now: new Date(),
+      })
+    : undefined;
+// The handoff reports the PostHog project after the release; a wrong value is refused now.
+posthogProjectId();
 const buildId = explicitBuildId ?? makeBuildId(clientId);
 const evidenceStore = dryRun
   ? new MemoryEvidenceStore(clientId, buildId, mode)
@@ -220,11 +254,26 @@ const spendLedger = dryRun
       specPath,
       specDigest: specDigest(parsedSpec),
       compileRequest,
+      ...(improvementSnapshot && improvementsFile
+        ? {
+            improvementSnapshot: {
+              path: improvementsFile,
+              digest: improvementSnapshot.integrity.payload_digest,
+            },
+          }
+        : {}),
       rootDir: evidenceStore.rootDir,
       capUsd: budgetUsd,
       resume,
       reserves: dataforseoReserve === undefined ? undefined : { dataforseo: dataforseoReserve },
     });
+// After the ledger opened: it refuses a build id that already ran, whose copy must stay as it is.
+if (improvementSnapshot && !resume && !dryRun)
+  keepImprovementSnapshot(evidenceStore.rootDir, improvementSnapshot);
+if (improvementSnapshot)
+  console.log(
+    `Improvement proposals: ${improvementSnapshot.proposals.length}${mode === "end-to-end" ? "" : ` (checked; ${mode} emits no handoff, so SEO-Bot is not told)`}`,
+  );
 if (resume)
   console.log(
     `[RESUME MODE] Build ${buildId}: reusing verified checkpoints; spent $${spendLedger?.spentUsd.toFixed(4)} of cap $${spendLedger?.capUsd.toFixed(2)}`,
@@ -254,6 +303,7 @@ const ctx: BuildContext = {
   evidenceIndex,
   resume,
   spendLedger,
+  improvementSnapshot,
   qualityEvidence: { seoBaseline: "pending", visualQa: "pending" },
   generatedContent: new Map(),
   generatedSchemas: new Map(),
@@ -338,6 +388,15 @@ const plan = buildFactoryExecutionPlan({
     : {}),
 });
 
+/** What became of the proposals this build was started with, once there is a handoff. */
+async function printImprovementOutcomes(): Promise<void> {
+  const improvements = dryRun ? undefined : await seoBotImprovementOutcomes(ctx);
+  if (!improvements) return;
+  const pending = (await seoBotOnboardingPending(ctx))?.reason;
+  const registration = { requested: ctx.autoRegisterSeoBot, pending };
+  for (const line of describeImprovementOutcomes(improvements, registration)) console.log(line);
+}
+
 try {
   await executeFactoryPlan(ctx, plan);
   // Golden runtime evidence is derived from the completed BuildContext BEFORE
@@ -363,6 +422,7 @@ try {
     console.log(
       `SEO-Bot onboarding: INCOMPLETE (${onboarding.registration}, reason: ${onboarding.reason.class}). The site is released; resume this build to retry registration.`,
     );
+  await printImprovementOutcomes();
   if (ctx.outputDir) console.log(`Generated source: ${ctx.outputDir}`);
   if (!dryRun) console.log(`Evidence root: ${ctx.evidenceStore.rootDir}`);
   if (!dryRun && ctx.buildIntent === "REDESIGN_IMPROVE")
@@ -381,9 +441,11 @@ try {
   console.error(`Pipeline FAILED: ${error instanceof Error ? error.message : String(error)}`);
   if (!dryRun)
     console.error(
-      `Resume after fixing the cause: npm run pipeline -- --resume ${buildId}${evidenceDir ? ` --evidence-dir=${evidenceDir}` : ""}${compileRequest ? ` --compile-request=${compileRequest}` : ""}`,
+      `Resume after fixing the cause: ${resumeCommand({ buildId, evidenceDir, compileRequest, autoRegisterSeoBot, arguments_ })}`,
     );
   process.exitCode = 1;
+  // A run that failed at the registration still says what became of its proposals.
+  await printImprovementOutcomes().catch(() => undefined);
 } finally {
   if (spendLedger) {
     console.log(

@@ -23,6 +23,8 @@ import { join } from "node:path";
 import test from "node:test";
 import type { BuildEconomics } from "../../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
+import type { RenderedSiteValidationReport } from "../../src/validation/rendered-site.js";
+import { routeContentDigests } from "../../src/validation/route-content-digest.js";
 import { fixtureTree, QUALITY_OVERLAY } from "./replay-fixture-tree.js";
 import { passthroughEnv, REPO, runPipeline } from "./replay-harness.js";
 import { startSeoBotReplayServer } from "./seo-bot-replay-server.js";
@@ -194,6 +196,16 @@ void test("REDESIGN local-proof replays end-to-end to a built site and a release
     );
     assert.equal(quality?.state, "PASS", "the rendered-site quality checker passed this build");
     assert.match(quality?.evidence_ref ?? "", /site-quality-report\.json$/);
+
+    // The real renderer says what each page holds, of exactly the files the build proof names.
+    const rendered = JSON.parse(
+      readFileSync(join(evidenceDir, "rendered-site-validation.json"), "utf-8"),
+    ) as RenderedSiteValidationReport;
+    assert.equal(rendered.dist_digest, (await store.readBuild())?.value.distDigest);
+    assert.deepEqual(
+      routeContentDigests(rendered).map((route) => route.path),
+      ["/", "/contact"],
+    );
 
     // 6. The built site carries the replayed structured content.
     const home = readFileSync(join(outputDir, "dist", "index.html"), "utf-8");

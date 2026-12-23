@@ -7,6 +7,7 @@
 import { dirname } from "node:path";
 import { parse } from "yaml";
 import { posthogConfiguration } from "../build-sandbox/shell-policy.js";
+import { posthogProjectId } from "../contracts/HandoffImprovementLoop.js";
 import { marketResearchRequested } from "../intelligence/first-party-authority.js";
 import {
   SeoBotPreflightError,
@@ -306,6 +307,15 @@ export function checkAnalytics(options: {
       name,
       "POSTHOG_HOST is not a valid HTTPS URL",
       "Set POSTHOG_HOST to the PostHog ingestion origin (e.g. https://us.i.posthog.com), or unset it.",
+    );
+  }
+  try {
+    posthogProjectId(env as NodeJS.ProcessEnv);
+  } catch (error) {
+    return fail(
+      name,
+      (error as Error).message,
+      "Set PUBLIC_POSTHOG_PROJECT_ID to the number shown under Project settings in PostHog, or unset it.",
     );
   }
   if (configuration && !isMissing(configuration.key))

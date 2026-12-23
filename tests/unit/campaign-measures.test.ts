@@ -457,3 +457,27 @@ test("a gate that contradicts its own rows is never read as a pass", () => {
   });
   assert.equal(partly.gaps["responsive.touch_targets"]?.length, 1);
 });
+
+test("missing and shared titles and descriptions are filed under the metadata, which needs that check", () => {
+  for (const check of [
+    "empty-title",
+    "empty-description",
+    "duplicate-title",
+    "duplicate-description",
+  ] as const) {
+    const reports = completeReports(ROUTES);
+    reports.siteQuality.status = "FAIL";
+    reports.siteQuality.findings.push({
+      check,
+      severity: "fail",
+      direction: "content",
+      detail: "x",
+      location: { route: "/" },
+    } as (typeof reports.siteQuality.findings)[number]);
+    const observation = observe(reports);
+    assert.equal(resultOf(observation, "seo.metadata").status, "FAIL", check);
+    assert.equal(resultOf(observation, "content.requirement_coverage").status, "PASS", check);
+  }
+  const unread = observe({ ...completeReports(ROUTES), siteQuality: null });
+  assert.equal(resultOf(unread, "seo.metadata").status, "INCONCLUSIVE");
+});

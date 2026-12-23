@@ -13,11 +13,19 @@ export interface DeploymentEvidence {
   observedCommitSha: string;
   state: "READY";
   deploymentUrl: string;
+  /** Why `deploymentUrl` is not the address the site declares; absent when it is, or declares none. */
+  deploymentUrlReason?: string;
   aliases: string[];
   sourceRepository: string;
   sourceBranch: string;
   triggerMode: "api" | "deploy_hook";
+  /** What Website-Bot asked for. */
   target: "preview" | "production";
+  /**
+   * What Vercel reported: "production", "staging", or null for a preview and for a response that
+   * names no target. Only "production" is one. Absent on records written before the field.
+   */
+  reportedTarget?: string | null;
   createdAt?: string;
   readyAt: string;
   status: "passed";
@@ -35,6 +43,8 @@ export interface DeploymentProbeSummary {
   reportSha256: string;
   filesChecked: number;
   headersChecked: number;
+  /** The site's own address that serves this release, and what was compared to say so. */
+  siteAddress?: string;
   notRunReason?: string;
 }
 
@@ -81,12 +91,20 @@ export function validateDeploymentEvidence(value: unknown): asserts value is Dep
   ) {
     throw new Error("deployment trigger or target is invalid");
   }
+  if (
+    evidence.reportedTarget !== undefined &&
+    evidence.reportedTarget !== null &&
+    typeof evidence.reportedTarget !== "string"
+  )
+    throw new Error("deployment reportedTarget must be a string or null");
   try {
     const url = new URL(String(evidence.deploymentUrl));
     if (url.protocol !== "https:") throw new Error("deploymentUrl must use HTTPS");
   } catch {
     throw new Error("deploymentUrl must be HTTPS");
   }
+  if (evidence.deploymentUrlReason !== undefined && !evidence.deploymentUrlReason)
+    throw new Error("deploymentUrlReason is empty");
   if (
     !Array.isArray(evidence.aliases) ||
     evidence.aliases.some((alias) => typeof alias !== "string")

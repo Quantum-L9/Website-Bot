@@ -205,7 +205,8 @@ void test("mapper: unmeasured dimensions are INCONCLUSIVE; verdicts compare find
   assert.equal(by("responsive.navigation")?.status, "INCONCLUSIVE", "site-quality did not run");
   assert.equal(by("visual.coherence")?.status, "FAIL");
   assert.equal(by("visual.coherence")?.verdict_vs_baseline, "NON_REGRESSED");
-  assert.equal(by("seo.metadata")?.status, "PASS");
+  assert.equal(by("seo.metadata")?.status, "INCONCLUSIVE", "titles and descriptions unread");
+  assert.equal(by("seo.internal_links")?.status, "PASS");
   assert.equal(by("conversion.trust_visibility")?.inconclusive_reason, "person");
   const noLayout = observe("C2", QAP_SPEC, false);
   const blind = dimensionResultsFor({

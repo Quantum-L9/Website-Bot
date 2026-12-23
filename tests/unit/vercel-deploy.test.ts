@@ -1,12 +1,14 @@
 // L9_META: layer=source, role=tracked_file, status=active, version=1.0.0
 
 import assert from "node:assert/strict";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { assertJudgeReport, type JudgeReportV1 } from "@quantum-l9/bot-interop";
+import { compile } from "../../scripts/validate-evidence-schemas.mjs";
 import { type BuildContext, clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { validateDeploymentEvidence } from "../../src/pipeline/evidence/DeploymentEvidence.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import {
   productionJudgePreconditions,
@@ -106,6 +108,66 @@ void test("correlates READY Vercel deployment to persisted publication evidence"
     );
   } finally {
     cleanupContext(ctx);
+  }
+});
+
+void test("records the target Vercel reports, not the one that was asked for", async () => {
+  const schema = compile(
+    JSON.parse(readFileSync("schemas/deployment-evidence.schema.json", "utf-8")),
+  );
+  // Vercel documents "production", "staging" and null (a preview); an answer may leave it out.
+  for (const [reported, expected] of [
+    [{ target: "production" }, "production"],
+    [{ target: "staging" }, "staging"],
+    [{ target: null }, null],
+    [{}, null],
+  ] as const) {
+    const ctx = await prepareContext();
+    try {
+      await withEnv(
+        { VERCEL_TOKEN: "test-token", VERCEL_TARGET: "preview", VERCEL_TEAM_ID: undefined },
+        () =>
+          new VercelDeployStage(
+            async (_input, init = {}) =>
+              Response.json(
+                init.method === "POST"
+                  ? { id: "dep_1", url: "site.vercel.app", target: "production" }
+                  : {
+                      id: "dep_1",
+                      readyState: "READY",
+                      url: "site.vercel.app",
+                      projectId: "prj_123",
+                      meta: { githubCommitSha: commit },
+                      ready: 1_721_436_001_000,
+                      ...reported,
+                    },
+              ),
+            async () => {},
+            () => new Date("2026-07-20T00:00:02.000Z"),
+            0,
+            2,
+          ).run(ctx) as Promise<void>,
+      );
+      const stored = await ctx.evidenceStore.readDeployment();
+      assert.ok(stored);
+      assert.equal(stored.value.target, "preview");
+      assert.equal(stored.value.reportedTarget, expected);
+      const path = join(ctx.evidenceStore.rootDir, stored.record.relativePath);
+      const persisted = JSON.parse(readFileSync(path, "utf-8"));
+      assert.equal(persisted.reported_target, expected, "readable as every other field is");
+      delete persisted.probe; // The committed schema does not describe it yet.
+      assert.deepEqual(schema(persisted), { valid: true, error: null });
+
+      // A record written before the field reads as one that does not know.
+      const { reportedTarget: _unknown, ...old } = stored.value;
+      validateDeploymentEvidence(old);
+      assert.throws(
+        () => validateDeploymentEvidence({ ...old, reportedTarget: 1 }),
+        /reportedTarget must be a string or null/,
+      );
+    } finally {
+      cleanupContext(ctx);
+    }
   }
 });
 

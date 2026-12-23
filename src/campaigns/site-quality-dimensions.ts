@@ -254,6 +254,10 @@ const SITE_QUALITY_DIMENSION: Record<CheckId, QualityDimension> = {
   "cross-client-literal": "business.fact_accuracy",
   "heading-equals-business-name": "accessibility.structure",
   "no-h1": "accessibility.structure",
+  "empty-title": "seo.metadata",
+  "empty-description": "seo.metadata",
+  "duplicate-title": "seo.metadata",
+  "duplicate-description": "seo.metadata",
   "image-missing-alt": "accessibility.structure",
   "image-missing-src": "runtime.asset_failures",
   "image-broken": "runtime.asset_failures",
@@ -320,6 +324,7 @@ export const REQUIRED_CHECKS: Partial<Record<QualityDimension, readonly Required
   "seo.intent_alignment": [all("site-quality")],
   "seo.metadata": [
     all("discoverability"),
+    all("site-quality"),
     ...rendered("title_present", "meta_description", "canonical_tag", "structured_data_parses"),
   ],
   "seo.internal_links": rendered("required_internal_links"),

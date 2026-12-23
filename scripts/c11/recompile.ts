@@ -17,7 +17,7 @@
 // A request also gains the shell outputs and inputs every sce-gdr-02 site carries (SHELL_OUTPUTS,
 // REDIRECTS below), so a site cannot be left without one of them.
 import { createHash } from "node:crypto";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -173,6 +173,17 @@ export function recordedTreeDigest(files: Map<string, string>): string {
 /** What a record says of a changed tree nobody described: never the last tree's description. */
 export const UNDESCRIBED = "recompiled; what changed is not described here. Earlier record: ";
 
+/** A file's text, or undefined when there is no such file. */
+function readIfPresent(path: string): string | undefined {
+  try {
+    return readFileSync(path, "utf-8");
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException;
+    if (code === "ENOENT" || code === "ENOTDIR") return undefined;
+    throw error;
+  }
+}
+
 /** Binds an existing run record to the request and tree just compiled. */
 export function updateRunRecord(
   root: string,
@@ -181,8 +192,9 @@ export function updateRunRecord(
   note?: string,
 ): void {
   const file = join(root, `${request.output_root}.run.json`);
-  if (!existsSync(file)) return;
-  const record = JSON.parse(readFileSync(file, "utf-8")) as {
+  const recorded = readIfPresent(file);
+  if (recorded === undefined) return;
+  const record = JSON.parse(recorded) as {
     compile: { request: Pin; determinism: string; realized_tree_digest: string };
   };
   const { compile } = record;

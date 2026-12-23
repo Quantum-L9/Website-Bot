@@ -41,6 +41,36 @@ export function parseResumeArgument(args: readonly string[]): string | undefined
   return buildId;
 }
 
+/**
+ * What the build's record does not hold, so a resume has to be told again. Spec, mode, intent, cap,
+ * compile request and improvement proposals are in it, and a repeated `--improvements` would only
+ * tie the resume to a file the build no longer needs.
+ */
+const REPEATED_ON_RESUME =
+  /^--(auto-register-seo-bot|provision|no-persist-provision|no-rollback-provision|skip=|output-dir=|dataforseo-reserve-usd=|golden-[a-z-]+=)/;
+
+/** The command that goes on with this build, with every flag that would otherwise be lost. */
+export function resumeCommand(options: {
+  buildId: string;
+  evidenceDir?: string;
+  compileRequest?: string;
+  /** Also set when a resume took it from the build's pending registration. */
+  autoRegisterSeoBot: boolean;
+  arguments_: readonly string[];
+}): string {
+  const { buildId, evidenceDir, compileRequest, autoRegisterSeoBot, arguments_ } = options;
+  const repeated = new Set([
+    ...(evidenceDir ? [`--evidence-dir=${evidenceDir}`] : []),
+    ...(compileRequest ? [`--compile-request=${compileRequest}`] : []),
+    ...arguments_.filter((argument) => REPEATED_ON_RESUME.test(argument)),
+    ...(autoRegisterSeoBot ? ["--auto-register-seo-bot"] : []),
+  ]);
+  const quoted = [...repeated].map((argument) =>
+    /^[\w./:=,@+-]+$/.test(argument) ? argument : `'${argument.replaceAll("'", `'\\''`)}'`,
+  );
+  return ["npm run pipeline -- --resume", buildId, ...quoted].join(" ");
+}
+
 /** Digest binding a build to its spec content (canonical, whitespace-insensitive). */
 export function specDigest(parsedSpec: unknown): string {
   return evidenceDigest(parsedSpec);

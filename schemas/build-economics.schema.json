@@ -54,6 +54,21 @@
       "minLength": 1,
       "description": "Compile request the build realizes; absent on records written before the field existed."
     },
+    "improvement_snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "digest"],
+      "description": "Accepted SEO-Bot proposals the build answers; absent when it was started without any.",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "digest": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
     "currency": {
       "const": "USD"
     },

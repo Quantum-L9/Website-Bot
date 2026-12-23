@@ -12,7 +12,7 @@
       "history": [
         {
           "version": "1.0.0",
-          "fingerprint": "sha256:c977437979e165be189268fac9fd95b06218879b85e27553bde9c121c4a7e6a7"
+          "fingerprint": "sha256:416bebfa5243b3f9c6232b7c7395ff446e8e5f4bc81c7356104ecaec407d9e02"
         }
       ]
     },
@@ -53,6 +53,16 @@
         {
           "version": "3.3.0",
           "fingerprint": "sha256:15924dc8bdeff508dce66f45ca5084a47a87c377abfbd47dc6afead19803a07d"
+        },
+        {
+          "version": "3.3.0",
+          "fingerprint": "sha256:d50bb447f7d4f77e2335fae4bed662766d71bbba7e2c714f3814567b2ec8f15a",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "3.3.0",
+          "fingerprint": "sha256:e07d5b99234fb595c7d6a43b7b48122082a218332c1b371048fdd9f9368757a5",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -275,6 +285,21 @@
           "version": "1.6.1",
           "fingerprint": "sha256:3b4056ef554300d8fbba7d986ec061661d964cadf8a9dba05240ae6ad3188544",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:467d7d9297eef7e4798e554e7601829ad241444dcf788f64aa2e0a3ee69a44f5",
+          "output_unchanged": "the SEO-Bot client gained listImprovementProposals, which only the import command calls; build economics gained the optional improvement_snapshot record; the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:1216f2ba4d0ccc0dccc08673387aa6725f75428ca40612b614ff3750b507d97f",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:750f26b3eb48c3efbbc30933524ef6cb3354656b0fa6cae66ea4573199f2b35f",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -423,6 +448,26 @@
           "version": "2.16.0",
           "fingerprint": "sha256:d36f932b2d5c44d70c3f78db703a1de39c67e6c964d0a59434bb59688fc92d91",
           "output_unchanged": "Qualification.ts gained the accessibility component; this stage only imports a report file name or the hosting writer from it"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:3276bde41533a81e67cdad0c6f719243eea10430d155ee1418117aa1e0be889d",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; every realized tree reproduces"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:10b1cd788b9dd414af0bb538326642cb855113e5ffbbd91a00bd1290e6ba53b6",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:bd1c78e5e6233f31724bef80072212bf7adcb38e6c9f20592152225dcf8706b9",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:013e0298831e44463215444520eb673008550a32b8dd84ff6aa8b13abd67ceb7",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
         }
       ]
     },
@@ -643,6 +688,16 @@
           "version": "1.9.0",
           "fingerprint": "sha256:14be9d751516e819a7f610a54c1e519724ce71c413170855b6fe77e835a12671",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:4335495257d81a08b29981ed4459a59b778b901f98aaab9f858213fdacf37325",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:058b2bb2baa24e395511dd28f8c52144bac658f20dd8ee29ff6691a6250a6e11",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -803,6 +858,21 @@
           "version": "2.4.0",
           "fingerprint": "sha256:e17f6ad2a65c84d9e2ec194848fd477498a69918eeb3475832ffaaf1f892fc49",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:6655bf557e9fa89128ee61dab7d9732cdf2aa264466dfb386fefa737063f4846",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; this stage runs none of them"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:a9129bddac7ecbb7e011d9a1080202d60b359405f7d32d11f81d70959745cc6d",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:77060cf419129fe1eaac83c65e261ae6710833803fb9a4ec1c4fddb2b4ff92a3",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -859,6 +929,18 @@
           "version": "5.2.2",
           "fingerprint": "sha256:0fc46ce866b835429708198ea4c23459c0d819054b582438209360e4208a5a13",
           "output_unchanged": "the merge of #515's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "5.3.0",
+          "fingerprint": "sha256:b24c1e522c2b059b7c61b2c45a81f3ea2ab35ba6dadaaad3f61f6f90d751ad0c"
+        },
+        {
+          "version": "5.4.0",
+          "fingerprint": "sha256:0d440c1cfc488c91e33a115611c5cec07c73a7c64349c8d17880c87dfda00d86"
+        },
+        {
+          "version": "5.5.0",
+          "fingerprint": "sha256:bfeb9509ac7e2ac5497ebb02ee71c627be79c00f0b7413256fa9a0e3eb5ecc80"
         }
       ]
     },
@@ -1052,6 +1134,16 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:7036f0cd25c6a2973372e1823e8ea1f1b83ef776639066d4a926f442042bf2f6"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:84f011bc9546abc2302ea6bccec9181b5601639e3ec13feed7092e1d2393c777",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:4d79f442f3679ae2678d8e60ae4d25e1f4eada845535b9f4a1ed2b150377379b",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -1089,6 +1181,16 @@
           "version": "1.2.0",
           "fingerprint": "sha256:ba91ce2e33d6004f048cf6344d01e918e84fb4538bd5b127f8a7e1a4c17a3ed7",
           "output_unchanged": "Qualification.ts gained the accessibility component; this stage only imports a report file name or the hosting writer from it"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:1a18ec5d0e24c1db87929efadd1317a3dfb57a359cb47e87bd4777da86e97916",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules; this stage runs none of them"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:8634c31afd16eca5e91e2880330217b14e0c6351033601cacd812ac5f933c490",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
         }
       ]
     },
@@ -1151,6 +1253,11 @@
         {
           "version": "3.4.0",
           "fingerprint": "sha256:594220bf3727e97e6992db92fdd6083c31d604072a1175fff900c1cfacdb614b"
+        },
+        {
+          "version": "3.4.0",
+          "fingerprint": "sha256:9ae5d9b8b3ab2848b45e8c6d602c4e253e9118886a8d3353a52e48ef726063c7",
+          "output_unchanged": "the layout is read once and a missing one is told from the read error; same bytes written"
         }
       ]
     },
@@ -1256,6 +1363,26 @@
           "version": "2.2.1",
           "fingerprint": "sha256:1dfbb2db90084795692c374224c0fd6d6f6f30d05e0ce67d922d3ee0dcb77553",
           "output_unchanged": "rendered-site.ts names every fault of a FAILED check in a new field; a passing report has the same bytes, and only a passing one is resumed or read by a later stage"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:5cbb8cb8222e9ae9d2256cc87fb8e597ef88e694055c6619e3821f06d436a781",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; rendered-site.ts gained the page content digest in its renderer; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:325ccd67899661d6d331a48df9bd8dab75790bcf180033a79e411ca46828c1d8",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; the page content digest leaves out copyright years differently; the stage uses only the static server of rendered-site.ts; this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:a6f35810ff7a4dbf97c04eaf4e5cb5aecfcd806d95373da56b152296909257b2",
+          "output_unchanged": "rendered-site.ts takes the page content digest only when given the build year; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:c5bd7aa7bf163c0352ca5038127e51c3116ed9ae9fee64a53cfab433fa7fcedd",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
         }
       ]
     },
@@ -1355,6 +1482,26 @@
           "version": "1.3.1",
           "fingerprint": "sha256:e0e3cc8349af6f888d870acc57fcc5a778ee2150c892228c6656e5a6a11ae642",
           "output_unchanged": "rendered-site.ts names every fault of a FAILED check in a new field; a passing report has the same bytes, and only a passing one is resumed or read by a later stage"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:bba817ac47bc5fcba939ef6de492019a961721fb2b5aeb4b3c0981fd67b48fa3",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; rendered-site.ts gained the page content digest in its renderer; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:0767dc08dbb0b12cf7717650af88ea328c818225077b16853f51fd2c46434870",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; the page content digest leaves out copyright years differently; the stage uses only the static server of rendered-site.ts; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:3b8a4fa12ac3d44285446c96c82520d80d4b4979b69f3381eabbd4346168c811",
+          "output_unchanged": "rendered-site.ts takes the page content digest only when given the build year; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:5a477e82d7f5970fdcec97a456128aed06664890f1bcb09503a335841e3c49dc",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
         }
       ]
     },
@@ -1462,6 +1609,21 @@
         {
           "version": "1.0.2",
           "fingerprint": "sha256:af0d202c1046832c2fe3e3bd7d5a4deeb3462c8897bf69f72a4ee5244920ac11"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:bb7827e0ba3486f88452f38a1f836418aeb5797b4778ee64e09ab4c2871d40c0",
+          "output_unchanged": "build economics gained the optional improvement_snapshot record; this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:2bba4b964bc6a5a99d3a671ec31a4fb8f208a47cd5a599f535a075620d95e52a",
+          "output_unchanged": "ResumeTarget.ts gained the printed resume command; the stage uses only specDigest; this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:af12362272706398eb25cafdfb9379192f3cc10300b2e1270026366b37387691",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -1687,6 +1849,21 @@
           "version": "1.8.2",
           "fingerprint": "sha256:7b91f7c09e9d74e2b79f93051462a70c105631a6674a6454693eaf4126b2ada9",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:647ac5e2aa15c025ade65b90fb0d25f846ca89c294c064f4daec5b7f9e7ff0e8",
+          "output_unchanged": "the SEO-Bot client gained listImprovementProposals, which only the import command calls; build economics gained the optional improvement_snapshot record; the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:c8a17ebadea545ee6ecb3e26f5655c7471c4483fe05bc13144a8471660e3363e",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:a2051f2bd4591188f3966e173912b6466de31b1bf4cb67efbe2d9f4d28f38480",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -1775,6 +1952,16 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:e5048c8b719e5001723be5013f8bc56cf31cd6b046e4e0bc901c189cc6cccba6"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:9064250e9ea9bd3fb3f73a75723ea52fe64388504bb8f68ca76f296b232215ef",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:4c876ce071fe6d0a006806cbfc9b757182a6d786c3500c1d3e4dc1b0d2d977e4",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -1863,8 +2050,23 @@
           "fingerprint": "sha256:73cc4887d74187dff422ed0aac3d884c4ceffc8a32a2703dab759146698a9c4c"
         },
         {
+          "version": "2.10.0",
+          "fingerprint": "sha256:33ae4d3c8dd9b920a58f9075362afe2620d249aa5cd1fc70b69a0ec52a765b2e",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:a32588443e440df00e63ea34a314ee1a01795278f47e0a9d8d79d39f7683d667",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
           "version": "2.11.0",
           "fingerprint": "sha256:1d1e3562fa3d37f312db22b130dba2e16395434214740200e0ca9d7b7950237a"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:cb631f32e7890ac82b621927ffae578f5fcda596eacaaf80d3dab377bb690759",
+          "output_unchanged": "merge of W3's new qualification field (2.11.0, above) and P1's changes to shared sources (2.10.0, recorded above as unchanged); the receipt is the one 2.11.0 writes"
         }
       ]
     },
@@ -2158,6 +2360,22 @@
           "version": "1.6.0",
           "fingerprint": "sha256:36bcd607a97d2619f360c6a5681fc4215cdf2838e20c4d7c4803e9d35def7af3",
           "output_unchanged": "rendered-site.ts names every fault of a FAILED check in a new field; a passing report has the same bytes, and only a passing one is resumed or read by a later stage"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:af7083872d8c8c3a9064e83d1fac4e87516f656a803f19f02e64d47cd5f65a5b"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:df0b66eac72e975057e673d38e127c8745351c78b16d29e4c80bc75306520340"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:55fa0e1e8b3b16efef547355e73f0df99d436847f9aacbfb4f4ac919d20a1b22"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:3d3fd5470351338095d88296c41300552ffc4f0328d3f87ae1b90963942b72ea"
         }
       ]
     },
@@ -2209,6 +2427,16 @@
           "version": "3.0.1",
           "fingerprint": "sha256:f3dec71834f464deb66a4a15e57ff401291db4ef7a6eddd924421c9afb517664",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:b23bf9ff5cdbe47416dda2a73203519b6d573fc3cbe932931f009aa64264d46e",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:d0eb186a6c9eb9451b7e86e18ceb103ca7d904a4f98cf63335d3e67c02d96060",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2354,6 +2582,16 @@
           "version": "1.1.2",
           "fingerprint": "sha256:deabe1962b2c163525e8a6cdb8172ccc2ecfae19f70814bc2653b508e290a6cd",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.1.2",
+          "fingerprint": "sha256:1f71c8245e08cd9d159267474abe28c17481d74b20cbae2b3515370884f6a959",
+          "output_unchanged": "the SEO-Bot client gained listImprovementProposals, which only the import command calls; build economics gained the optional improvement_snapshot record; this stage's output is unchanged"
+        },
+        {
+          "version": "1.1.2",
+          "fingerprint": "sha256:591199719b3bffed8c3fce9976b00d1762a7c4e896d496ee78da391f455c5482",
+          "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         }
       ]
     },
@@ -2709,6 +2947,16 @@
           "version": "5.1.0",
           "fingerprint": "sha256:e1b9b938fc5d1c2291c18d8ae60d03ed92ee8f4fd007cf74cf525be4c5eb9220",
           "output_unchanged": "the declared origins it admits are read from the realized vercel.json; only shell-policy.ts, which writes that policy, changed"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:f1ca216ea937b2ffe6ed4a06241aff69b11ba965a4d7702b0b6088cd7720fedc",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:cb829e0c830383f0289417f49603179bc5e32d256c07a96c15b2364273e17d14",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2816,6 +3064,20 @@
           "version": "1.10.0",
           "fingerprint": "sha256:040a9d6439f64c78e2eb7fb655d7a44f26df3a7bb8936114895db0c03bd9a286",
           "output_unchanged": "transitive only: redesign-schema-serializer omits a schema type every route opts out of; faqRenderingRoutes, the only function this stage reads from it, is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:8e63e442badde7cbaaa470d7d1bc3728dccfb226ff73d3af9b7b6a801f2b2d40"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:f8fe76fcedc0a4657baf3db70d745489fa693b80776ee079282bd018bdb6d014",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:405d13a986aa806562ed2fca8d7c20955d5388b4754c7a06373b88dc83353009",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2928,6 +3190,21 @@
           "version": "4.1.1",
           "fingerprint": "sha256:afda1ba3c7587621565de2fe27c490693a5d0919917aa0a04367000d12734b05",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:20bbaa1507701dc3fc6dff1e188c98e1d8548cd93b685448c387ba291b1952b3",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; this stage runs none of them"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:36b639d99e5b56da63e0a0506599085ed4ea913dd279d8a89a3543b1995c7527",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:d7c331d224c100698e6131ae06d447472600d758b746e09d6954862df141cc37",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2992,6 +3269,35 @@
         {
           "version": "4.9.0",
           "fingerprint": "sha256:a719767144593d62cbdc8b380921f2bc7b2633f43ce076b577999cd0e9dd6581"
+        },
+        {
+          "version": "4.10.0",
+          "fingerprint": "sha256:cf068fcf3fa93145b6391b27cedc613c6a009b4271d579ed144d551ea3b2650e"
+        },
+        {
+          "version": "4.11.0",
+          "fingerprint": "sha256:1d8c1f7e6dfe24fdb316fc80e3a529d1b1b3eb9979387a2f5908f31aba962494"
+        },
+        {
+          "version": "4.12.0",
+          "fingerprint": "sha256:42bd4a1e7dcce5a403bc720061790faa82298c0eb77e47e158b1cd2c8cc2233f"
+        },
+        {
+          "version": "4.13.0",
+          "fingerprint": "sha256:b42f1535dd73b7522278773975f3056f064d18cd9e9e9c3910a33ec556cca1af"
+        },
+        {
+          "version": "4.14.0",
+          "fingerprint": "sha256:f4fdfa1d912c8e945eeb45bb6495ebe1c19cb84437c1276bb43bfdfeb05f6851"
+        },
+        {
+          "version": "4.15.0",
+          "fingerprint": "sha256:24d60aa50a4cf4038b30583d59931af5b83795fd2c0108ab81c9a72a2a48447d"
+        },
+        {
+          "version": "4.15.0",
+          "fingerprint": "sha256:ed4dcb94fc1b4110ceea607f9eac648917806888b0267ace7893b7730c6f811f",
+          "output_unchanged": "the probe refuses a path that would name another host; validated redirect sources never do, so no report changes"
         }
       ]
     },
@@ -3064,6 +3370,16 @@
           "version": "5.3.1",
           "fingerprint": "sha256:5183e2c105cfb052056a9e0670a881c46f640c49eda310851ce6f562deb19e51",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:1842a0fc9f67e59683b546109b5dea89930cceb76677800a6d4cc68d1b3a0a67",
+          "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:28e113f12b28e1e52a6f8596cdee6f81c94148a97991c7ed49168ba9c7d20af6",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     }

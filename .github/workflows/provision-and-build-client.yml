@@ -19,6 +19,11 @@ on:
         required: false
         default: ''
         type: string
+      improvements:
+        description: Improvement snapshot this release answers, from npm run improvements:import (optional; semantic/improvements/<client>/<digest>.json)
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -84,6 +89,7 @@ jobs:
         if: inputs.action == 'provision-and-build'
         run: node --import tsx scripts/check-analytics.ts
         env:
+          PUBLIC_POSTHOG_PROJECT_ID: ${{ vars.PUBLIC_POSTHOG_PROJECT_ID }}
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
           INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
           INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
@@ -105,7 +111,7 @@ jobs:
           npx --no-install playwright install --with-deps chromium
       - name: Provision, build, publish, deploy, and register
         if: inputs.action == 'provision-and-build'
-        run: npm run pipeline:end-to-end -- --spec="${SPEC_PATH}" --compile-request="${COMPILE_REQUEST}" --provision --auto-register-seo-bot
+        run: npm run pipeline:end-to-end -- --spec="${SPEC_PATH}" --compile-request="${COMPILE_REQUEST}" --improvements="${IMPROVEMENTS}" --provision --auto-register-seo-bot
         env:
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
@@ -120,6 +126,8 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           CLIENT_PUBLIC_SITE_URL: ${{ vars.CLIENT_PUBLIC_SITE_URL }}
+          IMPROVEMENTS: ${{ inputs.improvements }}
+          PUBLIC_POSTHOG_PROJECT_ID: ${{ vars.PUBLIC_POSTHOG_PROJECT_ID }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           SEO_BOT_URL: ${{ secrets.SEO_BOT_URL }}
           SEO_BOT_API_KEY: ${{ secrets.SEO_BOT_API_KEY }}
