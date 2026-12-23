@@ -4,7 +4,11 @@
 //
 //   npm run c11:evidence -- --site <name> --out <dir>
 //       (--realized <astro tree> | --dist <built dir> | --dist-archive <tar.gz>... [--archive-root <dir>])
-//       [--site-spec <json> | --semantic-spec <yaml>] [--label <text>] [--viewports desktop,mobile]
+//       [--site-spec <json> | --semantic-spec <yaml>] [--compile-request <yaml>]
+//       [--label <text>] [--viewports desktop,mobile]
+//
+// --compile-request also holds every route to that request's own inputs: the order of its sections
+// and its required internal links.
 //
 // It builds a realized tree in a scratch copy (or takes an already-built
 // site), then runs the repository's EXISTING validators over the result and
@@ -46,6 +50,7 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium, type Page } from "playwright";
 import sharp from "sharp";
 import { parse as parseYaml } from "yaml";
+import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import { loadCheckContract } from "../../src/discoverability/contract.js";
 import {
   type DiscoverabilitySiteSpec,
@@ -80,9 +85,11 @@ import {
   PlaywrightSiteRenderer,
   type RenderRouteSpec,
   type RenderViewport,
+  type RouteVisualExpectation,
   type SiteRenderer,
   StaticDistServer,
 } from "../../src/validation/rendered-site.js";
+import { normalizeRouteSlug } from "../../src/validation/validate-generated-site.js";
 import { resolveNodeTool, resolveSystemCommand } from "../lib/exec-path.mjs";
 
 export const EVIDENCE_SCHEMA = "website-bot.c11-evidence/v1" as const;
@@ -228,6 +235,11 @@ export interface EvidenceOptions {
   archiveRoot?: string;
   siteSpec?: string;
   semanticSpec?: string;
+  /**
+   * Per normalized route, what the accepted inputs require of it: section order and internal links
+   * (src/campaigns/site-expectations.ts). Absent, those checks do not run and are not reported.
+   */
+  expectations?: ReadonlyMap<string, RouteVisualExpectation>;
   label?: string;
   viewports?: readonly RenderViewport[];
   /** Milliseconds to let the page settle after `load` before vitals are read. */
@@ -963,6 +975,8 @@ export interface EvidenceSummary {
   status: GateStatus;
   gates: { discoverability: GateStatus; rendered_site: GateStatus; axe: GateStatus };
   lab_vitals: "RECORDED" | "INCOMPLETE" | "NOT_RUN";
+  /** What axe decided per rule and page, and the nodes it could not decide. In no evidence file. */
+  axe_detail: AxeRouteDetail[];
   /** Campaign 14: the motion probe's verdict; recorded beside the gates, not one of them. */
   motion: "PASS" | "FAIL" | "NO_SCENES" | "NOT_RUN";
   files: string[];
@@ -1245,6 +1259,17 @@ export function externalRequestsIn(report: {
   );
 }
 
+/** The routes with what the accepted inputs require of each, when the caller gave it. */
+function expectedRoutes(ctx: RunContext): RenderRouteSpec[] {
+  const { expectations } = ctx.options;
+  if (!expectations) return ctx.resolved.routes;
+  return ctx.resolved.routes.map((route) => {
+    const expect = expectations.get(normalizeRouteSlug(route.slug));
+    if (!expect) throw new Error(`no expectation for route ${route.slug}`);
+    return { ...route, expect };
+  });
+}
+
 /** 2. Rendered-site validation: the existing renderer, plus its screenshots. */
 async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> {
   const none = { screenshots: [], externalRequests: [], blockedRequests: [] };
@@ -1277,7 +1302,7 @@ async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> 
       buildId: `c11-${ctx.options.site}`,
       clientId: ctx.options.site,
       distDir: ctx.prepared.distDir,
-      routes: ctx.resolved.routes,
+      routes: expectedRoutes(ctx),
       viewports: ctx.viewports,
       screenshotDir: shotDir,
     });
@@ -1635,6 +1660,7 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
       status,
       gates,
       lab_vitals: browser.vitals,
+      axe_detail: browser.pass?.axeDetail ?? [],
       motion: motion.status,
       files: [
         ...EVIDENCE_FILES,
@@ -1671,6 +1697,7 @@ async function main(): Promise<number> {
       "archive-root": { type: "string" },
       "site-spec": { type: "string" },
       "semantic-spec": { type: "string" },
+      "compile-request": { type: "string" },
       label: { type: "string" },
       viewports: { type: "string" },
     },
@@ -1683,7 +1710,8 @@ async function main(): Promise<number> {
   // there, and its inputs are repository artifacts.
   const inside = (value: string | undefined, flag: string) =>
     value === undefined ? undefined : withinRoot(REPOSITORY_ROOT, value, flag);
-  const summary = await runEvidence({
+  const request = inside(values["compile-request"], "--compile-request");
+  const { axe_detail, ...summary } = await runEvidence({
     site: values.site,
     outDir: withinRoot(REPOSITORY_ROOT, values.out, "--out"),
     realized: inside(values.realized, "--realized"),
@@ -1694,10 +1722,14 @@ async function main(): Promise<number> {
     archiveRoot: values["archive-root"],
     siteSpec: inside(values["site-spec"], "--site-spec"),
     semanticSpec: inside(values["semantic-spec"], "--semantic-spec"),
+    ...(request
+      ? { expectations: siteExpectations(REPOSITORY_ROOT, displayPath(request)).render }
+      : {}),
     label: values.label,
     viewports: parseViewports(values.viewports),
   });
-  console.log(JSON.stringify(summary, null, 2));
+  const undecided = axe_detail.reduce((sum, page) => sum + page.undecided.length, 0);
+  console.log(JSON.stringify({ ...summary, axe_undecided_nodes: undecided }, null, 2));
   return summary.status === "PASS" ? 0 : 1;
 }
 
