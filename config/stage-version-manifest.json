@@ -1049,6 +1049,10 @@
           "version": "2.0.0",
           "fingerprint": "sha256:682b9b2ed92b652dccd215b2ef6c9038f3a5f6a9341b80a63f993319e4d56ab6",
           "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:c0b1cdf70d9bd670fc3d907e40bdbfa78510fd5c0e9c3567aa98b9712d65078a"
         }
       ]
     },
