@@ -381,6 +381,105 @@
           }
         }
       }
+    },
+    "release": {
+      "description": "Optional, additive (bot-interop 1.10.0). Mirrors HandoffRelease in packages/bot-interop/src/handoff.ts: the target and time the host reported, and one content digest per page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target",
+        "ready_at",
+        "content_digest_schema",
+        "routes"
+      ],
+      "properties": {
+        "target": {
+          "enum": [
+            "production",
+            "preview"
+          ]
+        },
+        "ready_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "content_digest_schema": {
+          "const": "l9.route-content-digest/v1"
+        },
+        "routes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "content_digest"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "pattern": "^(/|(/[^\\s/?#\\\\]+)+)$"
+              },
+              "content_digest": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "improvement_refs": {
+      "description": "Optional, additive (bot-interop 1.10.0). The accepted SEO-Bot proposals this release contains. The runtime contract also requires release beside it and refuses a repeated proposal_id.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposal_id",
+          "payload_digest"
+        ],
+        "properties": {
+          "proposal_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "payload_digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "analytics": {
+      "description": "Optional, additive (bot-interop 1.10.0). Where the site sends analytics. Never a key.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "project_id",
+        "ingestion_host"
+      ],
+      "properties": {
+        "provider": {
+          "const": "posthog"
+        },
+        "project_id": {
+          "type": "string",
+          "pattern": "^[0-9]{1,12}$"
+        },
+        "ingestion_host": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^/?#]+$"
+        }
+      }
     }
   }
 }
