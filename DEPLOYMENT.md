@@ -413,7 +413,7 @@ After the deployment reaches READY, `src/validation/deployment-probe.ts` sends G
 
 The probe also checks three things a visitor or a search engine meets:
 
-- **Search visibility.** A preview must serve `X-Robots-Tag: noindex`, and production must not. Vercel adds that header to every deployment requested at its unique URL, a production one included ([response headers](https://vercel.com/docs/headers/response-headers#x-robots-tag)), so production is read on the site's own domain (`seo_contract.site_url`), without the bypass secret. When the deployment is not assigned to that domain, or the domain does not answer 200, the check is `NOT_RUN` and so is the probe.
+- **Search visibility.** A preview must serve `X-Robots-Tag: noindex`, and production must not. Vercel adds that header to every deployment requested at its unique URL, a production one included ([response headers](https://vercel.com/docs/headers/response-headers#x-robots-tag)), so production is read on the site's own domain (`seo_contract.site_url`), without the bypass secret. When the deployment is not assigned to that domain, or the domain does not answer 200, the check is `NOT_RUN` and so is the probe. A domain that does not serve this build, for example because its DNS still names the old site, is recorded as `NOT_RUN`: the old site's headers say nothing about the new one. Resume the build once the domain serves it.
 - **Redirects.** Every `vercel.json` redirect must answer 308 with its exact destination.
 - **Unknown paths.** When the build has a `404.html`, a path the site does not have must answer 404 with that page.
 

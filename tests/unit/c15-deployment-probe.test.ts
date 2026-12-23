@@ -366,6 +366,12 @@ void test("production is judged on its own domain, never on the deployment's uni
     );
     const locked = await probe({ headers: true, requireSecret: "other" }, DOMAIN);
     assert.equal(locked.report.status, "NOT_RUN");
+    // The old site still answers there, open to search engines: its headers are not this site's.
+    for (const robots of [null, "noindex"]) {
+      const old = await probe({ headers: true, robots, tamper: "index.html" }, DOMAIN);
+      assert.equal(old.report.status, "NOT_RUN");
+      assert.match(old.report.notRunReason ?? "", /is not serving this build: .*old site/);
+    }
   }));
 
 void test("every declared redirect must answer 308 to its destination", () =>

@@ -380,6 +380,12 @@ export async function probeDeployment(
     if ("unread" in served) return notRunRobots(served.unread);
     if (served.response.status !== 200)
       return notRunRobots(`the production domain answered HTTP ${served.response.status}`);
+    // The headers of another site say nothing about this one.
+    const address = siteAddresses.find((judged) => judged.url === url);
+    if (!address?.servesBuild)
+      return notRunRobots(
+        `the production domain is not serving this build: ${address?.detail ?? "not read"}`,
+      );
     const header = served.response.headers.get("x-robots-tag");
     const blocked = robotsNoindex(header);
     return {
