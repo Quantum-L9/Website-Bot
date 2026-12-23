@@ -130,7 +130,12 @@ export type SeoBotRegistrationPendingClass =
    */
   | "improvements_unanswered"
   /** SEO-Bot answered, and the answer is not an acknowledgement of this handoff. The run fails. */
-  | "answer_invalid";
+  | "answer_invalid"
+  /**
+   * SEO-Bot rejected the handoff itself. The run fails. Recorded only over an earlier pending
+   * record, whose reason it replaces: a build whose first answer is a rejection has none.
+   */
+  | "refused";
 
 export interface SeoBotRegistrationPending {
   schema: typeof REGISTRATION_STATE_SCHEMA;
@@ -156,7 +161,7 @@ type RegistrationAttempt = (
       pending: PendingReason;
       transient: boolean;
       response?: SeoBotResponse;
-      /** Thrown once the pending registration is recorded. */
+      /** The run fails with it, once the pending record says why. */
       failure?: BuildError;
     }
 ) & {
@@ -257,7 +262,7 @@ export async function seoBotOnboardingPending(
 
 export class HandoffEmitterStage implements Stage {
   name = "handoff-emitter";
-  version = "5.4.0";
+  version = "5.5.0";
   /** Set only when this run stored a verified acknowledgement. */
   private acknowledged = false;
   evidence = {
@@ -581,7 +586,11 @@ export class HandoffEmitterStage implements Stage {
         answer: { answered_at: new Date().toISOString(), ...outcome.improvements },
       });
     if ("pending" in outcome) {
-      this.recordPending(ctx, contract, outcome.pending, attempts, outcome.response);
+      if (
+        outcome.pending.class !== "refused" ||
+        seoBotRegistrationOutstanding(ctx.evidenceStore.rootDir)
+      )
+        this.recordPending(ctx, contract, outcome.pending, attempts, outcome.response);
       if (outcome.failure) throw outcome.failure;
       return;
     }
@@ -589,9 +598,9 @@ export class HandoffEmitterStage implements Stage {
   }
 
   /**
-   * One POST. Returns an acknowledgement or a pending reason; throws when SEO-Bot rejects the
-   * handoff. An answer that cannot be used is a pending reason with the failure to throw: SEO-Bot
-   * may have stored the handoff, so a resume has to register it again.
+   * One POST. Returns an acknowledgement or a pending reason, with the failure to throw when SEO-Bot
+   * rejects the handoff or its answer cannot be used. After an unusable answer SEO-Bot may have
+   * stored the handoff, so a resume has to register it again.
    */
   private async postRegistration(
     seoBotUrl: string,
@@ -643,10 +652,13 @@ export class HandoffEmitterStage implements Stage {
     if (status >= 500) return httpPending("server_error");
     if (status === 401 || status === 403) return httpPending("unauthorized");
     if (!ok)
-      throw new BuildError(
-        "HANDOFF_EMIT_FAILED",
-        safe(`SEO-Bot rejected canonical handoff (${status}): ${raw}`),
-      );
+      return {
+        ...httpPending("refused"),
+        failure: new BuildError(
+          "HANDOFF_EMIT_FAILED",
+          safe(`SEO-Bot rejected canonical handoff (${status}): ${raw}`),
+        ),
+      };
 
     try {
       const body = JSON.parse(raw) as {

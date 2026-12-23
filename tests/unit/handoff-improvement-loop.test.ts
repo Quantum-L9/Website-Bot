@@ -464,6 +464,28 @@ test("the closing lines never say sent when nothing was, and name the reason", a
   });
 });
 
+test("a refusal after an unreachable SEO-Bot replaces the reason, in the record and in what is printed", async () => {
+  await released({}, async (run) => {
+    await run.emit(() => Promise.reject(new TypeError("fetch failed")));
+    assert.equal(run.pending()?.reason.class, "transport_error");
+    const error = await run.resume(
+      () => new Response("superseded by a newer registration", { status: 409 }),
+    );
+    assert.ok(error instanceof BuildError);
+    assert.equal(error.code, "HANDOFF_EMIT_FAILED");
+    assert.equal(run.pending()?.reason.class, "refused");
+    assert.equal(run.pending()?.reason.http_status, 409);
+    assert.match(run.pending()?.reason.detail ?? "", /superseded by a newer registration/);
+    for (const line of run.lines())
+      assert.match(line, /: not recorded: SEO-Bot refused the handoff \(refused, HTTP 409\)$/);
+  });
+  // A first answer that is a refusal leaves no record: nothing is owed that a resume would finish.
+  await released({}, async (run) => {
+    assert.ok((await run.emit(() => new Response("no", { status: 400 }))) instanceof BuildError);
+    assert.equal(run.pending(), undefined);
+  });
+});
+
 test("proposals of another site than the released address are sent, with a warning kept beside them", async () => {
   const deploymentUrlReason = `${SITE}: it answers HTTP 404`;
   const deployment = { deploymentUrl: "https://ci-test.vercel.app", deploymentUrlReason };

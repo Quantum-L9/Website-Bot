@@ -110,6 +110,8 @@ function withoutAnswer({ requested, pending }: RegistrationSummary): string {
       return `not recorded: SEO-Bot refused the registration (${reason})`;
     case "server_error":
       return `not recorded: SEO-Bot failed (${reason})`;
+    case "refused":
+      return `not recorded: SEO-Bot refused the handoff (${reason})`;
     case "answer_invalid":
       return `sent, but SEO-Bot's answer cannot be used (${reason})`;
     case undefined:
