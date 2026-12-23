@@ -15,12 +15,14 @@ import { internalLinkExpectations } from "../realization/internalLinks.js";
 import {
   LEAD_CAPTURE_REF_PREFIX,
   LEAD_CAPTURE_SCHEMA,
+  LEAD_FORM_ANCHOR,
   type LeadCaptureDocument,
 } from "../realization/leadCapture.js";
 import { presentationSectionOrder } from "../stages/RenderedSiteValidationStage.js";
-import type {
-  ActionExpectation,
-  PageAcceptanceExpectation,
+import {
+  type ActionExpectation,
+  ownPageFragment,
+  type PageAcceptanceExpectation,
 } from "../validation/page-acceptance.js";
 import type { RouteVisualExpectation } from "../validation/rendered-site.js";
 import { normalizeRouteSlug } from "../validation/validate-generated-site.js";
@@ -117,17 +119,30 @@ function presentationTexts(presentation: PresentationBody): string[] {
   );
 }
 
-/** Whether a link names a page of this site by its path alone, and that page is `path`. */
-const samePage = (href: string, path: string): boolean =>
-  /^\/(?!\/)[^#]*$/.test(href) &&
-  href.split("?")[0]?.replace(/\/$/, "") === path.replace(/\/$/, "");
+/** Whether the shell leaves a call to action out, because it only leads to its own page. */
+function leadsNowhere(
+  href: string,
+  path: string,
+  lead: LeadCaptureDocument,
+  siteUrl: string | undefined,
+): boolean {
+  const part = ownPageFragment(href, path, siteUrl);
+  if (part === null || part === "main") return false;
+  const embedded = lead.contact_action?.kind === "embedded_form" ? lead.contact_action.route : null;
+  const formRoute = lead.form_action ? lead.form_route : embedded;
+  return part !== LEAD_FORM_ANCHOR || formRoute !== path;
+}
 
 /**
  * What the accepted content gives a page to show: every heading, subheading and block of the
  * sections the presentation places, its questions and answers where it places them, and a
  * section's own call to action where the presentation asks for one.
  */
-function pageContent(route: PackageRoute, presented: PresentedSection[]): string[] {
+function pageContent(
+  route: PackageRoute,
+  presented: PresentedSection[],
+  isNowhere: (href: string, path: string) => boolean,
+): string[] {
   const byId = new Map(route.sections.map((section) => [section.section_id, section]));
   return presented.flatMap((unit) => {
     const placed = (unit.content ?? []).flatMap((id) => byId.get(id) ?? []);
@@ -136,7 +151,7 @@ function pageContent(route: PackageRoute, presented: PresentedSection[]): string
     return texts(
       ...placed.flatMap((section) => [section.heading, section.subheading, ...blockTexts(section)]),
       // The shell shows no call to action that only leads to the page it would stand on.
-      secondary && cta && !samePage(cta.action, route.path) ? cta.label : undefined,
+      secondary && cta && !isNowhere(cta.action, route.path) ? cta.label : undefined,
       ...(unit.content?.includes("faqs")
         ? route.faqs.flatMap((faq) => [faq.question, faq.answer])
         : []),
@@ -242,9 +257,12 @@ export function siteExpectations(root: string, requestPath: string): SiteExpecta
         content: pageContent(
           written.get(normalizeRouteSlug(route.slug)) as PackageRoute,
           presented.get(normalizeRouteSlug(route.slug))?.sections ?? [],
+          (href, path) =>
+            leadsNowhere(href, normalizeRouteSlug(path), lead, spec.seo_contract?.site_url),
         ),
       })),
       action: actionExpectation(spec, lead),
+      site_url: spec.seo_contract?.site_url ?? null,
       copy: {
         texts: [
           ...content.routes.flatMap(packageTexts),

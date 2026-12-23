@@ -745,6 +745,10 @@ export const SETTLE_IMAGES_EXPRESSION = `(${SETTLE_IMAGES_FUNCTION})()`;
 /** Evaluated expression (see PAGE_FACTS_EXPRESSION): resolves to RenderedVisualFacts. */
 export const PAGE_VISUAL_FACTS_EXPRESSION = `(${PAGE_VISUAL_FACTS_FUNCTION})()`;
 
+/** The file a route's page is captured in at one viewport. */
+export const screenshotName = (slug: string, viewport: string): string =>
+  `${safeName(slug === "/" ? "home" : slug)}-${viewport}.png`;
+
 function safeName(value: string): string {
   return value.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "root";
 }
@@ -906,10 +910,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       await page.evaluate<number>(SETTLE_IMAGES_EXPRESSION);
       cspViolations.push(...(await page.evaluate<string[]>(CSP_VIOLATIONS_EXPRESSION)));
       facts = await page.evaluate<RenderedPageFacts>(PAGE_FACTS_EXPRESSION);
-      screenshotPath = resolve(
-        options.screenshotDir,
-        `${safeName(slug === "/" ? "home" : slug)}-${viewport.name}.png`,
-      );
+      screenshotPath = resolve(options.screenshotDir, screenshotName(slug, viewport.name));
       await page.screenshot({ path: screenshotPath, fullPage: true });
       try {
         visual = await page.evaluate<RenderedVisualFacts>(PAGE_VISUAL_FACTS_EXPRESSION);

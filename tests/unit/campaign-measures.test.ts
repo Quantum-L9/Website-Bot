@@ -346,3 +346,114 @@ test("an observation of the first rules is never compared with a current one", (
   );
   assert.equal(CAMPAIGN_RULES_VERSION, "website-bot.campaign-rules/v3");
 });
+
+test("text that is cut off, covered or not inspected keeps its dimension from passing", () => {
+  const add = (name: string, status: "FAIL" | "UNKNOWN") => {
+    const reports = completeReports(ROUTES);
+    if (status === "FAIL") reports.evidence.gates.rendered_site = "FAIL";
+    const page = reports.evidence.rendered_site?.routes[0];
+    assert.ok(page);
+    page.checks = page.checks.filter((row) => row.name !== name);
+    page.checks.push({ name, status, detail: "x" });
+    return resultOf(observe(reports), "visual.legibility").status;
+  };
+  // visual_facts_collected is written only when something went wrong, so no page is asked for it.
+  for (const name of ["headings_not_clipped", "visual_facts_collected"]) {
+    assert.equal(add(name, "FAIL"), "FAIL", name);
+    assert.equal(add(name, "UNKNOWN"), "INCONCLUSIVE", name);
+  }
+  const covered = completeReports(ROUTES);
+  covered.layout.status = "FAIL";
+  covered.layout.findings.push({
+    check: "overlay-over-text",
+    severity: "fail",
+    route: "/",
+    viewport: "mobile",
+    selector: "nav",
+    detail: "covers",
+    measurements: {},
+  });
+  assert.equal(resultOf(observe(covered), "visual.legibility").status, "FAIL");
+  const faded = completeReports(ROUTES);
+  faded.motion.status = "FAIL";
+  faded.motion.findings.push({
+    check: "motion-hidden-content",
+    route: "/",
+    viewport: "mobile",
+    message: "hidden",
+  });
+  assert.equal(resultOf(observe(faded), "visual.legibility").status, "FAIL");
+});
+
+test("a gate that contradicts its own rows is never read as a pass", () => {
+  const failing = (change: (reports: CompleteReports) => void) => {
+    const reports = completeReports(ROUTES);
+    change(reports);
+    return observe(reports);
+  };
+  const cases: [string, QualityDimension, (reports: CompleteReports) => void][] = [
+    [
+      "rendered-site",
+      "architecture.route_coverage",
+      (reports) => {
+        reports.evidence.gates.rendered_site = "FAIL";
+      },
+    ],
+    [
+      "axe",
+      "accessibility.structure",
+      (reports) => {
+        reports.evidence.gates.axe = "FAIL";
+      },
+    ],
+    [
+      "layout",
+      "visual.legibility",
+      (reports) => {
+        reports.layout.status = "FAIL";
+      },
+    ],
+    [
+      "site-quality",
+      "business.fact_accuracy",
+      (reports) => {
+        reports.siteQuality.status = "FAIL";
+      },
+    ],
+    [
+      "motion",
+      "visual.legibility",
+      (reports) => {
+        reports.motion.status = "FAIL";
+      },
+    ],
+  ];
+  for (const [source, dimension, change] of cases) {
+    const observation = failing(change);
+    assert.deepEqual(
+      observation.findings.map((finding) => [finding.source, finding.check]),
+      [[source, `${source}-gate`]],
+    );
+    assert.equal(resultOf(observation, dimension).status, "FAIL", source);
+  }
+  // The axe gate says it did not run, yet every page has a result: no result is believed.
+  const unrun = failing((reports) => {
+    reports.evidence.gates.axe = "NOT_RUN";
+  });
+  for (const dimension of [
+    "accessibility.contrast",
+    "accessibility.structure",
+    "responsive.touch_targets",
+  ] as const)
+    assert.equal(resultOf(unrun, dimension).status, "INCONCLUSIVE", dimension);
+  // One page that was not audited explains the gate, and stays that page's gap.
+  const partly = failing((reports) => {
+    reports.evidence.gates.axe = "NOT_RUN";
+    const page = reports.evidence.axe[0];
+    const detail = reports.evidence.axe_detail?.[0];
+    assert.ok(page && detail);
+    page.status = "NOT_RUN";
+    detail.rules = {};
+  });
+  assert.equal(partly.gaps["responsive.touch_targets"]?.length, 1);
+});

@@ -37,6 +37,12 @@ const PAGES: Record<string, string> = {
   invisible: `<section><header><img class="logo" alt="Logo" width="40" height="40" src="${mark("#fff")}"></header></section>`,
   visible: `<section style="background:#222"><header><img class="logo" alt="Logo" width="40" height="40" src="${mark("#fff")}"></header></section>`,
   covered: `<section><header style="position:relative"><img class="logo" alt="Logo" width="40" height="40" src="${mark("#000")}"><div style="position:absolute;inset:0;background:#fff"></div></header></section>`,
+  // The site's name on the entry home of a route list, and on the brand's own link beside it.
+  sitename: `<section><nav><ul><li><a href="/">Example Co</a></li></ul></nav></section>`,
+  brandlink: `<section><nav><a href="/">Example Co</a><ul><li><a href="/">Home</a></li></ul></nav></section>`,
+  // A bar that fits at 1280 px and at no width under 900, and one that wraps.
+  widebar: `<section><nav><a href="/" style="display:inline-block;width:900px">Wide</a></nav></section>`,
+  wrapbar: `<section><nav><a href="/" style="display:inline-block;max-width:100%">Narrow</a></nav></section>`,
   // Two declared columns with copy in one of them, and in both.
   half: `<section style="display:grid;grid-template-columns:1fr 1fr"><div><p>${"Copy in one column. ".repeat(9)}</p></div></section>`,
   halves: `<section style="display:grid;grid-template-columns:1fr 1fr"><p>${"First column. ".repeat(9)}</p><p>${"Second column. ".repeat(9)}</p></section>`,
@@ -109,4 +115,17 @@ void test("brand-mark-invisible: read from the rendered pixels, not from the sty
 void test("half-empty-section: a declared column with nothing in it is reported", () => {
   assert.equal(on("/half", "half-empty-section").length, 1);
   assert.deepEqual(on("/halves", "half-empty-section"), []);
+});
+
+void test("nav-label-is-site-name: the entry home of a route list is reported, the brand's own link is not", () => {
+  assert.equal(on("/sitename", "nav-label-is-site-name").length, 1);
+  assert.deepEqual(on("/brandlink", "nav-label-is-site-name"), []);
+});
+
+void test("navigation-off-screen: tried between the viewports, one finding per width it fails at", () => {
+  assert.deepEqual(
+    on("/widebar", "navigation-off-screen").map((finding) => finding.measurements.width_px),
+    [320, 833],
+  );
+  assert.deepEqual(on("/wrapbar", "navigation-off-screen"), []);
 });

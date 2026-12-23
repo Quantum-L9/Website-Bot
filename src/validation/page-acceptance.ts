@@ -68,6 +68,8 @@ export interface PageAcceptanceExpectation {
   }>;
   action: ActionExpectation;
   copy: CopyExpectation;
+  /** The site's own absolute address, when its spec names one. */
+  site_url?: string | null;
 }
 
 /** What the probe reads from one rendered page. */
@@ -90,6 +92,8 @@ export interface PageAcceptanceFacts {
   frames: Array<{ src: string; visible: boolean }>;
   /** Ids of visible elements: the fragments a link can lead to. */
   visible_ids: string[];
+  /** Ids of every element the page renders, seen or not: where a link on it can jump to. */
+  anchors: string[];
   /** Visible text outside the template's own marked labels, one entry per text node. */
   copy: string[];
   /** Text given without standing in the page's text, with where it came from. */
@@ -145,21 +149,51 @@ function offersContact(facts: PageAcceptanceFacts, contact: ActionExpectation["c
 }
 
 /**
- * The page's primary actions that lead to the page they stand on: pressing one only loads the page
- * again. A link to a part of the page that shows is no such link, and neither is the page's own entry
- * in the navigation, which is no action.
+ * The part of the page `route` a link on it names ("" for the page itself), or null when the link
+ * leads elsewhere. It is read as a browser reads it, so "./", "#", a query and the site's own
+ * absolute address all name the page.
  */
-function selfLinks(facts: PageAcceptanceFacts, label: string): string[] {
+export function ownPageFragment(
+  href: string,
+  route: string,
+  siteUrl?: string | null,
+): string | null {
+  const slashed = (path: string) => (path.endsWith("/") ? path : `${path}/`);
+  const origin = (siteUrl ?? "").trim().replace(/\/+$/, "") || "https://site.invalid";
+  const page = new URL(
+    `${/^https?:/i.test(origin) ? origin : `https://${origin}`}${slashed(route)}`,
+  );
+  if (!URL.canParse(href, page.href)) return null;
+  const target = new URL(href, page.href);
+  const host = (url: URL) => url.host.replace(/^www\./, "");
+  if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return null;
+  const place = slashed(target.pathname.replace(/\/index\.html$/, "/"));
+  return place === slashed(route) || place === page.pathname ? target.hash.slice(1) : null;
+}
+
+/**
+ * The page's calls to action that lead to the page they stand on: pressing one only loads the page
+ * again. A link to a part the page has is no such link, and neither is the page's own entry in the
+ * navigation, which is no action.
+ */
+function selfLinks(
+  facts: PageAcceptanceFacts,
+  label: string | null,
+  siteUrl: string | null | undefined,
+): string[] {
   return facts.links
-    .filter((link) => (link.action || link.region === "main") && sameText(link.label, label))
+    .filter(
+      (link) =>
+        link.action || (link.region === "main" && label !== null && sameText(link.label, label)),
+    )
     .filter(({ href }) => {
-      const target = siteTarget(href);
-      return (
-        target?.slug === facts.route &&
-        (target.fragment === undefined || !facts.visible_ids.includes(target.fragment))
-      );
+      const part = ownPageFragment(href, facts.route, siteUrl);
+      return part !== null && !facts.anchors.includes(part);
     })
-    .map(({ href, region }) => `"${label}" (${region}) leads to ${href}, the page it stands on`);
+    .map(
+      ({ href, region, label: shown }) =>
+        `"${shown}" (${region}) leads to ${href || "nothing"}, the page it stands on`,
+    );
 }
 
 type Verdict = Pick<PageAcceptanceRow, "status" | "detail" | "faults">;
@@ -199,12 +233,12 @@ export function primaryActionVerdict(
   viewportPages: readonly PageAcceptanceFacts[],
 ): Verdict {
   const { asked, primary, contact } = expectation.action;
+  const circular = selfLinks(facts, primary?.label ?? null, expectation.site_url);
+  if (circular.length > 0) return fail(...circular);
   if (!primary)
     return asked
       ? fail(`the spec asks for "${asked}", but this build verified no contact it can lead to`)
       : pass("the spec asks for no action");
-  const circular = selfLinks(facts, primary.label);
-  if (circular.length > 0) return fail(...circular);
   if (expectation.routes.find((route) => route.slug === facts.route)?.noindex)
     return pass("a page kept out of search needs no call to action");
   const destination = destinationVerdict(primary.href, expectation, viewportPages);
@@ -352,6 +386,7 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
     top: Math.round((el.getBoundingClientRect().top + window.scrollY) * 100) / 100,
   }));
   const visibleIds = [...document.querySelectorAll("[id]")].filter(shown).map((el) => el.id);
+  const anchors = [...document.querySelectorAll("[id]")].filter((el) => el.getClientRects().length > 0).map((el) => el.id);
   const forms = [...document.forms].map((el) => ({ action: el.getAttribute("action") || "", visible: shown(el) }));
   const frames = [...document.querySelectorAll("iframe")].map((el) => ({ src: el.getAttribute("src") || "", visible: shown(el) }));
   const links = [...document.querySelectorAll("a[href]")].map((el) => ({
@@ -392,7 +427,7 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
   const blocks = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, a, button")]
     .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
     .map((el) => collapse(el.textContent));
-  return { h1_count: document.querySelectorAll("h1").length, headings, links, forms, frames, visible_ids: visibleIds, copy, hidden_copy: hidden, blocks };
+  return { h1_count: document.querySelectorAll("h1").length, headings, links, forms, frames, visible_ids: visibleIds, anchors, copy, hidden_copy: hidden, blocks };
 })()`;
 
 export interface PageAcceptanceReport {

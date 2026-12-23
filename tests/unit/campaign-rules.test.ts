@@ -42,10 +42,12 @@ type Entry =
 function index(id: string, entries: Record<string, Entry> = {}): QualityDeltaIndex {
   const given: Record<string, Entry> = {
     ...Object.fromEntries(
-      [...HARD_GATE_DIMENSIONS, "visual.hierarchy", "visual.brand_distinction"].map((name) => [
-        name,
-        { status: "PASS" },
-      ]),
+      [
+        ...HARD_GATE_DIMENSIONS,
+        "visual.hierarchy",
+        "visual.legibility",
+        "visual.brand_distinction",
+      ].map((name) => [name, { status: "PASS" }]),
     ),
     ...entries,
   };
@@ -223,6 +225,7 @@ test("every version, changed or not, is reviewable when every required check pas
     for (const dimension of [
       ...HARD_GATE_DIMENSIONS,
       "visual.hierarchy",
+      "visual.legibility",
       "visual.brand_distinction",
     ]) {
       // Not worse than the start, even better than it, and still a defect.
@@ -357,6 +360,9 @@ test("the review page: failures first, then the questions, what is unmeasured, w
       ...reports,
     });
   };
+  const SHOTS = ["home-desktop", "home-mobile", "contact-desktop", "contact-mobile"].map(
+    (name) => `candidates/C1/evidence/screenshots/${name}.png`,
+  );
   const start = observed("C0", 3, [node("/", "desktop")]);
   const current = observed("C1", 2, [
     node("/", "desktop"),
@@ -377,7 +383,7 @@ test("the review page: failures first, then the questions, what is unmeasured, w
     }),
     observation: current,
     start,
-    screenshots: ["candidates/C1/evidence/screenshots/home-mobile.png"],
+    screenshots: SHOTS,
   });
   assert.deepEqual(
     review.failures.map((finding) => finding.check),
@@ -426,6 +432,29 @@ test("the review page: failures first, then the questions, what is unmeasured, w
     () => buildReviewPackage({ index: index("C1"), observation: current, start, screenshots: [] }),
     /no screenshots/,
   );
+  // Every page on every screen, or nobody has seen the version.
+  for (const absent of SHOTS)
+    assert.throws(
+      () =>
+        buildReviewPackage({
+          index: index("C1"),
+          observation: current,
+          start,
+          screenshots: SHOTS.filter((path) => path !== absent),
+        }),
+      new RegExp(`no screenshot ${absent.split("/").at(-1)}`),
+    );
+  assert.doesNotMatch(text, /Every required automatic check passed/, "it lists a failure");
+  assert.match(text, /Not everything passed: 1 failure\(s\) and \d+ dimension\(s\)/);
+  assert.match(text, /A review requires [^\n]*business\.fact_accuracy/);
+  const page = (over: Partial<typeof review>) =>
+    renderReviewPackage({ ...review, failures: [], unmeasured: [], ...over });
+  assert.match(page({}), /Every required automatic check passed/);
+  assert.match(
+    page({ failures: review.failures }),
+    /1 failure\(s\) and 0 .*None of them is on a check a review requires/,
+  );
+  assert.doesNotMatch(page({ unmeasured: review.unmeasured }), /Every required automatic check/);
 });
 
 test("a version that lost a measurement does not replace one that passed it", () => {

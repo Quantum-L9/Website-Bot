@@ -33,6 +33,7 @@ import {
   observeCandidate,
 } from "../../src/campaigns/site-quality-dimensions.js";
 import type { LayoutModel } from "../../src/validation/rendered-layout/checks.js";
+import { DEFAULT_RENDER_VIEWPORTS, screenshotName } from "../../src/validation/rendered-site.js";
 import { completeReports, layoutReport } from "../helpers/campaignReports.js";
 
 const ROOT = process.cwd();
@@ -98,7 +99,9 @@ function fakePipeline(campaignRoot: string): CandidatePipeline & { compiles: str
     async evaluate(dist, evidenceDir) {
       const id = candidateOf(dist);
       mkdirSync(join(evidenceDir, "screenshots"), { recursive: true });
-      writeFileSync(join(evidenceDir, "screenshots", "home-mobile.png"), "png");
+      for (const route of ROUTES)
+        for (const { name } of DEFAULT_RENDER_VIEWPORTS)
+          writeFileSync(join(evidenceDir, "screenshots", screenshotName(route, name)), "png");
       const spec = parse(
         readFileSync(join(campaignRoot, "candidates", id, "presentation.yaml"), "utf8"),
       );

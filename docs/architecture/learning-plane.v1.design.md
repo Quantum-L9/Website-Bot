@@ -333,6 +333,7 @@ AND blueprint_conformance == PASS   (architecture.route_coverage + section_confo
 AND seo_content_contract == PASS    (seo.metadata + internal_links + intent_alignment PASS)
 AND every hard-gate dimension PASS  (a missing result is not a PASS; one exception, below)
 AND visual_hierarchy PASS
+AND visual_legibility PASS
 AND visual_brand_distinction PASS
 AND candidate >= champion           (no regression vs champion on any hard-gate dimension)
 AND campaign confidence sufficient
@@ -342,7 +343,7 @@ AND its review package is written
 **Every version needs a PASS on every required dimension**, the unchanged starting version (C0) and a
 changed one alike. A verdict of IMPROVED or NON_REGRESSED orders candidates and decides promotion
 (§10). It never makes a version with a defect reviewable: a defect the starting version had too is
-still a defect. Visual hierarchy and a visible brand mark are required for review but are not hard
+still a defect. Visual hierarchy, legibility and a visible brand mark are required for review but are not hard
 gates for promotion, so a campaign can go on improving a site that only a template change can repair.
 
 Two things go to a person instead of the gate. Neither is reported as a pass:
@@ -355,7 +356,7 @@ Two things go to a person instead of the gate. Neither is reported as a pass:
 
 **Review package.** `review-package.json` and `review-package.md` in the campaign root, in this order:
 
-1. failures a machine found on dimensions that do not stop a review;
+1. failures a machine found, under a first sentence that says whether everything required passed;
 2. the questions only a person can answer, with the screenshots;
 3. every dimension that was not completely measured, and what is missing;
 4. what changed against C0: better, worse, and contrast that is newly undecided;
@@ -390,6 +391,10 @@ Learnings recorded under older rules are refused too (`--learn-from`), as orderi
 | Accepted content missing from its page | not measured | not measured | `content.requirement_coverage` FAIL |
 | Title, description, alt text, labels, stylesheet text | not measured | not measured | held to the accepted inputs |
 | Primary action that only loads the page it stands on | not measured | passes | FAIL, wherever on the page it stands |
+| Text cut off or covered, or not inspected | blocks (as overflow) | reported only | blocks (`visual.legibility`) |
+| A gate that contradicts its own rows | not noticed | not noticed | FAIL, or nothing counts when it says it did not run |
+| Screenshots in the review package | any | any | one per page and viewport |
+| Navigation at widths between the two viewports (320 to 1920 px) | not measured | not measured | `responsive.navigation` FAIL when an entry stands off the screen |
 | Brand mark | not cut off | same | not cut off, and at least 5% of its rendered pixels stand out from their ground; required for review |
 | Copy squeezed on a phone, or a declared column left empty on a desktop | not measured | not measured | `visual.hierarchy` FAIL |
 

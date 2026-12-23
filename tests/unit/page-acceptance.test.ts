@@ -45,6 +45,7 @@ const page = (route: string, over: Partial<PageAcceptanceFacts> = {}): PageAccep
   forms: [],
   frames: [],
   visible_ids: [],
+  anchors: [],
   copy: [],
   hidden_copy: [],
   blocks: [],
@@ -92,8 +93,58 @@ test("an action that leads to the page it stands on fails there, wherever on the
   assert.equal(on({ region: "navigation" }).status, "PASS");
   // Leading to a part of the page is something, when that part is there.
   assert.equal(on({ href: "/contact#quote" }).status, "FAIL");
-  assert.equal(on({ href: "/contact#quote" }, { visible_ids: ["quote"] }).status, "PASS");
+  assert.equal(on({ href: "/contact#quote" }, { anchors: ["quote"] }).status, "PASS");
   assert.equal(on({ href: "mailto:hi@example.test" }).status, "PASS");
+});
+
+test("every call to action is judged as a browser reads it, whatever its label or spelling", () => {
+  const verified = link({ href: "mailto:hi@example.test", label: "hi@example.test" });
+  const site_url = "https://www.example.test/";
+  const on = (href: string, route = "/contact", over: Partial<PageAcceptanceFacts> = {}) => {
+    const facts = page(route, {
+      links: [verified, link({ href, label: "Learn more", action: true }), link()],
+      anchors: ["main", "team"],
+      ...over,
+    });
+    if (route === "/contact") facts.links.pop();
+    return primaryActionVerdict(facts, { ...expectation(), site_url }, [facts, contactPage]);
+  };
+  for (const href of [
+    "./",
+    "#",
+    "",
+    "?src=cta",
+    "/contact?src=cta",
+    "/contact/#",
+    "#missing",
+    "/contact#missing",
+    "#top",
+    "../contact/",
+    "https://www.example.test/contact",
+    "https://example.test/contact/?a=b",
+    "http://www.example.test/contact/index.html",
+  ]) {
+    assert.equal(on(href).status, "FAIL", JSON.stringify(href));
+    assert.match(on(href).detail, /"Learn more" \(main\) leads to .*the page it stands on/);
+  }
+  for (const href of [
+    "/",
+    "#team",
+    "/contact#main",
+    "https://www.example.test/contact#team",
+    "/contact/team",
+    "https://elsewhere.test/contact",
+    "tel:1",
+    "mailto:a@b.test",
+  ])
+    assert.equal(on(href).status, "PASS", href);
+  // The same spellings on another page name that page.
+  assert.equal(on("./", "/").status, "FAIL");
+  assert.equal(on("/contact?src=cta", "/").status, "PASS");
+  // With no primary action asked for, a button to its own page is still a fault.
+  const facts = page("/", { links: [link({ href: "#", label: "Learn more", action: true })] });
+  const none = expectation({ asked: null, primary: null });
+  assert.equal(primaryActionVerdict(facts, none, [facts]).status, "FAIL");
 });
 
 test("an action that leads nowhere verified fails, whatever it looks like", () => {

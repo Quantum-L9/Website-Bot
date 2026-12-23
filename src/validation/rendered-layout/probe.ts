@@ -21,6 +21,8 @@ import {
   type LayoutModel,
   type LayoutOptions,
   MARK_PIXEL_CONTRAST,
+  NAVIGATION_WIDTHS,
+  type NavigationOverrun,
   type RenderedLayoutReport,
 } from "./checks.js";
 
@@ -301,6 +303,24 @@ export async function measurePageLayout(page: Page): Promise<Measured> {
   return measureMarkPaint(page, measured);
 }
 
+/** The entries of every navigation that end outside the screen, as the page now stands. */
+const NAVIGATION_SOURCE = `[...document.querySelectorAll("nav, header")].flatMap((bar) => [...bar.querySelectorAll("a, button, summary, img")])
+  .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+  .map((el) => { const r = el.getBoundingClientRect(); return { width: innerWidth, selector: el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0] : ""), text: (el.textContent || el.getAttribute("alt") || "").replace(/\\s+/g, " ").trim(), left: r.left, right: r.right, shown: r.width > 0 && r.height > 0 }; })
+  .filter((r) => r.shown && (r.left < -1 || r.right > r.width + 1))
+  .map(({ shown, ...entry }) => entry)`;
+
+/** Tries the page's navigation at every width of NAVIGATION_WIDTHS; the page keeps the last one. */
+export async function measureNavigation(page: Page): Promise<NavigationOverrun[]> {
+  const overruns: NavigationOverrun[] = [];
+  const height = page.viewportSize()?.height ?? 900;
+  for (const width of NAVIGATION_WIDTHS) {
+    await page.setViewportSize({ width, height });
+    overruns.push(...((await page.evaluate(NAVIGATION_SOURCE)) as NavigationOverrun[]));
+  }
+  return overruns;
+}
+
 export interface LayoutProbeInvocation {
   dist: string;
   businessName: string;
@@ -346,6 +366,11 @@ export async function measureLayout(
             timeout: 45_000,
           });
           const measured = await measurePageLayout(page);
+          // Once per page: these widths do not depend on the viewport the page was opened at.
+          if (viewport === viewports.at(-1)) {
+            measured.navigation = await measureNavigation(page);
+            await page.setViewportSize({ width: viewport.width, height: viewport.height });
+          }
           models.push({
             ...measured,
             route,

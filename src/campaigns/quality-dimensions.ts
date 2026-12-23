@@ -158,13 +158,14 @@ export const HARD_GATE_DIMENSIONS: readonly QualityDimension[] = [
 ];
 
 /**
- * Everything a reviewable version needs a PASS on. Visual hierarchy and the brand mark are required
- * for review but do not stop a better candidate from becoming the champion, so a campaign can
- * improve a site that only a template change can repair.
+ * Everything a reviewable version needs a PASS on. Visual hierarchy, legibility (text that is cut off
+ * or covered) and the brand mark are required for review but do not stop a better candidate from
+ * becoming the champion, so a campaign can improve a site that only a template change can repair.
  */
 export const REVIEW_DIMENSIONS: readonly QualityDimension[] = [
   ...HARD_GATE_DIMENSIONS,
   "visual.hierarchy",
+  "visual.legibility",
   "visual.brand_distinction",
 ];
 

@@ -22,6 +22,7 @@ export type LayoutCheckId =
   | "half-empty-section"
   | "vertical-gap-excess"
   | "label-truncated"
+  | "navigation-off-screen"
   | "nav-label-is-site-name"
   | "font-not-shipped";
 
@@ -33,6 +34,7 @@ export const LAYOUT_CHECK_IDS: readonly LayoutCheckId[] = [
   "half-empty-section",
   "vertical-gap-excess",
   "label-truncated",
+  "navigation-off-screen",
   "nav-label-is-site-name",
   "font-not-shipped",
 ];
@@ -99,6 +101,15 @@ export interface MarkImage {
   visibleShare?: number;
 }
 
+/** A navigation entry that ends outside the screen at one width. */
+export interface NavigationOverrun {
+  width: number;
+  selector: string;
+  text: string;
+  left: number;
+  right: number;
+}
+
 /** How one section of main uses its width, in document coordinates. */
 export interface SectionColumns {
   /** Index of the section; 0 is the fold. */
@@ -136,6 +147,8 @@ export interface LayoutModel {
   /** Positioned content; absent in a model measured before the overlay check existed. */
   overlays?: Overlay[];
   labels: LabelBox[];
+  /** Navigation entries off the screen, at NAVIGATION_WIDTHS; absent where they were not tried. */
+  navigation?: NavigationOverrun[];
   marks: MarkImage[];
   bands: ContentBand[];
   /** Absent in a model measured before the column check existed. */
@@ -455,6 +468,28 @@ export function checkLabelTruncated(model: LayoutModel): LayoutFinding[] {
     }));
 }
 
+/** The screen widths the navigation is tried at, between and beyond the viewports of a page's own. */
+export const NAVIGATION_WIDTHS = [320, 833, 1024, 1280, 1600, 1920] as const;
+
+/** A navigation wider than its screen: its last entries and its action cannot be reached. */
+export function checkNavigationOffScreen(model: LayoutModel): LayoutFinding[] {
+  const worst = new Map<number, NavigationOverrun>();
+  const over = ({ left, right, width }: NavigationOverrun) => Math.max(-left, right - width);
+  for (const entry of model.navigation ?? []) {
+    const known = worst.get(entry.width);
+    if (!known || over(entry) > over(known)) worst.set(entry.width, entry);
+  }
+  return [...worst.values()].map((entry) => ({
+    check: "navigation-off-screen" as const,
+    severity: "fail" as const,
+    route: model.route,
+    viewport: model.viewport.name,
+    selector: entry.selector,
+    detail: `at ${entry.width} px "${entry.text.slice(0, 60)}" stands from ${Math.round(entry.left)} to ${Math.round(entry.right)} px`,
+    measurements: { width_px: entry.width, off_screen_px: Math.round(over(entry)) },
+  }));
+}
+
 /** A route link labelled with the site's name instead of the route's (P3-11 / D7). */
 export function checkNavLabelIsSiteName(
   model: LayoutModel,
@@ -512,6 +547,7 @@ export function checkLayout(model: LayoutModel, options: LayoutOptions): LayoutF
     ...checkHalfEmptySection(model, options),
     ...checkVerticalGapExcess(model, options),
     ...checkLabelTruncated(model),
+    ...checkNavigationOffScreen(model),
     ...checkNavLabelIsSiteName(model, options),
     ...checkFontNotShipped(model),
   ];

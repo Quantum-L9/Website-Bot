@@ -15,14 +15,16 @@ import {
   renameSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import type { AxeUndecidedNode } from "../validation/axe.js";
+import { screenshotName } from "../validation/rendered-site.js";
 import { isLeftToReviewer } from "./quality-delta-index.js";
 import {
   assertCurrentRules,
   CAMPAIGN_RULES_VERSION,
   HUMAN_DECIDED_DIMENSIONS,
   isHumanDecidedDimension,
+  REVIEW_DIMENSIONS,
 } from "./quality-dimensions.js";
 import {
   CAMPAIGN_OBSERVATION_SCHEMA,
@@ -139,6 +141,15 @@ export function buildReviewPackage(input: {
       throw new Error(`candidate ${measured.candidate_id} was measured as ${measured.schema}`);
   if (screenshots.length === 0)
     throw new Error(`candidate ${index.candidate_id} has no screenshots for a person to judge`);
+  // A person judges what is shown: one page or screen without its picture is judged unseen.
+  const pictured = new Set(screenshots.map((path) => basename(path)));
+  const missing = observation.expected.routes
+    .flatMap((route) =>
+      observation.expected.viewports.map((viewport) => screenshotName(route, viewport)),
+    )
+    .filter((name) => !pictured.has(name));
+  if (missing.length > 0)
+    throw new Error(`candidate ${index.candidate_id} has no screenshot ${missing.join(", ")}`);
   return {
     schema: REVIEW_PACKAGE_SCHEMA,
     rules_version: CAMPAIGN_RULES_VERSION,
@@ -271,14 +282,30 @@ function changeLines(review: ReviewPackage): string[] {
   ];
 }
 
+/** What the machine found, in one sentence that never says more than the lists below it. */
+function verdictLine(review: ReviewPackage): string {
+  const { failures, unmeasured } = review;
+  if (failures.length === 0 && unmeasured.length === 0)
+    return "Every required automatic check passed.";
+  const stops = new Set(
+    [...failures, ...unmeasured]
+      .map(({ dimension }) => dimension)
+      .filter((dimension) => REVIEW_DIMENSIONS.includes(dimension)),
+  );
+  const found = `Not everything passed: ${failures.length} failure(s) and ${unmeasured.length} dimension(s) not completely measured, listed below.`;
+  return stops.size === 0
+    ? `${found} None of them is on a check a review requires.`
+    : `${found} A review requires ${[...stops].join(", ")}.`;
+}
+
 /** The package as a page a person reads; the JSON holds the same facts. */
 export function renderReviewPackage(review: ReviewPackage): string {
   return `${[
     `# Review: ${review.campaign_id}, version ${review.candidate_id}`,
     "",
-    "Every required automatic check passed.",
+    verdictLine(review),
     "",
-    `## Failures a machine found on checks that do not stop a review (${review.failures.length})`,
+    `## Failures a machine found (${review.failures.length})`,
     "",
     ...findingRows(review.failures),
     "",

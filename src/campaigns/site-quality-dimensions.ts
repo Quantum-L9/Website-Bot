@@ -90,6 +90,8 @@ export interface MeasurementGap {
 export interface CandidateObservation {
   schema: typeof CAMPAIGN_OBSERVATION_SCHEMA;
   candidate_id: string;
+  /** The pages and viewports the version was to be measured on. */
+  expected: { routes: string[]; viewports: string[] };
   ran: Record<EvaluatorSource, boolean>;
   findings: ObservedFinding[];
   /** What is missing per dimension; a dimension without an entry was measured completely. */
@@ -228,6 +230,7 @@ const LAYOUT_DIMENSION: Record<
   "half-empty-section": { dimension: "visual.hierarchy", layer: "TEMPLATE" },
   "vertical-gap-excess": { dimension: "visual.spacing", layer: "PRESENTATION" },
   "label-truncated": { dimension: "responsive.navigation", layer: "PRESENTATION" },
+  "navigation-off-screen": { dimension: "responsive.navigation", layer: "TEMPLATE" },
   "nav-label-is-site-name": { dimension: "responsive.navigation", layer: "TEMPLATE" },
   "font-not-shipped": { dimension: "visual.coherence", layer: "TEMPLATE" },
 };
@@ -294,7 +297,12 @@ export const REQUIRED_CHECKS: Partial<Record<QualityDimension, readonly Required
     { source: "acceptance", check: "heading_hierarchy" },
     { source: "layout", check: "half-empty-section" },
   ],
-  "responsive.navigation": [all("layout"), all("site-quality"), ...rendered("navigation_present")],
+  "responsive.navigation": [
+    all("layout"),
+    { source: "layout", check: "navigation-off-screen" },
+    all("site-quality"),
+    ...rendered("navigation_present"),
+  ],
   "responsive.overflow": rendered("no_horizontal_overflow", "critical_elements_in_viewport"),
   "responsive.touch_targets": [{ source: "axe", check: "target-size" }],
   "architecture.route_coverage": [
@@ -424,6 +432,51 @@ function gapsOf(
   return gaps;
 }
 
+/**
+ * A rendered-site check that could not decide leaves its dimension open, also where the dimension does
+ * not name it: what is known to be unknown is never a pass.
+ */
+function withUndecidedRows(
+  gaps: CandidateObservation["gaps"],
+  evidence: EvidenceLike | null,
+): CandidateObservation["gaps"] {
+  const report = evidence?.rendered_site;
+  if (!report) return gaps;
+  const rows = [
+    ...report.site_checks.map((check) => ({ check, route: WHOLE, viewport: WHOLE })),
+    ...report.routes.flatMap(({ checks, route, viewport }) =>
+      checks.map((check) => ({ check, route, viewport })),
+    ),
+  ];
+  for (const { check, route, viewport } of rows) {
+    if (check.status !== "UNKNOWN") continue;
+    const dimension = renderedDimension(check.name, viewport);
+    const known = gaps[dimension] ?? [];
+    if (
+      known.some(
+        (gap) =>
+          gap.source === "rendered-site" &&
+          gap.check === check.name &&
+          sameRoute(gap.route) === sameRoute(route) &&
+          gap.viewport === viewport,
+      )
+    )
+      continue;
+    gaps[dimension] = [
+      ...known,
+      {
+        source: "rendered-site",
+        check: check.name,
+        route,
+        viewport,
+        reason: "undecided",
+        detail: check.detail,
+      },
+    ];
+  }
+  return gaps;
+}
+
 /** Normalizes the evaluator reports of one candidate into its observation. */
 export function observeCandidate(input: ObservationInput): CandidateObservation {
   const findings: ObservedFinding[] = [];
@@ -535,6 +588,18 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
     observeRenderedSite(evidence, answers, findings);
     observeDiscoverability(evidence, answers, findings, everywhere, expected.routes);
   }
+  // An evaluator that says FAIL and names no failure still failed: one nobody can place.
+  const contradicts = (source: EvaluatorSource, status: string | undefined): boolean =>
+    status === "FAIL" &&
+    !findings.some((entry) => entry.source === source && entry.severity === "fail");
+  for (const [source, status, dimension] of [
+    ["rendered-site", evidence?.gates.rendered_site, "architecture.route_coverage"],
+    ["axe", evidence?.gates.axe, "accessibility.structure"],
+    ["layout", layout?.status, "visual.legibility"],
+    ["site-quality", siteQuality?.status, "business.fact_accuracy"],
+    ["motion", motion?.status, "visual.legibility"],
+  ] as const)
+    if (contradicts(source, status)) findings.push(gateFinding(source, dimension));
   findings.sort(
     (a, b) =>
       a.dimension.localeCompare(b.dimension) ||
@@ -549,8 +614,14 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
     "site-quality": siteQuality
       ? siteQuality.status !== "BLOCKED" && siteQuality.errors.length === 0
       : false,
-    // Page by page: one page that could not be audited or measured is that page's gap.
-    axe: (evidence?.axe.length ?? 0) > 0,
+    // Page by page: one page that could not be audited or measured is that page's gap. A gate that did
+    // not run while every page has an answer contradicts them, and then none of them counts.
+    axe:
+      (evidence?.axe.length ?? 0) > 0 &&
+      !(
+        evidence?.gates.axe === "NOT_RUN" &&
+        evidence.axe.every(({ status }) => status !== "NOT_RUN")
+      ),
     discoverability: evidence ? ranStatus(evidence.gates.discoverability) : false,
     "rendered-site": evidence ? ranStatus(evidence.gates.rendered_site) : false,
     motion: motion
@@ -561,9 +632,10 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
   return {
     schema: CAMPAIGN_OBSERVATION_SCHEMA,
     candidate_id: input.candidate_id,
+    expected: { routes: [...expected.routes], viewports: [...expected.viewports] },
     ran,
     findings,
-    gaps: gapsOf(answers, ran, expected),
+    gaps: withUndecidedRows(gapsOf(answers, ran, expected), evidence),
     undecided_contrast: (evidence?.axe_detail ?? []).flatMap((page) =>
       page.undecided.filter((node) => node.rule === CONTRAST_RULE),
     ),
@@ -628,27 +700,26 @@ function observeAxe(
   }
 }
 
+/** The dimension a rendered-site check measures; an unknown check stops the campaign. */
+function renderedDimension(name: string, viewport: string): QualityDimension {
+  const dimension =
+    name === "cta_not_obstructed" ? ctaDimension(viewport) : RENDERED_SITE_DIMENSION[name];
+  if (!dimension)
+    throw new Error(
+      `rendered-site check ${name} has no quality dimension; add it to RENDERED_SITE_DIMENSION`,
+    );
+  return dimension;
+}
+
 function observeRenderedSite(
   evidence: EvidenceLike,
   answers: Answers,
   findings: ObservedFinding[],
 ): void {
   const report = evidence.rendered_site;
-  if (!report) {
-    // The gate failed and its report is missing: a failure nobody can place is still a failure.
-    if (evidence.gates.rendered_site === "FAIL")
-      findings.push(gateFinding("rendered-site", "architecture.route_coverage"));
-    return;
-  }
+  if (!report) return;
   const row = (check: RenderCheck, route: string, viewport: string): void => {
-    const dimension =
-      check.name === "cta_not_obstructed"
-        ? ctaDimension(viewport)
-        : RENDERED_SITE_DIMENSION[check.name];
-    if (!dimension)
-      throw new Error(
-        `rendered-site check ${check.name} has no quality dimension; add it to RENDERED_SITE_DIMENSION`,
-      );
+    const dimension = renderedDimension(check.name, viewport);
     answers.add(
       "rendered-site",
       check.name,

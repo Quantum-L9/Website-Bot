@@ -57,6 +57,9 @@ test("--source reaches REVIEWABLE only with a review package", () => {
     assert.match(run(`--campaign=${id}`).stdout, /no screenshots for a person to judge/);
 
     writeFileSync(join(candidate, "evidence", "screenshots", "home-mobile.png"), "png");
+    assert.match(run(`--campaign=${id}`).stdout, /no screenshot home-desktop\.png/);
+
+    writeFileSync(join(candidate, "evidence", "screenshots", "home-desktop.png"), "png");
     const ready = run(`--campaign=${id}`);
     assert.match(ready.stdout, /-> REVIEWABLE/, `${ready.stdout}${ready.stderr}`);
     assert.match(readFileSync(join(root, "review-package.md"), "utf8"), /home-mobile\.png/);

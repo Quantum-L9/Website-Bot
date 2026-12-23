@@ -61,9 +61,12 @@ function indexFor(
   entries: Array<[string, "IMPROVED" | "REGRESSED" | "NON_REGRESSED" | null, ("PASS" | "FAIL")?]>,
 ): QualityDeltaIndex {
   const given = new Set(entries.map(([dimensionName]) => dimensionName));
-  const others = [...HARD_GATE_DIMENSIONS, "visual.hierarchy", "visual.brand_distinction"].filter(
-    (name) => !given.has(name),
-  );
+  const others = [
+    ...HARD_GATE_DIMENSIONS,
+    "visual.hierarchy",
+    "visual.legibility",
+    "visual.brand_distinction",
+  ].filter((name) => !given.has(name));
   return buildQualityDeltaIndex({
     campaign_id: "fixture-001",
     candidate_id: candidate,
