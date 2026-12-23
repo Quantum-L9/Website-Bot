@@ -235,10 +235,11 @@ const VARIANTS: Array<{
   },
   {
     name: "composition: the home page sections render in reverse order",
+    // Only the home page has more than one section, so only it is reversed. Making a flex column of a
+    // one-section page moves nothing, but Chromium 160 then rounds the text of the contact form's
+    // select to another pixel (848 pixels, run 51387295599), which is no change of composition.
     injectCss: () =>
-      "main { display: flex !important; flex-direction: column-reverse !important; }",
-    // Only the home page has more than one section, so only its pixels change
-    // when main is reversed.
+      "main:has(> :nth-child(2)) { display: flex !important; flex-direction: column-reverse !important; }",
     expected: ["/@desktop", "/@mobile"],
   },
 ];
