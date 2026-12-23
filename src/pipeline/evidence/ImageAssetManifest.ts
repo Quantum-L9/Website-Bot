@@ -33,19 +33,39 @@ export interface ImageVariant {
   fileName: string;
   byteLength: number;
   sha256: string;
+  /**
+   * sha256 of the client file a rendition was made from. Set on the renditions of a
+   * client-provided logo, whose own bytes are published unchanged (build contract T08), so a
+   * rendition can be traced to the file it was derived from.
+   */
+  derivedFrom?: string;
 }
 
-/** Variant file name in the site: `hero.webp` at 640w → `hero-640w.webp`. */
-export function variantFileName(fileName: string, width: number): string {
+/**
+ * Variant file name in the site: `hero.webp` at 640w → `hero-640w.webp`. A rendition encoded in
+ * another format than its original takes that format's extension: `logo.jpg` at 160w as webp →
+ * `logo-160w.webp`.
+ */
+export function variantFileName(fileName: string, width: number, extension?: string): string {
   const dot = fileName.lastIndexOf(".");
-  return dot === -1
-    ? `${fileName}-${width}w`
-    : `${fileName.slice(0, dot)}-${width}w${fileName.slice(dot)}`;
+  const stem = dot === -1 ? fileName : fileName.slice(0, dot);
+  const suffix = extension
+    ? `.${extension.replace(/^\./, "")}`
+    : dot === -1
+      ? ""
+      : fileName.slice(dot);
+  return `${stem}-${width}w${suffix}`;
 }
 
 /** Where a variant is staged: beside the staged full-size file, same naming rule. */
-export function variantStagedPath(absolutePath: string, width: number): string {
-  return join(dirname(absolutePath), variantFileName(basename(absolutePath), width));
+export function variantStagedPath(absolutePath: string, width: number, extension?: string): string {
+  return join(dirname(absolutePath), variantFileName(basename(absolutePath), width, extension));
+}
+
+/** The extension a variant was written with, read from its site file name ("logo-160w.webp" → "webp"). */
+export function variantExtension(variant: Pick<ImageVariant, "fileName">): string | undefined {
+  const dot = variant.fileName.lastIndexOf(".");
+  return dot === -1 ? undefined : variant.fileName.slice(dot + 1);
 }
 
 /** A fully inspected image staged for assembly into the generated site. */

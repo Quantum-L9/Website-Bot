@@ -62,6 +62,29 @@ source website → crawl/extract → asset inventory → map to placements
   section-derived alt; a brief, slot id or file name is never alt text. The
   image manifest records the shipped alt so a resumed build restores it.
 
+## Amendment (2026-12-23) — renditions of a client-provided logo (Campaign 15 wave 3)
+Operator decision, 2026-12-23: a client logo gets smaller copies for small screens, and the
+original is kept. This revisits the 2026-11-20 bullet "Client-provided images stay
+byte-identical" for logos only, and amends T08 accordingly.
+- **The client file is unchanged.** It is still published byte for byte under its own name, and
+  T08 still pins those bytes. It stays the widest `srcset` candidate, so a screen that draws the
+  mark large enough is still sent the client's own file.
+- **Renditions are derived from it.** A client-provided raster in a logo slot also ships narrower
+  renditions (160, 320 and 640 px wide; never as wide as the file), made by
+  `providedLogoRenditions` in `ImageOptimizer`. They are WebP in the logo profile's byte cap, are
+  the whole image scaled down, never cropped, and are not made from a vector or from a file that is
+  already that narrow. Each rendition records the sha256 of the file it was made from
+  (`ImageVariant.derivedFrom`).
+- **T08 covers them.** The build-contract oracle (`renditionFindings`) refuses a rendition that does
+  not name the client file it came from, is not narrower, changes the proportions, or is not the
+  bytes its record pins.
+- **A client lock reads as protecting the file.** Quantum AI Partners' spec says
+  `locked_logo_bytes_must_not_change` and preserves `full_uncropped_locked_logo`. The locked file's
+  bytes never change, and every rendition is the full uncropped logo. Photos and other provided
+  images keep the 2026-11-20 rule: byte-identical, with no renditions.
+- **Why.** The 348,237-byte locked logo was 72.5% of a QAP-v1 page, drawn at 38 px in the
+  navigation (ADR-0025 correction, 2026-12-23). A phone now fetches its 5,630-byte rendition.
+
 ## Consequences
 - Image work cannot block a text-only factory run.
 - Stages must not import provider SDKs; they call `ImageGenerator`.

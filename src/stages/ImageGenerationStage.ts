@@ -386,7 +386,7 @@ export class ImageGenerationStage implements Stage {
     );
     writeFileSync(absolutePath, optimized.bytes);
     const outputFileName = `${slugify(slot.id)}.${extension}`;
-    const variants = writeVariants(absolutePath, outputFileName, optimizedSet);
+    const variants = writeVariants(absolutePath, outputFileName, optimizedSet.variants);
     return {
       slotId: slot.id,
       placement: slot.placement,
