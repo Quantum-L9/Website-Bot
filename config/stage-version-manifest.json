@@ -36,6 +36,14 @@
         {
           "version": "3.1.1",
           "fingerprint": "sha256:8d53c793d66e8d15d819baae7c7876f56527be1c286d2305a4bcc3e41b47b496"
+        },
+        {
+          "version": "3.2.0",
+          "fingerprint": "sha256:588682534dfec5f66af9f35fe475e1bd3cc51080f6ebd3dbd3574d8383660078"
+        },
+        {
+          "version": "3.3.0",
+          "fingerprint": "sha256:15924dc8bdeff508dce66f45ca5084a47a87c377abfbd47dc6afead19803a07d"
         }
       ]
     },
@@ -1072,6 +1080,26 @@
           "version": "2.0.0",
           "fingerprint": "sha256:ab265730c17d6f3ceba11178181e3c1551e87819170cd51fa4dae07f1815e231",
           "output_unchanged": "shell-policy.ts gained PostHog Cloud's assets origin in the CSP; the snippet reads only posthogConfiguration, which is unchanged"
+        },
+        {
+          "version": "3.0.0",
+          "fingerprint": "sha256:c0b1cdf70d9bd670fc3d907e40bdbfa78510fd5c0e9c3567aa98b9712d65078a"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:e4dc23b0965a0550f465e2688a5db8211324ca9d066e89e6a55476e4ec63b1ab"
+        },
+        {
+          "version": "3.2.0",
+          "fingerprint": "sha256:957adbaf1dfc3d37f259f0a2c8f1c49698a810527cd4892d2d60d36235507f87"
+        },
+        {
+          "version": "3.3.0",
+          "fingerprint": "sha256:f7c7bbf876f24c5387269e7ad6519460f9d224091e98047faeb2c94970519a13"
+        },
+        {
+          "version": "3.4.0",
+          "fingerprint": "sha256:594220bf3727e97e6992db92fdd6083c31d604072a1175fff900c1cfacdb614b"
         }
       ]
     },
@@ -1359,6 +1387,20 @@
           "version": "1.0.1",
           "fingerprint": "sha256:72dc70b4c3b5e8a6e13cb36d43c7f7a6d928a0b00dd2ed517bd87bf8900ff841",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:d5b778174946a286f65433694282ecf1d48cc23bc607426ee0a1a4aca7fbcf16",
+          "output_unchanged": "VercelProvisioner also sets the client project's production deployment policy and records it in the receipt; the deploy target and deploy block later stages read are unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:dd3014ed6a6902b6951802ab7d3209b50bd426d99856958e07415bae7c71705e",
+          "output_unchanged": "The advisory production deployment policy never loosens a rule and never aborts provisioning; the deploy target and deploy block later stages read are unchanged"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:af0d202c1046832c2fe3e3bd7d5a4deeb3462c8897bf69f72a4ee5244920ac11"
         }
       ]
     },

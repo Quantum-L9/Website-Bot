@@ -54,6 +54,16 @@ jobs:
         run: node --import tsx scripts/select-compile-request.ts --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST_INPUT"
         env:
           COMPILE_REQUEST_INPUT: ${{ inputs.compile_request }}
+      # A production target (VERCEL_TARGET, from the environment or Infisical) without a PostHog
+      # key is refused here, before anything is paid for; any other target gets a warning.
+      - name: Check analytics configuration
+        run: node --import tsx scripts/check-analytics.ts
+        env:
+          INFISICAL_CLIENT_ID: ${{ secrets.INFISICAL_CLIENT_ID }}
+          INFISICAL_CLIENT_SECRET: ${{ secrets.INFISICAL_CLIENT_SECRET }}
+          INFISICAL_PROJECT_ID: ${{ secrets.INFISICAL_PROJECT_ID }}
+          INFISICAL_ENV: prod
+          POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY || secrets.POSTHOG_KEY }}
       - name: Install the pinned semantic compiler
         run: bash scripts/c11/install-semantic-compiler.sh
         env:
@@ -78,7 +88,7 @@ jobs:
           INFISICAL_ENV: prod
           CLIENT_ID: ${{ vars.CLIENT_ID }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
-          POSTHOG_KEY: ${{ secrets.POSTHOG_KEY }}
+          POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY || secrets.POSTHOG_KEY }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
           CLIENT_VERCEL_PROJECT_ID: ${{ vars.CLIENT_VERCEL_PROJECT_ID }}

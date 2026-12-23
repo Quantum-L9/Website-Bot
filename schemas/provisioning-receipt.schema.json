@@ -116,6 +116,13 @@
         },
         "deployment_trigger": {
           "const": "git-push"
+        },
+        "git_production_deployments": {
+          "enum": ["blocked", "not_blocked"]
+        },
+        "git_policy_detail": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },

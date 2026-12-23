@@ -48,6 +48,12 @@ function persistedReceipt(receipt: ProvisioningReceipt): object {
             production_branch: receipt.vercel.productionBranch,
             environment_keys: receipt.vercel.environmentKeys,
             deployment_trigger: receipt.vercel.deploymentTrigger,
+            ...(receipt.vercel.gitProductionDeployments
+              ? { git_production_deployments: receipt.vercel.gitProductionDeployments }
+              : {}),
+            ...(receipt.vercel.gitPolicyDetail
+              ? { git_policy_detail: receipt.vercel.gitPolicyDetail }
+              : {}),
           },
         }
       : {}),

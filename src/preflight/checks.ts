@@ -1,4 +1,4 @@
-// L9_META: layer=preflight, role=website_preflight_checks, status=active, version=1.0.0
+// L9_META: layer=preflight, role=website_preflight_checks, status=active, version=1.1.0
 //
 // Individual preflight checks. Each is a small function over injected deps so
 // the whole table is unit-testable with fakes and no live network. A check
@@ -6,6 +6,7 @@
 
 import { dirname } from "node:path";
 import { parse } from "yaml";
+import { posthogConfiguration } from "../build-sandbox/shell-policy.js";
 import { marketResearchRequested } from "../intelligence/first-party-authority.js";
 import {
   SeoBotPreflightError,
@@ -279,6 +280,56 @@ export function checkJudgeEnforcement(options: PreflightOptions): PreflightCheck
   }
   if (enforcement.deprecation) return warn(name, `${enforcement.mode}: ${enforcement.deprecation}`);
   return pass(name, `${enforcement.mode} (${enforcement.source})`);
+}
+
+const ANALYTICS_SETTING =
+  "PUBLIC_POSTHOG_KEY (the PostHog project API key, which starts with phc_; POSTHOG_KEY is read only when it holds one)";
+
+/**
+ * Analytics (PostHogSnippetStage), read with the resolution the stage and the shell's CSP use. An
+ * end-to-end run that targets production must have it, and so must a run with
+ * POSTHOG_REQUIRED=true: the stage refuses both, but only after the paid content stages. Any other
+ * run that publishes without it is reported, because the site then ships with no analytics.
+ */
+export function checkAnalytics(options: {
+  mode: WebsiteMode;
+  env: PreflightEnv;
+}): PreflightCheckResult {
+  const name = "analytics.posthog";
+  const { env, mode } = options;
+  const production = mode === "end-to-end" && env.VERCEL_TARGET?.trim() === "production";
+  let configuration: ReturnType<typeof posthogConfiguration>;
+  try {
+    configuration = posthogConfiguration(env as NodeJS.ProcessEnv);
+  } catch {
+    return fail(
+      name,
+      "POSTHOG_HOST is not a valid HTTPS URL",
+      "Set POSTHOG_HOST to the PostHog ingestion origin (e.g. https://us.i.posthog.com), or unset it.",
+    );
+  }
+  if (configuration && !isMissing(configuration.key))
+    return /^[A-Za-z0-9_-]{8,160}$/.test(configuration.key)
+      ? pass(name, `project key present; events go to ${configuration.host}`)
+      : fail(
+          name,
+          "the PostHog project key has an invalid shape",
+          SECRET_REMEDIATION("PUBLIC_POSTHOG_KEY"),
+        );
+  const ignored = isMissing(env.POSTHOG_KEY)
+    ? ""
+    : "; POSTHOG_KEY is set but is not a public project key";
+  if (production || env.POSTHOG_REQUIRED === "true")
+    return fail(
+      name,
+      `missing: ${ANALYTICS_SETTING}${ignored}; ${production ? "a production deployment (VERCEL_TARGET=production)" : "POSTHOG_REQUIRED=true"} requires analytics`,
+      `${SECRET_REMEDIATION("PUBLIC_POSTHOG_KEY")} For the GitHub Actions workflows it can also be a repository secret named PUBLIC_POSTHOG_KEY.`,
+    );
+  if (mode === "local-proof") return skip(name, "not configured; local-proof does not publish");
+  return warn(
+    name,
+    `missing: ${ANALYTICS_SETTING}${ignored}; the site ships without analytics (a production deployment would be refused)`,
+  );
 }
 
 /** Every website mode renders and validates the built site in headless Chromium. */
