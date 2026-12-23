@@ -40,13 +40,16 @@ endif
 # implementation.
 .PHONY: repo-setup repo-validate repo-check repo-test-fast repo-test
 
-repo-setup: ## Install Node dependencies and the Playwright Chromium the tests render with
+# On a CI runner it also installs the pinned semantic compiler at its default root, which the
+# test phases then find: a runner that only calls setup and test has no other step to do it.
+repo-setup: ## Install Node dependencies, the Playwright Chromium the tests render with and, in CI, the pinned compiler
 	@node -e 'const [major, minor] = process.versions.node.split(".").map(Number); if (major < 22 || (major === 22 && minor < 19)) { console.error(`repo-setup: Node >= 22.19.0 required, found ${process.versions.node}`); process.exit(1); }'
 	npm ci --no-audit --no-fund --ignore-scripts
 	npm rebuild better-sqlite3
 	npm --prefix packages/bot-interop ci --no-audit --no-fund --ignore-scripts
 	@if [ -n "$${CI:-}" ]; then \
-		npx --no-install playwright install --with-deps chromium; \
+		npx --no-install playwright install --with-deps chromium && \
+		bash scripts/c11/install-semantic-compiler.sh; \
 	else \
 		npx --no-install playwright install chromium; \
 	fi

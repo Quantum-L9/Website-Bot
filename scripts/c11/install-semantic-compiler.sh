@@ -5,8 +5,9 @@
 # config/semantic-compiler.json, then verify the checkout sha and the installed package digest
 # (scripts/c11/verify-semantic-compiler.ts). There is no vendored copy and no floating ref.
 #
-#   L9_SEMANTIC_COMPILER_TOKEN  read access to the compiler repository (CI secret); without it an
-#                               existing, verifiable L9_SEMANTIC_COMPILER_ROOT is used as is
+#   L9_SEMANTIC_COMPILER_TOKEN  read access to the compiler repository (CI secret). Without it an
+#                               existing, verifiable L9_SEMANTIC_COMPILER_ROOT is used as is, and
+#                               where there is none the public repository is fetched anonymously
 #   L9_SEMANTIC_COMPILER_ROOT   where the checkout lives (default
 #                               ${RUNNER_TEMP:-${TMPDIR:-/tmp}}/l9-semantic-compiler-engine). It must lie
 #                               outside this repository: E11 (Website-Bot holds no compiler copy) scans
@@ -43,20 +44,24 @@ if [[ "$root" == "$workspace" || "$root" == "$workspace"/* ]]; then
   unavailable "compiler root $root lies inside the repository $workspace; E11 forbids a compiler copy in Website-Bot, so install it outside (L9_SEMANTIC_COMPILER_ROOT)"
 fi
 
-if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
+if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" || ! -d "$root/.git" ]]; then
   rm -rf -- "${root:?}"
   mkdir -p "$root"
   git -C "$root" init --quiet
-  auth="$(printf 'x-access-token:%s' "$L9_SEMANTIC_COMPILER_TOKEN" | base64 -w0)"
-  git -C "$root" -c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}" \
+  access=(-c credential.helper=)
+  how="without a credential"
+  if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
+    auth="$(printf 'x-access-token:%s' "$L9_SEMANTIC_COMPILER_TOKEN" | base64 -w0)"
+    access=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic ${auth}")
+    how="with L9_SEMANTIC_COMPILER_TOKEN"
+  fi
+  GIT_TERMINAL_PROMPT=0 git -C "$root" "${access[@]}" \
     fetch --quiet --depth 1 "https://github.com/${repository}.git" "$sha" ||
-    unavailable "cannot fetch ${repository} at ${sha} with L9_SEMANTIC_COMPILER_TOKEN"
+    unavailable "cannot fetch ${repository} at ${sha} ${how} into ${root}"
   git -C "$root" checkout --quiet --detach FETCH_HEAD
   python3 -m venv "$root/.venv"
   "$root/.venv/bin/pip" install --quiet --disable-pip-version-check -e "$root" ||
     unavailable "cannot install the compiler package into $root/.venv"
-elif [[ ! -d "$root/.git" ]]; then
-  unavailable "L9_SEMANTIC_COMPILER_TOKEN is not set and $root holds no compiler checkout"
 fi
 
 npx --no-install tsx scripts/c11/verify-semantic-compiler.ts "$root"

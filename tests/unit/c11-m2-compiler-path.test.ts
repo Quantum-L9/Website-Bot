@@ -358,11 +358,14 @@ test("E11 (L6-FIX1): the installer refuses, typed, a compiler root inside the re
 test("E11 (L6-FIX1): the installer's default root is the runner temp directory, outside the repository", () => {
   const temp = mkdtempSync(join(tmpdir(), "wb-l6-fix1-"));
   try {
-    const result = runInstaller({ RUNNER_TEMP: temp });
+    // No git transport is allowed, so nothing is fetched and the failure names the root.
+    const result = runInstaller({ RUNNER_TEMP: temp, GIT_ALLOW_PROTOCOL: "none" });
     assert.equal(result.status, 2, result.stderr);
     const expected = join(temp, "l9-semantic-compiler-engine");
     assert.ok(
-      result.stderr.includes(`${expected} holds no compiler checkout`),
+      /^COMPILER_UNAVAILABLE: cannot fetch .* without a credential into (.+?) \(pin /m.exec(
+        result.stderr,
+      )?.[1] === expected,
       `default root is not ${expected}: ${result.stderr}`,
     );
     assert.equal(relative(ROOT, expected).startsWith(".."), true);
