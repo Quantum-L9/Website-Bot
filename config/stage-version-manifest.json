@@ -396,6 +396,10 @@
         {
           "version": "2.14.0",
           "fingerprint": "sha256:069046ee3f2a8ed67723e10f38c22ecc6921a8d995a838247f962164685e0e00"
+        },
+        {
+          "version": "2.15.0",
+          "fingerprint": "sha256:a2108bfb5ba5a9f7a0b54ee48e3f08c4466c2cec8b8870133bd9fb8b351dd329"
         }
       ]
     },
@@ -766,6 +770,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:f12d96bec5ad5bfe44c2982f234116dc6f1ec88c4d2e3c5e19ed460d246357ca",
           "output_unchanged": "the validator also checks the new optional language field; every spec it accepts is loaded unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:0b551f7b30540aecedc69cf25718d70fc831a10f254be290dd5005886150e4f6",
+          "output_unchanged": "only the embedded-form network check of the module it imports cognitoFormsEmbedProblem and contactEmailProblem from changed; spec validation is as it was"
         }
       ]
     },
@@ -1011,6 +1020,10 @@
           "version": "1.2.0",
           "fingerprint": "sha256:213937e27f31e66dff408bbc9f431791f35a79e9d111cb334a4f8cf059955342",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:7036f0cd25c6a2973372e1823e8ea1f1b83ef776639066d4a926f442042bf2f6"
         }
       ]
     },
@@ -1792,6 +1805,10 @@
         {
           "version": "2.8.0",
           "fingerprint": "sha256:ab009d2e6716c153420a85103a4e9641c1fbaccef14a830c18240c6898dc9e6c"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:270d05e5217625a9c923753cd15047f81e8274380823b0b32d8dd222b3225e69"
         }
       ]
     },
@@ -2777,6 +2794,10 @@
           "version": "2.0.0",
           "fingerprint": "sha256:a7c208700e1ad7dd89b82bcb2bb503a2f878f09b5778e6df7c113e686a83e4ca",
           "output_unchanged": "P-5 (CTO REMEDIATE #407): UrlPolicy also refuses IPv6 multicast ff00::/8, never a fetchable site; every non-multicast address is decided exactly as before, so stage output is unchanged"
+        },
+        {
+          "version": "2.1.0",
+          "fingerprint": "sha256:1fbc134bf890e9796e1a9b7c4085749823852f07eafcae1d55599d407b6fcb5e"
         }
       ]
     },
@@ -2832,6 +2853,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:5bfd7771a5759d29f0c21ba4292ad6272618a126147d0a81e992b82830258c88",
           "output_unchanged": "transitive only: the validator also checks the new optional language field; the resolver's own output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:965e55b4ee70a82bf741f2f49765bfc7b105eaa7418cb63eec47274df02e0e34",
+          "output_unchanged": "only the embedded-form network check of the module it imports cognitoFormsEmbedProblem and contactEmailProblem from changed; spec validation is as it was"
         }
       ]
     },
@@ -2892,6 +2918,10 @@
         {
           "version": "4.8.0",
           "fingerprint": "sha256:ab500709165d5c5b91542ce1e0f8746d5e04c0cce6837f279fcdb882610a5ef9"
+        },
+        {
+          "version": "4.9.0",
+          "fingerprint": "sha256:a719767144593d62cbdc8b380921f2bc7b2633f43ce076b577999cd0e9dd6581"
         }
       ]
     },
