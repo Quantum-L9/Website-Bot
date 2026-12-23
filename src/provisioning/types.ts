@@ -84,9 +84,9 @@ export interface VercelProvisioningResult {
   productionBranch: string;
   environmentKeys: string[];
   deploymentTrigger: "git-push";
-  /** Whether the project's deployment policy keeps a Git push out of production. Absent in a plan. */
+  /** Whether a Vercel deployment policy is known to keep a Git push out of production. Absent in a plan. */
   gitProductionDeployments?: "blocked" | "not_blocked";
-  /** Why it does not, as Vercel answered. */
+  /** When it is not known to: why, and what the operator can do. */
   gitPolicyDetail?: string;
 }
 

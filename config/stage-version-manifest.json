@@ -1339,6 +1339,11 @@
           "version": "1.0.1",
           "fingerprint": "sha256:d5b778174946a286f65433694282ecf1d48cc23bc607426ee0a1a4aca7fbcf16",
           "output_unchanged": "VercelProvisioner also sets the client project's production deployment policy and records it in the receipt; the deploy target and deploy block later stages read are unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:dd3014ed6a6902b6951802ab7d3209b50bd426d99856958e07415bae7c71705e",
+          "output_unchanged": "The advisory production deployment policy never loosens a rule and never aborts provisioning; the deploy target and deploy block later stages read are unchanged"
         }
       ]
     },

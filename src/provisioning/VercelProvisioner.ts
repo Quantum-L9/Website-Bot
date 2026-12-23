@@ -1,4 +1,4 @@
-// L9_META: layer=provisioning, role=vercel_project_provisioner, status=active, version=1.1.0
+// L9_META: layer=provisioning, role=vercel_project_provisioner, status=active, version=1.2.0
 
 import { createModuleLogger } from "../core/logger.js";
 import { isBotSecretName, presentBotSecretNames } from "../services/bot-secrets.js";
@@ -113,14 +113,23 @@ interface DeploymentSourceRule {
   sources: DeploymentSource[];
 }
 
+interface DeploymentPolicy {
+  deploymentSources?: DeploymentSourceRule[] | null;
+  gitSources?: unknown[] | null;
+}
+
+interface VercelTeam {
+  id?: string;
+  /** False on a full team record. A limited one leaves settings out, so it proves nothing. */
+  limited?: boolean;
+  deploymentPolicy?: DeploymentPolicy | null;
+}
+
 interface VercelProject {
   id: string;
   name: string;
   accountId?: string;
-  deploymentPolicy?: {
-    deploymentSources?: DeploymentSourceRule[] | null;
-    gitSources?: unknown[] | null;
-  } | null;
+  deploymentPolicy?: DeploymentPolicy | null;
   link?: {
     type?: string;
     org?: string;
@@ -134,23 +143,32 @@ interface VercelProject {
 const isProduction = (environment: DeploymentSourceRule["environments"][number]) =>
   environment.type === "system" && environment.target === "production";
 
-/** The project's own deployment-source rules, or none (null inherits the team's). */
-const sourceRules = (project: VercelProject) => project.deploymentPolicy?.deploymentSources ?? [];
+const sourceRules = (owner: { deploymentPolicy?: DeploymentPolicy | null }) =>
+  owner.deploymentPolicy?.deploymentSources ?? [];
 
-const productionRule = (project: VercelProject) =>
-  sourceRules(project).find((rule) => rule.environments.some(isProduction));
+const productionRule = (owner: { deploymentPolicy?: DeploymentPolicy | null }) =>
+  sourceRules(owner).find((rule) => rule.environments.some(isProduction));
 
 /** An enforced rule for production that does not list `git` (its list is what may deploy). */
-function gitBlockedInProduction(project: VercelProject): boolean {
-  const rule = productionRule(project);
+function gitBlockedInProduction(owner: { deploymentPolicy?: DeploymentPolicy | null }): boolean {
+  const rule = productionRule(owner);
   return Boolean(rule?.enabled && !rule.sources.includes("git"));
 }
 
-/** Answers that mean the plan (Pro or Enterprise, beta) or the token's role (Owner) has no policy. */
-const POLICY_UNAVAILABLE: ReadonlySet<number> = new Set([400, 402, 403]);
+const ADVISORY_ATTEMPTS = 3;
+const MAX_RETRY_AFTER_SECONDS = 30;
+
+type GitPolicyOutcome = Pick<
+  VercelProvisioningResult,
+  "gitProductionDeployments" | "gitPolicyDetail"
+>;
 
 export class VercelProvisioner {
-  constructor(private readonly fetchImpl: FetchLike = fetch) {}
+  constructor(
+    private readonly fetchImpl: FetchLike = fetch,
+    private readonly sleep: (milliseconds: number) => Promise<void> = (milliseconds) =>
+      new Promise((resolvePromise) => setTimeout(resolvePromise, milliseconds)),
+  ) {}
 
   async provision(
     request: ProvisioningRequest,
@@ -217,7 +235,10 @@ export class VercelProvisioner {
     try {
       this.assertProjectIdentity(project, request, repository);
       if (!request.planOnly) {
-        Object.assign(result, await this.blockGitProductionDeployments(project, query, headers));
+        Object.assign(
+          result,
+          await this.blockGitProductionDeployments(project, request, query, headers),
+        );
         await this.upsertEnvironment(project.id, request, token);
         this.assertDeployHookReference(project, request);
       }
@@ -317,67 +338,133 @@ export class VercelProvisioner {
   }
 
   /**
-   * The production branch is the publish branch, so a publish push would deploy to production
-   * before the release gates have run. The deployment policy takes `git`, and nothing else, away
-   * from the production environment; every other rule of the project is kept. The generated
-   * vercel.json turns Git deployments off as well (`git.deploymentEnabled`), so a plan or token
-   * without deployment policies is recorded and warned about, not refused.
+   * The production branch is the publish branch, so a publish push can deploy to production before
+   * the release gates have run. Where it can do so without loosening a rule, provisioning takes
+   * `git`, and nothing else, away from the production environment.
    *
-   * `gitProviderOptions.createDeployments` is not this setting: it governs GitHub's own
-   * `deployment_status` events, not whether a push deploys.
+   * This is advisory: whatever Vercel answers to these calls, provisioning goes on and records that
+   * it did not disable the Git deployments. `gitProviderOptions.createDeployments` is not this
+   * setting: it governs GitHub's own `deployment_status` events, not whether a push deploys.
    */
   private async blockGitProductionDeployments(
     project: VercelProject,
+    request: ProvisioningRequest,
     query: string,
     headers: Record<string, string>,
-  ): Promise<Pick<VercelProvisioningResult, "gitProductionDeployments" | "gitPolicyDetail">> {
+  ): Promise<GitPolicyOutcome> {
     if (gitBlockedInProduction(project)) return { gitProductionDeployments: "blocked" };
-    const current = productionRule(project);
-    const allowed = current?.enabled ? current.sources : DEPLOYMENT_SOURCES;
-    const kept = sourceRules(project)
-      .map((rule) => ({
-        ...rule,
-        environments: rule.environments.filter((environment) => !isProduction(environment)),
-      }))
-      .filter((rule) => rule.environments.length > 0);
-    const gitSources = project.deploymentPolicy?.gitSources;
-    let detail: string;
+    let reason: string | undefined;
     try {
-      const updated = await requestJson<VercelProject>(
-        this.fetchImpl,
-        "vercel",
-        `${API}/v9/projects/${encodeURIComponent(project.id)}${query}`,
-        {
-          method: "PATCH",
-          headers,
-          body: JSON.stringify({
-            deploymentPolicy: {
-              ...(gitSources ? { gitSources } : {}),
-              deploymentSources: [
-                ...kept,
-                {
-                  enabled: true,
-                  environments: [{ type: "system", target: "production" }],
-                  sources: allowed.filter((source) => source !== "git"),
-                },
-              ],
-            },
-          }),
-        },
-        [200],
-      );
-      if (gitBlockedInProduction(updated.body)) return { gitProductionDeployments: "blocked" };
-      detail = "Vercel accepted the deployment policy but did not report it on the project";
+      const change = await this.gitBlockingRules(project, request, headers);
+      if ("outcome" in change) return change.outcome;
+      if ("reason" in change) reason = change.reason;
+      else {
+        const gitSources = project.deploymentPolicy?.gitSources;
+        const updated = await this.advisoryRequest<VercelProject>(
+          `${API}/v9/projects/${encodeURIComponent(project.id)}${query}`,
+          {
+            method: "PATCH",
+            headers,
+            body: JSON.stringify({
+              deploymentPolicy: {
+                ...(gitSources ? { gitSources } : {}),
+                deploymentSources: change.rules,
+              },
+            }),
+          },
+        );
+        if (gitBlockedInProduction(updated)) return { gitProductionDeployments: "blocked" };
+        reason = "Vercel accepted a deployment policy but does not report it on the project";
+      }
     } catch (error) {
-      if (!(error instanceof ProvisioningHttpError) || !POLICY_UNAVAILABLE.has(error.status))
-        throw error;
-      detail = error.message;
+      reason = error instanceof Error ? error.message : String(error);
     }
-    logger.warn(
-      { projectId: project.id, detail },
-      "Git pushes are not blocked from production by a deployment policy; only vercel.json git.deploymentEnabled stops them",
+    const branch = request.github.sourceBranch;
+    const gitPolicyDetail = `Provisioning did not disable Vercel's automatic Git deployments to production: ${reason}. Unless the site's vercel.json sets git.deploymentEnabled to false (not checked here), a push to ${branch} can deploy to production before the release gates. An Owner can block it in the project's Build and Deployment settings, under Deployment Sources, by clearing Git for Production.`;
+    logger.warn({ projectId: project.id }, gitPolicyDetail);
+    return { gitProductionDeployments: "not_blocked", gitPolicyDetail };
+  }
+
+  /**
+   * The project's deployment-source rules with Git taken out of production, or why they are not
+   * written. Rules on a project replace the ones it inherits from its team, so a new rule is written
+   * only when the team is read and has none. An enforced production rule of the project only loses
+   * `git`; a paused one is an operator's and is left alone.
+   */
+  private async gitBlockingRules(
+    project: VercelProject,
+    request: ProvisioningRequest,
+    headers: Record<string, string>,
+  ): Promise<
+    { rules: DeploymentSourceRule[] } | { reason: string } | { outcome: GitPolicyOutcome }
+  > {
+    const rules = sourceRules(project);
+    const current = productionRule(project);
+    if (current && !current.enabled)
+      return { reason: "the project has a paused Deployment Sources rule for production" };
+    if (current) {
+      const environments = current.environments.filter((entry) => !isProduction(entry));
+      return {
+        rules: [
+          ...rules.filter((rule) => rule !== current),
+          ...(environments.length > 0 ? [{ ...current, environments }] : []),
+          {
+            ...current,
+            environments: current.environments.filter(isProduction),
+            sources: current.sources.filter((source) => source !== "git"),
+          },
+        ],
+      };
+    }
+    const teamId =
+      request.vercel.teamId ??
+      (project.accountId?.startsWith("team_") ? project.accountId : undefined);
+    if (!teamId) return { reason: "the team's deployment policy cannot be read without a team id" };
+    const team = await this.advisoryRequest<VercelTeam>(
+      `${API}/v2/teams/${encodeURIComponent(teamId)}`,
+      { headers },
     );
-    return { gitProductionDeployments: "not_blocked", gitPolicyDetail: detail };
+    if (team.limited !== false)
+      return { reason: "Vercel did not return the team's full settings to this token" };
+    // Without rules of its own the project inherits the team's, so a team block already holds.
+    if (rules.length === 0 && gitBlockedInProduction(team))
+      return { outcome: { gitProductionDeployments: "blocked" } };
+    if (sourceRules(team).length > 0)
+      return {
+        reason: "the team has Deployment Sources rules, which a rule on the project would replace",
+      };
+    return {
+      rules: [
+        ...rules,
+        {
+          enabled: true,
+          environments: [{ type: "system", target: "production" }],
+          sources: DEPLOYMENT_SOURCES.filter((source) => source !== "git"),
+        },
+      ],
+    };
+  }
+
+  /** A call provisioning can go on without: 429, 5xx and network failures are retried, bounded. */
+  private async advisoryRequest<T>(url: string, init: RequestInit): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+      let retryAfter = 0;
+      const observed: FetchLike = async (input, options) => {
+        const response = await this.fetchImpl(input, options);
+        retryAfter = Number(response.headers.get("retry-after") ?? 0);
+        return response;
+      };
+      try {
+        return (await requestJson<T>(observed, "vercel", url, init, [200])).body;
+      } catch (error) {
+        const refused =
+          error instanceof ProvisioningHttpError && error.status !== 429 && error.status < 500;
+        if (refused || attempt === ADVISORY_ATTEMPTS) throw error;
+        await this.sleep(
+          retryAfter > 0 ? Math.min(retryAfter, MAX_RETRY_AFTER_SECONDS) * 1_000 : attempt * 500,
+        );
+      }
+    }
   }
 
   private async upsertEnvironment(
