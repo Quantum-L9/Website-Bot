@@ -186,7 +186,7 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 | `VERCEL_TOKEN` | `VercelDeployStage` | Vercel deploy + correlation (required) |
 | `GITHUB_SITE_TOKEN` | `ClientSourcePublishStage` (`env://GITHUB_SITE_TOKEN`) | push generated source to the client repo (required) |
 | `CLIENT_VERCEL_DEPLOY_HOOK` | `CompilerRealizationStage` | deploy-hook trigger (or use API mode via project id) |
-| `POSTHOG_KEY` / `PUBLIC_POSTHOG_KEY` | `PostHogSnippetStage` | analytics snippet (optional; `PUBLIC_POSTHOG_KEY` preferred) |
+| `POSTHOG_KEY` / `PUBLIC_POSTHOG_KEY` | `PostHogSnippetStage` | analytics snippet (`PUBLIC_POSTHOG_KEY` preferred); required when `VERCEL_TARGET=production`, a warning otherwise (`scripts/check-analytics.ts`) |
 | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | SEO baseline | keyword data (optional) |
 | `SEO_BOT_URL` / `SEO_BOT_API_KEY` | SEO-Bot build intelligence and SEO handoff | required for `REDESIGN_IMPROVE` builds (SEO-Bot research runs before any paid stage; preflight fails without them); also used by `--auto-register-seo-bot` |
 
@@ -201,6 +201,55 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 
 > Org secrets are only visible to a triggered run when the org secret's **Repository access**
 > policy includes this repository. Confirm under Org → Settings → Secrets and variables → Actions.
+
+## What analytics collects and stores
+
+With a PostHog key configured, every page loads posthog-js. `PostHogSnippetStage` fixes the options in
+the emitted `/l9-shell/analytics.js`; the PostHog project settings cannot switch more on.
+
+- **Sent:** one `$pageview` per page load, and the events `cta_clicked` (links and buttons marked as
+  calls to action, `tel:` and `mailto:` links; the visible label), `lead_form_submitted` (the form's id)
+  and `scroll_depth` (a percentage), each with the page path. The first two are also sent under their
+  legacy names, `cta_click` and `form_submit`.
+- **Sent with every event by posthog-js itself:** the page URL and the referrer without query string or
+  fragment, except `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` and `utm_id`
+  (a value holding `@` is dropped);
+  browser, operating system and screen size; and a random device and session id. PostHog also sees the
+  visitor's IP address, as any host does.
+- **Not collected:** other query parameters, advertising click ids, search keywords, form field values, autocaptured clicks, pageleave, session recordings, surveys.
+- **Stored on the visitor's device** (posthog-js defaults, no consent asked):
+  - cookie `ph_<project key>_posthog`, 365 days, on the registrable domain: device, visitor and session
+    ids, and the first referrer and landing URL (with its query string, which stays on the device); current releases may add `ph_<project key>_posthog_cpm`;
+  - `localStorage` entry `ph_<project key>_posthog`: the same and the library's other state;
+  - `sessionStorage` entries `ph_<project key>_window_id` and `ph_<project key>_primary_window_exists`.
+
+Options posthog-js offers, none of which is set (an operator decision, made in `PostHogSnippetStage`):
+
+- `respect_dnt: true` sends nothing for a visitor whose browser sends Do Not Track or Global Privacy
+  Control.
+- `cookieless_mode: 'always'` stores nothing in cookies, `localStorage` or `sessionStorage`; PostHog
+  derives a visitor hash on its servers. It must also be enabled in the PostHog project settings, or
+  PostHog discards every event.
+- `persistence: 'memory'` keeps the ids for one page view, so each page counts as a new visitor.
+
+## Files a client keeps in its repository
+
+Publication refuses, by name, any file Website-Bot did not generate that would be built or served. Site
+ownership files are kept, and listed in the publication log:
+
+- `public/google<16 hex>.html`, holding exactly `google-site-verification: <its own file name>`;
+- `public/<key>.txt` for IndexNow, holding exactly the key;
+- one level of extensionless, `.txt` and `.json` files under `public/.well-known/`.
+
+`BingSiteAuth.xml` is refused: Microsoft publishes no format to check it against. Verify Bing by DNS
+record, or by importing the site from Google Search Console.
+
+## Changing the analytics key of a build in progress
+
+The key and host are part of the built site. Changing them after the site was built and resuming that
+build stops at publication with `BUILD_PROOF_STALE`, because the source is no longer the one that was
+built and judged. Start a new build (run the pipeline without `--resume`), or restore the earlier values
+and resume.
 
 ## Rollback
 

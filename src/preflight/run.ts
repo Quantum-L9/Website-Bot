@@ -5,6 +5,7 @@
 // SEO-Bot client; tests supply fakes.
 
 import {
+  checkAnalytics,
   checkBrowser,
   checkBudget,
   checkDeepSeek,
@@ -42,7 +43,7 @@ export async function runWebsitePreflight(
   checks.push(...checkDeepSeek(options), await checkGemini(spec, options.env, deps));
   checks.push(...checkBudget(options, deps));
   checks.push(...(await checkSeoBot(spec, options, deps)));
-  checks.push(checkJudgeEnforcement(options));
+  checks.push(checkJudgeEnforcement(options), checkAnalytics(options));
   checks.push(...checkPublish(spec, options));
   return {
     mode: options.mode,
