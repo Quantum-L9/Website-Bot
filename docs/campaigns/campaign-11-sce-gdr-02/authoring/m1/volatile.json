@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:7a73571761180543420b8243395afba311286db44693789b0c891442a2051d40",
+      "sha256": "sha256:9cefa32dee7a7f922c06f64929d4deadb079114baa7715fd3f00102fe824ce1f",
       "files": 36
     },
     "expectation": {
@@ -25,93 +25,93 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "sha256": "sha256:bad794c8243419b7132817320776b80bd072c05ec6098856ce11ecc1f1390fb3",
     "files": 18
   },
   "note": "Values true of this run only. No reproducibility proof compares this file.",
   "command_durations_ms": [
     {
       "command": "npm install --no-audit --no-fund --ignore-scripts",
-      "duration_ms": 11529
+      "duration_ms": 10433
     },
     {
       "command": "npx --no-install astro build",
-      "duration_ms": 874
+      "duration_ms": 1574
     }
   ],
   "lab_vitals_timings": [
     {
       "route": "/",
       "viewport": "desktop",
-      "lcp_ms": 60,
-      "dom_content_loaded_ms": 11.19999999999709,
-      "load_ms": 31.30000000000291
+      "lcp_ms": 128,
+      "dom_content_loaded_ms": 20.100000001490116,
+      "load_ms": 41.20000000111759
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
-      "lcp_ms": 72,
-      "dom_content_loaded_ms": 10.10000000000582,
-      "load_ms": 19.39999999999418
+      "lcp_ms": 156,
+      "dom_content_loaded_ms": 20.5,
+      "load_ms": 41.100000001490116
     },
     {
       "route": "/revops",
       "viewport": "desktop",
-      "lcp_ms": 60,
-      "dom_content_loaded_ms": 11.5,
-      "load_ms": 21.5
+      "lcp_ms": 128,
+      "dom_content_loaded_ms": 21.40000000037253,
+      "load_ms": 46.19999999925494
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
-      "lcp_ms": 52,
-      "dom_content_loaded_ms": 8.89999999999418,
-      "load_ms": 17.30000000000291
+      "lcp_ms": 96,
+      "dom_content_loaded_ms": 17.59999999962747,
+      "load_ms": 38.69999999925494
     },
     {
       "route": "/contact",
       "viewport": "desktop",
-      "lcp_ms": 52,
-      "dom_content_loaded_ms": 8.5,
-      "load_ms": 18
+      "lcp_ms": 96,
+      "dom_content_loaded_ms": 23,
+      "load_ms": 44.09999999962747
     },
     {
       "route": "/",
       "viewport": "mobile",
-      "lcp_ms": 36,
-      "dom_content_loaded_ms": 8.700000000011642,
-      "load_ms": 25.60000000000582
+      "lcp_ms": 104,
+      "dom_content_loaded_ms": 21.200000001117587,
+      "load_ms": 48.5
     },
     {
       "route": "/crm-transformation",
       "viewport": "mobile",
-      "lcp_ms": 32,
-      "dom_content_loaded_ms": 8.60000000000582,
-      "load_ms": 17.20000000001164
+      "lcp_ms": 112,
+      "dom_content_loaded_ms": 21.5,
+      "load_ms": 60.19999999925494
     },
     {
       "route": "/revops",
       "viewport": "mobile",
-      "lcp_ms": 40,
-      "dom_content_loaded_ms": 8.69999999999709,
-      "load_ms": 20.29999999998836
+      "lcp_ms": 80,
+      "dom_content_loaded_ms": 37.79999999888241,
+      "load_ms": 53.59999999962747
     },
     {
       "route": "/how-it-works",
       "viewport": "mobile",
-      "lcp_ms": 40,
-      "dom_content_loaded_ms": 9.60000000000582,
-      "load_ms": 18.60000000000582
+      "lcp_ms": 88,
+      "dom_content_loaded_ms": 24.59999999962747,
+      "load_ms": 46
     },
     {
       "route": "/contact",
       "viewport": "mobile",
-      "lcp_ms": 32,
-      "dom_content_loaded_ms": 8.69999999999709,
-      "load_ms": 18.60000000000582
+      "lcp_ms": 60,
+      "dom_content_loaded_ms": 20.5,
+      "load_ms": 34.69999999925494
     }
   ],
-  "rendered_at": "2026-12-23T08:19:24.139Z",
+  "rendered_at": "2026-12-23T10:11:10.447Z",
   "motion_measurements": [
     {
       "route": "/",
@@ -214,10 +214,10 @@
       }
     }
   ],
-  "started_at": "2026-12-23T08:19:08.292Z",
-  "finished_at": "2026-12-23T08:19:47.412Z",
+  "started_at": "2026-12-23T10:10:52.051Z",
+  "finished_at": "2026-12-23T10:11:44.753Z",
   "revision": {
-    "commit": "0fbcf9e3f56a7a8aa130cf1c7d23c5bbaff23731",
+    "commit": "4992690e71edf02a49e50c7a830161ddaed3effb",
     "dirty_inputs": []
   }
 }
