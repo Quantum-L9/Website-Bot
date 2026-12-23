@@ -21,6 +21,9 @@ import { critiquePath, readCritique } from "../validation/judge-report.js";
 const logger = createModuleLogger("stage:vercel-deploy");
 const VERCEL_API = "https://api.vercel.com";
 
+/** The longest one request may take while the stage waits for production. */
+const WAIT_REQUEST_MS = 5_000;
+
 type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 interface VercelDeploymentResponse {
@@ -51,7 +54,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.14.0";
+  version = "4.15.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -66,6 +69,8 @@ export class VercelDeployStage implements Stage {
     private readonly now: () => Date = () => new Date(),
     private readonly pollIntervalMs = Number(process.env.VERCEL_POLL_INTERVAL_MS ?? 10_000),
     private readonly maxPolls = Number(process.env.VERCEL_MAX_POLLS ?? 60),
+    /** Monotonic milliseconds, for the limit of the wait for production. */
+    private readonly clock: () => number = () => performance.now(),
   ) {}
 
   async run(ctx: BuildContext): Promise<void | StageRunResult> {
@@ -167,7 +172,7 @@ export class VercelDeployStage implements Stage {
         teamId,
       ));
     const aliases = this.aliasesOf(finalState);
-    const ownUrl = finalState.url ? this.normalizeUrl(finalState.url) : undefined;
+    const ownUrl = this.ownUrlOf(finalState);
     const firstUrl = aliases[0] ?? ownUrl;
     if (!firstUrl)
       throw new BuildError(
@@ -210,10 +215,9 @@ export class VercelDeployStage implements Stage {
     const { summary, report } = await this.probe(
       ctx,
       deploymentId,
-      ownUrl,
+      finalState,
       firstUrl,
       deploymentTarget,
-      aliases,
     );
     evidence.probe = summary;
     const { url: deploymentUrl, reason } = this.releaseAddress(ctx, aliases, ownUrl, report);
@@ -279,19 +283,17 @@ export class VercelDeployStage implements Stage {
   ): Promise<void> {
     if (stored.probe?.status === "PASS") return;
     const aliases = this.aliasesOf(status);
-    const ownUrl = status.url ? this.normalizeUrl(status.url) : undefined;
     const { summary: probe, report } = await this.probe(
       ctx,
       stored.deploymentId,
-      ownUrl,
+      status,
       stored.deploymentUrl,
       stored.target,
-      aliases,
     );
     const { deploymentUrlReason: storedReason, ...kept } = stored;
     const { url: deploymentUrl, reason } = (await this.handoffSealed(ctx))
       ? { url: stored.deploymentUrl, reason: storedReason }
-      : this.releaseAddress(ctx, aliases, ownUrl, report);
+      : this.releaseAddress(ctx, aliases, this.ownUrlOf(status), report);
     if (
       stored.probe?.reportSha256 === probe.reportSha256 &&
       aliases.join() === stored.aliases.join() &&
@@ -319,11 +321,12 @@ export class VercelDeployStage implements Stage {
   /**
    * READY says the build is done, not that visitors get it: until Vercel promotes a production
    * deployment, the site's domain serves the one before it. Waits until the domain serves this
-   * build, or until Vercel reports PROMOTED and has had one more interval to reach its edge. A
-   * domain Vercel does not list is not waited for.
+   * build and Vercel does not call the deployment STAGED, or until Vercel reports PROMOTED and has
+   * had one more interval to reach its edge. A domain Vercel does not list is not waited for.
    *
-   * The limit is VERCEL_MAX_POLLS rounds of VERCEL_POLL_INTERVAL_MS, reading the domain included:
-   * 10 minutes by default. After it the release goes on as it is, and `waited` says for what.
+   * The limit is VERCEL_MAX_POLLS x VERCEL_POLL_INTERVAL_MS, 10 minutes by default. Every request
+   * and every pause ends with it, whatever a host asks for. After it the release goes on as it is,
+   * and `waited` says for how long and for what.
    */
   private async awaitProduction(
     ctx: BuildContext,
@@ -332,19 +335,23 @@ export class VercelDeployStage implements Stage {
     token: string | undefined,
     teamId: string | undefined,
   ): Promise<{ status: VercelDeploymentResponse; waited?: string }> {
+    const started = this.clock();
+    const limitMs = this.maxPolls * this.pollIntervalMs;
+    const left = () => Math.max(0, limitMs - (this.clock() - started));
     let status = ready;
     let promoted = false;
-    for (let round = 1; round <= this.maxPolls; round++) {
+    for (let round = 1; round <= this.maxPolls && left() > 0; round++) {
       const siteAddresses = this.siteAddresses(ctx, this.aliasesOf(status));
       if (siteAddresses.length === 0 || promoted) return { status };
-      const started = performance.now();
-      const serving = await siteServesBuild({
-        projectDir: ctx.outputDir,
-        siteAddresses,
-        fetchImpl: this.fetchImpl,
-        // Never longer than a round, so that the rounds bound the whole wait.
-        timeoutMs: Math.min(this.pollIntervalMs || 5_000, 5_000),
-      });
+      const roundStarted = this.clock();
+      const serving =
+        status.readySubstate !== "STAGED" &&
+        (await siteServesBuild({
+          projectDir: ctx.outputDir,
+          siteAddresses,
+          fetchImpl: this.fetchImpl,
+          timeoutMs: () => Math.min(left(), WAIT_REQUEST_MS),
+        }));
       if (serving) return { status };
       promoted = status.readySubstate === "PROMOTED";
       if (round === 1)
@@ -353,16 +360,19 @@ export class VercelDeployStage implements Stage {
             deploymentId,
             siteAddresses,
             readySubstate: status.readySubstate,
-            limitMs: this.maxPolls * this.pollIntervalMs,
+            limitMs,
           },
           "Waiting for Vercel to promote the deployment to the site's own address",
         );
-      await this.sleep(Math.max(0, this.pollIntervalMs - (performance.now() - started)));
+      const pause = this.pollIntervalMs - (this.clock() - roundStarted);
+      await this.sleep(Math.min(Math.max(0, pause), left()));
+      if (left() <= 0) break;
       try {
         const latest = await this.requestJson<VercelDeploymentResponse>(
           `${VERCEL_API}/v13/deployments/${encodeURIComponent(deploymentId)}${this.teamQuery(teamId)}`,
           { headers: { Authorization: `Bearer ${token}` } },
           "Vercel promotion poll failed",
+          left,
         );
         if ((latest.readyState ?? latest.state) === "READY") status = latest;
       } catch (error) {
@@ -370,8 +380,8 @@ export class VercelDeployStage implements Stage {
         logger.warn({ deploymentId, error: String(error) }, "Vercel promotion poll failed");
       }
     }
-    if (promoted) return { status };
-    const seconds = Math.round((this.maxPolls * this.pollIntervalMs) / 1_000);
+    if (status.readySubstate === "PROMOTED") return { status };
+    const seconds = Math.round((this.clock() - started) / 1_000);
     return {
       status,
       waited: `waited ${seconds} s for Vercel to promote the deployment (last reported: ${status.readySubstate ?? "no readySubstate"})`,
@@ -388,11 +398,11 @@ export class VercelDeployStage implements Stage {
   private async probe(
     ctx: BuildContext,
     deploymentId: string,
-    ownUrl: string | undefined,
+    status: VercelDeploymentResponse,
     fallback: string,
     target: "preview" | "production",
-    aliases: readonly string[],
   ): Promise<{ summary: DeploymentProbeSummary; report: DeploymentProbeReport }> {
+    const ownUrl = this.ownUrlOf(status);
     const probe = await probeDeployment({
       deploymentUrl: ownUrl ?? fallback,
       projectDir: ctx.outputDir,
@@ -400,7 +410,8 @@ export class VercelDeployStage implements Stage {
       ...(ownUrl ? { bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {}),
       sleep: this.sleep,
       target,
-      siteAddresses: this.siteAddresses(ctx, aliases),
+      siteAddresses: this.siteAddresses(ctx, this.aliasesOf(status)),
+      ...(status.readySubstate ? { readySubstate: status.readySubstate } : {}),
     });
     const text = `${JSON.stringify(probe, null, 2)}\n`;
     this.writeSidecar(ctx, ".l9/deployment-probe.json", text);
@@ -415,12 +426,14 @@ export class VercelDeployStage implements Stage {
       );
     if (probe.status === "NOT_RUN")
       logger.warn({ deploymentId, reason: probe.notRunReason }, "Deployment probe NOT_RUN");
+    const serving = probe.siteAddresses?.find((address) => address.servesBuild);
     const summary: DeploymentProbeSummary = {
       schema: probe.schema,
       status: probe.status,
       reportSha256: sha256Text(text),
       filesChecked: probe.files.checked,
       headersChecked: probe.headers.length,
+      ...(serving ? { siteAddress: `${serving.url}: ${serving.detail}` } : {}),
       ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
     };
     return { summary, report: probe };
@@ -458,6 +471,11 @@ export class VercelDeployStage implements Stage {
             .join("; ") ??
           `${declared} was not checked, because the deployment probe did not run: ${report.notRunReason}`);
     return { url, reason };
+  }
+
+  /** The deployment's own address, which no other deployment ever answers. */
+  private ownUrlOf(status: VercelDeploymentResponse): string | undefined {
+    return status.url ? this.normalizeUrl(status.url) : undefined;
   }
 
   /** Every address the host reports for a deployment, once each, in its order. */
@@ -695,17 +713,42 @@ export class VercelDeployStage implements Stage {
     return `${append ? "&" : "?"}teamId=${encodeURIComponent(teamId)}`;
   }
 
-  private async requestJson<T>(url: string, init: RequestInit, message: string): Promise<T> {
+  /** `left` is what remains of the caller's own time limit; requests and pauses end with it. */
+  private async requestJson<T>(
+    url: string,
+    init: RequestInit,
+    message: string,
+    left?: () => number,
+  ): Promise<T> {
     let status = 0;
     let body = "";
     for (let attempt = 1; attempt <= 3; attempt++) {
-      const response = await this.fetchImpl(url, init);
-      status = response.status;
-      if (response.ok) return (await response.json()) as T;
-      body = await response.text();
-      if (!(response.status === 429 || response.status >= 500) || attempt === 3) break;
-      const retryAfter = Number(response.headers.get("retry-after") ?? 0);
-      await this.sleep(retryAfter > 0 ? retryAfter * 1_000 : attempt * 500);
+      const controller = new AbortController();
+      const timeoutMs = left && Math.min(left(), WAIT_REQUEST_MS);
+      const timer =
+        timeoutMs === undefined
+          ? undefined
+          : setTimeout(
+              () => controller.abort(new Error(`${message}: no answer in time`)),
+              timeoutMs,
+            );
+      let retryAfter: number;
+      try {
+        const response = await this.fetchImpl(
+          url,
+          left ? { ...init, signal: controller.signal } : init,
+        );
+        status = response.status;
+        if (response.ok) return (await response.json()) as T;
+        body = await response.text();
+        if (!(response.status === 429 || response.status >= 500) || attempt === 3) break;
+        retryAfter = Number(response.headers.get("retry-after") ?? 0);
+      } finally {
+        clearTimeout(timer);
+      }
+      const delay = retryAfter > 0 ? retryAfter * 1_000 : attempt * 500;
+      await this.sleep(left ? Math.min(delay, left()) : delay);
+      if (left && left() <= 0) break;
     }
     throw new BuildError("VERCEL_DEPLOY_FAILED", `${message}: ${status} ${body.slice(0, 1_000)}`);
   }

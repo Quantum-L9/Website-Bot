@@ -43,6 +43,8 @@ export interface DeploymentProbeSummary {
   reportSha256: string;
   filesChecked: number;
   headersChecked: number;
+  /** The site's own address that serves this release, and what was compared to say so. */
+  siteAddress?: string;
   notRunReason?: string;
 }
 

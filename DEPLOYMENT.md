@@ -320,8 +320,10 @@ or the deployment's own URL. The reason is in the log and in the deployment evid
 
 A production deployment is READY before visitors get it, so the deploy stage waits for its domain: until the
 domain serves this build, or until Vercel reports it promoted (`readySubstate: PROMOTED`) and one more
-interval has passed. The wait has one limit, `VERCEL_MAX_POLLS` rounds of `VERCEL_POLL_INTERVAL_MS` (60 x
-10 s, 10 minutes, by default), on top of the wait for READY. A preview, or a domain Vercel does not list, is
+interval has passed. While Vercel reports it as `STAGED`, the domain never counts as serving it, even with
+the same home page. The wait has one limit, `VERCEL_MAX_POLLS` x `VERCEL_POLL_INTERVAL_MS` (60 x 10 s, 10
+minutes, by default), on top of the wait for READY. What was compared is in the deployment evidence
+(`probe.siteAddress`). A preview, or a domain Vercel does not list, is
 not waited for. After the limit the release stays unqualified and the reason says what was waited for:
 promote the deployment in Vercel, then resume. Until the build's handoff is sealed, a resume records the
 address that serves the site then. A sealed handoff keeps the address it names and is sent again unchanged.

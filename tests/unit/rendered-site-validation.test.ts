@@ -377,9 +377,12 @@ void test("stage: requires build evidence, persists the report, and fails closed
         return report("PASS", ctx);
       },
     };
+    // A resume can render in January what was built in December.
+    const proof = (await ctx.evidenceStore.readBuild())?.value;
+    assert.ok(proof);
+    await ctx.evidenceStore.writeBuild({ ...proof, completedAt: "2019-07-01T12:00:00.000Z" });
     await new RenderedSiteValidationStage(passing).run(ctx);
-    const built = (await ctx.evidenceStore.readBuild())?.value.completedAt ?? "";
-    assert.equal(buildYear, new Date(built).getFullYear(), "the year the site was built in");
+    assert.equal(buildYear, 2019, "the year of the build proof, not of the render");
     assert.ok(ctx.renderedSiteValidationPath && existsSync(ctx.renderedSiteValidationPath));
     const persisted = JSON.parse(
       readFileSync(ctx.renderedSiteValidationPath, "utf-8"),

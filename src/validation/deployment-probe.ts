@@ -78,7 +78,10 @@ export interface DeploymentProbeReport {
 
 export interface ProbedSiteAddress {
   url: string;
-  /** It answered `/` with the bytes of the built index.html, without a redirect. */
+  /**
+   * It answered `/` with the bytes of the built index.html, without a redirect, and Vercel does not
+   * report the deployment as staged. `detail` names what was compared.
+   */
   servesBuild: boolean;
   detail: string;
 }
@@ -119,6 +122,11 @@ export interface DeploymentProbeOptions {
    * Needed to judge a production target.
    */
   siteAddresses?: readonly string[];
+  /**
+   * Vercel's word on the deployment (`readySubstate`). While it is STAGED, production serves another
+   * release, whatever that one's home page looks like.
+   */
+  readySubstate?: string;
 }
 
 type Served = { response: Response; bytes: Uint8Array };
@@ -273,16 +281,19 @@ export async function siteServesBuild(options: {
   projectDir: string;
   siteAddresses: readonly string[];
   fetchImpl: FetchLike;
-  timeoutMs: number;
+  /** Asked before each request; at 0 no further one is made. */
+  timeoutMs: () => number;
 }): Promise<boolean> {
   const home = homePageDigest(options.projectDir);
   for (const address of options.siteAddresses) {
+    const timeoutMs = options.timeoutMs();
+    if (timeoutMs <= 0) return false;
     try {
       const { response, bytes } = await getOnce(
         options.fetchImpl,
         `${new URL(address).origin}/`,
         USER_AGENT,
-        options.timeoutMs,
+        timeoutMs,
       );
       if (response.status === 200 && sha256Bytes(bytes) === home) return true;
     } catch {
@@ -402,8 +413,17 @@ export async function probeDeployment(
       } else if (sha256Bytes(served.bytes) !== home)
         detail =
           "it serves another home page than this build's; its DNS may still name the old site";
+      else if (options.readySubstate === "STAGED")
+        detail =
+          "it serves this build's home page, but Vercel reports the deployment as STAGED, so production serves another release with the same home page";
       else {
-        siteAddresses.push({ url, servesBuild: true, detail: "it serves this build's home page" });
+        siteAddresses.push({
+          url,
+          servesBuild: true,
+          detail: options.readySubstate
+            ? `it serves this build's home page, and Vercel reports the deployment as ${options.readySubstate}`
+            : "it serves this build's home page; only that page was compared, because Vercel reported no readySubstate",
+        });
         return { url, served };
       }
       siteAddresses.push({ url, servesBuild: false, detail });
