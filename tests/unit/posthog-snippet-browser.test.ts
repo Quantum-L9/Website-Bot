@@ -118,7 +118,8 @@ async function withSession(extraScript: string, body: (session: Session) => Prom
   assert.match(headers["Content-Security-Policy"] ?? "", /script-src 'self' https:/);
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Probe</title>${tag}${extraScript}</head><body>
 <button type="button" data-cta>Book a visit</button>
-<form id="lead" action="/received" method="post"><button type="submit">Send</button></form></body></html>`;
+<a href="mailto:office@example.com">Email the office</a> <a href="#about">About</a>
+<form id="lead" action="/received" method="post"><input name="email"><textarea name="message"></textarea><button type="submit">Send</button></form></body></html>`;
   const files: Record<string, [string, string]> = {
     "/": ["text/html", html],
     "/received": ["text/html", "<!doctype html><title>Received</title>"],
@@ -143,7 +144,8 @@ async function withSession(extraScript: string, body: (session: Session) => Prom
       releaseArrayJs = resolve;
     });
     page.on("request", (request) => {
-      if (!request.url().startsWith(origin)) external.push(request.url());
+      const url = request.url();
+      if (/^https?:/.test(url) && !url.startsWith(origin)) external.push(url);
     });
     await page.addInitScript(`window.__violations = [];
       document.addEventListener("securitypolicyviolation", (event) =>
@@ -203,16 +205,38 @@ void test("the emitted snippet initializes posthog-js with the key; pageview, qu
     assert.equal(inits[0]?.key, KEY);
     assert.equal(inits[0]?.name, "posthog");
     assert.equal(inits[0]?.config.api_host, HOST);
-    assert.equal(inits[0]?.config.autocapture, true);
+    // Only pageviews and the explicit events: nothing the library could collect on its own.
+    assert.deepEqual(inits[0]?.config, {
+      api_host: HOST,
+      autocapture: false,
+      capture_pageview: true,
+      capture_pageleave: false,
+      disable_session_recording: true,
+      disable_surveys: true,
+      advanced_disable_flags: true,
+      disable_external_dependency_loading: true,
+    });
     const cta = sent.find((entry) => entry.event === POSTHOG_EVENTS.CTA_CLICKED);
     assert.deepEqual(cta?.properties, { label: "Book a visit", page_path: "/" });
 
+    await page.click('a[href="#about"]');
+    await page.click('a[href^="mailto:"]');
+    const labels = () =>
+      sent
+        .filter((entry) => entry.event === POSTHOG_EVENTS.CTA_CLICKED)
+        .map((entry) => entry.properties.label);
+    await eventually("the email click", () => labels().includes("Email the office"));
+    assert.deepEqual(labels(), ["Book a visit", "Email the office"], "a plain link is not tracked");
+
     assert.deepEqual(await violations(), []);
+    await page.fill("input[name=email]", "visitor@example.net");
+    await page.fill("textarea[name=message]", "a private message");
     await page.click("form#lead button");
     await eventually("the lead event", () => events().includes(POSTHOG_EVENTS.LEAD_FORM_SUBMITTED));
     const lead = sent.find((entry) => entry.event === POSTHOG_EVENTS.LEAD_FORM_SUBMITTED);
     assert.deepEqual(lead?.properties, { form_id: "lead", page_path: "/" });
     assert.ok(sent.every((entry) => entry.key === KEY));
+    assert.doesNotMatch(JSON.stringify(sent), /visitor@example\.net|a private message/);
     for (const url of external) assert.match(new URL(url).origin, POSTHOG_ORIGIN, url);
   });
 });

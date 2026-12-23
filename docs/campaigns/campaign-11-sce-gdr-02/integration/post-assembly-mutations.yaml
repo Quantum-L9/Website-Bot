@@ -34,13 +34,13 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 414, anchor: "new PostHogSnippetStage()"}
     writes: public/l9-shell/analytics.js
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 273, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 275, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 130, line_end: 141, anchor: "It is the same file"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 288, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 290, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 151, line_end: 155, anchor: "It is the same file"}
     inputs: [posthogBootstrapScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS"]
     classification: pinned_compiler_input
     rationale: >-
-      The file is the same for every client (PostHogSnippetStage.ts:130-141). Nothing client-specific is
+      The file is the same for every client (PostHogSnippetStage.ts:151-155). Nothing client-specific is
       written into it, so it is an opaque shell asset the compile request can pin by digest
       (l9.binding/opaque-asset@1, as the SCE-GDR-01 logo is pinned). Its digest changes only when
       bot-interop's event contract changes, and that change is then a visible input change.
@@ -53,11 +53,11 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 414, anchor: "new PostHogSnippetStage()"}
     writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 159, anchor: "src/layouts/BaseLayout.astro"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 239, anchor: "current.replace(INSERTED"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 263, line_end: 271, anchor: "recordLayoutTransformation(ctx, realized"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 280, anchor: "writeFileSync(layoutPath, layout"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 207, line_end: 209, anchor: "PUBLIC_POSTHOG_KEY"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 174, anchor: "src/layouts/BaseLayout.astro"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 254, anchor: "current.replace(INSERTED"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 278, line_end: 286, anchor: "recordLayoutTransformation(ctx, realized"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 295, anchor: "writeFileSync(layoutPath, layout"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 222, line_end: 224, anchor: "PUBLIC_POSTHOG_KEY"}
     inputs: [PUBLIC_POSTHOG_KEY or phc_-prefixed POSTHOG_KEY (environment), POSTHOG_HOST via posthogConfiguration()]
     classification: qualified_deterministic_transformation
     rationale: >-

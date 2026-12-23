@@ -202,6 +202,41 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 > Org secrets are only visible to a triggered run when the org secret's **Repository access**
 > policy includes this repository. Confirm under Org → Settings → Secrets and variables → Actions.
 
+## What analytics collects and stores
+
+With a PostHog key configured, every page loads posthog-js. `PostHogSnippetStage` fixes the options in
+the emitted `/l9-shell/analytics.js`; the PostHog project settings cannot switch more on.
+
+- **Sent:** one `$pageview` per page load, and the events `cta_clicked` (links and buttons marked as
+  calls to action, `tel:` and `mailto:` links; the visible label), `lead_form_submitted` (the form's id)
+  and `scroll_depth` (a percentage), each with the page path. The first two are also sent under their
+  legacy names, `cta_click` and `form_submit`.
+- **Sent with every event by posthog-js itself:** the page URL including its query string, the referrer,
+  campaign parameters, browser, operating system and screen size, and a random device and session id.
+  PostHog also sees the visitor's IP address, as any host does.
+- **Not collected:** form field values, autocaptured clicks, pageleave, session recordings, surveys.
+- **Stored on the visitor's device** (posthog-js defaults, no consent asked):
+  - cookie `ph_<project key>_posthog`, 365 days, on the registrable domain: device, visitor and session
+    ids, and the first referrer and landing URL; current releases may add `ph_<project key>_posthog_cpm`;
+  - `localStorage` entry `ph_<project key>_posthog`: the same and the library's other state;
+  - `sessionStorage` entries `ph_<project key>_window_id` and `ph_<project key>_primary_window_exists`.
+
+Options posthog-js offers, none of which is set (an operator decision, made in `PostHogSnippetStage`):
+
+- `respect_dnt: true` sends nothing for a visitor whose browser sends Do Not Track or Global Privacy
+  Control.
+- `cookieless_mode: 'always'` stores nothing in cookies, `localStorage` or `sessionStorage`; PostHog
+  derives a visitor hash on its servers. It must also be enabled in the PostHog project settings, or
+  PostHog discards every event.
+- `persistence: 'memory'` keeps the ids for one page view, so each page counts as a new visitor.
+
+## Changing the analytics key of a build in progress
+
+The key and host are part of the built site. Changing them after the site was built and resuming that
+build stops at publication with `BUILD_PROOF_STALE`, because the source is no longer the one that was
+built and judged. Start a new build (run the pipeline without `--resume`), or restore the earlier values
+and resume.
+
 ## Rollback
 
 Rollback depends on Vercel deployment history. At minimum, record:

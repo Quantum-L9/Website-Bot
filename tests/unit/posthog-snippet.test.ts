@@ -1,7 +1,7 @@
 // L9_META: layer=source, role=tracked_file, status=active, version=1.1.0
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -160,6 +160,27 @@ void test("an end-to-end run that targets production refuses to ship without ana
     await withEnv({ ...absent, VERCEL_TARGET: "preview" }, () =>
       new PostHogSnippetStage().run(ctx),
     );
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("a replacement pattern in the configuration is inserted as text, not expanded", async () => {
+  const ctx = fixtureContext();
+  try {
+    const layout = join(ctx.outputDir, "src/layouts/BaseLayout.astro");
+    mkdirSync(join(ctx.outputDir, "src/layouts"), { recursive: true });
+    writeFileSync(layout, "<html><head></head><body></body></html>\n");
+    await withEnv(
+      {
+        PUBLIC_POSTHOG_KEY: "fixture-public-project-key",
+        POSTHOG_HOST: "https://a$&b$'c.example.com",
+      },
+      () => new PostHogSnippetStage().run(ctx),
+    );
+    const injected = readFileSync(layout, "utf-8");
+    assert.match(injected, /data-posthog-host="https:\/\/a\$&amp;b\$'c\.example\.com"/);
+    assert.equal(injected.match(/<\/head>/g)?.length, 1);
   } finally {
     cleanupContext(ctx);
   }

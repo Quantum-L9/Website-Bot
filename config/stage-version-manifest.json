@@ -1057,6 +1057,10 @@
         {
           "version": "3.0.0",
           "fingerprint": "sha256:c0b1cdf70d9bd670fc3d907e40bdbfa78510fd5c0e9c3567aa98b9712d65078a"
+        },
+        {
+          "version": "3.1.0",
+          "fingerprint": "sha256:e4dc23b0965a0550f465e2688a5db8211324ca9d066e89e6a55476e4ec63b1ab"
         }
       ]
     },

@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=posthog_injection, stage_index=7, status=active, version=3.2.0
+// L9_META: layer=stage, role=posthog_injection, stage_index=7, status=active, version=3.3.0
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
@@ -52,7 +52,7 @@ function eventWiringScript(): string {
   return [
     "  document.addEventListener('DOMContentLoaded', function() {",
     "    var pagePath = window.location.pathname;",
-    "    document.querySelectorAll('a[href^=\"tel:\"], a[data-cta], button[data-cta]').forEach(function(el) {",
+    '    document.querySelectorAll(\'a[href^="tel:"], a[href^="mailto:"], a[data-cta], button[data-cta]\').forEach(function(el) {',
     "      el.addEventListener('click', function() {",
     "        var props = { label: (el.textContent || '').trim(), page_path: pagePath };",
     "        var legacyProps = { label: props.label, page: pagePath };",
@@ -128,19 +128,34 @@ export function posthogScriptHost(
 }
 
 /**
+ * What is collected is fixed here, not in the PostHog project settings: the automatic `$pageview`
+ * and the events eventWiringScript sends. Autocapture, pageleave, session recording and surveys are
+ * off. `advanced_disable_flags` skips the `/flags` and remote-config requests that could switch
+ * features on from the project (remote config also lives on the `-assets` host), and
+ * `disable_external_dependency_loading` stops the extension scripts such features need.
+ *
+ * Persistence is left at posthog-js's default, so a visitor gets first-party cookies and
+ * browser-storage entries; DEPLOYMENT.md ("What analytics collects and stores") lists them and the
+ * options that would change that.
+ */
+const INIT_OPTIONS = [
+  "autocapture: false",
+  "capture_pageview: true",
+  "capture_pageleave: false",
+  "disable_session_recording: true",
+  "disable_surveys: true",
+  "advanced_disable_flags: true",
+  "disable_external_dependency_loading: true",
+].join(", ");
+
+/**
  * The bootstrap file: PostHog's loader, initialized from the data- attributes
  * of the script tag that loaded it, then the event wiring. It is the same file
  * for every client; nothing client-specific is written into it.
- *
- * The init options keep the library on the declared analytics origin. By default posthog-js
- * fetches remote config (and holds autocapture back until it answers) and optional extensions from
- * the `-assets` host. `advanced_disable_flags` makes the options here the whole configuration, and
- * `disable_external_dependency_loading` stops extension scripts; pageviews, autocapture and
- * `capture` need neither.
  */
 export function posthogBootstrapScript(): string {
   return [
-    "/* L9_META: layer=generated_site, role=analytics_bootstrap, status=generated, version=2.0.0 */",
+    "/* L9_META: layer=generated_site, role=analytics_bootstrap, status=generated, version=2.1.0 */",
     "(function () {",
     "  var self = document.currentScript;",
     "  if (!self) return;",
@@ -149,7 +164,7 @@ export function posthogBootstrapScript(): string {
     "  if (!posthogKey || !posthogHost) return;",
     "  var scriptHost = self.getAttribute('data-posthog-script-host') || posthogHost;",
     `  ${LOADER_STUB}`,
-    "  posthog.init(posthogKey, { api_host: posthogHost, autocapture: true, advanced_disable_flags: true, disable_external_dependency_loading: true });",
+    `  posthog.init(posthogKey, { api_host: posthogHost, ${INIT_OPTIONS} });`,
     eventWiringScript(),
     "})();",
     "",
@@ -200,7 +215,7 @@ export class PostHogSnippetStage implements Stage {
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
   // No evidence declaration: the stage always re-runs on resume and is idempotent, so its
   // checkpoint never names a realization revision the stage itself replaced.
-  version = "3.0.0";
+  version = "3.1.0";
 
   async run(ctx: BuildContext): Promise<void> {
     // One resolution, shared with SiteAssemblerStage's CSP (OD-4).
@@ -259,7 +274,7 @@ export class PostHogSnippetStage implements Stage {
     const { key, host } = configuration;
     const scriptHost = posthogScriptHost(host);
     const snippet = `${MARKER}\n<script src="${POSTHOG_BOOTSTRAP_PATH}" defer data-posthog-key="${escapeAttribute(key)}" data-posthog-host="${escapeAttribute(host)}" data-posthog-script-host="${escapeAttribute(scriptHost)}"></script>`;
-    const layout = realized.replace("</head>", `${snippet}\n</head>`);
+    const layout = realized.replace("</head>", () => `${snippet}\n</head>`);
     await recordLayoutTransformation(ctx, realized, {
       id: TRANSFORMATION_ID,
       stage: this.name,
