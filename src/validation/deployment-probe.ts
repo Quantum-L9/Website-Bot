@@ -265,6 +265,9 @@ export async function probeDeployment(
   /** One GET with its retries. `unread` says why the deployment's answer could not be judged. */
   const read = async (path: string, base = origin, sent = headers): Promise<Read> => {
     let reason = "";
+    // The bypass secret goes along, so a path must never turn into another host.
+    if (new URL(`${base}${path}`).origin !== new URL(base).origin)
+      return { unread: `${path} is not a path of ${base}` };
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       const controller = new AbortController();
       const timer = setTimeout(

@@ -27,16 +27,17 @@ export async function committedStructuredData(
   envelopePath: string,
   contentPath: string,
 ): Promise<StructuredDataDocument> {
-  const ctx = await committedContext(envelopePath);
+  const committed = await committedContext(envelopePath);
   const content = JSON.parse(readFileSync(contentPath, "utf-8")) as Pick<
     ContentPackage,
     "payload"
   > & { seal?: { client_id?: string } };
-  if (content.seal?.client_id !== ctx.clientId)
+  if (content.seal?.client_id !== committed.clientId)
     throw new Error(
-      `${contentPath} is for ${String(content.seal?.client_id)}, not ${ctx.clientId}`,
+      `${contentPath} is for ${String(content.seal?.client_id)}, not ${committed.clientId}`,
     );
-  Object.assign(ctx, {
+  const ctx = {
+    ...committed,
     dryRun: false,
     buildIntent: "REDESIGN_IMPROVE",
     generatedSchemas: new Map(),
@@ -53,13 +54,13 @@ export async function committedStructuredData(
     },
     websiteBlueprint: {
       payload: {
-        routes: ctx.domainSpec.routes.map((route) => ({
+        routes: committed.domainSpec.routes.map((route) => ({
           route_id: route.slug,
           sections: route.components.map((component) => ({ component_class: component })),
         })),
       },
     },
-  });
+  } as unknown as BuildContext;
   await new RedesignSchemaSerializerStage().run(ctx);
   return structuredDataDocument(ctx);
 }

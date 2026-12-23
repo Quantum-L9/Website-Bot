@@ -875,8 +875,16 @@ async function main() {
   for (const key of Object.keys(scrubbedLogs)) if (key.startsWith("__")) delete scrubbedLogs[key];
 
   // Every case gates the exit code; 4b must fail closed (either mode).
-  const expected = { "3a": "PASS", "3b": "PASS", "3c": "PASS", "3d": "PASS", "3e": "PASS" };
-  Object.assign(expected, { "4a": "PASS", "4b": "RECORDED_FAIL_CLOSED", "4c": "PASS" });
+  const expected = {
+    "3a": "PASS",
+    "3b": "PASS",
+    "3c": "PASS",
+    "3d": "PASS",
+    "3e": "PASS",
+    "4a": "PASS",
+    "4b": "RECORDED_FAIL_CLOSED",
+    "4c": "PASS",
+  };
   const failed = Object.keys(expected).filter((id) => results.cases[id]?.verdict !== expected[id]);
   if (overall === "failed") meta.overall = "failed";
   else if (failed.length === 0) meta.overall = "completed: every case as required";

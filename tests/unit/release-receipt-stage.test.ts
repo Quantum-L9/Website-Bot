@@ -291,7 +291,11 @@ void test("a primary action served by a loading embed or an email is not a missi
   const mail = await said(email);
   assert.equal(mail?.kind, "email");
   assert.match(mail?.evidence ?? "", /address format checked only; the mailbox was not tested/);
-  assert.match((await said(form(embed), login))?.evidence ?? "", /cognitoforms\.com\/login/);
+  const refused = (await said(form(embed), login))?.evidence ?? "";
+  assert.equal(
+    /redirects the embed address to (\S+) /.exec(refused)?.[1],
+    "https://www.cognitoforms.com/login",
+  );
   assert.equal(await gated({}), true);
   assert.equal(await gated(form("https://forms.example.com/f/other/1")), true);
   assert.equal(await gated({ contact_email: "not an address" }), true);

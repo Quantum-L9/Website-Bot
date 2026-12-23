@@ -11,7 +11,7 @@
 //     npx tsx scripts/redirect-map.ts --render <map.json> --spec <envelope> [--check]
 //
 // After rendering a map, re-pin and recompile the requests that name it (scripts/c11/recompile.ts).
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -25,6 +25,16 @@ import {
   renderVercelRedirects,
   validateRedirects,
 } from "../src/realization/redirects.js";
+
+/** A file's text, or undefined when there is no such file. */
+function readIfPresent(path: string): string | undefined {
+  try {
+    return readFileSync(path, "utf-8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    throw error;
+  }
+}
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -84,13 +94,14 @@ function main(): void {
     return;
   }
   const path = resolve(values.render as string);
-  const map = existsSync(path)
-    ? (JSON.parse(readFileSync(path, "utf-8")) as RedirectsDocument)
-    : emptyRedirects(spec.client_id);
+  const current = readIfPresent(path);
+  const map =
+    current === undefined
+      ? emptyRedirects(spec.client_id)
+      : (JSON.parse(current) as RedirectsDocument);
   const text = json(renderedMap(map, spec));
   if (values.check) {
-    if (!existsSync(path) || readFileSync(path, "utf-8") !== text)
-      throw new Error(`${values.render} is stale; render it`);
+    if (current !== text) throw new Error(`${values.render} is stale; render it`);
     console.log(`${values.render}: up to date`);
     return;
   }

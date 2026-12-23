@@ -292,11 +292,12 @@ test("every script that spawns the pipeline passes a compile request", () => {
       if (entry.isDirectory()) walk(path);
       else if (/\.(?:ts|mjs|sh)$/.test(entry.name)) {
         const source = readFileSync(join(ROOT, path), "utf8");
-        if (
-          /^\s*"scripts\/run-pipeline\.ts",|tsx scripts\/run-pipeline\.ts|"scripts\/run-pipeline\.ts", \.\.\./m.test(
-            source,
-          )
-        ) {
+        const spawns = [
+          /^\s*"scripts\/run-pipeline\.ts",/m,
+          /tsx scripts\/run-pipeline\.ts/,
+          /"scripts\/run-pipeline\.ts", \.\.\./,
+        ];
+        if (spawns.some((pattern) => pattern.test(source))) {
           spawning.push(path);
           assert.match(source, /--compile-request=/, path);
         }
