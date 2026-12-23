@@ -137,7 +137,8 @@ export function posthogScriptHost(
  * A query string or fragment can carry personal data (an address in a link from an email, a search),
  * so it never leaves the page: `before_send` is posthog-js's last step before sending, and URL_FILTER
  * cuts both from every URL in the event, the utm parameters excepted, and drops the search keyword
- * read from the referrer. posthog-js also copies advertising click ids into properties of their own;
+ * read from the referrer. A utm value holding an address (a mail merge field) goes too, from the URL
+ * and from the properties posthog-js copies it into. posthog-js also copies advertising click ids into properties of their own;
  * `mask_personal_data_properties` masks the ones it lists, and the custom list the other two it reads.
  *
  * Persistence is left at posthog-js's default, so a visitor gets first-party cookies and
@@ -157,11 +158,13 @@ const INIT_OPTIONS = [
   "before_send: withoutQueries",
 ].join(", ");
 
+// No `//` may appear in this text: post-build validation reads it as an external address.
 const URL_FILTER = [
+  "  var address = /@|%40/i;",
   "  function withoutQuery(url) {",
   "    var parts = url.split('#')[0].split('?');",
   "    var kept = parts.slice(1).join('?').split('&').filter(function(pair) {",
-  "      return /^utm_(source|medium|campaign|term|content|id)=/.test(pair);",
+  "      return /^utm_(source|medium|campaign|term|content|id)=/.test(pair) && !address.test(pair);",
   "    });",
   "    return parts[0] + (kept.length ? '?' + kept.join('&') : '');",
   "  }",
@@ -169,7 +172,8 @@ const URL_FILTER = [
   "    Object.keys(node).forEach(function(name) {",
   "      var value = node[name];",
   "      if (/(^|_)ph_keyword$/.test(name)) delete node[name];",
-  "      else if (typeof value === 'string' && /^[a-z][a-z0-9+.-]*:\\/\\//i.test(value)) node[name] = withoutQuery(value);",
+  "      else if (/(^|_)utm_[a-z]+$/.test(name) && address.test(String(value))) delete node[name];",
+  "      else if (typeof value === 'string' && /^[a-z][a-z0-9+.-]*:[/]{2}/i.test(value)) node[name] = withoutQuery(value);",
   "      else if (value && typeof value === 'object') withoutQueries(value);",
   "    });",
   "    return node;",
@@ -244,7 +248,7 @@ export class PostHogSnippetStage implements Stage {
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
   // No evidence declaration: the stage always re-runs on resume and is idempotent, so its
   // checkpoint never names a realization revision the stage itself replaced.
-  version = "3.2.0";
+  version = "3.3.0";
 
   async run(ctx: BuildContext): Promise<void> {
     // One resolution, shared with SiteAssemblerStage's CSP (OD-4).

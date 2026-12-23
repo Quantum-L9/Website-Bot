@@ -328,6 +328,29 @@ void test("an inherited team rule is never replaced, and one that blocks Git alr
   }
 });
 
+void test("a team with only Git source rules keeps them: nothing is written on the project", async () => {
+  const { result, patches } = await provisionWithPolicy({
+    team: () =>
+      json(200, {
+        ...FULL_TEAM,
+        deploymentPolicy: { gitSources: [{ enabled: true, environments: [PRODUCTION] }] },
+      }),
+  });
+  assert.deepEqual(patches, []);
+  assert.match(result.gitPolicyDetail ?? "", /the team has Deployment Sources rules/);
+});
+
+void test("a policy in a shape this code does not know never aborts provisioning", async () => {
+  for (const rule of [{ enabled: true, sources: ["git"] }, "git"]) {
+    const { result, patches } = await provisionWithPolicy({
+      project: { deploymentSources: [rule] },
+    });
+    assert.deepEqual(patches, []);
+    assert.equal(result.gitProductionDeployments, "not_blocked");
+    assert.match(result.gitPolicyDetail ?? "", UNVERIFIED);
+  }
+});
+
 void test("a team policy that cannot be read or proven complete means nothing is written", async () => {
   for (const world of [
     { teamId: undefined },
@@ -404,6 +427,11 @@ void test("no answer to the advisory policy call aborts provisioning; only trans
     },
   });
   assert.deepEqual(recovered.waits, [2_000]);
+
+  const patient = await provisionWithPolicy({
+    patch: () => new Response("{}", { status: 429, headers: { "retry-after": "86400" } }),
+  });
+  assert.deepEqual(patient.waits, [30_000, 30_000], "Vercel cannot stall provisioning for a day");
   assert.equal(recovered.result.gitProductionDeployments, "blocked");
 
   const ignored = await provisionWithPolicy({ patch: () => json(200, LINKED) });

@@ -9,7 +9,11 @@ import {
   POSTHOG_LEGACY_EVENT_ALIASES,
   POSTHOG_SITE_EMITTED_EVENTS,
 } from "@quantum-l9/bot-interop";
-import { PostHogSnippetStage } from "../../src/stages/PostHogSnippetStage.js";
+import { externalReferenceFindings } from "../../src/build-sandbox/postvalidate.js";
+import {
+  PostHogSnippetStage,
+  posthogBootstrapScript,
+} from "../../src/stages/PostHogSnippetStage.js";
 import { validateGeneratedSite } from "../../src/validation/validate-generated-site.js";
 import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
@@ -64,6 +68,13 @@ void test("injects one syntactically closed PostHog script and remains idempoten
   } finally {
     cleanup();
   }
+});
+
+void test("the bootstrap names no external address, which post-build validation refuses", () => {
+  assert.deepEqual(
+    externalReferenceFindings("l9-shell/analytics.js", posthogBootstrapScript(), new Set()),
+    [],
+  );
 });
 
 void test("emits exactly the shared bot-interop event vocabulary — no orphan literals", async () => {

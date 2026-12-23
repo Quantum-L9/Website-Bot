@@ -1069,6 +1069,10 @@
         {
           "version": "3.2.0",
           "fingerprint": "sha256:957adbaf1dfc3d37f259f0a2c8f1c49698a810527cd4892d2d60d36235507f87"
+        },
+        {
+          "version": "3.3.0",
+          "fingerprint": "sha256:f7c7bbf876f24c5387269e7ad6519460f9d224091e98047faeb2c94970519a13"
         }
       ]
     },
@@ -1356,6 +1360,10 @@
           "version": "1.0.1",
           "fingerprint": "sha256:dd3014ed6a6902b6951802ab7d3209b50bd426d99856958e07415bae7c71705e",
           "output_unchanged": "The advisory production deployment policy never loosens a rule and never aborts provisioning; the deploy target and deploy block later stages read are unchanged"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:af0d202c1046832c2fe3e3bd7d5a4deeb3462c8897bf69f72a4ee5244920ac11"
         }
       ]
     },

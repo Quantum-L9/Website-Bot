@@ -212,7 +212,8 @@ the emitted `/l9-shell/analytics.js`; the PostHog project settings cannot switch
   and `scroll_depth` (a percentage), each with the page path. The first two are also sent under their
   legacy names, `cta_click` and `form_submit`.
 - **Sent with every event by posthog-js itself:** the page URL and the referrer without query string or
-  fragment, except `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` and `utm_id`;
+  fragment, except `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` and `utm_id`
+  (a value holding `@` is dropped);
   browser, operating system and screen size; and a random device and session id. PostHog also sees the
   visitor's IP address, as any host does.
 - **Not collected:** other query parameters, advertising click ids, search keywords, form field values, autocaptured clicks, pageleave, session recordings, surveys.

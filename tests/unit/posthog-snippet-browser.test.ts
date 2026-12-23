@@ -45,8 +45,8 @@ const ARRAY_JS = `(function () {
     // before_send is the last step before an event is sent (posthog-core.ts, _runBeforeSend).
     var data = { event: event, properties: properties || {} };
     if (event === "$pageview") {
-      data.properties = { $current_url: location.href, $referrer: REFERRER, ph_keyword: "jane roe" };
-      data.$set_once = { $initial_current_url: location.href, $initial_ph_keyword: "jane roe" };
+      data.properties = { $current_url: location.href, $referrer: REFERRER, ph_keyword: "jane roe", utm_term: "jane@example.net", utm_source: "mail" };
+      data.$set_once = { $initial_current_url: location.href, $initial_ph_keyword: "jane roe", $initial_utm_term: "jane%40example.net" };
     }
     if (this.config.before_send) data = this.config.before_send(data);
     data.key = this.key;
@@ -272,11 +272,12 @@ void test("no query string or fragment leaves the page, the utm parameters excep
       assert.deepEqual(pageview?.properties, {
         $current_url: url,
         $referrer: "https://www.google.com/search?utm_source=news",
+        utm_source: "mail",
       });
       assert.deepEqual(pageview?.$set_once, { $initial_current_url: url });
       assert.doesNotMatch(JSON.stringify(sent), /visitor|jane|private/);
     },
-    "?email=visitor@example.net&utm_source=mail&next=/a?b=private&utm_campaign=may&utm_email=visitor#private",
+    "?email=visitor@example.net&utm_source=mail&next=/a?b=private&utm_campaign=may&utm_term=visitor%40example.net&utm_email=visitor#private",
   );
 });
 

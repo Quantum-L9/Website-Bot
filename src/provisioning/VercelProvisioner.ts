@@ -352,9 +352,9 @@ export class VercelProvisioner {
     query: string,
     headers: Record<string, string>,
   ): Promise<GitPolicyOutcome> {
-    if (gitBlockedInProduction(project)) return { gitProductionDeployments: "blocked" };
     let reason: string | undefined;
     try {
+      if (gitBlockedInProduction(project)) return { gitProductionDeployments: "blocked" };
       const change = await this.gitBlockingRules(project, request, headers);
       if ("outcome" in change) return change.outcome;
       if ("reason" in change) reason = change.reason;
@@ -429,7 +429,7 @@ export class VercelProvisioner {
     // Without rules of its own the project inherits the team's, so a team block already holds.
     if (rules.length === 0 && gitBlockedInProduction(team))
       return { outcome: { gitProductionDeployments: "blocked" } };
-    if (sourceRules(team).length > 0)
+    if (sourceRules(team).length > 0 || (team.deploymentPolicy?.gitSources ?? []).length > 0)
       return {
         reason: "the team has Deployment Sources rules, which a rule on the project would replace",
       };
