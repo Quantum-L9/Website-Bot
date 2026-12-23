@@ -13,7 +13,7 @@
     "revision": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628"
   },
   "compile_request": {
-    "sha256": "sha256:dace8e1ba1e656b1c015c2eb9227cc8455588882fd4dfdcb381555e50e2a6582",
+    "sha256": "sha256:3eaa4376e0286c096177119c5ed39f051be015b162398f1a57802f422cfaf2bd",
     "presentation_input": {
       "ref": "website-bot.presentation-spec/quantumaipartners_com.authored-replay",
       "path": "build/c11-m1/quantumaipartners_com.authored-replay.semantic-spec.yaml",
@@ -30,8 +30,8 @@
   },
   "compile": {
     "status": "succeeded",
-    "output_digest": "sha256:7a2772181e20557a703ffd79dedc180560118ad7cf1d790204b990f40511adb7",
-    "receipt_digest": "sha256:659073320a4edaf047bec220b93d017677de33061dff2d0e6eff4f6f7b05e2d8",
+    "output_digest": "sha256:1932522a116ab7d3f78f4618d3ea07a8e968f051cbeb4d716b702145ab4b4acb",
+    "receipt_digest": "sha256:9ad663d7178ed33197ea56c6d0fa2f5ad6bcebe038d9d05a81db89894e89f7eb",
     "files": 36
   },
   "w6": {
