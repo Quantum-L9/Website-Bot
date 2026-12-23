@@ -40,7 +40,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.8.0";
+  version = "4.9.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -151,13 +151,7 @@ export class VercelDeployStage implements Stage {
       );
     }
 
-    const aliases = [
-      ...new Set(
-        [...(finalState.alias ?? []), ...(finalState.aliases ?? [])].map((value) =>
-          this.normalizeUrl(value),
-        ),
-      ),
-    ];
+    const aliases = this.aliasesOf(finalState);
     const deploymentUrl = aliases[0] ?? this.normalizeUrl(finalState.url ?? "");
     if (!deploymentUrl)
       throw new BuildError(
@@ -236,31 +230,37 @@ export class VercelDeployStage implements Stage {
       this.extractCommitSha(status) !== stored.value.observedCommitSha
     )
       return false;
-    if (!ctx.dryRun) await this.probeAgain(ctx, stored.value, status.url);
+    if (!ctx.dryRun) await this.probeAgain(ctx, stored.value, status);
     return true;
   }
 
   /**
    * A deployment recorded without a passing probe is probed again on resume: the bypass secret
-   * may be set now, or the host may answer. No deployment is created. A mismatch throws, as in
+   * may be set now, or the host may answer. The host may also have assigned a domain since, so the
+   * aliases are the ones it reports now, and those are recorded. No deployment is created. A mismatch throws, as in
    * run(). A new result is a new revision of the deployment evidence, which PipelineRunner binds
    * to this stage's checkpoint so that later stages see a changed input.
    */
   private async probeAgain(
     ctx: BuildContext,
     stored: DeploymentEvidence,
-    url: string | undefined,
+    status: VercelDeploymentResponse,
   ): Promise<void> {
     if (stored.probe?.status === "PASS") return;
+    const aliases = this.aliasesOf(status);
     const probe = await this.probe(
       ctx,
       stored.deploymentId,
-      url ? this.normalizeUrl(url) : stored.deploymentUrl,
+      status.url ? this.normalizeUrl(status.url) : stored.deploymentUrl,
       stored.target,
-      stored.aliases,
+      aliases,
     );
-    if (stored.probe?.reportSha256 === probe.reportSha256) return;
-    await this.persistEvidence(ctx, { ...stored, probe });
+    if (
+      stored.probe?.reportSha256 === probe.reportSha256 &&
+      aliases.join() === stored.aliases.join()
+    )
+      return;
+    await this.persistEvidence(ctx, { ...stored, aliases, probe });
   }
 
   /**
@@ -306,6 +306,12 @@ export class VercelDeployStage implements Stage {
       headersChecked: probe.headers.length,
       ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
     };
+  }
+
+  /** Every address the host reports for a deployment, once each, in its order. */
+  private aliasesOf(status: VercelDeploymentResponse): string[] {
+    const reported = [...(status.alias ?? []), ...(status.aliases ?? [])];
+    return [...new Set(reported.map((value) => this.normalizeUrl(value)))];
   }
 
   /** The alias on the site's own domain, when the host assigned this deployment to it. */

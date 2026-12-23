@@ -765,3 +765,68 @@ void test("a resume whose probe finds a mismatch refuses the deployment and reco
     cleanupContext(ctx);
   }
 });
+
+void test("a resume judges and records the domain the host has assigned since, on the recorded target", async () => {
+  const ctx = await deployContext();
+  try {
+    ctx.domainSpec.seo_contract = {
+      ...ctx.domainSpec.seo_contract,
+      site_url: "https://www.acme.example",
+    };
+    const site = deployment(ctx.outputDir, { headers: true });
+    // The deployment's own URL is always noindex; a visitor's domain is not.
+    const alias = ["acme-git-main.example.vercel.app"];
+    const hosts: string[] = [];
+    const api = vercelApi(
+      async (input, init) => {
+        const { host, pathname } = new URL(String(input));
+        hosts.push(host);
+        if (host === "www.acme.example") return new Response("home");
+        return await site.fetchImpl(
+          String(new URL(pathname, "https://preview.example.vercel.app")),
+          init,
+        );
+      },
+      { alias },
+    );
+    const robots = () =>
+      (
+        JSON.parse(readFileSync(join(ctx.outputDir, ".l9/deployment-probe.json"), "utf8")) as {
+          robots?: { target: string; status: string; url: string | null };
+        }
+      ).robots;
+    await runPipeline(ctx, api, { resume: false, ledger: false });
+    assert.equal(robots()?.target, "preview");
+    const recorded = await ctx.evidenceStore.readDeployment();
+    assert.ok(recorded);
+    // The same deployment as a production one: judged on the site's domain, which it does not have yet.
+    await ctx.evidenceStore.writeDeployment({
+      ...recorded.value,
+      target: "production",
+      probe: undefined,
+    });
+    const resume = () => withStageEnv(undefined, () => stageFor(api).canResume(ctx));
+    await resume();
+    assert.equal(robots()?.target, "production", "the recorded target is the one judged");
+    assert.equal(robots()?.status, "NOT_RUN");
+    assert.ok(!hosts.includes("www.acme.example"));
+
+    // The bare domain redirects to the declared one, so the declared host is asked.
+    alias.unshift("acme.example", "www.acme.example");
+    await resume();
+    assert.deepEqual(
+      [robots()?.status, robots()?.url],
+      ["PASS", "https://www.acme.example"],
+      "the alias the host reports now, not the stored list",
+    );
+    const after = (await ctx.evidenceStore.readDeployment())?.value;
+    assert.deepEqual(after?.aliases, [
+      "https://acme.example",
+      "https://www.acme.example",
+      "https://acme-git-main.example.vercel.app",
+    ]);
+    assert.equal(after?.probe?.status, "PASS");
+  } finally {
+    cleanupContext(ctx);
+  }
+});

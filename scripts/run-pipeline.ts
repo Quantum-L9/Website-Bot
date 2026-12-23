@@ -8,7 +8,7 @@ import {
   makeBuildId,
 } from "../src/pipeline/BuildContext.js";
 import { parseBuildIntent, requireRedesignIntent } from "../src/pipeline/BuildIntent.js";
-import { deployHookFinding } from "../src/pipeline/deployHook.js";
+import { deployHookFinding, gitDeploymentWarnings } from "../src/pipeline/deployHook.js";
 import { formatEconomicsLine } from "../src/pipeline/evidence/BuildEconomics.js";
 import { FileEvidenceStore } from "../src/pipeline/evidence/FileEvidenceStore.js";
 import { MemoryEvidenceStore } from "../src/pipeline/evidence/MemoryEvidenceStore.js";
@@ -313,6 +313,18 @@ if (mode === "end-to-end" || (mode === "publish-proof" && process.env.VERCEL_TOK
   if (hook?.status === "refused") throw new Error(`[deploy] ${hook.detail}. ${hook.remediation}`);
   if (hook) console.warn(`[deploy] ${hook.detail}. ${hook.remediation}`);
 }
+for (const warning of gitDeploymentWarnings({
+  mode,
+  seoBotHookRef: Boolean(
+    bootstrapSpec.deploy?.seo_bot_vercel_deploy_hook_ref ??
+      (shouldProvision
+        ? bootstrapSpec.provision?.maintenance?.vercel_deploy_hook_ref
+        : undefined) ??
+      process.env.SEO_BOT_SITE_VERCEL_HOOK_REF?.trim(),
+  ),
+  vercelToken: Boolean(process.env.VERCEL_TOKEN),
+}))
+  console.warn(`[deploy] ${warning}`);
 const plan = buildFactoryExecutionPlan({
   mode,
   specPath,
