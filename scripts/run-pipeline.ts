@@ -28,6 +28,7 @@ import {
   parseResumeArgument,
   type ResumeTarget,
   resolveResumeTarget,
+  resumeCommand,
   specDigest,
 } from "../src/pipeline/ResumeTarget.js";
 import { SpendLedger } from "../src/pipeline/SpendLedger.js";
@@ -387,6 +388,15 @@ const plan = buildFactoryExecutionPlan({
     : {}),
 });
 
+/** What became of the proposals this build was started with, once there is a handoff. */
+async function printImprovementOutcomes(): Promise<void> {
+  const improvements = dryRun ? undefined : await seoBotImprovementOutcomes(ctx);
+  if (!improvements) return;
+  const pending = (await seoBotOnboardingPending(ctx))?.reason;
+  const registration = { requested: ctx.autoRegisterSeoBot, pending };
+  for (const line of describeImprovementOutcomes(improvements, registration)) console.log(line);
+}
+
 try {
   await executeFactoryPlan(ctx, plan);
   // Golden runtime evidence is derived from the completed BuildContext BEFORE
@@ -412,9 +422,7 @@ try {
     console.log(
       `SEO-Bot onboarding: INCOMPLETE (${onboarding.registration}, reason: ${onboarding.reason.class}). The site is released; resume this build to retry registration.`,
     );
-  const improvements = dryRun ? undefined : await seoBotImprovementOutcomes(ctx);
-  for (const line of improvements ? describeImprovementOutcomes(improvements) : [])
-    console.log(line);
+  await printImprovementOutcomes();
   if (ctx.outputDir) console.log(`Generated source: ${ctx.outputDir}`);
   if (!dryRun) console.log(`Evidence root: ${ctx.evidenceStore.rootDir}`);
   if (!dryRun && ctx.buildIntent === "REDESIGN_IMPROVE")
@@ -433,9 +441,11 @@ try {
   console.error(`Pipeline FAILED: ${error instanceof Error ? error.message : String(error)}`);
   if (!dryRun)
     console.error(
-      `Resume after fixing the cause: npm run pipeline -- --resume ${buildId}${evidenceDir ? ` --evidence-dir=${evidenceDir}` : ""}${compileRequest ? ` --compile-request=${compileRequest}` : ""}`,
+      `Resume after fixing the cause: ${resumeCommand({ buildId, evidenceDir, compileRequest, autoRegisterSeoBot, arguments_ })}`,
     );
   process.exitCode = 1;
+  // A run that failed at the registration still says what became of its proposals.
+  await printImprovementOutcomes().catch(() => undefined);
 } finally {
   if (spendLedger) {
     console.log(

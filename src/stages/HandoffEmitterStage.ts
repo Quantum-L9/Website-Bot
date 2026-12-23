@@ -128,7 +128,9 @@ export type SeoBotRegistrationPendingClass =
    * before the improvement loop, or it holds another handoff of the same instant. Either way
    * nothing was recorded for them, so this is not a completed registration.
    */
-  | "improvements_unanswered";
+  | "improvements_unanswered"
+  /** SEO-Bot answered, and the answer is not an acknowledgement of this handoff. The run fails. */
+  | "answer_invalid";
 
 export interface SeoBotRegistrationPending {
   schema: typeof REGISTRATION_STATE_SCHEMA;
@@ -150,7 +152,13 @@ type PendingReason = SeoBotRegistrationPending["reason"];
 type SeoBotResponse = NonNullable<SeoBotRegistrationPending["seo_bot_response"]>;
 type RegistrationAttempt = (
   | { acknowledgement: SeoBotRegistrationAck }
-  | { pending: PendingReason; transient: boolean; response?: SeoBotResponse }
+  | {
+      pending: PendingReason;
+      transient: boolean;
+      response?: SeoBotResponse;
+      /** Thrown once the pending registration is recorded. */
+      failure?: BuildError;
+    }
 ) & {
   /** SEO-Bot's checked answer about the proposals the handoff names. */
   improvements?: Omit<ImprovementOutcomes["answers"][number], "answered_at">;
@@ -249,7 +257,7 @@ export async function seoBotOnboardingPending(
 
 export class HandoffEmitterStage implements Stage {
   name = "handoff-emitter";
-  version = "5.3.0";
+  version = "5.4.0";
   /** Set only when this run stored a verified acknowledgement. */
   private acknowledged = false;
   evidence = {
@@ -498,7 +506,7 @@ export class HandoffEmitterStage implements Stage {
       });
       return;
     }
-    const mismatch = siteMismatch(snapshot, contract.client.domain);
+    const mismatch = siteMismatch(snapshot, contract.client.domain, bundle.deploymentEvidence);
     if (mismatch) logger.warn({ contractId: contract.contract_id, proposals }, mismatch);
     writeImprovementOutcomes(ctx.evidenceStore.rootDir, contract, {
       warnings: mismatch ? [mismatch] : [],
@@ -574,12 +582,17 @@ export class HandoffEmitterStage implements Stage {
       });
     if ("pending" in outcome) {
       this.recordPending(ctx, contract, outcome.pending, attempts, outcome.response);
+      if (outcome.failure) throw outcome.failure;
       return;
     }
     await this.persistAcknowledgement(ctx, outcome.acknowledgement);
   }
 
-  /** One POST. Returns an acknowledgement or a pending reason; throws on a hard failure. */
+  /**
+   * One POST. Returns an acknowledgement or a pending reason; throws when SEO-Bot rejects the
+   * handoff. An answer that cannot be used is a pending reason with the failure to throw: SEO-Bot
+   * may have stored the handoff, so a resume has to register it again.
+   */
   private async postRegistration(
     seoBotUrl: string,
     seoBotKey: string,
@@ -665,10 +678,14 @@ export class HandoffEmitterStage implements Stage {
         ? { ...httpPending("maintenance_not_ready"), response, ...answered }
         : { acknowledgement: body as SeoBotRegistrationAck, ...answered };
     } catch (error) {
-      throw new BuildError(
-        "HANDOFF_ACK_MISMATCH",
-        `SEO-Bot acknowledgement validation failed: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      const message = error instanceof Error ? error.message : String(error);
+      return {
+        ...httpPending("answer_invalid"),
+        failure: new BuildError(
+          "HANDOFF_ACK_MISMATCH",
+          safe(`SEO-Bot acknowledgement validation failed: ${message}`),
+        ),
+      };
     }
   }
 

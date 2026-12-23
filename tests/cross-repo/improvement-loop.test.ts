@@ -371,10 +371,13 @@ describe("the improvement loop, both bots", { skip }, () => {
     const run = await build(owner, await imported(owner.id, ids));
     assert.equal(await run.emit(), undefined);
     assert.deepEqual(await outcomes(run), ["stamped (no_baseline)", "stamped (no_baseline)"]);
-    assert.deepEqual(describeImprovementOutcomes((await run.record()) as never), [
-      `Improvement ${ids[0]}: stamped (no_baseline)`,
-      `Improvement ${ids[1]}: stamped (no_baseline)`,
-    ]);
+    assert.deepEqual(
+      describeImprovementOutcomes((await run.record()) as never, { requested: true }),
+      [
+        `Improvement ${ids[0]}: stamped (no_baseline)`,
+        `Improvement ${ids[1]}: stamped (no_baseline)`,
+      ],
+    );
     assert.equal(run.pending(), undefined);
     const { contract_id: contractId } = await run.handoff();
     for (const id of ids)

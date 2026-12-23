@@ -83,8 +83,47 @@ export function writeImprovementOutcomes(
 /** SEO-Bot's words are another program's: one line, and nothing that drives a terminal. */
 const oneLine = (text: string) => boundedUntrustedText(text, 300).text.replace(/\s+/g, " ").trim();
 
+/** What the handoff's registration came to, as far as the closing lines need it. */
+export interface RegistrationSummary {
+  /** The run asked for registration (`--auto-register-seo-bot`). */
+  requested: boolean;
+  /** The recorded pending reason, when registration did not complete. */
+  pending?: { class: string; http_status?: number };
+}
+
+/** What became of a proposal SEO-Bot has said nothing about. */
+function withoutAnswer({ requested, pending }: RegistrationSummary): string {
+  const reason = pending
+    ? `${pending.class}${pending.http_status ? `, HTTP ${pending.http_status}` : ""}`
+    : "";
+  if (!requested)
+    return "not sent: this run did not ask for SEO-Bot registration (--auto-register-seo-bot)";
+  switch (pending?.class) {
+    case "registration_env_missing":
+      return "not sent: SEO-Bot's address or API key is not configured (registration_env_missing)";
+    case "transport_error":
+      return `not sent: SEO-Bot could not be reached (${reason})`;
+    case "timeout":
+      return `sent, but SEO-Bot did not answer in time (${reason})`;
+    case "unauthorized":
+    case "rate_limited":
+      return `not recorded: SEO-Bot refused the registration (${reason})`;
+    case "server_error":
+      return `not recorded: SEO-Bot failed (${reason})`;
+    case "answer_invalid":
+      return `sent, but SEO-Bot's answer cannot be used (${reason})`;
+    case undefined:
+      return "no outcome: the registration did not complete, see the error of this run";
+    default:
+      return `sent, but SEO-Bot's answer does not mention it (${reason})`;
+  }
+}
+
 /** The record as the command line's closing lines. */
-export function describeImprovementOutcomes(record: ImprovementOutcomes): string[] {
+export function describeImprovementOutcomes(
+  record: ImprovementOutcomes,
+  registration: RegistrationSummary,
+): string[] {
   const lines = record.warnings.map((warning) => `WARNING: ${warning}`);
   if (record.not_sent)
     lines.push(
@@ -95,7 +134,7 @@ export function describeImprovementOutcomes(record: ImprovementOutcomes): string
     const result = last?.improvements.find((answer) => answer.proposal_id === id);
     const outcome = result
       ? `${result.outcome}${result.detail ? ` (${oneLine(result.detail)})` : ""}`
-      : "sent, no answer from SEO-Bot yet";
+      : withoutAnswer(registration);
     lines.push(`Improvement ${id}: ${outcome}`);
   }
   return lines;

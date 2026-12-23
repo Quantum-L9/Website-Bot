@@ -477,6 +477,17 @@ void test("WB-2: a 202 not-ready answer that does not say registered claims no r
   });
 });
 
+/**
+ * After an answer about another handoff this build still owes its own registration, so a resume
+ * retries it. Nothing the answer said is taken over.
+ */
+function assertRegistrationOwed(run: RegistrationRun): void {
+  const pending = run.pending();
+  assert.equal(pending?.reason.class, "answer_invalid");
+  assert.equal(pending?.registration, "pending");
+  assert.equal(pending?.seo_bot_response, undefined);
+}
+
 for (const field of ["client_id", "contract_id", "contract_digest"])
   void test(`WB-2: a 202 not-ready answer for another ${field} is a hard failure`, async () => {
     const { fetchImpl } = countingFetch((_call, init) =>
@@ -489,7 +500,7 @@ for (const field of ["client_id", "contract_id", "contract_digest"])
       assert.ok(error instanceof BuildError);
       assert.equal(error.code, "HANDOFF_ACK_MISMATCH");
       assert.match(error.message, new RegExp(field));
-      assert.equal(run.pending(), undefined, "nothing is recorded about another handoff");
+      assertRegistrationOwed(run);
     });
   });
 
@@ -564,7 +575,7 @@ void test("WB-2: an identity-mismatched acknowledgement stays a hard failure", a
     assert.ok(error instanceof BuildError);
     assert.equal(error.code, "HANDOFF_ACK_MISMATCH");
     assert.equal(await run.ctx.evidenceStore.readRegistrationAck(), undefined);
-    assert.equal(run.pending(), undefined);
+    assertRegistrationOwed(run);
   });
 });
 

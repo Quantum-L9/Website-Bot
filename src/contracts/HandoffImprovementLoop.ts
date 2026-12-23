@@ -92,12 +92,16 @@ export function handoffImprovementRefs(
 }
 
 /** Set when SEO-Bot knows the released site under another host than the proposals name. */
-export function siteMismatch(snapshot: ImprovementSnapshot, domain: string): string | undefined {
+export function siteMismatch(
+  snapshot: ImprovementSnapshot,
+  domain: string,
+  deployment: Pick<DeploymentEvidence, "deploymentUrlReason"> | undefined,
+): string | undefined {
   const site = snapshotSite(snapshot);
   const released = domain.replace(/^www\./, "").toLowerCase();
   return site === released
     ? undefined
-    : `the proposals are for ${site}, and this release is registered as ${released} (the first address Vercel reports). SEO-Bot measures a proposal only on its own site, so it will answer "unknown" for them. Assign ${site} to the Vercel project's production deployment`;
+    : `the proposals are for ${site}, and this release is registered as ${released}. SEO-Bot measures a proposal only on its own site, so it will answer "unknown" for them. ${deployment?.deploymentUrlReason ? `Why not ${site}: ${deployment.deploymentUrlReason}` : `Assign ${site} to the Vercel project's production deployment`}`;
 }
 
 /** The PostHog project number, or undefined when none is set. Throws on anything but digits. */

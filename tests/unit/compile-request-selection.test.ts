@@ -11,6 +11,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { resumeCommand } from "../../src/pipeline/ResumeTarget.js";
 import { readBuildEconomics, SpendLedger } from "../../src/pipeline/SpendLedger.js";
 import {
   COMPILE_REQUEST_DIR,
@@ -189,11 +190,12 @@ test("the printed resume command and evidence:resume carry the build's compile r
       `--compile-request=${REPLAY_REQUEST}`,
       "--build-id=resume-1",
       `--evidence-dir=${dir}`,
+      "--auto-register-seo-bot",
     ]);
     assert.notEqual(failed.code, 0);
     assert.ok(
       failed.output.includes(
-        `npm run pipeline -- --resume resume-1 --evidence-dir=${dir} --compile-request=${REPLAY_REQUEST}`,
+        `npm run pipeline -- --resume resume-1 --evidence-dir=${dir} --compile-request=${REPLAY_REQUEST} --auto-register-seo-bot`,
       ),
       failed.output.slice(-2000),
     );
@@ -212,6 +214,41 @@ test("the printed resume command and evidence:resume carry the build's compile r
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the printed resume command repeats every flag the build's record does not hold", () => {
+  const command = resumeCommand({
+    buildId: "b-1",
+    evidenceDir: "/tmp/e",
+    compileRequest: REPLAY_REQUEST,
+    autoRegisterSeoBot: true,
+    arguments_: [
+      "--mode=end-to-end",
+      "--redesign",
+      "--spec=s.yaml",
+      "--build-id=b-1",
+      "--budget-usd=5",
+      "--improvements=semantic/improvements/x.json",
+      "--auto-register-seo-bot",
+      "--provision",
+      "--no-persist-provision",
+      "--skip=seo-baseline",
+      "--output-dir=/tmp/my site",
+    ],
+  });
+  assert.equal(
+    command,
+    `npm run pipeline -- --resume b-1 --evidence-dir=/tmp/e --compile-request=${REPLAY_REQUEST} --auto-register-seo-bot --provision --no-persist-provision --skip=seo-baseline '--output-dir=/tmp/my site'`,
+  );
+  // A resume that took the registration from the build's record passes it on.
+  assert.equal(
+    resumeCommand({ buildId: "b-1", autoRegisterSeoBot: true, arguments_: ["--resume", "b-1"] }),
+    "npm run pipeline -- --resume b-1 --auto-register-seo-bot",
+  );
+  assert.equal(
+    resumeCommand({ buildId: "b-1", autoRegisterSeoBot: false, arguments_: [] }),
+    "npm run pipeline -- --resume b-1",
+  );
 });
 
 test("the workflow selector prints and exports the request, and refuses a client without one", () => {
