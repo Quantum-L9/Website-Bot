@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=client_source_publisher, stage_index=9, status=active, version=2.0.0
+// L9_META: layer=stage, role=client_source_publisher, stage_index=9, status=active, version=2.1.0
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { createModuleLogger } from "../core/logger.js";
@@ -30,6 +30,39 @@ const MAX_FILES = 5_000;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 40 * 1024 * 1024;
 
+/**
+ * Repository paths that change what the client's Vercel build produces or serves, although nothing
+ * in the generated site refers to them: Astro builds every file under src/ and copies public/;
+ * Vercel deploys a root api/ directory and middleware file as functions, uses committed .vercel/
+ * output and reads vercel.*; Vite, TypeScript, PostCSS, the package managers and .env files read
+ * root configuration by name. Every other file (README, LICENSE, .github/, docs/) is inert.
+ */
+const BUILD_AFFECTING_DIRECTORY = /^(?:src|public|api|\.vercel)\//;
+const BUILD_AFFECTING_ROOT_FILE = new RegExp(
+  `^(?:${[
+    "vercel\\.(?:json|[cm]?[jt]s)",
+    "now\\.json",
+    "\\.(?:vercel|now)ignore",
+    "middleware\\.[cm]?[jt]s",
+    "(?:astro|vite|postcss|tailwind)\\.config\\.[cm]?[jt]s",
+    "\\.postcssrc(?:\\..+)?",
+    "[tj]sconfig(?:\\..+)?\\.json",
+    "package(?:-lock)?\\.json",
+    "npm-shrinkwrap\\.json",
+    "yarn\\.lock",
+    "pnpm-(?:lock|workspace)\\.yaml",
+    "bun\\.lockb?",
+    "\\.npmrc",
+    "\\.yarnrc(?:\\.yml)?",
+    "\\.env(?!\\.example$)(?:\\..+)?",
+  ].join("|")})$`,
+);
+const MAX_NAMED_PATHS = 20;
+
+export function isBuildAffectingPath(path: string): boolean {
+  return BUILD_AFFECTING_DIRECTORY.test(path) || BUILD_AFFECTING_ROOT_FILE.test(path);
+}
+
 type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 type Headers = Record<string, string>;
 type TreeEntry = { path: string; mode: "100644"; type: "blob"; sha: string | null };
@@ -56,7 +89,7 @@ interface GitTreeResponse {
 
 export class ClientSourcePublishStage implements Stage {
   name = "client-source-publish";
-  version = "3.1.1";
+  version = "3.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => ["publication" as const],
@@ -100,6 +133,7 @@ export class ClientSourcePublishStage implements Stage {
     const remote = await this.loadRemoteState(githubRepo, sourceBranch, headers);
     this.assertTargetOwnership(remote.previousManifest, ctx.clientId);
     const localFiles = this.collectLocalFiles(ctx, manifestText);
+    this.assertNoForeignBuildFiles(deployTarget, localFiles, remote);
     const diff = this.computeDiff(localFiles, remote.remoteBlobs, remote.previousManifest);
 
     if (diff.changedPaths.length === 0 && diff.deletedPaths.length === 0) {
@@ -212,6 +246,7 @@ export class ClientSourcePublishStage implements Stage {
     previousHeadSha: string | null;
     baseTreeSha: string;
     remoteBlobs: Map<string, string>;
+    remoteSubmodules: string[];
     previousManifest: GeneratedManifest;
     branchExists: boolean;
   }> {
@@ -227,6 +262,7 @@ export class ClientSourcePublishStage implements Stage {
         previousHeadSha: null,
         baseTreeSha: EMPTY_TREE_SHA,
         remoteBlobs: new Map(),
+        remoteSubmodules: [],
         previousManifest: {
           schema: "website-bot.generated-manifest/v1",
           clientId: "",
@@ -268,12 +304,16 @@ export class ClientSourcePublishStage implements Stage {
         )
         .map((item) => [normalizeManagedPath(item.path as string), item.sha as string]),
     );
+    const remoteSubmodules = (remoteTree.tree ?? [])
+      .filter((item) => item.type === "commit" && typeof item.path === "string")
+      .map((item) => normalizeManagedPath(item.path as string));
     const previousManifest = await this.readPreviousManifest(githubRepo, sourceBranch, headers);
     return {
       refUrl,
       previousHeadSha,
       baseTreeSha,
       remoteBlobs,
+      remoteSubmodules,
       previousManifest,
       branchExists: true,
     };
@@ -286,6 +326,54 @@ export class ClientSourcePublishStage implements Stage {
         `Target repository is already owned by generated client ${previousManifest.clientId}; refusing cross-client overwrite for ${clientId}`,
       );
     }
+  }
+
+  /**
+   * The new tree is built on the branch's tree, so a file Website-Bot did not generate stays and is
+   * built and served with the site that was judged without it. Such a file is refused by name:
+   * nothing a person added is deleted. Files the previous generated manifest lists are
+   * Website-Bot's own; computeDiff removes the ones this site no longer has.
+   */
+  private assertNoForeignBuildFiles(
+    target: { githubRepo: string; sourceBranch: string },
+    localFiles: Map<string, Buffer>,
+    remote: {
+      remoteBlobs: Map<string, string>;
+      remoteSubmodules: string[];
+      previousManifest: GeneratedManifest;
+      branchExists: boolean;
+    },
+  ): void {
+    const owned = new Set(remote.previousManifest.paths);
+    const firstPublication = owned.size === 0 && !remote.previousManifest.clientId;
+    // Before a first publication nothing on the branch is Website-Bot's, so a build file of the same
+    // name is foreign too, unless it already holds the generated bytes.
+    const generated = (path: string, sha: string) => {
+      const content = localFiles.get(path);
+      return content !== undefined && (!firstPublication || gitBlobSha(content) === sha);
+    };
+    const foreign = [
+      ...[...remote.remoteBlobs]
+        .filter(([path, sha]) => !owned.has(path) && !generated(path, sha))
+        .map(([path]) => path),
+      ...remote.remoteSubmodules,
+    ]
+      // A submodule named like a watched directory (src) is itself the entry.
+      .filter((path) => isBuildAffectingPath(path) || isBuildAffectingPath(`${path}/`))
+      .sort(comparePaths);
+    if (foreign.length === 0) return;
+    const named = foreign.slice(0, MAX_NAMED_PATHS).join(", ");
+    const more =
+      foreign.length > MAX_NAMED_PATHS ? ` and ${foreign.length - MAX_NAMED_PATHS} more` : "";
+    const where = `${target.githubRepo}@${target.sourceBranch}`;
+    throw new BuildError(
+      "SOURCE_PUBLISH_CONFLICT",
+      firstPublication
+        ? `${where} already holds a site Website-Bot did not generate (no ${MANIFEST_PATH}): ${named}${more}. Nothing was published. Publish to an empty repository or a new branch (deploy.source_branch), or move these files off ${target.sourceBranch} first.`
+        : `${where} holds files Website-Bot did not generate that would be built into the site: ${named}${more}. Nothing was published. Remove them from ${target.sourceBranch}, or bring their content into the client's spec, then publish again.`,
+      false,
+      { paths: foreign, firstPublication },
+    );
   }
 
   private collectLocalFiles(ctx: BuildContext, manifestText: string): Map<string, Buffer> {

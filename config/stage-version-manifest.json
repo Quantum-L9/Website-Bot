@@ -36,6 +36,10 @@
         {
           "version": "3.1.1",
           "fingerprint": "sha256:8d53c793d66e8d15d819baae7c7876f56527be1c286d2305a4bcc3e41b47b496"
+        },
+        {
+          "version": "3.2.0",
+          "fingerprint": "sha256:588682534dfec5f66af9f35fe475e1bd3cc51080f6ebd3dbd3574d8383660078"
         }
       ]
     },
@@ -1330,6 +1334,11 @@
           "version": "1.0.1",
           "fingerprint": "sha256:72dc70b4c3b5e8a6e13cb36d43c7f7a6d928a0b00dd2ed517bd87bf8900ff841",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:d5b778174946a286f65433694282ecf1d48cc23bc607426ee0a1a4aca7fbcf16",
+          "output_unchanged": "VercelProvisioner also sets the client project's production deployment policy and records it in the receipt; the deploy target and deploy block later stages read are unchanged"
         }
       ]
     },

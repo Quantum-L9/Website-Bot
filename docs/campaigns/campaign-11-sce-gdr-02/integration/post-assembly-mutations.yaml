@@ -191,13 +191,13 @@ mutations:
     writes: .l9/generated-manifest.json (publish-proof and end-to-end only)
     citations:
       - {path: src/stages/ClientSourcePublishStage.ts, line: 25, anchor: ".l9/generated-manifest.json"}
-      - {path: src/stages/ClientSourcePublishStage.ts, line: 200, line_end: 202, anchor: "writeFileSync(manifestPath"}
-      - {path: src/stages/ClientSourcePublishStage.ts, line: 150, anchor: "digestDirectory(ctx.outputDir"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 234, line_end: 236, anchor: "writeFileSync(manifestPath"}
+      - {path: src/stages/ClientSourcePublishStage.ts, line: 184, anchor: "digestDirectory(ctx.outputDir"}
     inputs: [realized source tree, build proof]
     classification: qualified_deterministic_transformation
     rationale: >-
       The publication manifest of managed paths. It first re-digests the source tree and so detects any
-      byte that changed after the build proof (ClientSourcePublishStage.ts:150).
+      byte that changed after the build proof (ClientSourcePublishStage.ts:184).
     compiler_path_status: Unchanged; out of scope for local-proof runs.
   - id: M-10
     stage: vercel-deploy

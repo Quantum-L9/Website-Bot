@@ -1,9 +1,10 @@
-// L9_META: layer=source, role=tracked_file, status=active, version=1.0.0
+// L9_META: layer=source, role=tracked_file, status=active, version=1.1.0
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import test from "node:test";
+import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
   canonicalJson,
   collectRegularFiles,
@@ -14,7 +15,10 @@ import {
   normalizeRelativePath,
   sha256Text,
 } from "../../src/services/hashing.js";
-import { ClientSourcePublishStage } from "../../src/stages/ClientSourcePublishStage.js";
+import {
+  ClientSourcePublishStage,
+  isBuildAffectingPath,
+} from "../../src/stages/ClientSourcePublishStage.js";
 import { normalizeManagedPath } from "../../src/validation/validate-generated-site.js";
 import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import {
@@ -415,4 +419,158 @@ void test("deletes only stale generated paths and preserves human-owned files", 
   } finally {
     cleanupContext(ctx);
   }
+});
+
+interface RemoteEntry {
+  path: string;
+  type?: "blob" | "commit";
+  sha?: string;
+}
+
+/** Publish onto a branch holding `tree`, last generated as `manifestPaths` (undefined: never). */
+async function publishOnto(
+  ctx: Awaited<ReturnType<typeof prepareContext>>,
+  tree: RemoteEntry[],
+  manifestPaths?: string[],
+) {
+  const writes: string[] = [];
+  let submitted: Array<{ path: string; sha: string | null }> = [];
+  const manifest = {
+    schema: "website-bot.generated-manifest/v1",
+    clientId: ctx.clientId,
+    sourceDigest: "0".repeat(64),
+    paths: manifestPaths,
+  };
+  const fakeFetch = async (
+    input: string | URL | Request,
+    init: RequestInit = {},
+  ): Promise<Response> => {
+    const url = String(input);
+    const method = init.method ?? "GET";
+    if (method !== "GET") writes.push(`${method} ${url}`);
+    if (url.includes("/git/ref/heads/")) return Response.json({ object: { sha: gitSha("a") } });
+    if (url.includes(`/git/commits/${gitSha("a")}`))
+      return Response.json({ tree: { sha: gitSha("b") } });
+    if (url.includes("?recursive=1"))
+      return Response.json({
+        sha: gitSha("b"),
+        truncated: false,
+        tree: tree.map((entry) => ({ type: "blob", mode: "100644", sha: gitSha("9"), ...entry })),
+      });
+    if (url.includes(`/contents/${MANIFEST_PATH}`))
+      return manifestPaths
+        ? Response.json({
+            encoding: "base64",
+            content: Buffer.from(JSON.stringify(manifest), "utf-8").toString("base64"),
+          })
+        : new Response("", { status: 404 });
+    if (url.endsWith("/git/blobs")) return Response.json({ sha: gitSha("c") });
+    if (url.endsWith("/git/trees")) {
+      submitted = (JSON.parse(String(init.body)) as { tree: typeof submitted }).tree;
+      return Response.json({ sha: gitSha("d") });
+    }
+    if (url.endsWith("/git/commits")) return Response.json({ sha: gitSha("e") });
+    if (method === "PATCH") return Response.json({ object: { sha: gitSha("e") } });
+    throw new Error(`Unexpected GitHub request ${method} ${url}`);
+  };
+  let error: unknown;
+  await withEnv({ GITHUB_SITE_TOKEN: "test-token" }, async () => {
+    await new ClientSourcePublishStage(
+      fakeFetch,
+      () => new Date("2026-07-20T00:00:02.000Z"),
+      async () => {},
+    )
+      .run(ctx)
+      .catch((caught: unknown) => {
+        error = caught;
+      });
+  });
+  return { writes, submitted, error };
+}
+
+void test("refuses to publish beside build-affecting files Website-Bot did not generate, naming them", async () => {
+  const ctx = await prepareContext();
+  try {
+    const { writes, error } = await publishOnto(
+      ctx,
+      [
+        { path: "src/pages/promo.astro" },
+        { path: "public/old/index.html" },
+        { path: "vercel.ts" },
+        { path: "src/vendor", type: "commit" },
+        { path: "README.md" },
+        { path: ".github/workflows/notes.yml" },
+        // The manifest lists it, so it is Website-Bot's and not foreign.
+        { path: "src/pages/obsolete/index.astro" },
+      ],
+      ["src/pages/obsolete/index.astro", MANIFEST_PATH],
+    );
+    assert.ok(error instanceof BuildError);
+    assert.equal(error.code, "SOURCE_PUBLISH_CONFLICT");
+    assert.match(
+      error.message,
+      /example\/disposable-site@main holds files .*: public\/old\/index\.html, src\/pages\/promo\.astro, src\/vendor, vercel\.ts\. Nothing was published/,
+    );
+    assert.doesNotMatch(error.message, /README|obsolete|notes\.yml/);
+    assert.deepEqual(writes, [], "nothing was written to the repository");
+    assert.equal(await ctx.evidenceStore.readPublication(), undefined);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("a first publication onto an existing site is refused with what to do; a fresh repository is not", async () => {
+  const ctx = await prepareContext();
+  try {
+    const existing = await publishOnto(ctx, [
+      { path: "README.md" },
+      { path: "package.json" },
+      { path: "src/pages/index.astro" },
+    ]);
+    assert.ok(existing.error instanceof BuildError);
+    assert.match(
+      existing.error.message,
+      /already holds a site Website-Bot did not generate \(no \.l9\/generated-manifest\.json\): package\.json, src\/pages\/index\.astro\..*Publish to an empty repository or a new branch \(deploy\.source_branch\)/,
+    );
+    assert.deepEqual(existing.writes, []);
+
+    // What repository provisioning leaves, and a build file already holding the generated bytes.
+    const page = readFileSync(resolve(ctx.outputDir, "src/pages/index.astro"));
+    const fresh = await publishOnto(ctx, [
+      { path: "README.md" },
+      { path: "LICENSE" },
+      { path: "src/pages/index.astro", sha: gitBlobSha(page) },
+    ]);
+    assert.equal(fresh.error, undefined);
+    assert.ok(!fresh.submitted.some((entry) => entry.sha === null), "nothing is deleted");
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+void test("build-affecting paths are the ones the client's build or host reads", () => {
+  for (const path of [
+    "src/content/blog/post.md",
+    "public/robots.txt",
+    "api/hello.ts",
+    ".vercel/output/config.json",
+    "vercel.json",
+    "astro.config.ts",
+    "middleware.ts",
+    "tsconfig.base.json",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    ".env.production",
+  ])
+    assert.equal(isBuildAffectingPath(path), true, path);
+  for (const path of [
+    "README.md",
+    "LICENSE",
+    ".gitignore",
+    ".env.example",
+    ".github/workflows/ci.yml",
+    "docs/src/notes.md",
+    "docs/vercel.json",
+  ])
+    assert.equal(isBuildAffectingPath(path), false, path);
 });
