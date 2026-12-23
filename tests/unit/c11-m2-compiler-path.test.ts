@@ -18,7 +18,9 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -355,14 +357,71 @@ test("E11 (L6-FIX1): the installer refuses, typed, a compiler root inside the re
   assert.equal(existsSync(join(ROOT, ".cache", "l9-semantic-compiler-engine")), false);
 });
 
+test("without a credential the installer never touches a folder it did not make", () => {
+  const temp = mkdtempSync(join(tmpdir(), "wb-installer-"));
+  const root = join(temp, "l9-semantic-compiler-engine");
+  try {
+    for (const git of [undefined, "gitdir: /elsewhere/.git/worktrees/engine\n"]) {
+      mkdirSync(root);
+      writeFileSync(join(root, "work.txt"), "uncommitted");
+      if (git) writeFileSync(join(root, ".git"), git);
+      const result = runInstaller({ RUNNER_TEMP: temp, GIT_ALLOW_PROTOCOL: "none" });
+      assert.equal(result.status, 2, result.stderr);
+      assert.match(result.stderr, /^COMPILER_UNAVAILABLE: .* it is left as it is/m);
+      assert.equal(readFileSync(join(root, "work.txt"), "utf8"), "uncommitted");
+      assert.deepEqual(readdirSync(temp), ["l9-semantic-compiler-engine"]);
+      rmSync(root, { recursive: true });
+    }
+    // A failed fetch leaves nothing behind that a later run would take for a checkout.
+    mkdirSync(root);
+    assert.equal(runInstaller({ RUNNER_TEMP: temp, GIT_ALLOW_PROTOCOL: "none" }).status, 2);
+    assert.deepEqual(readdirSync(temp), ["l9-semantic-compiler-engine"]);
+    assert.deepEqual(readdirSync(root), []);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test("the installer refuses a root that contains the repository", () => {
+  // A throwaway repository, and no transport: whatever the installer does, it reaches nothing real.
+  const outer = realpathSync(mkdtempSync(join(tmpdir(), "wb-installer-outer-")));
+  const repo = join(outer, "repo");
+  try {
+    for (const file of [
+      "config/semantic-compiler.json",
+      "scripts/c11/install-semantic-compiler.sh",
+    ])
+      cpSync(join(ROOT, file), join(repo, file), { recursive: true });
+    assert.equal(spawnSync("git", ["init", "--quiet", repo]).status, 0);
+    const result = spawnSync("bash", ["scripts/c11/install-semantic-compiler.sh"], {
+      cwd: repo,
+      env: {
+        ...process.env,
+        GIT_ALLOW_PROTOCOL: "none",
+        L9_SEMANTIC_COMPILER_ROOT: outer,
+        L9_SEMANTIC_COMPILER_TOKEN: "not-a-token",
+      },
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /^COMPILER_UNAVAILABLE: compiler root .* contains the repository/m);
+    assert.deepEqual(readdirSync(outer), ["repo"]);
+  } finally {
+    rmSync(outer, { recursive: true, force: true });
+  }
+});
+
 test("E11 (L6-FIX1): the installer's default root is the runner temp directory, outside the repository", () => {
   const temp = mkdtempSync(join(tmpdir(), "wb-l6-fix1-"));
   try {
-    const result = runInstaller({ RUNNER_TEMP: temp });
+    // No git transport is allowed, so nothing is fetched and the failure names the root.
+    const result = runInstaller({ RUNNER_TEMP: temp, GIT_ALLOW_PROTOCOL: "none" });
     assert.equal(result.status, 2, result.stderr);
     const expected = join(temp, "l9-semantic-compiler-engine");
     assert.ok(
-      result.stderr.includes(`${expected} holds no compiler checkout`),
+      /^COMPILER_UNAVAILABLE: cannot fetch .* without a credential into (.+?) \(pin /m.exec(
+        result.stderr,
+      )?.[1] === expected,
       `default root is not ${expected}: ${result.stderr}`,
     );
     assert.equal(relative(ROOT, expected).startsWith(".."), true);
