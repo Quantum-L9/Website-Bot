@@ -220,7 +220,7 @@ outputs:
     target_ir_contract: l9.target-ir/templated-text@1
     template:
       path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
-      digest: sha256:4d7e26bf96c3863f21ffded9a4e7c4335ffebf87853c7f498680c16d252e0905
+      digest: sha256:c5849d4061e85f19cee0f1324dfbd5ad55984d6dc4af2cbb91bec7ca4f1e7d5c
     values: {}
   - id: src/components/capabilities/LayeredParallax.astro
     path: src/components/capabilities/LayeredParallax.astro
@@ -274,7 +274,7 @@ outputs:
     target_ir_contract: l9.target-ir/templated-text@1
     template:
       path: templates/sce-gdr-02/src/styles/global.css.template
-      digest: sha256:f5a061b70416ade6d2540ce19ab6ac1eb27c0d541b9c9bb9b9773f5399b7dc78
+      digest: sha256:6b573775e2e7d1df57ec6f559027c9491ed51aa60c88057f413906bf13228a67
     values: {}
   - id: src/styles/tokens.css
     path: src/styles/tokens.css
