@@ -382,6 +382,11 @@ void test("stage: requires build evidence, persists the report, and fails closed
     ) as RenderedSiteValidationReport;
     assert.equal(persisted.schema, RENDERED_SITE_VALIDATION_SCHEMA);
     assert.equal(persisted.status, "PASS");
+    assert.equal(
+      persisted.dist_digest,
+      (await ctx.evidenceStore.readBuild())?.value.distDigest,
+      "the report names the files it is about",
+    );
 
     const failing: SiteRenderer = {
       async render() {

@@ -30,6 +30,8 @@ interface VercelDeploymentResponse {
   createdAt?: number | string;
   ready?: number | string;
   projectId?: string;
+  /** "production", "staging", or null for a preview (Vercel REST API, GET /v13/deployments). */
+  target?: string | null;
   meta?: Record<string, unknown>;
   gitSource?: { sha?: string; ref?: string; repoId?: string | number };
 }
@@ -40,7 +42,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.9.0";
+  version = "4.10.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -186,6 +188,7 @@ export class VercelDeployStage implements Stage {
       readyAt: this.timestamp(finalState.ready) ?? this.now().toISOString(),
       triggerMode,
       target: deploymentTarget,
+      reportedTarget: finalState.target ?? null,
       status: "passed",
     };
     // Campaign 15 L2: the deployment's own URL must serve the qualified build, with every header

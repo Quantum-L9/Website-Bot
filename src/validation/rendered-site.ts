@@ -20,6 +20,11 @@
 import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { extname, join, resolve, sep } from "node:path";
+import {
+  contentDigest,
+  ROUTE_CONTENT_EXPRESSION,
+  type RouteContent,
+} from "./route-content-digest.js";
 import { distPathForRoute, normalizeRouteSlug } from "./validate-generated-site.js";
 
 export const RENDERED_SITE_VALIDATION_SCHEMA = "website-bot.rendered-site-validation/v1" as const;
@@ -65,6 +70,8 @@ export interface RouteRenderResult {
   external_requests?: string[];
   /** `securitypolicyviolation` events the page raised; any one fails the route. */
   csp_violations?: string[];
+  /** What the page says at this viewport (route-content-digest.ts); absent when it was not read. */
+  content_digest?: string;
   checks: RenderCheck[];
   status: "PASS" | "FAIL";
 }
@@ -74,6 +81,8 @@ export interface RenderedSiteValidationReport {
   build_id: string;
   client_id: string;
   dist_dir: string;
+  /** The build proof's digest of the rendered dist; set by RenderedSiteValidationStage. */
+  dist_digest?: string;
   served_from: string;
   rendered_at: string;
   browser: { engine: "chromium"; version?: string };
@@ -883,6 +892,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
     let visual: RenderedVisualFacts | undefined;
     let visualError: string | undefined;
     let screenshotPath: string | undefined;
+    let digest: string | undefined;
     try {
       const response = await page.goto(url, {
         waitUntil: "load",
@@ -892,6 +902,11 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       await page.evaluate<number>(SETTLE_IMAGES_EXPRESSION);
       cspViolations.push(...(await page.evaluate<string[]>(CSP_VIOLATIONS_EXPRESSION)));
       facts = await page.evaluate<RenderedPageFacts>(PAGE_FACTS_EXPRESSION);
+      try {
+        digest = contentDigest(await page.evaluate<RouteContent>(ROUTE_CONTENT_EXPRESSION));
+      } catch {
+        // The digest judges nothing about the site. Without it the handoff leaves `release` out.
+      }
       screenshotPath = resolve(
         options.screenshotDir,
         `${safeName(slug === "/" ? "home" : slug)}-${viewport.name}.png`,
@@ -959,6 +974,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       failed_requests: failedRequests,
       external_requests: externalRequests,
       csp_violations: cspViolations,
+      ...(digest ? { content_digest: digest } : {}),
       checks,
       status: checks.some((check) => check.status === "FAIL") ? "FAIL" : "PASS",
     };

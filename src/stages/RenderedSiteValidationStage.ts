@@ -234,7 +234,7 @@ function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRou
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.6.0";
+  version = "1.7.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -285,7 +285,9 @@ export class RenderedSiteValidationStage implements Stage {
 
     const reportPath = resolve(ctx.evidenceStore.rootDir, "rendered-site-validation.json");
     mkdirSync(ctx.evidenceStore.rootDir, { recursive: true });
-    writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`, "utf-8");
+    // The digest binds the report to these exact files, for the handoff that quotes it.
+    const bound = { ...report, dist_digest: build.value.distDigest };
+    writeFileSync(reportPath, `${JSON.stringify(bound, null, 2)}\n`, "utf-8");
     ctx.renderedSiteValidationPath = reportPath;
 
     if (report.status !== "PASS") {

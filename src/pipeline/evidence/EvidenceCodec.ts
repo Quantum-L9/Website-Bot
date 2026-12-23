@@ -103,6 +103,7 @@ const ARTIFACT_KEYS: Record<
     sourceRepository: "source_repository",
     sourceBranch: "source_branch",
     triggerMode: "trigger_mode",
+    reportedTarget: "reported_target",
     createdAt: "created_at",
     readyAt: "ready_at",
   },

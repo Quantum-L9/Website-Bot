@@ -17,7 +17,13 @@ export interface DeploymentEvidence {
   sourceRepository: string;
   sourceBranch: string;
   triggerMode: "api" | "deploy_hook";
+  /** What Website-Bot asked for. */
   target: "preview" | "production";
+  /**
+   * What Vercel reported: "production", "staging", or null for a preview and for a response that
+   * names no target. Only "production" is one. Absent on records written before the field.
+   */
+  reportedTarget?: string | null;
   createdAt?: string;
   readyAt: string;
   status: "passed";
@@ -81,6 +87,12 @@ export function validateDeploymentEvidence(value: unknown): asserts value is Dep
   ) {
     throw new Error("deployment trigger or target is invalid");
   }
+  if (
+    evidence.reportedTarget !== undefined &&
+    evidence.reportedTarget !== null &&
+    typeof evidence.reportedTarget !== "string"
+  )
+    throw new Error("deployment reportedTarget must be a string or null");
   try {
     const url = new URL(String(evidence.deploymentUrl));
     if (url.protocol !== "https:") throw new Error("deploymentUrl must use HTTPS");

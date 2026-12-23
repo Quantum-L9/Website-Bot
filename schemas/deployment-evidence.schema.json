@@ -98,6 +98,10 @@
     "target": {
       "enum": ["preview", "production"]
     },
+    "reported_target": {
+      "type": ["string", "null"],
+      "description": "What Vercel reported for the deployment; null for a preview. Absent on records written before the field existed."
+    },
     "created_at": {
       "type": "string",
       "format": "date-time"
