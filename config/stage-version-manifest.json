@@ -1191,6 +1191,10 @@
           "version": "1.2.0",
           "fingerprint": "sha256:8634c31afd16eca5e91e2880330217b14e0c6351033601cacd812ac5f933c490",
           "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:39f40d8abdea524fa6cb8341241757a959b5a42377634d5afab2e067119eaa20"
         }
       ]
     },
