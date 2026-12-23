@@ -296,9 +296,26 @@ export function headingLevel(
   return { tag: index === 0 ? "h2" : "h3", classes: ["heading", "scale-h3", `role-${section.hierarchy.heading_role ?? "display"}`] };
 }
 
-/** Whether a link leads to the page it stands on, and to no part of it. */
+/** The parts of a page a link can name: its content, and the lead form where a visitor can submit one. */
+function pageAnchors(path: string): string[] {
+  const form = leadFormRoute();
+  return hasLiveForm() && form !== null && canonicalPath(form) === canonicalPath(path) ? ["main", "quote"] : ["main"];
+}
+
+/**
+ * Whether a link only leads to the page it stands on. The link is read as a browser reads it: "./",
+ * "#", a query and the site's own absolute address all name this page. A link to a part the page has
+ * leads somewhere; one to a part it has not does not.
+ */
 export function leadsNowhere(href: string, path: string): boolean {
-  return href.startsWith("/") && !href.includes("#") && canonicalPath(href) === canonicalPath(path);
+  const page = new URL(`${siteConfig.siteUrl || "https://site.invalid"}${canonicalPath(path)}`);
+  if (!URL.canParse(href, page.href)) return false;
+  const target = new URL(href, page.href);
+  const host = (url: URL) => url.host.replace(/^www\./, "");
+  if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return false;
+  const place = canonicalPath(target.pathname.replace(/\/index\.html$/, "/"));
+  if (place !== canonicalPath(path) && place !== canonicalPath(page.pathname)) return false;
+  return !pageAnchors(path).includes(target.hash.slice(1));
 }
 
 /**
@@ -311,8 +328,7 @@ export function leadsNowhere(href: string, path: string): boolean {
 export function primaryAction(path: string): { label: string; href: string } | null {
   const action = leadCapture.primary_action;
   if (!action || !leadsNowhere(action.href, path)) return action;
-  if (hasLiveForm() && leadFormRoute() !== null && canonicalPath(leadFormRoute() ?? "") === canonicalPath(path))
-    return { label: action.label, href: `${action.href}#quote` };
+  if (pageAnchors(path).includes("quote")) return { label: action.label, href: `${path}#quote` };
   const contact = leadCapture.email_action ?? leadCapture.phone_action;
   return contact ? { label: action.label, href: contact.href } : null;
 }
@@ -324,14 +340,14 @@ const NAVIGATION_SCREENS = [52, 64, 80, 85, 100] as const;
  * The narrowest of them the routes fit on, from the length of what the row shows: the labels at 0.9rem,
  * the business name beside the mark, and the persistent action, each letter about 0.55em, with their
  * own padding and the gaps. The estimate is on the wide side; below that screen the navigation is its
- * disclosure.
+ * disclosure, and where even the widest is too narrow it is that on every screen.
  */
-export function navigationFit(labels: readonly string[], action: string | undefined): number {
+export function navigationFit(labels: readonly string[], action: string | undefined): number | "none" {
   const letters = (text: string) => text.length * 0.55;
   const routes = letters(labels.join("")) * 0.9 + labels.length * 1.45;
   const rem = 7 + routes + letters(siteConfig.businessName) + (action ? letters(action) + 4 : 0);
   const base = Number.parseFloat(pick(SCALE.base, presentation.visual_system.type.scale?.base, "medium"));
-  return NAVIGATION_SCREENS.find((screen) => rem * base <= screen) ?? NAVIGATION_SCREENS[4];
+  return NAVIGATION_SCREENS.find((screen) => rem * base <= screen) ?? "none";
 }
 
 /**

@@ -9,7 +9,8 @@
 //
 //   (default)  bring every request (or those named) up to date and compile it
 //              A run record beside the tree (<output_root>.run.json) gets the new request and tree
-//              digests, and --note "<why>" is put before its determinism history.
+//              digests, and --note "<why>" is put before its determinism history. A tree that changed
+//              without a note is recorded as undescribed, until a run with one describes it.
 //   --check    write nothing in the repository: fail when a pin is stale, or when a compile from a
 //              clean root elsewhere differs from the committed tree in any byte
 //
@@ -169,8 +170,16 @@ export function recordedTreeDigest(files: Map<string, string>): string {
   return `sha256:${hash.digest("hex")}`;
 }
 
+/** What a record says of a changed tree nobody described: never the last tree's description. */
+export const UNDESCRIBED = "recompiled; what changed is not described here. Earlier record: ";
+
 /** Binds an existing run record to the request and tree just compiled. */
-function updateRunRecord(root: string, path: string, request: Request, note?: string): void {
+export function updateRunRecord(
+  root: string,
+  path: string,
+  request: Pick<Request, "output_root">,
+  note?: string,
+): void {
   const file = join(root, `${request.output_root}.run.json`);
   if (!existsSync(file)) return;
   const record = JSON.parse(readFileSync(file, "utf-8")) as {
@@ -179,10 +188,19 @@ function updateRunRecord(root: string, path: string, request: Request, note?: st
   const { compile } = record;
   const tree = recordedTreeDigest(treeFiles(join(root, request.output_root)));
   const digest = digestOf(root, path);
-  if (compile.realized_tree_digest === tree && compile.request.digest === digest) return;
+  const treeChanged = compile.realized_tree_digest !== tree;
+  if (!note && !treeChanged && compile.request.digest === digest) return;
   compile.request.digest = digest;
   compile.realized_tree_digest = tree;
-  if (note) compile.determinism = `${note}. Earlier record: ${compile.determinism}`;
+  const history = compile.determinism.startsWith(UNDESCRIBED)
+    ? compile.determinism.slice(UNDESCRIBED.length)
+    : compile.determinism;
+  // An earlier run without the note may have compiled this tree already: the note still belongs to it.
+  if (note)
+    compile.determinism = history.startsWith(`${note}. `)
+      ? history
+      : `${note}. Earlier record: ${history}`;
+  else if (treeChanged) compile.determinism = `${UNDESCRIBED}${history}`;
   writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
 }
 

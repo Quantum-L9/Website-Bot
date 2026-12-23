@@ -169,9 +169,9 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 
 /* Navigation: placement and material from the spec. */
 .site-nav { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; z-index: 6; }
-.nav-low-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); border-radius: 2.25rem; max-width: calc(100vw - 2rem); }
+.nav-low-dock { position: fixed; left: 0; right: 0; bottom: 1rem; width: fit-content; margin-inline: auto; border-radius: 2.25rem; max-width: calc(100% - 2rem); }
 .nav-glass { background: color-mix(in srgb, var(--color-surface, var(--color-ground)) 70%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--color-rule); }
-.nav-routes { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+.nav-routes { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
 .nav-routes a { text-decoration: none; padding: 0.35rem 0.6rem; border-radius: 999px; }
 .active-pill-and-glyph [aria-current="page"] { background: var(--color-accent-strong, var(--color-accent)); }
 .active-pill-and-glyph [aria-current="page"]::before { content: "● "; font-size: 0.6em; }
@@ -189,6 +189,8 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 @media (max-width: 79.99rem) { .nav-fit-80 .nav-routes { display: none; } .nav-fit-80 .nav-narrow { display: block; } }
 @media (max-width: 84.99rem) { .nav-fit-85 .nav-routes { display: none; } .nav-fit-85 .nav-narrow { display: block; } }
 @media (max-width: 99.99rem) { .nav-fit-100 .nav-routes { display: none; } .nav-fit-100 .nav-narrow { display: block; } }
+.nav-fit-none .nav-routes { display: none; }
+.nav-fit-none .nav-narrow { display: block; }
 @media (max-width: 52rem) {
   .nav-routes { display: none; }
   .nav-narrow { display: block; }
@@ -209,8 +211,15 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 /* Fold (routes[].fold): the first section shows its fold entries in the first viewport, above any
  * navigation. A bottom dock reserves its height; fold-sized type and marks scale with the viewport
  * height so the entries fit at every governed viewport. */
-:root { --dock-space: 0px; }
+:root { --dock-space: 0px; --bar-space: 0px; }
 .nav-placement-low-dock { --dock-space: 5.25rem; }
+.nav-placement-low-dock:has(.nav-action-long) { --dock-space: 9rem; }
+.nav-placement-top-bar { --bar-space: 6rem; }
+.nav-placement-top-bar:has(.nav-action-long) { --bar-space: 9rem; }
+/* What a visitor tabs or jumps to stops clear of the bar that is fixed over the page. */
+html { scroll-padding-block: var(--bar-space) calc(var(--dock-space) + 2rem); }
+/* The page fades out as it runs under the dock, so no line of it is cut in half beside or above it. */
+.nav-placement-low-dock body::after { content: ""; position: fixed; inset: auto 0 0; height: calc(var(--dock-space) + 2rem); z-index: 5; pointer-events: none; background: linear-gradient(to top, var(--color-ground) calc(var(--dock-space) + 0.25rem), transparent); }
 .section.fold { padding-top: min(9svh, 10vw, 7rem); display: flex; flex-direction: column; }
 /* A first section fills the screen only where the mark or a picture is the scene itself. Any other is
  * as tall as what it says, and the next section shows below it. */
@@ -230,30 +239,28 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
 .action-channel { align-self: center; }
 
-/* Navigation labels stay on one line in the dock. */
-.site-nav a, .site-nav summary { white-space: nowrap; }
-/* The home mark never shrinks: in a full dock it would otherwise collapse to zero width. */
-.site-nav .nav-home { flex: none; }
+/* A route stays on one line. The name, the current route and the action give way where the row is too
+ * short for them: they wrap, inside a word if it must be, so nothing ever stands outside the screen
+ * (rendered critical_elements_in_viewport, M1-F4). The mark never shrinks. */
+.site-nav .nav-routes a { white-space: nowrap; }
+.site-nav .nav-routes { flex: 0 1 auto; justify-content: flex-end; }
+.site-nav .nav-home, .site-nav .action-primary { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.site-nav .nav-home .mark { flex: none; }
+.site-nav .nav-narrow { flex: 0 1 auto; min-width: min-content; }
+.site-nav .action-primary { text-align: center; line-height: 1.25; }
 
-/* Narrow viewports: the dock spans the width and its route label truncates, so the persistent
- * action always stays inside the viewport (rendered critical_elements_in_viewport, M1-F4). */
+/* Narrow viewports: the dock spans the width. */
 @media (max-width: 52rem) {
-  .nav-low-dock { left: 0.75rem; right: 0.75rem; transform: none; max-width: none; border-radius: 1.25rem; }
-  .site-nav .nav-home, .site-nav .action-primary { flex: none; }
-  .site-nav .nav-narrow { flex: 1 1 auto; min-width: 0; }
-  .site-nav .nav-narrow summary { overflow: hidden; text-overflow: ellipsis; }
+  .nav-low-dock { left: 0.75rem; right: 0.75rem; width: auto; max-width: none; margin-inline: 0; border-radius: 1.25rem; }
+  .nav-low-dock .nav-narrow { flex-grow: 1; }
   /* A dock holds the menu and the action; on a phone nothing else fits. */
   .nav-low-dock .nav-name { display: none; }
-  .nav-top-bar .nav-home { flex: 0 1 auto; min-width: 0; }
-  .nav-top-bar .nav-narrow { flex: none; }
-  .nav-top-bar .nav-name { white-space: normal; }
 }
 @media (max-width: 40rem) {
   .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }
-  /* Beside an action, a home link with no mark has nothing left to show. A long action wraps, so the
-   * menu beside it stays on the screen. */
+  /* Beside an action, a home link with no mark has nothing left to show. */
   .site-nav:has(> .action-primary) .nav-home:not(:has(.mark)) { display: none; }
-  .nav-top-bar .action-primary { flex: 0 1 auto; padding: 0.6rem 1rem; line-height: 1.25; text-align: center; white-space: normal; }
+  .nav-top-bar .action-primary { padding: 0.6rem 1rem; }
 }
 @media (max-width: 22.5rem) {
   .nav-low-dock { gap: 0.6rem; padding-inline: 0.6rem; }

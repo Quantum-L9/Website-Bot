@@ -63,6 +63,8 @@ const persistentAction = presentation.actions.persistent === "navigation" ? prim
 const navClasses = [
   "site-nav",
   `nav-fit-${navigationFit(menu.map((route) => route.title), persistentAction?.label)}`,
+  // An action this long wraps on a phone, so the page keeps more room clear of the bar.
+  (persistentAction?.label.length ?? 0) > 24 ? "nav-action-long" : "",
   `nav-${nav.placement.replaceAll("_", "-")}`,
   nav.material ? `nav-${nav.material}` : "",
   nav.active_state ? `active-${nav.active_state.replaceAll("_", "-")}` : "",

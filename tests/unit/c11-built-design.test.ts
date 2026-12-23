@@ -11,7 +11,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { type Browser, chromium } from "playwright";
+import { type Browser, chromium, type Page } from "playwright";
+import sharp from "sharp";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
 import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import { measurePageAcceptance } from "../../src/validation/page-acceptance.js";
@@ -93,6 +94,75 @@ interface Box {
 const fillsScreen = (site: string, route: string): boolean =>
   site === "quantumaipartners_com.v1" && route === "/";
 
+/** The bar fixed over the page, and the element the keyboard is on. Source text for the page. */
+const FOCUS = `(() => {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const nav = document.querySelector(".site-nav");
+  // Read from what is painted on top at the element's corners and middle: a skip link shown over the
+  // bar is not under it.
+  const over = !nav.contains(el) && [...el.getClientRects()].some((r) => [[0.02, 0.05], [0.98, 0.05], [0.5, 0.5], [0.02, 0.95], [0.98, 0.95]].some(([x, y]) => nav.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))));
+  const inside = [...el.getClientRects()].some((r) => r.bottom > 0 && r.top < innerHeight);
+  return { name: el.tagName + " " + el.textContent.trim().slice(0, 40), over, inside, last: el === [...document.querySelectorAll("a[href], summary, iframe, input, select, textarea, button")].filter((n) => n.checkVisibility({ visibilityProperty: true }) && n.getClientRects().length).at(-1) };
+})()`;
+
+/** Tabs from the top of the page to its last link and back: nothing it reaches is under the bar. */
+async function checkFocus(page: Page, at: string): Promise<void> {
+  await page.evaluate("window.scrollTo(0, 0)");
+  for (let step = 0; step < 80; step++) {
+    await page.keyboard.press("Tab");
+    const focus = (await page.evaluate(FOCUS)) as {
+      name: string;
+      over: boolean;
+      inside: boolean;
+      last: boolean;
+    } | null;
+    assert.ok(focus, `${at}: focus left the page at step ${step}`);
+    assert.ok(focus.inside && !focus.over, `${at}: "${focus.name}" is under the fixed bar`);
+    if (focus.last) {
+      // Back up: going up, what is reached comes in under a bar at the top instead.
+      for (let back = 0; back < step; back++) {
+        await page.keyboard.press("Shift+Tab");
+        const above = (await page.evaluate(FOCUS)) as { name: string; over: boolean } | null;
+        assert.ok(above && !above.over, `${at}: "${above?.name}" is under the fixed bar, going up`);
+      }
+      return;
+    }
+  }
+  assert.fail(`${at}: the last link was never reached`);
+}
+
+/**
+ * From a dock's upper edge down nothing of the page shows, so no line of it is cut in half; and at the
+ * end of the page the footer's last line stands clear above the dock.
+ */
+async function checkDock(page: Page, at: string): Promise<void> {
+  const edge = (await page.evaluate(
+    `(() => { window.scrollTo(0, 0); const nav = document.querySelector(".nav-low-dock"); return nav ? nav.getBoundingClientRect().top : null; })()`,
+  )) as number | null;
+  if (edge === null) return;
+  const { width, height } = page.viewportSize() as { width: number; height: number };
+  const clip = { x: 0, y: Math.floor(edge), width, height: height - Math.floor(edge) };
+  const strip = async () =>
+    sharp(await page.screenshot({ clip, animations: "disabled" }))
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+  const shown = await strip();
+  await page.evaluate(`document.querySelector("main").style.visibility = "hidden"`);
+  const without = await strip();
+  await page.evaluate(`document.querySelector("main").style.visibility = ""`);
+  const seen = shown.reduce(
+    (most, value, i) => Math.max(most, Math.abs(value - (without[i] ?? 0))),
+    0,
+  );
+  assert.ok(seen <= 6, `${at}: the page shows through at the dock (${seen} of 255)`);
+  const [last, top] = (await page.evaluate(
+    `(() => { window.scrollTo(0, document.documentElement.scrollHeight); const rects = [...document.querySelectorAll(".site-footer *")].map((el) => el.getBoundingClientRect().bottom); return [Math.max(...rects), document.querySelector(".nav-low-dock").getBoundingClientRect().top]; })()`,
+  )) as [number, number];
+  assert.ok(last <= top, `${at}: the footer ends ${Math.round(last - top)} px under the dock`);
+}
+
 async function checkPages(browser: Browser, site: string, baseUrl: string): Promise<void> {
   for (const { width, height } of VIEWPORTS) {
     const page = await browser.newPage({ viewport: { width, height } });
@@ -150,6 +220,8 @@ async function checkPages(browser: Browser, site: string, baseUrl: string): Prom
           names.length > 0 && names.every((count) => count === 1),
           `${at}: names shown ${names} times`,
         );
+      await checkDock(page, at);
+      await checkFocus(page, at);
       if (site === "quantumaipartners_com.v3" && route === "/")
         assert.equal(facts.marks, 0, `${at}: the home page repeats the logo the header shows`);
     }

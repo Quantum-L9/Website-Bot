@@ -328,6 +328,32 @@ test("on the page it leads to, the primary action goes to the form, else the ema
   });
   assert.equal(nothing.primaryAction("/contact"), null);
 
+  // A link is read as a browser reads it, with the site's own address (quantumaipartners.com here).
+  const cta = (action: string, shell = byEmail) =>
+    shell.secondaryAction([{ cta: { label: "Start", action } }], "/contact");
+  for (const action of [
+    "./",
+    "#",
+    "?src=cta",
+    "/contact/?src=cta",
+    "#missing",
+    "/contact#quote",
+    "https://www.quantumaipartners.com/contact",
+    "https://quantumaipartners.com/contact/#",
+  ])
+    assert.equal(cta(action), null, action);
+  for (const action of ["/", "/contact#main", "/contact/team", "https://elsewhere.test/contact"])
+    assert.deepEqual(cta(action), { label: "Start", href: action });
+  assert.deepEqual(cta("/contact#quote", unanchored), { label: "Start", href: "/contact#quote" });
+  const unformed = shellWith({
+    ...none,
+    contact_action,
+    email_action,
+    phone_action,
+    primary_action: to("/contact#quote"),
+  });
+  assert.deepEqual(unformed.primaryAction("/contact"), to(`mailto:${EMAIL}`), "no form to go to");
+
   const own = [{ cta: { label: "Start", action: "/contact" } }];
   assert.equal(byEmail.secondaryAction(own, "/contact"), null, "no link to its own page either");
   assert.deepEqual(byEmail.secondaryAction(own, "/"), { label: "Start", href: "/contact" });
