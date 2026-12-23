@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:f94de2811328932c0c6c9eef15d955b2a64f5b9524531a09b81d1e8668362aca",
+      "sha256": "sha256:1cccbec197d4af7441579d95cadc984b2adced62de55d65312c4fd98eff4ef0f",
       "files": 36
     },
     "expectation": {
@@ -20,7 +20,7 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:1537c67106baf048b4cacf7be3e2802244edd352fe949f0a48bd0eaeceaa6d0c",
+      "sha256": "sha256:9ec26ec834b8148901efe2eb675abbd8a6d9dadba1e49071e053452df6344065",
       "files": 374
     }
   },
