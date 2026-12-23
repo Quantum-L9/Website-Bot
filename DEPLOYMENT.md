@@ -316,7 +316,15 @@ names. That is the site's own address (`seo_contract.site_url`, or its `www.` tw
 assigned the deployment to it and it was seen serving this build's home page. A domain whose DNS still
 points at the old site does not count. Otherwise the handoff names the first other address Vercel lists,
 or the deployment's own URL. The reason is in the log and in the deployment evidence
-(`deployment_url_reason`). A resume keeps the address the release was recorded under.
+(`deployment_url_reason`).
+
+A production deployment is READY before visitors get it, so the deploy stage waits for its domain: until the
+domain serves this build, or until Vercel reports it promoted (`readySubstate: PROMOTED`) and one more
+interval has passed. The wait has one limit, `VERCEL_MAX_POLLS` rounds of `VERCEL_POLL_INTERVAL_MS` (60 x
+10 s, 10 minutes, by default), on top of the wait for READY. A preview, or a domain Vercel does not list, is
+not waited for. After the limit the release stays unqualified and the reason says what was waited for:
+promote the deployment in Vercel, then resume. Until the build's handoff is sealed, a resume records the
+address that serves the site then. A sealed handoff keeps the address it names and is sent again unchanged.
 
 A site may therefore start under a provisional `*.vercel.app` address. On its first production release
 under the real domain, SEO-Bot moves the client to that domain itself, when the client and the repository

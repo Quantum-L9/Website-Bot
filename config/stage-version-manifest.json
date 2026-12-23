@@ -913,6 +913,10 @@
         {
           "version": "5.4.0",
           "fingerprint": "sha256:0d440c1cfc488c91e33a115611c5cec07c73a7c64349c8d17880c87dfda00d86"
+        },
+        {
+          "version": "5.5.0",
+          "fingerprint": "sha256:bfeb9509ac7e2ac5497ebb02ee71c627be79c00f0b7413256fa9a0e3eb5ecc80"
         }
       ]
     },
@@ -1325,6 +1329,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:325ccd67899661d6d331a48df9bd8dab75790bcf180033a79e411ca46828c1d8",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; the page content digest leaves out copyright years differently; the stage uses only the static server of rendered-site.ts; this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:a6f35810ff7a4dbf97c04eaf4e5cb5aecfcd806d95373da56b152296909257b2",
+          "output_unchanged": "rendered-site.ts takes the page content digest only when given the build year; the stage uses only its static server; this stage's output is unchanged"
         }
       ]
     },
@@ -1429,6 +1438,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:0767dc08dbb0b12cf7717650af88ea328c818225077b16853f51fd2c46434870",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; the page content digest leaves out copyright years differently; the stage uses only the static server of rendered-site.ts; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:3b8a4fa12ac3d44285446c96c82520d80d4b4979b69f3381eabbd4346168c811",
+          "output_unchanged": "rendered-site.ts takes the page content digest only when given the build year; the stage uses only its static server; this stage's output is unchanged"
         }
       ]
     },
@@ -2267,6 +2281,10 @@
         {
           "version": "1.8.0",
           "fingerprint": "sha256:df0b66eac72e975057e673d38e127c8745351c78b16d29e4c80bc75306520340"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:55fa0e1e8b3b16efef547355e73f0df99d436847f9aacbfb4f4ac919d20a1b22"
         }
       ]
     },
@@ -3171,6 +3189,10 @@
         {
           "version": "4.13.0",
           "fingerprint": "sha256:b42f1535dd73b7522278773975f3056f064d18cd9e9e9c3910a33ec556cca1af"
+        },
+        {
+          "version": "4.14.0",
+          "fingerprint": "sha256:f4fdfa1d912c8e945eeb45bb6495ebe1c19cb84437c1276bb43bfdfeb05f6851"
         }
       ]
     },
