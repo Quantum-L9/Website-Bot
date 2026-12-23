@@ -69,9 +69,23 @@ export const ROUTE_CONTENT_EXPRESSION = `(${ROUTE_CONTENT_FUNCTION})()`;
 
 const collapsed = (text: string): string => text.replace(/\s+/g, " ").trim();
 
-/** The year of a copyright line is the year of the build ("© 2026", "© 2019-2026"). */
+const YEAR = String.raw`(?:19|20)\d\d`;
+/**
+ * The last year of a copyright line is the year of the build: "© 2026", "© 2019-2026",
+ * "© Acme, Inc. 2026", "Copyright 2026 Acme", "(c) 2026 Acme". Only that year is left out. A name
+ * may stand between the sign and the year, but no sentence may end there. "(c)" and "copyright" are
+ * also ordinary text, so there the year follows at once and a name, or nothing, follows the year.
+ */
+const COPYRIGHT_SIGN = new RegExp(
+  `(©(?:[^\\d.!?©]|\\.(?! \\D)){0,60}(?:${YEAR} ?[-–—] ?)?)${YEAR}(?!\\d)`,
+  "g",
+);
+const COPYRIGHT_WORD = new RegExp(
+  `((?:\\b[Cc]opyright |\\([Cc]\\) ?)(?:${YEAR} ?[-–—] ?)?)${YEAR}(?!\\d)(?=\\W*(?:$|\\p{Lu}|all rights))`,
+  "gu",
+);
 const withoutCopyrightYear = (text: string): string =>
-  text.replace(/(©|\(c\)|copyright) ?\d{4}( ?[-–—] ?\d{4})?/gi, "$1");
+  collapsed(text.replace(COPYRIGHT_SIGN, "$1").replace(COPYRIGHT_WORD, "$1"));
 
 /** `/_astro/name.<hash>.ext` without the hash the build puts in it. */
 const withoutBuildHash = (text: string): string =>

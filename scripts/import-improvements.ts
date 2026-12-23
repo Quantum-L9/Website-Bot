@@ -24,25 +24,45 @@ import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 const USAGE =
   "usage: npm run improvements:import -- --client=<client_id> (--list | --ids=<id>[,<id>...])";
 
-/** Long enough for a sentence, short enough that no terminal wraps a line out of its bar. */
-const LINE_WIDTH = 72;
+/** What stands behind a bar or a label; with either it fits a terminal of 80 columns. */
+const LINE_WIDTH = 68;
 
-/** One line of untrusted text. */
-const oneLine = (text: string, max = 2_100): string =>
-  boundedUntrustedText(text, max).text.replace(/\s+/g, " ").trim();
+/**
+ * `text` in pieces a terminal does not wrap. From Hangul on, a character counts two columns. That
+ * is exact for the wide scripts and emoji, and cuts a line with other signs a little early.
+ */
+function pieces(text: string): string[] {
+  const lines = [""];
+  let width = 0;
+  for (const character of text) {
+    const columns = (character.codePointAt(0) as number) < 0x1100 ? 1 : 2;
+    if (width + columns > LINE_WIDTH) {
+      lines.push("");
+      width = 0;
+    }
+    lines[lines.length - 1] += character;
+    width += columns;
+  }
+  return lines;
+}
 
-/** Untrusted text behind a bar, in lines a terminal does not wrap. */
-function quoted(text: string): string[] {
-  const lines = boundedUntrustedText(text, 4_000)
+const bar = (line: string): string => `      | ${line}`.trimEnd();
+
+/** Untrusted text behind a bar. */
+const quoted = (text: string): string[] =>
+  boundedUntrustedText(text, 4_000)
     .text.split(/[\n\u2028\u2029]/)
-    .flatMap((line) => {
-      const characters = [...line.replace(/\t/g, "  ")];
-      const parts: string[] = [];
-      do parts.push(characters.splice(0, LINE_WIDTH).join(""));
-      while (characters.length > 0);
-      return parts;
-    });
-  return lines.map((line) => `      | ${line}`.trimEnd());
+    .flatMap((line) => pieces(line.replace(/\t/g, "  ")))
+    .map(bar);
+
+/** Untrusted text on one line. */
+const oneLine = (text: string): string =>
+  boundedUntrustedText(text, 2_100).text.replace(/\s+/g, " ").trim();
+
+/** A labelled value. What does not fit on its line follows behind a bar. */
+function field(label: string, value: string): string[] {
+  const [first = "", ...rest] = pieces(oneLine(value));
+  return [`  ${label.padEnd(10)}${first}`.trimEnd(), ...rest.map(bar)];
 }
 
 function age(instant: string, now: Date): string {
@@ -61,12 +81,12 @@ export function describeProposal(proposal: ImprovementProposalV1, now: Date): st
   ];
   return [
     proposal.proposal_id,
-    `  action    ${oneLine(proposal.action)} (${oneLine(proposal.module)})`,
-    `  site      ${oneLine(proposal.site)}`,
-    `  page      ${target.page ? oneLine(target.page) : "(none named)"}`,
-    `  keyword   ${target.keyword ? oneLine(target.keyword) : "(none named)"}`,
-    `  accepted  ${age(approval.approved_at, now)}, by ${oneLine(approval.approved_by)}`,
-    `  proposed  ${age(proposal.proposed_at, now)}`,
+    ...field("action", `${proposal.action} (${proposal.module})`),
+    ...field("site", proposal.site),
+    ...field("page", target.page ?? "(none named)"),
+    ...field("keyword", target.keyword ?? "(none named)"),
+    ...field("accepted", `${age(approval.approved_at, now)}, by ${approval.approved_by}`),
+    ...field("proposed", age(proposal.proposed_at, now)),
     ...texts.flatMap(([name, value]) => (value ? [`    ${name}`, ...quoted(value)] : [])),
     ...(text.truncated.length > 0 ? [`    shortened: ${text.truncated.join(", ")}`] : []),
   ].join("\n");

@@ -62,10 +62,36 @@ test("what only the build decides does not change it", () => {
     contentDigest(pageContent({ text: "Serving Raleigh since 1998" })),
     contentDigest(pageContent({ text: "Serving Raleigh since 1999" })),
   );
-  assert.equal(
-    contentDigest(pageContent({ text: "© 2019-2026 CI" })),
-    contentDigest(pageContent({ text: "© 2019–2027 CI" })),
-  );
+});
+
+test("only the last year of a copyright line is left out", () => {
+  const digest = (text: string) => contentDigest(pageContent({ text }));
+  for (const line of [
+    "© YEAR CI",
+    "©YEAR CI",
+    "© 2019-YEAR CI",
+    "© Acme YEAR",
+    "Contact © Acme, Inc. YEAR All rights reserved",
+    "Copyright YEAR Acme",
+    "Copyright © YEAR",
+    "(c) YEAR Acme",
+    "Copyright (c) 2019 – YEAR Acme",
+  ]) {
+    const [built, again] = ["2026", "2027"].map((year) => digest(line.replace("YEAR", year)));
+    assert.equal(built, again, line);
+  }
+  for (const [before, after] of [
+    // The start of a range, and the name, are the site's own words.
+    ["© 2018-2026 CI", "© 2019-2026 CI"],
+    ["© Acme 2026", "© Apex 2026"],
+    ["(c) 1500", "(c) 2500"],
+    ["(c) 1500 Main Street", "(c) 2500 Main Street"],
+    ["a roof of (c) 2000 square feet", "a roof of (c) 2050 square feet"],
+    ["© Acme. Serving 2000 homes", "© Acme. Serving 2050 homes"],
+    ["Copyright law changed in 1976", "Copyright law changed in 1978"],
+    ["© 20260 parts", "© 20270 parts"],
+  ])
+    assert.notEqual(digest(before as string), digest(after as string), before);
 });
 
 test("a page's digest covers every viewport, and a render without one is an error", () => {

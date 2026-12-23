@@ -30,7 +30,13 @@ menu, therefore changes every page, and SEO-Bot cannot tell that apart from a ch
 ## What is left out, so that the same site built twice agrees
 
 - White space: runs become one space.
-- The year of a copyright line (`© 2026`, `© 2019-2026`), which is the year of the build.
+- The last year of a copyright line, which is the year of the build. The start of a range stays. A year is
+  19xx or 20xx.
+  - After `©`, with up to 60 characters of name between: `© 2026`, `© 2019-2026`, `© Acme, Inc. 2026`. No
+    digit may stand between, and no sentence may end there.
+  - After `Copyright` or `(c)`, which are also ordinary text, only when the year follows at once and then
+    a capital letter, "all rights" or nothing: `Copyright 2026 Acme`, `(c) 2026 Acme`. So `(c) 1500` and
+    `(c) 2500` differ, and so do `(c) 2000 square feet` and `(c) 2050 square feet`.
 - The hash in `/_astro/<name>.<hash>.<ext>`, in links and in JSON-LD.
 - `dateModified` in JSON-LD.
 - Class names, attributes, nonces, file names of styles and scripts, image files, and style. A heading

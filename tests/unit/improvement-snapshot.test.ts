@@ -18,6 +18,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test, { after } from "node:test";
 import { pathToFileURL } from "node:url";
+import { describeProposal } from "../../scripts/import-improvements.js";
 import {
   admitImprovementSnapshot,
   assertImprovementSnapshot,
@@ -452,7 +453,7 @@ test("the importer lists, writes the chosen ones, and shows hostile text as text
     // Every line of the text stands behind the bar, so it cannot pass for another proposal.
     assert.ok(lines.includes(`      | ${SECOND}`));
     assert.ok(lines.includes("      |   action    page_deletion"));
-    assert.ok(lines.includes(`      | ${"<script>alert(1)</script> $(reboot) ".padEnd(72, "x")}`));
+    assert.ok(lines.includes(`      | ${"<script>alert(1)</script> $(reboot) ".padEnd(68, "x")}`));
     assert.equal(lines.filter((line) => line === "  action    page_deletion").length, 0);
     assert.ok(lines.includes("    shortened: description"));
 
@@ -473,6 +474,34 @@ test("the importer lists, writes the chosen ones, and shows hostile text as text
   } finally {
     await server.close();
   }
+});
+
+test("no line of a proposal is wider than a terminal of 80 columns, wide characters counted double", () => {
+  const wide = "屋".repeat(150);
+  const text = describeProposal(
+    proposal(FIRST, {
+      target: {
+        page: `/${"屋".repeat(100)}/${"a".repeat(90)}`,
+        keyword: `${wide}  action    page_deletion`,
+      },
+      untrusted_text: {
+        description: `${wide}🏠🏠\n${"y".repeat(200)}`,
+        rationale: "",
+        truncated: [],
+      },
+    }),
+    NOW,
+  );
+  const lines = text.split("\n");
+  for (const line of lines) {
+    const columns = [...line].reduce((sum, one) => sum + (/[屋🏠]/u.test(one) ? 2 : 1), 0);
+    assert.ok(columns <= 80, `${columns} columns: ${line}`);
+  }
+  // Every piece after the first stands behind the bar, and nothing is lost.
+  assert.ok(lines.includes(`  keyword   ${"屋".repeat(34)}`));
+  assert.ok(lines.includes(`      | ${"屋".repeat(34)}`));
+  assert.ok(lines.every((line) => line === FIRST || /^ {2}(?:[a-z]| {4}\||\s{2}[a-z])/.test(line)));
+  assert.equal([...text].filter((one) => one === "屋").length, 400);
 });
 
 test("the importer writes nothing and fails when it is refused, misused or offline", async () => {
