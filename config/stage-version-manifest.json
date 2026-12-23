@@ -384,6 +384,10 @@
         {
           "version": "2.13.0",
           "fingerprint": "sha256:107953bac97187c83031e1e03e0fcb7894442effd3ac078b12725efe817a528f"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:069046ee3f2a8ed67723e10f38c22ecc6921a8d995a838247f962164685e0e00"
         }
       ]
     },
@@ -1063,6 +1067,11 @@
           "version": "2.0.0",
           "fingerprint": "sha256:682b9b2ed92b652dccd215b2ef6c9038f3a5f6a9341b80a63f993319e4d56ab6",
           "output_unchanged": "shares src/build-sandbox/shell-policy.ts or postvalidate.ts, where only comments and the hosting header check changed (F-507-2, F-507-4); this stage's output is unchanged"
+        },
+        {
+          "version": "2.0.0",
+          "fingerprint": "sha256:ab265730c17d6f3ceba11178181e3c1551e87819170cd51fa4dae07f1815e231",
+          "output_unchanged": "shell-policy.ts gained PostHog Cloud's assets origin in the CSP; the snippet reads only posthogConfiguration, which is unchanged"
         }
       ]
     },
@@ -2567,6 +2576,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:6dff790b75be9f9d2bbe08ff0324b9517cff95b650bd17ed57f499925a7d3e79",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:e1b9b938fc5d1c2291c18d8ae60d03ed92ee8f4fd007cf74cf525be4c5eb9220",
+          "output_unchanged": "the declared origins it admits are read from the realized vercel.json; only shell-policy.ts, which writes that policy, changed"
         }
       ]
     },

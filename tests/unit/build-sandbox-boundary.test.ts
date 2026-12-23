@@ -373,12 +373,14 @@ void test("CSP: static, no inline allowance, and only the shell's declared origi
     leadFormAction: "https://forms.example/f/abc",
     embeddedFormUrl: "https://www.cognitoforms.com/f/xyz",
   });
-  assert.match(full.header, /script-src 'self' https:\/\/us\.i\.posthog\.com;/);
-  assert.match(full.header, /connect-src 'self' https:\/\/us\.i\.posthog\.com;/);
+  const cloud = "'self' https://us.i.posthog.com https://us-assets.i.posthog.com;";
+  assert.ok(full.header.includes(`script-src ${cloud}`), full.header);
+  assert.ok(full.header.includes(`connect-src ${cloud}`), full.header);
   assert.match(full.header, /form-action 'self' https:\/\/forms\.example/);
   assert.match(full.header, /frame-src https:\/\/www\.cognitoforms\.com/);
   assert.deepEqual(full.declaredOrigins.sort(), [
     "https://forms.example",
+    "https://us-assets.i.posthog.com",
     "https://us.i.posthog.com",
     "https://www.cognitoforms.com",
   ]);
@@ -390,6 +392,28 @@ void test("CSP: static, no inline allowance, and only the shell's declared origi
   assert.throws(() =>
     posthogConfiguration({ PUBLIC_POSTHOG_KEY: "phc_x", POSTHOG_HOST: "http://insecure.example" }),
   );
+});
+
+void test("CSP: PostHog Cloud admits its region's assets origin, any other host only itself", () => {
+  const sources = (analyticsOrigin: string, name: string) =>
+    shellPolicy({ analyticsOrigin })
+      .header.split("; ")
+      .find((entry) => entry.startsWith(`${name} `))
+      ?.split(" ")
+      .slice(1);
+  for (const [host, ...assets] of [
+    ["https://us.i.posthog.com", "https://us-assets.i.posthog.com"],
+    ["https://eu.i.posthog.com", "https://eu-assets.i.posthog.com"],
+    // Self-hosted, proxied, or only resembling a cloud host: one origin, and never a derived one.
+    ["https://analytics.example.com"],
+    ["https://us.i.posthog.com.example.com"],
+    ["https://us.i.posthog.com:8443"],
+  ] as const) {
+    for (const name of ["script-src", "connect-src"])
+      assert.deepEqual(sources(host, name), ["'self'", host, ...assets], `${host} ${name}`);
+    assert.deepEqual(shellPolicy({ analyticsOrigin: host }).declaredOrigins, [host, ...assets]);
+  }
+  assert.doesNotMatch(shellPolicy().header, /https:/);
 });
 
 void test("the assembled vercel.json policy is the only source of declared origins at build time", () => {
@@ -411,7 +435,10 @@ void test("the assembled vercel.json policy is the only source of declared origi
         ],
       }),
     );
-    assert.deepEqual(declaredShellOrigins(dir), ["https://eu.i.posthog.com"]);
+    assert.deepEqual(declaredShellOrigins(dir), [
+      "https://eu.i.posthog.com",
+      "https://eu-assets.i.posthog.com",
+    ]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
