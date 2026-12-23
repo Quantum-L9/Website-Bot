@@ -409,6 +409,11 @@
         {
           "version": "2.16.0",
           "fingerprint": "sha256:c40332ea16d313cd7c3921815f12ac41626043a942206be1a859441771c7b755"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:3276bde41533a81e67cdad0c6f719243eea10430d155ee1418117aa1e0be889d",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; every realized tree reproduces"
         }
       ]
     },
@@ -789,6 +794,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:e17f6ad2a65c84d9e2ec194848fd477498a69918eeb3475832ffaaf1f892fc49",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:6655bf557e9fa89128ee61dab7d9732cdf2aa264466dfb386fefa737063f4846",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; this stage runs none of them"
         }
       ]
     },
@@ -1070,6 +1080,11 @@
           "version": "1.2.0",
           "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:1a18ec5d0e24c1db87929efadd1317a3dfb57a359cb47e87bd4777da86e97916",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules; this stage runs none of them"
         }
       ]
     },
@@ -2774,6 +2789,10 @@
           "version": "1.10.0",
           "fingerprint": "sha256:040a9d6439f64c78e2eb7fb655d7a44f26df3a7bb8936114895db0c03bd9a286",
           "output_unchanged": "transitive only: redesign-schema-serializer omits a schema type every route opts out of; faqRenderingRoutes, the only function this stage reads from it, is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:8e63e442badde7cbaaa470d7d1bc3728dccfb226ff73d3af9b7b6a801f2b2d40"
         }
       ]
     },
@@ -2886,6 +2905,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:afda1ba3c7587621565de2fe27c490693a5d0919917aa0a04367000d12734b05",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:20bbaa1507701dc3fc6dff1e188c98e1d8548cd93b685448c387ba291b1952b3",
+          "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; this stage runs none of them"
         }
       ]
     },
