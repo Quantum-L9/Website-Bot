@@ -654,6 +654,13 @@ test("the end-to-end workflows check analytics before the compiler and the pipel
     const pipeline = at(/run-pipeline\.ts|pipeline:end-to-end/);
     assert.ok(check >= 0 && check < at(/install-semantic-compiler/) && check < pipeline, workflow);
     assert.equal(steps[check]?.if, steps[pipeline]?.if, `${workflow}: same condition as the build`);
+    // The setting the check names works as a repository secret in every one of them.
+    for (const index of [check, pipeline])
+      assert.match(
+        Object.values(steps[index]?.env ?? {}).join("\n"),
+        /secrets\.PUBLIC_POSTHOG_KEY\b/,
+        `${workflow}: PUBLIC_POSTHOG_KEY reaches step ${index}`,
+      );
     // Same settings as the pipeline step, so both resolve one target and one key.
     const pipelineEnv = Object.entries(steps[pipeline]?.env ?? {});
     for (const entry of Object.entries(steps[check]?.env ?? {}))

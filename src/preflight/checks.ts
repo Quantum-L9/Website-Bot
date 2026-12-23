@@ -322,7 +322,7 @@ export function checkAnalytics(options: {
     return fail(
       name,
       `missing: ${ANALYTICS_SETTING}${ignored}; ${production ? "a production deployment (VERCEL_TARGET=production)" : "POSTHOG_REQUIRED=true"} requires analytics`,
-      `${SECRET_REMEDIATION("PUBLIC_POSTHOG_KEY")} In GitHub Actions it can also be the repository secret the workflow already passes.`,
+      `${SECRET_REMEDIATION("PUBLIC_POSTHOG_KEY")} For the GitHub Actions workflows it can also be a repository secret named PUBLIC_POSTHOG_KEY.`,
     );
   if (mode === "local-proof") return skip(name, "not configured; local-proof does not publish");
   return warn(
