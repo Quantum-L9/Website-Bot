@@ -13,6 +13,8 @@ export interface DeploymentEvidence {
   observedCommitSha: string;
   state: "READY";
   deploymentUrl: string;
+  /** Why `deploymentUrl` is not the address the site declares; absent when it is, or declares none. */
+  deploymentUrlReason?: string;
   aliases: string[];
   sourceRepository: string;
   sourceBranch: string;
@@ -99,6 +101,8 @@ export function validateDeploymentEvidence(value: unknown): asserts value is Dep
   } catch {
     throw new Error("deploymentUrl must be HTTPS");
   }
+  if (evidence.deploymentUrlReason !== undefined && !evidence.deploymentUrlReason)
+    throw new Error("deploymentUrlReason is empty");
   if (
     !Array.isArray(evidence.aliases) ||
     evidence.aliases.some((alias) => typeof alias !== "string")

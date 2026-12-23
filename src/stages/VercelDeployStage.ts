@@ -10,7 +10,7 @@ import type {
 } from "../pipeline/evidence/DeploymentEvidence.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
-import { probeDeployment } from "../validation/deployment-probe.js";
+import { type DeploymentProbeReport, probeDeployment } from "../validation/deployment-probe.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
 import { critiquePath, readCritique } from "../validation/judge-report.js";
 
@@ -42,7 +42,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.11.0";
+  version = "4.12.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -154,13 +154,9 @@ export class VercelDeployStage implements Stage {
     }
 
     const aliases = this.aliasesOf(finalState);
-    // SEO-Bot files the site, its rankings and its proposals under this host, so
-    // the address the site declares wins over the host's own order of addresses.
-    const deploymentUrl =
-      this.productionDomain(ctx, aliases) ??
-      aliases[0] ??
-      this.normalizeUrl(finalState.url ?? "");
-    if (!deploymentUrl)
+    const ownUrl = finalState.url ? this.normalizeUrl(finalState.url) : undefined;
+    const firstUrl = aliases[0] ?? ownUrl;
+    if (!firstUrl)
       throw new BuildError(
         "DEPLOYMENT_CORRELATION_FAILED",
         "Vercel deployment did not report a URL",
@@ -185,7 +181,7 @@ export class VercelDeployStage implements Stage {
       requestedCommitSha: ctx.sourceCommitSha,
       observedCommitSha,
       state: "READY",
-      deploymentUrl,
+      deploymentUrl: firstUrl,
       aliases,
       sourceRepository: publication.repository,
       sourceBranch: publication.branch,
@@ -198,13 +194,25 @@ export class VercelDeployStage implements Stage {
     };
     // Campaign 15 L2: the deployment's own URL must serve the qualified build, with every header
     // its vercel.json declares. An alias can redirect to another alias, so it is not probed.
-    evidence.probe = await this.probe(
+    const { summary, report } = await this.probe(
       ctx,
       deploymentId,
-      finalState.url ? this.normalizeUrl(finalState.url) : deploymentUrl,
+      ownUrl,
+      firstUrl,
       deploymentTarget,
       aliases,
     );
+    evidence.probe = summary;
+    const { url: deploymentUrl, reason } = this.releaseAddress(ctx, aliases, ownUrl, report);
+    evidence.deploymentUrl = deploymentUrl;
+    if (reason) {
+      evidence.deploymentUrlReason = reason;
+      // A preview is normally not on the site's own address.
+      logger[deploymentTarget === "production" ? "warn" : "info"](
+        { deploymentId, deploymentUrl, reason },
+        "The release is recorded under another address than the site's own",
+      );
+    }
     await this.persistEvidence(ctx, evidence);
     logger.info(
       {
@@ -245,9 +253,11 @@ export class VercelDeployStage implements Stage {
   /**
    * A deployment recorded without a passing probe is probed again on resume: the bypass secret
    * may be set now, or the host may answer. The host may also have assigned a domain since, so the
-   * aliases are the ones it reports now, and those are recorded. No deployment is created. A mismatch throws, as in
-   * run(). A new result is a new revision of the deployment evidence, which PipelineRunner binds
-   * to this stage's checkpoint so that later stages see a changed input.
+   * aliases are the ones it reports now, and those are recorded. The address stays the one this
+   * release was recorded under: a resume does not rename the site for SEO-Bot, the next release
+   * does. No deployment is created. A mismatch throws, as in run(). A new result is a new revision
+   * of the deployment evidence, which PipelineRunner binds to this stage's checkpoint so that later
+   * stages see a changed input.
    */
   private async probeAgain(
     ctx: BuildContext,
@@ -256,10 +266,11 @@ export class VercelDeployStage implements Stage {
   ): Promise<void> {
     if (stored.probe?.status === "PASS") return;
     const aliases = this.aliasesOf(status);
-    const probe = await this.probe(
+    const { summary: probe } = await this.probe(
       ctx,
       stored.deploymentId,
-      status.url ? this.normalizeUrl(status.url) : stored.deploymentUrl,
+      status.url ? this.normalizeUrl(status.url) : undefined,
+      stored.deploymentUrl,
       stored.target,
       aliases,
     );
@@ -268,31 +279,32 @@ export class VercelDeployStage implements Stage {
       aliases.join() === stored.aliases.join()
     )
       return;
-    const deploymentUrl = this.productionDomain(ctx, aliases) ?? stored.deploymentUrl;
-    await this.persistEvidence(ctx, { ...stored, deploymentUrl, aliases, probe });
+    await this.persistEvidence(ctx, { ...stored, aliases, probe });
   }
 
   /**
-   * Probe `url` and write the full report. A FAIL refuses the deployment. NOT_RUN is recorded in
+   * Probe the deployment at its own URL, or at `fallback` when the host reports none, and write the
+   * full report. The bypass secret goes to the deployment's own URL only: any other address may
+   * still be answered by someone else's server. A FAIL refuses the deployment. NOT_RUN is recorded in
    * the deployment evidence with its reason and is not a qualification; the release receipt's
    * vercel_deployment gate looks only at whether that evidence exists, not at the probe.
    */
   private async probe(
     ctx: BuildContext,
     deploymentId: string,
-    url: string,
+    ownUrl: string | undefined,
+    fallback: string,
     target: "preview" | "production",
     aliases: readonly string[],
-  ): Promise<DeploymentProbeSummary> {
-    const productionUrl = this.productionDomain(ctx, aliases);
+  ): Promise<{ summary: DeploymentProbeSummary; report: DeploymentProbeReport }> {
     const probe = await probeDeployment({
-      deploymentUrl: url,
+      deploymentUrl: ownUrl ?? fallback,
       projectDir: ctx.outputDir,
       fetchImpl: this.fetchImpl,
-      bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET,
+      ...(ownUrl ? { bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {}),
       sleep: this.sleep,
       target,
-      ...(productionUrl ? { productionUrl } : {}),
+      siteAddresses: this.siteAddresses(ctx, aliases),
     });
     const text = `${JSON.stringify(probe, null, 2)}\n`;
     this.writeSidecar(ctx, ".l9/deployment-probe.json", text);
@@ -307,7 +319,7 @@ export class VercelDeployStage implements Stage {
       );
     if (probe.status === "NOT_RUN")
       logger.warn({ deploymentId, reason: probe.notRunReason }, "Deployment probe NOT_RUN");
-    return {
+    const summary: DeploymentProbeSummary = {
       schema: probe.schema,
       status: probe.status,
       reportSha256: sha256Text(text),
@@ -315,6 +327,41 @@ export class VercelDeployStage implements Stage {
       headersChecked: probe.headers.length,
       ...(probe.notRunReason ? { notRunReason: probe.notRunReason } : {}),
     };
+    return { summary, report: probe };
+  }
+
+  /**
+   * The address this release is recorded and registered under. SEO-Bot files the site, its rankings
+   * and its proposals under this host, so it is the site's own address, but only when that address
+   * was seen serving this build. Otherwise it is another address Vercel gives this deployment, and
+   * `reason` says why. The site's own address is never recorded unseen.
+   */
+  private releaseAddress(
+    ctx: BuildContext,
+    aliases: readonly string[],
+    ownUrl: string | undefined,
+    report: DeploymentProbeReport,
+  ): { url: string; reason?: string } {
+    const serving = report.siteAddresses?.find((address) => address.servesBuild);
+    if (serving) return { url: this.normalizeUrl(serving.url) };
+    const assigned = this.siteAddresses(ctx, aliases);
+    const url = aliases.find((alias) => !assigned.includes(alias)) ?? ownUrl;
+    if (!url)
+      throw new BuildError(
+        "DEPLOYMENT_CORRELATION_FAILED",
+        "Vercel reported no address for the deployment besides the site's own, which does not serve this build",
+      );
+    const siteUrl = ctx.domainSpec.seo_contract?.site_url?.trim();
+    if (!siteUrl) return { url };
+    const declared = new URL(this.normalizeUrl(siteUrl)).host;
+    const reason =
+      assigned.length === 0
+        ? `Vercel did not assign this deployment to ${declared}`
+        : (report.siteAddresses
+            ?.map((address) => `${new URL(address.url).host}: ${address.detail}`)
+            .join("; ") ??
+          `${declared} was not checked, because the deployment probe did not run: ${report.notRunReason}`);
+    return { url, reason };
   }
 
   /** Every address the host reports for a deployment, once each, in its order. */
@@ -323,18 +370,20 @@ export class VercelDeployStage implements Stage {
     return [...new Set(reported.map((value) => this.normalizeUrl(value)))];
   }
 
-  /** The alias on the site's own domain, when the host assigned this deployment to it. */
-  private productionDomain(ctx: BuildContext, aliases: readonly string[]): string | undefined {
+  /** The aliases on the site's own domain: the address it declares, then its www or bare twin. */
+  private siteAddresses(ctx: BuildContext, aliases: readonly string[]): string[] {
     const siteUrl = ctx.domainSpec.seo_contract?.site_url;
-    if (!siteUrl?.trim()) return undefined;
+    if (!siteUrl?.trim()) return [];
     const host = (value: string) => new URL(value).hostname.replace(/^www\./, "");
-    const site = host(this.normalizeUrl(siteUrl));
-    // The exact host the site declares first: its www twin may only redirect to it.
-    return (
-      aliases.find(
-        (alias) => new URL(alias).hostname === new URL(this.normalizeUrl(siteUrl)).hostname,
-      ) ?? aliases.find((alias) => host(alias) === site)
-    );
+    const declared = this.normalizeUrl(siteUrl);
+    // One of the two usually redirects to the other, whichever the operator made primary in Vercel.
+    return aliases
+      .filter((alias) => host(alias) === host(declared))
+      .sort(
+        (a, b) =>
+          Number(new URL(b).hostname === new URL(declared).hostname) -
+          Number(new URL(a).hostname === new URL(declared).hostname),
+      );
   }
 
   private async persistEvidence(ctx: BuildContext, evidence: DeploymentEvidence): Promise<void> {

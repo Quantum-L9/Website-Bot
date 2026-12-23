@@ -100,6 +100,7 @@ const ARTIFACT_KEYS: Record<
     requestedCommitSha: "requested_commit_sha",
     observedCommitSha: "observed_commit_sha",
     deploymentUrl: "deployment_url",
+    deploymentUrlReason: "deployment_url_reason",
     sourceRepository: "source_repository",
     sourceBranch: "source_branch",
     triggerMode: "trigger_mode",

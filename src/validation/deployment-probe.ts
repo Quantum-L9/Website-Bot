@@ -13,7 +13,10 @@
 // - robots, when the caller names the target: a preview serves X-Robots-Tag noindex, and the
 //   production domain does not. Vercel adds the header to every deployment requested at its unique
 //   URL, a production one included (vercel.com/docs/headers/response-headers#x-robots-tag, read
-//   2026-12-23), so production is judged on the domain visitors use, never on that URL.
+//   2026-12-23), so production is judged on the domain visitors use, never on that URL;
+// - site addresses, when the caller names them: whether each serves this build's home page. A domain
+//   can be assigned in Vercel while its DNS still points at the old site. That is an answer, not a
+//   mismatch: it never fails the probe.
 //
 // FAIL means the deployment served something other than the qualified build. NOT_RUN means the
 // probe could not read it: a protected deployment (HTTP 401 or 403, or a redirect to the Vercel
@@ -68,7 +71,16 @@ export interface DeploymentProbeReport {
   redirects?: ProbedRedirect[];
   /** Present when the caller named the deployment's target. */
   robots?: ProbedRobots;
+  /** The site's own addresses, as read by a visitor. Present when the caller named any. */
+  siteAddresses?: ProbedSiteAddress[];
   findings: string[];
+}
+
+export interface ProbedSiteAddress {
+  url: string;
+  /** It answered `/` with the bytes of the built index.html, without a redirect. */
+  servesBuild: boolean;
+  detail: string;
 }
 
 export interface ProbedRedirect {
@@ -102,8 +114,11 @@ export interface DeploymentProbeOptions {
   sleep?: (milliseconds: number) => Promise<void>;
   /** The deployment's target. When given, its robots header is judged. */
   target?: "preview" | "production";
-  /** The production domain this deployment is assigned to; needed to judge a production target. */
-  productionUrl?: string;
+  /**
+   * The addresses on the site's own domain this deployment is assigned to, the declared one first.
+   * Needed to judge a production target.
+   */
+  siteAddresses?: readonly string[];
 }
 
 type Served = { response: Response; bytes: Uint8Array };
@@ -300,6 +315,7 @@ export async function probeDeployment(
   const mismatched: ProbedFile[] = [];
   const redirects: ProbedRedirect[] = [];
   let robots: ProbedRobots | undefined;
+  const siteAddresses: ProbedSiteAddress[] = [];
   let checked = 0;
   /** A mismatch already observed stays a FAIL; without one, stopping early is NOT_RUN. */
   const report = (unread?: string): DeploymentProbeReport => ({
@@ -311,28 +327,56 @@ export async function probeDeployment(
     files: { expected: built.length, checked, mismatched },
     ...(rules.redirects.length > 0 ? { redirects } : {}),
     ...(robots ? { robots } : {}),
+    ...(siteAddresses.length > 0 ? { siteAddresses } : {}),
     findings,
   });
 
-  /** The production domain's own answer: read without the bypass secret, as a visitor reads it. */
-  const production = async (): Promise<ProbedRobots> => {
+  /**
+   * The site's own addresses, in order, until one serves this build: read without the bypass
+   * secret, as a visitor reads them. Returns the answer production is judged on, which is the
+   * serving address's, or else the first one's.
+   */
+  const readSiteAddresses = async (): Promise<{ url: string; served: Read } | undefined> => {
+    const { [VERCEL_BYPASS_HEADER]: _secret, ...visitor } = headers;
+    const home = built.includes("index.html")
+      ? sha256Bytes(readFileSync(join(projectDir, "dist", "index.html")))
+      : undefined;
+    let first: { url: string; served: Read } | undefined;
+    for (const address of options.siteAddresses ?? []) {
+      const url = new URL(address).origin;
+      const served = await read("/", url, visitor);
+      first ??= { url, served };
+      let detail: string;
+      if ("unread" in served) detail = served.unread;
+      else if (served.response.status !== 200) {
+        const location = served.response.headers.get("location");
+        detail = `it answers HTTP ${served.response.status}${location ? `, a redirect to ${errorText(location)}` : ""}`;
+      } else if (sha256Bytes(served.bytes) !== home)
+        detail =
+          "it serves another home page than this build's; its DNS may still name the old site";
+      else {
+        siteAddresses.push({ url, servesBuild: true, detail: "it serves this build's home page" });
+        return { url, served };
+      }
+      siteAddresses.push({ url, servesBuild: false, detail });
+    }
+    return first;
+  };
+
+  /** Whether production, on the domain visitors use, keeps search engines out. */
+  const production = (site: { url: string; served: Read } | undefined): ProbedRobots => {
     const notRunRobots = (detail: string): ProbedRobots => ({
       target: "production",
-      url: options.productionUrl ?? null,
+      url: site?.url ?? null,
       status: "NOT_RUN",
       header: null,
       detail,
     });
-    let url: URL;
-    try {
-      url = new URL(options.productionUrl ?? "");
-    } catch {
+    if (!site)
       return notRunRobots(
         "the deployment is not assigned to the site's production domain, and Vercel marks every other address of it noindex",
       );
-    }
-    const { [VERCEL_BYPASS_HEADER]: _secret, ...visitor } = headers;
-    const served = await read("/", url.origin, visitor);
+    const { url, served } = site;
     if ("unread" in served) return notRunRobots(served.unread);
     if (served.response.status !== 200)
       return notRunRobots(`the production domain answered HTTP ${served.response.status}`);
@@ -340,7 +384,7 @@ export async function probeDeployment(
     const blocked = robotsNoindex(header);
     return {
       target: "production",
-      url: url.origin,
+      url,
       status: blocked ? "FAIL" : "PASS",
       header,
       detail: blocked
@@ -351,9 +395,11 @@ export async function probeDeployment(
 
   // The root page first: it decides whether the deployment can be evaluated at all.
   const root = await read("/");
+  // A visitor can read the site's own domain even where the deployment's own URL is protected.
+  const site = await readSiteAddresses();
   if ("unread" in root) return report(root.unread);
 
-  if (options.target === "production") robots = await production();
+  if (options.target === "production") robots = production(site);
   else if (options.target === "preview") {
     const header = root.response.headers.get("x-robots-tag");
     const kept = robotsNoindex(header);

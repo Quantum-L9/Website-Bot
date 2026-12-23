@@ -77,6 +77,11 @@
       "format": "uri",
       "pattern": "^https://"
     },
+    "deployment_url_reason": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why deployment_url is not the address the site declares; absent when it is."
+    },
     "aliases": {
       "type": "array",
       "items": {
