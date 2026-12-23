@@ -52,6 +52,11 @@ const FACTS = `(() => {
     footer: { centred: footer.matches(".align-center"), children: [...footer.children].filter(shown).map((el) => { const items = el.matches("ul") ? all("a", el) : [el.querySelector("a, img") ?? el]; const range = document.createRange(); range.selectNodeContents(items[0]); const first = items[0].tagName === "IMG" ? items[0].closest(".mark").getBoundingClientRect().left : range.getBoundingClientRect().left; return Math.round(first); }) },
     pairs: all(".layout-pair .section-body").map((s) => all(".content-unit > .heading", s).map((el) => ({ face: face(el), top: Math.round(box(el).top) }))),
     units: sections.map((s) => all(".content-unit > .heading", s).map(face)),
+    // The step from one unit, or a quotation, to what stands under it.
+    steps: all("main .content-unit + .content-unit, main .pull-quote + .block").flatMap((el) => {
+      const above = el.previousElementSibling, a = box(above), b = box(el);
+      return Math.abs(a.left - b.left) > 1 ? [] : [Math.min(...all("*", el).concat(el.children.length ? [] : [el]).map((n) => box(n).top)) - Math.max(a.top, ...all("*", above).concat(above.children.length ? [] : [above]).map((n) => box(n).bottom))];
+    }),
     faqs: all(".faq + .faq").map((el) => box(el).top - Math.max(...all("*", el.previousElementSibling).map((n) => box(n).bottom))),
     drawings: all(".figure-illustration").map((el) => {
       const names = [...el.querySelectorAll("svg text")].map((t) => t.textContent.trim());
@@ -72,6 +77,7 @@ interface Facts {
   footer: { centred: boolean; children: number[] };
   pairs: { face: string; top: number }[][];
   units: string[][];
+  steps: number[];
   faqs: number[];
   drawings: number[][];
   marks: number;
@@ -135,6 +141,8 @@ async function checkPages(browser: Browser, site: string, baseUrl: string): Prom
       }
       for (const faces of facts.units)
         assert.ok(new Set(faces.slice(1)).size <= 1, `${at}: ${faces.join(" | ")}`);
+      for (const step of facts.steps)
+        assert.ok(step >= 1.4 * facts.rem, `${at}: ${step} px between two units`);
       for (const space of facts.faqs)
         assert.ok(space >= 0.9 * facts.rem, `${at}: ${space} px between an answer and the rule`);
       for (const names of facts.drawings)

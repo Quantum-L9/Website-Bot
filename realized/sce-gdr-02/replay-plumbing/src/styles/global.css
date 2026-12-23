@@ -95,6 +95,13 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 /* Lists. */
 .block { margin: 0 0 1em; }
 .content-unit > :last-child { margin-bottom: 0; }
+/* Units that stand under each other keep a clear step between them; side by side the columns' gap does. */
+.content-unit + .content-unit { margin-top: 2rem; }
+.layout-sequence .section-body:not(:has(> .figure)) .content-unit + .content-unit { margin-top: 0; }
+@media (min-width: 52.0625rem) {
+  .layout-pair .content-unit + .content-unit { margin-top: 0; }
+}
+.pull-quote + .block { margin-top: 1.5rem; }
 .steps, .bullets { padding-left: 1.4em; }
 .list-numbered-caps { list-style: none; counter-reset: step; padding-left: 0; }
 .list-numbered-caps li { counter-increment: step; margin-bottom: 0.75em; }
