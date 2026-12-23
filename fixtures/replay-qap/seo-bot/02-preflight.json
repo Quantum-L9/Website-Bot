@@ -56,7 +56,7 @@
     "service": "SEO-Bot",
     "version": "2.1.0",
     "bot_interop_version": "1.10.0",
-    "bot_interop_contract_digest": "3266d22c82ecb073be25eb566b6dfdecdb3239569bab695a533ee4c02a6fc2db",
+    "bot_interop_contract_digest": "2417270330e8311547ad38281f44c8c825156e259704ea0afed417ba0a8bc334",
     "llm_router_version": "1.3.1",
     "capabilities": {
       "competitive_landscape": true,
