@@ -138,7 +138,10 @@ export function writeRenderedReport(
     VIEWPORTS.map((viewport) => ({
       route: route.slug,
       viewport,
-      content_digest: contentDigest(pageContent({ title: route.title, ...pages[route.slug] })),
+      content_digest: contentDigest(
+        pageContent({ title: route.title, ...pages[route.slug] }),
+        2026,
+      ),
     })),
   );
   writeFileSync(

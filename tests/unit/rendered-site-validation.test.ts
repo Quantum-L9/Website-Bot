@@ -370,12 +370,16 @@ void test("stage: requires build evidence, persists the report, and fails closed
       new FakeBuildRunner(ctx.domainSpec.routes.map((route) => route.slug)),
     ).run(ctx);
 
+    let buildYear: number | undefined;
     const passing: SiteRenderer = {
-      async render() {
+      async render(options) {
+        buildYear = options.buildYear;
         return report("PASS", ctx);
       },
     };
     await new RenderedSiteValidationStage(passing).run(ctx);
+    const built = (await ctx.evidenceStore.readBuild())?.value.completedAt ?? "";
+    assert.equal(buildYear, new Date(built).getFullYear(), "the year the site was built in");
     assert.ok(ctx.renderedSiteValidationPath && existsSync(ctx.renderedSiteValidationPath));
     const persisted = JSON.parse(
       readFileSync(ctx.renderedSiteValidationPath, "utf-8"),

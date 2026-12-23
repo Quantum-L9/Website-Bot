@@ -140,6 +140,8 @@ export interface RenderSiteOptions {
   viewports?: readonly RenderViewport[];
   screenshotDir: string;
   navigationTimeoutMs?: number;
+  /** The year the site was built in. Without it no content digest is taken. */
+  buildYear?: number;
 }
 
 export interface SiteRenderer {
@@ -903,7 +905,11 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       cspViolations.push(...(await page.evaluate<string[]>(CSP_VIOLATIONS_EXPRESSION)));
       facts = await page.evaluate<RenderedPageFacts>(PAGE_FACTS_EXPRESSION);
       try {
-        digest = contentDigest(await page.evaluate<RouteContent>(ROUTE_CONTENT_EXPRESSION));
+        if (options.buildYear !== undefined)
+          digest = contentDigest(
+            await page.evaluate<RouteContent>(ROUTE_CONTENT_EXPRESSION),
+            options.buildYear,
+          );
       } catch {
         // The digest judges nothing about the site. Without it the handoff leaves `release` out.
       }

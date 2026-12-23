@@ -22,6 +22,8 @@ interface Build {
   answer?: string;
   phoneOnly?: string;
   hidden?: string;
+  since?: number;
+  award?: string;
 }
 
 const PIXEL = Buffer.from(
@@ -42,7 +44,8 @@ async function digests(build: Build = {}): Promise<Map<string, string>> {
 <script type="application/ld+json">{"@type":"WebPage","name":"${title}","image":"/_astro/hero.${hash}.png"}</script>
 </head><body data-astro-cid-${hash.toLowerCase()}><header><nav aria-label="Primary"><a href="/">Home</a><a href="/services/">Services</a></nav></header>
 <main id="main-content"><h1>${title}</h1><img src="/_astro/hero.${hash}.png" alt="A roof">${body}</main>
-<footer><p>© ${year} Example</p><noscript>${hash}</noscript></footer></body></html>`;
+<footer><p>© Example, roofing Austin since ${build.since ?? 1998}.
+      All rights reserved <span>${year}</span></p><p>${build.award ?? "Best roofer 2026"}</p><noscript>${hash}</noscript></footer></body></html>`;
   const files: Record<string, string | Buffer> = {
     "index.html": page("Home", "<p>Welcome.</p>"),
     "services/index.html": page(
@@ -69,6 +72,7 @@ async function digests(build: Build = {}): Promise<Map<string, string>> {
       { slug: "/services", title: "Services" },
     ],
     screenshotDir: join(work, `shots-${builds}`),
+    buildYear: year,
   });
   return new Map(routeContentDigests(report).map((route) => [route.path, route.content_digest]));
 }
@@ -86,6 +90,13 @@ void test("two builds of one site agree, and one change moves one digest", async
     { hidden: "Sent" },
   ])
     assert.deepEqual(await digests(again), first, JSON.stringify(again));
+
+  // The footer is part of every page. Its year of the build does not count; every other year does.
+  for (const change of [{ since: 1989 }, { award: "Best roofer 2025" }]) {
+    const changed = await digests(change);
+    for (const path of ["/", "/services"])
+      assert.notEqual(changed.get(path), first.get(path), JSON.stringify(change));
+  }
 
   for (const change of [
     { servicesTitle: "Roof repair" },

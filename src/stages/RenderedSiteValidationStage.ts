@@ -234,7 +234,7 @@ function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRou
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.8.0";
+  version = "1.9.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -275,6 +275,8 @@ export class RenderedSiteValidationStage implements Stage {
         })),
         viewports: this.viewports,
         screenshotDir: resolve(clientAssetRoot(ctx), "renders"),
+        // Local time, as the template's own getFullYear() reads it.
+        buildYear: new Date(build.value.completedAt).getFullYear(),
       });
     } catch (error) {
       throw new BuildError(

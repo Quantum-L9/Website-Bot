@@ -12,7 +12,10 @@ import {
 } from "../../src/validation/route-content-digest.js";
 import { pageContent } from "../helpers/improvementLoopFixture.js";
 
-const BASE = contentDigest(pageContent());
+/** The digest of a page of a site built in `year`. */
+const digestIn = (year: number, content: Partial<RouteContent> = {}) =>
+  contentDigest(pageContent(content), year);
+const BASE = digestIn(2026);
 
 test("the digest of known content is pinned: changing the recipe needs a new schema id", () => {
   assert.equal(BASE, "29afd218e8b62832ae3a8c4f078144a2f10625fb08f1dc1f915760dca8aaed7b");
@@ -32,66 +35,75 @@ test("every covered part changes the digest", () => {
     { json_ld: ['{"@type":"Organization","name":"Another Business"}'] },
     { json_ld: [] },
   ];
-  const digests = changes.map((change) => contentDigest(pageContent(change)));
+  const digests = changes.map((change) => digestIn(2026, change));
   assert.equal(new Set([BASE, ...digests]).size, changes.length + 1);
 });
 
 test("what only the build decides does not change it", () => {
   for (const same of [
-    { text: "Services\n\n  We repair roofs.\t© 2027 CI Test Business" },
+    { text: "Services\n\n  We repair roofs.\t© 2026 CI Test Business" },
     { json_ld: ['{ "name": "CI Test Business",\n "@type": "Organization" }'] },
     { json_ld: ['{"@type":"Organization","name":"CI Test Business","dateModified":"2026-12-23"}'] },
     { title: " Services |  CI Test Business " },
   ] satisfies Array<Partial<RouteContent>>)
-    assert.equal(contentDigest(pageContent(same)), BASE, JSON.stringify(same));
+    assert.equal(digestIn(2026, same), BASE, JSON.stringify(same));
 
   const withFile = (hash: string) =>
-    contentDigest(
-      pageContent({
-        links: [`/_astro/price.list.${hash}.pdf`, `/_astro/plan.${hash}.pdf?download=1`],
-        json_ld: [`{"image":"https://example.com/_astro/hero.${hash}_Z1abc.webp"}`],
-      }),
-    );
+    digestIn(2026, {
+      links: [`/_astro/price.list.${hash}.pdf`, `/_astro/plan.${hash}.pdf?download=1`],
+      json_ld: [`{"image":"https://example.com/_astro/hero.${hash}_Z1abc.webp"}`],
+    });
   assert.equal(withFile("BxC3d_9-"), withFile("Q0aaaaaa"));
   assert.notEqual(
-    contentDigest(pageContent({ links: ["/_astro/plan.pdf"] })),
-    contentDigest(pageContent({ links: ["/_astro/other.pdf"] })),
+    digestIn(2026, { links: ["/_astro/plan.pdf"] }),
+    digestIn(2026, { links: ["/_astro/other.pdf"] }),
   );
   // A year in the copy is content; the year of the copyright line is the year of the build.
   assert.notEqual(
-    contentDigest(pageContent({ text: "Serving Raleigh since 1998" })),
-    contentDigest(pageContent({ text: "Serving Raleigh since 1999" })),
+    digestIn(2026, { text: "Serving Raleigh since 1998" }),
+    digestIn(2026, { text: "Serving Raleigh since 1999" }),
   );
 });
 
-test("only the last year of a copyright line is left out", () => {
-  const digest = (text: string) => contentDigest(pageContent({ text }));
+test("a site built in two years agrees: the year of the build is left out of a copyright line", () => {
   for (const line of [
     "© YEAR CI",
     "©YEAR CI",
     "© 2019-YEAR CI",
     "© Acme YEAR",
-    "Contact © Acme, Inc. YEAR All rights reserved",
+    "© Acme. All rights reserved YEAR",
     "Copyright YEAR Acme",
+    "COPYRIGHT YEAR ACME",
+    "Copyright Acme YEAR",
     "Copyright © YEAR",
     "(c) YEAR Acme",
     "Copyright (c) 2019 – YEAR Acme",
   ]) {
-    const [built, again] = ["2026", "2027"].map((year) => digest(line.replace("YEAR", year)));
-    assert.equal(built, again, line);
+    const built = (year: number) =>
+      digestIn(year, { text: `Home\n${line.replace("YEAR", String(year))}\nCall us` });
+    assert.equal(built(2026), built(2027), line);
+    assert.equal(
+      digestIn(2026, { text: "", headings: [{ level: 2, text: line.replace("YEAR", "2026") }] }),
+      digestIn(2027, { text: "", headings: [{ level: 2, text: line.replace("YEAR", "2027") }] }),
+      `heading ${line}`,
+    );
   }
+});
+
+test("every other year, and a year outside a copyright line, is the site's own words", () => {
   for (const [before, after] of [
-    // The start of a range, and the name, are the site's own words.
+    ["© Acme, serving Austin since 1998", "© Acme, serving Austin since 1989"],
     ["© 2018-2026 CI", "© 2019-2026 CI"],
+    ["© 2025 CI", "© 2026 CI"],
     ["© Acme 2026", "© Apex 2026"],
     ["(c) 1500", "(c) 2500"],
-    ["(c) 1500 Main Street", "(c) 2500 Main Street"],
-    ["a roof of (c) 2000 square feet", "a roof of (c) 2050 square feet"],
-    ["© Acme. Serving 2000 homes", "© Acme. Serving 2050 homes"],
-    ["Copyright law changed in 1976", "Copyright law changed in 1978"],
+    ["(c) 2000 square feet", "(c) 2050 square feet"],
     ["© 20260 parts", "© 20270 parts"],
-  ])
-    assert.notEqual(digest(before as string), digest(after as string), before);
+    ["Open since 2026", "Open since"],
+    // The mark stands on another line.
+    ["© Acme\nBest roofer 2026", "© Acme\nBest roofer"],
+  ] as const)
+    assert.notEqual(digestIn(2026, { text: before }), digestIn(2026, { text: after }), before);
 });
 
 test("a page's digest covers every viewport, and a render without one is an error", () => {

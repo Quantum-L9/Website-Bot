@@ -15,6 +15,7 @@ export interface RouteContent {
   description: string;
   robots: string;
   headings: Array<{ level: number; text: string }>;
+  /** Text nodes in order. A line break stands only where a block starts or ends. */
   text: string;
   /** `href` attributes as written, in document order. */
   links: string[];
@@ -27,7 +28,8 @@ export interface RouteContent {
  * Browser-side collector, in source text like the ones in rendered-site.ts. It covers what the
  * page lays out at this width: an element with `display: none` is left out with all it holds. The
  * body of a closed <details> counts, because a reader can open it. Text comes from the text nodes
- * and not from innerText, which follows style (text-transform) and line breaks.
+ * and not from innerText, which follows style (text-transform). The line breaks only tell which text
+ * stands on one line with a copyright mark; they are not part of the digest.
  */
 const ROUTE_CONTENT_FUNCTION = `() => {
   const attribute = (selector, name) => {
@@ -37,20 +39,25 @@ const ROUTE_CONTENT_FUNCTION = `() => {
   const skipped = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
   const content = { headings: [], text: [], links: [], image_alts: [] };
   const read = (element) => {
-    if (skipped.has(element.tagName) || getComputedStyle(element).display === "none") return;
+    if (skipped.has(element.tagName)) return;
+    const { display } = getComputedStyle(element);
+    if (display === "none") return;
+    const block = !/^(inline|contents)/.test(display);
+    if (block) content.text.push("\\n");
     if (/^H[1-6]$/.test(element.tagName))
       content.headings.push({
         level: Number(element.tagName[1]),
-        text: element.textContent || "",
+        text: (element.textContent || "").replace(/\\s+/g, " "),
       });
     if (element.tagName === "A" && element.hasAttribute("href"))
       content.links.push(element.getAttribute("href") || "");
     if (element.tagName === "IMG")
       content.image_alts.push(element.hasAttribute("alt") ? element.getAttribute("alt") : null);
     for (const child of Array.from(element.childNodes)) {
-      if (child.nodeType === 3) content.text.push(child.data);
+      if (child.nodeType === 3) content.text.push(child.data.replace(/\\s+/g, " "));
       else if (child.nodeType === 1) read(child);
     }
+    if (block) content.text.push("\\n");
   };
   if (document.body) read(document.body);
   return {
@@ -69,23 +76,23 @@ export const ROUTE_CONTENT_EXPRESSION = `(${ROUTE_CONTENT_FUNCTION})()`;
 
 const collapsed = (text: string): string => text.replace(/\s+/g, " ").trim();
 
-const YEAR = String.raw`(?:19|20)\d\d`;
+const COPYRIGHT_MARK = /©|\(c\)|\bcopyright\b/i;
+
 /**
- * The last year of a copyright line is the year of the build: "© 2026", "© 2019-2026",
- * "© Acme, Inc. 2026", "Copyright 2026 Acme", "(c) 2026 Acme". Only that year is left out. A name
- * may stand between the sign and the year, but no sentence may end there. "(c)" and "copyright" are
- * also ordinary text, so there the year follows at once and a name, or nothing, follows the year.
+ * `text` on one line, without the year of the build where a line with a copyright mark shows it:
+ * "© 2026 Acme", "© 2019-2026", "COPYRIGHT ACME 2026". Every other year is the site's own words.
  */
-const COPYRIGHT_SIGN = new RegExp(
-  `(©(?:[^\\d.!?©]|\\.(?! \\D)){0,60}(?:${YEAR} ?[-–—] ?)?)${YEAR}(?!\\d)`,
-  "g",
-);
-const COPYRIGHT_WORD = new RegExp(
-  `((?:\\b[Cc]opyright |\\([Cc]\\) ?)(?:${YEAR} ?[-–—] ?)?)${YEAR}(?!\\d)(?=\\W*(?:$|\\p{Lu}|all rights))`,
-  "gu",
-);
-const withoutCopyrightYear = (text: string): string =>
-  collapsed(text.replace(COPYRIGHT_SIGN, "$1").replace(COPYRIGHT_WORD, "$1"));
+const withoutBuildYear = (text: string, buildYear: number): string =>
+  collapsed(
+    text
+      .split("\n")
+      .map((line) =>
+        COPYRIGHT_MARK.test(line)
+          ? line.replace(new RegExp(`(?<!\\d)${buildYear}(?!\\d)`, "g"), "")
+          : line,
+      )
+      .join(" "),
+  );
 
 /** `/_astro/name.<hash>.ext` without the hash the build puts in it. */
 const withoutBuildHash = (text: string): string =>
@@ -107,8 +114,11 @@ function structuredData(block: string): string {
 const digestOf = (value: unknown): string =>
   createHash("sha256").update(canonicalJson(value)).digest("hex");
 
-/** The digest of a page as one viewport shows it. */
-export function contentDigest(content: RouteContent): string {
+/**
+ * The digest of a page as one viewport shows it. `buildYear` is the year the site was built in, as
+ * the build itself writes it.
+ */
+export function contentDigest(content: RouteContent, buildYear: number): string {
   return digestOf({
     schema: ROUTE_CONTENT_DIGEST_SCHEMA,
     title: collapsed(content.title),
@@ -116,9 +126,9 @@ export function contentDigest(content: RouteContent): string {
     robots: collapsed(content.robots).toLowerCase(),
     headings: content.headings.map(({ level, text }) => ({
       level,
-      text: withoutCopyrightYear(collapsed(text)),
+      text: withoutBuildYear(text, buildYear),
     })),
-    text: withoutCopyrightYear(collapsed(content.text)),
+    text: withoutBuildYear(content.text, buildYear),
     links: content.links.map((href) => withoutBuildHash(href.trim())),
     image_alts: content.image_alts.map((alt) => (alt === null ? null : collapsed(alt))),
     json_ld: content.json_ld.map(structuredData),
