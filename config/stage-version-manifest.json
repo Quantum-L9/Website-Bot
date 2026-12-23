@@ -2957,6 +2957,10 @@
           "version": "5.1.0",
           "fingerprint": "sha256:cb829e0c830383f0289417f49603179bc5e32d256c07a96c15b2364273e17d14",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:b5483125b62424f887267aa7903b332f3637737f410bef6d19c1ecf82aafb4ad"
         }
       ]
     },

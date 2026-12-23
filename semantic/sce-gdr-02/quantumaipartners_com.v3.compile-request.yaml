@@ -54,7 +54,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/package.json.template
-    digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+    digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
   values:
     package_name:
       $select:

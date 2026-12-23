@@ -3,13 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Trusted dependency set of the build sandbox: exactly the dependencies the compiled site templates (templates/sce-gdr-02/package.json.template) pin in every realized site's package.json, installed from the committed lockfile.",
+  "description": "Trusted dependency set of the build sandbox: exactly the dependencies and overrides the compiled site templates (templates/sce-gdr-02/package.json.template) pin in every realized site's package.json, installed from the committed lockfile.",
   "dependencies": {
     "@astrojs/check": "0.9.12",
     "astro": "7.4.14",
     "typescript": "5.8.3"
   },
   "overrides": {
-    "css-what": "8.1.0"
+    "css-select": "7.0.0",
+    "css-what": "8.1.0",
+    "domutils": "4.1.2"
   }
 }

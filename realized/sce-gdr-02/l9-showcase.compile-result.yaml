@@ -114,7 +114,7 @@ provenance:
       dependency_set_digest: sha256:6cd4e5c5bff59204714cfaf47a0fdd8a6e4cee6bab68822271c22f26382d02ed
       output_content_digests:
         astro.config.mjs: sha256:be96e4c533bbddd6b3fa5cb76eba31c72bb166a465b185d6707d14ec0788dfe5
-        package.json: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+        package.json: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
         public/fonts/OFL-inter.txt: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
         public/fonts/inter-latin-wght.woff2: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
         public/images/home-background-480w.webp: sha256:0ebeb6a69eeac392d0c9b2d53d9df0976dc353416ecb2705af7043a96ea06b0f
@@ -180,9 +180,9 @@ provenance:
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:17ec83ea4bddcde00b07ac23f34540949c5074b0731c3fac641d567b5dd0bad6
+  output_digest: sha256:07a3b548450b79ffc29b6674adfa52103282f22519cdb256077ff7c69b02c19b
   pinned_inputs:
-  - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+  - digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
     path: templates/sce-gdr-02/package.json.template
     ref: l9.pinned-input/package.json/template
     role: template
@@ -328,10 +328,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+      observed_content_digest: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+      planned_content_digest: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
       profile_digest: null
       profile_ref: null
       relative_path: package.json
@@ -841,7 +841,7 @@ receipt:
       dependency_set_digest: sha256:6cd4e5c5bff59204714cfaf47a0fdd8a6e4cee6bab68822271c22f26382d02ed
       output_content_digests:
         astro.config.mjs: sha256:be96e4c533bbddd6b3fa5cb76eba31c72bb166a465b185d6707d14ec0788dfe5
-        package.json: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+        package.json: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
         public/fonts/OFL-inter.txt: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
         public/fonts/inter-latin-wght.woff2: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
         public/images/home-background-480w.webp: sha256:0ebeb6a69eeac392d0c9b2d53d9df0976dc353416ecb2705af7043a96ea06b0f
@@ -937,7 +937,7 @@ receipt:
     ref: website-bot.structured-data/l9-showcase
     revision: sha256:6169f407b71b522bb56f2c478fbd5346d21d957fa0bd745c12ccae2b802fd6e9
     semantic_owner: Quantum-L9/Website-Bot
-  - digest: sha256:d9df6a1782a4639636410969e602539540dbf1e447a18d7f94839a37b51af406
+  - digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
     path: templates/sce-gdr-02/package.json.template
     ref: l9.pinned-input/package.json/template
     role: template
@@ -1065,7 +1065,7 @@ receipt:
     ref: l9.binding/templated-text@1
   - digest: sha256:9487b7a682bfa38e8a43bd778d9289bd1b2a36b62e0b92c82b205853cca96ec1
     ref: l9.binding/opaque-asset@1
-  - digest: sha256:49f0bbba96fc70e8b9ce037b0ff0615cb468c605c5aac6015c91e70a73ee708b
+  - digest: sha256:f2da97d837ea6414ab07b6abc544bebf562b4026aff089a3cc8353a23076371a
     ref: l9.requested-output/package.json
   - digest: sha256:77c6b444bc995ed4918fd44cdd6b91a501b6003e706a36b0c897e37611099867
     ref: l9.requested-output/astro.config.mjs
@@ -1129,7 +1129,7 @@ receipt:
     ref: l9.requested-output/public/images/home-background-800w.webp
   operation: rendering
   output:
-    digest: sha256:17ec83ea4bddcde00b07ac23f34540949c5074b0731c3fac641d567b5dd0bad6
+    digest: sha256:07a3b548450b79ffc29b6674adfa52103282f22519cdb256077ff7c69b02c19b
     ref: l9.compiled-artifact-set/website-bot.domain-spec/l9-showcase
   producer_identity:
     compiler: l9-semantic-compiler
@@ -1138,8 +1138,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:b21c9a5f0d5095721efe97d861e137aa6204496fe4075a7a9f653e7ef5a898d4
-  receipt_identity: l9.receipt-instance/5ed83673ecc1d44a030846e8d198405f727623fdc99145a421196ed0bd047f1c
+  receipt_digest: sha256:b3c6c0974147652fccaa0df2e94774cb74c2f4abf942edbba915ffe8434acc8f
+  receipt_identity: l9.receipt-instance/ccdec487d29946cab3ea0543e98b4beeb04af3ce32d2e5221af2ecd58dc8b2b1
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -1219,7 +1219,7 @@ receipt:
       runtime_observation_executed: false
       skipped_artifacts:
       - artifact_ref: package.json
-        observed_content_digest: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+        observed_content_digest: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
         reason: target_semantic_projection_unavailable
         relative_path: package.json
         target: templated-text
@@ -1383,10 +1383,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+        observed_content_digest: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:1a44bebf75a14033dce538abdfc40cf33bef3a7b66b6997ef945aece52b9f762
+        planned_content_digest: sha256:fe1b09dd2138e315e701a45b7fa22d24613d5b29af5a89f306a09cb0361f9dfd
         profile_digest: null
         profile_ref: null
         relative_path: package.json
