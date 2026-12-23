@@ -62,9 +62,9 @@ void test("the build-contract oracle reads the realized source exactly as the bu
   const text = (html: string): string =>
     html
       .replace(/<[^>]+>/g, " ")
-      .replaceAll("&amp;", "&")
       .replaceAll("&quot;", '"')
       .replaceAll("&#39;", "'")
+      .replaceAll("&amp;", "&")
       .replace(/\s+/g, " ")
       .trim();
   for (const slug of routes) {
