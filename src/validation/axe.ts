@@ -55,7 +55,7 @@ export interface AxeUndecidedNode {
   reason: string;
   /** The text colour the browser computed; null when the node could not be read. */
   foreground: string | null;
-  /** The nearest colour or gradient painted behind it by itself or an ancestor, as computed. */
+  /** What is painted behind it, nearest first, as computed: "gradient over colour". */
   background: string | null;
 }
 
@@ -79,24 +79,38 @@ type AxeResults = Awaited<ReturnType<AxeBuilder["analyze"]>>;
 
 /**
  * The computed colours of each selector. Axe reports none for a node it could not decide, and a
- * person judging it needs them. Source text, so no transpiler helper can leak into the page.
+ * person judging it needs them: the text colour, and what is painted behind it from the nearest
+ * layer down to the first opaque colour, decorative layers beside the text included. Source text,
+ * so no transpiler helper can leak into the page.
  */
-const COLOURS_FUNCTION = `(selectors) => selectors.map((selector) => {
+const COLOURS_FUNCTION = String.raw`(selectors) => selectors.map((selector) => {
   let element = null;
   try { element = document.querySelector(selector); } catch { return { foreground: null, background: null }; }
   if (!element) return { foreground: null, background: null };
-  let background = null;
-  for (let node = element; node && !background; node = node.parentElement) {
-    // A ground is often painted by a pseudo-element of the section behind the text.
-    for (const pseudo of [null, "::before", "::after"]) {
-      const style = getComputedStyle(node, pseudo);
-      if (pseudo && style.content === "none") continue;
-      if (style.backgroundImage !== "none") background = style.backgroundImage.slice(0, 300);
-      else if (!/^rgba\\(.*, 0\\)$|^transparent$/.test(style.backgroundColor)) background = style.backgroundColor;
-      if (background) break;
-    }
+  const box = element.getBoundingClientRect();
+  const behind = (other) => {
+    const r = other.getBoundingClientRect();
+    return r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top;
+  };
+  const layers = [];
+  let opaque = false;
+  const paint = (node, pseudo) => {
+    const style = getComputedStyle(node, pseudo);
+    if (pseudo && style.content === "none") return;
+    if (node.tagName === "IMG" && !pseudo) layers.push("picture " + (node.getAttribute("src") || ""));
+    if (style.backgroundImage !== "none") layers.push(style.backgroundImage.slice(0, 200));
+    if (/^rgba\(.*, 0\)$|^transparent$/.test(style.backgroundColor)) return;
+    layers.push(style.backgroundColor);
+    opaque = !/^rgba\(|\//.test(style.backgroundColor);
+  };
+  for (let node = element; node && !opaque; node = node.parentElement) {
+    for (const pseudo of [null, "::before", "::after"]) paint(node, pseudo);
+    if (opaque || !node.parentElement) continue;
+    // Decoration stands beside the text, not above it in the tree: a scene's planes, a horizon.
+    const beside = node.parentElement.querySelectorAll(":scope > [aria-hidden='true'], :scope > [aria-hidden='true'] *");
+    for (const other of [...beside].reverse()) if (!opaque && !other.contains(element) && behind(other)) paint(other, null);
   }
-  return { foreground: getComputedStyle(element).color, background };
+  return { foreground: getComputedStyle(element).color, background: layers.slice(0, 5).join(" over ") || null };
 })`;
 
 async function undecidedNodes(
