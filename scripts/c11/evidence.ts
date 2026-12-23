@@ -86,6 +86,7 @@ import {
   type RenderRouteSpec,
   type RenderViewport,
   type RouteVisualExpectation,
+  SETTLE_IMAGES_EXPRESSION,
   type SiteRenderer,
   StaticDistServer,
 } from "../../src/validation/rendered-site.js";
@@ -1183,10 +1184,46 @@ export const DECODE_IMAGES_EXPRESSION = `(async () => {
   return images.length;
 })()`;
 
+/**
+ * Chromium shrinks an image from the nearest larger size it has already decoded, so where one file is
+ * drawn at several sizes (the brand mark, large in the page and small in the bar and the footer) the
+ * small one's pixels depended on which was painted first: 13 of 120 phone captures differed under load,
+ * and one to three of thirty in runs 51387267890 and 51387301386. So no image is painted before all are
+ * decoded, and then they are painted one at a time, the largest first.
+ */
+export const HOLD_IMAGES_SCRIPT = `(() => {
+  const held = new CSSStyleSheet();
+  held.replaceSync("img:not([data-capture-shown]) { visibility: hidden !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, held];
+  window.__releaseImages = () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== held);
+  };
+})()`;
+
+/** Shows the images HOLD_IMAGES_SCRIPT holds, and leaves the page as it would have been without it. */
+export const SHOW_IMAGES_EXPRESSION = `(async () => {
+  const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const area = (image) => { const box = image.getBoundingClientRect(); return box.width * box.height; };
+  const images = Array.from(document.images).sort((a, b) => area(b) - area(a));
+  try {
+    for (const image of images) {
+      image.setAttribute("data-capture-shown", "");
+      await painted();
+    }
+  } finally {
+    window.__releaseImages();
+    for (const image of images) image.removeAttribute("data-capture-shown");
+  }
+  await painted();
+  return images.length;
+})()`;
+
 type CapturableContext = {
   newPage: (...args: unknown[]) => Promise<CapturablePage>;
 };
 type CapturablePage = {
+  addInitScript: (script: string) => Promise<unknown>;
+  goto: (...args: unknown[]) => Promise<unknown>;
   screenshot: (options?: unknown) => Promise<unknown>;
   evaluate: (expression: string) => Promise<unknown>;
 };
@@ -1196,7 +1233,9 @@ type CapturablePage = {
  * altering src/validation/rendered-site.ts: like confineToLoopback, it wraps
  * `chromium.launch`. The browser launches with STABLE_CAPTURE_LAUNCH_ARGS
  * added to the caller's args, each new context gets
- * STABLE_CAPTURE_CONTEXT_OPTIONS, and each page's screenshot first waits for
+ * STABLE_CAPTURE_CONTEXT_OPTIONS, each page holds its images back until it has
+ * loaded and then shows them in one fixed order (HOLD_IMAGES_SCRIPT), before
+ * anything reads the page, and each page's screenshot first waits for
  * DECODE_IMAGES_EXPRESSION and then gets STABLE_SCREENSHOT_OPTIONS (the
  * options override the caller's values for those keys only). Returns the
  * function that restores the launcher it wrapped.
@@ -1232,6 +1271,15 @@ export function stabilizeCapture(browserType: LaunchableBrowserType): () => void
         const page = await newPage(...pageArgs);
         const screenshot = page.screenshot.bind(page);
         const evaluate = page.evaluate.bind(page);
+        const goto = page.goto.bind(page);
+        await page.addInitScript(HOLD_IMAGES_SCRIPT);
+        page.goto = async (...gotoArgs: unknown[]) => {
+          const response = await goto(...gotoArgs);
+          await evaluate(SETTLE_IMAGES_EXPRESSION);
+          await evaluate(DECODE_IMAGES_EXPRESSION);
+          await evaluate(SHOW_IMAGES_EXPRESSION);
+          return response;
+        };
         page.screenshot = async (shotOptions?: unknown) => {
           await evaluate(DECODE_IMAGES_EXPRESSION);
           return screenshot({
@@ -1564,6 +1612,7 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
         launch_args: STABLE_CAPTURE_LAUNCH_ARGS,
         context: STABLE_CAPTURE_CONTEXT_OPTIONS,
         screenshot: STABLE_SCREENSHOT_OPTIONS,
+        after_load: "images painted one at a time, the largest first, once all are decoded",
         before_screenshot: "every image loaded and decoded, then two animation frames",
       },
       files: record.screenshots,
