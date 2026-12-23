@@ -1,0 +1,22 @@
+---
+// L9_META: layer=generated_site, role=trusted_shell_not_found, status=generated (SCE-GDR-02).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The not-found page, owned by the trusted shell. The static build writes dist/404.html, which the host
+// serves with status 404 for a path the site does not have. It is never indexed, and its few words are
+// the template's own: they state no fact about the business.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { siteConfig } from "../lib/siteConfig";
+---
+<BaseLayout title={`Page not found | ${siteConfig.businessName}`} description="The page you asked for is not on this site." currentPath="/404" noindex notFound>
+  <section class="section not-found">
+    <div class="section-body">
+      <div class="copy">
+        <h1 class="heading scale-display role-display" data-wb-template-copy>Page not found</h1>
+        <p class="block" data-wb-template-copy>The page you asked for is not on this site. It may have moved.</p>
+        <div class="actions"><a class="action action-primary" href="/" data-wb-template-copy>Go to the home page</a></div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -220,6 +220,37 @@ Rollback depends on Vercel deployment history. At minimum, record:
 - Do not treat local build success as deployment proof.
 - LLM calls go directly to DeepSeek (`src/services/llm.ts`, ADR-0020); there is no router build or runtime step.
 
+## No deployment on push
+
+Every compiled site's `vercel.json` sets `"git": { "deploymentEnabled": false }`, which turns off [automatic deployments for all branches](https://vercel.com/docs/project-configuration/git-configuration#turning-off-all-automatic-deployments). Publishing the client repository therefore deploys nothing: a deployment exists only when `VercelDeployStage` asks for one after the gates, with `POST /v13/deployments`. That setting governs deployments triggered by commits; a deployment created through the API is not one.
+
+Vercel does not say whether deploy hooks keep working under this setting. It says they do not under the older `github.enabled: false`, which this setting replaces ([deploy hooks](https://vercel.com/docs/deploy-hooks#triggering-a-deploy-hook)). Use API mode (a project id and token) until a hook has been seen to deploy such a site.
+
+## Redirects for a redesign
+
+A redesign replaces a live site, so every address the old site served must be kept, redirected or retired. `CompilerRealizationStage` compares the crawled old site (`SourceSiteManifest`) with the new routes and stops a `REDESIGN_IMPROVE` build, before it compiles or publishes anything, when an address is unaccounted for. The error names the addresses. The whole list is in `redirect-proposal.json` in the run's evidence directory. A COPY build, and a build with no source site, has no such obligation.
+
+1. Read the proposal. Each unresolved address may carry a `suggested_destination`; it is a guess from shared words, never applied.
+2. Edit the client's map, `semantic/sce-gdr-02/<client>.redirects.json`: add each address to `redirects` (with its new route) or to `retired` (with a reason), and fill in `approval` (`approved_by`, `approved_at`). A map that decides anything without an approval is refused.
+3. Render and pin it:
+
+```bash
+npx tsx scripts/redirect-map.ts --render semantic/sce-gdr-02/<client>.redirects.json \
+  --spec semantic/<client>.semantic-spec.yaml
+L9_SEMANTIC_COMPILER_ROOT=<checkout> npx tsx scripts/c11/recompile.ts semantic/sce-gdr-02/<client>.<version>.compile-request.yaml
+```
+
+To prepare the map before a build, run `scripts/redirect-map.ts --propose <source-site-manifest.json> --spec <envelope> --out <file>`.
+
+Rules the map must follow:
+
+- One entry is one address. A trailing slash is not a different address: both forms are written, because Vercel matches `source` exactly when `trailingSlash` is unset. Tracking parameters (`utm_*`, `gclid` and similar) are ignored.
+- A page told apart only by its query (`/?p=12`) needs its own entry, written as a `has` condition. A query variant that showed the same title as its plain page follows that page.
+- Refused: a destination off the site, a destination that is not an indexable route, a chain, a loop, an address the new site has a page at, a pattern character, `/.well-known`, and more than 2,048 rules.
+- When the old site is on another host than the new one, this project cannot serve its addresses. State what does in `old_host`.
+
+**An incomplete crawl is reported, never hidden.** `crawl.status` is `incomplete` when the crawl reached its page cap or time budget, met pages at its depth limit, failed to fetch a page, or saw navigation links it never fetched (`seen_not_crawled`). The build then goes on with a warning, because only the addresses it knows can be checked. Raise `assets.sourceSite.maxPages` and `maxDepth`, or add the missing addresses by hand. The crawl does not record a page's robots directive, so a page the old site kept out of search is listed too; retire it.
+
 ## Deployment probe (Campaign 15 L2)
 
 A qualification or preview deployment goes through `VercelDeployStage`, which deploys only by Git commit, through the API's `gitSource` or a deploy hook. A static upload of `dist/` is not a qualification route. It serves the right bytes but not the `vercel.json` headers, which is what happened to the Campaign 14 previews.
@@ -229,5 +260,11 @@ After the deployment reaches READY, `src/validation/deployment-probe.ts` sends G
 - A mismatch fails the stage with `DEPLOYMENT_PROBE_FAILED`, and no deployment evidence is written.
 - A deployment the probe cannot read is recorded as `NOT_RUN`, with its reason, in `probe` of the deployment evidence, and is not a qualification. That covers a protected deployment (HTTP 401 or 403, or a redirect to the Vercel login) and a request that still fails, times out or answers 429 or 5xx after three attempts.
 - To probe a protected deployment, set `VERCEL_AUTOMATION_BYPASS_SECRET` (Vercel Protection Bypass for Automation) and resume the build. The secret is sent as `x-vercel-protection-bypass`. A resume probes the existing deployment again whenever its recorded probe is absent or `NOT_RUN`, and creates no new deployment. When the result changes, the release receipt and the stages after it run again.
+
+The probe also checks three things a visitor or a search engine meets:
+
+- **Search visibility.** A preview must serve `X-Robots-Tag: noindex`, and production must not. Vercel adds that header to every deployment requested at its unique URL, a production one included ([response headers](https://vercel.com/docs/headers/response-headers#x-robots-tag)), so production is read on the site's own domain (`seo_contract.site_url`), without the bypass secret. When the deployment is not assigned to that domain, or the domain does not answer 200, the check is `NOT_RUN` and so is the probe.
+- **Redirects.** Every `vercel.json` redirect must answer 308 with its exact destination.
+- **Unknown paths.** When the build has a `404.html`, a path the site does not have must answer 404 with that page.
 
 The full report is written to `.l9/deployment-probe.json` beside `.l9/deployment-evidence.json`.

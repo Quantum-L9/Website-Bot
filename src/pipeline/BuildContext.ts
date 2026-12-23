@@ -171,6 +171,8 @@ export interface AssetSpec {
 export interface DomainSpec {
   client_id: string;
   business_name: string;
+  /** The language the site is written in, a BCP 47 tag ("en", "es-MX"). Absent: English. */
+  language?: string;
   vertical: string;
   geography: { states: string[]; primary_state: string };
   design: {

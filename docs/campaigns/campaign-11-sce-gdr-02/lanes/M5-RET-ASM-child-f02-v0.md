@@ -75,6 +75,13 @@ row is built or retired is its owner's decision.
 | M5-MIG-G10 | A section without a heading leaves no empty heading element | `des-1-headingless-sections` | L3 templates |
 | M5-MIG-G11 | A client photo is marked protected, so no treatment crops it | `wb-glue-01-redesign-build` | L3 templates |
 
+Closed since (WB-SB-ACCELERATION-01 lane W2, 2026-12-23), each witness now a plain test:
+
+- **M5-MIG-G07**: the verified contact action is `contact_action` in the lead-capture input, and the
+  contact route renders the provider form or the email.
+- **M5-MIG-G03**, first half: menus list indexable routes only. Long titles still overflow the row.
+- **M5-MIG-G05**, first half: `internal_links` render as related pages. No service-card grid exists.
+
 Retired by decision, not a gap: the static home-hero illustration (D-23 Q2). Its tests in
 `hero-static-illustration.test.ts` now state that the compiler path plans none and that no compiler
 template carries it.

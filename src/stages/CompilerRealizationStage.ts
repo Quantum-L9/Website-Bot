@@ -27,7 +27,12 @@ import {
 } from "../pipeline/evidence/RealizationEvidence.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { assertNoPretendInquiry } from "../realization/leadCapture.js";
-import { buildRunRequest, type RunRequestTemplate } from "../realization/runCompileRequest.js";
+import { REDIRECT_PROPOSAL_FILE, redirectObligation } from "../realization/redirects.js";
+import {
+  buildRunRequest,
+  pinnedRedirects,
+  type RunRequestTemplate,
+} from "../realization/runCompileRequest.js";
 import {
   COMPILER_ROOT_ENV,
   type CompileResultDocument,
@@ -125,7 +130,7 @@ const sha256Of = (bytes: Buffer | string) =>
 
 export class CompilerRealizationStage implements Stage {
   name = "compiler-realization";
-  version = "2.12.0";
+  version = "2.13.0";
   evidence = {
     // Same image-evidence dependency as the assembler it replaces.
     inputs: (ctx: BuildContext): EvidenceKind[] =>
@@ -186,6 +191,8 @@ export class CompilerRealizationStage implements Stage {
       );
       return;
     }
+
+    this.requireOldAddresses(ctx, request);
 
     const pin = this.options.pin ?? readCompilerPin(this.workspaceRoot);
     const installation = await verifyCompilerInstallation(
@@ -306,6 +313,39 @@ export class CompilerRealizationStage implements Stage {
     } finally {
       rmSync(work, { recursive: true, force: true });
     }
+  }
+
+  /**
+   * A redesign replaces a live site: every address the crawled old site served is kept, redirected or
+   * retired by the operator's map, or the build stops here, before it compiles, publishes or deploys
+   * anything. The proposal is written either way, and says when the crawl was incomplete.
+   */
+  private requireOldAddresses(ctx: BuildContext, request: CompileRequest): void {
+    const map = pinnedRedirects(request as unknown as RunRequestTemplate, this.workspaceRoot);
+    const obligation = redirectObligation(ctx, map);
+    if (!obligation) return;
+    const { proposal, refusal } = obligation;
+    const root = ctx.evidenceStore.rootDir;
+    if (!root.includes("://")) {
+      mkdirSync(root, { recursive: true });
+      writeFileSync(
+        join(root, REDIRECT_PROPOSAL_FILE),
+        `${JSON.stringify(proposal, null, 2)}\n`,
+        "utf-8",
+      );
+    }
+    if (proposal.crawl.status === "incomplete")
+      logger.warn(
+        { reasons: proposal.crawl.reasons, pages: proposal.crawl.pages },
+        "The old site's crawl is incomplete: addresses it did not reach are not covered",
+      );
+    if (refusal)
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `redesign redirects: ${refusal} (proposal: ${REDIRECT_PROPOSAL_FILE}; decide them in the redirect map the compile request pins)`,
+        false,
+        { unresolved: proposal.unresolved, crawl: proposal.crawl },
+      );
   }
 
   /** Resolve the compile request only after confinement to this workspace. */

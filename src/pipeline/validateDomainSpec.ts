@@ -82,6 +82,16 @@ function isValidPhone(value: string): boolean {
   return digits.length >= 7 && digits.length <= 15;
 }
 
+/** A well-formed BCP 47 tag with a two- or three-letter primary language. */
+function isLanguageTag(value: string): boolean {
+  if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$/.test(value)) return false;
+  try {
+    return Intl.getCanonicalLocales(value).length === 1;
+  } catch {
+    return false;
+  }
+}
+
 function isHttpsNormalizableUrl(value: string): boolean {
   const candidate = /^[A-Za-z][A-Za-z0-9+.-]*:/.test(value) ? value : `https://${value}`;
   try {
@@ -1281,6 +1291,12 @@ export function validateDomainSpec(
   check(
     typeof root.vertical === "string" && root.vertical.trim().length > 0,
     "vertical must be a non-empty string",
+  );
+  // Written into <html lang>, so it must be a tag a browser and a screen reader can resolve.
+  check(
+    root.language === undefined ||
+      (typeof root.language === "string" && isLanguageTag(root.language)),
+    'language, when present, must be a BCP 47 tag such as "en" or "es-MX"',
   );
   if (root.market_research !== undefined) {
     check(

@@ -12,6 +12,8 @@ export interface SpecRoute {
 export interface SiteSpec {
   client_id: string;
   business_name: string;
+  /** The page language, a BCP 47 tag; the shell uses en when the spec declares none. */
+  language?: string;
   routes: SpecRoute[];
   seo_contract?: { site_url?: string; contact_email?: string; contact_route?: string; phone?: string };
   conversion_authority?: { primary_action?: string; secondary_actions?: string[] };
@@ -89,6 +91,16 @@ export interface LeadCapture {
   form_route: string | null;
   primary_action: { label: string; href: string } | null;
   phone_action: { label: string; href: string } | null;
+  /** The contact email as a link, only when this run verified the address. */
+  email_action: { label: string; href: string } | null;
+  /** The contact route's own action, only as this run verified it (operator decision D15). */
+  contact_action: {
+    kind: "embedded_form" | "email";
+    route: string;
+    provider?: string;
+    embedUrl?: string;
+    email?: string;
+  } | null;
 }
 
 /** The trusted shell's Content-Security-Policy (website-bot.shell-policy/v1), from verified configuration. */

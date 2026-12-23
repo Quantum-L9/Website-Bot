@@ -380,6 +380,10 @@
           "version": "2.12.0",
           "fingerprint": "sha256:2d6445ff66219313c3aef644be40a69275ac552b7ef931cb776b8fc8797ee742",
           "output_unchanged": "only src/pipeline/evidence/Qualification.ts changed: its validator derives refusals from the record's own components (F-512-7); the records and reports this stage writes are unchanged"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:107953bac97187c83031e1e03e0fcb7894442effd3ac078b12725efe817a528f"
         }
       ]
     },
@@ -745,6 +749,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:06f711d7da35998ee1904ea8ec09763414e2c129e144d91eea190d428b6d7fea",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:f12d96bec5ad5bfe44c2982f234116dc6f1ec88c4d2e3c5e19ed460d246357ca",
+          "output_unchanged": "the validator also checks the new optional language field; every spec it accepts is loaded unchanged"
         }
       ]
     },
@@ -1012,6 +1021,11 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:2bf260a8b6e7f30fe9e337ac07118c83e1a81d197559137c4cafc5250e4bf8be"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:1a18ec5d0e24c1db87929efadd1317a3dfb57a359cb47e87bd4777da86e97916",
+          "output_unchanged": "transitive only: site-quality/extract-page.ts reads two metadata fields; discoverRoutes, serveDirectory and the other functions this stage uses are unchanged"
         }
       ]
     },
@@ -1144,6 +1158,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:d348beb501b42b327c7647afc3e2e9bc300d2b869cdd24dbc625cdb7351996a8",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:9f16cde6ffb32c1fec1671c56fd59215a3bb7b250a0cfb967e846d6709d0f884",
+          "output_unchanged": "transitive only: rendered-site.ts gains the required_internal_links check; StaticDistServer, the only export this stage uses, is unchanged"
         }
       ]
     },
@@ -1233,6 +1252,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:763849a3ada0f2f2e82d54ed3665141c6b8def9ecc27ccbdb35b2d2ebb2ae4f3",
           "output_unchanged": "the merge of #507's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:d697fb3ec1bb2e73021d679246fb08b21aa7ddae16d4d5bb971b74ed26339f14",
+          "output_unchanged": "transitive only: rendered-site.ts gains the required_internal_links check; StaticDistServer, the only export this stage uses, is unchanged"
         }
       ]
     },
@@ -1993,6 +2017,10 @@
         {
           "version": "1.5.1",
           "fingerprint": "sha256:c9808988ba761a8a08b8b34d91af2ebaf22fadc077a0b47412d9d6e4c8ad3939"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:03f52df239c455102e692aca899c19496bbdb2e6592d38fc9d7f9147f060e67b"
         }
       ]
     },
@@ -2646,6 +2674,10 @@
           "version": "1.10.0",
           "fingerprint": "sha256:040a9d6439f64c78e2eb7fb655d7a44f26df3a7bb8936114895db0c03bd9a286",
           "output_unchanged": "transitive only: redesign-schema-serializer omits a schema type every route opts out of; faqRenderingRoutes, the only function this stage reads from it, is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:9c7af88abf9df6b2f09b75d7500cadc6c074031693824a9c4a8db47a9c65540b"
         }
       ]
     },
@@ -2735,6 +2767,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:4f872eec6dda9c80f5340d1161873913d5330d5226b6ee3db6bfb46598009ab5",
           "output_unchanged": "LOCAL_EVIDENCE_PATHS also names .l9/deployment-probe.json (F-508-6); only client-source-publish reads that set, so this stage output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:5bfd7771a5759d29f0c21ba4292ad6272618a126147d0a81e992b82830258c88",
+          "output_unchanged": "transitive only: the validator also checks the new optional language field; the resolver's own output is unchanged"
         }
       ]
     },
@@ -2787,6 +2824,10 @@
         {
           "version": "4.6.0",
           "fingerprint": "sha256:642c6635a2a44f6e8d9b485156189c1a0b7f3079b8e9f0aff2439cd2dcbc6af0"
+        },
+        {
+          "version": "4.7.0",
+          "fingerprint": "sha256:e70e6d92025cec6a9bd05c664c464f0310341bb497c9c25f69bd1496697766ab"
         }
       ]
     },

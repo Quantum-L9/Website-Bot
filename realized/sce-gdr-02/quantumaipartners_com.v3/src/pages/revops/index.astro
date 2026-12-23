@@ -5,6 +5,7 @@
 // biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
 // One page per route. The route path is the request's literal; the page selects its route from
 // the spec, the content package and the presentation spec, and renders each presentation section.
+import RelatedLinks from "../../components/RelatedLinks.astro";
 import Section from "../../components/Section.astro";
 import { spec } from "../../data/site";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -21,4 +22,5 @@ const fold = routeFold(routePath);
 ---
 <BaseLayout title={page.metadata.title} description={page.metadata.description} currentPath={routePath} noindex={route.noindex === true}>
   {resolved.map((section, index) => <Section resolved={section} index={index} fold={index === 0 ? fold : undefined} />)}
+  <RelatedLinks path={routePath} />
 </BaseLayout>

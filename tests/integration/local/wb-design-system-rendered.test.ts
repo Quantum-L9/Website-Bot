@@ -295,9 +295,7 @@ void test("at 1440px the nav is inline and the toggle is not shown", async () =>
   await page.close();
 });
 
-void test("related pages render as a labelled link row, not a stray bulleted list (open gap M5-MIG-G05)", {
-  todo: "M5-MIG-G05: the shell renders no internal_links of the content package, so a page has no related-pages row. Owner: L3 shell templates.",
-}, async () => {
+void test("related pages render as a labelled link row, not a stray bulleted list (M5-MIG-G05)", async () => {
   for (const width of [1440, 390]) {
     const { page } = await open(width);
     const related = (await page.evaluate(`(() => {

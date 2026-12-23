@@ -12,6 +12,7 @@ import {
   type FoldPlan,
   headingClasses,
   isFirstContactSection,
+  leadFormAddsContact,
   leadFormRoute,
   primaryAction,
   type ResolvedSection,
@@ -56,8 +57,9 @@ const SceneComponent = scene
         })()))
   : null;
 // The lead form is trusted shell (R-25): the presentation spec has no key for it. It stands in the
-// first contact-intent section of the route the run's lead-capture input names as the form route.
-const placesLeadForm = semantics.intent === "contact" && route === leadFormRoute() && isFirstContactSection(route, semantics);
+// first contact-intent section of the route the run's lead-capture input gives the form or the
+// verified contact action.
+const placesLeadForm = semantics.intent === "contact" && route === leadFormRoute() && isFirstContactSection(route, semantics) && leadFormAddsContact(route);
 const lead = sections[0];
 const HeadingTag = index === 0 ? "h1" : "h2";
 const primary = fold?.primary ?? (semantics.actions?.startsWith("primary") ? primaryAction() : null);
@@ -116,7 +118,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
             <div class="actions fold-actions">
               {fold.primary && <a class="action action-primary" data-cta data-fold-entry="primary_action" href={fold.primary.href}>{fold.primary.label}</a>}
               {secondary && <a class="action action-secondary" data-cta href={secondary.href}>{secondary.label}</a>}
-              {fold.channel && <a class="action action-channel" data-fold-entry="channel" href={fold.channel.href}>{fold.channel.label}</a>}
+              {fold.channel && <a class="action action-channel" data-cta data-fold-entry="channel" href={fold.channel.href}>{fold.channel.label}</a>}
             </div>
           )}
           {section.blocks.map((block, blockIndex) => {

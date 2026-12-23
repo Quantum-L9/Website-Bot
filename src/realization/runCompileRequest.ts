@@ -18,6 +18,9 @@
 //   website-bot.structured-data/<id>           the JSON-LD this run's schema stage produced,
 //                                              placed site-wide or on its route
 //                                              (structuredDataDocument)
+//   website-bot.redirects/<id>                 the operator's committed redirect map, unchanged,
+//                                              after it was checked against this run's routes
+//                                              (assertRedirects)
 //   website-bot.presentation-spec/<id>         only when this run's design-intelligence stage
 //                                              authored and admitted a presentation spec
 //                                              (Campaign 14): that spec's envelope, under its own
@@ -46,6 +49,7 @@ import {
 } from "./deliveredImages.js";
 
 import { LEAD_CAPTURE_REF_PREFIX, leadCaptureDocument } from "./leadCapture.js";
+import { assertRedirects, REDIRECTS_REF_PREFIX, type RedirectsDocument } from "./redirects.js";
 import { SHELL_POLICY_REF_PREFIX, shellPolicyDocument } from "./shellPolicyInput.js";
 import { STRUCTURED_DATA_REF_PREFIX, structuredDataDocument } from "./structuredDataInput.js";
 
@@ -114,6 +118,18 @@ export interface RunRequest {
   deliversImages: boolean;
 }
 
+/** The redirect map a compile request pins, or undefined when it pins none. */
+export function pinnedRedirects(
+  template: Pick<RunRequestTemplate, "semantic_inputs">,
+  workspaceRoot: string,
+): RedirectsDocument | undefined {
+  const input = template.semantic_inputs?.find((entry) =>
+    entry.ref.startsWith(REDIRECTS_REF_PREFIX),
+  );
+  if (!input?.path) return undefined;
+  return JSON.parse(readFileSync(resolve(workspaceRoot, input.path), "utf-8")) as RedirectsDocument;
+}
+
 const fail = (message: string): never => {
   throw new BuildError("COMPILER_REALIZATION_FAILED", message);
 };
@@ -166,6 +182,10 @@ export function buildRunRequest(
     ...write("domain-spec.semantic-spec.yaml", envelope),
     revision: (parse(envelope) as { revision: string }).revision,
   };
+
+  // The operator's redirect map is a decision, not run evidence: it ships as committed or not at all.
+  const redirects = pinnedRedirects(template, workspaceRoot);
+  if (redirects) assertRedirects(redirects, ctx);
 
   // Content and delivered images from this run's evidence.
   const images = deliveredImages(ctx.resolvedImages?.values() ?? []);

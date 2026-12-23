@@ -6,6 +6,10 @@
 // A failing render is a failed build (RENDERED_SITE_VALIDATION_FAILED), and an
 // unavailable browser is the same failure, never a skipped gate.
 //
+// It is also handed the internal links the accepted content package requires
+// of it (required_internal_links): a link to a page this site does not have
+// fails the build rather than being dropped or rendered dead.
+//
 // Each route is handed what the accepted artifacts require of it: the
 // blueprint's section order and, per identity-bound image slot, the published
 // file it must show in its section; the published logo on every route. These
@@ -22,6 +26,7 @@ import { type BuildContext, clientAssetRoot } from "../pipeline/BuildContext.js"
 import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { resolveSectionRenderer, sectionShowsBoundImage } from "../pipeline/sectionClasses.js";
+import { internalLinkExpectations } from "../realization/internalLinks.js";
 import {
   placementRole,
   placementSectionId,
@@ -148,6 +153,10 @@ export function routeVisualExpectations(ctx: BuildContext): Map<string, RouteVis
       { images: logo ? [{ slot: "global:logo", src: logo }] : [] },
     ]),
   );
+  for (const [slug, links] of internalLinkExpectations(ctx)) {
+    const expectation = expectations.get(slug);
+    if (expectation) expectation.internal_links = links;
+  }
   if (!blueprint) return expectations;
 
   const routes = new Map(
@@ -225,7 +234,7 @@ function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRou
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.5.1";
+  version = "1.6.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

@@ -99,6 +99,11 @@ export interface RouteVisualExpectation {
   /** Blueprint section ids in order; absent when no blueprint governs the route. */
   section_order?: string[];
   images: ExpectedRouteImage[];
+  /**
+   * Internal links the accepted content package requires in the page's main content, and the ones
+   * it asks for that no page of the site satisfies. Absent when the package asks for none.
+   */
+  internal_links?: { links: Array<{ href: string; text: string }>; problems: string[] };
 }
 
 export interface RenderRouteSpec {
@@ -236,6 +241,8 @@ export interface RenderedPageFacts {
   inner_width: number;
   images: Array<{ src: string; complete: boolean; natural_width: number; alt: string | null }>;
   internal_links: string[];
+  /** Same-site links inside <main>, with their visible text; absent on facts that predate it. */
+  main_links?: Array<{ href: string; text: string }>;
   json_ld_blocks: string[];
 }
 
@@ -274,6 +281,36 @@ export function firstStackUrl(stack: string | undefined): string | undefined {
     return withoutPosition;
   }
   return undefined;
+}
+
+const linkPath = (href: string): string => {
+  const path = href.split(/[?#]/)[0] ?? "";
+  return path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+};
+
+/**
+ * The internal links the accepted content requires, checked where a reader meets them: inside <main>,
+ * with the package's own anchor text, to a page the build wrote. A menu link to the same page does not
+ * count, since every page carries the menu.
+ */
+function requiredLinkFaults(
+  facts: RenderedPageFacts,
+  expected: NonNullable<RouteVisualExpectation["internal_links"]>,
+  distDir: string,
+): string[] {
+  const shown = (facts.main_links ?? []).map(
+    (link) => `${linkPath(link.href)}|${link.text.replace(/\s+/g, " ").trim()}`,
+  );
+  return [
+    ...expected.problems,
+    ...expected.links.flatMap(({ href, text }) => {
+      if (!shown.includes(`${linkPath(href)}|${text.replace(/\s+/g, " ").trim()}`))
+        return [`"${text}" to ${href} is not rendered in the page's content`];
+      return resolveDistFile(distDir, href)
+        ? []
+        : [`"${text}" leads to ${href}, which was not built`];
+    }),
+  ];
 }
 
 export function evaluateRouteFacts(
@@ -348,6 +385,17 @@ export function evaluateRouteFacts(
       ? `${facts.internal_links.length} internal link(s) resolve`
       : `unresolved: ${[...new Set(unresolved)].join(", ")}`,
   );
+  const required = route.expect?.internal_links;
+  if (required) {
+    const faults = requiredLinkFaults(facts, required, distDir);
+    push(
+      "required_internal_links",
+      faults.length === 0,
+      faults.length === 0
+        ? `${required.links.length} required internal link(s) rendered`
+        : faults.slice(0, 8).join("; "),
+    );
+  }
   const badJsonLd = facts.json_ld_blocks.filter((block) => {
     try {
       JSON.parse(block);
@@ -505,7 +553,9 @@ export function evaluateSiteChecks(distDir: string): RenderCheck[] {
  */
 const PAGE_FACTS_FUNCTION = `() => {
   const h1s = Array.from(document.querySelectorAll("h1"));
-  const nav = document.querySelector("nav[aria-label='Primary'], header nav, nav");
+  // The primary navigation by name first: a related-pages nav precedes it in document order.
+  const nav =
+    document.querySelector("nav[aria-label='Primary']") || document.querySelector("header nav") || document.querySelector("nav");
   const meta = document.querySelector("meta[name='description']");
   const canonical = document.querySelector("link[rel='canonical']");
   return {
@@ -528,6 +578,12 @@ const PAGE_FACTS_FUNCTION = `() => {
     internal_links: Array.from(document.querySelectorAll("a[href]"))
       .map((anchor) => anchor.getAttribute("href") || "")
       .filter((href) => href.startsWith("/") && !href.startsWith("//")),
+    main_links: Array.from(document.querySelectorAll("main a[href], #main-content a[href]"))
+      .map((anchor) => ({
+        href: anchor.getAttribute("href") || "",
+        text: (anchor.textContent || "").replace(/\\s+/g, " ").trim(),
+      }))
+      .filter((link) => link.href.startsWith("/") && !link.href.startsWith("//")),
     json_ld_blocks: Array.from(document.querySelectorAll("script[type='application/ld+json']")).map(
       (script) => script.textContent || "",
     ),

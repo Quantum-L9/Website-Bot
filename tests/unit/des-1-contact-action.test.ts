@@ -221,10 +221,6 @@ void test("evidence for a different value than the spec now carries is not used"
   }
 });
 
-/** The realized shell renders no contact action of the run: M5-MIG-G07. */
-const CONTACT_ACTION_GAP =
-  "M5-MIG-G07: the run's verified contact action (email or embedded form) is not part of the lead-capture input, so the contact route offers no contact action of its own. Owner: L6 seam (lead-capture document) + L3 shell.";
-
 void test("the operator's label leads to the contact route when its contact action is verified", async () => {
   const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
   try {
@@ -239,9 +235,7 @@ void test("the operator's label leads to the contact route when its contact acti
   }
 });
 
-void test("the verified contact action reaches the contact route (open gap M5-MIG-G07)", {
-  todo: CONTACT_ACTION_GAP,
-}, async () => {
+void test("the verified contact action reaches the contact route (M5-MIG-G07)", async () => {
   const ctx = context({ contact_email: EMAIL, contact_route: "/contact" });
   try {
     await verify(ctx);

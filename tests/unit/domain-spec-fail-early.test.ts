@@ -132,6 +132,15 @@ for (const { name, spec, error } of BAD_SPECS) {
   });
 }
 
+void test("a spec's language must be a tag a browser can resolve; a spec without one is accepted", () => {
+  for (const language of [undefined, "en", "es-MX", "zh-Hans"])
+    assert.doesNotThrow(() =>
+      validateDomainSpec(baseSpec(language === undefined ? {} : { language }), "test.yaml"),
+    );
+  for (const language of ["", "English", "en_US", "e", 7, 'en" onload="x'])
+    rejects(baseSpec({ language }), /language, when present, must be a BCP 47 tag/);
+});
+
 void test("validation rejects a missing site_url in every mode that assembles a site", () => {
   const spec = baseSpec({ seo_contract: undefined });
   for (const mode of ["local-proof", "publish-proof", "end-to-end"] as const) {

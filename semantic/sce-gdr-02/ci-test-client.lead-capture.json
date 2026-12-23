@@ -10,5 +10,7 @@
   "phone_action": {
     "label": "Call +15555550100",
     "href": "tel:+15555550100"
-  }
+  },
+  "email_action": null,
+  "contact_action": null
 }
