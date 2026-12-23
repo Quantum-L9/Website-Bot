@@ -254,14 +254,23 @@ specification.
 3. **Edit the site specification** so that it does what you accepted, and recompile as usual.
 4. **Open one pull request** with that change and the imported file, so the reviewer sees the proposal
    next to the change.
-5. **Build** with the file, to production:
+5. **Build** with the file, to production. Without `VERCEL_TARGET=production` the same command deploys a
+   preview, and a preview measures nothing:
 
    ```bash
-   npm run pipeline:end-to-end -- --spec=<domain-spec> --compile-request=<request> \
+   VERCEL_TARGET=production WEBSITE_BOT_ALLOW_PRODUCTION=true WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking \
+     npm run pipeline:end-to-end -- --spec=<domain-spec> --compile-request=<request> \
      --improvements=semantic/improvements/<client>/<digest>.json --auto-register-seo-bot
    ```
 
-   The build workflows take the same path in their optional `improvements` input. The file is checked
+   The deploy stage refuses production unless all three are set as above and this build has a passing
+   blind-judge verdict (a client with no old site to compare with is excused) and a passing visual-QA
+   verdict (ADR-0021). A PostHog key is required too. The release is accepted only when the
+   site's own domain is assigned to the deployment and answers without `noindex`
+   ([Deployment probe](#deployment-probe-campaign-15-l2)). The build workflows do not set these three
+   variables: put them in Infisical for the build.
+
+   The build workflows take the file's path in their optional `improvements` input. The file is checked
    before anything is paid for: its digests, the client, the contract version, that it was listed at
    most 30 days ago (import it again if not; there is no override), and that its site is the
    specification's `seo_contract.site_url`. The build keeps its own copy, and a resume uses that one.
@@ -283,6 +292,9 @@ A refused proposal never fails the release. The site is live either way.
 - **Only a production release is measured.** The handoff names proposals only when Vercel itself reports
   the deployment's target as `production`. For a preview, or when the evidence for the release is
   incomplete, it names none, and the run says why.
+- **What was not sent is said so.** The closing lines name the reason when SEO-Bot has no outcome for a
+  proposal: registration not asked for, SEO-Bot not reachable, refused, or no usable answer. The resume
+  command a failed run prints repeats the flags the build's own record does not hold.
 - **No answer is not success.** If SEO-Bot answers without a word about the proposals, it is an older
   version, or two handoffs were sealed in the same instant. Registration is recorded as pending
   (`improvements_unanswered`). Resume the build once SEO-Bot is current: it sends the same handoff.
@@ -299,11 +311,18 @@ both are deployed.
    the versions differ.
 4. Accept one small proposal, release it, and check that it says `stamped`.
 
-**A site SEO-Bot knows under another address.** The handoff names the site's declared address
-(`seo_contract.site_url`) when Vercel serves the deployment on it, and otherwise the first address
-Vercel lists. Earlier versions always sent the first one. If that was a `*.vercel.app` address, the
-next release registers the site a second time, under its own domain. Set `active` to false on the old
-client row in SEO-Bot, or both are monitored and both use the paid providers.
+**A site SEO-Bot knows under another address.** SEO-Bot files a site under the address the handoff
+names. That is the site's own address (`seo_contract.site_url`, or its `www.` twin) only when Vercel
+assigned the deployment to it and it was seen serving this build's home page. A domain whose DNS still
+points at the old site does not count. Otherwise the handoff names the first other address Vercel lists,
+or the deployment's own URL. The reason is in the log and in the deployment evidence
+(`deployment_url_reason`). A resume keeps the address the release was recorded under.
+
+A site may therefore start under a provisional `*.vercel.app` address. On its first production release
+under the real domain, SEO-Bot moves the client to that domain itself, when the client and the repository
+are the same. There is nothing to do. Only where an earlier version already registered the site twice
+must you set the row of the `*.vercel.app` address to inactive in SEO-Bot's database (`clients.active`).
+Otherwise both are monitored, and both use the paid providers.
 
 To roll back, take back Website-Bot first, then SEO-Bot. Releases already recorded stay, and do no harm.
 

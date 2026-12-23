@@ -49,6 +49,11 @@
           "version": "3.3.0",
           "fingerprint": "sha256:d50bb447f7d4f77e2335fae4bed662766d71bbba7e2c714f3814567b2ec8f15a",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "3.3.0",
+          "fingerprint": "sha256:e07d5b99234fb595c7d6a43b7b48122082a218332c1b371048fdd9f9368757a5",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -276,6 +281,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:467d7d9297eef7e4798e554e7601829ad241444dcf788f64aa2e0a3ee69a44f5",
           "output_unchanged": "the SEO-Bot client gained listImprovementProposals, which only the import command calls; build economics gained the optional improvement_snapshot record; the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:1216f2ba4d0ccc0dccc08673387aa6725f75428ca40612b614ff3750b507d97f",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -429,6 +439,11 @@
           "version": "2.16.0",
           "fingerprint": "sha256:10b1cd788b9dd414af0bb538326642cb855113e5ffbbd91a00bd1290e6ba53b6",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:bd1c78e5e6233f31724bef80072212bf7adcb38e6c9f20592152225dcf8706b9",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -654,6 +669,11 @@
           "version": "1.9.0",
           "fingerprint": "sha256:4335495257d81a08b29981ed4459a59b778b901f98aaab9f858213fdacf37325",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:058b2bb2baa24e395511dd28f8c52144bac658f20dd8ee29ff6691a6250a6e11",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -824,6 +844,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:a9129bddac7ecbb7e011d9a1080202d60b359405f7d32d11f81d70959745cc6d",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:77060cf419129fe1eaac83c65e261ae6710833803fb9a4ec1c4fddb2b4ff92a3",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -884,6 +909,10 @@
         {
           "version": "5.3.0",
           "fingerprint": "sha256:b24c1e522c2b059b7c61b2c45a81f3ea2ab35ba6dadaaad3f61f6f90d751ad0c"
+        },
+        {
+          "version": "5.4.0",
+          "fingerprint": "sha256:0d440c1cfc488c91e33a115611c5cec07c73a7c64349c8d17880c87dfda00d86"
         }
       ]
     },
@@ -1082,6 +1111,11 @@
           "version": "1.3.0",
           "fingerprint": "sha256:84f011bc9546abc2302ea6bccec9181b5601639e3ec13feed7092e1d2393c777",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:4d79f442f3679ae2678d8e60ae4d25e1f4eada845535b9f4a1ed2b150377379b",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -1286,6 +1320,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:5cbb8cb8222e9ae9d2256cc87fb8e597ef88e694055c6619e3821f06d436a781",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; rendered-site.ts gained the page content digest in its renderer; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:325ccd67899661d6d331a48df9bd8dab75790bcf180033a79e411ca46828c1d8",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; the page content digest leaves out copyright years differently; the stage uses only the static server of rendered-site.ts; this stage's output is unchanged"
         }
       ]
     },
@@ -1385,6 +1424,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:bba817ac47bc5fcba939ef6de492019a961721fb2b5aeb4b3c0981fd67b48fa3",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; rendered-site.ts gained the page content digest in its renderer; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:0767dc08dbb0b12cf7717650af88ea328c818225077b16853f51fd2c46434870",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; the page content digest leaves out copyright years differently; the stage uses only the static server of rendered-site.ts; this stage's output is unchanged"
         }
       ]
     },
@@ -1497,6 +1541,11 @@
           "version": "1.0.2",
           "fingerprint": "sha256:bb7827e0ba3486f88452f38a1f836418aeb5797b4778ee64e09ab4c2871d40c0",
           "output_unchanged": "build economics gained the optional improvement_snapshot record; this stage's output is unchanged"
+        },
+        {
+          "version": "1.0.2",
+          "fingerprint": "sha256:2bba4b964bc6a5a99d3a671ec31a4fb8f208a47cd5a599f535a075620d95e52a",
+          "output_unchanged": "ResumeTarget.ts gained the printed resume command; the stage uses only specDigest; this stage's output is unchanged"
         }
       ]
     },
@@ -1727,6 +1776,11 @@
           "version": "1.8.2",
           "fingerprint": "sha256:647ac5e2aa15c025ade65b90fb0d25f846ca89c294c064f4daec5b7f9e7ff0e8",
           "output_unchanged": "the SEO-Bot client gained listImprovementProposals, which only the import command calls; build economics gained the optional improvement_snapshot record; the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:c8a17ebadea545ee6ecb3e26f5655c7471c4483fe05bc13144a8471660e3363e",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -1820,6 +1874,11 @@
           "version": "1.4.0",
           "fingerprint": "sha256:9064250e9ea9bd3fb3f73a75723ea52fe64388504bb8f68ca76f296b232215ef",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:4c876ce071fe6d0a006806cbfc9b757182a6d786c3500c1d3e4dc1b0d2d977e4",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -1911,6 +1970,11 @@
           "version": "2.10.0",
           "fingerprint": "sha256:33ae4d3c8dd9b920a58f9075362afe2620d249aa5cd1fc70b69a0ec52a765b2e",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:a32588443e440df00e63ea34a314ee1a01795278f47e0a9d8d79d39f7683d667",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2199,6 +2263,10 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:af7083872d8c8c3a9064e83d1fac4e87516f656a803f19f02e64d47cd5f65a5b"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:df0b66eac72e975057e673d38e127c8745351c78b16d29e4c80bc75306520340"
         }
       ]
     },
@@ -2255,6 +2323,11 @@
           "version": "3.0.1",
           "fingerprint": "sha256:b23bf9ff5cdbe47416dda2a73203519b6d573fc3cbe932931f009aa64264d46e",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "3.0.1",
+          "fingerprint": "sha256:d0eb186a6c9eb9451b7e86e18ceb103ca7d904a4f98cf63335d3e67c02d96060",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2765,6 +2838,11 @@
           "version": "5.1.0",
           "fingerprint": "sha256:f1ca216ea937b2ffe6ed4a06241aff69b11ba965a4d7702b0b6088cd7720fedc",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.1.0",
+          "fingerprint": "sha256:cb829e0c830383f0289417f49603179bc5e32d256c07a96c15b2364273e17d14",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -2881,6 +2959,11 @@
           "version": "1.11.0",
           "fingerprint": "sha256:f8fe76fcedc0a4657baf3db70d745489fa693b80776ee079282bd018bdb6d014",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:405d13a986aa806562ed2fca8d7c20955d5388b4754c7a06373b88dc83353009",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -3003,6 +3086,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:36b639d99e5b56da63e0a0506599085ed4ea913dd279d8a89a3543b1995c7527",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:d7c331d224c100698e6131ae06d447472600d758b746e09d6954862df141cc37",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     },
@@ -3075,6 +3163,10 @@
         {
           "version": "4.11.0",
           "fingerprint": "sha256:1d8c1f7e6dfe24fdb316fc80e3a529d1b1b3eb9979387a2f5908f31aba962494"
+        },
+        {
+          "version": "4.12.0",
+          "fingerprint": "sha256:42bd4a1e7dcce5a403bc720061790faa82298c0eb77e47e158b1cd2c8cc2233f"
         }
       ]
     },
@@ -3152,6 +3244,11 @@
           "version": "5.3.1",
           "fingerprint": "sha256:1842a0fc9f67e59683b546109b5dea89930cceb76677800a6d4cc68d1b3a0a67",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:28e113f12b28e1e52a6f8596cdee6f81c94148a97991c7ed49168ba9c7d20af6",
+          "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
         }
       ]
     }
