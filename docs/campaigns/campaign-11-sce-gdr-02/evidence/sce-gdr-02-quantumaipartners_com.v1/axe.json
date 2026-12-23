@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:264c06dbc8bbe6de39fc8f71abf8ce2ed9d662355860b4933d17c5a5fc5d1050",
+      "sha256": "sha256:1cb7bf58bbdd6fdc9e74f76d11c145c22d9d0945512953c13bd4cb379ec25718",
       "files": 36
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:f925bd12fb9cea3168f3914870100e6ca3e72706f16008dbbc0c0bd223f48e4e"
+      "sha256": "sha256:b759030d55d1514317fd838275ae8785b4b21ab21583f824192b5f0ca0dec8fc"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,7 +29,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:4a085a79644f0f5fcf989cac62ede69137e72ed1ac471fa30c79a1cd8c95a305",
+    "sha256": "sha256:0dc475042e13037a97e0e15296111d59af16effcee792b24f75bc29c739ba05d",
     "files": 18
   },
   "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
@@ -51,65 +51,70 @@
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 25,
+      "passes": 26,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 7
+          "nodes": 16
         }
       ],
-      "inapplicable": 39
+      "inapplicable": 38
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 25,
+      "passes": 26,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 2
+          "nodes": 12
         }
       ],
-      "inapplicable": 39
+      "inapplicable": 38
     },
     {
       "route": "/revops",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 21,
+      "passes": 22,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 5
+          "nodes": 15
         }
       ],
-      "inapplicable": 43
+      "inapplicable": 42
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 25,
+      "passes": 26,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 6
+          "nodes": 14
         }
       ],
-      "inapplicable": 39
+      "inapplicable": 38
     },
     {
       "route": "/contact",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 19,
-      "incomplete": [],
-      "inapplicable": 45
+      "passes": 20,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "inapplicable": 44
     },
     {
       "route": "/",
@@ -120,7 +125,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 9
+          "nodes": 20
         }
       ],
       "inapplicable": 38
@@ -134,7 +139,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 7
+          "nodes": 13
         }
       ],
       "inapplicable": 38
@@ -148,7 +153,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 5
+          "nodes": 8
         }
       ],
       "inapplicable": 42
@@ -162,7 +167,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 6
+          "nodes": 13
         }
       ],
       "inapplicable": 38
@@ -176,7 +181,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 1
+          "nodes": 5
         }
       ],
       "inapplicable": 44

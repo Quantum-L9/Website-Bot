@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:264c06dbc8bbe6de39fc8f71abf8ce2ed9d662355860b4933d17c5a5fc5d1050",
+      "sha256": "sha256:1cb7bf58bbdd6fdc9e74f76d11c145c22d9d0945512953c13bd4cb379ec25718",
       "files": 36
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:f925bd12fb9cea3168f3914870100e6ca3e72706f16008dbbc0c0bd223f48e4e"
+      "sha256": "sha256:b759030d55d1514317fd838275ae8785b4b21ab21583f824192b5f0ca0dec8fc"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,7 +29,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:4a085a79644f0f5fcf989cac62ede69137e72ed1ac471fa30c79a1cd8c95a305",
+    "sha256": "sha256:0dc475042e13037a97e0e15296111d59af16effcee792b24f75bc29c739ba05d",
     "files": 18
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
@@ -110,7 +110,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3339 characters of body text"
+            "detail": "3329 characters of body text"
           },
           {
             "name": "meta_description",
@@ -225,7 +225,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2284 characters of body text"
+            "detail": "2304 characters of body text"
           },
           {
             "name": "meta_description",
@@ -340,7 +340,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2334 characters of body text"
+            "detail": "2354 characters of body text"
           },
           {
             "name": "meta_description",
@@ -455,7 +455,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2369 characters of body text"
+            "detail": "2389 characters of body text"
           },
           {
             "name": "meta_description",
@@ -570,7 +570,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1114 characters of body text"
+            "detail": "1134 characters of body text"
           },
           {
             "name": "meta_description",
@@ -600,7 +600,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "18 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -685,7 +685,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3278 characters of body text"
+            "detail": "3218 characters of body text"
           },
           {
             "name": "meta_description",
@@ -800,7 +800,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2241 characters of body text"
+            "detail": "2193 characters of body text"
           },
           {
             "name": "meta_description",
@@ -915,7 +915,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2252 characters of body text"
+            "detail": "2243 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1030,7 +1030,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2290 characters of body text"
+            "detail": "2278 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1145,7 +1145,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1045 characters of body text"
+            "detail": "1023 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1175,7 +1175,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "18 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",

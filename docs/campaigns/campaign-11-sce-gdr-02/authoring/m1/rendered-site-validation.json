@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:dafab75b5e84b3e15c0604fef404d2be47b46bd75cc8beb6f3013904d6728ec8",
+      "sha256": "sha256:e5d71482e3d670cdc91c0c9cc1df5159f1ce0007fbabd6fa5ca6d64ad329506b",
       "files": 36
     },
     "expectation": {
@@ -25,7 +25,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:4a085a79644f0f5fcf989cac62ede69137e72ed1ac471fa30c79a1cd8c95a305",
+    "sha256": "sha256:0dc475042e13037a97e0e15296111d59af16effcee792b24f75bc29c739ba05d",
     "files": 18
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
@@ -106,7 +106,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3339 characters of body text"
+            "detail": "3329 characters of body text"
           },
           {
             "name": "meta_description",
@@ -221,7 +221,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2284 characters of body text"
+            "detail": "2304 characters of body text"
           },
           {
             "name": "meta_description",
@@ -336,7 +336,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2334 characters of body text"
+            "detail": "2354 characters of body text"
           },
           {
             "name": "meta_description",
@@ -451,7 +451,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2369 characters of body text"
+            "detail": "2389 characters of body text"
           },
           {
             "name": "meta_description",
@@ -566,7 +566,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1114 characters of body text"
+            "detail": "1134 characters of body text"
           },
           {
             "name": "meta_description",
@@ -596,7 +596,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "18 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -681,7 +681,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3278 characters of body text"
+            "detail": "3218 characters of body text"
           },
           {
             "name": "meta_description",
@@ -796,7 +796,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2241 characters of body text"
+            "detail": "2193 characters of body text"
           },
           {
             "name": "meta_description",
@@ -911,7 +911,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2252 characters of body text"
+            "detail": "2243 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1026,7 +1026,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2290 characters of body text"
+            "detail": "2278 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1141,7 +1141,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1045 characters of body text"
+            "detail": "1023 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1171,7 +1171,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "18 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",

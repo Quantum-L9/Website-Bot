@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:dafab75b5e84b3e15c0604fef404d2be47b46bd75cc8beb6f3013904d6728ec8",
+      "sha256": "sha256:e5d71482e3d670cdc91c0c9cc1df5159f1ce0007fbabd6fa5ca6d64ad329506b",
       "files": 36
     },
     "expectation": {
@@ -25,7 +25,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:4a085a79644f0f5fcf989cac62ede69137e72ed1ac471fa30c79a1cd8c95a305",
+    "sha256": "sha256:0dc475042e13037a97e0e15296111d59af16effcee792b24f75bc29c739ba05d",
     "files": 18
   },
   "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
@@ -47,65 +47,70 @@
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 25,
+      "passes": 26,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 7
+          "nodes": 16
         }
       ],
-      "inapplicable": 39
+      "inapplicable": 38
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 25,
+      "passes": 26,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 2
+          "nodes": 12
         }
       ],
-      "inapplicable": 39
+      "inapplicable": 38
     },
     {
       "route": "/revops",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 21,
+      "passes": 22,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 5
+          "nodes": 15
         }
       ],
-      "inapplicable": 43
+      "inapplicable": 42
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 25,
+      "passes": 26,
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 6
+          "nodes": 14
         }
       ],
-      "inapplicable": 39
+      "inapplicable": 38
     },
     {
       "route": "/contact",
       "viewport": "desktop",
       "status": "PASS",
       "violations": [],
-      "passes": 19,
-      "incomplete": [],
-      "inapplicable": 45
+      "passes": 20,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "nodes": 4
+        }
+      ],
+      "inapplicable": 44
     },
     {
       "route": "/",
@@ -116,7 +121,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 9
+          "nodes": 20
         }
       ],
       "inapplicable": 38
@@ -130,7 +135,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 7
+          "nodes": 13
         }
       ],
       "inapplicable": 38
@@ -144,7 +149,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 5
+          "nodes": 8
         }
       ],
       "inapplicable": 42
@@ -158,7 +163,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 6
+          "nodes": 13
         }
       ],
       "inapplicable": 38
@@ -172,7 +177,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 1
+          "nodes": 5
         }
       ],
       "inapplicable": 44
