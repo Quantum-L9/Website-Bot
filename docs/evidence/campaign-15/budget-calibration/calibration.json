@@ -1,0 +1,96 @@
+{
+  "schema": "website-bot.performance-calibration/v1",
+  "criterion": "ADR-0025 Decision 5: at least 3 sites, each measured 3 times (median timings), every budget met",
+  "met": true,
+  "enforcement_now": "advisory",
+  "recommendation": "may_become_blocking",
+  "measure_version": "1.1.0",
+  "sites": [
+    {
+      "site": "quantumaipartners_com.v1",
+      "runs": 3,
+      "status": "PASS",
+      "measure_version": "1.1.0",
+      "environment": {
+        "browser": "chromium 160.0.8195.19",
+        "playwright": "1.66.0",
+        "cpus": 4,
+        "load_average": {
+          "before": [1.04, 0.45, 0.21],
+          "after": [1.17, 0.6, 0.27]
+        }
+      },
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "quantumaipartners_com.v3",
+      "runs": 3,
+      "status": "PASS",
+      "measure_version": "1.1.0",
+      "environment": {
+        "browser": "chromium 160.0.8195.19",
+        "playwright": "1.66.0",
+        "cpus": 4,
+        "load_average": {
+          "before": [1.22, 0.63, 0.29],
+          "after": [1.47, 0.77, 0.35]
+        }
+      },
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "l9-showcase",
+      "runs": 3,
+      "status": "PASS",
+      "measure_version": "1.1.0",
+      "environment": {
+        "browser": "chromium 160.0.8195.19",
+        "playwright": "1.66.0",
+        "cpus": 4,
+        "load_average": {
+          "before": [1.71, 0.85, 0.38],
+          "after": [1.55, 0.86, 0.39]
+        }
+      },
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "replay-plumbing",
+      "runs": 3,
+      "status": "PASS",
+      "measure_version": "1.1.0",
+      "environment": {
+        "browser": "chromium 160.0.8195.19",
+        "playwright": "1.66.0",
+        "cpus": 4,
+        "load_average": {
+          "before": [1.95, 0.96, 0.43],
+          "after": [1.68, 0.96, 0.44]
+        }
+      },
+      "breaches": [],
+      "not_run": []
+    },
+    {
+      "site": "ci-test-client",
+      "runs": 3,
+      "status": "PASS",
+      "measure_version": "1.1.0",
+      "environment": {
+        "browser": "chromium 160.0.8195.19",
+        "playwright": "1.66.0",
+        "cpus": 4,
+        "load_average": {
+          "before": [1.58, 0.97, 0.45],
+          "after": [1.31, 0.95, 0.46]
+        }
+      },
+      "breaches": [],
+      "not_run": []
+    }
+  ],
+  "reasons": []
+}

@@ -1,5 +1,7 @@
 # Campaign 15 L6: performance budget calibration
 
+> **Superseded on 2026-12-23** by [`../budget-calibration/`](../budget-calibration/outcome.md): the calibration on the runner that enforces the budgets, with the repository's pinned Playwright Chromium. This record, measured in a container, is kept as it was.
+
 **Verdict: the criterion is met on these lab measurements. Enforcement stays `advisory` until the operator changes it** ([`calibration.json`](calibration.json), computed by [`scripts/c15/calibration-verdict.ts`](../../../../scripts/c15/calibration-verdict.ts)). [ADR-0025](../../../adr/ADR-0025-performance-budgets-advisory-then-blocking.md) Decision 5 allows `blocking` only when at least 3 sites, each measured 3 times, meet every budget. All five sites measured do.
 
 ## Conditions
