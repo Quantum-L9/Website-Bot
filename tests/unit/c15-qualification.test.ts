@@ -73,6 +73,9 @@ async function builtContext(): Promise<BuildContext> {
 const reportOf = (ctx: BuildContext) =>
   JSON.parse(readFileSync(resolve(ctx.evidenceStore.rootDir, PERFORMANCE_REPORT_FILE), "utf8"));
 
+/** The committed budgets under advisory enforcement, for the tests of what advisory does. */
+const advisoryConfig = (): BudgetConfig => ({ ...loadBudgetConfig(), enforcement: "advisory" });
+
 test("the stage records the verdict bound to the dist, and reuses it for the same dist and conditions", async () => {
   const ctx = await builtContext();
   try {
@@ -81,17 +84,17 @@ test("the stage records the verdict bound to the dist, and reuses it for the sam
       measured += 1;
       return fast();
     };
-    await new PerformanceBudgetStage(measure).run(ctx);
+    await new PerformanceBudgetStage(measure, advisoryConfig).run(ctx);
     const first = reportOf(ctx);
     assert.equal(first.status, "PASS");
     assert.equal(first.dist_digest, ctx.buildProof?.distDigest);
     assert.equal(first.reused, false);
-    await new PerformanceBudgetStage(measure).run(ctx);
+    await new PerformanceBudgetStage(measure, advisoryConfig).run(ctx);
     assert.equal(measured, 1, "nothing relevant changed: the measurement is reused");
     assert.equal(reportOf(ctx).reused, true);
     // Budgets apply afresh to a reused measurement.
     const strict: BudgetConfig = {
-      ...loadBudgetConfig(),
+      ...advisoryConfig(),
       budgets: { ...loadBudgetConfig().budgets, lcp_ms: 500 },
     };
     await new PerformanceBudgetStage(measure, () => strict).run(ctx);
@@ -99,7 +102,7 @@ test("the stage records the verdict bound to the dist, and reuses it for the sam
     assert.equal(reportOf(ctx).status, "BREACH");
     // Other measurement conditions are a new measurement.
     const slower: BudgetConfig = {
-      ...loadBudgetConfig(),
+      ...advisoryConfig(),
       conditions: { ...loadBudgetConfig().conditions, cpu_slowdown: 6 },
     };
     await new PerformanceBudgetStage(measure, () => slower).run(ctx);
@@ -113,7 +116,7 @@ test("an advisory breach is recorded and passes; a blocking breach refuses the b
   const ctx = await builtContext();
   try {
     const slow = async () => fast({ lcp_ms: 4000 });
-    await new PerformanceBudgetStage(slow).run(ctx);
+    await new PerformanceBudgetStage(slow, advisoryConfig).run(ctx);
     assert.equal(reportOf(ctx).status, "BREACH");
     assert.equal(reportOf(ctx).refuses_release, false);
     const blocking = (): BudgetConfig => ({ ...loadBudgetConfig(), enforcement: "blocking" });
@@ -136,7 +139,7 @@ test("a measurement that cannot be taken is NOT_RUN with its reason; only blocki
     const failing = async (): Promise<RouteMeasurement[]> => {
       throw new Error("page.goto: Timeout exceeded");
     };
-    await new PerformanceBudgetStage(failing).run(ctx);
+    await new PerformanceBudgetStage(failing, advisoryConfig).run(ctx);
     assert.equal(reportOf(ctx).status, "NOT_RUN");
     assert.equal(reportOf(ctx).refuses_release, false);
     assert.match(reportOf(ctx).measurement_error, /Timeout exceeded/);
@@ -149,7 +152,7 @@ test("a measurement that cannot be taken is NOT_RUN with its reason; only blocki
     );
     assert.equal(reportOf(ctx).status, "NOT_RUN", "the refusal leaves its report");
     // Nothing was kept: the next build of the same dist measures.
-    await new PerformanceBudgetStage(async () => fast()).run(ctx);
+    await new PerformanceBudgetStage(async () => fast(), advisoryConfig).run(ctx);
     assert.equal(reportOf(ctx).status, "PASS");
     assert.equal(reportOf(ctx).reused, false);
   } finally {
@@ -165,9 +168,9 @@ test("only a complete measurement is reused; an incomplete or truncated one is t
       measured += 1;
       return fast(measured === 1 ? { lcp_ms: null } : {});
     };
-    await new PerformanceBudgetStage(measure).run(ctx);
+    await new PerformanceBudgetStage(measure, advisoryConfig).run(ctx);
     assert.equal(reportOf(ctx).status, "NOT_RUN");
-    await new PerformanceBudgetStage(measure).run(ctx);
+    await new PerformanceBudgetStage(measure, advisoryConfig).run(ctx);
     assert.equal(measured, 2, "a missing metric is measured again");
     assert.equal(reportOf(ctx).status, "PASS");
 
@@ -175,9 +178,9 @@ test("only a complete measurement is reused; an incomplete or truncated one is t
     const [kept] = readdirSync(dir);
     assert.ok(kept);
     writeFileSync(join(dir, kept), '{"dist_digest": "');
-    await new PerformanceBudgetStage(measure).run(ctx);
+    await new PerformanceBudgetStage(measure, advisoryConfig).run(ctx);
     assert.equal(measured, 3, "a truncated file is a miss, not a failure");
-    await new PerformanceBudgetStage(measure).run(ctx);
+    await new PerformanceBudgetStage(measure, advisoryConfig).run(ctx);
     assert.equal(measured, 3);
     assert.equal(reportOf(ctx).reused, true);
   } finally {
@@ -193,17 +196,17 @@ test("a measurement without its file list is not kept, so it is taken again", as
       measured += 1;
       return fast().map(({ files: _files, ...route }) => route);
     };
-    await new PerformanceBudgetStage(withoutFiles).run(ctx);
+    await new PerformanceBudgetStage(withoutFiles, advisoryConfig).run(ctx);
     assert.equal(reportOf(ctx).status, "PASS", "the budgets still judge the metrics");
-    await new PerformanceBudgetStage(withoutFiles).run(ctx);
+    await new PerformanceBudgetStage(withoutFiles, advisoryConfig).run(ctx);
     assert.equal(measured, 2, "a measurement from before the file list is taken again");
     assert.equal(reportOf(ctx).reused, false);
     const complete = async () => {
       measured += 1;
       return fast();
     };
-    await new PerformanceBudgetStage(complete).run(ctx);
-    await new PerformanceBudgetStage(complete).run(ctx);
+    await new PerformanceBudgetStage(complete, advisoryConfig).run(ctx);
+    await new PerformanceBudgetStage(complete, advisoryConfig).run(ctx);
     assert.equal(measured, 3, "a complete measurement is kept and reused");
     assert.deepEqual(reportOf(ctx).routes[0].files, fast()[0]?.files);
   } finally {
@@ -226,10 +229,10 @@ test("a resume judges again: the runner re-runs the stage and the current enforc
   };
   try {
     ctx.resume = false;
-    assert.equal(await run(loadBudgetConfig), undefined);
+    assert.equal(await run(advisoryConfig), undefined);
     ctx.resume = true;
     rmSync(resolve(ctx.evidenceStore.rootDir, PERFORMANCE_REPORT_FILE));
-    assert.equal(await run(loadBudgetConfig), undefined);
+    assert.equal(await run(advisoryConfig), undefined);
     assert.equal(reportOf(ctx).status, "BREACH", "a missing report is written again");
     assert.match(String(await run(blockingConfig)), /blocking enforcement/);
   } finally {
@@ -428,7 +431,7 @@ test("the receipt stage binds a qualification to the build's dist; another dist 
   const ctx = await builtContext();
   try {
     ctx.mode = "local-proof";
-    await new PerformanceBudgetStage(async () => fast()).run(ctx);
+    await new PerformanceBudgetStage(async () => fast(), advisoryConfig).run(ctx);
     await new ReleaseReceiptStage().run(ctx);
     const receipt = ctx.releaseReceipt;
     assert.ok(receipt?.qualification, "the receipt carries a qualification");
