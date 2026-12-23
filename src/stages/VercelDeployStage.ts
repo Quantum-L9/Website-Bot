@@ -42,7 +42,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.10.0";
+  version = "4.11.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -154,7 +154,12 @@ export class VercelDeployStage implements Stage {
     }
 
     const aliases = this.aliasesOf(finalState);
-    const deploymentUrl = aliases[0] ?? this.normalizeUrl(finalState.url ?? "");
+    // SEO-Bot files the site, its rankings and its proposals under this host, so
+    // the address the site declares wins over the host's own order of addresses.
+    const deploymentUrl =
+      this.productionDomain(ctx, aliases) ??
+      aliases[0] ??
+      this.normalizeUrl(finalState.url ?? "");
     if (!deploymentUrl)
       throw new BuildError(
         "DEPLOYMENT_CORRELATION_FAILED",
@@ -263,7 +268,8 @@ export class VercelDeployStage implements Stage {
       aliases.join() === stored.aliases.join()
     )
       return;
-    await this.persistEvidence(ctx, { ...stored, aliases, probe });
+    const deploymentUrl = this.productionDomain(ctx, aliases) ?? stored.deploymentUrl;
+    await this.persistEvidence(ctx, { ...stored, deploymentUrl, aliases, probe });
   }
 
   /**

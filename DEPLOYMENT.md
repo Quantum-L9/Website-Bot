@@ -299,6 +299,12 @@ both are deployed.
    the versions differ.
 4. Accept one small proposal, release it, and check that it says `stamped`.
 
+**A site SEO-Bot knows under another address.** The handoff names the site's declared address
+(`seo_contract.site_url`) when Vercel serves the deployment on it, and otherwise the first address
+Vercel lists. Earlier versions always sent the first one. If that was a `*.vercel.app` address, the
+next release registers the site a second time, under its own domain. Set `active` to false on the old
+client row in SEO-Bot, or both are monitored and both use the paid providers.
+
 To roll back, take back Website-Bot first, then SEO-Bot. Releases already recorded stay, and do no harm.
 
 ## Files a client keeps in its repository

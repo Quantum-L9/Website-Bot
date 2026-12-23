@@ -826,7 +826,32 @@ void test("a resume judges and records the domain the host has assigned since, o
       "https://acme-git-main.example.vercel.app",
     ]);
     assert.equal(after?.probe?.status, "PASS");
+    assert.equal(after?.deploymentUrl, "https://www.acme.example", "the site's own address");
   } finally {
     cleanupContext(ctx);
+  }
+});
+
+void test("the site's declared address is recorded, whatever address the host lists first", async () => {
+  for (const [alias, recorded] of [
+    [["acme.vercel.app", "acme.example"], "https://acme.example"],
+    [["acme.vercel.app", "acme.example", "www.acme.example"], "https://www.acme.example"],
+    [["acme.vercel.app", "other.example"], "https://acme.vercel.app"],
+  ] as const) {
+    const ctx = await deployContext();
+    try {
+      ctx.domainSpec.seo_contract = {
+        ...ctx.domainSpec.seo_contract,
+        site_url: "https://www.acme.example",
+      };
+      const site = deployment(ctx.outputDir, { headers: true });
+      await withStageEnv(undefined, () =>
+        stageFor(vercelApi(site.fetchImpl, { alias: [...alias] })).run(ctx),
+      );
+      const stored = await ctx.evidenceStore.readDeployment();
+      assert.equal(stored?.value.deploymentUrl, recorded, alias.join());
+    } finally {
+      cleanupContext(ctx);
+    }
   }
 });
