@@ -80,6 +80,8 @@ export interface LabelBox {
   clientWidth: number;
   /** True for primary-navigation, dock and footer route links. */
   navigation: boolean;
+  /** The brand's own link home, which stands apart from the list of routes and carries its name. */
+  brand?: boolean;
 }
 
 export interface MarkImage {
@@ -462,7 +464,10 @@ export function checkNavLabelIsSiteName(
   if (!name) return [];
   return model.labels
     .filter(
-      (label) => label.navigation && label.text.replace(/\s+/g, " ").trim().toLowerCase() === name,
+      (label) =>
+        label.navigation &&
+        !label.brand &&
+        label.text.replace(/\s+/g, " ").trim().toLowerCase() === name,
     )
     .map((label) => ({
       check: "nav-label-is-site-name" as const,

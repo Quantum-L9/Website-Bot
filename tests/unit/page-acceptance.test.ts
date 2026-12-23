@@ -55,6 +55,7 @@ const link = (over: Partial<Link> = {}): Link => ({
   href: "/contact/",
   label: "Get a Quote",
   region: "main",
+  action: false,
   fault: null,
   ...over,
 });
@@ -76,6 +77,23 @@ test("the primary action exists, can be used and leads to the verified contact",
   assert.equal(action(footer).status, "FAIL");
   const covered = page("/", { links: [link({ fault: "another element covers it" })] });
   assert.match(action(covered).detail, /another element covers it/);
+});
+
+test("an action that leads to the page it stands on fails there, wherever on the page it is", () => {
+  const verified = link({ href: "mailto:hi@example.test", label: "hi@example.test" });
+  const on = (over: Partial<Link>, facts: Partial<PageAcceptanceFacts> = {}) => {
+    const contact = page("/contact", { links: [verified, link(over)], ...facts });
+    return primaryActionVerdict(contact, expectation(), [contact]);
+  };
+  assert.match(on({}).detail, /leads to \/contact\/, the page it stands on/);
+  assert.equal(on({ href: "/contact" }).status, "FAIL", "with or without its slash");
+  assert.equal(on({ region: "navigation", action: true }).status, "FAIL", "in the navigation too");
+  // The page's own entry in a menu names where the visitor is; it is no action.
+  assert.equal(on({ region: "navigation" }).status, "PASS");
+  // Leading to a part of the page is something, when that part is there.
+  assert.equal(on({ href: "/contact#quote" }).status, "FAIL");
+  assert.equal(on({ href: "/contact#quote" }, { visible_ids: ["quote"] }).status, "PASS");
+  assert.equal(on({ href: "mailto:hi@example.test" }).status, "PASS");
 });
 
 test("an action that leads nowhere verified fails, whatever it looks like", () => {

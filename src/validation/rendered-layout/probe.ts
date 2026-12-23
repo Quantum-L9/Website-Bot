@@ -123,7 +123,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
     // A label is truncated when its own text box is cut: measure the element and, when the
     // text sits in one child span, that span too.
     const target = el.children.length === 1 && el.children[0].textContent.trim() === text ? el.children[0] : el;
-    labels.push({ selector: path(el), text, scrollWidth: target.scrollWidth, clientWidth: target.clientWidth, navigation });
+    labels.push({ selector: path(el), text, scrollWidth: target.scrollWidth, clientWidth: target.clientWidth, navigation, ...(navigation && el.matches("a[href='/']") && !el.closest("li") ? { brand: true } : {}) });
   }
   const marks = [];
   // Kept for the screenshots measureMarkPaint takes, in the order of marks.

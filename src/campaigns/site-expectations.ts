@@ -117,6 +117,11 @@ function presentationTexts(presentation: PresentationBody): string[] {
   );
 }
 
+/** Whether a link names a page of this site by its path alone, and that page is `path`. */
+const samePage = (href: string, path: string): boolean =>
+  /^\/(?!\/)[^#]*$/.test(href) &&
+  href.split("?")[0]?.replace(/\/$/, "") === path.replace(/\/$/, "");
+
 /**
  * What the accepted content gives a page to show: every heading, subheading and block of the
  * sections the presentation places, its questions and answers where it places them, and a
@@ -126,10 +131,12 @@ function pageContent(route: PackageRoute, presented: PresentedSection[]): string
   const byId = new Map(route.sections.map((section) => [section.section_id, section]));
   return presented.flatMap((unit) => {
     const placed = (unit.content ?? []).flatMap((id) => byId.get(id) ?? []);
+    const cta = placed.find((section) => section.cta)?.cta;
     const secondary = unit.actions === "secondary" || unit.actions === "primary_and_secondary";
     return texts(
       ...placed.flatMap((section) => [section.heading, section.subheading, ...blockTexts(section)]),
-      secondary ? placed.find((section) => section.cta)?.cta?.label : undefined,
+      // The shell shows no call to action that only leads to the page it would stand on.
+      secondary && cta && !samePage(cta.action, route.path) ? cta.label : undefined,
       ...(unit.content?.includes("faqs")
         ? route.faqs.flatMap((faq) => [faq.question, faq.answer])
         : []),

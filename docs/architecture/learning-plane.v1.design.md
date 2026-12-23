@@ -389,6 +389,7 @@ Learnings recorded under older rules are refused too (`--learn-from`), as orderi
 | Several faults of one check on a page | one finding | one finding | one finding each |
 | Accepted content missing from its page | not measured | not measured | `content.requirement_coverage` FAIL |
 | Title, description, alt text, labels, stylesheet text | not measured | not measured | held to the accepted inputs |
+| Primary action that only loads the page it stands on | not measured | passes | FAIL, wherever on the page it stands |
 | Brand mark | not cut off | same | not cut off, and at least 5% of its rendered pixels stand out from their ground; required for review |
 | Copy squeezed on a phone, or a declared column left empty on a desktop | not measured | not measured | `visual.hierarchy` FAIL |
 

@@ -81,6 +81,8 @@ export interface PageAcceptanceFacts {
     href: string;
     label: string;
     region: "main" | "navigation" | "footer" | "other";
+    /** Marked by the shell as a call to action, wherever it stands. */
+    action: boolean;
     /** Why a visitor cannot use it; null when they can. */
     fault: string | null;
   }>;
@@ -142,6 +144,24 @@ function offersContact(facts: PageAcceptanceFacts, contact: ActionExpectation["c
   );
 }
 
+/**
+ * The page's primary actions that lead to the page they stand on: pressing one only loads the page
+ * again. A link to a part of the page that shows is no such link, and neither is the page's own entry
+ * in the navigation, which is no action.
+ */
+function selfLinks(facts: PageAcceptanceFacts, label: string): string[] {
+  return facts.links
+    .filter((link) => (link.action || link.region === "main") && sameText(link.label, label))
+    .filter(({ href }) => {
+      const target = siteTarget(href);
+      return (
+        target?.slug === facts.route &&
+        (target.fragment === undefined || !facts.visible_ids.includes(target.fragment))
+      );
+    })
+    .map(({ href, region }) => `"${label}" (${region}) leads to ${href}, the page it stands on`);
+}
+
 type Verdict = Pick<PageAcceptanceRow, "status" | "detail" | "faults">;
 const pass = (detail: string): Verdict => ({ status: "PASS", detail });
 /** A FAIL for every fault given; its detail shows the first few. */
@@ -183,6 +203,8 @@ export function primaryActionVerdict(
     return asked
       ? fail(`the spec asks for "${asked}", but this build verified no contact it can lead to`)
       : pass("the spec asks for no action");
+  const circular = selfLinks(facts, primary.label);
+  if (circular.length > 0) return fail(...circular);
   if (expectation.routes.find((route) => route.slug === facts.route)?.noindex)
     return pass("a page kept out of search needs no call to action");
   const destination = destinationVerdict(primary.href, expectation, viewportPages);
@@ -336,6 +358,7 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
     href: el.getAttribute("href") || "",
     label: collapse(el.textContent),
     region: region(el),
+    action: el.hasAttribute("data-cta"),
     fault: fault(el),
   }));
   window.scrollTo(0, 0);

@@ -161,6 +161,9 @@ void test("label-truncated and nav-label-is-site-name: measured from the label b
     named.map((f) => f.selector),
     ["nav a"],
   );
+  // The brand's own link home carries the name by right; the list of routes does not.
+  const brand = { ...labels[2], selector: "a.nav-home", brand: true } as (typeof labels)[number];
+  assert.deepEqual(checkNavLabelIsSiteName(model({ labels: [brand] }), OPTIONS), []);
 });
 
 void test("font-not-shipped: a named family without @font-face fails once; generic and shipped families pass", () => {
