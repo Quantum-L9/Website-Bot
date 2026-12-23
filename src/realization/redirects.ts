@@ -28,8 +28,10 @@ import { createModuleLogger } from "../core/logger.js";
 import type { BuildContext, DomainSpec } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import {
+  movedPages,
   type SourceSiteManifest,
   type UnreadPage,
+  unopenedPages,
   unreadPages,
 } from "../pipeline/evidence/SourceSiteManifest.js";
 import { sha256Bytes } from "../services/hashing.js";
@@ -105,12 +107,14 @@ interface Address {
 const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 function addressOf(url: URL): Address {
-  let path = url.pathname.replace(/\/index\.html$/i, "/");
+  // Repeated slashes are one, as in the crawl: "//about" is no path a map could name.
+  const exact = url.pathname.replace(/\/{2,}/g, "/");
+  let path = exact.replace(/\/index\.html$/i, "/");
   while (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
   const query = [...url.searchParams]
     .filter(([key]) => !TRACKING_PARAMETER.test(key))
     .sort(([a, x], [b, y]) => compareText(a, b) || compareText(x, y));
-  return { path, exact: url.pathname, query };
+  return { path, exact, query };
 }
 
 const withQuery = (path: string, query: Address["query"]) =>
@@ -376,8 +380,10 @@ export interface RedirectProposal {
     source: string;
     url: string;
     title?: string;
-    /** Set when the crawl requested the address and got no page, and why. */
+    /** Set when the crawl holds no page for the address, and why. */
     unread?: string;
+    /** Set when the old site itself redirected the address: where to. */
+    moved_to?: string;
     status: OldAddressStatus;
     destination?: string;
     reason?: string;
@@ -415,6 +421,7 @@ interface OldPage {
   url: string;
   title?: string;
   unread?: string;
+  movedTo?: string;
   address: Address;
   /** Every spelling of the address the old site used: with a trailing slash, with index.html. */
   exact: Set<string>;
@@ -432,6 +439,9 @@ const isImageFile = ({ url, status = 0 }: UnreadPage) =>
 /** A dead address: the old site itself said there is nothing there. */
 const isGone = (status: number | undefined) => status === 404 || status === 410;
 
+/** A document or film the old site offered: people and other sites link to it by its address. */
+const isDocument = (url: string) => /\.(pdf|zip|dmg|exe|mp4|mov|avi)$/i.test(new URL(url).pathname);
+
 const unreadReason = (status: number | undefined) =>
   status === undefined
     ? "could not be fetched"
@@ -444,13 +454,14 @@ const unreadReason = (status: number | undefined) =>
  * at its canonical address too. A visitor or a link uses the first and a search engine may list the
  * second, and a canonical that names another page (a theme that writes "/" on every page) must not
  * make the page disappear. An address the crawl requested and could not take in (a server error, a
- * PDF, a timeout) is listed as well, unless it was already gone or is an image. The crawl does not record a page's robots directive, so a page the old
+ * PDF, a timeout), a linked document it never opens and an address the old site redirected are listed
+ * as well, unless it was already gone or is an image. The crawl does not record a page's robots directive, so a page the old
  * site kept out of search is listed too, and is settled by retiring it.
  */
 function oldPages(manifest: SourceSiteManifest, host: string) {
   const pages = new Map<string, OldPage>();
   const otherHosts = new Set<string>();
-  const add = (url: URL, facts: Pick<OldPage, "title" | "unread">) => {
+  const add = (url: URL, facts: Pick<OldPage, "title" | "unread" | "movedTo">) => {
     if (hostOf(url.href) !== host) {
       otherHosts.add(url.href);
       return;
@@ -477,6 +488,13 @@ function oldPages(manifest: SourceSiteManifest, host: string) {
   for (const page of unreadPages(manifest))
     if (!isGone(page.status) && !isImageFile(page))
       add(new URL(page.url), { unread: unreadReason(page.status) });
+  for (const url of unopenedPages(manifest))
+    if (isDocument(url)) add(new URL(url), { unread: "is a file the crawl does not open" });
+  // The old site's own redirects end with it, so their addresses need a decision too.
+  for (const { from, to } of movedPages(manifest)) {
+    const target = pages.get(addressKey(addressOf(new URL(to))));
+    add(new URL(from), { ...titleOf(target ?? {}), movedTo: nameOf(to, host) });
+  }
   return { pages, otherHosts: [...otherHosts].sort(compareText) };
 }
 
@@ -525,6 +543,14 @@ function crawlCoverage(
       }
     }
   if (unseen.size > 0) reasons.push(`${unseen.size} navigation link(s) were seen and not crawled`);
+  const unopened = unopenedPages(manifest).filter((url) => !isDocument(url));
+  if (unopened.length > 0) {
+    const names = unopened.map((url) => nameOf(url, host));
+    for (const name of names) unseen.add(name);
+    reasons.push(
+      `${names.length} linked page(s) of a kind the crawl never opens (sign-in, cart, search, numbered lists): ${quoted(names)}`,
+    );
+  }
   return {
     status: reasons.length > 0 ? "incomplete" : "complete",
     pages: manifest.pages.length,
@@ -581,6 +607,7 @@ export function proposeRedirects(input: {
         url: page.url,
         ...(page.title ? { title: page.title } : {}),
         ...(page.unread ? { unread: page.unread } : {}),
+        ...(page.movedTo ? { moved_to: page.movedTo } : {}),
       };
       const covered = pathCovers(page);
       const rule = redirected.get(key) ?? (covered ? redirected.get(path) : undefined);
@@ -590,7 +617,10 @@ export function proposeRedirects(input: {
       if (reason !== undefined) return { ...base, status: "retired", reason };
       if (covered && (known.has(path) || generatedFiles.has(path)))
         return { ...base, status: "preserved" };
-      const suggestion = suggest(page.address.path, page.title, routes);
+      const suggestion =
+        page.movedTo && known.has(page.movedTo)
+          ? page.movedTo
+          : suggest(page.address.path, page.title, routes);
       return {
         ...base,
         status: "unresolved",

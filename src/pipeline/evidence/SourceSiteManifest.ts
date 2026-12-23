@@ -123,7 +123,7 @@ export interface UnreadPage {
 }
 
 /**
- * The crawler's two warnings about a page it could not take in, and their reader. They are kept in
+ * The crawler's warnings about addresses it holds no page for, and their readers. They are kept in
  * one place because the manifest records them as text only: a field of their own would change the
  * digested manifest, and a manifest cached from an earlier crawl would not carry it.
  */
@@ -131,6 +131,10 @@ export const pageFetchFailedWarning = (url: string, error: unknown): string =>
   `page fetch failed ${url}: ${String(error)}`;
 export const pageSkippedWarning = (url: string, status: number): string =>
   `skipped non-HTML or error page ${url} (status ${status})`;
+/** A same-site link the crawl policy never opens: a file, or a sign-in, cart, search or list page. */
+export const pageNotOpenedWarning = (url: string): string => `linked page not opened ${url}`;
+/** A requested address that answered with another one. The manifest's page holds only the second. */
+export const pageMovedWarning = (from: string, to: string): string => `page moved ${from} to ${to}`;
 
 /** Every address the crawl requested and could not take in, in crawl order. */
 export function unreadPages(manifest: Pick<SourceSiteManifest, "warnings">): UnreadPage[] {
@@ -141,6 +145,19 @@ export function unreadPages(manifest: Pick<SourceSiteManifest, "warnings">): Unr
     return failed ? [{ url: failed[1] as string }] : [];
   });
 }
+
+/** Every same-site link the crawl policy left unopened. */
+export const unopenedPages = (manifest: Pick<SourceSiteManifest, "warnings">): string[] =>
+  manifest.warnings.flatMap((warning) => /^linked page not opened (\S+)$/.exec(warning)?.[1] ?? []);
+
+/** Every address the old site itself redirected, with where it went. */
+export const movedPages = (
+  manifest: Pick<SourceSiteManifest, "warnings">,
+): Array<{ from: string; to: string }> =>
+  manifest.warnings.flatMap((warning) => {
+    const moved = /^page moved (\S+) to (\S+)$/.exec(warning);
+    return moved ? [{ from: moved[1] as string, to: moved[2] as string }] : [];
+  });
 
 const SHA256 = /^[a-f0-9]{64}$/;
 

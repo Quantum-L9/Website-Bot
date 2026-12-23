@@ -405,6 +405,10 @@
           "version": "2.15.0",
           "fingerprint": "sha256:aafba99bddca10118299f970ab572a29c5faa38d71307b0a6d5c0461cd752985",
           "output_unchanged": "transitive only: the empty and duplicate title and description checks left src/validation/site-quality before they shipped; this stage runs none of them, and the lead form template comments were restored: every realized tree reproduces"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:c40332ea16d313cd7c3921815f12ac41626043a942206be1a859441771c7b755"
         }
       ]
     },
@@ -1824,6 +1828,10 @@
         {
           "version": "2.9.0",
           "fingerprint": "sha256:270d05e5217625a9c923753cd15047f81e8274380823b0b32d8dd222b3225e69"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:73cc4887d74187dff422ed0aac3d884c4ceffc8a32a2703dab759146698a9c4c"
         }
       ]
     },
@@ -2809,6 +2817,10 @@
         {
           "version": "2.1.0",
           "fingerprint": "sha256:1fbc134bf890e9796e1a9b7c4085749823852f07eafcae1d55599d407b6fcb5e"
+        },
+        {
+          "version": "2.2.0",
+          "fingerprint": "sha256:a8578d22577a82d82e48b8b182d38f2b09406b4e33f70c43273a1e6fe75cdd71"
         }
       ]
     },

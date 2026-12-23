@@ -232,7 +232,11 @@ void test("a primary action served by a loading embed or an email is not a missi
   const embed = "https://www.cognitoforms.com/f/XahKK9dVBE6JTM2z_XX_RA/9";
   const page = () =>
     new Response("<title>Form</title>", { headers: { "content-type": "text/html" } });
-  const receiptFor = async (contract: object, answer: () => Response = page) => {
+  const receiptFor = async (
+    contract: object,
+    answer: () => Response = page,
+    primary_action = "Book a Strategy Call",
+  ) => {
     const ctx = fixtureContext();
     try {
       await persistLocalProof(ctx);
@@ -246,7 +250,7 @@ void test("a primary action served by a loading embed or an email is not a missi
         ...contract,
       };
       ctx.domainSpec.conversion_authority = {
-        primary_action: "Book a Strategy Call",
+        primary_action,
         secondary_actions: [],
         cta_library: [],
       };
@@ -275,6 +279,8 @@ void test("a primary action served by a loading embed or an email is not a missi
     });
   assert.equal(await gated(form(embed), login), true);
   assert.equal(await gated({ ...form(embed), ...email }, login), true);
+  assert.equal(await gated(form(embed), login, ""), true, "also when the spec names no action");
+  assert.equal(await gated({}, login, ""), false, "a site that asks for no contact has no gate");
   assert.equal(await gated({ ...form(), ...email }, login), false, "no embed address to prove yet");
   // The receipt says what was checked, and never that a message arrives.
   const said = async (...args: Parameters<typeof receiptFor>) =>

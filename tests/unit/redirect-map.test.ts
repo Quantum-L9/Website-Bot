@@ -317,6 +317,65 @@ void test("an address the crawl got no page from is named and decided; one alrea
   assert.equal(settled?.proposal.crawl.status, "incomplete", "deciding them reads nothing more");
 });
 
+void test("what the crawl never opens and what the old site redirected is not lost in silence", async () => {
+  const outputDir = mkdtempSync(join(tmpdir(), "redirect-crawl-"));
+  const links = ["/files/Price-List.pdf", "/register", "/category/3", "/moved", "/font.woff2"];
+  const home = links.map((href) => `<a href="${href}">x</a>`).join("");
+  const crawled = await new SourceCrawler({
+    seedUrl: `${OLD}/`,
+    outputDir,
+    downloadImages: false,
+    fetcher: {
+      fetch: async (url: string) => {
+        const path = new URL(url).pathname;
+        assert.ok(["/", "/moved"].includes(path), `${path} is never requested`);
+        const finalUrl = path === "/moved" ? `${OLD}/services/` : url;
+        const body = path === "/" ? home + home : "<title>What we do</title>";
+        return { status: 200, contentType: "text/html", body: Buffer.from(body), finalUrl };
+      },
+    } as unknown as HttpPageFetcher,
+  })
+    .crawl()
+    .finally(() => rmSync(outputDir, { recursive: true, force: true }));
+  const obligation = redirectObligation(run([], { sourceSiteManifest: crawled }), undefined);
+  const proposal = obligation?.proposal;
+  assert.deepEqual(proposal?.unresolved, ["/files/Price-List.pdf", "/moved"]);
+  assert.match(obligation?.refusal ?? "", /neither kept, redirected nor retired/);
+  const moved = proposal?.addresses.find((entry) => entry.source === "/moved");
+  assert.equal(moved?.moved_to, "/services");
+  assert.equal(moved?.suggested_destination, "/services");
+  // Pages of a kind that has no successor are named, once each, and hold nothing up.
+  assert.equal(proposal?.crawl.status, "incomplete");
+  assert.deepEqual(proposal?.crawl.seen_not_crawled, ["/category/3", "/font.woff2", "/register"]);
+  assert.match(
+    proposal?.crawl.reasons.join() ?? "",
+    /3 linked page\(s\) of a kind the crawl never/,
+  );
+  const settled = redirectObligation(
+    run([], { sourceSiteManifest: crawled }),
+    map({
+      redirects: [{ source: "/moved", destination: "/services" }],
+      retired: [{ source: "/files/Price-List.pdf", reason: "prices are on the page now" }],
+    }),
+  );
+  assert.equal(settled?.refusal, undefined);
+});
+
+void test("a repeated slash in an old address is no dead end", () => {
+  const pages = [{ url: `${OLD}/`, canonicalUrl: `${OLD}//about/` }];
+  assert.deepEqual(redirectObligation(run(pages), undefined)?.proposal.unresolved, ["/about"]);
+  const kept = redirectObligation(
+    run([{ url: `${OLD}/`, canonicalUrl: `${OLD}//services//` }]),
+    undefined,
+  );
+  assert.equal(kept?.refusal, undefined);
+  for (const decision of [
+    { redirects: [{ source: "/about", destination: "/services" }] },
+    { retired: [{ source: "/about", reason: "gone" }] },
+  ])
+    assert.equal(redirectObligation(run(pages), map(decision))?.refusal, undefined);
+});
+
 void test("an address the host cannot match can still be retired, and only retired", () => {
   const odd = ["/wiki/Foo_(bar)", "/a+b", "/.well-known/old"];
   const reason = "no successor";

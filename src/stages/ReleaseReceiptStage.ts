@@ -22,7 +22,7 @@ const logger = createModuleLogger("stage:release-receipt");
 
 export class ReleaseReceiptStage implements Stage {
   name = "release-receipt";
-  version = "2.9.0";
+  version = "2.10.0";
   evidence = {
     inputs: (ctx: BuildContext) => {
       if (ctx.mode === "end-to-end")
@@ -232,11 +232,7 @@ export function leadCaptureReceipt(ctx: BuildContext): LeadCaptureReceipt {
 function leadCaptureGateMissing(ctx: BuildContext, lead: LeadCaptureReceipt): boolean {
   if (lead.status === "verified") return false;
   if (lead.cta_rendered) return true;
-  if (
-    lead.status === "not_configured" &&
-    verifiedContactAction(ctx) &&
-    !unprovenEmbed(ctx.contactActionVerification?.checks)
-  )
-    return false;
+  if (unprovenEmbed(ctx.contactActionVerification?.checks)) return true;
+  if (lead.status === "not_configured" && verifiedContactAction(ctx)) return false;
   return Boolean(ctx.domainSpec.conversion_authority?.primary_action?.trim());
 }

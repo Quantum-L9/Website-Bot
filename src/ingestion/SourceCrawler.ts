@@ -16,6 +16,8 @@ import {
   type IngestedImage,
   type IngestedPage,
   pageFetchFailedWarning,
+  pageMovedWarning,
+  pageNotOpenedWarning,
   pageSkippedWarning,
   type RejectedImage,
   type SourceSiteManifest,
@@ -36,7 +38,7 @@ import { extractHexColors, inferPalette } from "./SourcePalette.js";
 import { assertUrlAllowed, isForbiddenAddress, isUrlAllowed } from "./UrlPolicy.js";
 
 const logger = createModuleLogger("ingestion:crawler");
-export const CRAWLER_VERSION = "1.2.0";
+export const CRAWLER_VERSION = "1.3.0";
 
 export interface CrawlOptions {
   seedUrl: string;
@@ -181,6 +183,8 @@ export class SourceCrawler {
       const fetched = await this.fetchPage(url, pageFetcher, warnings);
       if (!fetched) continue;
 
+      if (normalizeUrl(fetched.finalUrl) !== url)
+        warnings.push(pageMovedWarning(url, normalizeUrl(fetched.finalUrl)));
       const extracted = extractPage(fetched.body.toString("utf8"), fetched.finalUrl);
       const page = await this.buildIngestedPage(fetched, extracted, url, depth);
       pages.push(page);
@@ -195,7 +199,7 @@ export class SourceCrawler {
         );
       }
 
-      if (depth < maxDepth) this.enqueueLinks(extracted, depth, visited, queue);
+      if (depth < maxDepth) this.enqueueLinks(extracted, depth, visited, queue, warnings);
 
       if (this.opts.downloadImages !== false)
         await this.downloadPageImages(
@@ -288,15 +292,17 @@ export class SourceCrawler {
     depth: number,
     visited: Set<string>,
     queue: Array<{ url: string; depth: number }>,
+    warnings: string[],
   ): void {
     for (const link of extracted.links) {
       const normalized = normalizeUrl(link);
-      if (
-        visited.has(normalized) ||
-        !this.inScope(normalized) ||
-        shouldSkipUrl(normalized, { allowPdf: this.opts.allowPdf })
-      )
+      if (visited.has(normalized) || !this.inScope(normalized)) continue;
+      if (shouldSkipUrl(normalized, { allowPdf: this.opts.allowPdf })) {
+        // Named once: the address existed, and a redesign has to account for it.
+        visited.add(normalized);
+        warnings.push(pageNotOpenedWarning(normalized));
         continue;
+      }
       queue.push({ url: normalized, depth: depth + 1 });
     }
   }

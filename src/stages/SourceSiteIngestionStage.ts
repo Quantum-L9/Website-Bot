@@ -34,7 +34,7 @@ const logger = createModuleLogger("stage:source-site-ingestion");
 
 export class SourceSiteIngestionStage implements Stage {
   name = "source-site-ingestion";
-  version = "2.1.0";
+  version = "2.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (ctx: BuildContext): EvidenceKind[] =>
