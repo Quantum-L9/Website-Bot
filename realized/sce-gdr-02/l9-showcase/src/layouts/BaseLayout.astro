@@ -8,18 +8,20 @@
 // spec chooses only how they look (navigation placement and material, footer composition, theme).
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
-import { presentation, shellPolicy, spec, structuredData } from "../data/site";
-import { documentClasses, typeFaces } from "../lib/presentation";
-import { canonicalUrl, siteConfig } from "../lib/siteConfig";
+import { leadCapture, presentation, shellPolicy, spec, structuredData } from "../data/site";
+import { documentClasses, favicon, socialImage, typeFaces } from "../lib/presentation";
+import { canonicalUrl, footerRoutes, indexableRoutes, siteConfig } from "../lib/siteConfig";
 
 interface Props {
   title: string;
   description: string;
   currentPath: string;
   noindex?: boolean;
+  /** The not-found page: it stands at no URL of its own, so it has no canonical and no og:url. */
+  notFound?: boolean;
 }
 
-const { title, description, currentPath, noindex = false } = Astro.props;
+const { title, description, currentPath, noindex = false, notFound = false } = Astro.props;
 // The design tokens and the self-hosted @font-face rules are the theme stylesheet
 // (src/pages/theme.css.ts), linked below: the document carries no inline style. Each shipped face is
 // preloaded here so it is in use from the first paint.
@@ -27,7 +29,11 @@ const shipped = new Set(Object.keys(import.meta.glob("/public/fonts/*.woff2")).m
 const faces = typeFaces().filter((face) => shipped.has(face.file));
 const nav = presentation.navigation;
 const footer = presentation.footer;
-const canonical = canonicalUrl(currentPath);
+const canonical = notFound ? undefined : canonicalUrl(currentPath);
+const icon = favicon();
+const shared = socialImage(currentPath);
+const email = leadCapture.email_action;
+const menu = indexableRoutes();
 // Organization and WebSite structured data: every fact is the DomainSpec's own (business name, site
 // URL, telephone).
 const identity = siteConfig.siteUrl
@@ -65,7 +71,7 @@ const persistentAction =
     : null;
 ---
 <!doctype html>
-<html lang="en" class={documentClasses().join(" ")}>
+<html lang={siteConfig.language} class={documentClasses().join(" ")}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -77,6 +83,11 @@ const persistentAction =
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <meta property="og:url" content={canonical} />}
+    {shared && <meta property="og:image" content={shared.url} />}
+    {shared && <meta property="og:image:width" content={String(shared.width)} />}
+    {shared && <meta property="og:image:height" content={String(shared.height)} />}
+    {shared && <meta property="og:image:alt" content={shared.alt} />}
+    {icon && <link rel="icon" type={icon.type} href={icon.href} />}
     <meta name="color-scheme" content={presentation.visual_system.palette.scheme} />
     {faces.map((face) => <link rel="preload" href={face.file} as="font" type="font/woff2" crossorigin />)}
     <link rel="stylesheet" href="/theme.css" />
@@ -98,13 +109,13 @@ const persistentAction =
           {nav.narrow?.show_current_route && current && <span class="nav-current">{current.title}</span>}
         </summary>
         <ul>
-          {spec.routes.map((route) => (
+          {menu.map((route) => (
             <li><a href={route.slug} aria-current={route.slug === currentPath ? "page" : undefined}>{route.title}</a></li>
           ))}
         </ul>
       </details>
       <ul class="nav-routes">
-        {spec.routes.map((route) => (
+        {menu.map((route) => (
           <li><a href={route.slug} aria-current={route.slug === currentPath ? "page" : undefined}>{route.title}</a></li>
         ))}
       </ul>
@@ -117,9 +128,9 @@ const persistentAction =
     <footer class={`site-footer footer-${footer.composition.replaceAll("_", "-")} align-${footer.align ?? "start"}`}>
       <Mark placement="footer" prominence="compact" />
       <ul class="footer-routes">
-        {spec.routes.map((route) => <li><a href={route.slug}>{route.title}</a></li>)}
+        {footerRoutes().map((route) => <li><a href={route.slug}>{route.title}</a></li>)}
       </ul>
-      {siteConfig.contactEmail && <p><a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a></p>}
+      {email && <p><a data-cta href={email.href}>{email.label}</a></p>}
       <p class="footer-name">{siteConfig.businessName}</p>
     </footer>
   </body>

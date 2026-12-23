@@ -4,6 +4,7 @@
 // client data: every value it renders comes from the presentation spec, the content package or
 // the DomainSpec, and each semantic token maps to a generic class or design-token value below.
 import { content, images, leadCapture, presentation, spec } from "../data/site";
+import { canonicalPath, siteConfig } from "./siteConfig";
 import type {
   ContentRoute,
   ContentSection,
@@ -114,6 +115,8 @@ export function resolveSections(path: string): ResolvedSection[] {
   const semantics = routePresentation(path);
   const page = routeContent(path);
   if (!semantics || !page) return [];
+  if (path === leadFormRoute() && hasLiveForm() && !semantics.sections.some((section) => section.intent === "contact"))
+    throw new Error(`${path}: a verified form has no contact-intent section to stand in`);
   return semantics.sections.map((section) => {
     const sections: ContentSection[] = [];
     let faqs: ContentRoute["faqs"] = [];
@@ -286,9 +289,83 @@ export function primaryAction(): { label: string; href: string } | null {
   return leadCapture.primary_action;
 }
 
-/** The route the lead form stands on, as the run's lead-capture input names it; null for none. */
+/**
+ * The route the lead form stands on, as the run's lead-capture input names it; null for none. A
+ * verified form action stands on the form route. Without one, the verified contact action stands on
+ * its own route.
+ */
 export function leadFormRoute(): string | null {
-  return leadCapture.form_route;
+  return leadCapture.form_action ? leadCapture.form_route : (leadCapture.contact_action?.route ?? leadCapture.form_route);
+}
+
+/** The provider-hosted form this run verified, when it is the one the lead form shows. */
+export function embeddedForm(): string | null {
+  const contact = leadCapture.contact_action;
+  return !leadCapture.form_action && contact?.kind === "embedded_form" ? (contact.embedUrl ?? null) : null;
+}
+
+/** Whether a visitor can submit a form here: this run verified a form action or an embedded form. */
+export function hasLiveForm(): boolean {
+  return leadCapture.form_action !== null || embeddedForm() !== null;
+}
+
+/**
+ * Whether the lead form has something to add to a route. When the only verified contact action is the
+ * email and the route's fold already offers it (the channel entry), a second copy adds nothing.
+ */
+export function leadFormAddsContact(path: string): boolean {
+  if (hasLiveForm() || leadCapture.contact_action?.kind !== "email") return true;
+  return !(routePresentation(path)?.fold.includes("channel") ?? false);
+}
+
+/**
+ * The related pages of a route: the content package's own internal links, in its order and with its
+ * anchor text. A target is found by its route_id, else by its path. A link to the page itself, to a
+ * noindex route, to a route this site does not publish, or without anchor text is not rendered, so no
+ * dead link can ship; rendered-site validation fails the build for a target the site does not publish.
+ */
+export function relatedLinks(path: string): { label: string; href: string }[] {
+  const seen = new Set([canonicalPath(path)]);
+  const links: { label: string; href: string }[] = [];
+  for (const link of routeContent(path)?.internal_links ?? []) {
+    const target = content.find((route) => route.route_id === link.target_route_id)?.path ?? link.target_route_id;
+    const route = spec.routes.find((candidate) => canonicalPath(candidate.slug) === canonicalPath(target));
+    const label = link.anchor_text.trim();
+    if (!route || route.noindex === true || label === "" || seen.has(canonicalPath(route.slug))) continue;
+    seen.add(canonicalPath(route.slug));
+    links.push({ label, href: route.slug });
+  }
+  return links;
+}
+
+/** The delivered brand mark, when this run delivers one. */
+function brandImage(): DeliveredImage | undefined {
+  const asset = presentation.visual_system.brand_mark?.asset ?? "global:logo";
+  return images.find((image) => image.placement === asset);
+}
+
+/** The tab icon: the delivered brand mark in its narrowest rendition; none when none is delivered. */
+export function favicon(): { href: string; type: string } | undefined {
+  const mark = brandImage();
+  if (!mark) return undefined;
+  const href = mark.variants?.[0]?.src ?? mark.src;
+  const extension = href.slice(href.lastIndexOf(".") + 1).toLowerCase();
+  const type = { jpg: "jpeg", svg: "svg+xml", ico: "x-icon" }[extension] ?? extension;
+  return { href, type: `image/${type}` };
+}
+
+/**
+ * The picture a shared link shows: the route's own delivered hero, else the home page's, else the
+ * brand mark. Its URL is absolute, so a site with no declared URL has none, and neither has a site
+ * that delivers none of these images.
+ */
+export function socialImage(path: string): { url: string; width: number; height: number; alt: string } | undefined {
+  const image =
+    images.find((candidate) => candidate.placement === `${path}:hero`) ??
+    images.find((candidate) => candidate.placement === "/:hero") ??
+    brandImage();
+  if (!image || !siteConfig.siteUrl) return undefined;
+  return { url: `${siteConfig.siteUrl}${image.src}`, width: image.width, height: image.height, alt: image.alt };
 }
 
 /** Whether this is the first section of its route whose intent is contact: the form stands once. */
@@ -396,7 +473,7 @@ export function routeFold(path: string): FoldPlan | undefined {
   const markAsset = presentation.visual_system.brand_mark?.asset;
   return foldPlan(semantics, page, {
     primary: primaryAction(),
-    contactEmail: spec.seo_contract?.contact_email,
+    contactEmail: leadCapture.email_action?.label,
     markAsset,
     hasMarkImage: images.some((image) => image.placement === markAsset),
   });

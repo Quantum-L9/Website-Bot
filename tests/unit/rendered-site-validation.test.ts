@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import { internalLinkExpectations } from "../../src/realization/internalLinks.js";
 import { RenderedSiteValidationStage } from "../../src/stages/RenderedSiteValidationStage.js";
 import {
   type CommandResult,
@@ -270,6 +271,85 @@ void test("route checks pass on healthy facts and name every defect otherwise", 
     /\/pricing/,
   );
   rmSync(dist, { recursive: true, force: true });
+});
+
+void test("a required internal link must stand in the page's content, by its text, and lead to a built page", () => {
+  const dist = mkdtempSync(join(tmpdir(), "wb-links-"));
+  try {
+    mkdirSync(join(dist, "contact"), { recursive: true });
+    writeFileSync(join(dist, "contact", "index.html"), "<!doctype html>");
+    const check = (facts: Partial<RenderedPageFacts>, problems: string[] = [], href = "/contact") =>
+      evaluateRouteFacts(
+        { ...healthyFacts(), internal_links: ["/contact"], ...facts },
+        200,
+        [],
+        [],
+        dist,
+        {
+          slug: "/",
+          title: "Home",
+          expect: {
+            images: [],
+            internal_links: { links: [{ href, text: "Talk to us" }], problems },
+          },
+        },
+      ).find((entry) => entry.name === "required_internal_links");
+    const main_links = [{ href: "/contact/", text: "Talk  to us" }];
+    assert.equal(check({ main_links })?.status, "PASS");
+    // The menu's link to the same page (internal_links) is not the required one.
+    assert.match(check({})?.detail ?? "", /not rendered in the page's content/);
+    assert.equal(check({ main_links: [{ href: "/contact", text: "Contact" }] })?.status, "FAIL");
+    assert.match(
+      check({ main_links: [{ href: "/gone", text: "Talk to us" }] }, [], "/gone")?.detail ?? "",
+      /was not built/,
+    );
+    const unknown = check({ main_links }, [
+      'internal link "X" targets /nowhere, which is not a page',
+    ]);
+    assert.equal(unknown?.status, "FAIL");
+    assert.match(unknown?.detail ?? "", /\/nowhere/);
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+void test("the accepted package decides which links a page must show; a noindex or own target is left out", () => {
+  const link = (target_route_id: string, anchor_text: string) => ({ target_route_id, anchor_text });
+  const ctx = {
+    domainSpec: {
+      routes: [
+        { slug: "/", title: "Home", components: [] },
+        { slug: "/contact", title: "Contact", components: [] },
+        { slug: "/thanks", title: "Thanks", components: [], noindex: true },
+      ],
+    },
+    structuredContentPackage: {
+      payload: {
+        routes: [
+          {
+            route_id: "home",
+            path: "/",
+            internal_links: [
+              link("contact-page", "Talk to us"),
+              link("/contact/", "Again"),
+              link("home", "Home"),
+              link("/thanks", "Thanks"),
+              link("/nowhere", "Lost"),
+              link("contact-page", " "),
+            ],
+          },
+          { route_id: "contact-page", path: "/contact", internal_links: [] },
+        ],
+      },
+    },
+  } as unknown as Parameters<typeof internalLinkExpectations>[0];
+  const expectations = internalLinkExpectations(ctx);
+  assert.deepEqual([...expectations.keys()], ["/"]);
+  assert.deepEqual(expectations.get("/")?.links, [{ href: "/contact", text: "Talk to us" }]);
+  assert.deepEqual(expectations.get("/")?.problems, [
+    'internal link "Lost" targets /nowhere, which is not a page of this site',
+    "internal link to /contact has no anchor text",
+  ]);
 });
 
 void test("stage: requires build evidence, persists the report, and fails closed on a failing render", async () => {

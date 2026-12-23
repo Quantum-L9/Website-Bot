@@ -455,3 +455,41 @@ function writeJudgeCritique(
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify(report));
 }
+
+void test("a deploy hook is not called without a project id, and one that deploys nothing names the setting", async () => {
+  const ctx = await prepareContext();
+  const hook = "https://api.vercel.com/v1/integrations/deploy/prj_123/abc";
+  const run = async (calls: string[]) =>
+    await withEnv(
+      { VERCEL_TOKEN: "test-token", VERCEL_TARGET: "preview", VERCEL_TEAM_ID: undefined },
+      async () => {
+        await new VercelDeployStage(
+          async (input) => {
+            calls.push(String(input));
+            return String(input) === hook
+              ? Response.json({ job: { id: "job_1", state: "PENDING" } })
+              : Response.json({ deployments: [] });
+          },
+          async () => {},
+          () => new Date("2026-07-20T00:00:02.000Z"),
+          0,
+          2,
+        ).run(ctx);
+      },
+    );
+  try {
+    assert.ok(ctx.deployTarget);
+    ctx.deployTarget = { ...ctx.deployTarget, vercelDeployHook: hook, vercelProjectId: undefined };
+    const unidentified: string[] = [];
+    await assert.rejects(run(unidentified), /The hook was not called/);
+    assert.deepEqual(unidentified, []);
+
+    ctx.deployTarget = { ...ctx.deployTarget, vercelProjectId: "prj_123" };
+    const ignored: string[] = [];
+    await assert.rejects(run(ignored), /git\.deploymentEnabled: false/);
+    assert.equal(ignored[0], hook);
+    assert.equal(await ctx.evidenceStore.readDeployment(), undefined);
+  } finally {
+    cleanupContext(ctx);
+  }
+});

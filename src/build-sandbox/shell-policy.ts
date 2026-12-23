@@ -1,8 +1,11 @@
 // L9_META: layer=build_sandbox, role=trusted_shell_policy, status=active, version=1.0.0
 //
 // The trusted shell's Content-Security-Policy and its one declared external
-// origin (ADR-0023 §1; operator decision OD-4, 2026-12-04: PostHog is the
-// single declared origin until the first-party proxy ships). The policy is
+// service (ADR-0023 §1; operator decision OD-4, 2026-12-04: PostHog is the
+// single declared origin until the first-party proxy ships). PostHog Cloud is
+// two origins, not one: events go to the ingestion host, and array.js and the
+// project's remote configuration come from the region's assets host
+// (posthogOrigins). A self-hosted or proxied PostHog is one. The policy is
 // static: no 'unsafe-inline', no nonce, no hash. It holds only because the
 // shell ships no inline code (BaseLayout's design tokens and font faces are
 // /l9-shell/design.css, the analytics bootstrap is /l9-shell/analytics.js) and the
@@ -23,6 +26,22 @@
 
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
+/**
+ * Each PostHog Cloud ingestion origin and the origin that serves the same region's array.js and
+ * remote configuration. Both need script-src and connect-src
+ * (https://posthog.com/docs/advanced/content-security-policy, "Domains used by PostHog clients").
+ */
+const POSTHOG_CLOUD_ASSETS: Readonly<Record<string, string>> = {
+  "https://us.i.posthog.com": "https://us-assets.i.posthog.com",
+  "https://eu.i.posthog.com": "https://eu-assets.i.posthog.com",
+};
+
+/** The exact origins a PostHog host needs: itself, and its assets origin when it is PostHog Cloud. */
+function posthogOrigins(host: string): string[] {
+  const assets = Object.hasOwn(POSTHOG_CLOUD_ASSETS, host) ? POSTHOG_CLOUD_ASSETS[host] : undefined;
+  return assets ? [host, assets] : [host];
+}
+
 export interface PosthogConfiguration {
   key: string;
   /** Origin-only form of POSTHOG_HOST, e.g. https://us.i.posthog.com */
@@ -42,7 +61,10 @@ export function posthogConfiguration(
 }
 
 export interface ShellPolicyInput {
-  /** The declared analytics origin (OD-4), when analytics is configured. */
+  /**
+   * The configured PostHog host (OD-4), when analytics is configured. A PostHog Cloud host also
+   * admits its region's assets origin; any other host admits itself only.
+   */
   analyticsOrigin?: string;
   /** Where the lead form posts; its origin is the only allowed form action besides 'self'. */
   leadFormAction?: string;
@@ -117,7 +139,8 @@ export function shellPolicy(input: ShellPolicyInput = {}): ShellPolicy {
   const analytics = originOrUndefined(input.analyticsOrigin);
   const formAction = originOrUndefined(input.leadFormAction);
   const frame = originOrUndefined(input.embeddedFormUrl);
-  const withAnalytics = (base: string) => (analytics ? `${base} ${analytics}` : base);
+  const analyticsOrigins = analytics ? posthogOrigins(analytics) : [];
+  const withAnalytics = (base: string) => [base, ...analyticsOrigins].join(" ");
   const shared = [
     "default-src 'self'",
     withAnalytics("script-src 'self'"),
@@ -136,7 +159,7 @@ export function shellPolicy(input: ShellPolicyInput = {}): ShellPolicy {
   return {
     header,
     meta: shared.join("; "),
-    declaredOrigins: [...new Set([analytics, formAction, frame])].filter(
+    declaredOrigins: [...new Set([...analyticsOrigins, formAction, frame])].filter(
       (origin): origin is string => Boolean(origin),
     ),
   };

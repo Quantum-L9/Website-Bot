@@ -12,6 +12,8 @@ import { BuildError } from "../pipeline/BuildError.js";
 import { normalizeHttpsUrl } from "../pipeline/deployTarget.js";
 import { firstSourcePhone } from "../services/content/sourceCopy.js";
 import {
+  contactEmailProblem,
+  type VerifiedContactAction,
   verifiedContactAction,
   verifiedLeadFormAction,
 } from "../stages/LeadEndpointVerificationStage.js";
@@ -41,6 +43,14 @@ export interface LeadCaptureDocument {
   primary_action: LeadCaptureAction | null;
   /** The business's phone as a call action, when the spec or its source site carries one. */
   phone_action: LeadCaptureAction | null;
+  /** The contact email as a link, only when this build's check of that address passed. */
+  email_action: LeadCaptureAction | null;
+  /**
+   * The contact route's own action as this build checked it (operator decision D15): the
+   * provider-hosted form, when its provider served it, else the contact email. Neither check tests
+   * delivery. Null: the contact route offers no action of its own.
+   */
+  contact_action: VerifiedContactAction | null;
 }
 
 type Evidence = Pick<
@@ -58,6 +68,20 @@ function phoneAction(ctx: Evidence): LeadCaptureAction | null {
   const digits = phone?.replace(/[^\d+]/g, "") ?? "";
   if (!phone || digits.replace(/\D/g, "").length < 7) return null;
   return { label: `Call ${phone}`, href: `tel:${digits}` };
+}
+
+/**
+ * The contact email, only when this build's own check of the address passed and the spec still
+ * carries an address that passes it. The check stands apart from the contact route's: a footer
+ * can offer a verified address on a site that has no contact route.
+ */
+function emailAction(ctx: Evidence): LeadCaptureAction | null {
+  const address = ctx.domainSpec.seo_contract?.contact_email?.trim();
+  const checked = ctx.contactActionVerification?.checks?.find((check) => check.subject === "email");
+  const recorded = ctx.contactActionVerification?.email;
+  if (!address || checked?.status !== "verified" || contactEmailProblem(address)) return null;
+  if (recorded !== undefined && recorded !== address) return null;
+  return { label: address, href: `mailto:${address}` };
 }
 
 /** The spec's lead form action, only when this build's own test submission to it passed. */
@@ -95,11 +119,16 @@ export function leadCaptureDocument(ctx: Evidence): LeadCaptureDocument {
   );
   const formSlug = formRoute ? normalizeRouteSlug(formRoute.slug) : null;
   const label = ctx.domainSpec.conversion_authority?.primary_action?.trim();
-  const contact = verifiedContactAction(ctx);
+  const contact = verifiedContactAction(ctx) ?? null;
   const phone = phoneAction(ctx);
   let primary: LeadCaptureAction | null = phone;
   if (label && formAction && formSlug) primary = { label, href: `${formSlug}#${LEAD_FORM_ANCHOR}` };
-  else if (label && contact) primary = { label, href: contact.route };
+  else if (label && contact)
+    primary = {
+      label,
+      href:
+        contact.kind === "embedded_form" ? `${contact.route}#${LEAD_FORM_ANCHOR}` : contact.route,
+    };
   return {
     schema: LEAD_CAPTURE_SCHEMA,
     client_id: ctx.clientId,
@@ -107,5 +136,7 @@ export function leadCaptureDocument(ctx: Evidence): LeadCaptureDocument {
     form_route: formSlug,
     primary_action: primary,
     phone_action: phone,
+    email_action: emailAction(ctx),
+    contact_action: contact,
   };
 }

@@ -16,12 +16,13 @@ import type {
   ReleaseReceipt,
 } from "../pipeline/evidence/ReleaseReceipt.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { unprovenEmbed, verifiedContactAction } from "./LeadEndpointVerificationStage.js";
 
 const logger = createModuleLogger("stage:release-receipt");
 
 export class ReleaseReceiptStage implements Stage {
   name = "release-receipt";
-  version = "2.7.0";
+  version = "2.10.0";
   evidence = {
     inputs: (ctx: BuildContext) => {
       if (ctx.mode === "end-to-end")
@@ -184,11 +185,23 @@ export function leadCaptureReceipt(ctx: BuildContext): LeadCaptureReceipt {
   // The assembled config is authoritative; without it (resume), assume the
   // configured action rendered so an unproven form is never under-reported.
   const ctaRendered = ctx.siteConfig ? Boolean(ctx.siteConfig.leadFormAction) : configured;
+  const contact = ctx.contactActionVerification;
+  const contactAction =
+    contact && contact.status !== "not_configured"
+      ? {
+          contact_action: {
+            kind: contact.kind,
+            evidence: contact.reason,
+            evidence_sha256: contact.digest,
+          },
+        }
+      : {};
   if (!verification) {
     return {
       status: configured ? "unverified" : "not_configured",
       method: "none",
       cta_rendered: ctaRendered,
+      ...contactAction,
     };
   }
   return {
@@ -203,15 +216,23 @@ export function leadCaptureReceipt(ctx: BuildContext): LeadCaptureReceipt {
     evidence_sha256: verification.digest,
     checked_at: verification.checkedAt,
     cta_rendered: ctaRendered,
+    ...contactAction,
   };
 }
 
 /**
  * lead_capture is missing when the site exposes a live form it never proved,
- * or when the spec asks for a primary action that cannot be served yet.
+ * or when the spec asks for a primary action that cannot be served yet. A site
+ * with no lead form action of its own serves it through the contact action this
+ * build verified (leadCaptureDocument): an embedded form its provider serves, or
+ * a contact email. A lead form action or an embedded form that is configured and
+ * unproven stays missing, also when the email stands in for the form: the site
+ * does not do what its spec asks. The receipt's contact_action says why.
  */
 function leadCaptureGateMissing(ctx: BuildContext, lead: LeadCaptureReceipt): boolean {
   if (lead.status === "verified") return false;
   if (lead.cta_rendered) return true;
+  if (unprovenEmbed(ctx.contactActionVerification?.checks)) return true;
+  if (lead.status === "not_configured" && verifiedContactAction(ctx)) return false;
   return Boolean(ctx.domainSpec.conversion_authority?.primary_action?.trim());
 }

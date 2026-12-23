@@ -4,5 +4,7 @@
   "form_action": null,
   "form_route": "/contact",
   "primary_action": null,
-  "phone_action": null
+  "phone_action": null,
+  "email_action": null,
+  "contact_action": null
 }

@@ -16,6 +16,7 @@ import type {
   LeadCaptureVerification,
 } from "../../src/pipeline/BuildContext.js";
 import { leadCaptureDocument } from "../../src/realization/leadCapture.js";
+import { compilerSiteConfig } from "../../src/realization/siteConfig.js";
 
 const ROOT = process.cwd();
 const read = (path: string) => readFileSync(join(ROOT, path), "utf-8");
@@ -95,6 +96,78 @@ test("with no verified form, a verified contact action carries the operator's la
   );
   assert.equal(doc.form_action, null);
   assert.deepEqual(doc.primary_action, { label: "Talk to us", href: "/contact" });
+});
+
+const EMBED = "https://www.cognitoforms.com/f/XahKK9dVBE6JTM2z_XX_RA/9";
+const EMAIL = "hello@lead-test.example";
+const emailCheck = (status: "verified" | "failed") => ({
+  checks: [{ subject: "email", status, reason: "" }] as ContactActionVerification["checks"],
+});
+
+test("a verified embedded form is carried whole, with the email beside it, and the label leads to it", () => {
+  const contact: Partial<ContactActionVerification> = {
+    status: "verified",
+    kind: "embedded_form",
+    route: "/contact",
+    provider: "cognito_forms",
+    embedUrl: EMBED,
+    email: EMAIL,
+    ...emailCheck("verified"),
+  };
+  const input = evidence({
+    label: "Get a quote",
+    contactRoute: "/contact",
+    contactEmail: EMAIL,
+    contact,
+  });
+  Object.assign(input.domainSpec.seo_contract ?? {}, {
+    contact_form: { provider: "cognito_forms", embed_url: EMBED },
+  });
+  const doc = leadCaptureDocument(input);
+  assert.deepEqual(doc.contact_action, {
+    kind: "embedded_form",
+    route: "/contact",
+    provider: "cognito_forms",
+    embedUrl: EMBED,
+    email: EMAIL,
+  });
+  assert.deepEqual(doc.email_action, { label: EMAIL, href: `mailto:${EMAIL}` });
+  assert.deepEqual(doc.primary_action, { label: "Get a quote", href: "/contact#quote" });
+  assert.equal(doc.form_action, null, "an embed is never reported as this site's own form");
+
+  // Evidence for another address than the spec now carries verifies nothing.
+  Object.assign(input.domainSpec.seo_contract ?? {}, {
+    contact_form: { provider: "cognito_forms", embed_url: EMBED.replace(/9$/, "10") },
+  });
+  assert.equal(leadCaptureDocument(input).contact_action, null);
+});
+
+test("an email ships only when this build checked that exact address", () => {
+  const doc = (contact?: Partial<ContactActionVerification>) =>
+    leadCaptureDocument(evidence({ contactEmail: EMAIL, contact })).email_action;
+  assert.equal(doc(), null, "a spec value alone is not evidence");
+  assert.equal(doc({ status: "failed", kind: "none", ...emailCheck("failed") }), null);
+  assert.equal(
+    doc({ status: "verified", email: "old@x.example", ...emailCheck("verified") }),
+    null,
+  );
+  // No contact route: the contact action failed, but the address itself was checked and passed.
+  assert.ok(doc({ status: "failed", kind: "none", ...emailCheck("verified") }));
+});
+
+test("the site config reports a live form only for the verified action, on a route that carries it", () => {
+  const config = (overrides: Parameters<typeof evidence>[0], routes?: unknown[]) => {
+    const input = evidence(overrides);
+    Object.assign(input.domainSpec, { business_name: "Lead Test", vertical: "x" });
+    Object.assign(input.domainSpec.seo_contract ?? {}, { site_url: "https://lead-test.example" });
+    if (routes) Object.assign(input.domainSpec, { routes });
+    return compilerSiteConfig(input as BuildContext, []).leadFormAction;
+  };
+  const verified = { formAction: ACTION, verifiedAction: ACTION };
+  assert.equal(config(verified), ACTION);
+  assert.equal(config({ formAction: ACTION }), "", "an unverified action is no live form");
+  assert.equal(config({ formAction: ACTION, verifiedAction: `${ACTION}x` }), "");
+  assert.equal(config(verified, [{ slug: "/", title: "Home", components: ["hero"] }]), "");
 });
 
 test("with nothing verified the primary action is the business's own phone, or none", () => {

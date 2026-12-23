@@ -156,8 +156,23 @@ function checkContactRoute(ctx: BuildContext, raw: string | undefined): CheckedV
   };
 }
 
-/** A provider-hosted form passes only with a well-formed embed address for its provider. */
-function checkEmbeddedForm(form: ContactFormSpec | undefined): CheckedValue {
+/** What a verified embed is evidence of, and what it is not. */
+export const EMBED_VERIFIED_REASON = "form loads at its provider; delivery not tested";
+/** What a verified email is evidence of, and what it is not. */
+export const EMAIL_VERIFIED_REASON = "address format checked only; the mailbox was not tested";
+
+/** `url` without its query, which a login redirect fills with the address it came from. */
+function withoutQuery(value: string | null, base: string): string {
+  try {
+    const url = new URL(value ?? "", base);
+    return value ? `${url.origin}${url.pathname}` : "an unnamed address";
+  } catch {
+    return "an unreadable address";
+  }
+}
+
+/** A provider-hosted form's configured embed address, when it is well formed for its provider. */
+function checkEmbedAddress(form: ContactFormSpec | undefined): CheckedValue {
   if (!form)
     return {
       check: {
@@ -182,11 +197,15 @@ function checkEmbeddedForm(form: ContactFormSpec | undefined): CheckedValue {
   if (problem) return { check: { subject: "embedded_form", status: "failed", reason: problem } };
   return {
     value: canonicalUrl(embed),
-    check: { subject: "embedded_form", status: "verified", reason: "Cognito Forms embed address" },
+    check: {
+      subject: "embedded_form",
+      status: "skipped",
+      reason: "plan or dry-run: the form was not requested from its provider",
+    },
   };
 }
 
-/** The contact email passes only when it is RFC-shaped. */
+/** The contact email passes when it is RFC-shaped: a format check, never proof of a mailbox. */
 function checkContactEmail(raw: string | undefined): CheckedValue {
   const address = raw?.trim();
   if (!address)
@@ -195,7 +214,7 @@ function checkContactEmail(raw: string | undefined): CheckedValue {
   if (problem) return { check: { subject: "email", status: "failed", reason: problem } };
   return {
     value: address,
-    check: { subject: "email", status: "verified", reason: "RFC-shaped address" },
+    check: { subject: "email", status: "verified", reason: EMAIL_VERIFIED_REASON },
   };
 }
 
@@ -216,8 +235,15 @@ function contactActionStatus(
   checks: ContactActionCheck[],
 ): ContactActionVerification["status"] {
   if (kind !== "none") return "verified";
+  // A skipped form check verified nothing either: only the check itself says it did not run.
   if (checks.some((check) => check.status !== "not_configured")) return "failed";
   return "not_configured";
+}
+
+/** Why the configured embedded form is not proven to load, or undefined when it is or none is set. */
+export function unprovenEmbed(checks: readonly ContactActionCheck[] = []): string | undefined {
+  const check = checks.find((candidate) => candidate.subject === "embedded_form");
+  return check?.status === "failed" || check?.status === "skipped" ? check.reason : undefined;
 }
 
 function contactActionReason(
@@ -226,9 +252,12 @@ function contactActionReason(
   form: ContactFormSpec | undefined,
   checks: ContactActionCheck[],
 ): string {
-  if (kind === "embedded_form") return `the ${form?.provider} form embeds on ${route}`;
-  if (kind === "email") return `the contact email is offered on ${route}`;
-  const failed = checks.find((check) => check.status === "failed");
+  if (kind === "embedded_form")
+    return `the ${form?.provider} form embeds on ${route}: ${EMBED_VERIFIED_REASON}`;
+  const unproven = unprovenEmbed(checks);
+  if (kind === "email")
+    return `the contact email is offered on ${route}: ${EMAIL_VERIFIED_REASON}${unproven ? `. The configured form is not embedded: ${unproven}` : ""}`;
+  const failed = checks.find((check) => check.status === "failed" || check.status === "skipped");
   return failed?.reason ?? "no contact route, form or email configured";
 }
 
@@ -274,7 +303,7 @@ function isAccepted(status: number): boolean {
 
 export class LeadEndpointVerificationStage implements Stage {
   name = "lead-endpoint-verification";
-  version = "1.2.0";
+  version = "1.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -291,7 +320,7 @@ export class LeadEndpointVerificationStage implements Stage {
   ) {}
 
   async run(ctx: BuildContext): Promise<void> {
-    const contact = this.verifyContactAction(ctx);
+    const contact = await this.verifyContactAction(ctx);
     ctx.contactActionVerification = contact;
     this.persistFile(ctx, CONTACT_EVIDENCE_FILE, contact);
     logger.info(
@@ -300,6 +329,12 @@ export class LeadEndpointVerificationStage implements Stage {
         ? "Contact action verified"
         : "Contact action not verified; the contact route renders no contact action",
     );
+    const unproven = unprovenEmbed(contact.checks);
+    if (unproven)
+      logger.warn(
+        { reason: unproven },
+        "The configured contact form is not proven to load; it is not embedded and the lead_capture gate stays missing",
+      );
     const raw = ctx.domainSpec.seo_contract?.lead_form_action;
     const action = typeof raw === "string" && raw.trim() ? raw.trim() : undefined;
     const verification = await this.verify(ctx, action);
@@ -421,15 +456,71 @@ export class LeadEndpointVerificationStage implements Stage {
   }
 
   /**
-   * The contact route's action (operator decision D15): a provider-hosted
-   * embedded form when its embed address passes the shape check, else the
-   * contact email when it is RFC-shaped. Both need a contact route that the
-   * spec publishes. Offline: nothing is sent to the provider or the mailbox.
+   * Whether the provider serves the form: one GET of its embed address, following nothing and
+   * submitting nothing. Cognito Forms answers a wrong key or form number with a redirect to its
+   * login page, which itself answers 200 (measured 2026-12-23), so only a 200 HTML answer at the
+   * embed address itself counts.
    */
-  private verifyContactAction(ctx: BuildContext): ContactActionVerification {
+  private async loadEmbed(address: string): Promise<ContactActionCheck> {
+    const subject = "embedded_form";
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    try {
+      const response = await this.fetchImpl(address, {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: { Accept: "text/html" },
+      });
+      const { status: httpStatus, headers } = response;
+      await response.body?.cancel().catch(() => undefined);
+      const failed = (reason: string): ContactActionCheck => ({
+        subject,
+        status: "failed",
+        reason,
+        httpStatus,
+      });
+      if (httpStatus >= 300 && httpStatus < 400)
+        return failed(
+          `the provider redirects the embed address to ${withoutQuery(headers.get("location"), address)} (HTTP ${httpStatus}) instead of serving the form`,
+        );
+      if (httpStatus !== 200)
+        return failed(`the provider answers the embed address with HTTP ${httpStatus}`);
+      const type = headers.get("content-type") ?? "";
+      if (!/^text\/html\s*(;|$)/i.test(type))
+        return failed(`the provider answers the embed address with ${type || "no type"}, not HTML`);
+      return { subject, status: "verified", reason: EMBED_VERIFIED_REASON, httpStatus };
+    } catch (error) {
+      return {
+        subject,
+        status: "failed",
+        reason: controller.signal.aborted
+          ? `the provider did not answer the embed address within ${this.timeoutMs}ms`
+          : `the embed address is unreachable: ${error instanceof Error ? error.message : String(error)}`,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  /** The configured embed: a well-formed address, and the form behind it unless this is a plan. */
+  private async checkEmbeddedForm(ctx: BuildContext): Promise<CheckedValue> {
+    const address = checkEmbedAddress(ctx.domainSpec.seo_contract?.contact_form);
+    if (!address.value || ctx.mode === "plan" || ctx.dryRun) return { check: address.check };
+    const check = await this.loadEmbed(address.value);
+    return check.status === "verified" ? { value: address.value, check } : { check };
+  }
+
+  /**
+   * The contact route's action (operator decision D15): a provider-hosted
+   * embedded form when its provider serves it, else the contact email when it
+   * is RFC-shaped. Both need a contact route that the spec publishes. Nothing
+   * is submitted to the provider or sent to the mailbox.
+   */
+  private async verifyContactAction(ctx: BuildContext): Promise<ContactActionVerification> {
     const contract = ctx.domainSpec.seo_contract;
     const route = checkContactRoute(ctx, contract?.contact_route);
-    const form = checkEmbeddedForm(contract?.contact_form);
+    const form = await this.checkEmbeddedForm(ctx);
     const email = checkContactEmail(contract?.contact_email);
     const checks = [route.check, form.check, email.check];
     const kind = contactActionKind(route.value, form.value, email.value);

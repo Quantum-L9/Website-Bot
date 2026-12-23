@@ -31,16 +31,16 @@ mutations:
   - id: M-01
     stage: posthog-snippet
     class: PostHogSnippetStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 414, anchor: "new PostHogSnippetStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 419, anchor: "new PostHogSnippetStage()"}
     writes: public/l9-shell/analytics.js
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 317, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 319, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 179, line_end: 183, anchor: "It is the same file"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 321, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 323, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 183, line_end: 187, anchor: "It is the same file"}
     inputs: [posthogBootstrapScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS"]
     classification: pinned_compiler_input
     rationale: >-
-      The file is the same for every client (PostHogSnippetStage.ts:179-183). Nothing client-specific is
+      The file is the same for every client (PostHogSnippetStage.ts:183-187). Nothing client-specific is
       written into it, so it is an opaque shell asset the compile request can pin by digest
       (l9.binding/opaque-asset@1, as the SCE-GDR-01 logo is pinned). Its digest changes only when
       bot-interop's event contract changes, and that change is then a visible input change.
@@ -50,14 +50,14 @@ mutations:
   - id: M-02
     stage: posthog-snippet
     class: PostHogSnippetStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 414, anchor: "new PostHogSnippetStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 419, anchor: "new PostHogSnippetStage()"}
     writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 203, anchor: "src/layouts/BaseLayout.astro"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 283, anchor: "current.replace(INSERTED"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 307, line_end: 315, anchor: "recordLayoutTransformation(ctx, realized"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 324, anchor: "writeFileSync(layoutPath, layout"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 251, line_end: 253, anchor: "PUBLIC_POSTHOG_KEY"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 287, anchor: "current.replace(INSERTED"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 311, line_end: 319, anchor: "recordLayoutTransformation(ctx, realized"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 328, anchor: "writeFileSync(layoutPath, layout"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 255, line_end: 257, anchor: "PUBLIC_POSTHOG_KEY"}
     inputs: [PUBLIC_POSTHOG_KEY or phc_-prefixed POSTHOG_KEY (environment), POSTHOG_HOST via posthogConfiguration()]
     classification: qualified_deterministic_transformation
     rationale: >-
@@ -80,7 +80,7 @@ mutations:
   - id: M-03
     stage: image-validation
     class: ImageValidationStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 413, anchor: "new ImageValidationStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 418, anchor: "new ImageValidationStage()"}
     writes: none in the tree; ctx.imageProvenanceWarnings only
     citations:
       - {path: src/stages/ImageValidationStage.ts, line: 128, anchor: "existsSync(join(ctx.outputDir, \"public\""}
@@ -99,7 +99,7 @@ mutations:
   - id: M-04
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
     writes: node_modules/**, package-lock.json when absent (host isolation path)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 240, line_end: 241, anchor: "lockExists ? \"ci\" : \"install\""}
@@ -118,7 +118,7 @@ mutations:
   - id: M-05
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
     writes: package-lock.json (sandbox path, overwritten with the sandbox image's lockfile)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 339, line_end: 343, anchor: "sandboxLockfileFor(packageJson)"}
@@ -137,7 +137,7 @@ mutations:
   - id: M-06
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
     writes: .l9/assembly-manifest.json (rewritten; re-runs validateGeneratedSite)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 255, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
@@ -158,7 +158,7 @@ mutations:
   - id: M-07
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
     writes: dist/** (astro build output, copied out of the sandbox)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 382, line_end: 383, anchor: "copyOut(build.stdout, distDir)"}
@@ -172,7 +172,7 @@ mutations:
   - id: M-08
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
     writes: .l9/build-proof.json, .l9/build-sandbox.json
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 496, line_end: 498, anchor: "writeFileSync(proofPath"}
@@ -187,7 +187,7 @@ mutations:
   - id: M-09
     stage: client-source-publish
     class: ClientSourcePublishStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 451, anchor: "new ClientSourcePublishStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 456, anchor: "new ClientSourcePublishStage()"}
     writes: .l9/generated-manifest.json (publish-proof and end-to-end only)
     citations:
       - {path: src/stages/ClientSourcePublishStage.ts, line: 25, anchor: ".l9/generated-manifest.json"}
@@ -202,10 +202,10 @@ mutations:
   - id: M-10
     stage: vercel-deploy
     class: VercelDeployStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 461, anchor: "stages.push(new VercelDeployStage())"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 466, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
-      - {path: src/stages/VercelDeployStage.ts, line: 304, anchor: ".l9/deployment-evidence.json"}
+      - {path: src/stages/VercelDeployStage.ts, line: 333, anchor: ".l9/deployment-evidence.json"}
     inputs: [deployment response]
     classification: qualified_deterministic_transformation
     rationale: An evidence sidecar, excluded from the source digest (hashing.ts:46). Never run by this campaign (D-04).

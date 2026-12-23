@@ -1,0 +1,8 @@
+{
+  "schema": "website-bot.redirects/v1",
+  "client_id": "l9-showcase",
+  "approval": null,
+  "redirects": [],
+  "retired": [],
+  "vercel_redirects": []
+}

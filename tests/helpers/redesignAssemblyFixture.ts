@@ -136,10 +136,7 @@ export function packageRoutes(): StructuredContentRoute[] {
         },
       ],
       faqs: [{ question: "Do you work weekends?", answer: "Yes, by appointment." }],
-      internal_links: [
-        { target_route_id: "/contact", anchor_text: "Contact our team" },
-        { target_route_id: "/nowhere", anchor_text: "Unpublished page" },
-      ],
+      internal_links: [{ target_route_id: "/contact", anchor_text: "Contact our team" }],
       schema_content_inputs: {},
     },
     {

@@ -14,6 +14,7 @@ import {
 } from "../intelligence/SeoBuildIntelligencePort.js";
 import type { DomainSpec } from "../pipeline/BuildContext.js";
 import { parseBuildIntent } from "../pipeline/BuildIntent.js";
+import { deployHookFinding } from "../pipeline/deployHook.js";
 import { validateDomainSpec } from "../pipeline/validateDomainSpec.js";
 import { type ProvidedCandidate, planImageAssets } from "../services/images/ImageAssetPlanner.js";
 import { resolveMemoryCredentials, resolveMemoryMode } from "../services/memory-credentials.js";
@@ -654,21 +655,27 @@ export function checkPublish(
           )
         : pass("secret.VERCEL_TOKEN", "present"),
     );
-    const hasProject =
+    const projectId =
       Boolean(spec.deploy?.vercel_project_id) ||
-      Boolean(spec.deploy?.vercel_deploy_hook) ||
       !isMissing(env.CLIENT_VERCEL_PROJECT_ID) ||
-      !isMissing(env.CLIENT_VERCEL_DEPLOY_HOOK) ||
       provisions;
-    results.push(
-      hasProject
-        ? pass("vercel.project", "project id, deploy hook or provisioning available")
-        : fail(
-            "vercel.project",
-            "missing: none of deploy.vercel_project_id, deploy.vercel_deploy_hook, CLIENT_VERCEL_PROJECT_ID, CLIENT_VERCEL_DEPLOY_HOOK or a provision block is set",
-            "Set deploy.vercel_project_id (or deploy.vercel_deploy_hook) in the spec, or CLIENT_VERCEL_PROJECT_ID / CLIENT_VERCEL_DEPLOY_HOOK, or add a provision block.",
-          ),
-    );
+    const hook = deployHookFinding({
+      hook: Boolean(spec.deploy?.vercel_deploy_hook) || !isMissing(env.CLIENT_VERCEL_DEPLOY_HOOK),
+      projectId,
+    });
+    if (hook?.status === "refused")
+      results.push(fail("vercel.project", hook.detail, hook.remediation));
+    else if (hook) results.push(warn("vercel.project", `${hook.detail}. ${hook.remediation}`));
+    else
+      results.push(
+        projectId
+          ? pass("vercel.project", "project id or provisioning available")
+          : fail(
+              "vercel.project",
+              "missing: none of deploy.vercel_project_id, CLIENT_VERCEL_PROJECT_ID or a provision block is set",
+              "Set deploy.vercel_project_id in the spec, or CLIENT_VERCEL_PROJECT_ID, or add a provision block.",
+            ),
+      );
   }
   return results;
 }

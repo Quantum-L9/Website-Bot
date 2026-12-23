@@ -248,7 +248,7 @@ export class PostHogSnippetStage implements Stage {
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
   // No evidence declaration: the stage always re-runs on resume and is idempotent, so its
   // checkpoint never names a realization revision the stage itself replaced.
-  version = "3.3.0";
+  version = "3.4.0";
 
   async run(ctx: BuildContext): Promise<void> {
     // One resolution, shared with SiteAssemblerStage's CSP (OD-4).

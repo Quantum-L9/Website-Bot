@@ -16,6 +16,7 @@ import { renderSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import type { Stage } from "../../src/pipeline/PipelineRunner.js";
 import { resolveSectionRenderer } from "../../src/pipeline/sectionClasses.js";
+import { emptyRedirects, REDIRECTS_REF_PREFIX } from "../../src/realization/redirects.js";
 import { COMPILER_ROOT_ENV } from "../../src/realization/semanticCompiler.js";
 import { getSection } from "../../src/services/content/sectionContent.js";
 import { CompilerRealizationStage } from "../../src/stages/CompilerRealizationStage.js";
@@ -146,6 +147,12 @@ function adaptContentPackage(ctx: BuildContext): StructuredContentPackageArtifac
   raw.seal.client_id = ctx.clientId;
   const byPath = new Map(raw.payload.routes.map((route) => [route.path, route]));
   const fallback = raw.payload.routes[0];
+  // The template client's links name its own routes; a fixture keeps only those that are also its own.
+  const own = new Set(ctx.domainSpec.routes.map((route) => route.slug));
+  for (const route of raw.payload.routes)
+    route.internal_links = (route.internal_links ?? []).filter((link) =>
+      own.has(link.target_route_id),
+    );
   raw.payload.routes = ctx.domainSpec.routes.map((route) => {
     const generated = route.components
       .map((component) => {
@@ -336,6 +343,17 @@ export function prepareCompilerPathFixture(ctx: BuildContext): {
     ctx.clientId,
   ) as CompileRequestTemplate;
   adapted.outputs = pageOutputs(adapted, ctx.domainSpec.routes);
+  // A redirect map belongs to one client. The template client's is not this fixture's, so the fixture
+  // pins its own map, which decides nothing.
+  const redirectsPath = join(dir, "redirects.json");
+  const redirects = `${JSON.stringify(emptyRedirects(ctx.clientId), null, 2)}\n`;
+  writeFileSync(join(ROOT, redirectsPath), redirects, "utf8");
+  const redirectsDigest = `sha256:${sha256Hex(redirects)}`;
+  adapted.semantic_inputs = (adapted.semantic_inputs ?? []).map((input) =>
+    input.ref.startsWith(REDIRECTS_REF_PREFIX)
+      ? { ...input, path: redirectsPath, revision: redirectsDigest, digest: redirectsDigest }
+      : input,
+  );
   pinFixturePresentation(ctx, adapted, dir, specPath);
   const requestPath = join(dir, "compile-request.yaml");
   writeFileSync(join(ROOT, requestPath), stringify(adapted), "utf8");
