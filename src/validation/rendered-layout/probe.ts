@@ -1,10 +1,14 @@
 // L9_META: layer=validation, role=rendered_layout_probe, status=active, version=1.0.0
 //
 // Measures the LayoutModel checks.ts judges: serves a built dist on loopback, renders every
-// route at every viewport in headless Chromium and reads geometry from the DOM. It reads
-// only; it never mutates the page or the site. Requests to any other origin are aborted,
-// as the c11 evidence harness does, so a measurement never depends on the network.
+// route at every viewport in headless Chromium and reads geometry from the DOM, and the pixels
+// each brand mark paints from two screenshots of its box, one with the image hidden. The image is
+// shown again before anything else is read; the site itself is never changed. Requests to any
+// other origin are aborted, as the c11 evidence harness does, so a measurement never depends on
+// the network.
 
+import type { Page } from "playwright";
+import sharp from "sharp";
 import { DEFAULT_RENDER_VIEWPORTS, type RenderViewport } from "../rendered-site.js";
 import {
   discoverRoutes,
@@ -16,6 +20,7 @@ import {
   DEFAULT_LAYOUT_OPTIONS,
   type LayoutModel,
   type LayoutOptions,
+  MARK_PIXEL_CONTRAST,
   type RenderedLayoutReport,
 } from "./checks.js";
 
@@ -25,6 +30,9 @@ import {
  */
 export const MEASURE_SOURCE = String.raw`(async () => {
   await document.fonts.ready;
+  // A picture that is still being decoded paints nothing yet: wait for each one, and have it painted in
+  // the same frame as the rest of the page.
+  for (const img of document.images) { img.loading = "eager"; img.decoding = "sync"; await img.decode().catch(() => undefined); }
   const sx = window.scrollX, sy = window.scrollY;
   const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + sx, y: r.top + sy, width: r.width, height: r.height }; };
   const visible = (el) => {
@@ -118,6 +126,8 @@ export const MEASURE_SOURCE = String.raw`(async () => {
     labels.push({ selector: path(el), text, scrollWidth: target.scrollWidth, clientWidth: target.clientWidth, navigation });
   }
   const marks = [];
+  // Kept for the screenshots measureMarkPaint takes, in the order of marks.
+  window.__l9Marks = [];
   for (const img of document.querySelectorAll("img")) {
     const mark = img.closest("[class*='mark'], header, .site-footer, [class*='logo']") !== null || /logo|mark/i.test(img.getAttribute("src") || "") || /logo/i.test(img.alt || "");
     if (!mark || !visible(img)) continue;
@@ -134,6 +144,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
       const cut = ir.left < nr.left - 0.5 || ir.top < nr.top - 0.5 || ir.right > nr.right + 0.5 || ir.bottom > nr.bottom + 0.5;
       if (cut) cropReason = "cut by " + path(node);
     }
+    window.__l9Marks.push(img);
     marks.push({ selector: path(img), naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, rect: box(img), cropped: cropReason !== null, cropReason });
   }
   const bands = [];
@@ -147,6 +158,36 @@ export const MEASURE_SOURCE = String.raw`(async () => {
       bands.push({ top: r.y, bottom: r.y + r.height, section: index });
     }
   });
+  // How each section of main uses its width: its running text, and the columns its grids declare.
+  const columns = [];
+  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, img, svg, video, a, button, input, textarea, select, label, table";
+  sections.forEach((section, index) => {
+    const ss = getComputedStyle(section);
+    const outer = box(section);
+    const left = outer.x + parseFloat(ss.borderLeftWidth) + parseFloat(ss.paddingLeft);
+    const width = outer.width - parseFloat(ss.borderLeftWidth) - parseFloat(ss.paddingLeft) - parseFloat(ss.borderRightWidth) - parseFloat(ss.paddingRight);
+    const shown = (el) => !el.closest("[aria-hidden='true']") && visible(el);
+    const running = [];
+    for (const el of section.querySelectorAll("p, li, blockquote, dd")) {
+      if (el.closest("figure, form, table, nav") || !shown(el) || el.querySelector("p, li, blockquote, dd")) continue;
+      const line = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
+      const r = box(el);
+      if (r.height >= line * 1.8) running.push({ selector: path(el), text: el.textContent.replace(/\s+/g, " ").trim(), rect: r });
+    }
+    const content = [...section.querySelectorAll(contentSelector)].filter(shown).map(box);
+    const grids = [];
+    for (const el of [section, ...section.querySelectorAll("*")]) {
+      const s = getComputedStyle(el);
+      if (!s.display.endsWith("grid") || !shown(el) || el.closest("svg")) continue;
+      const tracks = s.gridTemplateColumns.split(" ").map(parseFloat).filter((n) => Number.isFinite(n));
+      if (tracks.length < 2) continue;
+      const g = box(el);
+      let x = g.x + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
+      const rects = tracks.map((w) => { const rect = { x, y: g.y, width: w, height: g.height }; x += w + (parseFloat(s.columnGap) || 0); return rect; });
+      grids.push({ selector: path(el), columns: rects.map((c) => ({ ...c, occupied: content.some((r) => Math.min(r.x + r.width, c.x + c.width) - Math.max(r.x, c.x) >= Math.min(8, c.width) && Math.min(r.y + r.height, c.y + c.height) - Math.max(r.y, c.y) > 0) })) });
+    }
+    columns.push({ section: index, selector: path(section), left, width, running, grids });
+  });
   const fonts = [];
   const first = (stack) => (stack.split(",")[0] || "").trim();
   fonts.push({ role: "body", family: first(getComputedStyle(document.body).fontFamily) });
@@ -155,7 +196,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   const statement = document.querySelector(".role-statement, blockquote");
   if (statement) fonts.push({ role: "statement", family: first(getComputedStyle(statement).fontFamily) });
   const fontFaces = [...document.fonts].filter((f) => f.status === "loaded" || f.status === "unloaded").map((f) => f.family);
-  return { textBoxes, decorations, overlays, labels, marks, bands, fonts, fontFaces };
+  return { textBoxes, decorations, overlays, labels, marks, bands, columns, fonts, fontFaces };
 })()`;
 
 type Measured = Omit<LayoutModel, "route" | "viewport">;
@@ -178,6 +219,86 @@ export function markContainingDecorations(measured: Measured): Measured {
     }),
   }));
   return { ...measured, decorations };
+}
+
+/** Relative luminance (WCAG 2) of one sRGB pixel. */
+function luminance(r: number, g: number, b: number): number {
+  const linear = (value: number): number => {
+    const c = value / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+}
+
+/**
+ * The share of a box's pixels that stand out from the ground behind them: `shown` is the box as
+ * rendered, `ground` the same box without the image. Read from pixels, because CSS cannot tell: a
+ * blend mode over the wrong ground loses the whole mark while every property looks right.
+ */
+export async function visibleShare(shown: Buffer, ground: Buffer): Promise<number> {
+  const [a, b] = await Promise.all(
+    [shown, ground].map((png) =>
+      sharp(png).removeAlpha().toColourspace("srgb").raw().toBuffer({ resolveWithObject: true }),
+    ),
+  );
+  if (!a || !b || a.data.length !== b.data.length || a.data.length === 0)
+    throw new Error("the two screenshots of a mark have different sizes");
+  let seen = 0;
+  const pixels = a.info.width * a.info.height;
+  for (let i = 0; i < pixels * 3; i += 3) {
+    const [x, y] = [a.data, b.data].map((data) =>
+      luminance(data[i] as number, data[i + 1] as number, data[i + 2] as number),
+    ) as [number, number];
+    if ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= MARK_PIXEL_CONTRAST) seen += 1;
+  }
+  return seen / pixels;
+}
+
+/** Pairs of screenshots taken before a mark counts as invisible. */
+const MARK_SHOTS = 4;
+
+/** Fills MarkImage.visibleShare from two screenshots of each mark's box in the viewport. */
+async function measureMarkPaint(page: Page, measured: Measured): Promise<Measured> {
+  const marks = [];
+  for (const [index, mark] of measured.marks.entries()) {
+    const clip = (await page.evaluate(`(() => {
+      const img = window.__l9Marks[${index}];
+      img.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      const r = img.getBoundingClientRect();
+      const x = Math.max(0, r.left), y = Math.max(0, r.top);
+      return { x, y, width: Math.min(innerWidth, r.right) - x, height: Math.min(innerHeight, r.bottom) - y };
+    })()`)) as { x: number; y: number; width: number; height: number };
+    // A mark whose box never enters the viewport shows a visitor nothing.
+    if (clip.width < 1 || clip.height < 1) {
+      marks.push({ ...mark, visibleShare: 0 });
+      continue;
+    }
+    const visibility = (value: string) =>
+      page.evaluate(`window.__l9Marks[${index}].style.visibility = ${JSON.stringify(value)}`);
+    // About one page load in sixty, Chromium's first screenshot misses a picture it has decoded. A
+    // mark is only called invisible when it stays so; a mark that shows once was painted.
+    let share = 0;
+    for (
+      let shot = 0;
+      shot < MARK_SHOTS && share < DEFAULT_LAYOUT_OPTIONS.minMarkVisibleShare;
+      shot++
+    ) {
+      if (shot > 0) await page.waitForTimeout(100);
+      const shown = await page.screenshot({ clip, animations: "disabled" });
+      await visibility("hidden");
+      const ground = await page.screenshot({ clip, animations: "disabled" });
+      await visibility("");
+      share = Math.max(share, await visibleShare(shown, ground));
+    }
+    marks.push({ ...mark, visibleShare: share });
+  }
+  return { ...measured, marks };
+}
+
+/** One rendered page's layout measurements, in the state the page is in. */
+export async function measurePageLayout(page: Page): Promise<Measured> {
+  const measured = markContainingDecorations((await page.evaluate(MEASURE_SOURCE)) as Measured);
+  return measureMarkPaint(page, measured);
 }
 
 export interface LayoutProbeInvocation {
@@ -224,9 +345,7 @@ export async function measureLayout(
             waitUntil: "load",
             timeout: 45_000,
           });
-          const measured = markContainingDecorations(
-            (await page.evaluate(MEASURE_SOURCE)) as Measured,
-          );
+          const measured = await measurePageLayout(page);
           models.push({
             ...measured,
             route,

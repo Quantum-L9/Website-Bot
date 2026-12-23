@@ -106,7 +106,8 @@ export function assertQualityDimension(value: string): QualityDimension {
  *       trust, and the review check runs when nothing useful is left to change
  *   v3  every version, changed or not, needs a PASS on every required measure; checks count one
  *       finding per fault; a page must show the accepted content, and its title, description,
- *       labels and stylesheet text are held to it too (design §9)
+ *       labels and stylesheet text are held to it too; the brand mark must be visible in the
+ *       rendered pixels and no section may be half empty, both required for review (design §9)
  */
 export const CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v3" as const;
 export const FIRST_CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v1" as const;
@@ -157,13 +158,14 @@ export const HARD_GATE_DIMENSIONS: readonly QualityDimension[] = [
 ];
 
 /**
- * Everything a reviewable version needs a PASS on. Visual hierarchy is required for review but does
- * not stop a better candidate from becoming the champion, so a campaign can improve a site whose
- * hierarchy only a template change can repair.
+ * Everything a reviewable version needs a PASS on. Visual hierarchy and the brand mark are required
+ * for review but do not stop a better candidate from becoming the champion, so a campaign can
+ * improve a site that only a template change can repair.
  */
 export const REVIEW_DIMENSIONS: readonly QualityDimension[] = [
   ...HARD_GATE_DIMENSIONS,
   "visual.hierarchy",
+  "visual.brand_distinction",
 ];
 
 export function isHardGateDimension(dimension: QualityDimension): boolean {

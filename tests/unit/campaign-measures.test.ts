@@ -20,6 +20,7 @@ import {
   REQUIRED_CHECKS,
   type RequiredCheck,
 } from "../../src/campaigns/site-quality-dimensions.js";
+import type { LayoutCheckId } from "../../src/validation/rendered-layout/checks.js";
 import { type CompleteReports, completeReports } from "../helpers/campaignReports.js";
 
 const ROUTES = ["/", "/contact"];
@@ -97,6 +98,22 @@ function changed(check: RequiredCheck, change: Change): EvaluatedReports {
         background: null,
       });
     }
+  } else if (check.source === "layout" && check.check) {
+    // A layout check measures or the whole probe stops, so it is never undecided.
+    const name = check.check as LayoutCheckId;
+    if (change === "missing")
+      delete (reports.layout.counts as Partial<Record<string, number>>)[name];
+    else {
+      reports.layout.status = "FAIL";
+      reports.layout.findings.push({
+        check: name,
+        severity: "fail",
+        ...at,
+        selector: "img",
+        detail: "changed",
+        measurements: {},
+      });
+    }
   } else if (check.source === "discoverability" && check.check) {
     if (change === "missing") evidence.discoverability = [];
     else {
@@ -143,7 +160,7 @@ for (const [dimension, checks] of Object.entries(REQUIRED_CHECKS) as Array<
         [missing.status, missing.inconclusive_reason, missing.verdict_vs_baseline],
         ["INCONCLUSIVE", "not_run", null],
       );
-      if (check.source === "discoverability") return;
+      if (check.source === "discoverability" || check.source === "layout") return;
       const undecided = resultOf(observe(changed(check, "UNKNOWN")), dimension);
       assert.deepEqual(
         [undecided.status, undecided.inconclusive_reason],

@@ -333,6 +333,7 @@ AND blueprint_conformance == PASS   (architecture.route_coverage + section_confo
 AND seo_content_contract == PASS    (seo.metadata + internal_links + intent_alignment PASS)
 AND every hard-gate dimension PASS  (a missing result is not a PASS; one exception, below)
 AND visual_hierarchy PASS
+AND visual_brand_distinction PASS
 AND candidate >= champion           (no regression vs champion on any hard-gate dimension)
 AND campaign confidence sufficient
 AND its review package is written
@@ -341,8 +342,8 @@ AND its review package is written
 **Every version needs a PASS on every required dimension**, the unchanged starting version (C0) and a
 changed one alike. A verdict of IMPROVED or NON_REGRESSED orders candidates and decides promotion
 (§10). It never makes a version with a defect reviewable: a defect the starting version had too is
-still a defect. Visual hierarchy is required for review but is not a hard gate for promotion, so a
-campaign can go on improving a site whose hierarchy only a template change can repair.
+still a defect. Visual hierarchy and a visible brand mark are required for review but are not hard
+gates for promotion, so a campaign can go on improving a site that only a template change can repair.
 
 Two things go to a person instead of the gate. Neither is reported as a pass:
 
@@ -388,6 +389,8 @@ Learnings recorded under older rules are refused too (`--learn-from`), as orderi
 | Several faults of one check on a page | one finding | one finding | one finding each |
 | Accepted content missing from its page | not measured | not measured | `content.requirement_coverage` FAIL |
 | Title, description, alt text, labels, stylesheet text | not measured | not measured | held to the accepted inputs |
+| Brand mark | not cut off | same | not cut off, and at least 5% of its rendered pixels stand out from their ground; required for review |
+| Copy squeezed on a phone, or a declared column left empty on a desktop | not measured | not measured | `visual.hierarchy` FAIL |
 
 ## 10. Budgets, runner, no-progress
 

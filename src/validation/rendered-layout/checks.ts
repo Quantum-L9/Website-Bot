@@ -18,6 +18,8 @@ export type LayoutCheckId =
   | "decorative-over-text"
   | "overlay-over-text"
   | "logo-clipped"
+  | "brand-mark-invisible"
+  | "half-empty-section"
   | "vertical-gap-excess"
   | "label-truncated"
   | "nav-label-is-site-name"
@@ -27,6 +29,8 @@ export const LAYOUT_CHECK_IDS: readonly LayoutCheckId[] = [
   "decorative-over-text",
   "overlay-over-text",
   "logo-clipped",
+  "brand-mark-invisible",
+  "half-empty-section",
   "vertical-gap-excess",
   "label-truncated",
   "nav-label-is-site-name",
@@ -86,6 +90,25 @@ export interface MarkImage {
   /** True when the image or an ancestor below the section crops it (radius, clip-path, overflow). */
   cropped: boolean;
   cropReason: string | null;
+  /**
+   * Share of the mark's pixels that stand out from the ground behind them, read from screenshots
+   * (probe.ts visibleShare); absent in a model measured before the check existed.
+   */
+  visibleShare?: number;
+}
+
+/** How one section of main uses its width, in document coordinates. */
+export interface SectionColumns {
+  /** Index of the section; 0 is the fold. */
+  section: number;
+  selector: string;
+  /** Left edge and width of the section's content box. */
+  left: number;
+  width: number;
+  /** Running text: paragraphs, list items, quotations and answers of two lines or more. */
+  running: TextBox[];
+  /** Every grid of two or more columns, and whether anything visible stands in each column. */
+  grids: { selector: string; columns: (Rect & { occupied: boolean })[] }[];
 }
 
 export interface ContentBand {
@@ -113,6 +136,8 @@ export interface LayoutModel {
   labels: LabelBox[];
   marks: MarkImage[];
   bands: ContentBand[];
+  /** Absent in a model measured before the column check existed. */
+  columns?: SectionColumns[];
   fonts: FontUse[];
   /** Families declared by an @font-face rule the document loaded (document.fonts). */
   fontFaces: string[];
@@ -136,7 +161,22 @@ export interface LayoutOptions {
   maxGapPx: (viewport: { width: number; height: number }) => number;
   /** Largest acceptable distortion of a mark's aspect ratio, as a fraction. */
   maxAspectDistortion: number;
+  /** Smallest share of a mark's pixels that must stand out from its ground. */
+  minMarkVisibleShare: number;
+  /** Widest viewport judged as a phone, and the smallest share of the content width its running text
+   * may have. */
+  phoneMaxWidthPx: number;
+  minRunningTextShare: number;
+  /** Narrowest viewport judged as a desktop, and the smallest share of a grid's width at which an
+   * empty column is one the visitor sees. */
+  desktopMinWidthPx: number;
+  minEmptyColumnShare: number;
 }
+
+/** A pixel stands out when its contrast with the ground reaches this ratio. WCAG 1.4.11 asks 3:1 of
+ * a whole graphic; a mark's thin strokes are blended with their ground at small sizes, so a single
+ * pixel is asked for half of that. */
+export const MARK_PIXEL_CONTRAST = 1.5;
 
 export const DEFAULT_LAYOUT_OPTIONS: Omit<LayoutOptions, "businessName"> = {
   minOverlapPx: 4,
@@ -144,6 +184,11 @@ export const DEFAULT_LAYOUT_OPTIONS: Omit<LayoutOptions, "businessName"> = {
   // that reads as a broken page on both desktop and phone (P3-12 measured 300-400 px).
   maxGapPx: (viewport) => Math.max(200, Math.round(viewport.height * 0.25)),
   maxAspectDistortion: 0.02,
+  minMarkVisibleShare: 0.05,
+  phoneMaxWidthPx: 600,
+  minRunningTextShare: 0.7,
+  desktopMinWidthPx: 1024,
+  minEmptyColumnShare: 0.2,
 };
 
 const GENERIC_FAMILIES: ReadonlySet<string> = new Set([
@@ -282,6 +327,82 @@ export function checkLogoClipped(model: LayoutModel, options: LayoutOptions): La
   return findings;
 }
 
+/**
+ * A brand mark its ground swallows: hardly a pixel of it differs from what lies behind it (a glowing
+ * mark drawn on black, blended with `lighten` over a pale disc, rendered as an empty circle).
+ */
+export function checkBrandMarkVisible(model: LayoutModel, options: LayoutOptions): LayoutFinding[] {
+  return model.marks
+    .filter(
+      (mark) => mark.visibleShare !== undefined && mark.visibleShare < options.minMarkVisibleShare,
+    )
+    .map((mark) => ({
+      check: "brand-mark-invisible" as const,
+      severity: "fail" as const,
+      route: model.route,
+      viewport: model.viewport.name,
+      selector: mark.selector,
+      detail: `${mark.selector}: ${((mark.visibleShare ?? 0) * 100).toFixed(1)}% of the mark's pixels stand out from their ground (at least ${options.minMarkVisibleShare * 100}%)`,
+      measurements: {
+        visible_share: round(mark.visibleShare ?? 0),
+        limit_share: options.minMarkVisibleShare,
+      },
+    }));
+}
+
+/**
+ * Copy squeezed into part of a phone's width, or a column a desktop section declares and leaves
+ * empty. Two empty columns of one width either side of the content are its margins, not a half
+ * nobody filled.
+ */
+export function checkHalfEmptySection(model: LayoutModel, options: LayoutOptions): LayoutFinding[] {
+  const findings: LayoutFinding[] = [];
+  const add = (selector: string, detail: string, measurements: Record<string, number>): void => {
+    findings.push({
+      check: "half-empty-section",
+      severity: "fail",
+      route: model.route,
+      viewport: model.viewport.name,
+      selector,
+      detail,
+      measurements,
+    });
+  };
+  for (const section of model.columns ?? []) {
+    if (model.viewport.width <= options.phoneMaxWidthPx && section.width > 0) {
+      const narrowest = [...section.running].sort((a, b) => a.rect.width - b.rect.width)[0];
+      const share = narrowest ? narrowest.rect.width / section.width : 1;
+      if (narrowest && share < options.minRunningTextShare)
+        add(
+          section.selector,
+          `section ${section.section + 1}: "${narrowest.text.slice(0, 60)}" has ${Math.round(share * 100)}% of the content width (at least ${options.minRunningTextShare * 100}%)`,
+          { text_share: round(share), limit_share: options.minRunningTextShare },
+        );
+    }
+    if (model.viewport.width < options.desktopMinWidthPx) continue;
+    for (const grid of section.grids) {
+      const total = grid.columns.reduce((sum, column) => sum + column.width, 0);
+      const empty = grid.columns.filter(
+        (column) => !column.occupied && column.width >= total * options.minEmptyColumnShare,
+      );
+      const margins =
+        empty.length === 2 &&
+        grid.columns.length > 2 &&
+        empty[0] === grid.columns[0] &&
+        empty[1] === grid.columns.at(-1) &&
+        Math.abs((empty[0]?.width ?? 0) - (empty[1]?.width ?? 0)) <= 2;
+      if (empty.length === 0 || margins) continue;
+      const width = empty.reduce((sum, column) => sum + column.width, 0);
+      add(
+        grid.selector,
+        `section ${section.section + 1}: ${empty.length} of the ${grid.columns.length} columns of ${grid.selector} stand empty (${Math.round((width / total) * 100)}% of its width)`,
+        { empty_share: round(width / total), limit_share: options.minEmptyColumnShare },
+      );
+    }
+  }
+  return findings;
+}
+
 /** An empty vertical band between content units, outside the fold (P3-12 / D8). */
 export function checkVerticalGapExcess(
   model: LayoutModel,
@@ -382,6 +503,8 @@ export function checkLayout(model: LayoutModel, options: LayoutOptions): LayoutF
     ...checkDecorativeOverText(model, options),
     ...checkOverlayOverText(model, options),
     ...checkLogoClipped(model, options),
+    ...checkBrandMarkVisible(model, options),
+    ...checkHalfEmptySection(model, options),
     ...checkVerticalGapExcess(model, options),
     ...checkLabelTruncated(model),
     ...checkNavLabelIsSiteName(model, options),

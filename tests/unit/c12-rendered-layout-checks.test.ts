@@ -8,8 +8,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   buildLayoutReport,
+  checkBrandMarkVisible,
   checkDecorativeOverText,
   checkFontNotShipped,
+  checkHalfEmptySection,
   checkLabelTruncated,
   checkLogoClipped,
   checkNavLabelIsSiteName,
@@ -225,4 +227,73 @@ void test("overlay-over-text: positioned content lying on copy it does not hold 
   assert.deepEqual(checkOverlayOverText(clear, OPTIONS), []);
   // A model measured before overlays existed has nothing to judge.
   assert.deepEqual(checkOverlayOverText(model(), OPTIONS), []);
+});
+
+void test("brand-mark-invisible: a mark its ground swallows fails; a visible one and one never measured do not", () => {
+  const mark = (visibleShare?: number) =>
+    model({
+      marks: [
+        {
+          selector: "a.nav-home > img",
+          naturalWidth: 400,
+          naturalHeight: 400,
+          rect: { x: 0, y: 0, width: 26, height: 26 },
+          cropped: false,
+          cropReason: null,
+          ...(visibleShare === undefined ? {} : { visibleShare }),
+        },
+      ],
+    });
+  const [finding, ...rest] = checkBrandMarkVisible(mark(0), OPTIONS);
+  assert.deepEqual(rest, []);
+  assert.equal(finding?.severity, "fail");
+  assert.match(finding?.detail ?? "", /0\.0% of the mark's pixels stand out/);
+  assert.equal(checkBrandMarkVisible(mark(0.049), OPTIONS).length, 1);
+  assert.deepEqual(checkBrandMarkVisible(mark(0.05), OPTIONS), []);
+  assert.deepEqual(checkBrandMarkVisible(mark(), OPTIONS), []);
+  assert.equal(buildLayoutReport([mark(0)], OPTIONS).status, "FAIL");
+});
+
+void test("half-empty-section: squeezed copy fails on a phone only, an empty column on a desktop only", () => {
+  const at = (viewport: LayoutModel["viewport"], textWidth: number, occupied: boolean[]) =>
+    model({
+      viewport,
+      columns: [
+        {
+          section: 2,
+          selector: "section.explain",
+          left: 0,
+          width: 300,
+          running: [
+            { selector: "p", text: "Copy", rect: { x: 0, y: 0, width: textWidth, height: 60 } },
+          ],
+          grids: [
+            {
+              selector: "div.section-body",
+              columns: occupied.map((filled, index) => ({
+                x: index * 100,
+                y: 0,
+                width: 100,
+                height: 200,
+                occupied: filled,
+              })),
+            },
+          ],
+        },
+      ],
+    });
+  const phone = { name: "mobile", width: 390, height: 844 };
+  const desktop = { name: "desktop", width: 1440, height: 900 };
+  const found = (subject: LayoutModel) =>
+    checkHalfEmptySection(subject, OPTIONS).map((finding) => finding.detail);
+  assert.match(found(at(phone, 132, [true, false])).join(), /^section 3: "Copy" has 44%/);
+  assert.deepEqual(found(at(phone, 210, [true, false])), []);
+  assert.match(found(at(desktop, 132, [true, false])).join(), /1 of the 2 columns .*\(50%/);
+  assert.deepEqual(found(at(desktop, 132, [true, true])), []);
+  // The two outer columns of a centred one are its margins; the same two of four are not.
+  assert.deepEqual(found(at(desktop, 132, [false, true, false])), []);
+  assert.equal(found(at(desktop, 132, [false, true, true])).length, 1);
+  assert.equal(found(at(desktop, 132, [true, false, false])).length, 1);
+  // A model measured before columns existed has nothing to judge.
+  assert.deepEqual(found(model({ viewport: phone })), []);
 });

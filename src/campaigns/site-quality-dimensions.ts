@@ -224,6 +224,8 @@ const LAYOUT_DIMENSION: Record<
   "decorative-over-text": { dimension: "visual.legibility", layer: "TEMPLATE" },
   "overlay-over-text": { dimension: "visual.legibility", layer: "TEMPLATE" },
   "logo-clipped": { dimension: "visual.brand_distinction", layer: "TEMPLATE" },
+  "brand-mark-invisible": { dimension: "visual.brand_distinction", layer: "TEMPLATE" },
+  "half-empty-section": { dimension: "visual.hierarchy", layer: "TEMPLATE" },
   "vertical-gap-excess": { dimension: "visual.spacing", layer: "PRESENTATION" },
   "label-truncated": { dimension: "responsive.navigation", layer: "PRESENTATION" },
   "nav-label-is-site-name": { dimension: "responsive.navigation", layer: "TEMPLATE" },
@@ -285,10 +287,13 @@ const cta = (viewport: string): RequiredCheck[] => [
 /** What a dimension needs to be measured. A dimension that is absent has no evaluator. */
 export const REQUIRED_CHECKS: Partial<Record<QualityDimension, readonly RequiredCheck[]>> = {
   "visual.legibility": [all("layout"), all("motion"), ...rendered("headings_not_clipped")],
-  "visual.brand_distinction": [all("layout")],
+  "visual.brand_distinction": [all("layout"), { source: "layout", check: "brand-mark-invisible" }],
   "visual.spacing": [all("layout")],
   "visual.coherence": [all("layout"), all("motion")],
-  "visual.hierarchy": [{ source: "acceptance", check: "heading_hierarchy" }],
+  "visual.hierarchy": [
+    { source: "acceptance", check: "heading_hierarchy" },
+    { source: "layout", check: "half-empty-section" },
+  ],
   "responsive.navigation": [all("layout"), all("site-quality"), ...rendered("navigation_present")],
   "responsive.overflow": rendered("no_horizontal_overflow", "critical_elements_in_viewport"),
   "responsive.touch_targets": [{ source: "axe", check: "target-size" }],
@@ -431,10 +436,16 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
     routes: input.expected.routes,
     viewports: input.expected.viewports ?? DEFAULT_RENDER_VIEWPORTS.map(({ name }) => name),
   };
-  const everywhere = (source: EvaluatorSource, routes: readonly string[], viewports?: string[]) => {
+  const everywhere = (
+    source: EvaluatorSource,
+    routes: readonly string[],
+    viewports?: string[],
+    checks: readonly string[] = [],
+  ) => {
     for (const route of routes)
       for (const viewport of viewports ?? expected.viewports)
-        answers.add(source, WHOLE, route, viewport, "decided");
+        for (const check of [WHOLE, ...checks])
+          answers.add(source, check, route, viewport, "decided");
   };
 
   if (motion) {
@@ -462,7 +473,8 @@ export function observeCandidate(input: ObservationInput): CandidateObservation 
   }
   if (layout) {
     errors.push(...layout.errors.map((error) => `layout: ${error}`));
-    everywhere("layout", layout.routes, layout.viewports);
+    // A report counts every check it made: one made before a check existed does not name it.
+    everywhere("layout", layout.routes, layout.viewports, Object.keys(layout.counts));
     for (const finding of layout.findings) {
       const mapped = LAYOUT_DIMENSION[finding.check];
       findings.push({

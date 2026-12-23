@@ -18,6 +18,9 @@ import { measureLayout } from "../../src/validation/rendered-layout/probe.js";
 const STYLE = `body{margin:0;font-family:system-ui} main{position:relative} section{position:relative;padding:20px}
 .rule{position:absolute;left:0;right:0;top:58px;border-top:2px solid #888}`;
 
+const mark = (fill: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><circle cx="20" cy="20" r="15" fill="${fill}"/></svg>`)}`;
+
 const PAGES: Record<string, string> = {
   // A visible paragraph struck by a decorative rule: reported.
   strike: `<section><div class="rule" aria-hidden="true"></div><p style="margin-top:30px">Visible copy the rule crosses.</p></section>`,
@@ -30,6 +33,13 @@ const PAGES: Record<string, string> = {
   overlay: `<section><div style="position:absolute;top:10px;left:10px;background:#fff">A positioned badge</div><p style="margin:0">Copy under the badge.</p></section>`,
   // A fixed bar over copy at rest, and a clear absolute badge: neither is reported.
   fixed: `<section style="height:160px"><div style="position:fixed;top:0;left:0;right:0;background:#fff">A fixed bar</div><p style="margin:0">Copy at the top.</p><div style="position:absolute;top:100px;left:10px">A clear badge</div></section>`,
+  // A white mark on white, the same mark on a dark ground, and a black mark something covers.
+  invisible: `<section><header><img class="logo" alt="Logo" width="40" height="40" src="${mark("#fff")}"></header></section>`,
+  visible: `<section style="background:#222"><header><img class="logo" alt="Logo" width="40" height="40" src="${mark("#fff")}"></header></section>`,
+  covered: `<section><header style="position:relative"><img class="logo" alt="Logo" width="40" height="40" src="${mark("#000")}"><div style="position:absolute;inset:0;background:#fff"></div></header></section>`,
+  // Two declared columns with copy in one of them, and in both.
+  half: `<section style="display:grid;grid-template-columns:1fr 1fr"><div><p>${"Copy in one column. ".repeat(9)}</p></div></section>`,
+  halves: `<section style="display:grid;grid-template-columns:1fr 1fr"><p>${"First column. ".repeat(9)}</p><p>${"Second column. ".repeat(9)}</p></section>`,
   font: `<section><h2 style="font-family:'Nonexistent Sans', sans-serif">A heading in a font that never ships</h2></section>`,
 };
 
@@ -88,4 +98,15 @@ void test("overlay-over-text: positioned content lying on other copy is reported
 
 void test("overlay-over-text: a fixed bar and a clear positioned badge are never reported", () => {
   assert.deepEqual(on("/fixed", "overlay-over-text"), []);
+});
+
+void test("brand-mark-invisible: read from the rendered pixels, not from the styles", () => {
+  assert.equal(on("/invisible", "brand-mark-invisible").length, 1);
+  assert.equal(on("/covered", "brand-mark-invisible").length, 1, "something lies over the mark");
+  assert.deepEqual(on("/visible", "brand-mark-invisible"), []);
+});
+
+void test("half-empty-section: a declared column with nothing in it is reported", () => {
+  assert.equal(on("/half", "half-empty-section").length, 1);
+  assert.deepEqual(on("/halves", "half-empty-section"), []);
 });

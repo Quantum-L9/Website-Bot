@@ -42,7 +42,10 @@ type Entry =
 function index(id: string, entries: Record<string, Entry> = {}): QualityDeltaIndex {
   const given: Record<string, Entry> = {
     ...Object.fromEntries(
-      [...HARD_GATE_DIMENSIONS, "visual.hierarchy"].map((name) => [name, { status: "PASS" }]),
+      [...HARD_GATE_DIMENSIONS, "visual.hierarchy", "visual.brand_distinction"].map((name) => [
+        name,
+        { status: "PASS" },
+      ]),
     ),
     ...entries,
   };
@@ -217,7 +220,11 @@ test("every version, changed or not, is reviewable when every required check pas
     const reviewable = (entries: Record<string, Entry> = {}) =>
       isReviewable({ index: index(id, entries), ...FLAGS });
     assert.equal(reviewable(), true, id);
-    for (const dimension of [...HARD_GATE_DIMENSIONS, "visual.hierarchy"]) {
+    for (const dimension of [
+      ...HARD_GATE_DIMENSIONS,
+      "visual.hierarchy",
+      "visual.brand_distinction",
+    ]) {
       // Not worse than the start, even better than it, and still a defect.
       for (const verdict of ["NON_REGRESSED", "IMPROVED"] as const)
         assert.equal(
