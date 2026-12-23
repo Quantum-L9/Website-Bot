@@ -1746,6 +1746,10 @@
           "version": "2.7.0",
           "fingerprint": "sha256:0ebc6f30147a94c561a78962be097d72db1fbcb0753532e52076b5aab67aef3e",
           "output_unchanged": "only src/pipeline/evidence/Qualification.ts changed: its validator derives refusals from the record's own components (F-512-7); the records and reports this stage writes are unchanged"
+        },
+        {
+          "version": "2.8.0",
+          "fingerprint": "sha256:ab009d2e6716c153420a85103a4e9641c1fbaccef14a830c18240c6898dc9e6c"
         }
       ]
     },

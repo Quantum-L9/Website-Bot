@@ -5,7 +5,10 @@ import test from "node:test";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { MemoryEvidenceStore } from "../../src/pipeline/evidence/MemoryEvidenceStore.js";
-import { leadCaptureDigest } from "../../src/stages/LeadEndpointVerificationStage.js";
+import {
+  LeadEndpointVerificationStage,
+  leadCaptureDigest,
+} from "../../src/stages/LeadEndpointVerificationStage.js";
 import { ReleaseReceiptFinalizerStage } from "../../src/stages/ReleaseReceiptFinalizerStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
 import {
@@ -223,6 +226,51 @@ void test("a declared primary action without verified capture is a missing gate"
   } finally {
     cleanupContext(ctx);
   }
+});
+
+void test("a primary action served by a verified embed or email is not a missing gate; an unverified one is", async () => {
+  const embed = "https://www.cognitoforms.com/f/XahKK9dVBE6JTM2z_XX_RA/9";
+  const gated = async (contract: object, formAccepted = true) => {
+    const ctx = fixtureContext();
+    try {
+      await persistLocalProof(ctx);
+      const route = ctx.domainSpec.routes.find((candidate) => !candidate.noindex)?.slug;
+      ctx.domainSpec.seo_contract = {
+        ...ctx.domainSpec.seo_contract,
+        contact_route: route,
+        lead_form_action: undefined,
+        contact_form: undefined,
+        contact_email: undefined,
+        ...contract,
+      };
+      ctx.domainSpec.conversion_authority = {
+        primary_action: "Book a Strategy Call",
+        secondary_actions: [],
+        cta_library: [],
+      };
+      // Nothing leaves the machine: the test submission is answered here.
+      await new LeadEndpointVerificationStage(
+        async () => new Response(null, { status: formAccepted ? 200 : 422 }),
+      ).run(ctx);
+      await new ReleaseReceiptStage(() => new Date("2026-07-20T00:00:02.000Z")).run(ctx);
+      const receipt = (await ctx.evidenceStore.readReleaseReceipt())?.value;
+      return receipt?.missing_gates.includes("lead_capture");
+    } finally {
+      cleanupContext(ctx);
+    }
+  };
+  const form = (embed_url?: string) => ({ contact_form: { provider: "cognito_forms", embed_url } });
+  const email = { contact_email: "hello@example.com" };
+  assert.equal(await gated(form(embed)), false);
+  assert.equal(await gated(email), false);
+  assert.equal(await gated({}), true);
+  assert.equal(await gated(form("https://forms.example.com/f/other/1")), true);
+  assert.equal(await gated({ contact_email: "not an address" }), true);
+  assert.equal(await gated({ ...email, contact_route: "/no-such-page" }), true);
+  // A lead form the spec configures and the endpoint refuses is still the gate's business.
+  const lead = { ...email, lead_form_action: "https://forms.example.com/f/abc123" };
+  assert.equal(await gated(lead, false), true);
+  assert.equal(await gated(lead, true), false);
 });
 
 void test("an unverified live form is gated and blocks finalization", async () => {
