@@ -230,6 +230,68 @@ function notRun(deploymentUrl: string, reason: string): DeploymentProbeReport {
   };
 }
 
+const USER_AGENT = { "user-agent": "website-bot-deployment-probe/1" };
+
+/** One GET, headers and body within `timeoutMs`. A redirect is an answer, and is not followed. */
+async function getOnce(
+  fetchImpl: FetchLike,
+  url: string,
+  headers: Record<string, string>,
+  timeoutMs: number,
+): Promise<Served> {
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(new Error(`no answer within ${timeoutMs} ms`)),
+    timeoutMs,
+  );
+  try {
+    const response = await fetchImpl(url, {
+      headers,
+      redirect: "manual",
+      signal: controller.signal,
+    });
+    return { response, bytes: new Uint8Array(await response.arrayBuffer()) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The digest of the built home page, or undefined when there is no build to compare with. */
+function homePageDigest(projectDir: string): string | undefined {
+  try {
+    return sha256Bytes(readFileSync(join(projectDir, "dist", "index.html")));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Whether one of the site's own addresses serves this build's home page right now: one request
+ * each, as a visitor, without the bypass secret. For waiting only; probeDeployment judges.
+ */
+export async function siteServesBuild(options: {
+  projectDir: string;
+  siteAddresses: readonly string[];
+  fetchImpl: FetchLike;
+  timeoutMs: number;
+}): Promise<boolean> {
+  const home = homePageDigest(options.projectDir);
+  for (const address of options.siteAddresses) {
+    try {
+      const { response, bytes } = await getOnce(
+        options.fetchImpl,
+        `${new URL(address).origin}/`,
+        USER_AGENT,
+        options.timeoutMs,
+      );
+      if (response.status === 200 && sha256Bytes(bytes) === home) return true;
+    } catch {
+      // Not serving it yet; the caller asks again.
+    }
+  }
+  return false;
+}
+
 export async function probeDeployment(
   options: DeploymentProbeOptions,
 ): Promise<DeploymentProbeReport> {
@@ -260,7 +322,7 @@ export async function probeDeployment(
     return notRun(deploymentUrl, `dist/ holds ${built.length} files, above the ${maxFiles} cap`);
 
   const secret = options.bypassSecret?.trim();
-  const headers: Record<string, string> = { "user-agent": "website-bot-deployment-probe/1" };
+  const headers: Record<string, string> = { ...USER_AGENT };
   if (secret) headers[VERCEL_BYPASS_HEADER] = secret;
   try {
     new Headers(headers);
@@ -281,29 +343,18 @@ export async function probeDeployment(
   const read = async (path: string, base = origin, sent = headers): Promise<Read> => {
     let reason = "";
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-      const controller = new AbortController();
-      const timer = setTimeout(
-        () => controller.abort(new Error(`no answer within ${requestTimeoutMs} ms`)),
-        requestTimeoutMs,
-      );
       let delay = attempt * 500;
       try {
-        const response = await fetchImpl(`${base}${path}`, {
-          headers: sent,
-          redirect: "manual",
-          signal: controller.signal,
-        });
-        const bytes = new Uint8Array(await response.arrayBuffer());
+        const served = await getOnce(fetchImpl, `${base}${path}`, sent, requestTimeoutMs);
+        const { response } = served;
         const refused = protection(response, base, sent[VERCEL_BYPASS_HEADER] !== undefined);
         if (refused) return { unread: refused };
-        if (response.status !== 429 && response.status < 500) return { response, bytes };
+        if (response.status !== 429 && response.status < 500) return served;
         reason = `HTTP ${response.status}`;
         const retryAfter = Number(response.headers.get("retry-after") ?? 0);
         if (retryAfter > 0) delay = Math.min(retryAfter * 1_000, MAX_RETRY_DELAY_MS);
       } catch (error) {
         reason = errorText(error);
-      } finally {
-        clearTimeout(timer);
       }
       if (attempt < MAX_ATTEMPTS) await sleep(delay);
     }
@@ -337,14 +388,11 @@ export async function probeDeployment(
    * serving address's, or else the first one's.
    */
   const readSiteAddresses = async (): Promise<{ url: string; served: Read } | undefined> => {
-    const { [VERCEL_BYPASS_HEADER]: _secret, ...visitor } = headers;
-    const home = built.includes("index.html")
-      ? sha256Bytes(readFileSync(join(projectDir, "dist", "index.html")))
-      : undefined;
+    const home = homePageDigest(projectDir);
     let first: { url: string; served: Read } | undefined;
     for (const address of options.siteAddresses ?? []) {
       const url = new URL(address).origin;
-      const served = await read("/", url, visitor);
+      const served = await read("/", url, USER_AGENT);
       first ??= { url, served };
       let detail: string;
       if ("unread" in served) detail = served.unread;

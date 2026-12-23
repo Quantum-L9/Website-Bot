@@ -11,10 +11,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import type { JudgeReportV1 } from "@quantum-l9/bot-interop";
+import type { JudgeReportV1, WebsiteFactoryHandoffV3 } from "@quantum-l9/bot-interop";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
 import { clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import type { DeploymentEvidence } from "../../src/pipeline/evidence/DeploymentEvidence.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
@@ -480,7 +481,7 @@ type FetchImpl = (input: string | URL | Request, init?: RequestInit) => Promise<
 
 function vercelApi(
   site: FetchImpl,
-  options: { alias?: string[]; url?: null; onCreate?: () => void } = {},
+  options: { alias?: string[]; url?: null; substate?: () => string; onCreate?: () => void } = {},
 ) {
   return async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = String(input);
@@ -492,6 +493,7 @@ function vercelApi(
       return Response.json({
         id: "dep_123",
         readyState: "READY",
+        readySubstate: options.substate?.() ?? "PROMOTED",
         ...(options.url === null ? {} : { url: "preview.example.vercel.app" }),
         ...(options.alias ? { alias: options.alias } : {}),
         projectId: "prj_123",
@@ -691,7 +693,7 @@ void test("both files the deploy stage writes stay out of the published client s
 async function runPipeline(
   ctx: Awaited<ReturnType<typeof deployContext>>,
   fetchImpl: FetchImpl,
-  options: { resume: boolean; ledger: boolean; secret?: string },
+  options: { resume: boolean; ledger: boolean; secret?: string; env?: Record<string, string> },
 ): Promise<void> {
   ctx.resume = options.resume;
   ctx.stageResults = new Map();
@@ -711,7 +713,9 @@ async function runPipeline(
   const stages: Stage[] = [stageFor(fetchImpl), new ReleaseReceiptStage()];
   const runner = new PipelineRunner();
   for (const stage of stages) runner.register(stage);
-  await withStageEnv(options.secret, () => runner.run(ctx));
+  await withStageEnv(options.secret, async () => {
+    await withEnv(options.env ?? {}, () => runner.run(ctx) as Promise<void>);
+  });
 }
 
 void test("resuming with the bypass secret probes the existing deployment and re-judges the release", async () => {
@@ -845,15 +849,21 @@ void test("a resume judges and records the domain the host has assigned since, o
     assert.equal(after?.probe?.status, "PASS");
     assert.equal(
       after?.deploymentUrl,
-      recorded.value.deploymentUrl,
-      "a resume does not rename the site; the next release does",
+      "https://www.acme.example",
+      "no handoff was sealed, so the address is the one that serves the site now",
     );
+    assert.equal(after?.deploymentUrlReason, undefined);
   } finally {
     cleanupContext(ctx);
   }
 });
 
 const HOME = DIST["index.html"] as string;
+const PRODUCTION = {
+  VERCEL_TARGET: "production",
+  WEBSITE_BOT_ALLOW_PRODUCTION: "true",
+  WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+};
 const redirectTo = (host: string) => () =>
   new Response("", { status: 308, headers: { location: `https://${host}/` } });
 
@@ -933,12 +943,11 @@ async function deployAt(options: {
     await withEnv(
       {
         VERCEL_TOKEN: "test-token",
-        VERCEL_TARGET: target,
         VERCEL_TEAM_ID: undefined,
         VERCEL_AUTOMATION_BYPASS_SECRET: secret ?? undefined,
-        WEBSITE_BOT_ALLOW_PRODUCTION: "true",
-        WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
         WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined,
+        ...PRODUCTION,
+        VERCEL_TARGET: target,
       },
       async () => void (await stageFor(api).run(ctx)),
     );
@@ -1067,4 +1076,202 @@ void test("the bypass secret is sent to no address but the deployment's own", as
     }),
     /no address for the deployment besides the site's own/,
   );
+});
+
+/**
+ * A production deploy whose domain serves the release before it until Vercel has promoted this one,
+ * after `lag` waits. `INTERVAL` x `MAX` is the stage's limit.
+ */
+const INTERVAL = 1_000;
+const MAX = 4;
+async function promotedAfter(
+  lag: number,
+  options: { alias?: string[]; target?: "preview" | "production"; edge?: number } = {},
+) {
+  const { alias = ["acme.vercel.app", "acme.example"], target = "production" } = options;
+  const ctx = await deployContext();
+  try {
+    ctx.domainSpec.seo_contract = {
+      ...ctx.domainSpec.seo_contract,
+      site_url: "https://acme.example",
+    };
+    for (const judge of ["blind_judge", "visual_qa"] as const) passJudge(ctx, judge);
+    const waits: number[] = [];
+    let reads = 0;
+    const site = deployment(ctx.outputDir, { headers: true });
+    const api = vercelApi(
+      async (input, init) => {
+        if (new URL(String(input)).host !== "acme.example") return site.fetchImpl(input, init);
+        reads += 1;
+        // The edge can lag behind the API's own word.
+        const live = waits.length >= lag + (options.edge ?? 0);
+        return new Response(live ? HOME : "<title>The release before</title>");
+      },
+      { alias, substate: () => (waits.length >= lag ? "PROMOTED" : "STAGED") },
+    );
+    const stage = new VercelDeployStage(
+      api,
+      async (milliseconds) => void waits.push(milliseconds),
+      () => new Date("2026-07-20T00:00:02.000Z"),
+      INTERVAL,
+      MAX,
+    );
+    await withStageEnv(undefined, async () => {
+      await withEnv(
+        { ...PRODUCTION, VERCEL_TARGET: target, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+        async () => void (await stage.run(ctx)),
+      );
+    });
+    const stored = (await ctx.evidenceStore.readDeployment())?.value;
+    assert.ok(stored);
+    return { stored, waits, reads };
+  } finally {
+    rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+}
+
+void test("a production release waits, bounded, until the site's domain serves it", async () => {
+  for (const [lag, edge] of [
+    [0, 0],
+    [1, 0],
+    [MAX - 1, 0],
+    // Promoted, and one interval later on the edge.
+    [1, 1],
+  ] as const) {
+    const { stored, waits } = await promotedAfter(lag, { edge });
+    assert.equal(stored.deploymentUrl, "https://acme.example", `lag ${lag}+${edge}`);
+    assert.equal(stored.probe?.status, "PASS");
+    assert.equal(stored.deploymentUrlReason, undefined);
+    assert.equal(waits.length, lag + edge, "no longer than it takes");
+  }
+});
+
+void test("a deployment that is never promoted ends the wait at its limit, which says what it was for", async () => {
+  const { stored, waits } = await promotedAfter(Number.POSITIVE_INFINITY);
+  assert.equal(waits.length, MAX);
+  assert.ok(waits.reduce((sum, wait) => sum + wait, 0) <= MAX * INTERVAL);
+  assert.equal(stored.deploymentUrl, "https://acme.vercel.app");
+  assert.equal(stored.probe?.status, "NOT_RUN");
+  assert.match(
+    stored.deploymentUrlReason ?? "",
+    /^acme\.example: it serves another home page.*; waited 4 s for Vercel to promote the deployment \(last reported: STAGED\)$/,
+  );
+});
+
+void test("a preview, and a domain Vercel does not list, are not waited for", async () => {
+  const never = Number.POSITIVE_INFINITY;
+  const preview = await promotedAfter(never, { target: "preview" });
+  assert.deepEqual(preview.waits, []);
+  const unlisted = await promotedAfter(never, { alias: ["acme.vercel.app"] });
+  assert.deepEqual([unlisted.waits, unlisted.reads], [[], 0]);
+  assert.doesNotMatch(unlisted.stored.deploymentUrlReason ?? "", /waited/);
+});
+
+/** A production build that was deployed before its domain served it, through the real runner. */
+async function deployedTooEarly(
+  body: (run: {
+    ctx: Awaited<ReturnType<typeof deployContext>>;
+    goLive: () => void;
+    resume: () => Promise<void>;
+    /** The stage's own resume check. */
+    stillStands: () => Promise<boolean>;
+    deployed: () => Promise<{ sha256: string; url?: string; reason?: string; probe?: string }>;
+  }) => Promise<void>,
+): Promise<void> {
+  const ctx = await deployContext();
+  try {
+    ctx.domainSpec.seo_contract = {
+      ...ctx.domainSpec.seo_contract,
+      site_url: "https://acme.example",
+    };
+    for (const judge of ["blind_judge", "visual_qa"] as const) passJudge(ctx, judge);
+    let live = false;
+    const site = deployment(ctx.outputDir, { headers: true });
+    const api = vercelApi(
+      async (input, init) =>
+        new URL(String(input)).host === "acme.example"
+          ? new Response(live ? HOME : "<title>The release before</title>")
+          : site.fetchImpl(input, init),
+      {
+        alias: ["acme.vercel.app", "acme.example"],
+        substate: () => (live ? "PROMOTED" : "STAGED"),
+      },
+    );
+    const run = (resume: boolean) =>
+      runPipeline(ctx, api, { resume, ledger: true, env: PRODUCTION });
+    await run(false);
+    await body({
+      ctx,
+      goLive: () => {
+        live = true;
+      },
+      resume: () => run(true),
+      stillStands: async () => {
+        let stands = false;
+        await withStageEnv(undefined, async () => {
+          stands = await stageFor(api).canResume(ctx);
+        });
+        return stands;
+      },
+      deployed: async () => {
+        const stored = await ctx.evidenceStore.readDeployment();
+        return {
+          sha256: stored?.record.sha256 ?? "",
+          url: stored?.value.deploymentUrl,
+          reason: stored?.value.deploymentUrlReason,
+          probe: stored?.value.probe?.status,
+        };
+      },
+    });
+  } finally {
+    rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+}
+
+void test("a resume before the handoff is sealed records the address that serves the site now, and later stages see it", async () => {
+  await deployedTooEarly(async ({ ctx, goLive, resume, deployed }) => {
+    const receiptInput = async () =>
+      (await ctx.evidenceStore.readReleaseReceipt())?.value.evidence.deployment?.sha256;
+    const early = await deployed();
+    assert.equal(early.url, "https://acme.vercel.app");
+    assert.match(early.reason ?? "", /another home page/);
+    assert.equal(await receiptInput(), early.sha256);
+
+    goLive();
+    await resume();
+    const now = await deployed();
+    assert.deepEqual([now.url, now.reason, now.probe], ["https://acme.example", undefined, "PASS"]);
+    assert.equal(ctx.deploymentUrl, "https://acme.example");
+    assert.equal(ctx.stageResults.get("vercel-deploy")?.skipped, true, "no new deployment");
+    assert.notEqual(ctx.stageResults.get("release-receipt")?.skipped, true);
+    assert.equal(await receiptInput(), now.sha256, "the receipt is of the changed evidence");
+  });
+});
+
+void test("once the handoff is sealed, a resume keeps the address it names", async () => {
+  await deployedTooEarly(async ({ ctx, goLive, resume, stillStands, deployed }) => {
+    const early = await deployed();
+    // The stage asks only whether this build has one.
+    const sealed = { contract_id: "sealed" } as unknown as WebsiteFactoryHandoffV3;
+    ctx.evidenceStore.readHandoff = async () => sealed;
+    goLive();
+    await resume();
+    const now = await deployed();
+    assert.equal(now.probe, "PASS", "the probe's own result is still recorded");
+    assert.deepEqual([now.url, now.reason], [early.url, early.reason]);
+
+    // Nor does one that cannot be read count as none: it may have been sent.
+    ctx.evidenceStore.readHandoff = async () => {
+      throw new Error("damaged");
+    };
+    await ctx.evidenceStore.writeDeployment({
+      ...((await ctx.evidenceStore.readDeployment())?.value as DeploymentEvidence),
+      probe: undefined,
+    });
+    assert.equal(await stillStands(), true);
+    assert.equal((await deployed()).probe, "PASS", "it was probed again");
+    assert.equal((await deployed()).url, early.url);
+  });
 });

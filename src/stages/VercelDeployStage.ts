@@ -10,7 +10,11 @@ import type {
 } from "../pipeline/evidence/DeploymentEvidence.js";
 import { sha256Text } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { Stage, StageRunResult } from "../pipeline/PipelineRunner.js";
-import { type DeploymentProbeReport, probeDeployment } from "../validation/deployment-probe.js";
+import {
+  type DeploymentProbeReport,
+  probeDeployment,
+  siteServesBuild,
+} from "../validation/deployment-probe.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
 import { critiquePath, readCritique } from "../validation/judge-report.js";
 
@@ -24,6 +28,11 @@ interface VercelDeploymentResponse {
   uid?: string;
   url?: string;
   readyState?: string;
+  /**
+   * What a READY deployment does: "STAGED" serves no production traffic, "ROLLING" part of it,
+   * "PROMOTED" took it over (Vercel REST API, GET /v13/deployments).
+   */
+  readySubstate?: string;
   state?: string;
   alias?: string[];
   aliases?: string[];
@@ -42,7 +51,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.13.0";
+  version = "4.14.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -107,12 +116,7 @@ export class VercelDeployStage implements Stage {
     }
 
     const deploymentId = this.deploymentId(deployment);
-    const finalState = await this.pollDeployment(
-      deploymentId,
-      token,
-      teamId,
-      target.vercelProjectId,
-    );
+    let finalState = await this.pollDeployment(deploymentId, token, teamId, target.vercelProjectId);
     const state = finalState.readyState ?? finalState.state;
     if (state !== "READY")
       throw new BuildError(
@@ -153,6 +157,15 @@ export class VercelDeployStage implements Stage {
       );
     }
 
+    let waited: string | undefined;
+    if (deploymentTarget === "production")
+      ({ status: finalState, waited } = await this.awaitProduction(
+        ctx,
+        deploymentId,
+        finalState,
+        token,
+        teamId,
+      ));
     const aliases = this.aliasesOf(finalState);
     const ownUrl = finalState.url ? this.normalizeUrl(finalState.url) : undefined;
     const firstUrl = aliases[0] ?? ownUrl;
@@ -206,10 +219,10 @@ export class VercelDeployStage implements Stage {
     const { url: deploymentUrl, reason } = this.releaseAddress(ctx, aliases, ownUrl, report);
     evidence.deploymentUrl = deploymentUrl;
     if (reason) {
-      evidence.deploymentUrlReason = reason;
+      evidence.deploymentUrlReason = [reason, waited].filter(Boolean).join("; ");
       // A preview is normally not on the site's own address.
       logger[deploymentTarget === "production" ? "warn" : "info"](
-        { deploymentId, deploymentUrl, reason },
+        { deploymentId, deploymentUrl, reason: evidence.deploymentUrlReason },
         "The release is recorded under another address than the site's own",
       );
     }
@@ -253,11 +266,11 @@ export class VercelDeployStage implements Stage {
   /**
    * A deployment recorded without a passing probe is probed again on resume: the bypass secret
    * may be set now, or the host may answer. The host may also have assigned a domain since, so the
-   * aliases are the ones it reports now, and those are recorded. The address stays the one this
-   * release was recorded under: a resume does not rename the site for SEO-Bot, the next release
-   * does. No deployment is created. A mismatch throws, as in run(). A new result is a new revision
-   * of the deployment evidence, which PipelineRunner binds to this stage's checkpoint so that later
-   * stages see a changed input.
+   * aliases are the ones it reports now, and those are recorded. So are the address and its reason,
+   * until this build's handoff is sealed. From then on they stay: the sealed handoff names that
+   * address, and it is sent again unchanged. No deployment is created. A mismatch throws, as in
+   * run(). A new result is a new revision of the deployment evidence, which PipelineRunner binds to
+   * this stage's checkpoint so that later stages see a changed input.
    */
   private async probeAgain(
     ctx: BuildContext,
@@ -266,20 +279,103 @@ export class VercelDeployStage implements Stage {
   ): Promise<void> {
     if (stored.probe?.status === "PASS") return;
     const aliases = this.aliasesOf(status);
-    const { summary: probe } = await this.probe(
+    const ownUrl = status.url ? this.normalizeUrl(status.url) : undefined;
+    const { summary: probe, report } = await this.probe(
       ctx,
       stored.deploymentId,
-      status.url ? this.normalizeUrl(status.url) : undefined,
+      ownUrl,
       stored.deploymentUrl,
       stored.target,
       aliases,
     );
+    const { deploymentUrlReason: storedReason, ...kept } = stored;
+    const { url: deploymentUrl, reason } = (await this.handoffSealed(ctx))
+      ? { url: stored.deploymentUrl, reason: storedReason }
+      : this.releaseAddress(ctx, aliases, ownUrl, report);
     if (
       stored.probe?.reportSha256 === probe.reportSha256 &&
-      aliases.join() === stored.aliases.join()
+      aliases.join() === stored.aliases.join() &&
+      deploymentUrl === stored.deploymentUrl
     )
       return;
-    await this.persistEvidence(ctx, { ...stored, aliases, probe });
+    await this.persistEvidence(ctx, {
+      ...kept,
+      deploymentUrl,
+      ...(reason ? { deploymentUrlReason: reason } : {}),
+      aliases,
+      probe,
+    });
+  }
+
+  /** Whether this build has a handoff. One that cannot be read may have been sent, so it counts. */
+  private async handoffSealed(ctx: BuildContext): Promise<boolean> {
+    try {
+      return (await ctx.evidenceStore.readHandoff()) !== undefined;
+    } catch {
+      return true;
+    }
+  }
+
+  /**
+   * READY says the build is done, not that visitors get it: until Vercel promotes a production
+   * deployment, the site's domain serves the one before it. Waits until the domain serves this
+   * build, or until Vercel reports PROMOTED and has had one more interval to reach its edge. A
+   * domain Vercel does not list is not waited for.
+   *
+   * The limit is VERCEL_MAX_POLLS rounds of VERCEL_POLL_INTERVAL_MS, reading the domain included:
+   * 10 minutes by default. After it the release goes on as it is, and `waited` says for what.
+   */
+  private async awaitProduction(
+    ctx: BuildContext,
+    deploymentId: string,
+    ready: VercelDeploymentResponse,
+    token: string | undefined,
+    teamId: string | undefined,
+  ): Promise<{ status: VercelDeploymentResponse; waited?: string }> {
+    let status = ready;
+    let promoted = false;
+    for (let round = 1; round <= this.maxPolls; round++) {
+      const siteAddresses = this.siteAddresses(ctx, this.aliasesOf(status));
+      if (siteAddresses.length === 0 || promoted) return { status };
+      const started = performance.now();
+      const serving = await siteServesBuild({
+        projectDir: ctx.outputDir,
+        siteAddresses,
+        fetchImpl: this.fetchImpl,
+        // Never longer than a round, so that the rounds bound the whole wait.
+        timeoutMs: Math.min(this.pollIntervalMs || 5_000, 5_000),
+      });
+      if (serving) return { status };
+      promoted = status.readySubstate === "PROMOTED";
+      if (round === 1)
+        logger.info(
+          {
+            deploymentId,
+            siteAddresses,
+            readySubstate: status.readySubstate,
+            limitMs: this.maxPolls * this.pollIntervalMs,
+          },
+          "Waiting for Vercel to promote the deployment to the site's own address",
+        );
+      await this.sleep(Math.max(0, this.pollIntervalMs - (performance.now() - started)));
+      try {
+        const latest = await this.requestJson<VercelDeploymentResponse>(
+          `${VERCEL_API}/v13/deployments/${encodeURIComponent(deploymentId)}${this.teamQuery(teamId)}`,
+          { headers: { Authorization: `Bearer ${token}` } },
+          "Vercel promotion poll failed",
+        );
+        if ((latest.readyState ?? latest.state) === "READY") status = latest;
+      } catch (error) {
+        // The deployment exists and is READY; what is known of it stands until the next round.
+        logger.warn({ deploymentId, error: String(error) }, "Vercel promotion poll failed");
+      }
+    }
+    if (promoted) return { status };
+    const seconds = Math.round((this.maxPolls * this.pollIntervalMs) / 1_000);
+    return {
+      status,
+      waited: `waited ${seconds} s for Vercel to promote the deployment (last reported: ${status.readySubstate ?? "no readySubstate"})`,
+    };
   }
 
   /**
