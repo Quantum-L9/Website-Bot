@@ -18,6 +18,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:3d9b669c35202e0bce671618e48db9b123d01243f6f7bb6561731392da9de27e",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0bbcf3780cafdffd2f2f167f991b59b55291a1a4991b3711eaacb8ce0ba1d054",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
     },
@@ -1402,6 +1407,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:d039455c6326020269687e84ca10190624b13fddeef3a6f1645fc24da7ceb3b3",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:da48bcadbcd53922bb66a1d2e9de8bf82d14d44bb952e1d7b68b968b6cc00202",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
     },
@@ -1530,6 +1540,11 @@
         {
           "version": "1.3.1",
           "fingerprint": "sha256:602a752dc77b344604922e08e8f8856684028e4cbca7daea5664364b96cd2683",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:43edc60d158f9b9ce9c67ca459e34b87524b9925721a8b8e5dde2017f1efc998",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
@@ -1897,6 +1912,10 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:28cf9b9a62cf9301f0d559a3bd2631cc6c7c9feb37753b3bce6b92b07195430d"
+        },
+        {
+          "version": "1.9.1",
+          "fingerprint": "sha256:21b19f72bc050c3402f42aa11c334b254ba8214efd023f51c6f18a229587b8ec"
         }
       ]
     },
@@ -2417,6 +2436,10 @@
         {
           "version": "1.12.0",
           "fingerprint": "sha256:c2400baad8f7d39b64637054a311ac4ddda0fec827b3bf293e8dc936fc8bd2a2"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:0b58edfd6973f71b7c626d8ccef4c7960213da53d6ece24602206a4fec471252"
         }
       ]
     },

@@ -167,7 +167,7 @@ function primaryCtaDestinationRoute(ctx: BuildContext): string | undefined {
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.9.0";
+  version = "1.9.1";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -631,6 +631,10 @@ export class RedesignContentAuthorityStage implements Stage {
  * SEO-Bot wrote them with (bot-interop internal-links): a required link that is missing or not where it
  * belongs, one the contract never asked for in the copy, one whose words the copy does not say exactly
  * once, and one to an unknown page, to its own page or to the same page twice.
+ *
+ * The page shows no link to itself and only the first of two to the same page. A package written
+ * before links were planned (no placement in its contract) may list both, and stays usable: its
+ * content is paid for and a resumed build cannot have it written again.
  */
 export function packageLinkFaults(
   contract: PageContentContractV1,
@@ -640,10 +644,14 @@ export function packageLinkFaults(
     contract.routes.map((route) => [route.route_id, route.internal_link_requirements]),
   );
   const site = new Map(contract.routes.map((route) => [route.route_id, route.path]));
+  const planned = [...required.values()].flat().some((link) => link.placement !== undefined);
+  const shownAnyway = (code: string) => code === "SELF_LINK" || code === "DUPLICATE_LINK";
   return content.routes.flatMap((route) =>
-    internalLinkFaults({ route, requirements: required.get(route.route_id) ?? [], site }).map(
-      (fault) => `${fault.code} ${route.route_id} -> ${fault.target_route_id}: ${fault.detail}`,
-    ),
+    internalLinkFaults({ route, requirements: required.get(route.route_id) ?? [], site })
+      .filter((fault) => planned || !shownAnyway(fault.code))
+      .map(
+        (fault) => `${fault.code} ${route.route_id} -> ${fault.target_route_id}: ${fault.detail}`,
+      ),
   );
 }
 

@@ -50,29 +50,35 @@ const LINKED = [
 ];
 const faultsOf = (
   pages: readonly SiteLinkPage[],
-  expected = { planned: true, redirects: [] as string[] },
+  expected = { planned: new Set(MENU), redirects: [] as string[] },
 ) => siteLinkReport(pages, expected).faults;
 
 void test("a site whose pages link to each other passes, with or without a trailing slash", () => {
   assert.deepEqual(faultsOf(LINKED), []);
-  const row = siteLinkCheck(LINKED, { planned: true, redirects: [] });
+  const row = siteLinkCheck(LINKED, { planned: new Set(MENU), redirects: [] });
   assert.equal(row.status, "PASS");
   assert.match(row.detail, /3 page\(s\)/);
 });
 
-void test("a page only the menu links to is a fault once the contract planned the links", () => {
+const UNPLANNED = { planned: new Set<string>(), redirects: [] };
+
+void test("a page only the menu links to is a fault when the contract planned a link to it", () => {
   const pages = [page("/", ["/services"]), page("/services", ["/"]), page("/contact", ["/"])];
   assert.deepEqual(faultsOf(pages), [
     "only the header or footer links to /contact; no page's content does",
   ]);
-  const before = siteLinkCheck(pages, { planned: false, redirects: [] });
+  assert.deepEqual(siteLinkCheck(pages, { planned: new Set(["/contact"]), redirects: [] }).faults, [
+    "only the header or footer links to /contact; no page's content does",
+  ]);
+  // SEO-Bot planned the site and found no page to link this one from: said, not refused.
+  const before = siteLinkCheck(pages, { planned: new Set(["/services"]), redirects: [] });
   assert.equal(before.status, "PASS");
   assert.match(before.detail, /only the header or footer links to \/contact/);
 });
 
 void test("a page nothing links to is a fault whether or not the links were planned", () => {
   const lost = [...LINKED, page("/lost", ["/"])];
-  assert.deepEqual(faultsOf(lost, { planned: false, redirects: [] }), ["no page links to /lost"]);
+  assert.deepEqual(faultsOf(lost, UNPLANNED), ["no page links to /lost"]);
   // A page kept out of search is reached from a form or a mail, not from a link.
   assert.deepEqual(faultsOf([...LINKED, page("/lost", ["/"], { indexable: false })]), []);
 });
@@ -94,10 +100,21 @@ void test("a self link and a repeated link are faults; an anchor on the page and
   // The action alone still leads somewhere: the page it opens is linked from this one.
   const byAction = [page("/", ["/services", action("/contact")]), ...LINKED.slice(1)];
   assert.deepEqual(faultsOf([byAction[0]!, page("/services", ["/"]), byAction[2]!]), []);
+  // So does one that opens a section of another page, as the form actions do, and one that a
+  // breadcrumb to the same page precedes.
+  const toForm = page("/", ["/services", action("/contact#quote")]);
+  assert.deepEqual(faultsOf([toForm, page("/services", ["/"]), page("/contact", ["/"])]), []);
+  const crumb: MainLink = { href: "/contact", text: "Contact", region: "navigation" };
+  const below = page("/services", ["/", crumb, action("/contact")]);
+  assert.deepEqual(faultsOf([page("/", ["/services"]), below, page("/contact", ["/"])]), []);
+  const crumbOnly = page("/services", ["/", crumb]);
+  assert.deepEqual(faultsOf([page("/", ["/services"]), crumbOnly, page("/contact", ["/"])]), [
+    "only the header or footer links to /contact; no page's content does",
+  ]);
 });
 
 void test("a link that arrives only through the site's own redirect is a fault, wherever it stands", () => {
-  const expected = { planned: true, redirects: ["/old", "/old/"] };
+  const expected = { planned: new Set(MENU), redirects: ["/old", "/old/"] };
   assert.deepEqual(faultsOf(LINKED, expected), []);
   const [home, ...others] = LINKED;
   const pages = [
@@ -117,12 +134,17 @@ void test("the expectation reads the plan from the contract and the redirects fr
         pageContentContract: {
           payload: {
             routes: [
-              { internal_link_requirements: [{ target_route_id: "/x", purpose: "p", placement }] },
+              {
+                route_id: "home",
+                path: "/",
+                internal_link_requirements: [{ target_route_id: "x", purpose: "p", placement }],
+              },
+              { route_id: "x", path: "/x/", internal_link_requirements: [] },
             ],
           },
         },
       }) as unknown as Parameters<typeof siteLinkExpectation>[0];
-    assert.deepEqual(siteLinkExpectation({}, dist), { planned: false, redirects: [] });
+    assert.deepEqual(siteLinkExpectation({}, dist), UNPLANNED);
     writeFileSync(
       join(project, "vercel.json"),
       JSON.stringify({
@@ -138,10 +160,10 @@ void test("the expectation reads the plan from the contract and the redirects fr
       }),
     );
     assert.deepEqual(siteLinkExpectation(contract("related"), dist), {
-      planned: true,
+      planned: new Set(["/x"]),
       redirects: ["/old"],
     });
-    assert.equal(siteLinkExpectation(contract(), dist).planned, false);
+    assert.equal(siteLinkExpectation(contract(), dist).planned.size, 0);
   } finally {
     rmSync(project, { recursive: true, force: true });
   }
@@ -223,6 +245,23 @@ void test("a package carries the links its contract asks for, each where it belo
     );
 });
 
+void test("a package written before links were planned stays usable on a resume", () => {
+  const listed = [
+    ...LISTED,
+    { target_route_id: "piers", anchor_text: "Piers again" },
+    { target_route_id: "home", anchor_text: "Home page" },
+  ];
+  assert.deepEqual(codes(contractFor(), { internal_links: listed }), []);
+  assert.deepEqual(codes(contractFor("related"), { internal_links: listed }).sort(), [
+    "DUPLICATE_LINK",
+    "SELF_LINK",
+  ]);
+  // Neither can be shown at all, so neither is let through.
+  assert.deepEqual(codes(contractFor(), {}), ["MISSING_REQUIRED_LINK"]);
+  const gone = [...LISTED, { target_route_id: "gone", anchor_text: "Gone" }];
+  assert.deepEqual(codes(contractFor(), { internal_links: gone }), ["UNKNOWN_TARGET"]);
+});
+
 void test("every recorded content package keeps its links under the new admission", () => {
   for (const file of [
     "fixtures/replay/seo-bot/05-structured-content.json",
@@ -230,9 +269,9 @@ void test("every recorded content package keeps its links under the new admissio
     "tests/quality/replay-overlay/seo-bot/05-structured-content.json",
   ]) {
     const reply = JSON.parse(readFileSync(file, "utf-8")) as {
-      seal: { payload: StructuredContentPackageV1 };
+      payload: StructuredContentPackageV1;
     };
-    const { routes } = reply.seal.payload;
+    const { routes } = reply.payload;
     assert.ok(routes.length > 0, file);
     const contract = {
       routes: routes.map(({ route_id, path }) => ({
@@ -241,7 +280,7 @@ void test("every recorded content package keeps its links under the new admissio
         internal_link_requirements: [],
       })),
     } as unknown as PageContentContractV1;
-    assert.deepEqual(packageLinkFaults(contract, reply.seal.payload), [], file);
+    assert.deepEqual(packageLinkFaults(contract, reply.payload), [], file);
   }
 });
 
@@ -307,6 +346,7 @@ void test("a link in the copy must be rendered in its own section's text; the re
               text: "pier repair",
               section_id: "body",
               region: "contextual",
+              in_copy: true,
               ...link,
             },
           ],
@@ -319,9 +359,13 @@ void test("a link in the copy must be rendered in its own section's text; the re
       ).find((row) => row.name === "required_internal_links")?.status;
     assert.equal(check({}), "PASS");
     assert.equal(check({ section_id: "hero" }), "FAIL", "wrong section");
-    assert.equal(check({ region: "related", section_id: null }), "FAIL", "related list only");
+    assert.equal(check({ region: "related" }), "PASS", "a bullet that is only the link");
+    assert.equal(check({ in_copy: false, section_id: null }), "FAIL", "related list only");
+    assert.equal(check({ in_copy: false }), "FAIL", "a button in the section");
     assert.equal(check({ text: "Pier repair" }), "FAIL", "other words");
     assert.equal(check({ href: "/" }), "FAIL", "other page");
+    rmSync(join(dist, "pier-repair", "index.html"));
+    assert.equal(check({}), "FAIL", "the page was not built");
   } finally {
     rmSync(dist, { recursive: true, force: true });
   }

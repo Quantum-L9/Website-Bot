@@ -22,6 +22,8 @@ export interface MainLink {
   section_id?: string | null;
   /** `contextual`: inside a sentence. `related`: in a list of pages, a card or a button. */
   region?: LinkRegion;
+  /** Its words are body copy (a paragraph, step or bullet), also when the link is all of it. */
+  in_copy?: boolean;
   /** A call to action, which a page may repeat. */
   action?: boolean;
 }
@@ -37,11 +39,11 @@ export interface SiteLinkPage {
 
 export interface SiteLinkExpectation {
   /**
-   * True when the content contract states where its links belong (bot-interop 1.12.0): SEO-Bot planned
-   * the whole site, so a page no other page's content links to is a fault. Otherwise only a page that
-   * nothing links to at all is one, and the first kind is reported in the detail.
+   * Pages the content contract planned a link to (bot-interop 1.12.0). One that only the menu leads to
+   * is a fault. For any other page that is said in the detail: SEO-Bot found no page to link it from, or
+   * never planned this site, and refusing a paid build would not add the link.
    */
-  planned: boolean;
+  planned: ReadonlySet<string>;
   /** Paths the site's own redirect map answers, as vercel.json writes them. */
   redirects: readonly string[];
 }
@@ -70,8 +72,13 @@ export function siteLinkReport(
   const edges: LinkGraphEdge[] = [];
   for (const page of pages) {
     const inContent = new Set<string>();
-    // A link that stays on the page (an anchor within it) leads nowhere else.
-    const links = page.main_links.filter((link) => !link.href.includes("#"));
+    // Left out: an anchor within the page, which leads nowhere else, and a breadcrumb, which is
+    // navigation and is read with it below. A link to a section of another page leads to that page.
+    const links = page.main_links.filter(
+      (link) =>
+        link.region !== "navigation" &&
+        !(link.href.includes("#") && routeOf(link.href) === page.route),
+    );
     // A page may ask for the same action in several places; that is one link between two pages.
     for (const link of [...links].sort(
       (a, b) => Number(a.action === true) - Number(b.action === true),
@@ -102,7 +109,7 @@ export function siteLinkReport(
   for (const route of graph.orphans) {
     if ((inbound.get(route)?.navigation ?? 0) === 0) faults.push(`no page links to ${route}`);
     else
-      (expected.planned ? faults : notes).push(
+      (expected.planned.has(route) ? faults : notes).push(
         `only the header or footer links to ${route}; no page's content does`,
       );
   }

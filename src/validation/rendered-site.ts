@@ -343,7 +343,7 @@ function requiredLinkFaults(
     ...(expected.contextual ?? []).flatMap((link) =>
       shown.some(
         (candidate) =>
-          candidate.region === "contextual" &&
+          candidate.in_copy === true &&
           candidate.section_id === link.section_id &&
           key(candidate) === key(link),
       )
@@ -626,14 +626,16 @@ export function evaluateSiteChecks(distDir: string): RenderCheck[] {
 const PAGE_FACTS_FUNCTION = `() => {
   // A breadcrumb is navigation. Any other nav inside <main> lists related pages. A link in running
   // copy that says more than its links is contextual; a button or a card is not.
+  const copyOf = (anchor) => anchor.closest("p, li, dd, td, blockquote, figcaption");
+  const inList = (anchor) => anchor.closest("main nav, #main-content nav");
   const linkRegion = (anchor) => {
-    const list = anchor.closest("main nav, #main-content nav");
+    const list = inList(anchor);
     if (list) return /breadcrumb/i.test(list.getAttribute("aria-label") || "") ? "navigation" : "related";
-    const copy = anchor.closest("p, li, dd, td, blockquote, figcaption");
+    const copy = copyOf(anchor);
     if (!copy) return "related";
     const rest = copy.cloneNode(true);
     for (const link of Array.from(rest.querySelectorAll("a"))) link.remove();
-    return (rest.textContent || "").trim() ? "contextual" : "related";
+    return /[\\p{L}\\p{N}]/u.test(rest.textContent || "") ? "contextual" : "related";
   };
   const h1s = Array.from(document.querySelectorAll("h1"));
   // The primary navigation by name first: a related-pages nav precedes it in document order.
@@ -667,6 +669,7 @@ const PAGE_FACTS_FUNCTION = `() => {
         text: (anchor.textContent || "").replace(/\\s+/g, " ").trim(),
         section_id: anchor.closest("[data-section-id]")?.getAttribute("data-section-id") ?? null,
         region: linkRegion(anchor),
+        in_copy: copyOf(anchor) !== null && inList(anchor) === null,
         action: anchor.matches("[data-cta]"),
       }))
       .filter((link) => link.href.startsWith("/") && !link.href.startsWith("//")),
@@ -998,7 +1001,8 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       await page.evaluate<number>(SETTLE_IMAGES_EXPRESSION);
       cspViolations.push(...(await page.evaluate<string[]>(CSP_VIOLATIONS_EXPRESSION)));
       facts = await page.evaluate<RenderedPageFacts>(PAGE_FACTS_EXPRESSION);
-      keepLinks(route, facts);
+      // An error page is not this route's page, and its links are not the site's.
+      if (httpStatus === 200) keepLinks(route, facts);
       try {
         if (options.buildYear !== undefined)
           digest = contentDigest(

@@ -236,7 +236,7 @@ function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRou
 }
 
 /**
- * What the site's links are judged against: whether the content contract planned them, and the paths
+ * What the site's links are judged against: the pages the content contract planned a link to, and the paths
  * the site's own vercel.json redirects. A rule with a condition answers only some requests for its path,
  * so it does not make a link to that path arrive by redirect.
  */
@@ -250,9 +250,14 @@ export function siteLinkExpectation(
     ? ((JSON.parse(readFileSync(config, "utf-8")) as { redirects?: VercelRedirect[] }).redirects ??
       [])
     : [];
+  const paths = new Map(routes.map((route) => [route.route_id, normalizeRouteSlug(route.path)]));
   return {
-    planned: routes.some((route) =>
-      route.internal_link_requirements.some((link) => link.placement !== undefined),
+    planned: new Set(
+      routes.flatMap((route) =>
+        route.internal_link_requirements.flatMap((link) =>
+          link.placement === undefined ? [] : (paths.get(link.target_route_id) ?? []),
+        ),
+      ),
     ),
     redirects: rules.filter((rule) => !rule.has?.length).map((rule) => rule.source),
   };
@@ -260,7 +265,7 @@ export function siteLinkExpectation(
 
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.12.0";
+  version = "1.12.1";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

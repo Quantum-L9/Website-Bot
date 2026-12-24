@@ -8,17 +8,18 @@ claims of the parallel sessions, is in that repository under the same path.
 
 ## What Website-Bot does
 
-| Step           | Where                              | What happens                                                                                                                                                                                                                                 |
-| -------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ask            | `seoContentBlueprintRequestRoutes` | Every route of the site, and `indexable: false` for one kept out of search, so no page is asked to link to it                                                                                                                                |
-| Admit          | `packageLinkFaults`                | The package's links are compared with the contract by bot-interop's own `internalLinkFaults`: missing, misplaced, unrequested, repeated, unknown and self links are refused, and so is a link whose words the copy does not say exactly once |
-| Prove          | `required_internal_links`          | Each link the package asks for is found in the built page; one placed in the copy must be in the text of its own section, and the list of related pages does not stand in for it                                                             |
-| Judge the site | `site_links`                       | Pages nothing links to, self links, repeated links and links that arrive only through the site's own redirect                                                                                                                                |
-| Release        | `unreleasableRequest`              | `publish-proof` and `end-to-end` refuse a compile request of an older template family, before anything is paid for                                                                                                                           |
+| Step           | Where                              | What happens                                                                                                                                                                                                                                                                     |
+| -------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ask            | `seoContentBlueprintRequestRoutes` | Every route of the site, and `indexable: false` for one kept out of search, so no page is asked to link to it                                                                                                                                                                    |
+| Admit          | `packageLinkFaults`                | The package's links are compared with the contract by bot-interop's own `internalLinkFaults`: missing, misplaced, repeated, unknown and self links are refused, and so is a link in the copy that the contract did not ask for or whose words the copy does not say exactly once |
+| Prove          | `required_internal_links`          | Each link the package asks for is found in the built page; one placed in the copy must be in the text of its own section, and the list of related pages does not stand in for it                                                                                                 |
+| Judge the site | `site_links`                       | Pages nothing links to, self links, repeated links and links that arrive only through the site's own redirect                                                                                                                                                                    |
+| Release        | `unreleasableRequest`              | `publish-proof` and `end-to-end` refuse a compile request of an older template family, before anything is paid for                                                                                                                                                               |
 
 `site_links` counts a call to action as a link between two pages, so a page only buttons lead to is not
-an orphan. A page only the header or footer links to is a fault once the contract states where its links
-belong (bot-interop 1.12.0). Before that it is named in the check's detail.
+an orphan. A page only the header or footer links to is a fault when the contract planned a link to it
+(bot-interop 1.12.0). Otherwise it is named in the check's detail, and SEO-Bot's live check proposes the
+link.
 
 ## Qualification of the compiled sites
 
