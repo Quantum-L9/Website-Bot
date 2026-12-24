@@ -879,3 +879,27 @@ void test("the shared golden release satisfies the pack schema, which stays clos
     "golden.analytics.api_key is not allowed",
   ]);
 });
+
+void test("a declared geography satisfies the pack schema, which refuses an invented field", () => {
+  const golden = JSON.parse(
+    readFileSync("contracts/golden/improvement-release.handoff.json", "utf-8"),
+  ) as Record<string, unknown>;
+  const geography = {
+    schema: "l9.client-geography/v1",
+    service_area_model: "local",
+    countries: ["US"],
+    primary_state: "NC",
+    states_served: ["NC"],
+    primary_city: { city: "Charlotte", state: "NC" },
+    service_areas: [{ name: "Lake Wylie" }, { name: "Gastonia", state: "NC" }],
+    physical_locations: [],
+    source_refs: ["domain_spec:business_facts.service_areas"],
+  };
+  const errors = (changes: Record<string, unknown>) =>
+    schemaErrors(HANDOFF_SCHEMA, { ...golden, geography: { ...geography, ...changes } }, "handoff");
+  assert.deepEqual(errors({}), []);
+  assert.deepEqual(errors({ office: "x" }), ["handoff.geography.office is not allowed"]);
+  assert.equal(errors({ service_area_model: "nationwide" }).length, 1);
+  assert.equal(errors({ states_served: ["Tennessee"] }).length, 1);
+  assert.equal(errors({ physical_locations: [{ city: "{{ADDRESS}}", state: "NC" }] }).length, 1);
+});

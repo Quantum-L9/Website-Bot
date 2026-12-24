@@ -96,6 +96,11 @@
                   "medium",
                   "low"
                 ]
+              },
+              "target_page": {
+                "description": "Optional, additive (bot-interop 1.11.0). Route path of the page the specification wrote the keyword for.",
+                "type": "string",
+                "pattern": "^(/|(/[^\\s/?#\\\\]+)+)$"
               }
             }
           }
@@ -478,6 +483,129 @@
           "type": "string",
           "format": "uri",
           "pattern": "^https://[^/?#]+$"
+        }
+      }
+    },
+    "geography": {
+      "description": "Optional, additive (bot-interop 1.11.0). Mirrors ClientGeographyV1 in packages/bot-interop/src/geography.ts: where the client does business, as the operator declared it. The runtime contract also requires primary_state to be one of states_served.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "countries",
+        "states_served",
+        "service_areas",
+        "physical_locations",
+        "source_refs"
+      ],
+      "properties": {
+        "schema": {
+          "const": "l9.client-geography/v1"
+        },
+        "service_area_model": {
+          "enum": [
+            "local",
+            "regional",
+            "state_based",
+            "national",
+            "remote_first"
+          ]
+        },
+        "countries": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$"
+          }
+        },
+        "primary_state": {
+          "type": "string",
+          "pattern": "^(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)$"
+        },
+        "states_served": {
+          "type": "array",
+          "maxItems": 51,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)$"
+          }
+        },
+        "primary_city": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "city",
+            "state"
+          ],
+          "properties": {
+            "city": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^\\s{},]([^{},]*[^\\s{},])?$"
+            },
+            "state": {
+              "type": "string",
+              "pattern": "^(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)$"
+            }
+          }
+        },
+        "service_areas": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^\\s{},]([^{},]*[^\\s{},])?$"
+              },
+              "state": {
+                "type": "string",
+                "pattern": "^(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)$"
+              }
+            }
+          }
+        },
+        "physical_locations": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "city",
+              "state"
+            ],
+            "properties": {
+              "city": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^\\s{},]([^{},]*[^\\s{},])?$"
+              },
+              "state": {
+                "type": "string",
+                "pattern": "^(AL|AK|AZ|AR|CA|CO|CT|DC|DE|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)$"
+              }
+            }
+          }
+        },
+        "source_refs": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
         }
       }
     }
