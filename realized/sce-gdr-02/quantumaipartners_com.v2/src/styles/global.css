@@ -664,7 +664,8 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* The ink is the page's own on every tone, so one site has one duotone. */
 .imagery-duotone { --duotone: color-mix(in srgb, var(--color-accent) 78%, black); }
 .imagery-duotone.scheme-dark { --duotone: color-mix(in srgb, var(--color-accent) 70%, white); }
-.imagery-duotone .picture { isolation: isolate; background: var(--duotone); }
+.imagery-duotone .picture { isolation: isolate; background: var(--duotone); border-radius: var(--radius); }
+.imagery-duotone :is(.picture-full-bleed, .picture-backdrop, .picture-bleeds .picture-beside) { border-radius: 0; }
 .imagery-duotone .picture img { filter: grayscale(1) contrast(1.12); mix-blend-mode: screen; }
 .imagery-duotone.scheme-dark .picture img { mix-blend-mode: multiply; }
 .imagery-duotone .scene-image { filter: grayscale(1); }
