@@ -278,6 +278,38 @@ export async function optimizeImageWithVariants(
   return { image, variants };
 }
 
+/**
+ * Widths of the renditions a client-provided raster logo gains (Campaign 15 wave 3). The client
+ * file itself is published unchanged (build contract T08) and stays the widest srcset candidate;
+ * these let a phone draw a 38-pixel navigation mark from a small file instead of the full one.
+ */
+export const PROVIDED_LOGO_RENDITION_WIDTHS: readonly number[] = [160, 320, 640];
+
+/**
+ * The narrower renditions of a client-provided logo: the whole image scaled down, never cropped
+ * (the slot's aspect ratio is not applied, so the full uncropped logo is kept), in the logo
+ * profile's format and byte cap. Only widths below the file's own width are made, so a small logo
+ * yields none. Deterministic for a given input.
+ */
+export async function providedLogoRenditions(
+  input: Buffer,
+  slot: OptimizableSlot,
+): Promise<OptimizedImage[]> {
+  const whole: OptimizableSlot = { id: slot.id, placement: slot.placement };
+  const decoded = await decodeFully(input, slot.id);
+  const renditions: OptimizedImage[] = [];
+  for (const width of [...PROVIDED_LOGO_RENDITION_WIDTHS].sort((a, b) => a - b)) {
+    if (width >= decoded.info.width) continue;
+    const profile: SlotRenderProfile = { ...RENDER_PROFILES.logo, maxWidth: width };
+    const shaped = shapeForSlot(decoded, whole, profile, []);
+    // Sequential on purpose: each encode walks the quality ladder to the logo cap.
+    renditions.push(
+      await encodeWithinCap(input, decoded, shaped, whole, profile, profile.maxBytes, []),
+    );
+  }
+  return renditions;
+}
+
 /** Vector and animated inputs are not re-encoded as single-frame rasters. */
 export function isOptimizableRaster(mimeType: string): boolean {
   return /^image\/(png|jpe?g|webp|avif|tiff)$/i.test(mimeType);
