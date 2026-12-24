@@ -1,4 +1,4 @@
-// L9_META: layer=script, role=c15_calibration_verdict, status=active, version=1.1.0
+// L9_META: layer=script, role=c15_calibration_verdict, status=active, version=1.2.0
 //
 // Campaign 15 L6: ADR-0025's calibration criterion, applied to measured performance reports. The
 // budgets may move from advisory to blocking only when at least `blocking_requires.calibrated_sites`
@@ -24,6 +24,8 @@ import {
 /** A measured report as scripts/c15/performance-budgets.ts writes it. */
 export type MeasuredReport = PerformanceReport & {
   measure_version?: string;
+  /** Measured with the analytics a production release carries. */
+  analytics?: boolean;
   environment?: { browser?: string; playwright?: string; [key: string]: unknown };
 };
 
@@ -35,6 +37,8 @@ export interface CalibrationVerdict {
   recommendation: "may_become_blocking" | "stays_advisory";
   /** The one procedure every report was measured with; null when they differ or one is unnamed. */
   measure_version: string | null;
+  /** True when every site was measured with the analytics a production release carries. */
+  analytics: boolean;
   sites: Array<{
     site: string;
     runs: number;
@@ -87,6 +91,13 @@ export function calibrationVerdict(
   );
   if (conditions)
     reasons.push(`the reports were measured under different conditions: ${conditions}`);
+  const shipped = differing(
+    reports.map(({ site, report }) => ({
+      site,
+      value: report.analytics ? "with analytics" : "without analytics",
+    })),
+  );
+  if (shipped) reasons.push(`the reports measured different deliveries: ${shipped}`);
   const drivers = differing(
     sites
       .filter((site) => site.environment?.playwright)
@@ -112,6 +123,7 @@ export function calibrationVerdict(
       !procedures && sites.every((site) => site.measure_version)
         ? (sites[0]?.measure_version ?? null)
         : null,
+    analytics: reports.length > 0 && reports.every(({ report }) => report.analytics === true),
     sites,
     reasons,
   };
@@ -127,7 +139,7 @@ export function calibrationMarkdown(
   const lines = [
     "### Performance budget calibration",
     "",
-    `Criterion ${verdict.met ? "met" : "not met"}: ${verdict.recommendation} (enforcement now ${verdict.enforcement_now}, measurement ${verdict.measure_version ?? "mixed or unnamed"}).`,
+    `Criterion ${verdict.met ? "met" : "not met"}: ${verdict.recommendation} (enforcement now ${verdict.enforcement_now}, measurement ${verdict.measure_version ?? "mixed or unnamed"}, ${verdict.analytics ? "with" : "without"} the analytics a production release carries).`,
     "",
     ...verdict.reasons.map((reason) => `- ${reason}`),
     ...(verdict.reasons.length > 0 ? [""] : []),
