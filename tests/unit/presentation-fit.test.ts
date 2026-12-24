@@ -140,3 +140,66 @@ test("every unmet reference is reported at once", () => {
     );
   assert.equal(errors.length, 5);
 });
+
+test("a page opens on the whole width of the screen", () => {
+  const opening = (over: object) =>
+    presentationFitErrors(
+      run({ logo: true }),
+      spec(
+        {
+          sections: [
+            { content: ["hero"], arrangement: { layout: "stack", align: "start" }, ...over },
+            { content: ["process"], tone: "surface" },
+            { content: ["faqs"] },
+          ],
+        },
+        { asset: "global:logo" },
+      ),
+    );
+  assert.match(opening({}).join(), /leaves the right half of a wide screen empty/);
+  for (const filled of [
+    { arrangement: { layout: "split", align: "start" } },
+    { arrangement: { layout: "stack", align: "center" } },
+    { image: { role: "yard" } },
+    { mark: { placement: "beside_end" } },
+    { intent: "contact" },
+  ])
+    assert.deepEqual(opening(filled), []);
+  assert.match(opening({ mark: { placement: "above" } }).join(), /right half/);
+});
+
+test("the logo is shown large once, where the site opens", () => {
+  const mark = { placement: "beside_end" };
+  const shown = (route: string, sections: object[], fold = ["heading"]) =>
+    presentationFitErrors(run({ logo: true }), {
+      visual_system: { brand_mark: { asset: "global:logo" } },
+      routes: [{ route, fold, sections }],
+    }).join();
+  const [hero, process, faqs] = whole;
+  assert.doesNotMatch(shown("/", [{ ...hero, mark }, process, faqs]), /mark/);
+  assert.match(shown("/", [hero, { ...process, mark }, faqs]), /shown again below the first/);
+  const start = { arrangement: { layout: "stack", align: "start" } };
+  const above = { ...hero, ...start, mark: { placement: "above" } };
+  assert.match(shown("/about", [above]), /already carries the logo/);
+  assert.match(shown("/about", [{ ...hero, ...start }], ["mark"]), /already carries the logo/);
+  assert.doesNotMatch(shown("/about", [{ ...hero, ...start, mark }]), /carries the logo/);
+  const centred = { ...above, arrangement: { layout: "stack", align: "center" } };
+  assert.doesNotMatch(shown("/about", [centred], ["mark", "heading"]), /carries the logo/);
+});
+
+test("a label repeats no heading, and a diagram counts no states it already shows", () => {
+  const labelled = (sections: object[]) => presentationFitErrors(run(), spec({ sections })).join();
+  const [hero, process, faqs] = whole;
+  assert.match(
+    labelled([hero, { ...process, label: "how" }, faqs]),
+    /repeats the heading of process; leave it out/,
+  );
+  assert.match(
+    labelled([hero, process, { ...faqs, label: "How" }]),
+    /arrange both in one entry, without a label/,
+  );
+  assert.equal(labelled([hero, process, { ...faqs, label: "Questions" }]), "");
+  const steps = [0, 1].map((item) => ({ section: "process", item }));
+  const figure = { kind: "diagram", stage_indicator: true, steps };
+  assert.match(labelled([hero, { ...process, figure }, faqs]), /leave stage_indicator out/);
+});

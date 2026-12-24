@@ -1,7 +1,7 @@
 {
   "schema": "website-bot.presentation-authoring-contract/v1",
   "contract": "website-bot.presentation-authoring/v1",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "owner": "Quantum-L9/Website-Bot",
   "authority": [
     "docs/adr/ADR-0024-compiler-only-website-realization.md",

@@ -180,7 +180,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
-    digest: sha256:9d65fa517ddeb47f1e7accf26d8c16b945f2c34628d6190c6de5b65012a62fbd
+    digest: sha256:3a8b314552eba3528aeafeaea59aa12d808373f6630a2c647033a3d946a04bac
   values: {}
 - id: src/lib/tones.ts
   path: src/lib/tones.ts
@@ -216,7 +216,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:5e8b0d0507c287132d639959b382977d68b70b1ff7b22d0053d349b1383ebd18
+    digest: sha256:16fb261c8f1498e4008b2a33aa1989cb3acaecef5f21d42ac6719d496c7d4179
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -225,7 +225,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Figure.astro.template
-    digest: sha256:0d1e8ad2d7a8c2cf1cddfe7a69036ae080ba545c719c6a87098190eb819b7637
+    digest: sha256:6f70606ce314578bfea8064fd7617fb505ecc2a4139c500f033c23067c8cf5dc
   values: {}
 - id: src/components/Network.astro
   path: src/components/Network.astro
@@ -270,7 +270,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Mark.astro.template
-    digest: sha256:ace4488a7a83c1a41700876b81d074cefe391771e63295eb56ee69024fa48418
+    digest: sha256:5b1e0610364a58fe64e36c3cc531e3d6894a46177f40d4d5f39730eb15bc1caf
   values: {}
 - id: src/components/Image.astro
   path: src/components/Image.astro
@@ -306,7 +306,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:6721b61b1fb11d674afd83cb27b17437eaf582d466ecf0f4ba5f3a310acd6a6c
+    digest: sha256:f1e0ec150295ff4b34d6be833c5a620d52e771ae91cd2841b6479dcede844240
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

@@ -10,6 +10,7 @@
 import {
   blockRole,
   declaredLede,
+  drawnList,
   type FoldPlan,
   headingClasses,
   headingLevel,
@@ -101,6 +102,7 @@ const splitParts =
     : null;
 const primaryClass = `action action-primary action-${presentation.actions.primary}`;
 const secondaryClass = `action action-secondary action-${presentation.actions.secondary.replaceAll("_", "-")}`;
+const drawn = drawnList(semantics.figure, sections);
 const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-default";
 ---
 <section
@@ -151,6 +153,8 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
               ) : (
                 <p class={role ? `block role-${role.replaceAll("_", "-")}` : "block"}>{block.text}</p>
               );
+            if (semantics.figure && drawn?.section === section.section_id && drawn.block === blockIndex)
+              return <Figure figure={semantics.figure} sections={sections} items={block.items ?? []} />;
             if (block.kind === "steps")
               return (
                 <ol class={`block steps ${listClass}`}>
@@ -194,7 +198,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
         </div>
       )}
     </div>
-    {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
+    {semantics.figure && !drawn && <Figure figure={semantics.figure} sections={sections} />}
     {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} layout={semantics.arrangement.layout} />}
   </div>
   {semantics.mark?.placement === "footer" && <Mark placement="footer" prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}

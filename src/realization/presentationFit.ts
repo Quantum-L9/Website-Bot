@@ -19,13 +19,19 @@ interface ContentSection {
 }
 interface Section {
   content?: string[];
+  intent?: string;
+  label?: string;
   tone?: string;
-  arrangement?: { layout?: string };
+  arrangement?: { layout?: string; align?: string };
   image?: unknown;
   scene?: unknown;
-  mark?: unknown;
+  mark?: { placement?: string };
   block_roles?: { section: string; block: number; role: string }[];
-  figure?: { kind?: string; steps?: { section: string; item?: number }[] };
+  figure?: {
+    kind?: string;
+    stage_indicator?: boolean;
+    steps?: { section: string; item?: number }[];
+  };
 }
 interface Route {
   route: string;
@@ -77,7 +83,13 @@ function sectionErrors(
           `${route}: a diagram with ${section.content?.join("+")} shows the same words in more than one state; name a different list item in each step, or show no diagram`,
         ]
       : [];
-  return [...roles, ...steps, ...repeated];
+  const counted =
+    section.figure?.kind === "diagram" && section.figure.stage_indicator
+      ? [
+          `${route}: a diagram with ${section.content?.join("+")} already shows every state; leave stage_indicator out`,
+        ]
+      : [];
+  return [...roles, ...steps, ...repeated, ...counted];
 }
 
 /** The accepted content is shown whole: a design may arrange it, never leave a part of it out. */
@@ -109,6 +121,65 @@ function repetitionErrors(route: Route): string[] {
           `${route.route}: ${run.map((entry) => entry.content?.join("+")).join(", ")} follow each other as ${look(section)} with nothing to look at; change the layout, the tone, or show a picture or a figure`,
         ]
       : [];
+  });
+}
+
+/** Places of a mark that give it the far side of a wide screen. */
+const FAR_SIDE: ReadonlySet<string> = new Set(["beside_end", "corner_end", "center_split"]);
+
+/** What a visitor sees first is composed for the whole screen, not for its left half. */
+function openingErrors(route: Route): string[] {
+  const first = route.sections?.[0];
+  if (!first || first.intent === "contact") return [];
+  const { layout, align } = first.arrangement ?? {};
+  const filled =
+    first.image || first.figure || first.scene || FAR_SIDE.has(first.mark?.placement ?? "");
+  return layout === "stack" && align === "start" && !filled
+    ? [
+        `${route.route}: the first section leaves the right half of a wide screen empty; arrange it split or centred, or give it a picture, a figure, a scene or a mark at beside_end`,
+      ]
+    : [];
+}
+
+/**
+ * The navigation carries the logo on every page. Shown again it is a composition of its own, centred
+ * or on the far side of the screen; put over a title at the reading edge it is the same picture twice.
+ */
+function markErrors(route: Route): string[] {
+  const sections = route.sections ?? [];
+  if (sections.some((section, index) => index > 0 && section.mark))
+    return [`${route.route}: the mark is shown again below the first section; leave it out there`];
+  const first = sections[0];
+  const shown = first?.mark || route.fold?.includes("mark");
+  const composed =
+    first?.arrangement?.align !== "start" || FAR_SIDE.has(first.mark?.placement ?? "");
+  return !shown || composed || route.route === "/"
+    ? []
+    : [
+        `${route.route}: the navigation already carries the logo; leave out the mark over this title and the fold entry mark`,
+      ];
+}
+
+const words = (text: string) =>
+  ` ${text
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()} `;
+
+/** A label says something the page's headings do not. */
+function labelErrors(route: Route, content: ReadonlyMap<string, ContentSection>): string[] {
+  return (route.sections ?? []).flatMap(({ label, content: ids }) => {
+    const heading = label
+      ? [...content.values()].find((entry) => words(entry.heading ?? "").includes(words(label)))
+      : undefined;
+    if (!label || !heading) return [];
+    return ids?.includes(heading.section_id)
+      ? [
+          `${route.route}: label ${label} repeats the heading of ${heading.section_id}; leave it out`,
+        ]
+      : [
+          `${route.route}: label ${label} of ${ids?.join("+")} repeats the heading of ${heading.section_id}; arrange both in one entry, without a label`,
+        ];
   });
 }
 
@@ -168,6 +239,9 @@ export function presentationFitErrors(
       return [
         ...coverageErrors(route, [...content.keys(), ...questions]),
         ...repetitionErrors(route),
+        ...openingErrors(route),
+        ...markErrors(route),
+        ...labelErrors(route, content),
         ...foldErrors(route, lead, hasEmail),
         ...(route.sections ?? []).flatMap((section) =>
           sectionErrors(route.route, section, content),

@@ -196,7 +196,7 @@ export function sectionClasses(declared: PresentationSection, pictureDelivered =
     section.image?.overlap === "previous" ? "picture-overlaps" : "",
     section.image?.treatment === "backdrop" ? `backdrop-narrow-${section.image.narrow ?? "stack"}` : "",
     section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
-    section.image?.treatment === "backdrop" && a.layout === "stack" && !["numerals", "ruled"].includes(section.list_style ?? "") ? "backdrop-opens" : "",
+    section.image?.treatment === "backdrop" && ["stack", "overlay"].includes(a.layout) && !["numerals", "ruled"].includes(section.list_style ?? "") ? "backdrop-opens" : "",
   ].filter(Boolean);
 }
 
@@ -322,9 +322,12 @@ export function sceneImageSizes(image: { width: number; height: number }): strin
  * - A mark in a split heading takes --split-mark (at most clamp(12rem, 26vw, 24rem)) above the
  *   52rem breakpoint. Below it, a monumental one takes min(56vw, 30svh), and any other is sized as
  *   outside the split.
+ * - A monumental fold entry that has the far side of the screen to itself is min(30vw, 52svh, 26rem)
+ *   tall above that breakpoint.
+ * - A mark that is lettering is at most 18rem wide, 30rem when it is monumental.
  */
 export function markSizes(
-  mark: { prominence: string; fold?: boolean; split?: boolean; ground?: string },
+  mark: { prominence: string; fold?: boolean; split?: boolean; ground?: string; farSide?: boolean; lettered?: boolean },
   image: { width: number; height: number },
 ): string {
   const ratio = Number((image.width / image.height).toFixed(4));
@@ -341,6 +344,8 @@ export function markSizes(
     if (mark.prominence === "compact") return wide(pageRem(2.25));
     return base[mark.prominence] ?? base.prominent;
   };
+  if (mark.lettered && !aperture && mark.prominence !== "compact") return `min(100vw, ${pageRem(mark.prominence === "monumental" ? 30 : 18)})`;
+  if (mark.farSide && mark.fold && !aperture && mark.prominence === "monumental") return `(min-width: 52.0625rem) ${wide(`min(30vw, 52vh, ${pageRem(26)})`)}, ${outside()}`;
   if (!mark.split) return outside();
   const splitMark = `clamp(${pageRem(12)}, 26vw, ${pageRem(24)})`;
   // A compact mark is height-driven, so in a split heading it is --split-mark tall.
@@ -412,6 +417,21 @@ function stepName(figure: Figure, index: number, sections: ContentSection[]): st
   if (item === undefined) throw new Error(`figure step names item ${step.item} of ${step.section}, which has ${items.length}`);
   const parts = itemParts(item);
   return parts.name ?? parts.text;
+}
+
+/**
+ * The list a diagram holds whole: one step for each item, in order. The diagram is then that list,
+ * with every word of it, and stands in its place; the page does not say it twice. A drawn network, a
+ * figure laid over its copy and one that scrolls with it keep their own column.
+ */
+export function drawnList(figure: Figure | undefined, sections: ContentSection[]): { section: string; block: number } | undefined {
+  if (figure?.kind !== "diagram" || figure.form === "network" || figure.scroll_linked || figure.copy_relation === "overlay") return undefined;
+  const steps = figure.steps ?? [];
+  const section = sections.find((candidate) => candidate.section_id === steps[0]?.section);
+  const block = section?.blocks.findIndex((candidate) => candidate.kind !== "paragraph" && candidate.items) ?? -1;
+  const items = section?.blocks[block]?.items ?? [];
+  if (!section || items.length === 0 || items.length !== figure.states.length) return undefined;
+  return items.every((_, index) => steps[index]?.section === section.section_id && steps[index]?.item === index) ? { section: section.section_id, block } : undefined;
 }
 
 /**

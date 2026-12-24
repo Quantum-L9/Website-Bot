@@ -65,7 +65,9 @@ remember qualified.
    diagram with the same words in two states, or that sets a third plain section in a row in one
    arrangement on one ground, goes back with every such reason at once
    (`src/realization/presentationFit.ts`). Each was a paid design the build or a gate refused, or a page
-   that read as a document. What a logo's file is drawn on is measured from its pixels and told to the author.
+   that read as a document. The same list refuses what the judge marked down on nearly every page it saw:
+   an opening that leaves half a wide screen empty, the logo again over a title the navigation already
+   carries it above, and a label that repeats a heading. What a logo's file is drawn on is measured from its pixels and told to the author.
 11. **The site's own content is answered for first.** If the starting version fails a gate that only its
    content decides, every design would fail it too: the campaign stops BLOCKED before a design is bought.
 12. **Three judge replies in a row without a verdict end the comparison** as incomplete, and only a

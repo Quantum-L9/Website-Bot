@@ -537,6 +537,11 @@
           "version": "2.21.0",
           "fingerprint": "sha256:7d33e6cf62968e69d6f31d190d2e29ffb213f3f65e35e9c9eb272c8c86a7ba96",
           "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:6b97876ab474ab4ed5bc7474e1c980832cb0a3a7ab9ba9c763c34da37947c8fa",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -642,6 +647,11 @@
           "version": "1.9.0",
           "fingerprint": "sha256:513354c6edb8db98144e3eee5401256573df0721a18e28422098e7e1b2432e86",
           "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:72add13ff21ae83665090c7c2977dd4c7d042865bde365d764c50ab38faa4d10",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1165,6 +1175,11 @@
         {
           "version": "2.14.0",
           "fingerprint": "sha256:10884d5461f03578eeab42768391a7654238dd8dbe728bd249502c91415efd5b"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:0c85429b4756b1b4baf77295e0f77648b9522ae166bcdd8da69d906e9eb3cfd9",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1288,6 +1303,11 @@
           "version": "2.5.0",
           "fingerprint": "sha256:670dd580faf57ae23fd68037f5452a0a256a6b322faf5fac4417686caf8d0819",
           "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:b1c6f25bf01031dd36e9e4b37028429ecd39aec7bebfd81442eeb16e3faec77e",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1882,6 +1902,10 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:bd8286c15768dc8dcd37bd52b644c29e12e71b2095f8384ffcefd8f73b81992e"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:18ec712e765d7eb57519651dc5db67bb81b2365553a4f61e0749bbe1d6ee998b"
         }
       ]
     },
