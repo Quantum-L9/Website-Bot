@@ -15,6 +15,7 @@ export * from "./mutation-plan.js";
 export * from "./quality-delta-index.js";
 export * from "./quality-dimension-result.js";
 export * from "./quality-dimensions.js";
+export * from "./review-package.js";
 export * from "./reviewable.js";
 export * from "./runner.js";
 export * from "./semantic-digest.js";

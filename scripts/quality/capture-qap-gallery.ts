@@ -39,6 +39,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 import { StaticDistServer } from "../../src/validation/rendered-site.js";
+import { routeFileName } from "../../src/validation/route-file-name.js";
 import { startQapSeoBotProxy } from "../../tests/e2e-replay/qap-seo-bot-proxy.js";
 
 const REPO = resolve(import.meta.dirname, "..", "..");
@@ -203,8 +204,8 @@ function plannedRoutes(): string[] {
   return blueprint.body.payload.routes.map((route) => route.route_id);
 }
 
-const slug = (route: string): string =>
-  route === "/" ? "home" : route.slice(1).replaceAll("/", "-");
+/** Files and page anchors of a route. */
+const slug = routeFileName;
 
 /** PNG pixel size from the IHDR chunk. */
 function pngSize(file: string): { width: number; height: number } {

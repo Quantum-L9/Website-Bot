@@ -29,11 +29,15 @@ import { retrieveRelevantLearnings } from "../src/campaigns/learning-registry.js
 import { transferableLearnings } from "../src/campaigns/learning-transfer.js";
 import { buildCandidateMutationPlan } from "../src/campaigns/mutation-plan.js";
 import { buildQualityDeltaIndex } from "../src/campaigns/quality-delta-index.js";
+import { assertCurrentRules, CAMPAIGN_RULES_VERSION } from "../src/campaigns/quality-dimensions.js";
+import { reviewPackageFromFiles } from "../src/campaigns/review-package.js";
 import { runCampaign } from "../src/campaigns/runner.js";
-import type {
-  CampaignDeps,
-  CandidateMutationPlan,
-  QualityDimensionResult,
+import {
+  type CampaignDeps,
+  type CandidateMutationPlan,
+  NothingLeftToChangeError,
+  type QualityDimensionResult,
+  type RunnerOutcome,
 } from "../src/campaigns/types.js";
 import {
   defaultCampaignId,
@@ -118,9 +122,17 @@ async function main(): Promise<void> {
     maxNoProgressRounds,
   });
   console.log(`CAMPAIGN ${resolvedCampaignId} -> ${outcome.terminal}`);
+  announceReview(campaignRoot, outcome);
+  if (outcome.campaign.last_error) console.log(outcome.campaign.last_error);
   if (outcome.escalation) {
     console.log(JSON.stringify(outcome.escalation, null, 2));
   }
+}
+
+/** The runner wrote the package before it called the campaign REVIEWABLE; this says where. */
+function announceReview(campaignRoot: string, outcome: RunnerOutcome): void {
+  if (outcome.terminal === "REVIEWABLE")
+    console.log(`REVIEW ${join(campaignRoot, "review-package.md")}`);
 }
 
 /** A campaign whose candidates are compiled, built and measured (Campaign 12). */
@@ -190,8 +202,10 @@ async function runCompilerCampaign(
     maxNoProgressRounds: optionalInt(args, "max-no-progress"),
   });
   deps.settle();
+  announceReview(campaignRoot, outcome);
   const summary = {
     campaign_id: campaignId,
+    rules_version: CAMPAIGN_RULES_VERSION,
     terminal: outcome.terminal,
     champion: outcome.campaign.champion?.candidate_id ?? null,
     candidates: outcome.campaign.attempts.total_candidates,
@@ -219,7 +233,7 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { campaign_id: string };
     return manifest.campaign_id;
   };
-  return {
+  const deps: CampaignDeps = {
     async evaluateCandidate(candidateId) {
       const path = join(campaignRoot, "candidates", candidateId, "quality-delta.json");
       if (!existsSync(path)) {
@@ -228,8 +242,10 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
       const parsed = JSON.parse(readFileSync(path, "utf8")) as {
         campaign_id: string;
         candidate_id: string;
+        rules_version?: string;
         results: QualityDimensionResult[];
       };
+      assertCurrentRules(parsed, path);
       return buildQualityDeltaIndex({
         campaign_id: parsed.campaign_id,
         candidate_id: parsed.candidate_id,
@@ -258,9 +274,9 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
         .filter((plan) => plan.mutation.layer === failure.suspected_layer)
         .sort((a, b) => b.confidence_before - a.confidence_before);
       if (candidates.length === 0) {
-        throw new Error(
+        throw new NothingLeftToChangeError(
           `no hypothesis for layer ${failure.suspected_layer} in ${campaignRoot}/hypotheses; ` +
-            "author a CandidateMutationPlan record and retry (campaign is BLOCKED otherwise)",
+            "author a CandidateMutationPlan record and run again to try one",
         );
       }
       const plan = candidates[0];
@@ -327,7 +343,13 @@ function fileBasedDeps(campaignRoot: string): CampaignDeps {
       );
       return { viable };
     },
+    // An authored record says a check passed; only its own measurements and screenshots can be
+    // handed to a person. A campaign without them is not REVIEWABLE.
+    async reviewPackage(candidateId) {
+      return reviewPackageFromFiles(campaignRoot, await deps.evaluateCandidate(candidateId));
+    },
   };
+  return deps;
 }
 
 /** CandidateMutationPlan records authored under hypotheses/ (planning-time inputs). */

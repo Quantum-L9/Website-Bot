@@ -13,8 +13,10 @@
 import assert from "node:assert/strict";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   symlinkSync,
@@ -39,17 +41,23 @@ import {
 } from "../../src/build-sandbox/presentation.js";
 import {
   SANDBOX_IMAGE_SOURCE,
+  SANDBOX_LOCKFILE,
   sandboxContainerAbandoned,
   sandboxOwner,
   sandboxSourceDigest,
+  sha256File,
 } from "../../src/build-sandbox/runner.js";
 import { posthogConfiguration, shellPolicy } from "../../src/build-sandbox/shell-policy.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
+  BUILD_ISOLATION_ENV,
   buildIsolation,
   declaredShellOrigins,
+  SiteBuildStage,
   sandboxLockfileFor,
 } from "../../src/stages/SiteBuildStage.js";
+import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
+import { cleanupContext, fixtureContext } from "../helpers/siteFactoryFixture.js";
 
 const SITE = "https://www.acme-roofing.example";
 
@@ -454,6 +462,136 @@ void test("the published lockfile is the image lockfile under the generated pack
   const image = JSON.parse(readFileSync("build-sandbox/image/package-lock.json", "utf8"));
   assert.deepEqual(lock.packages[""].dependencies, image.packages[""].dependencies);
   assert.equal(Object.keys(lock.packages).length, Object.keys(image.packages).length);
+});
+
+type Lock = {
+  packages: Record<
+    string,
+    {
+      version?: string;
+      dependencies?: Record<string, string>;
+      optionalDependencies?: Record<string, string>;
+    }
+  >;
+};
+const json = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T;
+const REALIZED = "realized/sce-gdr-02";
+const siteOverrides = (path: string) =>
+  json<{ overrides?: Record<string, string> }>(path).overrides ?? {};
+/** The template with its one placeholder filled, which is all that keeps it from being JSON. */
+const templateOverrides = () =>
+  (
+    JSON.parse(
+      readFileSync("templates/sce-gdr-02/package.json.template", "utf8").replaceAll(
+        /<<l9:[^>]+>>/g,
+        "x",
+      ),
+    ) as { overrides?: Record<string, string> }
+  ).overrides;
+
+/**
+ * The packages a lockfile holds at another major version than some package in it asks for. `npm ci`
+ * accepts such an entry only when the package.json beside the lockfile overrides that package.
+ */
+function forcedVersions(lock: Lock): Set<string> {
+  const forced = new Set<string>();
+  const major = (version: string) => /\d+/.exec(version)?.[0];
+  for (const [path, entry] of Object.entries(lock.packages))
+    for (const [name, range] of Object.entries({
+      ...entry.dependencies,
+      ...entry.optionalDependencies,
+    })) {
+      // The nearest node_modules on the way up, as node resolves it.
+      let from = path;
+      let found = lock.packages[`${from ? `${from}/` : ""}node_modules/${name}`];
+      while (!found && from) {
+        from = from.slice(0, Math.max(0, from.lastIndexOf("node_modules/") - 1));
+        found = lock.packages[`${from ? `${from}/` : ""}node_modules/${name}`];
+      }
+      if (!found?.version || !/^[~^]?\d/.test(range) || range.includes("||")) continue;
+      if (major(range) !== major(found.version)) forced.add(name);
+    }
+  return forced;
+}
+
+void test("every compiled site carries the image's overrides, and the image's lockfile holds those versions", () => {
+  const image = siteOverrides("build-sandbox/image/package.json");
+  assert.ok(Object.keys(image).length > 0);
+  assert.deepEqual(templateOverrides(), image, "the template");
+  const sites = readdirSync(REALIZED).filter((name) =>
+    existsSync(join(REALIZED, name, "package.json")),
+  );
+  assert.ok(sites.length >= 6);
+  for (const site of sites)
+    assert.deepEqual(siteOverrides(join(REALIZED, site, "package.json")), image, site);
+  const lock = json<Lock>("build-sandbox/image/package-lock.json");
+  for (const [name, version] of Object.entries(image))
+    for (const [path, entry] of Object.entries(lock.packages))
+      if (path.endsWith(`node_modules/${name}`)) assert.equal(entry.version, version, path);
+});
+
+void test("the published package.json explains every version its lockfile forces, so npm ci takes the pair", () => {
+  for (const site of ["quantumaipartners_com.v1", "ci-test-client"]) {
+    const path = join(REALIZED, site, "package.json");
+    const lock = JSON.parse(sandboxLockfileFor(json(path))) as Lock;
+    const forced = forcedVersions(lock);
+    assert.ok(forced.size > 0, "the lockfile forces something, or this test proves nothing");
+    const overrides = siteOverrides(path);
+    assert.deepEqual(
+      [...forced].filter((name) => !(name in overrides)),
+      [],
+      `${site}: npm ci would call these missing from the lockfile`,
+    );
+    assert.deepEqual(json<{ dependencies: unknown }>(path).dependencies, {
+      ...lock.packages[""]?.dependencies,
+    });
+  }
+});
+
+void test("the sandbox build refuses a package.json whose dependencies or overrides are not the image's", async () => {
+  const isolation = process.env[BUILD_ISOLATION_ENV];
+  process.env[BUILD_ISOLATION_ENV] = "sandbox";
+  const sandbox = {
+    image: "stand-in",
+    identity: async () => ({ lockfileSha256: sha256File(SANDBOX_LOCKFILE) }),
+  };
+  try {
+    for (const [field, change] of [
+      ["overrides", undefined],
+      ["overrides", { "css-what": "8.1.0" }],
+      ["dependencies", { astro: "7.4.14" }],
+      [null, null],
+    ] as const) {
+      const ctx = fixtureContext();
+      try {
+        await realizeCompilerPathFixture(ctx);
+        const path = join(ctx.outputDir, "package.json");
+        const lockfile = join(ctx.outputDir, "package-lock.json");
+        const generated = json<Record<string, unknown>>(path);
+        if (field) writeFileSync(path, JSON.stringify({ ...generated, [field]: change }));
+        const run = new SiteBuildStage(undefined, undefined, () => sandbox as never).run(ctx);
+        if (field) {
+          await assert.rejects(
+            run,
+            (error: unknown) =>
+              error instanceof BuildError &&
+              error.code === "BUILD_FAILED" &&
+              error.message.startsWith(`the generated package.json ${field} differ from the build`),
+          );
+          assert.ok(!existsSync(lockfile), "no lockfile is published beside it");
+        } else {
+          // The compiler's own package.json passes, and the stand-in goes no further.
+          await assert.rejects(run, (error: unknown) => !/differ from the build/.test(`${error}`));
+          assert.ok(existsSync(lockfile));
+        }
+      } finally {
+        cleanupContext(ctx);
+      }
+    }
+  } finally {
+    if (isolation === undefined) delete process.env[BUILD_ISOLATION_ENV];
+    else process.env[BUILD_ISOLATION_ENV] = isolation;
+  }
 });
 
 // Codex P1/P2 on #406: the boundary is enforced in the build path, and a

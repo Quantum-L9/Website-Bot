@@ -20,6 +20,7 @@ import type { DeploymentEvidence } from "../../src/pipeline/evidence/DeploymentE
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { ReleaseReceiptFinalizerStage } from "../../src/stages/ReleaseReceiptFinalizerStage.js";
 import { ReleaseReceiptStage } from "../../src/stages/ReleaseReceiptStage.js";
+import { ACCESSIBILITY_REPORT_SCHEMA } from "../../src/validation/accessibility-report.js";
 import { contentDigest, type RouteContent } from "../../src/validation/route-content-digest.js";
 import {
   fixtureAssemblyManifest,
@@ -178,6 +179,15 @@ function writeQualificationReports(ctx: BuildContext, distDigest: string): void 
       reused: false,
     },
     "discoverability-report.json": { status: "PASS", contract_version: "1.0.0" },
+    "accessibility-report.json": {
+      schema: ACCESSIBILITY_REPORT_SCHEMA,
+      status: "PASS",
+      enforcement: "advisory",
+      refuses_release: false,
+      dist_digest: distDigest,
+      reused: false,
+      summary: { violations: 0, undecided_contrast: 0, undecided_other: 0 },
+    },
   };
   for (const [name, report] of Object.entries(reports))
     writeFileSync(join(ctx.evidenceStore.rootDir, name), JSON.stringify(report));

@@ -5,8 +5,10 @@
 // derivation (src/realization/leadCapture.ts), the committed documents, and the shell templates
 // that render them.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import { committedLeadCapture, leadCaptureText } from "../../scripts/generate-lead-capture.js";
@@ -215,7 +217,7 @@ test("the shell renders a live form only from the lead-capture input, and the sp
   const section = read("templates/sce-gdr-02/src/components/Section.astro.template");
   assert.match(section, /semantics\.intent === "contact" && route === leadFormRoute\(\)/);
   const presentation = read("templates/sce-gdr-02/src/lib/presentation.ts.template");
-  assert.match(presentation, /return leadCapture\.primary_action;/);
+  assert.match(presentation, /const action = leadCapture\.primary_action;/);
   assert.doesNotMatch(
     presentation,
     /conversion_authority\?\.primary_action/,
@@ -225,4 +227,145 @@ test("the shell renders a live form only from the lead-capture input, and the sp
     $defs: { section: { properties: Record<string, unknown> } };
   };
   assert.ok(!("form" in schema.$defs.section.properties), "the lead form is trusted shell");
+});
+
+/** The shell's own presentation module, over a committed site's data with another lead capture. */
+function shellWith(lead: Partial<ReturnType<typeof leadCaptureDocument>>): {
+  primaryAction(path: string): { label: string; href: string } | null;
+  secondaryAction(
+    sections: { cta?: { label: string; action: string } }[],
+    path: string,
+  ): { label: string; href: string } | null;
+} {
+  const dir = mkdtempSync(join(tmpdir(), "c11-lead-shell-"));
+  try {
+    const site = "realized/sce-gdr-02/quantumaipartners_com.v1";
+    for (const path of ["src/data/site.ts", "src/lib/siteConfig.ts", "src/lib/presentation.ts"]) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      const source = read(`${site}/${path}`);
+      const line = /^export const leadCapture: LeadCapture = (.*);$/m;
+      const given = line.exec(source)?.[1];
+      writeFileSync(
+        join(dir, path),
+        given
+          ? source.replace(
+              line,
+              () =>
+                `export const leadCapture: LeadCapture = ${JSON.stringify({ ...JSON.parse(given), ...lead })};`,
+            )
+          : source,
+      );
+    }
+    return createRequire(join(dir, "shell.cjs"))("./src/lib/presentation.ts");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("on the page it leads to, the primary action goes to the form, else the email, else the phone", () => {
+  const label = "Talk to us";
+  const email_action = { label: EMAIL, href: `mailto:${EMAIL}` };
+  const phone_action = { label: "Call (919) 555-0100", href: "tel:9195550100" };
+  const contact_action = { kind: "email" as const, route: "/contact", email: EMAIL };
+  const none = { form_action: null, form_route: null };
+  const to = (href: string) => ({ label, href });
+
+  const byEmail = shellWith({
+    ...none,
+    contact_action,
+    email_action,
+    phone_action,
+    primary_action: to("/contact"),
+  });
+  assert.deepEqual(byEmail.primaryAction("/"), to("/contact"));
+  assert.deepEqual(byEmail.primaryAction("/contact"), to(`mailto:${EMAIL}`));
+  assert.deepEqual(byEmail.primaryAction("/contact/"), to(`mailto:${EMAIL}`));
+
+  const byPhone = shellWith({
+    ...none,
+    contact_action,
+    email_action: null,
+    phone_action,
+    primary_action: to("/contact"),
+  });
+  assert.deepEqual(byPhone.primaryAction("/contact"), to("tel:9195550100"));
+
+  // A verified form is a part of the page, so the link to it stands as it is.
+  const embedded = {
+    kind: "embedded_form" as const,
+    route: "/contact",
+    provider: "cognito_forms",
+    embedUrl: EMBED,
+  };
+  for (const form of [
+    { form_action: ACTION, form_route: "/contact", contact_action: null },
+    { ...none, contact_action: embedded },
+  ]) {
+    const shell = shellWith({
+      ...form,
+      email_action,
+      phone_action,
+      primary_action: to("/contact#quote"),
+    } as Parameters<typeof shellWith>[0]);
+    assert.deepEqual(shell.primaryAction("/contact"), to("/contact#quote"));
+  }
+  const unanchored = shellWith({
+    ...none,
+    contact_action: embedded as never,
+    email_action,
+    phone_action,
+    primary_action: to("/contact"),
+  });
+  assert.deepEqual(unanchored.primaryAction("/contact"), to("/contact#quote"));
+
+  // Nothing verified to offer: no action, never an invented address.
+  const nothing = shellWith({
+    ...none,
+    contact_action: null,
+    email_action: null,
+    phone_action: null,
+    primary_action: to("/contact"),
+  });
+  assert.equal(nothing.primaryAction("/contact"), null);
+
+  // A link is read as a browser reads it, with the site's own address (quantumaipartners.com here).
+  const cta = (action: string, shell = byEmail) =>
+    shell.secondaryAction([{ cta: { label: "Start", action } }], "/contact");
+  for (const action of [
+    "./",
+    "#",
+    "?src=cta",
+    "/contact/?src=cta",
+    "#missing",
+    "/contact#quote",
+    "https://www.quantumaipartners.com/contact",
+    "https://quantumaipartners.com/contact/#",
+    "/contact//",
+    "/contact.html",
+    "/contact/index.html",
+    "javascript:void(0)",
+  ])
+    assert.equal(cta(action), null, action);
+  for (const action of [
+    "/",
+    "/contact#main",
+    "/contact/team",
+    "/contacts.html",
+    "/index.html",
+    "https://elsewhere.test/contact",
+  ])
+    assert.deepEqual(cta(action), { label: "Start", href: action });
+  assert.deepEqual(cta("/contact#quote", unanchored), { label: "Start", href: "/contact#quote" });
+  const unformed = shellWith({
+    ...none,
+    contact_action,
+    email_action,
+    phone_action,
+    primary_action: to("/contact#quote"),
+  });
+  assert.deepEqual(unformed.primaryAction("/contact"), to(`mailto:${EMAIL}`), "no form to go to");
+
+  const own = [{ cta: { label: "Start", action: "/contact" } }];
+  assert.equal(byEmail.secondaryAction(own, "/contact"), null, "no link to its own page either");
+  assert.deepEqual(byEmail.secondaryAction(own, "/"), { label: "Start", href: "/contact" });
 });

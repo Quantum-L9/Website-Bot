@@ -5,7 +5,7 @@
  */
 
 import { validateQualityDimensionResult } from "./quality-dimension-result.js";
-import { isHardGateDimension } from "./quality-dimensions.js";
+import { CAMPAIGN_RULES_VERSION, isHardGateDimension } from "./quality-dimensions.js";
 import type { QualityDeltaIndex, QualityDimension, QualityDimensionResult } from "./types.js";
 
 export interface BuildQualityDeltaIndexInput {
@@ -58,6 +58,7 @@ export function buildQualityDeltaIndex(input: BuildQualityDeltaIndexInput): Qual
   return {
     schema: "website-bot.quality-delta-index/v1",
     schema_version: "1.0.0",
+    rules_version: CAMPAIGN_RULES_VERSION,
     campaign_id: input.campaign_id,
     candidate_id: input.candidate_id,
     results: [...input.results].sort((a, b) => a.dimension.localeCompare(b.dimension)),
@@ -70,6 +71,19 @@ export function dimensionResultOf(
   dimension: QualityDimension,
 ): QualityDimensionResult | null {
   return index.results.find((result) => result.dimension === dimension) ?? null;
+}
+
+/**
+ * An INCONCLUSIVE result that does not block review on its own: axe ran on every page and could not
+ * decide some contrast nodes (text over a gradient or a picture). It is not a pass. The review
+ * package lists each node with its place and colours for a person.
+ */
+export function isLeftToReviewer(result: QualityDimensionResult): boolean {
+  return (
+    result.dimension === "accessibility.contrast" &&
+    result.status === "INCONCLUSIVE" &&
+    result.inconclusive_reason === "undecided"
+  );
 }
 
 /** Number of improved minus regressed hard-gate dimensions — a deterministic utility measure. */

@@ -281,12 +281,76 @@ export function blockRole(section: PresentationSection, sectionId: string, block
 }
 
 /**
+ * The level and classes of a section's headings after its first. The units of a pair, and of an even
+ * sequence without a figure, stand beside each other as equals, so they carry the same heading as the
+ * first; any other unit is a part of what the first heading names. Under a page's h1 a part is an h2.
+ */
+export function headingLevel(
+  section: PresentationSection,
+  units: number,
+  index: number,
+): { tag: "h2" | "h3"; classes: string[] } {
+  const layout = section.arrangement.layout;
+  const equals = index > 0 && (layout === "pair" || (layout === "sequence" && !section.figure && units % 2 === 0));
+  if (equals) return { tag: "h2", classes: headingClasses(section) };
+  return { tag: index === 0 ? "h2" : "h3", classes: ["heading", "scale-h3", `role-${section.hierarchy.heading_role ?? "display"}`] };
+}
+
+/** The parts of a page a link can name: its content, and the lead form where a visitor can submit one. */
+function pageAnchors(path: string): string[] {
+  const form = leadFormRoute();
+  return hasLiveForm() && form !== null && canonicalPath(form) === canonicalPath(path) ? ["main", "quote"] : ["main"];
+}
+
+/**
+ * Whether a link only leads to the page it stands on. The link is read as a browser reads it: "./",
+ * "#", a query, a doubled slash, the page's own .html file and the site's own absolute address all name
+ * this page, and a script leads to no other. A link to a part the page has leads somewhere; one to a
+ * part it has not does not.
+ */
+export function leadsNowhere(href: string, path: string): boolean {
+  const served = (at: string) => canonicalPath(at.replace(/\/{2,}/g, "/").replace(/(\/index)?\.html$/, ""));
+  const page = new URL(`${siteConfig.siteUrl || "https://site.invalid"}${canonicalPath(path)}`);
+  if (!URL.canParse(href, page.href)) return false;
+  const target = new URL(href, page.href);
+  if (target.protocol === "javascript:") return true;
+  const host = (url: URL) => url.host.replace(/^www\./, "");
+  if (!/^https?:$/.test(target.protocol) || host(target) !== host(page)) return false;
+  const place = served(target.pathname);
+  if (place !== served(path) && place !== served(page.pathname)) return false;
+  return !pageAnchors(path).includes(target.hash.slice(1));
+}
+
+/**
  * The primary action, only as the run verified it (website-bot.lead-capture/v1): the operator's
  * label to a verified form or contact action, else the business's own phone, else none. A label
- * in the DomainSpec never makes a link by itself.
+ * in the DomainSpec never makes a link by itself. On the page the action leads to it does what that
+ * page is for instead of loading it again: it goes to the verified form, else it writes to the
+ * verified email, else it calls the phone.
  */
-export function primaryAction(): { label: string; href: string } | null {
-  return leadCapture.primary_action;
+export function primaryAction(path: string): { label: string; href: string } | null {
+  const action = leadCapture.primary_action;
+  if (!action || !leadsNowhere(action.href, path)) return action;
+  if (pageAnchors(path).includes("quote")) return { label: action.label, href: `${path}#quote` };
+  const contact = leadCapture.email_action ?? leadCapture.phone_action;
+  return contact ? { label: action.label, href: contact.href } : null;
+}
+
+/** The screens, in rem, from which the stylesheet can show the navigation's routes in one row. */
+const NAVIGATION_SCREENS = [52, 64, 80, 85, 100] as const;
+
+/**
+ * The narrowest of them the routes fit on, from the length of what the row shows: the labels at 0.9rem,
+ * the business name beside the mark, and the persistent action, each letter about 0.55em, with their
+ * own padding and the gaps. The estimate is on the wide side; below that screen the navigation is its
+ * disclosure, and where even the widest is too narrow it is that on every screen.
+ */
+export function navigationFit(labels: readonly string[], action: string | undefined): number | "none" {
+  const letters = (text: string) => text.length * 0.55;
+  const routes = letters(labels.join("")) * 0.9 + labels.length * 1.45;
+  const rem = 7 + routes + letters(siteConfig.businessName) + (action ? letters(action) + 4 : 0);
+  const base = Number.parseFloat(pick(SCALE.base, presentation.visual_system.type.scale?.base, "medium"));
+  return NAVIGATION_SCREENS.find((screen) => rem * base <= screen) ?? "none";
 }
 
 /**
@@ -373,10 +437,10 @@ export function isFirstContactSection(path: string, section: PresentationSection
   return routePresentation(path)?.sections.find((candidate) => candidate.intent === "contact") === section;
 }
 
-/** Secondary action: the content's own call to action for the section, if it carries one. */
-export function secondaryAction(sections: ContentSection[]): { label: string; href: string } | null {
+/** Secondary action: the content's own call to action for the section, if it leads anywhere. */
+export function secondaryAction(sections: ContentSection[], path: string): { label: string; href: string } | null {
   const cta = sections.find((s) => s.cta)?.cta;
-  return cta ? { label: cta.label, href: cta.action } : null;
+  return cta && !leadsNowhere(cta.action, path) ? { label: cta.label, href: cta.action } : null;
 }
 
 /** The fold vocabulary of website-bot.presentation-spec/v1 (routes[].fold). */
@@ -398,6 +462,12 @@ type FoldContext = {
   markAsset?: string;
   hasMarkImage: boolean;
 };
+
+/** Index of the paragraph the presentation names as a section's lede, when it names one. */
+export function declaredLede(section: PresentationSection, lead: ContentSection | undefined): number | undefined {
+  const block = section.block_roles?.find((r) => r.role === "lede" && r.section === lead?.section_id)?.block;
+  return block !== undefined && lead?.blocks[block]?.kind === "paragraph" ? block : undefined;
+}
 
 /** Index of the paragraph a fold lede shows: the declared lede block, else the first paragraph. */
 function foldLedeBlock(
@@ -472,7 +542,7 @@ export function routeFold(path: string): FoldPlan | undefined {
   if (!semantics || !page) return undefined;
   const markAsset = presentation.visual_system.brand_mark?.asset;
   return foldPlan(semantics, page, {
-    primary: primaryAction(),
+    primary: primaryAction(path),
     contactEmail: leadCapture.email_action?.label,
     markAsset,
     hasMarkImage: images.some((image) => image.placement === markAsset),

@@ -17,6 +17,7 @@
 // It never edits the site. It holds no client value: scenes are found by the shell's classes.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { routeFileName } from "./route-file-name.js";
 import { discoverRoutes, serveDirectory } from "./site-quality/extract-page.js";
 
 export const MOTION_PROBE_SCHEMA = "website-bot.motion-probe/v1" as const;
@@ -394,13 +395,12 @@ export async function probeMotion(invocation: {
           await moving.evaluate(LONG_FRAMES_RESET);
           const scenes: SceneMotion[] = [];
           const screenshots: string[] = [];
-          const slug = route.replace(/^\/+|\/+$/g, "").replace(/\//g, "-") || "home";
           for (const [i, scene] of found.scenes.entries()) {
             const dir = invocation.screenshotDir;
             const shoot =
               dir && i === 0
                 ? async (position: string) => {
-                    const file = `${slug}-${viewport.name}-motion-${position}.png`;
+                    const file = `${routeFileName(route)}-${viewport.name}-motion-${position}.png`;
                     mkdirSync(dir, { recursive: true });
                     await moving.screenshot({ path: join(dir, file), type: "png" });
                     screenshots.push(file);

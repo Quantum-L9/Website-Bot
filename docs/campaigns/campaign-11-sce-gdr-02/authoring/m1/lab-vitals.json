@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:7a73571761180543420b8243395afba311286db44693789b0c891442a2051d40",
+      "sha256": "sha256:cb98896f5b35b5750908b90ecfe499bb17f0a75cb628eecb69b1978f49ef08e8",
       "files": 36
     },
     "expectation": {
@@ -20,12 +20,12 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:1537c67106baf048b4cacf7be3e2802244edd352fe949f0a48bd0eaeceaa6d0c",
-      "files": 374
+      "sha256": "sha256:ae50b2597dd9b74473ec40919cf86543ef473a4462118dcb83048d985aaa2ccd",
+      "files": 437
     }
   },
   "built_site": {
-    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "sha256": "sha256:dffed0d22060f5ff412297273b7c7feafa25a7b6ff1bdb422b3d6b7f219d130c",
     "files": 18
   },
   "kind": "lab",
@@ -58,47 +58,47 @@
       "lcp_size": 216258,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 508811,
+      "transfer_bytes": 512847,
       "status": "RECORDED"
     },
     {
       "route": "/crm-transformation",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 383269,
+      "lcp_size": 393579,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 506044,
+      "transfer_bytes": 510389,
       "status": "RECORDED"
     },
     {
       "route": "/revops",
       "viewport": "desktop",
       "lcp_element": "p",
-      "lcp_size": 52632,
+      "lcp_size": 80520,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 505892,
+      "transfer_bytes": 510681,
       "status": "RECORDED"
     },
     {
       "route": "/how-it-works",
       "viewport": "desktop",
       "lcp_element": "h1",
-      "lcp_size": 44620,
+      "lcp_size": 50960,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 506028,
+      "transfer_bytes": 510791,
       "status": "RECORDED"
     },
     {
       "route": "/contact",
       "viewport": "desktop",
-      "lcp_element": "h1",
-      "lcp_size": 53600,
+      "lcp_element": "p",
+      "lcp_size": 57120,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 501190,
+      "transfer_bytes": 505981,
       "status": "RECORDED"
     },
     {
@@ -108,7 +108,7 @@
       "lcp_size": 88400,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 508811,
+      "transfer_bytes": 512847,
       "status": "RECORDED"
     },
     {
@@ -118,37 +118,37 @@
       "lcp_size": 93100,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 506044,
+      "transfer_bytes": 510389,
       "status": "RECORDED"
     },
     {
       "route": "/revops",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 57768,
+      "lcp_size": 79692,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 505892,
+      "transfer_bytes": 510681,
       "status": "RECORDED"
     },
     {
       "route": "/how-it-works",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 31992,
+      "lcp_size": 48440,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 506028,
+      "transfer_bytes": 510791,
       "status": "RECORDED"
     },
     {
       "route": "/contact",
       "viewport": "mobile",
       "lcp_element": "p",
-      "lcp_size": 48160,
+      "lcp_size": 48504,
       "cls": 0,
       "layout_shifts": 0,
-      "transfer_bytes": 501190,
+      "transfer_bytes": 505981,
       "status": "RECORDED"
     }
   ]

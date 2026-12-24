@@ -161,8 +161,8 @@ interface DeliveredImage extends RegistryEntry {
 interface PresentationModule {
   resolveSections(path: string): RealizedSection[];
   routeFold(path: string): { primary?: RenderedAction; channel?: RenderedAction } | undefined;
-  primaryAction(): RenderedAction | null;
-  secondaryAction(sections: RealizedSection["sections"]): RenderedAction | null;
+  primaryAction(path: string): RenderedAction | null;
+  secondaryAction(sections: RealizedSection["sections"], path: string): RenderedAction | null;
   sectionImage(route: string, role: string, sectionIds: string[]): DeliveredImage | undefined;
 }
 
@@ -207,13 +207,16 @@ function renderedSections(realized: PresentationModule, slug: string): EmittedPa
     const fold = index === 0 ? realized.routeFold(slug) : undefined;
     const secondary =
       semantics.actions === "primary_and_secondary" || semantics.actions === "secondary"
-        ? realized.secondaryAction(sections)
+        ? realized.secondaryAction(sections, slug)
         : null;
     // One action group per section: the fold's when it holds an action or a channel, else its own.
     const group =
       fold?.primary || fold?.channel
         ? [fold.primary, secondary, fold.channel]
-        : [semantics.actions?.startsWith("primary") ? realized.primaryAction() : null, secondary];
+        : [
+            semantics.actions?.startsWith("primary") ? realized.primaryAction(slug) : null,
+            secondary,
+          ];
     const actions = group.filter((action): action is RenderedAction => Boolean(action));
     const ids = sections.map((section) => section.section_id);
     const picture = semantics.image

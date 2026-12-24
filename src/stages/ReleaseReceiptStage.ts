@@ -22,7 +22,7 @@ const logger = createModuleLogger("stage:release-receipt");
 
 export class ReleaseReceiptStage implements Stage {
   name = "release-receipt";
-  version = "2.10.0";
+  version = "2.11.0";
   evidence = {
     inputs: (ctx: BuildContext) => {
       if (ctx.mode === "end-to-end")

@@ -25,6 +25,7 @@ import {
   SETTLE_IMAGES_EXPRESSION,
   StaticDistServer,
 } from "./rendered-site.js";
+import { routeFileName } from "./route-file-name.js";
 import { normalizeRouteSlug } from "./validate-generated-site.js";
 
 export const VISUAL_APPROVAL_SCHEMA = "website-bot.visual-reference-approval/v1" as const;
@@ -143,9 +144,7 @@ export interface VisualRegressionReport {
 export const sha256 = (bytes: Buffer): string => createHash("sha256").update(bytes).digest("hex");
 
 export function screenshotName(route: string, viewport: string): string {
-  const slug = normalizeRouteSlug(route);
-  const stem = slug === "/" ? "home" : slug.replace(/^\//, "").replace(/[^a-z0-9]+/gi, "-");
-  return `${viewport}-${stem}.png`;
+  return `${viewport}-${routeFileName(normalizeRouteSlug(route))}.png`;
 }
 
 /* ------------------------------------------------------------------ */

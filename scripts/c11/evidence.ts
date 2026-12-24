@@ -4,7 +4,11 @@
 //
 //   npm run c11:evidence -- --site <name> --out <dir>
 //       (--realized <astro tree> | --dist <built dir> | --dist-archive <tar.gz>... [--archive-root <dir>])
-//       [--site-spec <json> | --semantic-spec <yaml>] [--label <text>] [--viewports desktop,mobile]
+//       [--site-spec <json> | --semantic-spec <yaml>] [--compile-request <yaml>]
+//       [--label <text>] [--viewports desktop,mobile]
+//
+// --compile-request also holds every route to that request's own inputs: the order of its sections
+// and its required internal links.
 //
 // It builds a realized tree in a scratch copy (or takes an already-built
 // site), then runs the repository's EXISTING validators over the result and
@@ -43,10 +47,11 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, chromium, type Page } from "playwright";
 import sharp from "sharp";
 import { parse as parseYaml } from "yaml";
+import { SANDBOX_LOCKFILE } from "../../src/build-sandbox/runner.js";
+import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import { loadCheckContract } from "../../src/discoverability/contract.js";
 import {
   type DiscoverabilitySiteSpec,
@@ -56,6 +61,13 @@ import {
 import { directorySource } from "../../src/discoverability/source.js";
 import { validateDiscoverability } from "../../src/discoverability/validate.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
+import { assertImageCanInstall, sandboxLockfileFor } from "../../src/stages/SiteBuildStage.js";
+import {
+  AXE_WCAG_TAGS,
+  type AxeRouteDetail,
+  type AxeRouteResult,
+  auditAxe,
+} from "../../src/validation/axe.js";
 import {
   clsFromShifts,
   type LayoutShift,
@@ -75,16 +87,19 @@ import {
   PlaywrightSiteRenderer,
   type RenderRouteSpec,
   type RenderViewport,
+  type RouteVisualExpectation,
+  SETTLE_IMAGES_EXPRESSION,
   type SiteRenderer,
   StaticDistServer,
 } from "../../src/validation/rendered-site.js";
+import { normalizeRouteSlug } from "../../src/validation/validate-generated-site.js";
 import { resolveNodeTool, resolveSystemCommand } from "../lib/exec-path.mjs";
 
 export const EVIDENCE_SCHEMA = "website-bot.c11-evidence/v1" as const;
 export const REPOSITORY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** The axe-core tags that select WCAG 2.2 Level A and AA rules (OD-7). */
-export const AXE_WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] as const;
+// The audit itself lives in src/validation/axe.ts, so every build runs exactly what W6 runs.
+export { AXE_WCAG_TAGS, type AxeRouteResult } from "../../src/validation/axe.js";
 
 /** Directories never part of a realized tree's identity or its scratch copy. */
 const TREE_EXCLUDES = new Set(["node_modules", "dist", ".astro"]);
@@ -223,6 +238,11 @@ export interface EvidenceOptions {
   archiveRoot?: string;
   siteSpec?: string;
   semanticSpec?: string;
+  /**
+   * Per normalized route, what the accepted inputs require of it: section order and internal links
+   * (src/campaigns/site-expectations.ts). Absent, those checks do not run and are not reported.
+   */
+  expectations?: ReadonlyMap<string, RouteVisualExpectation>;
   label?: string;
   viewports?: readonly RenderViewport[];
   /** Milliseconds to let the page settle after `load` before vitals are read. */
@@ -392,10 +412,19 @@ function run(command: string, args: string[], cwd: string, commands: CommandReco
   return result.status === 0;
 }
 
+/** Puts beside a tree's package.json the lockfile SiteBuildStage publishes with it, or refuses. */
+export function installPublishedLockfile(work: string): void {
+  const read = (path: string) => JSON.parse(readFileSync(path, "utf-8"));
+  const packageJson = read(join(work, "package.json"));
+  assertImageCanInstall(packageJson, read(join(dirname(SANDBOX_LOCKFILE), "package.json")));
+  writeFileSync(join(work, "package-lock.json"), sandboxLockfileFor(packageJson));
+}
+
 /**
- * The dependency set npm actually resolved for a realized tree (I04). Realized
- * trees ship no lockfile (compiler output is never edited), so the transitive
- * versions are recorded from the installed tree, with digests.
+ * The dependency set npm actually resolved for a realized tree (I04). A realized
+ * tree holds no lockfile (compiler output is never edited), so its scratch copy
+ * gets the one a published site ships with; what npm installed from it is
+ * recorded from the installed tree, with digests.
  */
 export interface ResolvedDependencies {
   command: string;
@@ -404,7 +433,7 @@ export interface ResolvedDependencies {
   sha256: string;
   /** sha256 of the raw `npm ls --all --json` output. */
   raw_sha256: string;
-  /** sha256 of the package-lock.json npm wrote in the scratch copy, when present. */
+  /** sha256 of the package-lock.json in the scratch copy, when present. */
   lockfile_sha256: string | null;
   packages: string[];
   problems: string[];
@@ -551,8 +580,21 @@ function prepareSite(
   });
   const npm = resolveNodeTool("npm");
   const npx = resolveNodeTool("npx");
-  if (!run(npm, ["install", "--no-audit", "--no-fund", "--ignore-scripts"], work, commands))
-    return { distDir: join(work, "dist"), built: false, source, buildError: "npm install failed" };
+  // The published lockfile, never the registry's newest versions: a transitive release of the day
+  // would change the evidence of an unchanged tree (run 51586751158).
+  const failed = (buildError: string) => ({
+    distDir: join(work, "dist"),
+    built: false,
+    source,
+    buildError,
+  });
+  try {
+    installPublishedLockfile(work);
+  } catch (error) {
+    return failed(message(error));
+  }
+  if (!run(npm, ["ci", "--no-audit", "--no-fund", "--ignore-scripts"], work, commands))
+    return failed("npm ci failed");
   const dependencies = resolvedDependencies(work, npm);
   let astroVersion: string | undefined;
   try {
@@ -584,24 +626,6 @@ function routeUrl(baseUrl: string, slug: string): string {
   return trimmed ? `${baseUrl}/${trimmed}/` : `${baseUrl}/`;
 }
 
-export interface AxeRouteResult {
-  route: string;
-  viewport: string;
-  status: GateStatus;
-  error?: string;
-  violations: Array<{
-    id: string;
-    impact: string | null;
-    tags: string[];
-    help: string;
-    help_url: string;
-    nodes: Array<{ target: string; html: string; failure_summary: string }>;
-  }>;
-  passes: number;
-  incomplete: Array<{ id: string; nodes: number }>;
-  inapplicable: number;
-}
-
 export interface VitalsRouteResult {
   route: string;
   viewport: string;
@@ -619,6 +643,8 @@ export interface VitalsRouteResult {
 
 export interface BrowserPassResult {
   axe: AxeRouteResult[];
+  /** What axe decided per rule, and what it could not; returned to the caller, never in axe.json. */
+  axeDetail?: AxeRouteDetail[];
   vitals: VitalsRouteResult[];
   blockedRequests: string[];
   chromiumVersion: string;
@@ -640,6 +666,7 @@ async function browserPass(
     throw error;
   }
   const axe: AxeRouteResult[] = [];
+  const axeDetail: AxeRouteDetail[] = [];
   const vitals: VitalsRouteResult[] = [];
   const blocked = new Set<string>();
   let axeEngineVersion: string | undefined;
@@ -665,6 +692,7 @@ async function browserPass(
             const result = await auditAxe(page, route.slug, viewport.name);
             axeEngineVersion ??= result.engine;
             axe.push(result.result);
+            axeDetail.push(result.detail);
           } finally {
             await page.close();
           }
@@ -675,6 +703,7 @@ async function browserPass(
     }
     return {
       axe,
+      axeDetail,
       vitals,
       blockedRequests: [...blocked].sort(compareText),
       chromiumVersion: browser.version(),
@@ -735,53 +764,6 @@ async function measureVitals(
     };
   } catch (error) {
     return unknown(error instanceof Error ? error.message : String(error));
-  }
-}
-
-async function auditAxe(
-  page: Page,
-  route: string,
-  viewport: string,
-): Promise<{ result: AxeRouteResult; engine?: string }> {
-  try {
-    const results = await new AxeBuilder({ page }).withTags([...AXE_WCAG_TAGS]).analyze();
-    const violations = results.violations.map((violation) => ({
-      id: violation.id,
-      impact: violation.impact ?? null,
-      tags: violation.tags,
-      help: violation.help,
-      help_url: violation.helpUrl,
-      nodes: violation.nodes.map((node) => ({
-        target: node.target.map(String).join(" "),
-        html: node.html.slice(0, 300),
-        failure_summary: (node.failureSummary ?? "").slice(0, 600),
-      })),
-    }));
-    return {
-      engine: results.testEngine.version,
-      result: {
-        route,
-        viewport,
-        status: violations.length === 0 ? "PASS" : "FAIL",
-        violations,
-        passes: results.passes.length,
-        incomplete: results.incomplete.map((item) => ({ id: item.id, nodes: item.nodes.length })),
-        inapplicable: results.inapplicable.length,
-      },
-    };
-  } catch (error) {
-    return {
-      result: {
-        route,
-        viewport,
-        status: "NOT_RUN",
-        error: error instanceof Error ? error.message : String(error),
-        violations: [],
-        passes: 0,
-        incomplete: [],
-        inapplicable: 0,
-      },
-    };
   }
 }
 
@@ -1018,6 +1000,8 @@ export interface EvidenceSummary {
   status: GateStatus;
   gates: { discoverability: GateStatus; rendered_site: GateStatus; axe: GateStatus };
   lab_vitals: "RECORDED" | "INCOMPLETE" | "NOT_RUN";
+  /** What axe decided per rule and page, and the nodes it could not decide. In no evidence file. */
+  axe_detail: AxeRouteDetail[];
   /** Campaign 14: the motion probe's verdict; recorded beside the gates, not one of them. */
   motion: "PASS" | "FAIL" | "NO_SCENES" | "NOT_RUN";
   files: string[];
@@ -1224,10 +1208,46 @@ export const DECODE_IMAGES_EXPRESSION = `(async () => {
   return images.length;
 })()`;
 
+/**
+ * Chromium shrinks an image from the nearest larger size it has already decoded, so where one file is
+ * drawn at several sizes (the brand mark, large in the page and small in the bar and the footer) the
+ * small one's pixels depended on which was painted first: 13 of 120 phone captures differed under load,
+ * and one to three of thirty in runs 51387267890 and 51387301386. So no image is painted before all are
+ * decoded, and then they are painted one at a time, the largest first.
+ */
+export const HOLD_IMAGES_SCRIPT = `(() => {
+  const held = new CSSStyleSheet();
+  held.replaceSync("img:not([data-capture-shown]) { visibility: hidden !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, held];
+  window.__releaseImages = () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((sheet) => sheet !== held);
+  };
+})()`;
+
+/** Shows the images HOLD_IMAGES_SCRIPT holds, and leaves the page as it would have been without it. */
+export const SHOW_IMAGES_EXPRESSION = `(async () => {
+  const painted = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const area = (image) => { const box = image.getBoundingClientRect(); return box.width * box.height; };
+  const images = Array.from(document.images).sort((a, b) => area(b) - area(a));
+  try {
+    for (const image of images) {
+      image.setAttribute("data-capture-shown", "");
+      await painted();
+    }
+  } finally {
+    window.__releaseImages();
+    for (const image of images) image.removeAttribute("data-capture-shown");
+  }
+  await painted();
+  return images.length;
+})()`;
+
 type CapturableContext = {
   newPage: (...args: unknown[]) => Promise<CapturablePage>;
 };
 type CapturablePage = {
+  addInitScript: (script: string) => Promise<unknown>;
+  goto: (...args: unknown[]) => Promise<unknown>;
   screenshot: (options?: unknown) => Promise<unknown>;
   evaluate: (expression: string) => Promise<unknown>;
 };
@@ -1237,7 +1257,9 @@ type CapturablePage = {
  * altering src/validation/rendered-site.ts: like confineToLoopback, it wraps
  * `chromium.launch`. The browser launches with STABLE_CAPTURE_LAUNCH_ARGS
  * added to the caller's args, each new context gets
- * STABLE_CAPTURE_CONTEXT_OPTIONS, and each page's screenshot first waits for
+ * STABLE_CAPTURE_CONTEXT_OPTIONS, each page holds its images back until it has
+ * loaded and then shows them in one fixed order (HOLD_IMAGES_SCRIPT), before
+ * anything reads the page, and each page's screenshot first waits for
  * DECODE_IMAGES_EXPRESSION and then gets STABLE_SCREENSHOT_OPTIONS (the
  * options override the caller's values for those keys only). Returns the
  * function that restores the launcher it wrapped.
@@ -1273,6 +1295,15 @@ export function stabilizeCapture(browserType: LaunchableBrowserType): () => void
         const page = await newPage(...pageArgs);
         const screenshot = page.screenshot.bind(page);
         const evaluate = page.evaluate.bind(page);
+        const goto = page.goto.bind(page);
+        await page.addInitScript(HOLD_IMAGES_SCRIPT);
+        page.goto = async (...gotoArgs: unknown[]) => {
+          const response = await goto(...gotoArgs);
+          await evaluate(SETTLE_IMAGES_EXPRESSION);
+          await evaluate(DECODE_IMAGES_EXPRESSION);
+          await evaluate(SHOW_IMAGES_EXPRESSION);
+          return response;
+        };
         page.screenshot = async (shotOptions?: unknown) => {
           await evaluate(DECODE_IMAGES_EXPRESSION);
           return screenshot({
@@ -1298,6 +1329,17 @@ export function externalRequestsIn(report: {
   return [...new Set(report.routes.flatMap((route) => route.external_requests ?? []))].sort(
     compareText,
   );
+}
+
+/** The routes with what the accepted inputs require of each, when the caller gave it. */
+function expectedRoutes(ctx: RunContext): RenderRouteSpec[] {
+  const { expectations } = ctx.options;
+  if (!expectations) return ctx.resolved.routes;
+  return ctx.resolved.routes.map((route) => {
+    const expect = expectations.get(normalizeRouteSlug(route.slug));
+    if (!expect) throw new Error(`no expectation for route ${route.slug}`);
+    return { ...route, expect };
+  });
 }
 
 /** 2. Rendered-site validation: the existing renderer, plus its screenshots. */
@@ -1332,7 +1374,7 @@ async function renderedSiteStage(ctx: RunContext): Promise<RenderedStageResult> 
       buildId: `c11-${ctx.options.site}`,
       clientId: ctx.options.site,
       distDir: ctx.prepared.distDir,
-      routes: ctx.resolved.routes,
+      routes: expectedRoutes(ctx),
       viewports: ctx.viewports,
       screenshotDir: shotDir,
     });
@@ -1574,7 +1616,7 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
       rendered_site_external_requests: record.rendered.externalRequests,
       rendered_site_blocked_requests: record.rendered.blockedRequests,
       install: realizedTree
-        ? "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
+        ? "npm ci --ignore-scripts installs the lockfile a published site ships with (build-sandbox/image) from the npm registry"
         : "none",
     },
     tools: {
@@ -1594,6 +1636,7 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
         launch_args: STABLE_CAPTURE_LAUNCH_ARGS,
         context: STABLE_CAPTURE_CONTEXT_OPTIONS,
         screenshot: STABLE_SCREENSHOT_OPTIONS,
+        after_load: "images painted one at a time, the largest first, once all are decoded",
         before_screenshot: "every image loaded and decoded, then two animation frames",
       },
       files: record.screenshots,
@@ -1690,6 +1733,7 @@ export async function runEvidence(options: EvidenceOptions): Promise<EvidenceSum
       status,
       gates,
       lab_vitals: browser.vitals,
+      axe_detail: browser.pass?.axeDetail ?? [],
       motion: motion.status,
       files: [
         ...EVIDENCE_FILES,
@@ -1726,6 +1770,7 @@ async function main(): Promise<number> {
       "archive-root": { type: "string" },
       "site-spec": { type: "string" },
       "semantic-spec": { type: "string" },
+      "compile-request": { type: "string" },
       label: { type: "string" },
       viewports: { type: "string" },
     },
@@ -1738,7 +1783,8 @@ async function main(): Promise<number> {
   // there, and its inputs are repository artifacts.
   const inside = (value: string | undefined, flag: string) =>
     value === undefined ? undefined : withinRoot(REPOSITORY_ROOT, value, flag);
-  const summary = await runEvidence({
+  const request = inside(values["compile-request"], "--compile-request");
+  const { axe_detail, ...summary } = await runEvidence({
     site: values.site,
     outDir: withinRoot(REPOSITORY_ROOT, values.out, "--out"),
     realized: inside(values.realized, "--realized"),
@@ -1749,10 +1795,14 @@ async function main(): Promise<number> {
     archiveRoot: values["archive-root"],
     siteSpec: inside(values["site-spec"], "--site-spec"),
     semanticSpec: inside(values["semantic-spec"], "--semantic-spec"),
+    ...(request
+      ? { expectations: siteExpectations(REPOSITORY_ROOT, displayPath(request)).render }
+      : {}),
     label: values.label,
     viewports: parseViewports(values.viewports),
   });
-  console.log(JSON.stringify(summary, null, 2));
+  const undecided = axe_detail.reduce((sum, page) => sum + page.undecided.length, 0);
+  console.log(JSON.stringify({ ...summary, axe_undecided_nodes: undecided }, null, 2));
   return summary.status === "PASS" ? 0 : 1;
 }
 

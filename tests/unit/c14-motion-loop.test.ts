@@ -42,12 +42,14 @@ const plumbing = () =>
 test("a motion finding is an observed finding of the motion evaluator, repaired in presentation", () => {
   const observation = observeCandidate({
     candidate_id: "c",
+    expected: { routes: ["/"] },
     layout: null,
     siteQuality: null,
     evidence: null,
     motion: {
       status: "FAIL",
       errors: [],
+      routes: [{ route: "/", viewport: { name: "desktop" } }],
       findings: [
         {
           check: "motion-covers-cta",
@@ -66,8 +68,13 @@ test("a motion finding is an observed finding of the motion evaluator, repaired 
     [["motion", "motion-covers-cta", "conversion.primary_cta", "PRESENTATION"]],
   );
   assert.equal(
-    observeCandidate({ candidate_id: "c", layout: null, siteQuality: null, evidence: null }).ran
-      .motion,
+    observeCandidate({
+      candidate_id: "c",
+      expected: { routes: ["/"] },
+      layout: null,
+      siteQuality: null,
+      evidence: null,
+    }).ran.motion,
     false,
     "a candidate measured before the probe existed did not run it",
   );

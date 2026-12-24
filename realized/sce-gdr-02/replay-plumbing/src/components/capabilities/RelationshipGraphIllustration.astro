@@ -18,6 +18,8 @@ const node = (index: number) => {
   const angle = (Math.PI * 2 * index) / Math.max(count, 1) - Math.PI / 2;
   return { x: 50 + 34 * Math.cos(angle), y: 50 + 34 * Math.sin(angle) };
 };
+// A name stands on its node's outer side: above a node of the upper half, below any other, so the
+// lines that leave the node never run through it.
 ---
 <svg viewBox="0 0 100 100" role="img" aria-label={figure.caption}>
   {figure.states.map((_, index) => {
@@ -30,7 +32,7 @@ const node = (index: number) => {
     return (
       <g class="node" data-state={state}>
         <circle cx={at.x} cy={at.y} r="5" />
-        <text x={at.x} y={at.y + 11} text-anchor="middle">{state}</text>
+        <text x={at.x} y={at.y < 49 ? at.y - 8 : at.y + 11} text-anchor="middle">{state}</text>
       </g>
     );
   })}

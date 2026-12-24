@@ -9,6 +9,8 @@
 // - its hypothesis names a catalog mutation ("presentation-mutation:<id> on <dimension>"),
 //   never free-form text a model or person wrote;
 // - its outcome was measured (CONFIRMED_FOR_CAMPAIGN or REJECTED);
+// - its campaign ran under the current rules: an older verdict measured something else, so it is not
+//   even an ordering hint (campaign-manifest.json names the rules; without one they are the first);
 // - no string anywhere in it contains an identity literal of a client other than the
 //   target (business name, domain, palette, client copy, as clientIdentities derives them).
 // Anything else stays in its own campaign. No new store: the source is each campaign's
@@ -17,7 +19,9 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadLearningEvents } from "./campaign-files.js";
+import { loadCampaignManifest, manifestPathOf } from "./campaign-manifest.js";
 import { PRESENTATION_MUTATIONS } from "./presentation-mutations.js";
+import { CAMPAIGN_RULES_VERSION, rulesVersionOf } from "./quality-dimensions.js";
 import type { LearningEvent } from "./types.js";
 
 export interface ClientIdentity {
@@ -89,8 +93,14 @@ export function transferableLearnings(args: {
   for (const source of args.sources) {
     if (!existsSync(join(source, "campaign-learning.json")))
       throw new Error(`no campaign-learning.json in ${source}`);
+    const manifest = existsSync(manifestPathOf(source)) ? loadCampaignManifest(source) : {};
+    const rules = rulesVersionOf(manifest);
     for (const event of loadLearningEvents(source)) {
-      const decision = transferDecision(event, args.targetClient, args.identities);
+      const judged = transferDecision(event, args.targetClient, args.identities);
+      const decision =
+        rules === CAMPAIGN_RULES_VERSION
+          ? judged
+          : { ...judged, transferred: false, reason: `recorded under ${rules}` };
       decisions.push(decision);
       if (decision.transferred) learnings.push(event);
     }

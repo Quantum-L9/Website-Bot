@@ -40,6 +40,13 @@ export type QualityVerdict = (typeof QUALITY_VERDICTS)[number];
 export const DIMENSION_STATUSES = ["PASS", "FAIL", "INCONCLUSIVE"] as const;
 export type DimensionStatus = (typeof DIMENSION_STATUSES)[number];
 
+/**
+ * Why a dimension is INCONCLUSIVE: a check it needs did not run on some page or viewport, a check
+ * ran and could not decide, or no evaluator exists and a person decides.
+ */
+export const INCONCLUSIVE_REASONS = ["not_run", "undecided", "person"] as const;
+export type InconclusiveReason = (typeof INCONCLUSIVE_REASONS)[number];
+
 export const CONFIDENCE_CLASSES = ["LOW", "MEDIUM", "HIGH"] as const;
 export type ConfidenceClass = (typeof CONFIDENCE_CLASSES)[number];
 
@@ -89,6 +96,46 @@ export function assertQualityDimension(value: string): QualityDimension {
   return value;
 }
 
+/**
+ * The rules a campaign's results were judged under. Results of two versions measure different
+ * things, so they are never compared: a record without this field was written under version 1.
+ *
+ *   v1  Campaigns 6 to 14: every rendered-site failure counted as page overflow, nine required
+ *       measures had no source, and trust visibility was an automatic gate
+ *   v2  every check has its own dimension, a pass needs every page and viewport, a person judges
+ *       trust, and the review check runs when nothing useful is left to change
+ *   v3  every version, changed or not, needs a PASS on every required measure; checks count one
+ *       finding per fault; a page must show the accepted content, and its title, description,
+ *       labels and stylesheet text are held to it too; the brand mark must be visible in the
+ *       rendered pixels and no section may be half empty, both required for review (design §9)
+ */
+export const CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v3" as const;
+export const FIRST_CAMPAIGN_RULES_VERSION = "website-bot.campaign-rules/v1" as const;
+
+export const rulesVersionOf = (record: { rules_version?: string }): string =>
+  record.rules_version ?? FIRST_CAMPAIGN_RULES_VERSION;
+
+/** Throws when a record was judged under other rules than the current ones. */
+export function assertCurrentRules(record: { rules_version?: string }, what: string): void {
+  const version = rulesVersionOf(record);
+  if (version !== CAMPAIGN_RULES_VERSION)
+    throw new Error(
+      `${what} was judged under ${version}; results of ${CAMPAIGN_RULES_VERSION} are never compared with it`,
+    );
+}
+
+/**
+ * Dimensions a person decides. No evaluator measures them, so they are never an automatic gate;
+ * the review package asks about each one, with the screenshots.
+ */
+export const HUMAN_DECIDED_DIMENSIONS: readonly QualityDimension[] = [
+  "conversion.trust_visibility",
+];
+
+export function isHumanDecidedDimension(dimension: QualityDimension): boolean {
+  return HUMAN_DECIDED_DIMENSIONS.includes(dimension);
+}
+
 /** Hard-gate dimensions: their FAIL or INCONCLUSIVE state blocks REVIEWABLE. */
 export const HARD_GATE_DIMENSIONS: readonly QualityDimension[] = [
   "business.fact_accuracy",
@@ -101,7 +148,6 @@ export const HARD_GATE_DIMENSIONS: readonly QualityDimension[] = [
   "seo.intent_alignment",
   "conversion.primary_cta",
   "conversion.mobile_cta",
-  "conversion.trust_visibility",
   "accessibility.contrast",
   "accessibility.structure",
   "responsive.overflow",
@@ -109,6 +155,18 @@ export const HARD_GATE_DIMENSIONS: readonly QualityDimension[] = [
   "responsive.touch_targets",
   "runtime.broken_links",
   "runtime.asset_failures",
+];
+
+/**
+ * Everything a reviewable version needs a PASS on. Visual hierarchy, legibility (text that is cut off
+ * or covered) and the brand mark are required for review but do not stop a better candidate from
+ * becoming the champion, so a campaign can improve a site that only a template change can repair.
+ */
+export const REVIEW_DIMENSIONS: readonly QualityDimension[] = [
+  ...HARD_GATE_DIMENSIONS,
+  "visual.hierarchy",
+  "visual.legibility",
+  "visual.brand_distinction",
 ];
 
 export function isHardGateDimension(dimension: QualityDimension): boolean {

@@ -77,9 +77,37 @@ export function declaredShellOrigins(projectDir: string): string[] {
   ];
 }
 
+/** The parts of a generated package.json the sandbox build reads. */
+interface GeneratedPackage {
+  name?: string;
+  version?: string;
+  engines?: unknown;
+  dependencies?: unknown;
+  overrides?: unknown;
+}
+
 /**
- * The image lockfile, rewritten to the generated package's identity, so the
- * published source installs exactly what the sandbox built with.
+ * The published pair is the site's own package.json and the image's lockfile, and `npm ci` installs a
+ * lockfile only when package.json asks for what it holds. So both parts that decide that have to be the
+ * image's: the dependencies, and the overrides, without which npm finds other versions "missing from
+ * lock file" and refuses the pair.
+ */
+export function assertImageCanInstall(
+  packageJson: GeneratedPackage,
+  imagePackage: Pick<GeneratedPackage, "dependencies" | "overrides">,
+): void {
+  for (const field of ["dependencies", "overrides"] as const)
+    if (JSON.stringify(packageJson[field] ?? {}) !== JSON.stringify(imagePackage[field] ?? {}))
+      throw new BuildError(
+        "BUILD_FAILED",
+        `the generated package.json ${field} differ from the build sandbox image's; the image can only build what it installed`,
+      );
+}
+
+/**
+ * The image lockfile, rewritten to the generated package's identity. With the dependencies and
+ * overrides assertImageCanInstall requires, `npm ci` of the published source installs exactly what the
+ * sandbox built with.
  */
 export function sandboxLockfileFor(packageJson: {
   name?: string;
@@ -183,7 +211,7 @@ export class SpawnCommandRunner implements CommandRunner {
 
 export class SiteBuildStage implements Stage {
   name = "site-build";
-  version = "5.1.0";
+  version = "5.2.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["assembly" as const],
     // The build refreshes the assembly manifest (install adds the lockfile) and
@@ -218,7 +246,7 @@ export class SiteBuildStage implements Stage {
     const packagePath = join(ctx.outputDir, "package.json");
     if (!existsSync(packagePath))
       throw new BuildError("BUILD_FAILED", `Generated package.json not found in ${ctx.outputDir}`);
-    let packageJson: { name?: string; version?: string; engines?: unknown; dependencies?: unknown };
+    let packageJson: GeneratedPackage;
     try {
       packageJson = JSON.parse(readFileSync(packagePath, "utf-8"));
     } catch (error) {
@@ -303,7 +331,7 @@ export class SiteBuildStage implements Stage {
   /** Install (image identity), check and build inside the trusted sandbox. */
   private async runSandboxed(
     ctx: BuildContext,
-    packageJson: { name?: string; version?: string; engines?: unknown; dependencies?: unknown },
+    packageJson: GeneratedPackage,
     presentation: PresentationEvidence,
   ): Promise<void> {
     const startedAt = new Date().toISOString();
@@ -326,16 +354,9 @@ export class SiteBuildStage implements Stage {
       );
     const imagePackage = JSON.parse(
       readFileSync(join(dirname(SANDBOX_LOCKFILE), "package.json"), "utf-8"),
-    ) as { dependencies?: Record<string, string> };
-    if (
-      JSON.stringify(packageJson.dependencies ?? {}) !==
-      JSON.stringify(imagePackage.dependencies ?? {})
-    )
-      throw new BuildError(
-        "BUILD_FAILED",
-        "the generated package.json dependencies differ from the build sandbox image's; the image can only build what it installed",
-      );
-    // The published source installs exactly what the sandbox built with.
+    ) as GeneratedPackage;
+    assertImageCanInstall(packageJson, imagePackage);
+    // Published with the source: with its package.json, `npm ci` installs what the sandbox built with.
     writeFileSync(
       join(ctx.outputDir, "package-lock.json"),
       sandboxLockfileFor(packageJson),

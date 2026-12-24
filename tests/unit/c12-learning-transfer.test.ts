@@ -10,6 +10,10 @@ import { join } from "node:path";
 import test from "node:test";
 import { clientIdentities } from "../../scripts/validate-l9-boundaries.mjs";
 import { appendLearningEvent } from "../../src/campaigns/campaign-files.js";
+import {
+  atomicWriteManifest,
+  buildCampaignManifest,
+} from "../../src/campaigns/campaign-manifest.js";
 import { buildLearningEvent } from "../../src/campaigns/learning-event.js";
 import { transferableLearnings, transferDecision } from "../../src/campaigns/learning-transfer.js";
 import type { LearningEvent } from "../../src/campaigns/types.js";
@@ -92,6 +96,13 @@ void test("free-form hypotheses, unknown mutations and unmeasured outcomes stay 
 void test("transferableLearnings reads campaign roots and records every decision", () => {
   const source = mkdtempSync(join(tmpdir(), "c12-transfer-"));
   try {
+    const manifest = buildCampaignManifest({
+      campaign_id: "c12-source",
+      source_url: "compiler:x",
+      site_slug: "x",
+      context_signature: {} as never,
+    });
+    atomicWriteManifest(source, manifest);
     appendLearningEvent(source, event({ id: "LE-7" }));
     appendLearningEvent(source, event({ id: "LE-8", hypothesis: "free text" }));
     const { learnings, decisions } = transferableLearnings({
@@ -110,6 +121,15 @@ void test("transferableLearnings reads campaign roots and records every decision
         ["LE-8", false],
       ],
     );
+    // A verdict of older rules measured something else: it does not even order this run.
+    rmSync(join(source, "campaign-manifest.json"));
+    const old = transferableLearnings({
+      sources: [source],
+      targetClient: "supplementalinsurancepros_com",
+      identities: IDENTITIES,
+    });
+    assert.deepEqual(old.learnings, []);
+    assert.match(old.decisions[0]?.reason ?? "", /recorded under website-bot\.campaign-rules\/v1/);
     assert.throws(
       () =>
         transferableLearnings({

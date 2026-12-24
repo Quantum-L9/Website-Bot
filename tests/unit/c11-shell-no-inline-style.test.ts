@@ -85,9 +85,12 @@ test("a ground's light position is a closed class with a matching rule, for ever
   ] as const) {
     const tokens = schema.$defs.ground.properties[key]?.enum ?? [];
     assert.ok(tokens.length > 0, key);
+    // The value is a length CSS accepts as a position. The token itself is not one: "start", "middle"
+    // and "below" made the whole background invalid, and the ground was painted flat.
     for (const token of tokens)
-      assert.ok(
-        css.includes(`.light-${axis}-${token} { --light-${axis}: ${token}; }`),
+      assert.match(
+        css,
+        new RegExp(`\\.light-${axis}-${token} \\{ --light-${axis}: \\d+%; \\}`),
         `${key} ${token} has its rule`,
       );
   }

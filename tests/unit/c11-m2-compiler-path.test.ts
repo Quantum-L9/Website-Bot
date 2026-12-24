@@ -382,6 +382,128 @@ test("without a credential the installer never touches a folder it did not make"
   }
 });
 
+/**
+ * The installer with stand-ins for what it calls, all in a throwaway directory: git makes a checkout
+ * of one file, python3 a virtual environment that installs nothing, and rm only works in here.
+ */
+function runInstallerWith(temp: string, hooks: { fetch?: string; moved?: string }, env = {}) {
+  const bin = join(temp, "bin");
+  mkdirSync(bin);
+  const tool = (name: string, body: string) =>
+    writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 });
+  const real = (name: string) => {
+    const found = spawnSync("bash", ["-c", `command -v ${name}`], { encoding: "utf8" });
+    return found.stdout.trim();
+  };
+  const moved = hooks.moved ?? "true";
+  tool(
+    "git",
+    `echo "\${GIT_DIR:-}\${GIT_WORK_TREE:-}\${GIT_INDEX_FILE:-}" >> "${temp}/git-env"
+if [[ "$1" == rev-parse ]]; then echo "${ROOT}"; exit 0; fi
+into="$2"
+case " $* " in
+  *" init "*) mkdir -p "$into/.git" ;;
+  *" fetch "*) ${hooks.fetch ?? "true"} ;;
+  *" checkout "*) echo pinned > "$into/pin.txt" ;;
+esac`,
+  );
+  tool(
+    "python3",
+    `if [[ "$1 $2" == "-m venv" ]]; then mkdir -p "$3/bin"; printf '#!/bin/sh\\n' > "$3/bin/pip"; chmod +x "$3/bin/pip"; exit 0; fi
+"${real("python3")}" "$@" || exit $?
+if [[ "$2" == *os.rename* ]]; then ${moved}; fi`,
+  );
+  tool("mv", `"${real("mv")}" "$@" || exit $?; ${moved}`);
+  tool("npx", "exit 0");
+  tool(
+    "rm",
+    `for path in "$@"; do case "$path" in -*|"${temp}"/?*) ;; *) echo "rm $path" >> "${temp}/refused"; exit 1 ;; esac; done; "${real("rm")}" "$@"`,
+  );
+  return runInstaller({
+    RUNNER_TEMP: temp,
+    PATH: `${bin}:${process.env.PATH}`,
+    GIT_ALLOW_PROTOCOL: "none",
+    ...env,
+  });
+}
+const ENGINE = "l9-semantic-compiler-engine";
+/** What a run left in its directory, without the stand-ins. */
+const left = (temp: string) =>
+  readdirSync(temp)
+    .filter((name) => !["bin", "git-env"].includes(name))
+    .sort();
+function inThrowaway(check: (temp: string) => void): void {
+  const temp = realpathSync(mkdtempSync(join(tmpdir(), "wb-installer-")));
+  try {
+    check(temp);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
+test("the installer moves a fetched pin into place, an empty directory included", () => {
+  for (const empty of [false, true])
+    inThrowaway((temp) => {
+      if (empty) mkdirSync(join(temp, ENGINE));
+      const result = runInstallerWith(temp, {});
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(left(temp), [ENGINE]);
+      assert.deepEqual(readdirSync(join(temp, ENGINE)).sort(), [".git", ".venv", "pin.txt"]);
+    });
+});
+
+test("an install that finished meanwhile is neither replaced nor filled with a second one", () => {
+  inThrowaway((temp) => {
+    const root = join(temp, ENGINE);
+    const result = runInstallerWith(temp, {
+      fetch: `mkdir -p "${root}/.git"; echo other > "${root}/pin.txt"`,
+    });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(result.stderr, /^COMPILER_UNAVAILABLE: .* it is left as it is/m);
+    assert.deepEqual(left(temp), [ENGINE]);
+    assert.deepEqual(readdirSync(root).sort(), [".git", "pin.txt"]);
+    assert.equal(readFileSync(join(root, "pin.txt"), "utf8"), "other\n");
+  });
+});
+
+test("an interrupt leaves no half-made compiler, just past the move included", () => {
+  for (const [hooks, status] of [
+    [{ moved: "kill -TERM $PPID; sleep 0.2" }, 143],
+    [{ moved: "kill -INT $PPID; sleep 0.2" }, 130],
+    [{ fetch: "kill -TERM $PPID; sleep 0.2" }, 143],
+  ] as const)
+    inThrowaway((temp) => {
+      const result = runInstallerWith(temp, hooks);
+      assert.equal(result.status, status, result.stderr);
+      assert.deepEqual(left(temp), [], JSON.stringify(hooks));
+    });
+});
+
+test("the installer works on its own checkout, whatever repository its caller's git points at", () => {
+  inThrowaway((temp) => {
+    const result = runInstallerWith(
+      temp,
+      {},
+      { GIT_DIR: join(temp, "x"), GIT_WORK_TREE: temp, GIT_INDEX_FILE: join(temp, "index") },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(readFileSync(join(temp, "git-env"), "utf8"), /^\n+$/, "git saw none of them");
+  });
+});
+
+test("the installer refuses the file system's own root", () => {
+  // No credential, so nothing would be removed even without the refusal; and rm is a stand-in.
+  inThrowaway((temp) => {
+    const result = runInstallerWith(temp, {}, { L9_SEMANTIC_COMPILER_ROOT: "/" });
+    assert.equal(result.status, 2, result.stderr);
+    assert.match(
+      result.stderr,
+      /^COMPILER_UNAVAILABLE: compiler root \/ is the whole file system/m,
+    );
+    assert.deepEqual(left(temp), []);
+  });
+});
+
 test("the installer refuses a root that contains the repository", () => {
   // A throwaway repository, and no transport: whatever the installer does, it reaches nothing real.
   const outer = realpathSync(mkdtempSync(join(tmpdir(), "wb-installer-outer-")));
