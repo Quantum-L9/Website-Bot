@@ -58,7 +58,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": false,
+        "identical_to_reduced_motion": true,
         "animations": 0
       },
       "screenshots": []
@@ -106,7 +106,7 @@
       "layout_shift_px": 0,
       "reduced_motion_animations": 0,
       "fallback": {
-        "identical_to_reduced_motion": false,
+        "identical_to_reduced_motion": true,
         "animations": 0
       },
       "screenshots": []
