@@ -1,5 +1,5 @@
 // L9_META: layer=source, role=tracked_file, status=active, version=1.0.0
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
@@ -293,6 +293,12 @@ export async function persistFixtureBuildProof(
     assembly.record.sha256,
     sourceDigest ?? assembly.value.sourceDigest,
   );
+  // A build that proved its dist has one: a page at the root, unless the test built its own.
+  const home = join(proof.distDir, "index.html");
+  if (!existsSync(home)) {
+    mkdirSync(proof.distDir, { recursive: true });
+    writeFileSync(home, "<!doctype html><title>Fixture</title>");
+  }
   const record = await ctx.evidenceStore.writeBuild(proof);
   ctx.buildProof = proof;
   return { proof, sha256: record.sha256 };

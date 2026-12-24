@@ -176,6 +176,30 @@ export function evaluateBudgets(
   };
 }
 
+/** A change below this share of the earlier figure is what repeated runs of one site show. */
+const WORSE_BY = 0.1;
+
+export interface WorsenedMetric {
+  route: string;
+  metric: BudgetMetric;
+  before: number;
+  now: number;
+}
+
+/** What got worse by a tenth or more on the pages both measurements have. Never a verdict. */
+export function worsened(before: RouteMeasurement[], now: RouteMeasurement[]): WorsenedMetric[] {
+  const earlier = new Map(before.map((route) => [route.route, route.metrics]));
+  return now.flatMap(({ route, metrics }) =>
+    BUDGET_METRICS.flatMap((metric) => {
+      const was = earlier.get(route)?.[metric] ?? null;
+      const is = metrics[metric];
+      if (was === null || is === null) return [];
+      const rise = HIGHER_IS_BETTER.has(metric) ? was - is : is - was;
+      return rise > 0 && rise >= was * WORSE_BY ? [{ route, metric, before: was, now: is }] : [];
+    }),
+  );
+}
+
 const COMPRESSIBLE = new Set([".html", ".css", ".js", ".mjs", ".svg", ".json", ".xml", ".txt"]);
 
 /** Whether a built file is text, which a visitor receives compressed. */
