@@ -43,7 +43,7 @@ Downstream of assembly, the stages read exactly these:
 | DesignIntelligenceStage | spec, vision or blueprint direction | `ctx.designTokens`, incl. layout tokens (`src/stages/DesignIntelligenceStage.ts:657`, `src/stages/DesignIntelligenceStage.ts:708`) | tokens feed the assembler's `tokens.css` and variants (legacy R-15, R-16) | none for realization. Authoring is L8 (D-14) |
 | SiteAssemblerStage | spec, tokens (required, `src/stages/SiteAssemblerStage.ts:500-504`), content and schemas, image plan, lead evidence | the tree, `siteConfig`, `deployTarget`, `assembly` (`src/stages/SiteAssemblerStage.ts:388-457`) | is the realizer | not in a compiler-path plan (section 1) |
 | ImageValidationStage | `ctx.siteConfig.images`, image plan, `image_assets`, `public/images` | `ctx.imageProvenanceWarnings` (`src/stages/ImageValidationStage.ts:44`, `src/stages/ImageValidationStage.ts:265`) | `siteConfig` is set only by the assembler (G-02) | none, if the new stage sets `siteConfig` |
-| PostHogSnippetStage | `src/layouts/BaseLayout.astro`, environment key and host | mutated layout, `public/l9-shell/analytics.js` (`src/stages/PostHogSnippetStage.ts:149-181`) | the layout anchor path (G-01) | section 3.3 |
+| PostHogSnippetStage | `src/layouts/BaseLayout.astro`, environment key and host | mutated layout, `public/l9-shell/analytics.js` and `vitals.js` (`src/stages/PostHogSnippetStage.ts:70-156`) | the layout anchor path (G-01) | section 3.3 |
 | SiteBuildStage | `assembly`, the tree | refreshed `assembly`, `build`, `dist/` (`src/stages/SiteBuildStage.ts:212-222`, `src/stages/SiteBuildStage.ts:481-488`) | REQUIRED_FILES and page paths (G-03); `templateVersion` and `templateDigest` (G-05); sandbox dependency parity (G-04); presentation mode registry or generated (G-06) | section 3.4 |
 | RenderedSiteValidationStage | `build.distDir` (`src/stages/RenderedSiteValidationStage.ts:170`, `src/stages/RenderedSiteValidationStage.ts:193`) | report in the evidence root | none: it judges the built site | none expected. Re-run on compiler output is the parity witness |
 | SiteQualityCheckStage | `build.distDir` (`src/stages/SiteQualityCheckStage.ts:198`) | `client_build_quality_check` readiness (`src/stages/SiteQualityCheckStage.ts:253`) | none | none expected |
@@ -85,12 +85,12 @@ On the compiler path these become **Website-Bot-computed, digest-pinned shell in
 
 ### 3.3 Analytics (PostHog)
 
-The bootstrap file `analytics.js` is client-invariant. It becomes a pinned shell asset (mutation M-01). The `</head>` tag insertion stays a qualified deterministic transformation (M-02) with a provenance record. 6c changes `PostHogSnippetStage` (`src/stages/PostHogSnippetStage.ts:149-181`) in two ways:
+The files `analytics.js` and `vitals.js` are client-invariant. Each becomes a pinned shell asset (mutation M-01). The `</head>` tag insertion stays a qualified deterministic transformation (M-02) with a provenance record. 6c changes `PostHogSnippetStage` (`src/stages/PostHogSnippetStage.ts:70-156`) in two ways:
 
 - it takes the layout anchor from the realization profile instead of the hard-coded path (G-01);
 - it returns `{pre_digest, post_digest, config_digest}` for the realization record.
 
-The single key resolution shared with the CSP (`src/stages/PostHogSnippetStage.ts:124-127`) stays shared.
+The single key resolution shared with the CSP (`src/stages/PostHogSnippetStage.ts:71-74`) stays shared.
 
 ### 3.4 SiteBuildStage
 
@@ -114,7 +114,7 @@ Each gap was observed against the SCE-GDR-01 compiled tree (`realized/sce-gdr-01
 
 | Gap | Observation | Cited | Closed by |
 |---|---|---|---|
-| G-01 | PostHog needs `src/layouts/BaseLayout.astro`, but SCE-GDR-01 realizes `src/layouts/Base.astro`. With a key configured the stage throws `POSTHOG_INJECT_FAILED`; without one it skips analytics. | `src/stages/PostHogSnippetStage.ts:149-151`, `src/stages/PostHogSnippetStage.ts:129-136` | L3 shell layout at the anchor path; section 3.3 |
+| G-01 | PostHog needs `src/layouts/BaseLayout.astro`, but SCE-GDR-01 realizes `src/layouts/Base.astro`. With a key configured the stage throws `POSTHOG_INJECT_FAILED`; without one it skips analytics. | `src/stages/PostHogSnippetStage.ts:98-107`, `src/stages/PostHogSnippetStage.ts:79-87` | L3 shell layout at the anchor path; section 3.3 |
 | G-02 | ImageValidation reads `ctx.siteConfig`, which only the assembler sets. Unset, it reports "No site images". | `src/stages/ImageValidationStage.ts:44`, `src/stages/ImageValidationStage.ts:53-60` | the new stage sets `siteConfig` |
 | G-03 | `validateGeneratedSite` requires nine shell files (SCE-GDR-01 has three) and `src/pages/<slug>/index.astro` (SCE-GDR-01 writes `src/pages/<slug>.astro`). | `src/validation/validate-generated-site.ts:24-34`, `src/validation/validate-generated-site.ts:125-128`, `src/validation/validate-generated-site.ts:153-170` | L3 templates; section 3.2 |
 | G-04 | Compiled templates pin astro 7.4.14 (GDR-ASTRO floor). The sandbox image and the legacy assembler pin 5.16.9, and SiteBuild refuses the mismatch. | `build-sandbox/image/package.json:10`, `src/stages/SiteBuildStage.ts:355-358`, `src/stages/SiteAssemblerStage.ts:103` | Q-1 |

@@ -790,6 +790,9 @@ const PAGE_VISUAL_FACTS_FUNCTION = `async () => {
  * distance and timing. Each pending image is scrolled into view (starting a
  * lazy load) and awaited until it loads or errors, capped overall; a broken
  * file still errors and is still reported by images_loaded.
+ *
+ * The page's own typefaces are awaited too, under the same cap: with `font-display: swap` a capture
+ * taken before they arrive shows, and is measured in, the fallback face.
  */
 const SETTLE_IMAGES_FUNCTION = `async () => {
   const frame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -812,6 +815,11 @@ const SETTLE_IMAGES_FUNCTION = `async () => {
     new Promise((resolve) => setTimeout(resolve, 5000)),
   ]);
   window.scrollTo(0, 0);
+  await frame();
+  await Promise.race([
+    document.fonts.ready,
+    new Promise((resolve) => setTimeout(resolve, 5000)),
+  ]);
   return pending.length;
 }`;
 

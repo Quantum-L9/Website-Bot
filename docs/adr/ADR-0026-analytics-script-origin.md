@@ -1,4 +1,4 @@
-<!-- L9_META: layer=architecture, role=analytics_origin_adr, status=accepted, version=1.0.0 -->
+<!-- L9_META: layer=architecture, role=analytics_origin_adr, status=accepted, version=1.1.0 -->
 # ADR-0026: A PostHog Cloud Site May Load From the Region's Assets Origin
 
 ## Status
@@ -43,3 +43,38 @@ PostHog clients", read 2026-12-23: the assets host "requires both `script-src` a
   analytics stops, silently for visitors, until the table is updated. SEO-Bot's lead report then
   shows no page views for the host, which it reports as unproven tracking and not as zero.
 - When a first-party analytics proxy ships (OD-4), both origins leave the policy.
+
+## Amendment 1 (2026-12-24, operator): the site ships its own analytics client
+This changes what a site loads, not which origins it admits.
+
+**Why.** A production release requires analytics, and
+[ADR-0025](ADR-0025-performance-budgets-advisory-then-blocking.md) allows a page 51,200 bytes of
+JavaScript. Measured with this repository's budget engine, a page whose only script is posthog-js's
+`array.js` transfers 120,432 bytes: once the budgets block, no production site could be released.
+The smallest build posthog-js 1.467 publishes is 61,279 bytes, so none of them fits. The calibrated
+sites passed because none had analytics. SEO-Bot also reads `web_vitals` events, and no compiled site
+sent one.
+
+1. The site ships two static files of its own, the same for every client, written by
+   `PostHogSnippetStage` from `src/stages/analytics-client.ts`:
+   - `/l9-shell/analytics.js` sends the site's events to PostHog's public `/batch/` endpoint. PostHog
+     stays the only analytics platform.
+   - `/l9-shell/vitals.js` is Google's `web-vitals` attribution build, pinned by version and digest. It
+     is a separate file so that a browser too old to parse it still tracks leads.
+2. Together they stay under 10 KB gzipped, which a test holds. The performance budgets count both
+   files, although an automated browser sends no events.
+3. The visitor and session ids keep posthog-js's storage name, shape and limits, so a returning
+   visitor stays the same visitor. The client reads posthog-js's cookie once and writes none.
+4. What may leave the page does not widen: no query strings except the utm parameters, no form values,
+   no person profiles. A `web_vitals` event adds the measurement, a CSS selector and a resource
+   address without its query.
+
+**Consequences.**
+- posthog-js features (autocapture, recordings, surveys, flags) are not available. They were off.
+- This repository owns the visitor and session logic, and follows PostHog's capture API itself.
+- `web-vitals` reads an interaction when the browser is next idle, up to a second later, so an
+  interaction immediately before leaving is not reported. That is the reference behaviour, kept.
+- A browser that does not expose a metric reports nothing for it. That means not measured, not good.
+- The policy still admits the origins of the Decision above, but no script comes from them any more.
+  They can leave `script-src` altogether. That changes the realized hosting policy, so it is a change
+  of its own.

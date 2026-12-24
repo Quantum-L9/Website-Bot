@@ -1,10 +1,10 @@
-# L9_META: layer=ci, role=c15_performance_budget_calibration, status=active, version=1.0.0
+# L9_META: layer=ci, role=c15_performance_budget_calibration, status=active, version=1.1.0
 #
 # Campaign 15 wave 3: measures the committed compiled sites under ADR-0025's mobile conditions on
 # the runner class that enforces the budgets (ubuntu-latest, as build-site.yml, deploy-to-vercel.yml,
 # e2e-replay.yml, provision-and-build-client.yml and site-factory-local-proof.yml run the pipeline),
-# with the repository's own pinned Playwright Chromium, and applies the calibration criterion
-# (scripts/c15/calibration-verdict.ts). It reads, measures and uploads, and never commits or pushes:
+# with the analytics a production release carries and the repository's own pinned Playwright
+# Chromium, and applies the calibration criterion (scripts/c15/calibration-verdict.ts). It reads, measures and uploads, and never commits or pushes:
 # a calibration record is committed from the artifact, byte for byte, in a separate change.
 #
 # It never fails on a breach or a criterion not met: those are evidence, and the verdict says so.
@@ -23,6 +23,8 @@ on:
       - config/performance-budgets.json
       - scripts/c15/performance-budgets.ts
       - scripts/c15/calibration-verdict.ts
+      - src/stages/analytics-client.ts
+      - src/stages/PostHogSnippetStage.ts
       - src/validation/performance-measure.ts
       - src/validation/performance-budgets.ts
 
@@ -78,7 +80,7 @@ jobs:
             echo "::group::${site}"
             # Exit 1 means a blocking verdict that is not PASS: still evidence, so keep going.
             npx tsx scripts/c15/performance-budgets.ts \
-              --realized "realized/sce-gdr-02/${site}" \
+              --realized "realized/sce-gdr-02/${site}" --analytics \
               --out "${OUT_DIR}/${site}.json" \
               --runs 3 || echo "${site}: the script exited non-zero"
             echo "::endgroup::"
