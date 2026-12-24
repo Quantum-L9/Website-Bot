@@ -9,7 +9,15 @@
 //  - a campaign stopped in the middle buys nothing twice.
 // The compiler, the browser and the judge's eye are doubles. No network, no spend.
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -117,7 +125,21 @@ interface Script {
   pictureFails?: number;
 }
 
+/** Pictures are cached per client, for every build of it: none a test made may stay there. */
+function dropFakePictures(): void {
+  const cache = join(ROOT, "build", "assets", BASE.site, "_cache", "generated");
+  if (!existsSync(cache)) return;
+  for (const name of readdirSync(cache).filter((file) => file.endsWith(".json"))) {
+    const { model } = JSON.parse(readFileSync(join(cache, name), "utf8")) as { model?: string };
+    if (model !== "fake") continue;
+    const fingerprint = name.slice(0, -".json".length);
+    for (const file of readdirSync(cache).filter((entry) => entry.startsWith(fingerprint)))
+      rmSync(join(cache, file));
+  }
+}
+
 function campaign(name: string, script: Script, creative: CreativeConfig = CREATIVE) {
+  dropFakePictures();
   mkdirSync(join(ROOT, "build"), { recursive: true });
   const campaignRoot = mkdtempSync(join(ROOT, "build", `c16-${name}-`));
   const config: SiteCampaignConfig = { ...BASE, creative };
@@ -270,7 +292,10 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
           totals: { by_class: { images: number } };
         }
       ).totals.by_class.images,
-    dispose: () => rmSync(campaignRoot, { recursive: true, force: true }),
+    dispose: () => {
+      rmSync(campaignRoot, { recursive: true, force: true });
+      dropFakePictures();
+    },
   };
 }
 
