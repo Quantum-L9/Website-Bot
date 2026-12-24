@@ -5,6 +5,7 @@ import {
   canonicalJson,
   canonicalSlotOrder,
   type EyebrowPresentation,
+  type LinkPlacement,
   type PageContentContractV1,
   type PageContentQualityRules,
   type PageContentRouteQualityRules,
@@ -105,6 +106,44 @@ export function availableSlotsByRoute(
 ): Record<string, ContentSlot[]> {
   return Object.fromEntries(
     websiteBlueprint.payload.routes.map((route) => [route.route_id, availableSlotsForRoute(route)]),
+  );
+}
+
+/**
+ * Renderers whose section is not running copy (a form, a call to action, a map, answers, a notice): a
+ * link in the middle of its text would compete with what the section is for.
+ */
+const NOT_BODY_COPY: ReadonlySet<string | null> = new Set([
+  null,
+  "cta",
+  "final_cta",
+  "contact_form",
+  "confirmation",
+  "service_area",
+  "faq",
+  "compliance_note",
+  "disclaimer",
+]);
+/** Contact lines, which resolve to the prose renderer but hold an address and a phone number. */
+const CONTACT_LINES: ReadonlySet<string> = new Set(["contact_details", "contact_info"]);
+
+/**
+ * Where a link can stand on each route, keyed by route_id: in the list of related pages always, and
+ * inside a sentence when the route has a section of body copy. SEO-Bot decides which pages link to
+ * each other and asks only for a placement that is offered here.
+ */
+export function linkPlacementsByRoute(
+  websiteBlueprint: WebsiteBuildBlueprintArtifact,
+): Record<string, LinkPlacement[]> {
+  const isBodyCopy = (section: WebsiteBlueprintSection) =>
+    !NOT_BODY_COPY.has(sectionRenderer(section.component_class)) &&
+    !CONTACT_LINES.has(normalizeComponentName(section.component_class)) &&
+    !section.content_slots.includes("faq");
+  return Object.fromEntries(
+    websiteBlueprint.payload.routes.map((route) => [
+      route.route_id,
+      route.sections.some(isBodyCopy) ? ["contextual", "related"] : ["related"],
+    ]),
   );
 }
 

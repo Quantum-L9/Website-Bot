@@ -1916,6 +1916,10 @@
         {
           "version": "1.9.1",
           "fingerprint": "sha256:21b19f72bc050c3402f42aa11c334b254ba8214efd023f51c6f18a229587b8ec"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:776a13f6c92f00a4966cca1f614956932bbc988c2242c104b83c97a0ebc42372"
         }
       ]
     },

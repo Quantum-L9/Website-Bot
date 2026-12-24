@@ -23,6 +23,7 @@ import {
   sectionClasses,
 } from "../lib/presentation";
 import LayeredParallax from "./capabilities/LayeredParallax.astro";
+import ContextualText from "./ContextualText.astro";
 import Figure from "./Figure.astro";
 import Image from "./Image.astro";
 import LeadForm from "./LeadForm.astro";
@@ -119,7 +120,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           )}
           {!semantics.hierarchy.eyebrow && section.subheading && <p class="subheading">{section.subheading}</p>}
           {position === 0 && ledeBlock !== undefined && (
-            <p class="block role-lede" data-fold-entry={inFold("lede") ? "lede" : undefined}>{section.blocks[ledeBlock]?.text}</p>
+            <p class="block role-lede" data-fold-entry={inFold("lede") ? "lede" : undefined}><ContextualText route={route} section={section.section_id} block={ledeBlock} text={section.blocks[ledeBlock]?.text ?? ""} /></p>
           )}
           {position === 0 && fold && (fold.primary || fold.channel) && (
             <div class="actions fold-actions">
@@ -133,19 +134,19 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
             const role = blockRole(semantics, section.section_id, blockIndex);
             if (block.kind === "paragraph")
               return role === "pull_quote" ? (
-                <blockquote class="pull-quote">{block.text}</blockquote>
+                <blockquote class="pull-quote"><ContextualText route={route} section={section.section_id} block={blockIndex} text={block.text ?? ""} /></blockquote>
               ) : (
-                <p class={role ? `block role-${role.replaceAll("_", "-")}` : "block"}>{block.text}</p>
+                <p class={role ? `block role-${role.replaceAll("_", "-")}` : "block"}><ContextualText route={route} section={section.section_id} block={blockIndex} text={block.text ?? ""} /></p>
               );
             if (block.kind === "steps")
               return (
                 <ol class={`block steps ${listClass}`}>
-                  {(block.items ?? []).map((item) => <li>{item}</li>)}
+                  {(block.items ?? []).map((item, itemIndex) => <li><ContextualText route={route} section={section.section_id} block={blockIndex} item={itemIndex} text={item} /></li>)}
                 </ol>
               );
             return (
               <ul class={`block bullets ${listClass}`}>
-                {(block.items ?? []).map((item) => <li>{item}</li>)}
+                {(block.items ?? []).map((item, itemIndex) => <li><ContextualText route={route} section={section.section_id} block={blockIndex} item={itemIndex} text={item} /></li>)}
               </ul>
             );
           })}

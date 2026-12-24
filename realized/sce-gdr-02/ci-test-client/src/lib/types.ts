@@ -41,6 +41,14 @@ export interface ContentRoute {
   sections: ContentSection[];
   faqs: { question: string; answer: string }[];
   internal_links: { target_route_id: string; anchor_text: string }[];
+  /** Links inside the body copy: which words, in which block (and list item) of which section. */
+  contextual_links?: {
+    section_id: string;
+    block_index: number;
+    item_index?: number;
+    target_route_id: string;
+    anchor_text: string;
+  }[];
 }
 
 /** An image this run delivers (website-bot.delivered-images/v1): placement, public path, size. */

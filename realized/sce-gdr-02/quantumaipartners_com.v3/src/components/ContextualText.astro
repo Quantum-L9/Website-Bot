@@ -1,0 +1,17 @@
+---
+// L9_META: layer=generated_site, role=contextual_text, status=generated (SCE-GDR-02).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// One piece of body copy, word for word. Where the content package links words of it to another page
+// of this site, those words are a link; nothing is added, and the text is never read as HTML.
+import { type CopyPlace, copyParts } from "../lib/presentation";
+
+interface Props extends CopyPlace {
+  text: string;
+}
+
+const { text, ...place } = Astro.props;
+const parts = copyParts(place, text);
+---
+{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
