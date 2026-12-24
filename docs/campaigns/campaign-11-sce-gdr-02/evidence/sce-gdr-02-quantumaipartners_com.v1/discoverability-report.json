@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:8142196c52f8da77eb34c3f342d04824d49b0463f75c70668638af2e053b5136",
+      "sha256": "sha256:6a7c5f8bf82d3bdf87d1b0fdcf15aba087aa3b97bfe6c182114d4473c066709e",
       "files": 42
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:f964828b72ef92674c7f856ec2700a47221146b35b848cae490b3e5577b96072"
+      "sha256": "sha256:d6b834445c34b2b5b70daa9feaa724e764b52d5e92ce550138e4f21c776cf5d7"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -35,7 +35,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:0864eeb42c592007bf0757da03c87f4e7c8b10b085cb24bfa9ff867894df6288",
+    "sha256": "sha256:17aeccf839bc8819482bb7f62b1efef5b9e3387cacc11cb06dbccfb0f1d213a7",
     "files": 21
   },
   "validator": "src/discoverability/validate.ts (scripts/discoverability.ts verify --dist)",

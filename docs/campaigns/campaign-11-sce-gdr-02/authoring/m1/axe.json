@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:66a8d85be9aa85db946e29980eca23262df85dc8b04f9ffa629111faf27a7f9b",
+      "sha256": "sha256:e4cd0ebba70b258e68078651cdb746a030e488db0e80395a9c77f5ef1f6d7eb0",
       "files": 42
     },
     "expectation": {
@@ -25,7 +25,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:0864eeb42c592007bf0757da03c87f4e7c8b10b085cb24bfa9ff867894df6288",
+    "sha256": "sha256:17aeccf839bc8819482bb7f62b1efef5b9e3387cacc11cb06dbccfb0f1d213a7",
     "files": 21
   },
   "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
