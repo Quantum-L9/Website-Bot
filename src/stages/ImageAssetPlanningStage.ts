@@ -56,6 +56,8 @@ import {
   type OptimizedImageSet,
   optimizationRecord,
   optimizeImageWithVariants,
+  providedLogoRenditions,
+  slotRenderProfile,
 } from "../services/images/ImageOptimizer.js";
 
 const logger = createModuleLogger("stage:image-asset-planning");
@@ -368,7 +370,7 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.8.0";
+  version = "2.9.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -801,11 +803,25 @@ export class ImageAssetPlanningStage implements Stage {
         extension = optimized.extension;
         absolutePath = resolve(stagedDir, `${shipped.sha256}.${extension}`);
         writeFileSync(absolutePath, optimized.bytes);
-        variants = writeVariants(absolutePath, outputFileName(extension), optimizedSet);
+        variants = writeVariants(absolutePath, outputFileName(extension), optimizedSet.variants);
         optimizations.push(optimizationRecord(slot, source, optimized));
       } else {
         absolutePath = resolve(stagedDir, `${inspected.sha256}.${extension}`);
         copyFileSync(sourcePath, absolutePath);
+        // A client-provided raster logo keeps its own bytes (T08) and gains narrower renditions
+        // derived from them, so a phone does not download the full file for a small mark. The
+        // file itself stays the widest srcset candidate (ADR-0015 amendment, 2026-12-23).
+        if (
+          source === "provided" &&
+          isOptimizableRaster(inspected.mimeType) &&
+          slotRenderProfile(slot).kind === "logo"
+        )
+          variants = writeVariants(
+            absolutePath,
+            outputFileName(extension),
+            await renditionsOrFail(readFileSync(sourcePath), slot),
+            inspected.sha256,
+          );
       }
     }
     const asset: ResolvedImageAsset = {
@@ -849,24 +865,42 @@ export async function optimizeOrFail(
   }
 }
 
+/** A provided logo's renditions, mapping an optimisation failure to a build failure. */
+export async function renditionsOrFail(
+  bytes: Buffer,
+  slot: ImageSlotSpec,
+): Promise<OptimizedImage[]> {
+  try {
+    return await providedLogoRenditions(bytes, slot);
+  } catch (error) {
+    if (error instanceof ImageOptimizationError)
+      throw new BuildError("VALIDATION_FAILED", `Logo renditions failed: ${error.message}`);
+    throw error;
+  }
+}
+
 /**
  * Stage each srcset variant beside the full-size file (variantStagedPath) and
- * describe it for the manifest; the site file name derives from the shipped one.
+ * describe it for the manifest; the site file name derives from the shipped one,
+ * with the variant's own extension. `derivedFrom` names the client file a
+ * rendition of a provided image was made from.
  */
 export function writeVariants(
   absolutePath: string,
   outputFileName: string,
-  optimized: OptimizedImageSet,
+  variants: readonly OptimizedImage[],
+  derivedFrom?: string,
 ): ImageVariant[] {
-  return optimized.variants.map((variant: OptimizedImage) => {
-    writeFileSync(variantStagedPath(absolutePath, variant.width), variant.bytes);
+  return variants.map((variant: OptimizedImage) => {
+    writeFileSync(variantStagedPath(absolutePath, variant.width, variant.extension), variant.bytes);
     const inspected = inspectImage(variant.bytes);
     return {
       width: variant.width,
       height: variant.height,
-      fileName: variantFileName(outputFileName, variant.width),
+      fileName: variantFileName(outputFileName, variant.width, variant.extension),
       byteLength: inspected.byteLength,
       sha256: inspected.sha256,
+      ...(derivedFrom ? { derivedFrom } : {}),
     };
   });
 }

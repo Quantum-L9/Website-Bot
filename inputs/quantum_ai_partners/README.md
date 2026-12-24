@@ -6,6 +6,9 @@ The current run input for client `quantumaipartners_com`: CRM Transformation + A
 |---|---|---|
 | `domain_spec.normalized.yaml` | Supplied by the operator as normalized IR, then amended by hand on 2026-12-01 under operator decision D15 (see below) | `9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5` |
 | `assets/quantum-ai-partners-logo-LOCKED.jpg` | Operator's locked logo master. Must not change. | `0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02` |
+| `assets/locked-quantum-logo-160w.webp` | A 160-pixel rendition of the locked master, made from it by `scripts/c15/logo-renditions.ts` (ADR-0015 amendment, 2026-12-23). The master itself never changes. | `33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef` |
+| `assets/locked-quantum-logo-320w.webp` | A 320-pixel rendition of the locked master, made from it by `scripts/c15/logo-renditions.ts` (ADR-0015 amendment, 2026-12-23). The master itself never changes. | `39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289` |
+| `assets/locked-quantum-logo-640w.webp` | A 640-pixel rendition of the locked master, made from it by `scripts/c15/logo-renditions.ts` (ADR-0015 amendment, 2026-12-23). The master itself never changes. | `33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599` |
 
 ## Amendment, 2026-12-01 (operator decision D15)
 
