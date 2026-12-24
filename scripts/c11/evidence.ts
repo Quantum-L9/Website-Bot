@@ -50,6 +50,7 @@ import { parseArgs } from "node:util";
 import { type Browser, chromium, type Page } from "playwright";
 import sharp from "sharp";
 import { parse as parseYaml } from "yaml";
+import { SANDBOX_LOCKFILE } from "../../src/build-sandbox/runner.js";
 import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import { loadCheckContract } from "../../src/discoverability/contract.js";
 import {
@@ -60,6 +61,7 @@ import {
 import { directorySource } from "../../src/discoverability/source.js";
 import { validateDiscoverability } from "../../src/discoverability/validate.js";
 import type { DomainSpec } from "../../src/pipeline/BuildContext.js";
+import { assertImageCanInstall, sandboxLockfileFor } from "../../src/stages/SiteBuildStage.js";
 import {
   AXE_WCAG_TAGS,
   type AxeRouteDetail,
@@ -410,10 +412,19 @@ function run(command: string, args: string[], cwd: string, commands: CommandReco
   return result.status === 0;
 }
 
+/** Puts beside a tree's package.json the lockfile SiteBuildStage publishes with it, or refuses. */
+export function installPublishedLockfile(work: string): void {
+  const read = (path: string) => JSON.parse(readFileSync(path, "utf-8"));
+  const packageJson = read(join(work, "package.json"));
+  assertImageCanInstall(packageJson, read(join(dirname(SANDBOX_LOCKFILE), "package.json")));
+  writeFileSync(join(work, "package-lock.json"), sandboxLockfileFor(packageJson));
+}
+
 /**
- * The dependency set npm actually resolved for a realized tree (I04). Realized
- * trees ship no lockfile (compiler output is never edited), so the transitive
- * versions are recorded from the installed tree, with digests.
+ * The dependency set npm actually resolved for a realized tree (I04). A realized
+ * tree holds no lockfile (compiler output is never edited), so its scratch copy
+ * gets the one a published site ships with; what npm installed from it is
+ * recorded from the installed tree, with digests.
  */
 export interface ResolvedDependencies {
   command: string;
@@ -422,7 +433,7 @@ export interface ResolvedDependencies {
   sha256: string;
   /** sha256 of the raw `npm ls --all --json` output. */
   raw_sha256: string;
-  /** sha256 of the package-lock.json npm wrote in the scratch copy, when present. */
+  /** sha256 of the package-lock.json in the scratch copy, when present. */
   lockfile_sha256: string | null;
   packages: string[];
   problems: string[];
@@ -569,8 +580,21 @@ function prepareSite(
   });
   const npm = resolveNodeTool("npm");
   const npx = resolveNodeTool("npx");
-  if (!run(npm, ["install", "--no-audit", "--no-fund", "--ignore-scripts"], work, commands))
-    return { distDir: join(work, "dist"), built: false, source, buildError: "npm install failed" };
+  // The published lockfile, never the registry's newest versions: a transitive release of the day
+  // would change the evidence of an unchanged tree (run 51586751158).
+  const failed = (buildError: string) => ({
+    distDir: join(work, "dist"),
+    built: false,
+    source,
+    buildError,
+  });
+  try {
+    installPublishedLockfile(work);
+  } catch (error) {
+    return failed(message(error));
+  }
+  if (!run(npm, ["ci", "--no-audit", "--no-fund", "--ignore-scripts"], work, commands))
+    return failed("npm ci failed");
   const dependencies = resolvedDependencies(work, npm);
   let astroVersion: string | undefined;
   try {
@@ -1592,7 +1616,7 @@ function writeRun(ctx: RunContext, record: RunRecord): void {
       rendered_site_external_requests: record.rendered.externalRequests,
       rendered_site_blocked_requests: record.rendered.blockedRequests,
       install: realizedTree
-        ? "npm install --ignore-scripts resolves the realized tree's declared dependencies from the npm registry"
+        ? "npm ci --ignore-scripts installs the lockfile a published site ships with (build-sandbox/image) from the npm registry"
         : "none",
     },
     tools: {

@@ -16,6 +16,7 @@ import {
   type BrowserPass,
   DECODE_IMAGES_EXPRESSION,
   HOLD_IMAGES_SCRIPT,
+  installPublishedLockfile,
   type LaunchableBrowserType,
   REPRODUCIBLE_EVIDENCE_FILES,
   runEvidence,
@@ -190,6 +191,22 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
     },
   ]);
   assert.equal(browserType.launch, original, "restore puts the original launcher back");
+});
+
+void test("a realized tree is installed from the lockfile its published site ships with", () => {
+  const work = mkdtempSync(join(tmpdir(), "c11-lock-"));
+  const site = "realized/sce-gdr-02/quantumaipartners_com.v1/package.json";
+  const packageJson = JSON.parse(readFileSync(site, "utf-8"));
+  writeFileSync(join(work, "package.json"), JSON.stringify(packageJson));
+  installPublishedLockfile(work);
+  const lock = JSON.parse(readFileSync(join(work, "package-lock.json"), "utf-8"));
+  const image = JSON.parse(readFileSync("build-sandbox/image/package-lock.json", "utf-8"));
+  assert.equal(lock.name, packageJson.name);
+  const { "": _own, ...packages } = lock.packages;
+  const { "": _image, ...locked } = image.packages;
+  assert.deepEqual(packages, locked, "every version is the committed one");
+  writeFileSync(join(work, "package.json"), JSON.stringify({ ...packageJson, dependencies: {} }));
+  assert.throws(() => installPublishedLockfile(work), /dependencies differ/);
 });
 
 /**
