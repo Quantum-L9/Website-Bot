@@ -903,3 +903,96 @@ void test("a declared geography satisfies the pack schema, which refuses an inve
   assert.equal(errors({ states_served: ["Tennessee"] }).length, 1);
   assert.equal(errors({ physical_locations: [{ city: "{{ADDRESS}}", state: "NC" }] }).length, 1);
 });
+
+/** The handoff the emitter writes for a spec with these declarations. */
+async function emittedHandoff(overrides: Parameters<typeof fixtureContext>[0]) {
+  const ctx = fixtureContext(overrides);
+  const outputRoot = mkdtempSync(join(tmpdir(), "handoff-output-"));
+  try {
+    await prepareSucceededRelease(ctx);
+    const path = join(outputRoot, "handoff.yaml");
+    await new HandoffEmitterStage(fetch, path, join(outputRoot, "ack.json")).run(ctx);
+    const handoff = parse(readFileSync(path, "utf-8"));
+    return { handoff, errors: schemaErrors(HANDOFF_SCHEMA, handoff, "handoff") };
+  } finally {
+    cleanupContext(ctx);
+    rmSync(outputRoot, { recursive: true, force: true });
+  }
+}
+
+void test("a state-based client's nine states reach SEO-Bot, and no office is invented", async () => {
+  const states = ["TN", "KY", "VA", "NC", "GA", "AL", "MS", "AR", "MO"];
+  const { handoff, errors } = await emittedHandoff({
+    geography: { primary_state: "TN", states },
+    business_facts: { service_area_model: "state_based" },
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(handoff.geography.service_area_model, "state_based");
+  assert.deepEqual(handoff.geography.states_served, states);
+  assert.deepEqual(handoff.geography.physical_locations, []);
+  assert.equal(handoff.client.state, "TN");
+});
+
+void test("a city client's place and target pages reach SEO-Bot as declared", async () => {
+  const base = fixtureContext();
+  const [home, other] = base.domainSpec.routes;
+  cleanupContext(base);
+  const { handoff, errors } = await emittedHandoff({
+    geography: { primary_state: "NC", states: ["NC"] },
+    business_facts: {
+      service_area_model: "local",
+      locality: "Charlotte, NC",
+      service_areas: ["Charlotte, NC", "Ballantyne"],
+    },
+    seo_contract: {
+      ...base.domainSpec.seo_contract,
+      target_keywords: ["roof repair", "roofers"],
+      route_targets: [
+        {
+          cluster_name: "repair",
+          intent: "commercial",
+          keywords: ["Roof Repair"],
+          target_page: other.slug,
+        },
+      ],
+    },
+  });
+  assert.notEqual(home.slug, other.slug);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(handoff.geography.primary_city, { city: "Charlotte", state: "NC" });
+  assert.deepEqual(handoff.geography.service_areas, [
+    { name: "Charlotte", state: "NC" },
+    { name: "Ballantyne" },
+  ]);
+  assert.deepEqual(handoff.geography.physical_locations, []);
+  assert.equal(handoff.client.city, "Charlotte");
+  assert.deepEqual(handoff.seo.target_keywords, [
+    { keyword: "roof repair", priority: "medium", target_page: other.slug },
+    { keyword: "roofers", priority: "medium" },
+  ]);
+});
+
+void test("without declared keywords no state is appended to what is tracked", async () => {
+  const base = fixtureContext();
+  cleanupContext(base);
+  const { target_keywords: _none, ...contract } = base.domainSpec.seo_contract ?? {};
+  const tracked = async (facts: Record<string, string[]>) =>
+    (
+      await emittedHandoff({
+        geography: { primary_state: "US", states: ["US"] },
+        business_facts: facts,
+        seo_contract: contract as typeof base.domainSpec.seo_contract,
+      })
+    ).handoff;
+  const offers = await tracked({ service_lines: ["AI strategy", "AI strategy", "Automation"] });
+  assert.deepEqual(
+    offers.seo.target_keywords.map((item: { keyword: string }) => item.keyword),
+    ["AI strategy", "Automation"],
+  );
+  assert.equal(offers.client.state, undefined);
+  const titles = await tracked({});
+  assert.deepEqual(
+    titles.seo.target_keywords.map((item: { keyword: string }) => item.keyword),
+    base.domainSpec.routes.map((route) => route.title),
+  );
+});

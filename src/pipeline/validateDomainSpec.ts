@@ -782,6 +782,20 @@ function validateGeography(
     typeof geography.primary_state === "string" && geography.primary_state.trim().length > 0,
     "geography.primary_state must be a non-empty string",
   );
+  const offices = geography.physical_locations;
+  if (offices === undefined) return;
+  check(
+    Array.isArray(offices) &&
+      offices.every(
+        (office) =>
+          isObject(office) &&
+          Object.keys(office).every((key) => key === "city" || key === "state") &&
+          [office.city, office.state].every(
+            (part) => typeof part === "string" && part.trim() !== "" && !hasPlaceholder(part),
+          ),
+      ),
+    "geography.physical_locations, when present, must be a list of { city, state } without placeholders",
+  );
 }
 
 function describeError(error: unknown): string {

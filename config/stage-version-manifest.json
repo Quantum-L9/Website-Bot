@@ -300,6 +300,10 @@
           "version": "1.6.1",
           "fingerprint": "sha256:750f26b3eb48c3efbbc30933524ef6cb3354656b0fa6cae66ea4573199f2b35f",
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:4b36200a1b1928f5b239175be2a7023110362b3982bae506e203469fc903a68c"
         }
       ]
     },
@@ -468,6 +472,11 @@
           "version": "2.16.0",
           "fingerprint": "sha256:013e0298831e44463215444520eb673008550a32b8dd84ff6aa8b13abd67ceb7",
           "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:a9afc1a2c88268f19556caa70d109fe9c5b07d7a180134da3b210f44b1d1c160",
+          "output_unchanged": "transitive only: DomainSpec gained optional geography.physical_locations, checked when present; every existing spec validates and compiles as before"
         }
       ]
     },
@@ -873,6 +882,11 @@
           "version": "2.4.0",
           "fingerprint": "sha256:77060cf419129fe1eaac83c65e261ae6710833803fb9a4ec1c4fddb2b4ff92a3",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:422b42a35885dbd2179e1f5e369c006f4257807aa2dca3d41a6c9065b6ef7ccf",
+          "output_unchanged": "transitive only: DomainSpec gained optional geography.physical_locations, checked when present; every existing spec validates and compiles as before"
         }
       ]
     },
@@ -941,6 +955,10 @@
         {
           "version": "5.5.0",
           "fingerprint": "sha256:bfeb9509ac7e2ac5497ebb02ee71c627be79c00f0b7413256fa9a0e3eb5ecc80"
+        },
+        {
+          "version": "5.6.0",
+          "fingerprint": "sha256:8dd617ff879e470751551911bc52bdd5ab1550f90ea8b796753c4cfd401bf7cf"
         }
       ]
     },
@@ -2464,6 +2482,10 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:53c3334ed9b2ebfd97c83792cea1663f0a33e4d0c2582ccb766b3a96f9e42134"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:e343ccbc409e3077bff0a3d647b80a6b1f52a580894549e3291f613b27644f41"
         }
       ]
     },
@@ -3227,6 +3249,11 @@
           "version": "4.1.1",
           "fingerprint": "sha256:d7c331d224c100698e6131ae06d447472600d758b746e09d6954862df141cc37",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "4.1.1",
+          "fingerprint": "sha256:b8f91e6095ae11eab2d5ddd62a0d0f387ace449c03ed2c2bb2299415a7486b36",
+          "output_unchanged": "transitive only: DomainSpec gained optional geography.physical_locations, checked when present; every existing spec validates and compiles as before"
         }
       ]
     },

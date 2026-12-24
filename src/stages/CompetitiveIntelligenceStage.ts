@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { CompetitiveLandscapeArtifact } from "@quantum-l9/bot-interop";
 import { createModuleLogger } from "../core/logger.js";
+import { searchLocationFromSpec } from "../intelligence/client-geography.js";
 import {
   type AcceptedDonorEvidence,
   type DonorIngestor,
@@ -50,24 +51,6 @@ import type { Stage } from "../pipeline/PipelineRunner.js";
 import { extractJson } from "../services/extractJson.js";
 
 const logger = createModuleLogger("stage:competitive-intelligence");
-
-const STATE_NAME: Record<string, string> = {
-  AL: "Alabama,United States",
-  AZ: "Arizona,United States",
-  CA: "California,United States",
-  CO: "Colorado,United States",
-  FL: "Florida,United States",
-  GA: "Georgia,United States",
-  NC: "North Carolina,United States",
-  SC: "South Carolina,United States",
-  TN: "Tennessee,United States",
-  TX: "Texas,United States",
-  VA: "Virginia,United States",
-};
-
-function canonicalLocationName(primaryState: string): string {
-  return STATE_NAME[primaryState.trim().toUpperCase()] ?? "United States";
-}
 
 function observedPaletteCharacteristics(ctx: BuildContext): string[] {
   return abstractPaletteCharacteristics(ctx.sourceSiteManifest?.palette);
@@ -328,7 +311,7 @@ export async function acquireAcceptedDonors(
 
 export class CompetitiveIntelligenceStage implements Stage {
   name = "competitive-intelligence";
-  version = "1.6.1";
+  version = "1.7.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -430,7 +413,7 @@ export class CompetitiveIntelligenceStage implements Stage {
         country: "US",
         language: "English",
         device: "desktop" as const,
-        location_name: canonicalLocationName(ctx.domainSpec.geography.primary_state),
+        location_name: searchLocationFromSpec(ctx.domainSpec),
       },
       ...(seedQueries.length > 0 ? { seed_queries: seedQueries } : {}),
       ...(researchContext ? { research_context: researchContext } : {}),

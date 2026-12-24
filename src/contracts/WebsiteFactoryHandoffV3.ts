@@ -10,6 +10,10 @@ import {
   type WebsiteFactoryHandoffPayload,
   type WebsiteFactoryHandoffV3,
 } from "@quantum-l9/bot-interop";
+import {
+  clientGeographyFromSpec,
+  reportGeographyWarnings,
+} from "../intelligence/client-geography.js";
 import type { DeployTarget, DomainSpec, QualityEvidence } from "../pipeline/BuildContext.js";
 import type { ValidatedReleaseBundle } from "../pipeline/evidence/ValidatedReleaseBundle.js";
 
@@ -45,12 +49,43 @@ function keywordPriority(value: unknown): KeywordPriority {
   return value === "critical" || value === "high" || value === "low" ? value : "medium";
 }
 
-function buildTargetKeywords(
-  spec: DomainSpec,
-): Array<{ keyword: string; priority: KeywordPriority }> {
+type TargetKeyword = WebsiteFactoryHandoffPayload["seo"]["target_keywords"][number];
+
+/** The page the operator declared for a keyword (`seo_contract.route_targets`), if any. */
+function declaredTargetPages(spec: DomainSpec): Map<string, string> {
+  const slugs = new Set(spec.routes.map((route) => route.slug));
+  const pages = new Map<string, string>();
+  for (const target of spec.seo_contract?.route_targets ?? []) {
+    if (!slugs.has(target.target_page)) continue;
+    for (const keyword of target.keywords) {
+      const key = keyword.trim().toLowerCase();
+      if (!pages.has(key)) pages.set(key, target.target_page);
+    }
+  }
+  return pages;
+}
+
+/** What the business sells, as declared: keywords of a client that declared none. */
+function declaredOffers(spec: DomainSpec): string[] {
+  const lines = spec.business_facts?.service_lines;
+  const names = (Array.isArray(lines) ? lines : [lines]).flatMap((line) =>
+    typeof line === "string" && line.trim() ? [line.trim()] : [],
+  );
+  return [...new Set(names)];
+}
+
+function buildTargetKeywords(spec: DomainSpec): TargetKeyword[] {
+  const pages = declaredTargetPages(spec);
+  return keywordsOf(spec).map((item) => {
+    const page = item.target_page ?? pages.get(item.keyword.toLowerCase());
+    return page === undefined ? item : { ...item, target_page: page };
+  });
+}
+
+function keywordsOf(spec: DomainSpec): TargetKeyword[] {
   const raw = (spec.seo_contract as { target_keywords?: unknown } | undefined)?.target_keywords;
   if (Array.isArray(raw)) {
-    const values = raw.flatMap((item): Array<{ keyword: string; priority: KeywordPriority }> => {
+    const values = raw.flatMap((item): TargetKeyword[] => {
       if (typeof item === "string" && item.trim())
         return [{ keyword: item.trim(), priority: "medium" }];
       if (!item || typeof item !== "object") return [];
@@ -65,9 +100,14 @@ function buildTargetKeywords(
     });
     if (values.length > 0) return values;
   }
+  // No place is added to either: the market says where a ranking is read, and a
+  // state after a page title ("About TN") is not something people search for.
+  const offers = declaredOffers(spec);
+  if (offers.length > 0) return offers.map((keyword) => ({ keyword, priority: "medium" }));
   return spec.routes.map((route) => ({
-    keyword: `${route.title} ${spec.geography.primary_state}`.trim(),
+    keyword: route.title.trim(),
     priority: "medium",
+    target_page: route.slug,
   }));
 }
 
@@ -129,7 +169,11 @@ export function buildWebsiteFactoryHandoffV3(
     deployTarget.seoBotVercelDeployHookRef ?? process.env.SEO_BOT_SITE_VERCEL_HOOK_REF;
   const deploymentUrl = requiredString(deployment.deploymentUrl, "deployment.deploymentUrl");
   const vercelProjectId = requiredString(deployment.projectId, "deployment.projectId");
-  const city = (domainSpec.seo_contract as { city?: unknown } | undefined)?.city;
+  const { geography, warnings } = clientGeographyFromSpec(domainSpec);
+  reportGeographyWarnings(clientId, warnings);
+  const declaredCity = (domainSpec.seo_contract as { city?: unknown } | undefined)?.city;
+  const city =
+    geography.primary_city?.city ?? (typeof declaredCity === "string" ? declaredCity.trim() : "");
 
   const payload: WebsiteFactoryHandoffPayload = {
     protocol: WEBSITE_FACTORY_HANDOFF_PROTOCOL,
@@ -141,11 +185,10 @@ export function buildWebsiteFactoryHandoffV3(
       domain: hostnameOf(deploymentUrl),
       name: domainSpec.business_name,
       industry: domainSpec.vertical,
-      ...(typeof city === "string" && city.trim() ? { city: city.trim() } : {}),
-      ...(domainSpec.geography.primary_state.length === 2
-        ? { state: domainSpec.geography.primary_state.toUpperCase() }
-        : {}),
+      ...(city ? { city } : {}),
+      ...(geography.primary_state ? { state: geography.primary_state } : {}),
     },
+    geography,
     seo: {
       target_keywords: buildTargetKeywords(domainSpec),
       competitor_urls: buildCompetitorUrls(domainSpec),

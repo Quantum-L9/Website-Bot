@@ -28,6 +28,23 @@
         },
         "primary_state": {
           "$ref": "#/$defs/non_empty_string"
+        },
+        "physical_locations": {
+          "description": "validateGeography: offices the operator declared. Never derived from states or service areas. Placeholder detection is validator-only.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["city", "state"],
+            "properties": {
+              "city": {
+                "$ref": "#/$defs/non_empty_string"
+              },
+              "state": {
+                "$ref": "#/$defs/non_empty_string"
+              }
+            }
+          }
         }
       }
     },
