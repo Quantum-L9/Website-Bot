@@ -32,7 +32,7 @@ mutations:
     stage: posthog-snippet
     class: PostHogSnippetStage
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 423, anchor: "new PostHogSnippetStage()"}
-    writes: public/l9-shell/analytics.js and public/l9-shell/vitals.js
+    writes: public/l9-shell/analytics.js
     citations:
       - {path: src/stages/PostHogSnippetStage.ts, line: 143, anchor: "[POSTHOG_BOOTSTRAP_PATH, analyticsClientScript()]"}
       - {path: src/stages/PostHogSnippetStage.ts, line: 148, anchor: "writeFileSync(scriptPath, script"}
@@ -40,7 +40,8 @@ mutations:
     inputs: [analyticsClientScript() and webVitalsScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS", "web-vitals (exact pin and digest)"]
     classification: pinned_compiler_input
     rationale: >-
-      The files are the same for every client (analytics-client.ts). Nothing client-specific is
+      The stage writes public/l9-shell/vitals.js beside it. Both files are the same for every client
+      (analytics-client.ts). Nothing client-specific is
       written into them, so each is an opaque shell asset the compile request can pin by digest
       (l9.binding/opaque-asset@1, as the SCE-GDR-01 logo is pinned). Their digest changes only when
       the client, bot-interop's event contract or the web-vitals pin changes, and that change is then a visible input change.
