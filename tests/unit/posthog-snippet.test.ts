@@ -1,9 +1,10 @@
 // L9_META: layer=source, role=tracked_file, status=active, version=1.1.0
 
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
+import { gzipSync } from "node:zlib";
 import {
   POSTHOG_EVENTS,
   POSTHOG_LEGACY_EVENT_ALIASES,
@@ -11,9 +12,11 @@ import {
 } from "@quantum-l9/bot-interop";
 import { externalReferenceFindings } from "../../src/build-sandbox/postvalidate.js";
 import {
-  PostHogSnippetStage,
-  posthogBootstrapScript,
-} from "../../src/stages/PostHogSnippetStage.js";
+  analyticsClientScript,
+  WEB_VITALS_EVENT,
+  webVitalsScript,
+} from "../../src/stages/analytics-client.js";
+import { PostHogSnippetStage } from "../../src/stages/PostHogSnippetStage.js";
 import { validateGeneratedSite } from "../../src/validation/validate-generated-site.js";
 import { realizeCompilerPathFixture } from "../helpers/compilerPathFixture.js";
 import { cleanupContext, fixtureContext, withEnv } from "../helpers/siteFactoryFixture.js";
@@ -51,7 +54,7 @@ async function injectedLayout(): Promise<{
 
 /** Every event name the generated snippet captures, as PostHog will receive it. */
 function capturedEventNames(layout: string): string[] {
-  return [...layout.matchAll(/posthog\.capture\("([^"]+)"/g)].map((m) => m[1] as string);
+  return [...layout.matchAll(/[^.\w]capture\("([^"]+)"/g)].map((m) => m[1] as string);
 }
 
 void test("injects one syntactically closed PostHog script and remains idempotent", async () => {
@@ -63,35 +66,47 @@ void test("injects one syntactically closed PostHog script and remains idempoten
     assert.match(layout, /<\/script>/);
     assert.doesNotMatch(layout, /<\\\/script>/);
     assert.doesNotMatch(layout, /is:inline define:vars/, "no inline bootstrap under the CSP");
-    assert.match(layout, /posthogHost/);
+    assert.ok(existsSync(join(ctx.outputDir, "public/l9-shell/vitals.js")));
     validateGeneratedSite(ctx.outputDir, ctx.domainSpec.routes);
   } finally {
     cleanup();
   }
 });
 
-void test("the bootstrap names no external address, which post-build validation refuses", () => {
-  assert.deepEqual(
-    externalReferenceFindings("l9-shell/analytics.js", posthogBootstrapScript(), new Set()),
-    [],
+void test("the analytics files name no external address, which post-build validation refuses", () => {
+  for (const script of [analyticsClientScript(), webVitalsScript()]) {
+    assert.deepEqual(externalReferenceFindings("l9-shell/file.js", script, new Set()), []);
+    assert.doesNotMatch(script, /\/\//);
+  }
+});
+
+void test("both analytics files together stay under 10 KB on the wire", () => {
+  const wire = [analyticsClientScript(), webVitalsScript()].map((text) => gzipSync(text).length);
+  assert.ok(
+    wire[0] !== undefined && wire[1] !== undefined && wire[0] + wire[1] < 10_240,
+    `${wire}`,
   );
 });
 
-void test("emits exactly the shared bot-interop event vocabulary — no orphan literals", async () => {
+void test("emits exactly the shared event vocabulary and the vitals event: no orphan literals", async () => {
   const { layout, cleanup } = await injectedLayout();
   try {
     const emitted = capturedEventNames(layout);
     const expected = new Set<string>([
+      POSTHOG_EVENTS.PAGEVIEW,
       ...POSTHOG_SITE_EMITTED_EVENTS,
       ...Object.values(POSTHOG_LEGACY_EVENT_ALIASES),
+      "web_vitals",
     ]);
+    // SEO-Bot's query names this event too: renaming it here silently ends the data.
+    assert.equal(WEB_VITALS_EVENT, "web_vitals");
     assert.deepEqual(new Set(emitted), expected);
     // Each site-emitted event is captured once per interaction (plus its alias).
     for (const event of POSTHOG_SITE_EMITTED_EVENTS) {
       assert.equal(emitted.filter((name) => name === event).length, 1, event);
     }
     // No single-quoted literal event names survive: the contract is the only source.
-    assert.doesNotMatch(layout, /posthog\.capture\('/);
+    assert.doesNotMatch(layout, /capture\('/);
   } finally {
     cleanup();
   }
@@ -101,10 +116,7 @@ void test("captures scroll depth as an integer percent with the contract propert
   const { layout, cleanup } = await injectedLayout();
   try {
     assert.match(layout, /scroll_depth: Math\.round\(depth \* 100\), page_path: pagePath/);
-    assert.match(
-      layout,
-      new RegExp(`posthog\\.capture\\("${POSTHOG_EVENTS.SCROLL_DEPTH}", props\\)`),
-    );
+    assert.match(layout, new RegExp(`capture\\("${POSTHOG_EVENTS.SCROLL_DEPTH}", props\\)`));
     assert.match(layout, /visibilitychange/);
     assert.match(layout, /label: \(el\.textContent \|\| ''\)\.trim\(\), page_path: pagePath/);
     assert.match(layout, /form_id: form\.id \|\| 'unknown', page_path: pagePath/);
@@ -121,17 +133,11 @@ void test("legacy alias events keep their pre-contract property shape during the
     assert.ok(ctaAlias && formAlias, "transition window is open for both legacy names");
     assert.match(layout, /var legacyProps = \{ label: props\.label, page: pagePath \};/);
     assert.match(layout, /var legacyProps = \{ formId: props\.form_id, page: pagePath \};/);
-    assert.match(layout, new RegExp(`posthog\\.capture\\("${ctaAlias}", legacyProps\\)`));
-    assert.match(layout, new RegExp(`posthog\\.capture\\("${formAlias}", legacyProps\\)`));
+    assert.match(layout, new RegExp(`capture\\("${ctaAlias}", legacyProps\\)`));
+    assert.match(layout, new RegExp(`capture\\("${formAlias}", legacyProps\\)`));
     // Canonical events never receive the legacy shape.
-    assert.match(
-      layout,
-      new RegExp(`posthog\\.capture\\("${POSTHOG_EVENTS.CTA_CLICKED}", props\\)`),
-    );
-    assert.match(
-      layout,
-      new RegExp(`posthog\\.capture\\("${POSTHOG_EVENTS.LEAD_FORM_SUBMITTED}", props\\)`),
-    );
+    assert.match(layout, new RegExp(`capture\\("${POSTHOG_EVENTS.CTA_CLICKED}", props\\)`));
+    assert.match(layout, new RegExp(`capture\\("${POSTHOG_EVENTS.LEAD_FORM_SUBMITTED}", props\\)`));
   } finally {
     cleanup();
   }

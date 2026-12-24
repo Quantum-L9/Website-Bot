@@ -205,33 +205,29 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 
 ## What analytics collects and stores
 
-With a PostHog key configured, every page loads posthog-js. `PostHogSnippetStage` fixes the options in
-the emitted `/l9-shell/analytics.js`; the PostHog project settings cannot switch more on.
+With a PostHog key configured, every page loads two small scripts from the site itself:
+`/l9-shell/analytics.js`, which sends events to PostHog, and `/l9-shell/vitals.js`, which measures
+loading and responsiveness (ADR-0026, amendment 1). No script comes from PostHog, and the PostHog project settings
+cannot switch more on.
 
 - **Sent:** one `$pageview` per page load, and the events `cta_clicked` (links and buttons marked as
-  calls to action, `tel:` and `mailto:` links; the visible label), `lead_form_submitted` (the form's id)
-  and `scroll_depth` (a percentage), each with the page path. The first two are also sent under their
-  legacy names, `cta_click` and `form_submit`.
-- **Sent with every event by posthog-js itself:** the page URL and the referrer without query string or
+  calls to action, `tel:` and `mailto:` links; the visible label), `lead_form_submitted` (the form's id),
+  `scroll_depth` (a percentage) and `web_vitals` (a loading or responsiveness measurement, with the page
+  element and the file it concerns), each with the page path. `cta_clicked` and `lead_form_submitted` are
+  also sent under their legacy names, `cta_click` and `form_submit`.
+- **Sent with every event:** the page URL and the referrer without query string or
   fragment, except `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content` and `utm_id`
-  (a value holding `@` is dropped);
-  browser, operating system and screen size; and a random device and session id. PostHog also sees the
-  visitor's IP address, as any host does.
-- **Not collected:** other query parameters, advertising click ids, search keywords, form field values, autocaptured clicks, pageleave, session recordings, surveys.
-- **Stored on the visitor's device** (posthog-js defaults, no consent asked):
-  - cookie `ph_<project key>_posthog`, 365 days, on the registrable domain: device, visitor and session
-    ids, and the first referrer and landing URL (with its query string, which stays on the device); current releases may add `ph_<project key>_posthog_cpm`;
-  - `localStorage` entry `ph_<project key>_posthog`: the same and the library's other state;
-  - `sessionStorage` entries `ph_<project key>_window_id` and `ph_<project key>_primary_window_exists`.
+  (a value holding `@` is dropped); browser, operating system, device type, screen and window size; and a
+  random device and session id. PostHog also sees the visitor's IP address, as any host does.
+- **Not collected:** other query parameters, advertising click ids, search keywords, form field values,
+  clicks that are not calls to action, session recordings, surveys. Crawlers, automated browsers and
+  prerendered pages nobody opened send nothing.
+- **Stored on the visitor's device** (no consent asked): the `localStorage` entry
+  `ph_<project key>_posthog`, holding the visitor, device and session ids. No cookie is written. A
+  visitor who came while the site still used posthog-js keeps the ids posthog-js gave them, and its cookies until they expire.
 
-Options posthog-js offers, none of which is set (an operator decision, made in `PostHogSnippetStage`):
-
-- `respect_dnt: true` sends nothing for a visitor whose browser sends Do Not Track or Global Privacy
-  Control.
-- `cookieless_mode: 'always'` stores nothing in cookies, `localStorage` or `sessionStorage`; PostHog
-  derives a visitor hash on its servers. It must also be enabled in the PostHog project settings, or
-  PostHog discards every event.
-- `persistence: 'memory'` keeps the ids for one page view, so each page counts as a new visitor.
+To send nothing for a visitor whose browser asks not to be tracked, or to store nothing, is an operator
+decision, made in `src/stages/analytics-client.ts`.
 
 ## Improvement loop
 
