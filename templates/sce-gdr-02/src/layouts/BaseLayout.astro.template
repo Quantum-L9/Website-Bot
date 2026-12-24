@@ -60,8 +60,11 @@ const dataBlocks = [
 ].map((document) => JSON.stringify(document).replaceAll("<", "\\u003c"));
 const current = spec.routes.find((route) => route.slug === currentPath);
 const persistentAction = presentation.actions.persistent === "navigation" ? primaryAction(currentPath) : null;
+// A bar over the first section stands in that section's tone.
+const firstTone = presentation.routes.find((route) => route.route === currentPath)?.sections[0]?.tone;
 const navClasses = [
   "site-nav",
+  nav.placement === "over_hero" && firstTone && firstTone !== "ground" ? `tone-${firstTone}` : "",
   `nav-fit-${navigationFit(menu.map((route) => route.title), persistentAction?.label)}`,
   // An action this long wraps on a phone, so the page keeps more room clear of the bar.
   (persistentAction?.label.length ?? 0) > 24 ? "nav-action-long" : "",
@@ -126,7 +129,7 @@ const navClasses = [
         </a>
       )}
     </nav>
-    <footer class={`site-footer footer-${footer.composition.replaceAll("_", "-")} align-${footer.align ?? "start"}`}>
+    <footer class={`site-footer ${footer.tone && footer.tone !== "ground" ? `toned tone-${footer.tone} ` : ""}footer-${footer.composition.replaceAll("_", "-")} align-${footer.align ?? "start"}`}>
       <Mark placement="footer" prominence="compact" />
       <ul class="footer-routes">
         {footerRoutes().map((route) => <li><a href={route.slug}>{route.title}</a></li>)}

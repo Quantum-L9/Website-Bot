@@ -1,0 +1,18 @@
+---
+// L9_META: layer=generated_site, role=list_item, status=generated (SCE-GDR-02).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// One item of a list. An item written "Name: text" shows its name apart from its text, and either may
+// hold a link; the words of a link are found in the whole item.
+import { type CopyPlace, itemSplit, opensLower } from "../lib/presentation";
+import ContextualText from "./ContextualText.astro";
+
+interface Props extends CopyPlace {
+  text: string;
+}
+
+const { text, ...place } = Astro.props;
+const split = itemSplit(place, text);
+---
+{split ? <span class="item"><strong class="item-name"><ContextualText {...place} text={text} to={split.nameEnd} /><span class="item-colon">:</span></strong> <span class={opensLower(text.slice(split.textStart)) ? "item-text item-sentence" : "item-text"}><ContextualText {...place} text={text} from={split.textStart} /></span></span> : <ContextualText {...place} text={text} />}

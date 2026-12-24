@@ -1,0 +1,110 @@
+---
+// L9_META: layer=generated_site, role=capability_constellation_illustration, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// Capability website-bot.capability/constellation-illustration@1 (capabilities/registry.json): the
+// figure's states as hubs on a rising line, each holding a cluster of unnamed points that grows denser
+// from state to state. The points stand for nothing and are named nothing. Every position follows from
+// the states' own names, so a figure is drawn the same way on every build, and differently from another.
+import type { Figure } from "../../lib/types";
+
+interface Props {
+  figure: Figure;
+  /** Unique on the page; the hubs' light is found by it. */
+  id: string;
+}
+
+const { figure, id } = Astro.props;
+const count = figure.states.length;
+// Taller for more states, so that no name stands on the next hub.
+const [WIDTH, HEIGHT] = [560, Math.max(520, 190 + (count - 1) * 104)];
+/** A long name is set in two lines, each no wider than the drawing, and held inside its sides. */
+const LETTER = 11.8;
+const nameLines = (name: string): string[] => {
+  const words = name.split(" ");
+  if (name.length <= 16 || words.length < 2) return [name];
+  const cut = words.map((_, at) => at).slice(1).sort((a, b) => Math.abs(words.slice(0, a).join(" ").length - name.length / 2) - Math.abs(words.slice(0, b).join(" ").length - name.length / 2))[0];
+  return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+};
+const nameAt = (x: number, lines: string[]) => {
+  const half = (Math.max(...lines.map((line) => line.length)) * LETTER) / 2;
+  return near(Math.min(Math.max(x, Math.min(half + 4, WIDTH / 2)), Math.max(WIDTH - half - 4, WIDTH / 2)));
+};
+
+const near = (value: number) => Math.round(value * 10) / 10;
+
+/** A point past the drawing's edge is folded back inside it. */
+const inside = (value: number, limit: number) => near(value < 10 ? 20 - value : value > limit - 10 ? 2 * (limit - 10) - value : value);
+
+/** A repeatable sequence in [0, 1) that depends only on the states (xorshift over an FNV-1a hash). */
+const sequence = (() => {
+  let state = [...figure.states.join("|")].reduce((hash, letter) => Math.imul(hash ^ letter.charCodeAt(0), 16777619) >>> 0, 2166136261) || 1;
+  return () => {
+    state ^= state << 13;
+    state >>>= 0;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    state >>>= 0;
+    return state / 4294967296;
+  };
+})();
+
+interface Point { x: number; y: number; r: number; tone: "far" | "mid" | "near" }
+const hubs = figure.states.map((state, index) => {
+  const along = count > 1 ? index / (count - 1) : 0.5;
+  return {
+    state,
+    name: state.replaceAll("_", " "),
+    x: near(104 + along * (WIDTH - 208) + (index % 2 ? 34 : -20) * (count > 2 ? 1 : 0)),
+    y: near(HEIGHT - 96 - along * (HEIGHT - 190)),
+    r: near(15 + along * 11),
+  };
+});
+const clusters = hubs.map((hub, index) => {
+  const size = 7 + Math.round((index / Math.max(count - 1, 1)) * 11);
+  const points: Point[] = Array.from({ length: size }, (_, at) => {
+    const angle = ((at + sequence() * 0.7) / size) * Math.PI * 2;
+    const reach = hub.r + 34 + sequence() * (52 + index * 9);
+    const depth = sequence();
+    return {
+      x: inside(hub.x + Math.cos(angle) * reach * 1.15, WIDTH),
+      y: inside(hub.y + Math.sin(angle) * reach * 0.8, HEIGHT),
+      r: near(2.2 + depth * 4.6),
+      tone: depth < 0.4 ? "far" : depth < 0.75 ? "mid" : "near",
+    };
+  });
+  return { hub, points };
+});
+// Neighbouring points are joined, and each later cluster joins more of them.
+const threads = clusters.flatMap(({ points }, index) =>
+  points.flatMap((point, at) => {
+    const next = points[(at + 1) % points.length];
+    return next && sequence() < 0.25 + (index / Math.max(count - 1, 1)) * 0.6 ? [{ from: point, to: next }] : [];
+  }),
+);
+const path = hubs
+  .map((hub, index) => {
+    const last = hubs[index - 1];
+    if (!last) return `M ${hub.x} ${hub.y}`;
+    const bend = near((hub.y - last.y) / 2);
+    return `C ${last.x} ${near(last.y + bend)} ${hub.x} ${near(hub.y - bend)} ${hub.x} ${hub.y}`;
+  })
+  .join(" ");
+---
+<svg class={figure.highlight === "evidence_path" ? "constellation constellation-path" : "constellation"} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={figure.caption}>
+  <defs>
+    <radialGradient id={id} cx="34%" cy="28%" r="78%"><stop class="hub-light" offset="0" /><stop class="hub-body" offset="0.55" /><stop class="hub-shade" offset="1" /></radialGradient>
+  </defs>
+  {clusters.flatMap(({ hub, points }) => points.map((point) => <line class="spoke" x1={hub.x} y1={hub.y} x2={point.x} y2={point.y} />))}
+  {threads.map(({ from, to }) => <line class="thread" x1={from.x} y1={from.y} x2={to.x} y2={to.y} />)}
+  <path class="trunk" d={path} />
+  {clusters.flatMap(({ points }) => points.map((point) => <circle class={`point point-${point.tone}`} cx={point.x} cy={point.y} r={point.r} />))}
+  {hubs.map((hub, index) => (
+    <g class={hub.state === figure.current ? "hub current" : "hub"} data-state={hub.state}>
+      <circle cx={hub.x} cy={hub.y} r={hub.r} fill={`url(#${id})`} />
+      <text y={hub.y + hub.r + 25} text-anchor="middle">{nameLines(hub.name).map((line, at, lines) => <tspan x={nameAt(hub.x, lines)} dy={at ? 23 : 0}>{at ? ` ${line}` : line}</tspan>)}</text>
+      {figure.annotations === "per_state" && <text class="state-number" aria-hidden="true" x={hub.x} y={hub.y} dy="0.36em" text-anchor="middle">{index + 1}</text>}
+    </g>
+  ))}
+</svg>

@@ -45,6 +45,10 @@ import {
   seoBotOnboardingPending,
   seoBotRegistrationOutstanding,
 } from "../src/stages/HandoffEmitterStage.js";
+import {
+  recordAuthoringSelection,
+  selectAuthoring,
+} from "../src/stages/PresentationAuthoringStage.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
 
@@ -152,6 +156,13 @@ if (
 if (arguments_.includes("--improvements"))
   throw new Error("--improvements needs its file in one argument: --improvements=<file>");
 const improvementsFile = argValue("improvements")?.trim() || undefined;
+// --author-presentation: author this site's presentation from its own accepted content, brand and
+// references, instead of realizing the committed one (src/stages/PresentationAuthoringStage.ts).
+// Off by default. --presentation-spec=<file> uses a spec already authored and accepted, and calls
+// no provider. A resume goes on the way the build was started: its evidence says which, and only a
+// --presentation-spec named on the resume replaces that choice.
+const authoring = selectAuthoring(arguments_, resumeTarget);
+const authorPresentation = authoring?.selection;
 
 // Campaign 7 R2: --redesign marks this invocation as a redesign product
 // surface. On that surface a missing/COPY intent fails closed
@@ -275,6 +286,8 @@ const spendLedger = dryRun
 // After the ledger opened: it refuses a build id that already ran, whose copy must stay as it is.
 if (improvementSnapshot && !resume && !dryRun)
   keepImprovementSnapshot(evidenceStore.rootDir, improvementSnapshot);
+if (authoring?.chosenNow && !dryRun)
+  recordAuthoringSelection(evidenceStore.rootDir, authoring.selection);
 if (improvementSnapshot)
   console.log(
     `Improvement proposals: ${improvementSnapshot.proposals.length}${mode === "end-to-end" ? "" : ` (checked; ${mode} emits no handoff, so SEO-Bot is not told)`}`,
@@ -388,6 +401,7 @@ const plan = buildFactoryExecutionPlan({
   provision: shouldProvision,
   persistDeployBlock: !noPersistProvision,
   rollbackCreatedResources: !noRollbackProvision,
+  ...(authorPresentation ? { authorPresentation } : {}),
   ...(compileRequest
     ? { realization: { mode: "semantic-compiler" as const, requestPath: compileRequest } }
     : {}),

@@ -10,11 +10,14 @@ import { type CopyPlace, copyParts } from "../lib/presentation";
 
 interface Props extends CopyPlace {
   text: string;
+  /** The part of the text to print; all of it when absent. A link is found in the whole text. */
+  from?: number;
+  to?: number;
 }
 
-const { text, ...place } = Astro.props;
-const parts = copyParts(place, text);
+const { text, from = 0, to = text.length, ...place } = Astro.props;
+const parts = copyParts(place, text, from, to);
 ---
 {parts.some((part) => part.href) ? (
   <span>{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}</span>
-) : text}
+) : text.slice(from, to)}

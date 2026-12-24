@@ -482,6 +482,23 @@
         {
           "version": "2.17.0",
           "fingerprint": "sha256:89a6ff8d41df2c66552b0b12bb1536d2f911802b3aaf71c7679cf9a449f6efa6"
+        },
+        {
+          "version": "2.18.0",
+          "fingerprint": "sha256:a9248f58b68ada720ddf99bb513a5f9dcc6e5a4bb3cd8b557b4b5ae216d931d2"
+        },
+        {
+          "version": "2.18.0",
+          "fingerprint": "sha256:f1ebcdd4fd8c51a7f8ab61accdc861ad7e5052c11822de53883d17dc5def0c9a",
+          "output_unchanged": "only the imported authoring gate changed; the stage writes the same request for the same admitted spec"
+        },
+        {
+          "version": "2.19.0",
+          "fingerprint": "sha256:7a055c04afce2e9dc9823c17661ab369c0a3fc36077a04008477dd34287aa0ac"
+        },
+        {
+          "version": "2.19.1",
+          "fingerprint": "sha256:9a263604895ba3499162076ae7a54fc575140fd939dbd78c9f912cdc47be8090"
         }
       ]
     },
@@ -539,6 +556,22 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:eaf6bbda71d4199d11cc13b26dcabdc7349203288001054c5155a3a8cc87488c"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:cda36ae99bca32d5a019d87ff14adf708d07366768a4c5d49e18865aa1401e6b"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:f1dae96c5e1eae6f86fc679fd9188b7be834a4577ca250625059531c691ecaff"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:1cd3cf5e44866c0d3d2a1142c6bcc225825a9fa188073426ea761fe0f15fffb9"
+        },
+        {
+          "version": "1.7.1",
+          "fingerprint": "sha256:3513648ef0a84795b6d49e395441882d106f540e7b6fcbcb8bee6b6e7a45749f"
         }
       ]
     },
@@ -1007,6 +1040,24 @@
         {
           "version": "2.9.0",
           "fingerprint": "sha256:e223b014275381bff8765b58a6ac279bfd734aa84d5a66a349c84d5afa93ea56"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:fc19e7e0859944b0f640368adf231c595107f02f87f42f875b10a759fe10be9f"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:08f245e589e7c3f4af8e71ee2ebd2671aa82bef8924c66dcad59040f4679e885"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:1ea8e43a2c43d9866fdc1623a5c1198947d55cbcc9f6ea846fc411e8288898b9",
+          "output_unchanged": "the presentation validator it imports admits more treatments and figures; what it reads from an accepted presentation (picture roles, sections, routes) is unchanged"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:65d1cb7d8c9fc4c8d46c5a2315896c4568bcbdfee65c02c18ea6b9f0867fc40c",
+          "output_unchanged": "the shared presentation validator refuses more specifications; what this stage derives from an accepted one is unchanged"
         }
       ]
     },
@@ -1077,6 +1128,26 @@
           "version": "2.3.1",
           "fingerprint": "sha256:e05d6bd0ccf950b6a1ae0d9ee60690c96be1e431a2f70581856251be427c39f1",
           "output_unchanged": "Campaign 15 wave 3: writeVariants takes the variants list and names each rendition with its own extension; a generated image's renditions share its format, so their names and bytes are unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:86aa8930cd3d379ed742851b949b535ad7d98b3ec09ea1d01a6220ef86088c96",
+          "output_unchanged": "only its imported planner closure changed; the stage generates the same image for the same slot"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:b74f654d26b6552f443a85276bed09e9f23340a3d09860df9c08deb735fefdbf",
+          "output_unchanged": "only its imported planner closure changed; the stage generates the same image for the same slot"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:d555e071f495886428f7b8e344ef996a805c6835951cccd5bb366db9925c983d",
+          "output_unchanged": "the presentation validator it reaches through the planner's placements admits more values; the prompts and requests it makes are unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:276f7938088f659531b1ead219b2ca6ce97239e3b20540fc64e71e67cd6b9074",
+          "output_unchanged": "the shared presentation validator refuses more specifications; what this stage derives from an accepted one is unchanged"
         }
       ]
     },
@@ -1564,6 +1635,27 @@
           "version": "1.3.1",
           "fingerprint": "sha256:43edc60d158f9b9ce9c67ca459e34b87524b9925721a8b8e5dde2017f1efc998",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        }
+      ]
+    },
+    "presentation-authoring": {
+      "module": "src/stages/PresentationAuthoringStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a03531ed99aac71c766866c9bf899267b9627001d449c0bd8d3fb721a1bfb579"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:1821ccab804ce9ffa7ca67049d23e4f0d391a871e5d6df3ba072606ead141b7e"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:76097c7d61b4295adc378efd695db8bb9d2594813f881a1355e7639578ca9ecb"
+        },
+        {
+          "version": "1.2.1",
+          "fingerprint": "sha256:2eac4095d974a78253dcb9f456d35de0989948f2d8f725ee029f402f97a30ff1"
         }
       ]
     },

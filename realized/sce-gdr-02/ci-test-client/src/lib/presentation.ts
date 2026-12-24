@@ -5,10 +5,13 @@
 // the DomainSpec, and each semantic token maps to a generic class or design-token value below.
 import { content, images, leadCapture, presentation, spec } from "../data/site";
 import { canonicalPath, siteConfig } from "./siteConfig";
+import { pageColours, toneColours, usedTones } from "./tones";
 import type {
   ContentRoute,
   ContentSection,
   DeliveredImage,
+  Figure,
+  Palette,
   PresentationRoute,
   PresentationSection,
 } from "./types";
@@ -16,11 +19,13 @@ import type {
 /** Generic scales: semantic token -> CSS value. No client value lives here. */
 const SCALE = {
   base: { small: "1rem", medium: "1.0625rem", large: "1.125rem" },
-  contrast: { restrained: "1.2", standard: "1.333", dramatic: "1.5" },
+  contrast: { restrained: "1.2", standard: "1.333", dramatic: "1.5", extreme: "1.618" },
   gutter: { compact: "1rem", normal: "1.5rem", generous: "clamp(1.25rem, 4vw, 3rem)" },
-  width: { narrow: "48rem", normal: "64rem", wide: "76rem" },
+  width: { narrow: "48rem", normal: "64rem", wide: "76rem", full: "90rem" },
   radius: { square: "0", soft: "0.5rem", round: "1.25rem" },
   tracking: { tight: "-0.02em", normal: "0", wide: "0.14em" },
+  weight: { light: "300", regular: "400", medium: "500", semibold: "600", bold: "700", black: "850" },
+  aspect: { square: "1", portrait: "0.8", landscape: "1.5", wide: "1.7778", cinema: "2.3333" },
 } as const;
 
 const pick = <T extends Record<string, string>>(table: T, key: string | undefined, fallback: keyof T) =>
@@ -59,8 +64,8 @@ export function themeVariables(): Record<string, string> {
   const roles = vs.palette.roles;
   const vars: Record<string, string> = {};
   for (const [role, value] of Object.entries(roles)) vars[`color-${role.replaceAll("_", "-")}`] = value;
-  vars["color-rule"] = roles[vs.palette.rule_tone ?? "accent"] ?? roles.accent ?? "";
-  vars["color-focus"] = roles[vs.palette.focus_tone ?? "accent"] ?? roles.accent ?? "";
+  vars["color-rule"] = roles[(vs.palette.rule_tone ?? "accent") as keyof Palette];
+  vars["color-focus"] = roles[(vs.palette.focus_tone ?? "accent") as keyof Palette];
   vars["color-scheme"] = vs.palette.scheme;
   vars["font-display"] = fontStack(vs.type.roles.display, "system-ui, sans-serif");
   vars["font-body"] = fontStack(vs.type.roles.body, "system-ui, sans-serif");
@@ -69,10 +74,32 @@ export function themeVariables(): Record<string, string> {
   vars["type-ratio"] = pick(SCALE.contrast, vs.type.scale?.contrast, "standard");
   vars["tracking-display"] = pick(SCALE.tracking, vs.type.tracking?.display, "normal");
   vars["tracking-eyebrow"] = pick(SCALE.tracking, vs.type.tracking?.eyebrow, "normal");
+  vars["weight-display"] = pick(SCALE.weight, vs.type.weight?.display, "bold");
+  vars["weight-statement"] = pick(SCALE.weight, vs.type.weight?.statement, "regular");
+  vars["mark-ground"] = vs.palette.scheme === "light" ? roles.text : roles.ground;
+  Object.assign(vars, pageColours(roles, vs.palette.scheme));
   vars.gutter = pick(SCALE.gutter, vs.space?.gutter, "normal");
   vars["content-width"] = pick(SCALE.width, vs.space?.content_width, "normal");
   vars.radius = pick(SCALE.radius, vs.surfaces?.radius, "soft");
   return vars;
+}
+
+/** The stylesheet rules of the tones this presentation uses, for the theme stylesheet. */
+export function toneRules(): string[] {
+  const sections = presentation.routes.flatMap((route) => route.sections);
+  return usedTones([...sections.map((section) => section.tone), presentation.footer.tone]).map(
+    (tone) =>
+      `.tone-${tone} { ${Object.entries(toneColours(presentation.visual_system.palette.roles, tone))
+        .map(([name, value]) => `--${name}: ${value};`)
+        .join(" ")} }`,
+  );
+}
+
+/** The browser's own transition between two pages of the site; an at-rule, so it cannot be a class. */
+export function transitionRules(): string[] {
+  return presentation.visual_system.motion?.page_transition === "crossfade"
+    ? ["@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }"]
+    : [];
 }
 
 /** Document-level semantic classes (scheme, emphasis, motion, motifs, separators). */
@@ -139,11 +166,14 @@ export function placedSectionIds(path: string): string[] {
 }
 
 /** Semantic classes for one presentation section. */
-export function sectionClasses(section: PresentationSection): string[] {
+export function sectionClasses(declared: PresentationSection, pictureDelivered = true): string[] {
+  // A picture the run did not deliver leaves the section as if none were declared.
+  const section = pictureDelivered ? declared : { ...declared, image: undefined };
   const a = section.arrangement;
   const h = section.hierarchy;
   return [
     "section",
+    section.tone && section.tone !== "ground" ? `toned tone-${section.tone}` : "",
     `intent-${section.intent}`,
     `layout-${a.layout}`,
     a.align ? `align-${a.align}` : "",
@@ -153,27 +183,41 @@ export function sectionClasses(section: PresentationSection): string[] {
     a.stagger ? "stagger" : "",
     h.focal ? `focal-${h.focal}` : "",
     h.measure ? `measure-${h.measure}` : "",
+    h.lede === "large" ? "lede-large" : "",
     section.separator ? `rule-${section.separator}` : "",
     section.rhythm ? `rhythm-${section.rhythm}` : "",
     section.ground ? `ground-${section.ground.field}` : "",
     section.ground?.intensity ? `ground-${section.ground.intensity}` : "",
     section.ground?.horizon ? "ground-horizon" : "",
-    section.responsive?.narrow ? `narrow-${section.responsive.narrow}` : "",
+    `narrow-${section.responsive?.narrow ?? "stack"}`,
+    section.responsive?.align ? `narrow-align-${section.responsive.align}` : "",
+    section.image?.edge === "bleed" ? "picture-bleeds" : "",
+    section.image?.overlap === "previous" ? "picture-overlaps" : "",
+    section.image?.treatment === "backdrop" ? `backdrop-narrow-${section.image.narrow ?? "stack"}` : "",
     section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
+    section.image?.treatment === "backdrop" && a.layout === "stack" && !["numerals", "ruled"].includes(section.list_style ?? "") ? "backdrop-opens" : "",
   ].filter(Boolean);
 }
 
 /**
  * The delivered image for a section's declared role. Placements follow the image plan's keys:
  * "<route>:<role>", or "<route>:<role>#<section>" when several sections of a route share a role.
- * The section-qualified key wins, so two sections never show each other's picture.
+ * The section-qualified key wins, and the plain one belongs to the first section that has no key of
+ * its own, so a section whose picture did not arrive shows none, never another section's.
  */
 export function sectionImage(route: string, role: string, sectionIds: string[]): DeliveredImage | undefined {
-  for (const id of sectionIds) {
-    const qualified = images.find((image) => image.placement === `${route}:${role}#${id}`);
-    if (qualified) return qualified;
-  }
-  return images.find((image) => image.placement === `${route}:${role}`);
+  const own = (ids: string[]) => images.find((image) => ids.some((id) => image.placement === `${route}:${role}#${id}`));
+  const qualified = own(sectionIds);
+  if (qualified) return qualified;
+  const owner = routePresentation(route)?.sections.find((section) => sectionRoles(section).includes(role) && !own(section.content));
+  const plain = !owner || owner.content.some((id) => sectionIds.includes(id));
+  return plain ? images.find((image) => image.placement === `${route}:${role}`) : undefined;
+}
+
+/** The picture roles a section shows: its own, and those of its scene's planes. */
+function sectionRoles(section: PresentationSection): string[] {
+  const planes = (section.scene?.layers ?? []).map((layer) => (layer.source === "image" ? layer.role : undefined));
+  return [section.image?.role, ...planes].filter((role): role is string => role !== undefined);
 }
 
 /**
@@ -211,19 +255,36 @@ const COLUMN_LAYOUTS = ["split", "pair", "sequence"];
 /**
  * `sizes` for a section picture: never less than the width global.css draws it at, so the browser
  * never enlarges a rendition that is too narrow. An inset picture is at most 44rem wide. A picture
- * beside the copy sits in one column of the row, and the widest column any ratio gives is 3fr of
- * 5fr, of a row no wider than the content width. One bound covers every ratio: an even split is
+ * beside the copy sits in one column of the row, and the widest column any ratio gives is 2fr of
+ * 3fr, of a row no wider than the content width. One bound covers every ratio: an even split is
  * advertised about a quarter wider than it is drawn, which can cost a desktop one rendition step and
  * costs a phone nothing. Everything else, and every picture below the breakpoint, is advertised at
  * the viewport width.
  */
-export function pictureSizes(treatment: string, layout?: string): string {
-  if (treatment === "inset") return `(min-width: ${pageRem(44)}) ${pageRem(44)}, 100vw`;
+export function pictureSizes(
+  image: { treatment: string; aspect?: string; narrow_aspect?: string; edge?: string },
+  file: { width: number; height: number },
+  layout?: string,
+): string {
+  // A crop taller than the file enlarges it until its height is covered, so that much more is drawn.
+  const enlarged = (aspect: string | undefined, length: string): string => {
+    const shape = SCALE.aspect[aspect as keyof typeof SCALE.aspect];
+    const factor = shape ? Number((file.width / file.height / Number(shape)).toFixed(3)) : 1;
+    return factor > 1 ? `calc(${length} * ${factor})` : length;
+  };
+  const narrow = enlarged(image.narrow_aspect ?? image.aspect, "100vw");
+  const { treatment } = image;
+  // A backdrop covers the section, whose height follows its copy: this allows for a screen of it.
+  if (treatment === "backdrop") return `max(100vw, ${Number(((file.width / file.height) * 100).toFixed(2))}vh)`;
+  if (treatment === "inset") return `(min-width: ${pageRem(44)}) ${enlarged(image.aspect, pageRem(44))}, ${narrow}`;
+  // A picture that bleeds is as tall as its section, so a landscape one is drawn wider than its half.
+  if (image.edge === "bleed") return `(min-width: 52.0625rem) max(66vw, ${Number(((file.width / file.height) * 90).toFixed(2))}vh), ${narrow}`;
   if (treatment === "beside" && layout && COLUMN_LAYOUTS.includes(layout)) {
     const content = Number.parseFloat(pick(SCALE.width, presentation.visual_system.space?.content_width, "normal"));
-    return `(min-width: 52.0625rem) min(60vw, ${pageRem(content * 0.6)}), 100vw`;
+    return `(min-width: 52.0625rem) ${enlarged(image.aspect, `min(66vw, ${pageRem(content * 0.67)})`)}, ${narrow}`;
   }
-  return "100vw";
+  const wide = enlarged(image.aspect, "100vw");
+  return wide === narrow ? wide : `(min-width: 52.0625rem) ${wide}, ${narrow}`;
 }
 
 /**
@@ -308,14 +369,57 @@ export function sceneClasses(section: PresentationSection): string[] {
   ];
 }
 
-export function headingClasses(section: PresentationSection): string[] {
+/** A heading longer than this is set one step below colossal, whose lines hold two or three words. */
+const COLOSSAL_LETTERS = 34;
+/** Nor does a colossal line hold a longer word than this on a phone. */
+const COLOSSAL_WORD = 12;
+
+export function headingClasses(section: PresentationSection, text = ""): string[] {
   const h = section.hierarchy;
+  const scale = h.heading_scale === "colossal" && (text.length > COLOSSAL_LETTERS || text.split(/\s+/).some((word) => word.length > COLOSSAL_WORD)) ? "monumental" : (h.heading_scale ?? "h2");
   return [
     "heading",
-    `scale-${h.heading_scale ?? "h2"}`,
+    `scale-${scale}`,
     `role-${h.heading_role ?? "display"}`,
     h.heading_treatment ? `treatment-${h.heading_treatment}` : "",
   ].filter(Boolean);
+}
+
+/**
+ * A list item written "Name: text", as its name and its text; otherwise the whole item is its text.
+ * The words are the content's own: a style may only set the name apart.
+ */
+export function itemParts(item: string): { name?: string; text: string } {
+  const parts = /^([^:.!?]{2,48}):\s+(\S.*)$/s.exec(item);
+  return parts?.[1] && parts[2] ? { name: parts[1], text: parts[2] } : { text: item };
+}
+
+/** Text that begins like the middle of a sentence; a name written "iCloud" does not. */
+export function opensLower(text: string): boolean {
+  return /^\p{Ll}+(?=[\s,.;:!?]|$)/u.test(text);
+}
+
+/** The words of the content a figure's step names: a section's heading, or the name of one item. */
+function stepName(figure: Figure, index: number, sections: ContentSection[]): string | undefined {
+  const step = figure.steps?.[index];
+  if (!step) return undefined;
+  const section = sections.find((candidate) => candidate.section_id === step.section);
+  if (!section) throw new Error(`figure step names ${step.section}, which is not a content section of its entry`);
+  if (step.item === undefined) return section.heading;
+  const items = section.blocks.find((block) => block.kind !== "paragraph" && block.items)?.items ?? [];
+  const item = items[step.item];
+  if (item === undefined) throw new Error(`figure step names item ${step.item} of ${step.section}, which has ${items.length}`);
+  const parts = itemParts(item);
+  return parts.name ?? parts.text;
+}
+
+/**
+ * The words a figure's states are shown by: a diagram's are those of the content its steps name, so a
+ * diagram says nothing the page does not. An illustration, and a diagram without steps, shows the
+ * declared states.
+ */
+export function stateLabels(figure: Figure, sections: ContentSection[]): string[] {
+  return figure.states.map((state, index) => (figure.kind === "diagram" && stepName(figure, index, sections)) || state.replaceAll("_", " "));
 }
 
 export function blockRole(section: PresentationSection, sectionId: string, block: number) {
@@ -323,18 +427,19 @@ export function blockRole(section: PresentationSection, sectionId: string, block
 }
 
 /**
- * The level and classes of a section's headings after its first. The units of a pair, and of an even
- * sequence without a figure, stand beside each other as equals, so they carry the same heading as the
+ * The level and classes of a section's headings after its first. The units of a pair, of columns, of
+ * a lane and of an even sequence without a figure stand beside each other as equals, so they carry the same heading as the
  * first; any other unit is a part of what the first heading names. Under a page's h1 a part is an h2.
  */
 export function headingLevel(
   section: PresentationSection,
   units: number,
   index: number,
-): { tag: "h2" | "h3"; classes: string[] } {
+  longest = "",
+): { tag: "h2" | "h3"; classes: string[]; equals?: true } {
   const layout = section.arrangement.layout;
-  const equals = index > 0 && (layout === "pair" || (layout === "sequence" && !section.figure && units % 2 === 0));
-  if (equals) return { tag: "h2", classes: headingClasses(section) };
+  const equals = index > 0 && (layout === "pair" || layout === "columns" || layout === "lane" || (layout === "sequence" && !section.figure && units % 2 === 0));
+  if (equals) return { tag: "h2", classes: headingClasses(section, longest), equals };
   return { tag: index === 0 ? "h2" : "h3", classes: ["heading", "scale-h3", `role-${section.hierarchy.heading_role ?? "display"}`] };
 }
 
@@ -477,23 +582,46 @@ function wordsAt(text: string, words: string): number {
   return text.search(new RegExp(`${before}${literal}${after}`, "u"));
 }
 
-/** The text of one place, split where the content package links its words to another page. */
-export function copyParts({ route, section, block, item }: CopyPlace, text: string): { text: string; href?: string }[] {
-  const links = copyLinks(route)
+/** The words of one place the content package links to another page, in reading order. */
+function placedLinks({ route, section, block, item }: CopyPlace, text: string): { label: string; href: string; at: number }[] {
+  let end = 0;
+  return copyLinks(route)
     .filter(({ link }) => link.section_id === section && link.block_index === block && link.item_index === item)
     .map(({ label, href }) => ({ label, href, at: wordsAt(text, label) }))
     .filter(({ at }) => at !== -1)
-    .sort((a, b) => a.at - b.at);
+    .sort((a, b) => a.at - b.at)
+    .filter(({ label, at }) => {
+      if (at < end) return false;
+      end = at + label.length;
+      return true;
+    });
+}
+
+/** The text of one place, or its part from `from` to `to`, split where its words link to another page. */
+export function copyParts(place: CopyPlace, text: string, from = 0, to = text.length): { text: string; href?: string }[] {
   const parts: { text: string; href?: string }[] = [];
-  let end = 0;
-  for (const { label, href, at } of links) {
-    if (at < end) continue;
+  let end = from;
+  for (const { label, href, at } of placedLinks(place, text)) {
+    if (at < from || at + label.length > to) continue;
     if (at > end) parts.push({ text: text.slice(end, at) });
     parts.push({ text: label, href });
     end = at + label.length;
   }
-  if (end < text.length) parts.push({ text: text.slice(end) });
+  if (end < to) parts.push({ text: text.slice(end, to) });
   return parts;
+}
+
+/**
+ * Where the name of an item written "Name: text" ends and its text begins. None for an item without a
+ * name, or with a link over the place where the two meet: that link stays one link, in a whole item.
+ */
+export function itemSplit(place: CopyPlace, item: string): { nameEnd: number; textStart: number } | null {
+  const { name, text } = itemParts(item);
+  if (!name) return null;
+  const nameEnd = name.length;
+  const textStart = item.length - text.length;
+  const across = placedLinks(place, item).some(({ label, at }) => at < textStart && at + label.length > nameEnd);
+  return across ? null : { nameEnd, textStart };
 }
 
 /** The delivered brand mark, when this run delivers one. */

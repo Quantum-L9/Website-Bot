@@ -197,6 +197,14 @@ test("a link in a pull quote or in a row of a ruled list leaves the sentence who
       link(SECTION, 0, "/how-it-works", "commercial knowledge"),
       link(SECTION, 1, "/crm-transformation", "records across", 0),
     ];
+    // Items written "Name: text": a link in the name, one in the text, and one over both.
+    const how = routes.find((route) => route.path === "/how-it-works");
+    assert.ok(how);
+    how.contextual_links = [
+      link(SECTION, 0, "/crm-transformation", "Transform", 1),
+      link(SECTION, 0, "/revops", "explainable next actions", 2),
+      link(SECTION, 0, "/contact", "Deals: support", 3),
+    ];
   }, "realized/sce-gdr-02/quantumaipartners_com.v1");
   const browser = await chromium.launch();
   try {
@@ -233,6 +241,39 @@ test("a link in a pull quote or in a row of a ruled list leaves the sentence who
       const row = page.locator(".list-glyph-fractured li", { hasText: "records across" });
       assert.equal(await row.locator("a").getAttribute("href"), "/crm-transformation");
       assert.equal(await row.innerText(), "Disconnected records across systems");
+
+      await page.goto(`${server.baseUrl}/how-it-works/`);
+      const steps = page
+        .locator("ol.steps > li, ol > li")
+        .filter({ hasText: /^(Connect|Enrich|Activate|Close)/ });
+      assert.equal(await steps.count(), 4);
+      const step = async (index: number) => {
+        const item = steps.nth(index);
+        return {
+          name: await item.locator(".item-name a").allTextContents(),
+          text: await item.locator(".item-text a").allTextContents(),
+          all: await item.locator("a").allTextContents(),
+          split: await item.locator(".item").count(),
+        };
+      };
+      assert.deepEqual(await step(0), { name: [], text: [], all: [], split: 1 });
+      assert.deepEqual(await step(1), {
+        name: ["Transform"],
+        text: [],
+        all: ["Transform"],
+        split: 1,
+      });
+      const words = "explainable next actions";
+      assert.deepEqual(await step(2), { name: [], text: [words], all: [words], split: 1 });
+      assert.deepEqual(await step(3), {
+        name: [],
+        text: [],
+        all: ["Deals: support"],
+        split: 0,
+      });
+      const how = site.routes.find((route) => route.path === "/how-it-works");
+      const block = how?.sections.find((entry) => entry.section_id === SECTION)?.blocks[0];
+      assert.deepEqual(await steps.allTextContents(), block && "items" in block && block.items);
     } finally {
       await browser.close();
       await server.close();

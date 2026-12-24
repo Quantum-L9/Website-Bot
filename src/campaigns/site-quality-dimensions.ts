@@ -226,6 +226,7 @@ const LAYOUT_DIMENSION: Record<
 > = {
   "decorative-over-text": { dimension: "visual.legibility", layer: "TEMPLATE" },
   "overlay-over-text": { dimension: "visual.legibility", layer: "TEMPLATE" },
+  "content-lost": { dimension: "visual.legibility", layer: "TEMPLATE" },
   "logo-clipped": { dimension: "visual.brand_distinction", layer: "TEMPLATE" },
   "brand-mark-invisible": { dimension: "visual.brand_distinction", layer: "TEMPLATE" },
   "half-empty-section": { dimension: "visual.hierarchy", layer: "TEMPLATE" },

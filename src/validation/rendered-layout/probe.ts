@@ -71,6 +71,15 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   // the outermost positioned element that carries text counts.
   const overlays = [];
   const positioned = (el) => ["sticky", "absolute"].includes(getComputedStyle(el).position);
+  const level = (el) => Number.parseInt(getComputedStyle(el).zIndex, 10) || 0;
+  const fixedAbove = (text, el) => {
+    let bar = text;
+    while (bar && getComputedStyle(bar).position !== "fixed") bar = bar.parentElement;
+    if (!bar) return false;
+    let highest = 0;
+    for (let node = el; node && node !== document.body; node = node.parentElement) highest = Math.max(highest, level(node));
+    return level(bar) > highest;
+  };
   for (const el of document.querySelectorAll("body *")) {
     if (el.closest("[aria-hidden='true'], script, style, noscript, svg")) continue;
     if (!positioned(el) || el.textContent.trim() === "" || !visible(el)) continue;
@@ -79,7 +88,8 @@ export const MEASURE_SOURCE = String.raw`(async () => {
       if (positioned(node) && node.textContent.trim() !== "") { nested = true; break; }
     if (nested) continue;
     const own = [];
-    textEls.forEach((t, i) => { if (el.contains(t) || t.contains(el)) own.push(i); });
+    // The words of a bar fixed over the page are not under what scrolls beneath the bar.
+    textEls.forEach((t, i) => { if (el.contains(t) || t.contains(el) || fixedAbove(t, el)) own.push(i); });
     overlays.push({ selector: path(el), position: getComputedStyle(el).position, rect: box(el), ownText: own });
   }
   const decorations = [];
@@ -153,7 +163,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   const bands = [];
   const main = document.querySelector("main") || document.body;
   const sections = [...main.querySelectorAll(":scope > section, :scope > * > section")];
-  const unitSelector = "h1, h2, h3, h4, p, li, blockquote, figure, img, svg, a, button, dl, form, table";
+  const unitSelector = "h1, h2, h3, h4, p, li, blockquote, figure, img, svg, a, button, summary, dl, form, table";
   sections.forEach((section, index) => {
     for (const el of section.querySelectorAll(unitSelector)) {
       if (el.closest("[aria-hidden='true']") || !visible(el)) continue;
@@ -163,7 +173,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   });
   // How each section of main uses its width: its running text, and the columns its grids declare.
   const columns = [];
-  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, img, svg, video, a, button, input, textarea, select, label, table";
+  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, summary, img, svg, video, a, button, input, textarea, select, label, table";
   sections.forEach((section, index) => {
     const ss = getComputedStyle(section);
     const outer = box(section);
@@ -191,6 +201,68 @@ export const MEASURE_SOURCE = String.raw`(async () => {
     }
     columns.push({ section: index, selector: path(section), left, width, running, grids });
   });
+  // Words, figures and pictures nobody can see. Each line of text is brought to the middle of the
+  // screen, where no fixed bar stands, and asked for what is painted at its centre.
+  const lost = [];
+  const place = (r) => ({ x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height });
+  for (const el of document.querySelectorAll("main .figure, main .picture")) {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (s.display === "none" || (el.parentElement && !el.parentElement.checkVisibility())) continue;
+    if (r.width < 2 || r.height < 2) lost.push({ selector: path(el), text: "", reason: "collapsed", rect: place(r) });
+  }
+  const paints = (el) => {
+    const s = getComputedStyle(el);
+    if (["img", "video", "canvas", "iframe"].includes(el.tagName.toLowerCase())) return true;
+    if (el.ownerSVGElement) return s.fill !== "none" && Number(s.opacity) > 0;
+    return s.backgroundImage !== "none" || !/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor);
+  };
+  const veiled = (el) => {
+    for (let at = el; at && at !== document.body; at = at.parentElement) {
+      const s = getComputedStyle(at), r = at.getBoundingClientRect();
+      if (s.clipPath !== "none" || (s.overflow !== "visible" && (r.width <= 2 || r.height <= 2))) return true;
+    }
+    return false;
+  };
+  const scrolls = (el) => {
+    for (let at = el.parentElement; at && at !== document.body; at = at.parentElement)
+      if (/auto|scroll/.test(getComputedStyle(at).overflowX) && at.scrollWidth > at.clientWidth) return true;
+    return false;
+  };
+  const back = document.documentElement.style.scrollBehavior;
+  document.documentElement.style.scrollBehavior = "auto";
+  for (const el of document.querySelectorAll("main *, footer *")) {
+    if (el.closest("script, style, noscript, [aria-hidden='true'], a[href^='#']") || (el.closest("svg") && !el.closest("foreignObject"))) continue;
+    const words = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    if (words.length === 0 || !visible(el) || veiled(el)) continue;
+    const text = ownText(el);
+    const note = (reason, r) => lost.push({ selector: path(el), text, reason, rect: place(r) });
+    const range = document.createRange();
+    range.setStart(words[0], 0);
+    range.setEnd(words.at(-1), words.at(-1).textContent.length);
+    const from = scrollY;
+    const lines = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+    const out = lines.find((r) => r.left < -1 || r.right > innerWidth + 1);
+    if (out && !scrolls(el)) { note("off_screen", out); continue; }
+    const frame = el.closest("foreignObject");
+    if (frame) {
+      const f = frame.getBoundingClientRect();
+      const cut = lines.find((r) => r.left < f.left - 1 || r.right > f.right + 1 || r.top < f.top - 1 || r.bottom > f.bottom + 1);
+      if (cut) { note("cut", cut); continue; }
+    }
+    if (el.closest("nav, header, .dock")) continue;
+    for (let at = 0; at < lines.length; at += 1) {
+      window.scrollTo(0, Math.max(0, lines[at].top + from - innerHeight / 2));
+      const r = [...range.getClientRects()].filter((q) => q.width > 1 && q.height > 1)[at];
+      if (!r) continue;
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!hit || hit === el || el.contains(hit) || hit.contains(el) || hit.closest("nav, header, .dock")) continue;
+      let over = hit;
+      while (over && !over.contains(el) && !paints(over)) over = over.parentElement;
+      if (over && !over.contains(el)) { note("covered", r); break; }
+    }
+  }
+  window.scrollTo(sx, sy);
+  document.documentElement.style.scrollBehavior = back;
   const fonts = [];
   const first = (stack) => (stack.split(",")[0] || "").trim();
   fonts.push({ role: "body", family: first(getComputedStyle(document.body).fontFamily) });
@@ -199,7 +271,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   const statement = document.querySelector(".role-statement, blockquote");
   if (statement) fonts.push({ role: "statement", family: first(getComputedStyle(statement).fontFamily) });
   const fontFaces = [...document.fonts].filter((f) => f.status === "loaded" || f.status === "unloaded").map((f) => f.family);
-  return { textBoxes, decorations, overlays, labels, marks, bands, columns, fonts, fontFaces };
+  return { textBoxes, decorations, overlays, lost, labels, marks, bands, columns, fonts, fontFaces };
 })()`;
 
 type Measured = Omit<LayoutModel, "route" | "viewport">;

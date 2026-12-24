@@ -213,10 +213,11 @@ test("the repository's own manifest refuses an unversioned source change", () =>
       "class ImageAssetPlanningStage /* changed */",
     );
     const problems = manifestProblems(root, readManifest(root));
-    // The changed module and the stage that imports it are both caught.
+    // The changed module and the stages that import it are all caught: authoring asks the image
+    // plan whether each placed picture can come.
     assert.deepEqual(
       problems.map((problem) => problem.split(":")[0]),
-      ["image-asset-planning", "image-generation"],
+      ["image-asset-planning", "image-generation", "presentation-authoring"],
       problems.join("\n"),
     );
   } finally {

@@ -101,7 +101,7 @@ export interface PageAcceptanceFacts {
   copy: string[];
   /** Text given without standing in the page's text, with where it came from. */
   hidden_copy: Array<{ from: string; text: string }>;
-  /** The whole text of every visible heading, paragraph, list item, quote, term and link. */
+  /** The whole text of every visible heading, paragraph, list item, quote, term, disclosure label and link. */
   blocks: string[];
 }
 
@@ -441,7 +441,7 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
       for (const quoted of content.matchAll(/"((?:[^"\\]|\\.)*)"/g)) give("stylesheet " + pseudo, quoted[1].replace(/\\(.)/g, "$1"));
       for (const named of content.matchAll(/attr\(\s*([\w-]+)/g)) give("stylesheet " + pseudo, el.getAttribute(named[1]));
     }
-  const blocks = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, a, button")]
+  const blocks = [...document.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, summary, a, button")]
     .filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
     .map((el) => collapse(el.textContent));
   return { h1_count: document.querySelectorAll("h1").length, headings, links, forms, frames, visible_ids: visibleIds, anchors, copy, hidden_copy: hidden, blocks };
