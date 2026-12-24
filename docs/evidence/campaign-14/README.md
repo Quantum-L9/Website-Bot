@@ -53,8 +53,9 @@ The plan, gap register and findings are in
 
 ## Open
 
-- **Plan order (W0-G4, W0-G5).** Presentation authoring still runs before the run's content package
-  arrives, and image planning reads the committed presentation.
+- **Plan order (W0-G4, W0-G5).** Open when this evidence was recorded; closed since by the
+  `presentation-authoring` stage, which authors after the content is accepted and before a picture is
+  planned.
 - **Photography.** The challenger has no photography; adding it needs generated images (paid).
 - **Other browsers.** Only Chromium is measured; other engines get the static fallback by design.
 - **Rendering.** Evidence was rendered with Chromium 158.0.8127.88, this container's build.

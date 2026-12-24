@@ -21,8 +21,8 @@
 //   website-bot.redirects/<id>                 the operator's committed redirect map, unchanged,
 //                                              after it was checked against this run's routes
 //                                              (assertRedirects)
-//   website-bot.presentation-spec/<id>         only when this run's design-intelligence stage
-//                                              authored and admitted a presentation spec
+//   website-bot.presentation-spec/<id>         only when this run authored
+//                                              and admitted a presentation spec
 //                                              (Campaign 14): that spec's envelope, under its own
 //                                              ref; otherwise the committed presentation stays
 //
@@ -32,13 +32,16 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
+import { findCatalogFont } from "../../astro_template/src/styles/fontCatalog.js";
 import { generateSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
+import { variableFontFile } from "../intelligence/creative-brief.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { sha256Bytes } from "../services/hashing.js";
 import {
   authoredPresentationOf,
   presentationCompileInput,
+  presentationTypefaces,
 } from "../stages/DesignIntelligenceStage.js";
 import {
   DELIVERED_IMAGES_REF_PREFIX,
@@ -92,6 +95,9 @@ function replaceRef(value: unknown, from: string, to: string): unknown {
 export const CONTENT_PACKAGE_REF_PREFIX = "seo-bot.structured-content-package/";
 const IMAGES_OUTPUT_DIR = "public/images/";
 const OPAQUE_ASSET = "l9.binding/opaque-asset@1";
+const FONTS_OUTPUT_DIR = "public/fonts/";
+/** Where the factory vendors its open-licensed faces (astro_template/src/styles/fontCatalog.ts). */
+const VENDORED_PUBLIC_DIR = "astro_template/public";
 
 interface Pin {
   path?: string;
@@ -130,6 +136,35 @@ function workspaceRelative(workspaceRoot: string, path: string, what: string): s
   if (rel === "" || rel.startsWith("..") || isAbsolute(rel))
     fail(`${what} (${path}) is outside the compiler workspace ${workspaceRoot}`);
   return rel.replaceAll("\\", "/");
+}
+
+/**
+ * The font files an authored presentation needs, each with its licence, as pinned asset outputs.
+ * The shell loads a family from one variable file; a family without one would silently fall back
+ * to a system face, so it is refused.
+ */
+function typefaceOutputs(
+  families: readonly string[],
+  workspaceRoot: string,
+): RunRequestTemplate["outputs"] {
+  const files = families.flatMap((family) => {
+    const font = findCatalogFont(family);
+    const file = variableFontFile(family);
+    if (!font?.faces.some((face) => face.file === file))
+      return fail(`the authored presentation sets ${family}, which the factory does not self-host`);
+    return [file, font.license];
+  });
+  return [...new Set(files)].map((file) => {
+    const path = `${FONTS_OUTPUT_DIR}${file.slice("/fonts/".length)}`;
+    const assetPath = `${VENDORED_PUBLIC_DIR}${file}`;
+    return {
+      id: path,
+      path,
+      binding_chain: [OPAQUE_ASSET],
+      target_ir_contract: "l9.target-ir/opaque-asset@1",
+      asset: { path: assetPath, digest: digestOf(readFileSync(resolve(workspaceRoot, assetPath))) },
+    };
+  });
 }
 
 /**
@@ -267,6 +302,17 @@ export function buildRunRequest(
     // `swapped` is a fresh copy of every key of `request` and replaces it. No [[Set]] copy, so no
     // key of the parsed template can reach an object's prototype.
     request = swapped;
+    // The typefaces it sets ship with it, and only those: the committed request pins the faces of
+    // the presentation it was written for.
+    request.outputs = [
+      ...request.outputs.filter(
+        (output) =>
+          !(
+            output.path.startsWith(FONTS_OUTPUT_DIR) && output.binding_chain?.includes(OPAQUE_ASSET)
+          ),
+      ),
+      ...typefaceOutputs(presentationTypefaces(authored.spec), workspaceRoot),
+    ];
   }
   return { request, inputsDir: inputsRel, images, deliversImages };
 }

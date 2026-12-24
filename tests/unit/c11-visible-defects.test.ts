@@ -36,9 +36,9 @@ const SCREENS = [
 ] as const;
 
 const LIGHT =
-  "--color-ground:#FBF8F3;--color-surface:#F1ECE3;--color-text:#1C1A17;--color-accent:#5B3FA6";
+  "--color-ground:#FBF8F3;--color-surface:#F1ECE3;--color-text:#1C1A17;--color-accent:#5B3FA6;--mark-ground:#1C1A17";
 const DARK =
-  "--color-ground:#050309;--color-surface:#120A1F;--color-text:#F4F0FF;--color-accent:#8B4DFF";
+  "--color-ground:#050309;--color-surface:#120A1F;--color-text:#F4F0FF;--color-accent:#8B4DFF;--mark-ground:#050309";
 const document = (scheme: "light" | "dark", main: string): string =>
   `<html class="scheme-${scheme}" style="--type-base:1.125rem;--type-ratio:1.5;--gutter:2rem;--content-width:54rem;${scheme === "light" ? LIGHT : DARK}"><head><style>${STYLES}</style></head><body><main>${main}</main></body></html>`;
 

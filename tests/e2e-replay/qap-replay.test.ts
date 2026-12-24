@@ -24,7 +24,15 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
@@ -944,6 +952,93 @@ void test("(m2) resume: a run killed after the compiler stage resumes to a relea
       );
       await assertReleased(ws, receiptId);
       t.diagnostic(`resumed: ${JSON.stringify(compilerPathRun(ws))}`);
+    });
+  } finally {
+    cleanup(ws);
+  }
+});
+
+/**
+ * WB-CREATIVE-INTELLIGENCE-01: the recorded authoring reply (tests/fixtures/c11-authoring) as this
+ * run's author returns it, with one typeface the committed request does not ship. This client
+ * supplies no photograph and turned generation off, so the spec places no picture.
+ */
+function authoringFixtures(ws: Workspace): string {
+  const recorded = JSON.parse(
+    readFileSync(join(REPO, "tests/fixtures/c11-authoring/valid.response.json"), "utf-8"),
+  ) as { choices: Array<{ message: { content: string | Record<string, unknown> } }> };
+  const message = recorded.choices[0]?.message;
+  assert.ok(message);
+  const spec = JSON.parse(String(message.content));
+  spec.spec_id = `${CLIENT_ID}.authored`;
+  spec.visual_system.type.roles.display = "Archivo";
+  message.content = spec;
+  const fixtures = join(ws.work, "fixtures");
+  cpSync(FIXTURES, fixtures, { recursive: true });
+  writeFileSync(
+    join(fixtures, "deepseek", "presentation-authoring.json"),
+    JSON.stringify({ match: ["You are also the art director."], response: recorded }),
+  );
+  return fixtures;
+}
+
+void test("(m2) authoring: a run that authors its own presentation realizes and ships that one, and a killed run resumes without buying it again", {
+  skip:
+    COMPILER_ROOT || M2_REQUIRED
+      ? false
+      : "set L9_SEMANTIC_COMPILER_ROOT to a semantic-compiler checkout at config/semantic-compiler.json's sha, with .venv installed",
+  timeout: 1_800_000,
+}, async () => {
+  assert.ok(
+    COMPILER_ROOT,
+    "C11_M2_REQUIRED: L9_SEMANTIC_COMPILER_ROOT must name the installed compiler",
+  );
+  const ws = workspace();
+  ws.fixtures = authoringFixtures(ws);
+  const authoringCalls = () =>
+    preloadEntries(ws).filter((entry) => entry.fixture?.includes("presentation-authoring.json"))
+      .length;
+  try {
+    await withSeoBot([], async (seoBot) => {
+      const env = pipelineEnv(ws, seoBot.url);
+      const first = await runPipeline(
+        env,
+        [...firstRunArgs(ws), "--author-presentation"],
+        "compiler-realization",
+      );
+      assert.equal(first.killed, true, `the run never passed the compiler stage:\n${tail(first)}`);
+      assert.equal(authoringCalls(), 1, "one authoring call");
+      const record = readFileSync(join(ws.evidenceDir, "presentation-authoring.json"), "utf-8");
+      const realizationBefore = readFileSync(
+        join(ws.evidenceDir, "realization-evidence.json"),
+        "utf-8",
+      );
+      const realization = JSON.parse(realizationBefore) as RealizationEvidence;
+      const presentation = realization.inputs.find((entry) =>
+        entry.ref.startsWith("website-bot.presentation-spec/"),
+      );
+      assert.equal(presentation?.ref, `website-bot.presentation-spec/${CLIENT_ID}.authored`);
+      assert.equal(presentation?.digest, `sha256:${JSON.parse(record).envelope_sha256}`);
+
+      // The resume names neither the flag nor the spec: the build's evidence says how it started.
+      const resumed = await runPipeline(env, resumeArgs(ws));
+      const receiptId = assertCompleted(resumed);
+      assert.equal(authoringCalls(), 1, "the resume bought the presentation again");
+      assert.equal(
+        readFileSync(join(ws.evidenceDir, "presentation-authoring.json"), "utf-8"),
+        record,
+      );
+      assert.equal(
+        readFileSync(join(ws.evidenceDir, "realization-evidence.json"), "utf-8"),
+        realizationBefore,
+        "the resume realized the site again",
+      );
+      await assertReleased(ws, receiptId);
+
+      const fonts = readdirSync(join(ws.outputDir, "public", "fonts")).sort();
+      assert.ok(fonts.includes("archivo-latin-wght.woff2"), fonts.join(", "));
+      assert.ok(fonts.includes("OFL-archivo.txt"));
+      keepForReview(ws);
     });
   } finally {
     cleanup(ws);
