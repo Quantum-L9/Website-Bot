@@ -194,6 +194,9 @@ interface ProposalLedger {
   proposals: Proposal[];
 }
 
+/** Builds a creative campaign keeps for measured repairs; past them a critique goes first. */
+export const MEASURED_REPAIRS = 2;
+
 /** An authored spec the gates refused, as against a provider fault or a spent budget. */
 function isAuthoringRefusal(error: unknown): boolean {
   return (
@@ -305,10 +308,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       `AUTHOR ${id} (${idea.directive.id}${idea.revises ? `, revising ${idea.revises}` : ""})`,
     );
     try {
-      writeAtomic(
-        specPath(id),
-        await creative.author(id, idea, pinnedVariant(), designNotes(learnings())),
-      );
+      writeAtomic(specPath(id), await creative.author(id, idea, pinnedVariant()));
       return null;
     } catch (error) {
       if (!isAuthoringRefusal(error)) throw error;
@@ -611,7 +611,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
           const lost = creative.comparisonOf(id, proposal.parent_candidate_id);
           return {
             proposal,
-            findings: [...measuredFindings(id), ...(lost ? critiqueOf(lost) : [])],
+            findings: [...measuredFindings(id), ...(lost ? critiqueOf(lost, true) : [])],
           };
         })
         .filter(({ findings }) => findings.length > 0)
@@ -631,7 +631,10 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     if (index.aggregate.hard_gate_failures.length > 0) return null;
     const verdict = await creative.qualify(await builtCandidate(champion));
     if (verdict.qualified) return null;
-    const findings = [...measuredFindings(champion), ...verdict.reports.flatMap(critiqueOf)];
+    const findings = [
+      ...measuredFindings(champion),
+      ...verdict.reports.flatMap((report) => critiqueOf(report)),
+    ];
     return findings.length > 0
       ? { directive: idea.directive, revises: champion, findings: findings.slice(0, 20) }
       : null;
@@ -664,6 +667,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     // Order: every direction, then what the checks found on the leader, then its critique.
     const { proposals } = loadLedger();
     const tried = proposals.filter((proposal) => proposal.idea && !proposal.idea.revises).length;
+    const repairs = proposals.filter((proposal) => !proposal.idea).length;
     const measured = measuredFailure(index);
     // Tuning the starting version is left for when no idea is left to improve on it.
     const authoredLeads = authoredOrigin(index.candidate_id) !== null;
@@ -671,6 +675,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       !pending &&
       authoredLeads &&
       tried >= (config.creative?.directions ?? 0) &&
+      repairs < MEASURED_REPAIRS &&
       measured.actionable
     )
       return measured.failure;
@@ -880,7 +885,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       changed: ["*"],
       failure: null,
       settled: null,
-      idea: chosenIdea,
+      idea: { ...chosenIdea, notes: designNotes(learnings()) },
     };
     // Recorded before anything is bought: an interrupted round resumes as the same candidate.
     ledger.proposals.push(proposal);

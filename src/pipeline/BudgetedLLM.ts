@@ -89,3 +89,38 @@ export function budgetedLLM(adapter: WebsiteFactoryLLM, ledger: SpendLedger): We
   Object.defineProperty(wrapped, BUDGETED, { value: { ledger, inner } satisfies BudgetedMarker });
   return wrapped;
 }
+
+/**
+ * `env` with the adapter's own allowance held to what the ledger has left, so its in-call
+ * reservation can never authorize spend the ledger lacks.
+ */
+export function envWithinLedger(
+  ledger: Pick<SpendLedger, "remainingUsd">,
+  env: NodeJS.ProcessEnv,
+): NodeJS.ProcessEnv {
+  const configured = Number(env.LLM_BUILD_BUDGET_USD);
+  const remaining = Math.max(ledger.remainingUsd, 0.000001);
+  return {
+    ...env,
+    LLM_BUILD_BUDGET_USD: String(
+      Number.isFinite(configured) && configured > 0 ? Math.min(configured, remaining) : remaining,
+    ),
+  };
+}
+
+/**
+ * A budgeted client for a run that also buys other things. An adapter counts only its own calls
+ * against the allowance it was made with, so pictures bought in between would not reduce it. Here
+ * each call gets an adapter whose allowance is what the ledger has left at that moment. Calls must
+ * be made one at a time.
+ */
+export function ledgerBoundLLM(
+  ledger: SpendLedger,
+  create: (env: NodeJS.ProcessEnv) => WebsiteFactoryLLM,
+  env: NodeJS.ProcessEnv = process.env,
+): Pick<WebsiteFactoryLLM, "strategize"> {
+  return {
+    strategize: (...args) =>
+      budgetedLLM(create(envWithinLedger(ledger, env)), ledger).strategize(...args),
+  };
+}

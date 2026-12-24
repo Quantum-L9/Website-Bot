@@ -25,7 +25,8 @@ import {
 import { evaluateChampionPromotion, lostMeasurements } from "./candidate-evaluation.js";
 import { assertFrontier } from "./invalidation-frontier.js";
 import { assertMutationEnvelope } from "./mutation-plan.js";
-import { assertCurrentRules } from "./quality-dimensions.js";
+import { isLeftToReviewer } from "./quality-delta-index.js";
+import { assertCurrentRules, isHardGateDimension } from "./quality-dimensions.js";
 import { reviewPackagePath, writeReviewPackage } from "./review-package.js";
 import { buildExhaustionEscalation, type ReviewBlocker, reviewBlockers } from "./reviewable.js";
 import {
@@ -244,8 +245,9 @@ interface PromotionDecision {
 
 /**
  * A change of design is promoted only when it is sound and preferred. Soundness first, since no
- * preference outweighs a failed gate and a judge costs money: every hard gate passes, nothing the
- * champion measured is lost, and nothing got worse that no longer passes its own check. A measure
+ * preference outweighs a failed gate and a judge costs money: every hard gate passes, or is one only
+ * a person can decide, and nothing got worse, against the baseline or the champion, that no longer
+ * passes its own check. A measure
  * that moved but still passes (more bytes, for pictures there were none of) is not a regression a
  * redesign can be refused for. Its rounds never count as no progress: the ideas are a bounded list.
  */
@@ -255,16 +257,22 @@ async function decideByPreference(
   plan: CandidateMutationPlan,
   challenger: QualityDeltaIndex,
 ): Promise<PromotionDecision> {
-  const champion = await config.deps.evaluateCandidate(championId);
-  const lost = lostMeasurements(challenger, champion);
-  const worse = challenger.results.filter(
+  const undecided = challenger.results.filter(
     (result) =>
-      challenger.aggregate.regressions_vs_baseline.includes(result.dimension) &&
-      result.status !== "PASS",
+      isHardGateDimension(result.dimension) &&
+      result.status === "INCONCLUSIVE" &&
+      !isLeftToReviewer(result),
+  );
+  const regressed = new Set([
+    ...challenger.aggregate.regressions_vs_baseline,
+    ...challenger.aggregate.regressions_vs_champion,
+  ]);
+  const worse = challenger.results.filter(
+    (result) => regressed.has(result.dimension) && result.status !== "PASS",
   );
   const reasons = [
     ...challenger.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
-    ...(lost.length > 0 ? [`no longer measured: ${lost.join(", ")}`] : []),
+    ...undecided.map((result) => `hard gate not measured: ${result.dimension}`),
     ...worse.map((result) => `regressed: ${result.dimension}`),
   ];
   if (reasons.length > 0) return { promote: false, reasons, noProgress: false };

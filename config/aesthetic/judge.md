@@ -78,5 +78,5 @@ Return JSON only:
   },
   "critical_defects_a": ["NONE"],
   "critical_defects_b": ["NONE"],
-  "short_reason": "Maximum 60 words. Describe observable evidence only."
+  "short_reason": "Maximum 60 words. Describe observable evidence only. Write IMAGE A and IMAGE B in full, never A or B alone."
 }

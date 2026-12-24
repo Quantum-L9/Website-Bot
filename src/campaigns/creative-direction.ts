@@ -24,9 +24,10 @@ import { parse } from "yaml";
 import { compileCreativeBrief } from "../intelligence/creative-brief.js";
 import { proposeCreativeDirections } from "../intelligence/creative-directions.js";
 import type { BuildContext, ProvidedImageSpec } from "../pipeline/BuildContext.js";
+import { BuildError } from "../pipeline/BuildError.js";
 import { evidenceDigest } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import { FileEvidenceStore } from "../pipeline/evidence/FileEvidenceStore.js";
-import { admitPaidStage, IMAGE_GENERATION_STAGE } from "../pipeline/PaidStageAdmission.js";
+import { IMAGE_GENERATION_STAGE } from "../pipeline/PaidStageAdmission.js";
 import type { SpendLedger } from "../pipeline/SpendLedger.js";
 import {
   DELIVERED_IMAGES_REF_PREFIX,
@@ -41,6 +42,7 @@ import {
   withImageOutputs,
   withTypefaceOutputs,
 } from "../realization/runCompileRequest.js";
+import { resolveImageGenerator } from "../services/images/ImageGenerationPort.js";
 import type { ImageGenerator } from "../services/images/ImageGenerator.js";
 import type { WebsiteFactoryLLM } from "../services/llm.js";
 import { TaskComplexity, TaskType } from "../services/llm.js";
@@ -58,10 +60,12 @@ import { type BenchmarkVerdict, judgeAgainstBenchmark } from "../validation/aest
 import {
   AESTHETIC_RUBRIC,
   defaultJudgeDeps,
+  holdsVerdict,
   type JudgeDeps,
   type JudgeReport,
   type JudgeSubject,
   judgeSubjectOf,
+  orientedReason,
   runJudge,
   type ViewportName,
 } from "../validation/blind-judge.js";
@@ -94,6 +98,8 @@ export function creativeConfigErrors(config: CreativeConfig): string[] {
     errors.push("pages must start with /");
   if (config.directives && config.directives.length !== config.directions)
     errors.push("directives must be as many as directions");
+  if (new Set(config.directives?.map(({ id }) => id)).size !== (config.directives?.length ?? 0))
+    errors.push("directives must have different ids");
   if (
     config.image_budget_usd_per_candidate !== undefined &&
     !(
@@ -111,6 +117,8 @@ export interface CreativeIdea {
   /** The candidate this one answers the critique of. */
   revises?: string;
   findings?: AcceptanceFinding[];
+  /** What earlier comparisons showed when the idea was chosen; it does not change on a resume. */
+  notes?: string[];
 }
 
 export interface Preference {
@@ -137,7 +145,7 @@ export interface CreativeOptions {
   campaignId: string;
   config: CreativeConfig;
   compileRequest: string;
-  llm: WebsiteFactoryLLM;
+  llm: Pick<WebsiteFactoryLLM, "strategize">;
   ledger: SpendLedger;
   env?: NodeJS.ProcessEnv;
   /** Test seams. */
@@ -161,17 +169,22 @@ function writeJson(path: string, value: unknown): void {
   renameSync(partial, path);
 }
 
-/** What the judge said against the candidate, worst first, once each. */
-export function critiqueOf(report: JudgeReport): AcceptanceFinding[] {
+/**
+ * What the judge said against the candidate, worst first, once each. `lostTo` is for a comparison
+ * between two versions of this site: the reasons it was not preferred are then about this site too.
+ * Reasons given against the benchmark describe another business's pages and are left out.
+ */
+export function critiqueOf(report: JudgeReport, lostTo = false): AcceptanceFinding[] {
   const notes = report.trials.flatMap((trial) => {
     const [route = "/", viewport = ""] = trial.pair.split("::");
+    const reason = orientedReason(trial);
     const lost =
-      trial.candidate_preference !== "CANDIDATE" && trial.short_reason
+      lostTo && trial.candidate_preference !== "CANDIDATE" && reason
         ? [
             {
               rank: 1,
               route,
-              text: `${viewport}: reviewers did not prefer this page: ${trial.short_reason}`,
+              text: `${viewport}: reviewers did not prefer this page: ${reason}`,
             },
           ]
         : [];
@@ -204,7 +217,7 @@ export function verdictReasons(report: JudgeReport, limit = 3): string[] {
     ...new Set(
       report.trials
         .filter((trial) => (trial.candidate_preference === "CANDIDATE") === won)
-        .map((trial) => trial.short_reason)
+        .map((trial) => orientedReason(trial))
         .filter((reason): reason is string => Boolean(reason)),
     ),
   ].slice(0, limit);
@@ -331,6 +344,55 @@ export function creativeDirector(options: CreativeOptions) {
     return known;
   };
 
+  /**
+   * The image provider behind the campaign's ledger. Each picture is admitted before it is asked for
+   * and charged as it arrives, so a campaign killed between two pictures has paid for what it holds,
+   * and a picture already held costs nothing.
+   */
+  const boughtPictures = (): ImageGenerator | undefined => {
+    if (config.image_budget_usd_per_candidate === undefined) return undefined;
+    const resolution = options.imageGenerator ? undefined : resolveImageGenerator({ env });
+    const provider =
+      options.imageGenerator ??
+      (resolution?.status === "configured" ? resolution.generator : undefined);
+    if (!provider) return undefined;
+    const cost = provider.costPerImageUsd ?? 0;
+    return {
+      costPerImageUsd: cost,
+      async generate(request) {
+        ledger.admit("images", cost, IMAGE_GENERATION_STAGE);
+        const result = await provider.generate(request);
+        ledger.charge("images", cost, "provider_reported", IMAGE_GENERATION_STAGE);
+        return result;
+      },
+    };
+  };
+
+  /**
+   * A campaign's inputs are what its candidates were authored from and compared on. Changing one half
+   * way would keep earlier work under a different question, so it is refused: that is a new campaign.
+   * How many revisions are allowed is a budget, not an input.
+   */
+  const bindInputs = (): void => {
+    const path = join(campaignRoot, "creative-inputs.json");
+    const { revisions: _revisions, ...inputs } = config;
+    const digests = {
+      schema: "website-bot.creative-inputs/v1",
+      config: evidenceDigest(inputs),
+      compile_request: sha256(readFileSync(join(root, options.compileRequest), "utf8")),
+    };
+    if (!existsSync(path)) return writeJson(path, digests);
+    const recorded = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
+    const changed = (["config", "compile_request"] as const).filter(
+      (key) => recorded[key] !== digests[key],
+    );
+    if (changed.length > 0)
+      throw new Error(
+        `${options.campaignId} was started with another ${changed.join(" and ")}; start a new campaign`,
+      );
+  };
+  bindInputs();
+
   /** The campaign's directions, proposed once and kept, or the operator's own. */
   const directions = async (learnings: readonly string[]): Promise<CreativeDirective[]> => {
     if (config.directives) return config.directives;
@@ -357,12 +419,7 @@ export function creativeDirector(options: CreativeOptions) {
    * Authors a candidate's spec and obtains its pictures. The authoring record and the picture cache
    * make a second call after an interruption free. Returns the spec's canonical bytes.
    */
-  const author = async (
-    id: string,
-    idea: CreativeIdea,
-    variant: string,
-    learnings: readonly string[],
-  ): Promise<Uint8Array> => {
+  const author = async (id: string, idea: CreativeIdea, variant: string): Promise<Uint8Array> => {
     const ctx = await contextFor(id);
     const prior = idea.revises
       ? (parse(
@@ -374,7 +431,7 @@ export function creativeDirector(options: CreativeOptions) {
       workspaceRoot: root,
       variant,
       directive: idea.directive,
-      learnings,
+      learnings: idea.notes ?? [],
       ...(prior ? { revision: { prior, findings: idea.findings ?? [] } } : {}),
     }).run(ctx);
     const authored = authoredPresentationOf(ctx);
@@ -382,12 +439,19 @@ export function creativeDirector(options: CreativeOptions) {
     await new ImageAssetPlanningStage(
       imagePlanningFor({ requestPath: options.compileRequest }),
     ).run(ctx);
-    const settleImages = admitPaidStage(ctx, ledger, IMAGE_GENERATION_STAGE);
-    try {
-      await new ImageGenerationStage(options.imageGenerator).run(ctx);
-    } finally {
-      settleImages();
-    }
+    const generator = boughtPictures();
+    const planned = (ctx.imageAssetPlan?.assets ?? []).filter(
+      (asset) => asset.resolution.source === "generated",
+    ).length;
+    const cost = planned * (generator?.costPerImageUsd ?? 0);
+    if (cost > (config.image_budget_usd_per_candidate ?? 0) + 1e-9)
+      throw new BuildError(
+        "DESIGN_REASONING_FAILED",
+        `the design asks for ${planned} generated pictures ($${cost.toFixed(2)}), more than one candidate may buy`,
+        false,
+        { failure_class: "pictures_over_budget" },
+      );
+    await new ImageGenerationStage(generator).run(ctx);
     const missing = (ctx.imageAssetPlan?.assets ?? []).filter(
       (asset) =>
         asset.resolution.source === "generated" && !ctx.resolvedImages?.has(asset.placement),
@@ -490,12 +554,13 @@ export function creativeDirector(options: CreativeOptions) {
             ),
         },
         subjects,
+        (reply) => holdsVerdict(reply, AESTHETIC_RUBRIC.dimensions),
       ),
   });
 
   /**
-   * A comparison that could not be made is not a lost one: it stops the campaign, which asks again
-   * for what is missing when it is resumed. A reply that said nothing usable is kept and counts.
+   * A comparison that is not complete is not a lost one: it stops the campaign, which asks for what
+   * is missing, a reply that held no verdict included, when it is resumed.
    */
   const requireVerdict = (report: JudgeReport, what: string): void => {
     const unasked = report.reasons.filter((reason) =>
@@ -503,6 +568,7 @@ export function creativeDirector(options: CreativeOptions) {
         "CAPTURE_FAILED",
         "EVALUATION_FAILED",
         "UNEXPECTED_ERROR",
+        "VERDICT_INVALID",
         "MISSING_EVALUATOR_CREDENTIALS",
       ].includes(reason),
     );

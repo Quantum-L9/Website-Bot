@@ -423,6 +423,28 @@ export function normalizeTrial(
   };
 }
 
+/**
+ * The judge's reason in words that mean the same in every trial. The two sites change sides from
+ * trial to trial, so "IMAGE A" is the candidate in one reason and the other site in the next. A
+ * reason that names a side any other way is left out: it would say the opposite half the time.
+ */
+export function orientedReason(
+  trial: Pick<Trial, "candidate_side" | "short_reason">,
+): string | undefined {
+  const text = trial.short_reason?.replace(
+    /\b(?:the )?(?:image|site|page|design|option) ([AB])\b/gi,
+    (_, side: string) =>
+      side.toUpperCase() === trial.candidate_side ? "this site" : "the other site",
+  );
+  return text && /\bB\b|\bA(?='s|\W*$| (?:and|or|vs|over|than|has|is|wins)\b)/.test(text)
+    ? undefined
+    : text;
+}
+
+/** Whether a reply holds a complete verdict on `dimensions`. */
+export const holdsVerdict = (reply: string, dimensions: readonly string[]): boolean =>
+  normalizeTrial(reply, "A", dimensions).candidate_preference !== "INVALID";
+
 function unitInterval(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1
     ? value

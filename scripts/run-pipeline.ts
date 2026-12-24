@@ -8,6 +8,7 @@ import {
   keepImprovementSnapshot,
   resumeImprovementSnapshot,
 } from "../src/intelligence/improvement-snapshot.js";
+import { envWithinLedger } from "../src/pipeline/BudgetedLLM.js";
 import {
   type BuildContext,
   type ExecutionMode,
@@ -293,14 +294,7 @@ if (resume)
   );
 // The LLM adapter's own allowance is sized to what remains of the build cap,
 // so its in-call reservation check can never authorize spend the ledger lacks.
-const llmEnv = { ...process.env };
-if (spendLedger) {
-  const configured = Number(process.env.LLM_BUILD_BUDGET_USD);
-  const remaining = Math.max(spendLedger.remainingUsd, 0.000001);
-  llmEnv.LLM_BUILD_BUDGET_USD = String(
-    Number.isFinite(configured) && configured > 0 ? Math.min(configured, remaining) : remaining,
-  );
-}
+const llmEnv = spendLedger ? envWithinLedger(spendLedger, process.env) : { ...process.env };
 
 const ctx: BuildContext = {
   buildId,

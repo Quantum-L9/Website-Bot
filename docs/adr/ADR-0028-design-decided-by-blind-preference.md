@@ -24,13 +24,15 @@ remember qualified.
    operator. Each is authored as a `website-bot.presentation-spec/v1`, gets its pictures through the
    ordinary image stages, and is compiled, built and measured like any other candidate. Nothing but
    the compiler writes a site.
-2. **Soundness first, then preference.** A design is judged only if every hard gate passes, nothing
-   the champion measured is lost, and nothing that got worse now fails its own check. It is promoted
+2. **Soundness first, then preference.** A design is judged only if every hard gate passes, or is
+   one only a person can decide, and nothing that got worse, against the baseline or the champion,
+   now fails its own check. It is promoted
    only if the blind judge prefers it over the champion: Wilson lower bound over 0.5, and no critical
    defect. Everything else is rejected. There is no beauty score and no threshold on one (D-08).
-3. **No verdict is not a verdict.** A tie, an undecided comparison or an unusable reply never
-   promotes. A comparison that could not be made (no credentials, a failed capture, a failed call, a
-   spent budget) stops the campaign as BLOCKED; it is resumed, never decided.
+3. **No verdict is not a verdict.** A tie or an undecided comparison never promotes. A comparison that
+   is not complete (no credentials, a failed capture or call, a reply that holds no verdict, a spent
+   budget) stops the campaign as BLOCKED. Resumed, it asks only for what is missing. Within a run no
+   reply is ever asked for again (ADR-0021).
 4. **A benchmark for a site with nothing to beat.** Two anchors are kept as screenshots pinned by
    digest in `config/aesthetic/benchmark.v1/`: a **floor**, a sound and plain compiled site, which
    must be beaten by the rule of clause 2; and a **bar**, a site worth being compared with, against
@@ -41,10 +43,13 @@ remember qualified.
    `assets.sourceSite.url` to the benchmark. Production deployment requires a passing verdict for
    every client. A client with a site is still judged against that site, by the ADR-0021 instruction.
 6. **Critique is used.** What a check or the judge found against a candidate goes back to an author as
-   findings for a revision of that candidate's spec. How often is bounded by the config.
+   findings for a revision of that candidate's spec, in words that do not depend on which side it was
+   shown on. How often is bounded by the config.
 7. **Spend.** Every paid call of a campaign goes through one spend ledger in the campaign's own
-   directory, under one cap that holds across resumes. Directions, accepted specs, pictures and judge
-   replies are kept under a digest of what was asked, so a resumed campaign buys none of them twice.
+   directory, under one cap that holds across resumes; no call may reserve more than is left of it. Directions, accepted specs, pictures and judge
+   replies are kept under a digest of what was asked, so a resumed campaign buys none of them twice. A campaign
+   whose config or compile request changed is refused, because its earlier work answered another
+   question; a new campaign is started instead.
 8. **Learning.** The judge's reasons, and a person's recorded preference between two candidates, are
    kept as learning events and told to the next author of that client's site as advice. They are
    free text about one client's site, so they never leave that client.

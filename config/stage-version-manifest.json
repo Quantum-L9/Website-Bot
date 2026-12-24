@@ -1545,6 +1545,11 @@
         {
           "version": "2.3.0",
           "fingerprint": "sha256:3c195e9a6f4f3ee01a49b05326bd1dc115604d735ef9d16d3cd868694da3a0a2"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:7e3aafb7ba01eb3c34845f5fff56c06bf04454645d4cbc3a122ff2a96c1446b2",
+          "output_unchanged": "the shared judge module gained two readers of a finished verdict that this stage does not use"
         }
       ]
     },

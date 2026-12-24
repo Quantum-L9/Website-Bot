@@ -31,6 +31,7 @@ import {
 import {
   compilerCampaignDeps,
   loadSiteCampaignConfig,
+  MEASURED_REPAIRS,
   type SiteCampaignConfig,
 } from "../src/campaigns/compiler-deps.js";
 import { compilerPipeline } from "../src/campaigns/compiler-pipeline.js";
@@ -50,7 +51,7 @@ import {
   type QualityDimensionResult,
   type RunnerOutcome,
 } from "../src/campaigns/types.js";
-import { budgetedLLM } from "../src/pipeline/BudgetedLLM.js";
+import { ledgerBoundLLM } from "../src/pipeline/BudgetedLLM.js";
 import { economicsPath, SpendLedger } from "../src/pipeline/SpendLedger.js";
 import { createWebsiteFactoryLLM } from "../src/services/llm.js";
 import {
@@ -248,7 +249,7 @@ async function runCompilerCampaign(
           campaignId,
           config: config.creative,
           compileRequest: config.compile_request,
-          llm: budgetedLLM(createWebsiteFactoryLLM(spend.clientId), spend),
+          llm: ledgerBoundLLM(spend, (env) => createWebsiteFactoryLLM(spend.clientId, { env })),
           ledger: spend,
         })
       : undefined;
@@ -266,10 +267,12 @@ async function runCompilerCampaign(
     campaignRoot,
     deps: { ...deps, watch },
     until: "reviewable",
-    // Every direction and every revision is one build; two are left for measured repairs.
+    // Every direction and every revision is one build, beside the measured repairs.
     maxCandidates:
       optionalInt(args, "max-candidates") ??
-      (config.creative ? config.creative.directions + config.creative.revisions + 2 : undefined),
+      (config.creative
+        ? config.creative.directions + config.creative.revisions + MEASURED_REPAIRS
+        : undefined),
     maxNoProgressRounds: optionalInt(args, "max-no-progress"),
   });
   deps.settle();

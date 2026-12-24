@@ -10,6 +10,7 @@
 // The compiler, the browser and the judge's eye are doubles. No network, no spend.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
@@ -26,12 +27,20 @@ import {
 import { type CreativeConfig, creativeDirector } from "../../src/campaigns/creative-direction.js";
 import { designNotes, humanPreferenceEvent } from "../../src/campaigns/design-learning.js";
 import { transferDecision } from "../../src/campaigns/learning-transfer.js";
+import { recordedJudge } from "../../src/campaigns/recorded-calls.js";
 import { runCampaign } from "../../src/campaigns/runner.js";
 import { siteExpectations } from "../../src/campaigns/site-expectations.js";
+import { ledgerBoundLLM } from "../../src/pipeline/BudgetedLLM.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
-import type { JudgeInvocation, JudgeReport } from "../../src/validation/blind-judge.js";
+import type { ImageGenerator } from "../../src/services/images/ImageGenerator.js";
+import {
+  type JudgeInvocation,
+  type JudgeReport,
+  orientedReason,
+} from "../../src/validation/blind-judge.js";
 import { DEFAULT_RENDER_VIEWPORTS, screenshotName } from "../../src/validation/rendered-site.js";
 import { completeReports } from "../helpers/campaignReports.js";
+import { realPng } from "../helpers/realImage.js";
 
 process.env.L9_MEMORY_MODE = "disabled";
 const { FIXTURES, makeCtx } = await import("../fixtures/c11-authoring/m1.js");
@@ -49,6 +58,8 @@ const DIRECTIONS = ["ledger-room", "night-signal"].map((id) => ({
   id,
   statement: `The ${id} idea belongs to this business because its records become a working picture; one quiet device carries it on every page.`,
 }));
+
+const SECOND = DIRECTIONS[1] as (typeof DIRECTIONS)[number];
 
 type Answer = "win" | "lose" | "tie" | "unasked";
 
@@ -77,7 +88,10 @@ function judgeReport(invocation: JudgeInvocation, answer: Answer): JudgeReport {
         candidate_preference: preference[answer],
         candidate_delta: {},
         candidate_critical_defects: [],
-        short_reason: `${answer}: the type is timid`,
+        short_reason: `${answer}: IMAGE A is timid`,
+        candidate_findings: [
+          { dimension: "typography", severity: "major", observed: "the type is timid" },
+        ],
       },
     ],
     aggregate: {
@@ -97,6 +111,10 @@ interface Script {
   verdicts: Record<string, Answer>;
   /** Candidates on which a check fails. */
   broken?: string[];
+  /** The author places a generated picture on the home page. */
+  pictures?: boolean;
+  /** The image provider dies on this call, once. */
+  pictureFails?: number;
 }
 
 function campaign(name: string, script: Script, creative: CreativeConfig = CREATIVE) {
@@ -113,7 +131,7 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
       context_signature: config.context_signature,
     }),
   );
-  const calls = { directions: 0, author: [] as string[], judged: [] as string[] };
+  const calls = { directions: 0, author: [] as string[], judged: [] as string[], pictures: 0 };
   const events: string[] = [];
   const compiles: string[] = [];
   const candidateOf = (path: string) => /candidates\/(C\d+)/.exec(path)?.[1] ?? "?";
@@ -155,13 +173,28 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
       message.content = JSON.stringify({ directions: DIRECTIONS });
     } else {
       calls.author.push(body.messages.at(-1)?.content ?? "");
-      message.content = message.content.replaceAll("authored-replay", "v3");
+      const spec = JSON.parse(message.content.replaceAll("authored-replay", "v3"));
+      if (script.pictures)
+        spec.routes[0].sections[1].image = { role: "service", treatment: "beside" };
+      message.content = JSON.stringify(spec);
     }
     return new Response(JSON.stringify(envelope), {
       status: 200,
       headers: { "content-type": "application/json" },
     });
   });
+  const imageGenerator: ImageGenerator = {
+    costPerImageUsd: 0.03,
+    async generate() {
+      calls.pictures += 1;
+      if (calls.pictures === script.pictureFails) throw new Error("provider went away");
+      return {
+        bytes: realPng(1344, 768, [calls.pictures * 20, 40, 90]),
+        mimeType: "image/png",
+        model: "fake",
+      };
+    },
+  };
   const make = () => {
     const spendRoot = join(campaignRoot, "spend");
     const director = creativeDirector({
@@ -182,6 +215,7 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
         capUsd: 1,
         resume: existsSync(join(spendRoot, "build-economics.json")),
       }),
+      imageGenerator,
       judgeRunner: async (invocation) => {
         const challenger = candidateOf(String(invocation.candidate.dist));
         const other = invocation.baseline.dist
@@ -229,6 +263,13 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
     compiles,
     run,
     learned,
+    make,
+    spent: () =>
+      (
+        JSON.parse(readFileSync(join(campaignRoot, "spend", "build-economics.json"), "utf8")) as {
+          totals: { by_class: { images: number } };
+        }
+      ).totals.by_class.images,
     dispose: () => rmSync(campaignRoot, { recursive: true, force: true }),
   };
 }
@@ -295,6 +336,11 @@ void test("a leader the benchmark refuses is revised from its critique, and stay
     assert.equal(outcome.terminal, "EXHAUSTED", c.events.join("\n"));
     assert.equal(outcome.campaign.champion?.candidate_id, "C1", "the best version is kept");
     assert.match(c.calls.author[2] ?? "", /the type is timid/);
+    assert.doesNotMatch(
+      c.calls.author[2] ?? "",
+      /reviewers did not prefer this page/,
+      "a reason given against the benchmark is about another business's pages",
+    );
     assert.ok(
       c.events.some((event) => /aesthetic qualification/.test(event)),
       c.events.join("\n"),
@@ -314,7 +360,7 @@ void test("a version that is no longer fully measured is refused before a judge 
     const outcome = await c.run();
     assert.equal(outcome.campaign.champion?.candidate_id, "C2");
     assert.ok(!c.calls.judged.includes("C1 vs C0"));
-    assert.ok(c.events.some((event) => /^REJECT C1 .*no longer measured/.test(event)));
+    assert.ok(c.events.some((event) => /^REJECT C1 .*hard gate not measured/.test(event)));
   } finally {
     c.dispose();
   }
@@ -369,5 +415,149 @@ void test("a person's choice is told to this client's next author first, and to 
   assert.throws(
     () => humanPreferenceEvent({ ...choice, over: "C2", reasons: ["x"] }),
     /two different/,
+  );
+});
+
+void test("a design's pictures are bought one by one and pinned; an interruption buys only what is missing", async () => {
+  const verdicts: Script["verdicts"] = {
+    "C1 vs C0": "win",
+    "C1 vs floor": "win",
+    "C1 vs bar": "win",
+  };
+  const c = campaign(
+    "pictures",
+    { verdicts, pictures: true, pictureFails: 1 },
+    { ...CREATIVE, directions: 1, revisions: 0, image_budget_usd_per_candidate: 0.3 },
+  );
+  DIRECTIONS.length = 1;
+  try {
+    assert.equal((await c.run()).terminal, "BLOCKED", "a design is not judged without its picture");
+    assert.equal(c.calls.judged.length, 0);
+    const outcome = await c.run();
+    assert.equal(outcome.terminal, "REVIEWABLE", c.events.join("\n"));
+    assert.equal(c.calls.author.length, 1, "the design itself was kept");
+    assert.equal(c.calls.pictures, 2);
+    assert.equal(c.spent(), 0.03);
+    const request = parse(
+      readFileSync(join(c.campaignRoot, "candidates/C1/compile-request.yaml"), "utf8"),
+    ) as {
+      semantic_inputs: Array<{ ref: string; path: string }>;
+      outputs: Array<{ path: string }>;
+    };
+    const input = request.semantic_inputs.find((entry) => entry.ref.includes("delivered-images"));
+    const delivered = JSON.parse(readFileSync(join(ROOT, input?.path ?? ""), "utf8")) as {
+      images: Array<{ placement: string; src: string }>;
+    };
+    const picture = delivered.images.find((image) => image.placement === "/:service");
+    assert.ok(picture, "the picture the design places is delivered to the compiler");
+    assert.ok(request.outputs.some((output) => `public${picture.src}` === output.path));
+  } finally {
+    DIRECTIONS.push(SECOND);
+    c.dispose();
+  }
+});
+
+void test("a design that places more pictures than it may buy is refused, and the campaign goes on", async () => {
+  const c = campaign(
+    "overbought",
+    { verdicts: {}, pictures: true },
+    { ...CREATIVE, revisions: 0, image_budget_usd_per_candidate: 0.01 },
+  );
+  try {
+    const outcome = await c.run();
+    assert.equal(outcome.terminal, "EXHAUSTED", c.events.join("\n"));
+    assert.equal(c.calls.pictures, 0);
+    assert.equal(c.calls.author.length, 2, "the next direction is still tried");
+    await c.run();
+    assert.equal(c.calls.author.length, 2, "a refused design is not bought again");
+  } finally {
+    c.dispose();
+  }
+});
+
+void test("a campaign resumed on other inputs is refused; more revisions are a budget, not an input", () => {
+  const c = campaign("inputs", { verdicts: {} });
+  const director = (config: CreativeConfig) =>
+    creativeDirector({
+      root: ROOT,
+      campaignRoot: c.campaignRoot,
+      campaignId: "c16-inputs",
+      config,
+      compileRequest: BASE.compile_request,
+      llm: { strategize: async () => assert.fail("nothing is asked") },
+      ledger: {} as SpendLedger,
+    });
+  try {
+    director(CREATIVE);
+    director({ ...CREATIVE, revisions: 4 });
+    assert.throws(() => director({ ...CREATIVE, pages: ["/"] }), /start a new campaign/);
+  } finally {
+    c.dispose();
+  }
+});
+
+void test("a call may only cost what the ledger has left, pictures included", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c16-cap-"));
+  const allowances: number[] = [];
+  const ledger = SpendLedger.open({
+    buildId: "cap",
+    clientId: "x",
+    mode: "campaign",
+    buildIntent: "CREATIVE_CAMPAIGN",
+    specPath: "x",
+    specDigest: "0".repeat(64),
+    rootDir: dir,
+    capUsd: 1,
+    resume: false,
+  });
+  const llm = ledgerBoundLLM(
+    ledger,
+    (env) => {
+      allowances.push(Number(env.LLM_BUILD_BUDGET_USD));
+      return { strategize: async () => "ok", flushUsage: () => [] } as never;
+    },
+    { LLM_BUILD_BUDGET_USD: "10" },
+  );
+  const task = { type: "strategic_reasoning", complexity: "high" } as never;
+  try {
+    await llm.strategize(task, "s", "u");
+    ledger.charge("images", 0.6, "provider_reported", "image-generation");
+    await llm.strategize(task, "s", "u");
+    assert.deepEqual(allowances, [1, 0.4]);
+    ledger.charge("images", 0.4, "provider_reported", "image-generation");
+    await assert.rejects(llm.strategize(task, "s", "u"), /budget exceeded/i);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("a judge's verdict is asked for once; a reply without one is not kept", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c16-replies-"));
+  const replies = ["cut o", "verdict"];
+  let asked = 0;
+  const judge = () =>
+    recordedJudge(dir, { judge: async () => replies[asked++] ?? assert.fail() }, ["a", "b"], (r) =>
+      r.startsWith("verdict"),
+    );
+  try {
+    assert.equal(await judge().judge("i", "p", [], "/#1"), "cut o");
+    assert.equal(await judge().judge("i", "p", [], "/#1"), "verdict", "asked again on a resume");
+    assert.equal(await judge().judge("i", "p", [], "/#1"), "verdict");
+    assert.equal(asked, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+void test("a reason says the same whichever side the candidate was shown on", () => {
+  const reason = (candidate_side: "A" | "B", short_reason: string) =>
+    orientedReason({ candidate_side, short_reason });
+  const said = "IMAGE A has a clear headline; IMAGE B hides it.";
+  assert.equal(reason("A", said), "this site has a clear headline; the other site hides it.");
+  assert.equal(reason("B", said), "the other site has a clear headline; this site hides it.");
+  assert.equal(reason("A", "A has a clear headline, B hides it."), undefined);
+  assert.equal(
+    reason("A", "A calm page with a clear headline."),
+    "A calm page with a clear headline.",
   );
 });
