@@ -140,10 +140,15 @@ repo-test-fast: ## Bounded PR selection: spec-to-site build-path unit suites
 # the five-route QAP replay through every stage to a release receipt carrying the realization
 # evidence. No paid call, no deploy. A missing compiler credential is a typed failure, never a skip.
 # The compiled templates hold the GDR-ASTRO floor the sandbox image lacks, so the witness builds
-# under host isolation (D-20 Q-1, gap G-04). Run by the Gate 5 job (ci.yml) on every pull request.
+# under host isolation (D-20 Q-1, gap G-04). The m2 job (ci.yml) runs repo-c11-m2-witness, the witness
+# case alone, on every pull request, and all four cases on push to main, nightly and on demand.
 repo-c11-m2: ## M2: install the pinned semantic compiler, then run the compiler-native replay witness
 	bash scripts/c11/install-semantic-compiler.sh
 	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$${RUNNER_TEMP:-$${TMPDIR:-/tmp}}/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\)' tests/e2e-replay/qap-replay.test.ts
+
+repo-c11-m2-witness: ## M2 on a pull request: the witness case alone (one whole site build)
+	bash scripts/c11/install-semantic-compiler.sh
+	L9_SEMANTIC_COMPILER_ROOT="$${L9_SEMANTIC_COMPILER_ROOT:-$${RUNNER_TEMP:-$${TMPDIR:-/tmp}}/l9-semantic-compiler-engine}" C11_M2_REQUIRED=1 L9_MEMORY_MODE=disabled node --import tsx --test --test-timeout=900000 --test-name-pattern='^\(m2\) five-route' tests/e2e-replay/qap-replay.test.ts
 
 repo-test: ## Whole unit and local integration suite (site-factory local scope)
 	$(SITE_TESTS) --scope=local
