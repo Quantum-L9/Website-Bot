@@ -122,6 +122,14 @@ export interface RegistryEntry {
   width: number;
   height: number;
   source: "provided" | "source-site" | "generated";
+  /** Narrower renditions; for a client file, each names the file it was made from. */
+  variants?: Array<{
+    src: string;
+    width: number;
+    height: number;
+    sha256: string;
+    derivedFrom?: string;
+  }>;
 }
 
 /** The realized project, read from disk exactly as Astro would consume it. */
@@ -631,7 +639,12 @@ function assignmentFindings(
   // label the registry carries.
   if (!published) return findings;
   const got = publishedDigest(scope.site, published);
-  if (got === scope.inputDigests.get(assigned.id)) return findings;
+  const input = scope.inputDigests.get(assigned.id);
+  if (got === input)
+    return [
+      ...findings,
+      ...renditionFindings(scope.site, placement, published, input, requirement.route_id),
+    ];
   findings.push({
     id: scope.knownInput.has(got) ? "T06" : "T08",
     route: requirement.route_id,
@@ -639,6 +652,48 @@ function assignmentFindings(
     expected: `the bytes of ${assigned.id}`,
     actual: got === "missing" ? `missing ${published.src}` : `sha256 ${got.slice(0, 12)}`,
   });
+  return findings;
+}
+
+/**
+ * T08 for a client file's renditions (Campaign 15 wave 3, ADR-0015 amendment 2026-12-23): the file
+ * itself is published unchanged, and each rendition beside it is derived from it. A rendition names
+ * the client file it was made from, is narrower, keeps its proportions to the pixel, and is the bytes
+ * its record pins. Anything else would be a modified client image published under its name.
+ */
+export function renditionFindings(
+  site: AssembledSite,
+  placement: string,
+  published: RegistryEntry,
+  inputDigest: string | undefined,
+  route?: string,
+): ContractFinding[] {
+  const findings: ContractFinding[] = [];
+  for (const variant of published.variants ?? []) {
+    const file = join(site.outputDir, "public", variant.src);
+    const proportional =
+      Math.abs(variant.height - Math.round((variant.width * published.height) / published.width)) <=
+      1;
+    const problem = !existsSync(file)
+      ? `missing ${variant.src}`
+      : variant.derivedFrom === undefined || variant.derivedFrom !== inputDigest
+        ? `${variant.src} is derived from ${variant.derivedFrom?.slice(0, 12) ?? "no recorded file"}`
+        : variant.width >= published.width
+          ? `${variant.src} is not narrower than the file`
+          : !proportional
+            ? `${variant.src} changes the proportions`
+            : sha256(readFileSync(file)) !== variant.sha256
+              ? `${variant.src} is not the bytes its record pins`
+              : undefined;
+    if (problem)
+      findings.push({
+        id: "T08",
+        ...(route ? { route } : {}),
+        placement,
+        expected: `renditions derived from ${inputDigest?.slice(0, 12) ?? "the client file"}`,
+        actual: problem,
+      });
+  }
   return findings;
 }
 

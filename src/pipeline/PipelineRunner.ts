@@ -20,6 +20,7 @@ import type { EvidenceKind, EvidenceReference } from "./evidence/EvidenceReferen
 import {
   type ImageAssetManifest,
   type ResolvedImageAsset,
+  variantExtension,
   variantStagedPath,
 } from "./evidence/ImageAssetManifest.js";
 import {
@@ -1011,7 +1012,7 @@ export class PipelineRunner {
         // Variants are reused only when every staged rendition is still beside the file.
         ...(asset.variants?.length &&
         asset.variants.every((variant) =>
-          existsSync(variantStagedPath(absolutePath, variant.width)),
+          existsSync(variantStagedPath(absolutePath, variant.width, variantExtension(variant))),
         )
           ? { variants: asset.variants }
           : {}),
