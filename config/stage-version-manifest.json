@@ -507,6 +507,11 @@
           "version": "2.21.0",
           "fingerprint": "sha256:8394631af7df4d73b82e884513e61ccc934c38fa6f610c16a2bc67c5acbcf45a",
           "output_unchanged": "validator refusals say what to change; what is admitted is the same"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:2a62104c214437345dd3e321418a1910eb4259c15c12326a7dcefc9cc5a0e7e5",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
         }
       ]
     },
@@ -597,6 +602,11 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:3f556b366d650b6f8d961ea4da93c83f7016b8a41e0f42e637a91545a6e44f47"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:4a84a8db2e219203da01fbe231610850a4953f6ab71d59b41af5f08f92ac8294",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
         }
       ]
     },
@@ -1101,6 +1111,11 @@
           "version": "2.13.0",
           "fingerprint": "sha256:6482de3b91b9c05655223f42e56b6fc4ed3304eeb2386dd2495b37dcfa06e59b",
           "output_unchanged": "validator refusals say what to change; what is admitted is the same"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:d9f5d6915fb4a59741cf2fede147f150c47a95aafd0143ec661a768128f9fff6",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
         }
       ]
     },
@@ -1209,6 +1224,11 @@
           "version": "2.5.0",
           "fingerprint": "sha256:879e7d79cd271e6c9afb4b958929fcfd0f2e8f1f6ca70ec117f2e3994de1b862",
           "output_unchanged": "validator refusals say what to change; what is admitted is the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:26e6f26718e35b62110f05e49d1d5edec23fbd07299d0cef3863126f8661b069",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
         }
       ]
     },
@@ -1731,6 +1751,10 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:2619257aca41fecab4f86bc03d166c2cababf1bce9d9af12b37564ddd307c64e"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:05c27b1c4a946c2e7db3f43df9d76c50eeb926e148012377199cdccd99caa9b1"
         }
       ]
     },

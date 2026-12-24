@@ -171,7 +171,7 @@ function referenceEvidence(ctx: BuildContext): DesignReferenceEvidence[] {
 
 export class PresentationAuthoringStage implements Stage {
   name = "presentation-authoring";
-  version = "1.4.0";
+  version = "1.4.1";
   evidence = {
     inputs: (_ctx: BuildContext): EvidenceKind[] => [],
     outputs: (_ctx: BuildContext): EvidenceKind[] => [],

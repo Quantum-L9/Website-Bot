@@ -54,7 +54,11 @@ import {
 } from "../stages/DesignIntelligenceStage.js";
 import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
 import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetPlanningStage.js";
-import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
+import {
+  IMAGE_DEGRADATION_FILE,
+  type ImageGenerationDegradation,
+  ImageGenerationStage,
+} from "../stages/ImageGenerationStage.js";
 import { PresentationAuthoringStage } from "../stages/PresentationAuthoringStage.js";
 import { type BenchmarkVerdict, judgeAgainstBenchmark } from "../validation/aesthetic-benchmark.js";
 import {
@@ -224,6 +228,14 @@ export function verdictReasons(report: JudgeReport, limit = 3): string[] {
 }
 
 export type CreativeDirector = ReturnType<typeof creativeDirector>;
+
+/** The provider's own reason for the first picture it did not make. */
+function whyMissing(ctx: BuildContext): string {
+  const path = join(ctx.evidenceStore.rootDir, IMAGE_DEGRADATION_FILE);
+  if (!existsSync(path)) return "";
+  const { slots } = JSON.parse(readFileSync(path, "utf8")) as ImageGenerationDegradation;
+  return slots[0] ? ` (${slots[0].reason})` : "";
+}
 
 export function creativeDirector(options: CreativeOptions) {
   const { root, config, ledger, llm } = options;
@@ -459,7 +471,7 @@ export function creativeDirector(options: CreativeOptions) {
     // A candidate is never judged without the pictures it was designed around.
     if (missing.length > 0)
       throw new Error(
-        `${id}: no picture could be made for ${missing.map((asset) => asset.placement).join(", ")}`,
+        `${id}: no picture could be made for ${missing.map((asset) => asset.placement).join(", ")}${whyMissing(ctx)}`,
       );
     const own = deliveredImages(ctx.resolvedImages?.values() ?? []);
     const placed = new Set(own.map((image) => image.placement));

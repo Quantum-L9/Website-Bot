@@ -18,6 +18,7 @@ import {
   isBrandMarkCandidate,
   isLogoSlot,
 } from "../services/images/ImageAssetPlanner.js";
+import { resolveClientVision, resolvePaletteAuthority } from "./design-authority.js";
 
 export const CREATIVE_BRIEF_SCHEMA = "website-bot.creative-brief/v1" as const;
 
@@ -227,13 +228,17 @@ function suppliedPictures(ctx: BuildContext): BriefPicture[] {
 }
 
 /**
- * The palette the blueprint resolved (resolvePaletteAuthority: a resolved design spec outranks the
- * client's vision); without a blueprint, the client's own. Observed palettes never count.
+ * The palette with authority (resolvePaletteAuthority: a resolved design spec outranks the client's
+ * vision). A run without a blueprint resolves it here, the same way. Observed palettes never count.
  */
 function declaredPalette(ctx: BuildContext): Record<string, string> {
-  const authority = ctx.websiteBlueprint?.payload.design_direction.palette_authority;
-  if (authority && authority.source !== "none") return { ...authority.tokens };
-  return { ...(ctx.clientVision?.palette ?? ctx.domainSpec.client_vision?.palette ?? {}) };
+  const authority =
+    ctx.websiteBlueprint?.payload.design_direction.palette_authority ??
+    resolvePaletteAuthority({
+      spec: ctx.domainSpec,
+      clientVision: ctx.clientVision ?? resolveClientVision(ctx.domainSpec),
+    });
+  return authority.source === "none" ? {} : { ...authority.tokens };
 }
 
 function references(ctx: BuildContext): Record<string, string[]> {

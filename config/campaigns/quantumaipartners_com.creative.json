@@ -21,7 +21,6 @@
     "domain_spec": "inputs/quantum_ai_partners/domain_spec.normalized.yaml",
     "directions": 3,
     "revisions": 2,
-    "pages": ["/", "/crm-transformation", "/how-it-works"],
-    "image_budget_usd_per_candidate": 0.3
+    "pages": ["/", "/crm-transformation", "/how-it-works"]
   }
 }

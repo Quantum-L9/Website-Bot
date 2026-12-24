@@ -443,6 +443,18 @@ void test("the brief's palette is the one the blueprint resolved, not a lower-ra
   assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#111111" });
 });
 
+void test("without a blueprint the brief carries the palette a resolved design spec declares", () => {
+  const { ctx } = acceptedRun([]);
+  delete ctx.websiteBlueprint;
+  Object.assign(ctx.domainSpec, {
+    design: { status: "resolved", palette: { primary: "#09B70E" } },
+    client_vision: { palette: { primary: "#EEEEEE" } },
+  });
+  assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#09B70E" });
+  Object.assign(ctx.domainSpec, { design: { status: "pending" } });
+  assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#EEEEEE" });
+});
+
 void test("the brief never passes an observed palette as the brand's, and names what is missing", () => {
   const { ctx } = acceptedRun([]);
   delete ctx.domainSpec.client_vision;
