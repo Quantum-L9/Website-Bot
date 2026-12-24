@@ -91,10 +91,6 @@ routes:
       heading_scale: display
       heading_role: statement
       measure: narrow
-    mark:
-      placement: beside_end
-      prominence: seal
-      narrow_placement: hidden
     actions: primary
     block_roles:
     - section: spec-component-1
@@ -490,13 +486,32 @@ routes:
       heading_scale: h3
       heading_role: statement
       measure: narrow
+    # The copy speaks of "the graph shown here", so the section shows it. Its nodes are the ones the
+    # copy's own example connects: a contact at an account who also advises a prospect.
+    figure:
+      kind: illustration
+      capability: website-bot.capability/relationship-graph-illustration@1
+      states:
+      - account
+      - contact
+      - prospect
+      steps:
+      - section: spec-component-3
+      - section: spec-component-4
+      - section: spec-component-4
+      highlight: none
+      annotations: none
+      fictional: true
+      caption: Conceptual illustration
+      caption_detail: fictional illustrative example
+      skip_label: Skip illustration
+      stage_indicator: false
+      scroll_linked: false
+      framed: true
+      narrow:
+        layout: figure_below_copy
+        density: reduced
     separator: hairline
-    scene:
-      capability: website-bot.capability/scroll-reveal@1
-      motion:
-        kind: reveal
-        intensity: low
-      fallback: static
   - content:
     - spec-component-6
     - faqs

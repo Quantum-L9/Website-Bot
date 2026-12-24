@@ -6,8 +6,8 @@
  * immutable; challenger failure never destroys it.
  */
 
-import { utilityOf } from "./quality-delta-index.js";
-import { isHardGateDimension } from "./quality-dimensions.js";
+import { isLeftToReviewer, utilityOf } from "./quality-delta-index.js";
+import { assertCurrentRules, isHardGateDimension } from "./quality-dimensions.js";
 import { payloadDigestOf } from "./semantic-digest.js";
 import type {
   CandidateDisposition,
@@ -163,6 +163,8 @@ export function evaluateChampionPromotion(args: {
   target_dimension: QualityDimension;
 }): { promote: boolean; reasons: string[] } {
   const { challenger, champion, target_dimension } = args;
+  assertCurrentRules(champion, `champion ${champion.candidate_id}`);
+  assertCurrentRules(challenger, `challenger ${challenger.candidate_id}`);
   const reasons: string[] = [];
   const challengerTarget = challenger.results.find(
     (result) => result.dimension === target_dimension,
@@ -173,6 +175,8 @@ export function evaluateChampionPromotion(args: {
   if (challenger.aggregate.hard_gate_failures.length > 0) {
     reasons.push(`hard gates failed: ${challenger.aggregate.hard_gate_failures.join(", ")}`);
   }
+  const lost = lostMeasurements(challenger, champion);
+  if (lost.length > 0) reasons.push(`no longer measured: ${lost.join(", ")}`);
   const newRegressions = challenger.aggregate.regressions_vs_baseline.filter(
     (dimension) => !champion.aggregate.regressions_vs_baseline.includes(dimension),
   );
@@ -197,6 +201,27 @@ export function evaluateChampionPromotion(args: {
     }
   }
   return { promote: reasons.length === 0, reasons };
+}
+
+/**
+ * Hard gates that passed on the reference and have no result on the challenger. A check that did
+ * not run is not a pass, so a version it is missing for cannot replace one that passed it.
+ */
+export function lostMeasurements(
+  challenger: QualityDeltaIndex,
+  reference: QualityDeltaIndex,
+): QualityDimension[] {
+  return challenger.results
+    .filter(
+      (result) =>
+        result.status === "INCONCLUSIVE" &&
+        !isLeftToReviewer(result) &&
+        isHardGateDimension(result.dimension) &&
+        reference.results.some(
+          (other) => other.dimension === result.dimension && other.status === "PASS",
+        ),
+    )
+    .map((result) => result.dimension);
 }
 
 export function candidateEvaluationRef(evaluation: CandidateEvaluation): LearningArtifactRef {

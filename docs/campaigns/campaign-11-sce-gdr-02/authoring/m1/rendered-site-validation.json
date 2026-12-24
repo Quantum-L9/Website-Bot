@@ -8,7 +8,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:7a73571761180543420b8243395afba311286db44693789b0c891442a2051d40",
+      "sha256": "sha256:cb98896f5b35b5750908b90ecfe499bb17f0a75cb628eecb69b1978f49ef08e8",
       "files": 36
     },
     "expectation": {
@@ -20,12 +20,12 @@
     "dependencies": {
       "kind": "resolved-dependencies",
       "path": "npm ls --all --json",
-      "sha256": "sha256:1537c67106baf048b4cacf7be3e2802244edd352fe949f0a48bd0eaeceaa6d0c",
-      "files": 374
+      "sha256": "sha256:ae50b2597dd9b74473ec40919cf86543ef473a4462118dcb83048d985aaa2ccd",
+      "files": 437
     }
   },
   "built_site": {
-    "sha256": "sha256:1b2539d0fbe7a912a0bc65af28bb36ded15f046ccc7005c38f34c8c439729ea9",
+    "sha256": "sha256:dffed0d22060f5ff412297273b7c7feafa25a7b6ff1bdb422b3d6b7f219d130c",
     "files": 18
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",
@@ -106,7 +106,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3339 characters of body text"
+            "detail": "3329 characters of body text"
           },
           {
             "name": "meta_description",
@@ -221,7 +221,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2284 characters of body text"
+            "detail": "2304 characters of body text"
           },
           {
             "name": "meta_description",
@@ -336,7 +336,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2334 characters of body text"
+            "detail": "2354 characters of body text"
           },
           {
             "name": "meta_description",
@@ -451,7 +451,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2369 characters of body text"
+            "detail": "2389 characters of body text"
           },
           {
             "name": "meta_description",
@@ -566,7 +566,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1114 characters of body text"
+            "detail": "1134 characters of body text"
           },
           {
             "name": "meta_description",
@@ -596,7 +596,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "18 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",
@@ -681,7 +681,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "3278 characters of body text"
+            "detail": "3218 characters of body text"
           },
           {
             "name": "meta_description",
@@ -796,7 +796,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2241 characters of body text"
+            "detail": "2193 characters of body text"
           },
           {
             "name": "meta_description",
@@ -911,7 +911,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2252 characters of body text"
+            "detail": "2243 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1026,7 +1026,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "2290 characters of body text"
+            "detail": "2278 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1141,7 +1141,7 @@
           {
             "name": "final_content_present",
             "status": "PASS",
-            "detail": "1045 characters of body text"
+            "detail": "1023 characters of body text"
           },
           {
             "name": "meta_description",
@@ -1171,7 +1171,7 @@
           {
             "name": "internal_links_resolve",
             "status": "PASS",
-            "detail": "20 internal link(s) resolve"
+            "detail": "18 internal link(s) resolve"
           },
           {
             "name": "structured_data_parses",

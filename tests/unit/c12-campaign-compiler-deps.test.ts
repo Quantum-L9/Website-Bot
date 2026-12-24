@@ -9,6 +9,7 @@
 // mapping.
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
@@ -25,20 +26,21 @@ import {
 } from "../../src/campaigns/compiler-deps.js";
 import { mutationById, mutationsFor } from "../../src/campaigns/presentation-mutations.js";
 import { runCampaign } from "../../src/campaigns/runner.js";
+import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import {
   type CandidateObservation,
   dimensionResultsFor,
   observeCandidate,
 } from "../../src/campaigns/site-quality-dimensions.js";
-import {
-  buildLayoutReport,
-  DEFAULT_LAYOUT_OPTIONS,
-  type LayoutModel,
-} from "../../src/validation/rendered-layout/checks.js";
+import type { LayoutModel } from "../../src/validation/rendered-layout/checks.js";
+import { DEFAULT_RENDER_VIEWPORTS, screenshotName } from "../../src/validation/rendered-site.js";
+import { completeReports, layoutReport } from "../helpers/campaignReports.js";
 
 const ROOT = process.cwd();
 const CONFIG = loadSiteCampaignConfig(ROOT, "config/campaigns/quantumaipartners_com.json");
 const QAP_SPEC = parse(readFileSync(join(ROOT, CONFIG.presentation_source), "utf8"));
+
+const ROUTES = siteExpectations(ROOT, CONFIG.compile_request).routes;
 
 /** Layout measured from a spec, the way the real probe measured the QAP v1 build. */
 function layoutOf(spec: Record<string, unknown>): EvaluatedReports["layout"] {
@@ -70,10 +72,7 @@ function layoutOf(spec: Record<string, unknown>): EvaluatedReports["layout"] {
     fonts: [{ role: "body", family: "Inter" }],
     fontFaces: [],
   };
-  return buildLayoutReport([model], {
-    ...DEFAULT_LAYOUT_OPTIONS,
-    businessName: CONFIG.business_name,
-  });
+  return layoutReport(ROUTES, [model]);
 }
 
 function fakePipeline(campaignRoot: string): CandidatePipeline & { compiles: string[] } {
@@ -97,28 +96,16 @@ function fakePipeline(campaignRoot: string): CandidatePipeline & { compiles: str
       mkdirSync(join(workDir, "dist"), { recursive: true });
       return { dist: join(workDir, "dist") };
     },
-    async evaluate(dist) {
+    async evaluate(dist, evidenceDir) {
       const id = candidateOf(dist);
+      mkdirSync(join(evidenceDir, "screenshots"), { recursive: true });
+      for (const route of ROUTES)
+        for (const { name } of DEFAULT_RENDER_VIEWPORTS)
+          writeFileSync(join(evidenceDir, "screenshots", screenshotName(route, name)), "png");
       const spec = parse(
         readFileSync(join(campaignRoot, "candidates", id, "presentation.yaml"), "utf8"),
       );
-      return {
-        layout: layoutOf(spec),
-        siteQuality: {
-          schema: "website-bot.site-quality-report/v1",
-          status: "PASS",
-          target: dist,
-          business_name: CONFIG.business_name,
-          pages: [],
-          summary: { pages: 5, fail: 0, warn: 0, by_check: {} },
-          findings: [],
-          errors: [],
-        } as unknown as EvaluatedReports["siteQuality"],
-        evidence: {
-          gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" },
-          axe: [],
-        },
-      };
+      return { ...completeReports(ROUTES), layout: layoutOf(spec) };
     },
   };
 }
@@ -200,9 +187,10 @@ void test("mapper: unmeasured dimensions are INCONCLUSIVE; verdicts compare find
   ): CandidateObservation =>
     observeCandidate({
       candidate_id: id,
+      expected: { routes: ROUTES },
+      ...completeReports(ROUTES),
       layout: ranLayout ? layoutOf(spec) : null,
       siteQuality: null,
-      evidence: { gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" }, axe: [] },
     });
   const c0 = observe("C0", QAP_SPEC);
   const c1 = observe("C1", mutationById("narrow-hide-current-route").apply(QAP_SPEC)?.spec ?? {});
@@ -217,8 +205,9 @@ void test("mapper: unmeasured dimensions are INCONCLUSIVE; verdicts compare find
   assert.equal(by("responsive.navigation")?.status, "INCONCLUSIVE", "site-quality did not run");
   assert.equal(by("visual.coherence")?.status, "FAIL");
   assert.equal(by("visual.coherence")?.verdict_vs_baseline, "NON_REGRESSED");
-  assert.equal(by("seo.metadata")?.status, "PASS");
-  assert.equal(by("conversion.primary_cta")?.status, "INCONCLUSIVE", "no evaluator measures it");
+  assert.equal(by("seo.metadata")?.status, "INCONCLUSIVE", "titles and descriptions unread");
+  assert.equal(by("seo.internal_links")?.status, "PASS");
+  assert.equal(by("conversion.trust_visibility")?.inconclusive_reason, "person");
   const noLayout = observe("C2", QAP_SPEC, false);
   const blind = dimensionResultsFor({
     campaign_id: "t",
@@ -257,12 +246,9 @@ void test("mapper: with the same number of findings, a materially larger overrun
     };
     return observeCandidate({
       candidate_id: id,
-      layout: buildLayoutReport([model], {
-        ...DEFAULT_LAYOUT_OPTIONS,
-        businessName: CONFIG.business_name,
-      }),
-      siteQuality: null,
-      evidence: { gates: { discoverability: "PASS", rendered_site: "PASS", axe: "PASS" }, axe: [] },
+      expected: { routes: ROUTES },
+      ...completeReports(ROUTES),
+      layout: layoutReport(ROUTES, [model]),
     });
   };
   // Limit 211 px at 844 px tall: a 400 px gap overruns by 189 px.
@@ -278,7 +264,7 @@ void test("mapper: with the same number of findings, a materially larger overrun
   assert.equal(spacing(withGap("C1", 1800))?.measurements.excess_px, 489);
 });
 
-void test("loop: fixes the hard gate, then spacing, then stops BLOCKED on the template-only font finding", async () => {
+void test("loop: fixes the hard gate, then spacing, then reviews the best version with the template-only font finding open", async () => {
   const run = campaign("loop");
   try {
     const deps = run.make();
@@ -288,9 +274,26 @@ void test("loop: fixes the hard gate, then spacing, then stops BLOCKED on the te
       until: "reviewable",
     });
     deps.settle();
-    assert.equal(outcome.terminal, "BLOCKED");
-    assert.match(outcome.campaign.last_error ?? "", /visual\.coherence.*TEMPLATE/);
+    // C1 already clears every gate; the loop goes on while a useful change is left.
+    assert.ok(
+      run.events.some((event) =>
+        /^REVIEW CHECK C2 \(nothing useful is left to change: .*visual\.coherence.*TEMPLATE/.test(
+          event,
+        ),
+      ),
+      run.events.join("\n"),
+    );
+    assert.equal(outcome.terminal, "REVIEWABLE");
     assert.equal(outcome.campaign.champion?.candidate_id, "C2");
+    const review = await deps.reviewPackage("C2");
+    assert.deepEqual(
+      review.questions.map((question) => question.dimension),
+      ["conversion.trust_visibility"],
+    );
+    assert.deepEqual(
+      [...new Set(review.failures.map((finding) => finding.check))],
+      ["font-not-shipped"],
+    );
     const ledger = JSON.parse(readFileSync(join(run.campaignRoot, "proposals.json"), "utf8"));
     assert.deepEqual(
       ledger.proposals.map((p: { mutation_id: string; settled: string }) => [
@@ -415,6 +418,50 @@ void test("resume: a finished candidate is reused, and an interrupted proposal i
     assert.equal(planA.candidate_id, "C1");
     assert.equal(planB.candidate_id, "C1", "the interrupted round's proposal, not a new one");
     assert.equal(planB.integrity.payload_digest, planA.integrity.payload_digest);
+  } finally {
+    run.dispose();
+  }
+});
+
+void test("resume: every candidate, not only C0, is measured again when its inputs are not the recorded ones", async () => {
+  const run = campaign("resume-inputs");
+  try {
+    const first = run.make();
+    await runCampaign({
+      campaignRoot: run.campaignRoot,
+      deps: first,
+      until: "reviewable",
+      maxCandidates: 1,
+    });
+    assert.deepEqual(run.pipeline.compiles, ["C0", "C1"]);
+    const measured = () => run.pipeline.compiles.splice(0);
+    measured();
+    await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), [], "nothing changed: nothing is built");
+
+    // Another compiler: C1's old measurements are another build's.
+    run.pipeline.identity = "fake-compiler@1";
+    await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), ["C0", "C1"]);
+
+    // Measurements that are not the ones the recorded build wrote.
+    const observation = join(run.campaignRoot, "candidates/C1/observation.json");
+    writeFileSync(observation, readFileSync(observation, "utf8").replace('"C1"', '"C9"'));
+    const index = await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), ["C1"]);
+    assert.equal(index.candidate_id, "C1");
+
+    // A receipt from before the rules were an input.
+    const dir = join(run.campaignRoot, "candidates/C1");
+    const receipt = JSON.parse(readFileSync(join(dir, "build-receipt.json"), "utf8"));
+    const sha = (text: string | Buffer) =>
+      `sha256:${createHash("sha256").update(text).digest("hex")}`;
+    receipt.input_digest = sha(
+      [receipt.spec_sha256, receipt.request_sha256, run.pipeline.identity].join("\n"),
+    );
+    writeFileSync(join(dir, "build-receipt.json"), JSON.stringify(receipt));
+    await run.make().evaluateCandidate("C1");
+    assert.deepEqual(measured(), ["C1"], "the rules version is part of the input digest");
   } finally {
     run.dispose();
   }

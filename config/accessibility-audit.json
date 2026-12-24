@@ -1,0 +1,7 @@
+{
+  "schema": "website-bot.accessibility-audit/v1",
+  "enforcement": "advisory",
+  "blocking_requires": {
+    "passing_sites_on_the_hosted_runner": 3
+  }
+}

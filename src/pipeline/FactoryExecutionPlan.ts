@@ -2,6 +2,7 @@
 
 import { readCompileRequest, unrealizableIntent } from "../realization/compileRequestSelection.js";
 import { requireOldAddresses } from "../realization/redirects.js";
+import { AccessibilityAuditStage } from "../stages/AccessibilityAuditStage.js";
 import { ClientSourcePublishStage } from "../stages/ClientSourcePublishStage.js";
 import { CompetitiveIntelligenceStage } from "../stages/CompetitiveIntelligenceStage.js";
 import {
@@ -119,6 +120,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "accessibility-audit",
     "performance-budget",
     "release-receipt",
   ],
@@ -136,6 +138,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "accessibility-audit",
     "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
@@ -155,6 +158,7 @@ const MANDATORY: Record<ExecutionMode, string[]> = {
     "site-quality-check",
     "pre-deploy-visual-qa",
     "discoverability-gate",
+    "accessibility-audit",
     "performance-budget",
     "pre-deploy-blind-judge",
     "client-source-publish",
@@ -445,12 +449,18 @@ export function buildFactoryExecutionPlan(
   // but its verdict is the local proof that the built site is discoverable, so
   // the gate judges the same built dist/ and fails closed there as well.
   // Campaign 15 L6: the performance budgets (ADR-0025) are measured on the same built dist/, after
-  // the gate and before anything leaves the process, so a blocking breach is never published.
+  // the gate and before anything leaves the process, so a blocking breach is never published. The
+  // accessibility audit stands in the same place for the same reason.
   if (options.mode === "local-proof")
-    stages.push(new DiscoverabilityGateStage(), new PerformanceBudgetStage());
+    stages.push(
+      new DiscoverabilityGateStage(),
+      new AccessibilityAuditStage(),
+      new PerformanceBudgetStage(),
+    );
   if (options.mode === "publish-proof" || options.mode === "end-to-end")
     stages.push(
       new DiscoverabilityGateStage(),
+      new AccessibilityAuditStage(),
       new PerformanceBudgetStage(),
       new PreDeployBlindJudgeStage(),
       new ClientSourcePublishStage(),

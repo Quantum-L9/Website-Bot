@@ -7,8 +7,9 @@
  *             the tree as <output_root>.compile-result.yaml
  *   build     npm install --ignore-scripts + astro build in a work copy of the realized tree;
  *             the realized tree itself is never written to
- *   evaluate  the rendered-layout probe, site-quality and the c11 evidence harness (axe,
- *             discoverability, rendered-site, lab vitals, screenshots), all on loopback
+ *   evaluate  the rendered-layout and page-acceptance probes, site-quality and the c11 evidence
+ *             harness (axe, discoverability, rendered-site, lab vitals, screenshots), all on
+ *             loopback, held to the inputs the candidate's own compile request pins
  *
  * No step makes a paid call: compilation is deterministic over pinned inputs, the build
  * installs the realized tree's own locked dependencies, and the evaluators only read.
@@ -29,12 +30,20 @@ import {
   verifyRealizedTree,
 } from "../realization/semanticCompiler.js";
 import { probeMotion } from "../validation/motion-probe.js";
+import { measurePageAcceptance } from "../validation/page-acceptance.js";
 import { measureLayout } from "../validation/rendered-layout/probe.js";
 import { runSiteQuality } from "../validation/site-quality/run.js";
 import type { CandidatePipeline, CompileStep, SiteCampaignConfig } from "./compiler-deps.js";
-import type { AxeRouteLike } from "./site-quality-dimensions.js";
+import { siteExpectations } from "./site-expectations.js";
+import type { AxeRouteLike, EvidenceLike, RenderedSiteLike } from "./site-quality-dimensions.js";
 
 const run = promisify(execFile);
+/** One evidence file the harness wrote; undefined when it wrote none. */
+function readEvidence<T>(evidenceDir: string, file: string): T | undefined {
+  const path = join(evidenceDir, file);
+  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as T) : undefined;
+}
+
 const BUILD_EXCLUDES = new Set(["node_modules", "dist", ".astro"]);
 
 export function compilerPipeline(options: {
@@ -102,8 +111,9 @@ export function compilerPipeline(options: {
         return { error: "astro build wrote no index.html" };
       return { dist };
     },
-    async evaluate(dist, evidenceDir) {
+    async evaluate(dist, evidenceDir, requestPath) {
       rmSync(evidenceDir, { recursive: true, force: true });
+      const expected = siteExpectations(root, requestPath);
       const layout = await measureLayout({ dist, businessName: config.business_name });
       writeFileSync(
         join(dist, "..", "rendered-layout.json"),
@@ -119,17 +129,41 @@ export function compilerPipeline(options: {
         outDir: evidenceDir,
         dist,
         semanticSpec: join(root, config.semantic_spec),
+        expectations: expected.render,
       });
-      const axePath = join(evidenceDir, "axe.json");
-      const axe = existsSync(axePath)
-        ? ((JSON.parse(readFileSync(axePath, "utf8")) as { results?: AxeRouteLike[] }).results ??
-          [])
-        : [];
+      const axe = readEvidence<{ results?: AxeRouteLike[] }>(evidenceDir, "axe.json");
+      const rendered = readEvidence<{ report?: RenderedSiteLike }>(
+        evidenceDir,
+        "rendered-site-validation.json",
+      );
+      const discoverability = readEvidence<{
+        report?: { checks?: EvidenceLike["discoverability"] };
+      }>(evidenceDir, "discoverability-report.json");
+      const acceptance = await measurePageAcceptance({
+        dist,
+        expectation: expected.acceptance,
+      });
+      writeFileSync(
+        join(dist, "..", "page-acceptance.json"),
+        `${JSON.stringify(acceptance, null, 2)}\n`,
+      );
       // Campaign 14: motion is measured with no reduced-motion preference; every other evaluator
       // above renders with one.
       const motion = await probeMotion({ dist });
       writeFileSync(join(dist, "..", "motion.json"), `${JSON.stringify(motion, null, 2)}\n`);
-      return { layout, siteQuality, evidence: { gates: summary.gates, axe }, motion };
+      return {
+        layout,
+        siteQuality,
+        evidence: {
+          gates: summary.gates,
+          axe: axe?.results ?? [],
+          axe_detail: summary.axe_detail,
+          rendered_site: rendered?.report ?? null,
+          discoverability: discoverability?.report?.checks,
+        },
+        motion,
+        acceptance,
+      };
     },
   };
 }

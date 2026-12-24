@@ -7,6 +7,15 @@
   ],
   "extra_sources": {},
   "stages": {
+    "accessibility-audit": {
+      "module": "src/stages/AccessibilityAuditStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:edf9c79598fb90d2c73f77ca27886268c64ccfd5447b0f52e832380fbf08ffa2"
+        }
+      ]
+    },
     "client-source-publish": {
       "module": "src/stages/ClientSourcePublishStage.ts",
       "history": [
@@ -437,6 +446,11 @@
         },
         {
           "version": "2.16.0",
+          "fingerprint": "sha256:d36f932b2d5c44d70c3f78db703a1de39c67e6c964d0a59434bb59688fc92d91",
+          "output_unchanged": "Qualification.ts gained the accessibility component; this stage only imports a report file name or the hosting writer from it"
+        },
+        {
+          "version": "2.16.0",
           "fingerprint": "sha256:3276bde41533a81e67cdad0c6f719243eea10430d155ee1418117aa1e0be889d",
           "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules, and bot-interop 1.10.0 is additive; every realized tree reproduces"
         },
@@ -449,6 +463,11 @@
           "version": "2.16.0",
           "fingerprint": "sha256:bd1c78e5e6233f31724bef80072212bf7adcb38e6c9f20592152225dcf8706b9",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.16.0",
+          "fingerprint": "sha256:013e0298831e44463215444520eb673008550a32b8dd84ff6aa8b13abd67ceb7",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
         }
       ]
     },
@@ -1160,8 +1179,18 @@
         },
         {
           "version": "1.2.0",
+          "fingerprint": "sha256:ba91ce2e33d6004f048cf6344d01e918e84fb4538bd5b127f8a7e1a4c17a3ed7",
+          "output_unchanged": "Qualification.ts gained the accessibility component; this stage only imports a report file name or the hosting writer from it"
+        },
+        {
+          "version": "1.2.0",
           "fingerprint": "sha256:1a18ec5d0e24c1db87929efadd1317a3dfb57a359cb47e87bd4777da86e97916",
           "output_unchanged": "transitive only: the rendered-site checks gained the title and description rules; this stage runs none of them"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:8634c31afd16eca5e91e2880330217b14e0c6351033601cacd812ac5f933c490",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
         }
       ]
     },
@@ -1332,6 +1361,11 @@
         },
         {
           "version": "2.2.1",
+          "fingerprint": "sha256:1dfbb2db90084795692c374224c0fd6d6f6f30d05e0ce67d922d3ee0dcb77553",
+          "output_unchanged": "rendered-site.ts names every fault of a FAILED check in a new field; a passing report has the same bytes, and only a passing one is resumed or read by a later stage"
+        },
+        {
+          "version": "2.2.1",
           "fingerprint": "sha256:5cbb8cb8222e9ae9d2256cc87fb8e597ef88e694055c6619e3821f06d436a781",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; rendered-site.ts gained the page content digest in its renderer; the stage uses only its static server; this stage's output is unchanged"
         },
@@ -1344,6 +1378,16 @@
           "version": "2.2.1",
           "fingerprint": "sha256:a6f35810ff7a4dbf97c04eaf4e5cb5aecfcd806d95373da56b152296909257b2",
           "output_unchanged": "rendered-site.ts takes the page content digest only when given the build year; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:c5bd7aa7bf163c0352ca5038127e51c3116ed9ae9fee64a53cfab433fa7fcedd",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:b40f963671a47da0fbceda7296c6b6a4966c5050d8fd73a2ce240d7ff4304273",
+          "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
         }
       ]
     },
@@ -1441,6 +1485,11 @@
         },
         {
           "version": "1.3.1",
+          "fingerprint": "sha256:e0e3cc8349af6f888d870acc57fcc5a778ee2150c892228c6656e5a6a11ae642",
+          "output_unchanged": "rendered-site.ts names every fault of a FAILED check in a new field; a passing report has the same bytes, and only a passing one is resumed or read by a later stage"
+        },
+        {
+          "version": "1.3.1",
           "fingerprint": "sha256:bba817ac47bc5fcba939ef6de492019a961721fb2b5aeb4b3c0981fd67b48fa3",
           "output_unchanged": "the evidence codec maps the new reported_target key of deployment evidence; rendered-site.ts gained the page content digest in its renderer; the stage uses only its static server; this stage's output is unchanged"
         },
@@ -1453,6 +1502,16 @@
           "version": "1.3.1",
           "fingerprint": "sha256:3b8a4fa12ac3d44285446c96c82520d80d4b4979b69f3381eabbd4346168c811",
           "output_unchanged": "rendered-site.ts takes the page content digest only when given the build year; the stage uses only its static server; this stage's output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:5a477e82d7f5970fdcec97a456128aed06664890f1bcb09503a335841e3c49dc",
+          "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:c2d92eb8f5e206a4a46cf2e43724295092a0479d87fa874eff3262f8791f4e6f",
+          "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
         }
       ]
     },
@@ -2009,6 +2068,15 @@
           "version": "2.10.0",
           "fingerprint": "sha256:a32588443e440df00e63ea34a314ee1a01795278f47e0a9d8d79d39f7683d667",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:1d1e3562fa3d37f312db22b130dba2e16395434214740200e0ca9d7b7950237a"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:cb631f32e7890ac82b621927ffae578f5fcda596eacaaf80d3dab377bb690759",
+          "output_unchanged": "merge of W3's new qualification field (2.11.0, above) and P1's changes to shared sources (2.10.0, recorded above as unchanged); the receipt is the one 2.11.0 writes"
         }
       ]
     },
@@ -2064,6 +2132,10 @@
           "version": "1.6.0",
           "fingerprint": "sha256:7a68f7c2f3c6afb25df60ed0fd52cbd78718777722b66ffa2325a9882bd33118",
           "output_unchanged": "the merge of #511's current head combines source changes each side already recorded; it adds none of its own"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:f24236fbfc1156be3a5a92c6643a5edfa8439ed713e0ba5b5e90ba57fc64da36"
         }
       ]
     },
@@ -2295,6 +2367,11 @@
           "fingerprint": "sha256:03f52df239c455102e692aca899c19496bbdb2e6592d38fc9d7f9147f060e67b"
         },
         {
+          "version": "1.6.0",
+          "fingerprint": "sha256:36bcd607a97d2619f360c6a5681fc4215cdf2838e20c4d7c4803e9d35def7af3",
+          "output_unchanged": "rendered-site.ts names every fault of a FAILED check in a new field; a passing report has the same bytes, and only a passing one is resumed or read by a later stage"
+        },
+        {
           "version": "1.7.0",
           "fingerprint": "sha256:af7083872d8c8c3a9064e83d1fac4e87516f656a803f19f02e64d47cd5f65a5b"
         },
@@ -2305,6 +2382,14 @@
         {
           "version": "1.9.0",
           "fingerprint": "sha256:55fa0e1e8b3b16efef547355e73f0df99d436847f9aacbfb4f4ac919d20a1b22"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:3d3fd5470351338095d88296c41300552ffc4f0328d3f87ae1b90963942b72ea"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:15f74c26aad7bee89fc3d7d79044b0f1bfa63a154e599e1d270913b429fcb3a0"
         }
       ]
     },
@@ -2886,6 +2971,10 @@
           "version": "5.1.0",
           "fingerprint": "sha256:cb829e0c830383f0289417f49603179bc5e32d256c07a96c15b2364273e17d14",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.2.0",
+          "fingerprint": "sha256:b5483125b62424f887267aa7903b332f3637737f410bef6d19c1ecf82aafb4ad"
         }
       ]
     },

@@ -10,6 +10,7 @@ import { payloadDigestOf } from "./semantic-digest.js";
 import type {
   ConfidenceClass,
   DimensionStatus,
+  InconclusiveReason,
   LearningArtifactRef,
   MutationLayer,
   QualityDimensionResult,
@@ -32,6 +33,7 @@ export interface QualityDimensionResultInput {
   confidence?: ConfidenceClass;
   measurements?: Record<string, number>;
   status?: DimensionStatus;
+  inconclusive_reason?: InconclusiveReason;
   evidence_refs?: string[];
 }
 
@@ -44,6 +46,8 @@ export function buildQualityDimensionResult(
   if (status === "INCONCLUSIVE" && verdictsPresent) {
     throw new Error(`Dimension ${dimension} cannot be INCONCLUSIVE with verdicts present`);
   }
+  if (input.inconclusive_reason !== undefined && status !== "INCONCLUSIVE")
+    throw new Error(`Dimension ${dimension} is ${status} and cannot carry an inconclusive reason`);
   const measurements = input.measurements ?? {};
   for (const key of Object.keys(measurements)) {
     if (typeof measurements[key] !== "number" || !Number.isFinite(measurements[key])) {
@@ -68,6 +72,7 @@ export function buildQualityDimensionResult(
     confidence: input.confidence ?? "MEDIUM",
     measurements,
     status,
+    ...(input.inconclusive_reason ? { inconclusive_reason: input.inconclusive_reason } : {}),
     evidence_refs: [...(input.evidence_refs ?? [])].sort((a, b) => a.localeCompare(b)),
   };
   return result;

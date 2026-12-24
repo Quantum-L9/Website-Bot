@@ -17,7 +17,7 @@ const logger = createModuleLogger("stage:release-receipt-finalizer");
 
 export class ReleaseReceiptFinalizerStage implements Stage {
   name = "release-receipt-finalizer";
-  version = "1.6.0";
+  version = "1.7.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [
       "assembly" as const,
@@ -129,12 +129,22 @@ export function qualificationRefusals(
   const performance = qualification.performance;
   if (performance.status !== "MISSING" && performance.refuses_release)
     return [`performance budgets ${performance.status} under blocking enforcement`];
+  const accessibility = qualification.accessibility;
+  const audited = accessibility && accessibility.status !== "MISSING" ? accessibility : undefined;
+  if (audited?.refuses_release)
+    return [`accessibility audit ${audited.status} under blocking enforcement`];
   if (!production) return [];
   const advisory =
     performance.status !== "MISSING" && performance.enforcement === "advisory"
       ? `performance: ${performance.status} (advisory)`
       : undefined;
-  const refusals = qualification.reasons.filter((reason) => reason !== advisory);
+  // What the audit of this release's own dist found, when its enforcement does not refuse it, is
+  // recorded and refuses nothing. An audit of other bytes is not evidence and still refuses.
+  const recordedOnly = audited?.dist_matches ? "accessibility:" : undefined;
+  const refusals = qualification.reasons.filter(
+    (reason) =>
+      reason !== advisory && !(recordedOnly !== undefined && reason.startsWith(recordedOnly)),
+  );
   if (!qualification.deployment_probe) refusals.push("deployment probe: absent");
   return refusals.map((reason) => `production release is not qualified: ${reason}`);
 }

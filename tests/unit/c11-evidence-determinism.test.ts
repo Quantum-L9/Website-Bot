@@ -15,11 +15,14 @@ import sharp from "sharp";
 import {
   type BrowserPass,
   DECODE_IMAGES_EXPRESSION,
+  HOLD_IMAGES_SCRIPT,
+  installPublishedLockfile,
   type LaunchableBrowserType,
   REPRODUCIBLE_EVIDENCE_FILES,
   runEvidence,
   SCRATCH_PLACEHOLDER,
   SCREENSHOT_TRANSFORM_THREADS,
+  SHOW_IMAGES_EXPRESSION,
   STABLE_CAPTURE_CONTEXT_OPTIONS,
   STABLE_CAPTURE_LAUNCH_ARGS,
   STABLE_LOOPBACK_ORIGIN,
@@ -31,7 +34,11 @@ import {
   WORK_PLACEHOLDER,
   withWorkPlaceholder,
 } from "../../scripts/c11/evidence.js";
-import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
+import {
+  type RenderSiteOptions,
+  SETTLE_IMAGES_EXPRESSION,
+  type SiteRenderer,
+} from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, writeSite } from "../helpers/discoverabilityFixtures.js";
 
 const ONE_VIEWPORT = [{ name: "desktop", width: 1024, height: 768 }];
@@ -110,9 +117,22 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
   const screenshotCalls: unknown[] = [];
   const launchCalls: unknown[] = [];
   const order: string[] = [];
+  const names = new Map([
+    [HOLD_IMAGES_SCRIPT, "hold"],
+    [SETTLE_IMAGES_EXPRESSION, "settle"],
+    [DECODE_IMAGES_EXPRESSION, "decode"],
+    [SHOW_IMAGES_EXPRESSION, "show"],
+  ]);
   const page = {
+    addInitScript: async (script: string) => {
+      order.push(names.get(script) ?? "other");
+    },
+    goto: async (url: string) => {
+      order.push("goto");
+      return url;
+    },
     evaluate: async (expression: string) => {
-      order.push(expression === DECODE_IMAGES_EXPRESSION ? "decode" : "other");
+      order.push(names.get(expression) ?? "other");
       return 0;
     },
     screenshot: async (options?: unknown) => {
@@ -145,6 +165,7 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
     newPage: () => Promise<typeof page>;
   };
   const opened = await ctx.newPage();
+  assert.equal(await opened.goto("http://127.0.0.1/"), "http://127.0.0.1/", "the response is kept");
   await opened.screenshot({ path: "/tmp/x.png", fullPage: true });
   restore();
 
@@ -154,7 +175,11 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
   assert.deepEqual(screenshotCalls, [
     { path: "/tmp/x.png", fullPage: true, ...STABLE_SCREENSHOT_OPTIONS },
   ]);
-  assert.deepEqual(order, ["decode", "screenshot"], "images are decoded before the capture");
+  assert.deepEqual(
+    order,
+    ["hold", "goto", "settle", "decode", "show", "decode", "screenshot"],
+    "images are painted in one order before the page is read, and are decoded before the capture",
+  );
   assert.deepEqual(launchCalls, [
     {
       headless: true,
@@ -166,6 +191,22 @@ void test("stabilizeCapture adds the stable options and keeps the caller's own",
     },
   ]);
   assert.equal(browserType.launch, original, "restore puts the original launcher back");
+});
+
+void test("a realized tree is installed from the lockfile its published site ships with", () => {
+  const work = mkdtempSync(join(tmpdir(), "c11-lock-"));
+  const site = "realized/sce-gdr-02/quantumaipartners_com.v1/package.json";
+  const packageJson = JSON.parse(readFileSync(site, "utf-8"));
+  writeFileSync(join(work, "package.json"), JSON.stringify(packageJson));
+  installPublishedLockfile(work);
+  const lock = JSON.parse(readFileSync(join(work, "package-lock.json"), "utf-8"));
+  const image = JSON.parse(readFileSync("build-sandbox/image/package-lock.json", "utf-8"));
+  assert.equal(lock.name, packageJson.name);
+  const { "": _own, ...packages } = lock.packages;
+  const { "": _image, ...locked } = image.packages;
+  assert.deepEqual(packages, locked, "every version is the committed one");
+  writeFileSync(join(work, "package.json"), JSON.stringify({ ...packageJson, dependencies: {} }));
+  assert.throws(() => installPublishedLockfile(work), /dependencies differ/);
 });
 
 /**
@@ -323,6 +364,7 @@ void test("two runs over the same inputs write identical reproducible files; onl
     launch_args: [...STABLE_CAPTURE_LAUNCH_ARGS],
     context: STABLE_CAPTURE_CONTEXT_OPTIONS,
     screenshot: STABLE_SCREENSHOT_OPTIONS,
+    after_load: "images painted one at a time, the largest first, once all are decoded",
     before_screenshot: "every image loaded and decoded, then two animation frames",
   });
   assert.equal(run.screenshots.transform_threads, SCREENSHOT_TRANSFORM_THREADS);

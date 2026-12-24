@@ -1,35 +1,43 @@
 // L9_META: layer=campaign, role=campaign_runner, status=active, version=1.0.0
 /**
- * Resumable Campaign Runner state machine (design contract §10).
- * The central loop: load → assert integrity → evaluate champion → REVIEWABLE?
- * → diagnose earliest failure → retrieve learnings → propose bounded hypothesis
- * → assert envelope → build incrementally → cheapest adequate test → promote
- * only on measured improvement → persist atomically → loop.
+ * Resumable Campaign Runner state machine (design contract §10, rules v3).
+ * The central loop: load → assert integrity → evaluate champion → diagnose earliest
+ * failure → retrieve learnings → propose bounded hypothesis → assert envelope → build
+ * incrementally → cheapest adequate test → promote only on measured improvement →
+ * persist atomically → loop, until no useful change or no budget is left. Then the best
+ * version meets the REVIEWABLE gate: it is reviewed because nothing better was found, not
+ * because it was the first to pass.
  *
- * Terminal states: REVIEWABLE | EXHAUSTED | BLOCKED | NO_PROGRESS | FATAL.
+ * Terminal states: REVIEWABLE | EXHAUSTED | BLOCKED | NO_PROGRESS | FATAL. A campaign that
+ * stops without a reviewable version names every reason (last_error). It is BLOCKED only by
+ * a fault, or when required results are missing and no change to the site could clear it.
  * The runner is the only component allowed to decide whether another attempt
  * is justified.
  */
 
+import { existsSync } from "node:fs";
 import {
   atomicWriteManifest,
   cleanStaleTempFiles,
   loadCampaignManifest,
   updateCampaignManifest,
 } from "./campaign-manifest.js";
-import { evaluateChampionPromotion } from "./candidate-evaluation.js";
+import { evaluateChampionPromotion, lostMeasurements } from "./candidate-evaluation.js";
 import { assertFrontier } from "./invalidation-frontier.js";
 import { assertMutationEnvelope } from "./mutation-plan.js";
-import { buildExhaustionEscalation, isReviewable } from "./reviewable.js";
-import type {
-  CampaignDeps,
-  CampaignManifest,
-  CandidateMutationPlan,
-  FailureFingerprint,
-  QualityDeltaIndex,
-  RunnerOutcome,
-  RunnerTerminalState,
-  RunnerWatchSink,
+import { assertCurrentRules } from "./quality-dimensions.js";
+import { reviewPackagePath, writeReviewPackage } from "./review-package.js";
+import { buildExhaustionEscalation, type ReviewBlocker, reviewBlockers } from "./reviewable.js";
+import {
+  type CampaignDeps,
+  type CampaignManifest,
+  type CandidateMutationPlan,
+  type FailureFingerprint,
+  NothingLeftToChangeError,
+  type QualityDeltaIndex,
+  type RunnerOutcome,
+  type RunnerTerminalState,
+  type RunnerWatchSink,
 } from "./types.js";
 
 export interface RunnerConfig {
@@ -51,86 +59,103 @@ export class CampaignRunnerError extends Error {
 }
 
 type RoundPlan = Awaited<ReturnType<RunnerConfig["deps"]["proposeMutation"]>>;
-type CandidateIndex = Awaited<ReturnType<RunnerConfig["deps"]["evaluateCandidate"]>>;
 
-function reviewableOrExhaustedOutcome(
-  manifest: CampaignManifest,
-  budget: CampaignManifest["budget"],
-  watch: (event: string) => void,
-): RunnerOutcome | null {
-  if (manifest.reviewable || manifest.status === "REVIEWABLE") {
-    watch("CONVERGED REVIEWABLE");
-    return {
-      terminal: "REVIEWABLE",
-      campaign: updateCampaignManifest(manifest, { status: "REVIEWABLE", reviewable: true }),
-      escalation: null,
-    };
-  }
-  if (budgetExhausted(manifest, budget)) {
-    watch("EXHAUSTED");
-    return {
-      terminal: "EXHAUSTED",
-      campaign: updateCampaignManifest(manifest, { status: "EXHAUSTED" }),
-      escalation: buildExhaustionEscalation({
-        campaign: manifest,
-        best_candidate_id: manifest.champion?.candidate_id ?? "C0",
-        persistent_blocking_dimension: manifest.persistent_blocking_dimension ?? null,
-        earliest_responsible_layer: manifest.persistent_responsible_layer ?? null,
-      }),
-    };
-  }
-  return null;
+function blockersOf(index: QualityDeltaIndex): ReviewBlocker[] {
+  const failed = (...dimensions: string[]): boolean =>
+    index.aggregate.hard_gate_failures.some((dimension) => dimensions.includes(dimension));
+  return reviewBlockers({
+    index,
+    build_passed: true,
+    business_truth_passed: !failed("business.fact_accuracy"),
+    artifact_lineage_passed: true,
+    blueprint_conformance_passed: !failed(
+      "architecture.route_coverage",
+      "architecture.section_conformance",
+    ),
+    seo_content_contract_passed: !failed(
+      "seo.metadata",
+      "seo.internal_links",
+      "seo.intent_alignment",
+    ),
+    campaign_confidence_sufficient: true,
+    champion_index: null,
+  });
 }
 
-async function championReviewableOutcome(
+/**
+ * The review check, once no useful change or no budget is left: the best version is REVIEWABLE when
+ * it passes and its review package is written. Otherwise the campaign stops for the reason it ran out, with every blocker named.
+ */
+async function concludeCampaign(
+  config: RunnerConfig,
+  manifest: CampaignManifest,
+  stopped: { terminal: "EXHAUSTED" | "NO_PROGRESS"; why: string },
+  watch: (event: string) => void,
+): Promise<RunnerOutcome> {
+  const bestId = manifest.champion?.candidate_id ?? "C0";
+  watch(`REVIEW CHECK ${bestId} (${stopped.why})`);
+  const index = await config.deps.evaluateCandidate(bestId);
+  const blockers = blockersOf(index);
+  if (blockers.length === 0) {
+    if (!config.deps.reviewPackage)
+      throw new Error(`${bestId} passes every check, but this campaign can make no review package`);
+    writeReviewPackage(config.campaignRoot, await config.deps.reviewPackage(bestId));
+    const campaign = updateCampaignManifest(manifest, {
+      status: "REVIEWABLE",
+      reviewable: true,
+      last_error: null,
+    });
+    atomicWriteManifest(config.campaignRoot, campaign);
+    watch("REVIEWABILITY PASS");
+    watch("CONVERGED REVIEWABLE");
+    return { terminal: "REVIEWABLE", campaign, escalation: null };
+  }
+  // Missing results are not a design problem: no further change could supply them.
+  const unmeasured = blockers.every((blocker) => blocker.kind === "unmeasured");
+  const terminal = unmeasured ? "BLOCKED" : stopped.terminal;
+  const reasons = blockers.map((b) => `${b.subject} (${b.kind}: ${b.detail})`).join("; ");
+  watch(`${terminal} ${reasons}`);
+  // The escalation names what blocks the review, not the finding the last round worked on.
+  const blocking = blockers
+    .map((blocker) => index.results.find((result) => result.dimension === blocker.subject))
+    .find((result) => result !== undefined);
+  const campaign = updateCampaignManifest(manifest, {
+    status: unmeasured ? "BLOCKED" : "EXHAUSTED",
+    reviewable: false,
+    last_error: `${stopped.why}; ${bestId} cannot be reviewed: ${reasons}`,
+    persistent_blocking_dimension: blocking?.dimension ?? null,
+    persistent_responsible_layer: blocking?.responsible_layer ?? null,
+  });
+  atomicWriteManifest(config.campaignRoot, campaign);
+  return {
+    terminal,
+    campaign,
+    escalation: buildExhaustionEscalation({
+      campaign,
+      best_candidate_id: bestId,
+      persistent_blocking_dimension: campaign.persistent_blocking_dimension,
+      earliest_responsible_layer: campaign.persistent_responsible_layer,
+    }),
+  };
+}
+
+/** What the champion's measurements say to work on next; null when they show no failure. */
+async function championFailure(
   config: RunnerConfig,
   manifest: CampaignManifest,
   watch: (event: string) => void,
-): Promise<{ outcome?: RunnerOutcome; failure?: FailureFingerprint }> {
+): Promise<FailureFingerprint | null> {
   const championId = manifest.champion?.candidate_id ?? "C0";
   watch(`CHAMPION ${championId}`);
-
   const index = await config.deps.evaluateCandidate(championId);
-  if (
-    isReviewable({
-      index,
-      build_passed: true,
-      business_truth_passed:
-        index.aggregate.hard_gate_failures.includes("business.fact_accuracy") === false,
-      artifact_lineage_passed: true,
-      blueprint_conformance_passed:
-        !index.aggregate.hard_gate_failures.includes("architecture.route_coverage") &&
-        !index.aggregate.hard_gate_failures.includes("architecture.section_conformance"),
-      seo_content_contract_passed:
-        !index.aggregate.hard_gate_failures.includes("seo.metadata") &&
-        !index.aggregate.hard_gate_failures.includes("seo.internal_links") &&
-        !index.aggregate.hard_gate_failures.includes("seo.intent_alignment"),
-      campaign_confidence_sufficient: true,
-      champion_index: null,
-    })
-  ) {
-    const updated = updateCampaignManifest(manifest, {
-      status: "REVIEWABLE",
-      reviewable: true,
-    });
-    atomicWriteManifest(config.campaignRoot, updated);
-    watch("REVIEWABILITY PASS");
-    watch("CONVERGED REVIEWABLE");
-    return { outcome: { terminal: "REVIEWABLE", campaign: updated, escalation: null } };
-  }
-
   const failure = config.deps.selectFailure
     ? config.deps.selectFailure(index)
     : earliestResponsibleFailure(index);
-  if (!failure) {
-    const updated = updateCampaignManifest(manifest, { status: "BLOCKED" });
-    atomicWriteManifest(config.campaignRoot, updated);
-    return { outcome: { terminal: "BLOCKED", campaign: updated, escalation: null } };
-  }
-  watch(
-    `FAILURE ${failure.primary_dimension} / ${failure.location.component} / ${failure.location.viewport}`,
-  );
-  return { failure };
+  if (failure)
+    watch(
+      `FAILURE ${failure.primary_dimension} / ${failure.location.component} / ${failure.location.viewport}`,
+    );
+  return failure;
 }
 
 async function proposeRoundPlan(
@@ -172,47 +197,39 @@ async function proposeRoundPlan(
   return plan;
 }
 
-function applyNoProgressBookkeeping(
-  config: RunnerConfig,
+/** Counts a round that improved nothing; `stop` once the budget of such rounds is used up. */
+function countNoProgress(
   manifest: CampaignManifest,
   failure: FailureFingerprint,
   budget: CampaignManifest["budget"],
   noProgress: boolean,
-  watch: (event: string) => void,
-): { manifest: CampaignManifest; outcome?: RunnerOutcome } {
-  let updated = manifest;
-  if (noProgress) {
-    updated = updateCampaignManifest(updated, {
-      attempts: {
-        ...updated.attempts,
-        no_progress_rounds: updated.attempts.no_progress_rounds + 1,
-      },
-      persistent_blocking_dimension: failure.primary_dimension,
-      persistent_responsible_layer: failure.suspected_layer,
-    });
-    if (updated.attempts.no_progress_rounds >= budget.stop_after_no_improvement_rounds) {
-      watch("NO_PROGRESS attribution reconsideration");
-      updated = updateCampaignManifest(updated, {
-        persistent_blocking_dimension: failure.primary_dimension,
-        persistent_responsible_layer: failure.suspected_layer,
-      });
-      atomicWriteManifest(config.campaignRoot, updated);
-      return {
-        manifest: updated,
-        outcome: { terminal: "NO_PROGRESS", campaign: updated, escalation: null },
-      };
-    }
-  } else {
-    updated = updateCampaignManifest(updated, {
-      attempts: { ...updated.attempts, no_progress_rounds: 0 },
-    });
-  }
-  return { manifest: updated };
+): { manifest: CampaignManifest; stop: boolean } {
+  if (!noProgress)
+    return {
+      manifest: updateCampaignManifest(manifest, {
+        attempts: { ...manifest.attempts, no_progress_rounds: 0 },
+      }),
+      stop: false,
+    };
+  const updated = updateCampaignManifest(manifest, {
+    attempts: {
+      ...manifest.attempts,
+      no_progress_rounds: manifest.attempts.no_progress_rounds + 1,
+    },
+    persistent_blocking_dimension: failure.primary_dimension,
+    persistent_responsible_layer: failure.suspected_layer,
+  });
+  return {
+    manifest: updated,
+    stop: updated.attempts.no_progress_rounds >= budget.stop_after_no_improvement_rounds,
+  };
 }
 
 export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> {
   cleanStaleTempFiles(config.campaignRoot);
   let manifest = loadCampaignManifest(config.campaignRoot);
+  // Refused before anything is written, so the older campaign's record stays as it ended.
+  assertCurrentRules(manifest, `campaign ${manifest.campaign_id}`);
   const budget = {
     ...manifest.budget,
     max_candidate_builds: config.maxCandidates ?? manifest.budget.max_candidate_builds,
@@ -225,21 +242,57 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
   const block = (error: unknown): RunnerOutcome => {
     const message = error instanceof Error ? error.message : String(error);
     watch(`BLOCKED ${message}`);
-    const blocked = updateCampaignManifest(manifest, { status: "BLOCKED", last_error: message });
+    const blocked = updateCampaignManifest(manifest, {
+      status: "BLOCKED",
+      reviewable: false,
+      last_error: message,
+    });
     atomicWriteManifest(config.campaignRoot, blocked);
     return { terminal: "BLOCKED", campaign: blocked, escalation: null };
   };
 
   for (;;) {
     try {
-      const early = reviewableOrExhaustedOutcome(manifest, budget, watch);
-      if (early) return early;
+      if (manifest.reviewable || manifest.status === "REVIEWABLE") {
+        if (!existsSync(reviewPackagePath(config.campaignRoot)))
+          return await concludeCampaign(
+            config,
+            manifest,
+            { terminal: "EXHAUSTED", why: "its review package is missing" },
+            watch,
+          );
+        watch("CONVERGED REVIEWABLE");
+        return { terminal: "REVIEWABLE", campaign: manifest, escalation: null };
+      }
+      if (budgetExhausted(manifest, budget))
+        return await concludeCampaign(
+          config,
+          manifest,
+          { terminal: "EXHAUSTED", why: "the budget is used up" },
+          watch,
+        );
 
-      const champion = await championReviewableOutcome(config, manifest, watch);
-      if (champion.outcome) return champion.outcome;
-      const failure = champion.failure as FailureFingerprint;
+      const failure = await championFailure(config, manifest, watch);
+      if (!failure)
+        return await concludeCampaign(
+          config,
+          manifest,
+          { terminal: "EXHAUSTED", why: "no finding is left to work on" },
+          watch,
+        );
 
-      const plan = await proposeRoundPlan(config, manifest, failure, watch);
+      let plan: RoundPlan;
+      try {
+        plan = await proposeRoundPlan(config, manifest, failure, watch);
+      } catch (error) {
+        if (!(error instanceof NothingLeftToChangeError)) throw error;
+        return await concludeCampaign(
+          config,
+          manifest,
+          { terminal: "EXHAUSTED", why: `nothing useful is left to change: ${error.message}` },
+          watch,
+        );
+      }
 
       watch(`INVALIDATION ${plan.mutation.layer.toLowerCase()} → render → quality`);
       const { buildRef } = await config.deps.buildIncrementally(plan);
@@ -292,7 +345,9 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
             result.dimension === plan.hypothesis.primary_dimension &&
             result.verdict_vs_baseline === "IMPROVED",
         );
+        const lost = lostMeasurements(challengerIndex, await config.deps.evaluateCandidate("C0"));
         const reasons = [
+          ...(lost.length > 0 ? [`no longer measured: ${lost.join(", ")}`] : []),
           ...challengerIndex.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
           ...challengerIndex.aggregate.regressions_vs_baseline.map((d) => `regressed: ${d}`),
           ...(targetImproved ? [] : ["target dimension did not materially improve"]),
@@ -307,16 +362,20 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
         }
       }
 
-      const bookkeeping = applyNoProgressBookkeeping(
-        config,
-        manifest,
-        failure,
-        budget,
-        noProgress,
-        watch,
-      );
-      manifest = bookkeeping.manifest;
-      if (bookkeeping.outcome) return bookkeeping.outcome;
+      const counted = countNoProgress(manifest, failure, budget, noProgress);
+      manifest = counted.manifest;
+      if (counted.stop) {
+        watch("NO_PROGRESS attribution reconsideration");
+        return await concludeCampaign(
+          config,
+          manifest,
+          {
+            terminal: "NO_PROGRESS",
+            why: `${manifest.attempts.no_progress_rounds} rounds improved nothing`,
+          },
+          watch,
+        );
+      }
 
       atomicWriteManifest(config.campaignRoot, manifest);
     } catch (error) {

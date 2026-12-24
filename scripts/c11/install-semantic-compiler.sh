@@ -5,9 +5,10 @@
 # config/semantic-compiler.json, then verify the checkout sha and the installed package digest
 # (scripts/c11/verify-semantic-compiler.ts). There is no vendored copy and no floating ref.
 #
-#   L9_SEMANTIC_COMPILER_TOKEN  read access to the compiler repository (CI secret). Without it an
-#                               existing, verifiable L9_SEMANTIC_COMPILER_ROOT is used as is, and
-#                               where there is none the public repository is fetched anonymously
+#   L9_SEMANTIC_COMPILER_TOKEN  read access to the compiler repository (CI secret). An existing root
+#                               that verifies is used as is; with a token, one this script made at
+#                               another pin is replaced. Anything else in its place is refused.
+#                               Without a token the public repository is fetched anonymously
 #   L9_SEMANTIC_COMPILER_ROOT   where the checkout lives (default
 #                               ${RUNNER_TEMP:-${TMPDIR:-/tmp}}/l9-semantic-compiler-engine). It must lie
 #                               outside this repository: E11 (Website-Bot holds no compiler copy) scans
@@ -15,6 +16,9 @@
 #
 # Fails typed (exit 2, COMPILER_UNAVAILABLE / COMPILER_REALIZATION_FAILED), never skips.
 set -euo pipefail
+
+# A git hook runs with these set, and every git call below would then work on that repository.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_OBJECT_DIRECTORY
 
 pin_field() {
   local field="$1"
@@ -40,6 +44,9 @@ canonical_path() {
 }
 workspace="$(canonical_path "$workspace")"
 root="$(canonical_path "$root")"
+if [[ "$root" == "/" ]]; then
+  unavailable "compiler root / is the whole file system; name a directory of its own (L9_SEMANTIC_COMPILER_ROOT)"
+fi
 if [[ "$root" == "$workspace" || "$root" == "$workspace"/* ]]; then
   unavailable "compiler root $root lies inside the repository $workspace; E11 forbids a compiler copy in Website-Bot, so install it outside (L9_SEMANTIC_COMPILER_ROOT)"
 fi
@@ -72,35 +79,95 @@ fetch_pin() {
   unavailable "cannot fetch ${repository} at ${sha} ${how} into ${root}"
 }
 
-# Without a token an existing root is only ever read: nothing in it is replaced or deleted.
-if [[ -z "${L9_SEMANTIC_COMPILER_TOKEN:-}" && ! -d "$root/.git" ]]; then
-  if [[ -e "$root" || -L "$root" ]] && ! { [[ -d "$root" ]] && [[ -z "$(ls -A -- "$root")" ]]; }; then
-    unavailable "$root exists, is not empty and holds no compiler checkout; it is left as it is"
-  fi
+verify() {
+  npx --no-install tsx scripts/c11/verify-semantic-compiler.ts "$root"
+}
+
+# Whether the root is a checkout this script made and nobody worked in since: fetched from the compiler
+# repository, still at the commit it was fetched for, with no branch, tag or stash, and with no file
+# beside the repository's own but what the install and the compiler leave there.
+is_own_checkout() {
+  local head fetched state
+  [[ -d "$root/.git" && ! -L "$root/.git" ]] || return 1
+  head="$(git -C "$root" rev-parse --verify --quiet HEAD)" || return 1
+  fetched="$(cat -- "$root/.git/FETCH_HEAD" 2>/dev/null)" || return 1
+  [[ "$fetched" == "$head"[[:space:]]*"/${repository}" ]] || return 1
+  [[ -z "$(git -C "$root" for-each-ref || echo unread)" ]] || return 1
+  state="$(GIT_OPTIONAL_LOCKS=0 git -C "$root" status --porcelain --ignored --untracked-files=all)" || return 1
+  [[ -z "$(grep -vE '^!! (\.venv/|(.*/)?[^/]+\.egg-info/|(.*/)?__pycache__/)' <<<"$state")" ]]
+}
+
+is_empty_or_absent() {
+  [[ ! -e "$root" && ! -L "$root" ]] || { [[ -d "$root" ]] && [[ -z "$(ls -A -- "$root")" ]]; }
+}
+
+# One rename, which takes the place of an empty directory and refuses any other (mv would move into it).
+rename_to() {
+  python3 -c 'import os, sys; os.rename(sys.argv[1], sys.argv[2])' "$1" "$2" 2>/dev/null
+}
+inode() {
+  ls -di -- "$1" 2>/dev/null | awk '{ print $1 }'
+}
+
+# One install at a time beside this root: the next one waits here, and then finds this one's checkout.
+mkdir -p "$(dirname -- "$root")"
+{ exec 9<"$(dirname -- "$root")" && python3 -c 'import fcntl; fcntl.flock(9, fcntl.LOCK_EX)'; } ||
+  unavailable "cannot lock $(dirname -- "$root") against a second install"
+
+# What is there is read before anything is replaced: a checkout at the pin is used as it is, and only
+# with a token is one at another pin replaced, if this script made it.
+if is_empty_or_absent; then
   install_compiler=1
-elif [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
+elif [[ ! -d "$root/.git" ]]; then
+  unavailable "$root exists, is not empty and holds no compiler checkout; it is left as it is"
+elif [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]] && ! verify >/dev/null 2>&1; then
+  is_own_checkout ||
+    unavailable "$root holds a checkout this script did not make, or that was worked in; it is left as it is"
   install_compiler=1
 fi
 
 if [[ -n "${install_compiler:-}" ]]; then
-  mkdir -p "$(dirname -- "$root")"
-  # Removed on every exit but a finished install; it only ever names what this run created.
+  # Every exit but a finished install, an interrupt included, removes what this run made and puts back
+  # what it moved aside. A root is known as this run's own by its inode, not by its name.
+  finished=""
+  unfinished=""
+  made=""
+  aside=""
+  settle() {
+    if [[ -z "$finished" ]]; then
+      if [[ -n "$unfinished" && -e "$unfinished" ]]; then rm -rf -- "$unfinished"; fi
+      if [[ -n "$made" && "$(inode "$root")" == "$made" ]]; then rm -rf -- "${root:?}"; fi
+    fi
+    if [[ -n "$aside" && -d "$aside" ]] && ! rmdir -- "$aside" 2>/dev/null; then
+      if [[ -n "$finished" ]] || ! is_empty_or_absent; then
+        rm -rf -- "$aside"
+      elif ! rename_to "$aside" "$root"; then
+        echo "the old checkout is kept in $aside" >&2
+      fi
+    fi
+  }
+  trap settle EXIT
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
   unfinished="$(mktemp -d "${root}.XXXXXX")"
+  made="$(inode "$unfinished")"
   chmod 755 "$unfinished"
-  trap '[[ -z "$unfinished" ]] || rm -rf -- "$unfinished"' EXIT
-  fetch_pin "$unfinished"
-  if [[ -n "${L9_SEMANTIC_COMPILER_TOKEN:-}" ]]; then
-    rm -rf -- "${root:?}"
-  elif [[ -d "$root" ]]; then
-    rmdir -- "$root"
+  # Without the lock: what git leaves running must not hold it.
+  fetch_pin "$unfinished" 9<&-
+  if ! is_empty_or_absent; then
+    is_own_checkout || unavailable "$root changed while the compiler was fetched; it is left as it is"
+    aside="$(mktemp -d "${root}.XXXXXX")"
+    rename_to "$root" "$aside" || unavailable "cannot move the old checkout $root aside"
   fi
-  mv -- "$unfinished" "$root"
-  unfinished="$root"
+  rename_to "$unfinished" "$root" ||
+    unavailable "$root was filled while the compiler was fetched; it is left as it is"
   python3 -m venv "$root/.venv"
   "$root/.venv/bin/pip" install --quiet --disable-pip-version-check --retries 5 --timeout 30 \
     -e "$root" ||
     unavailable "cannot install the compiler package into $root/.venv"
-  unfinished=""
+  verify
+  finished=1
+else
+  verify
 fi
-
-npx --no-install tsx scripts/c11/verify-semantic-compiler.ts "$root"

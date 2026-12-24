@@ -42,7 +42,11 @@ import {
   treeDigest,
   withinRoot,
 } from "../../scripts/c11/evidence.js";
-import type { RenderSiteOptions, SiteRenderer } from "../../src/validation/rendered-site.js";
+import type {
+  RenderSiteOptions,
+  RouteVisualExpectation,
+  SiteRenderer,
+} from "../../src/validation/rendered-site.js";
 import { goodSiteFiles, goodSpec, page, writeSite } from "../helpers/discoverabilityFixtures.js";
 
 void test("CLS is the largest session window (1 s gap, 5 s cap)", () => {
@@ -467,4 +471,49 @@ void test("layered archives extract in order into one site, and every archive is
     Object.keys(goodSiteFiles()).length + 1,
     "both layers are served",
   );
+});
+
+void test("a caller's expectations reach the renderer; without them nothing about the evidence changes", async () => {
+  const dist = writeSite(goodSiteFiles());
+  const slugs = ["/", "/services", "/contact"];
+  const run = async (expectations?: Map<string, RouteVisualExpectation>) => {
+    const outDir = mkdtempSync(join(tmpdir(), "c11-out-"));
+    const seen: RenderSiteOptions["routes"] = [];
+    const renderer = fakeRenderer();
+    const summary = await runEvidence({
+      site: "fixture",
+      outDir,
+      dist,
+      siteSpec: specFile(),
+      viewports: ONE_VIEWPORT,
+      ...(expectations ? { expectations } : {}),
+      deps: {
+        renderer: {
+          render(options) {
+            seen.push(...options.routes);
+            return renderer.render(options);
+          },
+        },
+        browserPass: async (...args) => ({
+          ...(await fakeBrowserPass(...args)),
+          axeDetail: [{ route: "/", viewport: "desktop", rules: {}, undecided: [] }],
+        }),
+      },
+    });
+    return { seen, summary, axe: readFileSync(join(outDir, "axe.json"), "utf8") };
+  };
+  const plain = await run();
+  assert.ok(plain.seen.length > 0 && plain.seen.every((route) => !("expect" in route)));
+  assert.equal(plain.summary.axe_detail.length, 1, "what axe decided goes to the caller");
+  assert.doesNotMatch(plain.axe, /undecided|axe_detail/, "and never into axe.json");
+  const expect = (slug: string): RouteVisualExpectation => ({ images: [], section_order: [slug] });
+  const held = await run(
+    new Map([...plain.seen.map((route) => route.slug), ...slugs].map((s) => [s, expect(s)])),
+  );
+  assert.deepEqual(
+    held.seen.map((route) => route.expect?.section_order),
+    plain.seen.map((route) => [route.slug]),
+  );
+  const partial = await run(new Map([["/", expect("/")]]));
+  assert.equal(partial.summary.gates.rendered_site, "NOT_RUN", "a page without one is not checked");
 });

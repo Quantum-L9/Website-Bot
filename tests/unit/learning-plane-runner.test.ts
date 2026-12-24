@@ -15,6 +15,7 @@ import {
 import { buildCandidateMutationPlan } from "../../src/campaigns/mutation-plan.js";
 import { buildQualityDeltaIndex } from "../../src/campaigns/quality-delta-index.js";
 import { buildQualityDimensionResult } from "../../src/campaigns/quality-dimension-result.js";
+import { HARD_GATE_DIMENSIONS } from "../../src/campaigns/quality-dimensions.js";
 import { runCampaign } from "../../src/campaigns/runner.js";
 import type {
   CampaignDeps,
@@ -22,6 +23,7 @@ import type {
   FailureFingerprint,
   QualityDeltaIndex,
 } from "../../src/campaigns/types.js";
+import { emptyReviewPackage } from "../helpers/campaignReports.js";
 
 const CONTEXT = {
   vertical: "roofing",
@@ -53,16 +55,27 @@ function dimension(
   });
 }
 
+/** The given dimensions, and a passing result for every other one a review requires. */
 function indexFor(
   candidate: string,
   entries: Array<[string, "IMPROVED" | "REGRESSED" | "NON_REGRESSED" | null, ("PASS" | "FAIL")?]>,
 ): QualityDeltaIndex {
+  const given = new Set(entries.map(([dimensionName]) => dimensionName));
+  const others = [
+    ...HARD_GATE_DIMENSIONS,
+    "visual.hierarchy",
+    "visual.legibility",
+    "visual.brand_distinction",
+  ].filter((name) => !given.has(name));
   return buildQualityDeltaIndex({
     campaign_id: "fixture-001",
     candidate_id: candidate,
-    results: entries.map(([dimensionName, verdict, status]) =>
-      dimension(candidate, dimensionName, verdict, status ?? "PASS"),
-    ),
+    results: [
+      ...entries.map(([dimensionName, verdict, status]) =>
+        dimension(candidate, dimensionName, verdict, status ?? "PASS"),
+      ),
+      ...others.map((name) => dimension(candidate, name, "NON_REGRESSED")),
+    ],
   });
 }
 
@@ -115,7 +128,7 @@ const GOOD_C0: Array<
 ];
 
 const NON_REVIEWABLE_C0: typeof GOOD_C0 = [
-  ["conversion.primary_cta", "REGRESSED"],
+  ["conversion.primary_cta", "REGRESSED", "FAIL"],
   ["visual.hierarchy", "NON_REGRESSED"],
 ];
 
@@ -148,6 +161,9 @@ function memoryDeps(records: Record<string, QualityDeltaIndex>): CampaignDeps {
     },
     async runCheapestAdequateTests() {
       return { viable: true };
+    },
+    async reviewPackage(candidateId) {
+      return emptyReviewPackage(candidateId);
     },
   };
 }

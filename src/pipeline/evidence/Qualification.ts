@@ -8,6 +8,9 @@
 //                      on the realized vercel.json (L1); the receipt never reads the site tree
 //   performance        the performance-budget stage's report (L4), with its dist and conditions
 //                      digests, and whether its measurement was reused
+//   accessibility      the accessibility-audit stage's report (axe, WCAG 2.2 A and AA), with its
+//                      dist digest and what axe could not decide; absent from a record written
+//                      before that stage existed
 //   deployment_probe   the deployment evidence's probe summary (L2), when a deployment ran
 //   discoverability    the discoverability gate's report: contract version, status and digest
 //
@@ -23,6 +26,7 @@ import { sha256Text } from "./EvidenceCanonicalizer.js";
 
 export const QUALIFICATION_SCHEMA = "website-bot.qualification/v1";
 export const PERFORMANCE_REPORT_FILE = "performance-report.json";
+export const ACCESSIBILITY_REPORT_FILE = "accessibility-report.json";
 export const HOSTING_REPORT_FILE = "hosting-report.json";
 
 /** The hosting verdict CompilerRealizationStage records for the tree it realized (L1). */
@@ -65,6 +69,19 @@ export interface QualificationRecord {
         reused: boolean;
       }
     | { status: "MISSING"; detail: string };
+  accessibility?:
+    | {
+        status: "PASS" | "FAIL" | "UNDECIDED" | "NOT_RUN";
+        enforcement: "advisory" | "blocking";
+        refuses_release: boolean;
+        report_sha256: string;
+        /** False when the audited dist is not this release's. */
+        dist_matches: boolean;
+        violations: number;
+        undecided: number;
+        reused: boolean;
+      }
+    | { status: "MISSING"; detail: string };
   deployment_probe?: {
     status: "PASS" | "NOT_RUN";
     report_sha256: string;
@@ -86,11 +103,54 @@ export interface PersistedPerformanceReport {
   reused: boolean;
 }
 
+/** The persisted accessibility report, as far as the record reads it. */
+interface PersistedAccessibilityReport {
+  status: "PASS" | "FAIL" | "UNDECIDED" | "NOT_RUN";
+  enforcement: "advisory" | "blocking";
+  refuses_release: boolean;
+  summary: { violations: number; undecided_contrast: number; undecided_other: number };
+  dist_digest: string;
+  reused: boolean;
+}
+
 const read = (path: string): { text: string; json: unknown } | undefined => {
   if (!existsSync(path)) return undefined;
   const text = readFileSync(path, "utf8");
   return { text, json: JSON.parse(text) };
 };
+
+function accessibilityComponent(
+  evidenceRoot: string,
+  distDigest: string,
+  reasons: string[],
+): NonNullable<QualificationRecord["accessibility"]> {
+  const file = read(resolve(evidenceRoot, ACCESSIBILITY_REPORT_FILE));
+  if (!file) {
+    reasons.push("accessibility: no report");
+    return { status: "MISSING", detail: "no accessibility report for this build" };
+  }
+  const report = file.json as PersistedAccessibilityReport;
+  const undecided = report.summary.undecided_contrast + report.summary.undecided_other;
+  const matches = report.dist_digest === distDigest;
+  if (!matches)
+    reasons.push(
+      `accessibility: audited dist ${report.dist_digest.slice(0, 12)} is not this release's ${distDigest.slice(0, 12)}`,
+    );
+  else if (report.status !== "PASS")
+    reasons.push(
+      `accessibility: ${report.status} (${report.enforcement}), ${report.summary.violations} violation(s), ${undecided} node(s) for a person to judge`,
+    );
+  return {
+    status: report.status,
+    enforcement: report.enforcement,
+    refuses_release: report.refuses_release,
+    report_sha256: sha256Text(file.text),
+    dist_matches: matches,
+    violations: report.summary.violations,
+    undecided,
+    reused: report.reused,
+  };
+}
 
 export function qualificationRecord(inputs: {
   distDigest: string;
@@ -136,6 +196,8 @@ export function qualificationRecord(inputs: {
       reasons.push(`performance: ${report.status} (${report.enforcement})`);
   }
 
+  const accessibility = accessibilityComponent(inputs.evidenceRoot, inputs.distDigest, reasons);
+
   let discoverability: QualificationRecord["discoverability"];
   const disc = read(resolve(inputs.evidenceRoot, "discoverability-report.json"));
   if (!disc) {
@@ -164,6 +226,7 @@ export function qualificationRecord(inputs: {
     reasons,
     hosting,
     performance,
+    accessibility,
     ...(probe
       ? {
           deployment_probe: {
@@ -196,6 +259,7 @@ export function validateQualificationRecord(value: unknown): asserts value is Qu
   const components: Array<[prefix: string, status: string | undefined, required: boolean]> = [
     ["hosting", record.hosting?.status, true],
     ["performance", record.performance?.status, true],
+    ["accessibility", record.accessibility?.status, record.accessibility !== undefined],
     ["discoverability", record.discoverability?.status, true],
     ["deployment probe", record.deployment_probe?.status, record.deployment_probe !== undefined],
   ];

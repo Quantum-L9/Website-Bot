@@ -31,7 +31,7 @@ mutations:
   - id: M-01
     stage: posthog-snippet
     class: PostHogSnippetStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 419, anchor: "new PostHogSnippetStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 423, anchor: "new PostHogSnippetStage()"}
     writes: public/l9-shell/analytics.js
     citations:
       - {path: src/stages/PostHogSnippetStage.ts, line: 326, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
@@ -50,7 +50,7 @@ mutations:
   - id: M-02
     stage: posthog-snippet
     class: PostHogSnippetStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 419, anchor: "new PostHogSnippetStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 423, anchor: "new PostHogSnippetStage()"}
     writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
     citations:
       - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
@@ -80,7 +80,7 @@ mutations:
   - id: M-03
     stage: image-validation
     class: ImageValidationStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 418, anchor: "new ImageValidationStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new ImageValidationStage()"}
     writes: none in the tree; ctx.imageProvenanceWarnings only
     citations:
       - {path: src/stages/ImageValidationStage.ts, line: 128, anchor: "existsSync(join(ctx.outputDir, \"public\""}
@@ -99,49 +99,49 @@ mutations:
   - id: M-04
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
     writes: node_modules/**, package-lock.json when absent (host isolation path)
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 240, line_end: 241, anchor: "lockExists ? \"ci\" : \"install\""}
-      - {path: src/stages/SiteBuildStage.ts, line: 249, line_end: 250, anchor: "cwd: ctx.outputDir"}
+      - {path: src/stages/SiteBuildStage.ts, line: 268, line_end: 269, anchor: "lockExists ? \"ci\" : \"install\""}
+      - {path: src/stages/SiteBuildStage.ts, line: 277, line_end: 278, anchor: "cwd: ctx.outputDir"}
       - {path: src/services/hashing.ts, line: 42, anchor: "root === \"node_modules\""}
     inputs: [package.json, package-lock.json if present, npm registry]
     classification: qualified_deterministic_transformation
     rationale: >-
       Install is part of the trusted build. node_modules is outside the source digest
       (hashing.ts:38-48). The lockfile it may add is re-digested by refreshAssemblyManifest
-      (SiteBuildStage.ts:255). Its provenance record is the build proof's installCommand and
-      sourceDigest (SiteBuildStage.ts:477-481).
+      (SiteBuildStage.ts:283). Its provenance record is the build proof's installCommand and
+      sourceDigest (SiteBuildStage.ts:498-502).
     compiler_path_status: >-
       Unchanged, but the host path is only legal for plan and local-proof (SiteBuildStage.ts:46,56). On
       the compiler path, package-lock.json should be a pinned input (M-05), so this step never adds it.
   - id: M-05
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
     writes: package-lock.json (sandbox path, overwritten with the sandbox image's lockfile)
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 339, line_end: 343, anchor: "sandboxLockfileFor(packageJson)"}
-      - {path: src/stages/SiteBuildStage.ts, line: 321, line_end: 322, anchor: "identity.lockfileSha256 !== committedLock"}
-    inputs: [package.json dependencies, build-sandbox image lockfile (committed, digest-checked)]
+      - {path: src/stages/SiteBuildStage.ts, line: 360, line_end: 364, anchor: "sandboxLockfileFor(packageJson)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 349, line_end: 350, anchor: "identity.lockfileSha256 !== committedLock"}
+    inputs: [package.json dependencies and overrides, build-sandbox image lockfile (committed, digest-checked)]
     classification: pinned_compiler_input
     rationale: >-
       The written lockfile is a pure function of the committed sandbox lockfile and package.json, and
-      the image identity is checked against the committed lock first (SiteBuildStage.ts:321-327).
+      the image identity is checked against the committed lock first (SiteBuildStage.ts:349-355).
       Pinning that lockfile as a compile-request template input makes the realized tree identical to
       the published source, with no post-realization rewrite.
     compiler_path_status: >-
       Until pinned, the overwrite changes the source digest after realization. The stage's
-      refreshAssemblyManifest (SiteBuildStage.ts:347) re-digests it, so the compiler output_digest and
+      refreshAssemblyManifest (SiteBuildStage.ts:368) re-digests it, so the compiler output_digest and
       the assembly sourceDigest diverge by exactly this file. The realization evidence record must name it.
   - id: M-06
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
     writes: .l9/assembly-manifest.json (rewritten; re-runs validateGeneratedSite)
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 255, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
-      - {path: src/stages/SiteBuildStage.ts, line: 347, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
+      - {path: src/stages/SiteBuildStage.ts, line: 283, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
+      - {path: src/stages/SiteBuildStage.ts, line: 368, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
       - {path: src/validation/validate-generated-site.ts, line: 250, line_end: 269, anchor: "writeAssemblyManifest(root, manifest)"}
       - {path: src/validation/validate-generated-site.ts, line: 203, anchor: "validateGeneratedSite(root, routes)"}
     inputs: [the realized source tree, routes, templateVersion, templateDigest]
@@ -158,25 +158,25 @@ mutations:
   - id: M-07
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
     writes: dist/** (astro build output, copied out of the sandbox)
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 382, line_end: 383, anchor: "copyOut(build.stdout, distDir)"}
-      - {path: src/stages/SiteBuildStage.ts, line: 467, line_end: 468, anchor: "digestDirectory(distDir)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 403, line_end: 404, anchor: "copyOut(build.stdout, distDir)"}
+      - {path: src/stages/SiteBuildStage.ts, line: 488, line_end: 489, anchor: "digestDirectory(distDir)"}
     inputs: [realized source tree, sandbox image]
     classification: qualified_deterministic_transformation
     rationale: >-
       The build. Its provenance is the build proof: sourceDigest and distDigest bound together in
-      proofSeed (SiteBuildStage.ts:468). dist is outside the source digest (hashing.ts:43).
+      proofSeed (SiteBuildStage.ts:489). dist is outside the source digest (hashing.ts:43).
     compiler_path_status: Unchanged; consumes the realized tree as-is.
   - id: M-08
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 427, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
     writes: .l9/build-proof.json, .l9/build-sandbox.json
     citations:
-      - {path: src/stages/SiteBuildStage.ts, line: 496, line_end: 498, anchor: "writeFileSync(proofPath"}
-      - {path: src/stages/SiteBuildStage.ts, line: 502, line_end: 503, anchor: ".l9/build-sandbox.json"}
+      - {path: src/stages/SiteBuildStage.ts, line: 517, line_end: 519, anchor: "writeFileSync(proofPath"}
+      - {path: src/stages/SiteBuildStage.ts, line: 523, line_end: 524, anchor: ".l9/build-sandbox.json"}
     inputs: [build proof, isolation and presentation evidence]
     classification: qualified_deterministic_transformation
     rationale: >-
@@ -187,7 +187,7 @@ mutations:
   - id: M-09
     stage: client-source-publish
     class: ClientSourcePublishStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 456, anchor: "new ClientSourcePublishStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 466, anchor: "new ClientSourcePublishStage()"}
     writes: .l9/generated-manifest.json (publish-proof and end-to-end only)
     citations:
       - {path: src/stages/ClientSourcePublishStage.ts, line: 25, anchor: ".l9/generated-manifest.json"}
@@ -202,7 +202,7 @@ mutations:
   - id: M-10
     stage: vercel-deploy
     class: VercelDeployStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 466, anchor: "stages.push(new VercelDeployStage())"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 476, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
       - {path: src/stages/VercelDeployStage.ts, line: 505, anchor: ".l9/deployment-evidence.json"}

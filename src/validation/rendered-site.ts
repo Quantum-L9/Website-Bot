@@ -25,6 +25,7 @@ import {
   ROUTE_CONTENT_EXPRESSION,
   type RouteContent,
 } from "./route-content-digest.js";
+import { routeFileName } from "./route-file-name.js";
 import { distPathForRoute, normalizeRouteSlug } from "./validate-generated-site.js";
 
 export const RENDERED_SITE_VALIDATION_SCHEMA = "website-bot.rendered-site-validation/v1" as const;
@@ -47,6 +48,8 @@ export interface RenderCheck {
   name: string;
   status: RenderCheckStatus;
   detail: string;
+  /** On a FAIL with separate faults, every one of them; `detail` shortens a long list. */
+  faults?: string[];
 }
 
 export interface RouteRenderResult {
@@ -334,8 +337,13 @@ export function evaluateRouteFacts(
   consoleWarnings: string[] = [],
 ): RenderCheck[] {
   const checks: RenderCheck[] = [];
-  const push = (name: string, ok: boolean, detail: string): void => {
-    checks.push({ name, status: ok ? "PASS" : "FAIL", detail });
+  const push = (name: string, ok: boolean, detail: string, faults: string[] = []): void => {
+    checks.push({
+      name,
+      status: ok ? "PASS" : "FAIL",
+      detail,
+      ...(ok || faults.length === 0 ? {} : { faults }),
+    });
   };
   push("route_returns_success", httpStatus === 200, `HTTP ${httpStatus}`);
   push(
@@ -375,6 +383,7 @@ export function evaluateRouteFacts(
     "images_loaded",
     brokenImages.length === 0,
     imageCheckDetail(facts.images.length, brokenImages),
+    brokenImages.map((image) => image.src),
   );
   const missingAlt = facts.images.filter((image) => image.alt === null);
   push(
@@ -383,6 +392,7 @@ export function evaluateRouteFacts(
     missingAlt.length === 0
       ? "every image carries alt"
       : `${missingAlt.length} image(s) without alt`,
+    missingAlt.map((image) => image.src),
   );
   const unresolved = facts.internal_links.filter((href) => {
     const path = href.split("?")[0].split("#")[0];
@@ -395,6 +405,7 @@ export function evaluateRouteFacts(
     unresolved.length === 0
       ? `${facts.internal_links.length} internal link(s) resolve`
       : `unresolved: ${[...new Set(unresolved)].join(", ")}`,
+    [...new Set(unresolved)],
   );
   const required = route.expect?.internal_links;
   if (required) {
@@ -405,6 +416,7 @@ export function evaluateRouteFacts(
       faults.length === 0
         ? `${required.links.length} required internal link(s) rendered`
         : faults.slice(0, 8).join("; "),
+      faults,
     );
   }
   const badJsonLd = facts.json_ld_blocks.filter((block) => {
@@ -429,6 +441,7 @@ export function evaluateRouteFacts(
     consoleErrors.length === 0
       ? `clean first-party console${warned}`
       : `${consoleErrors.slice(0, 5).join(" | ")}${warned}`,
+    consoleErrors,
   );
   push(
     "no_failed_requests",
@@ -436,6 +449,7 @@ export function evaluateRouteFacts(
     failedRequests.length === 0
       ? "every same-origin request succeeded"
       : failedRequests.slice(0, 5).join(", "),
+    failedRequests,
   );
   if (route.noindex) {
     checks.push({ name: "noindex_route", status: "PASS", detail: "route declared noindex" });
@@ -500,6 +514,7 @@ export function evaluateVisualFacts(
       name,
       status: faults.length === 0 ? "PASS" : "FAIL",
       detail: faults.length === 0 ? ok : faults.slice(0, 8).join("; "),
+      ...(faults.length === 0 ? {} : { faults }),
     });
   };
   if (expect?.section_order) {
@@ -742,9 +757,9 @@ export const SETTLE_IMAGES_EXPRESSION = `(${SETTLE_IMAGES_FUNCTION})()`;
 /** Evaluated expression (see PAGE_FACTS_EXPRESSION): resolves to RenderedVisualFacts. */
 export const PAGE_VISUAL_FACTS_EXPRESSION = `(${PAGE_VISUAL_FACTS_FUNCTION})()`;
 
-function safeName(value: string): string {
-  return value.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "root";
-}
+/** The file a route's page is captured in at one viewport. */
+export const screenshotName = (slug: string, viewport: string): string =>
+  `${routeFileName(slug)}-${viewport}.png`;
 
 type Browser = {
   version(): string;
@@ -913,10 +928,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       } catch {
         // The digest judges nothing about the site. Without it the handoff leaves `release` out.
       }
-      screenshotPath = resolve(
-        options.screenshotDir,
-        `${safeName(slug === "/" ? "home" : slug)}-${viewport.name}.png`,
-      );
+      screenshotPath = resolve(options.screenshotDir, screenshotName(slug, viewport.name));
       await page.screenshot({ path: screenshotPath, fullPage: true });
       try {
         visual = await page.evaluate<RenderedVisualFacts>(PAGE_VISUAL_FACTS_EXPRESSION);
@@ -961,6 +973,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       name: "csp_violations",
       status: cspViolations.length === 0 ? "PASS" : "FAIL",
       detail: cspViolations.length === 0 ? "none" : cspViolations.join("; "),
+      ...(cspViolations.length === 0 ? {} : { faults: [...cspViolations] }),
     });
     // The dist route file must exist regardless of how the server answered.
     const distFile = resolve(options.distDir, distPathForRoute(route.slug));

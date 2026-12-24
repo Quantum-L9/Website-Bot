@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ArtifactRef } from "@quantum-l9/bot-interop";
+import { CAMPAIGN_RULES_VERSION } from "./quality-dimensions.js";
 import { sha256Hex } from "./semantic-digest.js";
 import {
   CAMPAIGN_STATUSES,
@@ -44,6 +45,7 @@ export function buildCampaignManifest(input: NewCampaignInput): CampaignManifest
   const payload: Omit<CampaignManifest, "integrity"> = {
     schema: "website-bot.campaign-manifest/v1",
     schema_version: "1.0.0",
+    rules_version: CAMPAIGN_RULES_VERSION,
     campaign_id: input.campaign_id,
     source_url: input.source_url,
     site_slug: input.site_slug,

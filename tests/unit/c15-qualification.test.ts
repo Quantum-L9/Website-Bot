@@ -16,6 +16,7 @@ import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-po
 import type { BuildContext } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
+  ACCESSIBILITY_REPORT_FILE,
   PERFORMANCE_REPORT_FILE,
   type QualificationRecord,
   qualificationRecord,
@@ -233,6 +234,17 @@ function evidence(
     writeHostingReport(dir, tree, hostingHeaderFindings(tree, shellPolicy().header));
   }
   if (perf) writeFileSync(join(dir, PERFORMANCE_REPORT_FILE), JSON.stringify(perf));
+  writeFileSync(
+    join(dir, ACCESSIBILITY_REPORT_FILE),
+    JSON.stringify({
+      status: "PASS",
+      enforcement: "advisory",
+      refuses_release: false,
+      summary: { violations: 0, undecided_contrast: 0, undecided_other: 0 },
+      dist_digest: DIST,
+      reused: false,
+    }),
+  );
   writeFileSync(
     join(dir, "discoverability-report.json"),
     JSON.stringify({ status: discoverability, contract_version: "1.3.0" }),
