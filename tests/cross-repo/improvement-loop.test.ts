@@ -649,6 +649,36 @@ describe("the improvement loop, both bots", { skip }, () => {
     assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
   });
 
+  test("a link the live site lacks: imported with its page, stamped by the release, measured from it", async () => {
+    // As SEO-Bot's planner stores one: no keyword and no value, the edit is in the description.
+    const owner = await client();
+    const description = "On /services, add a link in the page's content to /contact.";
+    const id = await propose(owner.row, {
+      module: "web-vitals",
+      action: "internal_link_add",
+      description,
+    });
+    const snapshot = await imported(owner.id, [id]);
+    const [found] = snapshot.proposals;
+    assert.equal(found?.action, "internal_link_add");
+    assert.deepEqual(found?.target, { page: "/services" });
+    assert.equal(found?.untrusted_text.description, description);
+
+    const run = await build(owner, snapshot);
+    assert.equal(await run.emit(), undefined);
+    assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
+    const { contract_id: contractId } = await run.handoff();
+    assert.deepEqual((await actionOf(id)).metadata.release, {
+      contractId,
+      releasedAt: run.readyAt,
+    });
+    await sweep();
+    assert.deepEqual(
+      (await windowsOf(owner.row)).map((window) => window.status),
+      ["measuring"],
+    );
+  });
+
   test("16: two clients on one PostHog project are each mapped to it, by number alone", async () => {
     const owners = [await client(), await client()];
     process.env.PUBLIC_POSTHOG_KEY = "phc_loopPublicKey";
@@ -687,36 +717,6 @@ describe("the improvement loop, both bots", { skip }, () => {
     assert.deepEqual(
       (await windowsOf(owner.row)).map((window) => window.status),
       ["inconclusive", "measuring"],
-    );
-  });
-
-  test("18: a link the live site lacks: imported with its page, stamped by the release, measured from it", async () => {
-    // As SEO-Bot's planner stores one: no keyword and no value, the edit is in the description.
-    const owner = await client();
-    const description = "On /services, add a link in the page's content to /contact.";
-    const id = await propose(owner.row, {
-      module: "web-vitals",
-      action: "internal_link_add",
-      description,
-    });
-    const snapshot = await imported(owner.id, [id]);
-    const [found] = snapshot.proposals;
-    assert.equal(found?.action, "internal_link_add");
-    assert.deepEqual(found?.target, { page: "/services" });
-    assert.equal(found?.untrusted_text.description, description);
-
-    const run = await build(owner, snapshot);
-    assert.equal(await run.emit(), undefined);
-    assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
-    const { contract_id: contractId } = await run.handoff();
-    assert.deepEqual((await actionOf(id)).metadata.release, {
-      contractId,
-      releasedAt: run.readyAt,
-    });
-    await sweep();
-    assert.deepEqual(
-      (await windowsOf(owner.row)).map((window) => window.status),
-      ["measuring"],
     );
   });
 });
