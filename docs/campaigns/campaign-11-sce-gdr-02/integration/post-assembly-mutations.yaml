@@ -34,16 +34,17 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 455, anchor: "new PostHogSnippetStage()"}
     writes: public/l9-shell/analytics.js
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 326, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 328, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 183, line_end: 187, anchor: "It is the same file"}
-    inputs: [posthogBootstrapScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS"]
+      - {path: src/stages/PostHogSnippetStage.ts, line: 143, anchor: "[POSTHOG_BOOTSTRAP_PATH, analyticsClientScript()]"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 148, anchor: "writeFileSync(scriptPath, script"}
+      - {path: src/stages/analytics-client.ts, line: 3, anchor: "the same for every client"}
+    inputs: [analyticsClientScript() and webVitalsScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS", "web-vitals (exact pin and digest)"]
     classification: pinned_compiler_input
     rationale: >-
-      The file is the same for every client (PostHogSnippetStage.ts:183-187). Nothing client-specific is
-      written into it, so it is an opaque shell asset the compile request can pin by digest
-      (l9.binding/opaque-asset@1, as the SCE-GDR-01 logo is pinned). Its digest changes only when
-      bot-interop's event contract changes, and that change is then a visible input change.
+      The stage writes public/l9-shell/vitals.js beside it. Both files are the same for every client
+      (analytics-client.ts). Nothing client-specific is
+      written into them, so each is an opaque shell asset the compile request can pin by digest
+      (l9.binding/opaque-asset@1, as the SCE-GDR-01 logo is pinned). Their digest changes only when
+      the client, bot-interop's event contract or the web-vitals pin changes, and that change is then a visible input change.
     compiler_path_status: >-
       Realized by the compiler from a pinned shell asset. The stage must then detect the realized file
       and refuse to rewrite it.
@@ -53,22 +54,22 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 455, anchor: "new PostHogSnippetStage()"}
     writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 292, anchor: "current.replace(INSERTED"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 316, line_end: 324, anchor: "recordLayoutTransformation(ctx, realized"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 333, anchor: "writeFileSync(layoutPath, layout"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 255, line_end: 257, anchor: "PUBLIC_POSTHOG_KEY"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 24, anchor: "src/layouts/BaseLayout.astro"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 109, anchor: "current.replace(INSERTED"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 132, line_end: 140, anchor: "recordLayoutTransformation(ctx, realized"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 154, anchor: "writeFileSync(layoutPath, layout"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 74, line_end: 76, anchor: "PUBLIC_POSTHOG_KEY"}
     inputs: [PUBLIC_POSTHOG_KEY or phc_-prefixed POSTHOG_KEY (environment), POSTHOG_HOST via posthogConfiguration()]
     classification: qualified_deterministic_transformation
     rationale: >-
       The inserted tag carries deployment configuration from the environment (a public project key, an
-      https host and the host array.js is loaded from), not website semantics. It is deterministic for
-      (realized layout digest, key, host, script host). A re-run removes the stage's own insertion and
+      https host), not website semantics. It is deterministic for
+      (realized layout digest, key, host). A re-run removes the stage's own insertion and
       starts from the realized layout again, so it is idempotent. The same configuration already feeds
       the CSP the shell ships (src/realization/shellPolicyInput.ts), so both come from one resolution.
       The provenance record is one entry of post_realization_transformations in the realization evidence:
       {id: M-02, stage: posthog-snippet, version, path, pre_digest, post_digest, config_digest over
-      (key, host, scriptHost)}, written by the stage before it writes the layout. A layout whose bytes
+      (key, host)}, written by the stage before it writes the layout. A layout whose bytes
       are neither the realized ones nor this stage's insertion on them is refused
       (EVIDENCE_IDENTITY_MISMATCH), and ReleaseReceiptStage refuses any later unrecorded change.
     compiler_path_status: >-
@@ -205,7 +206,7 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 508, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
-      - {path: src/stages/VercelDeployStage.ts, line: 505, anchor: ".l9/deployment-evidence.json"}
+      - {path: src/stages/VercelDeployStage.ts, line: 512, anchor: ".l9/deployment-evidence.json"}
     inputs: [deployment response]
     classification: qualified_deterministic_transformation
     rationale: An evidence sidecar, excluded from the source digest (hashing.ts:46). Never run by this campaign (D-04).
