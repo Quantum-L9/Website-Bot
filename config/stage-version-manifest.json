@@ -3442,6 +3442,11 @@
         {
           "version": "4.16.0",
           "fingerprint": "sha256:27e0a8936aaf5d921430340f03d31eaefd63f78d172b7d00c3c41260923e3854"
+        },
+        {
+          "version": "4.16.0",
+          "fingerprint": "sha256:8451a0f72cd3ecc20cdb506c0ea93ab20cf7f55e872fccbf61d1f72ba297fb6b",
+          "output_unchanged": "performance-budgets.ts gained a comparison only the performance-budget stage uses; the deploy stage reads the enforcement setting as before"
         }
       ]
     },

@@ -417,7 +417,11 @@ void test("events PostHog could not take are sent again as the same events", {
   timeout: 120_000,
 }, async () => {
   await withSession({ failures: 1 }, async ({ external, named }) => {
-    await eventually("the second attempt", () => named(POSTHOG_EVENTS.PAGEVIEW).length > 0);
+    // The server can answer the second request before the browser's report of it arrives here.
+    await eventually(
+      "the second attempt",
+      () => named(POSTHOG_EVENTS.PAGEVIEW).length > 0 && external.length > 1,
+    );
     assert.equal(external.length, 2);
     assert.equal(named(POSTHOG_EVENTS.PAGEVIEW).length, 1);
   });
