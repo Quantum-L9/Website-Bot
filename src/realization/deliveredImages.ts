@@ -12,6 +12,7 @@
 import type { SiteImageEntry } from "../pipeline/BuildContext.js";
 import {
   type ResolvedImageAsset,
+  variantExtension,
   variantStagedPath,
 } from "../pipeline/evidence/ImageAssetManifest.js";
 
@@ -45,6 +46,8 @@ export interface DeliveredVariant {
   sha256: string;
   /** The staged rendition beside the full-size file (variantStagedPath). */
   absolutePath: string;
+  /** sha256 of the client file a rendition of a provided image was made from (ImageVariant). */
+  derivedFrom?: string;
 }
 
 export type DeliveredImageRecord = Omit<DeliveredImage, "absolutePath" | "variants"> & {
@@ -105,7 +108,12 @@ export function deliveredImages(resolved: Iterable<ResolvedImageAsset>): Deliver
                 width: variant.width,
                 height: variant.height,
                 sha256: variant.sha256,
-                absolutePath: variantStagedPath(asset.absolutePath, variant.width),
+                absolutePath: variantStagedPath(
+                  asset.absolutePath,
+                  variant.width,
+                  variantExtension(variant),
+                ),
+                ...(variant.derivedFrom ? { derivedFrom: variant.derivedFrom } : {}),
               })),
           }
         : {}),

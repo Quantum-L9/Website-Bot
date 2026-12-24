@@ -53,8 +53,12 @@ export interface DeliveredImage {
   height: number;
   source: string;
   sha256: string;
-  /** Narrower renditions for the srcset, ascending by width (Campaign 15 L3). */
-  variants?: Array<{ src: string; width: number; height: number; sha256: string }>;
+  /**
+   * Narrower renditions for the srcset, ascending by width (Campaign 15 L3). A rendition of a
+   * client-provided logo names the client file it was made from (derivedFrom); that file itself is
+   * published unchanged and stays the widest candidate.
+   */
+  variants?: Array<{ src: string; width: number; height: number; sha256: string; derivedFrom?: string }>;
 }
 
 export interface FigureStep {
