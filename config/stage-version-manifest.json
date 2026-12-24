@@ -300,6 +300,11 @@
           "version": "1.6.1",
           "fingerprint": "sha256:750f26b3eb48c3efbbc30933524ef6cb3354656b0fa6cae66ea4573199f2b35f",
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
+        },
+        {
+          "version": "1.6.1",
+          "fingerprint": "sha256:f616c3f11310a4d54ac74f33f4cdf16db1eef3352096f49ff23b588e9d4ede9d",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -512,6 +517,11 @@
           "version": "2.21.0",
           "fingerprint": "sha256:2a62104c214437345dd3e321418a1910eb4259c15c12326a7dcefc9cc5a0e7e5",
           "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:7f2c30a7ffa5f6123ce794b968a6be785ebed262b668c3ccddcbe08f8657e826",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -607,6 +617,11 @@
           "version": "1.9.0",
           "fingerprint": "sha256:4a84a8db2e219203da01fbe231610850a4953f6ab71d59b41af5f08f92ac8294",
           "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:79163f21c1234eaa63c12dab65a5df896977bf49f422808e12d25667d07195e8",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -675,6 +690,11 @@
           "version": "1.0.1",
           "fingerprint": "sha256:04d8d20fb9ca528f5f339c22f9d1235ceabb8b76625229a06a3fcf8963f73f23",
           "output_unchanged": "reuse is keyed on the run's resume intent and a re-acquisition supersedes what was compiled from the old references (F-515-2); what an acquisition produces is unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:957a05318bce31c64045697b0bcc721798b2d80824e62497144b492dc1408e51",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -1116,6 +1136,11 @@
           "version": "2.13.0",
           "fingerprint": "sha256:d9f5d6915fb4a59741cf2fede147f150c47a95aafd0143ec661a768128f9fff6",
           "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:ab9dbbff434b2c66d3a6b2bd55772d351dce04f460bd87ab40f8eb4cc0db2bef",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -1229,6 +1254,11 @@
           "version": "2.5.0",
           "fingerprint": "sha256:26e6f26718e35b62110f05e49d1d5edec23fbd07299d0cef3863126f8661b069",
           "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:0e4d8e235643953472cac8f7415b5f3748a380f0cc4637c0a7af53b0dcef9397",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -1589,6 +1619,10 @@
           "version": "2.3.0",
           "fingerprint": "sha256:7e3aafb7ba01eb3c34845f5fff56c06bf04454645d4cbc3a122ff2a96c1446b2",
           "output_unchanged": "the shared judge module gained two readers of a finished verdict that this stage does not use"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:14fcb63b4f1526f21972a63a63b20afaf425ae8fd805fab1bfd13458fb0a4003"
         }
       ]
     },
@@ -1713,6 +1747,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:c2d92eb8f5e206a4a46cf2e43724295092a0479d87fa874eff3262f8791f4e6f",
           "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:749415c1ce9b51524ca657c04ddcef5be2938e2f9b289c0bca90e2e3c4422c0b",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -1755,6 +1794,11 @@
         {
           "version": "1.4.1",
           "fingerprint": "sha256:05c27b1c4a946c2e7db3f43df9d76c50eeb926e148012377199cdccd99caa9b1"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:22db8e0457f9305c8b1c143ee2cacba2207e4c4985602524fc4c59528e62fa82",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -3656,6 +3700,11 @@
           "version": "5.3.1",
           "fingerprint": "sha256:28e113f12b28e1e52a6f8596cdee6f81c94148a97991c7ed49168ba9c7d20af6",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:b320c60747d733006f3a5858287395cd0e5aaefff3ab1ecae84f3b91d270aac7",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     }

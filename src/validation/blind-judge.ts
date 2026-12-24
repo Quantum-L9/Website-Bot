@@ -361,8 +361,9 @@ function candidateDelta(
   const delta: Record<string, number> = {};
   const sign = candidateSide === "B" ? 1 : -1;
   for (const dimension of dimensions) {
-    const value = Number(dims[dimension]);
-    if (Number.isFinite(value) && value >= -2 && value <= 2) delta[dimension] = sign * value;
+    // Only a number is a score: null or "" would read as 0, a tie nobody gave.
+    const value = dims[dimension];
+    if (typeof value === "number" && value >= -2 && value <= 2) delta[dimension] = sign * value;
   }
   return delta;
 }
@@ -400,7 +401,11 @@ export function normalizeTrial(
     candidateSide,
     dimensions,
   );
-  const complete = Object.keys(delta).length === dimensions.length;
+  // A list that is not there says nothing about defects, and must not read as "none".
+  const complete =
+    Object.keys(delta).length === dimensions.length &&
+    Array.isArray(parsed.critical_defects_a) &&
+    Array.isArray(parsed.critical_defects_b);
   const normalized = complete ? candidatePreference(preference, candidateSide) : "INVALID";
   const defects = parsed[candidateSide === "A" ? "critical_defects_a" : "critical_defects_b"];
   return {
@@ -418,28 +423,39 @@ export function normalizeTrial(
     candidate_findings: candidateNotes(parsed.findings, candidateSide),
     candidate_passes: candidateNotes(parsed.passes, candidateSide),
     ...(normalized === "INVALID"
-      ? { error: "judge output missing preference or a dimension", received_excerpt: excerpt(raw) }
+      ? {
+          error: "judge output missing preference, a dimension or a defect list",
+          received_excerpt: excerpt(raw),
+        }
       : {}),
   };
 }
 
+/** "IMAGE A", "the site B": a side named in full. The letter is a capital; "page a visitor" is not. */
+const NAMED_SIDE =
+  /\b(?:[Tt]he )?(?:IMAGE|[Ii]mage|SITE|[Ss]ite|[Ww]ebsite|PAGE|[Pp]age|[Dd]esign|[Oo]ption|[Vv]ersion) ([AB])\b/g;
+/** A side named any other way: a bare letter, or by its place among the pictures. */
+const LOOSE_SIDE =
+  /\bB\b|[a-z,;(] A\b|\bA(?=\s*[:,;.)]|'s|\s*$| (?:and|or|vs|over|than|has|is|was|does|wins|uses|shows|feels|looks|reads|offers|presents|gives|keeps|lacks|needs|relies|leads|pairs|puts|sets|makes)\b)|\b(?:first|second|left|right|former|latter)(?:-hand)? (?:image|site|website|page|design|option|version|one)\b/;
+
 /**
- * The judge's reason in words that mean the same in every trial. The two sites change sides from
- * trial to trial, so "IMAGE A" is the candidate in one reason and the other site in the next. A
- * reason that names a side any other way is left out: it would say the opposite half the time.
+ * The judge's words so that they mean the same in every trial. The two sites change sides from trial
+ * to trial, so "IMAGE A" is the candidate in one reason and the other site in the next. Words that
+ * name a side any other way are left out: they would say the opposite half the time.
  */
-export function orientedReason(
-  trial: Pick<Trial, "candidate_side" | "short_reason">,
+export function orientedWords(
+  text: string | undefined,
+  candidateSide: "A" | "B",
 ): string | undefined {
-  const text = trial.short_reason?.replace(
-    /\b(?:the )?(?:image|site|page|design|option) ([AB])\b/gi,
-    (_, side: string) =>
-      side.toUpperCase() === trial.candidate_side ? "this site" : "the other site",
+  const oriented = text?.replace(NAMED_SIDE, (_, side: string) =>
+    side === candidateSide ? "this site" : "the other site",
   );
-  return text && /\bB\b|\bA(?='s|\W*$| (?:and|or|vs|over|than|has|is|wins)\b)/.test(text)
-    ? undefined
-    : text;
+  return oriented && !LOOSE_SIDE.test(oriented) ? oriented : undefined;
 }
+
+export const orientedReason = (
+  trial: Pick<Trial, "candidate_side" | "short_reason">,
+): string | undefined => orientedWords(trial.short_reason, trial.candidate_side);
 
 /** Whether a reply holds a complete verdict on `dimensions`. */
 export const holdsVerdict = (reply: string, dimensions: readonly string[]): boolean =>
@@ -760,6 +776,9 @@ function viewLines(rubric: JudgeRubric): string[] {
   ];
 }
 
+/** Failed calls after which a run stops asking. */
+const MAX_FAILED_TRIALS = 3;
+
 /** Every blind trial for one captured pair. */
 async function judgePair(
   invocation: JudgeInvocation,
@@ -774,6 +793,8 @@ async function judgePair(
   const baseline = await judgeViews(pair.baseline, pair.viewport, rubric.views);
   const sides = orientations(`${invocation.runId}:${pair.id}`, invocation.trials);
   for (const [index, side] of sides.entries()) {
+    // Without these the run holds no verdict whatever the rest say: asking on only costs money.
+    if (state.failedTrials.length >= MAX_FAILED_TRIALS) return;
     const userPrompt = [
       `ROUTE PURPOSE: ${purpose}`,
       `VIEWPORT: ${pair.viewport}`,
@@ -788,7 +809,7 @@ async function judgePair(
         instruction,
         userPrompt,
         images,
-        `${pair.id}#${index + 1}`,
+        `${pair.id}#${index + 1}${side}`,
         rubric.expectedOutputTokens,
       );
       const trial = {

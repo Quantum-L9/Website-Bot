@@ -32,7 +32,11 @@ import {
   loadSiteCampaignConfig,
   type SiteCampaignConfig,
 } from "../../src/campaigns/compiler-deps.js";
-import { type CreativeConfig, creativeDirector } from "../../src/campaigns/creative-direction.js";
+import {
+  type CreativeConfig,
+  creativeDirector,
+  critiqueOf,
+} from "../../src/campaigns/creative-direction.js";
 import { designNotes, humanPreferenceEvent } from "../../src/campaigns/design-learning.js";
 import { transferDecision } from "../../src/campaigns/learning-transfer.js";
 import { recordedJudge } from "../../src/campaigns/recorded-calls.js";
@@ -41,7 +45,9 @@ import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import { ledgerBoundLLM } from "../../src/pipeline/BudgetedLLM.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
 import type { ImageGenerator } from "../../src/services/images/ImageGenerator.js";
+import { createWebsiteFactoryLLM } from "../../src/services/llm.js";
 import {
+  holdsVerdict,
   type JudgeInvocation,
   type JudgeReport,
   orientedReason,
@@ -121,6 +127,10 @@ interface Script {
   broken?: string[];
   /** The author places a generated picture on the home page. */
   pictures?: boolean;
+  /** The accepted content itself fails a gate, whatever the design. */
+  thinContent?: boolean;
+  /** The package registry is out of reach for this candidate's first build. */
+  offline?: string;
   /** The image provider dies on this call, once. */
   pictureFails?: number;
 }
@@ -172,6 +182,10 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
       };
     },
     async build(_realized, workDir) {
+      if (script.offline && candidateOf(workDir) === script.offline) {
+        script.offline = undefined;
+        return { error: "npm install --prefer-offline failed: ENOTFOUND" };
+      }
       mkdirSync(join(workDir, "dist"), { recursive: true });
       return { dist: join(workDir, "dist") };
     },
@@ -181,6 +195,20 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
         for (const { name: viewport } of DEFAULT_RENDER_VIEWPORTS)
           writeFileSync(join(evidenceDir, "screenshots", screenshotName(route, viewport)), "png");
       const reports = completeReports(ROUTES);
+      if (script.thinContent && reports.siteQuality)
+        reports.siteQuality = {
+          ...reports.siteQuality,
+          status: "FAIL",
+          findings: [
+            {
+              check: "word-count-floor",
+              severity: "fail",
+              detail: "main content has 80 words; floor is 200",
+              location: { route: "/", selector: "main" },
+              direction: "content",
+            },
+          ],
+        } as unknown as typeof reports.siteQuality;
       if (!script.broken?.includes(candidateOf(dist))) return reports;
       return { ...reports, siteQuality: null };
     },
@@ -589,4 +617,139 @@ void test("a reason says the same whichever side the candidate was shown on", ()
     reason("A", "A calm page with a clear headline."),
     "A calm page with a clear headline.",
   );
+  assert.equal(
+    reason("B", "The hero of the page a visitor lands on gives the page a premium feel."),
+    "The hero of the page a visitor lands on gives the page a premium feel.",
+  );
+  assert.equal(
+    reason("B", "Website A shows real work; the other is generic."),
+    "the other site shows real work; the other is generic.",
+  );
+  for (const said of [
+    "A uses larger type than its rival.",
+    "A: stronger hero.",
+    "The first image has the stronger hero.",
+    "I would publish A today.",
+  ])
+    assert.equal(reason("A", said), undefined, said);
+});
+
+void test("only numbers and defect lists on both sides make a verdict", () => {
+  const verdict = (over: object) =>
+    JSON.stringify({
+      preference: "A",
+      dimensions: { typography: 1 },
+      critical_defects_a: [],
+      critical_defects_b: ["NONE"],
+      ...over,
+    });
+  const holds = (over: object) => holdsVerdict(verdict(over), ["typography"]);
+  assert.ok(holds({}));
+  assert.ok(!holds({ dimensions: { typography: null } }));
+  assert.ok(!holds({ dimensions: { typography: "" } }));
+  assert.ok(!holds({ critical_defects_a: undefined }));
+  assert.ok(!holds({ critical_defects_b: "BROKEN_IMAGE" }));
+});
+
+void test("a benchmark's own pages are never advice for this site", () => {
+  const report = judgeReport({ runId: "r" } as JudgeInvocation, "lose");
+  const [trial] = report.trials;
+  assert.ok(trial);
+  trial.candidate_findings = [
+    {
+      dimension: "composition",
+      severity: "major",
+      observed: "IMAGE A repeats one card.",
+      why: "IMAGE B shows a real plant floor.",
+    },
+  ];
+  assert.deepEqual(
+    critiqueOf(report).map(({ finding }) => finding),
+    ["desktop_1440: composition: this site repeats one card."],
+  );
+});
+
+void test("content that fails a gate stops the campaign before a design is bought", async () => {
+  const c = campaign("thin", { verdicts: {}, thinContent: true });
+  try {
+    const outcome = await c.run();
+    assert.equal(outcome.terminal, "BLOCKED");
+    assert.match(
+      String(outcome.campaign.last_error),
+      /own content fails content\.requirement_coverage.*floor is 200/,
+    );
+    assert.deepEqual([c.calls.directions, c.calls.author.length], [0, 0]);
+  } finally {
+    c.dispose();
+  }
+});
+
+void test("a registry out of reach refuses no design; the campaign goes on from it", async () => {
+  const c = campaign("offline", {
+    verdicts: { "C1 vs C0": "win", "C2 vs C1": "lose", "C1 vs bar": "win", "C1 vs floor": "win" },
+    offline: "C1",
+  });
+  try {
+    assert.equal((await c.run()).terminal, "BLOCKED");
+    const bought = c.calls.author.length;
+    assert.equal((await c.run()).campaign.champion?.candidate_id, "C1");
+    assert.equal(bought, 1);
+    assert.equal(c.calls.author.length, 2, "only the second direction was still to be bought");
+  } finally {
+    c.dispose();
+  }
+});
+
+void test("a call whose bill never came, or that was cut off by a kill, counts against the cap", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "c16-unbilled-"));
+  const inFlight = join(dir, "in-flight.json");
+  const ledger = SpendLedger.open({
+    buildId: "unbilled",
+    clientId: "x",
+    mode: "campaign",
+    buildIntent: "CREATIVE_CAMPAIGN",
+    specPath: "x",
+    specDigest: "0".repeat(64),
+    rootDir: dir,
+    capUsd: 0.2,
+    resume: false,
+  });
+  let sent = 0;
+  let duringCall = 0;
+  const bound = () =>
+    ledgerBoundLLM(
+      ledger,
+      (env, onDispatch) =>
+        createWebsiteFactoryLLM("c", {
+          env,
+          onDispatch,
+          transport: async () => {
+            sent += 1;
+            duringCall = JSON.parse(readFileSync(inFlight, "utf8")).reserved_usd;
+            throw new DOMException("timed out", "TimeoutError");
+          },
+        }),
+      { DEEPSEEK_API_KEY: "k", LLM_BUILD_BUDGET_USD: "1" },
+      inFlight,
+    );
+  const task = {
+    type: "strategic_reasoning",
+    complexity: "high",
+    expectedOutputTokens: 4_000,
+  } as never;
+  try {
+    await assert.rejects(bound().strategize(task, "s", "u"), /TimeoutError/);
+    assert.ok(duringCall > 0);
+    assert.ok(Math.abs(ledger.spentUsd - duringCall) < 1e-6);
+    assert.ok(!existsSync(inFlight));
+    writeFileSync(inFlight, JSON.stringify({ reserved_usd: 0.01 }));
+    bound();
+    assert.ok(Math.abs(ledger.spentUsd - duringCall - 0.01) < 1e-6);
+    const refused = () => bound().strategize(task, "s", "u");
+    for (let call = 0; call < 200; call += 1) await assert.rejects(refused());
+    assert.ok(ledger.spentUsd <= 0.2);
+    assert.ok(sent < 200, "the cap stops the calls");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

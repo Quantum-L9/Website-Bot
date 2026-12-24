@@ -600,8 +600,9 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
         !authored.some(({ idea }) => idea && !idea.revises && idea.directive.id === directive.id),
     );
     if (untried) return { directive: untried };
-    const answered = new Set(authored.map(({ idea }) => idea?.revises).filter(Boolean));
-    if (answered.size >= config.creative.revisions) return null;
+    const revised = authored.map(({ idea }) => idea?.revises).filter(Boolean);
+    const answered = new Set(revised);
+    if (revised.length >= config.creative.revisions) return null;
     const leads = authoredOrigin(champion);
     if (!leads) {
       const repairable = authored
@@ -626,7 +627,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
         : null;
     }
     const idea = proposalOf(leads)?.idea;
-    if (!idea || answered.has(champion)) return null;
+    if (!idea) return null;
     const index = await evaluateCandidate(champion);
     if (index.aggregate.hard_gate_failures.length > 0) return null;
     const verdict = await creative.qualify(await builtCandidate(champion));
@@ -656,6 +657,25 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
 
   const selectFailure = async (index: QualityDeltaIndex): Promise<FailureFingerprint | null> => {
     if (!creative) return measuredFailure(index).failure;
+    // Every design is held to the same accepted content. What is wrong with that content fails every
+    // one of them, so no design is paid for until it is put right.
+    const start = await evaluateCandidate("C0");
+    const inherited = start.results.filter(
+      (result) =>
+        isHardGateDimension(result.dimension) &&
+        result.status === "FAIL" &&
+        (result.responsible_layer === "CONTENT" || result.dimension === "business.fact_accuracy"),
+    );
+    if (inherited.length > 0) {
+      const failing = new Set(inherited.map((result) => result.dimension));
+      const said = (observationOf("C0")?.findings ?? [])
+        .filter((finding) => failing.has(finding.dimension))
+        .slice(0, 5)
+        .map((finding) => `${finding.route}: ${finding.detail}`);
+      throw new Error(
+        `the site's own content fails ${[...failing].join(", ")}, and so would every design: ${said.join("; ")}`,
+      );
+    }
     settle();
     const pending = loadLedger().proposals.find(
       (proposal, at) =>
@@ -724,7 +744,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     const said = report ? verdictReasons(report) : [];
     const failed = measuredFindings(candidate_id).slice(0, 3);
     const because = said.length > 0 ? said : failed.map((finding) => finding.finding);
-    return `${mutation_id} on ${primary_dimension}: ${idea.directive.statement}${because.length > 0 ? ` Reviewers: ${because.join(" / ")}` : ""}`;
+    return `${mutation_id} on ${primary_dimension}: ${idea.directive.statement}${because.length > 0 ? ` ${said.length > 0 ? "Reviewers" : "Checks"}: ${because.join(" / ")}` : ""}`;
   };
 
   const settle = (): void => {
@@ -996,7 +1016,11 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       };
     },
     async runCheapestAdequateTests(plan: CandidateMutationPlan) {
-      return { viable: (await realize(plan.candidate_id)).status === "built" };
+      const receipt = await realize(plan.candidate_id);
+      // The registry was out of reach: that says nothing about the design, so it is not refused.
+      if (receipt.status === "build-failed" && /^npm install/.test(receipt.detail ?? ""))
+        throw new Error(`${plan.candidate_id} could not be built: ${receipt.detail}`);
+      return { viable: receipt.status === "built" };
     },
   };
 }

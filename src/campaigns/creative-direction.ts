@@ -45,7 +45,8 @@ import {
 import { resolveImageGenerator } from "../services/images/ImageGenerationPort.js";
 import type { ImageGenerator } from "../services/images/ImageGenerator.js";
 import type { WebsiteFactoryLLM } from "../services/llm.js";
-import { TaskComplexity, TaskType } from "../services/llm.js";
+import { TASK_PROFILES, TaskComplexity, TaskType } from "../services/llm.js";
+import { loadShippedLlmModelConfig } from "../services/llm-config.js";
 import {
   type AcceptanceFinding,
   authoredPresentationOf,
@@ -70,6 +71,7 @@ import {
   type JudgeSubject,
   judgeSubjectOf,
   orientedReason,
+  orientedWords,
   runJudge,
   type ViewportName,
 } from "../validation/blind-judge.js";
@@ -193,11 +195,20 @@ export function critiqueOf(report: JudgeReport, lostTo = false): AcceptanceFindi
           ]
         : [];
     return [
-      ...(trial.candidate_findings ?? []).map((note) => ({
-        rank: SEVERITY[note.severity as keyof typeof SEVERITY] ?? 1,
-        route,
-        text: `${viewport}${note.section ? `, ${note.section}` : ""}: ${note.dimension}: ${[note.observed, note.why].filter(Boolean).join(" ")}`,
-      })),
+      ...(trial.candidate_findings ?? []).flatMap((note) => {
+        const said = [note.observed, note.why]
+          .map((words) => orientedWords(words, trial.candidate_side))
+          // Against the benchmark, what the other site does is no advice for this one.
+          .filter((words) => words && (lostTo || !words.includes("the other site")));
+        if (said.length === 0) return [];
+        return [
+          {
+            rank: SEVERITY[note.severity as keyof typeof SEVERITY] ?? 1,
+            route,
+            text: `${viewport}${note.section ? `, ${note.section}` : ""}: ${note.dimension}: ${said.join(" ")}`,
+          },
+        ];
+      }),
       ...lost,
     ];
   });
@@ -248,6 +259,12 @@ export function creativeDirector(options: CreativeOptions) {
   const clientId = String(
     (parse(readFileSync(specPath, "utf8")) as { client_id?: string }).client_id,
   );
+  /** Which models author and judge, and how they are set: another one is another reviewer. */
+  const evaluator = evidenceDigest({
+    shipped: loadShippedLlmModelConfig(TASK_PROFILES),
+    overlay: env.LLM_PROFILES_FILE ? readFileSync(env.LLM_PROFILES_FILE, "utf8") : null,
+    models: [env.DEEPSEEK_MODEL ?? null, env.DEEPSEEK_VISION_MODEL ?? null],
+  });
   const candidateDir = (id: string) => join(campaignRoot, "candidates", id);
   const dressingPath = (id: string) => join(candidateDir(id), "images.json");
 
@@ -388,16 +405,22 @@ export function creativeDirector(options: CreativeOptions) {
   const bindInputs = (): void => {
     const path = join(campaignRoot, "creative-inputs.json");
     const { revisions: _revisions, ...inputs } = config;
+    const file = (path: string) => sha256(readFileSync(join(root, path), "utf8"));
     const digests = {
-      schema: "website-bot.creative-inputs/v1",
+      schema: "website-bot.creative-inputs/v2",
       config: evidenceDigest(inputs),
-      compile_request: sha256(readFileSync(join(root, options.compileRequest), "utf8")),
+      compile_request: file(options.compileRequest),
+      domain_spec: file(config.domain_spec),
+      pinned_inputs: evidenceDigest(
+        (template.semantic_inputs ?? []).map((input) => (input.path ? file(input.path) : null)),
+      ),
+      judge: evidenceDigest([evaluator, readFileSync(AESTHETIC_RUBRIC.instruction, "utf8")]),
     };
     if (!existsSync(path)) return writeJson(path, digests);
     const recorded = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
-    const changed = (["config", "compile_request"] as const).filter(
-      (key) => recorded[key] !== digests[key],
-    );
+    const changed = (
+      ["config", "compile_request", "domain_spec", "pinned_inputs", "judge"] as const
+    ).filter((key) => recorded[key] !== digests[key]);
     if (changed.length > 0)
       throw new Error(
         `${options.campaignId} was started with another ${changed.join(" and ")}; start a new campaign`,
@@ -567,6 +590,7 @@ export function creativeDirector(options: CreativeOptions) {
         },
         subjects,
         (reply) => holdsVerdict(reply, AESTHETIC_RUBRIC.dimensions),
+        evaluator,
       ),
   });
 

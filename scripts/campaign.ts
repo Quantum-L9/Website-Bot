@@ -249,7 +249,12 @@ async function runCompilerCampaign(
           campaignId,
           config: config.creative,
           compileRequest: config.compile_request,
-          llm: ledgerBoundLLM(spend, (env) => createWebsiteFactoryLLM(spend.clientId, { env })),
+          llm: ledgerBoundLLM(
+            spend,
+            (env, onDispatch) => createWebsiteFactoryLLM(spend.clientId, { env, onDispatch }),
+            process.env,
+            join(campaignRoot, "spend", "in-flight.json"),
+          ),
           ledger: spend,
         })
       : undefined;
@@ -273,7 +278,9 @@ async function runCompilerCampaign(
       (config.creative
         ? config.creative.directions + config.creative.revisions + MEASURED_REPAIRS
         : undefined),
-    maxNoProgressRounds: optionalInt(args, "max-no-progress"),
+    // Repairs that help nothing must leave room for the revisions, which come after them.
+    maxNoProgressRounds:
+      optionalInt(args, "max-no-progress") ?? (config.creative ? MEASURED_REPAIRS + 1 : undefined),
   });
   deps.settle();
   announceReview(campaignRoot, outcome);
