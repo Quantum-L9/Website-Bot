@@ -185,7 +185,12 @@ function realizedModules(outputDir: string): {
 } {
   const dir = mkdtempSync(join(tmpdir(), "wb-oracle-"));
   try {
-    for (const path of ["src/data/site.ts", "src/lib/siteConfig.ts", "src/lib/tones.ts", "src/lib/presentation.ts"]) {
+    for (const path of [
+      "src/data/site.ts",
+      "src/lib/siteConfig.ts",
+      "src/lib/tones.ts",
+      "src/lib/presentation.ts",
+    ]) {
       mkdirSync(dirname(join(dir, path)), { recursive: true });
       copyFileSync(join(outputDir, path), join(dir, path));
     }
@@ -594,11 +599,18 @@ function publishedDigest(site: AssembledSite, entry: RegistryEntry): string {
   return existsSync(file) ? sha256(readFileSync(file)) : "missing";
 }
 
-/** Every emitted section (`<route>#<section>`) a placement is bound to. */
-function boundTo(site: AssembledSite, placement: string): string[] {
+/**
+ * Every emitted section (`<route>#<section>`) a placement is bound to; with `qualified`, also those
+ * bound to the same slot under a section of their own (`<placement>#<section>`).
+ */
+function boundTo(site: AssembledSite, placement: string, qualified = false): string[] {
   return [...site.pages.entries()].flatMap(([slug, sections]) =>
     sections
-      .filter((section) => section.imagePlacement === placement)
+      .filter(
+        ({ imagePlacement }) =>
+          imagePlacement === placement ||
+          (qualified && imagePlacement?.startsWith(`${placement}#`) === true),
+      )
       .map((section) => `${slug}#${section.sectionId}`),
   );
 }
@@ -731,7 +743,7 @@ function heroFindings(
   const heroEmitted = (scope.site.pages.get(requirement.route_id) ?? []).find(
     (section) => section.sectionId === heroSection,
   );
-  const bound = boundTo(scope.site, placement);
+  const bound = boundTo(scope.site, placement, true);
   const elsewhere = bound.filter((key) => key !== `${requirement.route_id}#${heroSection}`);
   const shown = heroEmitted?.imagePlacement === placement;
   if (published && shown && elsewhere.length === 0) return [];

@@ -635,9 +635,16 @@ const MUTATIONS: Mutation[] = [
   {
     name: "the hero image also shown in another section fails T05",
     expected: ["T05"],
-    mutate: onHome(({ presented }) => {
-      presented("proof").image = presented("hero").image;
-    }),
+    // A section shows only a picture of its own, so the second placement has to be one too.
+    mutate: (built) => {
+      editRegistry(built.ctx.outputDir, (images) => {
+        images["/:hero#proof"] = { ...images["/:hero"] };
+      });
+      editHome(built.ctx.outputDir, ({ presented }) => {
+        presented("proof").image = presented("hero").image;
+      });
+      return undefined;
+    },
   },
   {
     name: "a generated illustration bound to the wrong section fails T06",
