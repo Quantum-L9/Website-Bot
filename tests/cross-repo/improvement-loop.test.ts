@@ -157,12 +157,18 @@ describe("the improvement loop, both bots", { skip }, () => {
   /** A proposal an operator accepted a week ago, as SEO-Bot's gap analysis stores it. */
   async function propose(
     row: string,
-    options: { page?: string; keyword?: string; description?: string } = {},
+    options: {
+      page?: string;
+      keyword?: string | null;
+      description?: string;
+      module?: string;
+      action?: string;
+    } = {},
   ): Promise<string> {
     const { rows } = await db.query(
       `INSERT INTO action_log (client_id, module, action, description, rationale, triggered_by,
          risk_level, reversible, status, approved_by, approved_at, created_at, metadata)
-       VALUES ($1, 'serp-intelligence', 'meta_title_update', $2, 'Rank higher', 'gap-analysis',
+       VALUES ($1, $6, $7, $2, 'Rank higher', 'gap-analysis',
          'low', true, 'approved', 'operator-dashboard', $3, $4, $5) RETURNING id`,
       [
         row,
@@ -171,10 +177,12 @@ describe("the improvement loop, both bots", { skip }, () => {
         new Date(Date.now() - 8 * DAY).toISOString(),
         {
           proposalOnly: true,
-          keyword: options.keyword ?? "roof repair",
+          keyword: options.keyword === undefined ? "roof repair" : options.keyword,
           clientUrl: options.page ?? "/services/",
-          proposedValue: "Best roofer",
+          ...(options.action ? {} : { proposedValue: "Best roofer" }),
         },
+        options.module ?? "serp-intelligence",
+        options.action ?? "meta_title_update",
       ],
     );
     return rows[0].id;
@@ -677,6 +685,37 @@ describe("the improvement loop, both bots", { skip }, () => {
     assert.deepEqual(
       (await windowsOf(owner.row)).map((window) => window.status),
       ["inconclusive", "measuring"],
+    );
+  });
+
+  test("18: a link the live site lacks: imported with its page, stamped by the release, measured from it", async () => {
+    // As SEO-Bot's planner stores one: no keyword and no value, the edit is in the description.
+    const owner = await client();
+    const description = "On /services, add a link in the page's content to /contact.";
+    const id = await propose(owner.row, {
+      module: "web-vitals",
+      action: "internal_link_add",
+      keyword: null,
+      description,
+    });
+    const snapshot = await imported(owner.id, [id]);
+    const [found] = snapshot.proposals;
+    assert.equal(found?.action, "internal_link_add");
+    assert.deepEqual(found?.target, { page: "/services" });
+    assert.equal(found?.untrusted_text.description, description);
+
+    const run = await build(owner, snapshot);
+    assert.equal(await run.emit(), undefined);
+    assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
+    const { contract_id: contractId } = await run.handoff();
+    assert.deepEqual((await actionOf(id)).metadata.release, {
+      contractId,
+      releasedAt: run.readyAt,
+    });
+    await sweep();
+    assert.deepEqual(
+      (await windowsOf(owner.row)).map((window) => window.status),
+      ["measuring"],
     );
   });
 });
