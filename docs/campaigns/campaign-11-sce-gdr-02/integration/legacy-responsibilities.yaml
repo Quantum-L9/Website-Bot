@@ -337,7 +337,7 @@ responsibilities:
     citations:
       - {path: astro_template/src/layouts/BaseLayout.astro, line: 31, anchor: "canonicalUrl"}
       - {path: astro_template/src/layouts/BaseLayout.astro, line: 106, line_end: 122, anchor: "</head>"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 24, anchor: "src/layouts/BaseLayout.astro"}
     classification: retain
     compiler_path: >-
       Trusted shell. Realized from a pinned shell template at src/layouts/BaseLayout.astro, so that

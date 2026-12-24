@@ -1,4 +1,4 @@
-// L9_META: layer=test, role=cross_repo_improvement_loop, status=active, version=1.0.0
+// L9_META: layer=test, role=cross_repo_improvement_loop, status=active, version=1.1.0
 //
 // Wave 2 P1, A8: the improvement loop with both real implementations. Website-Bot's own importer
 // (the command) and HandoffEmitterStage (through the real runner) talk over HTTP to SEO-Bot's own
@@ -163,12 +163,18 @@ describe("the improvement loop, both bots", { skip }, () => {
   /** A proposal an operator accepted a week ago, as SEO-Bot's gap analysis stores it. */
   async function propose(
     row: string,
-    options: { page?: string; keyword?: string; description?: string } = {},
+    options: {
+      page?: string;
+      keyword?: string;
+      description?: string;
+      action?: string;
+      module?: string;
+    } = {},
   ): Promise<string> {
     const { rows } = await db.query(
       `INSERT INTO action_log (client_id, module, action, description, rationale, triggered_by,
          risk_level, reversible, status, approved_by, approved_at, created_at, metadata)
-       VALUES ($1, 'serp-intelligence', 'meta_title_update', $2, 'Rank higher', 'gap-analysis',
+       VALUES ($1, $6, $7, $2, 'Rank higher', 'gap-analysis',
          'low', true, 'approved', 'operator-dashboard', $3, $4, $5) RETURNING id`,
       [
         row,
@@ -181,6 +187,8 @@ describe("the improvement loop, both bots", { skip }, () => {
           clientUrl: options.page ?? "/services/",
           proposedValue: "Best roofer",
         },
+        options.module ?? "serp-intelligence",
+        options.action ?? "meta_title_update",
       ],
     );
     return rows[0].id;
@@ -586,6 +594,34 @@ describe("the improvement loop, both bots", { skip }, () => {
       "page_unchanged (/services is identical to the last production release)",
       "stamped",
     ]);
+  });
+
+  test("a speed repair: it ships though no word of the page changed, and its measurement opens", async () => {
+    const owner = await client();
+    await (await build(owner)).emit();
+    const description =
+      "Repair the load time of /services/: LCP is 3900 ms at the 75th percentile on phones";
+    const id = await propose(owner.row, {
+      action: "page_speed_optimization",
+      module: "web-vitals",
+      description,
+    });
+    const snapshot = await imported(owner.id, [id]);
+    assert.equal(snapshot.proposals[0]?.action, "page_speed_optimization");
+    assert.equal(snapshot.proposals[0]?.untrusted_text.description, description);
+    const run = await build(owner, snapshot);
+    assert.equal(await run.emit(), undefined);
+    assert.deepEqual(await outcomes(run), ["stamped (operator_declared)"]);
+    const { contract_id: contractId } = await run.handoff();
+    assert.deepEqual((await actionOf(id)).metadata.release, {
+      contractId,
+      releasedAt: run.readyAt,
+    });
+    await sweep();
+    assert.deepEqual(
+      (await windowsOf(owner.row)).map(({ status }) => status),
+      ["measuring"],
+    );
   });
 
   test("13: an SEO-Bot from before the loop: pending until a newer one answers", async () => {

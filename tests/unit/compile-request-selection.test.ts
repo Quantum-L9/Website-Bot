@@ -19,6 +19,7 @@ import {
   readCompileRequest,
   selectCompileRequest,
   unrealizableIntent,
+  unreleasableRequest,
 } from "../../src/realization/compileRequestSelection.js";
 
 const ROOT = process.cwd();
@@ -56,6 +57,24 @@ test("an explicit request must exist, be a compile request and name the client",
     refusal("VALIDATION_FAILED", /is not a compile request/),
   );
   assert.throws(select("../outside.yaml"), refusal("VALIDATION_FAILED", /escapes the repository/));
+});
+
+test("a site is published from the current template family only; an older tree still builds for a proof", () => {
+  const older = "semantic/sce-gdr-01/quantumaipartners_com.compile-request.yaml";
+  const clientId = "quantumaipartners_com";
+  assert.equal(selectCompileRequest({ clientId, requested: older }), older);
+  assert.throws(
+    () => selectCompileRequest({ clientId, requested: older, release: true }),
+    refusal("VALIDATION_FAILED", /cannot be released: it is built from templates\/sce-gdr-01\//),
+  );
+  for (const name of readdirSync(COMPILE_REQUEST_DIR).filter((file) =>
+    file.includes(".compile-request."),
+  ))
+    assert.equal(
+      unreleasableRequest(readCompileRequest(`${COMPILE_REQUEST_DIR}/${name}`)),
+      undefined,
+      name,
+    );
 });
 
 test("only an intent that produces the SEO-Bot content package realizes a request that pins it", () => {
@@ -107,11 +126,19 @@ test("the real CLI refuses an unrealizable build in local-proof before any stage
       "--spec=fixtures/ci-test-spec.yaml",
       `--compile-request=${REPLAY_REQUEST}`,
     ]);
+    const older = cli("scripts/run-pipeline.ts", [
+      "--mode=publish-proof",
+      "--build-id=older",
+      `--evidence-dir=${join(dir, "older")}`,
+      "--spec=examples/supplemental-insurance-pros/domain_spec.normalized.yaml",
+      "--compile-request=semantic/sce-gdr-01/supplementalinsurancepros_com.compile-request.yaml",
+    ]);
     const absent = run("absent", ["--spec=fixtures/replay/replay-spec.yaml"]);
     for (const [result, reason] of [
       [copy, /BUILD_INTENT_REQUIRED/],
       [foreign, /not client ci-test-client/],
       [absent, /LEGACY_REALIZATION_REFUSED/],
+      [older, /cannot be released/],
     ] as const) {
       assert.notEqual(result.code, 0, result.output);
       assert.match(result.output, reason);

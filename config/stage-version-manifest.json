@@ -13,6 +13,16 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:edf9c79598fb90d2c73f77ca27886268c64ccfd5447b0f52e832380fbf08ffa2"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:3d9b669c35202e0bce671618e48db9b123d01243f6f7bb6561731392da9de27e",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0bbcf3780cafdffd2f2f167f991b59b55291a1a4991b3711eaacb8ce0ba1d054",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
     },
@@ -1292,6 +1302,10 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:39f40d8abdea524fa6cb8341241757a959b5a42377634d5afab2e067119eaa20"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:a5f05044e44adf9c9e119d27861c3a0a51f5eba1dcb70bbad5935d5d9ec53ea1"
         }
       ]
     },
@@ -1359,6 +1373,10 @@
           "version": "3.4.0",
           "fingerprint": "sha256:9ae5d9b8b3ab2848b45e8c6d602c4e253e9118886a8d3353a52e48ef726063c7",
           "output_unchanged": "the layout is read once and a missing one is told from the read error; same bytes written"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:19386cc73be8d7c2b0f5b95621b10baf000f9feebd6658e1ea276276ab0d9319"
         }
       ]
     },
@@ -1489,6 +1507,16 @@
           "version": "2.2.1",
           "fingerprint": "sha256:b40f963671a47da0fbceda7296c6b6a4966c5050d8fd73a2ce240d7ff4304273",
           "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:d039455c6326020269687e84ca10190624b13fddeef3a6f1645fc24da7ceb3b3",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:da48bcadbcd53922bb66a1d2e9de8bf82d14d44bb952e1d7b68b968b6cc00202",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
     },
@@ -1613,6 +1641,16 @@
           "version": "1.3.1",
           "fingerprint": "sha256:c2d92eb8f5e206a4a46cf2e43724295092a0479d87fa874eff3262f8791f4e6f",
           "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:602a752dc77b344604922e08e8f8856684028e4cbca7daea5664364b96cd2683",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:43edc60d158f9b9ce9c67ca459e34b87524b9925721a8b8e5dde2017f1efc998",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
     },
@@ -1996,6 +2034,14 @@
           "version": "1.8.2",
           "fingerprint": "sha256:a2051f2bd4591188f3966e173912b6466de31b1bf4cb67efbe2d9f4d28f38480",
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:28cf9b9a62cf9301f0d559a3bd2631cc6c7c9feb37753b3bce6b92b07195430d"
+        },
+        {
+          "version": "1.9.1",
+          "fingerprint": "sha256:21b19f72bc050c3402f42aa11c334b254ba8214efd023f51c6f18a229587b8ec"
         }
       ]
     },
@@ -2512,6 +2558,14 @@
         {
           "version": "1.11.0",
           "fingerprint": "sha256:15f74c26aad7bee89fc3d7d79044b0f1bfa63a154e599e1d270913b429fcb3a0"
+        },
+        {
+          "version": "1.12.0",
+          "fingerprint": "sha256:c2400baad8f7d39b64637054a311ac4ddda0fec827b3bf293e8dc936fc8bd2a2"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:0b58edfd6973f71b7c626d8ccef4c7960213da53d6ece24602206a4fec471252"
         }
       ]
     },
@@ -3442,6 +3496,15 @@
           "version": "4.15.0",
           "fingerprint": "sha256:ed4dcb94fc1b4110ceea607f9eac648917806888b0267ace7893b7730c6f811f",
           "output_unchanged": "the probe refuses a path that would name another host; validated redirect sources never do, so no report changes"
+        },
+        {
+          "version": "4.16.0",
+          "fingerprint": "sha256:27e0a8936aaf5d921430340f03d31eaefd63f78d172b7d00c3c41260923e3854"
+        },
+        {
+          "version": "4.16.0",
+          "fingerprint": "sha256:8451a0f72cd3ecc20cdb506c0ea93ab20cf7f55e872fccbf61d1f72ba297fb6b",
+          "output_unchanged": "performance-budgets.ts gained a comparison only the performance-budget stage uses; the deploy stage reads the enforcement setting as before"
         }
       ]
     },

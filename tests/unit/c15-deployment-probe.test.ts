@@ -1,4 +1,4 @@
-// L9_META: layer=test, role=c15_deployment_probe, status=active, version=1.0.0
+// L9_META: layer=test, role=c15_deployment_probe, status=active, version=1.1.0
 //
 // Campaign 15 L2: after a Git-commit deployment reaches READY, the deployed URL must serve the
 // qualified build byte for byte, with every header the project's vercel.json declares. Campaign
@@ -116,6 +116,57 @@ function withProject(check: (dir: string) => Promise<void>): Promise<void> {
 }
 
 const URL_ = "https://preview.example.vercel.app";
+
+void test("text that arrives uncompressed is recorded, and refuses only when the budgets block", () =>
+  withProject(async (dir) => {
+    const large = "x".repeat(5_000);
+    // Outside DIST: a page, a script, an image and a small text file, each served as the case says.
+    const files: Record<string, string> = {
+      "big/index.html": large,
+      "app.js": large,
+      "photo.webp": large,
+      "small.txt": "x".repeat(1_399),
+    };
+    for (const [file, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, "dist", file)), { recursive: true });
+      writeFileSync(join(dir, "dist", file), body);
+    }
+    const probe = (encodings: Record<string, string>, budgetsBlock?: boolean) =>
+      probeDeployment({
+        deploymentUrl: URL_,
+        projectDir: dir,
+        budgetsBlock,
+        fetchImpl: deployment(dir, {
+          headers: true,
+          fault: (path) => {
+            const file = Object.keys(files).find((name) => servedPath(name) === path);
+            if (!file) return undefined;
+            const headers = new Headers({
+              ...(encodings[file] ? { "content-encoding": encodings[file] } : {}),
+              ...Object.fromEntries(
+                vercelHeaderRules(shellPolicy()).flatMap((rule) =>
+                  rule.headers.map(({ key, value }) => [key, value]),
+                ),
+              ),
+            });
+            return Promise.resolve(new Response(files[file], { headers }));
+          },
+        }).fetchImpl,
+      });
+    const compressed = await probe({ "big/index.html": "br", "app.js": "gzip" }, true);
+    assert.equal(compressed.status, "PASS", compressed.findings.join("; "));
+    assert.deepEqual(compressed.compression, { checked: 2, plain: [] });
+    const plain = { "app.js": "identity", "big/index.html": "br" };
+    const recorded = await probe(plain);
+    assert.equal(recorded.status, "PASS");
+    assert.deepEqual(recorded.compression, {
+      checked: 2,
+      plain: [{ path: "app.js", bytes: 5_000 }],
+    });
+    const refused = await probe(plain, true);
+    assert.equal(refused.status, "FAIL");
+    assert.deepEqual(refused.findings, ["app.js: 5000 bytes of text arrive uncompressed"]);
+  }));
 
 void test("a redirect source that would name another host is never requested, nor sent the secret", () =>
   withProject(async (dir) => {

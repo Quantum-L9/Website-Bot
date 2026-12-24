@@ -625,3 +625,24 @@ test("duplicate business facts fail closed (INVALID_BUSINESS_FACT)", () => {
       err instanceof PageContentContractCompileError && err.code === "INVALID_BUSINESS_FACT",
   );
 });
+
+test("where SEO-Bot placed a link reaches the contract unchanged; an older blueprint states none", () => {
+  const compileWith = (placement?: "contextual" | "related") => {
+    const payload = seoPayload(landscapeRef, [seoRequirement()]);
+    const home = payload.routes.find((route) => route.route_id === "home");
+    if (!home) throw new Error("fixture has no home route");
+    home.internal_links = [
+      { target_route_id: "home", purpose: "p", ...(placement ? { placement } : {}) },
+    ];
+    return compilePageContentContract({
+      websiteBlueprint: sealWebsite(websitePayload(landscapeRef)),
+      seoBlueprint: sealSeo(payload),
+      businessFacts: facts,
+      compilerVersion: "1.0.0",
+    }).routes.find((route) => route.route_id === "home")?.internal_link_requirements;
+  };
+  assert.deepEqual(compileWith("contextual"), [
+    { target_route_id: "home", purpose: "p", placement: "contextual" },
+  ]);
+  assert.deepEqual(compileWith(), [{ target_route_id: "home", purpose: "p" }]);
+});
