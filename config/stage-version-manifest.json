@@ -23,6 +23,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:0bbcf3780cafdffd2f2f167f991b59b55291a1a4991b3711eaacb8ce0ba1d054",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:2cb483605a8129ccd741de9031da0095e3b70267c42f15b161fea269adeea8e9",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
@@ -1546,6 +1551,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:da48bcadbcd53922bb66a1d2e9de8bf82d14d44bb952e1d7b68b968b6cc00202",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:892f1c3b8ec089d99bd458ba92febf8fb1b0f8d797c1ae1835b6c41a33b26a76",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
@@ -1680,6 +1690,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:43edc60d158f9b9ce9c67ca459e34b87524b9925721a8b8e5dde2017f1efc998",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:afd8f09d1aae7f103bc00de227af22bfa2731df9f18af39e0c06faa3e34e53c5",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
@@ -2618,6 +2633,11 @@
           "version": "1.12.1",
           "fingerprint": "sha256:40d967a15de4484317bbb51d8da1cc03ec1c85f43ba5a5015513ca5c6d5aa320",
           "output_unchanged": "the link checks of 1.12.1 and the optional suits field of an image slot meet here; this stage neither reads nor writes that field, so its output is that of 1.12.1"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:9454635e8508de3b57a8c854fa52304bd2a4c3653f6cd75faae3d7cebbf29ac0",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
