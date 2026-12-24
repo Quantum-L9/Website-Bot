@@ -190,11 +190,7 @@ export class ImageValidationStage implements Stage {
     for (const asset of ctx.imageAssetManifest?.assets ?? []) {
       // Client-provided files are published unchanged (build contract T08).
       if (asset.source === "provided" || !isOptimizableRaster(asset.mimeType)) continue;
-      const profile = slotRenderProfile({
-        id: asset.slotId,
-        placement: asset.placement,
-        ...(asset.spansScreen ? { spansScreen: true } : {}),
-      });
+      const profile = slotRenderProfile({ ...asset, id: asset.slotId });
       if (asset.byteLength > profile.maxBytes)
         critical.push(
           `oversized image ${asset.placement}: ${asset.byteLength} bytes exceeds the ${profile.kind} cap of ${profile.maxBytes}`,

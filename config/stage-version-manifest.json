@@ -1221,6 +1221,11 @@
         {
           "version": "2.3.1",
           "fingerprint": "sha256:9bdae29535a220fc0d075d4412ad443ee88c1275175f5e997577433f0d5e87b8"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:5f3ea0d1986e8699f9c49047e14648747f3b61910b66ad332dbe677b11d28cb0",
+          "output_unchanged": "the render profile is asked for with the asset itself; same profile"
         }
       ]
     },
