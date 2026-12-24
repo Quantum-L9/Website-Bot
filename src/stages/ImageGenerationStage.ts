@@ -156,11 +156,14 @@ function slotRequest(
     ...(specSlot?.altText ? { altText: specSlot.altText } : {}),
   };
   const compiled = compileImagePrompt(brief, { compiler, designTokens: ctx.designTokens });
+  // Only what the provider is asked. How wide the picture is drawn and what it is called change the
+  // rendition and the page, never the picture, so they never buy it again.
+  const { spansScreen: _wide, altText: _alt, ...asked } = brief;
   const fingerprint = createHash("sha256")
     .update(
       canonicalJson({
         slotId: brief.slotId,
-        brief,
+        brief: asked,
         prompt: compiled.prompt,
         compiler: compiled.compiler,
         compilerVersion: compiled.compilerVersion,
@@ -448,7 +451,6 @@ export class ImageGenerationStage implements Stage {
       );
     }
     const cost = result.estimatedCostUsd ?? 0;
-    withinBudget(() => budget.charge(cost));
     const bytes = result.bytes;
     const mimeType = result.mimeType;
     const usedModel = result.model;
@@ -463,6 +465,8 @@ export class ImageGenerationStage implements Stage {
       ...(result.adjustments?.length ? { adjustments: result.adjustments } : {}),
     };
     writeFileSync(metaPath, `${JSON.stringify(metadata, null, 2)}\n`, "utf-8");
+    // Kept first: a picture that was paid for and then exceeds the budget is never bought again.
+    withinBudget(() => budget.charge(cost));
     return { ...metadata, bytes };
   }
 

@@ -58,9 +58,13 @@ export const ASPECT_RATIO = {
 } as const;
 type Aspect = keyof typeof ASPECT_RATIO;
 
-/** Whether the picture is drawn as wide as the screen. */
+/** Whether the picture is drawn as wide as the screen, in this place or behind the section's scene. */
 export function spansScreen(place: PicturePlace): boolean {
-  return place.treatment === "full_bleed" || place.treatment === "backdrop";
+  return (
+    place.behind_scene === true ||
+    place.treatment === "full_bleed" ||
+    place.treatment === "backdrop"
+  );
 }
 
 /** The frame a treatment takes when the presentation names no aspect. */
@@ -91,6 +95,10 @@ export interface PicturePlace {
   readonly edge?: string;
   /** The tone of the section the picture stands in. */
   readonly tone?: string;
+  /** The side the section's copy stands on. */
+  readonly align?: string;
+  /** The section's scene shows the same picture as a plane of its own. */
+  readonly behind_scene?: boolean;
 }
 
 export interface PictureDirection {
@@ -106,20 +114,41 @@ const FOCUS: Readonly<Record<string, string>> = {
   center: "at the centre of the frame",
 };
 
-/** Whether the ground a backdrop's copy is set on is dark. */
-function darkGround(place: PicturePlace, scheme: string | undefined): boolean {
-  if (place.tone === "accent") return true;
-  return (scheme === "dark") !== (place.tone === "inverse");
+/** Relative luminance of #RRGGBB (WCAG 2); undefined for anything else. */
+function luminance(colour: string | undefined): number | undefined {
+  const hex = /^#([0-9a-f]{6})$/i.exec(colour ?? "")?.[1];
+  if (!hex) return undefined;
+  const [r, g, b] = [0, 2, 4].map((at) => {
+    const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-function composition(place: PicturePlace, scheme: string | undefined): string {
+/** Whether the ground a backdrop's copy is set on is dark. */
+function darkGround(place: PicturePlace, site: SiteImagery): boolean {
+  if (place.tone === "accent")
+    return (luminance(site.colours.accent_strong ?? site.colours.accent) ?? 0) < 0.18;
+  return (site.scheme === "dark") !== (place.tone === "inverse");
+}
+
+/**
+ * Where a backdrop leaves room for its copy, and where its subject goes: always away from the copy,
+ * whatever part of the picture a crop is asked to keep.
+ */
+function backdropComposition(place: PicturePlace, site: SiteImagery): string {
+  const tone = darkGround(place, site) ? "dark" : "pale";
+  if (place.align === "center")
+    return `the whole middle calm, nearly empty and ${tone}, detail only towards the edges`;
+  const atEnd = place.align === "end";
+  return `the ${atEnd ? "right" : "left"} half calm, nearly empty and ${tone}, the subject ${FOCUS[atEnd ? "start" : "end"]}`;
+}
+
+function composition(place: PicturePlace, site: SiteImagery): string {
   const parts: string[] = [];
   if (place.treatment === "backdrop") {
-    // Copy stands over a backdrop from its start side, on a scrim of the section's own ground.
-    const dark = darkGround(place, scheme);
-    parts.push(
-      `the left half calm, nearly empty and ${dark ? "dark" : "pale"}, the subject ${FOCUS[place.focus ?? "end"]}`,
-    );
+    // Copy stands over a backdrop, on a scrim of the section's own ground.
+    parts.push(backdropComposition(place, site));
   } else if (place.treatment === "full_bleed") {
     parts.push(`a wide frame with quiet edges, the subject ${FOCUS[place.focus ?? "end"]}`);
   } else if (place.edge === "bleed") {
@@ -129,10 +158,10 @@ function composition(place: PicturePlace, scheme: string | undefined): string {
       `one subject with generous empty space around it${place.focus ? `, ${FOCUS[place.focus]}` : ""}`,
     );
   }
-  if (place.narrow_aspect && place.narrow_aspect !== frameOf(place))
-    parts.push(
-      `the subject stays whole when the frame is cropped to ${ASPECT_RATIO[place.narrow_aspect as Aspect]} around it`,
-    );
+  // "natural" crops nothing, so it asks nothing of the picture.
+  const narrow = ASPECT_RATIO[place.narrow_aspect as Aspect] as string | undefined;
+  if (narrow && place.narrow_aspect !== frameOf(place))
+    parts.push(`the subject stays whole when the frame is cropped to ${narrow} around it`);
   return parts.join("; ");
 }
 
@@ -143,17 +172,40 @@ function palette(site: SiteImagery): string {
   return `Colours close to ${[ground, text].filter(Boolean).join(" and ")}${accent ? `, with ${accent} once, as a small accent` : ""}; nothing else saturated.`;
 }
 
+/** Words in which a heading speaks of the company itself. */
+const SPEAKS_OF_THE_COMPANY = /\b(we|our|ours|us|i|my|meet|visit|inside|tour|certified|award)\b/i;
+
+/** Ways to see the same thing again, for a second picture that would otherwise be the first. */
+const VARIATIONS = [
+  "seen from directly above",
+  "seen very close, filling the frame",
+  "seen from a low angle, against empty space",
+  "seen from a distance, small in a wide frame",
+] as const;
+
+/** The brief of a picture whose words repeat an earlier one's `nth` time, made a picture of its own. */
+export function variedBrief<T extends { composition?: string }>(brief: T, nth: number): T {
+  const variation = VARIATIONS[(nth - 1) % VARIATIONS.length];
+  return {
+    ...brief,
+    composition: [brief.composition, variation].filter(Boolean).join("; "),
+  };
+}
+
 /**
  * The brief of one generated picture. `trade` is a business fact; it says what the materials and
  * objects are of, and claims nothing. `idea` is the accepted heading of the section the picture
  * stands in, so two pictures of one motif are not the same picture; a heading that names people,
- * premises or work is left out, because a picture cannot vouch for it.
+ * premises or work, or speaks of the company, is left out, because a picture cannot vouch for it.
+ * `described` is an operator's own description of the picture: it is then what the picture shows and
+ * what it is called, so the two never disagree.
  */
 export function directedBrief(
   direction: PictureDirection,
   role: string,
   trade: string | undefined,
   idea?: string,
+  described?: string,
 ): Pick<
   ImageGenerationBrief,
   "intent" | "subject" | "composition" | "style" | "palette" | "aspectRatio" | "altText"
@@ -165,18 +217,18 @@ export function directedBrief(
   const shows = MOTIF[motif] ?? MOTIF.structure;
   const subject = [
     ...(trade ? [`materials and objects of ${trade}`] : []),
-    ...(idea && !claimsFact(idea)
+    ...(idea && !described && !claimsFact(idea) && !SPEAKS_OF_THE_COMPANY.test(idea)
       ? [`it should quietly suggest the idea "${idea}", without any lettering`]
       : []),
   ];
   return {
-    intent: `${shows.charAt(0).toUpperCase()}${shows.slice(1)}`,
+    intent: described ?? `${shows.charAt(0).toUpperCase()}${shows.slice(1)}`,
     ...(subject.length ? { subject: subject.join("; ") } : {}),
-    composition: composition(place, site.scheme),
+    composition: composition(place, site),
     style: `${medium}; ${light}`,
     palette: palette(site),
     aspectRatio: ASPECT_RATIO[frameOf(place)],
     // Names the picture for what it is: an illustration, not evidence of the business.
-    altText: `Illustrative picture: ${shows}`,
+    altText: described ?? `Illustrative picture: ${shows}`,
   };
 }

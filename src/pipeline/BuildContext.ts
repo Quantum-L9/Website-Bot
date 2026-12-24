@@ -145,6 +145,11 @@ export interface ImageSlotSpec {
   imageSize?: "1K" | "2K" | "4K";
   /** Drawn as wide as the screen, whatever its role: it keeps the widest rendition. */
   spansScreen?: boolean;
+  /**
+   * What an unplaced client picture must show to suit this slot, when the slot's brief was written
+   * for a generator and so says how a picture should look, not what it is of. Empty matches nothing.
+   */
+  suits?: string;
   generation?: {
     intent: string;
     subject?: string;

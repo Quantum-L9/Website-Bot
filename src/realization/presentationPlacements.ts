@@ -35,6 +35,7 @@ interface PresentationShape {
     sections?: {
       content?: string[];
       tone?: string;
+      arrangement?: { align?: string };
       image?: { role?: string } & Partial<PicturePlace>;
       scene?: { layers?: { source?: string; role?: string }[] };
     }[];
@@ -82,7 +83,16 @@ export function placedPicturesOf(presentation: PresentationShape | undefined): P
         if (route.route && role) {
           // An image plane of a scene lies behind everything else, so it is composed as a backdrop.
           const own = section.image?.role === role ? section.image : undefined;
-          const place = { ...own, treatment: own?.treatment ?? "backdrop", tone: section.tone };
+          const inScene = section.scene?.layers?.some(
+            (layer) => layer.source === "image" && layer.role === role,
+          );
+          const place = {
+            ...own,
+            treatment: own?.treatment ?? "backdrop",
+            tone: section.tone,
+            align: section.arrangement?.align,
+            ...(inScene ? { behind_scene: true } : {}),
+          };
           pictures.push({
             placement: `${route.route}:${role}`,
             role,

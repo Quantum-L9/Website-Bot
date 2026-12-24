@@ -92,13 +92,128 @@ test("a heading or a trade that names people, premises or work never makes a pho
     brief("copper recycling", "Every load weighed twice").prompt,
     /Every load weighed twice/,
   );
-  for (const idea of ["Meet our team", "Inside the plant", "Projects we finished", "Our fleet"]) {
+  for (const idea of ["Meet the team", "Projects finished", "Fleet of trucks"])
     assert.ok(claimsFact(idea), idea);
+  for (const idea of [
+    "Meet our team",
+    "Inside the plant",
+    "Fleet of trucks",
+    "Our products",
+    "Visit the mill",
+    "Homes we have built",
+    "Certified by the EPA",
+  ])
     assert.ok(!brief("copper recycling", idea).prompt.includes(idea), idea);
-  }
   const drawn = brief("truck repair", "Every load weighed twice");
   assert.equal(drawn.style, "illustration");
   assert.doesNotMatch(drawn.prompt, /photograph/i);
+});
+
+test("a brief that would claim something is always drawn, whatever style it asks for", () => {
+  const of = (style?: string) =>
+    compileImagePrompt({
+      slotId: "s",
+      intent: "Crew installing shingles on a finished roof",
+      ...(style ? { style } : {}),
+    }).prompt;
+  for (const style of [
+    undefined,
+    "cinematic, 35mm film still, shallow depth of field",
+    "professional, modern, trustworthy",
+    "Engraved illustration in one ink",
+  ])
+    assert.match(of(style), /never a camera image/, style ?? "no style");
+  assert.doesNotMatch(of("cinematic, 35mm film still"), /35mm/);
+  assert.doesNotMatch(of("Engraved illustration in one ink"), /Flat editorial/);
+});
+
+test("a backdrop leaves its copy's side calm and puts its subject on the other", () => {
+  const backdrop = (place: Partial<PicturePlace>) => prompt({ treatment: "backdrop", ...place });
+  assert.match(backdrop({ align: "end" }), /the right half calm.*the left part of the frame/);
+  assert.match(backdrop({ focus: "start" }), /the left half calm.*the right part of the frame/);
+  assert.match(backdrop({ align: "center" }), /the whole middle calm/);
+  assert.doesNotMatch(backdrop({ narrow_aspect: "natural" }), /undefined|cropped/);
+  const yellow = { ...SITE, colours: { ...SITE.colours, accent_strong: "#FFC400" } };
+  const brief = directedBrief(
+    { site: yellow, place: { treatment: "backdrop", tone: "accent" } },
+    "hero",
+    undefined,
+  );
+  assert.match(brief.composition ?? "", /pale/);
+});
+
+test("the words of a brief never match a client picture to a slot", () => {
+  const [picture] = placedPicturesOf(
+    presentation([{ content: ["intro"], image: { role: "hero", treatment: "full_bleed" } }]),
+  );
+  assert.ok(picture);
+  const slot = directedSlot(
+    {
+      id: "h",
+      placement: "/:hero",
+      required: false,
+      preferredSources: ["provided", "generated"],
+      generation: { intent: "Image for /:hero", subject: "roofing" },
+    },
+    picture,
+    { vertical: "roofing", headings: new Map([["/#intro", "Built to last"]]) },
+    false,
+  );
+  const plan = (altText: string) =>
+    planImageAssets({
+      slots: [slot],
+      provided: [{ id: "file-1", altText, width: 1600, height: 900 }],
+      sourceCandidates: [],
+      generationEnabled: true,
+    }).assets[0]?.resolution.source;
+  for (const altText of [
+    "Plastic pellets in a bin",
+    "Sample materials on a table",
+    "Chart of ideas",
+  ])
+    assert.equal(plan(altText), "generated", altText);
+  assert.equal(plan("Roofing slate"), "provided");
+});
+
+test("a picture an operator described shows that, and two pictures never share their words", async () => {
+  const ctx = fixtureContext({
+    client_id: "gen-described-client",
+    assets: {
+      imageSlots: [
+        {
+          id: "described",
+          placement: "/:hero",
+          required: false,
+          preferredSources: ["generated"],
+          altText: "Slate tiles stacked in rows",
+        },
+      ],
+      generation: { enabled: true, budgetUsd: 1, model: "test-gen" },
+    },
+  });
+  try {
+    await new ImageAssetPlanningStage({
+      placedPictures: () =>
+        placedPicturesOf(
+          presentation([
+            { content: ["a"], image: { role: "hero", treatment: "full_bleed" } },
+            { content: ["b"], image: { role: "service", treatment: "inset", motif: "light" } },
+            { content: ["c"], image: { role: "process", treatment: "inset", motif: "light" } },
+          ]),
+        ),
+    }).run(ctx);
+    const briefs = (ctx.imageAssetPlan?.assets ?? []).flatMap(({ resolution }) =>
+      resolution.source === "generated" ? [resolution.compiledBrief] : [],
+    );
+    const hero = briefs.find((brief) => brief.slotId === "described");
+    assert.equal(hero?.intent, "Slate tiles stacked in rows");
+    assert.equal(hero?.altText, "Slate tiles stacked in rows");
+    const prompts = briefs.map((brief) => compileImagePrompt(brief).prompt);
+    assert.equal(new Set(prompts).size, prompts.length);
+  } finally {
+    cleanupContext(ctx);
+    rmSync(resolve("build", "assets", ctx.clientId), { recursive: true, force: true });
+  }
 });
 
 test("an operator's own brief stays, and a factual role gets none", () => {
@@ -171,6 +286,30 @@ test("a harvested photograph stands for the team or the work only where the sour
     "source-site",
   );
   assert.equal(plan("/:service", unnamed), "source-site");
+  const at = (path: string, words: Partial<IngestedImage> = {}) =>
+    harvested("img-0421", {
+      referringPageUrl: `https://acme-partners.example${path}`,
+      ...words,
+    });
+  const claims: Array<[string, IngestedImage, boolean]> = [
+    ["/:team", at("/our%20team"), true],
+    ["/:team", at("/", { surroundingText: "Meet our team" }), true],
+    ["/:team", at("/", { sourceUrl: "https://a.example/OurTeam1.jpg" }), true],
+    ["/:project_proof", at("/recent-work"), true],
+    ["/:trust", at("/", { altText: "ISO 9001 seal" }), true],
+    ["/:team", at("/team", { sourceUrl: "https://a.example/logo.png" }), false],
+    ["/:team", at("/about-us", { altText: "Our office building" }), false],
+    ["/:team", at("/", { surroundingText: "Call our team today" }), false],
+    ["/:project_proof", at("/jobs", { altText: "Smiling person at desk" }), false],
+    ["/:project_proof", at("/services/roof-installation", { altText: "Blue sky" }), false],
+    ["/:trust", at("/", { surroundingText: "Become a member" }), false],
+  ];
+  for (const [placement, candidate, accepted] of claims)
+    assert.equal(
+      plan(placement, candidate) === "source-site",
+      accepted,
+      `${placement} ${JSON.stringify(candidate)}`,
+    );
 });
 
 test("a full-width picture under a narrow role ships at the screen's width and passes validation", async () => {
@@ -222,6 +361,60 @@ test("a full-width picture under a narrow role ships at the screen's width and p
   } finally {
     cleanupContext(ctx);
     rmSync(resolve("build", "assets", ctx.clientId), { recursive: true, force: true });
+  }
+});
+
+test("drawing a picture wider does not buy it again, and a paid picture is kept past the budget", async () => {
+  let calls = 0;
+  const bytes = await sharp({
+    create: { width: 1600, height: 900, channels: 3, background: "#7a5a3a" },
+  })
+    .png()
+    .toBuffer();
+  // Declares no price up front, so nothing can be reserved for it.
+  const generator: ImageGenerator = {
+    generate: async () => {
+      calls += 1;
+      return { bytes, mimeType: "image/png", model: "test-gen", estimatedCostUsd: 0.03 };
+    },
+  };
+  const run = async (treatment: string, budgetUsd: number) => {
+    const ctx = fixtureContext({
+      client_id: "gen-again-client",
+      assets: {
+        imageSlots: [
+          {
+            id: "own",
+            placement: "/:service",
+            required: false,
+            preferredSources: ["generated"],
+            generation: { intent: "Slate surface", aspectRatio: "16:9" },
+          },
+        ],
+        generation: { enabled: true, budgetUsd, model: "test-gen" },
+      },
+    });
+    try {
+      await new ImageAssetPlanningStage({
+        placedPictures: () =>
+          placedPicturesOf(
+            presentation([{ content: ["a"], image: { role: "service", treatment } }]),
+          ),
+      }).run(ctx);
+      await new ImageGenerationStage(generator).run(ctx);
+      return ctx.imageAssetManifest?.assets[0]?.width;
+    } finally {
+      cleanupContext(ctx);
+    }
+  };
+  try {
+    await assert.rejects(() => run("inset", 0.02), /budget exceeded/i);
+    const inset = await run("inset", 0.02);
+    const wide = await run("full_bleed", 0.02);
+    assert.equal(calls, 1);
+    assert.ok((wide ?? 0) > (inset ?? 0));
+  } finally {
+    rmSync(resolve("build", "assets", "gen-again-client"), { recursive: true, force: true });
   }
 });
 

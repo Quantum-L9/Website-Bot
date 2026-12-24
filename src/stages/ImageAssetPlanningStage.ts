@@ -36,7 +36,7 @@ import {
   presentationImagePlacements,
   presentationPictures,
 } from "../realization/presentationPlacements.js";
-import { directedBrief, spansScreen } from "../services/images/ArtDirection.js";
+import { directedBrief, spansScreen, variedBrief } from "../services/images/ArtDirection.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
 import {
   basePlacement,
@@ -414,7 +414,14 @@ export function directedSlot(
   return {
     ...slot,
     ...wide,
-    generation: directedBrief(direction, picture.role, trade || undefined, idea),
+    suits: slot.generation?.subject ?? "",
+    generation: directedBrief(
+      direction,
+      picture.role,
+      trade || undefined,
+      idea,
+      slot.altText?.trim() || undefined,
+    ),
   };
 }
 
@@ -685,10 +692,20 @@ export class ImageAssetPlanningStage implements Stage {
       vertical: ctx.domainSpec.vertical,
       headings: acceptedHeadings(ctx.structuredContentPackage),
     };
+    // Two pictures asked for in the same words would be one picture, bought twice.
+    const asked = new Map<string, number>();
     return slots.map((slot) => {
       const picture = placed.get(slot);
+      if (!picture) return slot;
       const authored = slot.generation !== undefined && written.has(slot.generation);
-      return picture ? directedSlot(slot, picture, context, authored) : slot;
+      const directed = directedSlot(slot, picture, context, authored);
+      if (directed.suits === undefined || !directed.generation) return directed;
+      const words = JSON.stringify(directed.generation);
+      const nth = asked.get(words) ?? 0;
+      asked.set(words, nth + 1);
+      return nth === 0
+        ? directed
+        : { ...directed, generation: variedBrief(directed.generation, nth) };
     });
   }
 
