@@ -159,12 +159,14 @@ describe("the improvement loop, both bots", { skip }, () => {
     row: string,
     options: {
       page?: string;
-      keyword?: string | null;
+      keyword?: string;
       description?: string;
-      module?: string;
       action?: string;
+      module?: string;
     } = {},
   ): Promise<string> {
+    // SEO-Bot's planner stores a link to add without a keyword and without a value.
+    const linkAdd = options.action === "internal_link_add";
     const { rows } = await db.query(
       `INSERT INTO action_log (client_id, module, action, description, rationale, triggered_by,
          risk_level, reversible, status, approved_by, approved_at, created_at, metadata)
@@ -177,9 +179,9 @@ describe("the improvement loop, both bots", { skip }, () => {
         new Date(Date.now() - 8 * DAY).toISOString(),
         {
           proposalOnly: true,
-          keyword: options.keyword === undefined ? "roof repair" : options.keyword,
+          keyword: linkAdd ? null : (options.keyword ?? "roof repair"),
           clientUrl: options.page ?? "/services/",
-          ...(options.action ? {} : { proposedValue: "Best roofer" }),
+          ...(linkAdd ? {} : { proposedValue: "Best roofer" }),
         },
         options.module ?? "serp-intelligence",
         options.action ?? "meta_title_update",
@@ -695,7 +697,6 @@ describe("the improvement loop, both bots", { skip }, () => {
     const id = await propose(owner.row, {
       module: "web-vitals",
       action: "internal_link_add",
-      keyword: null,
       description,
     });
     const snapshot = await imported(owner.id, [id]);
