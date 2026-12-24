@@ -31,7 +31,7 @@ When sources conflict, stop and report the conflict. Do not silently choose the 
 
 ## Shared packages
 
-Website-Bot owns the copies of `packages/bot-interop`, `packages/llm-router`, `packages/graphiti-memory-client` and `packages/infisical-config`, and the contract files both bots commit (`contracts/BOT_INTEROP_PARITY.json`, `contracts/WEBSITE_INTELLIGENCE_LOCK.json`, `contracts/golden/`). SEO-Bot carries the same bytes.
+Website-Bot owns the copies of `packages/bot-interop`, `packages/llm-router`, `packages/graphiti-memory-client` and `packages/infisical-config`, and the contract files both bots commit (`contracts/BOT_INTEROP_PARITY.json`, `contracts/WEBSITE_INTELLIGENCE_LOCK.json`, `contracts/golden/`), and `scripts/validate-interop-parity.mjs`. SEO-Bot carries the same bytes.
 
 - Change them here, and merge here first. SEO-Bot's CI refuses a copy that is on no commit of this repository's `main`.
 - Core's daily binding run (`vendored` in `Quantum-L9/l9-ci-core` `.l9/binding-defaults.yaml`) opens SEO-Bot's pull request. A change that needs code on both sides ships as a pair: this one first, SEO-Bot's directly after it.
