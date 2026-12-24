@@ -1,0 +1,17 @@
+{
+  "schema": "website-bot.delivered-images/v1",
+  "client_id": "scrapmanagement_com",
+  "images": [
+    {
+      "id": "logo",
+      "placement": "global:logo",
+      "src": "/images/logo.png",
+      "alt": "Scrap Management logo",
+      "width": 687,
+      "height": 66,
+      "source": "provided",
+      "sha256": "0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5",
+      "variants": []
+    }
+  ]
+}

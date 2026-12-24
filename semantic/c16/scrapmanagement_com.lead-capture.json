@@ -1,0 +1,20 @@
+{
+  "schema": "website-bot.lead-capture/v1",
+  "client_id": "scrapmanagement_com",
+  "form_action": null,
+  "form_route": null,
+  "primary_action": {
+    "label": "Get a Quote",
+    "href": "/contact"
+  },
+  "phone_action": null,
+  "email_action": {
+    "label": "info@scrapmanagement.com",
+    "href": "mailto:info@scrapmanagement.com"
+  },
+  "contact_action": {
+    "kind": "email",
+    "route": "/contact",
+    "email": "info@scrapmanagement.com"
+  }
+}

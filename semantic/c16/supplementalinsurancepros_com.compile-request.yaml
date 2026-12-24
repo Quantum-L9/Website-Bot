@@ -1,0 +1,443 @@
+# Campaign 16 qualification request, written by scripts/c16/new-client-request.ts. Do not edit.
+schema: l9.semantic-compile-request/v1
+authorized: true
+semantic_spec:
+  path: semantic/c16/supplementalinsurancepros_com.semantic-spec.yaml
+  ref: website-bot.domain-spec/supplementalinsurancepros_com
+  revision: sha256:4f6e7b7cc647ab02c329b8d2121c1cd405ea82957e382b77a57ecce19e0e16b0
+  digest: sha256:f828c80d3b5a5987cecb0ff1980095cafdbeff69a462bd553142e5af21482bf6
+semantic_inputs:
+- ref: seo-bot.structured-content-package/supplementalinsurancepros_com
+  path: fixtures/c16/supplementalinsurancepros_com.structured-content.json
+  revision: sha256:d3365c182c7d8b49cf4647b645550b261ef25b84880b16988b192ff052224102
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:d3365c182c7d8b49cf4647b645550b261ef25b84880b16988b192ff052224102
+- ref: website-bot.presentation-spec/supplementalinsurancepros_com.v0
+  path: semantic/c16/presentation/supplementalinsurancepros_com.v0.semantic-spec.yaml
+  revision: sha256:b10eedfd93337628a61d20da8cb9c1cb81b173e2fc28cf4368548eb6b80b31bd
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:657fb7a06b1639e9fd5ae93b02f80b19d94637519887b23f456b80797dd7e369
+- ref: website-bot.delivered-images/supplementalinsurancepros_com
+  path: semantic/c16/supplementalinsurancepros_com.delivered-images.json
+  revision: sha256:89cd518b1ffcdeb5d38fffc93db345726d131e639653e548c76d83d83e3bb03a
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:89cd518b1ffcdeb5d38fffc93db345726d131e639653e548c76d83d83e3bb03a
+- ref: website-bot.lead-capture/supplementalinsurancepros_com
+  path: semantic/c16/supplementalinsurancepros_com.lead-capture.json
+  revision: sha256:086227e3d2af69cccbf3945a25ea1ed461a17fe8b4a90ec4676f245eb52746ff
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:086227e3d2af69cccbf3945a25ea1ed461a17fe8b4a90ec4676f245eb52746ff
+- ref: website-bot.shell-policy/supplementalinsurancepros_com
+  path: semantic/c16/supplementalinsurancepros_com.shell-policy.json
+  revision: sha256:7b570b27170cd31a5cd19f60de6e3726496a2a2358f8cb2474fbccf174e4db7e
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:7b570b27170cd31a5cd19f60de6e3726496a2a2358f8cb2474fbccf174e4db7e
+- ref: website-bot.structured-data/supplementalinsurancepros_com
+  path: semantic/c16/supplementalinsurancepros_com.structured-data.json
+  revision: sha256:c6161fc9d776f3f5ba30282ed1cd14758efd6611d3ce19799c2116c7e7b82c59
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:c6161fc9d776f3f5ba30282ed1cd14758efd6611d3ce19799c2116c7e7b82c59
+- ref: website-bot.redirects/supplementalinsurancepros_com
+  path: semantic/c16/supplementalinsurancepros_com.redirects.json
+  revision: sha256:027f11fdf2f4ff416fbef7d66bd8052f8768bc12ab8d747d9d2470ea640a9b64
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:027f11fdf2f4ff416fbef7d66bd8052f8768bc12ab8d747d9d2470ea640a9b64
+compilation_profile:
+  ref: website-bot.compilation/sce-gdr-02-site@1
+  revision: version:1
+  digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
+outputs:
+- id: package.json
+  path: package.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/package.json.template
+    digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
+  values:
+    package_name:
+      $select:
+        source: $root
+        selector: $.body.client_id
+- id: astro.config.mjs
+  path: astro.config.mjs
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/astro.config.mjs.template
+    digest: sha256:36ff6ba4707f675bdd9c55298896b8520935b7eb30661ffd68078679a5a22f8d
+  values:
+    site_url:
+      $select:
+        source: $root
+        selector: $.body.seo_contract.site_url
+- id: tsconfig.json
+  path: tsconfig.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/tsconfig.json.template
+    digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+  values: {}
+- id: vercel.json
+  path: vercel.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/vercel.json.template
+    digest: sha256:d88516a6eaaa321f888c5c5401a7b52079308266a25c06ae09f411f95ff283bd
+  values:
+    csp_header:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.header
+    strict_transport_security:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.response_headers.strict_transport_security
+    x_content_type_options:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.response_headers.x_content_type_options
+    x_frame_options:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.response_headers.x_frame_options
+    referrer_policy:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.response_headers.referrer_policy
+    permissions_policy:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.response_headers.permissions_policy
+    asset_cache_control:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $.response_headers.asset_cache_control
+    redirects:
+      $select:
+        source: website-bot.redirects/supplementalinsurancepros_com
+        selector: $.vercel_redirects
+- id: src/lib/types.ts
+  path: src/lib/types.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/types.ts.template
+    digest: sha256:c68a8324bb394aff93438e61660967f5dcb6d39c53ec0c8b7b3f38cb7ee7dcfe
+  values: {}
+- id: src/data/site.ts
+  path: src/data/site.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/data/site.ts.template
+    digest: sha256:936238b3966e285c116a47ce8a50a9eca5d7a30591e0d8014a9055d00d8f4353
+  values:
+    spec:
+      $select:
+        source: $root
+        selector: $.body
+    presentation:
+      $select:
+        source: website-bot.presentation-spec/supplementalinsurancepros_com.v0
+        selector: $.body
+    content:
+      $select:
+        source: seo-bot.structured-content-package/supplementalinsurancepros_com
+        selector: $.payload.routes
+    images:
+      $select:
+        source: website-bot.delivered-images/supplementalinsurancepros_com
+        selector: $.images
+    lead_capture:
+      $select:
+        source: website-bot.lead-capture/supplementalinsurancepros_com
+        selector: $
+    shell_policy:
+      $select:
+        source: website-bot.shell-policy/supplementalinsurancepros_com
+        selector: $
+    structured_data:
+      $select:
+        source: website-bot.structured-data/supplementalinsurancepros_com
+        selector: $
+- id: src/lib/presentation.ts
+  path: src/lib/presentation.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/presentation.ts.template
+    digest: sha256:9d65fa517ddeb47f1e7accf26d8c16b945f2c34628d6190c6de5b65012a62fbd
+  values: {}
+- id: src/lib/tones.ts
+  path: src/lib/tones.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/tones.ts.template
+    digest: sha256:df546b349f25a85f942e7c79dd477f6818b00528fdb48f205701cef119f98fed
+  values: {}
+- id: src/lib/siteConfig.ts
+  path: src/lib/siteConfig.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
+    digest: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
+  values: {}
+- id: src/layouts/BaseLayout.astro
+  path: src/layouts/BaseLayout.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
+    digest: sha256:9adc83e0ef9580e275df27ee076d6e8659d08a41a6bd51e2048f438fde3372f6
+  values: {}
+- id: src/components/Section.astro
+  path: src/components/Section.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Section.astro.template
+    digest: sha256:a53dad2a05eee982fa3c28c4018e6fb9c42b44d9ad2eba9eca20cf6076a25661
+  values: {}
+- id: src/components/Figure.astro
+  path: src/components/Figure.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Figure.astro.template
+    digest: sha256:0d1e8ad2d7a8c2cf1cddfe7a69036ae080ba545c719c6a87098190eb819b7637
+  values: {}
+- id: src/components/Network.astro
+  path: src/components/Network.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Network.astro.template
+    digest: sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980
+  values: {}
+- id: src/components/capabilities/RelationshipGraphIllustration.astro
+  path: src/components/capabilities/RelationshipGraphIllustration.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+    digest: sha256:f136673331ce47c4ac18c91e85f5e5b3c45964dbd2b14a682b50a03365cce8b4
+  values: {}
+- id: src/components/capabilities/ConstellationIllustration.astro
+  path: src/components/capabilities/ConstellationIllustration.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/ConstellationIllustration.astro.template
+    digest: sha256:087c0046ed48580ae33377d124379120effe31dc504fe34f0f071b671dced69d
+  values: {}
+- id: src/components/capabilities/LayeredParallax.astro
+  path: src/components/capabilities/LayeredParallax.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
+    digest: sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5
+  values: {}
+- id: src/components/Mark.astro
+  path: src/components/Mark.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Mark.astro.template
+    digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
+  values: {}
+- id: src/components/Image.astro
+  path: src/components/Image.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Image.astro.template
+    digest: sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898
+  values: {}
+- id: src/components/LeadForm.astro
+  path: src/components/LeadForm.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/LeadForm.astro.template
+    digest: sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11
+  values: {}
+- id: src/components/RelatedLinks.astro
+  path: src/components/RelatedLinks.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/RelatedLinks.astro.template
+    digest: sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8
+  values: {}
+- id: src/styles/global.css
+  path: src/styles/global.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/global.css.template
+    digest: sha256:d7f27c7ceb6d475f983992bb699499780c3baa2c035e019dd2fc1d9533309a22
+  values: {}
+- id: src/styles/tokens.css
+  path: src/styles/tokens.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/tokens.css.template
+    digest: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
+  values: {}
+- id: src/pages/index.astro
+  path: src/pages/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /
+    import_prefix:
+      $literal: ../
+- id: src/pages/insurance-supplementing/index.astro
+  path: src/pages/insurance-supplementing/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /insurance-supplementing
+    import_prefix:
+      $literal: ../../
+- id: src/pages/homeowners/index.astro
+  path: src/pages/homeowners/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /homeowners
+    import_prefix:
+      $literal: ../../
+- id: src/pages/contractors/index.astro
+  path: src/pages/contractors/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /contractors
+    import_prefix:
+      $literal: ../../
+- id: src/pages/contact/index.astro
+  path: src/pages/contact/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /contact
+    import_prefix:
+      $literal: ../../
+- id: src/pages/robots.txt.ts
+  path: src/pages/robots.txt.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/robots.txt.ts.template
+    digest: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
+  values: {}
+- id: src/pages/404.astro
+  path: src/pages/404.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/404.astro.template
+    digest: sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22
+  values: {}
+- id: src/pages/theme.css.ts
+  path: src/pages/theme.css.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/theme.css.ts.template
+    digest: sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44
+  values: {}
+- id: src/pages/sitemap-index.xml.ts
+  path: src/pages/sitemap-index.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-index.xml.ts.template
+    digest: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
+  values: {}
+- id: src/pages/sitemap-0.xml.ts
+  path: src/pages/sitemap-0.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-0.xml.ts.template
+    digest: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
+  values: {}
+- id: public/fonts/inter-latin-wght.woff2
+  path: public/fonts/inter-latin-wght.woff2
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/inter-latin-wght.woff2
+    digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
+- id: public/fonts/OFL-inter.txt
+  path: public/fonts/OFL-inter.txt
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/OFL-inter.txt
+    digest: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
+equivalence_mode: STRUCTURAL
+output_root: build/c16/supplementalinsurancepros_com

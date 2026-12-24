@@ -1,0 +1,514 @@
+{
+  "description": "Copy taken from the client's own published site, scrapmanagement.com, on 2026-12-24 for the Campaign 16 visual qualification. Sentences are the site's own; some are shortened or joined and spelling is corrected. No SEO-Bot run made it and it is not approved for publication.",
+  "seal": {
+    "artifact_type": "structured_content_package",
+    "client_id": "scrapmanagement_com",
+    "build_id": "c16-qualification",
+    "producer": {
+      "repo": "Website-Bot",
+      "version": "fixture"
+    },
+    "produced_at": "2026-12-24T00:00:00.000Z"
+  },
+  "payload": {
+    "schema": "l9://website-intelligence/structured-content-package/v1",
+    "routes": [
+      {
+        "route_id": "/",
+        "path": "/",
+        "metadata": {
+          "title": "Industrial Plastic Recycling | Scrap Management",
+          "description": "Scrap Management buys truckloads of industrial scrap plastic for recycling: LDPE film, mixed rigid plastic, pallets, HDPE drums, IBC totes and PP supersacks."
+        },
+        "sections": [
+          {
+            "section_id": "hero",
+            "heading": "We buy scrap plastic",
+            "subheading": "Truckload quantities. Strictly business to business.",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We provide industrial plastic recycling services to large manufacturing and distribution customers, and to businesses generating large quantities of scrap plastic."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          },
+          {
+            "section_id": "materials",
+            "heading": "All grades of plastic",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We handle all grades of plastic. Send pictures of what you have and get a picked up price quote for your material."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "LDPE film",
+                  "MRP, mixed rigid plastic",
+                  "Plastic pallets",
+                  "HDPE drums",
+                  "IBC totes",
+                  "PP supersacks"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "how-it-works",
+            "heading": "From your dock to the mill",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Collect: keep it uniform, clean and free of residue.",
+                  "Bale: use cardboard headers and take pictures from different angles.",
+                  "Quote: submit a request and we get back to you within 24 hours.",
+                  "Pickup: we pick up full loads with a 53-foot trailer.",
+                  "Payment: we can issue payment as soon as the product arrives at the mill and we get the receiving report."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "approach",
+            "heading": "A program for your operation",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Our experts can tailor a plastic recycling program for your specific operation. We also create programs for businesses that historically have not recycled effectively. This improves recovery rates and increases the bottom line for our clients."
+              }
+            ]
+          },
+          {
+            "section_id": "testimonial",
+            "heading": "What a partner says",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "“Scrap Management is a premier partner in finding recycling solutions for various plastics. Their expertise and responsiveness drives the relationship forward!”"
+              },
+              {
+                "kind": "paragraph",
+                "text": "Brett Henderson, Powerhouse Recycling"
+              }
+            ]
+          },
+          {
+            "section_id": "final-cta",
+            "heading": "Get a quote for your scrap",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Sending us pictures ensures you will receive our best offer. Please include all available relevant information."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          }
+        ],
+        "faqs": [
+          {
+            "question": "Do you buy from the public?",
+            "answer": "No, we are not open to the public. We handle truckload quantities of scrap and are strictly B2B."
+          },
+          {
+            "question": "Do you pick up?",
+            "answer": "Yes, we pick up using a 53-foot trailer, if you have enough material to make a full semi-load."
+          },
+          {
+            "question": "Where does the material go?",
+            "answer": "Scrap Management only sources plastic scrap material for reprocessing in the United States of America."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/sell-scrap-plastic",
+            "anchor_text": "See what we buy"
+          },
+          {
+            "target_route_id": "/industrial-plastic-recycling",
+            "anchor_text": "Industrial programs"
+          },
+          {
+            "target_route_id": "/our-advantage",
+            "anchor_text": "Our advantage"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": true,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/sell-scrap-plastic",
+        "path": "/sell-scrap-plastic",
+        "metadata": {
+          "title": "Sell Your Scrap Plastic | Scrap Management",
+          "description": "Sell baled and loose industrial scrap plastic by the truckload: LDPE stretch film, mixed rigids, HDPE drums, pallets, supersacks and PET."
+        },
+        "sections": [
+          {
+            "section_id": "hero",
+            "heading": "Sell your scrap plastic",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "You can sell your scrap plastic to Scrap Management, which pays a competitive price and picks up if you have enough material to make a full semi-load."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          },
+          {
+            "section_id": "film",
+            "heading": "Stretch film",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Stretch film is an elastic plastic film used to secure and protect items during storage and transportation. We buy LDPE wrapping film in almost all states."
+              }
+            ]
+          },
+          {
+            "section_id": "rigids",
+            "heading": "Rigid plastics",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "HDPE drums",
+                  "IBC totes",
+                  "Plastic pallets",
+                  "PP tubs and lids",
+                  "MRP, mixed rigid plastic"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "photos",
+            "heading": "How to photograph your material",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Take pictures of your material from different angles, showing different bales.",
+                  "If your bales have headers, photograph the sides without headers or baling wire.",
+                  "Send the pictures and get a picked up price quote."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "prices",
+            "heading": "Prices move, so ask for today's",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Scrap plastic prices fluctuate over time and are different based on geography. You can get a current price for your material by sending pictures to a sales representative at Scrap Management."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          }
+        ],
+        "faqs": [
+          {
+            "question": "What kind of plastic do you buy?",
+            "answer": "Almost all plastic that can be recycled, but on a large scale."
+          },
+          {
+            "question": "How do I prepare scrap plastic?",
+            "answer": "Collect it, keep it uniform, clean and free of residue or contamination, and bale it using cardboard headers."
+          }
+        ],
+        "internal_links": [
+          {
+            "target_route_id": "/industrial-plastic-recycling",
+            "anchor_text": "Build a recycling program"
+          },
+          {
+            "target_route_id": "/contact",
+            "anchor_text": "Send us your pictures"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": true,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/industrial-plastic-recycling",
+        "path": "/industrial-plastic-recycling",
+        "metadata": {
+          "title": "Industrial Recycling Programs | Scrap Management",
+          "description": "Recycling programs for manufacturers and large factories: higher recovery rates, lower disposal costs, transparent chain-of-custody reporting."
+        },
+        "sections": [
+          {
+            "section_id": "hero",
+            "heading": "Transforming waste into opportunity",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We don’t just recycle plastic. We transform scrap, packaging waste, and production by-products into valuable resources that drive both environmental and business value."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          },
+          {
+            "section_id": "operations",
+            "heading": "Operational excellence",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "Maximize material recovery rates",
+                  "Reduce disposal costs",
+                  "Streamline waste management",
+                  "Optimize supply chain efficiency"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "environment",
+            "heading": "Environmental leadership",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "Achieve zero-waste targets",
+                  "Implement closed-loop recycling",
+                  "Lower carbon footprint",
+                  "Support ESG objectives"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "integration",
+            "heading": "Innovation and integration",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "Convert waste into manufacturing inputs",
+                  "Create circular material flows",
+                  "Provide transparent chain-of-custody reporting",
+                  "Enable data-driven decision making"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "execution",
+            "heading": "Strategic thinking, practical execution",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Assess: comprehensive waste stream analysis.",
+                  "Implement: process improvement, sorting efficiency and collection optimization.",
+                  "Improve: quality monitoring, market feedback and process refinement."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "final-cta",
+            "heading": "Let’s build a more sustainable future together",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Partner with Scrap Management to transform waste streams into value streams."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/our-advantage",
+            "anchor_text": "Why partner with us"
+          },
+          {
+            "target_route_id": "/sell-scrap-plastic",
+            "anchor_text": "Materials we buy"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": false,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/our-advantage",
+        "path": "/our-advantage",
+        "metadata": {
+          "title": "Our Advantage | Scrap Management",
+          "description": "Over 20 years in the industry, with domestic and international markets for complex and mixed industrial plastic."
+        },
+        "sections": [
+          {
+            "section_id": "hero",
+            "heading": "Industrial waste into strategic value",
+            "subheading": "Over 20 years of industry leadership",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Through deep industry expertise and global market access, we transform waste challenges into opportunities for growth, innovation, and sustainable progress."
+              }
+            ]
+          },
+          {
+            "section_id": "markets",
+            "heading": "A network that places material",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Our network spans domestic and international markets."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Place materials strategically for maximum value",
+                  "Handle complex or mixed materials effectively",
+                  "Ensure stable, long-term outlets for all waste streams",
+                  "Deliver competitive pricing and prompt payment"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "values",
+            "heading": "How we work",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "We believe real sustainability isn’t achieved through technology alone. It’s built on relationships, trust, and shared commitment to change."
+              }
+            ]
+          },
+          {
+            "section_id": "final-cta",
+            "heading": "From a cost center to a value driver",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Transform your waste management approach. Partner with Scrap Management to create lasting environmental impact while strengthening your bottom line."
+              }
+            ],
+            "cta": {
+              "label": "Get a Quote",
+              "action": "/contact"
+            }
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/industrial-plastic-recycling",
+            "anchor_text": "See the programs"
+          },
+          {
+            "target_route_id": "/contact",
+            "anchor_text": "Talk to us"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": false,
+          "service": true,
+          "local_business": false
+        }
+      },
+      {
+        "route_id": "/contact",
+        "path": "/contact",
+        "metadata": {
+          "title": "Get a Quote | Scrap Management",
+          "description": "Request a quote for your industrial scrap plastic. Send pictures and we get back to you within 24 hours."
+        },
+        "sections": [
+          {
+            "section_id": "contact",
+            "heading": "Get a quote for your scrap",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Prices change every day. Please submit a request for quote and we will get back to you within 24 hours. Email info@scrapmanagement.com."
+              }
+            ]
+          },
+          {
+            "section_id": "send",
+            "heading": "What to send",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "Pictures from different angles",
+                  "The type of plastic",
+                  "How much you have, in truckloads",
+                  "Where it is"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "office",
+            "heading": "Office",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "105 SE Parkway, Suite 114, Franklin, TN 37064"
+              }
+            ]
+          }
+        ],
+        "faqs": [],
+        "internal_links": [
+          {
+            "target_route_id": "/",
+            "anchor_text": "Back to overview"
+          },
+          {
+            "target_route_id": "/sell-scrap-plastic",
+            "anchor_text": "What we buy"
+          }
+        ],
+        "schema_content_inputs": {
+          "faq": false,
+          "service": true,
+          "local_business": false
+        }
+      }
+    ],
+    "validation": {
+      "seo_blueprint_passed": true,
+      "contract_passed": true,
+      "unsupported_claims": [],
+      "failed_requirements": []
+    }
+  }
+}

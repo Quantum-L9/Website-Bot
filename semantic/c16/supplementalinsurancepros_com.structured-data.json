@@ -1,0 +1,124 @@
+{
+  "schema": "website-bot.structured-data/v1",
+  "client_id": "supplementalinsurancepros_com",
+  "site_wide": [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "Supplemental Insurance Pros — insurance_supplementing",
+      "provider": {
+        "@type": "Organization",
+        "name": "Supplemental Insurance Pros"
+      },
+      "serviceType": "insurance_supplementing",
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "TN"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "KY"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "VA"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "NC"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "GA"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "AL"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "MS"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "AR"
+        },
+        {
+          "@type": "AdministrativeArea",
+          "name": "MO"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://supplementalinsurancepros.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "How it works",
+          "item": "https://supplementalinsurancepros.com/insurance-supplementing"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Homeowners",
+          "item": "https://supplementalinsurancepros.com/homeowners"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Contractors",
+          "item": "https://supplementalinsurancepros.com/contractors"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Contact",
+          "item": "https://supplementalinsurancepros.com/contact"
+        }
+      ]
+    }
+  ],
+  "per_route": {
+    "/": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a supplement?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A documented request for additional covered scope or cost items that may not have been included in the original estimate."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you guarantee a result?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. We do not guarantee approval, payment, or carrier outcome."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which states do you serve?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tennessee and its bordering states."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,208 @@
+# Campaign 16 qualification client: examples/supplemental-insurance-pros/domain_spec.normalized.yaml with the five routes
+# the qualification builds. Unresolved facts (wom_flags) stay unresolved.
+client_id: supplementalinsurancepros_com
+business_name: Supplemental Insurance Pros
+vertical: insurance_supplementing
+geography:
+  primary_state: TN
+  states:
+  - TN
+  - KY
+  - VA
+  - NC
+  - GA
+  - AL
+  - MS
+  - AR
+  - MO
+design:
+  status: pending
+routes:
+- slug: /
+  title: Home
+  components:
+  - hero
+  - problem
+  - homeowners
+  - contractors
+  - process
+  - standard
+  - final_cta
+  - faq
+  purpose: Send homeowners and contractors to the right path and earn enough trust for a claim review request.
+  priority: 1
+- slug: /insurance-supplementing
+  title: How it works
+  components:
+  - hero
+  - review
+  - documents
+  - boundaries
+  - final_cta
+  purpose: Explain what a supplement is and what is reviewed.
+  priority: 2
+- slug: /homeowners
+  title: Homeowners
+  components:
+  - hero
+  - pain_points
+  - prepare
+  - final_cta
+  purpose: Reassure a homeowner who does not understand their estimate.
+  priority: 3
+- slug: /contractors
+  title: Contractors
+  components:
+  - hero
+  - help
+  - why
+  - final_cta
+  purpose: Show a contractor how documentation support works.
+  priority: 4
+- slug: /contact
+  title: Contact
+  components:
+  - contact
+  - before
+  purpose: Take the claim review request.
+  priority: 5
+seo_contract:
+  site_url: https://supplementalinsurancepros.com
+  contact_route: /contact
+  target_keywords:
+  - insurance supplementing
+  - insurance claim supplement
+  - claim supplement services
+  - property insurance supplement
+  - public adjuster supplement help
+  - insurance claim review for homeowners
+  - underpaid insurance claim help
+  - estimate supplement review
+  - contractor supplement support
+  - roofing supplement help
+  - restoration supplement support
+  - insurance supplementing Tennessee
+  - insurance supplementing TN
+  - public adjuster supplement help Tennessee
+wom_flags:
+- key: identity.contact.phone
+  value: unresolved
+  severity: warning
+- key: identity.contact.email
+  value: unresolved
+  severity: warning
+- key: identity.contact.address
+  value: unresolved
+  severity: warning
+- key: conversion.lead_capture.form_action
+  value: unresolved
+  severity: error
+- key: authority.license_number
+  value: unresolved
+  severity: error
+- key: compliance.public_adjuster_disclaimer
+  value: unresolved
+  severity: error
+- key: compliance.no_guarantee_disclaimer
+  value: unresolved
+  severity: error
+- key: compliance.not_legal_advice_disclaimer
+  value: unresolved
+  severity: error
+- key: design.brand_tokens
+  value: placeholder
+  severity: warning
+- key: state_compliance_unvalidated
+  value: TN,KY,VA,NC,GA,AL,MS,AR,MO
+  severity: warning
+business_facts:
+  legal_name: Supplemental Insurance Pros
+  tagline: Insurance supplementing support for homeowners and contractors.
+  brand_positioning: Licensed public adjuster-led insurance supplementing support for homeowners and contractors across Tennessee and bordering states.
+  primary_value: Help property claim stakeholders identify missed scope, organize documentation, and pursue legitimate claim supplements without overpromising carrier outcomes.
+  competitive_angle: Licensed public adjuster with over 20 years of experience serving both homeowners and contractors.
+  core_offer: Insurance claim supplementing and estimate review support.
+  offer_type: service
+  pricing_visibility: quote_based
+  deliverables:
+  - estimate_review
+  - scope_gap_summary
+  - supplement_documentation_guidance
+  - claim_support_intake
+  decision_makers:
+  - homeowner
+  - contractor_owner
+  - project_manager
+  pain_points:
+  - claim_scope_missing_items
+  - estimate_does_not_match_real_repair_cost
+  - supplement_documentation_is_disorganized
+  - claim_language_is_confusing
+  - contractor_needs_scope_support_without_overbuilding_internal_staff
+  trust_requirements:
+  - licensed_public_adjuster_status
+  - over_20_years_experience_claim
+  - clear_no_guarantee_disclaimer
+  - plain_english_process
+  - conservative_compliance_language
+  service_area_model: state_based
+  service_lines:
+  - Insurance Supplementing
+  - Homeowner Claim Review
+  - Contractor Supplement Support
+  credibility_claims:
+  - Licensed Public Adjuster
+  - Over 20 years of experience
+  - Homeowner and contractor support
+value_proposition:
+  status: locked
+  target_customer:
+  - Homeowners who need help reviewing a property insurance estimate or claim supplement.
+  - Contractors who need supplement support and organized documentation for covered repair scope.
+  problem:
+  - Property claim estimates may omit legitimate covered scope or cost items.
+  - Supplement documentation can be incomplete, disorganized, or difficult to understand.
+  - Homeowners and contractors need claim-literate support without promises about carrier outcomes.
+  outcome:
+  - Identify potential scope gaps in the available claim or estimate information.
+  - Organize documentation into a supplement-ready structure.
+  - Understand the supplementing process and realistic next steps.
+  mechanism:
+  - Licensed public adjuster-led estimate and claim-scope review.
+  - Scope-gap analysis and supplement documentation guidance.
+  - Separate homeowner and contractor support paths.
+  differentiators:
+  - Licensed public adjuster-led service.
+  - Over 20 years of experience.
+  - Support for both homeowners and contractors.
+  - Conservative compliance-first claim language.
+  reasons_to_believe:
+  - Licensed Public Adjuster
+  - Over 20 years of experience
+  - Homeowner and contractor support
+  boundaries:
+  - No guaranteed claim payment.
+  - No guaranteed claim increase.
+  - No guaranteed carrier approval.
+  - No carrier outcome promises.
+  - No legal advice unless explicitly approved.
+conversion_authority:
+  primary_action: Request a Claim Review
+  secondary_actions:
+  - Call Now
+  - Upload Your Estimate
+  cta_library:
+  - Request a Claim Review
+  - Talk to a Licensed Public Adjuster
+  - Upload Your Estimate
+  - Get Supplement Support
+content_guardrails:
+  forbidden_claims:
+  - carrier_outcome_promises
+  - generic_roofing_company_positioning
+  - guaranteed_approval
+  - guaranteed_claim_increase
+  - guaranteed_claim_payment
+  - guaranteed_payment
+  - legal_advice
+  - legal_advice_unless_approved
