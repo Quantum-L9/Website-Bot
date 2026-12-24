@@ -20,8 +20,7 @@ permissions:
 jobs:
   # No l9-ci-core caller lives here (l9-ci-sdk ADR-0016). Organization
   # analysis is the org ruleset's Core main org-ci.yml (required check
-  # "Analyze (central Core)"); lint and tsc run in l9-lint-test.yml and
-  # l9-lint-test-node.yml.
+  # "Analyze (central Core)"); Biome and tsc run in l9-lint-test-node.yml.
   #
   # Gate 5 analogue of SEO-Bot's live Postgres + Redis job on ci.yml.
   # Website-Bot has no compose plane: better-sqlite3 is in-process.

@@ -53,14 +53,15 @@ jobs:
         run: npm run evidence:schemas
       - name: Cross-repository contract lock
         run: npm run evidence:contract-parity
-      - name: Release evidence subsystem tests
-        run: npm run evidence:test
-      # The local suite drives a real browser
-      # (tests/integration/local/rendered-site-browser.test.ts). A missing
-      # browser is a gate failure, not a skip, so the binary is provisioned
-      # here exactly as ci.yml does.
+      # Before every suite that can render: evidence:test picks its files by name,
+      # so a real-browser test can join it (runs 51390642090 and 51666753007), and
+      # the local suite drives a browser too
+      # (tests/integration/local/rendered-site-browser.test.ts). A missing browser
+      # is a gate failure, not a skip.
       - name: Install Playwright Chromium
         run: npx --no-install playwright install --with-deps chromium
+      - name: Release evidence subsystem tests
+        run: npm run evidence:test
       # No make test-fast step: ci.yml Gate 5 runs it on pull_request and push.
       # The local suite realizes its fixtures through the semantic compiler: it is
       # installed from git at the pin and verified, outside the checkout, exactly
