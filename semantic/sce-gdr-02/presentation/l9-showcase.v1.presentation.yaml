@@ -32,7 +32,8 @@ visual_system:
       display: normal
       eyebrow: normal
     eyebrow_case: as_written
-    balanced_headings: false
+    balanced_headings: true
+    weight: {display: semibold}
   space:
     gutter: normal
     content_width: normal
@@ -49,6 +50,7 @@ visual_system:
     horizon: none
   motion:
     policy: scroll_linked
+    page_transition: crossfade
 
 navigation:
   placement: top_bar
@@ -63,6 +65,7 @@ navigation:
 footer:
   composition: name_and_contact
   align: center
+  tone: inverse
 
 actions:
   primary: filled
@@ -126,11 +129,61 @@ routes:
           stage_indicator: true
           copy_relation: beside
         responsive: {narrow: stack}
+      - content: [process]
+        intent: process
+        tone: surface
+        arrangement: {layout: stack, align: start}
+        hierarchy: {focal: list, heading_scale: display, heading_role: display}
+        list_style: numerals
+        ground: {field: lines, intensity: low}
+      - content: [network]
+        intent: explain
+        tone: inverse
+        arrangement: {layout: split, align: start, ratio: slim_broad, copy_side: end}
+        hierarchy: {focal: figure, heading_scale: h2, heading_role: display}
+        list_style: ruled
+        figure:
+          kind: diagram
+          form: network
+          states: [specification, content, compiler, page]
+          steps:
+            - {section: network, item: 0}
+            - {section: network, item: 1}
+            - {section: network, item: 2}
+            - {section: network, item: 3}
+          edges:
+            - {from: specification, to: compiler}
+            - {from: content, to: compiler}
+            - {from: compiler, to: page}
+          current: page
+      - content: [tone, type, ground]
+        intent: explain
+        arrangement: {layout: columns, align: start}
+        hierarchy: {focal: heading, heading_scale: h2, heading_role: display}
+      - content: [constellation]
+        intent: explain
+        tone: accent
+        arrangement: {layout: split, align: start, ratio: narrow_wide}
+        hierarchy: {focal: figure, heading_scale: display, heading_role: display, lede: large}
+        figure:
+          kind: illustration
+          capability: website-bot.capability/constellation-illustration@1
+          states: [names, seeds, positions, drawing]
+          steps:
+            - {section: constellation}
+            - {section: constellation}
+            - {section: constellation}
+            - {section: constellation}
+          highlight: evidence_path
+          caption: Conceptual illustration
+          skip_label: Skip illustration
+          stage_indicator: true
+          current: drawing
       - content: [invite, faqs]
         intent: answer
         arrangement: {layout: stack, align: start}
         hierarchy: {focal: list, heading_scale: h2, heading_role: display}
-        faq_presentation: list
+        faq_presentation: disclosure
         # Drift: the parallax planes move diagonally. The far plane is the run's delivered
         # background picture (one generated image, fixtures/c14-showcase); the mid plane is a field.
         scene:
