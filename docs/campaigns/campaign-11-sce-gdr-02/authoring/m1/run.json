@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:37dc6df43406c94a8018ef2a2813b021c782485267fdfa490245ffc8f750e1d6",
-      "files": 39
+      "sha256": "sha256:6a3ab4ae9fd45e51aa601cb1839457813ea90638144753391aa7a5d7a9c26625",
+      "files": 40
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -522,7 +522,7 @@
   "tools": {
     "node": "v22.24.0",
     "playwright": "1.66.0",
-    "chromium": "160.0.8195.19",
+    "chromium": "159.0.8154.112",
     "axe-core": "4.14.1",
     "@axe-core/playwright": "4.14.1",
     "astro": "7.4.14",
@@ -556,8 +556,8 @@
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:e75780d9f7326ceabb20586faf48531aa5e86d0f17a306210cf9a4bf596c7b65",
-        "bytes": 65951
+        "sha256": "sha256:b8524089ad5b2815ee69957eb23eea412998a1037ff225e6e466751f6851c234",
+        "bytes": 61436
       },
       {
         "file": "screenshots/contact-mobile.png",
@@ -566,8 +566,8 @@
       },
       {
         "file": "screenshots/crm-transformation-desktop.png",
-        "sha256": "sha256:afa7302aed26077bb4ee2388745a202f61bd3f09759358a5e78404a6d3a14923",
-        "bytes": 121461
+        "sha256": "sha256:a07be211108afa53bfc351ca9fc2f753f7ebc3ca635c221d4f3e32ba00a36a0a",
+        "bytes": 123708
       },
       {
         "file": "screenshots/crm-transformation-mobile.png",
@@ -576,18 +576,18 @@
       },
       {
         "file": "screenshots/home-desktop.png",
-        "sha256": "sha256:5018c41aefe41ee14353a69714c05c1161ef5f28af00b5666174a3e032dc0920",
-        "bytes": 206191
+        "sha256": "sha256:777cdb4da22e1bbc50c947752218a0a4f85533353a5a5108d3395ecb54bc9b23",
+        "bytes": 211414
       },
       {
         "file": "screenshots/home-mobile.png",
-        "sha256": "sha256:49d294fb29da336327b63c6c5119e72167c44bde9a975f4923b374463bd1a55f",
-        "bytes": 165435
+        "sha256": "sha256:2127cfe3d26f887205cee065b9704c5d8535ee3addb52065ad8308e66670ff33",
+        "bytes": 164830
       },
       {
         "file": "screenshots/how-it-works-desktop.png",
-        "sha256": "sha256:4011dfcba8451a50d2bb63c0de3fdc140a9bb1896fe85fcc917d91f959284cf6",
-        "bytes": 139737
+        "sha256": "sha256:4ffbb0c33a8395016974ac27b45f28e791b9d74df690a343bfbb250f0360feae",
+        "bytes": 143694
       },
       {
         "file": "screenshots/how-it-works-mobile.png",
@@ -596,13 +596,13 @@
       },
       {
         "file": "screenshots/revops-desktop.png",
-        "sha256": "sha256:3947c00bb586482edda7e128b2073aeb83b7b4fb06c7330ca6fdbe8ea9fc941b",
-        "bytes": 146179
+        "sha256": "sha256:24fe67370b2af8323ab04aa08b558b79dc9a0273125e605bf59ca89d771902f7",
+        "bytes": 151801
       },
       {
         "file": "screenshots/revops-mobile.png",
-        "sha256": "sha256:e34254f4cd5b5b7e797b0bb3df1b0fa8a3c4569252326d84ae1c006682c57f72",
-        "bytes": 114976
+        "sha256": "sha256:58f731282963c2822a8b870ee88a04049f26578aa90a511a8c2a6bb1d8e17227",
+        "bytes": 116443
       }
     ]
   },
