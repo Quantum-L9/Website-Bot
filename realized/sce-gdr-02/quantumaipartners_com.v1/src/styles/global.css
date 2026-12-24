@@ -659,6 +659,16 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .focus-bottom img { object-position: 50% 100%; }
 .focus-start img { object-position: 0 50%; }
 .focus-end img { object-position: 100% 50%; }
+/* visual_system.imagery.grade: one treatment for every picture, the client's own included. */
+.imagery-mono :is(.picture img, .scene-image) { filter: grayscale(1) contrast(1.06); }
+/* The ink is the page's own on every tone, so one site has one duotone. */
+.imagery-duotone { --duotone: color-mix(in srgb, var(--color-accent) 78%, black); }
+.imagery-duotone.scheme-dark { --duotone: color-mix(in srgb, var(--color-accent) 70%, white); }
+.imagery-duotone .picture { isolation: isolate; background: var(--duotone); border-radius: var(--radius); }
+.imagery-duotone :is(.picture-full-bleed, .picture-backdrop, .picture-bleeds .picture-beside) { border-radius: 0; }
+.imagery-duotone .picture img { filter: grayscale(1) contrast(1.12); mix-blend-mode: screen; }
+.imagery-duotone.scheme-dark .picture img { mix-blend-mode: multiply; }
+.imagery-duotone .scene-image { filter: grayscale(1); }
 /* overlap: the picture rises over room the section before it keeps free, never over its words. */
 :root { --overlap: clamp(3rem, 7vw, 6.5rem); }
 .section:has(+ .picture-overlaps) { padding-bottom: calc(var(--overlap) + 2.5rem); }

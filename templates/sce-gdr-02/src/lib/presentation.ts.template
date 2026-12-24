@@ -114,6 +114,7 @@ export function documentClasses(): string[] {
     vs.surfaces?.separator ? `separator-${vs.surfaces.separator}` : "",
     vs.motion?.policy ? `motion-${vs.motion.policy}` : "",
     ...Object.entries(vs.motifs ?? {}).map(([motif, value]) => `motif-${motif}-${value}`),
+    vs.imagery ? `imagery-${vs.imagery.grade}` : "",
     `rhythm-${vs.space?.default_rhythm ?? "normal"}`,
   ].filter(Boolean);
 }

@@ -96,6 +96,8 @@ export interface ResolvedImageAsset {
   estimatedCostUsd?: number;
   disposition: ReuseDisposition;
   provenanceWarnings: string[];
+  /** Drawn as wide as the screen, whatever its role: held to the widest render profile. */
+  spansScreen?: boolean;
   /** Narrower renditions for srcset, each staged at variantStagedPath(absolutePath, width). */
   variants?: ImageVariant[];
 }
@@ -120,6 +122,7 @@ export interface ImageAssetEvidence {
   provenanceWarnings: string[];
   /** The alt text shipped for this image, so a resumed build restores it. */
   altText?: string;
+  spansScreen?: boolean;
   variants?: ImageVariant[];
 }
 
@@ -151,6 +154,7 @@ export function evidenceFromResolved(asset: ResolvedImageAsset): ImageAssetEvide
     disposition: asset.disposition,
     provenanceWarnings: asset.provenanceWarnings,
     altText: asset.altText,
+    ...(asset.spansScreen ? { spansScreen: true } : {}),
     ...(asset.variants?.length ? { variants: asset.variants } : {}),
   };
 }

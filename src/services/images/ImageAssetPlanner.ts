@@ -62,7 +62,7 @@ export function parseAspectRatio(value: string | undefined): number | undefined 
 
 /** True when a candidate's dimensions match the slot's target ratio (±8%). */
 export function aspectMatches(slot: ImageSlotSpec, width: number, height: number): boolean {
-  const target = parseAspectRatio(slot.aspectRatio);
+  const target = parseAspectRatio(slot.aspectRatio ?? slot.generation?.aspectRatio);
   if (target === undefined || !width || !height) return false;
   const actual = width / height;
   return Math.abs(actual - target) / target <= 0.08;
@@ -70,15 +70,17 @@ export function aspectMatches(slot: ImageSlotSpec, width: number, height: number
 
 function altKeywordMatch(slot: ImageSlotSpec, altText: string | undefined): boolean {
   // What the slot should show: the operator's alt, else the generation subject.
-  const description = slot.altText ?? slot.generation?.subject;
+  const description = slot.altText ?? slot.suits ?? slot.generation?.subject;
   if (!altText || !description) return false;
   const wanted = description
     .toLowerCase()
     .split(/\W+/)
     .filter((word) => word.length > 3);
   if (wanted.length === 0) return false;
-  const haystack = altText.toLowerCase();
-  return wanted.some((word) => haystack.includes(word));
+  // Whole words, singular or plural: "last" is not in "plastic".
+  const stem = (word: string) => word.replace(/s$/, "");
+  const shown = new Set(altText.toLowerCase().split(/\W+/).map(stem));
+  return wanted.some((word) => shown.has(stem(word)));
 }
 
 /**
@@ -251,7 +253,85 @@ function penaltyScore(logoLike: boolean, candidate: IngestedImage): number {
   return score;
 }
 
+interface RoleEvidence {
+  /** In the picture's own words: its alt text, title or file name. */
+  readonly named: RegExp;
+  /** The whole name of a page, or of the heading over the picture, that is about nothing else. */
+  readonly page: RegExp;
+}
+
+const WORK: RoleEvidence = {
+  named:
+    /\b(projects?|portfolio|gallery|case stud(y|ies)|our work|completed|finished|before and after|installations?|remodel(ed)?)\b/i,
+  page: /^(our |recent |completed )*(projects?|portfolio|gallery|work|case studies|photos|before and after)$/i,
+};
+const CREDENTIALS: RoleEvidence = {
+  named:
+    /\b(certifi(ed|cates?|cations?)|licen[cs]ed?|accredit(ed|ation)|awards?|member of|testimonials?|reviews?|ratings?|seal|badges?|iso)\b/i,
+  page: /^(our )?(certifications?|licen[cs]es?|accreditations?|awards?|memberships?)$/i,
+};
+
+/**
+ * What a harvested picture must show for a factual role. It may stand for the team, the work or the
+ * credentials only where the source site itself presents it as such: in the picture's own words, or
+ * by standing on a page or under a heading that is about nothing else. A passing word nearby ("call
+ * our team today") says nothing about the picture.
+ */
+const FACTUAL_EVIDENCE: Readonly<Record<string, RoleEvidence>> = {
+  team: {
+    named:
+      /\b(team|staff|crew|founders?|leadership|owner|employees?|president|ceo|our (experts?|attorneys|people))\b/i,
+    page: /^((meet |our |the )*(team|staff|crew|people|leadership|founders?|attorneys|experts))$/i,
+  },
+  project_proof: WORK,
+  gallery: WORK,
+  trust: CREDENTIALS,
+  badge: CREDENTIALS,
+};
+
+/** A path, file name or heading as plain words: decoded, and split at case, digits and signs. */
+function asWords(text: string): string {
+  let decoded = text;
+  try {
+    decoded = decodeURIComponent(text);
+  } catch {
+    // Not encoded as a URL; read as written.
+  }
+  return decoded
+    .replace(/\.[a-z0-9]{2,5}$/i, "")
+    .replace(/([a-z])([A-Z0-9])/g, "$1 $2")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** The last part of a URL's path. The host is the business's name, not a statement about a picture. */
+function lastSegment(url: string): string {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, "").split("/").at(-1) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** Whether the source site presents this image as what a factual slot would claim it is. */
+export function evidencesFactualRole(slot: ImageSlotSpec, candidate: IngestedImage): boolean {
+  const role = placementRole(slot.placement);
+  const evidence = FACTUAL_EVIDENCE[role];
+  if (!evidence) return true;
+  // A mark can be a credential. It is never a photograph of people or of work.
+  if (evidence !== CREDENTIALS && isBrandMarkCandidate(candidate)) return false;
+  const own = [candidate.altText, candidate.title, lastSegment(candidate.sourceUrl)]
+    .map((text) => asWords(text ?? ""))
+    .join(" ");
+  return (
+    evidence.named.test(own) ||
+    evidence.page.test(asWords(lastSegment(candidate.referringPageUrl))) ||
+    evidence.page.test(asWords(candidate.surroundingText ?? ""))
+  );
+}
+
 export function scoreSourceCandidate(slot: ImageSlotSpec, candidate: IngestedImage): number {
+  if (!evidencesFactualRole(slot, candidate)) return Number.NEGATIVE_INFINITY;
   const heroLike = isHeroSlot(slot);
   const logoLike = isLogoSlot(slot);
   const brandMark = isBrandMarkCandidate(candidate);
@@ -271,10 +351,14 @@ function briefFromSlot(slot: ImageSlotSpec): ImageGenerationBrief {
     subject: slot.generation?.subject,
     composition: slot.generation?.composition,
     style: slot.generation?.style,
+    ...(slot.generation?.palette ? { palette: slot.generation.palette } : {}),
     exclusions: slot.generation?.exclusions,
-    aspectRatio: slot.aspectRatio,
+    aspectRatio: slot.aspectRatio ?? slot.generation?.aspectRatio,
     imageSize: slot.imageSize,
-    ...(slot.altText ? { altText: slot.altText } : {}),
+    ...(slot.spansScreen ? { spansScreen: true } : {}),
+    ...((slot.altText ?? slot.generation?.altText)
+      ? { altText: slot.altText ?? slot.generation?.altText }
+      : {}),
   };
 }
 

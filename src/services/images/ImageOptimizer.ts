@@ -75,6 +75,8 @@ export interface OptimizableSlot {
   id: string;
   placement: string;
   aspectRatio?: string;
+  /** Drawn as wide as the screen, whatever its role. */
+  spansScreen?: boolean;
 }
 
 function isOgSlot(slot: OptimizableSlot): boolean {
@@ -84,6 +86,7 @@ function isOgSlot(slot: OptimizableSlot): boolean {
 export function slotRenderProfile(slot: OptimizableSlot): SlotRenderProfile {
   if (isOgSlot(slot)) return RENDER_PROFILES.og;
   if (/logo/i.test(slot.placement) || /logo/i.test(slot.id)) return RENDER_PROFILES.logo;
+  if (slot.spansScreen) return RENDER_PROFILES.hero;
   const role = placementRole(slot.placement);
   if (/hero|banner|header/.test(role) || /hero|banner|header/i.test(slot.id))
     return RENDER_PROFILES.hero;
