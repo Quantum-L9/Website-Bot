@@ -29,7 +29,10 @@ import {
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { compileCreativeBrief } from "../intelligence/creative-brief.js";
-import { proposeCreativeDirections } from "../intelligence/creative-directions.js";
+import {
+  proposeCreativeDirections,
+  standingDesignOf,
+} from "../intelligence/creative-directions.js";
 import type { BuildContext, ProvidedImageSpec } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { evidenceDigest } from "../pipeline/evidence/EvidenceCanonicalizer.js";
@@ -498,10 +501,14 @@ export function creativeDirector(options: CreativeOptions) {
       return [...earlier, ...record.directions];
     }
     const brief = compileCreativeBrief((await site()).ctx);
+    const standing = join(candidateDir("C0"), "presentation.yaml");
     const proposed = await proposeCreativeDirections(llm, {
       brief,
       count,
       learnings,
+      ...(existsSync(standing)
+        ? { standing: standingDesignOf(parse(readFileSync(standing, "utf8"))) }
+        : {}),
     });
     writeJson(path, {
       schema: "website-bot.creative-directions/v1",

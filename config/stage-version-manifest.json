@@ -1992,6 +1992,10 @@
         {
           "version": "1.8.0",
           "fingerprint": "sha256:49c855526f4ef547caf25547960a953d890819af6a674c0ee84134765aadff11"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:4e92d3e08c1b7c3650a9c717d8028003db7fa22cedb14f23b05079992c6c51d0"
         }
       ]
     },

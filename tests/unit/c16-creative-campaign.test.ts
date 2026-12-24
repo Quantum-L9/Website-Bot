@@ -164,7 +164,13 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
       context_signature: config.context_signature,
     }),
   );
-  const calls = { directions: 0, author: [] as string[], judged: [] as string[], pictures: 0 };
+  const calls = {
+    directions: 0,
+    brief: "",
+    author: [] as string[],
+    judged: [] as string[],
+    pictures: 0,
+  };
   const events: string[] = [];
   const compiles: string[] = [];
   const candidateOf = (path: string) => /candidates\/(C\d+)/.exec(path)?.[1] ?? "?";
@@ -221,6 +227,7 @@ function campaign(name: string, script: Script, creative: CreativeConfig = CREAT
     const message = envelope.choices[0].message;
     if (body.messages[0]?.content.includes("creative director of a design studio")) {
       calls.directions += 1;
+      calls.brief = body.messages.at(-1)?.content ?? "";
       message.content = JSON.stringify({ directions: DIRECTIONS });
     } else {
       calls.author.push(body.messages.at(-1)?.content ?? "");
@@ -337,6 +344,9 @@ void test("the preferred direction leads, the worse one is rejected, and a quali
     assert.equal(outcome.terminal, "REVIEWABLE", c.events.join("\n"));
     assert.equal(outcome.campaign.champion?.candidate_id, "C1");
     assert.equal(c.calls.directions, 1, "directions are proposed once");
+    const { standing_design: standing } = JSON.parse(c.calls.brief);
+    assert.equal(standing.colours.ground, "#FBF8F3", "the director sees the design to beat");
+    assert.match(standing.home[0], /^introduce, /);
     assert.equal(c.calls.author.length, 2, "one author per direction");
     assert.match(c.calls.author[0] ?? "", /ledger-room/);
     assert.match(c.calls.author[1] ?? "", /night-signal/);

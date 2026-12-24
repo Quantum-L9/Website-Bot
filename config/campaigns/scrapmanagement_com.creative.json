@@ -20,7 +20,7 @@
   "creative": {
     "domain_spec": "inputs/scrap_management/domain_spec.normalized.yaml",
     "directions": 1,
-    "continues": [{ "campaign": "c16-scrap-b", "candidate": "C3" }],
+    "continues": [{ "campaign": "c16-scrap-e", "candidate": "C1" }],
     "revisions": 1,
     "pages": ["/", "/sell-scrap-plastic", "/our-advantage"]
   }

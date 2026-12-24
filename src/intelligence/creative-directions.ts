@@ -28,7 +28,8 @@ const SYSTEM_PROMPT = [
   "Design for the business in the brief, from its material, its process, its evidence or its audience's day. Never from a trend. Refuse what every generated site does: a centred headline over a gradient, three equal cards, violet on black, serif on cream, floating glass panels.",
   "Boldness lives in scale, composition, material and pictures, never in how hard the page is to read: long text always stands on an even ground in strong contrast, at a comfortable size.",
   "A declared brand palette and the constraints in the brief bind every direction.",
-  "When earlier_comparisons is given, it says what blind reviewers held for and against earlier designs of this same site. Every direction must keep the qualities they praised in either design, reach them by an idea of its own, and not repeat what they faulted.",
+  "When earlier_comparisons is given, it says what blind reviewers held for and against earlier designs of this same site. Every direction must keep the qualities they praised in either design, reach them by an idea of its own, and not repeat what they faulted. When designs on one kind of ground kept losing, leave that ground.",
+  "When standing_design is given, it is the design every new one is shown beside, blind. A direction must be at least as easy to read as that one and visibly richer on the first screen: say in the statement what a stranger would see in the first second that the standing design does not have.",
   "Write no website copy, no slogans, no claims about the business, no colour codes, no font names, no code and no URLs.",
 ].join(" ");
 
@@ -71,6 +72,57 @@ export interface DirectionsRequest {
   readonly count: number;
   /** What earlier comparisons of designs showed. */
   readonly learnings?: readonly string[];
+  /** The design a new one will be compared with, in outline. */
+  readonly standing?: StandingDesign;
+}
+
+/** A design in outline: enough to know what a better one must do, not enough to copy it. */
+export interface StandingDesign {
+  readonly colours: Readonly<Record<string, string>>;
+  readonly display_type: string;
+  readonly body_type: string;
+  readonly home: readonly string[];
+}
+
+interface OutlinedSpec {
+  visual_system: {
+    palette: { roles: Record<string, string> };
+    type: { roles: { display: string; body: string } };
+  };
+  routes: {
+    route: string;
+    sections: {
+      intent?: string;
+      tone?: string;
+      arrangement: { layout: string; align?: string };
+      image?: { treatment?: string };
+      figure?: { kind: string };
+      scene?: object;
+    }[];
+  }[];
+}
+
+/** The outline of an accepted presentation spec. */
+export function standingDesignOf(spec: unknown): StandingDesign {
+  const { visual_system: system, routes } = spec as OutlinedSpec;
+  const home = routes.find(({ route }) => route === "/") ?? routes[0];
+  return {
+    colours: system.palette.roles,
+    display_type: system.type.roles.display,
+    body_type: system.type.roles.body,
+    home: (home?.sections ?? []).map((section) =>
+      [
+        section.intent ?? "section",
+        `${section.arrangement.layout} ${section.arrangement.align ?? "start"}`,
+        `on ${section.tone ?? "ground"}`,
+        section.image ? `picture ${section.image.treatment ?? "beside"}` : "",
+        section.figure ? section.figure.kind : "",
+        section.scene ? "scene" : "",
+      ]
+        .filter(Boolean)
+        .join(", "),
+    ),
+  };
 }
 
 function parseReply(raw: string): unknown {
@@ -105,6 +157,7 @@ export async function proposeCreativeDirections(
       JSON.stringify({
         directions_wanted: request.count,
         creative_brief: request.brief,
+        ...(request.standing ? { standing_design: request.standing } : {}),
         ...(request.learnings?.length ? { earlier_comparisons: request.learnings } : {}),
         ...(refused ? { correction: refused } : {}),
       }),

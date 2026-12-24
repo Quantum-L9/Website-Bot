@@ -62,7 +62,9 @@ main:has(.fold h1.scale-colossal) { --h1: var(--size-fold-colossal); }
 h2.scale-display { font-size: min(var(--size-display), max(var(--h1) * 0.86, var(--size-h2))); }
 h2.scale-monumental { font-size: min(var(--word-cap, 99rem), var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
 h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal), max(var(--h1) * 0.96, var(--size-h2))); }
-.treatment-luminous { color: var(--color-label); text-shadow: 0 0 1.5em var(--color-accent); }
+.treatment-luminous { color: var(--color-label); }
+/* Light glows on a dark ground; on a pale one the same shadow is a smudge. */
+.scheme-dark .section:not(.tone-inverse) .treatment-luminous, :not(.scheme-dark) > * > .tone-inverse .treatment-luminous { text-shadow: 0 0 1.5em var(--color-accent); }
 .eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-label); }
 .eyebrow-uppercase .eyebrow:not(.eyebrow-long) { text-transform: uppercase; }
 .emphasis-three_level .subheading, .emphasis-three_level .block { opacity: 0.86; }
@@ -198,6 +200,7 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
 .action { max-width: 100%; overflow-wrap: anywhere; }
 .action-primary { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--color-accent-strong, var(--color-accent)); color: var(--color-on-action); text-decoration: none; font-weight: 600; }
 .action-luminous { box-shadow: 0 0 1.5rem var(--color-accent); }
+.has-picture-backdrop .action-luminous { box-shadow: none; }
 /* On-accent text (L4-G6): the strong accent is dark on a light scheme, so text on it takes the
    ground colour there; on a dark scheme it keeps the text colour (tones.ts pageColours). */
 .active-pill-and-glyph [aria-current="page"],
@@ -356,6 +359,7 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
   .site-nav:has(> .action-primary) .nav-home:not(:has(.mark)) { display: none; }
   .site-nav .action-primary { padding: 0.6rem 0.95rem; font-size: 0.95rem; }
   .site-nav .nav-home .mark-lettered { max-width: min(32vw, 100%); }
+  .site-nav:not(:has(> .action-primary)) .nav-home .mark-lettered { max-width: min(46vw, 100%); }
 }
 /* A short action stands on one line and the logo gives it the room. */
 @media (min-width: 22.51rem) and (max-width: 40rem) {
@@ -754,6 +758,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   /* The picture fills its half of the screen to the edge, as tall as the section. */
   .picture-bleeds { display: grid; padding-block: 0; }
   .picture-bleeds .section-body { max-width: none; margin: 0; padding-left: max(0px, (100% - var(--content-width)) / 2); align-items: center; }
+  .picture-bleeds > .section-body { min-height: inherit; }
   .picture-bleeds .copy { padding-block: calc(var(--rhythm) * 0.9); }
   .picture-bleeds .picture-beside { align-self: stretch; margin-right: calc(var(--gutter) * -1); min-height: 26rem; position: relative; }
   .picture-bleeds .picture-beside img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
@@ -791,10 +796,11 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop img { height: auto; max-height: 38svh; }
   .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop:not([class*="narrow-aspect-"]) img { aspect-ratio: 4 / 3; }
   .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop::after { background: linear-gradient(to top, var(--color-ground), transparent 45%); }
-  /* Where it covers, the copy stands on the ground itself, soft at its edges, and the picture is left as
-   * it is below: a wash over the whole screen would dull the one and not clear the other. */
+  /* Where it covers, the copy stands on the ground itself and the picture closes the section below it,
+   * whole and on its own focus: a wash over all of it would dull the one and not clear the other. */
+  .section.backdrop-narrow-cover.backdrop-opens { --view: clamp(14rem, 38svh, 22rem); display: block; min-height: 0; padding-block: calc(var(--rhythm) * 0.6) calc(var(--view) + 2rem); }
+  .backdrop-narrow-cover.backdrop-opens .picture-backdrop { inset: auto 0 0; height: var(--view); }
   .backdrop-narrow-cover.backdrop-opens .picture-backdrop::after { background: none; }
-  .backdrop-narrow-cover.backdrop-opens > :is(.section-body, .mark:not(.mark-plate)) { --panel: color-mix(in srgb, var(--color-ground) max(var(--scrim), 88%), transparent); background: var(--panel); box-shadow: 0 0 1.5rem 1.75rem var(--panel); }
   .has-picture-backdrop.backdrop-narrow-hide { padding-top: calc(var(--rhythm) * 0.8); }
   .picture-bleeds .picture-beside { margin-inline: calc(var(--gutter) * -1); }
   .picture-bleeds .picture-beside img { border-radius: 0; }

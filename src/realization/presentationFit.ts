@@ -74,7 +74,9 @@ function sectionErrors(
       [];
     return item < items.length
       ? []
-      : [`${route}: a figure step names item ${item} of ${id}, which has ${items.length}`];
+      : [
+          `${route}: a figure step names item ${item} of ${id}, which has ${items.length || "no list: name the section without an item"}`,
+        ];
   });
   // A diagram's states are shown under the words their steps name: the same words twice say nothing.
   const named = (section.figure?.steps ?? []).map(({ section: id, item }) => `${id}#${item ?? ""}`);
@@ -180,7 +182,7 @@ function promiseErrors(route: Route, content: ReadonlyMap<string, ContentSection
   return promised.length === 0 || drawn
     ? []
     : [
-        `${route.route}: the copy of ${[...ids].join(", ")} speaks of a drawing the page does not show; give one of these entries a figure`,
+        `${route.route}: the copy of ${[...ids].join(", ")} speaks of a drawing the page does not show; give one of these entries a figure of kind illustration, each of whose steps names that section and no item`,
       ];
 }
 
