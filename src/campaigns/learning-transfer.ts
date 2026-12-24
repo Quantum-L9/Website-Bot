@@ -13,6 +13,8 @@
 //   even an ordering hint (campaign-manifest.json names the rules; without one they are the first);
 // - no string anywhere in it contains an identity literal of a client other than the
 //   target (business name, domain, palette, client copy, as clientIdentities derives them).
+// What a comparison of whole designs taught (design-learning.ts) is free-form text about one
+// client's site, so it may inform later campaigns for that same client and no other.
 // Anything else stays in its own campaign. No new store: the source is each campaign's
 // existing campaign-learning.json.
 
@@ -20,9 +22,10 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { loadLearningEvents } from "./campaign-files.js";
 import { loadCampaignManifest, manifestPathOf } from "./campaign-manifest.js";
+import { isDesignLearning } from "./design-learning.js";
 import { PRESENTATION_MUTATIONS } from "./presentation-mutations.js";
 import { CAMPAIGN_RULES_VERSION, rulesVersionOf } from "./quality-dimensions.js";
-import type { LearningEvent } from "./types.js";
+import type { CampaignManifest, LearningEvent } from "./types.js";
 
 export interface ClientIdentity {
   client: string;
@@ -52,8 +55,13 @@ export function transferDecision(
   event: LearningEvent,
   targetClient: string,
   identities: readonly ClientIdentity[],
+  sourceClient?: string,
 ): TransferDecision {
   const base = { learning_id: event.learning_id, source_campaign: event.source.campaign_id };
+  if (isDesignLearning(event) && TRANSFERABLE_OUTCOMES.has(event.outcome))
+    return sourceClient === targetClient
+      ? { ...base, transferred: true, reason: "design learning of the same client" }
+      : { ...base, transferred: false, reason: "a design learning stays with its own client" };
   const match = HYPOTHESIS.exec(event.hypothesis);
   if (!match || !PRESENTATION_MUTATIONS.some((entry) => entry.id === match[1]))
     return { ...base, transferred: false, reason: "hypothesis is not a catalog mutation" };
@@ -93,10 +101,17 @@ export function transferableLearnings(args: {
   for (const source of args.sources) {
     if (!existsSync(join(source, "campaign-learning.json")))
       throw new Error(`no campaign-learning.json in ${source}`);
-    const manifest = existsSync(manifestPathOf(source)) ? loadCampaignManifest(source) : {};
+    const manifest: Partial<CampaignManifest> = existsSync(manifestPathOf(source))
+      ? loadCampaignManifest(source)
+      : {};
     const rules = rulesVersionOf(manifest);
     for (const event of loadLearningEvents(source)) {
-      const judged = transferDecision(event, args.targetClient, args.identities);
+      const judged = transferDecision(
+        event,
+        args.targetClient,
+        args.identities,
+        manifest.site_slug,
+      );
       const decision =
         rules === CAMPAIGN_RULES_VERSION
           ? judged

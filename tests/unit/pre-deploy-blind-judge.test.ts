@@ -273,19 +273,69 @@ test("a PASS verdict publishes and records its report as evidence, in either mod
   }
 });
 
-test("a client with no existing site is not applicable and proceeds in either mode (Q3)", async () => {
-  for (const env of [BLOCKING, ADVISORY]) {
+/** A runner answering the floor and the bar of the aesthetic benchmark in turn. */
+function benchmarkRunner(statuses: JudgeReport["status"][]): JudgeRunner & { asked: string[] } {
+  const asked: string[] = [];
+  const runner: JudgeRunner = async (invocation) => {
+    asked.push(invocation.runId.replace(/^.*-/, ""));
+    assert.ok(invocation.baseline.screenshots, "the anchor is kept screenshots, never a live site");
+    return report(statuses[asked.length - 1] ?? assert.fail("one comparison too many"));
+  };
+  return Object.assign(runner, { asked });
+}
+
+test("a client with no existing site is held to the benchmark: it beats the floor and holds the bar", async () => {
+  const ctx = await contextWithBuild(null);
+  try {
+    const runner = benchmarkRunner(["PASS", "PASS"]);
+    assert.equal(await runStage(ctx, runner, BLOCKING), undefined);
+    assert.deepEqual(runner.asked, ["floor", "bar"]);
+    assert.equal(level(ctx)?.state, "PASS");
+    assert.equal(readCritiqueOf(ctx).verdict.overall, "pass");
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("a sound but plain new site is refused, and the bar is not paid for", async () => {
+  const ctx = await contextWithBuild(null);
+  try {
+    const runner = benchmarkRunner(["FAIL"]);
+    const error = await runStage(ctx, runner, BLOCKING);
+    assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED");
+    assert.match(error?.message ?? "", /the aesthetic benchmark/);
+    assert.deepEqual(runner.asked, ["floor"]);
+    assert.equal(level(ctx)?.state, "FAIL");
+    assert.match(level(ctx)?.reason ?? "", /does not beat the floor/);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("a new site that beats the floor but loses to the bar is refused", async () => {
+  const ctx = await contextWithBuild(null);
+  try {
+    const error = await runStage(ctx, benchmarkRunner(["PASS", "FAIL"]), BLOCKING);
+    assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED");
+    assert.match(level(ctx)?.reason ?? "", /does not hold against the bar/);
+    assert.equal(readCritiqueOf(ctx).verdict.overall, "fail");
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("missing or tied benchmark evidence never passes a new site", async () => {
+  for (const [statuses, state] of [
+    [["NOT_RUN"], "NOT_RUN"],
+    [["BLOCKED"], "BLOCKED"],
+    [["INCONCLUSIVE"], "BLOCKED"],
+    [["PASS", "NOT_RUN"], "NOT_RUN"],
+  ] as const) {
     const ctx = await contextWithBuild(null);
     try {
-      const error = await runStage(ctx, async () => assert.fail("the judge must not run"), env);
-      assert.equal(error, undefined, env.WEBSITE_BOT_JUDGE_ENFORCEMENT);
-      assert.equal(level(ctx)?.state, "NOT_RUN");
-      assert.match(level(ctx)?.reason ?? "", /not applicable: the client has no existing site/);
-      const critique = readCritiqueOf(ctx);
-      // The shared report has no not_applicable: not_run, with the reason recorded.
-      assert.equal(critique.verdict.overall, "not_run");
-      assert.match(critique.not_assessed.map((item) => item.reason).join(), /not applicable/);
-      assert.match(critique.disposition.change_note ?? "", /^not_applicable/);
+      const error = await runStage(ctx, benchmarkRunner([...statuses]), BLOCKING);
+      assert.equal(error?.code, "PRE_DEPLOY_JUDGE_BLOCKED", statuses.join());
+      assert.equal(level(ctx)?.state, state, statuses.join());
     } finally {
       cleanupContext(ctx);
     }

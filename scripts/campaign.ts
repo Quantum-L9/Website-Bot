@@ -5,6 +5,11 @@
  * npm run campaign -- --realization=compiler --site-config=config/campaigns/<site>.json
  *     [--learn-from=.l9/campaigns/<site>/<campaign>[,...]]
  *     [--campaign=<id>] [--hypothesis=<mutation-id>[,<mutation-id>]] [--max-candidates=<n>]
+ *     [--budget-usd=<n>]
+ *
+ * A site config with a `creative` block also makes competing designs and decides between them by
+ * blind preference (ADR-0028). It buys authoring, pictures and judging, so it needs --budget-usd;
+ * the cap covers the campaign across every resume.
  *
  * --realization=compiler runs every candidate through the pinned Semantic Compiler
  * (src/campaigns/compiler-deps.ts); without it the file-based deps read authored records.
@@ -12,6 +17,7 @@
  * The runner converges on REVIEWABLE, EXHAUSTED, BLOCKED, NO_PROGRESS, or FATAL.
  * --watch prints progress events only and never changes runtime semantics.
  */
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -22,8 +28,13 @@ import {
   campaignRootOf,
   loadCampaignManifest,
 } from "../src/campaigns/campaign-manifest.js";
-import { compilerCampaignDeps, loadSiteCampaignConfig } from "../src/campaigns/compiler-deps.js";
+import {
+  compilerCampaignDeps,
+  loadSiteCampaignConfig,
+  type SiteCampaignConfig,
+} from "../src/campaigns/compiler-deps.js";
 import { compilerPipeline } from "../src/campaigns/compiler-pipeline.js";
+import { creativeDirector } from "../src/campaigns/creative-direction.js";
 import { buildLearningEvent } from "../src/campaigns/learning-event.js";
 import { retrieveRelevantLearnings } from "../src/campaigns/learning-registry.js";
 import { transferableLearnings } from "../src/campaigns/learning-transfer.js";
@@ -39,6 +50,9 @@ import {
   type QualityDimensionResult,
   type RunnerOutcome,
 } from "../src/campaigns/types.js";
+import { budgetedLLM } from "../src/pipeline/BudgetedLLM.js";
+import { economicsPath, SpendLedger } from "../src/pipeline/SpendLedger.js";
+import { createWebsiteFactoryLLM } from "../src/services/llm.js";
 import {
   defaultCampaignId,
   optionalInt,
@@ -136,6 +150,44 @@ function announceReview(campaignRoot: string, outcome: RunnerOutcome): void {
 }
 
 /** A campaign whose candidates are compiled, built and measured (Campaign 12). */
+function optionalUsd(args: ReturnType<typeof parseCampaignArgs>, name: string): number | undefined {
+  const raw = args.values[name];
+  if (raw === undefined) return undefined;
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value <= 0) throw new Error(`--${name} must be a positive amount`);
+  return value;
+}
+
+/** The campaign's one spend record. A resumed campaign goes on from what it already spent. */
+function openCampaignLedger(
+  root: string,
+  campaignRoot: string,
+  campaignId: string,
+  config: SiteCampaignConfig,
+  capUsd: number | undefined,
+): SpendLedger {
+  const specPath = config.creative?.domain_spec ?? "";
+  const bytes = readFileSync(join(root, specPath));
+  const clientId = String((parseYaml(bytes.toString("utf8")) as { client_id?: string }).client_id);
+  const rootDir = join(campaignRoot, "spend");
+  const resume = existsSync(economicsPath(rootDir));
+  if (!resume && capUsd === undefined)
+    throw new Error("a creative campaign buys provider calls; name its cap with --budget-usd");
+  const ledger = SpendLedger.open({
+    buildId: campaignId,
+    clientId,
+    mode: "campaign",
+    buildIntent: "CREATIVE_CAMPAIGN",
+    specPath,
+    specDigest: createHash("sha256").update(bytes).digest("hex"),
+    rootDir,
+    capUsd,
+    resume,
+  });
+  ledger.beginRun(resume);
+  return ledger;
+}
+
 async function runCompilerCampaign(
   args: ReturnType<typeof parseCampaignArgs>,
   baseRoot: string,
@@ -185,11 +237,27 @@ async function runCompilerCampaign(
       `TRANSFER ${transfer.learnings.length} of ${transfer.decisions.length} learnings from ${sources.join(", ")}`,
     );
   }
+  const spend = config.creative
+    ? openCampaignLedger(root, campaignRoot, campaignId, config, optionalUsd(args, "budget-usd"))
+    : undefined;
+  const creative =
+    config.creative && spend
+      ? creativeDirector({
+          root,
+          campaignRoot,
+          campaignId,
+          config: config.creative,
+          compileRequest: config.compile_request,
+          llm: budgetedLLM(createWebsiteFactoryLLM(spend.clientId), spend),
+          ledger: spend,
+        })
+      : undefined;
   const deps = compilerCampaignDeps({
     root,
     campaignRoot,
     config,
     pipeline: compilerPipeline({ root, config }),
+    creative,
     forcedMutations: args.values.hypothesis?.split(",").filter(Boolean),
     externalLearnings: () => transfer.learnings,
     watch,
@@ -198,7 +266,10 @@ async function runCompilerCampaign(
     campaignRoot,
     deps: { ...deps, watch },
     until: "reviewable",
-    maxCandidates: optionalInt(args, "max-candidates"),
+    // Every direction and every revision is one build; two are left for measured repairs.
+    maxCandidates:
+      optionalInt(args, "max-candidates") ??
+      (config.creative ? config.creative.directions + config.creative.revisions + 2 : undefined),
     maxNoProgressRounds: optionalInt(args, "max-no-progress"),
   });
   deps.settle();
@@ -212,6 +283,7 @@ async function runCompilerCampaign(
     last_error: outcome.campaign.last_error,
     compiled: deps.compiled,
     reused: deps.reused,
+    ...(spend ? { spent_usd: spend.spentUsd, budget_usd: spend.capUsd } : {}),
     wall_seconds: Math.round((Date.now() - started) / 1000),
   };
   writeFileSync(join(campaignRoot, "run-summary.json"), `${JSON.stringify(summary, null, 2)}\n`);

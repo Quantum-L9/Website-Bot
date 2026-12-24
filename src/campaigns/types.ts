@@ -443,7 +443,23 @@ export interface CampaignDeps {
    * evaluator findings (route, component, viewport). Absent, the runner keeps its
    * default fingerprint. Returning null means no failure to work on.
    */
-  selectFailure?(index: QualityDeltaIndex): FailureFingerprint | null;
+  selectFailure?(
+    index: QualityDeltaIndex,
+  ): FailureFingerprint | null | Promise<FailureFingerprint | null>;
+  /**
+   * Optional: which of two sites is better designed (ADR-0028). Measurements say whether a site is
+   * sound; they cannot say it is good. With it, a candidate `applies` names is promoted only when it
+   * passes every gate AND is preferred blind over the champion, and the best version is REVIEWABLE
+   * only when it is also `qualified`. Missing evidence is never a preference.
+   */
+  aesthetics?: {
+    applies(plan: CandidateMutationPlan): boolean;
+    prefer(
+      challengerId: string,
+      championId: string,
+    ): Promise<{ preferred: boolean; reasons: string[] }>;
+    qualify(bestId: string): Promise<{ qualified: boolean; reasons: string[] }>;
+  };
   /**
    * What a person needs to review the candidate. The runner writes it before it calls the campaign
    * REVIEWABLE; without it, or when it throws, no version is.

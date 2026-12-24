@@ -757,8 +757,8 @@ export class VercelDeployStage implements Stage {
 /**
  * What a production deployment still lacks from the LLM judges (ADR-0021):
  * blocking enforcement, a passing blind-judge verdict for this build (read
- * from the critique the judge wrote for this build ID; not_applicable for a
- * client with no existing site), and a passing
+ * from the critique the judge wrote for this build ID; a client with no
+ * existing site is judged against the aesthetic benchmark, ADR-0028), and a passing
  * pre-publish visual QA verdict for this build. Empty when all hold.
  * Preview deployments do not consult this.
  */
@@ -780,11 +780,7 @@ export function productionJudgePreconditions(
     build_id: ctx.buildId,
   });
   const judgeVerdict = "report" in judge ? judge.report.verdict.overall : undefined;
-  // Q3: a client with no existing site has nothing to be judged against. The
-  // shared report has no not_applicable, so that case is not_run, accepted
-  // only when the spec itself names no baseline site.
-  const noBaseline = !ctx.domainSpec?.assets?.sourceSite?.url?.trim();
-  if (judgeVerdict !== "pass" && !(judgeVerdict === "not_run" && noBaseline))
+  if (judgeVerdict !== "pass")
     missing.push(
       `blind judge has no passing verdict for this build (${"problem" in judge ? judge.problem : judgeVerdict})`,
     );

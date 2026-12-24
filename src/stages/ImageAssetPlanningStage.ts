@@ -653,7 +653,8 @@ export class ImageAssetPlanningStage implements Stage {
     const assets = ctx.domainSpec.assets;
     const provided = withIdentifiedLogo(assets?.providedImages ?? []);
     const plan = planImageAssets({
-      slots: stage.resolveSlots(ctx, assets, provided, true),
+      // A campaign authors against accepted content without the blueprint a full redesign has.
+      slots: stage.resolveSlots(ctx, assets, provided, Boolean(ctx.websiteBlueprint)),
       provided: stage.inspectProvided(provided, ctx.dryRun).map(stage.toCandidate),
       sourceCandidates: ctx.sourceSiteManifest?.images ?? [],
       generationEnabled: assets?.generation?.enabled !== false,

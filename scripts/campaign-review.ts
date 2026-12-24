@@ -5,10 +5,18 @@
  *
  * Captures the operator's decision as a HumanReviewReceipt (design contract §4.6)
  * and persists it to human-review.json in the campaign root.
+ *
+ * npm run campaign:review -- --campaign=<id> --prefer=<Cn> --over=<Cm> --reason="<why>"
+ *   [--reason.2="<why>"]
+ *
+ * Records which of two candidates a person prefers and why. The next author of this client's site is
+ * told (src/campaigns/design-learning.ts). It approves nothing, and any campaign status accepts it.
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { appendLearningEvent } from "../src/campaigns/campaign-files.js";
 import { loadCampaignManifest } from "../src/campaigns/campaign-manifest.js";
+import { humanPreferenceEvent } from "../src/campaigns/design-learning.js";
 import {
   buildHumanReviewReceipt,
   HUMAN_REVIEW_TAGS,
@@ -20,11 +28,15 @@ import { parseCampaignArgs, requiredValue } from "./campaign-cli-args.js";
 function main(): void {
   const args = parseCampaignArgs(process.argv.slice(2));
   const campaignId = requiredValue(args, "campaign");
-  const decision = requiredValue(args, "decision") as HumanReviewDecision;
   const baseRoot = args.values["campaign-root"] ?? join(process.cwd(), ".l9", "campaigns");
   const site = findSiteForCampaign(baseRoot, campaignId);
   const campaignRoot = join(baseRoot, site, campaignId);
   const manifest = loadCampaignManifest(campaignRoot);
+  if (args.values.prefer) {
+    recordPreference(campaignRoot, manifest, args);
+    return;
+  }
+  const decision = requiredValue(args, "decision") as HumanReviewDecision;
   if (manifest.status !== "REVIEWABLE") {
     throw new Error(
       `campaign ${campaignId} is ${manifest.status}; only REVIEWABLE campaigns accept human review`,
@@ -68,6 +80,29 @@ function main(): void {
       null,
       2,
     ),
+  );
+}
+
+function recordPreference(
+  campaignRoot: string,
+  manifest: ReturnType<typeof loadCampaignManifest>,
+  args: ReturnType<typeof parseCampaignArgs>,
+): void {
+  const preferred = requiredValue(args, "prefer");
+  const over = requiredValue(args, "over");
+  for (const id of [preferred, over])
+    if (!existsSync(join(campaignRoot, "candidates", id)))
+      throw new Error(`${manifest.campaign_id} has no candidate ${id}`);
+  const event = humanPreferenceEvent({
+    manifest,
+    vertical: manifest.context_signature.vertical,
+    preferred,
+    over,
+    reasons: collectRepeated(args.values, "reason"),
+  });
+  appendLearningEvent(campaignRoot, event);
+  console.log(
+    JSON.stringify({ learning_id: event.learning_id, recorded: event.hypothesis }, null, 2),
   );
 }
 

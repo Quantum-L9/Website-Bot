@@ -406,7 +406,7 @@ void test("resume: a finished candidate is reused, and an interrupted proposal i
       readFileSync(join(run.campaignRoot, "campaign-manifest.json"), "utf8"),
     );
     const index = await second.evaluateCandidate("C0");
-    const failure = second.selectFailure?.(index);
+    const failure = await second.selectFailure?.(index);
     assert.ok(failure);
     assert.equal(
       failure.primary_dimension,

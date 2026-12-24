@@ -51,6 +51,10 @@ export interface PresentationAuthoringSelection {
   readonly variant?: string;
   /** The creative direction to pursue; competing candidates differ by this. */
   readonly directive?: CreativeDirective;
+  /** An accepted spec to revise, and what reviewers found on the page it made. */
+  readonly revision?: PresentationAuthoringInput["revision"];
+  /** What earlier comparisons of designs showed. Advice for the author, never a rule. */
+  readonly learnings?: readonly string[];
   /**
    * Workspace-relative path of a presentation spec already authored and accepted. It is admitted
    * against this run's inputs and no provider is called.
@@ -197,6 +201,9 @@ export class PresentationAuthoringStage implements Stage {
       brief: evidenceDigest(input.creativeBrief),
       directive: evidenceDigest(input.directive ?? null),
       accepted_spec: accepted === undefined ? "none" : sha256Text(accepted),
+      // Named only when given, so a record written before they existed still answers its build.
+      ...(input.revision ? { revision: evidenceDigest(input.revision) } : {}),
+      ...(input.learnings ? { learnings: evidenceDigest(input.learnings) } : {}),
     };
     const recorded = this.readRecord(ctx, input, digests);
     const authored = recorded ?? (await this.obtain(ctx, input, accepted));
@@ -303,6 +310,8 @@ export class PresentationAuthoringStage implements Stage {
             `${picture.placement} (section ${picture.sectionIds.join(", ") || "faqs"}): ${reason}`,
         ),
       ...(this.options.directive ? { directive: this.options.directive } : {}),
+      ...(this.options.revision ? { revision: this.options.revision } : {}),
+      ...(this.options.learnings?.length ? { learnings: this.options.learnings } : {}),
     };
   }
 

@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=pre_deploy_blind_judge, status=active, version=2.0.0
+// L9_META: layer=stage, role=pre_deploy_blind_judge, status=active, version=3.0.0
 //
 // Pre-deploy blind judge. In modes that publish or deploy (publish-proof,
 // end-to-end) the built candidate is judged blind against the client's
@@ -14,10 +14,10 @@
 //   blocking            PASS proceeds; FAIL, NOT_RUN and BLOCKED refuse
 //                       publication (PRE_DEPLOY_JUDGE_BLOCKED).
 //
-// A client with no existing site (no assets.sourceSite.url) has nothing to be
-// judged against: the judge is not applicable and the run proceeds in either
-// mode (Campaign 8 Q3). The level is NOT_RUN with that reason; the critique's
-// verdict is not_applicable.
+// A client with no existing site (no assets.sourceSite.url) is judged against
+// the kept aesthetic benchmark instead (ADR-0028, src/validation/
+// aesthetic-benchmark.ts): it must beat the plain floor and hold against the
+// bar. Until ADR-0028 such a build proceeded unjudged (Campaign 8 Q3).
 //
 // A NOT_RUN or BLOCKED level is never recorded as PASS, in either mode
 // (L9-UNKNOWN-001, L9-ASSURANCE-001). The verdict is never re-asked.
@@ -32,11 +32,13 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { ReadinessObservation } from "../pipeline/evidence/ReadinessLadder.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { TaskComplexity, TaskType } from "../services/llm.js";
+import { judgeAgainstBenchmark } from "../validation/aesthetic-benchmark.js";
 import {
   blindJudgeCritique,
   defaultJudgeDeps,
   type JudgeDeps,
   type JudgeReport,
+  judgeSubjectOf,
   runJudge,
   type ViewportName,
 } from "../validation/blind-judge.js";
@@ -73,13 +75,11 @@ interface Observed {
   observation: ReadinessObservation;
   report?: JudgeReport;
   buildDigest?: string;
-  /** The judge does not apply: the client has no existing site (Q3). */
-  notApplicable?: boolean;
 }
 
 export class PreDeployBlindJudgeStage implements Stage {
   name = "pre-deploy-blind-judge";
-  version = "2.2.1";
+  version = "2.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -102,9 +102,8 @@ export class PreDeployBlindJudgeStage implements Stage {
     }
     const enforcement = judgeEnforcement(this.env);
     const observed = await this.observe(ctx);
-    const effect = observed.notApplicable
-      ? "not_applicable"
-      : observed.observation.state === "PASS" || enforcement.mode === "advisory"
+    const effect =
+      observed.observation.state === "PASS" || enforcement.mode === "advisory"
         ? "run_continued"
         : "publication_refused";
     const critique = this.critique(ctx, observed, enforcement, effect);
@@ -116,7 +115,7 @@ export class PreDeployBlindJudgeStage implements Stage {
       evidence_ref: relative(process.cwd(), critique.disposition.written_to),
     };
     this.record(ctx, observation, enforcement);
-    if (observation.state === "PASS" || observed.notApplicable) return;
+    if (observation.state === "PASS") return;
     if (enforcement.mode === "advisory") {
       logger.warn(
         {
@@ -134,7 +133,7 @@ export class PreDeployBlindJudgeStage implements Stage {
     if (observation.state === "FAIL")
       throw new BuildError(
         "PRE_DEPLOY_JUDGE_BLOCKED",
-        `Blind judge preferred the client's current site; publication refused under blocking judge enforcement (report: ${observation.evidence_ref})`,
+        `Blind judge ${ctx.domainSpec.assets?.sourceSite?.url?.trim() ? "preferred the client's current site" : "did not pass this build against the aesthetic benchmark"}; publication refused under blocking judge enforcement (report: ${observation.evidence_ref})`,
       );
     throw new BuildError(
       "PRE_DEPLOY_JUDGE_BLOCKED",
@@ -182,11 +181,7 @@ export class PreDeployBlindJudgeStage implements Stage {
       });
     return emptyCritique({
       judge: "blind_judge",
-      verdict: observed.notApplicable
-        ? "not_applicable"
-        : observed.observation.state === "NOT_RUN"
-          ? "not_run"
-          : "inconclusive",
+      verdict: observed.observation.state === "NOT_RUN" ? "not_run" : "inconclusive",
       reason: observed.observation.reason ?? observed.observation.state,
       buildId: ctx.buildId,
       clientId: ctx.clientId,
@@ -199,19 +194,77 @@ export class PreDeployBlindJudgeStage implements Stage {
     });
   }
 
+  private judgeDeps(ctx: BuildContext): JudgeDeps {
+    return {
+      env: this.env,
+      capture: this.captureDeps.capture,
+      loadJudge: async () => ({
+        judge: (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
+          ctx.llm.strategize(
+            {
+              type: TaskType.SCREENSHOT_ANALYSIS,
+              complexity: TaskComplexity.HIGH,
+              requiresSearch: false,
+              description: "[pre-deploy-blind-judge] blind_pairwise",
+              ...(expectedOutputTokens ? { expectedOutputTokens } : {}),
+            },
+            instruction,
+            userPrompt,
+            images,
+          ),
+      }),
+    };
+  }
+
+  /** The verdict for a client with no site of its own yet: the kept benchmark (ADR-0028). */
+  private async observeBenchmark(
+    ctx: BuildContext,
+    build: { distDir: string; distDigest: string },
+  ): Promise<Observed> {
+    const outDir = resolve(clientAssetRoot(ctx), "blind-judge", "benchmark");
+    const { qualified, complete, reasons, reports, benchmark } = await judgeAgainstBenchmark(
+      {
+        dist: build.distDir,
+        subject: judgeSubjectOf(ctx.domainSpec),
+        pages: judgedRoutes(ctx),
+        viewports: VIEWPORTS,
+        trials: 3,
+        runId: `${ctx.buildId}-pre-deploy`,
+        clientId: ctx.clientId,
+        outDir,
+      },
+      () => this.judgeDeps(ctx),
+      this.judge,
+    );
+    // The critique is written from the comparison that decided: the one that was not won, or, for a
+    // qualified build, the floor it beat. Holding against the bar is not the same as beating it.
+    const report = qualified ? reports[0] : reports[reports.length - 1];
+    const buildDigest = build.distDigest;
+    if (qualified)
+      return { observation: { state: "PASS", evidence_ref: outDir }, report, buildDigest };
+    const status = report?.status ?? "BLOCKED";
+    // Undecided evidence is blocked, never a fail or a pass.
+    const state = complete
+      ? status === "INCONCLUSIVE"
+        ? "BLOCKED"
+        : "FAIL"
+      : status === "NOT_RUN"
+        ? "NOT_RUN"
+        : "BLOCKED";
+    return {
+      observation: {
+        state,
+        evidence_ref: null,
+        reason: `aesthetic benchmark ${benchmark.version}: ${reasons.join("; ")}`,
+      },
+      report,
+      buildDigest,
+    };
+  }
+
   /** Run the judge and turn its report into a readiness observation. */
   private async observe(ctx: BuildContext): Promise<Observed> {
     const baseline = ctx.domainSpec.assets?.sourceSite?.url?.trim();
-    if (!baseline)
-      return {
-        observation: {
-          state: "NOT_RUN",
-          evidence_ref: null,
-          reason:
-            "not applicable: the client has no existing site (no assets.sourceSite.url) to judge against (Campaign 8 Q3)",
-        },
-        notApplicable: true,
-      };
     const build = await ctx.evidenceStore.readBuild();
     if (!build)
       return {
@@ -224,6 +277,7 @@ export class PreDeployBlindJudgeStage implements Stage {
     const reportPath = resolve(clientAssetRoot(ctx), "blind-judge", "report.json");
     let report: JudgeReport;
     try {
+      if (!baseline) return await this.observeBenchmark(ctx, build.value);
       report = await this.judge(
         {
           candidate: { dist: build.value.distDir },
@@ -235,24 +289,7 @@ export class PreDeployBlindJudgeStage implements Stage {
           clientId: ctx.clientId,
           reportPath,
         },
-        {
-          env: this.env,
-          capture: this.captureDeps.capture,
-          loadJudge: async () => ({
-            judge: (instruction, userPrompt, images) =>
-              ctx.llm.strategize(
-                {
-                  type: TaskType.SCREENSHOT_ANALYSIS,
-                  complexity: TaskComplexity.HIGH,
-                  requiresSearch: false,
-                  description: "[pre-deploy-blind-judge] blind_pairwise",
-                },
-                instruction,
-                userPrompt,
-                images,
-              ),
-          }),
-        },
+        this.judgeDeps(ctx),
       );
     } catch (error) {
       // A budget refusal is the build's own decision, not a judge outcome.

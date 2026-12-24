@@ -96,6 +96,16 @@ async function concludeCampaign(
   watch(`REVIEW CHECK ${bestId} (${stopped.why})`);
   const index = await config.deps.evaluateCandidate(bestId);
   const blockers = blockersOf(index);
+  // Asked last and only of a sound version, because it is paid for.
+  if (blockers.length === 0 && config.deps.aesthetics) {
+    const { qualified, reasons } = await config.deps.aesthetics.qualify(bestId);
+    if (!qualified)
+      blockers.push({
+        subject: "aesthetic qualification",
+        kind: "failed",
+        detail: reasons.join("; ") || "no reason was given",
+      });
+  }
   if (blockers.length === 0) {
     if (!config.deps.reviewPackage)
       throw new Error(`${bestId} passes every check, but this campaign can make no review package`);
@@ -149,7 +159,7 @@ async function championFailure(
   watch(`CHAMPION ${championId}`);
   const index = await config.deps.evaluateCandidate(championId);
   const failure = config.deps.selectFailure
-    ? config.deps.selectFailure(index)
+    ? await config.deps.selectFailure(index)
     : earliestResponsibleFailure(index);
   if (failure)
     watch(
@@ -223,6 +233,83 @@ function countNoProgress(
     manifest: updated,
     stop: updated.attempts.no_progress_rounds >= budget.stop_after_no_improvement_rounds,
   };
+}
+
+interface PromotionDecision {
+  promote: boolean;
+  reasons: string[];
+  /** Whether the round counts against the budget of rounds that improve nothing. */
+  noProgress: boolean;
+}
+
+/**
+ * A change of design is promoted only when it is sound and preferred. Soundness first, since no
+ * preference outweighs a failed gate and a judge costs money: every hard gate passes, nothing the
+ * champion measured is lost, and nothing got worse that no longer passes its own check. A measure
+ * that moved but still passes (more bytes, for pictures there were none of) is not a regression a
+ * redesign can be refused for. Its rounds never count as no progress: the ideas are a bounded list.
+ */
+async function decideByPreference(
+  config: RunnerConfig,
+  championId: string,
+  plan: CandidateMutationPlan,
+  challenger: QualityDeltaIndex,
+): Promise<PromotionDecision> {
+  const champion = await config.deps.evaluateCandidate(championId);
+  const lost = lostMeasurements(challenger, champion);
+  const worse = challenger.results.filter(
+    (result) =>
+      challenger.aggregate.regressions_vs_baseline.includes(result.dimension) &&
+      result.status !== "PASS",
+  );
+  const reasons = [
+    ...challenger.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
+    ...(lost.length > 0 ? [`no longer measured: ${lost.join(", ")}`] : []),
+    ...worse.map((result) => `regressed: ${result.dimension}`),
+  ];
+  if (reasons.length > 0) return { promote: false, reasons, noProgress: false };
+  const preference = await config.deps.aesthetics?.prefer(plan.candidate_id, championId);
+  if (preference?.preferred) return { promote: true, reasons: [], noProgress: false };
+  return {
+    promote: false,
+    reasons: preference?.reasons.length ? preference.reasons : ["not preferred blind"],
+    noProgress: false,
+  };
+}
+
+/** Whether the challenger becomes the champion, and why not. */
+async function decidePromotion(
+  config: RunnerConfig,
+  manifest: CampaignManifest,
+  plan: CandidateMutationPlan,
+  challenger: QualityDeltaIndex,
+): Promise<PromotionDecision> {
+  const target = plan.hypothesis.primary_dimension;
+  const notImproved = "target dimension did not materially improve";
+  if (config.deps.aesthetics?.applies(plan))
+    return decideByPreference(config, manifest.champion?.candidate_id ?? "C0", plan, challenger);
+  if (manifest.champion) {
+    const { promote, reasons } = evaluateChampionPromotion({
+      challenger,
+      champion: await config.deps.evaluateCandidate(manifest.champion.candidate_id),
+      target_dimension: target,
+    });
+    return { promote, reasons, noProgress: !promote && reasons.includes(notImproved) };
+  }
+  // First evaluated challenger becomes the champion only when it clears hard
+  // gates, shows no regressions on its own, and measurably improves the
+  // dimension it targeted: a change that moves nothing is not a champion.
+  const targetImproved = challenger.results.some(
+    (result) => result.dimension === target && result.verdict_vs_baseline === "IMPROVED",
+  );
+  const lost = lostMeasurements(challenger, await config.deps.evaluateCandidate("C0"));
+  const reasons = [
+    ...(lost.length > 0 ? [`no longer measured: ${lost.join(", ")}`] : []),
+    ...challenger.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
+    ...challenger.aggregate.regressions_vs_baseline.map((d) => `regressed: ${d}`),
+    ...(targetImproved ? [] : [notImproved]),
+  ];
+  return { promote: reasons.length === 0, reasons, noProgress: reasons.length > 0 };
 }
 
 export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> {
@@ -320,49 +407,17 @@ export async function runCampaign(config: RunnerConfig): Promise<RunnerOutcome> 
       const regressed = challengerIndex.aggregate.regressions_vs_baseline.length;
       watch(`QUALITY improves ${improved} / regresses ${regressed}`);
 
-      let noProgress = false;
-      if (manifest.champion) {
-        const championIndex = await config.deps.evaluateCandidate(manifest.champion.candidate_id);
-        const promotion = evaluateChampionPromotion({
-          challenger: challengerIndex,
-          champion: championIndex,
-          target_dimension: plan.hypothesis.primary_dimension,
-        });
-        if (promotion.promote) {
-          watch(`PROMOTE ${plan.candidate_id}`);
-          manifest = promoteChampion(manifest, plan);
-        } else {
-          watch(`REJECT ${plan.candidate_id} (${promotion.reasons.join("; ")})`);
-          manifest = recordRejection(manifest);
-          noProgress = promotion.reasons.includes("target dimension did not materially improve");
-        }
+      const first = manifest.champion ? "" : "first challenger: ";
+      const decision = await decidePromotion(config, manifest, plan, challengerIndex);
+      if (decision.promote) {
+        watch(`PROMOTE ${plan.candidate_id}`);
+        manifest = promoteChampion(manifest, plan);
       } else {
-        // First evaluated challenger becomes the champion only when it clears hard
-        // gates, shows no regressions on its own, and measurably improves the
-        // dimension it targeted: a change that moves nothing is not a champion.
-        const targetImproved = challengerIndex.results.some(
-          (result) =>
-            result.dimension === plan.hypothesis.primary_dimension &&
-            result.verdict_vs_baseline === "IMPROVED",
-        );
-        const lost = lostMeasurements(challengerIndex, await config.deps.evaluateCandidate("C0"));
-        const reasons = [
-          ...(lost.length > 0 ? [`no longer measured: ${lost.join(", ")}`] : []),
-          ...challengerIndex.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),
-          ...challengerIndex.aggregate.regressions_vs_baseline.map((d) => `regressed: ${d}`),
-          ...(targetImproved ? [] : ["target dimension did not materially improve"]),
-        ];
-        if (reasons.length === 0) {
-          watch(`PROMOTE ${plan.candidate_id}`);
-          manifest = promoteChampion(manifest, plan);
-        } else {
-          watch(`REJECT ${plan.candidate_id} (first challenger: ${reasons.join("; ")})`);
-          manifest = recordRejection(manifest);
-          noProgress = true;
-        }
+        watch(`REJECT ${plan.candidate_id} (${first}${decision.reasons.join("; ")})`);
+        manifest = recordRejection(manifest);
       }
 
-      const counted = countNoProgress(manifest, failure, budget, noProgress);
+      const counted = countNoProgress(manifest, failure, budget, decision.noProgress);
       manifest = counted.manifest;
       if (counted.stop) {
         watch("NO_PROGRESS attribution reconsideration");

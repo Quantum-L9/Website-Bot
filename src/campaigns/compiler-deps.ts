@@ -23,10 +23,23 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { renderPresentationEnvelope } from "../../scripts/generate-presentation-envelope.js";
+import { BuildError } from "../pipeline/BuildError.js";
+import type { RunRequestTemplate } from "../realization/runCompileRequest.js";
+import type { AcceptanceFinding } from "../stages/DesignIntelligenceStage.js";
 import type { PageAcceptanceRow } from "../validation/page-acceptance.js";
 import type { RenderedLayoutReport } from "../validation/rendered-layout/checks.js";
 import type { SiteQualityReport } from "../validation/site-quality/checks.js";
 import { appendLearningEvent, loadLearningEvents } from "./campaign-files.js";
+import {
+  type BuiltCandidate,
+  type CreativeConfig,
+  type CreativeDirector,
+  type CreativeIdea,
+  creativeConfigErrors,
+  critiqueOf,
+  verdictReasons,
+} from "./creative-direction.js";
+import { CREATIVE_DIMENSION, CREATIVE_PREFIX, designNotes } from "./design-learning.js";
 import { buildLearningEvent } from "./learning-event.js";
 import { retrieveRelevantLearnings } from "./learning-registry.js";
 import { buildCandidateMutationPlan } from "./mutation-plan.js";
@@ -81,6 +94,8 @@ export interface SiteCampaignConfig {
   /** Repository-relative DomainSpec envelope the evidence harness expects. */
   semantic_spec: string;
   context_signature: ContextSignature;
+  /** Competing creative directions, decided by blind preference (ADR-0028). */
+  creative?: CreativeConfig;
 }
 
 export function loadSiteCampaignConfig(root: string, path: string): SiteCampaignConfig {
@@ -92,6 +107,8 @@ export function loadSiteCampaignConfig(root: string, path: string): SiteCampaign
     throw new Error(`${path}: schema must be ${SITE_CAMPAIGN_CONFIG_SCHEMA}`);
   if (missing.length > 0) throw new Error(`${path}: missing ${missing.join(", ")}`);
   if (!config.context_signature) throw new Error(`${path}: missing context_signature`);
+  const creative = config.creative ? creativeConfigErrors(config.creative) : [];
+  if (creative.length > 0) throw new Error(`${path}: creative: ${creative.join("; ")}`);
   return config;
 }
 
@@ -150,7 +167,7 @@ export interface CandidateBuildReceipt {
   input_digest: string;
   spec_sha256: string;
   request_sha256: string;
-  status: "built" | "compile-refused" | "build-failed";
+  status: "built" | "compile-refused" | "build-failed" | "authoring-refused";
   output_digest: string | null;
   receipt_digest: string | null;
   files: number;
@@ -168,11 +185,22 @@ export interface Proposal {
   changed: string[];
   failure: { check: string; route: string; viewport: string; selector: string } | null;
   settled: "PROMOTED" | "REJECTED" | null;
+  /** The idea a creative candidate is authored from; absent on a catalog mutation. */
+  idea?: CreativeIdea;
 }
 
 interface ProposalLedger {
   schema: "website-bot.campaign-proposals/v1";
   proposals: Proposal[];
+}
+
+/** An authored spec the gates refused, as against a provider fault or a spent budget. */
+function isAuthoringRefusal(error: unknown): boolean {
+  return (
+    error instanceof BuildError &&
+    error.code === "DESIGN_REASONING_FAILED" &&
+    error.context?.failure_class !== "provider_failure"
+  );
 }
 
 /* ----------------------------------------------------------------- deps */
@@ -189,6 +217,8 @@ export interface CompilerDepsOptions {
   /** Learnings from other campaigns, retrieved together with this campaign's own. */
   externalLearnings?: () => LearningEvent[];
   watch?: (event: string) => void;
+  /** Supplies competing ideas and blind comparisons, for a config with a `creative` block. */
+  creative?: CreativeDirector;
 }
 
 export interface CompilerDeps extends CampaignDeps {
@@ -243,6 +273,51 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     return parse(readFileSync(path, "utf8")) as SpecObject;
   };
 
+  const { creative } = options;
+  const proposalOf = (id: string): Proposal | undefined =>
+    loadLedger().proposals.find((proposal) => proposal.candidate_id === id);
+  /** The authored candidate whose pictures `id` ships: itself, or the one it was changed from. */
+  const authoredOrigin = (id: string): string | null => {
+    const proposal = proposalOf(id);
+    if (!proposal) return null;
+    return proposal.idea ? id : authoredOrigin(proposal.parent_candidate_id);
+  };
+  /** The variant the site's compile request pins, so an authored spec takes its place. */
+  const pinnedVariant = (): string => {
+    const base = specOf(BASELINE_CANDIDATE);
+    const [client, id] = [String(base.client_id), String(base.spec_id)];
+    if (!id.startsWith(`${client}.`)) throw new Error(`spec_id ${id} is not <client_id>.<variant>`);
+    return id.slice(client.length + 1);
+  };
+
+  const refusalPath = (id: string) => join(candidateDir(id), "authoring-refused.json");
+
+  /**
+   * Authors a creative candidate that has no spec yet. A spec the gates refuse is this candidate's
+   * result, kept so it is not bought again; a fault or a spent budget stops the campaign instead.
+   */
+  const authorIfNeeded = async (id: string): Promise<string | null> => {
+    const idea = proposalOf(id)?.idea;
+    if (!idea || !creative || existsSync(specPath(id))) return null;
+    const refused = readJson<{ detail: string }>(refusalPath(id));
+    if (refused) return refused.detail;
+    options.watch?.(
+      `AUTHOR ${id} (${idea.directive.id}${idea.revises ? `, revising ${idea.revises}` : ""})`,
+    );
+    try {
+      writeAtomic(
+        specPath(id),
+        await creative.author(id, idea, pinnedVariant(), designNotes(learnings())),
+      );
+      return null;
+    } catch (error) {
+      if (!isAuthoringRefusal(error)) throw error;
+      const detail = (error as Error).message;
+      writeJson(refusalPath(id), { detail, errors: (error as BuildError).context?.errors ?? [] });
+      return detail;
+    }
+  };
+
   /** Writes the candidate's envelope and compile request; returns the request path. */
   const writeRequest = async (id: string): Promise<{ requestRel: string; specBytes: Buffer }> => {
     const dir = candidateDir(id);
@@ -267,7 +342,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       throw new Error(
         `candidate ${id} spec_id ${spec.spec_id} does not match the pinned ${pinned[0]?.ref}`,
       );
-    const request = {
+    let request = {
       ...base,
       semantic_inputs: base.semantic_inputs.map((input) =>
         input.ref === pinned[0]?.ref
@@ -281,6 +356,14 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       ),
       output_root: `${rel}/realized`,
     };
+    const origin = authoredOrigin(id);
+    if (origin && creative)
+      request = creative.dress(
+        request as unknown as RunRequestTemplate,
+        id,
+        origin,
+        spec as Record<string, unknown>,
+      ) as unknown as typeof request;
     const requestRel = `${rel}/compile-request.yaml`;
     writeAtomic(join(root, requestRel), stringify(request, { lineWidth: 0 }));
     return { requestRel, specBytes };
@@ -295,6 +378,26 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
    */
   const realizeNow = async (id: string): Promise<CandidateBuildReceipt> => {
     const dir = candidateDir(id);
+    const refusal = await authorIfNeeded(id);
+    if (refusal) {
+      const none = {
+        output_digest: null,
+        receipt_digest: null,
+        files: 0,
+        dist: null,
+        observation_sha256: null,
+      };
+      return {
+        schema: "website-bot.campaign-candidate-build/v1",
+        candidate_id: id,
+        input_digest: sha256(refusal),
+        spec_sha256: "",
+        request_sha256: "",
+        status: "authoring-refused",
+        detail: refusal,
+        ...none,
+      };
+    }
     const { requestRel, specBytes } = await writeRequest(id);
     const requestBytes = readFileSync(join(root, requestRel));
     const inputDigest = sha256(
@@ -452,9 +555,134 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     suspected_layer: finding.layer,
   });
 
-  const selectFailure = (index: QualityDeltaIndex): FailureFingerprint | null => {
+  /** What failed on a measured candidate, as findings an author can answer. */
+  const measuredFindings = (id: string): AcceptanceFinding[] => {
+    const failing = new Set(
+      (readJson<QualityDeltaIndex>(join(candidateDir(id), "quality-delta.json"))?.results ?? [])
+        .filter((result) => result.status === "FAIL")
+        .map((result) => result.dimension),
+    );
+    return (observationOf(id)?.findings ?? [])
+      .filter((finding) => failing.has(finding.dimension))
+      .slice(0, 16)
+      .map((finding) => ({
+        source: "auditor" as const,
+        route: finding.route,
+        finding:
+          `${finding.viewport}: ${finding.check} ${finding.selector}: ${finding.detail}`.slice(
+            0,
+            400,
+          ),
+      }));
+  };
+
+  const builtCandidate = async (id: string): Promise<BuiltCandidate> => {
+    const receipt = await realize(id);
+    if (receipt.status !== "built" || !receipt.dist || !receipt.output_digest)
+      throw new Error(`candidate ${id} is not built`);
+    return { id, dist: receipt.dist, outputDigest: receipt.output_digest };
+  };
+
+  /**
+   * The next idea to author, or null when there is none:
+   *   1. a direction nobody has tried;
+   *   2. a direction that failed a check, once its critique has not been answered yet and no
+   *      authored version leads: a good idea is not lost to a repairable fault;
+   *   3. the leading version, when it is sound but the benchmark does not let it through.
+   */
+  const nextIdea = async (champion: string): Promise<CreativeIdea | null> => {
+    if (!creative || !config.creative) return null;
+    const { proposals } = loadLedger();
+    const authored = proposals.filter((proposal) => proposal.idea);
+    const directives = await creative.directions(designNotes(learnings()));
+    const untried = directives.find(
+      (directive) =>
+        !authored.some(({ idea }) => idea && !idea.revises && idea.directive.id === directive.id),
+    );
+    if (untried) return { directive: untried };
+    const answered = new Set(authored.map(({ idea }) => idea?.revises).filter(Boolean));
+    if (answered.size >= config.creative.revisions) return null;
+    const leads = authoredOrigin(champion);
+    if (!leads) {
+      const repairable = authored
+        .filter(({ candidate_id: id }) => !answered.has(id) && existsSync(specPath(id)))
+        .map((proposal) => {
+          const id = proposal.candidate_id;
+          const lost = creative.comparisonOf(id, proposal.parent_candidate_id);
+          return {
+            proposal,
+            findings: [...measuredFindings(id), ...(lost ? critiqueOf(lost) : [])],
+          };
+        })
+        .filter(({ findings }) => findings.length > 0)
+        .sort((a, b) => a.findings.length - b.findings.length)[0];
+      const idea = repairable?.proposal.idea;
+      return repairable && idea
+        ? {
+            directive: idea.directive,
+            revises: repairable.proposal.candidate_id,
+            findings: repairable.findings,
+          }
+        : null;
+    }
+    const idea = proposalOf(leads)?.idea;
+    if (!idea || answered.has(champion)) return null;
+    const index = await evaluateCandidate(champion);
+    if (index.aggregate.hard_gate_failures.length > 0) return null;
+    const verdict = await creative.qualify(await builtCandidate(champion));
+    if (verdict.qualified) return null;
+    const findings = [...measuredFindings(champion), ...verdict.reports.flatMap(critiqueOf)];
+    return findings.length > 0
+      ? { directive: idea.directive, revises: champion, findings: findings.slice(0, 20) }
+      : null;
+  };
+
+  /** An idea as the runner's unit of work, so a creative round is an ordinary round. */
+  let chosenIdea: CreativeIdea | null = null;
+  const ideaFingerprint = (idea: CreativeIdea): FailureFingerprint => ({
+    primary_dimension: CREATIVE_DIMENSION,
+    dimensions: {},
+    location: {
+      page_archetype: "*",
+      component: `${CREATIVE_PREFIX}${idea.directive.id}${idea.revises ? `~${idea.revises}` : ""}`,
+      viewport: "all",
+    },
+    structural_state: {},
+    suspected_layer: "PRESENTATION",
+  });
+
+  const selectFailure = async (index: QualityDeltaIndex): Promise<FailureFingerprint | null> => {
+    if (!creative) return measuredFailure(index).failure;
+    settle();
+    const pending = loadLedger().proposals.find(
+      (proposal, at) =>
+        proposal.idea &&
+        proposal.settled === null &&
+        at >= loadManifest().attempts.total_candidates &&
+        proposal.parent_candidate_id === index.candidate_id,
+    );
+    // Order: every direction, then what the checks found on the leader, then its critique.
+    const { proposals } = loadLedger();
+    const tried = proposals.filter((proposal) => proposal.idea && !proposal.idea.revises).length;
+    const measured = measuredFailure(index);
+    // Tuning the starting version is left for when no idea is left to improve on it.
+    const authoredLeads = authoredOrigin(index.candidate_id) !== null;
+    if (
+      !pending &&
+      authoredLeads &&
+      tried >= (config.creative?.directions ?? 0) &&
+      measured.actionable
+    )
+      return measured.failure;
+    chosenIdea = pending?.idea ?? (await nextIdea(index.candidate_id));
+    return chosenIdea ? ideaFingerprint(chosenIdea) : measured.failure;
+  };
+
+  const measuredFailure = (
+    index: QualityDeltaIndex,
+  ): { failure: FailureFingerprint | null; actionable: boolean } => {
     const observation = observationOf(index.candidate_id);
-    if (!observation) return null;
+    if (!observation) return { failure: null, actionable: false };
     const failing = new Set(
       index.results.filter((result) => result.status === "FAIL").map((result) => result.dimension),
     );
@@ -469,7 +697,10 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       (finding) => applicable(index.candidate_id, finding).length > 0,
     );
     const chosen = actionable ?? ordered[0];
-    return chosen ? fingerprint(chosen) : null;
+    return {
+      failure: chosen ? fingerprint(chosen) : null,
+      actionable: actionable !== undefined,
+    };
   };
 
   const targetResult = (
@@ -479,6 +710,17 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     readJson<QualityDeltaIndex>(
       join(candidateDir(candidateId), "quality-delta.json"),
     )?.results.find((result) => result.dimension === dimension);
+
+  /** What a proposal claimed and, for a design, what the reviewers said of it. */
+  const hypothesisOf = (proposal: Proposal): string => {
+    const { idea, mutation_id, primary_dimension, candidate_id, parent_candidate_id } = proposal;
+    if (!idea) return `presentation-mutation:${mutation_id} on ${primary_dimension}`;
+    const report = creative?.comparisonOf(candidate_id, parent_candidate_id) ?? null;
+    const said = report ? verdictReasons(report) : [];
+    const failed = measuredFindings(candidate_id).slice(0, 3);
+    const because = said.length > 0 ? said : failed.map((finding) => finding.finding);
+    return `${mutation_id} on ${primary_dimension}: ${idea.directive.statement}${because.length > 0 ? ` Reviewers: ${because.join(" / ")}` : ""}`;
+  };
 
   const settle = (): void => {
     const manifest = readJson<CampaignManifest>(manifestPath);
@@ -507,7 +749,7 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
             viewport: failure?.viewport ?? "all",
             quality_dimension: proposal.primary_dimension,
           },
-          hypothesis: `presentation-mutation:${proposal.mutation_id} on ${proposal.primary_dimension}`,
+          hypothesis: hypothesisOf(proposal),
           mutation_ref: null,
           // Measured, never inferred from the promotion decision: the parent's status on
           // the target dimension, and the candidate's verdict against the baseline.
@@ -580,6 +822,8 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       options.watch?.(`RESUME proposal ${pending.candidate_id} (${pending.mutation_id})`);
     } else {
       const observation = observationOf(parent);
+      const creativeRound = failure.location.component.startsWith(CREATIVE_PREFIX);
+      if (creativeRound) return proposeIdea(ledger, parent);
       const finding =
         observation?.findings.find(
           (entry) =>
@@ -623,6 +867,28 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
       ledger.proposals.push(proposal);
       saveLedger(ledger);
     }
+    return planOf(proposal);
+  };
+
+  const proposeIdea = (ledger: ProposalLedger, parent: string): CandidateMutationPlan => {
+    if (!chosenIdea) throw new Error("no creative idea was chosen for this round");
+    const proposal: Proposal = {
+      candidate_id: `C${ledger.proposals.length + 1}`,
+      parent_candidate_id: parent,
+      mutation_id: `${CREATIVE_PREFIX}${chosenIdea.directive.id}`,
+      primary_dimension: CREATIVE_DIMENSION,
+      changed: ["*"],
+      failure: null,
+      settled: null,
+      idea: chosenIdea,
+    };
+    // Recorded before anything is bought: an interrupted round resumes as the same candidate.
+    ledger.proposals.push(proposal);
+    saveLedger(ledger);
+    return planOf(proposal);
+  };
+
+  const planOf = (proposal: Proposal): CandidateMutationPlan => {
     const primary = proposal.primary_dimension;
     const plan = buildCandidateMutationPlan({
       candidate_id: proposal.candidate_id,
@@ -665,6 +931,31 @@ export function compilerCampaignDeps(options: CompilerDepsOptions): CompilerDeps
     baseline,
     selectFailure,
     evaluateCandidate,
+    ...(creative
+      ? {
+          aesthetics: {
+            applies: (plan: CandidateMutationPlan) =>
+              proposalOf(plan.candidate_id)?.idea !== undefined,
+            async prefer(challengerId: string, against: string) {
+              const { preference } = await creative.compare(
+                await builtCandidate(challengerId),
+                await builtCandidate(against),
+              );
+              return preference;
+            },
+            async qualify(bestId: string) {
+              // Nothing was preferred over the starting version, so there is nothing to qualify.
+              if (!authoredOrigin(bestId))
+                return {
+                  qualified: false,
+                  reasons: ["no design was preferred blind over the starting version"],
+                };
+              const verdict = await creative.qualify(await builtCandidate(bestId));
+              return { qualified: verdict.qualified, reasons: [...verdict.reasons] };
+            },
+          },
+        }
+      : {}),
     async reviewPackage(candidateId) {
       return reviewPackageFromFiles(
         campaignRoot,

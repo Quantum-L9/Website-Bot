@@ -167,6 +167,59 @@ function typefaceOutputs(
   });
 }
 
+const isAssetUnder =
+  (dir: string) =>
+  (output: RunRequestTemplate["outputs"][number]): boolean =>
+    output.path.startsWith(dir) && Boolean(output.binding_chain?.includes(OPAQUE_ASSET));
+
+/** `outputs` shipping the typefaces a presentation sets, and no other. */
+export function withTypefaceOutputs(
+  outputs: RunRequestTemplate["outputs"],
+  families: readonly string[],
+  workspaceRoot: string,
+): RunRequestTemplate["outputs"] {
+  const isFont = isAssetUnder(FONTS_OUTPUT_DIR);
+  return [
+    ...outputs.filter((output) => !isFont(output)),
+    ...typefaceOutputs(families, workspaceRoot),
+  ];
+}
+
+/**
+ * `outputs` shipping these images and no other: each original and its srcset renditions
+ * (Campaign 15 L3), pinned to the bytes that were recorded for it.
+ */
+export function withImageOutputs(
+  outputs: RunRequestTemplate["outputs"],
+  images: DeliveredImage[],
+  workspaceRoot: string,
+): RunRequestTemplate["outputs"] {
+  const isImage = isAssetUnder(IMAGES_OUTPUT_DIR);
+  return [
+    ...outputs.filter((output) => !isImage(output)),
+    ...deliveredFiles(images).map((image) => {
+      const path = `${IMAGES_OUTPUT_DIR}${image.src.slice("/images/".length)}`;
+      const assetPath = workspaceRelative(
+        workspaceRoot,
+        image.absolutePath,
+        `image ${image.placement}`,
+      );
+      const digest = digestOf(readFileSync(resolve(workspaceRoot, assetPath)));
+      if (digest !== `sha256:${image.sha256.replace(/^sha256:/, "")}`)
+        fail(
+          `image ${image.placement}: ${assetPath} is ${digest}, but the run recorded ${image.sha256}`,
+        );
+      return {
+        id: path,
+        path,
+        binding_chain: [OPAQUE_ASSET],
+        target_ir_contract: "l9.target-ir/opaque-asset@1",
+        asset: { path: assetPath, digest },
+      };
+    }),
+  ];
+}
+
 /**
  * The run's compile request. `template` is the committed request after its own pins were
  * verified; it is not modified.
@@ -250,38 +303,7 @@ export function buildRunRequest(
     return input;
   });
 
-  if (deliversImages) {
-    request.outputs = [
-      ...template.outputs.filter(
-        (output) =>
-          !(
-            output.path.startsWith(IMAGES_OUTPUT_DIR) &&
-            output.binding_chain?.includes(OPAQUE_ASSET)
-          ),
-      ),
-      // Every shipped file: each original and its srcset renditions (Campaign 15 L3).
-      ...deliveredFiles(images).map((image) => {
-        const path = `${IMAGES_OUTPUT_DIR}${image.src.slice("/images/".length)}`;
-        const assetPath = workspaceRelative(
-          workspaceRoot,
-          image.absolutePath,
-          `image ${image.placement}`,
-        );
-        const digest = digestOf(readFileSync(resolve(workspaceRoot, assetPath)));
-        if (digest !== `sha256:${image.sha256.replace(/^sha256:/, "")}`)
-          fail(
-            `image ${image.placement}: ${assetPath} is ${digest}, but the run recorded ${image.sha256}`,
-          );
-        return {
-          id: path,
-          path,
-          binding_chain: [OPAQUE_ASSET],
-          target_ir_contract: "l9.target-ir/opaque-asset@1",
-          asset: { path: assetPath, digest },
-        };
-      }),
-    ];
-  }
+  if (deliversImages) request.outputs = withImageOutputs(template.outputs, images, workspaceRoot);
   // Campaign 14: a presentation this run authored and admitted replaces the committed one, under
   // its own ref, and every binding that read the committed ref reads the authored one.
   const authored = authoredPresentationOf(ctx);
@@ -304,15 +326,11 @@ export function buildRunRequest(
     request = swapped;
     // The typefaces it sets ship with it, and only those: the committed request pins the faces of
     // the presentation it was written for.
-    request.outputs = [
-      ...request.outputs.filter(
-        (output) =>
-          !(
-            output.path.startsWith(FONTS_OUTPUT_DIR) && output.binding_chain?.includes(OPAQUE_ASSET)
-          ),
-      ),
-      ...typefaceOutputs(presentationTypefaces(authored.spec), workspaceRoot),
-    ];
+    request.outputs = withTypefaceOutputs(
+      request.outputs,
+      presentationTypefaces(authored.spec),
+      workspaceRoot,
+    );
   }
   return { request, inputsDir: inputsRel, images, deliversImages };
 }

@@ -1,0 +1,590 @@
+// L9_META: layer=campaign, role=creative_direction, status=active, version=1.0.0
+/**
+ * Competing creative directions for a compiler-path campaign (ADR-0028). The runner and the
+ * compiler deps stay what they were; this supplies the part they never had: candidates that start
+ * from a different idea, a comparison that says which of two sites is better designed, and a
+ * critique that goes back to the author.
+ *
+ *   ideas     directions from the business's brief (or the operator's config), kept once settled
+ *   author    direction -> presentation spec -> its pictures, through the same stages a build uses
+ *             (PresentationAuthoringStage, ImageAssetPlanningStage, ImageGenerationStage)
+ *   prefer    the blind judge, the built challenger against the built champion
+ *   qualify   the blind judge, the champion against the kept benchmark
+ *   findings  what failed on a candidate or was said against it, for one revision of its spec
+ *
+ * It decides nothing about the site itself: every candidate is compiled, built and measured by the
+ * same pipeline, and the hard gates come before any judge is asked. Every paid call goes through
+ * the campaign's spend ledger, and every paid result is kept, so a resumed campaign buys nothing
+ * twice.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { parse } from "yaml";
+import { compileCreativeBrief } from "../intelligence/creative-brief.js";
+import { proposeCreativeDirections } from "../intelligence/creative-directions.js";
+import type { BuildContext, ProvidedImageSpec } from "../pipeline/BuildContext.js";
+import { evidenceDigest } from "../pipeline/evidence/EvidenceCanonicalizer.js";
+import { FileEvidenceStore } from "../pipeline/evidence/FileEvidenceStore.js";
+import { admitPaidStage, IMAGE_GENERATION_STAGE } from "../pipeline/PaidStageAdmission.js";
+import type { SpendLedger } from "../pipeline/SpendLedger.js";
+import {
+  DELIVERED_IMAGES_REF_PREFIX,
+  type DeliveredImage,
+  type DeliveredImagesDocument,
+  deliveredImages,
+  deliveredImagesDocument,
+} from "../realization/deliveredImages.js";
+import {
+  CONTENT_PACKAGE_REF_PREFIX,
+  type RunRequestTemplate,
+  withImageOutputs,
+  withTypefaceOutputs,
+} from "../realization/runCompileRequest.js";
+import type { ImageGenerator } from "../services/images/ImageGenerator.js";
+import type { WebsiteFactoryLLM } from "../services/llm.js";
+import { TaskComplexity, TaskType } from "../services/llm.js";
+import {
+  type AcceptanceFinding,
+  authoredPresentationOf,
+  type CreativeDirective,
+  presentationTypefaces,
+} from "../stages/DesignIntelligenceStage.js";
+import { DomainSpecLoaderStage } from "../stages/DomainSpecLoaderStage.js";
+import { ImageAssetPlanningStage, imagePlanningFor } from "../stages/ImageAssetPlanningStage.js";
+import { ImageGenerationStage } from "../stages/ImageGenerationStage.js";
+import { PresentationAuthoringStage } from "../stages/PresentationAuthoringStage.js";
+import { type BenchmarkVerdict, judgeAgainstBenchmark } from "../validation/aesthetic-benchmark.js";
+import {
+  AESTHETIC_RUBRIC,
+  defaultJudgeDeps,
+  type JudgeDeps,
+  type JudgeReport,
+  type JudgeSubject,
+  judgeSubjectOf,
+  runJudge,
+  type ViewportName,
+} from "../validation/blind-judge.js";
+import { recordedJudge } from "./recorded-calls.js";
+
+/** What a creative campaign adds to its site config. */
+export interface CreativeConfig {
+  /** Repository-relative DomainSpec the site is built from. */
+  domain_spec: string;
+  /** How many competing directions are tried. */
+  directions: number;
+  /** How many times a critique may go back to an author, over the whole campaign. */
+  revisions: number;
+  /** The pages judged, the home page first. */
+  pages: string[];
+  /** The operator's own directions, tried instead of proposed ones. */
+  directives?: CreativeDirective[];
+  /** Pictures may be generated, up to this many US dollars each candidate. Absent: none are. */
+  image_budget_usd_per_candidate?: number;
+}
+
+export function creativeConfigErrors(config: CreativeConfig): string[] {
+  const errors: string[] = [];
+  const whole = (value: unknown, min: number, max: number) =>
+    Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
+  if (typeof config.domain_spec !== "string" || !config.domain_spec) errors.push("domain_spec");
+  if (!whole(config.directions, 1, 6)) errors.push("directions must be 1 to 6");
+  if (!whole(config.revisions, 0, 6)) errors.push("revisions must be 0 to 6");
+  if (!Array.isArray(config.pages) || config.pages[0] !== "/")
+    errors.push("pages must start with /");
+  if (config.directives && config.directives.length !== config.directions)
+    errors.push("directives must be as many as directions");
+  if (
+    config.image_budget_usd_per_candidate !== undefined &&
+    !(
+      Number.isFinite(config.image_budget_usd_per_candidate) &&
+      config.image_budget_usd_per_candidate > 0
+    )
+  )
+    errors.push("image_budget_usd_per_candidate must be positive");
+  return errors;
+}
+
+/** One idea a candidate is authored from. */
+export interface CreativeIdea {
+  directive: CreativeDirective;
+  /** The candidate this one answers the critique of. */
+  revises?: string;
+  findings?: AcceptanceFinding[];
+}
+
+export interface Preference {
+  preferred: boolean;
+  reasons: string[];
+}
+
+/** What a candidate ships besides its spec: the pictures planned and made for it. */
+interface Dressing {
+  schema: "website-bot.candidate-images/v1";
+  images: DeliveredImage[];
+}
+
+/** A built candidate, as a comparison needs it. */
+export interface BuiltCandidate {
+  id: string;
+  dist: string;
+  outputDigest: string;
+}
+
+export interface CreativeOptions {
+  root: string;
+  campaignRoot: string;
+  campaignId: string;
+  config: CreativeConfig;
+  compileRequest: string;
+  llm: WebsiteFactoryLLM;
+  ledger: SpendLedger;
+  env?: NodeJS.ProcessEnv;
+  /** Test seams. */
+  imageGenerator?: ImageGenerator;
+  capture?: JudgeDeps["capture"];
+  judgeRunner?: typeof runJudge;
+}
+
+const VIEWPORTS: ViewportName[] = ["desktop_1440", "iphone_14"];
+const TRIALS = 3;
+/** A critique is a short list a designer can act on, not a transcript. */
+const MAX_FINDINGS = 14;
+const SEVERITY = { critical: 0, major: 1, minor: 2 } as const;
+
+const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
+
+function writeJson(path: string, value: unknown): void {
+  mkdirSync(dirname(path), { recursive: true });
+  const partial = `${path}.partial`;
+  writeFileSync(partial, `${JSON.stringify(value, null, 2)}\n`, "utf8");
+  renameSync(partial, path);
+}
+
+/** What the judge said against the candidate, worst first, once each. */
+export function critiqueOf(report: JudgeReport): AcceptanceFinding[] {
+  const notes = report.trials.flatMap((trial) => {
+    const [route = "/", viewport = ""] = trial.pair.split("::");
+    const lost =
+      trial.candidate_preference !== "CANDIDATE" && trial.short_reason
+        ? [
+            {
+              rank: 1,
+              route,
+              text: `${viewport}: reviewers did not prefer this page: ${trial.short_reason}`,
+            },
+          ]
+        : [];
+    return [
+      ...(trial.candidate_findings ?? []).map((note) => ({
+        rank: SEVERITY[note.severity as keyof typeof SEVERITY] ?? 1,
+        route,
+        text: `${viewport}${note.section ? `, ${note.section}` : ""}: ${note.dimension}: ${[note.observed, note.why].filter(Boolean).join(" ")}`,
+      })),
+      ...lost,
+    ];
+  });
+  const seen = new Set<string>();
+  return notes
+    .sort((a, b) => a.rank - b.rank)
+    .filter(({ route, text }) => {
+      const key = `${route} ${text.slice(0, 80).toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, MAX_FINDINGS)
+    .map(({ route, text }) => ({ source: "judge" as const, route, finding: text }));
+}
+
+/** The strongest reasons a comparison gave, for the learning record. */
+export function verdictReasons(report: JudgeReport, limit = 3): string[] {
+  const won = report.status === "PASS";
+  return [
+    ...new Set(
+      report.trials
+        .filter((trial) => (trial.candidate_preference === "CANDIDATE") === won)
+        .map((trial) => trial.short_reason)
+        .filter((reason): reason is string => Boolean(reason)),
+    ),
+  ].slice(0, limit);
+}
+
+export type CreativeDirector = ReturnType<typeof creativeDirector>;
+
+export function creativeDirector(options: CreativeOptions) {
+  const { root, config, ledger, llm } = options;
+  const campaignRoot = resolve(options.campaignRoot);
+  const env = options.env ?? process.env;
+  const specPath = join(root, config.domain_spec);
+  const template = parse(
+    readFileSync(join(root, options.compileRequest), "utf8"),
+  ) as RunRequestTemplate;
+  const clientId = String(
+    (parse(readFileSync(specPath, "utf8")) as { client_id?: string }).client_id,
+  );
+  const candidateDir = (id: string) => join(campaignRoot, "candidates", id);
+  const dressingPath = (id: string) => join(candidateDir(id), "images.json");
+
+  const pinned = (prefix: string) =>
+    (template.semantic_inputs ?? []).find((input) => input.ref.startsWith(prefix));
+  const readPinned = <T>(prefix: string): T => {
+    const input = pinned(prefix);
+    if (!input?.path) throw new Error(`${options.compileRequest} pins no ${prefix}* input`);
+    return JSON.parse(readFileSync(join(root, input.path), "utf8")) as T;
+  };
+
+  /** The base request's own pictures: the client's logo and photographs, never a generated one. */
+  const baseImages = (): DeliveredImage[] => {
+    if (!pinned(DELIVERED_IMAGES_REF_PREFIX)) return [];
+    const assets = new Map(
+      template.outputs.map((output) => [`/${output.path.replace(/^public\//, "")}`, output.asset]),
+    );
+    const file = (src: string): string => {
+      const path = assets.get(src)?.path;
+      if (!path)
+        throw new Error(`${options.compileRequest} delivers ${src} but pins no file for it`);
+      return resolve(root, path);
+    };
+    return readPinned<DeliveredImagesDocument>(DELIVERED_IMAGES_REF_PREFIX).images.map((image) => ({
+      ...image,
+      absolutePath: file(image.src),
+      variants: image.variants?.map((variant) => ({
+        ...variant,
+        absolutePath: file(variant.src),
+      })),
+    }));
+  };
+
+  /** A build context holding what authoring and picture planning read, and nothing else. */
+  const contextFor = async (id: string): Promise<BuildContext> => {
+    const buildId = `${options.campaignId}-${id}`.replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 120);
+    const startedAt = new Date(0);
+    // A recorded exchange keeps the seal beside the payload; a run's own package carries it inside.
+    const { seal, ...rest } = readPinned<Record<string, unknown> & { seal?: object }>(
+      CONTENT_PACKAGE_REF_PREFIX,
+    );
+    const contentPackage = { ...rest, ...seal } as unknown as NonNullable<
+      BuildContext["structuredContentPackage"]
+    >;
+    const evidenceStore = new FileEvidenceStore({
+      rootDir: join(candidateDir(id), "authoring"),
+      clientId,
+      buildId,
+      mode: "local-proof",
+      now: () => startedAt,
+    });
+    const ctx = {
+      buildId,
+      clientId,
+      dryRun: false,
+      mode: "local-proof",
+      autoRegisterSeoBot: false,
+      buildIntent: "COPY",
+      llm,
+      outputDir: candidateDir(id),
+      evidenceStore,
+      evidenceIndex: await evidenceStore.initialize(),
+      resume: false,
+      structuredContentPackage: contentPackage,
+      qualityEvidence: { seoBaseline: "pending", visualQa: "pending" },
+      generatedContent: new Map(),
+      generatedSchemas: new Map(),
+      visualQaPassed: false,
+      stageResults: new Map(),
+      startedAt,
+    } as unknown as BuildContext;
+    await new DomainSpecLoaderStage(specPath).run(ctx);
+    const declared = ctx.domainSpec.assets?.providedImages ?? [];
+    const known = new Set(declared.map((image) => image.intendedPlacement));
+    const client = baseImages()
+      .filter((image) => image.source !== "generated" && !image.placement.startsWith("global:"))
+      .filter((image) => !known.has(image.placement))
+      .map(
+        (image): ProvidedImageSpec => ({
+          id: image.id,
+          path: image.absolutePath,
+          altText: image.alt,
+          intendedPlacement: image.placement,
+        }),
+      );
+    ctx.domainSpec = {
+      ...ctx.domainSpec,
+      assets: {
+        ...ctx.domainSpec.assets,
+        providedImages: [...declared, ...client],
+        generation: {
+          ...ctx.domainSpec.assets?.generation,
+          enabled: config.image_budget_usd_per_candidate !== undefined,
+          ...(config.image_budget_usd_per_candidate !== undefined
+            ? { budgetUsd: config.image_budget_usd_per_candidate }
+            : {}),
+        },
+      },
+    };
+    return ctx;
+  };
+
+  let known: Promise<{ ctx: BuildContext; subject: JudgeSubject }> | undefined;
+  const site = () => {
+    known ??= contextFor("site").then((ctx) => ({ ctx, subject: judgeSubjectOf(ctx.domainSpec) }));
+    return known;
+  };
+
+  /** The campaign's directions, proposed once and kept, or the operator's own. */
+  const directions = async (learnings: readonly string[]): Promise<CreativeDirective[]> => {
+    if (config.directives) return config.directives;
+    const path = join(campaignRoot, "creative-directions.json");
+    if (existsSync(path)) {
+      const record = JSON.parse(readFileSync(path, "utf8")) as { directions: CreativeDirective[] };
+      return record.directions;
+    }
+    const brief = compileCreativeBrief((await site()).ctx);
+    const proposed = await proposeCreativeDirections(llm, {
+      brief,
+      count: config.directions,
+      learnings,
+    });
+    writeJson(path, {
+      schema: "website-bot.creative-directions/v1",
+      brief_digest: evidenceDigest(brief),
+      directions: proposed,
+    });
+    return proposed;
+  };
+
+  /**
+   * Authors a candidate's spec and obtains its pictures. The authoring record and the picture cache
+   * make a second call after an interruption free. Returns the spec's canonical bytes.
+   */
+  const author = async (
+    id: string,
+    idea: CreativeIdea,
+    variant: string,
+    learnings: readonly string[],
+  ): Promise<Uint8Array> => {
+    const ctx = await contextFor(id);
+    const prior = idea.revises
+      ? (parse(
+          readFileSync(join(candidateDir(idea.revises), "presentation.yaml"), "utf8"),
+        ) as Record<string, unknown>)
+      : undefined;
+    await new PresentationAuthoringStage({
+      specPath,
+      workspaceRoot: root,
+      variant,
+      directive: idea.directive,
+      learnings,
+      ...(prior ? { revision: { prior, findings: idea.findings ?? [] } } : {}),
+    }).run(ctx);
+    const authored = authoredPresentationOf(ctx);
+    if (!authored) throw new Error(`${id}: authoring settled no presentation`);
+    await new ImageAssetPlanningStage(
+      imagePlanningFor({ requestPath: options.compileRequest }),
+    ).run(ctx);
+    const settleImages = admitPaidStage(ctx, ledger, IMAGE_GENERATION_STAGE);
+    try {
+      await new ImageGenerationStage(options.imageGenerator).run(ctx);
+    } finally {
+      settleImages();
+    }
+    const missing = (ctx.imageAssetPlan?.assets ?? []).filter(
+      (asset) =>
+        asset.resolution.source === "generated" && !ctx.resolvedImages?.has(asset.placement),
+    );
+    // A candidate is never judged without the pictures it was designed around.
+    if (missing.length > 0)
+      throw new Error(
+        `${id}: no picture could be made for ${missing.map((asset) => asset.placement).join(", ")}`,
+      );
+    const own = deliveredImages(ctx.resolvedImages?.values() ?? []);
+    const placed = new Set(own.map((image) => image.placement));
+    const kept = baseImages().filter(
+      (image) => image.placement.startsWith("global:") && !placed.has(image.placement),
+    );
+    const dressing: Dressing = {
+      schema: "website-bot.candidate-images/v1",
+      images: [...kept, ...own]
+        .sort((a, b) => a.placement.localeCompare(b.placement))
+        .map((image) => ({
+          ...image,
+          absolutePath: relative(root, image.absolutePath),
+          variants: image.variants?.map((variant) => ({
+            ...variant,
+            absolutePath: relative(root, variant.absolutePath),
+          })),
+        })),
+    };
+    writeJson(dressingPath(id), dressing);
+    return authored.specBytes;
+  };
+
+  /**
+   * `request` shipping what a creative candidate needs: the typefaces its spec sets and the pictures
+   * of the authored candidate `origin`, which is itself or the one it was changed from.
+   */
+  const dress = (
+    request: RunRequestTemplate,
+    id: string,
+    origin: string,
+    spec: Record<string, unknown>,
+  ): RunRequestTemplate => {
+    const dressing = JSON.parse(readFileSync(dressingPath(origin), "utf8")) as Dressing;
+    const absolute = (path: string) => (isAbsolute(path) ? path : resolve(root, path));
+    const images = dressing.images.map((image) => ({
+      ...image,
+      absolutePath: absolute(image.absolutePath),
+      variants: image.variants?.map((variant) => ({
+        ...variant,
+        absolutePath: absolute(variant.absolutePath),
+      })),
+    }));
+    let outputs = withTypefaceOutputs(request.outputs, presentationTypefaces(spec), root);
+    if (!pinned(DELIVERED_IMAGES_REF_PREFIX)) {
+      if (images.length > 0) throw new Error(`${options.compileRequest} binds no delivered images`);
+      return { ...request, outputs };
+    }
+    outputs = withImageOutputs(outputs, images, root);
+    const clientId = String(spec.client_id);
+    const text = `${JSON.stringify(deliveredImagesDocument(clientId, images), null, 2)}\n`;
+    const path = join(candidateDir(id), "delivered-images.json");
+    writeFileSync(path, text, "utf8");
+    const digest = `sha256:${sha256(text)}`;
+    return {
+      ...request,
+      outputs,
+      semantic_inputs: (request.semantic_inputs ?? []).map((input) =>
+        input.ref.startsWith(DELIVERED_IMAGES_REF_PREFIX)
+          ? {
+              ...input,
+              path: relative(root, path).split("\\").join("/"),
+              revision: digest,
+              digest,
+            }
+          : input,
+      ),
+    };
+  };
+
+  /** The judge of one comparison: the campaign's budgeted client behind its kept replies. */
+  const judgeDeps = (subjects: readonly string[]): JudgeDeps => ({
+    env,
+    capture: options.capture ?? defaultJudgeDeps(env).capture,
+    loadJudge: async () =>
+      recordedJudge(
+        join(campaignRoot, "judge-replies"),
+        {
+          judge: (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
+            llm.strategize(
+              {
+                type: TaskType.SCREENSHOT_ANALYSIS,
+                complexity: TaskComplexity.HIGH,
+                requiresSearch: false,
+                description: "[creative-campaign] blind_pairwise",
+                stage: "aesthetic-judge",
+                ...(expectedOutputTokens ? { expectedOutputTokens } : {}),
+              },
+              instruction,
+              userPrompt,
+              images,
+            ),
+        },
+        subjects,
+      ),
+  });
+
+  /**
+   * A comparison that could not be made is not a lost one: it stops the campaign, which asks again
+   * for what is missing when it is resumed. A reply that said nothing usable is kept and counts.
+   */
+  const requireVerdict = (report: JudgeReport, what: string): void => {
+    const unasked = report.reasons.filter((reason) =>
+      [
+        "CAPTURE_FAILED",
+        "EVALUATION_FAILED",
+        "UNEXPECTED_ERROR",
+        "MISSING_EVALUATOR_CREDENTIALS",
+      ].includes(reason),
+    );
+    if (unasked.length > 0)
+      throw new Error(
+        `${what} could not be judged (${unasked.join(", ")}): ${report.errors[0] ?? "no detail"}`,
+      );
+  };
+
+  const comparisonPath = (challenger: string, champion: string) =>
+    join(candidateDir(challenger), "judge", `vs-${champion}`, "report.json");
+
+  const compare = async (
+    challenger: BuiltCandidate,
+    champion: BuiltCandidate,
+  ): Promise<{ preference: Preference; report: JudgeReport }> => {
+    const { ctx, subject: about } = await site();
+    const report = await (options.judgeRunner ?? runJudge)(
+      {
+        candidate: { dist: resolve(root, challenger.dist) },
+        baseline: { dist: resolve(root, champion.dist) },
+        pages: config.pages,
+        viewports: VIEWPORTS,
+        trials: TRIALS,
+        runId: `${options.campaignId}-${challenger.id}-vs-${champion.id}`,
+        clientId: ctx.clientId,
+        reportPath: comparisonPath(challenger.id, champion.id),
+        rubric: AESTHETIC_RUBRIC,
+        subjects: { candidate: about, baseline: about },
+      },
+      judgeDeps([challenger.outputDigest, champion.outputDigest]),
+    );
+    requireVerdict(report, `${challenger.id} against ${champion.id}`);
+    const { candidate_wins, decisive, wilson_lower_bound } = report.aggregate;
+    return {
+      report,
+      preference: {
+        preferred: report.status === "PASS",
+        reasons:
+          report.status === "PASS"
+            ? []
+            : [
+                `blind preference over ${champion.id} not shown: ${candidate_wins} of ${decisive} decisive trials, Wilson lower bound ${wilson_lower_bound?.toFixed(3) ?? "none"} (${report.reasons.join(", ")})`,
+              ],
+      },
+    };
+  };
+
+  const qualify = async (candidate: BuiltCandidate): Promise<BenchmarkVerdict> => {
+    const { ctx, subject: about } = await site();
+    const verdict = await judgeAgainstBenchmark(
+      {
+        dist: resolve(root, candidate.dist),
+        subject: about,
+        pages: config.pages,
+        viewports: VIEWPORTS,
+        trials: TRIALS,
+        runId: `${options.campaignId}-${candidate.id}-benchmark`,
+        clientId: ctx.clientId,
+        outDir: join(candidateDir(candidate.id), "judge", "benchmark"),
+      },
+      (anchor) => judgeDeps([candidate.outputDigest, anchor]),
+      options.judgeRunner,
+    );
+    for (const report of verdict.reports)
+      requireVerdict(report, `${candidate.id} against the benchmark`);
+    writeJson(join(candidateDir(candidate.id), "judge", "benchmark", "verdict.json"), {
+      schema: "website-bot.benchmark-verdict/v1",
+      candidate_id: candidate.id,
+      output_digest: candidate.outputDigest,
+      qualified: verdict.qualified,
+      complete: verdict.complete,
+      reasons: verdict.reasons,
+      benchmark: verdict.benchmark,
+    });
+    return verdict;
+  };
+
+  const comparisonOf = (challenger: string, champion: string): JudgeReport | null => {
+    const path = comparisonPath(challenger, champion);
+    return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as JudgeReport) : null;
+  };
+
+  return { directions, author, dress, compare, qualify, comparisonOf };
+}
