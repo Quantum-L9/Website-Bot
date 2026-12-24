@@ -15,7 +15,6 @@ import {
 } from "../../src/intelligence/client-geography.js";
 import { researchContextFromSpec } from "../../src/intelligence/research-context.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
-import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { SEOBaselineStage } from "../../src/stages/SEOBaselineStage.js";
 
 const yaml = (path: string) => parse(readFileSync(path, "utf-8"));
@@ -113,8 +112,12 @@ void test("an office is carried only when the operator declared its city and sta
   assert.deepEqual(clientGeographyFromSpec(spec).geography.physical_locations, [
     { city: "Nashville", state: "TN" },
   ]);
-  spec.geography.physical_locations = [{ city: "{{CITY}}", state: "TN" }];
-  assert.throws(() => validateDomainSpec(spec, "spec.yaml"), /geography\.physical_locations/);
+  for (const declared of [[{ city: "{{CITY}}", state: "TN" }], ["Nashville"], [null], "TN"]) {
+    spec.geography.physical_locations = declared as never;
+    const reading = clientGeographyFromSpec(spec);
+    assert.deepEqual(reading.geography.physical_locations, []);
+    assert.equal(reading.warnings.length, 1);
+  }
 });
 
 void test("the SEO baseline is read in the client's market, and not at all without one", async (t) => {

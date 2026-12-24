@@ -92,6 +92,21 @@ function serviceAreasOf(spec: DomainSpec, warnings: string[]): DeclaredServiceAr
   return areas.slice(0, CLIENT_GEOGRAPHY_LIMITS.service_areas);
 }
 
+/** Offices as declared. An entry that is not a real city and state is no office. */
+function officesOf(spec: DomainSpec, warnings: string[]): DeclaredCity[] {
+  const declared: unknown[] = list(spec.geography.physical_locations);
+  const offices = declared.flatMap((entry): DeclaredCity[] => {
+    const { city, state } = (entry ?? {}) as { city?: unknown; state?: unknown };
+    const office = parseDeclaredCity(`${text(city)}, ${text(state)}`);
+    if (office) return [office];
+    warnings.push(
+      `geography.physical_locations ${JSON.stringify(entry)} is not a US city and state; left out`,
+    );
+    return [];
+  });
+  return offices.slice(0, CLIENT_GEOGRAPHY_LIMITS.physical_locations);
+}
+
 /** The declared city, in either field a spec uses. A city without a state is not located. */
 function primaryCityOf(spec: DomainSpec, state: string | undefined): DeclaredCity | undefined {
   const contractCity = text((spec.seo_contract as { city?: unknown } | undefined)?.city);
@@ -111,14 +126,7 @@ export function clientGeographyFromSpec(spec: DomainSpec): ClientGeographyReadin
   const primaryState = usStateCode(spec.geography.primary_state);
   const primaryCity = primaryCityOf(spec, primaryState);
   const serviceAreas = serviceAreasOf(spec, warnings);
-  const physicalLocations = (spec.geography.physical_locations ?? []).flatMap(
-    ({ city, state }): DeclaredCity[] => {
-      const office = parseDeclaredCity(`${city}, ${state}`);
-      if (office) return [office];
-      warnings.push(`geography.physical_locations "${city}, ${state}" is not a US city; left out`);
-      return [];
-    },
-  );
+  const physicalLocations = officesOf(spec, warnings);
   const geography: ClientGeographyV1 = {
     schema: CLIENT_GEOGRAPHY_SCHEMA,
     ...(model ? { service_area_model: model } : {}),
@@ -127,7 +135,7 @@ export function clientGeographyFromSpec(spec: DomainSpec): ClientGeographyReadin
     states_served: states,
     ...(primaryCity ? { primary_city: primaryCity } : {}),
     service_areas: serviceAreas,
-    physical_locations: physicalLocations.slice(0, CLIENT_GEOGRAPHY_LIMITS.physical_locations),
+    physical_locations: physicalLocations,
     source_refs: [
       "domain_spec:geography.primary_state",
       "domain_spec:geography.states",
