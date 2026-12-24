@@ -113,8 +113,8 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
 >
   {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
   {scene && SceneComponent && <SceneComponent scene={scene} route={route} sectionIds={sectionIds} />}
-  {semantics.mark && semantics.mark.placement !== "footer" && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
-  {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold />}
+  {semantics.mark && semantics.mark.placement !== "footer" && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} tone={semantics.tone} />}
+  {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold tone={semantics.tone} />}
   {picture?.treatment === "backdrop" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   {picture?.treatment === "full_bleed" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   <div class="section-body">
@@ -126,7 +126,7 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           {position === 0 && splitParts && semantics.mark ? (
             <div class="heading-split">
               <HeadingTag class={leadClasses} data-fold-entry={inFold("heading") ? "heading" : undefined}><span class="heading-part heading-part-lead">{splitParts[1]}</span>{" "}<span class="heading-part heading-part-tail">{splitParts[2]}</span></HeadingTag>
-              <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} split />
+              <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} tone={semantics.tone} split />
             </div>
           ) : position === 0 ? (
             <HeadingTag class={leadClasses} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
@@ -201,5 +201,5 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
     {semantics.figure && !drawn && <Figure figure={semantics.figure} sections={sections} />}
     {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} layout={semantics.arrangement.layout} />}
   </div>
-  {semantics.mark?.placement === "footer" && <Mark placement="footer" prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
+  {semantics.mark?.placement === "footer" && <Mark placement="footer" prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} tone={semantics.tone} />}
 </section>

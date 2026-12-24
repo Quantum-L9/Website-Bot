@@ -510,6 +510,7 @@ export const COMPOSITION_RULES: readonly string[] = [
   "The first section of a route fills a wide screen: a stack aligned to start needs a picture, a figure, a scene or a mark at beside_end; otherwise arrange it split or centred.",
   "The navigation carries the logo on every page. Show a mark and the fold entry mark on / only, in its first section, unless the opening of another route is composed around it: centred, or at beside_end.",
   "A label never repeats the words of a heading of its route, and faqs stand in the entry of the content section that introduces them.",
+  "Where the copy of a section speaks of a graph, a diagram or an illustration it shows, an entry with that section shows a figure: an illustration for a relationship graph, else a diagram of the section's own list.",
   "A figure of kind illustration names one capability of slot figure, states and one step per state, only the other keys that capability accepts, and never form.",
   "Every step and block role names a content section of its own entry, never faqs. current is one of the figure's states. A fictional figure carries a caption. copy_relation overlay needs layout split or overlay.",
   "An image with treatment beside needs layout split. edge bleed is only for treatment beside. narrow cover is only for treatment backdrop, and a backdrop takes no aspect.",

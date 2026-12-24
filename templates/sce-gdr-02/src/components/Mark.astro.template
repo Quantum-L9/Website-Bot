@@ -7,6 +7,7 @@
 // semantics. The image, its alt text and size come from the run's delivered images (D-23 Q3).
 import { images, presentation } from "../data/site";
 import { markSizes, srcsetFor } from "../lib/presentation";
+import { standsOn } from "../lib/tones";
 
 interface Props {
   placement: string;
@@ -21,9 +22,11 @@ interface Props {
   imageSlot?: boolean;
   /** Set when the mark sits in a split heading, whose stylesheet rules size it. */
   split?: boolean;
+  /** The tone of what the mark stands on; the page's own ground without one. */
+  tone?: string;
 }
 
-const { placement, prominence, narrow, fold = false, imageSlot = false, split = false } = Astro.props;
+const { placement, prominence, narrow, fold = false, imageSlot = false, split = false, tone = "ground" } = Astro.props;
 const markAsset = presentation.visual_system.brand_mark?.asset;
 const image = images.find((candidate) => candidate.placement === markAsset);
 const ground = presentation.visual_system.brand_mark?.ground;
@@ -40,6 +43,7 @@ const classes = [
   `mark-${prominence}`,
   narrow ? `mark-narrow-${narrow.replaceAll("_", "-")}` : "",
   ground ? `mark-ground-${ground}` : "",
+  ground === "paper" || ground === "ink" ? (standsOn(presentation.visual_system.palette.roles, tone, ground) ? "mark-blend" : "mark-plate") : "",
 ].filter(Boolean);
 ---
 {image && (

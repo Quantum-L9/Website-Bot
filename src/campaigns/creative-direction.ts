@@ -18,7 +18,14 @@
  * twice.
  */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
 import { compileCreativeBrief } from "../intelligence/creative-brief.js";
@@ -89,9 +96,16 @@ export interface CreativeConfig {
   pages: string[];
   /** The operator's own directions, tried instead of proposed ones. */
   directives?: CreativeDirective[];
+  /**
+   * Designs of this site's earlier campaigns to go on from. Each counts as one of the directions and
+   * is tried first: its author gets the design back with what the judge said against it.
+   */
+  continues?: { campaign: string; candidate: string }[];
   /** Pictures may be generated, up to this many US dollars each candidate. Absent: none are. */
   image_budget_usd_per_candidate?: number;
 }
+
+const SAFE = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
 
 export function creativeConfigErrors(config: CreativeConfig): string[] {
   const errors: string[] = [];
@@ -102,6 +116,16 @@ export function creativeConfigErrors(config: CreativeConfig): string[] {
   if (!whole(config.revisions, 0, 6)) errors.push("revisions must be 0 to 6");
   if (!Array.isArray(config.pages) || config.pages[0] !== "/")
     errors.push("pages must start with /");
+  if ((config.continues?.length ?? 0) > config.directions)
+    errors.push("continues must not be more than directions");
+  if (
+    config.continues?.some(
+      ({ campaign, candidate }) => !SAFE.test(campaign) || !SAFE.test(candidate),
+    )
+  )
+    errors.push("continues must name a campaign and a candidate");
+  if (config.directives && config.continues)
+    errors.push("directives and continues exclude each other");
   if (config.directives && config.directives.length !== config.directions)
     errors.push("directives must be as many as directions");
   if (new Set(config.directives?.map(({ id }) => id)).size !== (config.directives?.length ?? 0))
@@ -397,6 +421,27 @@ export function creativeDirector(options: CreativeOptions) {
     };
   };
 
+  /** The earlier designs to go on from, each with the direction it was authored from. */
+  const continued = (config.continues ?? []).map(({ campaign, candidate }) => {
+    const from = join(dirname(campaignRoot), campaign);
+    const spec = join(from, "candidates", candidate, "presentation.yaml");
+    const { proposals } = JSON.parse(readFileSync(join(from, "proposals.json"), "utf8")) as {
+      proposals: { candidate_id: string; idea?: CreativeIdea }[];
+    };
+    const directive = proposals.find((entry) => entry.candidate_id === candidate)?.idea?.directive;
+    if (!directive || !existsSync(spec))
+      throw new Error(`${campaign} holds no authored design ${candidate}`);
+    const judged = join(from, "candidates", candidate, "judge");
+    const reports = (existsSync(judged) ? readdirSync(judged).sort() : [])
+      .filter((name) => name.startsWith("vs-") && existsSync(join(judged, name, "report.json")))
+      .map((name) => JSON.parse(readFileSync(join(judged, name, "report.json"), "utf8")));
+    return {
+      directive,
+      text: readFileSync(spec, "utf8"),
+      findings: (reports as JudgeReport[]).flatMap((report) => critiqueOf(report, true)),
+    };
+  });
+
   /**
    * A campaign's inputs are what its candidates were authored from and compared on. Changing one half
    * way would keep earlier work under a different question, so it is refused: that is a new campaign.
@@ -408,7 +453,11 @@ export function creativeDirector(options: CreativeOptions) {
     const file = (path: string) => sha256(readFileSync(join(root, path), "utf8"));
     const digests = {
       schema: "website-bot.creative-inputs/v2",
-      config: evidenceDigest(inputs),
+      config: evidenceDigest(
+        continued.length > 0
+          ? { ...inputs, designs: continued.map(({ text }) => sha256(text)) }
+          : inputs,
+      ),
       compile_request: file(options.compileRequest),
       domain_spec: file(config.domain_spec),
       pinned_inputs: evidenceDigest(
@@ -416,7 +465,10 @@ export function creativeDirector(options: CreativeOptions) {
       ),
       judge: evidenceDigest([evaluator, readFileSync(AESTHETIC_RUBRIC.instruction, "utf8")]),
     };
-    if (!existsSync(path)) return writeJson(path, digests);
+    if (!existsSync(path)) {
+      writeJson(path, digests);
+      return;
+    }
     const recorded = JSON.parse(readFileSync(path, "utf8")) as Record<string, string>;
     const changed = (
       ["config", "compile_request", "domain_spec", "pinned_inputs", "judge"] as const
@@ -431,15 +483,18 @@ export function creativeDirector(options: CreativeOptions) {
   /** The campaign's directions, proposed once and kept, or the operator's own. */
   const directions = async (learnings: readonly string[]): Promise<CreativeDirective[]> => {
     if (config.directives) return config.directives;
+    const earlier = continued.map(({ directive }) => directive);
+    const count = config.directions - earlier.length;
+    if (count === 0) return earlier;
     const path = join(campaignRoot, "creative-directions.json");
     if (existsSync(path)) {
       const record = JSON.parse(readFileSync(path, "utf8")) as { directions: CreativeDirective[] };
-      return record.directions;
+      return [...earlier, ...record.directions];
     }
     const brief = compileCreativeBrief((await site()).ctx);
     const proposed = await proposeCreativeDirections(llm, {
       brief,
-      count: config.directions,
+      count,
       learnings,
     });
     writeJson(path, {
@@ -447,7 +502,7 @@ export function creativeDirector(options: CreativeOptions) {
       brief_digest: evidenceDigest(brief),
       directions: proposed,
     });
-    return proposed;
+    return [...earlier, ...proposed];
   };
 
   /**
@@ -456,18 +511,20 @@ export function creativeDirector(options: CreativeOptions) {
    */
   const author = async (id: string, idea: CreativeIdea, variant: string): Promise<Uint8Array> => {
     const ctx = await contextFor(id);
-    const prior = idea.revises
-      ? (parse(
-          readFileSync(join(candidateDir(idea.revises), "presentation.yaml"), "utf8"),
-        ) as Record<string, unknown>)
-      : undefined;
+    const earlier = idea.revises
+      ? undefined
+      : continued.find(({ directive }) => directive.id === idea.directive.id);
+    const text = idea.revises
+      ? readFileSync(join(candidateDir(idea.revises), "presentation.yaml"), "utf8")
+      : earlier?.text;
+    const prior = text ? (parse(text) as Record<string, unknown>) : undefined;
     await new PresentationAuthoringStage({
       specPath,
       workspaceRoot: root,
       variant,
       directive: idea.directive,
       learnings: idea.notes ?? [],
-      ...(prior ? { revision: { prior, findings: idea.findings ?? [] } } : {}),
+      ...(prior ? { revision: { prior, findings: idea.findings ?? earlier?.findings ?? [] } } : {}),
     }).run(ctx);
     const authored = authoredPresentationOf(ctx);
     if (!authored) throw new Error(`${id}: authoring settled no presentation`);

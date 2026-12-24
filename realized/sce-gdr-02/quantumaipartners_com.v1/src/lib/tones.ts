@@ -66,6 +66,17 @@ function groundAndText(palette: Palette, tone: string): { ground: string; text: 
   return { ground: page, text: ink };
 }
 
+/** A paper-like or ink-like ground: near enough to white or black that no colour of a logo is lost on it. */
+const NEAR = 1.7;
+
+/**
+ * Whether a logo drawn on white (paper) or on black (ink) may give up its own ground on this tone.
+ * On any other colour a letter of the logo's own colour would vanish, so there it keeps a plate.
+ */
+export function standsOn(palette: Palette, tone: string, drawnOn: string): boolean {
+  return contrast(groundAndText(palette, tone).ground, drawnOn === "paper" ? "#FFFFFF" : "#000000") <= NEAR;
+}
+
 /** The custom properties of one tone, by the name each has inside a section of that tone. */
 export function toneColours(palette: Palette, tone: string): Record<string, string> {
   const { ground, text } = groundAndText(palette, tone);

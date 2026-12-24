@@ -158,7 +158,13 @@ export const MEASURE_SOURCE = String.raw`(async () => {
       if (cut) cropReason = "cut by " + path(node);
     }
     window.__l9Marks.push(img);
-    marks.push({ selector: path(img), naturalWidth: img.naturalWidth, naturalHeight: img.naturalHeight, rect: box(img), cropped: cropReason !== null, cropReason });
+    // An <img> with a srcset reports its natural size divided by the density and cut to whole pixels,
+    // which misstates the shape of a wide logo a few pixels tall. The file itself says it exactly.
+    const file = new Image();
+    file.src = img.currentSrc || img.src;
+    await file.decode().catch(() => undefined);
+    const exact = file.naturalWidth > 0 ? file : img;
+    marks.push({ selector: path(img), naturalWidth: exact.naturalWidth, naturalHeight: exact.naturalHeight, rect: box(img), cropped: cropReason !== null, cropReason });
   }
   const bands = [];
   const main = document.querySelector("main") || document.body;

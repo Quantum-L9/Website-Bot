@@ -10,6 +10,7 @@ import type { MarkGround } from "../services/images/markGround.js";
 
 interface Block {
   kind: string;
+  text?: string;
   items?: readonly string[];
 }
 interface ContentSection {
@@ -160,6 +161,29 @@ function markErrors(route: Route): string[] {
       ];
 }
 
+/** Words of a section that promise its reader a drawing. */
+const DRAWING = /\b(graph|diagram|chart|map|illustration)\b/i;
+const SHOWN = /\b(shown|pictured|drawn) (here|above|below|on this (page|site))\b/i;
+
+/** Copy that says "the graph shown here" over an empty column reads as a page that failed to load. */
+function promiseErrors(route: Route, content: ReadonlyMap<string, ContentSection>): string[] {
+  const promised = [...content.values()].filter(
+    ({ heading, blocks }) =>
+      DRAWING.test(heading ?? "") ||
+      blocks.some(({ text }) => text && SHOWN.test(text) && DRAWING.test(text)),
+  );
+  const ids = new Set(promised.map((section) => section.section_id));
+  const drawn = (route.sections ?? []).some(
+    ({ figure, scene, content: own }) =>
+      figure?.kind === "illustration" || ((figure || scene) && own?.some((id) => ids.has(id))),
+  );
+  return promised.length === 0 || drawn
+    ? []
+    : [
+        `${route.route}: the copy of ${[...ids].join(", ")} speaks of a drawing the page does not show; give one of these entries a figure`,
+      ];
+}
+
 const words = (text: string) =>
   ` ${text
     .toLowerCase()
@@ -242,6 +266,7 @@ export function presentationFitErrors(
         ...openingErrors(route),
         ...markErrors(route),
         ...labelErrors(route, content),
+        ...promiseErrors(route, content),
         ...foldErrors(route, lead, hasEmail),
         ...(route.sections ?? []).flatMap((section) =>
           sectionErrors(route.route, section, content),

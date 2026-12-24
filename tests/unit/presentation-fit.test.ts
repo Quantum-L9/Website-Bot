@@ -203,3 +203,22 @@ test("a label repeats no heading, and a diagram counts no states it already show
   const figure = { kind: "diagram", stage_indicator: true, steps };
   assert.match(labelled([hero, { ...process, figure }, faqs]), /leave stage_indicator out/);
 });
+
+test("copy that speaks of a drawing on the page gets one", () => {
+  const promise = (text: string, figure?: object) => {
+    const ctx = run();
+    const page = ctx.structuredContentPackage?.payload.routes[0] as unknown as {
+      sections: { blocks: object[] }[];
+    };
+    (page.sections[0] as { blocks: object[] }).blocks = [{ kind: "paragraph", text }];
+    const [hero, ...rest] = whole;
+    return presentationFitErrors(
+      ctx,
+      spec({ sections: [{ ...hero, ...(figure ? { figure } : {}) }, ...rest] }),
+    ).join();
+  };
+  const said = "The graph shown here is a conceptual illustration.";
+  assert.match(promise(said), /the copy of hero speaks of a drawing the page does not show/);
+  assert.equal(promise(said, { kind: "illustration" }), "");
+  assert.equal(promise("We model your records as a graph of accounts."), "");
+});

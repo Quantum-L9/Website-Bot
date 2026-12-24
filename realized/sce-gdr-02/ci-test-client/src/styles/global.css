@@ -49,11 +49,19 @@ main:has(.fold h1.scale-colossal) { --h1: var(--size-fold-colossal); }
 .scale-h3 { font-size: var(--size-h3); }
 .scale-h2 { font-size: var(--size-h2); }
 .scale-display { font-size: var(--size-display); }
-.scale-monumental { font-size: var(--size-monumental); }
-.scale-colossal { font-size: var(--size-colossal); line-height: 0.95; overflow-wrap: anywhere; }
+.scale-monumental { font-size: min(var(--size-monumental), var(--word-cap, 99rem)); }
+.scale-colossal { font-size: min(var(--size-colossal), var(--word-cap, 99rem)); line-height: 0.95; overflow-wrap: anywhere; }
+@media (min-width: 52.0625rem) {
+  /* Half a screen holds so many letters of a size: no word of large type is broken to fit it. */
+  :is(.layout-split, .layout-overlay, .layout-pair) .word-6 { --word-cap: 8.5rem; }
+  :is(.layout-split, .layout-overlay, .layout-pair) .word-8 { --word-cap: 6.5rem; }
+  :is(.layout-split, .layout-overlay, .layout-pair) .word-10 { --word-cap: 5.25rem; }
+  :is(.layout-split, .layout-overlay, .layout-pair) .word-12 { --word-cap: 4.4rem; }
+  :is(.layout-split, .layout-overlay, .layout-pair) .word-16 { --word-cap: 3.3rem; }
+}
 h2.scale-display { font-size: min(var(--size-display), max(var(--h1) * 0.86, var(--size-h2))); }
-h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
-h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, var(--size-h2))); }
+h2.scale-monumental { font-size: min(var(--word-cap, 99rem), var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
+h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal), max(var(--h1) * 0.96, var(--size-h2))); }
 .treatment-luminous { color: var(--color-label); text-shadow: 0 0 1.5em var(--color-accent); }
 .eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-label); }
 .eyebrow-uppercase .eyebrow:not(.eyebrow-long) { text-transform: uppercase; }
@@ -174,12 +182,14 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
  * ground darker than the mark: on a light scheme the disc is the text's ink, never the page's colour,
  * which would wash the whole mark out. It is the page's own dark colour whatever the section's tone. */
 .mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
-/* paper: the logo's white is multiplied away on a light page; on a dark one it is a plate. */
-.scheme-light .mark-ground-paper img { mix-blend-mode: multiply; }
-.scheme-dark .mark-ground-paper { background: white; padding: 0.35rem 0.55rem; border-radius: var(--radius); width: fit-content; }
-/* ink: the same for a logo drawn on black, the other way round. */
-.scheme-dark .mark-ground-ink img { mix-blend-mode: lighten; }
-.scheme-light .mark-ground-ink { background: black; padding: 0.35rem 0.55rem; border-radius: var(--radius); width: fit-content; }
+/* paper: the logo's white is multiplied away on a page near white; on any other ground it is a plate.
+ * ink: the same for a logo drawn on black, the other way round (tones.ts standsOn). */
+.mark-ground-paper.mark-blend img { mix-blend-mode: multiply; }
+.mark-ground-ink.mark-blend img { mix-blend-mode: lighten; }
+.mark-plate { padding: 0.35rem 0.55rem; border-radius: var(--radius); width: fit-content; }
+.mark-ground-paper.mark-plate { background: white; }
+.mark-ground-ink.mark-plate { background: black; }
+.section > .mark-plate { margin-bottom: 1.25rem; }
 
 /* Actions. */
 .actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
@@ -300,8 +310,8 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 /* Its body keeps the column of the sections below it. */
 .section.fold .section-body { width: 100%; gap: clamp(0.5rem, 2svh, 1.5rem); }
 .section.fold h1.scale-display { font-size: var(--size-fold-display); }
-.section.fold h1.scale-monumental { font-size: var(--size-fold-monumental); }
-.section.fold h1.scale-colossal { font-size: var(--size-fold-colossal); }
+.section.fold h1.scale-monumental { font-size: min(var(--size-fold-monumental), var(--word-cap, 99rem)); }
+.section.fold h1.scale-colossal { font-size: min(var(--size-fold-colossal), var(--word-cap, 99rem)); }
 .section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
 /* In the fold an aperture takes the fold's mark size, and its mark keeps the inscribed-square inset. */
 .section.fold .mark-ground-aperture[data-fold-entry] { --mark-size: calc(min(clamp(5rem, 18svh, 14rem), 22vw) / 0.71); }
@@ -313,7 +323,8 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
   .section.fold > .mark-monumental:is(.mark-beside-end, .mark-corner-end):not(.mark-lettered, .mark-ground-aperture)[data-fold-entry] img { height: min(30vw, 52svh, 26rem); }
 }
 /* The mark stands on the edge its section's text is read from. */
-.section.fold.align-start > .mark[data-fold-entry]:not(.mark-ground-aperture) { box-sizing: border-box; width: 100%; max-width: var(--content-width); margin-inline: auto; }
+.section.fold.align-start > .mark-plate[data-fold-entry] { align-self: flex-start; margin-inline: max(0px, (100% - var(--content-width)) / 2) auto; }
+.section.fold.align-start > .mark[data-fold-entry]:not(.mark-ground-aperture, .mark-plate) { box-sizing: border-box; width: 100%; max-width: var(--content-width); margin-inline: auto; }
 .section.fold.align-start > .mark[data-fold-entry]:not(.mark-ground-aperture) img { margin-inline: 0; }
 .section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
 .action-channel { align-self: center; }
@@ -649,8 +660,6 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   .layout-lane .content-unit > .heading { grid-column: 1; grid-row: 1 / span 12; margin: 0; }
   .layout-lane .content-unit > :not(.heading) { grid-column: 2; }
   .copy-end .section-body:has(> .figure) > .copy { order: 2; }
-  .copy-end .section-body:not(:has(> .figure)) .content-unit > .heading { grid-column: 2; }
-  .copy-end .section-body:not(:has(> .figure)) .content-unit > :not(.heading) { grid-column: 1; grid-row: auto; }
   .stagger:not(.layout-pair) .content-unit:nth-child(even) { margin-left: calc(var(--gutter) * 3); }
 }
 
@@ -777,7 +786,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   /* Where it covers, the copy stands on the ground itself, soft at its edges, and the picture is left as
    * it is below: a wash over the whole screen would dull the one and not clear the other. */
   .backdrop-narrow-cover.backdrop-opens .picture-backdrop::after { background: none; }
-  .backdrop-narrow-cover.backdrop-opens > :is(.section-body, .mark) { --panel: color-mix(in srgb, var(--color-ground) max(var(--scrim), 88%), transparent); background: var(--panel); box-shadow: 0 0 1.5rem 1.75rem var(--panel); }
+  .backdrop-narrow-cover.backdrop-opens > :is(.section-body, .mark:not(.mark-plate)) { --panel: color-mix(in srgb, var(--color-ground) max(var(--scrim), 88%), transparent); background: var(--panel); box-shadow: 0 0 1.5rem 1.75rem var(--panel); }
   .has-picture-backdrop.backdrop-narrow-hide { padding-top: calc(var(--rhythm) * 0.8); }
   .picture-bleeds .picture-beside { margin-inline: calc(var(--gutter) * -1); }
   .picture-bleeds .picture-beside img { border-radius: 0; }
@@ -956,6 +965,10 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   .narrow-keep.layout-columns .copy { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .narrow-hide :is(.figure, .picture) { display: none; }
   .narrow-align-start .section-body, .narrow-align-start .copy, .narrow-align-start :is(.block, .subheading, .heading) { text-align: start; justify-items: start; margin-inline: 0; }
+  /* justify-items reaches plain blocks too, and a list's rules would end with its longest word. */
+  .narrow-align-start :is(ul, ol).block, .narrow-align-start .content-unit { justify-items: normal; }
+  .narrow-align-start .content-unit { justify-self: stretch; }
+  .narrow-align-start .section-body > .copy { justify-self: stretch; }
   .narrow-align-start .actions { justify-content: flex-start; }
   .narrow-align-center .section-body, .narrow-align-center .copy { text-align: center; justify-items: center; margin-inline: auto; }
   .narrow-align-center .actions { justify-content: center; }

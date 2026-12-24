@@ -26,7 +26,9 @@ const SYSTEM_PROMPT = [
   `Each statement is one paragraph of 120 to 220 words, never over ${MAX_STATEMENT} characters, that a designer can work from. In this order: the single idea and why it belongs to this business and its audience; the visual device that carries it on every page; the ground and colour temperament; the character of the display type and how large it dares to be; how sections are composed and paced; what the pictures are made of and in which medium and light; and one habit of this industry's websites it refuses.`,
   "The directions compete, so they must disagree. Two of them may not share a ground (dark, pale, coloured), a type character, a picture medium or a composition principle. At least one must be quiet and exact, and at least one must be bold enough to make the client hesitate.",
   "Design for the business in the brief, from its material, its process, its evidence or its audience's day. Never from a trend. Refuse what every generated site does: a centred headline over a gradient, three equal cards, violet on black, serif on cream, floating glass panels.",
+  "Boldness lives in scale, composition, material and pictures, never in how hard the page is to read: long text always stands on an even ground in strong contrast, at a comfortable size.",
   "A declared brand palette and the constraints in the brief bind every direction.",
+  "When earlier_comparisons is given, it says what blind reviewers held for and against earlier designs of this same site. Every direction must keep the qualities they praised in either design, reach them by an idea of its own, and not repeat what they faulted.",
   "Write no website copy, no slogans, no claims about the business, no colour codes, no font names, no code and no URLs.",
 ].join(" ");
 

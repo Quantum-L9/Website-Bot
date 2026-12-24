@@ -19,7 +19,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
 import {
@@ -34,6 +34,7 @@ import {
 } from "../../src/campaigns/compiler-deps.js";
 import {
   type CreativeConfig,
+  creativeConfigErrors,
   creativeDirector,
   critiqueOf,
 } from "../../src/campaigns/creative-direction.js";
@@ -356,6 +357,59 @@ void test("the preferred direction leads, the worse one is rejected, and a quali
     assert.match(c.learned()[0]?.hypothesis ?? "", /^creative-direction:ledger-room .*Reviewers:/);
   } finally {
     c.dispose();
+  }
+});
+
+void test("a new campaign goes on from an earlier design, with what was said against it", async () => {
+  const first = campaign(
+    "earlier",
+    { verdicts: { "C1 vs C0": "lose", "C2 vs C0": "lose" } },
+    {
+      ...CREATIVE,
+      revisions: 0,
+    },
+  );
+  const continues = [{ campaign: basename(first.campaignRoot), candidate: "C2" }];
+  const second = campaign(
+    "later",
+    { verdicts: { "C1 vs C0": "lose" } },
+    {
+      ...CREATIVE,
+      directions: 1,
+      revisions: 0,
+      continues,
+    },
+  );
+  try {
+    await first.run();
+    await second.run();
+    assert.equal(second.calls.directions, 0, "an idea already bought is not proposed again");
+    assert.equal(second.calls.author.length, 1);
+    const asked = second.calls.author[0] ?? "";
+    assert.match(asked, /night-signal/);
+    assert.match(asked, /prior_spec/);
+    assert.match(asked, /the type is timid/);
+    assert.throws(
+      () =>
+        campaign(
+          "nowhere",
+          { verdicts: {} },
+          {
+            ...CREATIVE,
+            continues: [{ campaign: basename(first.campaignRoot), candidate: "C9" }],
+          },
+        ).make(),
+      /holds no authored design C9/,
+    );
+    assert.deepEqual(creativeConfigErrors({ ...CREATIVE, continues }), []);
+    assert.equal(
+      creativeConfigErrors({ ...CREATIVE, continues: [{ campaign: "../x", candidate: "C1" }] })
+        .length,
+      1,
+    );
+  } finally {
+    first.dispose();
+    second.dispose();
   }
 });
 

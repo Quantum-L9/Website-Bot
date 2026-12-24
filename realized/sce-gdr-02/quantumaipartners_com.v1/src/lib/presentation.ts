@@ -380,12 +380,20 @@ const COLOSSAL_LETTERS = 34;
 /** Nor does a colossal line hold a longer word than this on a phone. */
 const COLOSSAL_WORD = 12;
 
+/** Beside something, large type is no larger than its longest word allows in half a screen. */
+function longWord(scale: string, text: string): string {
+  if (scale !== "colossal" && scale !== "monumental") return "";
+  const letters = Math.max(0, ...text.split(/[\s-]+/).map((word) => word.length));
+  return `word-${[6, 8, 10, 12, 16].find((most) => letters <= most) ?? 16}`;
+}
+
 export function headingClasses(section: PresentationSection, text = ""): string[] {
   const h = section.hierarchy;
   const scale = h.heading_scale === "colossal" && (text.length > COLOSSAL_LETTERS || text.split(/\s+/).some((word) => word.length > COLOSSAL_WORD)) ? "monumental" : (h.heading_scale ?? "h2");
   return [
     "heading",
     `scale-${scale}`,
+    longWord(scale, text),
     `role-${h.heading_role ?? "display"}`,
     h.heading_treatment ? `treatment-${h.heading_treatment}` : "",
   ].filter(Boolean);
