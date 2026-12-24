@@ -1,7 +1,7 @@
 {
   "schema": "website-bot.presentation-authoring-contract/v1",
   "contract": "website-bot.presentation-authoring/v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "owner": "Quantum-L9/Website-Bot",
   "authority": [
     "docs/adr/ADR-0024-compiler-only-website-realization.md",
@@ -10,13 +10,15 @@
   ],
   "spec": "docs/campaigns/campaign-11-sce-gdr-02/lanes/L8-semantic-authoring.md",
   "implementation": "src/stages/DesignIntelligenceStage.ts#authorPresentationSpec",
-  "selection": "explicit: buildFactoryExecutionPlan({ presentationAuthoring, realization }) or DesignIntelligenceStage({ presentationAuthoring }); off by default (D-13); refused without the compiler realization path",
+  "selection": "explicit: run-pipeline --author-presentation or buildFactoryExecutionPlan({ authorPresentation, realization }), which authors after the run's content is accepted and before its pictures are planned (src/stages/PresentationAuthoringStage.ts, REDESIGN_IMPROVE only); or buildFactoryExecutionPlan({ presentationAuthoring, realization }) or DesignIntelligenceStage({ presentationAuthoring }); off by default (D-13); refused without the compiler realization path",
   "provider": {
     "client": "src/services/llm.ts (ADR-0020, direct DeepSeek)",
     "method": "strategize",
     "task_type": "strategic_reasoning",
     "requires_reasoning": true,
     "retry": "none",
+    "correction": "presentation-authoring stage only: a reply refused as identity_mismatch, schema_violation or unknown_content_reference is returned to the author once with the validator's errors, and the same admission applies; every other refusal, and a second one, fails the build",
+    "replay": "the accepted spec is kept in the build's evidence under the digest of everything it was authored from; a resume with the same inputs admits it again and calls no provider",
     "escalation": "none",
     "spend": "reserved and recorded by the client's per-build allowance (LLM_BUILD_BUDGET_USD); no paid call without an operator cap (D-03)"
   },
@@ -26,6 +28,8 @@
     "design_references": "digest-pinned design-reference evidence; abstract statements only, never values to copy",
     "schema": "exact bytes of schemas/presentation-spec.schema.json",
     "capabilities": "every capability in capabilities/registry.json: id, slot, kind, accepted parameters, motion kinds and layer bounds (authoringCapabilities); never its implementation paths",
+    "creative_brief": "optional, website-bot.creative-brief/v1 (src/intelligence/creative-brief.ts): business, positioning, brand, blueprint direction, references, conversion goal, a read-only outline of the accepted content, supplied pictures, loadable typefaces and what is unknown; observed competitor colours are never passed as a palette",
+    "creative_direction": "optional: one worded direction a candidate pursues",
     "revision": "optional: the accepted prior spec and the acceptance findings (axe, discoverability, auditor, judge) a targeted edit must address"
   },
   "output": {
@@ -44,6 +48,7 @@
     "pinned identity: client_id, spec_id, domain_spec",
     "closed schema and cross-field rules (validatePresentationSpec)",
     "content references inside the pinned content package",
+    "with a creative brief: every placed picture has a source (a supplied picture, or permitted generation; never generation for roles that show real people, work or credentials), and every typeface is self-hosted",
     "envelope rendered by the L2 generator"
   ],
   "failure": {

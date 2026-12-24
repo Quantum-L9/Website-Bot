@@ -27,6 +27,10 @@ import { PlaceholderScanStage } from "../stages/PlaceholderScanStage.js";
 import { PostHogSnippetStage } from "../stages/PostHogSnippetStage.js";
 import { PreDeployBlindJudgeStage } from "../stages/PreDeployBlindJudgeStage.js";
 import { PreDeployVisualQAStage } from "../stages/PreDeployVisualQAStage.js";
+import {
+  type PresentationAuthoringSelection,
+  PresentationAuthoringStage,
+} from "../stages/PresentationAuthoringStage.js";
 import { ProvisionClientStage } from "../stages/ProvisionClientStage.js";
 import { RedesignContentAuthorityStage } from "../stages/RedesignContentAuthorityStage.js";
 import { RedesignIntegrityReceiptStage } from "../stages/RedesignIntegrityReceiptStage.js";
@@ -76,6 +80,14 @@ export interface FactoryExecutionPlanOptions {
    * Accepted only with `realization`: an authored presentation feeds nothing but the compiler path.
    */
   presentationAuthoring?: PresentationAuthoringInput;
+  /**
+   * WB-CREATIVE-INTELLIGENCE-01: explicit, default-off selection of authoring from this run's own
+   * accepted content, brand and references. The presentation-authoring stage runs after the
+   * content is accepted and before any picture is planned, and image planning, the run's compile
+   * request and a resume all read the spec it settles. Refused together with
+   * `presentationAuthoring`: a build has one presentation author.
+   */
+  authorPresentation?: PresentationAuthoringSelection;
 }
 
 export interface CompilerRealizationSelection {
@@ -352,6 +364,19 @@ export function buildFactoryExecutionPlan(
   const skips = [...new Set(options.skipStages ?? [])];
   const mandatory = mandatoryStagesFor(options.mode, options.buildIntent, options.realization);
   const requiredEvidence = requiredEvidenceFor(options.mode, options.realization);
+  if (options.authorPresentation) {
+    if (options.presentationAuthoring)
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        "a build has one presentation author: select authorPresentation or presentationAuthoring, not both",
+      );
+    if (!redesign)
+      throw new BuildError(
+        "BUILD_INTENT_REQUIRED",
+        "authorPresentation needs the run's accepted structured content package; set build_intent: REDESIGN_IMPROVE",
+      );
+    mandatory.push("presentation-authoring");
+  }
   const illegal = skips.filter((stage) => mandatory.includes(stage));
   if (illegal.length)
     throw new BuildError(
@@ -407,6 +432,13 @@ export function buildFactoryExecutionPlan(
   } else {
     stages.push(new ContentGenerationStage(), new SchemaGeneratorStage());
   }
+  if (options.authorPresentation)
+    stages.push(
+      new PresentationAuthoringStage({
+        ...options.authorPresentation,
+        specPath: options.specPath,
+      }),
+    );
   stages.push(
     new ImageAssetPlanningStage(imagePlanningFor(options.realization)),
     new ImageGenerationStage(),

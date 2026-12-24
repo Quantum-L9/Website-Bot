@@ -45,6 +45,10 @@ import {
   seoBotOnboardingPending,
   seoBotRegistrationOutstanding,
 } from "../src/stages/HandoffEmitterStage.js";
+import {
+  recordAuthoringSelection,
+  recordedAuthoringSelection,
+} from "../src/stages/PresentationAuthoringStage.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 import { writeSafeHavenRuntimeEvidence } from "./lib/safehaven-golden-runtime-evidence.js";
 
@@ -152,6 +156,21 @@ if (
 if (arguments_.includes("--improvements"))
   throw new Error("--improvements needs its file in one argument: --improvements=<file>");
 const improvementsFile = argValue("improvements")?.trim() || undefined;
+// --author-presentation: author this site's presentation from its own accepted content, brand and
+// references, instead of realizing the committed one (src/stages/PresentationAuthoringStage.ts).
+// Off by default. --presentation-spec=<file> uses a spec already authored and accepted, and calls
+// no provider. A resume goes on the way the build was started: its evidence says which.
+const acceptedPresentation = argValue("presentation-spec")?.trim() || undefined;
+const authoringRequested = arguments_.includes("--author-presentation") || acceptedPresentation;
+const authorPresentation = resumeTarget
+  ? recordedAuthoringSelection(resumeTarget.rootDir)
+  : authoringRequested
+    ? { ...(acceptedPresentation ? { acceptedSpec: acceptedPresentation } : {}) }
+    : undefined;
+if (resumeTarget && authoringRequested && !authorPresentation)
+  throw new Error(
+    `build ${resumeTarget.buildId} was started without --author-presentation; start a new build to author its presentation`,
+  );
 
 // Campaign 7 R2: --redesign marks this invocation as a redesign product
 // surface. On that surface a missing/COPY intent fails closed
@@ -229,6 +248,8 @@ const evidenceStore = dryRun
       rootDir: resumeTarget?.rootDir ?? (evidenceDir ? resolve(evidenceDir) : undefined),
     });
 const evidenceIndex = await evidenceStore.initialize();
+if (authorPresentation && !resumeTarget && !dryRun)
+  recordAuthoringSelection(evidenceStore.rootDir, authorPresentation);
 
 if (!explicitSpec) console.warn(`[spec] no --spec provided; defaulting to ${specPath}`);
 if (dryRun)
@@ -383,6 +404,7 @@ const plan = buildFactoryExecutionPlan({
   provision: shouldProvision,
   persistDeployBlock: !noPersistProvision,
   rollbackCreatedResources: !noRollbackProvision,
+  ...(authorPresentation ? { authorPresentation } : {}),
   ...(compileRequest
     ? { realization: { mode: "semantic-compiler" as const, requestPath: compileRequest } }
     : {}),

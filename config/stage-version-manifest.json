@@ -472,6 +472,10 @@
         {
           "version": "2.17.0",
           "fingerprint": "sha256:89a6ff8d41df2c66552b0b12bb1536d2f911802b3aaf71c7679cf9a449f6efa6"
+        },
+        {
+          "version": "2.18.0",
+          "fingerprint": "sha256:a9248f58b68ada720ddf99bb513a5f9dcc6e5a4bb3cd8b557b4b5ae216d931d2"
         }
       ]
     },
@@ -529,6 +533,10 @@
         {
           "version": "1.4.0",
           "fingerprint": "sha256:eaf6bbda71d4199d11cc13b26dcabdc7349203288001054c5155a3a8cc87488c"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:cda36ae99bca32d5a019d87ff14adf708d07366768a4c5d49e18865aa1401e6b"
         }
       ]
     },
@@ -997,6 +1005,10 @@
         {
           "version": "2.9.0",
           "fingerprint": "sha256:e223b014275381bff8765b58a6ac279bfd734aa84d5a66a349c84d5afa93ea56"
+        },
+        {
+          "version": "2.10.0",
+          "fingerprint": "sha256:fc19e7e0859944b0f640368adf231c595107f02f87f42f875b10a759fe10be9f"
         }
       ]
     },
@@ -1067,6 +1079,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:e05d6bd0ccf950b6a1ae0d9ee60690c96be1e431a2f70581856251be427c39f1",
           "output_unchanged": "Campaign 15 wave 3: writeVariants takes the variants list and names each rendition with its own extension; a generated image's renditions share its format, so their names and bytes are unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:86aa8930cd3d379ed742851b949b535ad7d98b3ec09ea1d01a6220ef86088c96",
+          "output_unchanged": "only its imported planner closure changed; the stage generates the same image for the same slot"
         }
       ]
     },
@@ -1534,6 +1551,15 @@
           "version": "1.3.1",
           "fingerprint": "sha256:c2d92eb8f5e206a4a46cf2e43724295092a0479d87fa874eff3262f8791f4e6f",
           "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
+        }
+      ]
+    },
+    "presentation-authoring": {
+      "module": "src/stages/PresentationAuthoringStage.ts",
+      "history": [
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:a03531ed99aac71c766866c9bf899267b9627001d449c0bd8d3fb721a1bfb579"
         }
       ]
     },
