@@ -643,7 +643,7 @@ const RETRYABLE = { retryable: true } as const;
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.5.0";
+  version = "1.6.0";
 
   /**
    * Schema-constrained presentation authoring (Campaign 11 L8, ADR-0024) runs only
@@ -939,6 +939,8 @@ export class DesignIntelligenceStage implements Stage {
 // with its cross-field rules (the same gate the envelope generator uses), and the
 // content-package references. Anything else is a typed stage failure: never
 // repaired, never retried with escalation (ADR-0020), never replaced by a default.
+// The presentation-authoring stage may return a refused reply to its author once,
+// with the validator's errors (ADR-0027).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const PRESENTATION_AUTHORING_CONTRACT = "website-bot.presentation-authoring/v1" as const;
@@ -1006,6 +1008,8 @@ export interface PresentationAuthoringInput {
   /** Who the business is, what it wrote and what it owns (src/intelligence/creative-brief.ts). */
   readonly creativeBrief?: CreativeBrief;
   readonly directive?: CreativeDirective;
+  /** Each placed picture this run could not show, and why. Such a spec is refused. */
+  readonly pictureErrors?: (spec: Record<string, unknown>) => string[];
   /** Revision loop: the accepted spec to edit and the findings the edit must address. */
   readonly revision?: {
     readonly prior: Record<string, unknown>;
@@ -1302,7 +1306,7 @@ function admitAuthoredSpec(
       "the reply references content outside the package",
       references,
     );
-  const pictures = input.creativeBrief ? unobtainablePictures(spec, input.creativeBrief) : [];
+  const pictures = input.pictureErrors?.(spec) ?? [];
   if (pictures.length > 0)
     throw authoringFailure(
       "unknown_content_reference",
@@ -1318,38 +1322,6 @@ function admitAuthoredSpec(
       "the reply names a typeface no site can load",
       fonts,
     );
-}
-
-/**
- * Pictures the spec places that this run has no way to obtain: a role that shows real people, work
- * or credentials when the client supplied no picture, or any picture when none was supplied and
- * generation is off. Refused here, so no page is designed around a picture that never arrives.
- */
-function unobtainablePictures(spec: Record<string, unknown>, brief: CreativeBrief): string[] {
-  if (brief.pictures.supplied.length > 0) return [];
-  type Section = {
-    image?: { role?: string };
-    scene?: { layers?: Array<{ source?: string; role?: string }> };
-  };
-  const routes = spec.routes as Array<{ route: string; sections: Section[] }>;
-  return routes.flatMap((route, r) =>
-    route.sections.flatMap((section, s) =>
-      [
-        section.image?.role,
-        ...(section.scene?.layers ?? [])
-          .filter((layer) => layer.source === "image")
-          .map((layer) => layer.role),
-      ]
-        .filter((role): role is string => role !== undefined)
-        .filter(
-          (role) => !brief.pictures.generation || brief.pictures.supplied_only_roles.includes(role),
-        )
-        .map(
-          (role) =>
-            `/routes/${r}/sections/${s}: no ${role} picture exists for ${route.route} and none may be made`,
-        ),
-    ),
-  );
 }
 
 /** The families a spec sets, by type role. */

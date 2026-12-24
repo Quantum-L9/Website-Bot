@@ -9,9 +9,10 @@
 // authorPresentationSpec. The accepted spec is kept with the build's evidence under the digest of
 // everything it was authored from. A resumed build whose inputs are unchanged admits that record
 // again, through the same gates, and buys nothing.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { parse } from "yaml";
+import { authoringCapabilities } from "../../scripts/generate-presentation-envelope.js";
 import { generateSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
 import { createModuleLogger } from "../core/logger.js";
 import { compileCreativeBrief } from "../intelligence/creative-brief.js";
@@ -20,6 +21,7 @@ import { BuildError } from "../pipeline/BuildError.js";
 import { evidenceDigest } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { placedPicturesOf } from "../realization/presentationPlacements.js";
 import { sha256Text } from "../services/hashing.js";
 import {
   type AuthoredPresentation,
@@ -30,6 +32,7 @@ import {
   type PresentationAuthoringInput,
   recordAuthoredPresentation,
 } from "./DesignIntelligenceStage.js";
+import { ImageAssetPlanningStage } from "./ImageAssetPlanningStage.js";
 
 const logger = createModuleLogger("stage:presentation-authoring");
 
@@ -88,6 +91,38 @@ export function recordedAuthoringSelection(
   return record.selection;
 }
 
+/**
+ * The authoring choice of a command line. A new build takes it from the flags. A resumed build keeps
+ * the one it was started with, unless the operator names an accepted spec, which replaces it; one
+ * started without authoring cannot begin it, since its evidence realizes another presentation.
+ */
+export function selectAuthoring(
+  args: readonly string[],
+  resumed?: { readonly buildId: string; readonly rootDir: string },
+): { selection: PresentationAuthoringSelection; chosenNow: boolean } | undefined {
+  const flag = "--presentation-spec";
+  const value = args.find((arg) => arg.startsWith(`${flag}=`))?.slice(flag.length + 1);
+  if (args.includes(flag) || value?.trim() === "")
+    throw new Error(`${flag} needs its file in one argument: ${flag}=<file>`);
+  const acceptedSpec = value?.trim();
+  const requested = acceptedSpec !== undefined || args.includes("--author-presentation");
+  if (!resumed)
+    return requested
+      ? { selection: { ...(acceptedSpec ? { acceptedSpec } : {}) }, chosenNow: true }
+      : undefined;
+  const recorded = recordedAuthoringSelection(resumed.rootDir);
+  if (!recorded) {
+    if (requested)
+      throw new Error(
+        `build ${resumed.buildId} was started without --author-presentation; start a new build to author its presentation`,
+      );
+    return undefined;
+  }
+  return acceptedSpec
+    ? { selection: { ...recorded, acceptedSpec }, chosenNow: true }
+    : { selection: recorded, chosenNow: false };
+}
+
 export interface PresentationAuthoringOptions extends PresentationAuthoringSelection {
   readonly specPath: string;
   readonly workspaceRoot?: string;
@@ -99,8 +134,8 @@ export interface PresentationAuthoringRecord {
   readonly client_id: string;
   readonly spec_id: string;
   readonly origin: "authored" | "accepted_spec";
-  /** Digest of every input the spec was authored from; a change re-authors. */
-  readonly inputs_digest: string;
+  /** The digest of each input the spec was authored from. */
+  readonly input_digests: Readonly<Record<string, string>>;
   readonly inputs: AuthoredPresentation["inputs"] & {
     readonly brief_digest: string;
     readonly directive?: string;
@@ -129,7 +164,7 @@ function referenceEvidence(ctx: BuildContext): DesignReferenceEvidence[] {
 
 export class PresentationAuthoringStage implements Stage {
   name = "presentation-authoring";
-  version = "1.0.0";
+  version = "1.1.0";
   evidence = {
     inputs: (_ctx: BuildContext): EvidenceKind[] => [],
     outputs: (_ctx: BuildContext): EvidenceKind[] => [],
@@ -151,20 +186,21 @@ export class PresentationAuthoringStage implements Stage {
       return;
     }
     const input = this.authoringInput(ctx);
-    const inputsDigest = evidenceDigest({
-      client: input.clientId,
-      variant: input.variant,
-      domain_spec: input.domainSpec,
+    const accepted = this.acceptedSpecText();
+    const digests = {
+      identity: evidenceDigest({ client: input.clientId, variant: input.variant }),
+      domain_spec: evidenceDigest(input.domainSpec),
       content: input.contentPackage.sha256,
-      references: input.designReferences,
+      references: evidenceDigest(input.designReferences),
       schema: sha256Text(new TextDecoder().decode(input.schemaBytes)),
-      brief: input.creativeBrief,
-      directive: input.directive ?? null,
-      accepted_spec: this.options.acceptedSpec ?? null,
-    });
-    const recorded = this.readRecord(ctx, input, inputsDigest);
-    const authored = recorded ?? (await this.obtain(ctx, input));
-    if (!recorded) this.writeRecord(ctx, input, inputsDigest, authored);
+      capabilities: evidenceDigest(authoringCapabilities()),
+      brief: evidenceDigest(input.creativeBrief),
+      directive: evidenceDigest(input.directive ?? null),
+      accepted_spec: accepted === undefined ? "none" : sha256Text(accepted),
+    };
+    const recorded = this.readRecord(ctx, input, digests);
+    const authored = recorded ?? (await this.obtain(ctx, input, accepted));
+    if (!recorded) this.writeRecord(ctx, input, digests, authored);
     recordAuthoredPresentation(ctx, authored);
     logger.info(
       { specId: authored.specId, revision: authored.revision, reused: Boolean(recorded) },
@@ -172,25 +208,39 @@ export class PresentationAuthoringStage implements Stage {
     );
   }
 
-  private async obtain(
-    ctx: BuildContext,
-    input: PresentationAuthoringInput,
-  ): Promise<AuthoredPresentation> {
+  /** The accepted spec the build was given, as text; undefined when it authors its own. */
+  private acceptedSpecText(): string | undefined {
     const accepted = this.options.acceptedSpec;
-    if (!accepted)
-      return authorPresentationSpec(ctx, input, { corrections: AUTHORING_CORRECTIONS });
+    if (!accepted) return undefined;
     const path = this.confined(accepted);
-    let spec: unknown;
     try {
-      spec = parse(readFileSync(path, "utf-8"));
+      return readFileSync(path, "utf-8");
     } catch {
       throw new BuildError(
         "MISSING_INPUT",
         `accepted presentation spec is unreadable: ${accepted}`,
       );
     }
+  }
+
+  private async obtain(
+    ctx: BuildContext,
+    input: PresentationAuthoringInput,
+    accepted: string | undefined,
+  ): Promise<AuthoredPresentation> {
+    if (accepted === undefined)
+      return authorPresentationSpec(ctx, input, { corrections: AUTHORING_CORRECTIONS });
+    let spec: unknown;
+    try {
+      spec = parse(accepted);
+    } catch {
+      // Reported below with the same refusal as any other document.
+    }
     if (!spec || typeof spec !== "object" || Array.isArray(spec))
-      throw new BuildError("VALIDATION_FAILED", `${accepted} is not a presentation spec`);
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `${this.options.acceptedSpec} is not a presentation spec`,
+      );
     return admitPresentationSpec(
       { ...spec, spec_id: `${input.clientId}.${input.variant}`, domain_spec: input.domainSpec },
       input,
@@ -243,6 +293,15 @@ export class PresentationAuthoringStage implements Stage {
       // Names the document in the envelope, not the build, so equal specs give equal envelopes.
       specPath: `${AUTHORED_DIR}/${ctx.clientId}.${variant}.presentation.yaml`,
       creativeBrief: compileCreativeBrief(ctx),
+      // The run's own image plan answers: a page is never designed around a picture that cannot come.
+      pictureErrors: (spec) =>
+        ImageAssetPlanningStage.unobtainablePictures(
+          ctx,
+          placedPicturesOf(spec as Parameters<typeof placedPicturesOf>[0]),
+        ).map(
+          ({ picture, reason }) =>
+            `${picture.placement} (section ${picture.sectionIds.join(", ") || "faqs"}): ${reason}`,
+        ),
       ...(this.options.directive ? { directive: this.options.directive } : {}),
     };
   }
@@ -253,12 +312,14 @@ export class PresentationAuthoringStage implements Stage {
 
   /**
    * The spec this build already settled, when nothing it was authored from changed. The record is
-   * admitted again rather than trusted; one that no longer passes, or was edited, is refused.
+   * admitted again rather than trusted; one that no longer passes, or was edited, is refused. A brief
+   * alone can change on a resume (the client's site is read again): the settled spec then stands as
+   * long as it is still admitted, so a new alt text never buys a new design.
    */
   private readRecord(
     ctx: BuildContext,
     input: PresentationAuthoringInput,
-    inputsDigest: string,
+    digests: Readonly<Record<string, string>>,
   ): AuthoredPresentation | undefined {
     const path = this.recordPath(ctx);
     if (!existsSync(path)) return undefined;
@@ -277,11 +338,26 @@ export class PresentationAuthoringStage implements Stage {
         "CHECKPOINT_INVALID",
         `${PRESENTATION_AUTHORING_FILE} is not this build's authoring record`,
       );
-    if (record.inputs_digest !== inputsDigest) {
-      logger.warn("Authoring inputs changed since the recorded spec; authoring again");
+    const changed = Object.keys(digests).filter(
+      (name) => record.input_digests?.[name] !== digests[name],
+    );
+    const onlyBrief = changed.length === 1 && changed[0] === "brief";
+    if (changed.length > 0 && !onlyBrief) {
+      logger.warn({ changed }, "Authoring inputs changed since the recorded spec; authoring again");
       return undefined;
     }
-    const admitted = admitPresentationSpec(record.spec, input);
+    let admitted: AuthoredPresentation;
+    try {
+      admitted = admitPresentationSpec(record.spec, input);
+    } catch (error) {
+      if (!onlyBrief) throw error;
+      logger.warn(
+        { changed },
+        "The recorded spec no longer fits this run's brief; authoring again",
+      );
+      return undefined;
+    }
+    if (onlyBrief) logger.info({ changed }, "Kept the recorded spec: it still fits this run");
     if (
       admitted.specSha256 !== record.spec_sha256 ||
       admitted.envelopeSha256 !== record.envelope_sha256
@@ -296,7 +372,7 @@ export class PresentationAuthoringStage implements Stage {
   private writeRecord(
     ctx: BuildContext,
     input: PresentationAuthoringInput,
-    inputsDigest: string,
+    digests: Readonly<Record<string, string>>,
     authored: AuthoredPresentation,
   ): void {
     const record: PresentationAuthoringRecord = {
@@ -305,7 +381,7 @@ export class PresentationAuthoringStage implements Stage {
       client_id: ctx.clientId,
       spec_id: authored.specId,
       origin: this.options.acceptedSpec ? "accepted_spec" : "authored",
-      inputs_digest: inputsDigest,
+      input_digests: digests,
       inputs: {
         ...authored.inputs,
         brief_digest: evidenceDigest(input.creativeBrief),
@@ -317,10 +393,13 @@ export class PresentationAuthoringStage implements Stage {
     };
     const root = ctx.evidenceStore.rootDir;
     mkdirSync(join(root, "presentation"), { recursive: true });
-    writeFileSync(this.recordPath(ctx), `${JSON.stringify(record, null, 2)}\n`, "utf-8");
     writeFileSync(
       join(root, "presentation", `${authored.specId}.presentation.yaml`),
       authored.specBytes,
     );
+    // Last and in one step: a build stopped here leaves a whole record or none.
+    const partial = `${this.recordPath(ctx)}.partial`;
+    writeFileSync(partial, `${JSON.stringify(record, null, 2)}\n`, "utf-8");
+    renameSync(partial, this.recordPath(ctx));
   }
 }

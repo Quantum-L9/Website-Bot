@@ -476,6 +476,11 @@
         {
           "version": "2.18.0",
           "fingerprint": "sha256:a9248f58b68ada720ddf99bb513a5f9dcc6e5a4bb3cd8b557b4b5ae216d931d2"
+        },
+        {
+          "version": "2.18.0",
+          "fingerprint": "sha256:f1ebcdd4fd8c51a7f8ab61accdc861ad7e5052c11822de53883d17dc5def0c9a",
+          "output_unchanged": "only the imported authoring gate changed; the stage writes the same request for the same admitted spec"
         }
       ]
     },
@@ -537,6 +542,10 @@
         {
           "version": "1.5.0",
           "fingerprint": "sha256:cda36ae99bca32d5a019d87ff14adf708d07366768a4c5d49e18865aa1401e6b"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:f1dae96c5e1eae6f86fc679fd9188b7be834a4577ca250625059531c691ecaff"
         }
       ]
     },
@@ -1009,6 +1018,10 @@
         {
           "version": "2.10.0",
           "fingerprint": "sha256:fc19e7e0859944b0f640368adf231c595107f02f87f42f875b10a759fe10be9f"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:08f245e589e7c3f4af8e71ee2ebd2671aa82bef8924c66dcad59040f4679e885"
         }
       ]
     },
@@ -1083,6 +1096,11 @@
         {
           "version": "2.3.1",
           "fingerprint": "sha256:86aa8930cd3d379ed742851b949b535ad7d98b3ec09ea1d01a6220ef86088c96",
+          "output_unchanged": "only its imported planner closure changed; the stage generates the same image for the same slot"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:b74f654d26b6552f443a85276bed09e9f23340a3d09860df9c08deb735fefdbf",
           "output_unchanged": "only its imported planner closure changed; the stage generates the same image for the same slot"
         }
       ]
@@ -1560,6 +1578,10 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:a03531ed99aac71c766866c9bf899267b9627001d449c0bd8d3fb721a1bfb579"
+        },
+        {
+          "version": "1.1.0",
+          "fingerprint": "sha256:1821ccab804ce9ffa7ca67049d23e4f0d391a871e5d6df3ba072606ead141b7e"
         }
       ]
     },

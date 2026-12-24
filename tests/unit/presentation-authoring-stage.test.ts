@@ -30,12 +30,14 @@ import {
   ImageAssetPlanningStage,
   imagePlanningFor,
   slotsForPlacedPictures,
+  withOwnPlacements,
 } from "../../src/stages/ImageAssetPlanningStage.js";
 import {
   PRESENTATION_AUTHORING_FILE,
   PresentationAuthoringStage,
   recordAuthoringSelection,
   recordedAuthoringSelection,
+  selectAuthoring,
 } from "../../src/stages/PresentationAuthoringStage.js";
 import { FIXTURES, makeCtx, replay } from "../fixtures/c11-authoring/m1.js";
 import { QAP_SPEC, qapContentPackage } from "../fixtures/c11-compiler-realization/runInputs.js";
@@ -63,6 +65,19 @@ function acceptedRun(fixtures: string[], rootDir = mkdtempSync(join(tmpdir(), "w
   });
   return { ctx, requests, rootDir };
 }
+
+/** A sealed blueprint that asks for no picture of its own. */
+const BLUEPRINT = {
+  payload: {
+    strategy: { experience_attributes: [], differentiation: [], forbid: [] },
+    conversion: {},
+    routes: [],
+    visual_requirements: [],
+    design_direction: {
+      palette_authority: { source: "none", tokens: {}, observed_characteristics: [] },
+    },
+  },
+};
 
 const stage = (over: Partial<ConstructorParameters<typeof PresentationAuthoringStage>[0]> = {}) =>
   new PresentationAuthoringStage({ specPath: QAP_SPEC, variant: VARIANT, ...over });
@@ -146,6 +161,14 @@ void test("changed inputs are authored again, and an edited record is refused", 
     "the author is told the direction",
   );
 
+  // Another alt text on the client's site changes the brief, not the design.
+  const calm = { directive: { id: "calm", statement: "Quiet and exact." } };
+  const recrawled = acceptedRun([], first.rootDir);
+  Object.assign(recrawled.ctx.domainSpec, { geography: { primary_state: "Ohio" } });
+  await stage(calm).run(recrawled.ctx);
+  assert.equal(recrawled.requests.length, 0, "a design that still fits is not bought again");
+  assert.deepEqual(authoredPresentationOf(recrawled.ctx), authoredPresentationOf(changed.ctx));
+
   const path = join(first.rootDir, PRESENTATION_AUTHORING_FILE);
   const record = JSON.parse(readFileSync(path, "utf-8"));
   record.spec.visual_system.type.roles.body = "Manrope";
@@ -214,10 +237,12 @@ void test("a picture nobody supplied and nobody may generate is never designed a
     writeFileSync(file, JSON.stringify(spec));
     const { ctx } = acceptedRun([]);
     ctx.domainSpec.assets = assets as never;
+    Object.assign(ctx, { websiteBlueprint: BLUEPRINT });
     await stage({ acceptedSpec: file.slice(ROOT.length + 1) }).run(ctx);
   };
-  const logo = { id: "logo", path: "logo.png", intendedPlacement: "global:logo" };
-  const photo = { id: "crew", path: "crew.jpg", altText: "Two people at a sorting line" };
+  const path = "inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg";
+  const logo = { id: "logo", path, intendedPlacement: "global:logo" };
+  const photo = { id: "line", path, altText: "Two people at a sorting line" };
   try {
     const off = { generation: { enabled: false } };
     const on = { generation: { enabled: true } };
@@ -233,10 +258,36 @@ void test("a picture nobody supplied and nobody may generate is never designed a
       "people are never invented",
     );
     await admit("service", on);
-    await admit("team", { ...on, providedImages: [photo] });
+    await assert.rejects(
+      admit("team", { ...on, providedImages: [photo] }),
+      failed("unknown_content_reference"),
+      "a photograph the image plan would not use does not count",
+    );
+    await admit("team", {
+      ...on,
+      providedImages: [{ ...photo, intendedPlacement: "/:team" }],
+    });
   } finally {
     rmSync(dir, { recursive: true });
   }
+});
+
+void test("a page is never designed around more pictures than its image plan may make", async () => {
+  const picture = (section: string) => ({
+    placement: "/:service",
+    role: "service",
+    sectionIds: section ? [section] : [],
+  });
+  const { ctx } = acceptedRun([]);
+  Object.assign(ctx, { websiteBlueprint: BLUEPRINT });
+  ctx.domainSpec.assets = { generation: { enabled: true } } as never;
+  const unobtainable = (...sections: string[]) =>
+    ImageAssetPlanningStage.unobtainablePictures(ctx, sections.map(picture)).map(
+      (entry) => entry.picture.sectionIds,
+    );
+  assert.deepEqual(unobtainable("a", "b"), []);
+  assert.deepEqual(unobtainable("a", "b", "c"), [["c"]], "the page's generation cap is two");
+  assert.deepEqual(unobtainable("a", ""), [[]], "a FAQ-only section cannot own a second picture");
 });
 
 void test("the pictures planned are the authored presentation's, not the committed one's", async () => {
@@ -309,7 +360,17 @@ void test("each placed picture gets the slot its section reads, and no declared 
   assert.deepEqual(
     repeated.added.map((slot) => slot.placement),
     ["/:service", "/:service#b"],
-    "two sections with one role never share a picture",
+  );
+  assert.deepEqual(
+    withOwnPlacements(
+      [{ id: "logo", placement: "global:logo", required: true }, ...repeated.added],
+      [
+        { placement: "/:service", role: "service", sectionIds: ["a"] },
+        { placement: "/:service", role: "service", sectionIds: ["b"] },
+      ],
+    ).map((slot) => slot.placement),
+    ["global:logo", "/:service#a", "/:service#b"],
+    "a repeated role leaves no plain key a third section could fall back to",
   );
 });
 
@@ -351,6 +412,28 @@ void test("the author is offered only typefaces a site can load", () => {
   const families = loadableTypefaces().map((face) => face.family);
   assert.ok(families.includes("Source Serif 4"));
   assert.ok(!families.includes("Libre Baskerville"), "it ships no variable file");
+});
+
+void test("the brief's palette is the one the blueprint resolved, not a lower-ranked one", () => {
+  const { ctx } = acceptedRun([]);
+  Object.assign(ctx, {
+    clientVision: { ...ctx.domainSpec.client_vision, palette: { primary: "#EEEEEE" } },
+    websiteBlueprint: {
+      payload: {
+        strategy: { experience_attributes: [], differentiation: [], forbid: [] },
+        conversion: {},
+        routes: [],
+        design_direction: {
+          palette_authority: {
+            source: "first_party_design_spec",
+            tokens: { primary: "#111111" },
+            observed_characteristics: [],
+          },
+        },
+      },
+    },
+  });
+  assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#111111" });
 });
 
 void test("the brief never passes an observed palette as the brand's, and names what is missing", () => {
@@ -415,4 +498,33 @@ void test("a build stopped before authoring resumes with the choice it was start
   assert.equal(recordedAuthoringSelection(rootDir), undefined);
   recordAuthoringSelection(rootDir, { acceptedSpec: "semantic/x.yaml" });
   assert.deepEqual(recordedAuthoringSelection(rootDir), { acceptedSpec: "semantic/x.yaml" });
+});
+
+void test("the command line never drops an accepted spec in silence", () => {
+  assert.equal(selectAuthoring([]), undefined);
+  assert.deepEqual(selectAuthoring(["--author-presentation"]), { selection: {}, chosenNow: true });
+  for (const args of [["--presentation-spec", "a.yaml"], ["--presentation-spec="]])
+    assert.throws(() => selectAuthoring(["--author-presentation", ...args]), /one argument/);
+
+  const rootDir = mkdtempSync(join(tmpdir(), "wbci-select-"));
+  const resumed = { buildId: "b1", rootDir };
+  assert.equal(selectAuthoring([], resumed), undefined, "an unauthored build stays unauthored");
+  assert.throws(() => selectAuthoring(["--author-presentation"], resumed), /start a new build/);
+  recordAuthoringSelection(rootDir, { variant: "v9" });
+  assert.deepEqual(selectAuthoring([], resumed), {
+    selection: { variant: "v9" },
+    chosenNow: false,
+  });
+  assert.deepEqual(selectAuthoring(["--presentation-spec=a.yaml"], resumed), {
+    selection: { variant: "v9", acceptedSpec: "a.yaml" },
+    chosenNow: true,
+  });
+});
+
+void test("a refused reused build id leaves the earlier build's choice as it was", () => {
+  const source = read("scripts/run-pipeline.ts");
+  assert.ok(
+    source.indexOf("recordAuthoringSelection(evidenceStore") > source.indexOf("SpendLedger.open("),
+    "the ledger refuses a build id that already ran before anything is written",
+  );
 });

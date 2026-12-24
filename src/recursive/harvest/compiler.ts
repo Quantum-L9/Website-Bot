@@ -72,6 +72,7 @@ const STAGE_OWNER_MAP: Record<string, string> = {
   "source-site-ingestion": "SourceSiteIngestion",
   "design-intelligence": "DesignIntelligence",
   "content-generation": "ContentGeneration",
+  "presentation-authoring": "PresentationAuthoring",
   "schema-generator": "SchemaGenerator",
   "image-planning": "ImageAssetPlanning",
   "image-generation": "ImageGeneration",

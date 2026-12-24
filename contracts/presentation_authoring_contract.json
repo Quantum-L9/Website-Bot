@@ -1,10 +1,11 @@
 {
   "schema": "website-bot.presentation-authoring-contract/v1",
   "contract": "website-bot.presentation-authoring/v1",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "owner": "Quantum-L9/Website-Bot",
   "authority": [
     "docs/adr/ADR-0024-compiler-only-website-realization.md",
+    "docs/adr/ADR-0027-presentation-authored-within-the-run.md",
     "docs/architecture/compiler-native-invariants.yaml#I02",
     "docs/campaigns/campaign-11-sce-gdr-02/DECISIONS.yaml#D-14"
   ],
@@ -17,8 +18,8 @@
     "task_type": "strategic_reasoning",
     "requires_reasoning": true,
     "retry": "none",
-    "correction": "presentation-authoring stage only: a reply refused as identity_mismatch, schema_violation or unknown_content_reference is returned to the author once with the validator's errors, and the same admission applies; every other refusal, and a second one, fails the build",
-    "replay": "the accepted spec is kept in the build's evidence under the digest of everything it was authored from; a resume with the same inputs admits it again and calls no provider",
+    "correction": "presentation-authoring stage only: a reply refused as identity_mismatch, schema_violation or unknown_content_reference is returned to the author once with the validator's errors, and the same admission applies; every other refusal, and a second one, fails the build. It is a new bounded request, not a retry (ADR-0027 clause 4)",
+    "replay": "the accepted spec is kept in the build's evidence beside a digest of each input it was authored from; a resume admits it again and calls no provider. When only the creative brief changed it stands as long as it is still admitted; any other changed input is authored again",
     "escalation": "none",
     "spend": "reserved and recorded by the client's per-build allowance (LLM_BUILD_BUDGET_USD); no paid call without an operator cap (D-03)"
   },
@@ -48,7 +49,7 @@
     "pinned identity: client_id, spec_id, domain_spec",
     "closed schema and cross-field rules (validatePresentationSpec)",
     "content references inside the pinned content package",
-    "with a creative brief: every placed picture has a source (a supplied picture, or permitted generation; never generation for roles that show real people, work or credentials), and every typeface is self-hosted",
+    "inside a build: the run's own image plan has a source for every placed picture, its generation cap and the roles never generated included (ImageAssetPlanningStage.unobtainablePictures), and every typeface is self-hosted",
     "envelope rendered by the L2 generator"
   ],
   "failure": {

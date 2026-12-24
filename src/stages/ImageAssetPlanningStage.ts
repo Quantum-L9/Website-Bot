@@ -417,6 +417,29 @@ export function slotsForPlacedPictures(
   return { served: [...served], added };
 }
 
+/**
+ * Gives every picture of a role that repeats on a route a key of its own. The shell falls back from a
+ * section's own key to the route's plain one, so a plain key beside qualified ones would show the
+ * first section's picture wherever a later one stayed empty (the generation cap alone does that).
+ */
+export function withOwnPlacements(
+  slots: readonly ImageSlotSpec[],
+  pictures: readonly PlacedPicture[],
+): ImageSlotSpec[] {
+  const taken = new Set(slots.map((slot) => slot.placement));
+  const owned = (picture: PlacedPicture) =>
+    picture.sectionIds.map((id) => sectionQualifiedPlacement(picture.placement, id));
+  return slots.map((slot) => {
+    const sharing = pictures.filter((picture) => picture.placement === slot.placement);
+    if (sharing.length < 2) return slot;
+    const owner = sharing.find((picture) => !owned(picture).some((key) => taken.has(key)));
+    const placement = owner ? owned(owner)[0] : undefined;
+    if (!placement) return slot;
+    taken.add(placement);
+    return { ...slot, placement };
+  });
+}
+
 /** The planning options of a plan: the compiler path reads its placed pictures from the request. */
 export function imagePlanningFor(realization?: { requestPath: string }): ImageAssetPlanningOptions {
   if (!realization) return { compilerRealization: false };
@@ -433,7 +456,7 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.10.0";
+  version = "2.11.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -546,18 +569,68 @@ export class ImageAssetPlanningStage implements Stage {
     );
   }
 
+  /**
+   * The pictures of a presentation this run could not show, each with the reason: the plan the run
+   * would make for them, asked before the presentation is accepted. Reads files; stages none.
+   */
+  static unobtainablePictures(
+    ctx: BuildContext,
+    pictures: readonly PlacedPicture[],
+  ): { picture: PlacedPicture; reason: string }[] {
+    if (pictures.length === 0) return [];
+    const stage = new ImageAssetPlanningStage({
+      compilerRealization: true,
+      placedImages: () => new Set(),
+      placedPictures: () => pictures,
+    });
+    const assets = ctx.domainSpec.assets;
+    const provided = withIdentifiedLogo(assets?.providedImages ?? []);
+    const plan = planImageAssets({
+      slots: stage.resolveSlots(ctx, assets, provided, true),
+      provided: stage.inspectProvided(provided, ctx.dryRun).map(stage.toCandidate),
+      sourceCandidates: ctx.sourceSiteManifest?.images ?? [],
+      generationEnabled: assets?.generation?.enabled !== false,
+      vertical: ctx.domainSpec.vertical,
+      staticIllustration: false,
+    });
+    const repeated = (picture: PlacedPicture) =>
+      pictures.filter((other) => other.placement === picture.placement).length > 1;
+    return pictures.flatMap((picture) => {
+      const keys = picture.sectionIds.map((id) => sectionQualifiedPlacement(picture.placement, id));
+      if (repeated(picture) && keys.length === 0)
+        return [{ picture, reason: "it stands with no content section that could own it" }];
+      const planned = plan.assets.find((asset) => keys.includes(asset.placement));
+      const asset = planned ?? plan.assets.find((entry) => entry.placement === picture.placement);
+      if (!asset) return [{ picture, reason: "the run plans no picture for it" }];
+      return asset.resolution.source === "unresolved"
+        ? [{ picture, reason: asset.resolution.reason }]
+        : [];
+    });
+  }
+
   private resolveSlots(
     ctx: BuildContext,
     assets: BuildContext["domainSpec"]["assets"],
     providedSpecs: ProvidedImageSpec[],
     redesign: boolean,
   ): ImageSlotSpec[] {
+    const pictures = this.options.placedPictures?.(ctx);
+    const slots = this.declaredSlots(ctx, assets, providedSpecs, redesign, pictures);
+    return pictures ? withOwnPlacements(slots, pictures) : slots;
+  }
+
+  private declaredSlots(
+    ctx: BuildContext,
+    assets: BuildContext["domainSpec"]["assets"],
+    providedSpecs: ProvidedImageSpec[],
+    redesign: boolean,
+    pictures: readonly PlacedPicture[] | undefined,
+  ): ImageSlotSpec[] {
     const slots = assets?.imageSlots ?? [];
     const subject = {
       vertical: ctx.domainSpec.vertical,
       locality: ctx.domainSpec.geography?.primary_state,
     };
-    const pictures = this.options.placedPictures?.(ctx);
     if (!redesign || (this.options.compilerRealization && !this.options.placedImages)) {
       // One asset-selection rule for every build: explicitly placed (or the one
       // unambiguous) client images enter the slot inventory without being
