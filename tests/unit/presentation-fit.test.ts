@@ -222,3 +222,15 @@ test("copy that speaks of a drawing on the page gets one", () => {
   assert.equal(promise(said, { kind: "illustration" }), "");
   assert.equal(promise("We model your records as a graph of accounts."), "");
 });
+
+test("questions stand with the section that introduces them", () => {
+  const ctx = run();
+  const page = ctx.structuredContentPackage?.payload.routes[0] as unknown as { sections: object[] };
+  page.sections.push({ section_id: "ask", heading: "Questions", blocks: [paragraph] });
+  const [hero, process, faqs] = whole;
+  const ask = { content: ["ask"], tone: "surface" };
+  const said = (...sections: unknown[]) => presentationFitErrors(ctx, spec({ sections })).join();
+  assert.match(said(hero, ask, process, faqs), /ask introduces the questions; put faqs in its/);
+  assert.equal(said(hero, process, ask, faqs), "");
+  assert.equal(said(hero, process, { content: ["ask", "faqs"] }), "");
+});

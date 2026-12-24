@@ -207,6 +207,21 @@ function labelErrors(route: Route, content: ReadonlyMap<string, ContentSection>)
   });
 }
 
+const QUESTIONS = /\b(questions|faqs?)\b/i;
+
+/** A heading "Questions" with the answers two sections further on reads as an empty section. */
+function questionErrors(route: Route, content: ReadonlyMap<string, ContentSection>): string[] {
+  const sections = route.sections ?? [];
+  const intro = [...content.values()].find(({ heading }) => QUESTIONS.test(heading ?? ""));
+  const at = sections.findIndex(({ content: own }) => own?.includes(intro?.section_id ?? ""));
+  const answers = sections.findIndex(({ content: own }) => own?.includes("faqs"));
+  return !intro || at < 0 || answers < 0 || answers === at || answers === at + 1
+    ? []
+    : [
+        `${route.route}: ${intro.section_id} introduces the questions; put faqs in its entry, after it`,
+      ];
+}
+
 /** Everything `spec` asks of this run that the run does not hold; empty when it can be built. */
 export function presentationFitErrors(
   ctx: BuildContext,
@@ -267,6 +282,7 @@ export function presentationFitErrors(
         ...markErrors(route),
         ...labelErrors(route, content),
         ...promiseErrors(route, content),
+        ...questionErrors(route, content),
         ...foldErrors(route, lead, hasEmail),
         ...(route.sections ?? []).flatMap((section) =>
           sectionErrors(route.route, section, content),

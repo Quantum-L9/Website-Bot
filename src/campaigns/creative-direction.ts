@@ -98,7 +98,8 @@ export interface CreativeConfig {
   directives?: CreativeDirective[];
   /**
    * Designs of this site's earlier campaigns to go on from. Each counts as one of the directions and
-   * is tried first: its author gets the design back with what the judge said against it.
+   * is tried first. One the judge preferred, and something else refused, is measured again as it
+   * stands; any other goes back to an author with what the judge said against it.
    */
   continues?: { campaign: string; candidate: string }[];
   /** Pictures may be generated, up to this many US dollars each candidate. Absent: none are. */
@@ -439,6 +440,11 @@ export function creativeDirector(options: CreativeOptions) {
       directive,
       text: readFileSync(spec, "utf8"),
       findings: (reports as JudgeReport[]).flatMap((report) => critiqueOf(report, true)),
+      preferred:
+        reports.length > 0 &&
+        (reports as JudgeReport[]).every(
+          ({ aggregate }) => (aggregate.wilson_lower_bound ?? 0) > 0.5,
+        ),
     };
   });
 
@@ -518,13 +524,14 @@ export function creativeDirector(options: CreativeOptions) {
       ? readFileSync(join(candidateDir(idea.revises), "presentation.yaml"), "utf8")
       : earlier?.text;
     const prior = text ? (parse(text) as Record<string, unknown>) : undefined;
+    const revision = { prior: prior ?? {}, findings: idea.findings ?? earlier?.findings ?? [] };
     await new PresentationAuthoringStage({
       specPath,
       workspaceRoot: root,
       variant,
       directive: idea.directive,
       learnings: idea.notes ?? [],
-      ...(prior ? { revision: { prior, findings: idea.findings ?? earlier?.findings ?? [] } } : {}),
+      ...(earlier?.preferred ? { start: prior } : prior ? { revision } : {}),
     }).run(ctx);
     const authored = authoredPresentationOf(ctx);
     if (!authored) throw new Error(`${id}: authoring settled no presentation`);

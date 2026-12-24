@@ -67,16 +67,18 @@ remember qualified.
    (`src/realization/presentationFit.ts`). Each was a paid design the build or a gate refused, or a page
    that read as a document. The same list refuses what the judge marked down on nearly every page it saw:
    an opening that leaves half a wide screen empty, the logo again over a title the navigation already
-   carries it above, a label that repeats a heading, and copy that speaks of a drawing on a page that shows none. What a logo's file is drawn on is measured from its pixels and told to the author.
+   carries it above, a label that repeats a heading, copy that speaks of a drawing on a page that shows
+   none, and questions set apart from the section that introduces them. What a logo's file is drawn on is measured from its pixels and told to the author.
 11. **The site's own content is answered for first.** If the starting version fails a gate that only its
    content decides, every design would fail it too: the campaign stops BLOCKED before a design is bought.
 12. **Three judge replies in a row without a verdict end the comparison** as incomplete, and only a
    complete reply with both sites' scores and defect lists is kept.
 
 13. **A new campaign may go on from an earlier design.** `creative.continues` names designs of the same
-   site's earlier campaigns. Each counts as one of the directions, is tried first, and its author gets
-   the design back with what the judge said against it. It arrives with no standing: it is authored,
-   compiled, measured and judged again like any other. With `--learn-from`, the judge's reasons of those
+   site's earlier campaigns. Each counts as one of the directions and is tried first. A design the judge
+   preferred and something else refused is taken as it stands, and an author corrects only what
+   today's rules refuse in it. Any other goes back to an author with what the judge said against it. It
+   arrives with no standing: it is admitted, compiled, measured and judged again like any other. With `--learn-from`, the judge's reasons of those
    campaigns also reach the author and whoever proposes new directions, for the same client only.
 
 ## Consequences

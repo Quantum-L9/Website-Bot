@@ -113,7 +113,7 @@ function judgeReport(invocation: JudgeInvocation, answer: Answer): JudgeReport {
       decisive: 1,
       candidate_wins: answer === "win" ? 1 : 0,
       win_rate: null,
-      wilson_lower_bound: null,
+      wilson_lower_bound: answer === "win" ? 0.6 : null,
       mean_delta: {},
     },
     instruction_sha256: null,
@@ -407,6 +407,30 @@ void test("a new campaign goes on from an earlier design, with what was said aga
         .length,
       1,
     );
+  } finally {
+    first.dispose();
+    second.dispose();
+  }
+});
+
+void test("a design the judge preferred is measured again as it stands, without a paid reply", async () => {
+  const config = { ...CREATIVE, revisions: 0 };
+  const verdicts = { "C1 vs C0": "win", "C2 vs C1": "lose" } as const;
+  const first = campaign("liked", { verdicts }, config);
+  const continues = [{ campaign: basename(first.campaignRoot), candidate: "C1" }];
+  const second = campaign(
+    "again",
+    { verdicts: { "C1 vs C0": "lose" } },
+    { ...config, directions: 1, continues },
+  );
+  try {
+    await first.run();
+    await second.run();
+    assert.equal(second.calls.author.length, 0);
+    assert.ok(second.calls.judged.includes("C1 vs C0"), "it is judged again like any other");
+    const routes = (root: string) =>
+      readFileSync(join(root, "candidates/C1/presentation.yaml"), "utf8").split("\nroutes:")[1];
+    assert.equal(routes(second.campaignRoot), routes(first.campaignRoot));
   } finally {
     first.dispose();
     second.dispose();

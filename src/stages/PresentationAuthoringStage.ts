@@ -61,6 +61,11 @@ export interface PresentationAuthoringSelection {
   /** What earlier comparisons of designs showed. Advice for the author, never a rule. */
   readonly learnings?: readonly string[];
   /**
+   * A design of an earlier run to take as it stands. The author is asked only to correct what this
+   * run's rules refuse in it.
+   */
+  readonly start?: Record<string, unknown>;
+  /**
    * Workspace-relative path of a presentation spec already authored and accepted. It is admitted
    * against this run's inputs and no provider is called.
    */
@@ -173,7 +178,7 @@ function referenceEvidence(ctx: BuildContext): DesignReferenceEvidence[] {
 
 export class PresentationAuthoringStage implements Stage {
   name = "presentation-authoring";
-  version = "1.7.0";
+  version = "1.8.0";
   evidence = {
     inputs: (_ctx: BuildContext): EvidenceKind[] => [],
     outputs: (_ctx: BuildContext): EvidenceKind[] => [],
@@ -211,6 +216,7 @@ export class PresentationAuthoringStage implements Stage {
       // Named only when given, so a record written before they existed still answers its build.
       ...(input.revision ? { revision: evidenceDigest(input.revision) } : {}),
       ...(input.learnings ? { learnings: evidenceDigest(input.learnings) } : {}),
+      ...(this.options.start ? { start: evidenceDigest(this.options.start) } : {}),
     };
     const recorded = this.readRecord(ctx, input, digests);
     const authored = recorded ?? (await this.obtain(ctx, input, accepted));
@@ -243,7 +249,10 @@ export class PresentationAuthoringStage implements Stage {
     accepted: string | undefined,
   ): Promise<AuthoredPresentation> {
     if (accepted === undefined)
-      return authorPresentationSpec(ctx, input, { corrections: AUTHORING_CORRECTIONS });
+      return authorPresentationSpec(ctx, input, {
+        corrections: AUTHORING_CORRECTIONS,
+        ...(this.options.start ? { start: this.options.start } : {}),
+      });
     let spec: unknown;
     try {
       spec = parse(accepted);

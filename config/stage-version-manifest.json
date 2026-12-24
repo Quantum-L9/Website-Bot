@@ -552,6 +552,11 @@
           "version": "2.21.0",
           "fingerprint": "sha256:0fa119c49979e6bbbb4ff0518483aa5ff342e4ecf6bc68020cffa275f6a4a1e9",
           "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:9b98bc045d42d3461aed2c915dc367745ba347183124a0e4a54a954748838264",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -667,6 +672,11 @@
           "version": "1.9.0",
           "fingerprint": "sha256:9c6777043929562c6f70d741d35454ae8c97bfd12af9ce41bc197d07d66fede5",
           "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:04e98908a117bfb6ad5e24d7bfc7b2890f0b53deb60322fde87d783fbdd93fb6",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1200,6 +1210,11 @@
           "version": "2.14.0",
           "fingerprint": "sha256:efcd36867055b0accfab966650382edd632847c837b7b6027bdcd8ef57a77166",
           "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:8217e866bcdc90cabe8fd7941a1e2dfd4a0bb7fd7760894c13ad9913e2219b7c",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1333,6 +1348,11 @@
           "version": "2.5.0",
           "fingerprint": "sha256:20ff3629bcfa378b47adc2f2866e6cbca5afe1df97061605452c04480c135f86",
           "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:40c715ff56d4cf97038d52b4408b2e70aaf39654b15b0ef8668b64c4727dc168",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1968,6 +1988,10 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:f52a50a628a113772044035aa697fac91286e318f0800e0051db1c83baa270ac"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:49c855526f4ef547caf25547960a953d890819af6a674c0ee84134765aadff11"
         }
       ]
     },

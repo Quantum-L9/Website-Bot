@@ -354,8 +354,16 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
   .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }
   /* Beside an action, a home link with no mark has nothing left to show. */
   .site-nav:has(> .action-primary) .nav-home:not(:has(.mark)) { display: none; }
-  .site-nav .action-primary { padding: 0.6rem 0.95rem; }
-  .site-nav .nav-home .mark-lettered { max-width: 32vw; }
+  .site-nav .action-primary { padding: 0.6rem 0.95rem; font-size: 0.95rem; }
+  .site-nav .nav-home .mark-lettered { max-width: min(32vw, 100%); }
+}
+/* A short action stands on one line and the logo gives it the room. */
+@media (min-width: 22.51rem) and (max-width: 40rem) {
+  .site-nav:not(.nav-action-long) .action-primary { white-space: nowrap; }
+}
+/* A centred opening sets its lede wide enough that the action under it is on the first screen. */
+@media (min-width: 64rem) {
+  main > .section.align-center:first-child:not(.fold) :is(.copy, .role-lede) { max-width: 48rem; }
 }
 @media (max-width: 22.5rem) {
   .nav-low-dock { gap: 0.6rem; padding-inline: 0.6rem; }
