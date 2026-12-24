@@ -1,4 +1,4 @@
-// L9_META: layer=validation, role=deployment_probe, status=active, version=1.0.0
+// L9_META: layer=validation, role=deployment_probe, status=active, version=1.1.0
 //
 // Campaign 15 L2: what a visitor actually receives from a deployment, compared with what was
 // qualified. After a deployment reaches READY, the probe requests the deployed URL and checks:
@@ -9,6 +9,10 @@
 // - files: every file of the built dist/ is served at its URL with byte-identical content
 //   (sha256), so the deployed artifact is the qualified one. A 404.html is also what an unknown
 //   path answers, with status 404;
+// - compression: every text file worth compressing arrives compressed. The page-weight and
+//   JavaScript budgets (ADR-0025) count these files at their compressed size, so a host that sends
+//   them plain delivers a heavier page than the one that was qualified. It is always recorded, and
+//   is a finding only when the caller says those budgets block;
 // - redirects: every rule in vercel.json `redirects` answers 308 with exactly its destination;
 // - robots, when the caller names the target: a preview serves X-Robots-Tag noindex, and the
 //   production domain does not. Vercel adds the header to every deployment requested at its unique
@@ -29,10 +33,17 @@ import { join, relative } from "node:path";
 import { sanitizeEvidenceText } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import { collectRegularFiles, sha256Bytes } from "../services/hashing.js";
 import { redactHeldSecrets } from "../services/secret-redaction.js";
+import { isCompressible } from "./performance-budgets.js";
 
 export const DEPLOYMENT_PROBE_SCHEMA = "website-bot.deployment-probe/v1";
 /** Vercel's Protection Bypass for Automation header. */
 export const VERCEL_BYPASS_HEADER = "x-vercel-protection-bypass";
+
+/**
+ * The size from which a text file must arrive compressed. A smaller one fits in one network packet
+ * either way, and Vercel sends some of those plain (observed 2026-12-24).
+ */
+const COMPRESSED_FROM_BYTES = 1_400;
 
 const MAX_ATTEMPTS = 3;
 /** The static build's not-found page; the host serves it, with status 404, for an unknown path. */
@@ -67,6 +78,8 @@ export interface DeploymentProbeReport {
   notRunReason?: string;
   headers: ProbedHeader[];
   files: { expected: number; checked: number; mismatched: ProbedFile[] };
+  /** Text files large enough to compress, and those that arrived plain. */
+  compression?: { checked: number; plain: Array<{ path: string; bytes: number }> };
   /** Every vercel.json redirect, as answered. Present when the project declares any. */
   redirects?: ProbedRedirect[];
   /** Present when the caller named the deployment's target. */
@@ -115,6 +128,8 @@ export interface DeploymentProbeOptions {
   /** Bound on one request, headers and body together. */
   requestTimeoutMs?: number;
   sleep?: (milliseconds: number) => Promise<void>;
+  /** Whether the performance budgets refuse a release; then text that arrives plain is a finding. */
+  budgetsBlock?: boolean;
   /** The deployment's target. When given, its robots header is judged. */
   target?: "preview" | "production";
   /**
@@ -382,6 +397,7 @@ export async function probeDeployment(
   const redirects: ProbedRedirect[] = [];
   let robots: ProbedRobots | undefined;
   const siteAddresses: ProbedSiteAddress[] = [];
+  const compression = { checked: 0, plain: [] as Array<{ path: string; bytes: number }> };
   let checked = 0;
   /** A mismatch already observed stays a FAIL; without one, stopping early is NOT_RUN. */
   const report = (unread?: string): DeploymentProbeReport => ({
@@ -391,6 +407,7 @@ export async function probeDeployment(
     ...(unread ? { notRunReason: unread } : {}),
     headers: probedHeaders,
     files: { expected: built.length, checked, mismatched },
+    compression,
     ...(rules.redirects.length > 0 ? { redirects } : {}),
     ...(robots ? { robots } : {}),
     ...(siteAddresses.length > 0 ? { siteAddresses } : {}),
@@ -535,6 +552,16 @@ export async function probeDeployment(
     const answered = status === 200 || (file === NOT_FOUND_FILE && status === 404);
     const actual = answered ? sha256Bytes(served.bytes) : null;
     checked += 1;
+    if (answered && isCompressible(file) && served.bytes.length >= COMPRESSED_FROM_BYTES) {
+      compression.checked += 1;
+      const encoding = served.response.headers.get("content-encoding")?.trim() ?? "";
+      if (encoding === "" || encoding === "identity") {
+        const { length } = served.bytes;
+        compression.plain.push({ path: file, bytes: length });
+        if (options.budgetsBlock)
+          findings.push(`${file}: ${length} bytes of text arrive uncompressed`);
+      }
+    }
     if (actual !== expected) {
       mismatched.push({ path: file, url: `${origin}${path}`, status, expected, actual });
       findings.push(

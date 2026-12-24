@@ -3338,6 +3338,10 @@
           "version": "4.15.0",
           "fingerprint": "sha256:ed4dcb94fc1b4110ceea607f9eac648917806888b0267ace7893b7730c6f811f",
           "output_unchanged": "the probe refuses a path that would name another host; validated redirect sources never do, so no report changes"
+        },
+        {
+          "version": "4.16.0",
+          "fingerprint": "sha256:27e0a8936aaf5d921430340f03d31eaefd63f78d172b7d00c3c41260923e3854"
         }
       ]
     },
