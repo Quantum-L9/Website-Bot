@@ -522,6 +522,11 @@
           "version": "2.21.0",
           "fingerprint": "sha256:7f2c30a7ffa5f6123ce794b968a6be785ebed262b668c3ccddcbe08f8657e826",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:7d33e6cf62968e69d6f31d190d2e29ffb213f3f65e35e9c9eb272c8c86a7ba96",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
         }
       ]
     },
@@ -622,6 +627,11 @@
           "version": "1.9.0",
           "fingerprint": "sha256:79163f21c1234eaa63c12dab65a5df896977bf49f422808e12d25667d07195e8",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:513354c6edb8db98144e3eee5401256573df0721a18e28422098e7e1b2432e86",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
         }
       ]
     },
@@ -1141,6 +1151,10 @@
           "version": "2.13.0",
           "fingerprint": "sha256:ab9dbbff434b2c66d3a6b2bd55772d351dce04f460bd87ab40f8eb4cc0db2bef",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:10884d5461f03578eeab42768391a7654238dd8dbe728bd249502c91415efd5b"
         }
       ]
     },
@@ -1259,6 +1273,11 @@
           "version": "2.5.0",
           "fingerprint": "sha256:0e4d8e235643953472cac8f7415b5f3748a380f0cc4637c0a7af53b0dcef9397",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:670dd580faf57ae23fd68037f5452a0a256a6b322faf5fac4417686caf8d0819",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
         }
       ]
     },
@@ -1290,6 +1309,11 @@
         {
           "version": "2.3.1",
           "fingerprint": "sha256:9bdae29535a220fc0d075d4412ad443ee88c1275175f5e997577433f0d5e87b8"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:ae893c924eda72e09308780fbb577cfb1b46ec26bcd86b5029fda57fb229397d",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
         }
       ]
     },
@@ -1799,6 +1823,10 @@
           "version": "1.4.1",
           "fingerprint": "sha256:22db8e0457f9305c8b1c143ee2cacba2207e4c4985602524fc4c59528e62fa82",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:bd8286c15768dc8dcd37bd52b644c29e12e71b2095f8384ffcefd8f73b81992e"
         }
       ]
     },
@@ -2687,6 +2715,11 @@
           "version": "1.11.0",
           "fingerprint": "sha256:434277a84000030a2f0db325b173d4b7b2003cf4300f006ddc5a8b6744f4481c",
           "output_unchanged": "The optional suits field of an image slot is new in the shared BuildContext; this stage neither reads nor writes it, so its output is unchanged"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:2cffacf0b82a8d6e3109cc61d3a45ba61bceb596d0afeda130c5152a68b9379d",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
         }
       ]
     },

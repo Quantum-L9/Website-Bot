@@ -1,7 +1,7 @@
 {
   "schema": "website-bot.presentation-authoring-contract/v1",
   "contract": "website-bot.presentation-authoring/v1",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "owner": "Quantum-L9/Website-Bot",
   "authority": [
     "docs/adr/ADR-0024-compiler-only-website-realization.md",
@@ -51,7 +51,7 @@
     "pinned identity: client_id, spec_id, domain_spec",
     "closed schema and cross-field rules (validatePresentationSpec)",
     "content references inside the pinned content package",
-    "inside a build: the run's own image plan has a source for every placed picture, its generation cap and the roles never generated included (ImageAssetPlanningStage.unobtainablePictures), and every typeface is self-hosted",
+    "inside a build: the run's own image plan has a source for every placed picture, its generation cap and the roles never generated included (ImageAssetPlanningStage.unobtainablePictures), every fold entry, block role, figure step and logo names something the run holds (src/realization/presentationFit.ts), and every typeface is self-hosted",
     "envelope rendered by the L2 generator"
   ],
   "failure": {

@@ -2,14 +2,14 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/c16/presentation/supplementalinsurancepros_com.v0.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/supplementalinsurancepros_com.v0
-revision: sha256:b10eedfd93337628a61d20da8cb9c1cb81b173e2fc28cf4368548eb6b80b31bd
+revision: sha256:ed31146b795c5a1012a3fa1f4a6e3bf4333127e9efd7ee1be31990da54c0889d
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: supplementalinsurancepros_com.v0
   client_id: supplementalinsurancepros_com
   domain_spec:
     ref: website-bot.domain-spec/supplementalinsurancepros_com
-    revision: sha256:4f6e7b7cc647ab02c329b8d2121c1cd405ea82957e382b77a57ecce19e0e16b0
+    revision: sha256:1b21ca5a696987986813a47f2e174a31dba05502dfb511ba983f2f17ae5d2b47
   visual_system:
     palette:
       scheme: light
@@ -138,6 +138,20 @@ body:
           responsive:
             narrow: stack
         - content:
+            - services
+          intent: explain
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          actions: none
+          responsive:
+            narrow: stack
+        - content:
             - process
           intent: process
           arrangement:
@@ -190,6 +204,8 @@ body:
             focal: heading
             heading_scale: h2
             heading_role: display
+          label: Questions
+          faq_presentation: list
     - route: /insurance-supplementing
       fold:
         - heading
@@ -215,6 +231,21 @@ body:
             narrow: stack
         - content:
             - review
+          intent: explain
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          list_style: bullet
+          actions: none
+          responsive:
+            narrow: stack
+        - content:
+            - steps
           intent: explain
           arrangement:
             layout: stack
@@ -271,6 +302,23 @@ body:
           actions: primary
           responsive:
             narrow: stack
+        - content:
+            - faqs
+          intent: answer
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          list_style: bullet
+          actions: none
+          responsive:
+            narrow: stack
+          label: Questions
+          faq_presentation: list
     - route: /homeowners
       fold:
         - heading
@@ -296,6 +344,21 @@ body:
             narrow: stack
         - content:
             - pain-points
+          intent: explain
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          list_style: bullet
+          actions: none
+          responsive:
+            narrow: stack
+        - content:
+            - what-you-get
           intent: explain
           arrangement:
             layout: stack
@@ -338,6 +401,23 @@ body:
           actions: primary
           responsive:
             narrow: stack
+        - content:
+            - faqs
+          intent: answer
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          list_style: bullet
+          actions: none
+          responsive:
+            narrow: stack
+          label: Questions
+          faq_presentation: list
     - route: /contractors
       fold:
         - heading
@@ -363,6 +443,21 @@ body:
             narrow: stack
         - content:
             - help
+          intent: explain
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          list_style: bullet
+          actions: none
+          responsive:
+            narrow: stack
+        - content:
+            - how
           intent: explain
           arrangement:
             layout: stack
@@ -404,6 +499,23 @@ body:
           actions: primary
           responsive:
             narrow: stack
+        - content:
+            - faqs
+          intent: answer
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+            measure: normal
+          list_style: bullet
+          actions: none
+          responsive:
+            narrow: stack
+          label: Questions
+          faq_presentation: list
     - route: /contact
       fold:
         - heading
@@ -448,8 +560,8 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/c16/presentation/supplementalinsurancepros_com.v0.presentation.yaml
-    sha256: b10eedfd93337628a61d20da8cb9c1cb81b173e2fc28cf4368548eb6b80b31bd
+    sha256: ed31146b795c5a1012a3fa1f4a6e3bf4333127e9efd7ee1be31990da54c0889d
   body_schema:
     path: schemas/presentation-spec.schema.json
-    sha256: 8651f68e127399e8c56f7adb639c341293bdef5242b146995a66a1fc8136f9f7
+    sha256: e8800b0e53e564f237d94185108c827a8658fda1e990cfcbab76470c4df4fc99
   body_validator: scripts/generate-presentation-envelope.ts#validatePresentationSpec

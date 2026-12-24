@@ -523,7 +523,7 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.13.0";
+  version = "2.14.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -699,7 +699,10 @@ export class ImageAssetPlanningStage implements Stage {
       const picture = placed.get(slot);
       if (!picture) return slot;
       const authored = slot.generation !== undefined && written.has(slot.generation);
-      const directed = directedSlot(slot, picture, context, authored);
+      const directed = {
+        ...directedSlot(slot, picture, context, authored),
+        ...(picture.chosen ? { chosen: picture.chosen } : {}),
+      };
       if (directed.suits === undefined || !directed.generation) return directed;
       const words = JSON.stringify(directed.generation);
       const nth = asked.get(words) ?? 0;

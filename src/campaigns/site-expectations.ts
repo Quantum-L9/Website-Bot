@@ -127,8 +127,11 @@ function presentationTexts(presentation: PresentationBody): string[] {
         figure?.skip_label,
         figure?.caption,
         figure?.caption_detail,
-        // A state's name is an identifier; the shell shows its words.
-        ...(figure?.states ?? []).map((state) => state.replaceAll("_", " ")),
+        // A state's name is an identifier; the shell shows its words, and a drawing sets them on lines.
+        ...(figure?.states ?? []).flatMap((state) => [
+          state.replaceAll("_", " "),
+          ...state.split("_"),
+        ]),
         // annotations: per_state numbers the states, one to the last, and nothing else.
         ...(figure?.annotations === "per_state" ? (figure.states ?? []) : []).map((_, index) =>
           String(index + 1),

@@ -1,0 +1,142 @@
+// L9_META: layer=test, role=presentation_fit, status=active, version=1.0.0
+//
+// A design that asks for what the run does not hold is refused with every reason at once, before
+// anything is built from it (Campaign 16: two paid designs failed the build on a logo's name).
+import assert from "node:assert/strict";
+import test from "node:test";
+import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import { presentationFitErrors } from "../../src/realization/presentationFit.js";
+
+const paragraph = { kind: "paragraph", text: "Text." };
+const steps = { kind: "steps", items: ["One", "Two"] };
+
+const run = (over: { logo?: boolean; email?: string } = {}): BuildContext =>
+  ({
+    domainSpec: {
+      client_id: "acme",
+      seo_contract: { contact_email: over.email },
+      assets: {
+        providedImages: over.logo
+          ? [{ id: "logo", path: "logo.png", altText: "Acme", intendedPlacement: "global:logo" }]
+          : [],
+      },
+    },
+    structuredContentPackage: {
+      payload: {
+        routes: [
+          {
+            route_id: "/",
+            faqs: [{ question: "Q?", answer: "A." }],
+            sections: [
+              { section_id: "hero", heading: "Hello", blocks: [paragraph] },
+              { section_id: "process", heading: "How", blocks: [steps] },
+            ],
+          },
+        ],
+      },
+    },
+  }) as unknown as BuildContext;
+
+const spec = (home: object, brand_mark?: object) => ({
+  visual_system: brand_mark ? { brand_mark } : {},
+  routes: [{ route: "/", fold: ["heading", "lede"], ...home }],
+});
+const whole = [
+  { content: ["hero"], tone: "accent" },
+  { content: ["process"] },
+  { content: ["faqs"] },
+];
+
+test("a design that uses only what the run holds has nothing to answer for", () => {
+  assert.deepEqual(presentationFitErrors(run(), spec({ sections: whole })), []);
+  const marked = spec(
+    { fold: ["mark", "heading"], sections: whole },
+    { asset: "global:logo", ground: "paper" },
+  );
+  assert.deepEqual(presentationFitErrors(run({ logo: true }), marked), []);
+});
+
+test("the logo is named as supplied, and is not asked for when there is none", () => {
+  const named = spec({ sections: whole }, { asset: "global:brand_mark" });
+  assert.match(presentationFitErrors(run({ logo: true }), named).join(), /must be global:logo/);
+  assert.match(presentationFitErrors(run(), named).join(), /no logo is supplied/);
+});
+
+test("the logo's ground is the one its file is drawn on", () => {
+  const marked = (ground: string) => spec({ sections: whole }, { asset: "global:logo", ground });
+  const errors = (ground: string, file: "paper" | "ink") =>
+    presentationFitErrors(run({ logo: true }), marked(ground), file);
+  assert.deepEqual(errors("paper", "paper"), []);
+  assert.deepEqual(errors("aperture", "ink"), []);
+  assert.match(
+    errors("none", "ink").join(),
+    /ground must be ink: the logo's file is drawn on black/,
+  );
+  assert.match(errors("aperture", "paper").join(), /ground must be paper/);
+});
+
+test("a third plain entry in the same arrangement on the same ground is refused", () => {
+  const plain = { arrangement: { layout: "stack" } };
+  const [hero, process, faqs] = whole.map(({ content }) => ({ content, ...plain }));
+  assert.match(
+    presentationFitErrors(run(), spec({ sections: [hero, process, faqs] })).join(),
+    /hero, process, faqs follow each other as layout stack on ground/,
+  );
+  for (const change of [{ tone: "inverse" }, { image: { role: "yard" } }, { scene: {} }])
+    assert.deepEqual(
+      presentationFitErrors(run(), spec({ sections: [hero, { ...process, ...change }, faqs] })),
+      [],
+    );
+});
+
+test("a diagram never shows the same words in two states", () => {
+  const drawn = (kind: string, ...items: (number | undefined)[]) => ({
+    ...spec({
+      sections: whole.map((entry) =>
+        entry.content[0] === "process"
+          ? {
+              ...entry,
+              figure: { kind, steps: items.map((item) => ({ section: "process", item })) },
+            }
+          : entry,
+      ),
+    }),
+  });
+  assert.deepEqual(presentationFitErrors(run(), drawn("diagram", 0, 1)), []);
+  assert.deepEqual(presentationFitErrors(run(), drawn("illustration", undefined, undefined)), []);
+  assert.match(
+    presentationFitErrors(run(), drawn("diagram", undefined, undefined)).join(),
+    /the same words in more than one state/,
+  );
+});
+
+test("content is never left out, faqs included", () => {
+  const errors = presentationFitErrors(run(), spec({ sections: [{ content: ["hero"] }] }));
+  assert.deepEqual(errors, ["/: arrange every content section; missing process, faqs"]);
+});
+
+test("every unmet reference is reported at once", () => {
+  const errors = presentationFitErrors(
+    run(),
+    spec({
+      fold: ["heading", "lede", "channel"],
+      sections: [
+        { content: ["process"], block_roles: [{ section: "process", block: 0, role: "lede" }] },
+        { content: ["hero"], figure: { steps: [{ section: "process", item: 2 }] } },
+        { content: ["faqs"], block_roles: [{ section: "hero", block: 4, role: "lede" }] },
+      ],
+    }),
+  );
+  for (const reason of [
+    /fold lede: the first section holds no paragraph/,
+    /fold channel: no contact address is supplied/,
+    /gives lede to block 0 of process, a steps block/,
+    /names item 2 of process, which has 2/,
+    /names block 4 of hero, which has 1/,
+  ])
+    assert.ok(
+      errors.some((error) => reason.test(error)),
+      `${reason} in ${errors.join("; ")}`,
+    );
+  assert.equal(errors.length, 5);
+});

@@ -4,24 +4,24 @@ authorized: true
 semantic_spec:
   path: semantic/c16/scrapmanagement_com.semantic-spec.yaml
   ref: website-bot.domain-spec/scrapmanagement_com
-  revision: sha256:ded5bc99262e348dce471674539a786cdbb55ccdc9bdabb4ad2a52302dbb6254
-  digest: sha256:acc68eb108ae9d3804a9c1c1e531660ef21607b3cd1c31cf7523889f4ef29819
+  revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+  digest: sha256:61f991238863217722b437c031a40ff705a21551413243e9dc5df8200815a505
 semantic_inputs:
 - ref: seo-bot.structured-content-package/scrapmanagement_com
   path: fixtures/c16/scrapmanagement_com.structured-content.json
-  revision: sha256:e763c73518f2eff863e2eaf10767e191885b5a280a1bbf6866c089936111a27e
+  revision: sha256:756b988af4690437c6d08209420fc53f4a324849a20bc141e84679b8fe069cb8
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:e763c73518f2eff863e2eaf10767e191885b5a280a1bbf6866c089936111a27e
+  digest: sha256:756b988af4690437c6d08209420fc53f4a324849a20bc141e84679b8fe069cb8
 - ref: website-bot.presentation-spec/scrapmanagement_com.v0
   path: semantic/c16/presentation/scrapmanagement_com.v0.semantic-spec.yaml
-  revision: sha256:c3dfe518c567b33e27f48a85d71359bbfd521fcf746904a1230fec964db56b38
+  revision: sha256:05c93cac79b0b51b6c3b988798f61c693f6734cd7af7a312bbacde3513691beb
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:3830e589c5c62df667dc9b84fe6673d387a71c2081119bafdc6f321c15dfce8b
+  digest: sha256:d85de5e02bd9446557afbb321f2db24a8b2e67a1b9a8bbb69098b4a07e358c18
 - ref: website-bot.delivered-images/scrapmanagement_com
   path: semantic/c16/scrapmanagement_com.delivered-images.json
-  revision: sha256:40d03e99bc027c22d037f2b5f6d94b56adee40d6218678a8c80a6388654339f7
+  revision: sha256:5b28307d77d35c328c39abc2a3ec0cb222038eb962cf04765340e22233cf1dec
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:40d03e99bc027c22d037f2b5f6d94b56adee40d6218678a8c80a6388654339f7
+  digest: sha256:5b28307d77d35c328c39abc2a3ec0cb222038eb962cf04765340e22233cf1dec
 - ref: website-bot.lead-capture/scrapmanagement_com
   path: semantic/c16/scrapmanagement_com.lead-capture.json
   revision: sha256:a684089619c5b3a586ceda338dfa6e78a30e48a05771d5b851cec41427f0aaff
@@ -34,9 +34,9 @@ semantic_inputs:
   digest: sha256:2e3f654e6065dd53e1e302f616f0f9af09e68976d4554fdd785e7cdf4022617c
 - ref: website-bot.structured-data/scrapmanagement_com
   path: semantic/c16/scrapmanagement_com.structured-data.json
-  revision: sha256:a2faa00b2476c64c613ecd56599e630007174b2b5d362f1547ebeca1bc2abb55
+  revision: sha256:67db24216fa2e3207835ecb98c65ed61835d0c303cbae690a2f9a9a87a63e3ae
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:a2faa00b2476c64c613ecd56599e630007174b2b5d362f1547ebeca1bc2abb55
+  digest: sha256:67db24216fa2e3207835ecb98c65ed61835d0c303cbae690a2f9a9a87a63e3ae
 - ref: website-bot.redirects/scrapmanagement_com
   path: semantic/c16/scrapmanagement_com.redirects.json
   revision: sha256:81f39cd1be08853700e09943e035325414b3c091f4af6ce09d57cf4ae651e58d
@@ -212,7 +212,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:a53dad2a05eee982fa3c28c4018e6fb9c42b44d9ad2eba9eca20cf6076a25661
+    digest: sha256:5e8b0d0507c287132d639959b382977d68b70b1ff7b22d0053d349b1383ebd18
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -266,7 +266,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Mark.astro.template
-    digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
+    digest: sha256:ace4488a7a83c1a41700876b81d074cefe391771e63295eb56ee69024fa48418
   values: {}
 - id: src/components/Image.astro
   path: src/components/Image.astro
@@ -302,7 +302,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:d7f27c7ceb6d475f983992bb699499780c3baa2c035e019dd2fc1d9533309a22
+    digest: sha256:6721b61b1fb11d674afd83cb27b17437eaf582d466ecf0f4ba5f3a310acd6a6c
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

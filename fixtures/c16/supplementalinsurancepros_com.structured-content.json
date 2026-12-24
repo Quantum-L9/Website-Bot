@@ -42,7 +42,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Property claim estimates may omit legitimate covered scope or cost items. Supplement documentation can be incomplete, disorganized, or difficult to understand."
+                "text": "Property claim estimates may omit legitimate covered scope or cost items. When that happens, homeowners and contractors need claim-literate support, and they need it without promises about what a carrier will do."
               }
             ]
           },
@@ -75,6 +75,21 @@
             }
           },
           {
+            "section_id": "services",
+            "heading": "What we do",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "Estimate review: a licensed public adjuster leads the reading of your estimate",
+                  "Scope gap summary: the items that may be missing, listed in plain English",
+                  "Supplement documentation guidance: what to gather, and how to order it",
+                  "Claim support intake: one place to start, for homeowners and contractors"
+                ]
+              }
+            ]
+          },
+          {
             "section_id": "process",
             "heading": "How a supplement comes together",
             "blocks": [
@@ -105,7 +120,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Send the basic claim details. A team member will review and follow up."
+                "text": "Whether you own the property or are repairing it, the first step is the same: show us the estimate and tell us what it leaves out."
               }
             ],
             "cta": {
@@ -117,11 +132,11 @@
         "faqs": [
           {
             "question": "What is a supplement?",
-            "answer": "A documented request for additional covered scope or cost items that may not have been included in the original estimate."
+            "answer": "It asks for covered scope or cost items that the original estimate may have left out, and shows the documents that support them."
           },
           {
             "question": "Do you guarantee a result?",
-            "answer": "No. We do not guarantee approval, payment, or carrier outcome."
+            "answer": "No. What a carrier decides is outside our control, and we say so from the start."
           },
           {
             "question": "Which states do you serve?",
@@ -175,6 +190,10 @@
             "heading": "What we review",
             "blocks": [
               {
+                "kind": "paragraph",
+                "text": "The review compares the available claim or estimate information with the repair it is meant to cover, and names the potential gaps in plain English."
+              },
+              {
                 "kind": "bullets",
                 "items": [
                   "Original estimates",
@@ -188,9 +207,28 @@
             ]
           },
           {
+            "section_id": "steps",
+            "heading": "From estimate to supplement-ready file",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Send: the basic claim details and the estimate you have.",
+                  "Review: a licensed public adjuster leads the estimate and claim-scope review.",
+                  "Summarize: potential scope gaps are listed with the documents that relate to them.",
+                  "Prepare: the documentation is organized into a supplement-ready structure."
+                ]
+              }
+            ]
+          },
+          {
             "section_id": "documents",
             "heading": "Documents that help",
             "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "You do not need all of these to start. Send what you have, and we will tell you what is missing."
+              },
               {
                 "kind": "bullets",
                 "items": [
@@ -209,7 +247,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "We do not guarantee approval, payment, or carrier outcome."
+                "text": "We do not guarantee approval, payment, or carrier outcome. We do not promise that a claim will increase, and a claim review is not legal advice."
               }
             ]
           },
@@ -228,7 +266,16 @@
             }
           }
         ],
-        "faqs": [],
+        "faqs": [
+          {
+            "question": "Who does the review?",
+            "answer": "The service is led by a licensed public adjuster with over 20 years of experience."
+          },
+          {
+            "question": "What does it cost?",
+            "answer": "Pricing is quote based. The first step is to send the basic claim details."
+          }
+        ],
         "internal_links": [
           {
             "target_route_id": "/homeowners",
@@ -240,7 +287,7 @@
           }
         ],
         "schema_content_inputs": {
-          "faq": false,
+          "faq": true,
           "service": true,
           "local_business": false
         }
@@ -272,12 +319,35 @@
             "heading": "What homeowners tell us",
             "blocks": [
               {
+                "kind": "paragraph",
+                "text": "An estimate can leave covered items out, and it is hard to see that from the paperwork alone."
+              },
+              {
                 "kind": "bullets",
                 "items": [
                   "The estimate does not match the real repair cost.",
                   "Claim language is confusing.",
                   "Scope items appear missing.",
                   "You do not know what documents matter."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "what-you-get",
+            "heading": "What a review gives you",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "You get a clearer picture of the estimate in front of you, written so that you can follow it."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Potential gaps between the estimate and the repair",
+                  "The documents that matter for your claim, and which are missing",
+                  "An explanation of how supplementing works",
+                  "Realistic next steps, without promises about the carrier"
                 ]
               }
             ]
@@ -311,7 +381,16 @@
             }
           }
         ],
-        "faqs": [],
+        "faqs": [
+          {
+            "question": "Is this only for new claims?",
+            "answer": "Not only. Send the estimate you have and tell us where the claim stands."
+          },
+          {
+            "question": "Do you guarantee more money?",
+            "answer": "No. We do not guarantee claim payment, a claim increase or carrier approval."
+          }
+        ],
         "internal_links": [
           {
             "target_route_id": "/insurance-supplementing",
@@ -323,7 +402,7 @@
           }
         ],
         "schema_content_inputs": {
-          "faq": false,
+          "faq": true,
           "service": true,
           "local_business": false
         }
@@ -355,6 +434,10 @@
             "heading": "How we help contractors",
             "blocks": [
               {
+                "kind": "paragraph",
+                "text": "Supplement documentation can be incomplete, disorganized, or difficult to understand. We give it one structure that a claim file can use."
+              },
+              {
                 "kind": "bullets",
                 "items": [
                   "Review estimate gaps.",
@@ -366,12 +449,27 @@
             ]
           },
           {
+            "section_id": "how",
+            "heading": "How the work runs",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Send: the estimate, your repair scope and your photos.",
+                  "Compare: we read the estimate against the scope and list potential gaps.",
+                  "Structure: the supplement documentation is put in order, item by item.",
+                  "Hand over: you get a clear file and realistic next steps."
+                ]
+              }
+            ]
+          },
+          {
             "section_id": "why",
             "heading": "Scope support without more overhead",
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "You need scope support without overbuilding internal staff. We work from your estimate, your photos and your repair scope."
+                "text": "You need scope support without overbuilding internal staff. Your crew stays on the repair while the paperwork is put in order. We work from your estimate, your photos and your repair scope, for restoration and repair work across Tennessee and bordering states."
               }
             ]
           },
@@ -381,7 +479,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Send the estimate and the scope. A team member will review and follow up."
+                "text": "Send the estimate, the repair scope and the photos you have, and we will start from there."
               }
             ],
             "cta": {
@@ -390,7 +488,16 @@
             }
           }
         ],
-        "faqs": [],
+        "faqs": [
+          {
+            "question": "Do you deal with the homeowner too?",
+            "answer": "We support homeowner-facing claim documentation, so everyone reads the same scope."
+          },
+          {
+            "question": "Do you promise approval?",
+            "answer": "No. We document the scope. The carrier makes its own decision."
+          }
+        ],
         "internal_links": [
           {
             "target_route_id": "/insurance-supplementing",
@@ -402,7 +509,7 @@
           }
         ],
         "schema_content_inputs": {
-          "faq": false,
+          "faq": true,
           "service": true,
           "local_business": false
         }
@@ -431,7 +538,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Contacting us does not create a client relationship. The licence number, telephone number and approved disclosures are not yet published here."
+                "text": "Have your carrier estimate, any contractor estimate and your photos to hand. Say whether you are the homeowner or the contractor. Contacting us does not create a client relationship. The licence number, telephone number and approved disclosures are not yet published here."
               }
             ]
           }

@@ -4,7 +4,7 @@ spec_id: scrapmanagement_com.v0
 client_id: scrapmanagement_com
 domain_spec:
   ref: website-bot.domain-spec/scrapmanagement_com
-  revision: sha256:ded5bc99262e348dce471674539a786cdbb55ccdc9bdabb4ad2a52302dbb6254
+  revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
 visual_system:
   palette:
     scheme: light
@@ -172,6 +172,8 @@ routes:
       focal: heading
       heading_scale: h2
       heading_role: display
+    label: Questions
+    faq_presentation: list
 - route: /sell-scrap-plastic
   fold:
   - heading
@@ -263,6 +265,8 @@ routes:
       focal: heading
       heading_scale: h2
       heading_role: display
+    label: Questions
+    faq_presentation: list
 - route: /industrial-plastic-recycling
   fold:
   - heading
@@ -360,6 +364,23 @@ routes:
     actions: primary
     responsive:
       narrow: stack
+  - content:
+    - faqs
+    intent: answer
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+    label: Questions
+    faq_presentation: list
 - route: /our-advantage
   fold:
   - heading
@@ -385,6 +406,36 @@ routes:
       narrow: stack
   - content:
     - markets
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - programs
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - difference
     intent: explain
     arrangement:
       layout: stack

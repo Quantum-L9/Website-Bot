@@ -30,8 +30,11 @@ const ground = presentation.visual_system.brand_mark?.ground;
 // A client logo with renditions: the file itself is the widest candidate (Campaign 15 wave 3).
 const srcset = image ? srcsetFor(image) : undefined;
 const sizes = image && srcset ? markSizes({ prominence, fold, split, ground }, image) : undefined;
+// A mark three times as wide as it is tall is lettering: it already says the name beside it.
+const lettered = image ? image.width / image.height >= 3 : false;
 const classes = [
   "mark",
+  lettered ? "mark-lettered" : "",
   `mark-${placement.replaceAll("_", "-")}`,
   `mark-${prominence}`,
   narrow ? `mark-narrow-${narrow.replaceAll("_", "-")}` : "",

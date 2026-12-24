@@ -4,19 +4,19 @@ authorized: true
 semantic_spec:
   path: semantic/c16/supplementalinsurancepros_com.semantic-spec.yaml
   ref: website-bot.domain-spec/supplementalinsurancepros_com
-  revision: sha256:4f6e7b7cc647ab02c329b8d2121c1cd405ea82957e382b77a57ecce19e0e16b0
-  digest: sha256:f828c80d3b5a5987cecb0ff1980095cafdbeff69a462bd553142e5af21482bf6
+  revision: sha256:1b21ca5a696987986813a47f2e174a31dba05502dfb511ba983f2f17ae5d2b47
+  digest: sha256:4adb57eb5c0377257af0c48fb0ce7736ba85a80378397eb95b068d67f7cf2f7c
 semantic_inputs:
 - ref: seo-bot.structured-content-package/supplementalinsurancepros_com
   path: fixtures/c16/supplementalinsurancepros_com.structured-content.json
-  revision: sha256:d3365c182c7d8b49cf4647b645550b261ef25b84880b16988b192ff052224102
+  revision: sha256:148ad82b9c02ce2e6f6c9a1ffe6cf1099882705d45d0a95bba252561105dfcaa
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:d3365c182c7d8b49cf4647b645550b261ef25b84880b16988b192ff052224102
+  digest: sha256:148ad82b9c02ce2e6f6c9a1ffe6cf1099882705d45d0a95bba252561105dfcaa
 - ref: website-bot.presentation-spec/supplementalinsurancepros_com.v0
   path: semantic/c16/presentation/supplementalinsurancepros_com.v0.semantic-spec.yaml
-  revision: sha256:b10eedfd93337628a61d20da8cb9c1cb81b173e2fc28cf4368548eb6b80b31bd
+  revision: sha256:ed31146b795c5a1012a3fa1f4a6e3bf4333127e9efd7ee1be31990da54c0889d
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:657fb7a06b1639e9fd5ae93b02f80b19d94637519887b23f456b80797dd7e369
+  digest: sha256:b53c15cfba1c073b746fa3edf4e11f438c2ca624f407fac271974bf8d1319789
 - ref: website-bot.delivered-images/supplementalinsurancepros_com
   path: semantic/c16/supplementalinsurancepros_com.delivered-images.json
   revision: sha256:89cd518b1ffcdeb5d38fffc93db345726d131e639653e548c76d83d83e3bb03a
@@ -34,9 +34,9 @@ semantic_inputs:
   digest: sha256:7b570b27170cd31a5cd19f60de6e3726496a2a2358f8cb2474fbccf174e4db7e
 - ref: website-bot.structured-data/supplementalinsurancepros_com
   path: semantic/c16/supplementalinsurancepros_com.structured-data.json
-  revision: sha256:c6161fc9d776f3f5ba30282ed1cd14758efd6611d3ce19799c2116c7e7b82c59
+  revision: sha256:25c9316f4d7c76a02728275a15b0f16d27ccad5bee2562524d10681f4c441b19
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:c6161fc9d776f3f5ba30282ed1cd14758efd6611d3ce19799c2116c7e7b82c59
+  digest: sha256:25c9316f4d7c76a02728275a15b0f16d27ccad5bee2562524d10681f4c441b19
 - ref: website-bot.redirects/supplementalinsurancepros_com
   path: semantic/c16/supplementalinsurancepros_com.redirects.json
   revision: sha256:027f11fdf2f4ff416fbef7d66bd8052f8768bc12ab8d747d9d2470ea640a9b64
@@ -212,7 +212,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:a53dad2a05eee982fa3c28c4018e6fb9c42b44d9ad2eba9eca20cf6076a25661
+    digest: sha256:5e8b0d0507c287132d639959b382977d68b70b1ff7b22d0053d349b1383ebd18
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -266,7 +266,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Mark.astro.template
-    digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
+    digest: sha256:ace4488a7a83c1a41700876b81d074cefe391771e63295eb56ee69024fa48418
   values: {}
 - id: src/components/Image.astro
   path: src/components/Image.astro
@@ -302,7 +302,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:d7f27c7ceb6d475f983992bb699499780c3baa2c035e019dd2fc1d9533309a22
+    digest: sha256:6721b61b1fb11d674afd83cb27b17437eaf582d466ecf0f4ba5f3a310acd6a6c
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

@@ -78,10 +78,10 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 /* The far side of the content width: an indented column, its text still read from the start. */
 .align-end .copy { margin-left: auto; }
 .layout-split .section-body, .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
-.ratio-narrow-wide .section-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
-.ratio-wide-narrow .section-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
-.ratio-slim-broad .section-body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
-.ratio-broad-slim .section-body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+:not(.layout-lane).ratio-narrow-wide .section-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+:not(.layout-lane).ratio-wide-narrow .section-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+:not(.layout-lane).ratio-slim-broad .section-body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+:not(.layout-lane).ratio-broad-slim .section-body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .layout-pair .copy { display: contents; }
 .layout-pair .copy > .eyebrow { grid-column: 1 / -1; margin: 0 0 calc(var(--gutter) * -1); }
 .layout-pair.stagger .content-unit:nth-child(2) { margin-top: calc(var(--gutter) * 2); }
@@ -170,6 +170,12 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
  * ground darker than the mark: on a light scheme the disc is the text's ink, never the page's colour,
  * which would wash the whole mark out. It is the page's own dark colour whatever the section's tone. */
 .mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
+/* paper: the logo's white is multiplied away on a light page; on a dark one it is a plate. */
+.scheme-light .mark-ground-paper img { mix-blend-mode: multiply; }
+.scheme-dark .mark-ground-paper { background: white; padding: 0.35rem 0.55rem; border-radius: var(--radius); width: fit-content; }
+/* ink: the same for a logo drawn on black, the other way round. */
+.scheme-dark .mark-ground-ink img { mix-blend-mode: lighten; }
+.scheme-light .mark-ground-ink { background: black; padding: 0.35rem 0.55rem; border-radius: var(--radius); width: fit-content; }
 
 /* Actions. */
 .actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
@@ -247,6 +253,17 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 .site-footer.align-center { text-align: center; }
 .site-footer.align-center .footer-routes { justify-content: center; }
 .footer-mark-and-routes .mark { display: flex; justify-content: center; }
+/* sign_off: the name is the last thing said, as wide as the page; routes and contact stand over it. */
+.footer-sign-off { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gutter) * 1.25); padding-top: var(--rhythm); }
+.footer-sign-off .footer-routes { margin: 0; }
+.footer-sign-off p { margin: 0; }
+.footer-sign-off .mark { display: none; }
+.footer-sign-off .footer-name { font-family: var(--font-display); font-weight: var(--weight-display); font-size: clamp(2.25rem, 7.5vw, 7rem); line-height: 0.95; letter-spacing: var(--tracking-display); text-wrap: balance; }
+@media (min-width: 52.0625rem) {
+  .footer-sign-off:not(.align-center) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .footer-sign-off:not(.align-center) > p:not(.footer-name) { text-align: end; }
+  .footer-sign-off:not(.align-center) .footer-name { grid-column: 1 / -1; }
+}
 
 /* Fold (routes[].fold): the first section shows its fold entries in the first viewport, above any
  * navigation. A bottom dock reserves its height; fold-sized type and marks scale with the viewport
@@ -285,16 +302,23 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 /* In the fold an aperture takes the fold's mark size, and its mark keeps the inscribed-square inset. */
 .section.fold .mark-ground-aperture[data-fold-entry] { --mark-size: calc(min(clamp(5rem, 18svh, 14rem), 22vw) / 0.71); }
 .section.fold .mark-ground-aperture[data-fold-entry] img { width: 71%; height: auto; margin: 0; }
+/* The mark stands on the edge its section's text is read from. */
+.section.fold.align-start > .mark[data-fold-entry]:not(.mark-ground-aperture) { box-sizing: border-box; width: 100%; max-width: var(--content-width); margin-inline: auto; }
+.section.fold.align-start > .mark[data-fold-entry]:not(.mark-ground-aperture) img { margin-inline: 0; }
 .section.fold .fold-actions { margin-top: clamp(0.5rem, 2svh, 1.25rem); }
 .action-channel { align-self: center; }
 
 /* A route stays on one line. The name, the current route and the action give way where the row is too
- * short for them: they wrap, inside a word if it must be, so nothing ever stands outside the screen
- * (rendered critical_elements_in_viewport, M1-F4). The mark never shrinks. */
+ * short for them: they wrap, so nothing ever stands outside the screen (rendered
+ * critical_elements_in_viewport, M1-F4). The mark gives way first and keeps its proportions; the action
+ * breaks between words only. */
 .site-nav .nav-routes a { white-space: nowrap; }
 .site-nav .nav-routes { flex: 0 1 auto; justify-content: flex-end; }
-.site-nav .nav-home, .site-nav .action-primary { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.site-nav .nav-home .mark { flex: none; }
+.site-nav .nav-home { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.site-nav .action-primary { flex: 0 1 auto; min-width: min-content; overflow-wrap: break-word; }
+.site-nav .nav-home .mark { flex: none; max-width: 100%; }
+.site-nav .nav-home .mark img { width: auto; height: auto; max-width: 100%; max-height: var(--mark-size); }
+.nav-home:has(.mark-lettered) .nav-name { display: none; }
 .site-nav .nav-narrow { flex: 0 1 auto; min-width: min-content; }
 .site-nav .action-primary { text-align: center; line-height: 1.25; }
 
@@ -309,7 +333,8 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
   .nav-current, .site-nav:has(> .action-primary) .nav-name { display: none; }
   /* Beside an action, a home link with no mark has nothing left to show. */
   .site-nav:has(> .action-primary) .nav-home:not(:has(.mark)) { display: none; }
-  .nav-top-bar .action-primary { padding: 0.6rem 1rem; }
+  .site-nav .action-primary { padding: 0.6rem 0.95rem; }
+  .site-nav .nav-home .mark-lettered { max-width: 32vw; }
 }
 @media (max-width: 22.5rem) {
   .nav-low-dock { gap: 0.6rem; padding-inline: 0.6rem; }
@@ -384,8 +409,8 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 @media (min-width: 52.0625rem) {
   /* In a split without a figure, a list that closes the section runs the full width under the heading
    * and its blocks; a list between blocks stays in the blocks' column, in reading order. */
-  .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets:last-child,
-  .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps:last-child { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets:last-child:is(.list-ruled, .list-numerals, .list-numbered-caps, :has(> li:nth-child(5))),
+  .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps:last-child:is(.list-ruled, .list-numerals, .list-numbered-caps, :has(> li:nth-child(5))) { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
   /* With questions, the heading and its blocks keep the first column and the questions the second. */
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--gutter) * 1.5); align-items: start; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .content-unit { display: block; }
@@ -555,10 +580,10 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .toned.ground-none { background: var(--color-ground); }
 .section.has-picture-full-bleed { padding-top: 0; }
 /* Where the ground changes, each side keeps its own room; two sections of one tone read as one. */
-.section.toned:not(.has-picture-full-bleed) { padding-top: calc(var(--rhythm) * 0.8); }
-.section.toned { padding-bottom: calc(var(--rhythm) * 0.8); }
-.section:not(.toned):has(+ .toned) { padding-bottom: calc(var(--rhythm) * 0.8); }
-.toned + .section:not(.toned, .has-picture-full-bleed) { padding-top: calc(var(--rhythm) * 0.8); }
+.section.toned:not(.has-picture-full-bleed) { padding-top: calc(var(--rhythm) * 0.72); }
+.section.toned { padding-bottom: calc(var(--rhythm) * 0.72); }
+.section:not(.toned):has(+ .toned) { padding-bottom: calc(var(--rhythm) * 0.72); }
+.toned + .section:not(.toned, .has-picture-full-bleed) { padding-top: calc(var(--rhythm) * 0.72); }
 .tone-surface + .section.tone-surface, .tone-inverse + .section.tone-inverse, .tone-accent + .section.tone-accent { padding-top: 0; }
 .site-footer.toned { border-top: 0; }
 .section.toned + .related { padding-top: calc(var(--gutter) * 1.5); }
@@ -601,10 +626,15 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* Lane: each section is a ruled row, its heading beside its copy. */
 .layout-lane .content-unit { margin-top: 0; padding-block: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--color-rule); }
 .layout-lane .content-unit:last-of-type { border-bottom: 1px solid var(--color-rule); }
+/* One row is no table: it takes the section's own rule and room, not a second set. */
+.layout-lane .copy:not(:has(> .content-unit + .content-unit)) > .content-unit { padding-block: 0; border-block: 0; }
 .layout-lane .content-unit > .heading { font-size: clamp(1.35rem, 2.6vw, 2.1rem); }
 .layout-lane .content-unit > :not(.heading) { max-width: 42rem; }
 @media (min-width: 52.0625rem) {
   .layout-lane .content-unit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--gutter) * 1.5); }
+  .layout-lane.ratio-wide-narrow .content-unit { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .layout-lane.ratio-slim-broad .content-unit { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .layout-lane.ratio-broad-slim .content-unit { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
   .layout-lane .content-unit > .heading { grid-column: 1; grid-row: 1 / span 12; margin: 0; }
   .layout-lane .content-unit > :not(.heading) { grid-column: 2; }
   .copy-end .section-body:has(> .figure) > .copy { order: 2; }
@@ -647,6 +677,19 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .layout-stack .copy:has(> .content-unit > :is(.list-numerals, .list-ruled)) .content-unit > :not(.list-numerals, .list-ruled) { max-width: 46rem; }
 @media (min-width: 52.0625rem) {
   .layout-stack .list-ruled .item, .layout-split .content-unit > .list-ruled:last-child .item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--gutter) * 1.5); align-items: baseline; }
+}
+
+/* Short items stand side by side where there is room, so a long list fills its section's width and
+ * not a third of it. Steps stay in order: they are numbered, and read across, then down. */
+@media (min-width: 52.0625rem) {
+  .section:not(.align-center) :is(.list-bullet, .list-plain):has(> li:nth-child(5)) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); column-gap: calc(var(--gutter) * 1.25); }
+  :is(.layout-stack, .layout-sequence, .layout-split .section-body:not(:has(> .figure, > .picture))) .list-numbered-caps:has(> li:nth-child(3)) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: calc(var(--gutter) * 1.25); }
+  /* Four stand four across, or two and two where they share the width. */
+  :is(.layout-stack, .layout-sequence) .list-numbered-caps:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .layout-split .section-body:not(:has(> .figure, > .picture)) .list-numbered-caps:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.layout-stack, .layout-sequence) .list-numbered-caps:has(> li:nth-child(3)) li { border-top: 1px solid var(--color-rule); padding-top: 0.9em; margin-bottom: 0; }
+  :is(.layout-stack:not(:has(.picture-inset)), .layout-sequence:not(:has(.section-body > .figure))) .copy:has(> .content-unit > :is(.list-numbered-caps, .list-bullet, .list-plain) > li:nth-child(3)) { max-width: none; width: 100%; }
+  :is(.layout-stack, .layout-sequence) .copy:has(> .content-unit > :is(.list-numbered-caps, .list-bullet, .list-plain) > li:nth-child(3)) .content-unit > :not(.steps, .bullets) { max-width: 46rem; }
 }
 
 /* ------------------------------------------------------------- pictures */
@@ -769,7 +812,8 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .annotated .stage-dot::before { content: none; }
 .annotated .stage-dot { width: 0.8rem; height: 0.8rem; }
 .annotated .stage-dot + .stage-dot::after { top: 50%; }
-.annotated .state-label::before { content: attr(data-number) " "; color: var(--color-label); font-weight: 400; }
+/* flow and ranked_lane number their states themselves. */
+.annotated:not(.form-flow, .form-ranked-lane) .state-label::before { content: attr(data-number) " "; color: var(--color-label); font-weight: 400; }
 .annotated .current .state-label::before { color: inherit; }
 .figure .state-number.state-number { fill: var(--color-label); stroke: none; font-size: 4.5px; font-weight: 600; }
 .figure .constellation .state-number.state-number { fill: var(--color-ground); font-size: 18px; }
@@ -858,7 +902,9 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* ------------------------------------------------- navigation and footer */
 /* A clear bar on the first section: it scrolls away with it. */
 .nav-over-hero { position: absolute; inset: 0 0 auto; justify-content: space-between; padding: 1.25rem max(var(--gutter), (100% - var(--content-width)) / 2); background: none; border: 0; backdrop-filter: none; color: var(--color-text); }
-.nav-over-hero .nav-routes { margin-left: auto; }
+/* A row longer than the text column runs out to the page's own edges instead of onto a second line. */
+.nav-over-hero:is(.nav-fit-80, .nav-fit-85, .nav-fit-100) { padding-inline: max(var(--gutter), (100% - 90rem) / 2); }
+.nav-over-hero .nav-routes { margin-left: auto; flex-wrap: nowrap; }
 .nav-over-hero .nav-narrow { margin-left: auto; }
 .nav-over-hero .nav-narrow ul { position: absolute; right: var(--gutter); left: var(--gutter); top: 100%; padding: 0.75rem; background: var(--color-ground); border: 1px solid var(--color-rule); border-radius: var(--radius); }
 .nav-placement-over-hero body { position: relative; }

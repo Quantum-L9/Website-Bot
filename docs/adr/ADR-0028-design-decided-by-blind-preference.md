@@ -46,7 +46,9 @@ remember qualified.
    findings for a revision of that candidate's spec, in words that do not depend on which side it was
    shown on. How often is bounded by the config.
 7. **Spend.** Every paid call of a campaign goes through one spend ledger in the campaign's own
-   directory, under one cap that holds across resumes; no call may reserve more than is left of it. Directions, accepted specs, pictures and judge
+   directory, under one cap that holds across resumes; no call may reserve more than is left of it. A call the provider
+   accepted but never billed for in its reply is charged at its upper bound, also when the process stopped
+   while it was in flight. Directions, accepted specs, pictures and judge
    replies are kept under a digest of what was asked, so a resumed campaign buys none of them twice. A campaign
    whose config or compile request changed is refused, because its earlier work answered another
    question; a new campaign is started instead.
@@ -57,6 +59,17 @@ remember qualified.
    author with the request, and each refusal says what to change. ADR-0027 allowed one correction.
    The composition rules are checked only once the schema holds, so one correction could answer the
    first list and never see the second. Two are allowed; every other refusal is still final.
+
+10. **A design is held to what the run has, before it is built.** A reply that names a logo, picture,
+   list item, contact or content section the run does not hold, that leaves a section out, that draws a
+   diagram with the same words in two states, or that sets a third plain section in a row in one
+   arrangement on one ground, goes back with every such reason at once
+   (`src/realization/presentationFit.ts`). Each was a paid design the build or a gate refused, or a page
+   that read as a document. What a logo's file is drawn on is measured from its pixels and told to the author.
+11. **The site's own content is answered for first.** If the starting version fails a gate that only its
+   content decides, every design would fail it too: the campaign stops BLOCKED before a design is bought.
+12. **Three judge replies in a row without a verdict end the comparison** as incomplete, and only a
+   complete reply with both sites' scores and defect lists is kept.
 
 ## Consequences
 - Blocking enforcement now refuses a new client's build whose judge could not run. Advisory, the

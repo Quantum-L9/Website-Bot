@@ -503,11 +503,14 @@ function pictureErrors(image: Picture, section: Section, at: string): string[] {
  */
 export const COMPOSITION_RULES: readonly string[] = [
   "A section entry shows an image or a figure, never both, and a backdrop or a scene, never both.",
-  "On one route each content section is arranged once. A pair arranges exactly two content sections.",
+  "On one route each content section is arranged once, and none is left out, faqs included. A pair arranges exactly two content sections.",
+  "No more than two neighbouring entries of a route share both layout and tone, unless one shows an image, a figure or a scene.",
   "A figure of kind diagram names form and states and never capability. Forms flow, network and layers also need steps; only a network has edges, every edge joins two different states and every state is joined.",
+  "A diagram shows each state under the words its step names, so every step names a different content section or list item: draw one only where the content holds a list of as many items as it has states.",
   "A figure of kind illustration names one capability of slot figure, states and one step per state, only the other keys that capability accepts, and never form.",
   "Every step and block role names a content section of its own entry, never faqs. current is one of the figure's states. A fictional figure carries a caption. copy_relation overlay needs layout split or overlay.",
   "An image with treatment beside needs layout split. edge bleed is only for treatment beside. narrow cover is only for treatment backdrop, and a backdrop takes no aspect.",
+  "image.picture is the id of one entry of creative_brief.pictures.supplied, and each picture is placed once on the whole site. visual_system.brand_mark.asset is creative_brief.brand.mark_asset and its ground is creative_brief.brand.mark_ground; without a supplied logo there is no brand_mark, no mark and no fold entry mark.",
   "overlap previous is only for treatments beside and full_bleed, never with edge bleed and never in the first section of a route.",
   "A scene names a capability of slot scene, only the keys, motion kinds and number of layers that capability allows, and layers at different depths. Motion policy none admits no scene or page transition; subtle admits only low intensity.",
 ];

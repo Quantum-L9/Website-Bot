@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-semantic-spec.ts --spec inputs/supplemental_insurance_pros/domain_spec.normalized.yaml --out <this file>.
 schema: l9.semantic-spec/v1
 id: website-bot.domain-spec/supplementalinsurancepros_com
-revision: sha256:4f6e7b7cc647ab02c329b8d2121c1cd405ea82957e382b77a57ecce19e0e16b0
+revision: sha256:1b21ca5a696987986813a47f2e174a31dba05502dfb511ba983f2f17ae5d2b47
 body:
   client_id: supplementalinsurancepros_com
   business_name: Supplemental Insurance Pros
@@ -29,6 +29,7 @@ body:
         - problem
         - homeowners
         - contractors
+        - services
         - process
         - standard
         - final_cta
@@ -40,9 +41,11 @@ body:
       components:
         - hero
         - review
+        - steps
         - documents
         - boundaries
         - final_cta
+        - faq
       purpose: Explain what a supplement is and what is reviewed.
       priority: 2
     - slug: /homeowners
@@ -50,8 +53,10 @@ body:
       components:
         - hero
         - pain_points
+        - what_you_get
         - prepare
         - final_cta
+        - faq
       purpose: Reassure a homeowner who does not understand their estimate.
       priority: 3
     - slug: /contractors
@@ -59,8 +64,10 @@ body:
       components:
         - hero
         - help
+        - how
         - why
         - final_cta
+        - faq
       purpose: Show a contractor how documentation support works.
       priority: 4
     - slug: /contact
@@ -217,7 +224,7 @@ provenance:
   generator: scripts/generate-semantic-spec.ts
   source:
     path: inputs/supplemental_insurance_pros/domain_spec.normalized.yaml
-    sha256: 4f6e7b7cc647ab02c329b8d2121c1cd405ea82957e382b77a57ecce19e0e16b0
+    sha256: 1b21ca5a696987986813a47f2e174a31dba05502dfb511ba983f2f17ae5d2b47
   body_schema:
     path: schemas/domain-spec.schema.json
     sha256: c8de21e2e186e6d0221aa208d25599c63c5c0bb035d00292eff354e40b773e2a

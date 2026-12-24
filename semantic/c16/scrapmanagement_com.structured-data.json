@@ -111,6 +111,30 @@
           }
         ]
       }
+    ],
+    "/industrial-plastic-recycling": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does a program start?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "With an assessment of your waste streams, so that the plan fits your facility."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do you buy scrap plastic?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We buy plastic scrap in almost all states. Write to us, and if you have a photo, please attach it."
+            }
+          }
+        ]
+      }
     ]
   }
 }

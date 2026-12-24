@@ -251,11 +251,11 @@ void test("a picture nobody supplied and nobody may generate is never designed a
   const logo = { id: "logo", path, intendedPlacement: "global:logo" };
   const photo = { id: "line", path, altText: "Two people at a sorting line" };
   try {
-    const off = { generation: { enabled: false } };
-    const on = { generation: { enabled: true } };
-    await assert.rejects(admit("service", off), failed("unknown_content_reference"));
+    // The design shows the logo, so every run here holds it: what is refused is the picture alone.
+    const off = { generation: { enabled: false }, providedImages: [logo] };
+    const on = { generation: { enabled: true }, providedImages: [logo] };
     await assert.rejects(
-      admit("service", { ...off, providedImages: [logo] }),
+      admit("service", off),
       failed("unknown_content_reference"),
       "a logo is not a photograph",
     );
@@ -266,13 +266,13 @@ void test("a picture nobody supplied and nobody may generate is never designed a
     );
     await admit("service", on);
     await assert.rejects(
-      admit("team", { ...on, providedImages: [photo] }),
+      admit("team", { ...on, providedImages: [logo, photo] }),
       failed("unknown_content_reference"),
       "a photograph the image plan would not use does not count",
     );
     await admit("team", {
       ...on,
-      providedImages: [{ ...photo, intendedPlacement: "/:team" }],
+      providedImages: [logo, { ...photo, intendedPlacement: "/:team" }],
     });
   } finally {
     rmSync(dir, { recursive: true });

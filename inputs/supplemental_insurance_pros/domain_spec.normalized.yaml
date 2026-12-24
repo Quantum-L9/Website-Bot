@@ -25,6 +25,7 @@ routes:
   - problem
   - homeowners
   - contractors
+  - services
   - process
   - standard
   - final_cta
@@ -36,9 +37,11 @@ routes:
   components:
   - hero
   - review
+  - steps
   - documents
   - boundaries
   - final_cta
+  - faq
   purpose: Explain what a supplement is and what is reviewed.
   priority: 2
 - slug: /homeowners
@@ -46,8 +49,10 @@ routes:
   components:
   - hero
   - pain_points
+  - what_you_get
   - prepare
   - final_cta
+  - faq
   purpose: Reassure a homeowner who does not understand their estimate.
   priority: 3
 - slug: /contractors
@@ -55,8 +60,10 @@ routes:
   components:
   - hero
   - help
+  - how
   - why
   - final_cta
+  - faq
   purpose: Show a contractor how documentation support works.
   priority: 4
 - slug: /contact

@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-semantic-spec.ts --spec inputs/scrap_management/domain_spec.normalized.yaml --out <this file>.
 schema: l9.semantic-spec/v1
 id: website-bot.domain-spec/scrapmanagement_com
-revision: sha256:ded5bc99262e348dce471674539a786cdbb55ccdc9bdabb4ad2a52302dbb6254
+revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
 body:
   client_id: scrapmanagement_com
   business_name: Scrap Management
@@ -49,6 +49,7 @@ body:
         - integration
         - execution
         - final_cta
+        - faq
       purpose: Explain the recycling programs to an operations or sustainability lead.
       priority: 3
     - slug: /our-advantage
@@ -56,6 +57,8 @@ body:
       components:
         - hero
         - markets
+        - programs
+        - difference
         - values
         - final_cta
       purpose: Give reasons to trust the company with a waste stream.
@@ -130,7 +133,7 @@ body:
     providedImages:
       - id: logo
         path: inputs/scrap_management/assets/logo.png
-        altText: Scrap Management logo
+        altText: "Scrap Management logo: a wide wordmark in heavy green and black capitals"
         intendedPlacement: global:logo
       - id: mixed-rigid-bales
         path: inputs/scrap_management/assets/mixed-rigid-bales.jpg
@@ -166,7 +169,7 @@ provenance:
   generator: scripts/generate-semantic-spec.ts
   source:
     path: inputs/scrap_management/domain_spec.normalized.yaml
-    sha256: ded5bc99262e348dce471674539a786cdbb55ccdc9bdabb4ad2a52302dbb6254
+    sha256: 032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
   body_schema:
     path: schemas/domain-spec.schema.json
     sha256: c8de21e2e186e6d0221aa208d25599c63c5c0bb035d00292eff354e40b773e2a

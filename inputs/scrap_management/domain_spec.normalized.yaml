@@ -44,6 +44,7 @@ routes:
   - integration
   - execution
   - final_cta
+  - faq
   purpose: Explain the recycling programs to an operations or sustainability lead.
   priority: 3
 - slug: /our-advantage
@@ -51,6 +52,8 @@ routes:
   components:
   - hero
   - markets
+  - programs
+  - difference
   - values
   - final_cta
   purpose: Give reasons to trust the company with a waste stream.
@@ -125,7 +128,7 @@ assets:
   providedImages:
   - id: logo
     path: inputs/scrap_management/assets/logo.png
-    altText: Scrap Management logo
+    altText: 'Scrap Management logo: a wide wordmark in heavy green and black capitals'
     intendedPlacement: global:logo
   - id: mixed-rigid-bales
     path: inputs/scrap_management/assets/mixed-rigid-bales.jpg

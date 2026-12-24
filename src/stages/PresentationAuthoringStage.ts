@@ -15,14 +15,16 @@ import { parse } from "yaml";
 import { authoringCapabilities } from "../../scripts/generate-presentation-envelope.js";
 import { generateSemanticSpecEnvelope } from "../../scripts/generate-semantic-spec.js";
 import { createModuleLogger } from "../core/logger.js";
-import { compileCreativeBrief } from "../intelligence/creative-brief.js";
+import { compileCreativeBrief, markFile } from "../intelligence/creative-brief.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import { BuildError } from "../pipeline/BuildError.js";
 import { evidenceDigest } from "../pipeline/evidence/EvidenceCanonicalizer.js";
 import type { EvidenceKind } from "../pipeline/evidence/EvidenceReference.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
+import { presentationFitErrors } from "../realization/presentationFit.js";
 import { placedPicturesOf } from "../realization/presentationPlacements.js";
 import { sha256Text } from "../services/hashing.js";
+import { type MarkGround, markGroundOf } from "../services/images/markGround.js";
 import {
   type AuthoredPresentation,
   admitPresentationSpec,
@@ -171,7 +173,7 @@ function referenceEvidence(ctx: BuildContext): DesignReferenceEvidence[] {
 
 export class PresentationAuthoringStage implements Stage {
   name = "presentation-authoring";
-  version = "1.4.1";
+  version = "1.5.0";
   evidence = {
     inputs: (_ctx: BuildContext): EvidenceKind[] => [],
     outputs: (_ctx: BuildContext): EvidenceKind[] => [],
@@ -192,7 +194,9 @@ export class PresentationAuthoringStage implements Stage {
       logger.info("[dry-run] Would author the presentation from the accepted content");
       return;
     }
-    const input = this.authoringInput(ctx);
+    const file = markFile(ctx);
+    const markGround = file ? await markGroundOf(resolve(this.workspaceRoot, file)) : undefined;
+    const input = this.authoringInput(ctx, markGround);
     const accepted = this.acceptedSpecText();
     const digests = {
       identity: evidenceDigest({ client: input.clientId, variant: input.variant }),
@@ -269,7 +273,7 @@ export class PresentationAuthoringStage implements Stage {
   }
 
   /** Everything the author is given, from this run's own accepted evidence. */
-  private authoringInput(ctx: BuildContext): PresentationAuthoringInput {
+  private authoringInput(ctx: BuildContext, markGround?: MarkGround): PresentationAuthoringInput {
     const contentPackage = ctx.structuredContentPackage;
     if (!contentPackage)
       throw new BuildError(
@@ -302,16 +306,18 @@ export class PresentationAuthoringStage implements Stage {
       schemaBytes: readFileSync(resolve(this.workspaceRoot, SCHEMA_PATH)),
       // Names the document in the envelope, not the build, so equal specs give equal envelopes.
       specPath: `${AUTHORED_DIR}/${ctx.clientId}.${variant}.presentation.yaml`,
-      creativeBrief: compileCreativeBrief(ctx),
+      creativeBrief: compileCreativeBrief(ctx, markGround),
       // The run's own image plan answers: a page is never designed around a picture that cannot come.
-      pictureErrors: (spec) =>
-        ImageAssetPlanningStage.unobtainablePictures(
+      runErrors: (spec) => [
+        ...presentationFitErrors(ctx, spec, markGround),
+        ...ImageAssetPlanningStage.unobtainablePictures(
           ctx,
           placedPicturesOf(spec as Parameters<typeof placedPicturesOf>[0]),
         ).map(
           ({ picture, reason }) =>
             `${picture.placement} (section ${picture.sectionIds.join(", ") || "faqs"}): ${reason}`,
         ),
+      ],
       ...(this.options.directive ? { directive: this.options.directive } : {}),
       ...(this.options.revision ? { revision: this.options.revision } : {}),
       ...(this.options.learnings?.length ? { learnings: this.options.learnings } : {}),

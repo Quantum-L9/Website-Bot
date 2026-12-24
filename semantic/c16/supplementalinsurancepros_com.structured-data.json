@@ -98,7 +98,7 @@
             "name": "What is a supplement?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A documented request for additional covered scope or cost items that may not have been included in the original estimate."
+              "text": "It asks for covered scope or cost items that the original estimate may have left out, and shows the documents that support them."
             }
           },
           {
@@ -106,7 +106,7 @@
             "name": "Do you guarantee a result?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. We do not guarantee approval, payment, or carrier outcome."
+              "text": "No. What a carrier decides is outside our control, and we say so from the start."
             }
           },
           {
@@ -115,6 +115,78 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Tennessee and its bordering states."
+            }
+          }
+        ]
+      }
+    ],
+    "/insurance-supplementing": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Who does the review?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The service is led by a licensed public adjuster with over 20 years of experience."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does it cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Pricing is quote based. The first step is to send the basic claim details."
+            }
+          }
+        ]
+      }
+    ],
+    "/homeowners": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is this only for new claims?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not only. Send the estimate you have and tell us where the claim stands."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you guarantee more money?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. We do not guarantee claim payment, a claim increase or carrier approval."
+            }
+          }
+        ]
+      }
+    ],
+    "/contractors": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do you deal with the homeowner too?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We support homeowner-facing claim documentation, so everyone reads the same scope."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you promise approval?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. We document the scope. The carrier makes its own decision."
             }
           }
         ]

@@ -36,7 +36,7 @@ interface PresentationShape {
       content?: string[];
       tone?: string;
       arrangement?: { align?: string };
-      image?: { role?: string } & Partial<PicturePlace>;
+      image?: { role?: string; picture?: string } & Partial<PicturePlace>;
       scene?: { layers?: { source?: string; role?: string }[] };
     }[];
   }[];
@@ -53,6 +53,8 @@ export interface PlacedPicture {
   readonly role: string;
   /** In declared order; the shell looks a section-qualified picture up by these. */
   readonly sectionIds: readonly string[];
+  /** The id of the supplied picture it names, when it names one. */
+  readonly chosen?: string;
   /** What the presentation asks of a picture generated for this place; absent, it asks nothing. */
   readonly direction?: PictureDirection;
 }
@@ -86,8 +88,9 @@ export function placedPicturesOf(presentation: PresentationShape | undefined): P
           const inScene = section.scene?.layers?.some(
             (layer) => layer.source === "image" && layer.role === role,
           );
+          const { picture: chosen, ...asked } = own ?? {};
           const place = {
-            ...own,
+            ...asked,
             treatment: own?.treatment ?? "backdrop",
             tone: section.tone,
             align: section.arrangement?.align,
@@ -97,6 +100,7 @@ export function placedPicturesOf(presentation: PresentationShape | undefined): P
             placement: `${route.route}:${role}`,
             role,
             sectionIds,
+            ...(chosen ? { chosen } : {}),
             ...(site ? { direction: { site, place } } : {}),
           });
         }

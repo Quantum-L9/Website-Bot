@@ -4,7 +4,7 @@ spec_id: supplementalinsurancepros_com.v0
 client_id: supplementalinsurancepros_com
 domain_spec:
   ref: website-bot.domain-spec/supplementalinsurancepros_com
-  revision: sha256:4f6e7b7cc647ab02c329b8d2121c1cd405ea82957e382b77a57ecce19e0e16b0
+  revision: sha256:1b21ca5a696987986813a47f2e174a31dba05502dfb511ba983f2f17ae5d2b47
 visual_system:
   palette:
     scheme: light
@@ -133,6 +133,20 @@ routes:
     responsive:
       narrow: stack
   - content:
+    - services
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
     - process
     intent: process
     arrangement:
@@ -185,6 +199,8 @@ routes:
       focal: heading
       heading_scale: h2
       heading_role: display
+    label: Questions
+    faq_presentation: list
 - route: /insurance-supplementing
   fold:
   - heading
@@ -210,6 +226,21 @@ routes:
       narrow: stack
   - content:
     - review
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - steps
     intent: explain
     arrangement:
       layout: stack
@@ -266,6 +297,23 @@ routes:
     actions: primary
     responsive:
       narrow: stack
+  - content:
+    - faqs
+    intent: answer
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+    label: Questions
+    faq_presentation: list
 - route: /homeowners
   fold:
   - heading
@@ -291,6 +339,21 @@ routes:
       narrow: stack
   - content:
     - pain-points
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - what-you-get
     intent: explain
     arrangement:
       layout: stack
@@ -333,6 +396,23 @@ routes:
     actions: primary
     responsive:
       narrow: stack
+  - content:
+    - faqs
+    intent: answer
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+    label: Questions
+    faq_presentation: list
 - route: /contractors
   fold:
   - heading
@@ -358,6 +438,21 @@ routes:
       narrow: stack
   - content:
     - help
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - how
     intent: explain
     arrangement:
       layout: stack
@@ -399,6 +494,23 @@ routes:
     actions: primary
     responsive:
       narrow: stack
+  - content:
+    - faqs
+    intent: answer
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+    label: Questions
+    faq_presentation: list
 - route: /contact
   fold:
   - heading

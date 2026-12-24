@@ -160,7 +160,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "You can sell your scrap plastic to Scrap Management, which pays a competitive price and picks up if you have enough material to make a full semi-load."
+                "text": "You can sell your scrap plastic to Scrap Management, which pays a competitive price and picks up if you have enough material to make a full semi-load. We buy by the truckload and only from businesses."
               }
             ],
             "cta": {
@@ -260,6 +260,7 @@
           {
             "section_id": "hero",
             "heading": "Transforming waste into opportunity",
+            "subheading": "Custom programs for manufacturers and large-scale factories",
             "blocks": [
               {
                 "kind": "paragraph",
@@ -276,6 +277,10 @@
             "heading": "Operational excellence",
             "blocks": [
               {
+                "kind": "paragraph",
+                "text": "We design and implement comprehensive recycling programs that deliver measurable impact on the plant floor and on the balance sheet."
+              },
+              {
                 "kind": "bullets",
                 "items": [
                   "Maximize material recovery rates",
@@ -291,6 +296,10 @@
             "heading": "Environmental leadership",
             "blocks": [
               {
+                "kind": "paragraph",
+                "text": "Lead in corporate sustainability with a program that keeps material in use and out of the waste stream."
+              },
+              {
                 "kind": "bullets",
                 "items": [
                   "Achieve zero-waste targets",
@@ -305,6 +314,10 @@
             "section_id": "integration",
             "heading": "Innovation and integration",
             "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Our approach combines custom sustainability roadmaps, real-time waste tracking and facility-specific optimization plans."
+              },
               {
                 "kind": "bullets",
                 "items": [
@@ -345,7 +358,16 @@
             }
           }
         ],
-        "faqs": [],
+        "faqs": [
+          {
+            "question": "How does a program start?",
+            "answer": "With an assessment of your waste streams, so that the plan fits your facility."
+          },
+          {
+            "question": "Where do you buy scrap plastic?",
+            "answer": "We buy plastic scrap in almost all states. Write to us, and if you have a photo, please attach it."
+          }
+        ],
         "internal_links": [
           {
             "target_route_id": "/our-advantage",
@@ -357,7 +379,7 @@
           }
         ],
         "schema_content_inputs": {
-          "faq": false,
+          "faq": true,
           "service": true,
           "local_business": false
         }
@@ -377,7 +399,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Through deep industry expertise and global market access, we transform waste challenges into opportunities for growth, innovation, and sustainable progress."
+                "text": "We go beyond traditional recycling with strategic waste solutions that drive both environmental and business value. Through deep industry expertise and global market access, we transform waste challenges into opportunities for growth, innovation, and sustainable progress."
               }
             ]
           },
@@ -387,7 +409,7 @@
             "blocks": [
               {
                 "kind": "paragraph",
-                "text": "Our network spans domestic and international markets."
+                "text": "Our network spans domestic and international markets, which lets us do four things for the companies we work with."
               },
               {
                 "kind": "bullets",
@@ -396,6 +418,35 @@
                   "Handle complex or mixed materials effectively",
                   "Ensure stable, long-term outlets for all waste streams",
                   "Deliver competitive pricing and prompt payment"
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "programs",
+            "heading": "Your challenges are unique. Our solutions reflect that.",
+            "blocks": [
+              {
+                "kind": "steps",
+                "items": [
+                  "Assessment and strategy: comprehensive waste stream analysis, opportunity identification and cost reduction planning.",
+                  "Implementation and optimization: process improvement, sorting efficiency, collection optimization and performance tracking.",
+                  "Continuous improvement: quality monitoring, market feedback integration and process refinement."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "difference",
+            "heading": "The Scrap Management difference",
+            "blocks": [
+              {
+                "kind": "bullets",
+                "items": [
+                  "Proven excellence: over 20 years of industry leadership",
+                  "Innovation focus: new approaches to waste challenges",
+                  "Partnership mindset: your success drives our success",
+                  "Market access: a wide network of recycling solutions"
                 ]
               }
             ]
@@ -477,7 +528,7 @@
           },
           {
             "section_id": "office",
-            "heading": "Office",
+            "heading": "Find us in Franklin, Tennessee",
             "blocks": [
               {
                 "kind": "paragraph",
