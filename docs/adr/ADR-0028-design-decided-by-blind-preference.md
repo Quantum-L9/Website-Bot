@@ -85,7 +85,9 @@ remember qualified.
 - Blocking enforcement now refuses a new client's build whose judge could not run. Advisory, the
   default, still records the verdict and continues.
 - The judge looks at first screens at reading size as well as whole pages, because a provider scales
-  a whole page down to a thumbnail.
+  a whole page down to a thumbnail. Those screens are cut from one long capture between things, never
+  through one, and the judge is told that a picture's own edge is no defect of the page: it had called a
+  heading clipped that only the capture had cut.
 - The bar is the live site of one business in one trade. The judge is told each site's trade and
   audience and asked how well each serves its own; a benchmark with more trades is a later version.
 - The measured single-value mutations and their promotion rule are unchanged for every campaign

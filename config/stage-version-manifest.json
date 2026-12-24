@@ -1775,6 +1775,10 @@
           "version": "2.4.0",
           "fingerprint": "sha256:df7d48379c4cd6a8890edbc622563f5a624add8dad4a91473d3030f39f4dd675",
           "output_unchanged": "pages are captured only after their own typefaces arrive; combined with this branch's sources"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:3db30d86e175c024d7d9444e4d3b03c4d941c778285851f216bf924321989742"
         }
       ]
     },

@@ -592,6 +592,44 @@ async function scrollThrough(page: import("playwright").Page): Promise<void> {
   })()`);
 }
 
+/** How far above the wanted row a cut may move to miss what is drawn there, as a share of a screen. */
+const CUT_REACH = 0.3;
+/** Rows of one colour a cut needs around it, and how even in tone a row is to count as one. */
+const QUIET_ROWS = 12;
+const EVEN = 6;
+
+/**
+ * The last row at or above `wanted` where the page can be cut without cutting through anything: the
+ * middle of a band of rows of one colour. `wanted` itself where the page is drawn all the way.
+ */
+async function quietRow(file: string, wanted: number, reach: number): Promise<number> {
+  const { default: sharp } = await import("sharp");
+  const top = Math.max(0, wanted - Math.round(reach));
+  const { data, info } = await sharp(file)
+    .extract({
+      left: 0,
+      top,
+      width: (await sharp(file).metadata()).width ?? 1,
+      height: wanted - top,
+    })
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const step = info.width * info.channels;
+  let run = 0;
+  for (let row = info.height - 1; row >= 0; row -= 1) {
+    const pixels = data.subarray(row * step, (row + 1) * step);
+    let [low, high] = [255, 0];
+    for (const value of pixels) {
+      if (value < low) low = value;
+      if (value > high) high = value;
+    }
+    run = high - low <= EVEN ? run + 1 : 0;
+    if (run === QUIET_ROWS) return top + row + QUIET_ROWS / 2;
+  }
+  return wanted;
+}
+
 /**
  * The views of one captured page. Cut from the full-page capture, so both sites are cut alike and a
  * page is loaded once. A page shorter than a view keeps what it has; one that ends on its first
@@ -607,12 +645,14 @@ export async function judgeViews(
   const { width, height } = await sharp(file).metadata();
   if (!width || !height) throw new Error(`${file} is not a readable screenshot`);
   const screen = VIEWPORTS[viewport].height;
+  const reach = screen * CUT_REACH;
+  // The fold is where it is; the screens after it begin and end between things, never inside one.
+  const from = height > screen ? await quietRow(file, screen, reach) : 0;
+  const end = from + screen * 2;
+  const to = end < height ? await quietRow(file, end, reach) : height;
   const cuts: Partial<Record<JudgeView, { top: number; height: number }>> = {
     first_screen: { top: 0, height: Math.min(screen, height) },
-    next_screens:
-      height > screen
-        ? { top: screen, height: Math.min(screen * 2, height - screen) }
-        : { top: 0, height },
+    next_screens: height > screen ? { top: from, height: to - from } : { top: 0, height },
   };
   const files: string[] = [];
   for (const view of views) {
@@ -772,6 +812,7 @@ function viewLines(rubric: JudgeRubric): string[] {
   const count = rubric.views.length;
   return [
     `${count * 2} pictures follow. The first ${count} are IMAGE A: ${views}. The last ${count} are IMAGE B, in the same order.`,
+    "The first two of each are cut from one long page: what a picture's own edge cuts is whole on the page and no defect of it.",
     "Evaluate IMAGE A and IMAGE B.",
   ];
 }

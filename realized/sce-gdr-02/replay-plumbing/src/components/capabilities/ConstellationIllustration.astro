@@ -92,7 +92,7 @@ const path = hubs
   })
   .join(" ");
 ---
-<svg class={figure.highlight === "evidence_path" ? "constellation constellation-path" : "constellation"} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={figure.caption}>
+<svg class={figure.highlight === "evidence_path" ? "constellation constellation-path" : "constellation"} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={figure.caption ?? figure.states.join(", ").replaceAll("_", " ")}>
   <defs>
     <radialGradient id={id} cx="34%" cy="28%" r="78%"><stop class="hub-light" offset="0" /><stop class="hub-body" offset="0.55" /><stop class="hub-shade" offset="1" /></radialGradient>
   </defs>

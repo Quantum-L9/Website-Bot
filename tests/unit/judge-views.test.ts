@@ -1,0 +1,56 @@
+// L9_META: layer=test, role=judge_views, status=active, version=1.0.0
+//
+// The judge once reported a heading as clipped that only the screenshot had cut (Campaign 16). The
+// screens after the first are cut from one long page, so they are cut where nothing is drawn.
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import sharp from "sharp";
+import { AESTHETIC_RUBRIC, judgeViews } from "../../src/validation/blind-judge.js";
+
+const [WIDTH, SCREEN] = [390, 844];
+
+/** A white page with dark bars at the given rows, as [top, height]. */
+async function page(dir: string, height: number, bars: [number, number][]): Promise<string> {
+  const file = join(dir, `page-${height}.png`);
+  await sharp({ create: { width: WIDTH, height, channels: 3, background: "#fff" } })
+    .composite(
+      bars.map(([top, tall]) => ({
+        input: { create: { width: 200, height: tall, channels: 3, background: "#111" } },
+        top,
+        left: 20,
+      })),
+    )
+    .png()
+    .toFile(file);
+  return file;
+}
+
+/** The first and last rows of an image that hold anything but white. */
+async function edges(file: string): Promise<[number, number]> {
+  const { data, info } = await sharp(file).greyscale().raw().toBuffer({ resolveWithObject: true });
+  const step = info.width * info.channels;
+  const dark = (row: number) => data.subarray(row * step, (row + 1) * step).some((v) => v < 128);
+  return [Number(dark(0)), Number(dark(info.height - 1))];
+}
+
+test("the screens after the first are cut between things, and the first ends at the fold", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "judge-views-"));
+  try {
+    const across = [SCREEN - 20, SCREEN * 3 - 40].map((top): [number, number] => [top, 60]);
+    const [first, next] = await judgeViews(
+      await page(dir, SCREEN * 5, across),
+      "iphone_14",
+      AESTHETIC_RUBRIC.views,
+    );
+    assert.equal((await sharp(first).metadata()).height, SCREEN);
+    assert.deepEqual(await edges(next as string), [0, 0], "neither edge runs through a bar");
+    const photo = await page(dir, SCREEN * 4, [[0, SCREEN * 4]]);
+    const [, whole] = await judgeViews(photo, "iphone_14", AESTHETIC_RUBRIC.views);
+    assert.equal((await sharp(whole).metadata()).height, SCREEN * 2, "nowhere to cut: cut anyway");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

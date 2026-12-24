@@ -23,7 +23,7 @@ const node = (index: number) => {
 // A name stands on its node's outer side: above a node of the upper half, below any other, so the
 // lines that leave the node never run through it.
 ---
-<svg viewBox="0 0 100 100" role="img" aria-label={figure.caption}>
+<svg viewBox="0 0 100 100" role="img" aria-label={figure.caption ?? figure.states.join(", ").replaceAll("_", " ")}>
   {figure.states.map((_, index) => {
     const from = node(index);
     const to = node((index + 1) % count);

@@ -69,6 +69,7 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
 .eyebrow-uppercase .eyebrow:not(.eyebrow-long) { text-transform: uppercase; }
 .emphasis-three_level .subheading, .emphasis-three_level .block { opacity: 0.86; }
 .emphasis-three_level .caption-detail, .emphasis-three_level figcaption { opacity: 0.7; }
+.emphasis-three_level figcaption .caption-detail { opacity: 1; }
 
 /* Sections: rhythm, measure, arrangement. */
 /* One spacing rhythm: --rhythm is the whole distance between the content of two sections, half of it
@@ -188,6 +189,9 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
  * ink: the same for a logo drawn on black, the other way round (tones.ts standsOn). */
 .mark-ground-paper.mark-blend img { mix-blend-mode: multiply; }
 .mark-ground-ink.mark-blend img { mix-blend-mode: lighten; }
+/* A dark tile on a pale page is a badge, so it is cut like one. */
+.mark-ground-ink.mark-plate:not(.mark-lettered) { box-sizing: border-box; width: fit-content; padding: calc(var(--mark-size) * 0.1); border-radius: calc(var(--mark-size) * 0.22); background: black; }
+.mark-ground-ink.mark-plate:not(.mark-lettered) img { display: block; }
 .mark-plate { padding: 0.35rem 0.55rem; border-radius: var(--radius); width: fit-content; }
 .mark-ground-paper.mark-plate { background: white; }
 .mark-ground-ink.mark-plate { background: black; }

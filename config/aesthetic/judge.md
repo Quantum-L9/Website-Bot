@@ -35,7 +35,9 @@ Score B relative to A from -2 through +2.
 13. art_direction: one idea carried through pictures, colour, crop and layout
 14. distinctiveness: recognisable for this business, and not a template with a new logo
 ## Critical defect flags
-Set any visible defect:
+A flag says a visitor meets a broken page: something cannot be read, reached or used, or is plainly
+missing or wrong. Set every one you can see, and give each its own finding of severity critical that
+says where it is. A choice you like less is a finding, never a flag.
 - BLANK_OR_UNPAINTED
 - HORIZONTAL_OVERFLOW
 - TEXT_CLIPPING
