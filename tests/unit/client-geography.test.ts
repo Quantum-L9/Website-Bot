@@ -15,6 +15,7 @@ import {
 } from "../../src/intelligence/client-geography.js";
 import { researchContextFromSpec } from "../../src/intelligence/research-context.js";
 import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
+import { validateDomainSpec } from "../../src/pipeline/validateDomainSpec.js";
 import { SEOBaselineStage } from "../../src/stages/SEOBaselineStage.js";
 
 const yaml = (path: string) => parse(readFileSync(path, "utf-8"));
@@ -109,6 +110,7 @@ void test("an office is carried only when the operator declared its city and sta
   ];
   const spec = buildFlatSpec(nested);
   assert.deepEqual(spec.geography.physical_locations, [{ city: "Nashville", state: "TN" }]);
+  assert.deepEqual(validateDomainSpec(spec, "declared office").geography, spec.geography);
   assert.deepEqual(clientGeographyFromSpec(spec).geography.physical_locations, [
     { city: "Nashville", state: "TN" },
   ]);

@@ -28,23 +28,6 @@
         },
         "primary_state": {
           "$ref": "#/$defs/non_empty_string"
-        },
-        "physical_locations": {
-          "description": "Offices the operator declared, never derived from states or service areas. src/intelligence/client-geography.ts leaves out an entry that is not a real US city and state (a placeholder included) and names it in a warning.",
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["city", "state"],
-            "properties": {
-              "city": {
-                "$ref": "#/$defs/non_empty_string"
-              },
-              "state": {
-                "$ref": "#/$defs/non_empty_string"
-              }
-            }
-          }
         }
       }
     },
