@@ -19,7 +19,7 @@
     "task_type": "strategic_reasoning",
     "requires_reasoning": true,
     "retry": "none",
-    "correction": "presentation-authoring stage only: a reply refused as identity_mismatch, schema_violation or unknown_content_reference is returned to the author once with the validator's errors, and the same admission applies; every other refusal, and a second one, fails the build. It is a new bounded request, not a retry (ADR-0027 clause 4)",
+    "correction": "presentation-authoring stage only: a reply refused as identity_mismatch, schema_violation or unknown_content_reference is returned to the author with the validator's errors at most twice, and the same admission applies; every other refusal, and a third one, fails the build. Each is a new bounded request, not a retry (ADR-0027 clause 4, ADR-0028)",
     "replay": "the accepted spec is kept in the build's evidence beside a digest of each input it was authored from; a resume admits it again and calls no provider. When only the creative brief changed it stands as long as it is still admitted; any other changed input is authored again",
     "escalation": "none",
     "spend": "reserved and recorded by the client's per-build allowance (LLM_BUILD_BUDGET_USD); no paid call without an operator cap (D-03)"

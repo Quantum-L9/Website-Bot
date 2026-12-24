@@ -53,6 +53,10 @@ remember qualified.
 8. **Learning.** The judge's reasons, and a person's recorded preference between two candidates, are
    kept as learning events and told to the next author of that client's site as advice. They are
    free text about one client's site, so they never leave that client.
+9. **Told the rules, and corrected twice at most.** The rules a schema cannot state are sent to the
+   author with the request, and each refusal says what to change. ADR-0027 allowed one correction.
+   The composition rules are checked only once the schema holds, so one correction could answer the
+   first list and never see the second. Two are allowed; every other refusal is still final.
 
 ## Consequences
 - Blocking enforcement now refuses a new client's build whose judge could not run. Advisory, the

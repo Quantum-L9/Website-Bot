@@ -6,6 +6,7 @@ import { FONT_CATALOG, findCatalogFont } from "../../astro_template/src/styles/f
 import { SECTION_VARIANT_OPTIONS } from "../../astro_template/src/styles/variants.js";
 import {
   authoringCapabilities,
+  COMPOSITION_RULES,
   executableFragments,
   PRESENTATION_SPEC_SCHEMA,
   PresentationSpecError,
@@ -643,7 +644,7 @@ const RETRYABLE = { retryable: true } as const;
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.8.1";
+  version = "1.9.0";
 
   /**
    * Schema-constrained presentation authoring (Campaign 11 L8, ADR-0024) runs only
@@ -1115,7 +1116,7 @@ const ART_DIRECTION_PROMPT = [
 const CORRECTION_INSTRUCTION =
   "The rejected object below broke the listed rules. Return the whole object again with only what the errors name corrected. Keep every other decision.";
 
-/** What one refused reply looked like, for the single bounded correction. */
+/** What one refused reply looked like, for a bounded correction. */
 interface RejectedReply {
   readonly spec: Record<string, unknown>;
   readonly errors: readonly string[];
@@ -1152,6 +1153,8 @@ function authoringUserPrompt(
     // The only capabilities a figure or scene may name (capabilities/registry.json, Campaign 14),
     // and what each accepts. The validator refuses any other, so the author is told up front.
     capabilities: authoringCapabilities(),
+    // What the validator refuses and the schema cannot say.
+    composition_rules: COMPOSITION_RULES,
   };
   if (input.creativeBrief) request.creative_brief = input.creativeBrief;
   if (input.directive) request.creative_direction = input.directive;

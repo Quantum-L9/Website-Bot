@@ -43,8 +43,11 @@ const SELECTION_FILE = "presentation-authoring-selection.json";
 const SELECTION_SCHEMA = "website-bot.presentation-authoring-selection/v1" as const;
 const SCHEMA_PATH = "schemas/presentation-spec.schema.json";
 const AUTHORED_DIR = "semantic/sce-gdr-02/presentation/authored";
-/** A refused reply goes back to the author once, with the validator's errors, and never again. */
-export const AUTHORING_CORRECTIONS = 1;
+/**
+ * How often a refused reply goes back to the author with the validator's errors. Two, because the
+ * composition rules are only checked on a spec whose schema already holds (ADR-0028).
+ */
+export const AUTHORING_CORRECTIONS = 2;
 
 export interface PresentationAuthoringSelection {
   /** Names the authored spec: `<client_id>.<variant>`. */
@@ -168,7 +171,7 @@ function referenceEvidence(ctx: BuildContext): DesignReferenceEvidence[] {
 
 export class PresentationAuthoringStage implements Stage {
   name = "presentation-authoring";
-  version = "1.3.1";
+  version = "1.4.0";
   evidence = {
     inputs: (_ctx: BuildContext): EvidenceKind[] => [],
     outputs: (_ctx: BuildContext): EvidenceKind[] => [],
