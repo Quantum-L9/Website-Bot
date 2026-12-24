@@ -196,6 +196,7 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 |---|---|
 | `VERCEL_TEAM_ID` | team-scoped Vercel deploys (required) |
 | `CLIENT_VERCEL_PROJECT_ID` | per-client project identity (or embed `deploy.vercel_project_id` in the DomainSpec) |
+| `PUBLIC_POSTHOG_PROJECT_ID` | the number of the PostHog project the site's key belongs to (Project settings). The handoff names it, so SEO-Bot reads visits from the right project. Optional; digits only, anything else is refused before the build starts. It is sent only when a PostHog key is configured too |
 
 `GITHUB_REPO_ID` is supplied automatically by the workflow (`github.event.repository.id`).
 
@@ -231,6 +232,109 @@ Options posthog-js offers, none of which is set (an operator decision, made in `
   derives a visitor hash on its servers. It must also be enabled in the PostHog project settings, or
   PostHog discards every event.
 - `persistence: 'memory'` keeps the ids for one page view, so each page counts as a new visitor.
+
+## Improvement loop
+
+SEO-Bot proposes changes and measures them. Website-Bot changes the site. Between them stand your
+decisions: a proposal is text to read, and nothing applies it. The site changes only through its
+specification.
+
+1. **Accept** a proposal on SEO-Bot's approvals page ("Accept for the next release").
+2. **Import** what waits, then the ones this release will answer (needs `SEO_BOT_URL` and `SEO_BOT_API_KEY`):
+
+   ```bash
+   npm run improvements:import -- --client=<client_id> --list
+   npm run improvements:import -- --client=<client_id> --ids=<id>,<id>
+   ```
+
+   The second command writes `semantic/improvements/<client>/<digest>.json`. It refuses an id that is
+   not waiting, an altered proposal, another client's, proposals for more than one site, and an SEO-Bot
+   on another contract version. When anything is wrong, or SEO-Bot is offline, it exits non-zero and
+   writes nothing.
+3. **Edit the site specification** so that it does what you accepted, and recompile as usual.
+4. **Open one pull request** with that change and the imported file, so the reviewer sees the proposal
+   next to the change.
+5. **Build** with the file, to production. Without `VERCEL_TARGET=production` the same command deploys a
+   preview, and a preview measures nothing:
+
+   ```bash
+   VERCEL_TARGET=production WEBSITE_BOT_ALLOW_PRODUCTION=true WEBSITE_BOT_JUDGE_ENFORCEMENT=blocking \
+     npm run pipeline:end-to-end -- --spec=<domain-spec> --compile-request=<request> \
+     --improvements=semantic/improvements/<client>/<digest>.json --auto-register-seo-bot
+   ```
+
+   The deploy stage refuses production unless all three are set as above and this build has a passing
+   blind-judge verdict (a client with no old site to compare with is excused) and a passing visual-QA
+   verdict (ADR-0021). A PostHog key is required too. The release is accepted only when the
+   site's own domain is assigned to the deployment and answers without `noindex`
+   ([Deployment probe](#deployment-probe-campaign-15-l2)). The build workflows do not set these three
+   variables: put them in Infisical for the build.
+
+   The build workflows take the file's path in their optional `improvements` input. The file is checked
+   before anything is paid for: its digests, the client, the contract version, that it was listed at
+   most 30 days ago (import it again if not; there is no override), and that its site is the
+   specification's `seo_contract.site_url`. The build keeps its own copy, and a resume uses that one.
+6. **Read the outcomes** at the end of the run, or in `seo-bot-improvements.json` in the evidence
+   directory. `stamped` means SEO-Bot measures the proposal from this release.
+
+| Outcome | What to do |
+|---|---|
+| `stamped`, `already_stamped` | Nothing. `no_baseline`: this was the first production release SEO-Bot saw, so it could not check that the page changed. `operator_declared`: the change is not one it can see in the page, so it takes your word |
+| `page_unchanged` | The page is the same as in the last production release. Check that the specification change reached it |
+| `changed_since_import`, `not_approved` | Look at the proposal in SEO-Bot, then import it again |
+| `released_elsewhere` | An earlier release already claimed it |
+| `accepted_after_release` | You accepted it after this release went live. Release again |
+| `unknown` | SEO-Bot has no such proposal for this site. A warning above the outcomes says so when the site was released under another address than the proposals name |
+| `not_production` | Not sent by this version: see below |
+
+A refused proposal never fails the release. The site is live either way.
+
+- **Only a production release is measured.** The handoff names proposals only when Vercel itself reports
+  the deployment's target as `production`. For a preview, or when the evidence for the release is
+  incomplete, it names none, and the run says why.
+- **What was not sent is said so.** The closing lines name the reason when SEO-Bot has no outcome for a
+  proposal: registration not asked for, SEO-Bot not reachable, refused, or no usable answer. The resume
+  command a failed run prints repeats the flags the build's own record does not hold.
+- **No answer is not success.** If SEO-Bot answers without a word about the proposals, it is an older
+  version, or two handoffs were sealed in the same instant. Registration is recorded as pending
+  (`improvements_unanswered`). Resume the build once SEO-Bot is current: it sends the same handoff.
+- **How SEO-Bot sees that a page changed:**
+  [`docs/architecture/route-content-digest.v1.md`](docs/architecture/route-content-digest.v1.md).
+
+**Deploying the two bots.** Both must run the same contract version, so start no redesign build until
+both are deployed.
+
+1. Merge both pull requests, and let running redesign builds finish.
+2. Deploy SEO-Bot, then Website-Bot straight after. SEO-Bot goes first: an older one would ignore the
+   proposals a handoff names. In between, redesign builds are refused; other builds work.
+3. Run `npm run website:preflight -- --spec=<domain-spec>` for a `REDESIGN_IMPROVE` site: it fails while
+   the versions differ.
+4. Accept one small proposal, release it, and check that it says `stamped`.
+
+**A site SEO-Bot knows under another address.** SEO-Bot files a site under the address the handoff
+names. That is the site's own address (`seo_contract.site_url`, or its `www.` twin) only when Vercel
+assigned the deployment to it and it was seen serving this build's home page. A domain whose DNS still
+points at the old site does not count. Otherwise the handoff names the first other address Vercel lists,
+or the deployment's own URL. The reason is in the log and in the deployment evidence
+(`deployment_url_reason`).
+
+A production deployment is READY before visitors get it, so the deploy stage waits for its domain: until the
+domain serves this build, or until Vercel reports it promoted (`readySubstate: PROMOTED`) and one more
+interval has passed. While Vercel reports it as `STAGED`, the domain never counts as serving it, even with
+the same home page. The wait has one limit, `VERCEL_MAX_POLLS` x `VERCEL_POLL_INTERVAL_MS` (60 x 10 s, 10
+minutes, by default), on top of the wait for READY. What was compared is in the deployment evidence
+(`probe.siteAddress`). A preview, or a domain Vercel does not list, is
+not waited for. After the limit the release stays unqualified and the reason says what was waited for:
+promote the deployment in Vercel, then resume. Until the build's handoff is sealed, a resume records the
+address that serves the site then. A sealed handoff keeps the address it names and is sent again unchanged.
+
+A site may therefore start under a provisional `*.vercel.app` address. On its first production release
+under the real domain, SEO-Bot moves the client to that domain itself, when the client and the repository
+are the same. There is nothing to do. Only where an earlier version already registered the site twice
+must you set the row of the `*.vercel.app` address to inactive in SEO-Bot's database (`clients.active`).
+Otherwise both are monitored, and both use the paid providers.
+
+To roll back, take back Website-Bot first, then SEO-Bot. Releases already recorded stay, and do no harm.
 
 ## Files a client keeps in its repository
 
@@ -319,7 +423,7 @@ After the deployment reaches READY, `src/validation/deployment-probe.ts` sends G
 
 The probe also checks three things a visitor or a search engine meets:
 
-- **Search visibility.** A preview must serve `X-Robots-Tag: noindex`, and production must not. Vercel adds that header to every deployment requested at its unique URL, a production one included ([response headers](https://vercel.com/docs/headers/response-headers#x-robots-tag)), so production is read on the site's own domain (`seo_contract.site_url`), without the bypass secret. When the deployment is not assigned to that domain, or the domain does not answer 200, the check is `NOT_RUN` and so is the probe.
+- **Search visibility.** A preview must serve `X-Robots-Tag: noindex`, and production must not. Vercel adds that header to every deployment requested at its unique URL, a production one included ([response headers](https://vercel.com/docs/headers/response-headers#x-robots-tag)), so production is read on the site's own domain (`seo_contract.site_url`), without the bypass secret. When the deployment is not assigned to that domain, or the domain does not answer 200, the check is `NOT_RUN` and so is the probe. A domain that does not serve this build, for example because its DNS still names the old site, is recorded as `NOT_RUN`: the old site's headers say nothing about the new one. Resume the build once the domain serves it.
 - **Redirects.** Every `vercel.json` redirect must answer 308 with its exact destination.
 - **Unknown paths.** When the build has a `404.html`, a path the site does not have must answer 404 with that page.
 

@@ -5,7 +5,7 @@
   "runtime_authority_repository": "Quantum-L9/Website-Bot",
   "runtime_authority_path": "packages/bot-interop/src/handoff.ts",
   "runtime_authority_note": "The runtime authority is assertWebsiteFactoryHandoffV3 in the vendored @quantum-l9/bot-interop source, byte-identical in Quantum-L9/Website-Bot and Quantum-L9/SEO-Bot (WBV2-014, contracts/BOT_INTEROP_PARITY.json). This JSON Schema is the pack-side description of that contract and exists only in Website-Bot.",
-  "schema_sha256": "5afe41006a9798f59e6e06614ecb6f755bcd0e441a54f3b44e000c75dd6d2f52",
+  "schema_sha256": "2c5533c3d30491df1bbe47381f3dddc1271435ea341b1f47f5b2f2aff57f2fdc",
   "consumers": [
     "Quantum-L9/Website-Bot",
     "Quantum-L9/SEO-Bot"

@@ -13,6 +13,11 @@ on:
         required: false
         default: ''
         type: string
+      improvements:
+        description: Improvement snapshot this release answers, from npm run improvements:import (optional; semantic/improvements/<client>/<digest>.json)
+        required: false
+        default: ''
+        type: string
       build_id:
         description: Stable build ID for evidence rehydration
         required: true
@@ -72,10 +77,11 @@ jobs:
           npm run evidence:contract-parity
           npm run evidence:test
       - name: Execute local source and Astro build proof
-        run: npm run pipeline:local-proof -- --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --build-id="$BUILD_ID"
+        run: npm run pipeline:local-proof -- --spec="$SPEC_PATH" --compile-request="$COMPILE_REQUEST" --improvements="$IMPROVEMENTS" --build-id="$BUILD_ID"
         env:
           SPEC_PATH: build/safe-input/domain-spec.yaml
           BUILD_ID: ${{ inputs.build_id }}
+          IMPROVEMENTS: ${{ inputs.improvements }}
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
           # The compiler realizes SEO-Bot's structured content, so a build needs SEO-Bot.

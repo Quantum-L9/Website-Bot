@@ -477,6 +477,17 @@ void test("WB-2: a 202 not-ready answer that does not say registered claims no r
   });
 });
 
+/**
+ * After an answer about another handoff this build still owes its own registration, so a resume
+ * retries it. Nothing the answer said is taken over.
+ */
+function assertRegistrationOwed(run: RegistrationRun): void {
+  const pending = run.pending();
+  assert.equal(pending?.reason.class, "answer_invalid");
+  assert.equal(pending?.registration, "pending");
+  assert.equal(pending?.seo_bot_response, undefined);
+}
+
 for (const field of ["client_id", "contract_id", "contract_digest"])
   void test(`WB-2: a 202 not-ready answer for another ${field} is a hard failure`, async () => {
     const { fetchImpl } = countingFetch((_call, init) =>
@@ -489,7 +500,7 @@ for (const field of ["client_id", "contract_id", "contract_digest"])
       assert.ok(error instanceof BuildError);
       assert.equal(error.code, "HANDOFF_ACK_MISMATCH");
       assert.match(error.message, new RegExp(field));
-      assert.equal(run.pending(), undefined, "nothing is recorded about another handoff");
+      assertRegistrationOwed(run);
     });
   });
 
@@ -564,7 +575,7 @@ void test("WB-2: an identity-mismatched acknowledgement stays a hard failure", a
     assert.ok(error instanceof BuildError);
     assert.equal(error.code, "HANDOFF_ACK_MISMATCH");
     assert.equal(await run.ctx.evidenceStore.readRegistrationAck(), undefined);
-    assert.equal(run.pending(), undefined);
+    assertRegistrationOwed(run);
   });
 });
 
@@ -709,6 +720,7 @@ const HANDLED_KEYWORDS = new Set([
   "additionalProperties",
   "items",
   "minItems",
+  "maxItems",
   "uniqueItems",
   "minLength",
   "maxLength",
@@ -749,6 +761,8 @@ function checkArray(schema: Schema, value: unknown[], path: string): string[] {
   const errors: string[] = [];
   if (typeof schema.minItems === "number" && value.length < schema.minItems)
     errors.push(`${path} has fewer than ${schema.minItems} items`);
+  if (typeof schema.maxItems === "number" && value.length > schema.maxItems)
+    errors.push(`${path} has more than ${schema.maxItems} items`);
   if (
     schema.uniqueItems === true &&
     new Set(value.map((v) => JSON.stringify(v))).size !== value.length
@@ -853,4 +867,15 @@ void test("WB-4: the committed handoff example satisfies the pack schema", () =>
     readFileSync("contracts/website-factory-handoff.v3.example.json", "utf-8"),
   ) as unknown;
   assert.deepEqual(schemaErrors(HANDOFF_SCHEMA, example, "example"), []);
+});
+
+void test("the shared golden release satisfies the pack schema, which stays closed around it", () => {
+  const golden = JSON.parse(
+    readFileSync("contracts/golden/improvement-release.handoff.json", "utf-8"),
+  ) as Record<string, Record<string, unknown>>;
+  assert.deepEqual(schemaErrors(HANDOFF_SCHEMA, golden, "golden"), []);
+  const keyed = { ...golden, analytics: { ...golden.analytics, api_key: "x" } };
+  assert.deepEqual(schemaErrors(HANDOFF_SCHEMA, keyed, "golden"), [
+    "golden.analytics.api_key is not allowed",
+  ]);
 });

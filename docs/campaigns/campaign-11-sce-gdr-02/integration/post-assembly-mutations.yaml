@@ -34,8 +34,8 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 419, anchor: "new PostHogSnippetStage()"}
     writes: public/l9-shell/analytics.js
     citations:
-      - {path: src/stages/PostHogSnippetStage.ts, line: 325, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 327, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 326, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 328, anchor: "writeFileSync(scriptPath, posthogBootstrapScript()"}
       - {path: src/stages/PostHogSnippetStage.ts, line: 183, line_end: 187, anchor: "It is the same file"}
     inputs: [posthogBootstrapScript() (client-invariant), "@quantum-l9/bot-interop POSTHOG_EVENTS"]
     classification: pinned_compiler_input
@@ -54,9 +54,9 @@ mutations:
     writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
     citations:
       - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 291, anchor: "current.replace(INSERTED"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 311, line_end: 319, anchor: "recordLayoutTransformation(ctx, realized"}
-      - {path: src/stages/PostHogSnippetStage.ts, line: 332, anchor: "writeFileSync(layoutPath, layout"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 292, anchor: "current.replace(INSERTED"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 316, line_end: 324, anchor: "recordLayoutTransformation(ctx, realized"}
+      - {path: src/stages/PostHogSnippetStage.ts, line: 333, anchor: "writeFileSync(layoutPath, layout"}
       - {path: src/stages/PostHogSnippetStage.ts, line: 255, line_end: 257, anchor: "PUBLIC_POSTHOG_KEY"}
     inputs: [PUBLIC_POSTHOG_KEY or phc_-prefixed POSTHOG_KEY (environment), POSTHOG_HOST via posthogConfiguration()]
     classification: qualified_deterministic_transformation
@@ -205,7 +205,7 @@ mutations:
     plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 466, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
-      - {path: src/stages/VercelDeployStage.ts, line: 333, anchor: ".l9/deployment-evidence.json"}
+      - {path: src/stages/VercelDeployStage.ts, line: 505, anchor: ".l9/deployment-evidence.json"}
     inputs: [deployment response]
     classification: qualified_deterministic_transformation
     rationale: An evidence sidecar, excluded from the source digest (hashing.ts:46). Never run by this campaign (D-04).

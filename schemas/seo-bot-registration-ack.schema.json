@@ -66,9 +66,42 @@
     "acknowledged_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "improvements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/improvement"
+      }
     }
   },
   "$defs": {
+    "improvement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["proposal_id", "outcome"],
+      "properties": {
+        "proposal_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "outcome": {
+          "enum": [
+            "stamped",
+            "already_stamped",
+            "released_elsewhere",
+            "not_approved",
+            "changed_since_import",
+            "not_production",
+            "page_unchanged",
+            "accepted_after_release",
+            "unknown"
+          ]
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
     "probe": {
       "type": "object",
       "additionalProperties": false,

@@ -11,8 +11,11 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import type { JudgeReportV1, WebsiteFactoryHandoffV3 } from "@quantum-l9/bot-interop";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
+import { clientAssetRoot } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
+import type { DeploymentEvidence } from "../../src/pipeline/evidence/DeploymentEvidence.js";
 import { FileEvidenceStore } from "../../src/pipeline/evidence/FileEvidenceStore.js";
 import { PipelineRunner, type Stage } from "../../src/pipeline/PipelineRunner.js";
 import { SpendLedger } from "../../src/pipeline/SpendLedger.js";
@@ -25,6 +28,7 @@ import {
   sourceMatcher,
   VERCEL_BYPASS_HEADER,
 } from "../../src/validation/deployment-probe.js";
+import { critiquePath } from "../../src/validation/judge-report.js";
 import {
   cleanupContext,
   fixtureAssemblyManifest,
@@ -117,7 +121,7 @@ void test("a redirect source that would name another host is never requested, no
   withProject(async (dir) => {
     const file = join(dir, "vercel.json");
     const config = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
-    for (const source of [".evil.example/x", "@evil.example/x"]) {
+    for (const source of [".evil.example/x", "@evil.example/x", ":x"]) {
       config.redirects = [{ source, destination: "/", permanent: true }];
       writeFileSync(file, JSON.stringify(config));
       const site = deployment(dir, { headers: true, requireSecret: "s3cret" });
@@ -359,7 +363,7 @@ void test("production is judged on its own domain, never on the deployment's uni
             : unique.fetchImpl(input as string, init),
         bypassSecret: "s3cret",
         target: "production",
-        ...(productionUrl ? { productionUrl } : {}),
+        siteAddresses: productionUrl ? [productionUrl] : [],
       });
       return { report, live };
     };
@@ -383,6 +387,12 @@ void test("production is judged on its own domain, never on the deployment's uni
     );
     const locked = await probe({ headers: true, requireSecret: "other" }, DOMAIN);
     assert.equal(locked.report.status, "NOT_RUN");
+    // The old site still answers there, open to search engines: its headers are not this site's.
+    for (const robots of [null, "noindex"]) {
+      const old = await probe({ headers: true, robots, tamper: "index.html" }, DOMAIN);
+      assert.equal(old.report.status, "NOT_RUN");
+      assert.match(old.report.notRunReason ?? "", /is not serving this build: .*old site/);
+    }
   }));
 
 void test("every declared redirect must answer 308 to its destination", () =>
@@ -489,7 +499,15 @@ async function deployContext() {
 
 type FetchImpl = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
-function vercelApi(site: FetchImpl, options: { alias?: string[]; onCreate?: () => void } = {}) {
+function vercelApi(
+  site: FetchImpl,
+  options: {
+    alias?: string[];
+    url?: null;
+    substate?: () => string | undefined;
+    onCreate?: () => void;
+  } = {},
+) {
   return async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = String(input);
     if (url.split("?")[0].endsWith("/v13/deployments")) {
@@ -500,7 +518,8 @@ function vercelApi(site: FetchImpl, options: { alias?: string[]; onCreate?: () =
       return Response.json({
         id: "dep_123",
         readyState: "READY",
-        url: "preview.example.vercel.app",
+        readySubstate: options.substate ? options.substate() : "PROMOTED",
+        ...(options.url === null ? {} : { url: "preview.example.vercel.app" }),
         ...(options.alias ? { alias: options.alias } : {}),
         projectId: "prj_123",
         meta: { githubCommitSha: commit },
@@ -699,7 +718,7 @@ void test("both files the deploy stage writes stay out of the published client s
 async function runPipeline(
   ctx: Awaited<ReturnType<typeof deployContext>>,
   fetchImpl: FetchImpl,
-  options: { resume: boolean; ledger: boolean; secret?: string },
+  options: { resume: boolean; ledger: boolean; secret?: string; env?: Record<string, string> },
 ): Promise<void> {
   ctx.resume = options.resume;
   ctx.stageResults = new Map();
@@ -719,7 +738,9 @@ async function runPipeline(
   const stages: Stage[] = [stageFor(fetchImpl), new ReleaseReceiptStage()];
   const runner = new PipelineRunner();
   for (const stage of stages) runner.register(stage);
-  await withStageEnv(options.secret, () => runner.run(ctx));
+  await withStageEnv(options.secret, async () => {
+    await withEnv(options.env ?? {}, () => runner.run(ctx) as Promise<void>);
+  });
 }
 
 void test("resuming with the bypass secret probes the existing deployment and re-judges the release", async () => {
@@ -801,7 +822,12 @@ void test("a resume judges and records the domain the host has assigned since, o
       async (input, init) => {
         const { host, pathname } = new URL(String(input));
         hosts.push(host);
-        if (host === "www.acme.example") return new Response("home");
+        if (host === "www.acme.example") return new Response(DIST["index.html"]);
+        if (host === "acme.example")
+          return new Response("", {
+            status: 308,
+            headers: { location: "https://www.acme.example/" },
+          });
         return await site.fetchImpl(
           String(new URL(pathname, "https://preview.example.vercel.app")),
           init,
@@ -846,7 +872,597 @@ void test("a resume judges and records the domain the host has assigned since, o
       "https://acme-git-main.example.vercel.app",
     ]);
     assert.equal(after?.probe?.status, "PASS");
+    assert.equal(
+      after?.deploymentUrl,
+      "https://www.acme.example",
+      "no handoff was sealed, so the address is the one that serves the site now",
+    );
+    assert.equal(after?.deploymentUrlReason, undefined);
   } finally {
     cleanupContext(ctx);
   }
+});
+
+const HOME = DIST["index.html"] as string;
+const PRODUCTION = {
+  VERCEL_TARGET: "production",
+  WEBSITE_BOT_ALLOW_PRODUCTION: "true",
+  WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
+};
+const redirectTo = (host: string) => () =>
+  new Response("", { status: 308, headers: { location: `https://${host}/` } });
+
+/** A passing verdict of one judge for this build, as a production deployment requires (ADR-0021). */
+function passJudge(
+  ctx: Awaited<ReturnType<typeof deployContext>>,
+  judge: "blind_judge" | "visual_qa",
+) {
+  const path = critiquePath(clientAssetRoot(ctx), judge);
+  const report: JudgeReportV1 = {
+    schema: "l9.judge-report/v1",
+    producer: {
+      judge_id: judge === "visual_qa" ? "website-bot.visual-qa" : "website-bot.blind-judge",
+      model: { provider: "deepseek", model: "deepseek-flash", settings: {} },
+      rubric_version: "fixture",
+    },
+    subject: {
+      build_id: ctx.buildId,
+      route: "/",
+      viewport: null,
+      section: null,
+      artifacts: [{ artifact: "site_build", digest: "a".repeat(64) }],
+    },
+    verdict: {
+      overall: "pass",
+      per_trial: [{ trial: 1, verdict: "pass" }],
+      aggregation: { rule: "single_trial", description: "fixture" },
+      trial_disagreement: false,
+    },
+    findings: [],
+    not_assessed: [],
+    passes: [{ criterion: "blind_preference", detail: "fixture" }],
+    disposition: {
+      written_to_evidence: true,
+      returned_to_caller: true,
+      shown_to_operator: false,
+      fed_to_repair: false,
+      changed_anything: false,
+    },
+  };
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, JSON.stringify(report));
+}
+
+/**
+ * One deploy of a site that declares `siteUrl`, with `hosts` answering for the site's own addresses
+ * and the deployment protected, so that every address the bypass secret reached is known.
+ */
+async function deployAt(options: {
+  alias: string[];
+  hosts: Record<string, () => Response | Promise<Response>>;
+  siteUrl?: string;
+  target?: "preview" | "production";
+  secret?: string | null;
+  url?: null;
+}) {
+  const { secret = "s3cret", target = "production" } = options;
+  const ctx = await deployContext();
+  try {
+    ctx.domainSpec.seo_contract = {
+      ...ctx.domainSpec.seo_contract,
+      site_url: options.siteUrl ?? "https://acme.example",
+    };
+    for (const judge of ["blind_judge", "visual_qa"] as const) passJudge(ctx, judge);
+    const own = deployment(ctx.outputDir, { headers: true, requireSecret: "s3cret" });
+    const requests: Array<{ host: string; secret: boolean; redirect?: string }> = [];
+    const api = vercelApi(
+      async (input, init = {}) => {
+        const { host } = new URL(String(input));
+        const sent = (init.headers ?? {}) as Record<string, string>;
+        requests.push({ host, secret: VERCEL_BYPASS_HEADER in sent, redirect: init.redirect });
+        const answer = options.hosts[host];
+        return answer ? answer() : own.fetchImpl(input, init);
+      },
+      { alias: options.alias, ...(options.url === null ? { url: null } : {}) },
+    );
+    await withEnv(
+      {
+        VERCEL_TOKEN: "test-token",
+        VERCEL_TEAM_ID: undefined,
+        VERCEL_AUTOMATION_BYPASS_SECRET: secret ?? undefined,
+        WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined,
+        ...PRODUCTION,
+        VERCEL_TARGET: target,
+      },
+      async () => void (await stageFor(api).run(ctx)),
+    );
+    const stored = (await ctx.evidenceStore.readDeployment())?.value;
+    assert.ok(stored);
+    for (const { host, secret: sent, redirect } of requests) {
+      assert.equal(sent && host !== "preview.example.vercel.app", false, `secret sent to ${host}`);
+      assert.equal(redirect, "manual", "no redirect is followed");
+    }
+    return { stored, requests };
+  } finally {
+    rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+}
+
+void test("the site's own address is recorded only when it serves this build", async () => {
+  const home = () => new Response(HOME);
+  const alias = ["acme.example", "acme.vercel.app"];
+  const VERCEL = "https://acme.vercel.app";
+  const cases: Array<
+    [name: string, options: Parameters<typeof deployAt>[0], url: string, reason?: RegExp]
+  > = [
+    [
+      "it serves the build, whatever Vercel lists first",
+      { alias: ["acme.vercel.app", "acme.example"], hosts: { "acme.example": home } },
+      "https://acme.example",
+    ],
+    [
+      "the deployment's own URL is protected and no secret is set; the domain is public",
+      { alias, hosts: { "acme.example": home }, secret: null },
+      "https://acme.example",
+    ],
+    [
+      "DNS still on the old site",
+      { alias, hosts: { "acme.example": () => new Response("<title>Old site</title>") } },
+      VERCEL,
+      /^acme\.example: it serves another home page than this build's; its DNS may still name the old/,
+    ],
+    [
+      "404",
+      { alias, hosts: { "acme.example": () => new Response("", { status: 404 }) } },
+      VERCEL,
+      /^acme\.example: it answers HTTP 404$/,
+    ],
+    [
+      "no answer in time",
+      {
+        alias,
+        hosts: { "acme.example": () => Promise.reject(new Error("no answer within 20000 ms")) },
+      },
+      VERCEL,
+      /^acme\.example: \/ could not be read after 3 attempts: .*no answer within 20000 ms/,
+    ],
+    [
+      "the bare address redirects to its www twin, which serves the build",
+      {
+        alias: ["acme.vercel.app", "www.acme.example", "acme.example"],
+        hosts: { "acme.example": redirectTo("www.acme.example"), "www.acme.example": home },
+      },
+      "https://www.acme.example",
+    ],
+    [
+      "both twins only redirect, so neither is recorded",
+      {
+        alias: ["www.acme.example", "acme.example", "acme.vercel.app"],
+        hosts: {
+          "acme.example": redirectTo("www.acme.example"),
+          "www.acme.example": redirectTo("old.example"),
+        },
+      },
+      VERCEL,
+      /^acme\.example: it answers HTTP 308, a redirect to https:\/\/www\.acme\.example\/; www\.acme\.example: it answers HTTP 308, a redirect to https:\/\/old\.example\/$/,
+    ],
+    [
+      "nothing else is assigned: the deployment's own URL",
+      { alias: ["acme.example"], hosts: { "acme.example": () => new Response("old") } },
+      URL_,
+      /^acme\.example: it serves another home page/,
+    ],
+    [
+      "the site's address is not assigned",
+      { alias: ["acme.vercel.app"], hosts: {} },
+      VERCEL,
+      /^Vercel did not assign this deployment to acme\.example$/,
+    ],
+    [
+      "a preview, not assigned to it",
+      { alias: ["acme-git-main.vercel.app"], hosts: {}, target: "preview" },
+      "https://acme-git-main.vercel.app",
+      /^Vercel did not assign this deployment to acme\.example$/,
+    ],
+    [
+      "a preview whose list names it while it serves another release",
+      { alias, hosts: { "acme.example": () => new Response("live") }, target: "preview" },
+      VERCEL,
+      /^acme\.example: it serves another home page/,
+    ],
+  ];
+  for (const [name, options, url, reason] of cases) {
+    const { stored } = await deployAt(options);
+    assert.equal(stored.deploymentUrl, url, name);
+    if (reason) assert.match(stored.deploymentUrlReason ?? "", reason, name);
+    else assert.equal(stored.deploymentUrlReason, undefined, name);
+  }
+});
+
+void test("the bypass secret is sent to no address but the deployment's own", async () => {
+  // deployAt checks every request; without an own URL there is no address to send it to.
+  const { requests, stored } = await deployAt({
+    alias: ["acme.vercel.app", "acme.example"],
+    hosts: { "acme.example": () => new Response(HOME) },
+    url: null,
+  });
+  assert.ok(requests.length > 0);
+  assert.equal(
+    requests.some((request) => request.secret),
+    false,
+  );
+  assert.equal(stored.deploymentUrl, "https://acme.example");
+  await assert.rejects(
+    deployAt({
+      alias: ["acme.example"],
+      hosts: { "acme.example": () => Promise.reject(new Error("no answer")) },
+      url: null,
+    }),
+    /no address for the deployment besides the site's own/,
+  );
+});
+
+/**
+ * A production deploy whose domain serves the release before it until Vercel has promoted this one,
+ * after `lag` waits. `INTERVAL` x `MAX` is the stage's limit.
+ */
+const INTERVAL = 1_000;
+const MAX = 4;
+async function promotedAfter(
+  lag: number,
+  options: {
+    alias?: string[];
+    target?: "preview" | "production";
+    edge?: number;
+    /** The release before has the same home page. */
+    sameHome?: boolean;
+    substate?: null;
+    /** Milliseconds one read of the domain takes. */
+    readMs?: number;
+    /** Answers a status call of the wait in place of Vercel's own answer. */
+    statusFault?: (nth: number) => Response | undefined;
+  } = {},
+) {
+  const { alias = ["acme.vercel.app", "acme.example"], target = "production" } = options;
+  const ctx = await deployContext();
+  try {
+    ctx.domainSpec.seo_contract = {
+      ...ctx.domainSpec.seo_contract,
+      site_url: "https://acme.example",
+    };
+    for (const judge of ["blind_judge", "visual_qa"] as const) passJudge(ctx, judge);
+    const waits: number[] = [];
+    let reads = 0;
+    let time = 0;
+    let statusCalls = 0;
+    const site = deployment(ctx.outputDir, { headers: true });
+    const api = vercelApi(
+      async (input, init) => {
+        if (new URL(String(input)).host !== "acme.example") return site.fetchImpl(input, init);
+        reads += 1;
+        time += options.readMs ?? 0;
+        // The edge can lag behind the API's own word.
+        const live = waits.length >= lag + (options.edge ?? 0);
+        const same = live || options.sameHome;
+        return new Response(same ? HOME : "<title>The release before</title>");
+      },
+      {
+        alias,
+        substate: () =>
+          options.substate === null ? undefined : waits.length >= lag ? "PROMOTED" : "STAGED",
+      },
+    );
+    const withFaults: FetchImpl = async (input, init) => {
+      if (String(input).includes("/v13/deployments/dep_123")) {
+        statusCalls += 1;
+        // The first one is the poll that saw READY.
+        const fault = statusCalls > 1 && options.statusFault?.(statusCalls - 1);
+        if (fault) return fault;
+      }
+      return api(input, init);
+    };
+    const stage = new VercelDeployStage(
+      withFaults,
+      async (milliseconds) => {
+        waits.push(milliseconds);
+        time += milliseconds;
+      },
+      () => new Date("2026-07-20T00:00:02.000Z"),
+      INTERVAL,
+      MAX,
+      () => time,
+    );
+    await withStageEnv(undefined, async () => {
+      await withEnv(
+        { ...PRODUCTION, VERCEL_TARGET: target, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+        async () => void (await stage.run(ctx)),
+      );
+    });
+    const stored = (await ctx.evidenceStore.readDeployment())?.value;
+    assert.ok(stored);
+    return { stored, waits, reads, time };
+  } finally {
+    rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+}
+
+void test("a production release waits, bounded, until the site's domain serves it", async () => {
+  for (const [lag, edge] of [
+    [0, 0],
+    [1, 0],
+    [MAX - 1, 0],
+    // Promoted, and one interval later on the edge.
+    [1, 1],
+  ] as const) {
+    const { stored, waits } = await promotedAfter(lag, { edge });
+    assert.equal(stored.deploymentUrl, "https://acme.example", `lag ${lag}+${edge}`);
+    assert.equal(stored.probe?.status, "PASS");
+    assert.equal(stored.deploymentUrlReason, undefined);
+    assert.equal(waits.length, lag + edge, "no longer than it takes");
+  }
+});
+
+void test("a deployment that is never promoted ends the wait at its limit, which says what it was for", async () => {
+  const { stored, waits } = await promotedAfter(Number.POSITIVE_INFINITY);
+  assert.equal(waits.length, MAX);
+  assert.ok(waits.reduce((sum, wait) => sum + wait, 0) <= MAX * INTERVAL);
+  assert.equal(stored.deploymentUrl, "https://acme.vercel.app");
+  assert.equal(stored.probe?.status, "NOT_RUN");
+  assert.match(
+    stored.deploymentUrlReason ?? "",
+    /^acme\.example: it serves another home page.*; waited 4 s for Vercel to promote the deployment \(last reported: STAGED\)$/,
+  );
+});
+
+void test("a staged deployment is not taken for the live one because the home page is the same", async () => {
+  const late = await promotedAfter(2, { sameHome: true });
+  assert.equal(late.waits.length, 2, "it waited for the promotion, not for the page");
+  assert.equal(late.stored.deploymentUrl, "https://acme.example");
+  assert.match(late.stored.probe?.siteAddress ?? "", /home page, and Vercel reports .* PROMOTED$/);
+
+  const never = await promotedAfter(Number.POSITIVE_INFINITY, { sameHome: true });
+  assert.equal(never.stored.deploymentUrl, "https://acme.vercel.app");
+  assert.equal(never.stored.probe?.status, "NOT_RUN");
+  assert.equal(never.stored.probe?.siteAddress, undefined);
+  assert.match(
+    never.stored.deploymentUrlReason ?? "",
+    /^acme\.example: it serves this build's home page, but Vercel reports the deployment as STAGED/,
+  );
+
+  // Without Vercel's word the home page is all there is, and the evidence says so.
+  const unknown = await promotedAfter(0, { sameHome: true, substate: null });
+  assert.equal(unknown.stored.deploymentUrl, "https://acme.example");
+  assert.match(unknown.stored.probe?.siteAddress ?? "", /only that page was compared/);
+});
+
+void test("a promoted deployment whose domain names another server is waited for one interval only", async () => {
+  const { stored, waits } = await promotedAfter(0, { edge: Number.POSITIVE_INFINITY });
+  assert.deepEqual(waits, [INTERVAL]);
+  assert.equal(stored.deploymentUrl, "https://acme.vercel.app");
+  assert.doesNotMatch(stored.deploymentUrlReason ?? "", /waited/, "Vercel did promote it");
+});
+
+void test("the time a read takes is part of its round", async () => {
+  const { waits } = await promotedAfter(2, { substate: null, readMs: 300 });
+  assert.deepEqual(waits, [INTERVAL - 300, INTERVAL - 300]);
+  // The reason names the time that passed, not the limit.
+  const slow = await promotedAfter(Number.POSITIVE_INFINITY, { substate: null, readMs: 1_800 });
+  assert.match(slow.stored.deploymentUrlReason ?? "", /; waited 5 s for Vercel to promote/);
+});
+
+void test("the wait survives a failed status call, and no Retry-After stretches it", async () => {
+  const gone = await promotedAfter(2, {
+    statusFault: (nth) => (nth === 1 ? new Response("no", { status: 400 }) : undefined),
+  });
+  assert.equal(gone.stored.deploymentUrl, "https://acme.example");
+  assert.equal(gone.stored.probe?.status, "PASS");
+
+  const busy = await promotedAfter(Number.POSITIVE_INFINITY, {
+    statusFault: () => new Response("", { status: 429, headers: { "retry-after": "3600" } }),
+  });
+  assert.deepEqual(busy.waits, [INTERVAL, (MAX - 1) * INTERVAL], "cut at the limit");
+  assert.equal(busy.time, MAX * INTERVAL);
+  assert.match(busy.stored.deploymentUrlReason ?? "", /; waited 4 s for Vercel to promote/);
+});
+
+void test("hosts that never answer cannot stretch the wait: two addresses and the status call", async () => {
+  const hang = (init: RequestInit = {}) =>
+    new Promise<Response>((_done, fail) => {
+      // Holds the process open, as a socket does.
+      const open = setInterval(() => {}, 1_000);
+      const end = () => {
+        clearInterval(open);
+        fail(init.signal?.reason);
+      };
+      if (init.signal?.aborted) end();
+      init.signal?.addEventListener("abort", end);
+    });
+  for (const hanging of ["site", "status"] as const) {
+    const ctx = await deployContext();
+    try {
+      ctx.domainSpec.seo_contract = {
+        ...ctx.domainSpec.seo_contract,
+        site_url: "https://acme.example",
+      };
+      for (const judge of ["blind_judge", "visual_qa"] as const) passJudge(ctx, judge);
+      const [interval, polls] = [100, 3];
+      const site = deployment(ctx.outputDir, { headers: true });
+      let ready = 0;
+      let siteReads = 0;
+      let statusCalls = 0;
+      const api = vercelApi(
+        async (input, init) => {
+          if (!new URL(String(input)).host.endsWith("acme.example"))
+            return site.fetchImpl(input, init);
+          siteReads += 1;
+          // Only the wait meets the silence; the probe after it has limits of its own.
+          return hanging === "site" && performance.now() - ready < interval * polls
+            ? hang(init)
+            : new Response("<title>The release before</title>");
+        },
+        {
+          alias: ["acme.example", "www.acme.example", "acme.vercel.app"],
+          substate: () => undefined,
+        },
+      );
+      const stage = new VercelDeployStage(
+        async (input, init) => {
+          if (String(input).includes("/v13/deployments/dep_123")) {
+            statusCalls += 1;
+            if (statusCalls === 1) ready = performance.now();
+            else if (hanging === "status") return hang(init);
+          }
+          return api(input, init);
+        },
+        (milliseconds) => new Promise((done) => setTimeout(done, milliseconds)),
+        () => new Date("2026-07-20T00:00:02.000Z"),
+        interval,
+        polls,
+      );
+      await withStageEnv(undefined, async () => {
+        await withEnv(
+          { ...PRODUCTION, WEBSITE_BOT_BLIND_JUDGE_WAIVER: undefined },
+          async () => void (await stage.run(ctx)),
+        );
+      });
+      const took = performance.now() - ready;
+      assert.ok(took < 2_500, `${hanging}: ${Math.round(took)} ms for a limit of 300`);
+      assert.ok(siteReads > 0 && statusCalls > 0);
+      const stored = (await ctx.evidenceStore.readDeployment())?.value;
+      assert.match(stored?.deploymentUrlReason ?? "", /waited 0 s for Vercel to promote/);
+    } finally {
+      rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+      cleanupContext(ctx);
+    }
+  }
+});
+
+void test("a preview, and a domain Vercel does not list, are not waited for", async () => {
+  const never = Number.POSITIVE_INFINITY;
+  const preview = await promotedAfter(never, { target: "preview" });
+  assert.deepEqual(preview.waits, []);
+  const unlisted = await promotedAfter(never, { alias: ["acme.vercel.app"] });
+  assert.deepEqual([unlisted.waits, unlisted.reads], [[], 0]);
+  assert.doesNotMatch(unlisted.stored.deploymentUrlReason ?? "", /waited/);
+});
+
+/** A production build that was deployed before its domain served it, through the real runner. */
+async function deployedTooEarly(
+  body: (run: {
+    ctx: Awaited<ReturnType<typeof deployContext>>;
+    goLive: () => void;
+    resume: () => Promise<void>;
+    /** The stage's own resume check. */
+    stillStands: () => Promise<boolean>;
+    deployed: () => Promise<{ sha256: string; url?: string; reason?: string; probe?: string }>;
+  }) => Promise<void>,
+): Promise<void> {
+  const ctx = await deployContext();
+  try {
+    ctx.domainSpec.seo_contract = {
+      ...ctx.domainSpec.seo_contract,
+      site_url: "https://acme.example",
+    };
+    for (const judge of ["blind_judge", "visual_qa"] as const) passJudge(ctx, judge);
+    let live = false;
+    const site = deployment(ctx.outputDir, { headers: true });
+    const api = vercelApi(
+      async (input, init) =>
+        new URL(String(input)).host === "acme.example"
+          ? new Response(live ? HOME : "<title>The release before</title>")
+          : site.fetchImpl(input, init),
+      {
+        alias: ["acme.vercel.app", "acme.example"],
+        substate: () => (live ? "PROMOTED" : "STAGED"),
+      },
+    );
+    const run = (resume: boolean) =>
+      runPipeline(ctx, api, { resume, ledger: true, env: PRODUCTION });
+    await run(false);
+    await body({
+      ctx,
+      goLive: () => {
+        live = true;
+      },
+      resume: () => run(true),
+      stillStands: async () => {
+        let stands = false;
+        await withStageEnv(undefined, async () => {
+          stands = await stageFor(api).canResume(ctx);
+        });
+        return stands;
+      },
+      deployed: async () => {
+        const stored = await ctx.evidenceStore.readDeployment();
+        return {
+          sha256: stored?.record.sha256 ?? "",
+          url: stored?.value.deploymentUrl,
+          reason: stored?.value.deploymentUrlReason,
+          probe: stored?.value.probe?.status,
+        };
+      },
+    });
+  } finally {
+    rmSync(clientAssetRoot(ctx), { recursive: true, force: true });
+    cleanupContext(ctx);
+  }
+}
+
+void test("a resume before the handoff is sealed records the address that serves the site now, and later stages see it", async () => {
+  await deployedTooEarly(async ({ ctx, goLive, resume, deployed }) => {
+    const receiptInput = async () =>
+      (await ctx.evidenceStore.readReleaseReceipt())?.value.evidence.deployment?.sha256;
+    const early = await deployed();
+    assert.equal(early.url, "https://acme.vercel.app");
+    assert.match(early.reason ?? "", /another home page/);
+    assert.equal(await receiptInput(), early.sha256);
+
+    goLive();
+    await resume();
+    const now = await deployed();
+    assert.deepEqual([now.url, now.reason, now.probe], ["https://acme.example", undefined, "PASS"]);
+    assert.equal(ctx.deploymentUrl, "https://acme.example");
+    assert.equal(ctx.stageResults.get("vercel-deploy")?.skipped, true, "no new deployment");
+    assert.notEqual(ctx.stageResults.get("release-receipt")?.skipped, true);
+    assert.equal(await receiptInput(), now.sha256, "the receipt is of the changed evidence");
+  });
+});
+
+void test("a resume corrects the address alone, when the probe finds what it found before", async () => {
+  await deployedTooEarly(async ({ ctx, stillStands, deployed }) => {
+    const early = await deployed();
+    const stored = (await ctx.evidenceStore.readDeployment())?.value as DeploymentEvidence;
+    // As an earlier version recorded it: the site's own address, unseen.
+    await ctx.evidenceStore.writeDeployment({ ...stored, deploymentUrl: "https://acme.example" });
+    assert.equal(await stillStands(), true);
+    assert.equal((await deployed()).url, early.url);
+  });
+});
+
+void test("once the handoff is sealed, a resume keeps the address it names", async () => {
+  await deployedTooEarly(async ({ ctx, goLive, resume, stillStands, deployed }) => {
+    const early = await deployed();
+    // The stage asks only whether this build has one.
+    const sealed = { contract_id: "sealed" } as unknown as WebsiteFactoryHandoffV3;
+    ctx.evidenceStore.readHandoff = async () => sealed;
+    goLive();
+    await resume();
+    const now = await deployed();
+    assert.equal(now.probe, "PASS", "the probe's own result is still recorded");
+    assert.deepEqual([now.url, now.reason], [early.url, early.reason]);
+
+    // Nor does one that cannot be read count as none: it may have been sent.
+    ctx.evidenceStore.readHandoff = async () => {
+      throw new Error("damaged");
+    };
+    await ctx.evidenceStore.writeDeployment({
+      ...((await ctx.evidenceStore.readDeployment())?.value as DeploymentEvidence),
+      probe: undefined,
+    });
+    assert.equal(await stillStands(), true);
+    assert.equal((await deployed()).probe, "PASS", "it was probed again");
+    assert.equal((await deployed()).url, early.url);
+  });
 });

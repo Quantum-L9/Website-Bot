@@ -284,7 +284,8 @@ export class PostHogSnippetStage implements Stage {
     try {
       current = readFileSync(layoutPath, "utf-8");
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      const { code } = error as NodeJS.ErrnoException;
+      if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
       throw new BuildError("POSTHOG_INJECT_FAILED", `${layoutPath} not found`);
     }
     // A re-run starts again from the realized layout, so it converges on the same bytes.

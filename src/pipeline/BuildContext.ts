@@ -16,6 +16,7 @@ import type {
   DesignReferenceIntelligence,
   DesignReferenceSet,
 } from "../intelligence/design-authority.js";
+import type { ImprovementSnapshot } from "../intelligence/improvement-snapshot.js";
 import type { SeoBotPreflightResult } from "../intelligence/SeoBuildIntelligencePort.js";
 import type { ProvisioningReceipt, ProvisioningSpec } from "../provisioning/types.js";
 import type { WebsiteFactoryLLM } from "../services/llm.js";
@@ -425,6 +426,8 @@ export interface BuildContext {
    * plan mode and for callers that drive the runner directly.
    */
   spendLedger?: SpendLedger;
+  /** The accepted SEO-Bot proposals this build answers (`--improvements`), for the handoff only. */
+  improvementSnapshot?: ImprovementSnapshot;
   qualityEvidence: QualityEvidence;
   /**
    * Readiness levels this build observed (src/pipeline/evidence/ReadinessLadder.ts).
