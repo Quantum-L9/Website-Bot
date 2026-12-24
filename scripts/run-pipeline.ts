@@ -210,7 +210,12 @@ if (process.env.CLIENT_ID && process.env.CLIENT_ID !== bootstrapSpec.client_id) 
 }
 const clientId = bootstrapSpec.client_id;
 // Another client's request is refused before anything is recorded or paid for.
-if (compileRequest) selectCompileRequest({ clientId, requested: compileRequest });
+if (compileRequest)
+  selectCompileRequest({
+    clientId,
+    requested: compileRequest,
+    release: mode === "publish-proof" || mode === "end-to-end",
+  });
 // So are proposals that are not this client's, not this site's, altered or out of date. A resume
 // keeps the ones the build was started with.
 const improvementSnapshot = resumeTarget

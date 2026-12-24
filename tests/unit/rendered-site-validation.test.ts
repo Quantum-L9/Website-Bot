@@ -371,9 +371,11 @@ void test("stage: requires build evidence, persists the report, and fails closed
     ).run(ctx);
 
     let buildYear: number | undefined;
+    let links: unknown;
     const passing: SiteRenderer = {
       async render(options) {
         buildYear = options.buildYear;
+        links = options.links;
         return report("PASS", ctx);
       },
     };
@@ -382,6 +384,7 @@ void test("stage: requires build evidence, persists the report, and fails closed
     assert.ok(proof);
     await ctx.evidenceStore.writeBuild({ ...proof, completedAt: "2019-07-01T12:00:00.000Z" });
     await new RenderedSiteValidationStage(passing).run(ctx);
+    assert.ok(links, "the pipeline asks for the site's links to be judged");
     assert.equal(buildYear, 2019, "the year of the build proof, not of the render");
     assert.ok(ctx.renderedSiteValidationPath && existsSync(ctx.renderedSiteValidationPath));
     const persisted = JSON.parse(
