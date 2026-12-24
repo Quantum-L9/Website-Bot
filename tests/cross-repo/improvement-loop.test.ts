@@ -8,7 +8,10 @@
 //   LOOP_DATABASE_URL=postgres://user@127.0.0.1:<port>/postgres \
 //     npm run e2e:improvement-loop
 //
-// Without SEO_BOT_ROOT it is skipped, and says so. A database of its own is created and dropped.
+// The geographic case also compiles a page, with the pinned compiler that L9_SEMANTIC_COMPILER_ROOT
+// names. Without it that case is skipped, and says so.
+//
+// Without SEO_BOT_ROOT everything is skipped, and says so. A database of its own is created and dropped.
 // The evidence up to the handoff is a fixture; no provider is called. The numbers in the names are
 // the cases of the plan; 14 and 16 are partly SEO-Bot's, and its own suite covers that part.
 import assert from "node:assert/strict";
@@ -25,18 +28,20 @@ import {
   type ImprovementSnapshot,
   readImprovementSnapshot,
 } from "../../src/intelligence/improvement-snapshot.js";
-import type { BuildContext } from "../../src/pipeline/BuildContext.js";
+import type { BuildContext, DomainSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
 import {
   describeImprovementOutcomes,
   readImprovementOutcomes,
 } from "../../src/pipeline/evidence/ImprovementOutcomes.js";
 import { PipelineRunner } from "../../src/pipeline/PipelineRunner.js";
+import { COMPILER_ROOT_ENV } from "../../src/realization/semanticCompiler.js";
 import {
   HandoffEmitterStage,
   SEO_BOT_REGISTRATION_STATE_FILE,
   seoBotRegistrationOutstanding,
 } from "../../src/stages/HandoffEmitterStage.js";
+import { realizeCompilerPathFixture, realizedSiteData } from "../helpers/compilerPathFixture.js";
 import {
   prepareRelease,
   proposal,
@@ -105,6 +110,7 @@ describe("the improvement loop, both bots", { skip }, () => {
           L9_MEMORY_MODE: "disabled",
           INTELLIGENCE_BASELINE_DAYS: "14",
           INTELLIGENCE_MEASUREMENT_DAYS: "28",
+          INTELLIGENCE_MODE: "recommend",
           LOG_LEVEL: "silent",
           NODE_ENV: "test",
           // SEO-Bot's configuration needs these to load. Placeholders: nothing here calls a vendor,
@@ -251,10 +257,12 @@ describe("the improvement loop, both bots", { skip }, () => {
     owner: { id: string; site: string },
     snapshot?: ImprovementSnapshot,
     options: ReleaseOptions = {},
+    spec: Partial<DomainSpec> = {},
   ) {
     const ctx = fixtureContext({
+      ...spec,
       client_id: owner.id,
-      seo_contract: { site_url: `https://${owner.site}` },
+      seo_contract: { ...spec.seo_contract, site_url: `https://${owner.site}` },
     });
     contexts.push(ctx);
     ctx.improvementSnapshot = snapshot;
@@ -678,5 +686,156 @@ describe("the improvement loop, both bots", { skip }, () => {
       (await windowsOf(owner.row)).map((window) => window.status),
       ["inconclusive", "measuring"],
     );
+  });
+
+  /* ---------------- geography ---------------- */
+
+  const ask = async <T>(message: object): Promise<T> => {
+    const answer = nextMessage<T & { error?: string }>();
+    seoBot.send(message);
+    const result = await answer;
+    assert.equal(result.error, undefined, result.error);
+    return result;
+  };
+  const organic = (domain: string, rank: number, path = "/") => ({
+    type: "organic",
+    rank_absolute: rank,
+    url: `https://${domain}${path}`,
+    title: domain,
+    description: "",
+  });
+  /** Three ranking jobs, 15 days apart. Returns the places DataForSEO was asked about. */
+  async function rankForAMonth(row: string, results: Record<string, object[]>) {
+    const places: string[][] = [];
+    for (let check = 0; check < 3; check += 1) {
+      for (const table of ["serp_rankings", "competitor_snapshots", "local_visibility"])
+        await db.query(
+          `UPDATE ${table} SET checked_at = checked_at - interval '15 days' WHERE client_id = $1`,
+          [row],
+        );
+      const { asked } = await ask<{ asked: Array<{ url: string; location_name: string }> }>({
+        rank: { client: row, results },
+      });
+      assert.ok(asked.every((request) => request.url.endsWith("/organic/live/advanced")));
+      places.push(asked.map((request) => request.location_name));
+    }
+    return places;
+  }
+  const KEYWORD = "supplemental insurance";
+  const OTHER_KEYWORD = "accident insurance";
+  const locatedSpec = (model: string, geography: DomainSpec["geography"]) => ({
+    geography,
+    business_facts: { service_area_model: model },
+    seo_contract: {
+      target_keywords: [KEYWORD, OTHER_KEYWORD],
+      route_targets: [
+        {
+          target_page: "/services",
+          keywords: [KEYWORD, OTHER_KEYWORD],
+          cluster_name: "Supplemental insurance",
+          intent: "commercial",
+        },
+      ],
+    } as DomainSpec["seo_contract"],
+  });
+
+  test("18: a declared state where nobody finds the client reaches its compiled page", {
+    skip: process.env[COMPILER_ROOT_ENV]
+      ? false
+      : `${COMPILER_ROOT_ENV} is not set: name the pinned compiler checkout`,
+  }, async () => {
+    const owner = await client();
+    const spec = locatedSpec("state_based", { states: ["TN", "KY"], primary_state: "TN" });
+    /** The site compiled with this copy on /services, as the release reads its pages. */
+    const compiledWith = async (copy: string) => {
+      const ctx = fixtureContext({
+        ...spec,
+        client_id: owner.id,
+        seo_contract: { ...spec.seo_contract, site_url: `https://${owner.site}` },
+      });
+      contexts.push(ctx);
+      ctx.generatedContent.set("/services:service-list", copy);
+      await realizeCompilerPathFixture(ctx);
+      return Object.fromEntries(
+        realizedSiteData(ctx.outputDir).content.map((page) => [
+          page.path,
+          { text: JSON.stringify(page.sections) },
+        ]),
+      );
+    };
+
+    // 1. The declared geography arrives, without an office nobody declared.
+    const before = await compiledWith("We sell supplemental plans.");
+    const first = await build(owner, undefined, { pages: before }, spec);
+    assert.equal(await first.emit(), undefined);
+    const { config } = await configOf(owner.row);
+    assert.equal(config.geography.service_area_model, "state_based");
+    assert.deepEqual(config.geography.states_served, ["TN", "KY"]);
+    assert.deepEqual(config.geography.physical_locations, []);
+    assert.equal(config.targetKeywords[0].targetPage, "/services");
+
+    // 2. Two keywords, two searches a run: one state each, and never the whole country.
+    const places = await rankForAMonth(owner.row, {
+      "Tennessee,United States": [organic(owner.site, 3, "/services")],
+      "Kentucky,United States": [organic("rival.example", 1)],
+    });
+    assert.deepEqual(
+      places.map((run) => run.sort()),
+      Array(3).fill(["Kentucky,United States", "Tennessee,United States"]),
+    );
+
+    // 3. One proposal, about Kentucky, for the page that exists. It waits for the operator.
+    await ask({ triage: owner.row });
+    const { rows } = await db.query(
+      "SELECT id, action, status, description, metadata FROM action_log WHERE client_id = $1",
+      [owner.row],
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].action, "content_rewrite");
+    assert.equal(rows[0].status, "pending_approval");
+    assert.equal(rows[0].metadata.clientUrl, "/services");
+    assert.match(rows[0].description, /Places: Kentucky\. Listed there instead: rival\.example/);
+    assert.doesNotMatch(rows[0].description, /Tennessee/);
+    assert.match((await importer(owner.id, ["--list"])).output, /No accepted proposal/);
+
+    // 4. Approved, imported, and answered by a compiled page.
+    await press(`approve/${rows[0].id}`);
+    const listed = await importer(owner.id, ["--list"]);
+    assert.match(listed.output.replace(/\n\s*\|?\s*/g, " "), /Places: Kentucky/);
+    const answered = "Licensed in Kentucky and Tennessee. We sell supplemental plans in both.";
+    const after = await compiledWith(answered);
+    assert.ok(after["/services"]?.text.includes(answered), "the compiled page carries the copy");
+    assert.deepEqual(Object.keys(after), Object.keys(before), "no page was added for Kentucky");
+    const snapshot = await imported(owner.id, [rows[0].id]);
+    const second = await build(owner, snapshot, { pages: after }, spec);
+
+    // 5. SEO-Bot finds the page changed, stamps the proposal and opens its measurement.
+    assert.equal(await second.emit(), undefined);
+    assert.deepEqual(await outcomes(second), ["stamped"]);
+    await sweep();
+    const measured = await db.query(
+      `SELECT e.status, e.target_metric, o.evidence #>> '{signals,0,evidence,place}' AS place
+         FROM intelligence_experiments e
+         JOIN intelligence_decisions d ON d.id = e.decision_id
+         JOIN intelligence_opportunities o ON o.id = d.opportunity_id
+         WHERE e.client_id = $1`,
+      [owner.row],
+    );
+    assert.deepEqual(measured.rows, [
+      { status: "measuring", target_metric: "serp_position", place: "Kentucky" },
+    ]);
+  });
+
+  test("19: a remote-first client is measured in the whole country and gets no local finding", async () => {
+    const owner = await client();
+    const spec = locatedSpec("remote_first", { states: ["TN"], primary_state: "TN" });
+    assert.equal(await (await build(owner, undefined, {}, spec)).emit(), undefined);
+    const places = await rankForAMonth(owner.row, {
+      "United States": [organic("rival.example", 1)],
+    });
+    assert.deepEqual(places, Array(3).fill(["United States", "United States"]));
+    await ask({ triage: owner.row });
+    const { rows } = await db.query("SELECT id FROM action_log WHERE client_id = $1", [owner.row]);
+    assert.deepEqual(rows, []);
   });
 });
