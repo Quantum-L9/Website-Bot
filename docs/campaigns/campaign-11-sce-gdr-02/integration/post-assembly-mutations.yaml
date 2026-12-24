@@ -31,7 +31,7 @@ mutations:
   - id: M-01
     stage: posthog-snippet
     class: PostHogSnippetStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 423, anchor: "new PostHogSnippetStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 455, anchor: "new PostHogSnippetStage()"}
     writes: public/l9-shell/analytics.js
     citations:
       - {path: src/stages/PostHogSnippetStage.ts, line: 326, anchor: "POSTHOG_BOOTSTRAP_PATH.replace"}
@@ -50,7 +50,7 @@ mutations:
   - id: M-02
     stage: posthog-snippet
     class: PostHogSnippetStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 423, anchor: "new PostHogSnippetStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 455, anchor: "new PostHogSnippetStage()"}
     writes: src/layouts/BaseLayout.astro (inserts the marker and one <script> tag before </head>)
     citations:
       - {path: src/stages/PostHogSnippetStage.ts, line: 207, anchor: "src/layouts/BaseLayout.astro"}
@@ -80,7 +80,7 @@ mutations:
   - id: M-03
     stage: image-validation
     class: ImageValidationStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 422, anchor: "new ImageValidationStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 454, anchor: "new ImageValidationStage()"}
     writes: none in the tree; ctx.imageProvenanceWarnings only
     citations:
       - {path: src/stages/ImageValidationStage.ts, line: 128, anchor: "existsSync(join(ctx.outputDir, \"public\""}
@@ -99,7 +99,7 @@ mutations:
   - id: M-04
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: node_modules/**, package-lock.json when absent (host isolation path)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 268, line_end: 269, anchor: "lockExists ? \"ci\" : \"install\""}
@@ -118,7 +118,7 @@ mutations:
   - id: M-05
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: package-lock.json (sandbox path, overwritten with the sandbox image's lockfile)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 360, line_end: 364, anchor: "sandboxLockfileFor(packageJson)"}
@@ -137,7 +137,7 @@ mutations:
   - id: M-06
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: .l9/assembly-manifest.json (rewritten; re-runs validateGeneratedSite)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 283, anchor: "ctx.assemblyManifest = refreshAssemblyManifest("}
@@ -158,7 +158,7 @@ mutations:
   - id: M-07
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: dist/** (astro build output, copied out of the sandbox)
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 403, line_end: 404, anchor: "copyOut(build.stdout, distDir)"}
@@ -172,7 +172,7 @@ mutations:
   - id: M-08
     stage: site-build
     class: SiteBuildStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 431, anchor: "new SiteBuildStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 463, anchor: "new SiteBuildStage()"}
     writes: .l9/build-proof.json, .l9/build-sandbox.json
     citations:
       - {path: src/stages/SiteBuildStage.ts, line: 517, line_end: 519, anchor: "writeFileSync(proofPath"}
@@ -187,7 +187,7 @@ mutations:
   - id: M-09
     stage: client-source-publish
     class: ClientSourcePublishStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 466, anchor: "new ClientSourcePublishStage()"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 498, anchor: "new ClientSourcePublishStage()"}
     writes: .l9/generated-manifest.json (publish-proof and end-to-end only)
     citations:
       - {path: src/stages/ClientSourcePublishStage.ts, line: 25, anchor: ".l9/generated-manifest.json"}
@@ -202,7 +202,7 @@ mutations:
   - id: M-10
     stage: vercel-deploy
     class: VercelDeployStage
-    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 476, anchor: "stages.push(new VercelDeployStage())"}
+    plan_position: {path: src/pipeline/FactoryExecutionPlan.ts, line: 508, anchor: "stages.push(new VercelDeployStage())"}
     writes: .l9/deployment-evidence.json (end-to-end, or publish-proof with VERCEL_TOKEN)
     citations:
       - {path: src/stages/VercelDeployStage.ts, line: 505, anchor: ".l9/deployment-evidence.json"}

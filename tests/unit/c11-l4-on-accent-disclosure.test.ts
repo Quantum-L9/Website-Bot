@@ -36,64 +36,53 @@ const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-/** The palette role the on-accent text takes on a scheme, as the stylesheet declares it. */
-const onAccentRole = (css: string, scheme: string, selector: string): string => {
-  const scoped = new RegExp(
-    `\\.scheme-${scheme}\\s+[^{]*?${escapeRegExp(selector)}[^{]*\\{([^}]*)\\}`,
-  );
-  const scopedMatch = scoped.exec(css);
-  const declared =
-    scopedMatch?.[1] ??
-    new RegExp(`(?:^|\\n)${escapeRegExp(selector)}\\s*\\{([^}]*)\\}`).exec(css)?.[1];
-  const color = /(?:^|;)\s*color:\s*var\(--color-([a-z-]+)\)/.exec(declared ?? "")?.[1];
-  return color ?? "text";
-};
-function escapeRegExp(text: string): string {
-  return text.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
+/** The custom property the selector's own rule colours its text with. */
+const textProperty = (css: string, selector: string): string | undefined =>
+  new RegExp(
+    `(?:^|\\n)[^{}\\n]*${selector.replaceAll(/[.*+?^${}()|[\]\\]/g, "\\$&")}[^{}]*\\{[^}]*?(?:^|[;{\\s])color:\\s*var\\(--([a-z-]+)\\)`,
+  ).exec(css)?.[1];
 
-test("L4-G6: the template gives on-accent text the ground colour on a light scheme", () => {
-  const css = read(CSS);
-  for (const selector of ON_ACCENT_SELECTORS) {
-    assert.equal(onAccentRole(css, "light", selector), "ground", `${selector} on a light scheme`);
-    assert.equal(onAccentRole(css, "dark", selector), "text", `${selector} on a dark scheme`);
-  }
+type PageColours = (roles: Record<string, string>, scheme: string) => Record<string, string>;
+const { pageColours } = (await import(join(ROOT, REALIZED, "src/lib/tones.ts"))) as {
+  pageColours: PageColours;
+};
+
+test("L4-G6: on-accent text takes the colour chosen for the accent, in the template and realized", () => {
+  for (const path of [CSS, `${REALIZED}/src/styles/global.css`])
+    for (const selector of ON_ACCENT_SELECTORS)
+      assert.equal(textProperty(read(path), selector), "color-on-action", `${path}: ${selector}`);
 });
 
-test("L4-G6: on-accent text meets 4.5:1 for a light and a dark palette", () => {
-  const css = read(CSS);
+test("L4-G6: on-accent text is the ground on a light scheme, the text on a dark one, at 4.5:1", () => {
+  const { palette } = parse(read(PRESENTATION)).visual_system;
   const palettes = [
     // The light palette the audit measured at 1.43:1 (QAP-v2, #435 at 943cbca).
-    { scheme: "light", roles: { ground: "#FBF8F3", text: "#1C1A17", "accent-strong": "#3B2775" } },
+    {
+      scheme: "light",
+      roles: { ground: "#FBF8F3", text: "#1C1A17", accent: "#3B2775", accent_strong: "#3B2775" },
+      expected: "#FBF8F3",
+    },
+    {
+      scheme: "dark",
+      roles: { ground: "#0B0A12", text: "#F4F1FF", accent: "#6D4AE0", accent_strong: "#5B34D6" },
+      expected: "#F4F1FF",
+    },
     // QAP-v1's own palette, read from the committed spec.
-    (() => {
-      const palette = parse(read(PRESENTATION)).visual_system.palette;
-      return {
-        scheme: palette.scheme as string,
-        roles: {
-          ground: palette.roles.ground,
-          text: palette.roles.text,
-          "accent-strong": palette.roles.accent_strong,
-        } as Record<string, string>,
-      };
-    })(),
-  ];
-  for (const { scheme, roles } of palettes) {
-    for (const selector of ON_ACCENT_SELECTORS) {
-      const role = onAccentRole(css, scheme, selector);
-      const ratio = contrast(roles[role] ?? "", roles["accent-strong"] ?? "");
-      assert.ok(
-        ratio >= 4.5,
-        `${scheme} ${selector}: ${role} on accent-strong is ${ratio.toFixed(2)}:1`,
-      );
-    }
+    { scheme: palette.scheme, roles: palette.roles, expected: undefined },
+    // A pale accent on a light page: the ground would be unreadable on it, so the text is taken.
+    {
+      scheme: "light",
+      roles: { ground: "#FFFFFF", text: "#15181C", accent: "#F2C200", accent_strong: "#F2C200" },
+      expected: "#15181C",
+    },
+  ] as { scheme: string; roles: Record<string, string>; expected?: string }[];
+  for (const { scheme, roles, expected } of palettes) {
+    const chosen =
+      pageColours({ accent_soft: roles.accent ?? "", ...roles }, scheme)["color-on-action"] ?? "";
+    if (expected) assert.equal(chosen, expected, `${scheme} ${roles.accent_strong}`);
+    const ratio = contrast(chosen, roles.accent_strong ?? "");
+    assert.ok(ratio >= 4.5, `${scheme}: ${chosen} on ${roles.accent_strong} is ${ratio}:1`);
   }
-});
-
-test("L4-G6: the realized QAP-v1 stylesheet carries the template's scheme-aware rule", () => {
-  const css = read(`${REALIZED}/src/styles/global.css`);
-  for (const selector of ON_ACCENT_SELECTORS)
-    assert.equal(onAccentRole(css, "light", selector), "ground", selector);
 });
 
 test("L4-G7: a fictional figure's disclosure is the closed OD-3 label when caption_detail is absent", () => {
