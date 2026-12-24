@@ -116,7 +116,7 @@ export const DIMENSIONS = [
 ] as const;
 
 /** One way of showing a page to the judge. */
-export type JudgeView = "first_screen" | "next_screens" | "whole_page";
+export type JudgeView = "first_screen" | "next_screens" | "last_screen" | "whole_page";
 
 /**
  * What a run is judged by. The blind rules, orientations, aggregation and decision are the same for
@@ -145,14 +145,14 @@ export const BASELINE_RUBRIC: JudgeRubric = {
 /**
  * Which of two sites is better designed for its own audience (ADR-0028). A provider scales every
  * image to a bounded number of tokens, so a whole page alone is a thumbnail in which type cannot be
- * judged; the first screens are therefore shown at their own size too.
+ * judged; the first screens and the last are therefore shown at their own size too.
  */
 export const AESTHETIC_RUBRIC: JudgeRubric = {
   id: "blind-pairwise-aesthetic/v2",
   instruction: resolve(import.meta.dirname, "..", "..", "config", "aesthetic", "judge.md"),
   ref: "config/aesthetic/judge.md",
   dimensions: [...DIMENSIONS, "typography", "composition", "art_direction", "distinctiveness"],
-  views: ["first_screen", "next_screens", "whole_page"],
+  views: ["first_screen", "next_screens", "last_screen", "whole_page"],
   expectedOutputTokens: 4_000,
 };
 
@@ -650,9 +650,11 @@ export async function judgeViews(
   const from = height > screen ? await quietRow(file, screen, reach) : 0;
   const end = from + screen * 2;
   const to = end < height ? await quietRow(file, end, reach) : height;
+  const last = height > screen ? await quietRow(file, height - screen, reach) : 0;
   const cuts: Partial<Record<JudgeView, { top: number; height: number }>> = {
     first_screen: { top: 0, height: Math.min(screen, height) },
     next_screens: height > screen ? { top: from, height: to - from } : { top: 0, height },
+    last_screen: { top: last, height: height - last },
   };
   const files: string[] = [];
   for (const view of views) {
@@ -802,6 +804,7 @@ function subjectLines(invocation: JudgeInvocation, side: "A" | "B"): string[] {
 const VIEW_NAMES: Record<JudgeView, string> = {
   first_screen: "its first screen",
   next_screens: "the screens that follow",
+  last_screen: "its last screen",
   whole_page: "the whole page scaled down",
 };
 
@@ -812,7 +815,8 @@ function viewLines(rubric: JudgeRubric): string[] {
   const count = rubric.views.length;
   return [
     `${count * 2} pictures follow. The first ${count} are IMAGE A: ${views}. The last ${count} are IMAGE B, in the same order.`,
-    "The first two of each are cut from one long page: what a picture's own edge cuts is whole on the page and no defect of it.",
+    "Each is cut from one long page: what a picture's own edge cuts is whole on the page and no defect of it.",
+    "The scaled page shows order, rhythm and colour only: say nothing of detail that is too small to see in it.",
     "Evaluate IMAGE A and IMAGE B.",
   ];
 }

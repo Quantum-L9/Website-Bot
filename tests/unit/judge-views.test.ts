@@ -40,13 +40,17 @@ test("the screens after the first are cut between things, and the first ends at 
   const dir = mkdtempSync(join(tmpdir(), "judge-views-"));
   try {
     const across = [SCREEN - 20, SCREEN * 3 - 40].map((top): [number, number] => [top, 60]);
-    const [first, next] = await judgeViews(
+    const [first, next, last] = await judgeViews(
       await page(dir, SCREEN * 5, across),
       "iphone_14",
       AESTHETIC_RUBRIC.views,
     );
     assert.equal((await sharp(first).metadata()).height, SCREEN);
     assert.deepEqual(await edges(next as string), [0, 0], "neither edge runs through a bar");
+    assert.ok(
+      ((await sharp(last).metadata()).height ?? 0) >= SCREEN,
+      "the end is shown at its size",
+    );
     const photo = await page(dir, SCREEN * 4, [[0, SCREEN * 4]]);
     const [, whole] = await judgeViews(photo, "iphone_14", AESTHETIC_RUBRIC.views);
     assert.equal((await sharp(whole).metadata()).height, SCREEN * 2, "nowhere to cut: cut anyway");

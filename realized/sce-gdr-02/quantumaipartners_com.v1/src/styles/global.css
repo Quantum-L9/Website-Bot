@@ -208,8 +208,7 @@ h2.scale-colossal { font-size: min(var(--word-cap, 99rem), var(--size-colossal),
 /* On-accent text (L4-G6): the strong accent is dark on a light scheme, so text on it takes the
    ground colour there; on a dark scheme it keeps the text colour (tones.ts pageColours). */
 .active-pill-and-glyph [aria-current="page"],
-.active-pill [aria-current="page"],
-.diagram-states .current { color: var(--color-on-action); }
+.active-pill [aria-current="page"] { color: var(--color-on-action); }
 .action-text-link { align-self: center; text-decoration: underline; text-underline-offset: 0.25em; }
 .action-outline { display: inline-block; padding: 0.75rem 1.4rem; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; font-weight: 600; }
 
@@ -868,7 +867,8 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .diagram-states .state { position: relative; padding: 0.9rem 1.1rem; border: 1px solid var(--color-rule); border-radius: var(--radius); background: var(--color-ground); line-height: 1.35; }
 .diagram-states .state-label { display: inline-block; font-weight: 600; }
 .diagram-states .state-label::first-letter { text-transform: uppercase; }
-.diagram-states .current { background: var(--color-accent-strong, var(--color-accent)); border-color: transparent; }
+/* The step in hand is marked, not shouted: its words are read like the others. */
+.diagram-states .current { background: color-mix(in srgb, var(--color-accent) 14%, var(--color-ground)); border-color: var(--color-accent); }
 /* A diagram that holds its section's list whole takes the full column, with each item's words in it. */
 .drawn-list { margin-top: clamp(1.5rem, 3vw, 2.5rem); }
 .state-text.item-sentence::first-letter { text-transform: uppercase; }

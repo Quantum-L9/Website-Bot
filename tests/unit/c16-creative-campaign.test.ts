@@ -379,7 +379,9 @@ void test("a new campaign goes on from an earlier design, with what was said aga
       revisions: 0,
     },
   );
-  const continues = [{ campaign: basename(first.campaignRoot), candidate: "C2" }];
+  const continues = [
+    { campaign: basename(first.campaignRoot), candidate: "C2", note: "a pale ground to read on" },
+  ];
   const second = campaign(
     "later",
     { verdicts: { "C1 vs C0": "lose" } },
@@ -399,6 +401,7 @@ void test("a new campaign goes on from an earlier design, with what was said aga
     assert.match(asked, /night-signal/);
     assert.match(asked, /prior_spec/);
     assert.match(asked, /the type is timid/);
+    assert.match(asked, /The operator asks for: a pale ground to read on/);
     assert.throws(
       () =>
         campaign(
@@ -412,6 +415,11 @@ void test("a new campaign goes on from an earlier design, with what was said aga
       /holds no authored design C9/,
     );
     assert.deepEqual(creativeConfigErrors({ ...CREATIVE, continues }), []);
+    const [entry] = continues;
+    assert.match(
+      creativeConfigErrors({ ...CREATIVE, continues: [{ ...entry, note: " " }] } as never).join(),
+      /must say something/,
+    );
     assert.equal(
       creativeConfigErrors({ ...CREATIVE, continues: [{ campaign: "../x", candidate: "C1" }] })
         .length,

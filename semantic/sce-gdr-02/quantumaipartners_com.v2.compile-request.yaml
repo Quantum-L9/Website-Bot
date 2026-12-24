@@ -303,7 +303,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:b46c721a43a4bcdb98aeb64f9de50f5096deb19a53b7b16879b2ca48c493ae3a
+    digest: sha256:2e71d4048ca8792069942c00087258e67e128ee610434666e607f7b4b9b77978
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

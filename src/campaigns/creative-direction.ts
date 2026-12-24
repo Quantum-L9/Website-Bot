@@ -102,9 +102,10 @@ export interface CreativeConfig {
   /**
    * Designs of this site's earlier campaigns to go on from. Each counts as one of the directions and
    * is tried first. One the judge preferred, and something else refused, is measured again as it
-   * stands; any other goes back to an author with what the judge said against it.
+   * stands; any other goes back to an author with what the judge said against it. An operator's note
+   * says in words what the next version should change, and always sends the design to an author.
    */
-  continues?: { campaign: string; candidate: string }[];
+  continues?: { campaign: string; candidate: string; note?: string }[];
   /** Pictures may be generated, up to this many US dollars each candidate. Absent: none are. */
   image_budget_usd_per_candidate?: number;
 }
@@ -128,6 +129,8 @@ export function creativeConfigErrors(config: CreativeConfig): string[] {
     )
   )
     errors.push("continues must name a campaign and a candidate");
+  if (config.continues?.some(({ note }) => note !== undefined && !/\S/.test(note)))
+    errors.push("a note on a continued design must say something");
   if (config.directives && config.continues)
     errors.push("directives and continues exclude each other");
   if (config.directives && config.directives.length !== config.directions)
@@ -426,7 +429,7 @@ export function creativeDirector(options: CreativeOptions) {
   };
 
   /** The earlier designs to go on from, each with the direction it was authored from. */
-  const continued = (config.continues ?? []).map(({ campaign, candidate }) => {
+  const continued = (config.continues ?? []).map(({ campaign, candidate, note }) => {
     const from = join(dirname(campaignRoot), campaign);
     const spec = join(from, "candidates", candidate, "presentation.yaml");
     const { proposals } = JSON.parse(readFileSync(join(from, "proposals.json"), "utf8")) as {
@@ -440,10 +443,13 @@ export function creativeDirector(options: CreativeOptions) {
       .filter((name) => name.startsWith("vs-") && existsSync(join(judged, name, "report.json")))
       .map((name) => JSON.parse(readFileSync(join(judged, name, "report.json"), "utf8")));
     return {
-      directive,
+      directive: note
+        ? { ...directive, statement: `${directive.statement} The operator asks for: ${note}` }
+        : directive,
       text: readFileSync(spec, "utf8"),
       findings: (reports as JudgeReport[]).flatMap((report) => critiqueOf(report, true)),
       preferred:
+        !note &&
         reports.length > 0 &&
         (reports as JudgeReport[]).every(
           ({ aggregate }) => (aggregate.wilson_lower_bound ?? 0) > 0.5,

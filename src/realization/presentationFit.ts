@@ -30,6 +30,8 @@ interface Section {
   block_roles?: { section: string; block: number; role: string }[];
   figure?: {
     kind?: string;
+    capability?: string;
+    states?: string[];
     stage_indicator?: boolean;
     steps?: { section: string; item?: number }[];
   };
@@ -92,7 +94,15 @@ function sectionErrors(
           `${route}: a diagram with ${section.content?.join("+")} already shows every state; leave stage_indicator out`,
         ]
       : [];
-  return [...roles, ...steps, ...repeated, ...counted];
+  // Two circles and a line are not a network: the drawing would say less than the empty space.
+  const sparse =
+    section.figure?.capability?.includes("/relationship-graph-illustration@") &&
+    (section.figure.states?.length ?? 0) < 3
+      ? [
+          `${route}: a relationship graph with ${section.content?.join("+")} needs three states or more; name them, or show no drawing`,
+        ]
+      : [];
+  return [...roles, ...steps, ...repeated, ...counted, ...sparse];
 }
 
 /** The accepted content is shown whole: a design may arrange it, never leave a part of it out. */

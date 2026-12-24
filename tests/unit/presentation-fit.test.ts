@@ -110,6 +110,29 @@ test("a diagram never shows the same words in two states", () => {
   );
 });
 
+test("a relationship graph has enough points to be one", () => {
+  const graph = (states: string[]) =>
+    presentationFitErrors(
+      run(),
+      spec({
+        sections: [
+          { content: ["hero"] },
+          {
+            content: ["process"],
+            figure: {
+              kind: "illustration",
+              capability: "website-bot.capability/relationship-graph-illustration@1",
+              states,
+            },
+          },
+          { content: ["faqs"] },
+        ],
+      }),
+    ).join();
+  assert.match(graph(["rows", "graph"]), /needs three states or more/);
+  assert.doesNotMatch(graph(["account", "contact", "prospect"]), /three states/);
+});
+
 test("content is never left out, faqs included", () => {
   const errors = presentationFitErrors(run(), spec({ sections: [{ content: ["hero"] }] }));
   assert.deepEqual(errors, ["/: arrange every content section; missing process, faqs"]);

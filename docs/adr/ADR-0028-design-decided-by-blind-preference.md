@@ -77,14 +77,15 @@ remember qualified.
 13. **A new campaign may go on from an earlier design.** `creative.continues` names designs of the same
    site's earlier campaigns. Each counts as one of the directions and is tried first. A design the judge
    preferred and something else refused is taken as it stands, and an author corrects only what
-   today's rules refuse in it. Any other goes back to an author with what the judge said against it. It
+   today's rules refuse in it. Any other goes back to an author with what the judge said against it, and
+   with the operator's `note` where one is given: words about what to change, never a value. It
    arrives with no standing: it is admitted, compiled, measured and judged again like any other. With `--learn-from`, the judge's reasons of those
    campaigns also reach the author and whoever proposes new directions, for the same client only.
 
 ## Consequences
 - Blocking enforcement now refuses a new client's build whose judge could not run. Advisory, the
   default, still records the verdict and continues.
-- The judge looks at first screens at reading size as well as whole pages, because a provider scales
+- The judge looks at the first screens and the last at reading size as well as whole pages, because a provider scales
   a whole page down to a thumbnail. Those screens are cut from one long capture between things, never
   through one, and the judge is told that a picture's own edge is no defect of the page: it had called a
   heading clipped that only the capture had cut.

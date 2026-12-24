@@ -5,8 +5,8 @@ You receive:
 - ROUTE PURPOSE
 - VIEWPORT
 - WHO EACH SITE IS FOR: the kind of business and its audience. The two may differ.
-- IMAGE A and IMAGE B, each in the same views: the first screen, the screens that follow it, and the
-  whole page scaled down
+- IMAGE A and IMAGE B, each in the same views: the first screen, the screens that follow it, the last
+  screen, and the whole page scaled down
 Judge what is visible. Hold each site to its own business and audience, never to the other's.
 Two different businesses are compared on how well each is designed, not on which business you prefer.
 A page with no defect that anyone could have made is mediocre. Say so.
