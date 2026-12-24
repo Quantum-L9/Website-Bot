@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { calibrationVerdict } from "../../scripts/c15/calibration-verdict.js";
+import { calibrationMarkdown, calibrationVerdict } from "../../scripts/c15/calibration-verdict.js";
 import { compile } from "../../scripts/validate-evidence-schemas.mjs";
 import { hostingHeaderFindings } from "../../src/build-sandbox/postvalidate.js";
 import { shellPolicy, vercelHeaderRules } from "../../src/build-sandbox/shell-policy.js";
@@ -53,6 +53,7 @@ const fast = (overrides: Partial<RouteMeasurement["metrics"]> = {}): RouteMeasur
       content_without_js_ratio: 1,
       ...overrides,
     },
+    files: [{ file: "index.html", bytes: 90_000, runs: 1 }],
   },
 ];
 
@@ -179,6 +180,32 @@ test("only a complete measurement is reused; an incomplete or truncated one is t
     await new PerformanceBudgetStage(measure).run(ctx);
     assert.equal(measured, 3);
     assert.equal(reportOf(ctx).reused, true);
+  } finally {
+    cleanupContext(ctx);
+  }
+});
+
+test("a measurement without its file list is not kept, so it is taken again", async () => {
+  const ctx = await builtContext();
+  try {
+    let measured = 0;
+    const withoutFiles = async () => {
+      measured += 1;
+      return fast().map(({ files: _files, ...route }) => route);
+    };
+    await new PerformanceBudgetStage(withoutFiles).run(ctx);
+    assert.equal(reportOf(ctx).status, "PASS", "the budgets still judge the metrics");
+    await new PerformanceBudgetStage(withoutFiles).run(ctx);
+    assert.equal(measured, 2, "a measurement from before the file list is taken again");
+    assert.equal(reportOf(ctx).reused, false);
+    const complete = async () => {
+      measured += 1;
+      return fast();
+    };
+    await new PerformanceBudgetStage(complete).run(ctx);
+    await new PerformanceBudgetStage(complete).run(ctx);
+    assert.equal(measured, 3, "a complete measurement is kept and reused");
+    assert.deepEqual(reportOf(ctx).routes[0].files, fast()[0]?.files);
   } finally {
     cleanupContext(ctx);
   }
@@ -426,7 +453,11 @@ test("calibration: three sites at three runs that all pass may become blocking; 
   const config = loadBudgetConfig();
   const pass = evaluateBudgets(config, fast());
   const slow = evaluateBudgets(config, fast({ lcp_ms: 1900 }));
-  const site = (name: string, runs: number, report = pass) => ({ site: name, runs, report });
+  const site = (name: string, runs: number, report = pass) => ({
+    site: name,
+    runs,
+    report: { ...report, measure_version: "1.1.0" },
+  });
   assert.equal(
     calibrationVerdict(config, [site("a", 3), site("b", 3), site("c", 3)]).recommendation,
     "may_become_blocking",
@@ -437,4 +468,69 @@ test("calibration: three sites at three runs that all pass may become blocking; 
   const breach = calibrationVerdict(config, [site("a", 3), site("b", 3), site("c", 3, slow)]);
   assert.equal(breach.recommendation, "stays_advisory");
   assert.match(breach.reasons.join(), /c: BREACH \(\/ lcp_ms=1900 \(limit 1800\)\)/);
+});
+
+test("calibration compares like with like: one procedure, one set of conditions, one Playwright", () => {
+  const config = loadBudgetConfig();
+  const pass = evaluateBudgets(config, fast());
+  const measured = (name: string, extra: Record<string, unknown> = {}) => ({
+    site: name,
+    runs: 3,
+    report: {
+      ...pass,
+      measure_version: "1.1.0",
+      environment: { browser: "chromium 1", playwright: "1.58.0" },
+      ...extra,
+    },
+  });
+  const same = calibrationVerdict(config, [measured("a"), measured("b"), measured("c")]);
+  assert.equal(same.met, true, same.reasons.join("; "));
+  assert.equal(same.measure_version, "1.1.0");
+  assert.deepEqual(same.sites[0]?.environment, { browser: "chromium 1", playwright: "1.58.0" });
+  const summary = calibrationMarkdown(
+    same,
+    ["a", "b", "c"].map((name) => ({ site: name, report: measured(name).report })),
+  );
+  assert.match(summary, /Criterion met: may_become_blocking/);
+  assert.match(summary, /\| a \| 3 \| PASS \| 900 \| 90000 \| chromium 1 \| \? \|/);
+
+  const procedures = calibrationVerdict(config, [
+    measured("a"),
+    measured("b"),
+    measured("c", { measure_version: "1.0.0" }),
+  ]);
+  assert.equal(procedures.recommendation, "stays_advisory");
+  assert.equal(procedures.measure_version, null);
+  assert.match(
+    procedures.reasons.join(),
+    /different procedures: 1\.1\.0 \(a, b\) vs 1\.0\.0 \(c\)/,
+  );
+
+  const unnamed = calibrationVerdict(config, [
+    measured("a"),
+    measured("b"),
+    measured("c", { measure_version: undefined }),
+  ]);
+  assert.equal(unnamed.met, false);
+  assert.match(unnamed.reasons.join(), /c: the report names no measure_version/);
+
+  const slower = { ...pass.conditions, cpu_slowdown: pass.conditions.cpu_slowdown + 1 };
+  const conditions = calibrationVerdict(config, [
+    measured("a"),
+    measured("b"),
+    measured("c", { conditions: slower }),
+  ]);
+  assert.equal(conditions.met, false);
+  assert.match(conditions.reasons.join(), /different conditions: .* \(a, b\) vs .* \(c\)/);
+
+  const drivers = calibrationVerdict(config, [
+    measured("a"),
+    measured("b"),
+    measured("c", { environment: { browser: "chromium 2", playwright: "1.59.0" } }),
+  ]);
+  assert.equal(drivers.met, false);
+  assert.match(
+    drivers.reasons.join(),
+    /different Playwright: playwright 1\.58\.0 \(a, b\) vs playwright 1\.59\.0 \(c\)/,
+  );
 });
