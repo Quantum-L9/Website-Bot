@@ -13,7 +13,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
-import { measurePerformance, serveCompressed } from "../../scripts/c15/performance-budgets.js";
+import {
+  type MeasurementEnvironment,
+  measurePerformance,
+  serveCompressed,
+} from "../../scripts/c15/performance-budgets.js";
 import { posthogBootstrapScript } from "../../src/stages/PostHogSnippetStage.js";
 import {
   type BudgetConfig,
@@ -25,6 +29,7 @@ import {
   totalBlockingTime,
   transferBytes,
 } from "../../src/validation/performance-budgets.js";
+import { requestedFiles } from "../../src/validation/performance-measure.js";
 import { serveDirectory } from "../../src/validation/site-quality/extract-page.js";
 
 const config = (): BudgetConfig => loadBudgetConfig();
@@ -175,6 +180,65 @@ test("a real throttled measurement of a small built page records every metric", 
   }
 });
 
+test("each route lists the files it requested, at the bytes page_bytes counted", {
+  timeout: 300_000,
+}, async () => {
+  const dist = mkdtempSync(join(tmpdir(), "c15-perf-files-"));
+  try {
+    writeFileSync(
+      join(dist, "index.html"),
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Files</title><link rel="stylesheet" href="/style.css"></head><body><main><h1>Files</h1><p>${"Text. ".repeat(50)}</p><img alt="A picture" src="/pic.png" width="40" height="40"></main></body></html>`,
+    );
+    writeFileSync(
+      join(dist, "style.css"),
+      `main { color: #222; }\n${"p { margin: 0 }\n".repeat(200)}`,
+    );
+    writeFileSync(join(dist, "pic.png"), randomBytes(30_000));
+    const report = await measurePerformance({ distDir: dist, config: config(), runs: 2 });
+    const [home] = report.routes;
+    assert.ok(home?.files, JSON.stringify(home));
+    assert.deepEqual(
+      home.files,
+      ["pic.png", "index.html", "style.css"]
+        .map((file) => ({ file, bytes: transferBytes(dist, file), runs: 2 }))
+        .sort((a, b) => b.bytes - a.bytes),
+      "every built file once, largest first, requested by both runs",
+    );
+    assert.equal(
+      home.files.reduce((sum, { bytes }) => sum + (bytes ?? 0), 0),
+      home.metrics.page_bytes,
+      "the listed bytes are the page weight",
+    );
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+  }
+});
+
+test("the runs' files merge into one list that says how many runs requested each", () => {
+  assert.deepEqual(
+    requestedFiles([
+      {
+        files: [
+          { file: "index.html", bytes: 900 },
+          { file: "logo.jpg", bytes: 348_237 },
+        ],
+      },
+      {
+        files: [
+          { file: "logo.jpg", bytes: 348_237 },
+          { file: "index.html", bytes: 900 },
+          { file: "https://cdn.example/a.js", bytes: null },
+        ],
+      },
+    ]),
+    [
+      { file: "logo.jpg", bytes: 348_237, runs: 2 },
+      { file: "index.html", bytes: 900, runs: 2 },
+      { file: "https://cdn.example/a.js", bytes: null, runs: 1 },
+    ],
+  );
+});
+
 const html = (body: string, head = "") =>
   `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title>${head}</head><body><main><h1>Heading</h1><p>Plain text content.</p>${body}</main></body></html>`;
 
@@ -254,8 +318,16 @@ test("a route that cannot be measured is not_run with its reason; the others are
         ...["--import", "tsx", script, "--dist", dist, "--out", out],
         ...["--navigation-timeout-ms", "6000"],
       ]); // rejects on a non-zero exit
-      const report = JSON.parse(readFileSync(out, "utf8")) as PerformanceReport;
+      const report = JSON.parse(readFileSync(out, "utf8")) as PerformanceReport & {
+        environment: MeasurementEnvironment;
+      };
       assert.equal(report.enforcement, "advisory");
+      const { environment } = report;
+      assert.match(environment.browser, /^chromium \d+\.\d+/, "the browser build that measured");
+      assert.match(environment.playwright, /^\d+\.\d+\.\d+/);
+      assert.ok(environment.cpus > 0);
+      assert.equal(environment.load_average.before.length, 3);
+      assert.equal(environment.load_average.after.length, 3);
       assert.equal(report.status, "NOT_RUN");
       const statuses = (path: string) => [
         ...new Set(report.rows.filter((row) => row.route === path).map((row) => row.status)),
@@ -310,6 +382,13 @@ test("inline script and script from another host count as JavaScript, or leave t
       );
       for (const measured of report.routes)
         assert.notEqual(measured.metrics.lcp_ms, null, "the timings are still measured");
+      const vendor = report.routes.find((r) => r.route === "/vendor")?.files ?? [];
+      assert.ok(
+        vendor.some(
+          ({ file, bytes }) => /^http:\/\/127\.0\.0\.1:\d+\/static\/array\.js$/.test(file) && bytes,
+        ),
+        `the other host's script is listed with the bytes it sent: ${JSON.stringify(vendor)}`,
+      );
     },
   );
 });

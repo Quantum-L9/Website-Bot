@@ -27,6 +27,7 @@ import {
   loadBudgetConfig,
   notRunRoute,
   type PerformanceReport,
+  type RequestedFile,
   type RouteMeasurement,
   totalBlockingTime,
   transferBytes,
@@ -124,6 +125,8 @@ interface RunSample {
   text: string;
   /** Requests to other hosts whose bytes could not be sized. */
   unsized: string[];
+  /** Every file this load requested, each once: built files by path, other hosts by URL. */
+  files: Array<{ file: string; bytes: number | null }>;
 }
 
 const message = (error: unknown): string =>
@@ -158,9 +161,10 @@ async function requestedBytes(
   finished: ReadonlySet<Request>,
   baseUrl: string,
   distDir: string,
-): Promise<Pick<RunSample, "script_bytes" | "page_bytes" | "unsized">> {
+): Promise<Pick<RunSample, "script_bytes" | "page_bytes" | "unsized" | "files">> {
   const index = indexDirectory(distDir);
   const files = new Set<string>();
+  const others = new Map<string, number | null>();
   const unsized: string[] = [];
   let scripts: number | null = 0;
   let page: number | null = 0;
@@ -176,15 +180,44 @@ async function requestedBytes(
     const isScript = request.resourceType() === "script";
     const bytes = await otherHostBytes(request, finished);
     if (bytes === null) unsized.push(`${request.resourceType()} ${url.origin}${url.pathname}`);
+    const key = `${url.origin}${url.pathname}`;
+    const sofar = others.has(key) ? (others.get(key) as number | null) : 0;
+    others.set(key, sofar === null || bytes === null ? null : sofar + bytes);
     page = page === null || bytes === null ? null : page + bytes;
     if (isScript) scripts = scripts === null || bytes === null ? null : scripts + bytes;
   }
+  const listed: RunSample["files"] = [...others].map(([file, bytes]) => ({ file, bytes }));
   for (const file of files) {
     const bytes = transferBytes(distDir, file);
+    listed.push({ file, bytes });
     if (page !== null) page += bytes;
     if (scripts !== null && /\.m?js$/i.test(file)) scripts += bytes;
   }
-  return { script_bytes: scripts, page_bytes: page, unsized: [...new Set(unsized)] };
+  return {
+    script_bytes: scripts,
+    page_bytes: page,
+    unsized: [...new Set(unsized)],
+    files: listed,
+  };
+}
+
+/**
+ * The files a route's runs requested, each once with how many runs requested it, largest first
+ * (then by name), so what makes up a route's page weight can be read from its report.
+ */
+export function requestedFiles(
+  samples: ReadonlyArray<{ files: ReadonlyArray<{ file: string; bytes: number | null }> }>,
+): RequestedFile[] {
+  const merged = new Map<string, RequestedFile>();
+  for (const sample of samples)
+    for (const { file, bytes } of sample.files) {
+      const seen = merged.get(file);
+      if (seen) seen.runs += 1;
+      else merged.set(file, { file, bytes, runs: 1 });
+    }
+  return [...merged.values()].sort(
+    (a, b) => (b.bytes ?? -1) - (a.bytes ?? -1) || a.file.localeCompare(b.file),
+  );
 }
 
 /** One throttled load of a route. Throws when the route does not load or leaves its own URL. */
@@ -317,6 +350,7 @@ async function measureRoute(
         : null,
     },
     lcp_element: first.lcp_element,
+    files: requestedFiles(samples),
     ...(details.length > 0 ? { detail: details.join("; ") } : {}),
   };
 }

@@ -73,5 +73,22 @@ A measurement that decides nothing improves nothing.
 - Lowering a budget to clear a breach is not a calibration. The record must show the sites
   meeting the budget.
 
+## Correction (2026-12-23): page weight is the locked logo, not the fonts
+The Consequences above say QAP-v1's page weight "is dominated by self-hosted fonts". The
+per-route file list each report now carries (`routes[].files`) shows otherwise. QAP-v1's home
+page weighs 480,021 bytes, exactly the sum of its listed files:
+
+| File | Bytes | Share |
+|---|---|---|
+| `images/locked-quantum-logo.jpg` (the client's locked logo, published byte for byte under T08) | 348,237 | 72.5% |
+| the three self-hosted fonts (Source Serif 4, Inter, Space Grotesk) | 121,480 | 25.3% |
+| HTML and CSS | 10,304 | 2.1% |
+
+It was measured locally on 2026-12-23 with measurement 1.1.0 (`scripts/c15/performance-budgets.ts`
+on `realized/sce-gdr-02/quantumaipartners_com.v1`). The byte figures do not depend on the browser
+build or the machine's load. The calibration that moves `enforcement` to `blocking` is measured on
+the runner that enforces the budgets, with the repository's pinned Playwright Chromium, by
+`.github/workflows/calibrate-performance-budgets.yml`.
+
 ## Supersedes
 None.

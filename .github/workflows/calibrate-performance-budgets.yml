@@ -1,0 +1,118 @@
+# L9_META: layer=ci, role=c15_performance_budget_calibration, status=active, version=1.0.0
+#
+# Campaign 15 wave 3: measures the committed compiled sites under ADR-0025's mobile conditions on
+# the runner class that enforces the budgets (ubuntu-latest, as build-site.yml, deploy-to-vercel.yml,
+# e2e-replay.yml, provision-and-build-client.yml and site-factory-local-proof.yml run the pipeline),
+# with the repository's own pinned Playwright Chromium, and applies the calibration criterion
+# (scripts/c15/calibration-verdict.ts). It reads, measures and uploads, and never commits or pushes:
+# a calibration record is committed from the artifact, byte for byte, in a separate change.
+#
+# It never fails on a breach or a criterion not met: those are evidence, and the verdict says so.
+# It fails only when a site could not be measured at all (no report), because then there is no
+# evidence to read.
+#
+# A pull request runs it when it changes the budgets, the measurement or this workflow, so the
+# pull request that moves `enforcement` to `blocking` carries its own runner calibration.
+name: calibrate-performance-budgets
+
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - .github/workflows/calibrate-performance-budgets.yml
+      - config/performance-budgets.json
+      - scripts/c15/performance-budgets.ts
+      - scripts/c15/calibration-verdict.ts
+      - src/validation/performance-measure.ts
+      - src/validation/performance-budgets.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calibrate-performance-budgets-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+  L9_MEMORY_MODE: disabled
+  OUT_DIR: performance-calibration
+  # The representative compiled sites ADR-0025 Decision 5 is calibrated on, named one by one.
+  SITES: >-
+    quantumaipartners_com.v1
+    quantumaipartners_com.v3
+    l9-showcase
+    replay-plumbing
+    ci-test-client
+
+jobs:
+  calibrate:
+    name: Measure the compiled sites three times each and apply the calibration criterion
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Node dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install the repository-pinned Playwright Chromium
+        run: |
+          set -euo pipefail
+          npx playwright --version
+          npx playwright install --with-deps chromium
+
+      - name: Measure each site, one after another, three runs each
+        run: |
+          set -uo pipefail
+          mkdir -p "${OUT_DIR}"
+          for site in ${SITES}; do
+            echo "::group::${site}"
+            # Exit 1 means a blocking verdict that is not PASS: still evidence, so keep going.
+            npx tsx scripts/c15/performance-budgets.ts \
+              --realized "realized/sce-gdr-02/${site}" \
+              --out "${OUT_DIR}/${site}.json" \
+              --runs 3 || echo "${site}: the script exited non-zero"
+            echo "::endgroup::"
+          done
+
+      - name: Apply the calibration criterion
+        run: |
+          set -euo pipefail
+          reports=()
+          for site in ${SITES}; do
+            if [ -s "${OUT_DIR}/${site}.json" ]; then reports+=("${OUT_DIR}/${site}.json"); fi
+          done
+          if [ "${#reports[@]}" -gt 0 ]; then
+            npx tsx scripts/c15/calibration-verdict.ts --out "${OUT_DIR}/calibration.json" \
+              --markdown "${OUT_DIR}/calibration.md" "${reports[@]}"
+            cat "${OUT_DIR}/calibration.md" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            echo "No verdict: no site produced a report." | tee -a "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Upload the reports and the verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: performance-calibration
+          path: performance-calibration/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail only when a site produced no report
+        run: |
+          set -euo pipefail
+          missing=0
+          for site in ${SITES}; do
+            if [ ! -s "${OUT_DIR}/${site}.json" ]; then echo "::error::${site}: no report"; missing=1; fi
+          done
+          exit "${missing}"

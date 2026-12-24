@@ -54,12 +54,18 @@ export function measurementConditionsDigest(config: BudgetConfig): string {
   );
 }
 
-/** Every metric of every route was measured: the only measurement worth keeping. */
-function isComplete(routes: RouteMeasurement[]): boolean {
+/**
+ * Every metric of every route was measured, with the files each route requested: the only
+ * measurement worth keeping. A kept measurement from before the file list is taken again.
+ */
+export function isComplete(routes: RouteMeasurement[]): boolean {
   return (
     routes.length > 0 &&
-    routes.every((route) =>
-      Object.values(route.metrics).every((value) => value !== null && Number.isFinite(value)),
+    routes.every(
+      (route) =>
+        Object.values(route.metrics).every((value) => value !== null && Number.isFinite(value)) &&
+        Array.isArray(route.files) &&
+        route.files.length > 0,
     )
   );
 }
@@ -98,7 +104,7 @@ function keepMeasurement(path: string, value: object): void {
 
 export class PerformanceBudgetStage implements Stage {
   name = "performance-budget";
-  version = "1.2.0";
+  version = "1.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],

@@ -60,11 +60,27 @@ const BUDGET_METRICS = [
 /** Lower is better for every metric except the no-JavaScript content ratio. */
 const HIGHER_IS_BETTER: ReadonlySet<BudgetMetric> = new Set(["content_without_js_ratio"]);
 
+/**
+ * One file a route requested: a built file by its dist-relative path at its transfer size, or a
+ * file from another host by origin and path at the size that host sent (null when unsized).
+ */
+export interface RequestedFile {
+  file: string;
+  bytes: number | null;
+  /** How many of the measured runs requested it; a file every run requested has the run count. */
+  runs: number;
+}
+
 export interface RouteMeasurement {
   route: string;
   /** null where the metric could not be measured on this route. */
   metrics: Record<BudgetMetric, number | null>;
   lcp_element?: string | null;
+  /**
+   * Every file the measured runs requested, largest first. When every run requested the same
+   * files, their bytes sum to `page_bytes`. Absent on a route that could not be measured.
+   */
+  files?: RequestedFile[];
   detail?: string;
 }
 
