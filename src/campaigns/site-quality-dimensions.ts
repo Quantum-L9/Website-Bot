@@ -173,6 +173,7 @@ export const RENDERED_SITE_DIMENSION: Readonly<Record<string, QualityDimension>>
   robots_txt: "seo.metadata",
   sitemap_index: "seo.metadata",
   required_internal_links: "seo.internal_links",
+  site_links: "seo.internal_links",
   internal_links_resolve: "runtime.broken_links",
   images_loaded: "runtime.asset_failures",
   required_images_visible: "runtime.asset_failures",
