@@ -1262,6 +1262,10 @@
           "version": "3.4.0",
           "fingerprint": "sha256:9ae5d9b8b3ab2848b45e8c6d602c4e253e9118886a8d3353a52e48ef726063c7",
           "output_unchanged": "the layout is read once and a missing one is told from the read error; same bytes written"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:19386cc73be8d7c2b0f5b95621b10baf000f9feebd6658e1ea276276ab0d9319"
         }
       ]
     },

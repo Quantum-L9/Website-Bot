@@ -10,15 +10,16 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { createServer, get, type RequestListener } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import test from "node:test";
 import { promisify } from "node:util";
+import { gzipSync } from "node:zlib";
 import {
   type MeasurementEnvironment,
   measurePerformance,
   serveCompressed,
 } from "../../scripts/c15/performance-budgets.js";
-import { posthogBootstrapScript } from "../../src/stages/PostHogSnippetStage.js";
+import { analyticsClientScript, webVitalsScript } from "../../src/stages/analytics-client.js";
 import {
   type BudgetConfig,
   contentWithoutJsRatio,
@@ -253,8 +254,10 @@ async function withDist(
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   try {
     const { port } = server.address() as AddressInfo;
-    for (const [file, body] of Object.entries(files(`http://127.0.0.1:${port}`)))
+    for (const [file, body] of Object.entries(files(`http://127.0.0.1:${port}`))) {
+      mkdirSync(dirname(join(dist, file)), { recursive: true });
       writeFileSync(join(dist, file), body);
+    }
     await use(dist);
   } finally {
     server.closeAllConnections();
@@ -358,10 +361,8 @@ test("inline script and script from another host count as JavaScript, or leave t
       "inline.html": html(
         `<script type="application/ld+json">{"a":"${"b".repeat(9000)}"}</script><script>${script}</script>`,
       ),
-      "posthog.js": posthogBootstrapScript(),
-      "vendor.html": html(
-        `<script src="/posthog.js" data-posthog-key="phc_test" data-posthog-host="${other}"></script>`,
-      ),
+      "loader.js": `const s = document.createElement("script"); s.src = "${other}/static/array.js"; document.head.append(s);`,
+      "vendor.html": html(`<script src="/loader.js"></script>`),
     }),
     async (dist) => {
       const report = await measurePerformance({
@@ -373,7 +374,7 @@ test("inline script and script from another host count as JavaScript, or leave t
         report.rows.find((row) => row.route === path && row.metric === "initial_js_bytes");
       const detail = JSON.stringify(report.routes);
       assert.equal(js("/vendor")?.status, "breach", detail);
-      assert.ok((js("/vendor")?.value ?? 0) > script.length, "the vendor bytes and the bootstrap");
+      assert.ok((js("/vendor")?.value ?? 0) > script.length, "the vendor bytes and the loader");
       assert.equal(js("/inline")?.status, "breach", detail);
       assert.equal(js("/blocked")?.status, "not_run", detail);
       assert.match(
@@ -389,6 +390,33 @@ test("inline script and script from another host count as JavaScript, or leave t
         ),
         `the other host's script is listed with the bytes it sent: ${JSON.stringify(vendor)}`,
       );
+    },
+  );
+});
+
+test("a page with the shipped analytics keeps the JavaScript budget, the measurement file counted", {
+  timeout: 120_000,
+}, async () => {
+  await withDist(
+    (request) => void request.socket.destroy(),
+    (other) => ({
+      "l9-shell/analytics.js": analyticsClientScript(),
+      "l9-shell/vitals.js": webVitalsScript(),
+      "index.html": html(
+        "",
+        `<script src="/l9-shell/analytics.js" defer data-posthog-key="phc_test" data-posthog-host="${other}"></script>`,
+      ),
+    }),
+    async (dist) => {
+      const report = await measurePerformance({ distDir: dist, config: config() });
+      assert.equal(report.status, "PASS", JSON.stringify(report.routes));
+      const js = report.rows.find((row) => row.metric === "initial_js_bytes")?.value ?? 0;
+      const wire = [analyticsClientScript(), webVitalsScript()].map(
+        (text) => gzipSync(text).length,
+      );
+      assert.ok(js >= Math.min(...wire) + Math.max(...wire) - 200 && js < 10_240, `${js} ${wire}`);
+      const files = (report.routes[0]?.files ?? []).map(({ file }) => file);
+      assert.ok(files.includes("l9-shell/vitals.js"), files.join());
     },
   );
 });
