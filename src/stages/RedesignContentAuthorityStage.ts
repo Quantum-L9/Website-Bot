@@ -1,4 +1,4 @@
-// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.7.0
+// L9_META: layer=stage, role=redesign_content_authority, status=active, version=1.8.0
 //
 // Campaign 7 R6–R8: the redesign content authority chain.
 //
@@ -22,6 +22,7 @@ import {
   type ContentSlot,
   canonicalJson,
   conversionActionKey,
+  internalLinkFaults,
   type MarketAuthority,
   type PageContentContractArtifact,
   type PageContentContractV1,
@@ -112,7 +113,9 @@ function compileErrorCode(error: PageContentContractCompileError): BuildErrorCod
  * route, and `available_slots`, the slots the route's sections present in the
  * website blueprint the contract compiler places requirements on, so SEO-Bot
  * is told exactly what the compiler will accept. A route the blueprint does
- * not describe carries no `available_slots` and stays unconstrained.
+ * not describe carries no `available_slots` and stays unconstrained. A route
+ * kept out of search says so (`indexable: false`), so no page is asked to
+ * link to it.
  */
 export function seoContentBlueprintRequestRoutes(
   domainSpec: BuildContext["domainSpec"],
@@ -138,6 +141,7 @@ export function seoContentBlueprintRequestRoutes(
       purpose: route.purpose ?? route.title,
       ...(keywords.length > 0 ? { keywords } : {}),
       ...(routeSlots ? { available_slots: [...routeSlots] } : {}),
+      ...(route.noindex === true ? { indexable: false } : {}),
     };
   });
 }
@@ -163,7 +167,7 @@ function primaryCtaDestinationRoute(ctx: BuildContext): string | undefined {
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.8.2";
+  version = "1.9.1";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -613,7 +617,42 @@ export class RedesignContentAuthorityStage implements Stage {
         );
       }
     }
+    const linkFaults = packageLinkFaults(contract.payload, contentPackage.payload);
+    if (linkFaults.length > 0)
+      throw new BuildError(
+        "VALIDATION_FAILED",
+        `StructuredContentPackage does not carry the internal links its contract asks for: ${linkFaults.slice(0, 8).join("; ")}${linkFaults.length > 8 ? `; +${linkFaults.length - 8} more` : ""}`,
+      );
   }
+}
+
+/**
+ * Every way the package's links differ from what its contract asks for, judged by the functions
+ * SEO-Bot wrote them with (bot-interop internal-links): a required link that is missing or not where it
+ * belongs, one the contract never asked for in the copy, one whose words the copy does not say exactly
+ * once, and one to an unknown page, to its own page or to the same page twice.
+ *
+ * The page shows no link to itself and only the first of two to the same page. A package written
+ * before links were planned (no placement in its contract) may list both, and stays usable: its
+ * content is paid for and a resumed build cannot have it written again.
+ */
+export function packageLinkFaults(
+  contract: PageContentContractV1,
+  content: StructuredContentPackageArtifact["payload"],
+): string[] {
+  const required = new Map(
+    contract.routes.map((route) => [route.route_id, route.internal_link_requirements]),
+  );
+  const site = new Map(contract.routes.map((route) => [route.route_id, route.path]));
+  const planned = [...required.values()].flat().some((link) => link.placement !== undefined);
+  const shownAnyway = (code: string) => code === "SELF_LINK" || code === "DUPLICATE_LINK";
+  return content.routes.flatMap((route) =>
+    internalLinkFaults({ route, requirements: required.get(route.route_id) ?? [], site })
+      .filter((fault) => planned || !shownAnyway(fault.code))
+      .map(
+        (fault) => `${fault.code} ${route.route_id} -> ${fault.target_route_id}: ${fault.detail}`,
+      ),
+  );
 }
 
 function defaultPort(_ctx: BuildContext): SeoBuildIntelligencePort {

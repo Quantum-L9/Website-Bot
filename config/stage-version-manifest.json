@@ -13,6 +13,16 @@
         {
           "version": "1.0.0",
           "fingerprint": "sha256:edf9c79598fb90d2c73f77ca27886268c64ccfd5447b0f52e832380fbf08ffa2"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:3d9b669c35202e0bce671618e48db9b123d01243f6f7bb6561731392da9de27e",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:0bbcf3780cafdffd2f2f167f991b59b55291a1a4991b3711eaacb8ce0ba1d054",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         }
       ]
     },
@@ -1312,8 +1322,18 @@
         },
         {
           "version": "2.3.1",
+          "fingerprint": "sha256:5f3ea0d1986e8699f9c49047e14648747f3b61910b66ad332dbe677b11d28cb0",
+          "output_unchanged": "the render profile is asked for with the asset itself; same profile"
+        },
+        {
+          "version": "2.3.1",
           "fingerprint": "sha256:ae893c924eda72e09308780fbb577cfb1b46ec26bcd86b5029fda57fb229397d",
           "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:33d16c0468187d3b7340ea4f2b4cf2dc0f350f360f0726e5847b8df725503acd",
+          "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
         }
       ]
     },
@@ -1636,6 +1656,16 @@
           "output_unchanged": "the rendered-site module names the picture of a nested route by its own hash; this stage only imports the static dist server from it"
         },
         {
+          "version": "2.2.1",
+          "fingerprint": "sha256:d039455c6326020269687e84ca10190624b13fddeef3a6f1645fc24da7ceb3b3",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:da48bcadbcd53922bb66a1d2e9de8bf82d14d44bb952e1d7b68b968b6cc00202",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
           "version": "2.3.0",
           "fingerprint": "sha256:3c195e9a6f4f3ee01a49b05326bd1dc115604d735ef9d16d3cd868694da3a0a2"
         },
@@ -1645,8 +1675,18 @@
           "output_unchanged": "the shared judge module gained two readers of a finished verdict that this stage does not use"
         },
         {
+          "version": "2.3.0",
+          "fingerprint": "sha256:a39c6fdda5bda19c064a7ca19a0864c62632a2f0e4043657c4fd8f121b59c898",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is that of 2.3.0"
+        },
+        {
           "version": "2.4.0",
           "fingerprint": "sha256:14fcb63b4f1526f21972a63a63b20afaf425ae8fd805fab1bfd13458fb0a4003"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:d9da1e07c71b10536233fcf9fe130ebaf42013717cf15816eff62398d8f7c621",
+          "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
         }
       ]
     },
@@ -1774,8 +1814,23 @@
         },
         {
           "version": "1.3.1",
+          "fingerprint": "sha256:602a752dc77b344604922e08e8f8856684028e4cbca7daea5664364b96cd2683",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:43edc60d158f9b9ce9c67ca459e34b87524b9925721a8b8e5dde2017f1efc998",
+          "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.3.1",
           "fingerprint": "sha256:749415c1ce9b51524ca657c04ddcef5be2938e2f9b289c0bca90e2e3c4422c0b",
           "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:06f4ced7a8eacd84c4aef6c9a002553a813baff56375c1ffdfdb215cd9329d1f",
+          "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
         }
       ]
     },
@@ -2189,6 +2244,14 @@
           "version": "1.8.2",
           "fingerprint": "sha256:a2051f2bd4591188f3966e173912b6466de31b1bf4cb67efbe2d9f4d28f38480",
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:28cf9b9a62cf9301f0d559a3bd2631cc6c7c9feb37753b3bce6b92b07195430d"
+        },
+        {
+          "version": "1.9.1",
+          "fingerprint": "sha256:21b19f72bc050c3402f42aa11c334b254ba8214efd023f51c6f18a229587b8ec"
         }
       ]
     },
@@ -2720,6 +2783,24 @@
           "version": "1.11.0",
           "fingerprint": "sha256:2cffacf0b82a8d6e3109cc61d3a45ba61bceb596d0afeda130c5152a68b9379d",
           "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "1.12.0",
+          "fingerprint": "sha256:c2400baad8f7d39b64637054a311ac4ddda0fec827b3bf293e8dc936fc8bd2a2"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:0b58edfd6973f71b7c626d8ccef4c7960213da53d6ece24602206a4fec471252"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:40d967a15de4484317bbb51d8da1cc03ec1c85f43ba5a5015513ca5c6d5aa320",
+          "output_unchanged": "the link checks of 1.12.1 and the optional suits field of an image slot meet here; this stage neither reads nor writes that field, so its output is that of 1.12.1"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:31767d8cd9c320ebc07fa82f27b696e3ea2a875109fbba41d0e6cb92a417d8be",
+          "output_unchanged": "the link contract of 1.12.1 and the picture a presentation may name meet here; this stage does not read that name, so its output is that of 1.12.1"
         }
       ]
     },

@@ -1,4 +1,4 @@
-// L9_META: layer=realization, role=compile_request_selection, status=active, version=1.0.0
+// L9_META: layer=realization, role=compile_request_selection, status=active, version=1.1.0
 //
 // Which compile request a build realizes, decided before anything is paid for. Legacy assembly is
 // retired (M5-RET-ASM), so a build without a compile request for its client realizes nothing, and
@@ -9,7 +9,10 @@
 //     the operator names the one to build; with none the build is refused;
 //   - a request that pins the run's SEO-Bot structured content package is realizable only by an
 //     intent that produces that package (REDESIGN_IMPROVE). COPY authors none, so a COPY build on
-//     such a request would pay for content generation and then fail at compiler-realization.
+//     such a request would pay for content generation and then fail at compiler-realization;
+//   - a build that publishes realizes the current template family only. An older family's trees stay
+//     in the repository as records of past campaigns; they carry no robots.txt and no sitemap, so the
+//     discoverability gate would refuse such a site after its content was paid for.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse } from "yaml";
@@ -23,6 +26,8 @@ import { CONTENT_PACKAGE_REF_PREFIX } from "./runCompileRequest.js";
 
 /** Committed requests of the current template family, one or more per client. */
 export const COMPILE_REQUEST_DIR = "semantic/sce-gdr-02";
+/** The one template family a published site is built from. */
+const RELEASE_TEMPLATES = "templates/sce-gdr-02/";
 const REQUEST_FILE = /\.compile-request\.ya?ml$/;
 const REQUEST_SCHEMA = "l9.semantic-compile-request/v1";
 
@@ -49,6 +54,16 @@ export function readCompileRequest(
   return request;
 }
 
+/** Why no site may be published from this request, or undefined when one may. */
+export function unreleasableRequest(request: CompileRequest): string | undefined {
+  const older = (request.outputs ?? []).find(
+    (output) => output.template && !output.template.path.startsWith(RELEASE_TEMPLATES),
+  );
+  return older
+    ? `it is built from ${older.template?.path}; a published site is built from ${RELEASE_TEMPLATES}`
+    : undefined;
+}
+
 const realizesClient = (request: CompileRequest, clientId: string) =>
   String(request.semantic_spec?.ref ?? "").endsWith(`/${clientId}`);
 
@@ -70,6 +85,8 @@ export function committedCompileRequests(
 export function selectCompileRequest(options: {
   clientId: string;
   requested?: string;
+  /** The build publishes or deploys what it realizes. */
+  release?: boolean;
   workspaceRoot?: string;
 }): string {
   const { clientId, workspaceRoot = process.cwd() } = options;
@@ -81,6 +98,9 @@ export function selectCompileRequest(options: {
         "VALIDATION_FAILED",
         `${requested} realizes ${String(request.semantic_spec?.ref ?? "no DomainSpec")}, not client ${clientId}`,
       );
+    const reason = options.release ? unreleasableRequest(request) : undefined;
+    if (reason)
+      throw new BuildError("VALIDATION_FAILED", `${requested} cannot be released: ${reason}`);
     return requested;
   }
   const committed = committedCompileRequests(clientId, workspaceRoot);

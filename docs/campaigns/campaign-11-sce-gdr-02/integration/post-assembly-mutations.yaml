@@ -84,7 +84,7 @@ mutations:
     writes: none in the tree; ctx.imageProvenanceWarnings only
     citations:
       - {path: src/stages/ImageValidationStage.ts, line: 128, anchor: "existsSync(join(ctx.outputDir, \"public\""}
-      - {path: src/stages/ImageValidationStage.ts, line: 269, anchor: "ctx.imageProvenanceWarnings = warnings"}
+      - {path: src/stages/ImageValidationStage.ts, line: 265, anchor: "ctx.imageProvenanceWarnings = warnings"}
       - {path: src/stages/ImageValidationStage.ts, line: 44, anchor: "ctx.siteConfig?.images"}
     inputs: [ctx.siteConfig.images, ctx.imageAssetPlan, image_assets evidence, public/images/** in the tree]
     classification: not_a_tree_mutation
