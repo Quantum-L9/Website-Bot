@@ -662,8 +662,8 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* visual_system.imagery.grade: one treatment for every picture, the client's own included. */
 .imagery-mono :is(.picture img, .scene-image) { filter: grayscale(1) contrast(1.06); }
 /* The ink is the page's own on every tone, so one site has one duotone. */
-.imagery-duotone { --duotone: color-mix(in srgb, var(--color-accent) 78%, #000); }
-.imagery-duotone.scheme-dark { --duotone: color-mix(in srgb, var(--color-accent) 70%, #fff); }
+.imagery-duotone { --duotone: color-mix(in srgb, var(--color-accent) 78%, black); }
+.imagery-duotone.scheme-dark { --duotone: color-mix(in srgb, var(--color-accent) 70%, white); }
 .imagery-duotone .picture { isolation: isolate; background: var(--duotone); }
 .imagery-duotone .picture img { filter: grayscale(1) contrast(1.12); mix-blend-mode: screen; }
 .imagery-duotone.scheme-dark .picture img { mix-blend-mode: multiply; }
