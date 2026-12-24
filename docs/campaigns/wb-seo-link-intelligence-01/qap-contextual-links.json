@@ -160,10 +160,10 @@
         "required_internal_links: PASS 2 required internal link(s) rendered"
       ],
       "in_the_copy": [
-        "/: <li>Enrich &amp; Transform: enrich records, infer <a href=\"/crm-transformation\">evidence-supported relationships</a> and visualize the connections.</li>",
-        "/: <li>Activate RevOps: prioritize opportunities and present <a href=\"/revops\">explainable next actions</a> for human approval.</li>",
-        "/crm-transformation: <li><a href=\"/how-it-works\">Enrich &amp; Transform</a> the records into evidence-supported relationships.</li>",
-        "/how-it-works: <li>Activate RevOps: prioritize opportunities and propose <a href=\"/revops\">explainable next actions</a> for your team to approve.</li>"
+        "/: Enrich &amp; Transform: enrich records, infer <a href=\"/crm-transformation\">evidence-supported relationships</a> and visualize the connections.",
+        "/: Activate RevOps: prioritize opportunities and present <a href=\"/revops\">explainable next actions</a> for human approval.",
+        "/crm-transformation: <a href=\"/how-it-works\">Enrich &amp; Transform</a> the records into evidence-supported relationships.",
+        "/how-it-works: Activate RevOps: prioritize opportunities and propose <a href=\"/revops\">explainable next actions</a> for your team to approve."
       ]
     }
   }
