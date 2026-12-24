@@ -29,6 +29,14 @@ When sources conflict, stop and report the conflict. Do not silently choose the 
 - Website realization: semantic compiler only (ADR-0024). AI authors schema-constrained semantics, never site Astro/HTML/CSS/JS.
 - Compiler-native invariants I01–I10: `docs/architecture/compiler-native-invariants.yaml` is the authoritative local architecture (ADR-0024).
 
+## Shared packages
+
+Website-Bot owns the copies of `packages/bot-interop`, `packages/llm-router`, `packages/graphiti-memory-client` and `packages/infisical-config`, and the contract files both bots commit (`contracts/BOT_INTEROP_PARITY.json`, `contracts/WEBSITE_INTELLIGENCE_LOCK.json`, `contracts/golden/`). SEO-Bot carries the same bytes.
+
+- Change them here, and merge here first. SEO-Bot's CI refuses a copy that is on no commit of this repository's `main`.
+- Core's daily binding run (`vendored` in `Quantum-L9/l9-ci-core` `.l9/binding-defaults.yaml`) opens SEO-Bot's pull request. A change that needs code on both sides ships as a pair: this one first, SEO-Bot's directly after it.
+- `SOURCE.txt` in a package names the upstream commit it was copied from. Taking a newer one happens here only.
+
 ## Allowed Changes
 
 - Fix build, runtime, route, or verification errors.
