@@ -103,3 +103,68 @@ void test("a site with overflow, a broken image, a dangling link and no sitemap 
     rmSync(shots, { recursive: true, force: true });
   }
 });
+
+void test("links are read where a visitor meets them, and the site is judged once as a whole", async () => {
+  const dist = mkdtempSync(join(tmpdir(), "render-links-"));
+  const shots = mkdtempSync(join(tmpdir(), "render-shots-"));
+  writeSite(dist, { broken: false });
+  const write = (copy: string, related: string) =>
+    writeFileSync(
+      join(dist, "index.html"),
+      page(
+        "Home",
+        `<h1>Example Systems</h1>${PROSE}<div data-section-id="body">${copy}</div>${related}`,
+      ),
+    );
+  const render = () =>
+    new PlaywrightSiteRenderer().render({
+      buildId: "render-links",
+      clientId: "render-client",
+      distDir: dist,
+      links: { planned: true, redirects: [] },
+      viewports: [{ name: "mobile", width: 390, height: 844 }],
+      routes: [
+        {
+          slug: "/",
+          title: "Home",
+          expect: {
+            images: [],
+            internal_links: {
+              links: [],
+              contextual: [{ href: "/services", text: "our services", section_id: "body" }],
+              problems: [],
+            },
+          },
+        },
+        { slug: "/services", title: "Services" },
+      ],
+      screenshotDir: shots,
+    });
+  const link = '<a href="/services/">our services</a>';
+  try {
+    write(`<p>We plan ${link} with you.</p>`, "");
+    const good = await render();
+    assert.equal(good.status, "PASS", JSON.stringify(good, null, 2));
+    assert.equal(good.site_checks.filter((check) => check.name === "site_links").length, 1);
+
+    for (const [copy, related, why] of [
+      ["", `<nav aria-label="Related pages"><ul><li>${link}</li></ul></nav>`, "the related list"],
+      [`<p>${link}</p>`, "", "a paragraph that is only a link"],
+      [`<div>${link}</div>`, "", "a card"],
+    ] as const) {
+      write(copy, related);
+      const checks = (await render()).routes.flatMap((route) => route.checks);
+      const row = checks.find((check) => check.name === "required_internal_links");
+      assert.equal(row?.status, "FAIL", why);
+    }
+
+    write("<p>No link at all.</p>", "");
+    const orphan = await render();
+    const row = orphan.site_checks.find((check) => check.name === "site_links");
+    assert.match(row?.detail ?? "", /only the header or footer links to \/services/);
+    assert.equal(orphan.status, "FAIL");
+  } finally {
+    rmSync(dist, { recursive: true, force: true });
+    rmSync(shots, { recursive: true, force: true });
+  }
+});

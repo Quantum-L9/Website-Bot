@@ -1,0 +1,980 @@
+[
+  {
+    "compile_request": "semantic/sce-gdr-02/ci-test-client.v1.compile-request.yaml",
+    "status": "PASS",
+    "discoverability": {
+      "contract_version": "1.3.0",
+      "status": "PASS",
+      "summary": {
+        "pass": 34,
+        "fail": 0,
+        "not_run": 7,
+        "not_run_out_of_mode": 7
+      },
+      "failed": []
+    },
+    "crawlers": [
+      {
+        "token": "Googlebot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "Bingbot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "DuckDuckBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "Applebot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "Google-Extended",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "Applebot-Extended",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "GPTBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "OAI-SearchBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "ChatGPT-User",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "ClaudeBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "Claude-SearchBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "Claude-User",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "PerplexityBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      },
+      {
+        "token": "CCBot",
+        "allowed": 3,
+        "pages": 3,
+        "refused": []
+      }
+    ],
+    "links": {
+      "check": {
+        "name": "site_links",
+        "status": "PASS",
+        "detail": "3 page(s) link to each other as they should"
+      },
+      "required": [],
+      "graph": {
+        "pages": [
+          {
+            "route_id": "/",
+            "path": "/",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 2,
+            "content_depth": 0
+          },
+          {
+            "route_id": "/services",
+            "path": "/services",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 1,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/contact",
+            "path": "/contact",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 2,
+              "contextual": 0
+            },
+            "outbound_content": 1,
+            "content_depth": 1
+          }
+        ],
+        "orphans": [],
+        "unreachable": [],
+        "self_links": [],
+        "duplicate_links": [],
+        "unknown_targets": []
+      },
+      "notes": []
+    }
+  },
+  {
+    "compile_request": "semantic/sce-gdr-02/l9-showcase.v1.compile-request.yaml",
+    "status": "PASS",
+    "discoverability": {
+      "contract_version": "1.3.0",
+      "status": "PASS",
+      "summary": {
+        "pass": 26,
+        "fail": 0,
+        "not_run": 7,
+        "not_run_out_of_mode": 7
+      },
+      "failed": []
+    },
+    "crawlers": [
+      {
+        "token": "Googlebot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Bingbot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "DuckDuckBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Applebot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Google-Extended",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Applebot-Extended",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "GPTBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "OAI-SearchBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "ChatGPT-User",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "ClaudeBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Claude-SearchBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Claude-User",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "PerplexityBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "CCBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      }
+    ],
+    "links": {
+      "check": {
+        "name": "site_links",
+        "status": "PASS",
+        "detail": "2 page(s) link to each other as they should"
+      },
+      "required": [],
+      "graph": {
+        "pages": [
+          {
+            "route_id": "/",
+            "path": "/",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 1,
+            "content_depth": 0
+          },
+          {
+            "route_id": "/contact",
+            "path": "/contact",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 1,
+            "content_depth": 1
+          }
+        ],
+        "orphans": [],
+        "unreachable": [],
+        "self_links": [],
+        "duplicate_links": [],
+        "unknown_targets": []
+      },
+      "notes": []
+    }
+  },
+  {
+    "compile_request": "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml",
+    "status": "PASS",
+    "discoverability": {
+      "contract_version": "1.3.0",
+      "status": "PASS",
+      "summary": {
+        "pass": 50,
+        "fail": 0,
+        "not_run": 7,
+        "not_run_out_of_mode": 7
+      },
+      "failed": []
+    },
+    "crawlers": [
+      {
+        "token": "Googlebot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Bingbot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "DuckDuckBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Applebot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Google-Extended",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Applebot-Extended",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "GPTBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "OAI-SearchBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "ChatGPT-User",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "ClaudeBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Claude-SearchBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Claude-User",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "PerplexityBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "CCBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      }
+    ],
+    "links": {
+      "check": {
+        "name": "site_links",
+        "status": "PASS",
+        "detail": "5 page(s) link to each other as they should"
+      },
+      "required": [],
+      "graph": {
+        "pages": [
+          {
+            "route_id": "/",
+            "path": "/",
+            "indexable": true,
+            "inbound": {
+              "navigation": 3,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 4,
+            "content_depth": 0
+          },
+          {
+            "route_id": "/crm-transformation",
+            "path": "/crm-transformation",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 3,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/revops",
+            "path": "/revops",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 3,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/how-it-works",
+            "path": "/how-it-works",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 4,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/contact",
+            "path": "/contact",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 4,
+              "contextual": 0
+            },
+            "outbound_content": 2,
+            "content_depth": 1
+          }
+        ],
+        "orphans": [],
+        "unreachable": [],
+        "self_links": [],
+        "duplicate_links": [],
+        "unknown_targets": []
+      },
+      "notes": []
+    }
+  },
+  {
+    "compile_request": "semantic/sce-gdr-02/quantumaipartners_com.v2.compile-request.yaml",
+    "status": "PASS",
+    "discoverability": {
+      "contract_version": "1.3.0",
+      "status": "PASS",
+      "summary": {
+        "pass": 50,
+        "fail": 0,
+        "not_run": 7,
+        "not_run_out_of_mode": 7
+      },
+      "failed": []
+    },
+    "crawlers": [
+      {
+        "token": "Googlebot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Bingbot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "DuckDuckBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Applebot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Google-Extended",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Applebot-Extended",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "GPTBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "OAI-SearchBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "ChatGPT-User",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "ClaudeBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Claude-SearchBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Claude-User",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "PerplexityBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "CCBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      }
+    ],
+    "links": {
+      "check": {
+        "name": "site_links",
+        "status": "PASS",
+        "detail": "5 page(s) link to each other as they should"
+      },
+      "required": [],
+      "graph": {
+        "pages": [
+          {
+            "route_id": "/",
+            "path": "/",
+            "indexable": true,
+            "inbound": {
+              "navigation": 3,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 4,
+            "content_depth": 0
+          },
+          {
+            "route_id": "/crm-transformation",
+            "path": "/crm-transformation",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 3,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/revops",
+            "path": "/revops",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 3,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/how-it-works",
+            "path": "/how-it-works",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 4,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/contact",
+            "path": "/contact",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 4,
+              "contextual": 0
+            },
+            "outbound_content": 2,
+            "content_depth": 1
+          }
+        ],
+        "orphans": [],
+        "unreachable": [],
+        "self_links": [],
+        "duplicate_links": [],
+        "unknown_targets": []
+      },
+      "notes": []
+    }
+  },
+  {
+    "compile_request": "semantic/sce-gdr-02/quantumaipartners_com.v3.compile-request.yaml",
+    "status": "PASS",
+    "discoverability": {
+      "contract_version": "1.3.0",
+      "status": "PASS",
+      "summary": {
+        "pass": 50,
+        "fail": 0,
+        "not_run": 7,
+        "not_run_out_of_mode": 7
+      },
+      "failed": []
+    },
+    "crawlers": [
+      {
+        "token": "Googlebot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Bingbot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "DuckDuckBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Applebot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Google-Extended",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Applebot-Extended",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "GPTBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "OAI-SearchBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "ChatGPT-User",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "ClaudeBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Claude-SearchBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "Claude-User",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "PerplexityBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      },
+      {
+        "token": "CCBot",
+        "allowed": 5,
+        "pages": 5,
+        "refused": []
+      }
+    ],
+    "links": {
+      "check": {
+        "name": "site_links",
+        "status": "PASS",
+        "detail": "5 page(s) link to each other as they should"
+      },
+      "required": [],
+      "graph": {
+        "pages": [
+          {
+            "route_id": "/",
+            "path": "/",
+            "indexable": true,
+            "inbound": {
+              "navigation": 3,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 4,
+            "content_depth": 0
+          },
+          {
+            "route_id": "/crm-transformation",
+            "path": "/crm-transformation",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 3,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/revops",
+            "path": "/revops",
+            "indexable": true,
+            "inbound": {
+              "navigation": 1,
+              "related": 3,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/how-it-works",
+            "path": "/how-it-works",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 4,
+              "contextual": 0
+            },
+            "outbound_content": 3,
+            "content_depth": 1
+          },
+          {
+            "route_id": "/contact",
+            "path": "/contact",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 4,
+              "contextual": 0
+            },
+            "outbound_content": 2,
+            "content_depth": 1
+          }
+        ],
+        "orphans": [],
+        "unreachable": [],
+        "self_links": [],
+        "duplicate_links": [],
+        "unknown_targets": []
+      },
+      "notes": []
+    }
+  },
+  {
+    "compile_request": "semantic/sce-gdr-02/replay-plumbing.v1.compile-request.yaml",
+    "status": "PASS",
+    "discoverability": {
+      "contract_version": "1.3.0",
+      "status": "PASS",
+      "summary": {
+        "pass": 26,
+        "fail": 0,
+        "not_run": 7,
+        "not_run_out_of_mode": 7
+      },
+      "failed": []
+    },
+    "crawlers": [
+      {
+        "token": "Googlebot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Bingbot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "DuckDuckBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Applebot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Google-Extended",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Applebot-Extended",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "GPTBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "OAI-SearchBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "ChatGPT-User",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "ClaudeBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Claude-SearchBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "Claude-User",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "PerplexityBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      },
+      {
+        "token": "CCBot",
+        "allowed": 2,
+        "pages": 2,
+        "refused": []
+      }
+    ],
+    "links": {
+      "check": {
+        "name": "site_links",
+        "status": "PASS",
+        "detail": "2 page(s) link to each other as they should"
+      },
+      "required": [],
+      "graph": {
+        "pages": [
+          {
+            "route_id": "/",
+            "path": "/",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 1,
+            "content_depth": 0
+          },
+          {
+            "route_id": "/contact",
+            "path": "/contact",
+            "indexable": true,
+            "inbound": {
+              "navigation": 0,
+              "related": 1,
+              "contextual": 0
+            },
+            "outbound_content": 1,
+            "content_depth": 1
+          }
+        ],
+        "orphans": [],
+        "unreachable": [],
+        "self_links": [],
+        "duplicate_links": [],
+        "unknown_targets": []
+      },
+      "notes": []
+    }
+  }
+]

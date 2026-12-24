@@ -334,6 +334,31 @@ async function runFullChain(): Promise<BuildContext> {
   return ctx;
 }
 
+void test("an SCP whose links are not the ones its contract asks for is rejected", async () => {
+  const landscape = makeLandscape();
+  const ctx = makeCtx({
+    websiteBlueprint: makeWebsiteBlueprint(landscape),
+    competitiveLandscape: landscape,
+  });
+  const stage = new RedesignContentAuthorityStage(
+    () =>
+      new FakePort(makeSeoBlueprint(landscape), (payload) => ({
+        ...payload,
+        routes: payload.routes.map((route) => ({
+          ...route,
+          internal_links: [{ target_route_id: "/gone", anchor_text: "A page of no site" }],
+        })),
+      })),
+  );
+  await assert.rejects(
+    () => stage.run(ctx),
+    (error: unknown) =>
+      error instanceof BuildError &&
+      error.code === "VALIDATION_FAILED" &&
+      /UNKNOWN_TARGET \/ -> \/gone/.test(error.message),
+  );
+});
+
 void test("SCP prose is projected verbatim; no legacy generation, zero LLM schema calls", async () => {
   const ctx = await runFullChain();
   const hero = ctx.generatedContent.get("/:hero");

@@ -8,7 +8,8 @@
 //
 // It is also handed the internal links the accepted content package requires
 // of it (required_internal_links): a link to a page this site does not have
-// fails the build rather than being dropped or rendered dead.
+// fails the build rather than being dropped or rendered dead. The links of the
+// whole site are judged once more together (site_links).
 //
 // Each route is handed what the accepted artifacts require of it: the
 // blueprint's section order and, per identity-bound image slot, the published
@@ -17,7 +18,7 @@
 // never from the rendered output. A REDESIGN_IMPROVE build without its
 // accepted blueprint cannot be checked and fails closed.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { WebsiteBlueprintRoute } from "@quantum-l9/bot-interop";
 import { parse } from "yaml";
@@ -27,6 +28,7 @@ import { BuildError } from "../pipeline/BuildError.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 import { resolveSectionRenderer, sectionShowsBoundImage } from "../pipeline/sectionClasses.js";
 import { internalLinkExpectations } from "../realization/internalLinks.js";
+import type { VercelRedirect } from "../realization/redirects.js";
 import {
   placementRole,
   placementSectionId,
@@ -40,6 +42,7 @@ import {
   type RouteVisualExpectation,
   type SiteRenderer,
 } from "../validation/rendered-site.js";
+import type { SiteLinkExpectation } from "../validation/site-links.js";
 import {
   normalizeComponentName,
   normalizeRouteSlug,
@@ -232,9 +235,32 @@ function compiledPresentationRoutes(ctx: BuildContext): Map<string, PresentedRou
   );
 }
 
+/**
+ * What the site's links are judged against: whether the content contract planned them, and the paths
+ * the site's own vercel.json redirects. A rule with a condition answers only some requests for its path,
+ * so it does not make a link to that path arrive by redirect.
+ */
+export function siteLinkExpectation(
+  ctx: Pick<BuildContext, "pageContentContract">,
+  distDir: string,
+): SiteLinkExpectation {
+  const routes = ctx.pageContentContract?.payload.routes ?? [];
+  const config = resolve(distDir, "..", "vercel.json");
+  const rules = existsSync(config)
+    ? ((JSON.parse(readFileSync(config, "utf-8")) as { redirects?: VercelRedirect[] }).redirects ??
+      [])
+    : [];
+  return {
+    planned: routes.some((route) =>
+      route.internal_link_requirements.some((link) => link.placement !== undefined),
+    ),
+    redirects: rules.filter((rule) => !rule.has?.length).map((rule) => rule.source),
+  };
+}
+
 export class RenderedSiteValidationStage implements Stage {
   name = "rendered-site-validation";
-  version = "1.11.0";
+  version = "1.12.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["build" as const],
     outputs: (_ctx: BuildContext) => [],
@@ -273,6 +299,7 @@ export class RenderedSiteValidationStage implements Stage {
           noindex: route.noindex,
           expect: expectations.get(normalizeRouteSlug(route.slug)),
         })),
+        links: siteLinkExpectation(ctx, distDir),
         viewports: this.viewports,
         screenshotDir: resolve(clientAssetRoot(ctx), "renders"),
         // Local time, as the template's own getFullYear() reads it.

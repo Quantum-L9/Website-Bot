@@ -26,6 +26,12 @@ import {
   type RouteContent,
 } from "./route-content-digest.js";
 import { routeFileName } from "./route-file-name.js";
+import {
+  type MainLink,
+  type SiteLinkExpectation,
+  type SiteLinkPage,
+  siteLinkReport,
+} from "./site-links.js";
 import { distPathForRoute, normalizeRouteSlug } from "./validate-generated-site.js";
 
 export const RENDERED_SITE_VALIDATION_SCHEMA = "website-bot.rendered-site-validation/v1" as const;
@@ -115,7 +121,12 @@ export interface RouteVisualExpectation {
    * Internal links the accepted content package requires in the page's main content, and the ones
    * it asks for that no page of the site satisfies. Absent when the package asks for none.
    */
-  internal_links?: { links: Array<{ href: string; text: string }>; problems: string[] };
+  internal_links?: {
+    links: Array<{ href: string; text: string }>;
+    /** Links the package places inside a section's sentences. */
+    contextual?: Array<{ href: string; text: string; section_id: string }>;
+    problems: string[];
+  };
 }
 
 export interface RenderRouteSpec {
@@ -136,6 +147,10 @@ const CSP_VIOLATION_LISTENER = `(() => {
 const CSP_VIOLATIONS_EXPRESSION = "Array.from(window.__l9CspViolations ?? [])";
 
 export interface RenderSiteOptions {
+  /** Judge the site's links as a whole; absent for a caller that renders pages only. */
+  links?: SiteLinkExpectation;
+  /** Handed every page's links as the browser read them, for a caller that records the graph. */
+  onLinks?: (pages: readonly SiteLinkPage[]) => void;
   buildId: string;
   clientId: string;
   distDir: string;
@@ -256,7 +271,7 @@ export interface RenderedPageFacts {
   images: Array<{ src: string; complete: boolean; natural_width: number; alt: string | null }>;
   internal_links: string[];
   /** Same-site links inside <main>, with their visible text; absent on facts that predate it. */
-  main_links?: Array<{ href: string; text: string }>;
+  main_links?: MainLink[];
   json_ld_blocks: string[];
 }
 
@@ -305,25 +320,38 @@ const linkPath = (href: string): string => {
 /**
  * The internal links the accepted content requires, checked where a reader meets them: inside <main>,
  * with the package's own anchor text, to a page the build wrote. A menu link to the same page does not
- * count, since every page carries the menu.
+ * count, since every page carries the menu, and a link in the list of related pages does not stand in
+ * for one the package places inside a section's sentences.
  */
 function requiredLinkFaults(
   facts: RenderedPageFacts,
   expected: NonNullable<RouteVisualExpectation["internal_links"]>,
   distDir: string,
 ): string[] {
-  const shown = (facts.main_links ?? []).map(
-    (link) => `${linkPath(link.href)}|${link.text.replace(/\s+/g, " ").trim()}`,
-  );
+  const key = ({ href, text }: { href: string; text: string }) =>
+    `${linkPath(href)}|${text.replace(/\s+/g, " ").trim()}`;
+  const unbuilt = ({ href, text }: { href: string; text: string }) =>
+    resolveDistFile(distDir, href) ? [] : [`"${text}" leads to ${href}, which was not built`];
+  const shown = facts.main_links ?? [];
   return [
     ...expected.problems,
-    ...expected.links.flatMap(({ href, text }) => {
-      if (!shown.includes(`${linkPath(href)}|${text.replace(/\s+/g, " ").trim()}`))
-        return [`"${text}" to ${href} is not rendered in the page's content`];
-      return resolveDistFile(distDir, href)
-        ? []
-        : [`"${text}" leads to ${href}, which was not built`];
-    }),
+    ...expected.links.flatMap((link) =>
+      shown.some((candidate) => key(candidate) === key(link))
+        ? unbuilt(link)
+        : [`"${link.text}" to ${link.href} is not rendered in the page's content`],
+    ),
+    ...(expected.contextual ?? []).flatMap((link) =>
+      shown.some(
+        (candidate) =>
+          candidate.region === "contextual" &&
+          candidate.section_id === link.section_id &&
+          key(candidate) === key(link),
+      )
+        ? unbuilt(link)
+        : [
+            `"${link.text}" to ${link.href} is not a link in the text of section ${link.section_id}`,
+          ],
+    ),
   ];
 }
 
@@ -409,12 +437,13 @@ export function evaluateRouteFacts(
   );
   const required = route.expect?.internal_links;
   if (required) {
+    const asked = required.links.length + (required.contextual?.length ?? 0);
     const faults = requiredLinkFaults(facts, required, distDir);
     push(
       "required_internal_links",
       faults.length === 0,
       faults.length === 0
-        ? `${required.links.length} required internal link(s) rendered`
+        ? `${asked} required internal link(s) rendered`
         : faults.slice(0, 8).join("; "),
       faults,
     );
@@ -552,6 +581,23 @@ export function evaluateVisualFacts(
   return checks;
 }
 
+/** The site's links as one row; every fault is listed on its own, and what is only worth knowing is said. */
+export function siteLinkCheck(
+  pages: readonly SiteLinkPage[],
+  expected: SiteLinkExpectation,
+): RenderCheck {
+  const { faults, notes, graph } = siteLinkReport(pages, expected);
+  const ok = faults.length === 0;
+  return {
+    name: "site_links",
+    status: ok ? "PASS" : "FAIL",
+    detail: ok
+      ? [`${graph.pages.length} page(s) link to each other as they should`, ...notes].join("; ")
+      : faults.slice(0, 8).join("; "),
+    ...(ok ? {} : { faults }),
+  };
+}
+
 export function evaluateSiteChecks(distDir: string): RenderCheck[] {
   const checks: RenderCheck[] = [];
   const robots = resolveDistFile(distDir, "/robots.txt");
@@ -578,6 +624,17 @@ export function evaluateSiteChecks(distDir: string): RenderCheck[] {
  * leak into the page; the exported EXPRESSION below is what is evaluated.
  */
 const PAGE_FACTS_FUNCTION = `() => {
+  // A breadcrumb is navigation. Any other nav inside <main> lists related pages. A link in running
+  // copy that says more than its links is contextual; a button or a card is not.
+  const linkRegion = (anchor) => {
+    const list = anchor.closest("main nav, #main-content nav");
+    if (list) return /breadcrumb/i.test(list.getAttribute("aria-label") || "") ? "navigation" : "related";
+    const copy = anchor.closest("p, li, dd, td, blockquote, figcaption");
+    if (!copy) return "related";
+    const rest = copy.cloneNode(true);
+    for (const link of Array.from(rest.querySelectorAll("a"))) link.remove();
+    return (rest.textContent || "").trim() ? "contextual" : "related";
+  };
   const h1s = Array.from(document.querySelectorAll("h1"));
   // The primary navigation by name first: a related-pages nav precedes it in document order.
   const nav =
@@ -608,6 +665,9 @@ const PAGE_FACTS_FUNCTION = `() => {
       .map((anchor) => ({
         href: anchor.getAttribute("href") || "",
         text: (anchor.textContent || "").replace(/\\s+/g, " ").trim(),
+        section_id: anchor.closest("[data-section-id]")?.getAttribute("data-section-id") ?? null,
+        region: linkRegion(anchor),
+        action: anchor.matches("[data-cta]"),
       }))
       .filter((link) => link.href.startsWith("/") && !link.href.startsWith("//")),
     json_ld_blocks: Array.from(document.querySelectorAll("script[type='application/ld+json']")).map(
@@ -815,6 +875,18 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
     }
     mkdirSync(options.screenshotDir, { recursive: true });
     const routes: RouteRenderResult[] = [];
+    const linkPages = new Map<string, SiteLinkPage>();
+    const keepLinks = (route: RenderRouteSpec, facts: RenderedPageFacts): void => {
+      const slug = normalizeRouteSlug(route.slug);
+      // The same document at every viewport: its links are read once.
+      if (linkPages.has(slug)) return;
+      linkPages.set(slug, {
+        route: slug,
+        indexable: route.noindex !== true,
+        internal_links: facts.internal_links,
+        main_links: facts.main_links ?? [],
+      });
+    };
     try {
       for (const viewport of viewports) {
         const context = await browser.newContext({
@@ -822,7 +894,9 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
         });
         try {
           for (const route of options.routes) {
-            routes.push(await this.renderRoute(context, served.baseUrl, options, route, viewport));
+            routes.push(
+              await this.renderRoute(context, served.baseUrl, options, route, viewport, keepLinks),
+            );
           }
         } finally {
           await context.close();
@@ -833,6 +907,10 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       await served.close();
     }
     const siteChecks = evaluateSiteChecks(options.distDir);
+    // Judged only over the whole site: a page that did not render already fails the run on its own.
+    options.onLinks?.([...linkPages.values()]);
+    if (options.links && linkPages.size === options.routes.length)
+      siteChecks.push(siteLinkCheck([...linkPages.values()], options.links));
     const failed = routes.filter((entry) => entry.status === "FAIL").length;
     const siteFailed = siteChecks.some((check) => check.status === "FAIL");
     return {
@@ -862,6 +940,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
     options: RenderSiteOptions,
     route: RenderRouteSpec,
     viewport: RenderViewport,
+    keepLinks: (route: RenderRouteSpec, facts: RenderedPageFacts) => void,
   ): Promise<RouteRenderResult> {
     const slug = normalizeRouteSlug(route.slug);
     const url = `${baseUrl}${slug === "/" ? "/" : `${slug}/`}`;
@@ -919,6 +998,7 @@ export class PlaywrightSiteRenderer implements SiteRenderer {
       await page.evaluate<number>(SETTLE_IMAGES_EXPRESSION);
       cspViolations.push(...(await page.evaluate<string[]>(CSP_VIOLATIONS_EXPRESSION)));
       facts = await page.evaluate<RenderedPageFacts>(PAGE_FACTS_EXPRESSION);
+      keepLinks(route, facts);
       try {
         if (options.buildYear !== undefined)
           digest = contentDigest(
