@@ -556,8 +556,8 @@
     "files": [
       {
         "file": "screenshots/contact-desktop.png",
-        "sha256": "sha256:5043229b1e552472a4d472ae49d86d0ea39b4b1fd3e2ce9afef01839bdbbbbc8",
-        "bytes": 72516
+        "sha256": "sha256:bcbe66b69de600c7d519951622e47c6963a7eeec65a5ff0f36dadaac8904b137",
+        "bytes": 65823
       },
       {
         "file": "screenshots/contact-mobile.png",
