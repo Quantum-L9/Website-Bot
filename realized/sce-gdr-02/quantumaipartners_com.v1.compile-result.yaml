@@ -38,6 +38,9 @@ provenance:
   - - l9.binding/opaque-asset@1
   - - l9.binding/opaque-asset@1
   - - l9.binding/opaque-asset@1
+  - - l9.binding/opaque-asset@1
+  - - l9.binding/opaque-asset@1
+  - - l9.binding/opaque-asset@1
   incremental:
     affected_outputs:
     - package.json
@@ -71,6 +74,9 @@ provenance:
     - src/pages/sitemap-index.xml.ts
     - src/pages/sitemap-0.xml.ts
     - public/images/locked-quantum-logo.jpg
+    - public/images/locked-quantum-logo-160w.webp
+    - public/images/locked-quantum-logo-320w.webp
+    - public/images/locked-quantum-logo-640w.webp
     - public/fonts/inter-latin-wght.woff2
     - public/fonts/space-grotesk-latin-wght.woff2
     - public/fonts/source-serif-4-latin-wght.woff2
@@ -114,6 +120,9 @@ provenance:
     - src/pages/sitemap-index.xml.ts
     - src/pages/sitemap-0.xml.ts
     - public/images/locked-quantum-logo.jpg
+    - public/images/locked-quantum-logo-160w.webp
+    - public/images/locked-quantum-logo-320w.webp
+    - public/images/locked-quantum-logo-640w.webp
     - public/fonts/inter-latin-wght.woff2
     - public/fonts/space-grotesk-latin-wght.woff2
     - public/fonts/source-serif-4-latin-wght.woff2
@@ -123,13 +132,13 @@ provenance:
     snapshot:
       dependency_coordinates:
         seo-bot.structured-content-package/quantumaipartners_com: sha256:c26f70ac12eb2c740abb50876e99c40f6a215b4fe77507333d17ed73869ea007
-        website-bot.delivered-images/quantumaipartners_com: sha256:6f86b81739b8ba46b17b3aa8122093451b4b60dbe293ee946991d4b03dbce3c2
+        website-bot.delivered-images/quantumaipartners_com: sha256:3be5122f599586648acd43b6322c72baf63a7e7b8c185b28d6fa2da245a94288
         website-bot.lead-capture/quantumaipartners_com: sha256:efedfdeca595b2c92265abfdc759693a13c81309715dfc9aa5f069a76fd25f2d
         website-bot.presentation-spec/quantumaipartners_com.v1: sha256:1fcf421ecfb7871da3de0b1df219eaaaeaee87a5867bf83f1ba01b180391344e
         website-bot.redirects/quantumaipartners_com: sha256:a9ad7b7c0110d66d639ab2fc883438ac20c34f7a2d2ad2d74001dffc74b9e7ca
         website-bot.shell-policy/quantumaipartners_com: sha256:0519e9f50680dc1b27dd5f95d61b766b5fbfb6d2aa75e473a8af384d3a7d29d6
         website-bot.structured-data/quantumaipartners_com: sha256:9b78380e0eb0f70b5866c748d6753ba4e5d348a1874c5abf7a8e76abfa0ca8a0
-      dependency_set_digest: sha256:ef9791aa8ac061f21f691b69123810789ba56def7a51c1fa337daa39cb1c8b89
+      dependency_set_digest: sha256:789d614d961163c10a77e482da7f06dfd0abdbcadaba246600039c12abb6493e
       output_content_digests:
         astro.config.mjs: sha256:a629894f5b2d519126f9a9476631a2ff33372218c22bfc6434db228bf83fb798
         package.json: sha256:7e51cb85417ef3e5f810b48a291ff84da224e3c4f75895fa594f975d39a54fa4
@@ -139,21 +148,24 @@ provenance:
         public/fonts/inter-latin-wght.woff2: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
         public/fonts/source-serif-4-latin-wght.woff2: sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a
         public/fonts/space-grotesk-latin-wght.woff2: sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d
+        public/images/locked-quantum-logo-160w.webp: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+        public/images/locked-quantum-logo-320w.webp: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+        public/images/locked-quantum-logo-640w.webp: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
         public/images/locked-quantum-logo.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
-        src/components/ContextualText.astro: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+        src/components/ContextualText.astro: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
         src/components/Figure.astro: sha256:c31aab1bdb462b1867cdc2c5e9e10d81f123a62411e897380d2c6b201a28b935
         src/components/Image.astro: sha256:e20e0950dfe2848794e8e0cf4ae9975fdf53251d6956b681ced9130bc6e9e237
         src/components/LeadForm.astro: sha256:bfa620aea33c10898ffaf63548b90df6a64bb6f6ce041a68d054a092180e2847
-        src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+        src/components/Mark.astro: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
         src/components/RelatedLinks.astro: sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8
-        src/components/Section.astro: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+        src/components/Section.astro: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
         src/components/capabilities/LayeredParallax.astro: sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5
         src/components/capabilities/RelationshipGraphIllustration.astro: sha256:c5849d4061e85f19cee0f1324dfbd5ad55984d6dc4af2cbb91bec7ca4f1e7d5c
-        src/data/site.ts: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+        src/data/site.ts: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
         src/layouts/BaseLayout.astro: sha256:3781e3fb3d5854712ded0a3b815a8f16bd30cf182d837b206696fcfcbda671c9
-        src/lib/presentation.ts: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+        src/lib/presentation.ts: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
         src/lib/siteConfig.ts: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
-        src/lib/types.ts: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+        src/lib/types.ts: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
         src/pages/404.astro: sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22
         src/pages/contact/index.astro: sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635
         src/pages/crm-transformation/index.astro: sha256:fbb20cf2c15158cbb3b00f1bb1bfae5319ae17859ade32dc1769f1792033ded1
@@ -177,6 +189,9 @@ provenance:
         public/fonts/inter-latin-wght.woff2: sha256:6e21245628a2c3e45e516fda993882a57131201d2da7952130ca3307e2f84885
         public/fonts/source-serif-4-latin-wght.woff2: sha256:02f1a4415b11d6d8ad1973a19c802fc363de233817e0b43870afbf6c3238bdc0
         public/fonts/space-grotesk-latin-wght.woff2: sha256:2ce89cf1bc84e95080630587a37baa17ea3c95a209e38ac1c203043512f4b344
+        public/images/locked-quantum-logo-160w.webp: sha256:1fca6336ee2b1c410f398e6cb62494d765deb424ebb8996e2950ede4c201af74
+        public/images/locked-quantum-logo-320w.webp: sha256:0fd4326ea36fbc26ae0c26d65678d8729796ac5ad09793566a311592caeedd04
+        public/images/locked-quantum-logo-640w.webp: sha256:8b88308f5a0eb68dc6b4957a7d31e83cdc04adeb8dd4ecf5a7ccab55a5ff071d
         public/images/locked-quantum-logo.jpg: sha256:6cfee417fa04b37b9e72bb80fdee8941aa5abb413b4a3432d6439d6f06f0a90e
         src/components/ContextualText.astro: sha256:d2a8ea956a46e6b0178aad33dd30503a261467495b4211ab8cf73b81dc251e7f
         src/components/Figure.astro: sha256:00ce5efd6ef7ff9c29ee800f46c99e0f8628ed82e815f1d524501de754888d10
@@ -206,11 +221,11 @@ provenance:
         src/styles/tokens.css: sha256:7fd50bc27211cccb2848c82a18b5d750c256264026aa2f04fb10492220e6568b
         tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
         vercel.json: sha256:466a32f6a053de10703838e6cd1c3c8d8852fb5129a0af1514d8d92043d6f5b3
-      semantic_inputs_digest: sha256:73e4b91fc251b0c0aee8429496a7180ef12fc8d85a28c826ac86df6c834f3545
+      semantic_inputs_digest: sha256:52578e7c3602e9b58e59b22f49ac5ca8c780cb5306b0b8eea657e82b0a4477ec
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
     stage_reuse: false
     stage_reuse_count: 0
-  output_digest: sha256:c4289d6d4566cc2a254bf339553ed549f0208582fef9abc772503571dcbce5e2
+  output_digest: sha256:7a9d3b5d8b1976fb48739b2e847b37b2e57708d0984c26eb4e6628c0916178da
   pinned_inputs:
   - digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
     path: templates/sce-gdr-02/package.json.template
@@ -228,7 +243,7 @@ provenance:
     path: templates/sce-gdr-02/vercel.json.template
     ref: l9.pinned-input/vercel.json/template
     role: template
-  - digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+  - digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
     path: templates/sce-gdr-02/src/lib/types.ts.template
     ref: l9.pinned-input/src/lib/types.ts/template
     role: template
@@ -236,7 +251,7 @@ provenance:
     path: templates/sce-gdr-02/src/data/site.ts.template
     ref: l9.pinned-input/src/data/site.ts/template
     role: template
-  - digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+  - digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
     ref: l9.pinned-input/src/lib/presentation.ts/template
     role: template
@@ -248,7 +263,7 @@ provenance:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
     ref: l9.pinned-input/src/layouts/BaseLayout.astro/template
     role: template
-  - digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+  - digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
     path: templates/sce-gdr-02/src/components/Section.astro.template
     ref: l9.pinned-input/src/components/Section.astro/template
     role: template
@@ -264,7 +279,7 @@ provenance:
     path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
     ref: l9.pinned-input/src/components/capabilities/LayeredParallax.astro/template
     role: template
-  - digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+  - digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
     path: templates/sce-gdr-02/src/components/Mark.astro.template
     ref: l9.pinned-input/src/components/Mark.astro/template
     role: template
@@ -280,7 +295,7 @@ provenance:
     path: templates/sce-gdr-02/src/components/RelatedLinks.astro.template
     ref: l9.pinned-input/src/components/RelatedLinks.astro/template
     role: template
-  - digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+  - digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
     path: templates/sce-gdr-02/src/components/ContextualText.astro.template
     ref: l9.pinned-input/src/components/ContextualText.astro/template
     role: template
@@ -335,6 +350,18 @@ provenance:
   - digest: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
     path: inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
     ref: l9.pinned-input/public/images/locked-quantum-logo.jpg/asset
+    role: asset
+  - digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+    path: inputs/quantum_ai_partners/assets/locked-quantum-logo-160w.webp
+    ref: l9.pinned-input/public/images/locked-quantum-logo-160w.webp/asset
+    role: asset
+  - digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+    path: inputs/quantum_ai_partners/assets/locked-quantum-logo-320w.webp
+    ref: l9.pinned-input/public/images/locked-quantum-logo-320w.webp/asset
+    role: asset
+  - digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+    path: inputs/quantum_ai_partners/assets/locked-quantum-logo-640w.webp
+    ref: l9.pinned-input/public/images/locked-quantum-logo-640w.webp/asset
     role: asset
   - digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
     path: astro_template/public/fonts/inter-latin-wght.woff2
@@ -442,10 +469,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+      observed_content_digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+      planned_content_digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
       profile_digest: null
       profile_ref: null
       relative_path: src/lib/types.ts
@@ -457,10 +484,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+      observed_content_digest: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+      planned_content_digest: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
       profile_digest: null
       profile_ref: null
       relative_path: src/data/site.ts
@@ -472,10 +499,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+      observed_content_digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+      planned_content_digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
       profile_digest: null
       profile_ref: null
       relative_path: src/lib/presentation.ts
@@ -517,10 +544,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+      observed_content_digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+      planned_content_digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
       profile_digest: null
       profile_ref: null
       relative_path: src/components/Section.astro
@@ -577,10 +604,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+      observed_content_digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+      planned_content_digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
       profile_digest: null
       profile_ref: null
       relative_path: src/components/Mark.astro
@@ -637,10 +664,10 @@ provenance:
         runtime_observation_executed: false
         source: artifact_plan
       observation_mode: projected
-      observed_content_digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+      observed_content_digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
       observed_semantics: null
       observer: projected/v1
-      planned_content_digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+      planned_content_digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
       profile_digest: null
       profile_ref: null
       relative_path: src/components/ContextualText.astro
@@ -842,6 +869,51 @@ provenance:
       semantic_projection_blocker: target_semantic_projection_unavailable
       semantics_available: false
       target: opaque-asset
+    - artifact_ref: public/images/locked-quantum-logo-160w.webp
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+      profile_digest: null
+      profile_ref: null
+      relative_path: public/images/locked-quantum-logo-160w.webp
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: opaque-asset
+    - artifact_ref: public/images/locked-quantum-logo-320w.webp
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+      profile_digest: null
+      profile_ref: null
+      relative_path: public/images/locked-quantum-logo-320w.webp
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: opaque-asset
+    - artifact_ref: public/images/locked-quantum-logo-640w.webp
+      evidence:
+        runtime_observation_executed: false
+        source: artifact_plan
+      observation_mode: projected
+      observed_content_digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+      observed_semantics: null
+      observer: projected/v1
+      planned_content_digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+      profile_digest: null
+      profile_ref: null
+      relative_path: public/images/locked-quantum-logo-640w.webp
+      semantic_projection_blocker: target_semantic_projection_unavailable
+      semantics_available: false
+      target: opaque-asset
     - artifact_ref: public/fonts/inter-latin-wght.woff2
       evidence:
         runtime_observation_executed: false
@@ -979,16 +1051,19 @@ receipt:
     - - l9.binding/opaque-asset@1
     - - l9.binding/opaque-asset@1
     - - l9.binding/opaque-asset@1
+    - - l9.binding/opaque-asset@1
+    - - l9.binding/opaque-asset@1
+    - - l9.binding/opaque-asset@1
     incremental:
       dependency_coordinates:
         seo-bot.structured-content-package/quantumaipartners_com: sha256:c26f70ac12eb2c740abb50876e99c40f6a215b4fe77507333d17ed73869ea007
-        website-bot.delivered-images/quantumaipartners_com: sha256:6f86b81739b8ba46b17b3aa8122093451b4b60dbe293ee946991d4b03dbce3c2
+        website-bot.delivered-images/quantumaipartners_com: sha256:3be5122f599586648acd43b6322c72baf63a7e7b8c185b28d6fa2da245a94288
         website-bot.lead-capture/quantumaipartners_com: sha256:efedfdeca595b2c92265abfdc759693a13c81309715dfc9aa5f069a76fd25f2d
         website-bot.presentation-spec/quantumaipartners_com.v1: sha256:1fcf421ecfb7871da3de0b1df219eaaaeaee87a5867bf83f1ba01b180391344e
         website-bot.redirects/quantumaipartners_com: sha256:a9ad7b7c0110d66d639ab2fc883438ac20c34f7a2d2ad2d74001dffc74b9e7ca
         website-bot.shell-policy/quantumaipartners_com: sha256:0519e9f50680dc1b27dd5f95d61b766b5fbfb6d2aa75e473a8af384d3a7d29d6
         website-bot.structured-data/quantumaipartners_com: sha256:9b78380e0eb0f70b5866c748d6753ba4e5d348a1874c5abf7a8e76abfa0ca8a0
-      dependency_set_digest: sha256:ef9791aa8ac061f21f691b69123810789ba56def7a51c1fa337daa39cb1c8b89
+      dependency_set_digest: sha256:789d614d961163c10a77e482da7f06dfd0abdbcadaba246600039c12abb6493e
       output_content_digests:
         astro.config.mjs: sha256:a629894f5b2d519126f9a9476631a2ff33372218c22bfc6434db228bf83fb798
         package.json: sha256:7e51cb85417ef3e5f810b48a291ff84da224e3c4f75895fa594f975d39a54fa4
@@ -998,21 +1073,24 @@ receipt:
         public/fonts/inter-latin-wght.woff2: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
         public/fonts/source-serif-4-latin-wght.woff2: sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a
         public/fonts/space-grotesk-latin-wght.woff2: sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d
+        public/images/locked-quantum-logo-160w.webp: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+        public/images/locked-quantum-logo-320w.webp: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+        public/images/locked-quantum-logo-640w.webp: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
         public/images/locked-quantum-logo.jpg: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
-        src/components/ContextualText.astro: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+        src/components/ContextualText.astro: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
         src/components/Figure.astro: sha256:c31aab1bdb462b1867cdc2c5e9e10d81f123a62411e897380d2c6b201a28b935
         src/components/Image.astro: sha256:e20e0950dfe2848794e8e0cf4ae9975fdf53251d6956b681ced9130bc6e9e237
         src/components/LeadForm.astro: sha256:bfa620aea33c10898ffaf63548b90df6a64bb6f6ce041a68d054a092180e2847
-        src/components/Mark.astro: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+        src/components/Mark.astro: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
         src/components/RelatedLinks.astro: sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8
-        src/components/Section.astro: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+        src/components/Section.astro: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
         src/components/capabilities/LayeredParallax.astro: sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5
         src/components/capabilities/RelationshipGraphIllustration.astro: sha256:c5849d4061e85f19cee0f1324dfbd5ad55984d6dc4af2cbb91bec7ca4f1e7d5c
-        src/data/site.ts: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+        src/data/site.ts: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
         src/layouts/BaseLayout.astro: sha256:3781e3fb3d5854712ded0a3b815a8f16bd30cf182d837b206696fcfcbda671c9
-        src/lib/presentation.ts: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+        src/lib/presentation.ts: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
         src/lib/siteConfig.ts: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
-        src/lib/types.ts: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+        src/lib/types.ts: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
         src/pages/404.astro: sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22
         src/pages/contact/index.astro: sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635
         src/pages/crm-transformation/index.astro: sha256:fbb20cf2c15158cbb3b00f1bb1bfae5319ae17859ade32dc1769f1792033ded1
@@ -1036,6 +1114,9 @@ receipt:
         public/fonts/inter-latin-wght.woff2: sha256:6e21245628a2c3e45e516fda993882a57131201d2da7952130ca3307e2f84885
         public/fonts/source-serif-4-latin-wght.woff2: sha256:02f1a4415b11d6d8ad1973a19c802fc363de233817e0b43870afbf6c3238bdc0
         public/fonts/space-grotesk-latin-wght.woff2: sha256:2ce89cf1bc84e95080630587a37baa17ea3c95a209e38ac1c203043512f4b344
+        public/images/locked-quantum-logo-160w.webp: sha256:1fca6336ee2b1c410f398e6cb62494d765deb424ebb8996e2950ede4c201af74
+        public/images/locked-quantum-logo-320w.webp: sha256:0fd4326ea36fbc26ae0c26d65678d8729796ac5ad09793566a311592caeedd04
+        public/images/locked-quantum-logo-640w.webp: sha256:8b88308f5a0eb68dc6b4957a7d31e83cdc04adeb8dd4ecf5a7ccab55a5ff071d
         public/images/locked-quantum-logo.jpg: sha256:6cfee417fa04b37b9e72bb80fdee8941aa5abb413b4a3432d6439d6f06f0a90e
         src/components/ContextualText.astro: sha256:d2a8ea956a46e6b0178aad33dd30503a261467495b4211ab8cf73b81dc251e7f
         src/components/Figure.astro: sha256:00ce5efd6ef7ff9c29ee800f46c99e0f8628ed82e815f1d524501de754888d10
@@ -1065,7 +1146,7 @@ receipt:
         src/styles/tokens.css: sha256:7fd50bc27211cccb2848c82a18b5d750c256264026aa2f04fb10492220e6568b
         tsconfig.json: sha256:11149e2606e2d17762aef4a6c358dcd5ebe4003edc7a5fb16f1a09172319acb5
         vercel.json: sha256:466a32f6a053de10703838e6cd1c3c8d8852fb5129a0af1514d8d92043d6f5b3
-      semantic_inputs_digest: sha256:73e4b91fc251b0c0aee8429496a7180ef12fc8d85a28c826ac86df6c834f3545
+      semantic_inputs_digest: sha256:52578e7c3602e9b58e59b22f49ac5ca8c780cb5306b0b8eea657e82b0a4477ec
       verification_fingerprint: sha256:452f8ae23d5b3f522de68fd28c0c674242db55f5a984706d7907dd9e2954af17
   inputs:
   - digest: sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9
@@ -1075,9 +1156,9 @@ receipt:
     ref: seo-bot.structured-content-package/quantumaipartners_com
     revision: seo-bot@35cdf1f/qap-replay
     semantic_owner: Quantum-L9/SEO-Bot
-  - digest: sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356
+  - digest: sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4
     ref: website-bot.delivered-images/quantumaipartners_com
-    revision: sha256:b71b006e6810f20f87c500111208ae14fab78d7e7fc50559d6702b9b27b80356
+    revision: sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4
     semantic_owner: Quantum-L9/Website-Bot
   - digest: sha256:3d84a7e84f1e8ce2f44fc0a2dae12ea360830f23fe3b906536c6ddf7fe5df178
     ref: website-bot.lead-capture/quantumaipartners_com
@@ -1115,7 +1196,7 @@ receipt:
     path: templates/sce-gdr-02/vercel.json.template
     ref: l9.pinned-input/vercel.json/template
     role: template
-  - digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+  - digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
     path: templates/sce-gdr-02/src/lib/types.ts.template
     ref: l9.pinned-input/src/lib/types.ts/template
     role: template
@@ -1123,7 +1204,7 @@ receipt:
     path: templates/sce-gdr-02/src/data/site.ts.template
     ref: l9.pinned-input/src/data/site.ts/template
     role: template
-  - digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+  - digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
     ref: l9.pinned-input/src/lib/presentation.ts/template
     role: template
@@ -1135,7 +1216,7 @@ receipt:
     path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
     ref: l9.pinned-input/src/layouts/BaseLayout.astro/template
     role: template
-  - digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+  - digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
     path: templates/sce-gdr-02/src/components/Section.astro.template
     ref: l9.pinned-input/src/components/Section.astro/template
     role: template
@@ -1151,7 +1232,7 @@ receipt:
     path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
     ref: l9.pinned-input/src/components/capabilities/LayeredParallax.astro/template
     role: template
-  - digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+  - digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
     path: templates/sce-gdr-02/src/components/Mark.astro.template
     ref: l9.pinned-input/src/components/Mark.astro/template
     role: template
@@ -1167,7 +1248,7 @@ receipt:
     path: templates/sce-gdr-02/src/components/RelatedLinks.astro.template
     ref: l9.pinned-input/src/components/RelatedLinks.astro/template
     role: template
-  - digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+  - digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
     path: templates/sce-gdr-02/src/components/ContextualText.astro.template
     ref: l9.pinned-input/src/components/ContextualText.astro/template
     role: template
@@ -1223,6 +1304,18 @@ receipt:
     path: inputs/quantum_ai_partners/assets/quantum-ai-partners-logo-LOCKED.jpg
     ref: l9.pinned-input/public/images/locked-quantum-logo.jpg/asset
     role: asset
+  - digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+    path: inputs/quantum_ai_partners/assets/locked-quantum-logo-160w.webp
+    ref: l9.pinned-input/public/images/locked-quantum-logo-160w.webp/asset
+    role: asset
+  - digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+    path: inputs/quantum_ai_partners/assets/locked-quantum-logo-320w.webp
+    ref: l9.pinned-input/public/images/locked-quantum-logo-320w.webp/asset
+    role: asset
+  - digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+    path: inputs/quantum_ai_partners/assets/locked-quantum-logo-640w.webp
+    ref: l9.pinned-input/public/images/locked-quantum-logo-640w.webp/asset
+    role: asset
   - digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
     path: astro_template/public/fonts/inter-latin-wght.woff2
     ref: l9.pinned-input/public/fonts/inter-latin-wght.woff2/asset
@@ -1259,17 +1352,17 @@ receipt:
     ref: l9.requested-output/tsconfig.json
   - digest: sha256:81fd9618ea7bc88adf02b843c6ffeef45147335c5e04751c8f50f4264710be9a
     ref: l9.requested-output/vercel.json
-  - digest: sha256:244e6d3d3dbe8488c81fe20a3a5ad00adb85f72b63934757b9b5db31a61f0688
+  - digest: sha256:a594979b1a5e73aa29b57cf1207f4fcd03ed8e4f2b07a71e1af68a8a13ed2c70
     ref: l9.requested-output/src/lib/types.ts
   - digest: sha256:b9136c51fba4d426e0d9a922274d4cf97179b70f66b7fb066984deddb1ccce4d
     ref: l9.requested-output/src/data/site.ts
-  - digest: sha256:4ac58e4f1723b301378b82774296e219d5a86aa458e9cbca75e2a1771137c664
+  - digest: sha256:647e6659a9500f0fcd64773fc6d173b41128e0227916ed72adb415936159f523
     ref: l9.requested-output/src/lib/presentation.ts
   - digest: sha256:3941f413eb728049d8e4ab83dc612d76a4025f58a2b079ef1007c77beaf848d0
     ref: l9.requested-output/src/lib/siteConfig.ts
   - digest: sha256:450c637ceae6ad38fdd072c3f7ca75317cd4a5eae617e8d7eca2ae7e6f52bec4
     ref: l9.requested-output/src/layouts/BaseLayout.astro
-  - digest: sha256:0744301c1dbd0c3ea3bdf1517e4c77425d7b9bba9a6f0504f468a0f87362dee3
+  - digest: sha256:03cdb082fa998196f26bb3ac3eeb149909afd0b67258ad04276d96cf4c284746
     ref: l9.requested-output/src/components/Section.astro
   - digest: sha256:d1938c9b626675d96352e2eee617acd1375e26e228bf7a954ed9daa58035afd7
     ref: l9.requested-output/src/components/Figure.astro
@@ -1277,7 +1370,7 @@ receipt:
     ref: l9.requested-output/src/components/capabilities/RelationshipGraphIllustration.astro
   - digest: sha256:f46ba6c61e32ad8a4801237875c7d02ea4d75501d266eee2804581f60c9facd9
     ref: l9.requested-output/src/components/capabilities/LayeredParallax.astro
-  - digest: sha256:62fd8f4351b16044a8251e3b9f8c2729c038a05c72614f9b086de960c0aae57f
+  - digest: sha256:bfe41c229ff58688b75c5754fcb4801f2879365156b54822f25c5f31a6b6979e
     ref: l9.requested-output/src/components/Mark.astro
   - digest: sha256:6e3ee1faefde5838583436d1b448802e20ded29987ae73879e681f2161d70279
     ref: l9.requested-output/src/components/Image.astro
@@ -1285,7 +1378,7 @@ receipt:
     ref: l9.requested-output/src/components/LeadForm.astro
   - digest: sha256:ebc9ab9f2652dd6fc7f11e9f1531645799a39f13537e7d80131113878ab5091e
     ref: l9.requested-output/src/components/RelatedLinks.astro
-  - digest: sha256:c0ba3c7e9b2ea7829f1600ab58955ca2266df9af8e224883a4c7fcff1e197ce1
+  - digest: sha256:d1709999ff91330202ab9d4d94285e77fee1780b855698ced9eff9f32aadeed1
     ref: l9.requested-output/src/components/ContextualText.astro
   - digest: sha256:bc90ce1d6222671794e16362bf9f9bf78e691d6497ccbeddb25de4429a157859
     ref: l9.requested-output/src/styles/global.css
@@ -1313,6 +1406,12 @@ receipt:
     ref: l9.requested-output/src/pages/sitemap-0.xml.ts
   - digest: sha256:ed4bcb05faa4c5bca798623e4b792259d4a324a44a15677ea1bfe6b7ffe772ce
     ref: l9.requested-output/public/images/locked-quantum-logo.jpg
+  - digest: sha256:bbce4e6c6c82825136d876394a51b7ad83eaafa1a4e730e8820def8d0c7b7b93
+    ref: l9.requested-output/public/images/locked-quantum-logo-160w.webp
+  - digest: sha256:580e276cff391a700268a8a34219f2a71be049df2424975413d48e07be9cbf9d
+    ref: l9.requested-output/public/images/locked-quantum-logo-320w.webp
+  - digest: sha256:0b9569f4d952b11e3b9684c8440c62203e90f27511d1b77169b8a1a922a70182
+    ref: l9.requested-output/public/images/locked-quantum-logo-640w.webp
   - digest: sha256:89deb67f8f48bd2d7c537e32ed72460c1c888185016df75773359cbab681ba02
     ref: l9.requested-output/public/fonts/inter-latin-wght.woff2
   - digest: sha256:32780d792e3970fce181811b1719f38145763a6bdb29e4fe9aac428c3a4143f5
@@ -1327,7 +1426,7 @@ receipt:
     ref: l9.requested-output/public/fonts/OFL-source-serif-4.txt
   operation: rendering
   output:
-    digest: sha256:c4289d6d4566cc2a254bf339553ed549f0208582fef9abc772503571dcbce5e2
+    digest: sha256:7a9d3b5d8b1976fb48739b2e847b37b2e57708d0984c26eb4e6628c0916178da
     ref: l9.compiled-artifact-set/website-bot.domain-spec/quantumaipartners_com
   producer_identity:
     compiler: l9-semantic-compiler
@@ -1336,8 +1435,8 @@ receipt:
     digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
     ref: website-bot.compilation/sce-gdr-02-site@1
     revision: version:1
-  receipt_digest: sha256:c08e9e8b68118e55c320bf68ff686e984cbd94004097f5e349c27e19f19b6669
-  receipt_identity: l9.receipt-instance/5fdfaaf399b32b7d9638a70a0f72a735e0e9beec96964e51ee10ca0093909a06
+  receipt_digest: sha256:450ca1b1315f103a6681b6ad752a1ad9fb1b7b319d0c26753b1c421c5abd05be
+  receipt_identity: l9.receipt-instance/487db13025919ada66a3459629ff46479c44d5902713f15a43b8dc02724f26c9
   receipt_type: l9.receipt/compilation@1
   result: pass
   schema: l9.compiler-receipt/v1
@@ -1374,6 +1473,9 @@ receipt:
     - src/pages/sitemap-index.xml.ts
     - src/pages/sitemap-0.xml.ts
     - public/images/locked-quantum-logo.jpg
+    - public/images/locked-quantum-logo-160w.webp
+    - public/images/locked-quantum-logo-320w.webp
+    - public/images/locked-quantum-logo-640w.webp
     - public/fonts/inter-latin-wght.woff2
     - public/fonts/space-grotesk-latin-wght.woff2
     - public/fonts/source-serif-4-latin-wght.woff2
@@ -1413,6 +1515,9 @@ receipt:
     - src/pages/sitemap-index.xml.ts
     - src/pages/sitemap-0.xml.ts
     - public/images/locked-quantum-logo.jpg
+    - public/images/locked-quantum-logo-160w.webp
+    - public/images/locked-quantum-logo-320w.webp
+    - public/images/locked-quantum-logo-640w.webp
     - public/fonts/inter-latin-wght.woff2
     - public/fonts/space-grotesk-latin-wght.woff2
     - public/fonts/source-serif-4-latin-wght.woff2
@@ -1449,17 +1554,17 @@ receipt:
         relative_path: vercel.json
         target: templated-text
       - artifact_ref: src/lib/types.ts
-        observed_content_digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+        observed_content_digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
         reason: target_semantic_projection_unavailable
         relative_path: src/lib/types.ts
         target: templated-text
       - artifact_ref: src/data/site.ts
-        observed_content_digest: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+        observed_content_digest: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
         reason: target_semantic_projection_unavailable
         relative_path: src/data/site.ts
         target: templated-text
       - artifact_ref: src/lib/presentation.ts
-        observed_content_digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+        observed_content_digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
         reason: target_semantic_projection_unavailable
         relative_path: src/lib/presentation.ts
         target: templated-text
@@ -1474,7 +1579,7 @@ receipt:
         relative_path: src/layouts/BaseLayout.astro
         target: templated-text
       - artifact_ref: src/components/Section.astro
-        observed_content_digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+        observed_content_digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
         reason: target_semantic_projection_unavailable
         relative_path: src/components/Section.astro
         target: templated-text
@@ -1494,7 +1599,7 @@ receipt:
         relative_path: src/components/capabilities/LayeredParallax.astro
         target: templated-text
       - artifact_ref: src/components/Mark.astro
-        observed_content_digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+        observed_content_digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
         reason: target_semantic_projection_unavailable
         relative_path: src/components/Mark.astro
         target: templated-text
@@ -1514,7 +1619,7 @@ receipt:
         relative_path: src/components/RelatedLinks.astro
         target: templated-text
       - artifact_ref: src/components/ContextualText.astro
-        observed_content_digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+        observed_content_digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
         reason: target_semantic_projection_unavailable
         relative_path: src/components/ContextualText.astro
         target: templated-text
@@ -1582,6 +1687,21 @@ receipt:
         observed_content_digest: sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02
         reason: target_semantic_projection_unavailable
         relative_path: public/images/locked-quantum-logo.jpg
+        target: opaque-asset
+      - artifact_ref: public/images/locked-quantum-logo-160w.webp
+        observed_content_digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+        reason: target_semantic_projection_unavailable
+        relative_path: public/images/locked-quantum-logo-160w.webp
+        target: opaque-asset
+      - artifact_ref: public/images/locked-quantum-logo-320w.webp
+        observed_content_digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+        reason: target_semantic_projection_unavailable
+        relative_path: public/images/locked-quantum-logo-320w.webp
+        target: opaque-asset
+      - artifact_ref: public/images/locked-quantum-logo-640w.webp
+        observed_content_digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+        reason: target_semantic_projection_unavailable
+        relative_path: public/images/locked-quantum-logo-640w.webp
         target: opaque-asset
       - artifact_ref: public/fonts/inter-latin-wght.woff2
         observed_content_digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
@@ -1683,10 +1803,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+        observed_content_digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:f2cdd95f138588dc8b201320ad13e44c9e7b77c54c28b85a4887d1d506769ab1
+        planned_content_digest: sha256:ec34b930db46cac5f8b8f886092642fee78fa1e7527e0c6e91e6f8e53726f0b8
         profile_digest: null
         profile_ref: null
         relative_path: src/lib/types.ts
@@ -1698,10 +1818,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+        observed_content_digest: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:4f8349c02ed97b31ea8a8c8edc07ccd43a1136e200874ae0a94ccc9f262a3c6c
+        planned_content_digest: sha256:c798e77d79eb59f499fa7ee774cb502919e530dce20e55177048bb28d467af2d
         profile_digest: null
         profile_ref: null
         relative_path: src/data/site.ts
@@ -1713,10 +1833,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+        observed_content_digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:6b3b4a98893c96d3d6d966b5671b395591da2856cc95e6ff8bce8d522b760752
+        planned_content_digest: sha256:99c78cba1a41c677b35cccf118611d03e683aeff2567c84cf09bf4b9d06270bf
         profile_digest: null
         profile_ref: null
         relative_path: src/lib/presentation.ts
@@ -1758,10 +1878,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+        observed_content_digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:a1ed733d72a6b25abca0f14e39e3aa9962aad79b6c682daaa23822f4b9ff4c54
+        planned_content_digest: sha256:154d6e03cb96aca1437f83b535a995395f3711a620adc21c723dec8da9824f16
         profile_digest: null
         profile_ref: null
         relative_path: src/components/Section.astro
@@ -1818,10 +1938,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+        observed_content_digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:74dc83e99490b1006255abdca3f074c84ef3b346f5b05e13d93a985a29dc6e27
+        planned_content_digest: sha256:ea59686ef917786bc618ebe80b01526c7a35968cb10540ec1d299bfd92d82932
         profile_digest: null
         profile_ref: null
         relative_path: src/components/Mark.astro
@@ -1878,10 +1998,10 @@ receipt:
           runtime_observation_executed: false
           source: artifact_plan
         observation_mode: projected
-        observed_content_digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+        observed_content_digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
         observed_semantics: null
         observer: projected/v1
-        planned_content_digest: sha256:920fa5bfbf55828c1532ef4d5e0679b115dcfc5ce173b07f1deba927dd2636f1
+        planned_content_digest: sha256:e697e1e953b926b5518312b1497c5ecd57fd7edaac19139c199bf2cb9c80f229
         profile_digest: null
         profile_ref: null
         relative_path: src/components/ContextualText.astro
@@ -2080,6 +2200,51 @@ receipt:
         profile_digest: null
         profile_ref: null
         relative_path: public/images/locked-quantum-logo.jpg
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: opaque-asset
+      - artifact_ref: public/images/locked-quantum-logo-160w.webp
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef
+        profile_digest: null
+        profile_ref: null
+        relative_path: public/images/locked-quantum-logo-160w.webp
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: opaque-asset
+      - artifact_ref: public/images/locked-quantum-logo-320w.webp
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289
+        profile_digest: null
+        profile_ref: null
+        relative_path: public/images/locked-quantum-logo-320w.webp
+        semantic_projection_blocker: target_semantic_projection_unavailable
+        semantics_available: false
+        target: opaque-asset
+      - artifact_ref: public/images/locked-quantum-logo-640w.webp
+        evidence:
+          runtime_observation_executed: false
+          source: artifact_plan
+        observation_mode: projected
+        observed_content_digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+        observed_semantics: null
+        observer: projected/v1
+        planned_content_digest: sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599
+        profile_digest: null
+        profile_ref: null
+        relative_path: public/images/locked-quantum-logo-640w.webp
         semantic_projection_blocker: target_semantic_projection_unavailable
         semantics_available: false
         target: opaque-asset

@@ -6,6 +6,7 @@
 // The brand mark named by visual_system.brand_mark.asset, placed and scaled by the section's mark
 // semantics. The image, its alt text and size come from the run's delivered images (D-23 Q3).
 import { images, presentation } from "../data/site";
+import { markSizes, srcsetFor } from "../lib/presentation";
 
 interface Props {
   placement: string;
@@ -18,12 +19,17 @@ interface Props {
    * data-image-slot with the image's placement, so rendered-site validation finds it once.
    */
   imageSlot?: boolean;
+  /** Set when the mark sits in a split heading, whose stylesheet rules size it. */
+  split?: boolean;
 }
 
-const { placement, prominence, narrow, fold = false, imageSlot = false } = Astro.props;
+const { placement, prominence, narrow, fold = false, imageSlot = false, split = false } = Astro.props;
 const markAsset = presentation.visual_system.brand_mark?.asset;
 const image = images.find((candidate) => candidate.placement === markAsset);
 const ground = presentation.visual_system.brand_mark?.ground;
+// A client logo with renditions: the file itself is the widest candidate (Campaign 15 wave 3).
+const srcset = image ? srcsetFor(image) : undefined;
+const sizes = image && srcset ? markSizes({ prominence, fold, split, ground }, image) : undefined;
 const classes = [
   "mark",
   `mark-${placement.replaceAll("_", "-")}`,
@@ -34,6 +40,6 @@ const classes = [
 ---
 {image && (
   <div class={classes.join(" ")} data-fold-entry={fold ? "mark" : undefined}>
-    <img src={image.src} alt={image.alt} width={image.width} height={image.height} data-image-slot={imageSlot ? image.placement : undefined} loading="eager" decoding="async" />
+    <img src={image.src} srcset={srcset} sizes={sizes} alt={image.alt} width={image.width} height={image.height} data-image-slot={imageSlot ? image.placement : undefined} loading="eager" decoding="async" />
   </div>
 )}

@@ -4,7 +4,8 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
 // biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
 // One piece of body copy, word for word. Where the content package links words of it to another page
-// of this site, those words are a link; nothing is added, and the text is never read as HTML.
+// of this site, those words are a link; nothing is added, and the text is never read as HTML. A text
+// with a link stands in one element, so a list item laid out as a row keeps its sentence in one piece.
 import { type CopyPlace, copyParts } from "../lib/presentation";
 
 interface Props extends CopyPlace {
@@ -14,4 +15,6 @@ interface Props extends CopyPlace {
 const { text, ...place } = Astro.props;
 const parts = copyParts(place, text);
 ---
-{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}
+{parts.some((part) => part.href) ? (
+  <span>{parts.map((part) => (part.href ? <a href={part.href}>{part.text}</a> : part.text))}</span>
+) : text}

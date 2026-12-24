@@ -15,21 +15,24 @@ import {
   type ContextualLink,
   type StructuredContentRoute,
 } from "@quantum-l9/bot-interop";
+import { chromium } from "playwright";
 import { compilerPipeline } from "../../src/campaigns/compiler-pipeline.js";
+import { siteExpectations } from "../../src/campaigns/site-expectations.js";
 import { linkPlacementsByRoute } from "../../src/intelligence/compile-page-content-contract.js";
 import { internalLinkExpectations } from "../../src/realization/internalLinks.js";
-import { PlaywrightSiteRenderer } from "../../src/validation/rendered-site.js";
+import { measurePageAcceptance } from "../../src/validation/page-acceptance.js";
+import { PlaywrightSiteRenderer, StaticDistServer } from "../../src/validation/rendered-site.js";
 import type { SiteLinkPage } from "../../src/validation/site-links.js";
 
 const ROOT = process.cwd();
 const TREE = "realized/sce-gdr-02/ci-test-client";
 const CONTENT = /^(export const content: ContentRoute\[\] = )(.*);$/m;
 
-/** A copy of the realized tree with its content edited. */
-function editedTree(edit: (routes: StructuredContentRoute[]) => void) {
+/** A copy of a realized tree with its content edited. */
+function editedTree(edit: (routes: StructuredContentRoute[]) => void, realized = TREE) {
   const work = mkdtempSync(join(tmpdir(), "contextual-links-"));
   const tree = join(work, "tree");
-  cpSync(join(ROOT, TREE), tree, { recursive: true });
+  cpSync(join(ROOT, realized), tree, { recursive: true });
   const path = join(tree, "src/data/site.ts");
   const text = readFileSync(path, "utf8");
   const routes = JSON.parse(CONTENT.exec(text)?.[2] ?? "null") as StructuredContentRoute[];
@@ -102,9 +105,12 @@ test("a planned link stands in its own sentence, and the page is not listed agai
     const dist = (built as { dist: string }).dist;
     const home = readFileSync(join(dist, "index.html"), "utf8");
     const services = readFileSync(join(dist, "services/index.html"), "utf8");
-    assert.match(home, / a <a href="\/contact">complete, compilable client<\/a>\.<\/p>/);
+    assert.match(home, / a <a href="\/contact">complete, compilable client<\/a>\.<\/span><\/p>/);
     assert.match(home, /&lt;b&gt;us&lt;\/b&gt; &amp; read <a href="\/services">the example steps/);
-    assert.match(services, /<li><a href="\/contact">Receive an example reply<\/a><\/li>/);
+    assert.match(
+      services,
+      /<li><span><a href="\/contact">Receive an example reply<\/a><\/span><\/li>/,
+    );
     assert.doesNotMatch(home, /aria-label="Related pages"/, "both targets are linked in the copy");
 
     // No word of the copy changed, and what carries no link is printed as it was.
@@ -174,6 +180,76 @@ test("a planned link stands in its own sentence, and the page is not listed agai
       '"the example steps" to /services is not a link in the text of section services',
     ]);
   } finally {
+    site.done();
+  }
+});
+
+test("a link in a pull quote or in a row of a ruled list leaves the sentence whole, and the copy gate reads it whole", {
+  timeout: 600_000,
+}, async () => {
+  const SECTION = "spec-component-2";
+  const site = editedTree((routes) => {
+    const home = routes.find((route) => route.path === "/");
+    assert.ok(home);
+    // Two links of one paragraph, named last first.
+    home.contextual_links = [
+      link(SECTION, 0, "/revops", "sales effort"),
+      link(SECTION, 0, "/how-it-works", "commercial knowledge"),
+      link(SECTION, 1, "/crm-transformation", "records across", 0),
+    ];
+  }, "realized/sce-gdr-02/quantumaipartners_com.v1");
+  const browser = await chromium.launch();
+  try {
+    const built = await compilerPipeline({ root: ROOT, config: {} as never }).build(
+      site.tree,
+      join(site.work, "site"),
+    );
+    assert.ok("dist" in built, JSON.stringify(built));
+    const dist = (built as { dist: string }).dist;
+    const { acceptance } = siteExpectations(
+      ROOT,
+      "semantic/sce-gdr-02/quantumaipartners_com.v1.compile-request.yaml",
+    );
+    const verdicts = async () => {
+      const report = await measurePageAcceptance({
+        dist,
+        expectation: acceptance,
+        viewports: [{ name: "mobile", width: 390, height: 844 }],
+      });
+      assert.deepEqual(report.errors, []);
+      return report.rows.filter((row) => row.status !== "PASS").map((row) => row.detail);
+    };
+    assert.deepEqual(await verdicts(), []);
+
+    const server = await new StaticDistServer().start(dist);
+    try {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      await page.goto(server.baseUrl);
+      const quote = page.locator("blockquote.pull-quote", { hasText: "commercial knowledge" });
+      assert.deepEqual(await quote.locator("a").allInnerTexts(), [
+        "commercial knowledge",
+        "sales effort",
+      ]);
+      const row = page.locator(".list-glyph-fractured li", { hasText: "records across" });
+      assert.equal(await row.locator("a").getAttribute("href"), "/crm-transformation");
+      assert.equal(await row.innerText(), "Disconnected records across systems");
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+
+    // Reading a block whole hides nothing: a word nobody accepted is still found next to a link.
+    const path = join(dist, "index.html");
+    const html = readFileSync(path, "utf8");
+    const changed = html.replace("Disconnected <a", "Truly disconnected <a");
+    assert.notEqual(changed, html);
+    writeFileSync(path, changed);
+    assert.match(
+      (await verdicts()).join("; "),
+      /no accepted input: "Truly disconnected records across systems"/,
+    );
+  } finally {
+    await browser.close();
     site.done();
   }
 });
@@ -317,6 +393,7 @@ test("a route offers links in its copy only when it has a section of body copy",
     "confirmation",
     "faq",
     "disclaimer",
+    "compliance_note",
   ])
     assert.deepEqual(placements(functional), ["related"], functional);
   assert.deepEqual(placements(["prose", ["faq"]]), ["related"]);

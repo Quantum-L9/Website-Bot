@@ -16,7 +16,10 @@ import {
   sealIntelligenceArtifact,
   WEBSITE_INTELLIGENCE_SCHEMAS,
 } from "@quantum-l9/bot-interop";
-import { compilePageContentContract } from "../../src/intelligence/compile-page-content-contract.js";
+import {
+  compilePageContentContract,
+  linkPlacementsByRoute,
+} from "../../src/intelligence/compile-page-content-contract.js";
 import type {
   SEOContentBlueprintRequest,
   SeoBotPreflightResult,
@@ -724,6 +727,13 @@ void test("the SEO content blueprint request carries each route's available slot
       blueprintRoute.sections.flatMap((section) => section.content_slots),
     );
     assert.deepEqual(new Set(route.available_slots), sectionSlots);
+    // Without it SEO-Bot plans the site's links and asks for none in the copy.
+    assert.deepEqual(
+      route.link_placements,
+      linkPlacementsByRoute(blueprint)[route.route_id],
+      `${route.route_id} says where it can show a link`,
+    );
+    assert.ok(route.link_placements?.includes("related"));
   }
 });
 

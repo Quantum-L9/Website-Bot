@@ -94,7 +94,10 @@ export interface PageAcceptanceFacts {
   visible_ids: string[];
   /** Ids of every element the page renders, seen or not: where a link on it can jump to. */
   anchors: string[];
-  /** Visible text outside the template's own marked labels, one entry per text node. */
+  /**
+   * Visible text outside the template's own marked labels, one entry per text node. A paragraph, list
+   * item or quote of a section's content with a link in it is one entry: its sentence, link included.
+   */
   copy: string[];
   /** Text given without standing in the page's text, with where it came from. */
   hidden_copy: Array<{ from: string; text: string }>;
@@ -403,14 +406,25 @@ export const PAGE_ACCEPTANCE_FACTS_SOURCE = String.raw`(async () => {
   // A visitor can open a disclosure, so its text counts as visible copy.
   for (const details of document.querySelectorAll("details")) details.open = true;
   const copy = [];
+  // A link inside a sentence splits its text into pieces, none of which is a text of the inputs. The
+  // whole block is, or is not.
+  const linked = new Map();
+  const linkedBlock = (el) => {
+    const block = el.closest("[data-section-id] :is(p, li, blockquote)");
+    return block && block.querySelector("a[href]:not([data-cta])") ? block : null;
+  };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const text = collapse(node.textContent);
     const parent = node.parentElement;
-    if (!text || !parent || parent.closest("script, style, noscript, template, [data-wb-template-copy]")) continue;
-    if (parent.tagName === "OPTION" ? shown(parent.closest("select")) : parent.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
-      copy.push(text);
+    const block = parent && linkedBlock(parent);
+    if ((!text && !block) || !parent || parent.closest("script, style, noscript, template, [data-wb-template-copy]")) continue;
+    if (parent.tagName === "OPTION" ? shown(parent.closest("select")) : parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+      if (!block) copy.push(text);
+      else linked.set(block, (linked.get(block) || "") + node.textContent);
+    }
   }
+  for (const text of linked.values()) copy.push(collapse(text));
   const hidden = [];
   const give = (from, text) => { if (collapse(text)) hidden.push({ from, text: collapse(text) }); };
   const own = (el) => el.closest("[data-wb-template-copy]") === null;

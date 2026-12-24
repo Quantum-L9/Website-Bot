@@ -110,8 +110,9 @@ export function availableSlotsByRoute(
 }
 
 /**
- * Renderers whose section is not running copy (a form, a call to action, a map, answers, a notice): a
- * link in the middle of its text would compete with what the section is for.
+ * Renderers whose section is not running copy (a form, a call to action, a map, answers, a notice). A
+ * route with no other section is offered no link in its copy, since SEO-Bot has no place for one on most
+ * of them. Which section of a route carries a link is SEO-Bot's choice, not this list's.
  */
 const NOT_BODY_COPY: ReadonlySet<string | null> = new Set([
   null,

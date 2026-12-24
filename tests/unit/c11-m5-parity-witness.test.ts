@@ -22,7 +22,7 @@
 
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
@@ -187,9 +187,18 @@ void test("M5 parity (stage accepts the recorded compiler output): the plan's co
       join(ROOT, "semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json"),
       "utf8",
     ),
-  ) as { images: { id: string; placement: string; src: string; alt: string; sha256: string }[] };
+  ) as {
+    images: {
+      id: string;
+      placement: string;
+      src: string;
+      alt: string;
+      sha256: string;
+      variants?: { src: string; width: number; height: number; sha256: string }[];
+    }[];
+  };
   ctx.resolvedImages = new Map(
-    delivered.images.map((image) => [
+    delivered.images.map(({ variants, ...image }) => [
       image.placement,
       {
         ...image,
@@ -198,6 +207,17 @@ void test("M5 parity (stage accepts the recorded compiler output): the plan's co
         outputFileName: image.src.slice("/images/".length),
         absolutePath: join(ROOT, RECORDED_TREE, "public", image.src),
         disposition: "approved-client-owned",
+        // The document records each rendition by its site path; the run staged it beside the file
+        // under its file name (ImageVariant), as the recorded tree holds it.
+        ...(variants
+          ? {
+              variants: variants.map(({ src, ...variant }) => ({
+                ...variant,
+                fileName: src.slice("/images/".length),
+                byteLength: statSync(join(ROOT, RECORDED_TREE, "public", src)).size,
+              })),
+            }
+          : {}),
       } as unknown as ResolvedImageAsset,
     ]),
   );

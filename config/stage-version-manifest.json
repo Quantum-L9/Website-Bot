@@ -478,6 +478,10 @@
           "version": "2.16.0",
           "fingerprint": "sha256:013e0298831e44463215444520eb673008550a32b8dd84ff6aa8b13abd67ceb7",
           "output_unchanged": "merge of the W3 and P1 changes to its sources, each recorded above as leaving this stage's output unchanged; their combination adds nothing"
+        },
+        {
+          "version": "2.17.0",
+          "fingerprint": "sha256:89a6ff8d41df2c66552b0b12bb1536d2f911802b3aaf71c7679cf9a449f6efa6"
         }
       ]
     },
@@ -999,6 +1003,10 @@
         {
           "version": "2.8.0",
           "fingerprint": "sha256:6ad3d5adeca2352680a056681f0bc50575c441867a3121a5f7d9df425ab65f5f"
+        },
+        {
+          "version": "2.9.0",
+          "fingerprint": "sha256:e223b014275381bff8765b58a6ac279bfd734aa84d5a66a349c84d5afa93ea56"
         }
       ]
     },
@@ -1064,6 +1072,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:34bed9a5bfafaf95300c70fad307588c83400a175a68c46fe930fe611729802b",
           "output_unchanged": "fingerprint moved only through ImageAssetPlanningStage's import of presentationPlacements; image generation's own code and its output for a given plan are unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:e05d6bd0ccf950b6a1ae0d9ee60690c96be1e431a2f70581856251be427c39f1",
+          "output_unchanged": "Campaign 15 wave 3: writeVariants takes the variants list and names each rendition with its own extension; a generated image's renditions share its format, so their names and bytes are unchanged"
         }
       ]
     },
@@ -1082,6 +1095,11 @@
           "version": "2.2.1",
           "fingerprint": "sha256:a1cedfbaaa3c11648679351cf0c06b2fd7acbfcfc0f680ea26e30689c30ee0f3",
           "output_unchanged": "transitive only (validate-generated-site required-file alternatives, shared deployTarget module, optional BuildContext.domainSpecPath); this stage's output is unchanged"
+        },
+        {
+          "version": "2.2.1",
+          "fingerprint": "sha256:bf46fc11acd346cd019827464e536febd50661b94ced2bffd6b849d1deac4646",
+          "output_unchanged": "Campaign 15 wave 3: the shared image helpers gained an extension-aware rendition name and a derivedFrom field; what image validation checks and records is unchanged"
         }
       ]
     },
@@ -1920,6 +1938,11 @@
         {
           "version": "1.10.0",
           "fingerprint": "sha256:776a13f6c92f00a4966cca1f614956932bbc988c2242c104b83c97a0ebc42372"
+        },
+        {
+          "version": "1.10.0",
+          "fingerprint": "sha256:8375bf356af8d7a064279cab466e6cfffd764f27cd190601f8e6aacd52a37321",
+          "output_unchanged": "a comment in the section list changed; the request and its placements are the same"
         }
       ]
     },

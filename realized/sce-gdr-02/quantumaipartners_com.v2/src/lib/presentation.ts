@@ -245,6 +245,48 @@ export function sceneImageSizes(image: { width: number; height: number }): strin
   return `max(100vw + ${overscan}, ${ratio} * (200vh + ${overscan}))`;
 }
 
+/**
+ * `sizes` for the brand mark: never less than the width global.css draws it at in its context, so
+ * the browser never enlarges a rendition that is too narrow (the rule F-509-1 set for section
+ * pictures). `ratio` is the image's width over its height.
+ *
+ * - A compact mark (the navigation and the footer) is 2.25rem tall, so it is 2.25rem times the
+ *   ratio wide.
+ * - A mark that is a fold entry is as tall as min(clamp(5rem, 18svh, 14rem), 22vw), or that wide in
+ *   an aperture ground. Here svh is advertised as vh, which is never smaller.
+ * - Any other section mark is its prominence's --mark-size wide (seal 5rem, prominent
+ *   clamp(6rem, 16vw, 12rem), monumental clamp(10rem, 30vw, 22rem)). An aperture ground draws its
+ *   image at 71% of that, which this bound covers.
+ * - A mark in a split heading takes --split-mark (at most clamp(12rem, 26vw, 24rem)) above the
+ *   52rem breakpoint. Below it, a monumental one takes min(56vw, 30svh), and any other is sized as
+ *   outside the split.
+ */
+export function markSizes(
+  mark: { prominence: string; fold?: boolean; split?: boolean; ground?: string },
+  image: { width: number; height: number },
+): string {
+  const ratio = Number((image.width / image.height).toFixed(4));
+  const wide = (length: string): string => (ratio === 1 ? length : `calc(${length} * ${ratio})`);
+  const aperture = mark.ground === "aperture";
+  const foldEntry = `min(clamp(${pageRem(5)}, 18vh, ${pageRem(14)}), 22vw)`;
+  const base: Record<string, string> = {
+    seal: pageRem(5),
+    prominent: `clamp(${pageRem(6)}, 16vw, ${pageRem(12)})`,
+    monumental: `clamp(${pageRem(10)}, 30vw, ${pageRem(22)})`,
+  };
+  const outside = (): string => {
+    if (mark.fold) return aperture ? foldEntry : wide(foldEntry);
+    if (mark.prominence === "compact") return wide(pageRem(2.25));
+    return base[mark.prominence] ?? base.prominent;
+  };
+  if (!mark.split) return outside();
+  const splitMark = `clamp(${pageRem(12)}, 26vw, ${pageRem(24)})`;
+  // A compact mark is height-driven, so in a split heading it is --split-mark tall.
+  const wideSplit = mark.prominence === "compact" ? wide(splitMark) : splitMark;
+  const narrow = mark.prominence === "monumental" ? "min(56vw, 30vh)" : outside();
+  return `(min-width: 52.0625rem) ${wideSplit}, ${narrow}`;
+}
+
 /** The capability's short name: "website-bot.capability/layered-parallax@1" -> "layered-parallax". */
 export function capabilityName(ref: string): string {
   return ref.replace(/^website-bot\.capability\//, "").replace(/@\d+$/, "");
