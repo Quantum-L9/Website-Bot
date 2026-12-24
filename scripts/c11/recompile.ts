@@ -42,6 +42,12 @@ const TEXT_IR = "l9.target-ir/templated-text@1";
 export const SHELL_OUTPUTS = [
   { path: "src/components/RelatedLinks.astro", after: "src/components/LeadForm.astro" },
   { path: "src/pages/404.astro", after: "src/pages/robots.txt.ts" },
+  { path: "src/components/Network.astro", after: "src/components/Figure.astro" },
+  { path: "src/lib/tones.ts", after: "src/lib/presentation.ts" },
+  {
+    path: "src/components/capabilities/ConstellationIllustration.astro",
+    after: "src/components/capabilities/RelationshipGraphIllustration.astro",
+  },
 ] as const;
 
 /** The redirect map input and the vercel.json value it binds. */

@@ -10,9 +10,10 @@
 // frame whose height the stylesheet reserves, so nothing moves when it loads. Without either, no form
 // is rendered: the section offers the verified email, or says inquiries are not enabled, and offers
 // the phone when the spec has one, never a submit that reaches nobody.
-import { leadCapture, spec } from "../data/site";
+import { leadCapture, presentation, spec } from "../data/site";
 import { embeddedForm } from "../lib/presentation";
 
+const primaryClass = `action action-primary action-${presentation.actions.primary}`;
 const action = leadCapture.form_action;
 const primary = leadCapture.primary_action;
 const phone = leadCapture.phone_action;
@@ -43,7 +44,7 @@ const services = spec.routes.filter((route) => route.slug.startsWith("/services/
       <label><span data-wb-template-copy>Project details</span> <textarea name="message" rows="5" required></textarea></label>
       <p class="lead-form-consent" data-wb-template-copy>By submitting, you agree to be contacted by phone, text, or email about your project.</p>
       <div class="actions">
-        <button class="action action-primary" type="submit" data-cta>{submitLabel}</button>
+        <button class={primaryClass} type="submit" data-cta>{submitLabel}</button>
         {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
       </div>
     </form>
@@ -59,13 +60,13 @@ const services = spec.routes.filter((route) => route.slug.startsWith("/services/
     </>
   ) : email ? (
     <div class="actions">
-      <a class="action action-primary" data-cta href={email.href}>{email.label}</a>
+      <a class={primaryClass} data-cta href={email.href}>{email.label}</a>
       {phone && <a class="action action-secondary" data-cta href={phone.href}>{phone.label}</a>}
     </div>
   ) : (
     <>
       <p class="lead-form-unavailable" role="note" data-wb-template-copy>Online inquiries are not yet enabled in this preview.</p>
-      {phone && <div class="actions"><a class="action action-primary" data-cta href={phone.href}>{phone.label}</a></div>}
+      {phone && <div class="actions"><a class={primaryClass} data-cta href={phone.href}>{phone.label}</a></div>}
     </>
   )}
 </div>

@@ -30,22 +30,32 @@ img { max-width: 100%; height: auto; }
   /* In the fold a heading also scales with the height of the screen. */
   --size-fold-display: min(clamp(2rem, 5vw, 4.5rem), max(1.75rem, 7svh));
   --size-fold-monumental: min(clamp(2.25rem, 7vw, 6rem), max(1.875rem, 9svh));
+  /* A colossal heading is a few words (presentation.ts), so it may be as wide as the screen. */
+  --size-colossal: clamp(2.75rem, 11.5vw, 11rem);
+  --size-fold-colossal: min(var(--size-colossal), max(2.5rem, 19svh));
   --h1: var(--size-display);
 }
 main:has(h1.scale-monumental) { --h1: var(--size-monumental); }
 main:has(.fold h1.scale-display) { --h1: var(--size-fold-display); }
 main:has(.fold h1.scale-monumental) { --h1: var(--size-fold-monumental); }
+main:has(h1.scale-colossal) { --h1: var(--size-colossal); }
+main:has(.fold h1.scale-colossal) { --h1: var(--size-fold-colossal); }
 .balanced-headings .heading { text-wrap: balance; }
-.role-display { font-family: var(--font-display); }
-.role-statement { font-family: var(--font-statement); font-weight: 400; }
+.role-display { font-family: var(--font-display); font-weight: var(--weight-display); }
+.role-statement { font-family: var(--font-statement); font-weight: var(--weight-statement); }
+.scale-caption { font-size: 0.85rem; line-height: 1.4; }
+.scale-body { font-size: 1rem; line-height: 1.4; }
+.scale-lede { font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.35; }
 .scale-h3 { font-size: var(--size-h3); }
 .scale-h2 { font-size: var(--size-h2); }
 .scale-display { font-size: var(--size-display); }
 .scale-monumental { font-size: var(--size-monumental); }
+.scale-colossal { font-size: var(--size-colossal); line-height: 0.95; }
 h2.scale-display { font-size: min(var(--size-display), max(var(--h1) * 0.86, var(--size-h2))); }
 h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
-.treatment-luminous { color: var(--color-accent-soft, var(--color-accent)); text-shadow: 0 0 1.5em var(--color-accent); }
-.eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-accent-soft, var(--color-accent)); }
+h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, var(--size-h2))); }
+.treatment-luminous { color: var(--color-label); text-shadow: 0 0 1.5em var(--color-accent); }
+.eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-label); }
 .eyebrow-uppercase .eyebrow:not(.eyebrow-long) { text-transform: uppercase; }
 .emphasis-three_level .subheading, .emphasis-three_level .block { opacity: 0.86; }
 .emphasis-three_level .caption-detail, .emphasis-three_level figcaption { opacity: 0.7; }
@@ -57,18 +67,30 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .rhythm-chapter { --rhythm: clamp(4.5rem, 9.5vw, 8.5rem); }
 .rhythm-tight { --rhythm: clamp(3rem, 5.5vw, 4.5rem); }
 .section { position: relative; overflow: hidden; padding: calc(var(--rhythm) / 2) var(--gutter); }
-.section-body { position: relative; z-index: 1; max-width: var(--content-width); margin: 0 auto; display: grid; gap: calc(var(--gutter) * 1.5); }
+.section-body { position: relative; z-index: 1; width: 100%; max-width: var(--content-width); margin: 0 auto; display: grid; gap: calc(var(--gutter) * 1.5); }
 .measure-narrow .copy { max-width: 36rem; }
 .measure-normal .copy { max-width: 46rem; }
+/* Unmeasured copy may fill the content width; its running text still stops at a readable line. */
+.section:not([class*="measure-"]) .content-unit > :is(p, .faq-list, blockquote) { max-width: 46rem; }
+.align-center:not([class*="measure-"]) .content-unit > :is(p, .faq-list, blockquote) { margin-inline: auto; }
 .measure-wide .copy { max-width: 60rem; }
 .align-center .section-body, .align-center .copy { text-align: center; justify-items: center; margin-inline: auto; }
+/* The far side of the content width: an indented column, its text still read from the start. */
+.align-end .copy { margin-left: auto; }
 .layout-split .section-body, .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: 1fr 1fr; align-items: start; }
 .ratio-narrow-wide .section-body { grid-template-columns: 2fr 3fr; }
 .ratio-wide-narrow .section-body { grid-template-columns: 3fr 2fr; }
+.ratio-slim-broad .section-body { grid-template-columns: 1fr 2fr; }
+.ratio-broad-slim .section-body { grid-template-columns: 2fr 1fr; }
 .layout-pair .copy { display: contents; }
 .layout-pair .copy > .eyebrow { grid-column: 1 / -1; margin: 0 0 calc(var(--gutter) * -1); }
 .layout-pair.stagger .content-unit:nth-child(2) { margin-top: calc(var(--gutter) * 2); }
 .divider-axis .content-unit + .content-unit { border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
+/* A divider stands between units. A section that already opens with a rule of its own gets no second
+   one right under it: there the units are divided by a line between the columns, or, stacked, between
+   the units. */
+.layout-pair.divider-hairline:not(.rule-hairline) .content-unit { border-top: 1px solid var(--color-rule); padding-top: 1.25rem; }
+.layout-pair.divider-hairline.rule-hairline .content-unit + .content-unit { border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
 .divider-hairline .figure { border-top: 1px solid var(--color-rule); padding-top: 1rem; }
 .rule-hairline .faq { border-top: 1px solid var(--color-rule); }
 /* The beam leads into the section from its top padding and never runs through the copy (WB-1 P3-04). */
@@ -77,7 +99,9 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
  * on a wide one it stands beside it, in full, so its own names can be read and no line of copy runs
  * through a stroke (WB-1 P3-03). */
 .layout-overlay .section-body { grid-template-columns: 1fr; }
-.layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: var(--gutter); }
+.layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: calc(var(--gutter) * 1.25); }
+.layout-spine .content-unit { position: relative; }
+.layout-spine .content-unit::before { content: ""; position: absolute; left: calc(var(--gutter) * -1.25 - 0.35rem); top: 0.5em; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 0.3rem var(--color-ground); }
 .focal-statement .pull-quote { font-family: var(--font-statement); font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); margin: 0; }
 
 /* Grounds: field, light position, intensity, horizon. */
@@ -95,6 +119,7 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 /* Lists. */
 .block { margin: 0 0 1em; }
 .content-unit > :last-child { margin-bottom: 0; }
+.content-unit > :last-child > li:last-child { margin-bottom: 0; }
 /* Units that stand under each other keep a clear step between them; side by side the columns' gap does. */
 .content-unit + .content-unit { margin-top: 2rem; }
 .layout-sequence .section-body:not(:has(> .figure)) .content-unit + .content-unit { margin-top: 0; }
@@ -107,6 +132,9 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .list-numbered-caps li { counter-increment: step; margin-bottom: 0.75em; }
 .list-numbered-caps li::before { content: counter(step, decimal-leading-zero); display: block; font-family: var(--font-display); letter-spacing: var(--tracking-eyebrow); color: var(--color-accent); }
 .list-ranked { list-style: decimal; }
+.list-ranked li { padding-left: 0.35em; margin-bottom: 0.6em; }
+.list-ranked li:first-child { font-size: 1.2em; font-weight: 600; }
+.list-ranked li::marker { color: var(--color-accent); font-weight: 600; }
 .list-glyph-fractured { list-style: none; padding-left: 0; }
 .list-glyph-fractured li::before { content: "◇ "; color: var(--color-accent); }
 
@@ -118,12 +146,7 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .figure .node text { fill: var(--color-text); font-size: 4px; font-family: var(--font-display); }
 .figure.framed { border: 1px solid var(--color-rule); border-radius: var(--radius); padding: var(--gutter); }
 .figure figcaption { font-size: 0.8rem; margin-top: 0.75rem; }
-.diagram-states { list-style: none; padding: 0; display: flex; gap: 0.5rem; flex-wrap: wrap; }
-.diagram-states .state { border: 1px solid var(--color-rule); border-radius: var(--radius); padding: 0.4rem 0.8rem; }
-.diagram-states .current { background: var(--color-accent-strong, var(--color-accent)); }
-.form-ranked-lane .diagram-states { flex-direction: column; }
-.form-gate .diagram-states .state + .state::before { content: "→ "; }
-.skip { position: absolute; left: -999px; }
+.skip { position: absolute; left: -200vw; }
 .skip:focus { position: static; }
 /* Where the skip link lands: a place, not a row of the section. */
 .figure-end { position: absolute; }
@@ -140,34 +163,46 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 .mark-compact img { height: var(--mark-size); width: auto; }
 /* The aperture is a round ground behind the mark, never a crop of it: the inset keeps a square mark's
  * corners (a wordmark) inside the circle, so the locked logo shows whole (WB-1 P3-01). */
-.mark-ground-aperture { box-sizing: border-box; width: var(--mark-size); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--color-ground); box-shadow: 0 0 2.5rem var(--color-accent); }
+.mark-ground-aperture { box-sizing: border-box; width: var(--mark-size); aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--mark-ground); box-shadow: 0 0 2.5rem var(--color-accent); }
 .mark-monumental.mark-ground-aperture, .mark-seal.mark-ground-aperture, .align-center .mark-ground-aperture { margin-inline: auto; }
 /* 71% of the circle is the inscribed square, so every corner of a square mark stays inside the ground;
  * lighten lets the ground show through the mark's own dark field, so no square edge shows. That needs a
  * ground darker than the mark: on a light scheme the disc is the text's ink, never the page's colour,
- * which would wash the whole mark out. */
+ * which would wash the whole mark out. It is the page's own dark colour whatever the section's tone. */
 .mark-ground-aperture img { width: 71%; height: auto; margin: 0; mix-blend-mode: lighten; }
-.scheme-light .mark-ground-aperture { background: var(--color-text); }
 
 /* Actions. */
 .actions { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
 .align-center .actions { justify-content: center; }
 /* One long word breaks inside the button before the button leaves the screen. */
 .action { max-width: 100%; overflow-wrap: anywhere; }
-.action-primary { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--color-accent-strong, var(--color-accent)); color: var(--color-text); text-decoration: none; font-weight: 600; }
+.action-primary { display: inline-block; padding: 0.75rem 1.4rem; border-radius: 999px; background: var(--color-accent-strong, var(--color-accent)); color: var(--color-on-action); text-decoration: none; font-weight: 600; }
 .action-luminous { box-shadow: 0 0 1.5rem var(--color-accent); }
 /* On-accent text (L4-G6): the strong accent is dark on a light scheme, so text on it takes the
-   ground colour there; on a dark scheme it keeps the text colour. */
-.scheme-light .action-primary,
-.scheme-light .active-pill-and-glyph [aria-current="page"],
-.scheme-light .diagram-states .current { color: var(--color-ground); }
-.action-secondary { align-self: center; text-decoration: underline; text-underline-offset: 0.25em; }
+   ground colour there; on a dark scheme it keeps the text colour (tones.ts pageColours). */
+.active-pill-and-glyph [aria-current="page"],
+.active-pill [aria-current="page"],
+.diagram-states .current { color: var(--color-on-action); }
+.action-text-link { align-self: center; text-decoration: underline; text-underline-offset: 0.25em; }
+.action-outline { display: inline-block; padding: 0.75rem 1.4rem; border: 1px solid currentColor; border-radius: 999px; text-decoration: none; font-weight: 600; }
 
 /* FAQ. */
 .faqs { margin: 1.5rem 0 0; }
 .faq { padding-block: 1.25rem; }
 .faq dt { font-weight: 600; }
 .faq dd { margin: 0.35rem 0 0; }
+/* The browser's own disclosure: every answer is in the page, and opens without a script. */
+.faq-disclosure { width: 100%; text-align: start; }
+.align-center .content-unit:has(> .faq-disclosure) { width: 100%; }
+.faq-disclosure .faq { padding: 0; border-top: 1px solid var(--color-rule); }
+.faq-disclosure .faq:last-child { border-bottom: 1px solid var(--color-rule); }
+/* The next section's own rule closes the list. */
+.section:has(+ .section.rule-hairline:not(.toned)) .faq-disclosure .faq:last-child { border-bottom: 0; }
+.faq-disclosure summary { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: 1.25rem; cursor: pointer; font-family: var(--font-display); font-size: clamp(1.05rem, 1.6vw, 1.3rem); line-height: 1.35; list-style: none; }
+.faq-disclosure summary::-webkit-details-marker { display: none; }
+.faq-disclosure summary::after { content: "+"; flex: none; color: var(--color-label); font-size: 1.4em; line-height: 1; }
+.faq-disclosure [open] summary::after { content: "−"; }
+.faq-disclosure .faq__answer { margin: 0 0 1.5rem; max-width: 42rem; }
 
 /* Navigation: placement and material from the spec. */
 .site-nav { display: flex; align-items: center; gap: 1rem; padding: 0.5rem 1rem; z-index: 6; }
@@ -198,10 +233,11 @@ h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.9
 @media (max-width: 52rem) {
   .nav-routes { display: none; }
   .nav-narrow { display: block; }
-  .narrow-stack .section-body { grid-template-columns: 1fr; }
-  .layout-pair .copy { display: block; }
+  .section:not(.narrow-keep) .section-body { grid-template-columns: 1fr; }
+  .layout-pair:not(.narrow-keep) .copy { display: block; }
   .layout-pair .copy > .eyebrow { margin: 0 0 0.75rem; }
   .divider-axis .content-unit + .content-unit { border-left: 0; padding-left: 0; }
+  .layout-pair.divider-hairline.rule-hairline .content-unit + .content-unit { border-left: 0; padding-left: 0; border-top: 1px solid var(--color-rule); padding-top: 1.25rem; }
 }
 
 /* Footer. */
@@ -235,7 +271,7 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 .section.fold { padding-top: min(9svh, 10vw, 7rem); display: flex; flex-direction: column; }
 /* A first section fills the screen only where the mark or a picture is the scene itself. Any other is
  * as tall as what it says, and the next section shows below it. */
-.section.fold:has(.mark-center-split, .mark-monumental, .picture-full-bleed) {
+.section.fold:has(.mark-center-split, .mark-monumental, .picture-full-bleed, .picture-backdrop) {
   min-height: calc(100svh - var(--dock-space));
   padding-block: clamp(0.75rem, 3svh, 2.5rem) calc(var(--dock-space) + clamp(0.5rem, 2svh, 1.5rem));
   justify-content: center;
@@ -244,6 +280,7 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 .section.fold .section-body { width: 100%; gap: clamp(0.5rem, 2svh, 1.5rem); }
 .section.fold h1.scale-display { font-size: var(--size-fold-display); }
 .section.fold h1.scale-monumental { font-size: var(--size-fold-monumental); }
+.section.fold h1.scale-colossal { font-size: var(--size-fold-colossal); }
 .section.fold .mark[data-fold-entry] img { width: auto; height: min(clamp(5rem, 18svh, 14rem), 22vw); margin-inline: auto; }
 /* In the fold an aperture takes the fold's mark size, and its mark keeps the inscribed-square inset. */
 .section.fold .mark-ground-aperture[data-fold-entry] { --mark-size: calc(min(clamp(5rem, 18svh, 14rem), 22vw) / 0.71); }
@@ -324,11 +361,12 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 /* A mark at the end of the first section has a column of its own on a wide screen: the copy never runs
  * under it, and both keep to the sections' column. */
 @media (min-width: 52.0625rem) {
-  .section.fold:has(> .mark-corner-end, > .mark-beside-end) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--gutter) * 1.5); align-items: center; padding-inline: max(var(--gutter), (100% - var(--content-width)) / 2); }
-  .section.fold:has(> .mark-corner-end, > .mark-beside-end) > .section-body { grid-area: 1 / 1; max-width: none; margin: 0; }
-  .section.fold > .mark-corner-end, .section.fold > .mark-beside-end { grid-area: 1 / 2; }
-  .section.fold:has(> .mark-corner-end, > .mark-beside-end) .content-unit.content-unit.content-unit { display: block; }
-  .section.fold:has(> .mark-corner-end, > .mark-beside-end) .block { max-width: 46rem; }
+  .section:has(> .mark-corner-end, > .mark-beside-end) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(var(--gutter) * 1.5); align-items: center; padding-inline: max(var(--gutter), (100% - var(--content-width)) / 2); }
+  .section:has(> .mark-corner-end, > .mark-beside-end) > .section-body { grid-area: 1 / 1; max-width: none; margin: 0; }
+  .section > .mark-corner-end, .section > .mark-beside-end { grid-area: 1 / 2; }
+  .section > .mark-corner-end { align-self: start; }
+  .section:has(> .mark-corner-end, > .mark-beside-end) .content-unit.content-unit.content-unit { display: block; }
+  .section:has(> .mark-corner-end, > .mark-beside-end) .block { max-width: 46rem; }
 }
 
 /* A screen as low as a phone held sideways: the scene gives way, so the action stays above the dock. */
@@ -364,7 +402,7 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 .layout-sequence .section-body:not(:has(> .figure)) > .copy > .content-unit:nth-child(1 of .content-unit):nth-last-child(odd of .content-unit) { grid-column: 1 / -1; max-width: 46rem; }
 /* On a narrow viewport a pair or a sequence is one column, whether or not it carries a figure. */
 @media (max-width: 52rem) {
-  .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: 1fr; }
+  .layout-pair:not(.narrow-keep) .section-body, .layout-sequence:not(.narrow-keep) .section-body { grid-template-columns: 1fr; }
 }
 
 @media (min-width: 52.0625rem) {
@@ -381,7 +419,6 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .nav-solid { background: var(--color-surface, var(--color-ground)); border-bottom: 1px solid var(--color-rule); }
 .active-underline [aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; font-weight: 600; }
 .active-pill [aria-current="page"] { background: var(--color-accent-strong, var(--color-accent)); }
-.scheme-light .active-pill [aria-current="page"] { color: var(--color-ground); }
 @media (max-width: 52rem) {
   .nav-top-bar .nav-narrow { margin-left: auto; }
 }
@@ -392,9 +429,11 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .picture img { display: block; width: 100%; height: auto; border-radius: var(--radius); }
 .picture-inset { width: 100%; max-width: 44rem; margin-block: calc(var(--gutter) * 1.25) 0; }
 .align-center .picture-inset { margin-inline: auto; }
-.picture-full-bleed { width: 100%; }
-.picture-full-bleed img { border-radius: 0; max-height: 70svh; object-fit: cover; }
-.picture-beside img { max-width: none; }
+/* From one edge of the screen to the other: the picture leaves the section's gutter. */
+.picture-full-bleed { width: calc(100% + var(--gutter) * 2); margin-inline: calc(var(--gutter) * -1); }
+.picture-full-bleed img { border-radius: 0; max-height: 78svh; object-fit: cover; }
+.picture-full-bleed + .section-body { margin-top: calc(var(--rhythm) * 0.6); }
+.picture-beside img { max-width: 100%; }
 @media (max-width: 52rem) {
   .picture-narrow-hide { display: none; }
 }
@@ -493,7 +532,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
     .capability-layered-parallax .scene-layer,
     .capability-scroll-reveal .content-unit,
     .capability-scroll-reveal .picture,
-    .capability-scroll-reveal .faq,
+    .capability-scroll-reveal .faq-list .faq,
     .capability-kinetic-heading .content-unit > .heading {
       animation-duration: auto;
       animation-timing-function: linear;
@@ -502,9 +541,305 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
     }
     .capability-layered-parallax .scene-layer { animation-name: scene-parallax; animation-range: cover; }
     .capability-layered-parallax.scene-drift .scene-layer { animation-name: scene-drift; }
-    .capability-scroll-reveal .content-unit, .capability-scroll-reveal .picture, .capability-scroll-reveal .faq { animation-name: scene-reveal; animation-range: entry 0% entry 70%; }
+    .capability-scroll-reveal .content-unit, .capability-scroll-reveal .picture, .capability-scroll-reveal .faq-list .faq { animation-name: scene-reveal; animation-range: entry 0% entry 70%; }
     /* entry, not cover: a heading already in view when the page opens, or on a page too short to
      * scroll it further, is fully drawn. */
     .capability-kinetic-heading .content-unit > .heading { animation-name: scene-kinetic; animation-range: entry 0% entry 100%; }
   }
 }
+
+/* ---------------------------------------------------------------- tone
+ * A colour block. theme.css gives each tone its own ground and the colours that read on it
+ * (tones.ts), under the names the rest of this file uses. */
+.toned { background: var(--color-ground); color: var(--color-text); }
+.toned.ground-none { background: var(--color-ground); }
+.section.has-picture-full-bleed { padding-top: 0; }
+/* Where the ground changes, each side keeps its own room; two sections of one tone read as one. */
+.section.toned:not(.has-picture-full-bleed) { padding-top: calc(var(--rhythm) * 0.8); }
+.section.toned { padding-bottom: calc(var(--rhythm) * 0.8); }
+.section:not(.toned):has(+ .toned) { padding-bottom: calc(var(--rhythm) * 0.8); }
+.toned + .section:not(.toned, .has-picture-full-bleed) { padding-top: calc(var(--rhythm) * 0.8); }
+.tone-surface + .section.tone-surface, .tone-inverse + .section.tone-inverse, .tone-accent + .section.tone-accent { padding-top: 0; }
+.site-footer.toned { border-top: 0; }
+.section.toned + .related { padding-top: calc(var(--gutter) * 1.5); }
+.section.toned + .related ul { border-top: 0; padding-top: 0; }
+/* Muted text on the accent, or over a picture, would lose the contrast its colour was chosen for. */
+.tone-accent :is(.block, .subheading, figcaption, .caption-detail), .has-picture-backdrop :is(.block, .subheading) { opacity: 1 !important; }
+
+/* Grounds drawn as a quiet texture, in the rule colour. It fades out
+ * before it reaches the copy. */
+.align-center:is(.ground-grid, .ground-dots, .ground-lines) { --light-x: 50%; --light-y: 0%; }
+.ground-grid, .ground-dots, .ground-lines { --texture: color-mix(in srgb, var(--color-rule) calc(var(--ground-mix, 30%) * 1.4), transparent); background-color: var(--color-ground); }
+.ground-grid { background-image: radial-gradient(ellipse 72% 95% at var(--light-x, 96%) var(--light-y, 30%), transparent 10%, var(--color-ground) 72%), linear-gradient(var(--texture) 1px, transparent 1px), linear-gradient(90deg, var(--texture) 1px, transparent 1px); background-size: 100% 100%, 4.5rem 4.5rem, 4.5rem 4.5rem; background-position: 0 0, 50% 0, 50% 0; }
+.ground-dots { background-image: radial-gradient(ellipse 72% 95% at var(--light-x, 96%) var(--light-y, 30%), transparent 10%, var(--color-ground) 72%), radial-gradient(circle, var(--texture) 1.5px, transparent 1.6px); background-size: 100% 100%, 1.5rem 1.5rem; }
+.ground-lines { background-image: radial-gradient(ellipse 72% 95% at var(--light-x, 96%) var(--light-y, 30%), transparent 10%, var(--color-ground) 72%), repeating-linear-gradient(115deg, var(--texture) 0 1px, transparent 1px 1.1rem); }
+
+/* Hairlines between sections that share a ground, site-wide or for one section. */
+.separator-hairline .section:not(.fold, .toned, .rule-none)::before, .section.rule-hairline:not(.fold, .toned)::before { content: ""; position: absolute; z-index: 1; top: 0; left: 50%; width: min(var(--content-width), 100% - var(--gutter) * 2); height: 1px; translate: -50% 0; background: var(--color-rule); pointer-events: none; }
+
+/* ------------------------------------------------------------ hierarchy */
+.lede-large .role-lede, .lede-large:not(:has(.role-lede)) .content-unit:first-of-type > p.block:first-of-type, .section.fold.lede-large .role-lede { font-size: clamp(1.15rem, 1.75vw, 1.5rem); line-height: 1.5; }
+.focal-heading .content-unit:first-of-type > .heading { margin-bottom: 0.65em; }
+.focal-list :is(.steps, .bullets) { font-size: 1.08em; margin-top: 1.75rem; }
+.focal-mark > .section-body { gap: calc(var(--gutter) * 2); }
+.focal-channel .action-channel, .focal-channel .role-channel { font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 2rem); overflow-wrap: anywhere; }
+.role-caption { font-size: 0.875rem; line-height: 1.55; }
+.role-eyebrow { font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-label); }
+.role-channel { font-weight: 600; }
+/* A pull quote stands out wherever it is, and is the scene of a section whose focus is its statement. */
+.pull-quote { margin: 0 0 1em; padding-left: 1.25rem; border-left: 2px solid var(--color-accent); font-family: var(--font-statement); font-size: 1.25rem; line-height: 1.45; }
+.focal-statement .pull-quote { padding-left: 0; border-left: 0; }
+
+/* ---------------------------------------------------------- arrangement */
+/* Columns: equal sections beside each other, as many as fit, each under its own line. */
+.layout-columns .copy, .layout-lane .copy { max-width: none; width: 100%; }
+.layout-columns .copy { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: calc(var(--gutter) * 1.5); }
+.layout-columns .copy > :not(.content-unit) { grid-column: 1 / -1; }
+.layout-columns .content-unit { margin-top: 0; padding-top: 1.25rem; border-top: 2px solid var(--color-accent); }
+.layout-columns .content-unit > .heading, .layout-lane .content-unit > .heading { font-size: var(--size-h3); }
+/* Lane: each section is a ruled row, its heading beside its copy. */
+.layout-lane .content-unit { margin-top: 0; padding-block: clamp(1.5rem, 3vw, 2.5rem); border-top: 1px solid var(--color-rule); }
+.layout-lane .content-unit:last-of-type { border-bottom: 1px solid var(--color-rule); }
+.layout-lane .content-unit > .heading { font-size: clamp(1.35rem, 2.6vw, 2.1rem); }
+.layout-lane .content-unit > :not(.heading) { max-width: 42rem; }
+@media (min-width: 52.0625rem) {
+  .layout-lane .content-unit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--gutter) * 1.5); }
+  .layout-lane .content-unit > .heading { grid-column: 1; grid-row: 1 / span 12; margin: 0; }
+  .layout-lane .content-unit > :not(.heading) { grid-column: 2; }
+  .copy-end .section-body:has(> .figure) > .copy { order: 2; }
+  .copy-end .section-body:not(:has(> .figure)) .content-unit > .heading { grid-column: 2; }
+  .copy-end .section-body:not(:has(> .figure)) .content-unit > :not(.heading) { grid-column: 1; grid-row: auto; }
+  .stagger:not(.layout-pair) .content-unit:nth-child(even) { margin-left: calc(var(--gutter) * 3); }
+}
+
+/* ---------------------------------------------------------------- lists */
+.item-colon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.item-name { font-weight: 600; }
+.list-plain .item-colon, .list-bullet .item-colon, .list-ranked .item-colon, .list-glyph-fractured .item-colon { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.list-plain { list-style: none; padding-left: 0; }
+.list-plain li { margin-bottom: 0.6em; }
+.list-numbered-caps .item-name, .list-ruled .item-name, .list-numerals .item-name, .list-glyph-connected .item-name { display: block; font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.2em; line-height: 1.3; margin-bottom: 0.25em; }
+/* Set on its own line, the text after a name begins like a sentence. */
+:is(.list-numbered-caps, .list-ruled, .list-numerals, .list-glyph-connected) .item-text { display: block; }
+:is(.list-numbered-caps, .list-ruled, .list-numerals, .list-glyph-connected) .item-text::first-letter { text-transform: uppercase; }
+.motif-glyph-sphere_node .list-bullet { list-style: none; padding-left: 0; }
+.motif-glyph-sphere_node .list-bullet li { position: relative; padding-left: 1.6em; }
+.motif-glyph-sphere_node .list-bullet li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.75em; height: 0.75em; border-radius: 50%; background: radial-gradient(circle at 32% 30%, var(--color-accent-soft, var(--color-accent)), var(--color-accent) 55%, var(--color-ground)); }
+/* Connected: the items hang on one line, node by node. */
+.list-glyph-connected { list-style: none; padding-left: 0; }
+.list-glyph-connected li { position: relative; padding: 0 0 1.5em 2.25em; }
+.list-glyph-connected li::before { content: ""; position: absolute; left: 0; top: 0.35em; width: 0.8em; height: 0.8em; border: 2px solid var(--color-accent); border-radius: 50%; background: var(--color-ground); z-index: 1; }
+.list-glyph-connected li:not(:last-child)::after { content: ""; position: absolute; left: calc(0.4em - 1px); top: 0.9em; bottom: -0.35em; width: 2px; background: var(--color-rule); }
+/* Ruled: rows under hairlines, a name beside its text. */
+.list-ruled { list-style: none; padding-left: 0; }
+.list-ruled li { padding-block: 1.1em; border-top: 1px solid var(--color-rule); font-size: 1.05em; }
+.list-ruled li:last-child { border-bottom: 1px solid var(--color-rule); }
+/* Numerals: large figures in columns. */
+.list-numerals { list-style: none; padding-left: 0; counter-reset: numeral; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.5rem), 1fr)); gap: calc(var(--gutter) * 1.25); }
+.list-numerals li { counter-increment: numeral; padding-top: 1rem; border-top: 1px solid var(--color-rule); }
+.list-numerals li::before { content: counter(numeral); display: block; margin-bottom: 0.2em; font-family: var(--font-display); font-weight: var(--weight-display); font-size: clamp(3rem, 5.5vw, 4.75rem); line-height: 1; letter-spacing: -0.03em; color: var(--color-accent); }
+.layout-stack .copy:has(> .content-unit > :is(.list-numerals, .list-ruled)) { max-width: none; width: 100%; }
+.layout-stack .copy:has(> .content-unit > :is(.list-numerals, .list-ruled)) .content-unit > :not(.list-numerals, .list-ruled) { max-width: 46rem; }
+@media (min-width: 52.0625rem) {
+  .layout-stack .list-ruled .item, .layout-split .content-unit > .list-ruled:last-child .item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--gutter) * 1.5); align-items: baseline; }
+}
+
+/* ------------------------------------------------------------- pictures */
+.aspect-square img { aspect-ratio: 1; object-fit: cover; }
+.aspect-portrait img { aspect-ratio: 4 / 5; object-fit: cover; }
+.aspect-landscape img { aspect-ratio: 3 / 2; object-fit: cover; }
+.aspect-wide img { aspect-ratio: 16 / 9; object-fit: cover; }
+.aspect-cinema img { aspect-ratio: 21 / 9; object-fit: cover; }
+.focus-top img { object-position: 50% 0; }
+.focus-bottom img { object-position: 50% 100%; }
+.focus-start img { object-position: 0 50%; }
+.focus-end img { object-position: 100% 50%; }
+.picture-overlaps { overflow: visible; z-index: 2; }
+.picture-overlaps .picture { margin-top: calc(var(--rhythm) * -0.95); position: relative; z-index: 2; }
+@media (min-width: 52.0625rem) {
+  /* The picture fills its half of the screen to the edge, as tall as the section. */
+  .picture-bleeds { display: grid; padding-block: 0; }
+  .picture-bleeds .section-body { max-width: none; margin: 0; padding-left: max(0px, (100% - var(--content-width)) / 2); align-items: center; }
+  .picture-bleeds .copy { padding-block: calc(var(--rhythm) * 0.9); }
+  .picture-bleeds .picture-beside { align-self: stretch; margin-right: calc(var(--gutter) * -1); min-height: 26rem; position: relative; }
+  .picture-bleeds .picture-beside img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; border-radius: 0; }
+  .picture-bleeds.copy-end .section-body { padding-left: 0; padding-right: max(0px, (100% - var(--content-width)) / 2); }
+  .picture-bleeds.copy-end .picture-beside { margin-right: 0; margin-left: calc(var(--gutter) * -1); }
+  .section.fold.picture-bleeds { min-height: min(46rem, 100svh - var(--dock-space) - var(--bar-space)); padding-block: 0; }
+}
+/* A backdrop stands behind the copy. The scrim is the section's own ground at the strength that keeps
+ * the copy's contrast on any pixel (tones.ts scrimStrength), in full wherever copy can stand, and
+ * opens toward the side that holds none. */
+.has-picture-backdrop { display: grid; align-items: center; min-height: min(40rem, 82svh); }
+.picture-backdrop { position: absolute; inset: 0; z-index: 0; }
+.picture-backdrop img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.picture-backdrop::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-ground) var(--scrim), transparent); }
+@media (min-width: 52.0625rem) {
+  .has-picture-backdrop:is(.align-start, .align-end) .copy { max-width: 38rem; }
+  .has-picture-backdrop { --copy-edge: calc(max(var(--gutter), (100% - var(--content-width)) / 2) + 40rem); }
+  .has-picture-backdrop.align-start .picture-backdrop::after { background: linear-gradient(90deg, color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 8%), transparent) 0 40%, color-mix(in srgb, var(--color-ground) var(--scrim), transparent) var(--copy-edge), color-mix(in srgb, var(--color-ground) 12%, transparent) 100%); }
+  .has-picture-backdrop.align-end .picture-backdrop::after { background: linear-gradient(270deg, color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 8%), transparent) 0 40%, color-mix(in srgb, var(--color-ground) var(--scrim), transparent) var(--copy-edge), color-mix(in srgb, var(--color-ground) 12%, transparent) 100%); }
+}
+@media (max-width: 52rem) {
+  .narrow-aspect-square img { aspect-ratio: 1; object-fit: cover; }
+  .narrow-aspect-portrait img { aspect-ratio: 4 / 5; object-fit: cover; }
+  .narrow-aspect-landscape img { aspect-ratio: 3 / 2; object-fit: cover; }
+  .narrow-aspect-wide img { aspect-ratio: 16 / 9; object-fit: cover; }
+  .narrow-aspect-cinema img { aspect-ratio: 21 / 9; object-fit: cover; }
+  .narrow-aspect-natural img { aspect-ratio: auto; }
+  /* Unless it covers, a backdrop on a phone is a picture above the copy, on the section's ground. */
+  .has-picture-backdrop:not(.backdrop-narrow-cover) { display: block; min-height: 0; padding-top: 0; }
+  .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop { position: relative; inset: auto; margin-inline: calc(var(--gutter) * -1); margin-bottom: 1.5rem; }
+  .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop img { height: auto; max-height: 38svh; aspect-ratio: 4 / 3; }
+  .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop::after { background: linear-gradient(to top, var(--color-ground), transparent 45%); }
+  .has-picture-backdrop.backdrop-narrow-hide { padding-top: calc(var(--rhythm) * 0.8); }
+  .picture-bleeds .picture-beside { margin-inline: calc(var(--gutter) * -1); }
+  .picture-bleeds .picture-beside img { border-radius: 0; }
+}
+
+/* -------------------------------------------------------------- figures */
+.figure { container-type: inline-size; }
+.relation-overlay { position: relative; z-index: 0; }
+@media (min-width: 52.0625rem) {
+  /* Never one that travels: it would pass over words it was not composed with. */
+  .relation-overlay:not(.scroll-linked) { margin-left: calc(var(--gutter) * -3); }
+  .relation-overlay svg { max-width: none; }
+  /* The figure stays while its copy scrolls past, a step at a time. */
+  .section:has(> .section-body > .scroll-linked) { overflow: clip; }
+  .section-body:has(> .scroll-linked) { align-items: start; }
+  .scroll-linked { position: sticky; top: max(var(--gutter), calc(var(--bar-space) + 1rem)); align-self: start; }
+  .section-body:has(> .pacing-short) .content-unit + .content-unit { margin-top: 3rem; }
+  .section-body:has(> .pacing-normal) .content-unit + .content-unit { margin-top: 5rem; }
+  .section-body:has(> .pacing-long) .content-unit + .content-unit { margin-top: min(9rem, 20svh); }
+}
+.section-body:has(> .step-emphasis) .content-unit + .content-unit > .heading { padding-left: 1rem; border-left: 3px solid var(--color-accent); }
+.focal-figure .figure svg { max-width: 40rem; }
+/* stage_indicator: one numbered dot for each state, filled to the current one. */
+.stage-dots { display: flex; justify-content: center; gap: 1.75rem; margin-top: 1.25rem; counter-reset: stage; font-size: 0.8rem; }
+.stage-dot { position: relative; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--color-accent); border-radius: 50%; counter-increment: stage; }
+.stage-dot::before { content: counter(stage); }
+.stage-dot + .stage-dot::after { content: ""; position: absolute; right: calc(100% + 1px); width: 1.75rem; height: 1px; background: var(--color-accent); }
+.stage-dot.reached { background: var(--color-accent-strong, var(--color-accent)); color: var(--color-on-action); }
+.section > .mark-footer { margin-top: calc(var(--gutter) * 1.5); position: relative; z-index: 1; }
+/* The constellation: hubs lit from one side, over points at three depths. */
+.figure .constellation { max-width: 42rem; overflow: visible; }
+.constellation .spoke { stroke: var(--color-accent); stroke-width: 0.8; opacity: 0.28; }
+.constellation .thread { stroke: var(--color-accent-soft, var(--color-accent)); stroke-width: 1; opacity: 0.6; }
+.constellation .trunk { fill: none; stroke: var(--color-accent); stroke-width: 1.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.constellation-path .trunk { stroke-width: 3.5; stroke-dasharray: none; }
+.constellation .point-far { fill: var(--color-accent-soft, var(--color-accent)); opacity: 0.55; }
+.constellation .point-mid { fill: var(--color-accent); opacity: 0.75; }
+.constellation .point-near { fill: var(--color-accent-strong, var(--color-accent)); }
+.constellation .hub-light { stop-color: color-mix(in srgb, var(--color-accent-soft, var(--color-accent)) 70%, white); }
+.constellation .hub-body { stop-color: var(--color-accent); }
+.constellation .hub-shade { stop-color: color-mix(in srgb, var(--color-accent-strong, var(--color-accent)) 80%, black); }
+.constellation .hub text { fill: var(--color-text); stroke: var(--color-ground); stroke-width: 6px; stroke-linejoin: round; paint-order: stroke; font-family: var(--font-display); font-size: 21px; font-weight: 600; text-transform: capitalize; }
+.constellation .current circle { stroke: var(--color-accent-soft, var(--color-accent)); stroke-width: 6px; }
+/* annotations: every state carries its number on the drawing. Fewer marks on a phone when the spec
+   asks for a reduced density: the names, the numbers and the line that joins them stay. */
+.annotated .stage-dot::before { content: none; }
+.annotated .stage-dot { width: 0.8rem; height: 0.8rem; }
+.annotated .stage-dot + .stage-dot::after { top: 50%; }
+.annotated .state-label::before { content: attr(data-number) " "; color: var(--color-label); font-weight: 400; }
+.annotated .current .state-label::before { color: inherit; }
+.figure .state-number.state-number { fill: var(--color-label); stroke: none; font-size: 4.5px; font-weight: 600; }
+.figure .constellation .state-number.state-number { fill: var(--color-ground); font-size: 18px; }
+
+/* Diagrams: the states as text, joined by lines the stylesheet draws. */
+.diagram-states { --track: var(--color-rule); list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.diagram-states .state { position: relative; padding: 0.9rem 1.1rem; border: 1px solid var(--color-rule); border-radius: var(--radius); background: var(--color-ground); line-height: 1.35; }
+.diagram-states .state-label { display: inline-block; font-weight: 600; }
+.diagram-states .state-label::first-letter { text-transform: uppercase; }
+.diagram-states .current { background: var(--color-accent-strong, var(--color-accent)); border-color: transparent; }
+/* flow: boxes in a row, each leading to the next; down the page where the column is narrow. */
+.form-flow .diagram-states, .form-gate .diagram-states { gap: 2.25rem; counter-reset: flow; }
+.form-flow .state { counter-increment: flow; }
+.form-flow .state::before { content: counter(flow, decimal-leading-zero); display: block; font-family: var(--font-display); font-size: 0.8rem; letter-spacing: var(--tracking-eyebrow); color: var(--color-label); }
+.form-flow .current::before { color: inherit; }
+.form-flow .state + .state::after, .form-gate .state + .state::after { content: ""; position: absolute; left: 1.6rem; bottom: calc(100% + 1px); width: 2px; height: 2.25rem; background: linear-gradient(var(--color-rule), var(--color-accent)); }
+/* gate: every step up to the current one is passed, the next ones wait behind it. */
+.form-gate .state { border-style: dashed; }
+.form-gate .reached, .form-gate .current { border-style: solid; }
+.form-gate .current { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+/* stage_track: one line, filled to the current stage. */
+.form-stage-track .diagram-states { gap: 0; }
+.form-stage-track .state { border: 0; border-radius: 0; background: none; padding: 0 0 1.75rem 2rem; color: inherit; }
+.form-stage-track .state::before { content: ""; position: absolute; left: 0; top: 0.2em; width: 1rem; height: 1rem; border-radius: 50%; background: var(--color-ground); border: 2px solid var(--color-rule); z-index: 1; }
+.form-stage-track :is(.reached, .current)::before { background: var(--color-accent); border-color: var(--color-accent); }
+.form-stage-track .state:not(:last-child)::after { content: ""; position: absolute; left: calc(0.5rem); top: 1rem; bottom: -0.2em; width: 2px; background: var(--color-rule); }
+.form-stage-track .reached:not(:last-child)::after { background: var(--color-accent); }
+/* ranked_lane: the first is the largest; each next one is set in and smaller. */
+.form-ranked-lane .diagram-states { gap: 0.5rem; counter-reset: rank; }
+.form-ranked-lane .state { counter-increment: rank; display: flex; gap: 1rem; align-items: baseline; border-width: 0 0 0 3px; border-radius: 0; border-color: var(--color-accent); }
+.form-ranked-lane .state::before { content: counter(rank); font-family: var(--font-display); font-size: 1.5rem; color: var(--color-label); }
+.form-ranked-lane .current::before { color: inherit; }
+.form-ranked-lane .state:nth-child(1) { font-size: 1.25em; }
+.form-ranked-lane .state:nth-child(n + 3) { margin-left: 1.5rem; font-size: 0.95em; }
+/* layers: plates resting on each other, the last the one everything stands on. */
+.form-layers .diagram-states { gap: 0; }
+.form-layers .state { border-radius: 0; margin-top: -1px; padding-block: 1.4rem; text-align: center; background: color-mix(in srgb, var(--color-accent) var(--plate, 6%), var(--color-ground)); }
+.form-layers .state:nth-child(1) { --plate: 4%; margin-inline: 18%; }
+.form-layers .state:nth-child(2) { --plate: 8%; margin-inline: 12%; }
+.form-layers .state:nth-child(3) { --plate: 12%; margin-inline: 6%; }
+.form-layers .state:nth-child(n + 4) { --plate: 16%; margin-inline: 0; }
+.form-layers .current { background: var(--color-accent-strong, var(--color-accent)); }
+@container (min-width: 34rem) {
+  .form-flow .diagram-states, .form-gate .diagram-states { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
+  .form-flow .state + .state::after, .form-gate .state + .state::after { left: auto; right: calc(100% + 1px); bottom: auto; top: 50%; width: 2.25rem; height: 2px; background: linear-gradient(90deg, var(--color-rule), var(--color-accent)); }
+  .form-stage-track .diagram-states { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .form-stage-track .state { padding: 2rem 1rem 0 0; }
+  .form-stage-track .state:not(:last-child)::after { left: 1rem; right: 0; top: calc(0.2em + 0.5rem - 1px); bottom: auto; width: auto; height: 2px; }
+}
+/* network: drawn across or down (Network.astro), whichever the column can hold. */
+.network { display: none !important; }
+.network-down { display: block !important; }
+.figure .network { max-width: none; }
+.figure .network .edge { fill: none; stroke: var(--color-accent); stroke-width: 2; }
+.figure .network .arrow { fill: var(--color-accent); }
+.figure .network rect { fill: var(--color-ground); stroke: var(--color-rule); stroke-width: 1.5; }
+.node-label { height: 100%; display: grid; place-content: center; padding: 6px 10px; box-sizing: border-box; font-size: 20px; line-height: 1.2; font-weight: 600; text-align: center; text-wrap: balance; }
+.figure .network .current rect { fill: var(--color-accent-strong, var(--color-accent)); stroke: none; }
+.network .current .node-label { color: var(--color-on-action); }
+@container (min-width: 44rem) {
+  .network-across { display: block !important; }
+  .network-down { display: none !important; }
+}
+/* A diagram in a stacked section takes the whole width. */
+.layout-stack .figure-diagram { width: 100%; }
+
+/* ------------------------------------------------- navigation and footer */
+/* A clear bar on the first section: it scrolls away with it. */
+.nav-over-hero { position: absolute; inset: 0 0 auto; justify-content: space-between; padding: 1.25rem max(var(--gutter), (100% - var(--content-width)) / 2); background: none; border: 0; backdrop-filter: none; color: var(--color-text); }
+.nav-over-hero .nav-routes { margin-left: auto; }
+.nav-over-hero .nav-narrow { margin-left: auto; }
+.nav-over-hero .nav-narrow ul { position: absolute; right: var(--gutter); left: var(--gutter); top: 100%; padding: 0.75rem; background: var(--color-ground); border: 1px solid var(--color-rule); border-radius: var(--radius); }
+.nav-placement-over-hero body { position: relative; }
+.nav-placement-over-hero main > .section:first-child { padding-top: calc(5rem + min(9svh, 10vw, 7rem)); }
+/* A bar never crosses a picture that has no scrim: that picture begins under it. */
+.nav-placement-over-hero main > :is(.picture-bleeds, .has-picture-full-bleed):first-child { padding-top: 5rem; }
+.nav-placement-over-hero .has-picture-backdrop:first-child .picture-backdrop::before { content: ""; position: absolute; inset: 0 0 auto; height: 8rem; z-index: 1; background: linear-gradient(color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 10%), transparent) 55%, transparent); }
+/* narrow.pattern bar: the open menu is a panel as wide as the bar, its routes set large. */
+.nav-narrow-bar[open] ul { font-size: 1.15rem; }
+.nav-narrow-bar li + li { border-top: 1px solid var(--color-rule); }
+.nav-narrow-bar a { border-radius: 0; padding-block: 0.7rem; }
+
+/* ----------------------------------------------------- responsive.narrow */
+@media (max-width: 52rem) {
+  .section.narrow-collapse { --rhythm: 2.25rem; }
+  .narrow-collapse .section-body { gap: 1rem; }
+  .narrow-collapse .content-unit + .content-unit { margin-top: 1rem; }
+  .narrow-keep .section-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .narrow-keep:is(.layout-stack, .layout-spine, .layout-lane, .layout-columns, .layout-overlay) .section-body { grid-template-columns: 1fr; }
+  .narrow-keep.layout-columns .copy { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .narrow-hide :is(.figure, .picture) { display: none; }
+  .narrow-align-start .section-body, .narrow-align-start .copy, .narrow-align-start :is(.block, .subheading, .heading) { text-align: start; justify-items: start; margin-inline: 0; }
+  .narrow-align-start .actions { justify-content: flex-start; }
+  .narrow-align-center .section-body, .narrow-align-center .copy { text-align: center; justify-items: center; margin-inline: auto; }
+  .narrow-align-center .actions { justify-content: center; }
+  .figure-narrow-stage-above-copy { order: -1; }
+  .figure-narrow-stacked svg { max-width: none; }
+  .narrow-reduced .constellation :is(.point-far, .spoke, .thread) { display: none; }
+}
+
+/* motifs.field: a faint light at the head of every page, behind sections that name no ground. */
+.motif-field-atmospheric body { background: radial-gradient(ellipse 80rem 40rem at 50% -10rem, color-mix(in srgb, var(--color-accent) 16%, transparent), transparent) no-repeat; }

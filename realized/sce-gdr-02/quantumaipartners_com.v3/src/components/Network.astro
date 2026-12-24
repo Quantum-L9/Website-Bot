@@ -1,0 +1,102 @@
+---
+// L9_META: layer=generated_site, role=network_diagram, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The network form of a diagram: the declared states joined by the declared edges, and nothing else.
+// A state stands one rank after the last state that leads to it, so the drawing reads in the
+// direction of its edges. It is drawn twice, across for a wide column and down for a narrow one, and
+// the stylesheet shows the one that fits, so the names stay readable on a phone. Its words are the
+// labels it is given: it adds none, not even for a screen reader, which reads the states as a list.
+interface Props {
+  states: string[];
+  labels: string[];
+  edges: { from: string; to: string }[];
+  current?: string;
+}
+
+const { states, labels, edges, current } = Astro.props;
+// Longest path from a state nothing leads to. An edge that would close a loop is drawn, not ranked.
+const rank = new Map(states.map((state) => [state, 0]));
+for (let pass = 1; pass < states.length; pass += 1)
+  for (const { from, to } of edges)
+    if (states.indexOf(from) < states.indexOf(to)) rank.set(to, Math.max(rank.get(to) ?? 0, (rank.get(from) ?? 0) + 1));
+const ranks = [...new Set(rank.values())].sort((a, b) => a - b).map((at) => states.filter((state) => rank.get(state) === at));
+const widest = Math.max(...ranks.map((row) => row.length));
+
+interface Drawing {
+  name: string;
+  width: number;
+  height: number;
+  box: { width: number; height: number };
+  at: (state: string) => { x: number; y: number };
+  path: (from: { x: number; y: number }, to: { x: number; y: number }) => string;
+}
+const place = (state: string) => {
+  const row = ranks.findIndex((states) => states.includes(state));
+  const count = ranks[row]?.length ?? 1;
+  return { row, across: ((ranks[row]?.indexOf(state) ?? 0) + 0.5) / count };
+};
+const across: Drawing = (() => {
+  const box = { width: Math.min(230, (1000 / ranks.length) * 0.72), height: 92 };
+  const height = Math.max(220, widest * 132);
+  return {
+    name: "across",
+    width: 1000,
+    height,
+    box,
+    at: (state) => {
+      const { row, across } = place(state);
+      const span = 1000 - box.width - 8;
+      return { x: 4 + box.width / 2 + (ranks.length > 1 ? (span * row) / (ranks.length - 1) : span / 2), y: height * across };
+    },
+    path: (from, to) => {
+      const [x1, x2] = [from.x + box.width / 2, to.x - box.width / 2 - 8];
+      const bend = (x2 - x1) / 2;
+      return `M ${x1} ${from.y} C ${x1 + bend} ${from.y} ${x2 - bend} ${to.y} ${x2} ${to.y}`;
+    },
+  };
+})();
+const down: Drawing = (() => {
+  const box = { width: Math.min(230, (420 / widest) * 0.9), height: 84 };
+  const height = ranks.length * 134;
+  return {
+    name: "down",
+    width: 420,
+    height,
+    box,
+    at: (state) => {
+      const { row, across } = place(state);
+      return { x: 420 * across, y: 50 + row * 134 };
+    },
+    path: (from, to) => {
+      const [y1, y2] = [from.y + box.height / 2, to.y - box.height / 2 - 8];
+      const bend = (y2 - y1) / 2;
+      return `M ${from.x} ${y1} C ${from.x} ${y1 + bend} ${to.x} ${y2 - bend} ${to.x} ${y2}`;
+    },
+  };
+})();
+const id = `network-${states.join("-")}`;
+// Read aloud, the states follow the direction of the edges.
+const ordered = ranks.flat();
+---
+{[across, down].map((drawing) => (
+  <svg class={`network network-${drawing.name}`} viewBox={`0 0 ${drawing.width} ${drawing.height}`} role="list">
+    <defs>
+      <marker id={`${id}-${drawing.name}`} viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrow" d="M 0 0 L 8 4 L 0 8 z" /></marker>
+    </defs>
+    {edges.map(({ from, to }) => (
+      <path class="edge" aria-hidden="true" d={drawing.path(drawing.at(from), drawing.at(to))} marker-end={`url(#${id}-${drawing.name})`} />
+    ))}
+    {ordered.map((state) => {
+      const at = drawing.at(state);
+      const [x, y] = [at.x - drawing.box.width / 2, at.y - drawing.box.height / 2];
+      return (
+        <g class={state === current ? "node current" : "node"} role="listitem">
+          <rect x={x} y={y} width={drawing.box.width} height={drawing.box.height} rx="10" />
+          <foreignObject x={x} y={y} width={drawing.box.width} height={drawing.box.height}><div class="node-label"><span class="state-label" data-number={states.indexOf(state) + 1}>{labels[states.indexOf(state)]}</span></div></foreignObject>
+        </g>
+      );
+    })}
+  </svg>
+))}

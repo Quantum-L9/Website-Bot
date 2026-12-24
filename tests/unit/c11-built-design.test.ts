@@ -58,7 +58,9 @@ const FACTS = `(() => {
       const above = el.previousElementSibling, a = box(above), b = box(el);
       return Math.abs(a.left - b.left) > 1 ? [] : [Math.min(...all("*", el).concat(el.children.length ? [] : [el]).map((n) => box(n).top)) - Math.max(a.top, ...all("*", above).concat(above.children.length ? [] : [above]).map((n) => box(n).bottom))];
     }),
-    faqs: all(".faq + .faq").map((el) => box(el).top - Math.max(...all("*", el.previousElementSibling).map((n) => box(n).bottom))),
+    // From the words of one entry to the rule of the next: a disclosure question carries its space as
+    // its own padding, so that all of it can be pressed, and is measured by its words.
+    faqs: all(".faq + .faq").map((el) => box(el).top - Math.max(...all("*", el.previousElementSibling).map((n) => { if (!n.matches("summary")) return box(n).bottom; const words = document.createRange(); words.selectNodeContents(n); return words.getBoundingClientRect().bottom + scrollY; }))),
     drawings: all(".figure-illustration").map((el) => {
       const names = [...el.querySelectorAll("svg text")].map((t) => t.textContent.trim());
       const words = [...el.querySelectorAll("*")].flatMap((n) => [...n.childNodes].filter((c) => c.nodeType === 3 && shown(n)).map((c) => c.textContent.trim().toLowerCase()));
@@ -187,8 +189,11 @@ async function checkPages(browser: Browser, site: string, baseUrl: string): Prom
     const page = await browser.newPage({ viewport: { width, height } });
     for (const route of ROUTES) {
       const at = `${site} ${route} at ${width}x${height}`;
+      // The rhythm is that of the page at rest: a section below the screen is moved until it arrives.
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`${baseUrl}${route}`, { waitUntil: "load" });
       const { bands } = await measurePageLayout(page);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.evaluate("window.scrollTo(0, 0)");
       const facts = (await page.evaluate(FACTS)) as Facts;
 
@@ -248,6 +253,27 @@ async function checkPages(browser: Browser, site: string, baseUrl: string): Prom
     await page.close();
   }
 }
+
+test("the words of a fixed bar are not under what scrolls beneath it, and are under what does not", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    const covered = async (level: number) => {
+      await page.setContent(`<body style="margin:0">
+        <nav style="position:fixed;top:300px;left:0;z-index:6">The bar's own words</nav>
+        <main><section style="height:1200px;padding-top:200px">
+          <div style="position:sticky;top:0;z-index:${level};height:300px;width:400px">What travels</div>
+        </section></main></body>`);
+      const model = await measurePageLayout(page);
+      const bar = model.textBoxes.findIndex((box) => box.text.includes("own words"));
+      return model.overlays?.map((overlay) => !overlay.ownText.includes(bar));
+    };
+    assert.deepEqual(await covered(1), [false]);
+    assert.deepEqual(await covered(9), [true]);
+  } finally {
+    await browser.close();
+  }
+});
 
 for (const site of ["quantumaipartners_com.v1", "quantumaipartners_com.v3"])
   test(`${site}, built: a visitor finds none of the defects it was sent back for`, {

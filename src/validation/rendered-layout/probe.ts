@@ -71,6 +71,15 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   // the outermost positioned element that carries text counts.
   const overlays = [];
   const positioned = (el) => ["sticky", "absolute"].includes(getComputedStyle(el).position);
+  const level = (el) => Number.parseInt(getComputedStyle(el).zIndex, 10) || 0;
+  const fixedAbove = (text, el) => {
+    let bar = text;
+    while (bar && getComputedStyle(bar).position !== "fixed") bar = bar.parentElement;
+    if (!bar) return false;
+    let highest = 0;
+    for (let node = el; node && node !== document.body; node = node.parentElement) highest = Math.max(highest, level(node));
+    return level(bar) > highest;
+  };
   for (const el of document.querySelectorAll("body *")) {
     if (el.closest("[aria-hidden='true'], script, style, noscript, svg")) continue;
     if (!positioned(el) || el.textContent.trim() === "" || !visible(el)) continue;
@@ -79,7 +88,8 @@ export const MEASURE_SOURCE = String.raw`(async () => {
       if (positioned(node) && node.textContent.trim() !== "") { nested = true; break; }
     if (nested) continue;
     const own = [];
-    textEls.forEach((t, i) => { if (el.contains(t) || t.contains(el)) own.push(i); });
+    // The words of a bar fixed over the page are not under what scrolls beneath the bar.
+    textEls.forEach((t, i) => { if (el.contains(t) || t.contains(el) || fixedAbove(t, el)) own.push(i); });
     overlays.push({ selector: path(el), position: getComputedStyle(el).position, rect: box(el), ownText: own });
   }
   const decorations = [];
@@ -153,7 +163,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   const bands = [];
   const main = document.querySelector("main") || document.body;
   const sections = [...main.querySelectorAll(":scope > section, :scope > * > section")];
-  const unitSelector = "h1, h2, h3, h4, p, li, blockquote, figure, img, svg, a, button, dl, form, table";
+  const unitSelector = "h1, h2, h3, h4, p, li, blockquote, figure, img, svg, a, button, summary, dl, form, table";
   sections.forEach((section, index) => {
     for (const el of section.querySelectorAll(unitSelector)) {
       if (el.closest("[aria-hidden='true']") || !visible(el)) continue;
@@ -163,7 +173,7 @@ export const MEASURE_SOURCE = String.raw`(async () => {
   });
   // How each section of main uses its width: its running text, and the columns its grids declare.
   const columns = [];
-  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, img, svg, video, a, button, input, textarea, select, label, table";
+  const contentSelector = "h1, h2, h3, h4, h5, h6, p, li, blockquote, dt, dd, figcaption, summary, img, svg, video, a, button, input, textarea, select, label, table";
   sections.forEach((section, index) => {
     const ss = getComputedStyle(section);
     const outer = box(section);

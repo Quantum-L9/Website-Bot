@@ -4,21 +4,28 @@
 // biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
 // biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
 // Renders a presentation figure from its declared states. An illustration is drawn by its named,
-// registered capability, which names every state on its own node: stage_indicator asks for the names
-// to be shown, and they are, once; a diagram draws its declared form (ranked_lane, gate, stage_track)
-// over the same states. No literal data.
-import type { Figure } from "../lib/types";
+// registered capability; a diagram draws its declared form over the same states, each under the words
+// of the content its step names. No literal data.
+import { stateLabels } from "../lib/presentation";
+import type { ContentSection, Figure } from "../lib/types";
+import Network from "./Network.astro";
+import ConstellationIllustration from "./capabilities/ConstellationIllustration.astro";
 import RelationshipGraphIllustration from "./capabilities/RelationshipGraphIllustration.astro";
 
 interface Props {
   figure: Figure;
+  /** The content sections the figure stands with; its steps name them. */
+  sections: ContentSection[];
 }
 
-const { figure } = Astro.props;
+const { figure, sections } = Astro.props;
+const labels = stateLabels(figure, sections);
+const reached = figure.current ? figure.states.indexOf(figure.current) : -1;
 // Each illustration is drawn by the capability it names (capabilities/registry.json). A capability
 // this shell does not carry stops the build: it is never replaced by another drawing.
 const CAPABILITIES = {
   "website-bot.capability/relationship-graph-illustration@1": RelationshipGraphIllustration,
+  "website-bot.capability/constellation-illustration@1": ConstellationIllustration,
 } as const;
 const Capability =
   figure.kind === "illustration"
@@ -34,7 +41,11 @@ const classes = [
   figure.copy_relation ? `relation-${figure.copy_relation}` : "",
   figure.framed ? "framed" : "",
   figure.scroll_linked ? "scroll-linked" : "",
-  figure.narrow?.layout ? `narrow-${figure.narrow.layout.replaceAll("_", "-")}` : "",
+  figure.pacing ? `pacing-${figure.pacing}` : "",
+  figure.active_step_emphasis ? "step-emphasis" : "",
+  figure.narrow?.layout ? `figure-narrow-${figure.narrow.layout.replaceAll("_", "-")}` : "",
+  figure.annotations === "per_state" ? "annotated" : "",
+  figure.narrow?.density === "reduced" ? "narrow-reduced" : "",
 ].filter(Boolean);
 const skipId = `after-figure-${figure.states.join("-")}`;
 // A fictional figure always carries its disclosure (L4-G7): the declared caption_detail, or the
@@ -45,14 +56,21 @@ const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional il
   {figure.skip_label && <a class="skip" href={`#${skipId}`}>{figure.skip_label}</a>}
   {Capability ? (
     <Capability figure={figure} />
+  ) : figure.form === "network" ? (
+    <Network states={figure.states} labels={labels} edges={figure.edges ?? []} current={figure.current} />
   ) : (
     <ol class="diagram-states">
-      {figure.states.map((state) => (
-        <li class={state === figure.current ? "state current" : "state"} aria-current={state === figure.current ? "step" : undefined}>
-          {state}
+      {labels.map((label, index) => (
+        <li class={["state", index === reached ? "current" : "", index < reached ? "reached" : ""].filter(Boolean).join(" ")} aria-current={index === reached ? "step" : undefined}>
+          <span class="state-label" data-number={index + 1}>{label}</span>
         </li>
       ))}
     </ol>
+  )}
+  {figure.stage_indicator && (
+    <span class="stage-dots" aria-hidden="true">
+      {figure.states.map((state, index) => <span class={index <= reached ? "stage-dot reached" : "stage-dot"} />)}
+    </span>
   )}
   {figure.caption && (
     <figcaption>

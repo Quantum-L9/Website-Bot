@@ -302,6 +302,8 @@ interface Figure {
   form?: string;
   states?: string[];
   steps?: { section: string; item?: number }[];
+  annotations?: string;
+  edges?: { from: string; to: string }[];
   current?: string;
   fictional?: boolean;
   caption?: string;
@@ -312,11 +314,18 @@ interface Scene {
   motion: { kind: string; intensity: string };
   fallback: string;
 }
+interface Picture {
+  role: string;
+  treatment: string;
+  narrow?: string;
+  edge?: string;
+  aspect?: string;
+}
 interface Section {
   content: string[];
   arrangement: { layout: string };
   figure?: Figure;
-  image?: { role: string; treatment: string };
+  image?: Picture;
   scene?: Scene;
   block_roles?: { section: string }[];
 }
@@ -418,20 +427,55 @@ function illustrationErrors(figure: Figure, section: Section, at: string): strin
   if (!figure.capability) errors.push(`${at}: an illustration names its qualified capability`);
   else errors.push(...capabilityErrors(figure, at));
   if (figure.form) errors.push(`${at}: form belongs to diagrams`);
-  if (!figure.states || figure.steps?.length !== figure.states.length)
-    errors.push(`${at}: an illustration has one step per state`);
+  if (!figure.steps) errors.push(`${at}: an illustration has one step per state`);
+  return [...errors, ...stepErrors(figure, section, at)];
+}
+
+function stepErrors(figure: Figure, section: Section, at: string): string[] {
+  const errors: string[] = [];
+  if (figure.steps && figure.steps.length !== figure.states?.length)
+    errors.push(`${at}: a figure with steps has one step per state`);
   for (const step of figure.steps ?? [])
     if (!section.content.includes(step.section))
       errors.push(`${at}: step names ${step.section}, which this entry does not arrange`);
   return errors;
 }
 
-function diagramErrors(figure: Figure, at: string): string[] {
+function diagramErrors(figure: Figure, section: Section, at: string): string[] {
   const errors: string[] = [];
   if (!figure.form) errors.push(`${at}: a diagram names its form`);
-  if (figure.capability || figure.steps)
-    errors.push(`${at}: capability and steps belong to illustrations`);
+  if (figure.capability) errors.push(`${at}: capability belongs to illustrations`);
   if (!figure.states) errors.push(`${at}: a diagram names its states`);
+  if (["flow", "network", "layers"].includes(figure.form ?? "") && !figure.steps)
+    errors.push(`${at}: a ${figure.form} takes its words from the content its steps name`);
+  if ((figure.form === "network") !== Boolean(figure.edges))
+    errors.push(`${at}: a network, and only a network, declares its edges`);
+  const states = new Set(figure.states);
+  const joined = new Set<string>();
+  for (const { from, to } of figure.edges ?? []) {
+    for (const end of [from, to])
+      if (!states.has(end)) errors.push(`${at}: edge names ${end}, which is not one of its states`);
+    if (from === to) errors.push(`${at}: edge joins ${from} to itself`);
+    joined.add(from).add(to);
+  }
+  if (figure.edges)
+    for (const state of states)
+      if (!joined.has(state)) errors.push(`${at}: no edge joins ${state}`);
+  return [...errors, ...stepErrors(figure, section, at)];
+}
+
+function pictureErrors(image: Picture, section: Section, at: string): string[] {
+  const errors: string[] = [];
+  if (image.treatment === "beside" && section.arrangement.layout !== "split")
+    errors.push(`${at}: beside needs a split arrangement`);
+  if (image.edge === "bleed" && image.treatment !== "beside")
+    errors.push(`${at}: edge belongs to a picture beside the copy`);
+  if (image.narrow === "cover" && image.treatment !== "backdrop")
+    errors.push(`${at}: narrow cover belongs to a backdrop`);
+  if (image.treatment === "backdrop" && image.aspect)
+    errors.push(`${at}: a backdrop takes the section's shape, not an aspect`);
+  if (image.treatment === "backdrop" && section.scene)
+    errors.push(`${at}: a section has a backdrop or a scene, not both`);
   return errors;
 }
 
@@ -439,7 +483,7 @@ function figureErrors(figure: Figure, section: Section, at: string): string[] {
   const errors =
     figure.kind === "illustration"
       ? illustrationErrors(figure, section, at)
-      : diagramErrors(figure, at);
+      : diagramErrors(figure, section, at);
   if (figure.current && !figure.states?.includes(figure.current))
     errors.push(`${at}: current ${figure.current} is not one of its states`);
   if (figure.fictional === true && !figure.caption)
@@ -468,8 +512,7 @@ function sectionErrors(
   if (section.image && section.figure)
     errors.push(`${at}: an entry shows an image or a figure, not both`);
   if (section.scene) errors.push(...sceneErrors(section.scene, motionPolicy, `${at}/scene`));
-  if (section.image?.treatment === "beside" && section.arrangement.layout !== "split")
-    errors.push(`${at}/image: beside needs a split arrangement`);
+  if (section.image) errors.push(...pictureErrors(section.image, section, `${at}/image`));
   return errors;
 }
 

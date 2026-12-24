@@ -14,6 +14,7 @@ import {
   headingClasses,
   headingLevel,
   isFirstContactSection,
+  itemParts,
   leadFormAddsContact,
   leadFormRoute,
   primaryAction,
@@ -22,6 +23,7 @@ import {
   secondaryAction,
   sectionClasses,
 } from "../lib/presentation";
+import { presentation } from "../data/site";
 import LayeredParallax from "./capabilities/LayeredParallax.astro";
 import Figure from "./Figure.astro";
 import Image from "./Image.astro";
@@ -88,6 +90,8 @@ const splitParts =
   semantics.mark?.placement === "center_split" && lead
     ? /^(.+?[.!?])\s+(\S.*)$/.exec(lead.heading)
     : null;
+const primaryClass = `action action-primary action-${presentation.actions.primary}`;
+const secondaryClass = `action action-secondary action-${presentation.actions.secondary.replaceAll("_", "-")}`;
 const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll("_", "-")}` : "list-plain";
 ---
 <section
@@ -98,8 +102,9 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
 >
   {semantics.ground?.horizon && <div class="horizon" aria-hidden="true"></div>}
   {scene && SceneComponent && <SceneComponent scene={scene} route={route} sectionIds={sectionIds} />}
-  {semantics.mark && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
+  {semantics.mark && semantics.mark.placement !== "footer" && !splitParts && <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
   {!semantics.mark && inFold("mark") && <Mark placement="fold" prominence="prominent" fold />}
+  {picture?.treatment === "backdrop" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   {picture?.treatment === "full_bleed" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
   <div class="section-body">
     <div class="copy">
@@ -109,11 +114,11 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
         <div class="content-unit" data-section={section.section_id} data-section-id={section.section_id}>
           {position === 0 && splitParts && semantics.mark ? (
             <div class="heading-split">
-              <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}><span class="heading-part heading-part-lead">{splitParts[1]}</span>{" "}<span class="heading-part heading-part-tail">{splitParts[2]}</span></HeadingTag>
+              <HeadingTag class={headingClasses(semantics, section.heading).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}><span class="heading-part heading-part-lead">{splitParts[1]}</span>{" "}<span class="heading-part heading-part-tail">{splitParts[2]}</span></HeadingTag>
               <Mark placement={semantics.mark.placement} prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} split />
             </div>
           ) : position === 0 ? (
-            <HeadingTag class={headingClasses(semantics).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
+            <HeadingTag class={headingClasses(semantics, section.heading).join(" ")} data-fold-entry={inFold("heading") ? "heading" : undefined}>{section.heading}</HeadingTag>
           ) : (
             <Sibling.tag class={Sibling.classes.join(" ")}>{section.heading}</Sibling.tag>
           )}
@@ -123,8 +128,8 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
           )}
           {position === 0 && fold && (fold.primary || fold.channel) && (
             <div class="actions fold-actions">
-              {fold.primary && <a class="action action-primary" data-cta data-fold-entry="primary_action" href={fold.primary.href}>{fold.primary.label}</a>}
-              {secondary && <a class="action action-secondary" data-cta href={secondary.href}>{secondary.label}</a>}
+              {fold.primary && <a class={primaryClass} data-cta data-fold-entry="primary_action" href={fold.primary.href}>{fold.primary.label}</a>}
+              {secondary && <a class={secondaryClass} data-cta href={secondary.href}>{secondary.label}</a>}
               {fold.channel && <a class="action action-channel" data-cta data-fold-entry="channel" href={fold.channel.href}>{fold.channel.label}</a>}
             </div>
           )}
@@ -140,12 +145,12 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
             if (block.kind === "steps")
               return (
                 <ol class={`block steps ${listClass}`}>
-                  {(block.items ?? []).map((item) => <li>{item}</li>)}
+                  {(block.items ?? []).map(itemParts).map((item) => <li>{item.name ? <span class="item"><strong class="item-name">{item.name}<span class="item-colon">:</span></strong> <span class="item-text">{item.text}</span></span> : item.text}</li>)}
                 </ol>
               );
             return (
               <ul class={`block bullets ${listClass}`}>
-                {(block.items ?? []).map((item) => <li>{item}</li>)}
+                {(block.items ?? []).map(itemParts).map((item) => <li>{item.name ? <span class="item"><strong class="item-name">{item.name}<span class="item-colon">:</span></strong> <span class="item-text">{item.text}</span></span> : item.text}</li>)}
               </ul>
             );
           })}
@@ -153,8 +158,18 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
       ))}
       {placesLeadForm && <LeadForm />}
       {picture?.treatment === "inset" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} />}
-      {faqs.length > 0 && (
-        <dl class={`faqs faq-${semantics.faq_presentation ?? "list"}`}>
+      {faqs.length > 0 && semantics.faq_presentation === "disclosure" && (
+        <div class="faqs faq-disclosure">
+          {faqs.map((faq) => (
+            <details class="faq faq__item">
+              <summary class="faq__question">{faq.question}</summary>
+              <p class="faq__answer">{faq.answer}</p>
+            </details>
+          ))}
+        </div>
+      )}
+      {faqs.length > 0 && semantics.faq_presentation !== "disclosure" && (
+        <dl class="faqs faq-list">
           {faqs.map((faq) => (
             <div class="faq faq__item">
               <dt class="faq__question">{faq.question}</dt>
@@ -165,12 +180,13 @@ const listClass = semantics.list_style ? `list-${semantics.list_style.replaceAll
       )}
       {!fold?.primary && !fold?.channel && (primary || secondary) && (
         <div class="actions">
-          {primary && <a class="action action-primary" data-cta href={primary.href}>{primary.label}</a>}
-          {secondary && <a class="action action-secondary" data-cta href={secondary.href}>{secondary.label}</a>}
+          {primary && <a class={primaryClass} data-cta href={primary.href}>{primary.label}</a>}
+          {secondary && <a class={secondaryClass} data-cta href={secondary.href}>{secondary.label}</a>}
         </div>
       )}
     </div>
-    {semantics.figure && <Figure figure={semantics.figure} />}
+    {semantics.figure && <Figure figure={semantics.figure} sections={sections} />}
     {picture?.treatment === "beside" && <Image image={picture} route={route} sectionIds={sectionIds} lead={index === 0} layout={semantics.arrangement.layout} />}
   </div>
+  {semantics.mark?.placement === "footer" && <Mark placement="footer" prominence={semantics.mark.prominence} narrow={semantics.mark.narrow_placement} fold={inFold("mark")} />}
 </section>

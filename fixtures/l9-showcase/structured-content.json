@@ -106,6 +106,84 @@
             ]
           },
           {
+            "section_id": "process",
+            "heading": "From specification to page",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Four stages stand between a declared presentation and a page a visitor can open. Each one can stop the build."
+              },
+              {
+                "kind": "steps",
+                "items": [
+                  "Declare: name an arrangement, a tone and a figure from closed vocabularies.",
+                  "Admit: check every name, reference and rule before anything is built.",
+                  "Compile: let the pinned semantic compiler write each file from its template.",
+                  "Prove: open every route in a real browser and measure what is there."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "network",
+            "heading": "Lines that mean something",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A diagram takes its words from the content beside it, and draws only the edges its specification declares."
+              },
+              {
+                "kind": "bullets",
+                "items": [
+                  "Specification: what the page should say with its design.",
+                  "Content: the words, accepted before the design is chosen.",
+                  "Compiler: the one writer of site files.",
+                  "Page: what both of them produce."
+                ]
+              }
+            ]
+          },
+          {
+            "section_id": "tone",
+            "heading": "Colour that stays readable",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A section may stand on the page's ground, its surface, its ink or its strong accent. The colours of its text, links and rules are then chosen from the same palette by contrast, so no declared tone can make copy hard to read."
+              }
+            ]
+          },
+          {
+            "section_id": "type",
+            "heading": "Type with a range",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "Headings run from a caption to a few words as wide as the screen. A long heading is set one step lower, so it never becomes a wall of letters."
+              }
+            ]
+          },
+          {
+            "section_id": "ground",
+            "heading": "Quiet texture",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "A grid, a field of dots or fine lines can sit behind a section. The texture is drawn by the stylesheet and fades out before it reaches the copy."
+              }
+            ]
+          },
+          {
+            "section_id": "constellation",
+            "heading": "An illustration of its own",
+            "blocks": [
+              {
+                "kind": "paragraph",
+                "text": "This drawing follows from the names of its states. The same names give the same drawing on every build, and other names give another one. The small points stand for nothing."
+              }
+            ]
+          },
+          {
             "section_id": "invite",
             "heading": "Ask for a capability by name",
             "blocks": [

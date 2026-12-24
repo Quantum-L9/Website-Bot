@@ -481,6 +481,10 @@
           "version": "2.18.0",
           "fingerprint": "sha256:f1ebcdd4fd8c51a7f8ab61accdc861ad7e5052c11822de53883d17dc5def0c9a",
           "output_unchanged": "only the imported authoring gate changed; the stage writes the same request for the same admitted spec"
+        },
+        {
+          "version": "2.19.0",
+          "fingerprint": "sha256:7a055c04afce2e9dc9823c17661ab369c0a3fc36077a04008477dd34287aa0ac"
         }
       ]
     },
@@ -546,6 +550,10 @@
         {
           "version": "1.6.0",
           "fingerprint": "sha256:f1dae96c5e1eae6f86fc679fd9188b7be834a4577ca250625059531c691ecaff"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:1cd3cf5e44866c0d3d2a1142c6bcc225825a9fa188073426ea761fe0f15fffb9"
         }
       ]
     },
@@ -1022,6 +1030,11 @@
         {
           "version": "2.11.0",
           "fingerprint": "sha256:08f245e589e7c3f4af8e71ee2ebd2671aa82bef8924c66dcad59040f4679e885"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:1ea8e43a2c43d9866fdc1623a5c1198947d55cbcc9f6ea846fc411e8288898b9",
+          "output_unchanged": "the presentation validator it imports admits more treatments and figures; what it reads from an accepted presentation (picture roles, sections, routes) is unchanged"
         }
       ]
     },
@@ -1102,6 +1115,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:b74f654d26b6552f443a85276bed09e9f23340a3d09860df9c08deb735fefdbf",
           "output_unchanged": "only its imported planner closure changed; the stage generates the same image for the same slot"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:d555e071f495886428f7b8e344ef996a805c6835951cccd5bb366db9925c983d",
+          "output_unchanged": "the presentation validator it reaches through the planner's placements admits more values; the prompts and requests it makes are unchanged"
         }
       ]
     },
@@ -1582,6 +1600,10 @@
         {
           "version": "1.1.0",
           "fingerprint": "sha256:1821ccab804ce9ffa7ca67049d23e4f0d391a871e5d6df3ba072606ead141b7e"
+        },
+        {
+          "version": "1.2.0",
+          "fingerprint": "sha256:76097c7d61b4295adc378efd695db8bb9d2594813f881a1355e7639578ca9ecb"
         }
       ]
     },
