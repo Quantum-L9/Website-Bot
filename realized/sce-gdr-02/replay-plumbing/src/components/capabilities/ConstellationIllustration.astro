@@ -11,11 +11,26 @@ import type { Figure } from "../../lib/types";
 
 interface Props {
   figure: Figure;
+  /** Unique on the page; the hubs' light is found by it. */
+  id: string;
 }
 
-const { figure } = Astro.props;
-const [WIDTH, HEIGHT] = [560, 520];
+const { figure, id } = Astro.props;
 const count = figure.states.length;
+// Taller for more states, so that no name stands on the next hub.
+const [WIDTH, HEIGHT] = [560, Math.max(520, 190 + (count - 1) * 104)];
+/** A long name is set in two lines, each no wider than the drawing, and held inside its sides. */
+const LETTER = 11.8;
+const nameLines = (name: string): string[] => {
+  const words = name.split(" ");
+  if (name.length <= 16 || words.length < 2) return [name];
+  const cut = words.map((_, at) => at).slice(1).sort((a, b) => Math.abs(words.slice(0, a).join(" ").length - name.length / 2) - Math.abs(words.slice(0, b).join(" ").length - name.length / 2))[0];
+  return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
+};
+const nameAt = (x: number, lines: string[]) => {
+  const half = (Math.max(...lines.map((line) => line.length)) * LETTER) / 2;
+  return near(Math.min(Math.max(x, Math.min(half + 4, WIDTH / 2)), Math.max(WIDTH - half - 4, WIDTH / 2)));
+};
 
 const near = (value: number) => Math.round(value * 10) / 10;
 
@@ -76,7 +91,6 @@ const path = hubs
     return `C ${last.x} ${near(last.y + bend)} ${hub.x} ${near(hub.y - bend)} ${hub.x} ${hub.y}`;
   })
   .join(" ");
-const id = `constellation-${figure.states.join("-")}`;
 ---
 <svg class={figure.highlight === "evidence_path" ? "constellation constellation-path" : "constellation"} viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={figure.caption}>
   <defs>
@@ -89,7 +103,7 @@ const id = `constellation-${figure.states.join("-")}`;
   {hubs.map((hub, index) => (
     <g class={hub.state === figure.current ? "hub current" : "hub"} data-state={hub.state}>
       <circle cx={hub.x} cy={hub.y} r={hub.r} fill={`url(#${id})`} />
-      <text x={hub.x} y={hub.y + hub.r + 25} text-anchor="middle">{hub.name}</text>
+      <text y={hub.y + hub.r + 25} text-anchor="middle">{nameLines(hub.name).map((line, at, lines) => <tspan x={nameAt(hub.x, lines)} dy={at ? 23 : 0}>{at ? ` ${line}` : line}</tspan>)}</text>
       {figure.annotations === "per_state" && <text class="state-number" aria-hidden="true" x={hub.x} y={hub.y} dy="0.36em" text-anchor="middle">{index + 1}</text>}
     </g>
   ))}

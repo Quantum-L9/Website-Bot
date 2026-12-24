@@ -95,7 +95,7 @@ const REALIZED: Record<string, How> = {
   "actions.primary": { class: "action", plain: ["filled"] },
   "actions.secondary": { class: "action" },
   "actions.persistent": { code: true, plain: ["none"] },
-  exclusions: { reference: "what the author may not ask for" },
+  exclusions: { reference: "a declaration: compositions this shell has no way to draw" },
   "routes.fold": { code: true },
   [`${S}.intent`]: { reference: "the section's purpose, in data-intent" },
   [`${S}.tone`]: { reference: "GROUNDS in lib/tones.ts, below" },
@@ -356,4 +356,160 @@ test("a picture treatment is refused where it cannot stand", () => {
   );
   assert.match(withImage({ treatment: "inset", narrow: "cover" }), /cover belongs to a backdrop/);
   assert.match(withImage({ treatment: "backdrop", aspect: "wide" }), /not an aspect/);
+});
+
+/** The drawings Network.astro makes of a graph: its frontmatter, run on its own. */
+async function networkDrawings(states: string[], edges: [string, string][]) {
+  const source = read(`${TEMPLATES}/components/Network.astro.template`).split(/^---$/m)[1] ?? "";
+  const work = mkdtempSync(join(tmpdir(), "network-"));
+  try {
+    writeFileSync(
+      join(work, "network.ts"),
+      `export const run = (Astro: { props: any }) => {${source}\nreturn { drawings, ordered };\n};`,
+    );
+    const { run } = (await import(pathToFileURL(join(work, "network.ts")).href)) as {
+      run(astro: { props: unknown }): {
+        ordered: string[];
+        drawings: {
+          name: string;
+          width: number;
+          height: number;
+          box: { width: number; height: number };
+          at(state: string): { x: number; y: number };
+          lines: { key: string; d: string }[];
+        }[];
+      };
+    };
+    return run({
+      props: { id: "n", states, labels: states, edges: edges.map(([from, to]) => ({ from, to })) },
+    });
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+}
+
+test("a network is ordered by its edges, and draws every edge clear of the boxes it passes", async () => {
+  const graphs: Record<string, { states: string[]; edges: [string, string][]; first: string }> = {
+    "against the order of the states": {
+      states: ["a", "b", "c"],
+      edges: [
+        ["c", "b"],
+        ["b", "a"],
+      ],
+      first: "c",
+    },
+    "an edge that passes a state": {
+      states: ["a", "b", "c"],
+      edges: [
+        ["a", "b"],
+        ["b", "c"],
+        ["a", "c"],
+      ],
+      first: "a",
+    },
+    "a loop": {
+      states: ["a", "b", "c"],
+      edges: [
+        ["a", "b"],
+        ["b", "c"],
+        ["c", "a"],
+        ["b", "a"],
+      ],
+      first: "a",
+    },
+    "a hub": {
+      states: ["h", "a", "b", "c", "d", "e", "f"],
+      edges: ["a", "b", "c", "d", "e", "f"].map((leaf) => ["h", leaf] as [string, string]),
+      first: "h",
+    },
+    "a chain of eight": {
+      states: [..."abcdefgh"],
+      edges: [..."abcdefg"].map((at, index) => [at, "bcdefgh"[index]] as [string, string]),
+      first: "a",
+    },
+  };
+  for (const [name, { states, edges, first }] of Object.entries(graphs)) {
+    const { drawings, ordered } = await networkDrawings(states, edges);
+    assert.equal(ordered[0], first, name);
+    assert.ok(
+      drawings.some((drawing) => drawing.name === "down"),
+      `${name}: no drawing for a phone`,
+    );
+    for (const { name: way, width, height, box, at, lines } of drawings) {
+      const where = `${name}, ${way}`;
+      assert.deepEqual(
+        lines.map((line) => line.key),
+        edges.map(([from, to]) => `${from}>${to}`),
+        where,
+      );
+      assert.equal(
+        new Set(lines.map((line) => line.d)).size,
+        lines.length,
+        `${where}: shared path`,
+      );
+      for (const { key, d } of lines) {
+        // Straight pieces only: the curve of the wide drawing joins neighbouring columns.
+        if (d.includes("C")) continue;
+        let [x, y] = (d.match(/^M ([\d.-]+) ([\d.-]+)/)?.slice(1) ?? []).map(Number) as [
+          number,
+          number,
+        ];
+        for (const [, axis, value] of d.matchAll(/([HV]) ([\d.-]+)/g)) {
+          const [nx, ny] = axis === "H" ? [Number(value), y] : [x, Number(value)];
+          for (const state of states) {
+            const centre = at(state);
+            const crosses =
+              Math.min(x, nx) < centre.x + box.width / 2 - 1 &&
+              Math.max(x, nx) > centre.x - box.width / 2 + 1 &&
+              Math.min(y, ny) < centre.y + box.height / 2 - 1 &&
+              Math.max(y, ny) > centre.y - box.height / 2 + 1;
+            assert.ok(!crosses, `${where}: ${key} runs behind ${state}`);
+          }
+          [x, y] = [nx, ny];
+          assert.ok(x >= 0 && x <= width && y >= 0 && y <= height, `${where}: ${key} leaves`);
+        }
+      }
+    }
+  }
+});
+
+test("a specification that would hide or cover content is refused", () => {
+  const base = parse(read(`${SPECS}/l9-showcase.v1.presentation.yaml`)) as {
+    visual_system: { palette: { roles: Record<string, string> }; motion: Record<string, string> };
+    routes: { sections: Record<string, unknown>[] }[];
+  };
+  const refused = (change: (spec: typeof base) => void) => {
+    const spec = structuredClone(base);
+    change(spec);
+    return validatePresentationSpec(spec, schema as never).join("\n");
+  };
+  assert.equal(
+    refused(() => {}),
+    "",
+  );
+  const split = { layout: "split", align: "start" };
+  const pictured = (at: number, image: Record<string, string>, arrangement = split) =>
+    refused((spec) => {
+      const section = spec.routes[0]?.sections[at] as Record<string, unknown>;
+      for (const key of ["figure", "scene"]) delete section[key];
+      Object.assign(section, { image: { role: "service", ...image }, arrangement });
+    });
+  assert.equal(pictured(2, { treatment: "beside", overlap: "previous" }), "");
+  assert.match(pictured(2, { treatment: "inset", overlap: "previous" }), /overlaps/);
+  assert.match(pictured(2, { treatment: "backdrop", overlap: "previous" }), /overlaps/);
+  assert.match(pictured(0, { treatment: "beside", overlap: "previous" }), /none before it/);
+  assert.match(
+    refused((spec) => {
+      spec.visual_system.palette.roles.surface = "#20304A";
+      spec.visual_system.palette.roles.text = "#15181C";
+      spec.visual_system.palette.roles.ground = "#FFFFFF";
+    }),
+    /text on surface has a contrast of 1\.3/,
+  );
+  assert.match(
+    refused((spec) => {
+      spec.visual_system.motion = { policy: "none", page_transition: "crossfade" };
+    }),
+    /admits no page transition/,
+  );
 });

@@ -166,7 +166,9 @@ export function placedSectionIds(path: string): string[] {
 }
 
 /** Semantic classes for one presentation section. */
-export function sectionClasses(section: PresentationSection): string[] {
+export function sectionClasses(declared: PresentationSection, pictureDelivered = true): string[] {
+  // A picture the run did not deliver leaves the section as if none were declared.
+  const section = pictureDelivered ? declared : { ...declared, image: undefined };
   const a = section.arrangement;
   const h = section.hierarchy;
   return [
@@ -193,6 +195,7 @@ export function sectionClasses(section: PresentationSection): string[] {
     section.image?.overlap === "previous" ? "picture-overlaps" : "",
     section.image?.treatment === "backdrop" ? `backdrop-narrow-${section.image.narrow ?? "stack"}` : "",
     section.image ? `has-picture-${section.image.treatment.replaceAll("_", "-")}` : "",
+    section.image?.treatment === "backdrop" && a.layout === "stack" && !["numerals", "ruled"].includes(section.list_style ?? "") ? "backdrop-opens" : "",
   ].filter(Boolean);
 }
 
@@ -280,7 +283,8 @@ export function pictureSizes(
     const content = Number.parseFloat(pick(SCALE.width, presentation.visual_system.space?.content_width, "normal"));
     return `(min-width: 52.0625rem) ${enlarged(image.aspect, `min(66vw, ${pageRem(content * 0.67)})`)}, ${narrow}`;
   }
-  return image.aspect ? enlarged(image.aspect, "100vw") : "100vw";
+  const wide = enlarged(image.aspect, "100vw");
+  return wide === narrow ? wide : `(min-width: 52.0625rem) ${wide}, ${narrow}`;
 }
 
 /**
@@ -367,10 +371,12 @@ export function sceneClasses(section: PresentationSection): string[] {
 
 /** A heading longer than this is set one step below colossal, whose lines hold two or three words. */
 const COLOSSAL_LETTERS = 34;
+/** Nor does a colossal line hold a longer word than this on a phone. */
+const COLOSSAL_WORD = 12;
 
 export function headingClasses(section: PresentationSection, text = ""): string[] {
   const h = section.hierarchy;
-  const scale = h.heading_scale === "colossal" && text.length > COLOSSAL_LETTERS ? "monumental" : (h.heading_scale ?? "h2");
+  const scale = h.heading_scale === "colossal" && (text.length > COLOSSAL_LETTERS || text.split(/\s+/).some((word) => word.length > COLOSSAL_WORD)) ? "monumental" : (h.heading_scale ?? "h2");
   return [
     "heading",
     `scale-${scale}`,
@@ -388,11 +394,17 @@ export function itemParts(item: string): { name?: string; text: string } {
   return parts?.[1] && parts[2] ? { name: parts[1], text: parts[2] } : { text: item };
 }
 
+/** Text that begins like the middle of a sentence; a name written "iCloud" does not. */
+export function opensLower(text: string): boolean {
+  return /^\p{Ll}+(?=[\s,.;:!?]|$)/u.test(text);
+}
+
 /** The words of the content a figure's step names: a section's heading, or the name of one item. */
 function stepName(figure: Figure, index: number, sections: ContentSection[]): string | undefined {
   const step = figure.steps?.[index];
-  const section = step && sections.find((candidate) => candidate.section_id === step.section);
-  if (!step || !section) return undefined;
+  if (!step) return undefined;
+  const section = sections.find((candidate) => candidate.section_id === step.section);
+  if (!section) throw new Error(`figure step names ${step.section}, which is not a content section of its entry`);
   if (step.item === undefined) return section.heading;
   const items = section.blocks.find((block) => block.kind !== "paragraph" && block.items)?.items ?? [];
   const item = items[step.item];
@@ -423,10 +435,11 @@ export function headingLevel(
   section: PresentationSection,
   units: number,
   index: number,
-): { tag: "h2" | "h3"; classes: string[] } {
+  longest = "",
+): { tag: "h2" | "h3"; classes: string[]; equals?: true } {
   const layout = section.arrangement.layout;
   const equals = index > 0 && (layout === "pair" || layout === "columns" || layout === "lane" || (layout === "sequence" && !section.figure && units % 2 === 0));
-  if (equals) return { tag: "h2", classes: headingClasses(section) };
+  if (equals) return { tag: "h2", classes: headingClasses(section, longest), equals };
   return { tag: index === 0 ? "h2" : "h3", classes: ["heading", "scale-h3", `role-${section.hierarchy.heading_role ?? "display"}`] };
 }
 

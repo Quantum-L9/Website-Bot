@@ -10,6 +10,8 @@ import type { Figure } from "../../lib/types";
 
 interface Props {
   figure: Figure;
+  /** Unique on the page; this drawing needs none. */
+  id: string;
 }
 
 const { figure } = Astro.props;

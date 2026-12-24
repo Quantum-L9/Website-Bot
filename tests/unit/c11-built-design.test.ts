@@ -254,6 +254,36 @@ async function checkPages(browser: Browser, site: string, baseUrl: string): Prom
   }
 }
 
+test("content nobody can see is reported: covered, off the screen, cut by its box or without a size", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
+    await page.setContent(`<body style="margin:0"><nav style="position:fixed;top:0;height:60px;width:100%;background:#fff">Bar</nav><main>
+      <p style="height:1200px;margin:0">Plain words</p>
+      <p style="margin:0">Words under a picture</p>
+      <div style="position:relative;height:80px;margin-top:-60px;background:#ccc"></div>
+      <p style="margin:0;padding-left:760px;white-space:nowrap">Words past the edge</p>
+      <div style="overflow-x:auto;width:200px;white-space:nowrap"><span style="padding-left:900px">Words that scroll into view</span></div>
+      <figure class="figure" style="width:0;height:0"></figure>
+      <svg width="200" height="100"><foreignObject width="60" height="20"><div style="white-space:nowrap">A name too long</div></foreignObject><foreignObject y="40" width="200" height="40"><div>A name</div></foreignObject></svg>
+      <a href="#x" style="position:absolute;left:-900px">Skip</a>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden">For a screen reader</span>
+      </main></body>`);
+    const { lost = [] } = await measurePageLayout(page);
+    assert.deepEqual(
+      lost.map(({ text, reason }) => [text, reason]),
+      [
+        ["", "collapsed"],
+        ["Words under a picture", "covered"],
+        ["Words past the edge", "off_screen"],
+        ["A name too long", "cut"],
+      ],
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
 test("the words of a fixed bar are not under what scrolls beneath it, and are under what does not", async () => {
   const browser = await chromium.launch();
   try {

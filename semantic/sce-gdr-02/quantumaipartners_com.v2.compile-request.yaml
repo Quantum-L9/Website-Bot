@@ -17,7 +17,7 @@ semantic_inputs:
   path: semantic/sce-gdr-02/presentation/quantumaipartners_com.v2.semantic-spec.yaml
   revision: sha256:942ae77ccd4be0bed79065ae3d544bf010212ae7b0f01af984996a9a95294df8
   semantic_owner: Quantum-L9/Website-Bot
-  digest: sha256:e8ed7cfb8c08a4347a34d178456efc58967a07887caf1418988d4de3e349a147
+  digest: sha256:786f2a27cab623501ff62b3031be7102f2000773b7bbe7ae9ad8c339d7962533
 - ref: website-bot.delivered-images/quantumaipartners_com
   path: semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json
   revision: sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4
@@ -177,7 +177,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
-    digest: sha256:6ff90da99c0b59d3933b07166406848da879b9edb91835deda7fccbf38a482b9
+    digest: sha256:8c34dc73d89b7a6f5e5f82676ec3eddc95becab37feb2dfd2ddb1a388894be62
   values: {}
 - id: src/lib/tones.ts
   path: src/lib/tones.ts
@@ -186,7 +186,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/tones.ts.template
-    digest: sha256:b59eb73e2be7f3ea74e6f081e1bad1b6ae7f69d3ed2cfcfa226be4cac480b767
+    digest: sha256:df546b349f25a85f942e7c79dd477f6818b00528fdb48f205701cef119f98fed
   values: {}
 - id: src/lib/siteConfig.ts
   path: src/lib/siteConfig.ts
@@ -213,7 +213,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:9ee0af32054ec50470d1c4f09369702285eb8dc9be533fb5a84081a7dba570bd
+    digest: sha256:a53dad2a05eee982fa3c28c4018e6fb9c42b44d9ad2eba9eca20cf6076a25661
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -222,7 +222,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Figure.astro.template
-    digest: sha256:1b46a12699aed229dd5234a1616d0c81adfe2b1f52e39a9c5e4fbecb87c044ba
+    digest: sha256:0d1e8ad2d7a8c2cf1cddfe7a69036ae080ba545c719c6a87098190eb819b7637
   values: {}
 - id: src/components/Network.astro
   path: src/components/Network.astro
@@ -231,7 +231,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Network.astro.template
-    digest: sha256:a63deae4c040d19bac2c0d5b9775adf0af3b548138ff70cec3c3b3696fb76216
+    digest: sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980
   values: {}
 - id: src/components/capabilities/RelationshipGraphIllustration.astro
   path: src/components/capabilities/RelationshipGraphIllustration.astro
@@ -240,7 +240,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
-    digest: sha256:9fc154f8fda2e07953cbcb9254a835cbe961f84223d9f2b3379ebac7cfdf16cd
+    digest: sha256:f136673331ce47c4ac18c91e85f5e5b3c45964dbd2b14a682b50a03365cce8b4
   values: {}
 - id: src/components/capabilities/ConstellationIllustration.astro
   path: src/components/capabilities/ConstellationIllustration.astro
@@ -249,7 +249,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/capabilities/ConstellationIllustration.astro.template
-    digest: sha256:9a94f7ddaa0194cbb1799384707d69d3221486c57e48b13cf0ece0699e166225
+    digest: sha256:087c0046ed48580ae33377d124379120effe31dc504fe34f0f071b671dced69d
   values: {}
 - id: src/components/capabilities/LayeredParallax.astro
   path: src/components/capabilities/LayeredParallax.astro
@@ -303,7 +303,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/styles/global.css.template
-    digest: sha256:23e672e83ac0220618ce87be101fa6af4f6a601d3e9483876303b9d1c779878d
+    digest: sha256:fde50a283eeb5a06b4b1a0bdf162a795811b22609c63a41b394eafd0a20b2fa2
   values: {}
 - id: src/styles/tokens.css
   path: src/styles/tokens.css

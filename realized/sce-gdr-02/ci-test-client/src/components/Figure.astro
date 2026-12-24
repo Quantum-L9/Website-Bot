@@ -47,7 +47,9 @@ const classes = [
   figure.annotations === "per_state" ? "annotated" : "",
   figure.narrow?.density === "reduced" ? "narrow-reduced" : "",
 ].filter(Boolean);
-const skipId = `after-figure-${figure.states.join("-")}`;
+// Two figures of a page may name the same states; a content section stands on it once.
+const id = `figure-${[sections[0]?.section_id, ...figure.states].filter(Boolean).join("-")}`;
+const skipId = `after-${id}`;
 // A fictional figure always carries its disclosure (L4-G7): the declared caption_detail, or the
 // closed OD-3 label when the spec marks the figure fictional and declares none.
 const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional illustrative example" : undefined);
@@ -55,9 +57,9 @@ const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional il
 <figure class={classes.join(" ")} data-highlight={figure.highlight}>
   {figure.skip_label && <a class="skip" href={`#${skipId}`}>{figure.skip_label}</a>}
   {Capability ? (
-    <Capability figure={figure} />
+    <Capability figure={figure} id={id} />
   ) : figure.form === "network" ? (
-    <Network states={figure.states} labels={labels} edges={figure.edges ?? []} current={figure.current} />
+    <Network id={id} states={figure.states} labels={labels} edges={figure.edges ?? []} current={figure.current} />
   ) : (
     <ol class="diagram-states">
       {labels.map((label, index) => (
