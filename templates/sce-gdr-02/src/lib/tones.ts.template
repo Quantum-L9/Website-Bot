@@ -70,7 +70,9 @@ function groundAndText(palette: Palette, tone: string): { ground: string; text: 
 export function toneColours(palette: Palette, tone: string): Record<string, string> {
   const { ground, text } = groundAndText(palette, tone);
   const { accent, accent_strong: strong, accent_soft: soft } = palette;
-  const action = readable(ground, [strong, accent, soft, text], SHAPE);
+  // A button stands out from the ground, and its own label reads on it.
+  const labelled = (colour: string) => contrast(colour, ground) >= SHAPE && Math.max(contrast(colour, palette.ground), contrast(colour, palette.text)) >= TEXT;
+  const action = [strong, accent, soft].find(labelled) ?? text;
   return {
     "color-ground": ground,
     "color-text": text,

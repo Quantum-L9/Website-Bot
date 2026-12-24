@@ -50,7 +50,7 @@ main:has(.fold h1.scale-colossal) { --h1: var(--size-fold-colossal); }
 .scale-h2 { font-size: var(--size-h2); }
 .scale-display { font-size: var(--size-display); }
 .scale-monumental { font-size: var(--size-monumental); }
-.scale-colossal { font-size: var(--size-colossal); line-height: 0.95; }
+.scale-colossal { font-size: var(--size-colossal); line-height: 0.95; overflow-wrap: anywhere; }
 h2.scale-display { font-size: min(var(--size-display), max(var(--h1) * 0.86, var(--size-h2))); }
 h2.scale-monumental { font-size: min(var(--size-monumental), max(var(--h1) * 0.96, var(--size-h2))); }
 h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, var(--size-h2))); }
@@ -67,7 +67,7 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 .rhythm-chapter { --rhythm: clamp(4.5rem, 9.5vw, 8.5rem); }
 .rhythm-tight { --rhythm: clamp(3rem, 5.5vw, 4.5rem); }
 .section { position: relative; overflow: hidden; padding: calc(var(--rhythm) / 2) var(--gutter); }
-.section-body { position: relative; z-index: 1; width: 100%; max-width: var(--content-width); margin: 0 auto; display: grid; gap: calc(var(--gutter) * 1.5); }
+.section-body { position: relative; z-index: 1; width: 100%; max-width: var(--content-width); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--gutter) * 1.5); }
 .measure-narrow .copy { max-width: 36rem; }
 .measure-normal .copy { max-width: 46rem; }
 /* Unmeasured copy may fill the content width; its running text still stops at a readable line. */
@@ -77,11 +77,11 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 .align-center .section-body, .align-center .copy { text-align: center; justify-items: center; margin-inline: auto; }
 /* The far side of the content width: an indented column, its text still read from the start. */
 .align-end .copy { margin-left: auto; }
-.layout-split .section-body, .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: 1fr 1fr; align-items: start; }
-.ratio-narrow-wide .section-body { grid-template-columns: 2fr 3fr; }
-.ratio-wide-narrow .section-body { grid-template-columns: 3fr 2fr; }
-.ratio-slim-broad .section-body { grid-template-columns: 1fr 2fr; }
-.ratio-broad-slim .section-body { grid-template-columns: 2fr 1fr; }
+.layout-split .section-body, .layout-pair .section-body, .layout-sequence .section-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.ratio-narrow-wide .section-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.ratio-wide-narrow .section-body { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+.ratio-slim-broad .section-body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.ratio-broad-slim .section-body { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 .layout-pair .copy { display: contents; }
 .layout-pair .copy > .eyebrow { grid-column: 1 / -1; margin: 0 0 calc(var(--gutter) * -1); }
 .layout-pair.stagger .content-unit:nth-child(2) { margin-top: calc(var(--gutter) * 2); }
@@ -98,8 +98,8 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 /* Overlay: the drawing and the copy share one plane. On a narrow screen the drawing follows the copy;
  * on a wide one it stands beside it, in full, so its own names can be read and no line of copy runs
  * through a stroke (WB-1 P3-03). */
-.layout-overlay .section-body { grid-template-columns: 1fr; }
-.layout-spine .section-body { grid-template-columns: 1fr; border-left: 1px solid var(--color-rule); padding-left: calc(var(--gutter) * 1.25); }
+.layout-overlay .section-body { grid-template-columns: minmax(0, 1fr); }
+.layout-spine .section-body { grid-template-columns: minmax(0, 1fr); border-left: 1px solid var(--color-rule); padding-left: calc(var(--gutter) * 1.25); }
 .layout-spine .content-unit { position: relative; }
 .layout-spine .content-unit::before { content: ""; position: absolute; left: calc(var(--gutter) * -1.25 - 0.35rem); top: 0.5em; width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--color-accent); box-shadow: 0 0 0 0.3rem var(--color-ground); }
 .focal-statement .pull-quote { font-family: var(--font-statement); font-size: calc(1rem * var(--type-ratio) * var(--type-ratio)); margin: 0; }
@@ -130,7 +130,7 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 .steps, .bullets { padding-left: 1.4em; }
 .list-numbered-caps { list-style: none; counter-reset: step; padding-left: 0; }
 .list-numbered-caps li { counter-increment: step; margin-bottom: 0.75em; }
-.list-numbered-caps li::before { content: counter(step, decimal-leading-zero); display: block; font-family: var(--font-display); letter-spacing: var(--tracking-eyebrow); color: var(--color-accent); }
+.list-numbered-caps li::before { content: counter(step, decimal-leading-zero); display: block; font-family: var(--font-display); letter-spacing: var(--tracking-eyebrow); color: var(--color-label); }
 .list-ranked { list-style: decimal; }
 .list-ranked li { padding-left: 0.35em; margin-bottom: 0.6em; }
 .list-ranked li:first-child { font-size: 1.2em; font-weight: 600; }
@@ -233,7 +233,7 @@ h2.scale-colossal { font-size: min(var(--size-colossal), max(var(--h1) * 0.96, v
 @media (max-width: 52rem) {
   .nav-routes { display: none; }
   .nav-narrow { display: block; }
-  .section:not(.narrow-keep) .section-body { grid-template-columns: 1fr; }
+  .section:not(.narrow-keep) .section-body { grid-template-columns: minmax(0, 1fr); }
   .layout-pair:not(.narrow-keep) .copy { display: block; }
   .layout-pair .copy > .eyebrow { margin: 0 0 0.75rem; }
   .divider-axis .content-unit + .content-unit { border-left: 0; padding-left: 0; }
@@ -326,9 +326,9 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 .align-center .content-unit > .block, .align-center .content-unit > .subheading { max-width: 46rem; margin-inline: auto; }
 .heading-split .heading-part-lead { color: var(--color-text); text-shadow: none; }
 @media (min-width: 52.0625rem) {
-  .heading-split { --split-mark: clamp(12rem, 26vw, 24rem); grid-template-columns: 1fr; align-items: center; }
+  .heading-split { --split-mark: clamp(12rem, 26vw, 24rem); grid-template-columns: minmax(0, 1fr); align-items: center; }
   .section.fold .heading-split { --split-mark: min(clamp(12rem, 26vw, 24rem), 46svh); }
-  .heading-split > .heading { grid-area: 1 / 1; display: grid; grid-template-columns: 1fr var(--split-mark) 1fr; column-gap: clamp(1rem, 3vw, 3rem); align-items: center; width: 100%; margin: 0; }
+  .heading-split > .heading { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr) var(--split-mark) minmax(0, 1fr); column-gap: clamp(1rem, 3vw, 3rem); align-items: center; width: 100%; margin: 0; }
   .heading-split .heading-part-lead { grid-column: 1; text-align: right; }
   .heading-split .heading-part-tail { grid-column: 3; text-align: left; }
   .heading-split > .mark { grid-area: 1 / 1; order: 0; justify-self: center; }
@@ -339,9 +339,9 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
 /* A split section without a figure: the heading keeps the first column and the section's blocks
  * take the second, so neither half of the split stands empty. */
 @media (min-width: 52.0625rem) {
-  .layout-split .section-body:not(:has(> .figure)) { grid-template-columns: 1fr; }
+  .layout-split .section-body:not(:has(> .figure)) { grid-template-columns: minmax(0, 1fr); }
   .layout-split .section-body:not(:has(> .figure)) > .copy { max-width: none; }
-  .layout-split .section-body:not(:has(> .figure)) .content-unit { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
+  .layout-split .section-body:not(:has(> .figure)) .content-unit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--gutter) * 1.5); align-items: start; }
   .layout-split .section-body:not(:has(> .figure)) .content-unit > .heading { grid-column: 1; grid-row: 1 / span 8; }
   .layout-split .section-body:not(:has(> .figure)) .content-unit > :not(.heading) { grid-column: 2; }
 }
@@ -387,7 +387,7 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
   .layout-split .section-body:not(:has(> .figure)) .content-unit > .bullets:last-child,
   .layout-split .section-body:not(:has(> .figure)) .content-unit > .steps:last-child { grid-column: 1 / -1; margin-top: calc(var(--gutter) * 1.25); }
   /* With questions, the heading and its blocks keep the first column and the questions the second. */
-  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) { display: grid; grid-template-columns: 1fr 1fr; column-gap: calc(var(--gutter) * 1.5); align-items: start; }
+  .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--gutter) * 1.5); align-items: start; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .content-unit { display: block; }
   .layout-split .section-body:not(:has(> .figure)) > .copy:has(> .faqs) .faqs { margin-top: 0; }
 }
@@ -396,13 +396,13 @@ html:has(.nav-top-bar :focus) { scroll-padding-top: 0; }
  * section stands empty, and share one column where it does not. Of an odd number the first, which
  * carries the section's heading, takes the whole row. What is not a unit (actions, questions, the
  * lead form) keeps the full width. */
-.layout-sequence .section-body:not(:has(> .figure)) { grid-template-columns: 1fr; }
+.layout-sequence .section-body:not(:has(> .figure)) { grid-template-columns: minmax(0, 1fr); }
 .layout-sequence .section-body:not(:has(> .figure)) > .copy:has(> .content-unit + .content-unit) { max-width: none; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, 50% - var(--gutter) * 0.75 - 1px)), 1fr)); gap: calc(var(--gutter) * 1.5); align-items: start; }
 .layout-sequence .section-body:not(:has(> .figure)) > .copy:has(> .content-unit + .content-unit) > :not(.content-unit) { grid-column: 1 / -1; }
 .layout-sequence .section-body:not(:has(> .figure)) > .copy > .content-unit:nth-child(1 of .content-unit):nth-last-child(odd of .content-unit) { grid-column: 1 / -1; max-width: 46rem; }
 /* On a narrow viewport a pair or a sequence is one column, whether or not it carries a figure. */
 @media (max-width: 52rem) {
-  .layout-pair:not(.narrow-keep) .section-body, .layout-sequence:not(.narrow-keep) .section-body { grid-template-columns: 1fr; }
+  .layout-pair:not(.narrow-keep) .section-body, .layout-sequence:not(.narrow-keep) .section-body { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (min-width: 52.0625rem) {
@@ -456,7 +456,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   .lead-form-embed { height: 44rem; }
 }
 @media (min-width: 40rem) {
-  .lead-form-grid { grid-template-columns: 1fr 1fr; }
+  .lead-form-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
 
 /* Related pages: a row of links after the page's last section, each a full touch target. */
@@ -551,7 +551,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* ---------------------------------------------------------------- tone
  * A colour block. theme.css gives each tone its own ground and the colours that read on it
  * (tones.ts), under the names the rest of this file uses. */
-.toned { background: var(--color-ground); color: var(--color-text); }
+.toned { background-color: var(--color-ground); color: var(--color-text); }
 .toned.ground-none { background: var(--color-ground); }
 .section.has-picture-full-bleed { padding-top: 0; }
 /* Where the ground changes, each side keeps its own room; two sections of one tone read as one. */
@@ -568,7 +568,8 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 
 /* Grounds drawn as a quiet texture, in the rule colour. It fades out
  * before it reaches the copy. */
-.align-center:is(.ground-grid, .ground-dots, .ground-lines) { --light-x: 50%; --light-y: 0%; }
+.align-center:is(.ground-grid, .ground-dots, .ground-lines):not([class*="light-x-"]) { --light-x: 50%; }
+.align-center:is(.ground-grid, .ground-dots, .ground-lines):not([class*="light-y-"]) { --light-y: 0%; }
 .ground-grid, .ground-dots, .ground-lines { --texture: color-mix(in srgb, var(--color-rule) calc(var(--ground-mix, 30%) * 1.4), transparent); background-color: var(--color-ground); }
 .ground-grid { background-image: radial-gradient(ellipse 72% 95% at var(--light-x, 96%) var(--light-y, 30%), transparent 10%, var(--color-ground) 72%), linear-gradient(var(--texture) 1px, transparent 1px), linear-gradient(90deg, var(--texture) 1px, transparent 1px); background-size: 100% 100%, 4.5rem 4.5rem, 4.5rem 4.5rem; background-position: 0 0, 50% 0, 50% 0; }
 .ground-dots { background-image: radial-gradient(ellipse 72% 95% at var(--light-x, 96%) var(--light-y, 30%), transparent 10%, var(--color-ground) 72%), radial-gradient(circle, var(--texture) 1.5px, transparent 1.6px); background-size: 100% 100%, 1.5rem 1.5rem; }
@@ -579,7 +580,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 
 /* ------------------------------------------------------------ hierarchy */
 .lede-large .role-lede, .lede-large:not(:has(.role-lede)) .content-unit:first-of-type > p.block:first-of-type, .section.fold.lede-large .role-lede { font-size: clamp(1.15rem, 1.75vw, 1.5rem); line-height: 1.5; }
-.focal-heading .content-unit:first-of-type > .heading { margin-bottom: 0.65em; }
+.focal-heading:not(.layout-pair, .layout-columns, .layout-sequence) .content-unit:first-of-type > .heading { margin-bottom: 0.65em; }
 .focal-list :is(.steps, .bullets) { font-size: 1.08em; margin-top: 1.75rem; }
 .focal-mark > .section-body { gap: calc(var(--gutter) * 2); }
 .focal-channel .action-channel, .focal-channel .role-channel { font-family: var(--font-display); font-size: clamp(1.25rem, 2.6vw, 2rem); overflow-wrap: anywhere; }
@@ -615,13 +616,13 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 /* ---------------------------------------------------------------- lists */
 .item-colon { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .item-name { font-weight: 600; }
-.list-plain .item-colon, .list-bullet .item-colon, .list-ranked .item-colon, .list-glyph-fractured .item-colon { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.list-default .item-colon, .list-plain .item-colon, .list-bullet .item-colon, .list-ranked .item-colon, .list-glyph-fractured .item-colon { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 .list-plain { list-style: none; padding-left: 0; }
 .list-plain li { margin-bottom: 0.6em; }
 .list-numbered-caps .item-name, .list-ruled .item-name, .list-numerals .item-name, .list-glyph-connected .item-name { display: block; font-family: var(--font-display); font-weight: var(--weight-display); font-size: 1.2em; line-height: 1.3; margin-bottom: 0.25em; }
 /* Set on its own line, the text after a name begins like a sentence. */
 :is(.list-numbered-caps, .list-ruled, .list-numerals, .list-glyph-connected) .item-text { display: block; }
-:is(.list-numbered-caps, .list-ruled, .list-numerals, .list-glyph-connected) .item-text::first-letter { text-transform: uppercase; }
+:is(.list-numbered-caps, .list-ruled, .list-numerals, .list-glyph-connected) .item-sentence::first-letter { text-transform: uppercase; }
 .motif-glyph-sphere_node .list-bullet { list-style: none; padding-left: 0; }
 .motif-glyph-sphere_node .list-bullet li { position: relative; padding-left: 1.6em; }
 .motif-glyph-sphere_node .list-bullet li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.75em; height: 0.75em; border-radius: 50%; background: radial-gradient(circle at 32% 30%, var(--color-accent-soft, var(--color-accent)), var(--color-accent) 55%, var(--color-ground)); }
@@ -639,6 +640,10 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .list-numerals li { counter-increment: numeral; padding-top: 1rem; border-top: 1px solid var(--color-rule); }
 .list-numerals li::before { content: counter(numeral); display: block; margin-bottom: 0.2em; font-family: var(--font-display); font-weight: var(--weight-display); font-size: clamp(3rem, 5.5vw, 4.75rem); line-height: 1; letter-spacing: -0.03em; color: var(--color-accent); }
 .layout-stack .copy:has(> .content-unit > :is(.list-numerals, .list-ruled)) { max-width: none; width: 100%; }
+.align-center .content-unit:has(> :is(.list-numerals, .list-ruled)) { width: 100%; }
+.align-center .content-unit:has(> :is(.list-numerals, .list-ruled)) > :not(.list-numerals, .list-ruled) { margin-inline: auto; }
+/* A list whose marker stands beside its text is centred as one block; its lines start under each other. */
+.align-center :is(.steps, .bullets):not(.list-numerals, .list-ruled, .list-numbered-caps, .list-plain) { width: fit-content; margin-inline: auto; text-align: start; }
 .layout-stack .copy:has(> .content-unit > :is(.list-numerals, .list-ruled)) .content-unit > :not(.list-numerals, .list-ruled) { max-width: 46rem; }
 @media (min-width: 52.0625rem) {
   .layout-stack .list-ruled .item, .layout-split .content-unit > .list-ruled:last-child .item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: calc(var(--gutter) * 1.5); align-items: baseline; }
@@ -661,9 +666,16 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .imagery-duotone.scheme-dark .picture { background: color-mix(in srgb, var(--color-accent) 70%, #fff); }
 .imagery-duotone.scheme-dark .picture img { mix-blend-mode: multiply; }
 .imagery-duotone .scene-image { filter: grayscale(1); }
-.picture-overlaps { overflow: visible; z-index: 2; }
-.picture-overlaps .picture { margin-top: calc(var(--rhythm) * -0.95); position: relative; z-index: 2; }
+/* overlap: the picture rises over room the section before it keeps free, never over its words. */
+:root { --overlap: clamp(3rem, 7vw, 6.5rem); }
+.section:has(+ .picture-overlaps) { padding-bottom: calc(var(--overlap) + 2.5rem); }
+.section.picture-overlaps { overflow: visible; z-index: 2; }
+.picture-overlaps .picture { position: relative; z-index: 2; }
+.picture-overlaps .picture-full-bleed { margin-top: calc(var(--overlap) * -1); margin-inline: 0; width: 100%; }
+@media (max-width: 52rem) { .section:has(+ .picture-overlaps.has-picture-beside) { padding-bottom: calc(var(--rhythm) / 2); } }
 @media (min-width: 52.0625rem) {
+  .section.picture-overlaps.has-picture-beside { padding-top: calc(var(--rhythm) * 0.8); }
+  .picture-overlaps .picture-beside { margin-top: calc(var(--rhythm) * -0.8 - var(--overlap)); }
   /* The picture fills its half of the screen to the edge, as tall as the section. */
   .picture-bleeds { display: grid; padding-block: 0; }
   .picture-bleeds .section-body { max-width: none; margin: 0; padding-left: max(0px, (100% - var(--content-width)) / 2); align-items: center; }
@@ -678,14 +690,18 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
  * the copy's contrast on any pixel (tones.ts scrimStrength), in full wherever copy can stand, and
  * opens toward the side that holds none. */
 .has-picture-backdrop { display: grid; align-items: center; min-height: min(40rem, 82svh); }
+.has-picture-backdrop > .mark { position: relative; z-index: 1; }
+/* The scrim is as strong as the text needs, so whatever is coloured on it takes the text's colour. */
+.has-picture-backdrop > .section-body { --color-label: var(--color-text); --color-accent: var(--color-text); --color-focus: var(--color-text); }
 .picture-backdrop { position: absolute; inset: 0; z-index: 0; }
 .picture-backdrop img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .picture-backdrop::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--color-ground) var(--scrim), transparent); }
 @media (min-width: 52.0625rem) {
-  .has-picture-backdrop:is(.align-start, .align-end) .copy { max-width: 38rem; }
+  /* Only over copy that stays in one narrow column; any wider arrangement keeps the whole scrim. */
+  .backdrop-opens .copy { max-width: 38rem; }
   .has-picture-backdrop { --copy-edge: calc(max(var(--gutter), (100% - var(--content-width)) / 2) + 40rem); }
-  .has-picture-backdrop.align-start .picture-backdrop::after { background: linear-gradient(90deg, color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 8%), transparent) 0 40%, color-mix(in srgb, var(--color-ground) var(--scrim), transparent) var(--copy-edge), color-mix(in srgb, var(--color-ground) 12%, transparent) 100%); }
-  .has-picture-backdrop.align-end .picture-backdrop::after { background: linear-gradient(270deg, color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 8%), transparent) 0 40%, color-mix(in srgb, var(--color-ground) var(--scrim), transparent) var(--copy-edge), color-mix(in srgb, var(--color-ground) 12%, transparent) 100%); }
+  .backdrop-opens.align-start .picture-backdrop::after { background: linear-gradient(90deg, color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 8%), transparent) 0 40%, color-mix(in srgb, var(--color-ground) var(--scrim), transparent) var(--copy-edge), color-mix(in srgb, var(--color-ground) 12%, transparent) 100%); }
+  .backdrop-opens.align-end .picture-backdrop::after { background: linear-gradient(270deg, color-mix(in srgb, var(--color-ground) calc(var(--scrim) + 8%), transparent) 0 40%, color-mix(in srgb, var(--color-ground) var(--scrim), transparent) var(--copy-edge), color-mix(in srgb, var(--color-ground) 12%, transparent) 100%); }
 }
 @media (max-width: 52rem) {
   .narrow-aspect-square img { aspect-ratio: 1; object-fit: cover; }
@@ -697,7 +713,8 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   /* Unless it covers, a backdrop on a phone is a picture above the copy, on the section's ground. */
   .has-picture-backdrop:not(.backdrop-narrow-cover) { display: block; min-height: 0; padding-top: 0; }
   .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop { position: relative; inset: auto; margin-inline: calc(var(--gutter) * -1); margin-bottom: 1.5rem; }
-  .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop img { height: auto; max-height: 38svh; aspect-ratio: 4 / 3; }
+  .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop img { height: auto; max-height: 38svh; }
+  .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop:not([class*="narrow-aspect-"]) img { aspect-ratio: 4 / 3; }
   .has-picture-backdrop:not(.backdrop-narrow-cover) .picture-backdrop::after { background: linear-gradient(to top, var(--color-ground), transparent 45%); }
   .has-picture-backdrop.backdrop-narrow-hide { padding-top: calc(var(--rhythm) * 0.8); }
   .picture-bleeds .picture-beside { margin-inline: calc(var(--gutter) * -1); }
@@ -705,11 +722,13 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 }
 
 /* -------------------------------------------------------------- figures */
-.figure { container-type: inline-size; }
+/* It has no width of its own to be centred by, so it always takes its column's. */
+.figure { container-type: inline-size; justify-self: stretch; }
 .relation-overlay { position: relative; z-index: 0; }
 @media (min-width: 52.0625rem) {
-  /* Never one that travels: it would pass over words it was not composed with. */
-  .relation-overlay:not(.scroll-linked) { margin-left: calc(var(--gutter) * -3); }
+  /* It leaves its column on both sides, as far as the gap to the copy and the edge of the screen allow. */
+  :is(.layout-split, .layout-overlay) .relation-overlay { margin-left: calc(var(--gutter) * -1.25); margin-right: calc(var(--gutter) * -0.75); }
+  :is(.layout-split, .layout-overlay).copy-end .relation-overlay { margin-left: calc(var(--gutter) * -0.75); margin-right: calc(var(--gutter) * -1.25); }
   .relation-overlay svg { max-width: none; }
   /* The figure stays while its copy scrolls past, a step at a time. */
   .section:has(> .section-body > .scroll-linked) { overflow: clip; }
@@ -722,10 +741,10 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .section-body:has(> .step-emphasis) .content-unit + .content-unit > .heading { padding-left: 1rem; border-left: 3px solid var(--color-accent); }
 .focal-figure .figure svg { max-width: 40rem; }
 /* stage_indicator: one numbered dot for each state, filled to the current one. */
-.stage-dots { display: flex; justify-content: center; gap: 1.75rem; margin-top: 1.25rem; counter-reset: stage; font-size: 0.8rem; }
-.stage-dot { position: relative; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--color-accent); border-radius: 50%; counter-increment: stage; }
+.stage-dots { --dot-gap: clamp(2px, (100cqw - 16rem) / 7, 1.75rem); display: flex; justify-content: center; gap: var(--dot-gap); margin-top: 1.25rem; counter-reset: stage; font-size: 0.8rem; }
+.stage-dot { position: relative; flex: none; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1px solid var(--color-accent); border-radius: 50%; counter-increment: stage; }
 .stage-dot::before { content: counter(stage); }
-.stage-dot + .stage-dot::after { content: ""; position: absolute; right: calc(100% + 1px); width: 1.75rem; height: 1px; background: var(--color-accent); }
+.stage-dot + .stage-dot::after { content: ""; position: absolute; right: calc(100% + 1px); width: var(--dot-gap); height: 1px; background: var(--color-accent); }
 .stage-dot.reached { background: var(--color-accent-strong, var(--color-accent)); color: var(--color-on-action); }
 .section > .mark-footer { margin-top: calc(var(--gutter) * 1.5); position: relative; z-index: 1; }
 /* The constellation: hubs lit from one side, over points at three depths. */
@@ -790,26 +809,45 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .form-layers .state:nth-child(3) { --plate: 12%; margin-inline: 6%; }
 .form-layers .state:nth-child(n + 4) { --plate: 16%; margin-inline: 0; }
 .form-layers .current { background: var(--color-accent-strong, var(--color-accent)); }
+/* In a row where every state has room for its words: four from a middling column, six from a wide one,
+ * more never. */
 @container (min-width: 34rem) {
-  .form-flow .diagram-states, .form-gate .diagram-states { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
-  .form-flow .state + .state::after, .form-gate .state + .state::after { left: auto; right: calc(100% + 1px); bottom: auto; top: 50%; width: 2.25rem; height: 2px; background: linear-gradient(90deg, var(--color-rule), var(--color-accent)); }
-  .form-stage-track .diagram-states { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .form-stage-track .state { padding: 2rem 1rem 0 0; }
-  .form-stage-track .state:not(:last-child)::after { left: 1rem; right: 0; top: calc(0.2em + 0.5rem - 1px); bottom: auto; width: auto; height: 2px; }
+  .form-flow .diagram-states:not(:has(> :nth-child(5))), .form-gate .diagram-states:not(:has(> :nth-child(5))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
+  .form-flow .diagram-states:not(:has(> :nth-child(5))) .state + .state::after, .form-gate .diagram-states:not(:has(> :nth-child(5))) .state + .state::after { left: auto; right: calc(100% + 1px); bottom: auto; top: 50%; width: 2.25rem; height: 2px; background: linear-gradient(90deg, var(--color-rule), var(--color-accent)); }
+  .form-stage-track .diagram-states:not(:has(> :nth-child(5))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .form-stage-track .diagram-states:not(:has(> :nth-child(5))) .state { padding: 2rem 1rem 0 0; }
+  .form-stage-track .diagram-states:not(:has(> :nth-child(5))) .state:not(:last-child)::after { left: 1rem; right: 0; top: calc(0.2em + 0.5rem - 1px); bottom: auto; width: auto; height: 2px; }
+}
+@container (min-width: 58rem) {
+  .form-flow .diagram-states:not(:has(> :nth-child(7))), .form-gate .diagram-states:not(:has(> :nth-child(7))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: stretch; }
+  .form-flow .diagram-states:not(:has(> :nth-child(7))) .state + .state::after, .form-gate .diagram-states:not(:has(> :nth-child(7))) .state + .state::after { left: auto; right: calc(100% + 1px); bottom: auto; top: 50%; width: 2.25rem; height: 2px; background: linear-gradient(90deg, var(--color-rule), var(--color-accent)); }
+  .form-stage-track .diagram-states:not(:has(> :nth-child(7))) { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .form-stage-track .diagram-states:not(:has(> :nth-child(7))) .state { padding: 2rem 1rem 0 0; }
+  .form-stage-track .diagram-states:not(:has(> :nth-child(7))) .state:not(:last-child)::after { left: 1rem; right: 0; top: calc(0.2em + 0.5rem - 1px); bottom: auto; width: auto; height: 2px; }
 }
 /* network: drawn across or down (Network.astro), whichever the column can hold. */
 .network { display: none !important; }
-.network-down { display: block !important; }
-.figure .network { max-width: none; }
+.network-down { display: block !important; margin-inline: auto; }
+.figure .network-down { max-width: 34rem; }
+.figure .network-across { max-width: none; }
 .figure .network .edge { fill: none; stroke: var(--color-accent); stroke-width: 2; }
 .figure .network .arrow { fill: var(--color-accent); }
 .figure .network rect { fill: var(--color-ground); stroke: var(--color-rule); stroke-width: 1.5; }
-.node-label { height: 100%; display: grid; place-content: center; padding: 6px 10px; box-sizing: border-box; font-size: 20px; line-height: 1.2; font-weight: 600; text-align: center; text-wrap: balance; }
+.node-label { height: 100%; display: grid; place-content: center; padding: 6px 10px; box-sizing: border-box; font-size: 20px; line-height: 1.2; font-weight: 600; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .figure .network .current rect { fill: var(--color-accent-strong, var(--color-accent)); stroke: none; }
 .network .current .node-label { color: var(--color-on-action); }
-@container (min-width: 44rem) {
-  .network-across { display: block !important; }
-  .network-down { display: none !important; }
+/* Across needs about 13rem for each rank, or its names would shrink with it. */
+@container (min-width: 40rem) {
+  .network-ranks-2, .network-ranks-3 { display: block !important; }
+  :is(.network-ranks-2, .network-ranks-3) ~ .network-down { display: none !important; }
+}
+@container (min-width: 54rem) {
+  .network-ranks-4 { display: block !important; }
+  .network-ranks-4 ~ .network-down { display: none !important; }
+}
+@container (min-width: 68rem) {
+  .network-ranks-5 { display: block !important; }
+  .network-ranks-5 ~ .network-down { display: none !important; }
 }
 /* A diagram in a stacked section takes the whole width. */
 .layout-stack .figure-diagram { width: 100%; }
@@ -836,7 +874,7 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
   .narrow-collapse .section-body { gap: 1rem; }
   .narrow-collapse .content-unit + .content-unit { margin-top: 1rem; }
   .narrow-keep .section-body { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-  .narrow-keep:is(.layout-stack, .layout-spine, .layout-lane, .layout-columns, .layout-overlay) .section-body { grid-template-columns: 1fr; }
+  .narrow-keep:is(.layout-stack, .layout-spine, .layout-lane, .layout-columns, .layout-overlay) .section-body { grid-template-columns: minmax(0, 1fr); }
   .narrow-keep.layout-columns .copy { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .narrow-hide :is(.figure, .picture) { display: none; }
   .narrow-align-start .section-body, .narrow-align-start .copy, .narrow-align-start :is(.block, .subheading, .heading) { text-align: start; justify-items: start; margin-inline: 0; }

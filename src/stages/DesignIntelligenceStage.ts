@@ -643,7 +643,7 @@ const RETRYABLE = { retryable: true } as const;
 export class DesignIntelligenceStage implements Stage {
   name = "design-intelligence";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.7.0";
+  version = "1.7.1";
 
   /**
    * Schema-constrained presentation authoring (Campaign 11 L8, ADR-0024) runs only
@@ -1103,7 +1103,7 @@ const ART_DIRECTION_PROMPT = [
   "Second, colour: when brand.palette is declared, build every role from it. Otherwise choose a palette with a reason in this business, its material or its audience, not a default violet, navy or cream. Text on ground and on surface must reach a contrast ratio of 7, and accent_strong must reach 4.5 against ground wherever it carries words.",
   "Third, type: choose families from typefaces only. Pair them for contrast of character, and set the scale from the real heading_words: a heading of four words can be monumental, one of fourteen cannot.",
   "Fourth, composition: read the content outline and give each section the arrangement its material asks for: steps become a sequence, an argument becomes a statement, a comparison becomes a pair, a long answer gets a narrow measure. No more than two consecutive sections may share an arrangement and a heading scale. Alternate dense and quiet sections, use asymmetry on purpose, and give each route exactly one loudest moment.",
-  "Fifth, pictures: place a picture only where it explains or proves something. A role in supplied_only_roles may be placed only when a supplied picture shows it. When generation is false, place only what is supplied. Never leave the first screen of the home route without a strong visual device: a picture, a figure or large type on a deliberate ground.",
+  "Fifth, pictures: place a picture only where it explains or proves something. A role in supplied_only_roles may be placed only when a supplied picture shows it. When generation is false, place only what is supplied. Pictures of one site are made by one hand: declare visual_system.imagery once, choosing the medium, light and grade that carry the idea, and give each picture the motif, aspect and focus its place needs. A generated picture shows materials, objects, land or light and never stands for the company's own people, premises or work. Never leave the first screen of the home route without a strong visual device: a picture, a figure or large type on a deliberate ground.",
   "Sixth, motion: at most one moving idea per route, and only where it guides reading.",
   "Seventh, small screens: decide what comes first, what stacks and what leaves. A narrow screen is a composition of its own.",
   "Reject your own draft if it could belong to any other company in the same vertical.",

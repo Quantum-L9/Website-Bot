@@ -485,6 +485,10 @@
         {
           "version": "2.19.0",
           "fingerprint": "sha256:7a055c04afce2e9dc9823c17661ab369c0a3fc36077a04008477dd34287aa0ac"
+        },
+        {
+          "version": "2.19.1",
+          "fingerprint": "sha256:9a263604895ba3499162076ae7a54fc575140fd939dbd78c9f912cdc47be8090"
         }
       ]
     },
@@ -554,6 +558,10 @@
         {
           "version": "1.7.0",
           "fingerprint": "sha256:1cd3cf5e44866c0d3d2a1142c6bcc225825a9fa188073426ea761fe0f15fffb9"
+        },
+        {
+          "version": "1.7.1",
+          "fingerprint": "sha256:3513648ef0a84795b6d49e395441882d106f540e7b6fcbcb8bee6b6e7a45749f"
         }
       ]
     },
@@ -1035,6 +1043,11 @@
           "version": "2.11.0",
           "fingerprint": "sha256:1ea8e43a2c43d9866fdc1623a5c1198947d55cbcc9f6ea846fc411e8288898b9",
           "output_unchanged": "the presentation validator it imports admits more treatments and figures; what it reads from an accepted presentation (picture roles, sections, routes) is unchanged"
+        },
+        {
+          "version": "2.11.0",
+          "fingerprint": "sha256:65d1cb7d8c9fc4c8d46c5a2315896c4568bcbdfee65c02c18ea6b9f0867fc40c",
+          "output_unchanged": "the shared presentation validator refuses more specifications; what this stage derives from an accepted one is unchanged"
         }
       ]
     },
@@ -1120,6 +1133,11 @@
           "version": "2.3.1",
           "fingerprint": "sha256:d555e071f495886428f7b8e344ef996a805c6835951cccd5bb366db9925c983d",
           "output_unchanged": "the presentation validator it reaches through the planner's placements admits more values; the prompts and requests it makes are unchanged"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:276f7938088f659531b1ead219b2ca6ce97239e3b20540fc64e71e67cd6b9074",
+          "output_unchanged": "the shared presentation validator refuses more specifications; what this stage derives from an accepted one is unchanged"
         }
       ]
     },
@@ -1604,6 +1622,10 @@
         {
           "version": "1.2.0",
           "fingerprint": "sha256:76097c7d61b4295adc378efd695db8bb9d2594813f881a1355e7639578ca9ecb"
+        },
+        {
+          "version": "1.2.1",
+          "fingerprint": "sha256:2eac4095d974a78253dcb9f456d35de0989948f2d8f725ee029f402f97a30ff1"
         }
       ]
     },

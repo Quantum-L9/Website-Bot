@@ -77,7 +77,8 @@ test("L4-G6: on-accent text is the ground on a light scheme, the text on a dark 
     },
   ] as { scheme: string; roles: Record<string, string>; expected?: string }[];
   for (const { scheme, roles, expected } of palettes) {
-    const chosen = pageColours(roles, scheme)["color-on-action"] ?? "";
+    const chosen =
+      pageColours({ accent_soft: roles.accent ?? "", ...roles }, scheme)["color-on-action"] ?? "";
     if (expected) assert.equal(chosen, expected, `${scheme} ${roles.accent_strong}`);
     const ratio = contrast(chosen, roles.accent_strong ?? "");
     assert.ok(ratio >= 4.5, `${scheme}: ${chosen} on ${roles.accent_strong} is ${ratio}:1`);

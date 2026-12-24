@@ -609,7 +609,7 @@
           "enum": ["column", "bleed"]
         },
         "overlap": {
-          "description": "previous: the picture rises over the end of the section before it.",
+          "description": "previous: the picture rises into the foot of the section before it, which keeps room for it. A full_bleed one keeps the gutter then, so both sections show beside it. Not on a route's first section.",
           "enum": ["none", "previous"]
         },
         "motif": {
