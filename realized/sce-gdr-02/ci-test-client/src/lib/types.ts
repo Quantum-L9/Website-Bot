@@ -72,6 +72,7 @@ export interface Figure {
   form?: string;
   states: string[];
   steps?: FigureStep[];
+  edges?: { from: string; to: string }[];
   current?: string;
   highlight?: string;
   annotations?: string;
@@ -82,6 +83,8 @@ export interface Figure {
   stage_indicator?: boolean;
   scroll_linked?: boolean;
   copy_relation?: string;
+  pacing?: string;
+  active_step_emphasis?: boolean;
   framed?: boolean;
   narrow?: { layout?: string; density?: string };
   [extra: string]: unknown;
@@ -140,6 +143,11 @@ export interface SectionImage {
   role: string;
   treatment: string;
   narrow?: string;
+  aspect?: string;
+  narrow_aspect?: string;
+  focus?: string;
+  edge?: string;
+  overlap?: string;
 }
 
 /** A composed visual treatment of a section, realized by a registered scene capability. */
@@ -159,6 +167,7 @@ export interface Scene {
 export interface PresentationSection {
   content: string[];
   intent: string;
+  tone?: string;
   label?: string;
   arrangement: {
     layout: string;
@@ -175,6 +184,7 @@ export interface PresentationSection {
     heading_treatment?: string;
     measure?: string;
     eyebrow?: boolean;
+    lede?: string;
   };
   ground?: {
     field: string;
@@ -202,6 +212,9 @@ export interface PresentationRoute {
   sections: PresentationSection[];
 }
 
+/** The six colours every palette declares. */
+export type Palette = Record<"ground" | "surface" | "text" | "accent" | "accent_strong" | "accent_soft", string>;
+
 export interface Presentation {
   schema: string;
   spec_id: string;
@@ -209,7 +222,7 @@ export interface Presentation {
   visual_system: {
     palette: {
       scheme: string;
-      roles: Record<string, string>;
+      roles: Palette;
       text_emphasis?: string;
       rule_tone?: string;
       focus_tone?: string;
@@ -217,6 +230,7 @@ export interface Presentation {
     type: {
       roles: Record<string, string>;
       scale?: { base?: string; contrast?: string };
+      weight?: { display?: string; statement?: string };
       tracking?: Record<string, string>;
       eyebrow_case?: string;
       balanced_headings?: boolean;
@@ -225,7 +239,7 @@ export interface Presentation {
     surfaces?: { separator?: string; radius?: string };
     brand_mark?: { asset: string; ground?: string };
     motifs?: Record<string, string>;
-    motion?: { policy?: string };
+    motion?: { policy?: string; page_transition?: string };
   };
   navigation: {
     placement: string;
@@ -234,7 +248,7 @@ export interface Presentation {
     progress_indicator?: boolean;
     narrow?: { pattern?: string; show_current_route?: boolean; label?: string };
   };
-  footer: { composition: string; align?: string };
+  footer: { composition: string; align?: string; tone?: string };
   actions: { primary: string; secondary: string; persistent?: string };
   exclusions?: string[];
   routes: PresentationRoute[];

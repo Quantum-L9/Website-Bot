@@ -17,6 +17,7 @@ export const RENDERED_LAYOUT_REPORT_SCHEMA = "website-bot.rendered-layout-report
 export type LayoutCheckId =
   | "decorative-over-text"
   | "overlay-over-text"
+  | "content-lost"
   | "logo-clipped"
   | "brand-mark-invisible"
   | "half-empty-section"
@@ -30,6 +31,7 @@ export type LayoutCheckId =
 export const LAYOUT_CHECK_IDS: readonly LayoutCheckId[] = [
   "decorative-over-text",
   "overlay-over-text",
+  "content-lost",
   "logo-clipped",
   "brand-mark-invisible",
   "half-empty-section",
@@ -75,6 +77,17 @@ export interface Overlay {
   rect: Rect;
   /** Indexes into textBoxes of the copy the overlay holds or is held by. */
   ownText: number[];
+}
+
+/** Content the page holds and a visitor cannot see at rest. */
+export interface LostContent {
+  selector: string;
+  /** Empty for a figure or a picture. */
+  text: string;
+  /** collapsed: no size. off_screen: past a side of the screen. cut: its own box clips it.
+   * covered: something painted stands over it. */
+  reason: "collapsed" | "off_screen" | "cut" | "covered";
+  rect: Rect;
 }
 
 export interface LabelBox {
@@ -152,6 +165,8 @@ export interface LayoutModel {
   decorations: Decoration[];
   /** Positioned content; absent in a model measured before the overlay check existed. */
   overlays?: Overlay[];
+  /** Absent in a model measured before the check existed. */
+  lost?: LostContent[];
   labels: LabelBox[];
   /** Navigation entries off the screen, its menu closed and open; absent where not tried. */
   navigation?: ScreenOverrun[];
@@ -314,6 +329,35 @@ export function checkOverlayOverText(model: LayoutModel, options: LayoutOptions)
     });
   }
   return findings;
+}
+
+const LOST: Readonly<Record<LostContent["reason"], string>> = {
+  collapsed: "is drawn without any size",
+  off_screen: "stands past the side of the screen",
+  cut: "is cut by its own box",
+  covered: "is covered by something painted over it",
+};
+
+/**
+ * Words, figures and pictures that are in the page and cannot be seen (the audit of the Campaign 16
+ * vocabulary: a figure without a width, names cut by a diagram's box, copy under a picture, columns
+ * past the edge of a phone). No other check reads these.
+ */
+export function checkContentLost(model: LayoutModel): LayoutFinding[] {
+  return (model.lost ?? []).map(({ selector, text, reason, rect }) => ({
+    check: "content-lost" as const,
+    severity: "fail" as const,
+    route: model.route,
+    viewport: model.viewport.name,
+    selector,
+    detail: `${text ? `"${text.slice(0, 60)}" (${selector})` : selector} ${LOST[reason]}`,
+    measurements: {
+      left_px: round(rect.x),
+      right_px: round(rect.x + rect.width),
+      width_px: round(rect.width),
+      height_px: round(rect.height),
+    },
+  }));
 }
 
 /** A brand mark shown cropped or distorted (P3-01: a round crop clipped the wordmark). */
@@ -577,6 +621,7 @@ export function checkLayout(model: LayoutModel, options: LayoutOptions): LayoutF
   return [
     ...checkDecorativeOverText(model, options),
     ...checkOverlayOverText(model, options),
+    ...checkContentLost(model),
     ...checkLogoClipped(model, options),
     ...checkBrandMarkVisible(model, options),
     ...checkHalfEmptySection(model, options),

@@ -23,7 +23,17 @@ When it is selected, [`authorPresentationSpec`](../../../../src/stages/DesignInt
 4. It records the result for the build (`authoredPresentationOf(ctx)`).
 5. `presentationCompileInput(authored, path)` gives the compile-request `semantic_inputs` entry that pins the envelope by its sha256.
 
-A refused reply is `BuildError("DESIGN_REASONING_FAILED")` with `recoverable: false` and a `failure_class`. The classes are `provider_failure`, `truncated`, `malformed`, `opaque_code`, `identity_mismatch`, `schema_violation` and `unknown_content_reference`. Nothing repairs the reply, retries the call, escalates to another model or substitutes a default spec. No authored spec is recorded, so no compile request can be produced.
+A refused reply is `BuildError("DESIGN_REASONING_FAILED")` with `recoverable: false` and a `failure_class`. The classes are `provider_failure`, `truncated`, `malformed`, `opaque_code`, `identity_mismatch`, `schema_violation` and `unknown_content_reference`. Nothing repairs the reply, escalates to another model or substitutes a default spec, and this stage never retries the call. No authored spec is recorded, so no compile request can be produced.
+
+**Authoring inside a build.** `--author-presentation` on `scripts/run-pipeline.ts` selects
+[`PresentationAuthoringStage`](../../../../src/stages/PresentationAuthoringStage.ts), which calls the
+same entry point after the run accepted its content and before it plans a picture. It adds a creative
+brief ([`creative-brief.ts`](../../../../src/intelligence/creative-brief.ts)): the business, its
+positioning, brand, copy, available pictures and loadable typefaces, all from the run's own evidence,
+with what is not known listed as unknown. There a reply refused for its identity, its schema or its
+content references is sent back once with the validator's errors; any other refusal still ends the
+build. The accepted spec is kept with the build's evidence, so a resume admits it again and calls no
+provider.
 
 **Revision loop.** The same entry point takes `revision: { prior, findings }`. Each finding is an axe, discoverability, auditor or judge finding for a route. The request asks for targeted edits only. The revised reply passes the same gates and yields new spec bytes, so a recompile yields a new realized digest.
 

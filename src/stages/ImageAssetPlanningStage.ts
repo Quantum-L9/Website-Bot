@@ -30,7 +30,12 @@ import {
 } from "../pipeline/evidence/ImageAssetPlan.js";
 import type { IngestedImage } from "../pipeline/evidence/SourceSiteManifest.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
-import { presentationImagePlacements } from "../realization/presentationPlacements.js";
+import {
+  authoredPictures,
+  type PlacedPicture,
+  presentationImagePlacements,
+  presentationPictures,
+} from "../realization/presentationPlacements.js";
 import { MissingAltTextError, resolveAltText } from "../services/images/ImageAltText.js";
 import {
   basePlacement,
@@ -357,6 +362,82 @@ export interface ImageAssetPlanningOptions {
    * renders. Read when the stage runs, never at plan construction.
    */
   placedImages?: () => ReadonlySet<string>;
+  /**
+   * WB-CREATIVE-INTELLIGENCE-01 (W0-G5, W0-G6): the pictures of the presentation this build
+   * realizes, to be planned exactly: a slot for each, and none it does not show. Undefined on a
+   * redesign that authored no presentation, where the blueprint's own slots are filtered as before.
+   */
+  placedPictures?: (ctx: BuildContext) => readonly PlacedPicture[] | undefined;
+}
+
+/**
+ * The slots a presentation's pictures need. A slot the inputs already declare for a picture serves
+ * it; a picture without one gets an optional slot under the key the shell looks it up by, so a
+ * section never shows the picture planned for another. An undeclared picture is described from
+ * business facts only, and a factual role is never generated (isFactualSlot).
+ */
+export function slotsForPlacedPictures(
+  pictures: readonly PlacedPicture[],
+  declared: readonly ImageSlotSpec[],
+  context: VisualSubjectContext = {},
+): { served: ImageSlotSpec[]; added: ImageSlotSpec[] } {
+  const served = new Set<ImageSlotSpec>();
+  const added: ImageSlotSpec[] = [];
+  const taken = new Set(declared.map((slot) => slot.placement));
+  for (const picture of pictures) {
+    const serves = (slot: ImageSlotSpec) => {
+      if (served.has(slot) || basePlacement(slot.placement) !== picture.placement) return false;
+      const section = placementSectionId(slot.placement);
+      return section === undefined || picture.sectionIds.includes(section);
+    };
+    const slot =
+      declared.find((entry) => placementSectionId(entry.placement) && serves(entry)) ??
+      declared.find(serves);
+    if (slot) {
+      served.add(slot);
+      continue;
+    }
+    const qualified = picture.sectionIds
+      .map((id) => sectionQualifiedPlacement(picture.placement, id))
+      .find((placement) => !taken.has(placement));
+    const placement = taken.has(picture.placement) ? qualified : picture.placement;
+    if (!placement) continue;
+    taken.add(placement);
+    const subject = visualRequirementSubject({ role: picture.role } as VisualRequirement, context);
+    added.push({
+      id: `presentation:${placement}`,
+      placement,
+      required: false,
+      preferredSources: isFactualSlot({ id: placement, placement })
+        ? ["provided", "source-site"]
+        : ["provided", "source-site", "generated"],
+      ...(subject ? { generation: { intent: `Image for ${placement}`, subject } } : {}),
+    });
+  }
+  return { served: [...served], added };
+}
+
+/**
+ * Gives every picture of a role that repeats on a route a key of its own. The shell falls back from a
+ * section's own key to the route's plain one, so a plain key beside qualified ones would show the
+ * first section's picture wherever a later one stayed empty (the generation cap alone does that).
+ */
+export function withOwnPlacements(
+  slots: readonly ImageSlotSpec[],
+  pictures: readonly PlacedPicture[],
+): ImageSlotSpec[] {
+  const taken = new Set(slots.map((slot) => slot.placement));
+  const owned = (picture: PlacedPicture) =>
+    picture.sectionIds.map((id) => sectionQualifiedPlacement(picture.placement, id));
+  return slots.map((slot) => {
+    const sharing = pictures.filter((picture) => picture.placement === slot.placement);
+    if (sharing.length < 2) return slot;
+    const owner = sharing.find((picture) => !owned(picture).some((key) => taken.has(key)));
+    const placement = owner ? owned(owner)[0] : undefined;
+    if (!placement) return slot;
+    taken.add(placement);
+    return { ...slot, placement };
+  });
 }
 
 /** The planning options of a plan: the compiler path reads its placed pictures from the request. */
@@ -365,12 +446,17 @@ export function imagePlanningFor(realization?: { requestPath: string }): ImageAs
   return {
     compilerRealization: true,
     placedImages: () => presentationImagePlacements(process.cwd(), realization.requestPath),
+    placedPictures: (ctx) =>
+      authoredPictures(ctx) ??
+      (ctx.buildIntent === "REDESIGN_IMPROVE"
+        ? undefined
+        : presentationPictures(process.cwd(), realization.requestPath)),
   };
 }
 
 export class ImageAssetPlanningStage implements Stage {
   name = "image-asset-planning";
-  version = "2.9.0";
+  version = "2.11.0";
 
   constructor(private readonly options: ImageAssetPlanningOptions = {}) {}
   evidence = {
@@ -394,7 +480,7 @@ export class ImageAssetPlanningStage implements Stage {
     const slots = this.resolveSlots(ctx, assets, providedSpecs, redesign);
     // A REDESIGN_IMPROVE run plans even with no slot: its integrity receipt reads the plan and
     // the source asset ledger, and an empty plan is a statement, not missing evidence.
-    if ((!assets && !redesign) || (slots.length === 0 && !redesign)) {
+    if (slots.length === 0 && !redesign) {
       logger.info("No image slots declared; skipping image asset planning");
       return;
     }
@@ -483,19 +569,74 @@ export class ImageAssetPlanningStage implements Stage {
     );
   }
 
+  /**
+   * The pictures of a presentation this run could not show, each with the reason: the plan the run
+   * would make for them, asked before the presentation is accepted. Reads files; stages none.
+   */
+  static unobtainablePictures(
+    ctx: BuildContext,
+    pictures: readonly PlacedPicture[],
+  ): { picture: PlacedPicture; reason: string }[] {
+    if (pictures.length === 0) return [];
+    const stage = new ImageAssetPlanningStage({
+      compilerRealization: true,
+      placedImages: () => new Set(),
+      placedPictures: () => pictures,
+    });
+    const assets = ctx.domainSpec.assets;
+    const provided = withIdentifiedLogo(assets?.providedImages ?? []);
+    const plan = planImageAssets({
+      slots: stage.resolveSlots(ctx, assets, provided, true),
+      provided: stage.inspectProvided(provided, ctx.dryRun).map(stage.toCandidate),
+      sourceCandidates: ctx.sourceSiteManifest?.images ?? [],
+      generationEnabled: assets?.generation?.enabled !== false,
+      vertical: ctx.domainSpec.vertical,
+      staticIllustration: false,
+    });
+    const repeated = (picture: PlacedPicture) =>
+      pictures.filter((other) => other.placement === picture.placement).length > 1;
+    return pictures.flatMap((picture) => {
+      const keys = picture.sectionIds.map((id) => sectionQualifiedPlacement(picture.placement, id));
+      if (repeated(picture) && keys.length === 0)
+        return [{ picture, reason: "it stands with no content section that could own it" }];
+      const planned = plan.assets.find((asset) => keys.includes(asset.placement));
+      const asset = planned ?? plan.assets.find((entry) => entry.placement === picture.placement);
+      if (!asset) return [{ picture, reason: "the run plans no picture for it" }];
+      return asset.resolution.source === "unresolved"
+        ? [{ picture, reason: asset.resolution.reason }]
+        : [];
+    });
+  }
+
   private resolveSlots(
     ctx: BuildContext,
     assets: BuildContext["domainSpec"]["assets"],
     providedSpecs: ProvidedImageSpec[],
     redesign: boolean,
   ): ImageSlotSpec[] {
+    const pictures = this.options.placedPictures?.(ctx);
+    const slots = this.declaredSlots(ctx, assets, providedSpecs, redesign, pictures);
+    return pictures ? withOwnPlacements(slots, pictures) : slots;
+  }
+
+  private declaredSlots(
+    ctx: BuildContext,
+    assets: BuildContext["domainSpec"]["assets"],
+    providedSpecs: ProvidedImageSpec[],
+    redesign: boolean,
+    pictures: readonly PlacedPicture[] | undefined,
+  ): ImageSlotSpec[] {
     const slots = assets?.imageSlots ?? [];
+    const subject = {
+      vertical: ctx.domainSpec.vertical,
+      locality: ctx.domainSpec.geography?.primary_state,
+    };
     if (!redesign || (this.options.compilerRealization && !this.options.placedImages)) {
       // One asset-selection rule for every build: explicitly placed (or the one
       // unambiguous) client images enter the slot inventory without being
       // repeated under imageSlots. COPY routes carry no blueprint sections.
       return projectProvidedPlacements(
-        slots,
+        pictures ? [...slots, ...slotsForPlacedPictures(pictures, slots, subject).added] : slots,
         providedSpecs,
         new Map(ctx.domainSpec.routes.map((route) => [route.slug, new Set<string>()])),
       );
@@ -510,11 +651,13 @@ export class ImageAssetPlanningStage implements Stage {
         "REDESIGN_IMPROVE image planning requires the sealed WebsiteBuildBlueprint",
       );
     }
-    const derivedSlots = slotsFromVisualRequirements(blueprint.payload.visual_requirements, {
-      vertical: ctx.domainSpec.vertical,
-      locality: ctx.domainSpec.geography?.primary_state,
-    });
-    const blueprintSlots = this.placedOnly(derivedSlots);
+    const derivedSlots = slotsFromVisualRequirements(
+      blueprint.payload.visual_requirements,
+      subject,
+    );
+    const blueprintSlots = pictures
+      ? this.exactlyPlaced(pictures, derivedSlots, slots, subject)
+      : this.placedOnly(derivedSlots);
     const routeSections = new Map(
       blueprint.payload.routes.map((route) => [
         route.route_id,
@@ -601,6 +744,39 @@ export class ImageAssetPlanningStage implements Stage {
         ],
       },
     };
+  }
+
+  /**
+   * The slots of an authored presentation: the blueprint's where it shows them, the operator's
+   * where they declared one, and a new optional slot for every other picture it places.
+   */
+  private exactlyPlaced(
+    pictures: readonly PlacedPicture[],
+    blueprintSlots: ImageSlotSpec[],
+    operatorSlots: ImageSlotSpec[],
+    subject: VisualSubjectContext,
+  ): ImageSlotSpec[] {
+    const operatorOnly = operatorSlots.filter(
+      (slot) =>
+        !blueprintSlots.some((other) => other.id === slot.id || other.placement === slot.placement),
+    );
+    const { served, added } = slotsForPlacedPictures(
+      pictures,
+      [...blueprintSlots, ...operatorOnly],
+      subject,
+    );
+    const kept = blueprintSlots.filter((slot) => served.includes(slot));
+    logger.info(
+      {
+        placed: pictures.map((picture) => picture.placement),
+        added: added.map((slot) => slot.placement),
+        notPlaced: blueprintSlots
+          .filter((slot) => !kept.includes(slot))
+          .map((slot) => slot.placement),
+      },
+      "Image slots taken from the presentation this run authored",
+    );
+    return [...kept, ...added];
   }
 
   /**

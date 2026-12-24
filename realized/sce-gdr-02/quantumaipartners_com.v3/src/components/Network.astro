@@ -1,0 +1,131 @@
+---
+// L9_META: layer=generated_site, role=network_diagram, status=generated (SCE-GDR-02 L3).
+// biome-ignore-all format: compiler output (SCE-GDR-02); its bytes are pinned by digest
+// biome-ignore-all lint/correctness/noUnusedVariables: used by the markup below; Biome lints only the frontmatter
+// biome-ignore-all lint/correctness/noUnusedImports: used by the markup below; Biome lints only the frontmatter
+// The network form of a diagram: the declared states joined by the declared edges, and nothing else.
+// The edges decide the order, not the order the states are written in: a state stands one rank after
+// the last state that leads to it. Every graph is drawn as a column, whose names fit any screen and
+// whose edges run beside the boxes where they pass one or lead back. A graph whose edges each join
+// one rank to the next, or a plain chain, is also drawn across, for a column wide enough to hold it;
+// the stylesheet shows one of the two. Its words are the labels it is given: it adds none, not even
+// for a screen reader, which reads the states as a list.
+interface Props {
+  /** Unique on the page; the arrowheads are found by it. */
+  id: string;
+  states: string[];
+  labels: string[];
+  edges: { from: string; to: string }[];
+  current?: string;
+}
+
+const { id, states, labels, edges, current } = Astro.props;
+type Edge = { from: string; to: string };
+// An edge that closes a loop leads back. The walk starts at the states nothing leads to.
+const back = new Set<Edge>();
+const seen = new Map<string, "open" | "done">();
+const walk = (state: string): void => {
+  seen.set(state, "open");
+  for (const edge of edges.filter(({ from }) => from === state)) {
+    if (seen.get(edge.to) === "open") back.add(edge);
+    else if (!seen.has(edge.to)) walk(edge.to);
+  }
+  seen.set(state, "done");
+};
+for (const state of [...states.filter((name) => !edges.some(({ to }) => to === name)), ...states]) if (!seen.has(state)) walk(state);
+// Longest path along the edges that lead on.
+const rank = new Map(states.map((state) => [state, 0]));
+for (let pass = 1; pass < states.length; pass += 1)
+  for (const edge of edges) if (!back.has(edge)) rank.set(edge.to, Math.max(rank.get(edge.to) ?? 0, (rank.get(edge.from) ?? 0) + 1));
+const ranks = [...new Set(rank.values())].sort((a, b) => a - b).map((at) => states.filter((state) => rank.get(state) === at));
+const rankOf = (state: string) => ranks.findIndex((row) => row.includes(state));
+// Read aloud, and down the column, the states follow the direction of the edges.
+const ordered = ranks.flat();
+const widest = Math.max(...ranks.map((row) => row.length));
+const beside = (edge: Edge) => rankOf(edge.to) - rankOf(edge.from) !== 1;
+
+/** The height a box needs for the longest name, in lines of the label's own size. */
+const boxHeight = (width: number) => Math.max(76, Math.ceil(Math.max(...labels.map((label) => label.length)) / ((width - 28) / 11.5)) * 24 + 28);
+
+interface Line { d: string; key: string }
+interface Drawing { name: string; width: number; height: number; box: { width: number; height: number }; at: (state: string) => { x: number; y: number }; lines: Line[] }
+const key = ({ from, to }: Edge) => `${from}>${to}`;
+
+const column = (): Drawing => {
+  // Edges that pass a box run beside the column, on the left on the way down and on the right on the way
+  // back. Those of one state share its lane and branch off it, so lanes of one state never cross.
+  const passing = edges.filter((edge) => back.has(edge) || ordered.indexOf(edge.to) - ordered.indexOf(edge.from) !== 1);
+  const [down, up] = [passing.filter((edge) => !back.has(edge)), passing.filter((edge) => back.has(edge))];
+  const sources = (list: Edge[]) => [...new Set(list.map(({ from }) => from))];
+  const [downLanes, upLanes] = [sources(down), sources(up)];
+  const lane = 20;
+  const [left, right] = [downLanes, upLanes].map(({ length }) => length * lane + (length ? 16 : 2)) as [number, number];
+  const box = { width: 380 - Math.max(0, left + right - 60), height: 0 };
+  box.height = boxHeight(box.width);
+  const step = box.height + 42;
+  const at = (state: string) => ({ x: left + box.width / 2, y: 4 + box.height / 2 + ordered.indexOf(state) * step });
+  const lines = edges.map((edge) => {
+    const [a, b] = [at(edge.from), at(edge.to)];
+    if (!passing.includes(edge)) return { key: key(edge), d: `M ${a.x} ${a.y + box.height / 2} V ${b.y - box.height / 2 - 8}` };
+    const returning = back.has(edge);
+    const order = (returning ? upLanes : downLanes).indexOf(edge.from) + 1;
+    const side = returning ? left + box.width : left;
+    const reach = side + (returning ? 1 : -1) * (order * lane + 6);
+    // Each lane has a height of its own, so no two arrowheads meet.
+    const shift = Math.min(order * 7, box.height / 2 - 12);
+    const tip = side + (returning ? 9 : -9);
+    return { key: key(edge), d: `M ${side} ${a.y + shift} H ${reach} V ${b.y - shift} H ${tip}` };
+  });
+  return { name: "down", width: left + box.width + right, height: 8 + ordered.length * step - 42, box, at, lines };
+};
+
+const across = (): Drawing | undefined => {
+  const passing = edges.filter(beside);
+  if (ranks.length > 5 || widest > 4 || (passing.length > 0 && widest > 1)) return undefined;
+  const box = { width: 230, height: boxHeight(230) };
+  const width = ranks.length * box.width + (ranks.length - 1) * 82 + 8;
+  const head = passing.length ? 26 + passing.length * 20 : 4;
+  const row = box.height + 32;
+  const at = (state: string) => {
+    const x = rankOf(state);
+    const siblings = ranks[x] ?? [];
+    return { x: 4 + box.width / 2 + x * (box.width + 82), y: head + (widest * row - 32) * ((siblings.indexOf(state) + 0.5) / siblings.length) };
+  };
+  const lines = edges.map((edge) => {
+    const [a, b] = [at(edge.from), at(edge.to)];
+    if (!beside(edge)) {
+      const [x1, x2] = [a.x + box.width / 2, b.x - box.width / 2 - 8];
+      const bend = (x2 - x1) / 2;
+      return { key: key(edge), d: `M ${x1} ${a.y} C ${x1 + bend} ${a.y} ${x2 - bend} ${b.y} ${x2} ${b.y}` };
+    }
+    // Over the row, each in a lane of its own.
+    const order = passing.indexOf(edge) + 1;
+    const top = a.y - box.height / 2;
+    const shift = order * 14 * (back.has(edge) ? -1 : 1);
+    return { key: key(edge), d: `M ${a.x + shift} ${top} V ${top - order * 20 - 4} H ${b.x - shift} V ${top - 9}` };
+  });
+  return { name: "across", width, height: head + widest * row - 28, box, at, lines };
+};
+const wide = across();
+const drawings = [...(wide ? [wide] : []), column()];
+---
+{drawings.map((drawing) => (
+  <svg class={["network", `network-${drawing.name}`, drawing.name === "across" ? `network-ranks-${ranks.length}` : wide ? "" : "network-only"].filter(Boolean).join(" ")} viewBox={`0 0 ${drawing.width} ${drawing.height}`} role="list">
+    <defs>
+      <marker id={`${id}-${drawing.name}`} viewBox="0 0 8 8" refX="1" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="arrow" d="M 0 0 L 8 4 L 0 8 z" /></marker>
+    </defs>
+    {drawing.lines.map((line) => (
+      <path class="edge" aria-hidden="true" data-edge={line.key} d={line.d} marker-end={`url(#${id}-${drawing.name})`} />
+    ))}
+    {ordered.map((state) => {
+      const at = drawing.at(state);
+      const [x, y] = [at.x - drawing.box.width / 2, at.y - drawing.box.height / 2];
+      return (
+        <g class={state === current ? "node current" : "node"} role="listitem" aria-current={state === current ? "step" : undefined}>
+          <rect x={x} y={y} width={drawing.box.width} height={drawing.box.height} rx="10" />
+          <foreignObject x={x} y={y} width={drawing.box.width} height={drawing.box.height}><div class="node-label"><span class="state-label" data-number={states.indexOf(state) + 1}>{labels[states.indexOf(state)]}</span></div></foreignObject>
+        </g>
+      );
+    })}
+  </svg>
+))}

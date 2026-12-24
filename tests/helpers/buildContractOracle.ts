@@ -185,7 +185,7 @@ function realizedModules(outputDir: string): {
 } {
   const dir = mkdtempSync(join(tmpdir(), "wb-oracle-"));
   try {
-    for (const path of ["src/data/site.ts", "src/lib/siteConfig.ts", "src/lib/presentation.ts"]) {
+    for (const path of ["src/data/site.ts", "src/lib/siteConfig.ts", "src/lib/tones.ts", "src/lib/presentation.ts"]) {
       mkdirSync(dirname(join(dir, path)), { recursive: true });
       copyFileSync(join(outputDir, path), join(dir, path));
     }

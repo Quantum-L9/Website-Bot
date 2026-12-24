@@ -8,8 +8,8 @@
     "source": {
       "kind": "realized-tree",
       "path": "build/c11-m1/realized",
-      "sha256": "sha256:37dc6df43406c94a8018ef2a2813b021c782485267fdfa490245ffc8f750e1d6",
-      "files": 39
+      "sha256": "sha256:50c86de12b524d84c667486dfeb4320fd7ba32b296f8726550e2c9b4a2593800",
+      "files": 42
     },
     "expectation": {
       "kind": "semantic-spec",
@@ -25,7 +25,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:d5e24bf82a8a129d436e9d782d6001006e6bff40ba5432e2a4e53907a0c7dfb8",
+    "sha256": "sha256:011bfaa2bdd13bf3fd6f5533b87ea704f8b025f72c598078a027c2fefba2d830",
     "files": 21
   },
   "standard": "WCAG 2.2 Level A and AA (axe-core tags)",
@@ -51,7 +51,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 16
+          "nodes": 60
         }
       ],
       "inapplicable": 38
@@ -65,7 +65,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 12
+          "nodes": 46
         }
       ],
       "inapplicable": 38
@@ -79,7 +79,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 15
+          "nodes": 49
         }
       ],
       "inapplicable": 42
@@ -93,7 +93,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 14
+          "nodes": 52
         }
       ],
       "inapplicable": 38
@@ -107,7 +107,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 4
+          "nodes": 22
         }
       ],
       "inapplicable": 44
@@ -121,7 +121,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 20
+          "nodes": 56
         }
       ],
       "inapplicable": 38
@@ -135,7 +135,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 13
+          "nodes": 42
         }
       ],
       "inapplicable": 38
@@ -149,7 +149,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 8
+          "nodes": 43
         }
       ],
       "inapplicable": 42
@@ -163,7 +163,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 14
+          "nodes": 48
         }
       ],
       "inapplicable": 38
@@ -177,7 +177,7 @@
       "incomplete": [
         {
           "id": "color-contrast",
-          "nodes": 5
+          "nodes": 18
         }
       ],
       "inapplicable": 44
