@@ -92,15 +92,28 @@ test("the compiler's srcsetFor is the legacy shell's, byte for byte, on every sh
 });
 
 test("sizes fall back to the viewport for a picture the stylesheet does not narrow", async () => {
-  const { pictureSizes } = (await import(REALIZED_LIB)) as {
-    pictureSizes: (treatment: string, layout?: string) => string;
+  const lib = (await import(REALIZED_LIB)) as {
+    pictureSizes: (
+      image: { treatment: string; aspect?: string; edge?: string },
+      file: { width: number; height: number },
+      layout?: string,
+    ) => string;
   };
+  const file = { width: 1280, height: 720 };
+  const pictureSizes = (treatment: string, layout?: string, image = {}) =>
+    lib.pictureSizes({ treatment, ...image }, file, layout);
   assert.equal(pictureSizes("full_bleed"), "100vw");
   assert.equal(pictureSizes("anything-new"), "100vw", "never advertised narrower than it renders");
-  // beside takes one column only where the stylesheet lays out columns.
+  // beside takes one column only where the stylesheet lays out columns, and never less than the
+  // widest column a ratio gives it (two thirds of the row).
   assert.equal(pictureSizes("beside"), "100vw");
   assert.equal(pictureSizes("beside", "overlay"), "100vw");
-  assert.match(pictureSizes("beside", "split"), /60vw/);
+  assert.match(pictureSizes("beside", "split"), /min\(66vw, .*\), 100vw$/);
+  // A crop taller than the file enlarges it: a 16:9 file cropped to 4:5 is drawn 2.222 times wider.
+  assert.match(
+    pictureSizes("full_bleed", undefined, { aspect: "portrait" }),
+    /^calc\(100vw \* 2\./,
+  );
 });
 
 test("delivered images carry the renditions; the document and registry expose no staged path", () => {

@@ -4,7 +4,7 @@
 // properties on the document, and one @font-face per type-role family whose font file the compile
 // request shipped under public/fonts. It is a stylesheet file, built once, so the page carries no
 // inline style attribute and no inline <style> element (trusted-shell policy, R-03).
-import { themeVariables, typeFaces } from "../lib/presentation";
+import { themeVariables, toneRules, transitionRules, typeFaces } from "../lib/presentation";
 
 export function GET(): Response {
   const variables = Object.entries(themeVariables())
@@ -18,5 +18,5 @@ export function GET(): Response {
   const faces = typeFaces()
     .filter((face) => shipped.has(face.file))
     .map((face) => `@font-face { font-family: '${face.family}'; font-style: normal; font-weight: 100 900; font-display: optional; src: url('${face.file}') format('woff2'); }`);
-  return new Response(`:root { ${variables} }\n${faces.join("\n")}\n`, { headers: { "Content-Type": "text/css; charset=utf-8" } });
+  return new Response(`${[`:root { ${variables} }`, ...toneRules(), ...faces, ...transitionRules()].join("\n")}\n`, { headers: { "Content-Type": "text/css; charset=utf-8" } });
 }

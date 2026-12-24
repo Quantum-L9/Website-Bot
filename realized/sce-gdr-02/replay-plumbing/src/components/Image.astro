@@ -30,10 +30,13 @@ const classes = [
   `picture-${image.treatment.replaceAll("_", "-")}`,
   image.treatment === "beside" ? "figure" : "",
   image.narrow ? `picture-narrow-${image.narrow}` : "",
+  image.aspect && image.aspect !== "natural" ? `aspect-${image.aspect}` : "",
+  image.narrow_aspect ? `narrow-aspect-${image.narrow_aspect}` : "",
+  image.focus ? `focus-${image.focus}` : "",
 ].filter(Boolean);
 // Campaign 15 L3: the delivered renditions, so a phone is not sent the desktop file.
 const srcset = delivered ? srcsetFor(delivered) : undefined;
-const sizes = srcset ? pictureSizes(image.treatment, layout) : undefined;
+const sizes = delivered && srcset ? pictureSizes(image, delivered, layout) : undefined;
 ---
 {delivered && (
   <figure class={classes.join(" ")} data-section-for={owner}>

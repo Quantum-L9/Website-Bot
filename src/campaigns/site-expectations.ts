@@ -42,6 +42,7 @@ export interface SiteExpectations {
 interface PresentedFigure {
   skip_label?: string;
   states?: string[];
+  annotations?: string;
   caption?: string;
   caption_detail?: string;
 }
@@ -87,10 +88,23 @@ function packageTexts(route: PackageRoute): string[] {
       section.subheading,
       section.cta?.label,
       ...blockTexts(section),
+      ...section.blocks.flatMap((block) =>
+        "items" in block ? (block.items ?? []).flatMap(namedItemTexts) : [],
+      ),
     ]),
     ...route.faqs.flatMap((faq) => [faq.question, faq.answer]),
     ...route.internal_links.map((link) => link.anchor_text),
   );
+}
+
+/**
+ * An item written "Name: text" as the shell sets it: its name and its text apart. Only the two whole
+ * halves are the item's own; no other part of it is. The same rule as itemParts in
+ * templates/sce-gdr-02/src/lib/presentation.ts (tests/unit/vocabulary-realization.test.ts).
+ */
+export function namedItemTexts(item: string): string[] {
+  const parts = /^([^:.!?]{2,48}):\s+(\S.*)$/s.exec(item);
+  return parts?.[1] && parts[2] ? [parts[1], parts[2]] : [];
 }
 
 const blockTexts = (section: PackageRoute["sections"][number]): string[] =>
@@ -113,7 +127,12 @@ function presentationTexts(presentation: PresentationBody): string[] {
         figure?.skip_label,
         figure?.caption,
         figure?.caption_detail,
-        ...(figure?.states ?? []),
+        // A state's name is an identifier; the shell shows its words.
+        ...(figure?.states ?? []).map((state) => state.replaceAll("_", " ")),
+        // annotations: per_state numbers the states, one to the last, and nothing else.
+        ...(figure?.annotations === "per_state" ? (figure.states ?? []) : []).map((_, index) =>
+          String(index + 1),
+        ),
       ]),
     ),
   );

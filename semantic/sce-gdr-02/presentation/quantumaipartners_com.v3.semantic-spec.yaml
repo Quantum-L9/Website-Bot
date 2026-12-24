@@ -590,5 +590,5 @@ provenance:
     sha256: 5fd70f8d918e434f33695a8cc6710bc6ba5f0c1263f4ddc2046ae876fc541b3a
   body_schema:
     path: schemas/presentation-spec.schema.json
-    sha256: de37886cbbcbe4e4e00e928c7b0afb3dfb74ce1d9837585803d050702bac9dbc
+    sha256: 232ceaaae5851b29be341872e175c0fd11794885e5eef8996ce99fcedc0ed41b
   body_validator: scripts/generate-presentation-envelope.ts#validatePresentationSpec

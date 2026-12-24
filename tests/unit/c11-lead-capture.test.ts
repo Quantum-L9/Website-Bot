@@ -240,7 +240,12 @@ function shellWith(lead: Partial<ReturnType<typeof leadCaptureDocument>>): {
   const dir = mkdtempSync(join(tmpdir(), "c11-lead-shell-"));
   try {
     const site = "realized/sce-gdr-02/quantumaipartners_com.v1";
-    for (const path of ["src/data/site.ts", "src/lib/siteConfig.ts", "src/lib/presentation.ts"]) {
+    for (const path of [
+      "src/data/site.ts",
+      "src/lib/siteConfig.ts",
+      "src/lib/tones.ts",
+      "src/lib/presentation.ts",
+    ]) {
       mkdirSync(dirname(join(dir, path)), { recursive: true });
       const source = read(`${site}/${path}`);
       const line = /^export const leadCapture: LeadCapture = (.*);$/m;

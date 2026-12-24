@@ -2,7 +2,7 @@
 # regenerate with npx tsx scripts/generate-presentation-envelope.ts --spec semantic/sce-gdr-02/presentation/l9-showcase.v1.presentation.yaml
 schema: l9.semantic-spec/v1
 id: website-bot.presentation-spec/l9-showcase.v1
-revision: sha256:217276c1c460eacc68edbeb61770cdeef2d007da1a7ad2584eed51cc179909d7
+revision: sha256:3687472c953c8d0107dc5546f9812cda065d1c09d1e57109b5585adc967af910
 body:
   schema: website-bot.presentation-spec/v1
   spec_id: l9-showcase.v1
@@ -34,7 +34,9 @@ body:
         display: normal
         eyebrow: normal
       eyebrow_case: as_written
-      balanced_headings: false
+      balanced_headings: true
+      weight:
+        display: semibold
     space:
       gutter: normal
       content_width: normal
@@ -51,6 +53,7 @@ body:
       horizon: none
     motion:
       policy: scroll_linked
+      page_transition: crossfade
   navigation:
     placement: top_bar
     material: solid
@@ -63,6 +66,7 @@ body:
   footer:
     composition: name_and_contact
     align: center
+    tone: inverse
   actions:
     primary: filled
     secondary: outline
@@ -177,6 +181,103 @@ body:
           responsive:
             narrow: stack
         - content:
+            - process
+          intent: process
+          tone: surface
+          arrangement:
+            layout: stack
+            align: start
+          hierarchy:
+            focal: list
+            heading_scale: display
+            heading_role: display
+          list_style: numerals
+          ground:
+            field: lines
+            intensity: low
+        - content:
+            - network
+          intent: explain
+          tone: inverse
+          arrangement:
+            layout: split
+            align: start
+            ratio: slim_broad
+            copy_side: end
+          hierarchy:
+            focal: figure
+            heading_scale: h2
+            heading_role: display
+          list_style: ruled
+          figure:
+            kind: diagram
+            form: network
+            states:
+              - specification
+              - content
+              - compiler
+              - page
+            steps:
+              - section: network
+                item: 0
+              - section: network
+                item: 1
+              - section: network
+                item: 2
+              - section: network
+                item: 3
+            edges:
+              - from: specification
+                to: compiler
+              - from: content
+                to: compiler
+              - from: compiler
+                to: page
+            current: page
+        - content:
+            - tone
+            - type
+            - ground
+          intent: explain
+          arrangement:
+            layout: columns
+            align: start
+          hierarchy:
+            focal: heading
+            heading_scale: h2
+            heading_role: display
+        - content:
+            - constellation
+          intent: explain
+          tone: accent
+          arrangement:
+            layout: split
+            align: start
+            ratio: narrow_wide
+          hierarchy:
+            focal: figure
+            heading_scale: display
+            heading_role: display
+            lede: large
+          figure:
+            kind: illustration
+            capability: website-bot.capability/constellation-illustration@1
+            states:
+              - names
+              - seeds
+              - positions
+              - drawing
+            steps:
+              - section: constellation
+              - section: constellation
+              - section: constellation
+              - section: constellation
+            highlight: evidence_path
+            caption: Conceptual illustration
+            skip_label: Skip illustration
+            stage_indicator: true
+            current: drawing
+        - content:
             - invite
             - faqs
           intent: answer
@@ -187,7 +288,7 @@ body:
             focal: list
             heading_scale: h2
             heading_role: display
-          faq_presentation: list
+          faq_presentation: disclosure
           scene:
             capability: website-bot.capability/layered-parallax@1
             layers:
@@ -237,8 +338,8 @@ provenance:
   generator: scripts/generate-presentation-envelope.ts
   source:
     path: semantic/sce-gdr-02/presentation/l9-showcase.v1.presentation.yaml
-    sha256: 217276c1c460eacc68edbeb61770cdeef2d007da1a7ad2584eed51cc179909d7
+    sha256: 3687472c953c8d0107dc5546f9812cda065d1c09d1e57109b5585adc967af910
   body_schema:
     path: schemas/presentation-spec.schema.json
-    sha256: de37886cbbcbe4e4e00e928c7b0afb3dfb74ce1d9837585803d050702bac9dbc
+    sha256: 232ceaaae5851b29be341872e175c0fd11794885e5eef8996ce99fcedc0ed41b
   body_validator: scripts/generate-presentation-envelope.ts#validatePresentationSpec

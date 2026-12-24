@@ -302,6 +302,9 @@ interface Figure {
   form?: string;
   states?: string[];
   steps?: { section: string; item?: number }[];
+  annotations?: string;
+  copy_relation?: string;
+  edges?: { from: string; to: string }[];
   current?: string;
   fictional?: boolean;
   caption?: string;
@@ -312,11 +315,19 @@ interface Scene {
   motion: { kind: string; intensity: string };
   fallback: string;
 }
+interface Picture {
+  role: string;
+  treatment: string;
+  narrow?: string;
+  edge?: string;
+  aspect?: string;
+  overlap?: string;
+}
 interface Section {
   content: string[];
   arrangement: { layout: string };
   figure?: Figure;
-  image?: { role: string; treatment: string };
+  image?: Picture;
   scene?: Scene;
   block_roles?: { section: string }[];
 }
@@ -418,30 +429,76 @@ function illustrationErrors(figure: Figure, section: Section, at: string): strin
   if (!figure.capability) errors.push(`${at}: an illustration names its qualified capability`);
   else errors.push(...capabilityErrors(figure, at));
   if (figure.form) errors.push(`${at}: form belongs to diagrams`);
-  if (!figure.states || figure.steps?.length !== figure.states.length)
-    errors.push(`${at}: an illustration has one step per state`);
+  if (!figure.steps) errors.push(`${at}: an illustration has one step per state`);
+  return [...errors, ...stepErrors(figure, section, at)];
+}
+
+function stepErrors(figure: Figure, section: Section, at: string): string[] {
+  const errors: string[] = [];
+  if (figure.steps && figure.steps.length !== figure.states?.length)
+    errors.push(`${at}: a figure with steps has one step per state`);
   for (const step of figure.steps ?? [])
-    if (!section.content.includes(step.section))
+    if (step.section === "faqs" || !section.content.includes(step.section))
       errors.push(`${at}: step names ${step.section}, which this entry does not arrange`);
   return errors;
 }
 
-function diagramErrors(figure: Figure, at: string): string[] {
+function diagramErrors(figure: Figure, section: Section, at: string): string[] {
   const errors: string[] = [];
   if (!figure.form) errors.push(`${at}: a diagram names its form`);
-  if (figure.capability || figure.steps)
-    errors.push(`${at}: capability and steps belong to illustrations`);
+  if (figure.capability) errors.push(`${at}: capability belongs to illustrations`);
   if (!figure.states) errors.push(`${at}: a diagram names its states`);
+  if (["flow", "network", "layers"].includes(figure.form ?? "") && !figure.steps)
+    errors.push(`${at}: a ${figure.form} takes its words from the content its steps name`);
+  if ((figure.form === "network") !== Boolean(figure.edges))
+    errors.push(`${at}: a network, and only a network, declares its edges`);
+  const states = new Set(figure.states);
+  const joined = new Set<string>();
+  for (const { from, to } of figure.edges ?? []) {
+    for (const end of [from, to])
+      if (!states.has(end)) errors.push(`${at}: edge names ${end}, which is not one of its states`);
+    if (from === to) errors.push(`${at}: edge joins ${from} to itself`);
+    joined.add(from).add(to);
+  }
+  if (figure.edges)
+    for (const state of states)
+      if (!joined.has(state)) errors.push(`${at}: no edge joins ${state}`);
+  return [...errors, ...stepErrors(figure, section, at)];
+}
+
+function pictureErrors(image: Picture, section: Section, at: string): string[] {
+  const errors: string[] = [];
+  if (image.treatment === "beside" && section.arrangement.layout !== "split")
+    errors.push(`${at}: beside needs a split arrangement`);
+  if (image.edge === "bleed" && image.treatment !== "beside")
+    errors.push(`${at}: edge belongs to a picture beside the copy`);
+  if (image.narrow === "cover" && image.treatment !== "backdrop")
+    errors.push(`${at}: narrow cover belongs to a backdrop`);
+  if (image.treatment === "backdrop" && image.aspect)
+    errors.push(`${at}: a backdrop takes the section's shape, not an aspect`);
+  if (image.overlap === "previous" && !["beside", "full_bleed"].includes(image.treatment))
+    errors.push(`${at}: only a picture beside the copy or a full_bleed one overlaps`);
+  if (image.overlap === "previous" && image.edge === "bleed")
+    errors.push(`${at}: a picture that bleeds fills its own section and overlaps no other`);
+  if (image.overlap === "previous" && at.endsWith("/sections/0/image"))
+    errors.push(`${at}: the first section of a route has none before it to overlap`);
+  if (image.treatment === "backdrop" && section.scene)
+    errors.push(`${at}: a section has a backdrop or a scene, not both`);
   return errors;
 }
+
+/** The arrangements that set a figure in a column of its own beside the copy. */
+const OVERLAY_LAYOUTS: ReadonlySet<string> = new Set(["split", "overlay"]);
 
 function figureErrors(figure: Figure, section: Section, at: string): string[] {
   const errors =
     figure.kind === "illustration"
       ? illustrationErrors(figure, section, at)
-      : diagramErrors(figure, at);
+      : diagramErrors(figure, section, at);
   if (figure.current && !figure.states?.includes(figure.current))
     errors.push(`${at}: current ${figure.current} is not one of its states`);
+  if (figure.copy_relation === "overlay" && !OVERLAY_LAYOUTS.has(section.arrangement.layout))
+    errors.push(`${at}: copy_relation overlay needs a split or an overlay arrangement`);
   if (figure.fictional === true && !figure.caption)
     errors.push(`${at}: fictional data must carry a caption`);
   return errors;
@@ -468,14 +525,53 @@ function sectionErrors(
   if (section.image && section.figure)
     errors.push(`${at}: an entry shows an image or a figure, not both`);
   if (section.scene) errors.push(...sceneErrors(section.scene, motionPolicy, `${at}/scene`));
-  if (section.image?.treatment === "beside" && section.arrangement.layout !== "split")
-    errors.push(`${at}/image: beside needs a split arrangement`);
+  if (section.image) errors.push(...pictureErrors(section.image, section, `${at}/image`));
+  return errors;
+}
+
+/** WCAG 2 contrast of two #RRGGBB colours (the schema admits no other form). */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string): number =>
+    [0.2126, 0.7152, 0.0722].reduce((sum, weight, at) => {
+      const part = Number.parseInt(hex.slice(1 + at * 2, 3 + at * 2), 16) / 255;
+      return sum + weight * (part <= 0.03928 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4);
+    }, 0);
+  const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+const READABLE = 4.5;
+
+/** The pairs every page is read in. Every other colour of a tone is chosen from them (lib/tones.ts). */
+function paletteErrors(roles: Record<string, string>): string[] {
+  const { ground = "", surface = "", text = "", accent_strong: action = "" } = roles;
+  const errors: string[] = [];
+  const at = "/visual_system/palette/roles";
+  for (const [name, on] of [
+    ["ground", ground],
+    ["surface", surface],
+  ] as const)
+    if (contrast(text, on) < READABLE)
+      errors.push(
+        `${at}: text on ${name} has a contrast of ${contrast(text, on).toFixed(2)}, below ${READABLE}`,
+      );
+  const label = Math.max(contrast(ground, action), contrast(text, action));
+  if (label < READABLE)
+    errors.push(
+      `${at}: neither ground nor text reads on accent_strong (${label.toFixed(2)}, below ${READABLE})`,
+    );
   return errors;
 }
 
 /** Rules the schema cannot state. Assumes the spec already passed the schema. */
 export function crossFieldErrors(spec: Record<string, unknown>): string[] {
-  const errors: string[] = [];
+  const system = spec.visual_system as {
+    palette: { roles: Record<string, string> };
+    motion?: { policy?: string; page_transition?: string };
+  };
+  const errors = paletteErrors(system.palette.roles);
+  if (system.motion?.policy === "none" && system.motion.page_transition === "crossfade")
+    errors.push("/visual_system/motion: a policy of none admits no page transition");
   const seenRoutes = new Set<string>();
   const routes = spec.routes as { route: string; sections: Section[] }[];
   for (const [r, route] of routes.entries()) {
