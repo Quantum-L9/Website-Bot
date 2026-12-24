@@ -202,7 +202,7 @@ test("a link in a pull quote or in a row of a ruled list leaves the sentence who
     assert.ok(how);
     how.contextual_links = [
       link(SECTION, 0, "/crm-transformation", "Transform", 1),
-      link(SECTION, 0, "/revops", "explainable next actions", 2),
+      link(SECTION, 0, "/revops", "prioritize opportunities", 2),
       link(SECTION, 0, "/contact", "Deals: support", 3),
     ];
   }, "realized/sce-gdr-02/quantumaipartners_com.v1");
@@ -257,13 +257,20 @@ test("a link in a pull quote or in a row of a ruled list leaves the sentence who
         };
       };
       assert.deepEqual(await step(0), { name: [], text: [], all: [], split: 1 });
+      // An item without a link is printed as if no link existed on the page.
+      assert.equal(
+        await steps.nth(0).innerHTML(),
+        '<span class="item"><strong class="item-name">Connect<span class="item-colon">:</span></strong> ' +
+          '<span class="item-text item-sentence">bring your existing CRM and relevant enterprise records together for analysis.</span></span>',
+      );
       assert.deepEqual(await step(1), {
         name: ["Transform"],
         text: [],
         all: ["Transform"],
         split: 1,
       });
-      const words = "explainable next actions";
+      // The first words after the name.
+      const words = "prioritize opportunities";
       assert.deepEqual(await step(2), { name: [], text: [words], all: [words], split: 1 });
       assert.deepEqual(await step(3), {
         name: [],
