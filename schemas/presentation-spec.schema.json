@@ -241,7 +241,7 @@
             },
             "light": { "enum": ["daylight", "low_sun", "studio", "night"] },
             "grade": {
-              "description": "natural: as delivered. mono: black and white. duotone: tinted with the section's accent.",
+              "description": "natural: as delivered. mono: black and white. duotone: tinted with the page's accent.",
               "enum": ["natural", "mono", "duotone"]
             }
           }

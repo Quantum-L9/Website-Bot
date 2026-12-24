@@ -489,6 +489,10 @@
         {
           "version": "2.19.1",
           "fingerprint": "sha256:9a263604895ba3499162076ae7a54fc575140fd939dbd78c9f912cdc47be8090"
+        },
+        {
+          "version": "2.20.0",
+          "fingerprint": "sha256:7514c5b2b88b73fc5514958ff51d626a84d5157da0d7c2221782c36ed0b6799b"
         }
       ]
     },
@@ -562,6 +566,10 @@
         {
           "version": "1.7.1",
           "fingerprint": "sha256:3513648ef0a84795b6d49e395441882d106f540e7b6fcbcb8bee6b6e7a45749f"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:f1aaed00d6f794df8be9f1fb35bcf41acb707ef6e09296762ca0a36f089d2324"
         }
       ]
     },
@@ -1048,6 +1056,10 @@
           "version": "2.11.0",
           "fingerprint": "sha256:65d1cb7d8c9fc4c8d46c5a2315896c4568bcbdfee65c02c18ea6b9f0867fc40c",
           "output_unchanged": "the shared presentation validator refuses more specifications; what this stage derives from an accepted one is unchanged"
+        },
+        {
+          "version": "2.12.0",
+          "fingerprint": "sha256:4ba28795f1b4b41780b2c2544ed689090f86836dd8a9739fe0659c2172fa07f9"
         }
       ]
     },
@@ -1138,6 +1150,10 @@
           "version": "2.3.1",
           "fingerprint": "sha256:276f7938088f659531b1ead219b2ca6ce97239e3b20540fc64e71e67cd6b9074",
           "output_unchanged": "the shared presentation validator refuses more specifications; what this stage derives from an accepted one is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:fa874d862a6491f8b3c152ecfdf620c663b94e232b1c413a14519ea8b56d6cb1"
         }
       ]
     },
@@ -1161,6 +1177,10 @@
           "version": "2.2.1",
           "fingerprint": "sha256:bf46fc11acd346cd019827464e536febd50661b94ced2bffd6b849d1deac4646",
           "output_unchanged": "Campaign 15 wave 3: the shared image helpers gained an extension-aware rendition name and a derivedFrom field; what image validation checks and records is unchanged"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:58a7666adc9b87616e9ca3ae36a48195f18f087ed5c245b62de36ed0eb8b4905"
         }
       ]
     },
@@ -1626,6 +1646,10 @@
         {
           "version": "1.2.1",
           "fingerprint": "sha256:2eac4095d974a78253dcb9f456d35de0989948f2d8f725ee029f402f97a30ff1"
+        },
+        {
+          "version": "1.3.0",
+          "fingerprint": "sha256:dbf22b05344b200c9412cacfd238568dfba8d57d490cffe066adbf8f0e25642f"
         }
       ]
     },
@@ -2504,6 +2528,11 @@
         {
           "version": "1.11.0",
           "fingerprint": "sha256:15f74c26aad7bee89fc3d7d79044b0f1bfa63a154e599e1d270913b429fcb3a0"
+        },
+        {
+          "version": "1.11.0",
+          "fingerprint": "sha256:fdf3ec7ed1f9014f27a4f90cedb525ce4bb5744e53ae6c40bc8f282125b4a3e3",
+          "output_unchanged": "only the shared image planner's ranking of harvested photographs changed, which this stage does not use"
         }
       ]
     },

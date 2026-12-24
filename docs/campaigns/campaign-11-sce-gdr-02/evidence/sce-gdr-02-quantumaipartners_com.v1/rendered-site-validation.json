@@ -7,7 +7,7 @@
     "source": {
       "kind": "realized-tree",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1",
-      "sha256": "sha256:ea5715e0dd43c30fdb2ab0b3409f01337981b2a626d5ab1f55dfffb6d366dad1",
+      "sha256": "sha256:8142196c52f8da77eb34c3f342d04824d49b0463f75c70668638af2e053b5136",
       "files": 42
     },
     "expectation": {
@@ -19,7 +19,7 @@
     "compile_result": {
       "kind": "compile-result",
       "path": "realized/sce-gdr-02/quantumaipartners_com.v1.compile-result.yaml",
-      "sha256": "sha256:b25edf52f4a3a5ddddcc3746b1430f6db50bd95a2d7a3a21fdb21dfd92bbdbf4"
+      "sha256": "sha256:f964828b72ef92674c7f856ec2700a47221146b35b848cae490b3e5577b96072"
     },
     "dependencies": {
       "kind": "resolved-dependencies",
@@ -29,7 +29,7 @@
     }
   },
   "built_site": {
-    "sha256": "sha256:011bfaa2bdd13bf3fd6f5533b87ea704f8b025f72c598078a027c2fefba2d830",
+    "sha256": "sha256:0864eeb42c592007bf0757da03c87f4e7c8b10b085cb24bfa9ff867894df6288",
     "files": 21
   },
   "validator": "src/validation/rendered-site.ts (PlaywrightSiteRenderer), confined to 127.0.0.1 by this harness",

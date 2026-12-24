@@ -1090,6 +1090,7 @@ export class ImageAssetPlanningStage implements Stage {
       originalPath: extra.originalPath,
       disposition: dispositionForSource(source),
       provenanceWarnings: extra.provenanceWarnings ?? [],
+      ...(slot.spansScreen ? { spansScreen: true } : {}),
       ...(variants.length ? { variants } : {}),
     };
     ctx.resolvedImages?.set(slot.placement, asset);

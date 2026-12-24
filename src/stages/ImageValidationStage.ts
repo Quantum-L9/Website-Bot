@@ -31,7 +31,7 @@ const SHA256 = /^[a-f0-9]{64}$/;
 
 export class ImageValidationStage implements Stage {
   name = "image-validation";
-  version = "2.2.1";
+  version = "2.3.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -190,7 +190,11 @@ export class ImageValidationStage implements Stage {
     for (const asset of ctx.imageAssetManifest?.assets ?? []) {
       // Client-provided files are published unchanged (build contract T08).
       if (asset.source === "provided" || !isOptimizableRaster(asset.mimeType)) continue;
-      const profile = slotRenderProfile({ id: asset.slotId, placement: asset.placement });
+      const profile = slotRenderProfile({
+        id: asset.slotId,
+        placement: asset.placement,
+        ...(asset.spansScreen ? { spansScreen: true } : {}),
+      });
       if (asset.byteLength > profile.maxBytes)
         critical.push(
           `oversized image ${asset.placement}: ${asset.byteLength} bytes exceeds the ${profile.kind} cap of ${profile.maxBytes}`,

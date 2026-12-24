@@ -661,9 +661,11 @@ body:has(> .nav-top-bar) { display: flex; flex-direction: column; }
 .focus-end img { object-position: 100% 50%; }
 /* visual_system.imagery.grade: one treatment for every picture, the client's own included. */
 .imagery-mono :is(.picture img, .scene-image) { filter: grayscale(1) contrast(1.06); }
-.imagery-duotone .picture { isolation: isolate; background: color-mix(in srgb, var(--color-accent) 78%, #000); }
+/* The ink is the page's own on every tone, so one site has one duotone. */
+.imagery-duotone { --duotone: color-mix(in srgb, var(--color-accent) 78%, #000); }
+.imagery-duotone.scheme-dark { --duotone: color-mix(in srgb, var(--color-accent) 70%, #fff); }
+.imagery-duotone .picture { isolation: isolate; background: var(--duotone); }
 .imagery-duotone .picture img { filter: grayscale(1) contrast(1.12); mix-blend-mode: screen; }
-.imagery-duotone.scheme-dark .picture { background: color-mix(in srgb, var(--color-accent) 70%, #fff); }
 .imagery-duotone.scheme-dark .picture img { mix-blend-mode: multiply; }
 .imagery-duotone .scene-image { filter: grayscale(1); }
 /* overlap: the picture rises over room the section before it keeps free, never over its words. */

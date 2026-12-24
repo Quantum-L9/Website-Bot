@@ -421,6 +421,7 @@ export class ImageGenerationStage implements Stage {
       estimatedCostUsd: cost,
       disposition: "approved-client-owned",
       provenanceWarnings: [],
+      ...(params.brief.spansScreen ? { spansScreen: true } : {}),
       ...(variants.length ? { variants } : {}),
     };
   }

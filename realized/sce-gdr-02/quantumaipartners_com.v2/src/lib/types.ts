@@ -148,6 +148,7 @@ export interface SectionImage {
   focus?: string;
   edge?: string;
   overlap?: string;
+  motif?: string;
 }
 
 /** A composed visual treatment of a section, realized by a registered scene capability. */
@@ -239,6 +240,7 @@ export interface Presentation {
     surfaces?: { separator?: string; radius?: string };
     brand_mark?: { asset: string; ground?: string };
     motifs?: Record<string, string>;
+    imagery?: { medium: string; light: string; grade: string };
     motion?: { policy?: string; page_transition?: string };
   };
   navigation: {
