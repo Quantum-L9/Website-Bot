@@ -143,12 +143,18 @@ export interface ImageSlotSpec {
   altText?: string;
   aspectRatio?: string;
   imageSize?: "1K" | "2K" | "4K";
+  /** Drawn as wide as the screen, whatever its role: it keeps the widest rendition. */
+  spansScreen?: boolean;
   generation?: {
     intent: string;
     subject?: string;
     composition?: string;
     style?: string;
+    palette?: string;
     exclusions?: string[];
+    /** The frame and the description a presentation gives the picture; the slot's own win. */
+    aspectRatio?: string;
+    altText?: string;
   };
 }
 

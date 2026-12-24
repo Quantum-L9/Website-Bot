@@ -230,6 +230,22 @@
             "horizon": { "enum": ["none", "arched"] }
           }
         },
+        "imagery": {
+          "description": "One direction for every picture of the site, so they read as one hand. medium and light direct the pictures the run generates; grade also applies to the client's own.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["medium", "light", "grade"],
+          "properties": {
+            "medium": {
+              "enum": ["photograph", "line_drawing", "engraving", "paper_collage", "soft_render"]
+            },
+            "light": { "enum": ["daylight", "low_sun", "studio", "night"] },
+            "grade": {
+              "description": "natural: as delivered. mono: black and white. duotone: tinted with the section's accent.",
+              "enum": ["natural", "mono", "duotone"]
+            }
+          }
+        },
         "motion": {
           "type": "object",
           "additionalProperties": false,
@@ -595,6 +611,10 @@
         "overlap": {
           "description": "previous: the picture rises over the end of the section before it.",
           "enum": ["none", "previous"]
+        },
+        "motif": {
+          "description": "What a generated picture is of. It illustrates, and never claims: no people, premises, products or finished work. A supplied picture ignores it.",
+          "enum": ["material", "structure", "landscape", "still_life", "light"]
         }
       }
     },

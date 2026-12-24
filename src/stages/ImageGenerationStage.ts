@@ -120,6 +120,17 @@ function recordableReason(message: string): string {
     .slice(0, 500);
 }
 
+/** Runs a budget decision; a refusal fails the build. */
+function withinBudget(decide: () => void): void {
+  try {
+    decide();
+  } catch (error) {
+    if (error instanceof ImageBudgetExceededError)
+      throw new BuildError("VALIDATION_FAILED", error.message);
+    throw error;
+  }
+}
+
 type PlannedAsset = NonNullable<BuildContext["imageAssetPlan"]>["assets"][number];
 type PromptCompilerName = NonNullable<Parameters<typeof compileImagePrompt>[1]>["compiler"];
 
@@ -239,7 +250,7 @@ async function priorImageManifest(ctx: BuildContext): Promise<ImageAssetManifest
 
 export class ImageGenerationStage implements Stage {
   name = "image-generation";
-  version = "2.3.1";
+  version = "2.4.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     // Overwrite image_assets with the complete (provided + source-site + generated)
@@ -372,6 +383,7 @@ export class ImageGenerationStage implements Stage {
       id: slot.id,
       placement: slot.placement,
       aspectRatio: params.brief.aspectRatio,
+      ...(params.brief.spansScreen ? { spansScreen: true } : {}),
     };
     const optimizedSet = await optimizeOrFail(bytes, { ...slot, ...optimizableSlot });
     const optimized = optimizedSet.image;
@@ -420,6 +432,7 @@ export class ImageGenerationStage implements Stage {
     const metaPath = resolve(cacheRoot, `${fingerprint}.json`);
     if (!generator)
       throw new ImageProviderUnavailable("IMAGE_PROVIDER_UNCONFIGURED", params.unconfiguredReason);
+    withinBudget(() => budget.reserve(generator.costPerImageUsd ?? 0));
     let result: Awaited<ReturnType<ImageGenerator["generate"]>>;
     try {
       result = await generator.generate({
@@ -434,13 +447,7 @@ export class ImageGenerationStage implements Stage {
       );
     }
     const cost = result.estimatedCostUsd ?? 0;
-    try {
-      budget.charge(cost);
-    } catch (error) {
-      if (error instanceof ImageBudgetExceededError)
-        throw new BuildError("VALIDATION_FAILED", error.message);
-      throw error;
-    }
+    withinBudget(() => budget.charge(cost));
     const bytes = result.bytes;
     const mimeType = result.mimeType;
     const usedModel = result.model;

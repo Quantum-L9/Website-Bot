@@ -62,7 +62,7 @@ export function parseAspectRatio(value: string | undefined): number | undefined 
 
 /** True when a candidate's dimensions match the slot's target ratio (±8%). */
 export function aspectMatches(slot: ImageSlotSpec, width: number, height: number): boolean {
-  const target = parseAspectRatio(slot.aspectRatio);
+  const target = parseAspectRatio(slot.aspectRatio ?? slot.generation?.aspectRatio);
   if (target === undefined || !width || !height) return false;
   const actual = width / height;
   return Math.abs(actual - target) / target <= 0.08;
@@ -251,7 +251,50 @@ function penaltyScore(logoLike: boolean, candidate: IngestedImage): number {
   return score;
 }
 
+/**
+ * Words the client's own page uses for what a factual role claims. A harvested photograph may stand
+ * for the team, the work or the credentials only where the source site itself presents it as such.
+ */
+const FACTUAL_EVIDENCE: Readonly<Record<string, RegExp>> = {
+  team: /\b(team|staff|crew|people|founders?|owners?|leadership|meet us|about us|our experts?)\b/i,
+  project_proof:
+    /\b(projects?|portfolio|gallery|case stud(y|ies)|our work|completed|before and after|installations?|jobs?)\b/i,
+  gallery:
+    /\b(projects?|portfolio|gallery|case stud(y|ies)|our work|completed|before and after|installations?|jobs?)\b/i,
+  trust:
+    /\b(certifi(ed|cates?|cations?)|licen[cs]ed?|accredit(ed|ation)|awards?|members?|testimonials?|reviews?)\b/i,
+  badge:
+    /\b(certifi(ed|cates?|cations?)|licen[cs]ed?|accredit(ed|ation)|awards?|members?|badges?)\b/i,
+};
+
+/** Whether the source site presents this image as what a factual slot would claim it is. */
+export function evidencesFactualRole(slot: ImageSlotSpec, candidate: IngestedImage): boolean {
+  const evidence = FACTUAL_EVIDENCE[placementRole(slot.placement)];
+  if (!evidence) return true;
+  // The path only: a host is the business's name ("...partners.com"), not a statement about a picture.
+  const path = (url: string) => {
+    try {
+      return new URL(url).pathname;
+    } catch {
+      return "";
+    }
+  };
+  return evidence.test(
+    [
+      path(candidate.referringPageUrl),
+      candidate.altText,
+      candidate.title,
+      candidate.surroundingText,
+      path(candidate.sourceUrl),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .replace(/[-_/.]+/g, " "),
+  );
+}
+
 export function scoreSourceCandidate(slot: ImageSlotSpec, candidate: IngestedImage): number {
+  if (!evidencesFactualRole(slot, candidate)) return Number.NEGATIVE_INFINITY;
   const heroLike = isHeroSlot(slot);
   const logoLike = isLogoSlot(slot);
   const brandMark = isBrandMarkCandidate(candidate);
@@ -271,10 +314,14 @@ function briefFromSlot(slot: ImageSlotSpec): ImageGenerationBrief {
     subject: slot.generation?.subject,
     composition: slot.generation?.composition,
     style: slot.generation?.style,
+    ...(slot.generation?.palette ? { palette: slot.generation.palette } : {}),
     exclusions: slot.generation?.exclusions,
-    aspectRatio: slot.aspectRatio,
+    aspectRatio: slot.aspectRatio ?? slot.generation?.aspectRatio,
     imageSize: slot.imageSize,
-    ...(slot.altText ? { altText: slot.altText } : {}),
+    ...(slot.spansScreen ? { spansScreen: true } : {}),
+    ...((slot.altText ?? slot.generation?.altText)
+      ? { altText: slot.altText ?? slot.generation?.altText }
+      : {}),
   };
 }
 

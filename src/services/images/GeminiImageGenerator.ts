@@ -140,7 +140,7 @@ export class GeminiImageGenerator implements ImageGenerator {
   private readonly apiKey: string;
   private readonly model: string;
   private readonly endpointBase: string;
-  private readonly costPerImageUsd: number;
+  readonly costPerImageUsd: number;
 
   constructor(options: GeminiImageOptions) {
     this.apiKey = options.apiKey;

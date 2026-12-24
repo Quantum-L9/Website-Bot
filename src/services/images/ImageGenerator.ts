@@ -37,6 +37,8 @@ export interface ImageGenerationResult {
 }
 
 export interface ImageGenerator {
+  /** What one picture costs, known before it is asked for, so the spend can be refused first. */
+  readonly costPerImageUsd?: number;
   generate(request: ImageGenerationRequest): Promise<ImageGenerationResult>;
 }
 
