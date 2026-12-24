@@ -23,6 +23,11 @@
           "version": "1.0.0",
           "fingerprint": "sha256:0bbcf3780cafdffd2f2f167f991b59b55291a1a4991b3711eaacb8ce0ba1d054",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.0.0",
+          "fingerprint": "sha256:2cb483605a8129ccd741de9031da0095e3b70267c42f15b161fea269adeea8e9",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
@@ -1359,6 +1364,10 @@
         {
           "version": "1.3.0",
           "fingerprint": "sha256:39f40d8abdea524fa6cb8341241757a959b5a42377634d5afab2e067119eaa20"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:a5f05044e44adf9c9e119d27861c3a0a51f5eba1dcb70bbad5935d5d9ec53ea1"
         }
       ]
     },
@@ -1426,6 +1435,10 @@
           "version": "3.4.0",
           "fingerprint": "sha256:9ae5d9b8b3ab2848b45e8c6d602c4e253e9118886a8d3353a52e48ef726063c7",
           "output_unchanged": "the layout is read once and a missing one is told from the read error; same bytes written"
+        },
+        {
+          "version": "4.0.0",
+          "fingerprint": "sha256:19386cc73be8d7c2b0f5b95621b10baf000f9feebd6658e1ea276276ab0d9319"
         }
       ]
     },
@@ -1568,6 +1581,11 @@
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
         },
         {
+          "version": "2.2.1",
+          "fingerprint": "sha256:892f1c3b8ec089d99bd458ba92febf8fb1b0f8d797c1ae1835b6c41a33b26a76",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
+        },
+        {
           "version": "2.3.0",
           "fingerprint": "sha256:3c195e9a6f4f3ee01a49b05326bd1dc115604d735ef9d16d3cd868694da3a0a2"
         },
@@ -1580,6 +1598,11 @@
           "version": "2.3.0",
           "fingerprint": "sha256:a39c6fdda5bda19c064a7ca19a0864c62632a2f0e4043657c4fd8f121b59c898",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is that of 2.3.0"
+        },
+        {
+          "version": "2.3.0",
+          "fingerprint": "sha256:202ef2620906918b519b3bd346bc1af12a9190ff7a6d21879eb4a29d153164c6",
+          "output_unchanged": "the shared page capture waits for a page's own typefaces; the judging is unchanged"
         }
       ]
     },
@@ -1714,6 +1737,11 @@
           "version": "1.3.1",
           "fingerprint": "sha256:43edc60d158f9b9ce9c67ca459e34b87524b9925721a8b8e5dde2017f1efc998",
           "output_unchanged": "the shared rendered-site module gained link facts and a site-wide link check that runs only when a caller asks for it; this stage does not, so its output is unchanged"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:afd8f09d1aae7f103bc00de227af22bfa2731df9f18af39e0c06faa3e34e53c5",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
@@ -2657,6 +2685,11 @@
           "version": "1.12.1",
           "fingerprint": "sha256:40d967a15de4484317bbb51d8da1cc03ec1c85f43ba5a5015513ca5c6d5aa320",
           "output_unchanged": "the link checks of 1.12.1 and the optional suits field of an image slot meet here; this stage neither reads nor writes that field, so its output is that of 1.12.1"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:9454635e8508de3b57a8c854fa52304bd2a4c3653f6cd75faae3d7cebbf29ac0",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
         }
       ]
     },
@@ -3588,6 +3621,19 @@
           "version": "4.15.0",
           "fingerprint": "sha256:e7674cfb4d7335f58df0e98858131f7c625808f0ca4c7e3a46e7d071358f04d3",
           "output_unchanged": "the uploaded output is the same; only the production precondition changed"
+        },
+        {
+          "version": "4.16.0",
+          "fingerprint": "sha256:27e0a8936aaf5d921430340f03d31eaefd63f78d172b7d00c3c41260923e3854"
+        },
+        {
+          "version": "4.16.0",
+          "fingerprint": "sha256:8451a0f72cd3ecc20cdb506c0ea93ab20cf7f55e872fccbf61d1f72ba297fb6b",
+          "output_unchanged": "performance-budgets.ts gained a comparison only the performance-budget stage uses; the deploy stage reads the enforcement setting as before"
+        },
+        {
+          "version": "4.17.0",
+          "fingerprint": "sha256:2b10d43703c708d5b321a601fccd9cd3943fa3a9a266d786313eec1df427e3ba"
         }
       ]
     },

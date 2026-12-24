@@ -17,6 +17,7 @@ import {
 } from "../validation/deployment-probe.js";
 import { judgeEnforcement } from "../validation/judge-enforcement.js";
 import { critiquePath, readCritique } from "../validation/judge-report.js";
+import { loadBudgetConfig } from "../validation/performance-budgets.js";
 
 const logger = createModuleLogger("stage:vercel-deploy");
 const VERCEL_API = "https://api.vercel.com";
@@ -54,7 +55,7 @@ interface VercelDeploymentList {
 
 export class VercelDeployStage implements Stage {
   name = "vercel-deploy";
-  version = "4.15.0";
+  version = "4.17.0";
   evidence = {
     inputs: (_ctx: BuildContext) => ["publication" as const],
     outputs: (_ctx: BuildContext) => ["deployment" as const],
@@ -409,6 +410,7 @@ export class VercelDeployStage implements Stage {
       fetchImpl: this.fetchImpl,
       ...(ownUrl ? { bypassSecret: process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {}),
       sleep: this.sleep,
+      budgetsBlock: loadBudgetConfig().enforcement === "blocking",
       target,
       siteAddresses: this.siteAddresses(ctx, this.aliasesOf(status)),
       ...(status.readySubstate ? { readySubstate: status.readySubstate } : {}),
@@ -423,6 +425,11 @@ export class VercelDeployStage implements Stage {
           .join("; ")}`,
         false,
         { findings: probe.findings.slice(0, 20) },
+      );
+    if (probe.compression?.plain.length)
+      logger.warn(
+        { deploymentId, plain: probe.compression.plain.slice(0, 5) },
+        "Text files arrive uncompressed, so pages are heavier than the ones measured",
       );
     if (probe.status === "NOT_RUN")
       logger.warn({ deploymentId, reason: probe.notRunReason }, "Deployment probe NOT_RUN");
