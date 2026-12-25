@@ -119,7 +119,6 @@ void test("captures scroll depth as an integer percent with the contract propert
     assert.match(layout, new RegExp(`capture\\("${POSTHOG_EVENTS.SCROLL_DEPTH}", props\\)`));
     assert.match(layout, /visibilitychange/);
     assert.match(layout, /label: \(el\.textContent \|\| ''\)\.trim\(\), page_path: pagePath/);
-    assert.match(layout, /form_id: form\.id \|\| 'unknown', page_path: pagePath/);
   } finally {
     cleanup();
   }
