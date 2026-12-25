@@ -8,8 +8,10 @@
 //   LOOP_DATABASE_URL=postgres://user@127.0.0.1:<port>/postgres \
 //     npm run e2e:improvement-loop
 //
-// Cases 18 and 20 also compile a page, with the pinned compiler that L9_SEMANTIC_COMPILER_ROOT names
+// Cases 18, 20 and 22 also compile a page, with the pinned compiler that L9_SEMANTIC_COMPILER_ROOT names
 // (scripts/c11/install-semantic-compiler.sh). Without it they are skipped, and say so.
+//
+// Cases 21 to 23 need an SEO-Bot that finds from Google Search and visitor behaviour (its ADR-0028).
 //
 // Without SEO_BOT_ROOT everything is skipped, and says so. A database of its own is created and dropped.
 // The evidence up to the handoff is a fixture; no provider is called. The numbers in the names are
@@ -1068,5 +1070,203 @@ describe("the improvement loop, both bots", { skip }, () => {
     assert.equal(await run.emit(), undefined);
     assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
     assert.equal((await actionOf(proposalId)).metadata.release.releasedAt, run.readyAt);
+  });
+
+  /* ---------------- search and behaviour, followed to a verdict ---------------- */
+
+  const day = (offset: number) => new Date(Date.now() + offset * DAY).toISOString().slice(0, 10);
+  type SearchPage = [path: string, clicks: number, impressions: number, position: number];
+  /** Google Search Console days as SEO-Bot stores them. Fixtures: no Google is asked. */
+  async function searchDays(
+    owner: { row: string; site: string },
+    from: number,
+    to: number,
+    pages: SearchPage[],
+  ) {
+    for (let offset = from; offset <= to; offset += 1) {
+      const rows = [
+        ["total", "", 0, 0, 5],
+        ...pages.map(([path, ...figures]) => ["page", `https://${owner.site}${path}`, ...figures]),
+      ];
+      for (const [dimension, key, clicks, impressions, position] of rows)
+        await db.query(
+          `INSERT INTO search_console_daily (client_id, property, date, dimension, key, key_hash,
+             clicks, impressions, ctr, position, fetched_at)
+           VALUES ($1, $2, $3, $4, $5::text, md5($5::text), $6, $7, 0, $8, now())`,
+          [
+            owner.row,
+            `sc-domain:${owner.site}`,
+            day(offset),
+            dimension,
+            key,
+            dimension === "total" ? pages.reduce((sum, page) => sum + page[1], 0) : clicks,
+            dimension === "total" ? pages.reduce((sum, page) => sum + page[2], 0) : impressions,
+            position,
+          ],
+        );
+    }
+  }
+  const proposalsOf = async (row: string) =>
+    (
+      await db.query(
+        "SELECT id, action, status, description, metadata FROM action_log WHERE client_id = $1",
+        [row],
+      )
+    ).rows;
+  /**
+   * SEO-Bot's attribution job as it runs `days` from now, and what it said of this client. The
+   * job judges everyone's experiments, those the other cases left open included.
+   */
+  async function judge(row: string, days: number) {
+    const { measured } = await ask<{
+      measured: Array<{
+        experimentId: string;
+        verdict: string;
+        learnings: string;
+        opportunityStatus: string;
+      }>;
+    }>({ measure: new Date(Date.now() + days * DAY).toISOString() });
+    const { rows } = await db.query(
+      "SELECT id FROM intelligence_experiments WHERE client_id = $1",
+      [row],
+    );
+    const own = new Set(rows.map(({ id }) => id));
+    return measured.filter(({ experimentId }) => own.has(experimentId));
+  }
+  const metricsOf = async (row: string) =>
+    (
+      await db.query(
+        `SELECT target_metric AS metric, entity_id AS entity, status
+         FROM intelligence_experiments WHERE client_id = $1`,
+        [row],
+      )
+    ).rows;
+
+  test("21: a page people see in Google and do not click: proposed, released with a new title, judged by its clicks", async () => {
+    const owner = await client();
+    const first = await build(owner);
+    assert.equal(await first.emit(), undefined);
+    const peers: SearchPage[] = ["/a", "/b", "/c"].map((path) => [path, 10, 100, 3]);
+    await searchDays(owner, -30, -3, [...peers, ["/services", 1, 100, 3]]);
+
+    // One proposal, however often the finding is made, and nothing to import before a person accepts it.
+    await ask({ triage: owner.row });
+    await ask({ triage: owner.row });
+    const [found, ...others] = await proposalsOf(owner.row);
+    assert.equal(others.length, 0);
+    assert.equal(found.action, "meta_title_update");
+    assert.equal(found.status, "pending_approval");
+    assert.match(found.description, /1\.0% of people who saw it in Google clicked it/);
+    assert.match((await importer(owner.id, ["--list"])).output, /No accepted proposal/);
+    await press(`approve/${found.id}`);
+    const snapshot = await imported(owner.id, [found.id]);
+    assert.deepEqual(snapshot.proposals[0]?.target, { page: "/services" });
+
+    const second = await build(owner, snapshot, newTitle("Roof repair prices, explained"));
+    assert.equal(await second.emit(), undefined);
+    assert.deepEqual(await outcomes(second), ["stamped"]);
+    await sweep();
+    assert.deepEqual(await metricsOf(owner.row), [
+      { metric: "page_search_ctr", entity: "/services", status: "measuring" },
+    ]);
+
+    // Google is days behind: with the window closed and its last days missing, no verdict yet.
+    await searchDays(owner, -2, 20, [...peers, ["/services", 6, 100, 3]]);
+    assert.deepEqual(await judge(owner.row, 29), []);
+    await searchDays(owner, 21, 30, [...peers, ["/services", 6, 100, 3]]);
+    const measured = await judge(owner.row, 33);
+    assert.deepEqual(
+      measured.map(({ verdict, opportunityStatus }) => ({ verdict, opportunityStatus })),
+      [{ verdict: "improved", opportunityStatus: "resolved" }],
+    );
+    assert.match(measured[0]?.learnings ?? "", /page_search_ctr on \/services improved/);
+    assert.deepEqual(await judge(owner.row, 34), [], "a verdict is given once");
+  });
+
+  test("22: visitors from Google who do nothing: a new next step in the compiled page, judged by what they did", {
+    skip: process.env[COMPILER_ROOT_ENV]
+      ? false
+      : `${COMPILER_ROOT_ENV} is not set: name the pinned compiler checkout`,
+  }, async () => {
+    const owner = await client();
+    const landings = async (from: number, to: number, acted: number) => {
+      for (let offset = from; offset <= to; offset += 1)
+        for (const [path, actions] of [
+          ["/services", acted],
+          ["/contact", 6],
+        ] as const)
+          await db.query(
+            `INSERT INTO page_engagement (client_id, page_path, period, measured_on, landings)
+             VALUES ($1, $2, $3::text, $3::date, $4)`,
+            [
+              owner.row,
+              path,
+              day(offset),
+              JSON.stringify([
+                { channel: "Organic Search", device: "Mobile", sessions: 40, acted: actions },
+              ]),
+            ],
+          );
+    };
+    const compiledWith = async (copy: string) => {
+      const ctx = fixtureContext({
+        client_id: owner.id,
+        seo_contract: { site_url: `https://${owner.site}` } as DomainSpec["seo_contract"],
+      });
+      contexts.push(ctx);
+      ctx.generatedContent.set("/services:service-list", copy);
+      await realizeCompilerPathFixture(ctx);
+      return Object.fromEntries(
+        realizedSiteData(ctx.outputDir).content.map((page) => [
+          page.path,
+          { text: JSON.stringify(page.sections) },
+        ]),
+      );
+    };
+    const before = await compiledWith("We repair roofs.");
+    assert.equal(await (await build(owner, undefined, { pages: before })).emit(), undefined);
+    await landings(-14, -1, 0);
+    await ask({ triage: owner.row });
+    const [found, ...others] = await proposalsOf(owner.row);
+    assert.equal(others.length, 0);
+    assert.equal(found.action, "cta_copy_rewrite");
+    assert.match(found.description, /0 of 560 visits that started here from Google/);
+
+    // It is this client's: another one has nothing to import.
+    const other = await client();
+    assert.match((await importer(other.id, ["--list"])).output, /No accepted proposal/);
+    await press(`approve/${found.id}`);
+    const snapshot = await imported(owner.id, [found.id]);
+    const step = "Tell us the roof's age and we will say what a repair involves.";
+    const after = await compiledWith(`We repair roofs. ${step}`);
+    assert.ok(after["/services"]?.text.includes(step), "the compiled page carries the next step");
+    assert.deepEqual(Object.keys(after), Object.keys(before));
+    const release = await build(owner, snapshot, { pages: after });
+    assert.equal(await release.emit(), undefined);
+    assert.deepEqual(await outcomes(release), ["stamped"]);
+    await sweep();
+    await landings(0, 28, 8);
+    const measured = await judge(owner.row, 30);
+    assert.deepEqual(
+      measured.map(({ verdict }) => verdict),
+      ["improved"],
+    );
+    assert.deepEqual(await metricsOf(owner.row), [
+      { metric: "landing_action_rate", entity: "/services", status: "measured" },
+    ]);
+  });
+
+  test("23: a proposal turned down is never importable, and is not proposed again while its finding is fresh", async () => {
+    const owner = await client();
+    const peers: SearchPage[] = ["/a", "/b", "/c"].map((path) => [path, 10, 100, 3]);
+    await searchDays(owner, -30, -3, [...peers, ["/services", 1, 100, 3]]);
+    await ask({ triage: owner.row });
+    const [found] = await proposalsOf(owner.row);
+    await press(`reject/${found.id}`);
+    const run = await importer(owner.id, [`--ids=${found.id}`]);
+    assert.equal(run.code, 1, run.output);
+    assert.ok(run.nothing());
+    await ask({ triage: owner.row });
+    assert.equal((await proposalsOf(owner.row)).length, 1);
   });
 });

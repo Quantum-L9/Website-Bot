@@ -196,7 +196,7 @@ Repo (or org, scoped to this repo) → **Settings → Secrets and variables → 
 |---|---|
 | `VERCEL_TEAM_ID` | team-scoped Vercel deploys (required) |
 | `CLIENT_VERCEL_PROJECT_ID` | per-client project identity (or embed `deploy.vercel_project_id` in the DomainSpec) |
-| `PUBLIC_POSTHOG_PROJECT_ID` | the number of the PostHog project the site's key belongs to (Project settings). The handoff names it, so SEO-Bot reads visits from the right project. Optional; digits only, anything else is refused before the build starts. It is sent only when a PostHog key is configured too |
+| `PUBLIC_POSTHOG_PROJECT_ID` | the number of the PostHog project the site's key belongs to (Project settings). The handoff names it, so SEO-Bot reads visits from the right project. Optional; digits only, anything else is refused before the build starts. A production build with a key and without this number gets a warning, because its visits may be read by nobody. It is sent only when a PostHog key is configured too |
 
 `GITHUB_REPO_ID` is supplied automatically by the workflow (`github.event.repository.id`).
 
