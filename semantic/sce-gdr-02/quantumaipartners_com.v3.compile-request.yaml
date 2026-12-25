@@ -130,7 +130,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/types.ts.template
-    digest: sha256:c68a8324bb394aff93438e61660967f5dcb6d39c53ec0c8b7b3f38cb7ee7dcfe
+    digest: sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f
   values: {}
 - id: src/data/site.ts
   path: src/data/site.ts
@@ -176,7 +176,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/lib/presentation.ts.template
-    digest: sha256:9d65fa517ddeb47f1e7accf26d8c16b945f2c34628d6190c6de5b65012a62fbd
+    digest: sha256:6be238210088456ad04c9ab4dfb76cba399f983614710453310639240c82ead2
   values: {}
 - id: src/lib/tones.ts
   path: src/lib/tones.ts
@@ -212,7 +212,7 @@ outputs:
   target_ir_contract: l9.target-ir/templated-text@1
   template:
     path: templates/sce-gdr-02/src/components/Section.astro.template
-    digest: sha256:a53dad2a05eee982fa3c28c4018e6fb9c42b44d9ad2eba9eca20cf6076a25661
+    digest: sha256:63f7e2975218d38d106fe22cc2a631cf38a867fc1866a6f60fb60f8a1cff3397
   values: {}
 - id: src/components/Figure.astro
   path: src/components/Figure.astro
@@ -294,6 +294,24 @@ outputs:
   template:
     path: templates/sce-gdr-02/src/components/RelatedLinks.astro.template
     digest: sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8
+  values: {}
+- id: src/components/ContextualText.astro
+  path: src/components/ContextualText.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/ContextualText.astro.template
+    digest: sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f
+  values: {}
+- id: src/components/ListItem.astro
+  path: src/components/ListItem.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/ListItem.astro.template
+    digest: sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b
   values: {}
 - id: src/styles/global.css
   path: src/styles/global.css

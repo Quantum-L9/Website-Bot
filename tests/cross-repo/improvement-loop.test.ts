@@ -171,6 +171,8 @@ describe("the improvement loop, both bots", { skip }, () => {
       module?: string;
     } = {},
   ): Promise<string> {
+    // SEO-Bot's planner stores a link to add without a keyword and without a value.
+    const linkAdd = options.action === "internal_link_add";
     const { rows } = await db.query(
       `INSERT INTO action_log (client_id, module, action, description, rationale, triggered_by,
          risk_level, reversible, status, approved_by, approved_at, created_at, metadata)
@@ -183,9 +185,9 @@ describe("the improvement loop, both bots", { skip }, () => {
         new Date(Date.now() - 8 * DAY).toISOString(),
         {
           proposalOnly: true,
-          keyword: options.keyword ?? "roof repair",
+          keyword: linkAdd ? null : (options.keyword ?? "roof repair"),
           clientUrl: options.page ?? "/services/",
-          proposedValue: "Best roofer",
+          ...(linkAdd ? {} : { proposedValue: "Best roofer" }),
         },
         options.module ?? "serp-intelligence",
         options.action ?? "meta_title_update",
@@ -681,6 +683,36 @@ describe("the improvement loop, both bots", { skip }, () => {
     assert.equal(await run.emit(), undefined);
     assert.doesNotMatch(JSON.stringify(await run.handoff()), /script|reboot/, "only ids are sent");
     assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
+  });
+
+  test("a link the live site lacks: imported with its page, stamped by the release, measured from it", async () => {
+    // As SEO-Bot's planner stores one: no keyword and no value, the edit is in the description.
+    const owner = await client();
+    const description = "On /services, add a link in the page's content to /contact.";
+    const id = await propose(owner.row, {
+      module: "web-vitals",
+      action: "internal_link_add",
+      description,
+    });
+    const snapshot = await imported(owner.id, [id]);
+    const [found] = snapshot.proposals;
+    assert.equal(found?.action, "internal_link_add");
+    assert.deepEqual(found?.target, { page: "/services" });
+    assert.equal(found?.untrusted_text.description, description);
+
+    const run = await build(owner, snapshot);
+    assert.equal(await run.emit(), undefined);
+    assert.deepEqual(await outcomes(run), ["stamped (no_baseline)"]);
+    const { contract_id: contractId } = await run.handoff();
+    assert.deepEqual((await actionOf(id)).metadata.release, {
+      contractId,
+      releasedAt: run.readyAt,
+    });
+    await sweep();
+    assert.deepEqual(
+      (await windowsOf(owner.row)).map((window) => window.status),
+      ["measuring"],
+    );
   });
 
   test("16: two clients on one PostHog project are each mapped to it, by number alone", async () => {

@@ -41,6 +41,8 @@ const TEXT_IR = "l9.target-ir/templated-text@1";
 /** Trusted-shell files every sce-gdr-02 site ships, each placed after the output it follows. */
 export const SHELL_OUTPUTS = [
   { path: "src/components/RelatedLinks.astro", after: "src/components/LeadForm.astro" },
+  { path: "src/components/ContextualText.astro", after: "src/components/RelatedLinks.astro" },
+  { path: "src/components/ListItem.astro", after: "src/components/ContextualText.astro" },
   { path: "src/pages/404.astro", after: "src/pages/robots.txt.ts" },
   { path: "src/components/Network.astro", after: "src/components/Figure.astro" },
   { path: "src/lib/tones.ts", after: "src/lib/presentation.ts" },
