@@ -448,7 +448,11 @@ export function buildFlatSpec(nested: unknown): DomainSpec {
     client_id: ds.metadata.spec_id,
     business_name: ds.identity.business_name,
     vertical: ds.market.niche,
-    geography: { primary_state: primaryRegions[0], states: primaryRegions },
+    geography: {
+      primary_state: primaryRegions[0],
+      states: primaryRegions,
+      ...declaredOffices(ds.geography.physical_locations),
+    },
     design: { status: designPending ? "pending" : "resolved" },
     routes,
     seo_contract: buildSeoContract(ds, leadFormAction, contact),
@@ -471,6 +475,22 @@ export function buildFlatSpec(nested: unknown): DomainSpec {
   carryDesignReferences(ds, flat);
   carryStructuredDesignTokens(ds, flat);
   return flat;
+}
+
+/**
+ * Offices the operator declared with a real city and state. The street address is
+ * not carried: publishing it is a decision of its own. An entry that still holds a
+ * placeholder is no office yet.
+ */
+function declaredOffices(value: unknown): Pick<DomainSpec["geography"], "physical_locations"> {
+  const offices = (Array.isArray(value) ? value : []).flatMap((entry) => {
+    if (!isObject(entry) || hasPlaceholderDeep(entry)) return [];
+    const { city, state } = entry;
+    return typeof city === "string" && city.trim() && typeof state === "string" && state.trim()
+      ? [{ city: city.trim(), state: state.trim() }]
+      : [];
+  });
+  return offices.length > 0 ? { physical_locations: offices } : {};
 }
 
 const MARKET_RESEARCH = ["requested", "not_requested"] as const;

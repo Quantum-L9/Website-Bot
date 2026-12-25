@@ -262,7 +262,7 @@ export async function seoBotOnboardingPending(
 
 export class HandoffEmitterStage implements Stage {
   name = "handoff-emitter";
-  version = "5.5.0";
+  version = "5.6.0";
   /** Set only when this run stored a verified acknowledgement. */
   private acknowledged = false;
   evidence = {

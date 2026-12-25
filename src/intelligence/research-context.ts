@@ -10,20 +10,13 @@
 import {
   type CompetitiveLandscapeResearchContext,
   RESEARCH_CONTEXT_SCHEMA,
-  type ServiceAreaModel,
+  SERVICE_AREA_MODELS,
 } from "@quantum-l9/bot-interop";
 import type { DomainSpec } from "../pipeline/BuildContext.js";
+import { declaredServiceAreaModel } from "./client-geography.js";
 import { verifiedBusinessFactsFromSpec } from "./verified-business-facts.js";
 
-export { RESEARCH_CONTEXT_SCHEMA };
-
-/** The values bot-interop 1.8.0 `ServiceAreaModel` allows. */
-export const SERVICE_AREA_MODELS: readonly ServiceAreaModel[] = [
-  "local",
-  "regional",
-  "national",
-  "remote_first",
-];
+export { RESEARCH_CONTEXT_SCHEMA, SERVICE_AREA_MODELS };
 
 /** Bounds of l9.research-context/v1. */
 export const RESEARCH_CONTEXT_LIMITS = {
@@ -98,11 +91,7 @@ export function researchContextFromSpec(spec: DomainSpec): ResearchContext | und
     const label = route.title.trim();
     return [{ route_id: route.slug, purpose, ...(label ? { label } : {}) }];
   });
-  const declaredModel =
-    typeof facts.service_area_model === "string" ? facts.service_area_model.trim() : "";
-  const serviceAreaModel = (SERVICE_AREA_MODELS as readonly string[]).includes(declaredModel)
-    ? (declaredModel as ServiceAreaModel)
-    : undefined;
+  const { model: serviceAreaModel } = declaredServiceAreaModel(spec);
   return {
     schema: RESEARCH_CONTEXT_SCHEMA,
     offers,
