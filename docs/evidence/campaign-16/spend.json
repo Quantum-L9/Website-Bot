@@ -1,0 +1,136 @@
+{
+  "cap_usd": 5,
+  "recorded_usd": 4.2124,
+  "of_which_charged_at_upper_bound_usd": 0.5912,
+  "calls_cut_off_before_a_ledger_entry_upper_bound_usd": 0.7,
+  "worst_case_usd": 4.9124,
+  "images_usd": 0,
+  "campaigns": [
+    {
+      "campaign": "c16-qap",
+      "usd": 0.312356,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 7,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-b",
+      "usd": 0.087764,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 1,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-c",
+      "usd": 0.216754,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 5,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-d",
+      "usd": 0.387824,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 40,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-e",
+      "usd": 0.350974,
+      "of_which_charged_at_upper_bound_usd": 0.132865,
+      "calls": 24,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-f",
+      "usd": 0.476054,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 43,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-g",
+      "usd": 0.178244,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 4,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-h",
+      "usd": 0.251404,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 5,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-qap-i",
+      "usd": 0.239169,
+      "of_which_charged_at_upper_bound_usd": 0.239169,
+      "calls": 1,
+      "source": "run log; its folder was lost in a restart"
+    },
+    {
+      "campaign": "c16-scrap",
+      "usd": 0.301051,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 7,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-b",
+      "usd": 0.267985,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 22,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-c",
+      "usd": 0.408361,
+      "of_which_charged_at_upper_bound_usd": 0.199139,
+      "calls": 5,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-d",
+      "usd": 0.112406,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 2,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-e",
+      "usd": 0.216251,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 38,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-f",
+      "usd": 0.192577,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 38,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-g",
+      "usd": 0.142343,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 54,
+      "source": "spend ledger"
+    },
+    {
+      "campaign": "c16-scrap-h",
+      "usd": 0.050914,
+      "of_which_charged_at_upper_bound_usd": 0,
+      "calls": 18,
+      "source": "run log; its folder was lost in a restart"
+    },
+    {
+      "campaign": "judge calibration",
+      "usd": 0.02,
+      "of_which_charged_at_upper_bound_usd": 0.02,
+      "calls": 8,
+      "source": "estimate; run outside a ledger"
+    }
+  ]
+}

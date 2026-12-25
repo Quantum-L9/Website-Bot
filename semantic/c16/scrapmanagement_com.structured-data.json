@@ -1,0 +1,140 @@
+{
+  "schema": "website-bot.structured-data/v1",
+  "client_id": "scrapmanagement_com",
+  "site_wide": [
+    {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      "name": "Scrap Management — industrial_plastic_recycling",
+      "provider": {
+        "@type": "Organization",
+        "name": "Scrap Management"
+      },
+      "serviceType": "industrial_plastic_recycling",
+      "areaServed": [
+        {
+          "@type": "AdministrativeArea",
+          "name": "US"
+        }
+      ]
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://scrapmanagement.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "What we buy",
+          "item": "https://scrapmanagement.com/sell-scrap-plastic"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Programs",
+          "item": "https://scrapmanagement.com/industrial-plastic-recycling"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "Our advantage",
+          "item": "https://scrapmanagement.com/our-advantage"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "Contact",
+          "item": "https://scrapmanagement.com/contact"
+        }
+      ]
+    }
+  ],
+  "per_route": {
+    "/": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Do you buy from the public?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No, we are not open to the public. We handle truckload quantities of scrap and are strictly B2B."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you pick up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, we pick up using a 53-foot trailer, if you have enough material to make a full semi-load."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where does the material go?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Scrap Management only sources plastic scrap material for reprocessing in the United States of America."
+            }
+          }
+        ]
+      }
+    ],
+    "/sell-scrap-plastic": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What kind of plastic do you buy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Almost all plastic that can be recycled, but on a large scale."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I prepare scrap plastic?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Collect it, keep it uniform, clean and free of residue or contamination, and bale it using cardboard headers."
+            }
+          }
+        ]
+      }
+    ],
+    "/industrial-plastic-recycling": [
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does a program start?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "With an assessment of your waste streams, so that the plan fits your facility."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where do you buy scrap plastic?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We buy plastic scrap in almost all states. Write to us, and if you have a photo, please attach it."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

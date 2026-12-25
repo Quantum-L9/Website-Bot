@@ -1,0 +1,1766 @@
+{
+  "schema": "website-bot.blind-judge-report/v1",
+  "run_id": "c16-qap-f-C2-vs-C0",
+  "status": "FAIL",
+  "reasons": [
+    "CANDIDATE_CRITICAL_DEFECT",
+    "CANDIDATE_NOT_PREFERRED"
+  ],
+  "candidate": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/work/dist",
+  "baseline": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist",
+  "pairs": 6,
+  "trials": [
+    {
+      "pair": "/::desktop_1440",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "A",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 1,
+        "information_density": 0,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 1,
+        "composition": 0,
+        "art_direction": -1,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.72,
+      "short_reason": "IMAGE A is a restrained editorial B2B page with a clear serif hierarchy, consistent warm palette and well-spaced content. IMAGE B has stronger conversion emphasis, but its glowing purple logo illustration, inconsistent card contrast and slab-like alternating bands make it feel more like a generic AI template.",
+      "candidate_findings": [
+        {
+          "dimension": "brand_coherence",
+          "section": "hero",
+          "region": "right half",
+          "quoted_text": "QUANTUM AI PARTNERS",
+          "observed": "A large glowing purple network-globe logo with wordmark occupies the right half of the hero at a scale comparable to the headline.",
+          "why": "The decorative logo illustration competes with the value proposition and makes the identity read as sci-fi rather than B2B revenue operations.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.86
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "hero",
+          "region": "right half",
+          "observed": "The only prominent visual is an abstract purple orb/network graphic, captioned elsewhere as conceptual illustration.",
+          "why": "It is generic technology decoration with no specific connection to CRM records, accounts or sales operations.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.9
+        },
+        {
+          "dimension": "content_readability",
+          "section": "Four steps from data to closed deals",
+          "region": "middle",
+          "quoted_text": "Connect",
+          "observed": "The first step card uses dark text on a bright purple fill, while the remaining cards use pale text on dark panels.",
+          "why": "The inconsistent contrast treatment makes the highlighted card harder to read and disrupts the row's rhythm.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.84
+        },
+        {
+          "dimension": "composition",
+          "section": "CRM Transformation",
+          "region": "middle full-width band",
+          "quoted_text": "CRM Transformation",
+          "observed": "A centered heading and narrow centered paragraph sit inside a separate full-width black band.",
+          "why": "The band breaks the page into stacked slabs and isolates the text from the surrounding two-column system.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "typography",
+          "section": "whole page",
+          "region": "throughout",
+          "observed": "Headings and body switch between bold sans-serif and serif styles across adjacent bands, including the centered serif paragraphs.",
+          "why": "The mixed type system feels less deliberate and reduces cohesion compared with a consistent editorial hierarchy.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.76
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The primary purple button and secondary Start the Conversation link are visible in the hero, with a repeated CTA near the bottom."
+        },
+        {
+          "dimension": "information_density",
+          "observed": "Sections remain legible and are not overcrowded despite the longer dark-page presentation."
+        }
+      ]
+    },
+    {
+      "pair": "/::desktop_1440",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -2,
+        "typography": -2,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.72,
+      "short_reason": "IMAGE B turns the same copy into a calm editorial page with clear serif hierarchy, strong contrast and consistent hairline structure, while IMAGE A's dark gradient serif body, oversized logo focal point and uneven card overflow read less polished.",
+      "candidate_findings": [
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "right half",
+          "quoted_text": "QUANTUM AI PARTNERS",
+          "observed": "A large glowing purple network graphic and oversized wordmark occupy the right half as a second focal point equal to the headline.",
+          "why": "Competing with the H1 weakens the single first-read target in the hero.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "left column body",
+          "quoted_text": "Quantum AI Partners helps revenue teams turn existing CRM records",
+          "observed": "A long serif paragraph sits in a fairly wide measure on a dark purple gradient, with thin strokes and moderate contrast.",
+          "why": "Extended serif text on dark background slows reading compared with a lighter, shorter measure.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        },
+        {
+          "dimension": "content_readability",
+          "section": "four steps",
+          "region": "center",
+          "quoted_text": "01 Connect Bring existing CRM and relevant enterprise records into a coherent analysis.",
+          "observed": "Step 02's text overflows slightly below its bordered box while other boxes hold text tighter.",
+          "why": "Uneven card internals make the sequence look unfinished.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "AI RevOps",
+          "region": "middle",
+          "quoted_text": "AI RevOps turns relationship intelligence into a prioritized list",
+          "observed": "A wide left-aligned text block sits beside a large empty purple glow area.",
+          "why": "Unbalanced whitespace reads as an accidental gap rather than deliberate rhythm.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "whole page",
+          "region": "all sections",
+          "observed": "Body copy is set in a serif face while headings and nav are sans; the serif does not recur in the wordmark or logo type.",
+          "why": "The serif body feels detached from the neon-purple tech identity established by the logo.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.6
+        },
+        {
+          "dimension": "typography",
+          "section": "four steps",
+          "region": "step cards",
+          "quoted_text": "Conceptual illustration",
+          "observed": "Tiny serif caption sits directly under the highlighted purple card, almost clipped by it.",
+          "why": "The caption is overset and orphaned, undermining typographic care.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.6
+        },
+        {
+          "dimension": "information_density",
+          "section": "whole page",
+          "region": "sections stacked",
+          "observed": "Each section is one narrow left or centered text block with substantial empty space, producing a long scroll of sparse bands.",
+          "why": "The page feels starved of visual substance for a B2B enterprise audience.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "Primary purple 'Get AI Here' button plus secondary 'Start the Conversation' text link in the hero; both repeated lower on the page."
+        },
+        {
+          "dimension": "trust_and_credibility",
+          "observed": "Hero copy names the process, and the four-step sequence is labeled 'Conceptual illustration' rather than overclaiming."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Neon-purple logo, purple accent cards, and violet CTA are consistent across the page."
+        }
+      ]
+    },
+    {
+      "pair": "/::desktop_1440",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 0,
+        "content_readability": -1,
+        "information_density": 0,
+        "spacing_and_rhythm": 1,
+        "mobile_usability": 0,
+        "professional_polish": 1,
+        "typography": -1,
+        "composition": 1,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.78,
+      "short_reason": "IMAGE B carries a stronger, more coherent identity through its violet network emblem, dark surfaces and repeated purple actions, with clearer section rhythm and conversion cues. IMAGE A is restrained and highly legible, but its pale editorial treatment gives the AI RevOps proposition less visual energy and less distinctive art direction.",
+      "candidate_findings": [
+        {
+          "dimension": "brand_coherence",
+          "section": "hero",
+          "region": "right side of first screen",
+          "quoted_text": "QUANTUM AI PARTNERS",
+          "observed": "A glowing violet network-orb emblem and wordmark fill the right side, matching the dark purple background, purple CTA and purple accents elsewhere.",
+          "why": "The color, logo and visual motif form one unmistakable identity throughout the page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.93
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "left column",
+          "quoted_text": "CRM Transformation and AI RevOps for B2B revenue teams",
+          "observed": "Long paragraphs and small supporting notes sit on a nearly black background in gray-white text; several lines are long across the hero column.",
+          "why": "The text is legible, but the dark treatment reduces comfort for large blocks of copy compared with a lighter reading surface.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.84
+        },
+        {
+          "dimension": "typography",
+          "section": "hero and lower sections",
+          "region": "headline and body",
+          "quoted_text": "Your CRM has the data. We bring it to life.",
+          "observed": "Heavy geometric sans headlines contrast with a smaller serif body face; the body serif appears slightly soft against the dark background.",
+          "why": "The pairing is distinctive, but the thin serif strokes are less crisp in the dark layout.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "hero",
+          "region": "right side",
+          "quoted_text": "QUANTUM AI PARTNERS",
+          "observed": "The main image is a glowing geometric network/orb emblem rather than a CRM interface, customer photograph or data-specific visual.",
+          "why": "It is strongly branded but abstract; it does not itself show the CRM and relationship work described in the copy.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.75
+        },
+        {
+          "dimension": "information_density",
+          "section": "Four steps",
+          "region": "middle of the page",
+          "quoted_text": "Conceptual illustration",
+          "observed": "Four bordered cards with a bright lavender first card carry the steps; the small caption appears beneath the cards.",
+          "why": "The step section is easy to scan, although the highlighted first card gives more visual weight to step one than to the sequence as a whole.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "whole page",
+          "region": "between major sections",
+          "quoted_text": "CRM Transformation",
+          "observed": "Full-width dark sections alternate between near-black and purple-black, with large headings, centered and left-aligned blocks, and generous vertical gaps.",
+          "why": "The page has a deliberate sequence of dense and open sections rather than one uninterrupted stack.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.88
+        },
+        {
+          "dimension": "conversion_clarity",
+          "section": "hero and strategy conversation",
+          "region": "hero and final CTA",
+          "quoted_text": "Get AI Here",
+          "observed": "A bright purple primary button appears beside a secondary text link in the hero and repeats near the closing strategy conversation section.",
+          "why": "The next action is visually obvious and reinforced at the end of the page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.9
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The first screen establishes the headline, supporting copy, CTA and emblem in distinct zones, while later sections use clear headings and contrasting bands."
+        },
+        {
+          "dimension": "trust_and_credibility",
+          "observed": "The page states the CRM-related problem, explains a four-step process, names human approval, and includes questions and a strategy-conversation close."
+        },
+        {
+          "dimension": "art_direction",
+          "observed": "The violet network emblem, near-black purple surfaces, lavender buttons and glowing highlights consistently support one visual idea."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": -1,
+        "trust_and_credibility": -1,
+        "authentic_imagery": 0,
+        "content_readability": -1,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -1,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.9,
+      "candidate_findings": [
+        {
+          "dimension": "conversion_clarity",
+          "section": "hero",
+          "region": "below the fold, left",
+          "quoted_text": "Get AI Here",
+          "observed": "The primary action reads 'Get AI Here', while the surrounding copy describes CRM Transformation and AI RevOps and the later CTA asks for a strategy conversation.",
+          "why": "The button's offer is vague and apparently mismatched to the service being sold, making the next step harder to trust.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.82
+        },
+        {
+          "dimension": "mobile_usability",
+          "section": "four steps",
+          "region": "middle of page",
+          "quoted_text": "Four steps from data to closed deals",
+          "observed": "The first step is a large bright lavender block while the remaining bordered steps sit on a dark background, creating a strong imbalance in the stacked mobile sequence.",
+          "why": "The first step dominates as a separate card rather than reading as part of one evenly paced four-step process.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "typography",
+          "section": "C RM Transformation",
+          "region": "below the fold, center",
+          "quoted_text": "CRM Transformation",
+          "observed": "This section uses centered serif body copy and a centered heading, unlike the left-aligned sans-serif treatment used in adjacent sections.",
+          "why": "The change weakens typographic continuity and makes the section feel detached from the rest of the page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.88
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "footer",
+          "region": "bottom of page",
+          "quoted_text": "CRM Transformation & AI RevOps",
+          "observed": "The footer stacks multiple navigation links and the brand name in a relatively compressed dark block after a large gap.",
+          "why": "The ending rhythm feels abrupt and less composed than the open sections above.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The hero headline, supporting copy, primary button, and secondary text link are clearly ordered."
+        },
+        {
+          "dimension": "information_density",
+          "observed": "The hero is text-heavy but the paragraph, CTA, and following problem statement remain separated enough to scan."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 1,
+        "content_readability": 1,
+        "information_density": 1,
+        "spacing_and_rhythm": 1,
+        "mobile_usability": 1,
+        "professional_polish": 1,
+        "typography": 1,
+        "composition": 1,
+        "art_direction": 1,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.78,
+      "candidate_findings": [
+        {
+          "dimension": "brand_coherence",
+          "section": "hero",
+          "region": "top-left and top",
+          "quoted_text": "QUANTUM",
+          "observed": "The purple network mark appears both small in the navigation and enlarged above the headline.",
+          "why": "The repeated logo makes the opening feel crowded and competes with the headline.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.82
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "right side below primary button",
+          "quoted_text": "Start the Conversation",
+          "observed": "The secondary link sits beside the primary button in the same horizontal row on the narrow viewport.",
+          "why": "The secondary action crowds the primary action and reduces visual separation.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "footer",
+          "region": "bottom",
+          "quoted_text": "Quantum AI Partners",
+          "observed": "The footer ends with a very large logo-styled name that occupies much more vertical space than the surrounding footer links and text.",
+          "why": "The final section has a heavy, uneven rhythm compared with the rest of the page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "Large section headings, alternating dark and purple surfaces, and the numbered process cards clearly segment the page."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Purple, near-black, lavender accents, network imagery, and sans-serif headings form a consistent technology identity."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A prominent purple primary button is paired with a secondary conversation link and reappears near the closing CTA."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "Sections stack cleanly within the narrow viewport, with visible dividers, numbered cards, and no horizontal overflow."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Card borders, connecting lines, section backgrounds, and navigation align consistently."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 3,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": -1,
+        "trust_and_credibility": -1,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -1,
+        "professional_polish": -1,
+        "typography": -2,
+        "composition": -1,
+        "art_direction": 0,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.86,
+      "short_reason": "IMAGE B is more composed on mobile: warm off-white pages, clear serif hierarchy, quiet dividers and a single primary CTA make the long page easier to scan. IMAGE A has a coherent dark brand and clear CTA, but centered and left-aligned sections, long hero copy and competing hero actions reduce rhythm and focus.",
+      "candidate_findings": [
+        {
+          "dimension": "conversion_clarity",
+          "section": "hero",
+          "region": "below the primary button",
+          "quoted_text": "Start with a strategy conversation",
+          "observed": "The hero pairs a filled CTA with an underlined text link, creating competing next-step actions above the explanatory paragraph.",
+          "why": "Two adjacent calls to action make the preferred conversion path less certain.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.86
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "CRM Transformation and AI RevOps",
+          "region": "middle of the page",
+          "quoted_text": "CRM Transformation",
+          "observed": "Section headings alternate between left-aligned and centered treatments, including centered copy in the CRM Transformation section.",
+          "why": "The shifting alignment interrupts the reading path and makes the section hierarchy less consistent.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.82
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "main explanatory paragraph",
+          "quoted_text": "Quantum AI Partners helps revenue teams turn existing CRM records into opportunities they can act on.",
+          "observed": "The light text on the near-black background has moderate contrast, while the large multi-line serif paragraph occupies much of the first screen.",
+          "why": "The long first-screen reading block is harder to scan than a more restrained hero introduction.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "Four steps from data to closed deals",
+          "region": "lower middle of the page",
+          "quoted_text": "Four steps from data to closed deals",
+          "observed": "The four-step sequence uses a bright filled card for step one followed by dark outlined cards; the first card dominates the sequence.",
+          "why": "The treatment gives the first step disproportionate weight and makes the sequence rhythm less even.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow layout remains vertically composed with readable stacked sections, navigation at the top, and a visibly tappable primary button."
+        }
+      ]
+    },
+    {
+      "pair": "/crm-transformation::desktop_1440",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -1,
+        "content_readability": -1,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.78,
+      "short_reason": "IMAGE B is the more considered page: a restrained editorial system, one dominant hero CTA, readable left-aligned prose and a diagram integrated beside the explanation. IMAGE A is coherent but its centered hero copy and competing text link weaken hierarchy and reading flow.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "center",
+          "quoted_text": "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence.",
+          "observed": "Long centered serif lines form a narrow, multi-line block beneath a very large sans-serif heading.",
+          "why": "The centered paragraph breaks the reading flow before the CTA.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.86
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "center-bottom",
+          "quoted_text": "Get AI Here",
+          "observed": "The primary purple button and a plain underlined text link sit side by side.",
+          "why": "Two competing calls to action weaken the hierarchy.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "A dimensional view",
+          "region": "middle",
+          "quoted_text": "Conceptual illustration (About the illustration)",
+          "observed": "A large sparse diagram area has substantial unused space around a small three-node triangle.",
+          "why": "The section feels underfilled and interrupts the page rhythm.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "content_readability",
+          "section": "CRM Transformation questions",
+          "region": "lower-middle",
+          "quoted_text": "Is the 3D graph a live product demo?",
+          "observed": "FAQ rows appear on a dark purple field with small body text.",
+          "why": "Contrast and text scale are weaker than the main sections.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The diagram is explicitly labeled as a conceptual illustration rather than a product screenshot."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Navigation, headings, rules and the footer are aligned cleanly with no visible clipping or overlap."
+        }
+      ]
+    },
+    {
+      "pair": "/crm-transformation::desktop_1440",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 1,
+        "content_readability": 1,
+        "information_density": 2,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.77,
+      "short_reason": "IMAGE B uses the full desktop surface with a centered dark hero, stronger section rhythm, highlighted process cards and consistent lavender accents. IMAGE A is readable and coherent but feels like a narrow document with a large unused hero area and a generic boxed diagram. Both use abstract, explicitly illustrative visuals.",
+      "candidate_findings": [
+        {
+          "dimension": "authentic_imagery",
+          "section": "dimensional view",
+          "region": "middle-right",
+          "quoted_text": "account nodes",
+          "observed": "The graph consists of three numbered circles, generic labels and a small disclaimer; the main process section is represented by colored text cards.",
+          "why": "The visualization is still abstract and generic, so it does not strongly prove specific CRM capability.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.88
+        },
+        {
+          "dimension": "content_readability",
+          "section": "dimensional view",
+          "region": "lower-middle-right",
+          "quoted_text": "Conceptual illustration (About the illustration)",
+          "observed": "The disclaimer and diagram labels are very small and low-contrast against the dark background.",
+          "why": "The explanatory details are difficult to read.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.85
+        },
+        {
+          "dimension": "content_readability",
+          "section": "where CRM transformation fits",
+          "region": "middle",
+          "quoted_text": "01",
+          "observed": "Small card numbers and the conceptual-illustration caption are muted and low-contrast.",
+          "why": "Secondary labels lose legibility in the dark treatment.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "brand_coherence",
+          "observed": "Dark purple backgrounds, white sans-serif headings and bright lavender accents are used consistently across hero, content, CTA and footer."
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The centered hero gives the title, promise, primary button and secondary conversation link a clear sequence."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Alternating dark surfaces, large section gaps and varied layouts create distinct phases down the page."
+        },
+        {
+          "dimension": "composition",
+          "observed": "The hero is centered to use the full desktop width, while later sections alternate between two-column and horizontal card arrangements."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The hero and closing section both present a prominent lavender “Get AI Here” button with a secondary conversation path."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Rules, cards, sections, links and footer are consistently aligned with deliberate spacing."
+        },
+        {
+          "dimension": "art_direction",
+          "observed": "A dark technical palette, node diagrams and highlighted process cards carry one visual idea across the entire page."
+        }
+      ]
+    },
+    {
+      "pair": "/crm-transformation::desktop_1440",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 1,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 2,
+        "typography": 2,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.88,
+      "short_reason": "IMAGE B has stronger hierarchy, composition, typography, and a dark violet graph identity carried through sections and diagrams. IMAGE A is readable, clean, and trustworthy but flatter and more utilitarian, with a weak boxed illustration. Neither image shows a critical visible defect.",
+      "candidate_findings": [
+        {
+          "dimension": "trust_and_credibility",
+          "section": "relationship diagram",
+          "region": "middle of page",
+          "quoted_text": "Conceptual illustration (About the illustration)",
+          "observed": "The three-node diagram remains abstract and carries a conceptual-illustration disclaimer.",
+          "why": "The diagram supports the concept but still does not supply concrete proof of the offering.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.78
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "Large centered hero type, a bright primary button, section headings, and alternating dark panels establish a clear order."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Dark violet surfaces, lavender accents, white type, and node diagrams consistently reinforce the relationship-graph theme."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "The header, panels, three-step cards, footer, and supporting rules are aligned cleanly."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Alternating background tones and wider section breaks create a more deliberate rhythm."
+        }
+      ]
+    },
+    {
+      "pair": "/crm-transformation::iphone_14",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 0,
+        "content_readability": 1,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 2,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.82,
+      "short_reason": "IMAGE B's dark product-demo styling, alternating panels and highlighted process cards give the page clearer hierarchy, rhythm and mobile composition. IMAGE A is readable and credible but visually flat, with long text blocks and little variation; IMAGE B sustains a stronger brand and conversion system without major visible defects.",
+      "candidate_findings": [
+        {
+          "dimension": "typography",
+          "section": "hero and section headings",
+          "region": "top to lower page",
+          "quoted_text": "CRM Transformation",
+          "observed": "Dark sections use large centered sans-serif headings, bright lavender accents and lighter body text; later section labels switch to compact bold uppercase-style numbering and cards.",
+          "why": "The type establishes a stronger product-demo tone, though the many weight and alignment changes slightly reduce editorial consistency.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "dimensional view",
+          "region": "middle page",
+          "quoted_text": "account nodes ... dimensional view ... relationship edges",
+          "observed": "The graphic is a simplified triangle with numbered nodes and labels, while the page explicitly says it is a conceptual illustration.",
+          "why": "It supports the relationship-graph idea but does not resemble a real CRM dataset or product interface.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "center",
+          "quoted_text": "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence.",
+          "observed": "The paragraph appears as a wide block of light gray text on a very dark background, with many short wrapped lines.",
+          "why": "Contrast and line-by-line rhythm are serviceable but less comfortable than the clearer solid sections below.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "Strong headings, alternating dark surfaces and large spacing make the sequence of sections easy to scan."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Distinct dark section panels, the highlighted first process step and consistent gaps create visible pacing."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The lavender “Get AI Here” button and “Start the Conversation” link are prominent in the hero, with a second CTA near the end."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Dark navy surfaces, lavender accents, outlined cards and matching dark navigation form a consistent identity."
+        }
+      ]
+    },
+    {
+      "pair": "/crm-transformation::iphone_14",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": -1,
+        "trust_and_credibility": -1,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -1,
+        "professional_polish": -2,
+        "typography": -2,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.74,
+      "short_reason": "IMAGE B's light editorial typography, left-aligned reading rhythm and restrained purple system are more polished and easier to scan than IMAGE A's dark, dense, centered layout. Both use labeled conceptual diagrams rather than specific business imagery.",
+      "candidate_findings": [
+        {
+          "dimension": "typography",
+          "section": "hero",
+          "region": "upper center",
+          "quoted_text": "CRM Transformation",
+          "observed": "The hero title and most body copy use a heavy sans-serif with centered paragraphs that form long, dense text blocks.",
+          "why": "The type feels blunt and less considered for a high-value B2B audience than a more editorial hierarchy.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.84
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "upper middle",
+          "quoted_text": "CRM Transformation turns flat CRM rows into enriched, explorable relationship intelligence.",
+          "observed": "The centered body copy is set in long lines with limited spacing between the title, subhead, paragraph and actions.",
+          "why": "The reader must work through a dense wall of text before reaching the next step.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.9
+        },
+        {
+          "dimension": "conversion_clarity",
+          "section": "hero",
+          "region": "below the fold",
+          "quoted_text": "Get AI Here",
+          "observed": "The primary button is paired with a separate underlined link, while the second button also says Get AI Here.",
+          "why": "The repeated, generic CTA makes the intended next action less specific and less decisive.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "A dimensional view",
+          "region": "middle",
+          "quoted_text": "Conceptual illustration",
+          "observed": "The only visual is a sparse three-node triangular diagram explicitly labeled as conceptual.",
+          "why": "It illustrates the idea but does not provide business-specific evidence or a convincing product impression.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "composition",
+          "section": "process steps",
+          "region": "lower middle",
+          "quoted_text": "01 Connect your existing CRM and enterprise records.",
+          "observed": "The first step is a bright purple block while the following steps are dark outlined boxes, creating a visually abrupt emphasis that does not clearly explain sequence.",
+          "why": "The hierarchy suggests special status for step one without making the progression visibly clearer.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.75
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "global",
+          "region": "whole page",
+          "quoted_text": "Quantum AI Partners",
+          "observed": "The dark interface, heavy sans-serif type and purple accents form a coherent but generic technology-brand presentation.",
+          "why": "The identity is consistent, but it does little to distinguish this CRM transformation offering.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "critical_defects",
+          "observed": "No blank areas, clipped text, broken images, horizontal overflow, navigation collision or obvious placeholder content are visible."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow page remains stacked within the viewport, with readable navigation and tappable buttons."
+        },
+        {
+          "dimension": "information_density",
+          "observed": "The page contains a focused set of sections rather than excessive content."
+        }
+      ]
+    },
+    {
+      "pair": "/crm-transformation::iphone_14",
+      "trial": 3,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": 0,
+        "content_readability": -1,
+        "information_density": 0,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -1,
+        "professional_polish": -1,
+        "typography": -2,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.66,
+      "short_reason": "IMAGE B is more composed and editorial on mobile, with stronger typography, clearer alignment, and more deliberate spacing. IMAGE A is darker and more visually dramatic, but its centered body copy, competing hero actions, and uneven section treatments weaken hierarchy and finish.",
+      "candidate_findings": [
+        {
+          "dimension": "typography",
+          "section": "hero",
+          "region": "upper half",
+          "quoted_text": "See the relationships your CRM records already contain",
+          "observed": "Centered sans-serif subtitle and long centered paragraph have wide, loose line breaks on the narrow viewport.",
+          "why": "Centered multi-line body copy is slower to scan and weakens the editorial hierarchy compared with left-aligned text.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.86
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "lower left",
+          "quoted_text": "Get AI Here",
+          "observed": "A filled purple button and a competing underlined text link sit on the same line with similar visual weight.",
+          "why": "Two simultaneous calls to action make the intended first step less immediate.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "composition",
+          "section": "A dimensional view",
+          "region": "middle of page",
+          "quoted_text": "account nodes",
+          "observed": "A large, sparse triangular node diagram dominates the section while its labels are tiny and disconnected from the body copy.",
+          "why": "The diagram uses substantial mobile space without visually clarifying the dimensional-view explanation as effectively as a cleaner framed graphic.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "page body",
+          "region": "whole page",
+          "quoted_text": "From rows to a relationship graph",
+          "observed": "Alternating dark section backgrounds create abrupt block boundaries, while the hero paragraph and step cards feel tightly packed.",
+          "why": "The rhythm is choppy rather than smoothly paced through the long mobile page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "professional_polish",
+          "section": "Where CRM Transformation fits",
+          "region": "lower middle",
+          "quoted_text": "01 Connect your existing CRM and enterprise records.",
+          "observed": "The first step is a solid purple block while the following boxed steps use thin outlines, making the sequence look unevenly finished.",
+          "why": "The mixed card treatments feel less consistent and intentional than a unified step system.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.74
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "header and hero",
+          "region": "top",
+          "quoted_text": "Quantum AI Partners",
+          "observed": "The small square logo is dark and visually noisy against the dark header, while the rest of the page uses bright white type and purple accents.",
+          "why": "The brand mark does not integrate as cleanly with the surrounding identity.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "content_readability",
+          "observed": "The body text is legible against the dark background and has adequate line spacing."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The page follows a single-column mobile layout without visible horizontal overflow."
+        }
+      ]
+    },
+    {
+      "pair": "/how-it-works::desktop_1440",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "A",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -1,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.62,
+      "short_reason": "IMAGE A has clearer left-aligned hierarchy, readable warm-background typography and more deliberate page rhythm. IMAGE B's dark centered treatment is coherent, but its tiny low-contrast graph caption, oversized empty graph field and floating illustration label weaken clarity and finish.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "relationship graph",
+          "region": "middle",
+          "quoted_text": "Conceptual illustration (About the illustration)",
+          "observed": "The caption is very small and low-contrast against the nearly black background.",
+          "why": "The explanatory qualification is difficult to read on a dark surface.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.9
+        },
+        {
+          "dimension": "information_density",
+          "section": "relationship graph",
+          "region": "middle",
+          "quoted_text": "account contact nodes",
+          "observed": "A small, sparse labeled graph sits in a very large black field with extensive empty space.",
+          "why": "The section feels starved and the graph is hard to parse at its displayed scale.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.85
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "page flow",
+          "region": "whole page",
+          "observed": "Large alternating dark bands and centered blocks create abrupt, uneven gaps between sections.",
+          "why": "The page has less continuous rhythm and feels more fragmented than IMAGE A's consistent reading column.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "four steps",
+          "region": "lower hero",
+          "quoted_text": "Conceptual illustration",
+          "observed": "A floating caption appears beneath the four numbered cards, with no visible illustration attached to it.",
+          "why": "The caption appears misplaced and weakens the relationship between the visual example and its labeling.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "top",
+          "quoted_text": "How It Works",
+          "observed": "The centered title, paragraph, button and underlined secondary link compete in a single centered stack.",
+          "why": "The reading order is less decisive than IMAGE A's left-aligned title, sequence and primary button.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A prominent Get AI Here button appears in both the hero and the closing section."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Purple accents, dark panels and the same logo and navigation establish a consistent visual system."
+        }
+      ]
+    },
+    {
+      "pair": "/how-it-works::desktop_1440",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": 0,
+        "conversion_clarity": -1,
+        "trust_and_credibility": -1,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -2,
+        "art_direction": -1,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.84,
+      "short_reason": "IMAGE B has clearer type, better-proportioned sections, a tightly composed diagram, and a more finished light interface. IMAGE A is coherent but its faint triangle, vast empty areas, and oversized footer wordmark make the page feel less resolved.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "An illustrative relationship graph",
+          "region": "center",
+          "quoted_text": "account contact nodes",
+          "observed": "The triangle diagram uses delicate purple lines and small white labels against near-black, so the illustration is faint and its labels are harder to read.",
+          "why": "The main visual explanation is less legible than the surrounding body copy.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.94
+        },
+        {
+          "dimension": "composition",
+          "section": "An illustrative relationship graph",
+          "region": "middle of page",
+          "quoted_text": "Conceptual illustration (About the illustration)",
+          "observed": "A very small diagram floats in a large black field below the introduction, with a distant footnote at lower left.",
+          "why": "The section leaves most of its surface empty and weakens the connection between explanation and diagram.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.96
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "Where the journey ends",
+          "region": "lower half",
+          "quoted_text": "Where the journey ends",
+          "observed": "The centered paragraph sits alone in a broad black band with unusually large surrounding emptiness.",
+          "why": "The vertical spacing makes a short point feel disconnected from the sections around it.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.88
+        },
+        {
+          "dimension": "professional_polish",
+          "section": "Footer",
+          "region": "bottom edge",
+          "quoted_text": "Quantum AI Partners",
+          "observed": "The footer wordmark is oversized compared with the navigation and contact details above it.",
+          "why": "The scale imbalance makes the bottom of the page feel less precisely finished.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.9
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "brand_coherence",
+          "observed": "Dark violet surfaces, purple accents, and the circular purple logo remain consistent across the page."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The purple Get AI Here button is prominent in the hero, and a second conversion section is present later."
+        }
+      ]
+    },
+    {
+      "pair": "/how-it-works::desktop_1440",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": -1,
+        "information_density": 0,
+        "spacing_and_rhythm": 1,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": 1,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.68,
+      "short_reason": "IMAGE B has the stronger overall composition, with a centered hero, highlighted first step and deliberate dark-section rhythm. IMAGE A is calmer and more readable, but its page is conventional. IMAGE B’s faint diagram labels and tiny captions are its main visible weakness.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "illustrative relationship graph",
+          "region": "center",
+          "quoted_text": "account contact nodes",
+          "observed": "Small, muted lavender labels sit on near-black; the graph nodes and edges are very faint and the caption is tiny.",
+          "why": "Low contrast and small type weaken comprehension of the explanatory diagram and caption.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.9
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "whole page",
+          "region": "whole page",
+          "observed": "Near-black and deep purple sections alternate with bright violet, while headings switch between bold sans and centered serif paragraphs.",
+          "why": "The abrupt section-color and type changes make the identity feel less integrated.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "illustrative graph",
+          "region": "center",
+          "quoted_text": "Conceptual illustration (About the illustration)",
+          "observed": "A large dark field surrounds a small diagram, with a tiny caption far to the left and below it.",
+          "why": "The section has an isolated graphic and caption that do not form a composed visual unit.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.85
+        },
+        {
+          "dimension": "art_direction",
+          "section": "hero and body",
+          "region": "whole page",
+          "observed": "Alternating black and purple bands, a bright first step card and a spacious node diagram create a more deliberate dark visual system.",
+          "why": "The stronger section rhythm and central hero give the page a more distinctive, technology-directed treatment.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.75
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The centered hero title and primary button are immediately dominant, with the highlighted first step marking the start of the process."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The hero and closing section both repeat a prominent “Get AI Here” button, and the hero also offers “Start the Conversation.”"
+        }
+      ]
+    },
+    {
+      "pair": "/how-it-works::iphone_14",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": -1,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": -1,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -1,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.78,
+      "short_reason": "IMAGE B presents the same mobile explanation more clearly: a single dominant CTA, serif headings, quiet rules, and a cleaner ending. IMAGE A's bright first-step card and competing hero link create extra visual weight, while its footer feels less finished.",
+      "candidate_findings": [
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "below the headline and summary",
+          "quoted_text": "Get AI Here | Start the Conversation",
+          "observed": "The rounded purple CTA and underlined text link sit on the same line; the link competes almost as strongly as the primary button.",
+          "why": "A single expected next step is less obvious when two different actions are equally prominent.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "The four steps",
+          "region": "full step sequence",
+          "quoted_text": "01 Connect",
+          "observed": "Only the first step is a solid bright purple card; the remaining three are dark outlined cards connected by thin vertical lines.",
+          "why": "The stepped treatment adds visual interest, but the first card visually outranks the rest of the sequence.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "An illustrative relationship graph",
+          "region": "graph and captions",
+          "quoted_text": "Conceptual illustration",
+          "observed": "The graph is a minimal three-node triangle with node labels rather than a recognizable CRM interface or data view; it appears twice with slightly different labels.",
+          "why": "It reads as a generic diagram rather than concrete evidence of the underused enterprise-data problem.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.75
+        },
+        {
+          "dimension": "professional_polish",
+          "section": "footer",
+          "region": "bottom",
+          "quoted_text": "Quantum AI Partners",
+          "observed": "Footer links run together with underlined text and the brand name appears as oversized wrapped type.",
+          "why": "The ending feels less carefully finished than the upper page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "critical_defect_flags",
+          "observed": "No visible blank panel, horizontal overflow, broken image, clipped text, navigation collision, or collapsed mobile layout."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The hero and final call-to-action sections both provide a clearly labeled Get AI Here button."
+        }
+      ]
+    },
+    {
+      "pair": "/how-it-works::iphone_14",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 1,
+        "conversion_clarity": 2,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 2,
+        "professional_polish": 1,
+        "typography": 0,
+        "composition": 1,
+        "art_direction": 1,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.78,
+      "short_reason": "IMAGE B gives the opposite two websites clearer use of the dark-violet identity, a visually sequenced four-step process and stronger repeated conversion actions. IMAGE A is clean and readable, but its long run of similarly styled text sections feels flatter on mobile.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "The four steps",
+          "region": "upper middle",
+          "quoted_text": "01 Connect Bring your existing CRM and relevant enterprise records together for analysis.",
+          "observed": "The highlighted first step uses dark text on a bright violet panel; subsequent steps use light text on dark cards.",
+          "why": "The contrast shift is visible, but the first panel feels denser and heavier than the rest.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        },
+        {
+          "dimension": "typography",
+          "section": "Hero and later sections",
+          "region": "top and lower page",
+          "quoted_text": "How It Works",
+          "observed": "Headings use a bold sans-serif, while body copy is serif; the hero title is centered while later section headings align left.",
+          "why": "The type pairing is coherent, but the centered hero and mostly left-aligned content create a slightly uneven typographic rhythm.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.62
+        },
+        {
+          "dimension": "mobile_usability",
+          "section": "Hero",
+          "region": "below title",
+          "quoted_text": "Start the Conversation",
+          "observed": "Two actions sit side by side on a narrow screen: a filled button and an underlined text link.",
+          "why": "Both remain visible and usable, but the secondary action competes with the primary button in the tight hero row.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.58
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The dark background, bright violet first step, numbered cards and connected vertical rails make the process order immediately visible."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The purple Get AI Here button is repeated in the hero and final CTA, with a clear conversational secondary link."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Dark surfaces, violet highlights and light text consistently carry the brand through the page and footer."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Alternating section backgrounds, step cards, a diagram and FAQ rows create varied pacing without crowding."
+        }
+      ]
+    },
+    {
+      "pair": "/how-it-works::iphone_14",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": 0,
+        "spacing_and_rhythm": 1,
+        "mobile_usability": 1,
+        "professional_polish": 1,
+        "typography": 0,
+        "composition": 1,
+        "art_direction": 1,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [
+        "ILLEGIBLE_TEXT"
+      ],
+      "confidence": 0.78,
+      "short_reason": "IMAGE B gives the page a stronger dark-purple identity and a clearer connected four-step composition, but its first purple card makes the core copy nearly illegible. IMAGE A is cleaner and easier to read, though its process and diagram feel flatter and more generic.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "The four steps",
+          "region": "first step card, below the hero",
+          "quoted_text": "01 Connect Bring your existing CRM and relevant enterprise records together for analysis.",
+          "observed": "Dark serif body text sits on a saturated purple filled card; the heading and paragraph have very low contrast.",
+          "why": "The core process copy is difficult to read, despite the stronger overall hierarchy.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "ILLEGIBLE_TEXT",
+          "section": "The four steps",
+          "region": "first step card, below the hero",
+          "quoted_text": "Bring your existing CRM and relevant enterprise records together for analysis.",
+          "observed": "The small dark serif paragraph on the bright purple background is nearly unreadable at mobile size.",
+          "why": "A critical process step cannot be comfortably read.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.96
+        },
+        {
+          "dimension": "composition",
+          "section": "Relationship graph",
+          "region": "middle of the page",
+          "quoted_text": "account contact nodes",
+          "observed": "The graph is placed directly on the dark ground with numbered purple nodes and widely spaced labels.",
+          "why": "It reads more deliberately as part of the page than a lightly used framed box.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "Whole page",
+          "region": "entire screen sequence",
+          "quoted_text": "Quantum AI Partners",
+          "observed": "Near-black and charcoal panels, purple fills, outlined cards and the purple logo repeat consistently from hero to footer.",
+          "why": "The identity is carried more fully through the page, although strong card and diagram outlines make some areas feel schematic.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        },
+        {
+          "dimension": "typography",
+          "section": "Hero and relationship graph",
+          "region": "upper and middle page",
+          "quoted_text": "How It Works",
+          "observed": "A bold sans-serif heading is paired with serif body copy and small sans labels; the hero is centered while later introductions are left-aligned.",
+          "why": "The mixed alignment and weight changes slightly weaken the otherwise clear hierarchy.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.66
+        },
+        {
+          "dimension": "conversion_clarity",
+          "section": "Hero",
+          "region": "below introductory paragraph",
+          "quoted_text": "Get AI Here Start the Conversation",
+          "observed": "A filled primary button and an adjacent underlined secondary link appear together, with the button repeated near the closing section.",
+          "why": "The two paths are explicit and the primary action remains dominant.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "Whole page",
+          "region": "entire page",
+          "quoted_text": "The four steps",
+          "observed": "Alternating dark section grounds, boxed step cards and a vertical connector establish clear visual chapters.",
+          "why": "This gives the page more compositional rhythm, though the repeated outlined cards are somewhat mechanical.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "content_readability",
+          "observed": "Light text on the dark ground outside the purple first card has strong contrast and comfortable measure."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Cards, connectors, headings and footer are consistently aligned; no obvious clipping or horizontal overflow is visible."
+        },
+        {
+          "dimension": "trust_and_credibility",
+          "observed": "The page likewise labels the graph and example as conceptual and fictional and avoids promising a particular deal outcome."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow page remains composed in a single column, with clear touch targets and connected step cards, apart from the contrast problem."
+        },
+        {
+          "dimension": "navigation",
+          "observed": "The logo and Menu control fit within the header without collision."
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "decisive": 18,
+    "candidate_wins": 8,
+    "win_rate": 0.4444444444444444,
+    "wilson_lower_bound": 0.24559231101389123,
+    "mean_delta": {
+      "visual_hierarchy": 0.222,
+      "brand_coherence": 0.222,
+      "conversion_clarity": 0.222,
+      "trust_and_credibility": -0.222,
+      "authentic_imagery": 0,
+      "content_readability": -0.722,
+      "information_density": -0.167,
+      "spacing_and_rhythm": 0.167,
+      "mobile_usability": 0.056,
+      "professional_polish": -0.056,
+      "typography": -0.444,
+      "composition": 0.056,
+      "art_direction": 0.278,
+      "distinctiveness": 0.056
+    }
+  },
+  "instruction_sha256": "807b73445b7fddde92180b40fca96fad0221175dac8f4d88419222f67ad396ed",
+  "prompt_version": "blind-judge-findings/v1",
+  "rubric": "blind-pairwise-aesthetic/v2",
+  "captures": [
+    {
+      "pair": "/::desktop_1440",
+      "page": "/",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/candidate_index_desktop_1440.png",
+        "sha256": "919b8d2e55c8fb2ae344e8bf77bd944bbf5ace906165f9f76133e8d49f0e03f0"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/baseline_index_desktop_1440.png",
+        "source": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist/",
+        "sha256": "2a1e0b429e466f96d69a1595c3a148065b14bbb0bc1a1b91799a72b7f6c8a1d0",
+        "route": "/"
+      }
+    },
+    {
+      "pair": "/::iphone_14",
+      "page": "/",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/candidate_index_iphone_14.png",
+        "sha256": "c62d726b82d5fa5f9237be9d25cc598adec7ff18c13298f53138a9a71a7b021f"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/baseline_index_iphone_14.png",
+        "source": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist/",
+        "sha256": "f2fdcb781ef689f34cf0cffe9d05cf8462f010cd6ba72c0d3bf2cbaf8635e5e3",
+        "route": "/"
+      }
+    },
+    {
+      "pair": "/crm-transformation::desktop_1440",
+      "page": "/crm-transformation",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/candidate_crm-transformation_desktop_1440.png",
+        "sha256": "e1cbee0709661ffb144c00e45f04a5be3349bdad9981c405bb07136c89a6bb79"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/baseline_crm-transformation_desktop_1440.png",
+        "source": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist/crm-transformation",
+        "sha256": "e1c6646296ccd376adf48d7fce626d3e78da4f21c6c969879aa91ed1485326c4",
+        "route": "/crm-transformation"
+      }
+    },
+    {
+      "pair": "/crm-transformation::iphone_14",
+      "page": "/crm-transformation",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/candidate_crm-transformation_iphone_14.png",
+        "sha256": "830032c88f14b5f69573f25aaae71a2987c673d686e2b9a8aba866550cbffca0"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/baseline_crm-transformation_iphone_14.png",
+        "source": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist/crm-transformation",
+        "sha256": "8396da6ded7224548c73634d22468b5be9018cb59449e14f88a624fbbe7090ca",
+        "route": "/crm-transformation"
+      }
+    },
+    {
+      "pair": "/how-it-works::desktop_1440",
+      "page": "/how-it-works",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/candidate_how-it-works_desktop_1440.png",
+        "sha256": "749c23b6af049036fcfd5ddd011e687da8f9077841b1a8e61e07c6317948234f"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/baseline_how-it-works_desktop_1440.png",
+        "source": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist/how-it-works",
+        "sha256": "fe59260b9b27c344f79ffa1d8a61912e03311c41ab97103c6a61cee8728bd357",
+        "route": "/how-it-works"
+      }
+    },
+    {
+      "pair": "/how-it-works::iphone_14",
+      "page": "/how-it-works",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/candidate_how-it-works_iphone_14.png",
+        "sha256": "9429a6f36a673e5b890ab686da0100f33079f5554fe97d090f9dddb5f144892c"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C2/judge/vs-C0/captures-c16-qap-f-C2-vs-C0/baseline_how-it-works_iphone_14.png",
+        "source": ".l9/campaigns/quantumaipartners_com/c16-qap-f/candidates/C0/work/dist/how-it-works",
+        "sha256": "cdf48f9367ae7410d31fcd66ee64acf751f56eb08f3408e02e78c9e223f56246",
+        "route": "/how-it-works"
+      }
+    }
+  ],
+  "failed_trials": [],
+  "errors": []
+}

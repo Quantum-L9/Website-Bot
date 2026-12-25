@@ -11,7 +11,8 @@
 //
 // The judge never sees which image is the candidate; only the normalizer does.
 // Aggregation: candidate win rate over decisive trials with a Wilson lower
-// bound; PASS needs the bound > 0.5 and no candidate critical defect.
+// bound; PASS needs the bound > 0.5 and no candidate critical defect. What
+// makes one is the rubric's: any single flag, or most looks at one page.
 //
 // Baseline pages: each candidate route is compared with the baseline page at
 // the same path; when the baseline answers 404/410 for it (a redesign may add
@@ -116,7 +117,7 @@ export const DIMENSIONS = [
 ] as const;
 
 /** One way of showing a page to the judge. */
-export type JudgeView = "first_screen" | "next_screens" | "whole_page";
+export type JudgeView = "first_screen" | "next_screens" | "last_screen" | "whole_page";
 
 /**
  * What a run is judged by. The blind rules, orientations, aggregation and decision are the same for
@@ -131,6 +132,11 @@ export interface JudgeRubric {
   /** In the order the images are sent, for A and then for B. */
   readonly views: readonly JudgeView[];
   readonly expectedOutputTokens?: number;
+  /**
+   * A critical defect blocks when most of the trials of one page and viewport flag one (operator
+   * decision 2026-12-25, ADR-0028). Absent: any single flag blocks (ADR-0021).
+   */
+  readonly defectsNeedMajority?: true;
 }
 
 /** Candidate against the client's own current site (ADR-0021). */
@@ -145,15 +151,16 @@ export const BASELINE_RUBRIC: JudgeRubric = {
 /**
  * Which of two sites is better designed for its own audience (ADR-0028). A provider scales every
  * image to a bounded number of tokens, so a whole page alone is a thumbnail in which type cannot be
- * judged; the first screens are therefore shown at their own size too.
+ * judged; the first screens and the last are therefore shown at their own size too.
  */
 export const AESTHETIC_RUBRIC: JudgeRubric = {
   id: "blind-pairwise-aesthetic/v2",
   instruction: resolve(import.meta.dirname, "..", "..", "config", "aesthetic", "judge.md"),
   ref: "config/aesthetic/judge.md",
   dimensions: [...DIMENSIONS, "typography", "composition", "art_direction", "distinctiveness"],
-  views: ["first_screen", "next_screens", "whole_page"],
+  views: ["first_screen", "next_screens", "last_screen", "whole_page"],
   expectedOutputTokens: 4_000,
+  defectsNeedMajority: true,
 };
 
 /** Who a judged site is for. Told for both images alike, so it never says which is the candidate. */
@@ -361,8 +368,9 @@ function candidateDelta(
   const delta: Record<string, number> = {};
   const sign = candidateSide === "B" ? 1 : -1;
   for (const dimension of dimensions) {
-    const value = Number(dims[dimension]);
-    if (Number.isFinite(value) && value >= -2 && value <= 2) delta[dimension] = sign * value;
+    // Only a number is a score: null or "" would read as 0, a tie nobody gave.
+    const value = dims[dimension];
+    if (typeof value === "number" && value >= -2 && value <= 2) delta[dimension] = sign * value;
   }
   return delta;
 }
@@ -400,7 +408,11 @@ export function normalizeTrial(
     candidateSide,
     dimensions,
   );
-  const complete = Object.keys(delta).length === dimensions.length;
+  // A list that is not there says nothing about defects, and must not read as "none".
+  const complete =
+    Object.keys(delta).length === dimensions.length &&
+    Array.isArray(parsed.critical_defects_a) &&
+    Array.isArray(parsed.critical_defects_b);
   const normalized = complete ? candidatePreference(preference, candidateSide) : "INVALID";
   const defects = parsed[candidateSide === "A" ? "critical_defects_a" : "critical_defects_b"];
   return {
@@ -418,28 +430,39 @@ export function normalizeTrial(
     candidate_findings: candidateNotes(parsed.findings, candidateSide),
     candidate_passes: candidateNotes(parsed.passes, candidateSide),
     ...(normalized === "INVALID"
-      ? { error: "judge output missing preference or a dimension", received_excerpt: excerpt(raw) }
+      ? {
+          error: "judge output missing preference, a dimension or a defect list",
+          received_excerpt: excerpt(raw),
+        }
       : {}),
   };
 }
 
+/** "IMAGE A", "the site B": a side named in full. The letter is a capital; "page a visitor" is not. */
+const NAMED_SIDE =
+  /\b(?:[Tt]he )?(?:IMAGE|[Ii]mage|SITE|[Ss]ite|[Ww]ebsite|PAGE|[Pp]age|[Dd]esign|[Oo]ption|[Vv]ersion) ([AB])\b/g;
+/** A side named any other way: a bare letter, or by its place among the pictures. */
+const LOOSE_SIDE =
+  /\bB\b|[a-z,;(] A\b|\bA(?=\s*[:,;.)]|'s|\s*$| (?:and|or|vs|over|than|has|is|was|does|wins|uses|shows|feels|looks|reads|offers|presents|gives|keeps|lacks|needs|relies|leads|pairs|puts|sets|makes)\b)|\b(?:first|second|left|right|former|latter)(?:-hand)? (?:image|site|website|page|design|option|version|one)\b/;
+
 /**
- * The judge's reason in words that mean the same in every trial. The two sites change sides from
- * trial to trial, so "IMAGE A" is the candidate in one reason and the other site in the next. A
- * reason that names a side any other way is left out: it would say the opposite half the time.
+ * The judge's words so that they mean the same in every trial. The two sites change sides from trial
+ * to trial, so "IMAGE A" is the candidate in one reason and the other site in the next. Words that
+ * name a side any other way are left out: they would say the opposite half the time.
  */
-export function orientedReason(
-  trial: Pick<Trial, "candidate_side" | "short_reason">,
+export function orientedWords(
+  text: string | undefined,
+  candidateSide: "A" | "B",
 ): string | undefined {
-  const text = trial.short_reason?.replace(
-    /\b(?:the )?(?:image|site|page|design|option) ([AB])\b/gi,
-    (_, side: string) =>
-      side.toUpperCase() === trial.candidate_side ? "this site" : "the other site",
+  const oriented = text?.replace(NAMED_SIDE, (_, side: string) =>
+    side === candidateSide ? "this site" : "the other site",
   );
-  return text && /\bB\b|\bA(?='s|\W*$| (?:and|or|vs|over|than|has|is|wins)\b)/.test(text)
-    ? undefined
-    : text;
+  return oriented && !LOOSE_SIDE.test(oriented) ? oriented : undefined;
 }
+
+export const orientedReason = (
+  trial: Pick<Trial, "candidate_side" | "short_reason">,
+): string | undefined => orientedWords(trial.short_reason, trial.candidate_side);
 
 /** Whether a reply holds a complete verdict on `dimensions`. */
 export const holdsVerdict = (reply: string, dimensions: readonly string[]): boolean =>
@@ -481,6 +504,19 @@ function candidateNotes(value: unknown, candidateSide: "A" | "B"): CandidateNote
   return notes;
 }
 
+/**
+ * Whether a trial's scores point the way its preference does. The judge at times scores the site it
+ * prefers upward whichever side it stood on, although a score is of B against A: its preference and
+ * its reason then agree with each other and its scores say the opposite, so they say nothing.
+ */
+export function scoresFollowPreference(
+  trial: Pick<Trial, "candidate_preference" | "candidate_delta">,
+): boolean {
+  const total = Object.values(trial.candidate_delta).reduce((sum, value) => sum + value, 0);
+  if (trial.candidate_preference === "CANDIDATE") return total >= 0;
+  return trial.candidate_preference !== "BASELINE" || total <= 0;
+}
+
 export function aggregate(
   trials: Trial[],
   dimensions: readonly string[] = DIMENSIONS,
@@ -490,7 +526,9 @@ export function aggregate(
       trial.candidate_preference === "CANDIDATE" || trial.candidate_preference === "BASELINE",
   );
   const wins = decisive.filter((trial) => trial.candidate_preference === "CANDIDATE").length;
-  const valid = trials.filter((trial) => trial.candidate_preference !== "INVALID");
+  const valid = trials.filter(
+    (trial) => trial.candidate_preference !== "INVALID" && scoresFollowPreference(trial),
+  );
   const mean: Record<string, number> = {};
   for (const dimension of dimensions) {
     const values = valid.map((trial) => trial.candidate_delta[dimension] ?? 0);
@@ -576,6 +614,60 @@ async function scrollThrough(page: import("playwright").Page): Promise<void> {
   })()`);
 }
 
+/** How far above the wanted row a cut may move to miss what is drawn there, as a share of a screen. */
+const CUT_REACH = 0.3;
+/** Rows of one colour a cut needs around it, and how even in tone a row is to count as one. */
+const QUIET_ROWS = 12;
+const EVEN = 6;
+
+/**
+ * The last row at or above `wanted` where the page can be cut without cutting through anything: the
+ * middle of a band of rows of one colour. `wanted` itself where the page is drawn all the way.
+ */
+async function quietRow(file: string, wanted: number, reach: number): Promise<number> {
+  const { default: sharp } = await import("sharp");
+  const top = Math.max(0, wanted - Math.round(reach));
+  const { data, info } = await sharp(file)
+    .extract({
+      left: 0,
+      top,
+      width: (await sharp(file).metadata()).width ?? 1,
+      height: wanted - top,
+    })
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const step = info.width * info.channels;
+  let run = 0;
+  for (let row = info.height - 1; row >= 0; row -= 1) {
+    const pixels = data.subarray(row * step, (row + 1) * step);
+    let [low, high] = [255, 0];
+    for (const value of pixels) {
+      if (value < low) low = value;
+      if (value > high) high = value;
+    }
+    run = high - low <= EVEN ? run + 1 : 0;
+    if (run === QUIET_ROWS) return top + row + QUIET_ROWS / 2;
+  }
+  return wanted;
+}
+
+/** The provider refuses a picture with a longer side than this. */
+const MAX_SIDE = 8192;
+
+/** `file`, or a copy scaled to what the provider takes. */
+export async function withinLimit(file: string): Promise<string> {
+  const { default: sharp } = await import("sharp");
+  const { width = 0, height = 0 } = await sharp(file).metadata();
+  if (Math.max(width, height) <= MAX_SIDE) return file;
+  const target = file.replace(/\.png$/, ".scaled.png");
+  await sharp(file)
+    .resize({ width: MAX_SIDE, height: MAX_SIDE, fit: "inside" })
+    .png()
+    .toFile(target);
+  return target;
+}
+
 /**
  * The views of one captured page. Cut from the full-page capture, so both sites are cut alike and a
  * page is loaded once. A page shorter than a view keeps what it has; one that ends on its first
@@ -586,23 +678,29 @@ export async function judgeViews(
   viewport: ViewportName,
   views: readonly JudgeView[],
 ): Promise<string[]> {
+  // Sent as it was captured; the evaluator scales what its provider would refuse.
   if (views.every((view) => view === "whole_page")) return views.map(() => file);
+  const whole = await withinLimit(file);
   const { default: sharp } = await import("sharp");
   const { width, height } = await sharp(file).metadata();
   if (!width || !height) throw new Error(`${file} is not a readable screenshot`);
   const screen = VIEWPORTS[viewport].height;
+  const reach = screen * CUT_REACH;
+  // The fold is where it is; the screens after it begin and end between things, never inside one.
+  const from = height > screen ? await quietRow(file, screen, reach) : 0;
+  const end = from + screen * 2;
+  const to = end < height ? await quietRow(file, end, reach) : height;
+  const last = height > screen ? await quietRow(file, height - screen, reach) : 0;
   const cuts: Partial<Record<JudgeView, { top: number; height: number }>> = {
     first_screen: { top: 0, height: Math.min(screen, height) },
-    next_screens:
-      height > screen
-        ? { top: screen, height: Math.min(screen * 2, height - screen) }
-        : { top: 0, height },
+    next_screens: height > screen ? { top: from, height: to - from } : { top: 0, height },
+    last_screen: { top: last, height: height - last },
   };
   const files: string[] = [];
   for (const view of views) {
     const cut = cuts[view];
     if (!cut) {
-      files.push(file);
+      files.push(whole);
       continue;
     }
     const target = file.replace(/\.png$/, `.${view}.png`);
@@ -638,7 +736,7 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
     async loadJudge(clientId) {
       const llm = createWebsiteFactoryLLM(clientId, { env });
       return {
-        judge: (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
+        judge: async (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
           llm.strategize(
             {
               type: TaskType.SCREENSHOT_ANALYSIS,
@@ -649,7 +747,7 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
             },
             instruction,
             userPrompt,
-            images,
+            await Promise.all(images.map(withinLimit)),
           ),
       };
     },
@@ -746,6 +844,7 @@ function subjectLines(invocation: JudgeInvocation, side: "A" | "B"): string[] {
 const VIEW_NAMES: Record<JudgeView, string> = {
   first_screen: "its first screen",
   next_screens: "the screens that follow",
+  last_screen: "its last screen",
   whole_page: "the whole page scaled down",
 };
 
@@ -756,9 +855,14 @@ function viewLines(rubric: JudgeRubric): string[] {
   const count = rubric.views.length;
   return [
     `${count * 2} pictures follow. The first ${count} are IMAGE A: ${views}. The last ${count} are IMAGE B, in the same order.`,
+    "Each is cut from one long page: what a picture's own edge cuts is whole on the page and no defect of it.",
+    "The scaled page shows order, rhythm and colour only: say nothing of detail that is too small to see in it.",
     "Evaluate IMAGE A and IMAGE B.",
   ];
 }
+
+/** Failed calls after which a run stops asking. */
+const MAX_FAILED_TRIALS = 3;
 
 /** Every blind trial for one captured pair. */
 async function judgePair(
@@ -774,6 +878,12 @@ async function judgePair(
   const baseline = await judgeViews(pair.baseline, pair.viewport, rubric.views);
   const sides = orientations(`${invocation.runId}:${pair.id}`, invocation.trials);
   for (const [index, side] of sides.entries()) {
+    // Without these the run holds no verdict whatever the rest say: asking on only costs money.
+    if (state.failedTrials.length >= MAX_FAILED_TRIALS) {
+      const error = `not asked: ${MAX_FAILED_TRIALS} calls had failed`;
+      state.failedTrials.push({ pair: pair.id, trial: index + 1, error });
+      continue;
+    }
     const userPrompt = [
       `ROUTE PURPOSE: ${purpose}`,
       `VIEWPORT: ${pair.viewport}`,
@@ -788,7 +898,7 @@ async function judgePair(
         instruction,
         userPrompt,
         images,
-        `${pair.id}#${index + 1}`,
+        `${pair.id}#${index + 1}${side}`,
         rubric.expectedOutputTokens,
       );
       const trial = {
@@ -901,6 +1011,19 @@ function decide(
   return preferred && !reasons.has("CANDIDATE_CRITICAL_DEFECT") ? "PASS" : "FAIL";
 }
 
+/** Whether the flags raised on the candidate amount to a critical defect under this rubric. */
+export function hasCriticalDefect(
+  trials: readonly { pair: string; candidate_critical_defects: readonly string[] }[],
+  trialsPerPair: number,
+  rubric: Pick<JudgeRubric, "defectsNeedMajority">,
+): boolean {
+  const flagged = trials.filter((trial) => trial.candidate_critical_defects.length > 0);
+  if (!rubric.defectsNeedMajority) return flagged.length > 0;
+  const looks = new Map<string, number>();
+  for (const { pair } of flagged) looks.set(pair, (looks.get(pair) ?? 0) + 1);
+  return [...looks.values()].some((count) => count > trialsPerPair / 2);
+}
+
 /** Run the blind judge and write its report. An outcome is reported, never thrown. */
 export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Promise<JudgeReport> {
   const state: RunState = {
@@ -927,7 +1050,7 @@ export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Pr
   }
   const rubric = invocation.rubric ?? BASELINE_RUBRIC;
   const summary = aggregate(state.trials, rubric.dimensions);
-  if (state.trials.some((trial) => trial.candidate_critical_defects.length > 0))
+  if (hasCriticalDefect(state.trials, invocation.trials, rubric))
     state.reasons.add("CANDIDATE_CRITICAL_DEFECT");
   const status = decide(state.reasons, summary, missing.length === 0);
   const reasons = [...state.reasons];
@@ -1031,7 +1154,7 @@ function trialFindings(trial: Trial, trialId: string, screenshot?: string): Judg
   }
   // A trial the candidate did not win: every dimension it lost is a finding,
   // located only to route and viewport unless the judge named more.
-  if (trial.candidate_preference !== "CANDIDATE")
+  if (trial.candidate_preference !== "CANDIDATE" && scoresFollowPreference(trial))
     for (const [dimension, delta] of Object.entries(trial.candidate_delta)) {
       if (delta >= 0 || noted.has(dimension)) continue;
       add({
@@ -1161,7 +1284,7 @@ export function blindJudgeCritique(
     verdict: {
       overall,
       per_trial: perTrial,
-      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive, and so does a run whose usable trials are all ties. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
+      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect${report.rubric === AESTHETIC_RUBRIC.id ? " flagged by most looks at one page and viewport" : ""}; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive, and so does a run whose usable trials are all ties. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
       reasons: report.reasons,
     },
     findings,

@@ -135,6 +135,8 @@ export interface UsageRecord {
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
+  /** The most a call may have cost whose bill the provider never reported (timed out, cut off). */
+  unreportedUsd?: number;
   requestId?: string;
   status: "success" | "failure";
   recordedAt: string;
@@ -171,6 +173,8 @@ export interface WebsiteFactoryLLMOptions {
   env?: NodeJS.ProcessEnv;
   /** HTTP transport seam for deterministic unit tests. Defaults to global fetch. */
   transport?: LlmTransport;
+  /** Told, just before a request is sent, the most it may cost. */
+  onDispatch?: (reservedUsd: number) => void;
 }
 
 interface ResolvedConfig {
@@ -408,10 +412,11 @@ export function createWebsiteFactoryLLM(
 
     requestsDispatched += 1;
     reservedUsd += reservation;
+    options.onDispatch?.(reservation);
     const started = Date.now();
     // Any failure after dispatch without provider-reported usage has unverified billing:
     // its full reservation is committed against the allowance (never under-counted).
-    const failUnreported = (message: string): never => {
+    const failUnreported = (message: string, refused = false): never => {
       reservedUsd -= reservation;
       committedUsd += reservation;
       pushUsage({
@@ -422,6 +427,8 @@ export function createWebsiteFactoryLLM(
         inputTokens: 0,
         outputTokens: 0,
         costUsd: 0,
+        // A request the provider refused was not run, so there is nothing it could have billed.
+        ...(refused ? {} : { unreportedUsd: reservation }),
         status: "failure",
       });
       return fail(message);
@@ -454,6 +461,7 @@ export function createWebsiteFactoryLLM(
       }
       return failUnreported(
         `LLM provider unavailable for ${stage}: DeepSeek HTTP ${response.status}${detail}`,
+        response.status >= 400 && response.status < 500,
       );
     }
     let completion: DeepSeekCompletion;

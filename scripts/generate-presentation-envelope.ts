@@ -428,7 +428,10 @@ function illustrationErrors(figure: Figure, section: Section, at: string): strin
   const errors: string[] = [];
   if (!figure.capability) errors.push(`${at}: an illustration names its qualified capability`);
   else errors.push(...capabilityErrors(figure, at));
-  if (figure.form) errors.push(`${at}: form belongs to diagrams`);
+  if (figure.form)
+    errors.push(
+      `${at}: form belongs to diagrams; leave form out, or make the kind diagram and leave capability out`,
+    );
   if (!figure.steps) errors.push(`${at}: an illustration has one step per state`);
   return [...errors, ...stepErrors(figure, section, at)];
 }
@@ -446,7 +449,8 @@ function stepErrors(figure: Figure, section: Section, at: string): string[] {
 function diagramErrors(figure: Figure, section: Section, at: string): string[] {
   const errors: string[] = [];
   if (!figure.form) errors.push(`${at}: a diagram names its form`);
-  if (figure.capability) errors.push(`${at}: capability belongs to illustrations`);
+  if (figure.capability)
+    errors.push(`${at}: capability belongs to illustrations; leave capability out of a diagram`);
   if (!figure.states) errors.push(`${at}: a diagram names its states`);
   if (["flow", "network", "layers"].includes(figure.form ?? "") && !figure.steps)
     errors.push(`${at}: a ${figure.form} takes its words from the content its steps name`);
@@ -469,11 +473,17 @@ function diagramErrors(figure: Figure, section: Section, at: string): string[] {
 function pictureErrors(image: Picture, section: Section, at: string): string[] {
   const errors: string[] = [];
   if (image.treatment === "beside" && section.arrangement.layout !== "split")
-    errors.push(`${at}: beside needs a split arrangement`);
+    errors.push(
+      `${at}: beside needs a split arrangement; set arrangement.layout to split or choose another treatment`,
+    );
   if (image.edge === "bleed" && image.treatment !== "beside")
-    errors.push(`${at}: edge belongs to a picture beside the copy`);
+    errors.push(
+      `${at}: edge belongs to a picture beside the copy; leave edge out, or make the treatment beside in a split arrangement`,
+    );
   if (image.narrow === "cover" && image.treatment !== "backdrop")
-    errors.push(`${at}: narrow cover belongs to a backdrop`);
+    errors.push(
+      `${at}: narrow cover belongs to a backdrop; use another narrow value or leave narrow out`,
+    );
   if (image.treatment === "backdrop" && image.aspect)
     errors.push(`${at}: a backdrop takes the section's shape, not an aspect`);
   if (image.overlap === "previous" && !["beside", "full_bleed"].includes(image.treatment))
@@ -486,6 +496,28 @@ function pictureErrors(image: Picture, section: Section, at: string): string[] {
     errors.push(`${at}: a section has a backdrop or a scene, not both`);
   return errors;
 }
+
+/**
+ * The rules above that no schema keyword can state, in words an author can work from. A rule added
+ * to a check here is added to this list too.
+ */
+export const COMPOSITION_RULES: readonly string[] = [
+  "A section entry shows an image or a figure, never both, and a backdrop or a scene, never both.",
+  "On one route each content section is arranged once, and none is left out, faqs included. A pair arranges exactly two content sections.",
+  "No more than two neighbouring entries of a route share both layout and tone, unless one shows an image, a figure or a scene.",
+  "A figure of kind diagram names form and states and never capability. Forms flow, network and layers also need steps; only a network has edges, every edge joins two different states and every state is joined.",
+  "A diagram shows each state under the words its step names, so every step names a different content section or list item: draw one only where the content holds a list of as many items as it has states. With one step for each item, in order, it stands in the list's place with every word of it, across the whole column; it never needs stage_indicator.",
+  "The first section of a route fills a wide screen: a stack aligned to start needs a picture, a figure, a scene or a mark at beside_end; otherwise arrange it split or centred.",
+  "The navigation carries the logo on every page. Show a mark and the fold entry mark on / only, in its first section, unless the opening of another route is composed around it: centred, or at beside_end.",
+  "A label never repeats the words of a heading of its route, and faqs stand in the entry of the content section that introduces them.",
+  "Where the copy of a section speaks of a graph, a diagram or an illustration it shows, an entry with that section shows a figure: an illustration for a relationship graph, else a diagram of the section's own list.",
+  "A figure of kind illustration names one capability of slot figure, states and one step per state, only the other keys that capability accepts, and never form.",
+  "Every step and block role names a content section of its own entry, never faqs. current is one of the figure's states. A fictional figure carries a caption. copy_relation overlay needs layout split or overlay.",
+  "An image with treatment beside needs layout split. edge bleed is only for treatment beside. narrow cover is only for treatment backdrop, and a backdrop takes no aspect.",
+  "image.picture is the id of one entry of creative_brief.pictures.supplied, and each picture is placed once on the whole site. visual_system.brand_mark.asset is creative_brief.brand.mark_asset and its ground is creative_brief.brand.mark_ground; without a supplied logo there is no brand_mark, no mark and no fold entry mark.",
+  "overlap previous is only for treatments beside and full_bleed, never with edge bleed and never in the first section of a route.",
+  "A scene names a capability of slot scene, only the keys, motion kinds and number of layers that capability allows, and layers at different depths. Motion policy none admits no scene or page transition; subtle admits only low intensity.",
+];
 
 /** The arrangements that set a figure in a column of its own beside the copy. */
 const OVERLAY_LAYOUTS: ReadonlySet<string> = new Set(["split", "overlay"]);

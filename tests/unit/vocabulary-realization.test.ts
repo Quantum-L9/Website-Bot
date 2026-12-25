@@ -314,6 +314,45 @@ const errorsOf = (change: (network: Record<string, unknown>, spec: Spec) => void
   return validatePresentationSpec(spec, schema).join("\n");
 };
 
+test("a diagram stands in for a list only when it holds the whole of it, in order", async () => {
+  const source = /export function drawnList[\s\S]*?\n\}/.exec(presentationSource)?.[0] ?? "";
+  const work = mkdtempSync(join(tmpdir(), "drawn-list-"));
+  try {
+    writeFileSync(
+      join(work, "drawn.ts"),
+      `type Figure = any; type ContentSection = any;\n${source.replaceAll("): { section: string; block: number } | undefined", "): any")}`,
+    );
+    const { drawnList } = (await import(pathToFileURL(join(work, "drawn.ts")).href)) as {
+      drawnList(figure: object | undefined, sections: object[]): object | undefined;
+    };
+    const sections = [
+      {
+        section_id: "process",
+        blocks: [{ kind: "paragraph" }, { kind: "steps", items: ["One: a", "Two: b"] }],
+      },
+    ];
+    const steps = [0, 1].map((item) => ({ section: "process", item }));
+    const whole = { kind: "diagram", form: "flow", states: ["one", "two"], steps };
+    assert.deepEqual(drawnList(whole, sections), { section: "process", block: 1 });
+    for (const other of [
+      { ...whole, steps: [...steps].reverse() },
+      { ...whole, steps: steps.slice(0, 1), states: ["one"] },
+      { ...whole, form: "network" },
+      { ...whole, copy_relation: "overlay" },
+      { ...whole, scroll_linked: true },
+      { ...whole, kind: "illustration" },
+      undefined,
+    ])
+      assert.equal(drawnList(other, sections), undefined, JSON.stringify(other));
+    // The shell then prints the figure in the list's place, and nowhere else.
+    const section = read(`${TEMPLATES}/components/Section.astro.template`);
+    assert.match(section, /semantics\.figure && !drawn && <Figure/);
+    assert.match(section, /return <Figure [^>]*list=\{\{[^}]*items: block\.items \?\? \[\] \}\}/);
+  } finally {
+    rmSync(work, { recursive: true, force: true });
+  }
+});
+
 test("a drawing says only what the content and the declared edges say", () => {
   const figure = (section: Record<string, unknown>) => section.figure as Record<string, unknown>;
   assert.equal(

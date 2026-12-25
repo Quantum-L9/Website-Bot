@@ -67,6 +67,8 @@ export function designNotes(events: readonly LearningEvent[]): string[] {
     .map((event) => {
       const said = event.hypothesis.replace(/^\S+ on \S+: /, "");
       if (human(event)) return `A person preferred this: ${said}`;
-      return `${event.outcome === "CONFIRMED_FOR_CAMPAIGN" ? "Preferred blind" : "Not preferred blind"}: ${said}`;
+      if (event.outcome === "CONFIRMED_FOR_CAMPAIGN") return `Preferred blind: ${said}`;
+      // Only a design that reached the reviewers was turned down by them.
+      return `${said.includes(" Reviewers: ") ? "Not preferred blind" : "Refused before review"}: ${said}`;
     });
 }

@@ -317,8 +317,18 @@
           "output_unchanged": "security rewrite only: a merge written as a spread or as assignments, same values"
         },
         {
+          "version": "1.6.1",
+          "fingerprint": "sha256:f616c3f11310a4d54ac74f33f4cdf16db1eef3352096f49ff23b588e9d4ede9d",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
           "version": "1.7.0",
           "fingerprint": "sha256:3b7564b9641c42080c1c30c1bdd442489a93f0e546e2c52a6dc9edc1c1155226"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:45601fb69f64270df2d4b73c9917e17d419e2a410bc38e1b15b1aec9a78cf5c1",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -521,6 +531,41 @@
           "version": "2.21.0",
           "fingerprint": "sha256:dad882f74167cb20e4593cca82a9da6498466e5cf10ba0ba870a61cc475d9a1c",
           "output_unchanged": "typeface and image outputs are written by two exported helpers; the request is byte-identical"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:8394631af7df4d73b82e884513e61ccc934c38fa6f610c16a2bc67c5acbcf45a",
+          "output_unchanged": "validator refusals say what to change; what is admitted is the same"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:2a62104c214437345dd3e321418a1910eb4259c15c12326a7dcefc9cc5a0e7e5",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:7f2c30a7ffa5f6123ce794b968a6be785ebed262b668c3ccddcbe08f8657e826",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:7d33e6cf62968e69d6f31d190d2e29ffb213f3f65e35e9c9eb272c8c86a7ba96",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:6b97876ab474ab4ed5bc7474e1c980832cb0a3a7ab9ba9c763c34da37947c8fa",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:0fa119c49979e6bbbb4ff0518483aa5ff342e4ecf6bc68020cffa275f6a4a1e9",
+          "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.21.0",
+          "fingerprint": "sha256:9b98bc045d42d3461aed2c915dc367745ba347183124a0e4a54a954748838264",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -607,6 +652,40 @@
           "version": "1.8.1",
           "fingerprint": "sha256:db98dad8ab87c8d23b9bad65d42e1a8ddf438a08431cce2863d6119db95519db",
           "output_unchanged": "earlier comparisons and a bolder revision are told to the author only when a caller supplies them"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:3f556b366d650b6f8d961ea4da93c83f7016b8a41e0f42e637a91545a6e44f47"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:4a84a8db2e219203da01fbe231610850a4953f6ab71d59b41af5f08f92ac8294",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:79163f21c1234eaa63c12dab65a5df896977bf49f422808e12d25667d07195e8",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:513354c6edb8db98144e3eee5401256573df0721a18e28422098e7e1b2432e86",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:72add13ff21ae83665090c7c2977dd4c7d042865bde365d764c50ab38faa4d10",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:9c6777043929562c6f70d741d35454ae8c97bfd12af9ce41bc197d07d66fede5",
+          "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "1.9.0",
+          "fingerprint": "sha256:04e98908a117bfb6ad5e24d7bfc7b2890f0b53deb60322fde87d783fbdd93fb6",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -675,6 +754,11 @@
           "version": "1.0.1",
           "fingerprint": "sha256:04d8d20fb9ca528f5f339c22f9d1235ceabb8b76625229a06a3fcf8963f73f23",
           "output_unchanged": "reuse is keyed on the run's resume intent and a re-acquisition supersedes what was compiled from the old references (F-515-2); what an acquisition produces is unchanged"
+        },
+        {
+          "version": "1.0.1",
+          "fingerprint": "sha256:957a05318bce31c64045697b0bcc721798b2d80824e62497144b492dc1408e51",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     },
@@ -1110,6 +1194,40 @@
           "version": "2.13.0",
           "fingerprint": "sha256:a9a5d01151d994d4062fb7dde8683b6022e4cdd8653d34d03ab1d7d13456a333",
           "output_unchanged": "only an authoring run without a blueprint is planned differently, which no build does"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:6482de3b91b9c05655223f42e56b6fc4ed3304eeb2386dd2495b37dcfa06e59b",
+          "output_unchanged": "validator refusals say what to change; what is admitted is the same"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:d9f5d6915fb4a59741cf2fede147f150c47a95aafd0143ec661a768128f9fff6",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "2.13.0",
+          "fingerprint": "sha256:ab9dbbff434b2c66d3a6b2bd55772d351dce04f460bd87ab40f8eb4cc0db2bef",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:10884d5461f03578eeab42768391a7654238dd8dbe728bd249502c91415efd5b"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:0c85429b4756b1b4baf77295e0f77648b9522ae166bcdd8da69d906e9eb3cfd9",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:efcd36867055b0accfab966650382edd632847c837b7b6027bdcd8ef57a77166",
+          "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.14.0",
+          "fingerprint": "sha256:8217e866bcdc90cabe8fd7941a1e2dfd4a0bb7fd7760894c13ad9913e2219b7c",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1213,6 +1331,41 @@
           "version": "2.5.0",
           "fingerprint": "sha256:5a400577dca876dfc59f376b5d41c6333ee69582978a6487273700ca1cd2fae3",
           "output_unchanged": "shared source changed only where a campaign authors; generation is the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:879e7d79cd271e6c9afb4b958929fcfd0f2e8f1f6ca70ec117f2e3994de1b862",
+          "output_unchanged": "validator refusals say what to change; what is admitted is the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:26e6f26718e35b62110f05e49d1d5edec23fbd07299d0cef3863126f8661b069",
+          "output_unchanged": "reads the resolved design palette when a run has no blueprint; this stage's own output is the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:0e4d8e235643953472cac8f7415b5f3748a380f0cc4637c0a7af53b0dcef9397",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:670dd580faf57ae23fd68037f5452a0a256a6b322faf5fac4417686caf8d0819",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:b1c6f25bf01031dd36e9e4b37028429ecd39aec7bebfd81442eeb16e3faec77e",
+          "output_unchanged": "the shared rules for authoring a presentation gained composition rules; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:20ff3629bcfa378b47adc2f2866e6cbca5afe1df97061605452c04480c135f86",
+          "output_unchanged": "the shared rules for authoring a presentation gained one rule; this stage's own output for a given presentation is unchanged"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:40c715ff56d4cf97038d52b4408b2e70aaf39654b15b0ef8668b64c4727dc168",
+          "output_unchanged": "the shared authoring guide and its entry point changed; this stage's own output for a given presentation is unchanged"
         }
       ]
     },
@@ -1249,6 +1402,16 @@
           "version": "2.3.1",
           "fingerprint": "sha256:5f3ea0d1986e8699f9c49047e14648747f3b61910b66ad332dbe677b11d28cb0",
           "output_unchanged": "the render profile is asked for with the asset itself; same profile"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:ae893c924eda72e09308780fbb577cfb1b46ec26bcd86b5029fda57fb229397d",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
+          "version": "2.3.1",
+          "fingerprint": "sha256:33d16c0468187d3b7340ea4f2b4cf2dc0f350f360f0726e5847b8df725503acd",
+          "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
         }
       ]
     },
@@ -1611,6 +1774,48 @@
           "version": "2.3.0",
           "fingerprint": "sha256:202ef2620906918b519b3bd346bc1af12a9190ff7a6d21879eb4a29d153164c6",
           "output_unchanged": "the shared page capture waits for a page's own typefaces; the judging is unchanged"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:14fcb63b4f1526f21972a63a63b20afaf425ae8fd805fab1bfd13458fb0a4003"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:d9da1e07c71b10536233fcf9fe130ebaf42013717cf15816eff62398d8f7c621",
+          "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
+        },
+        {
+          "version": "2.4.0",
+          "fingerprint": "sha256:df7d48379c4cd6a8890edbc622563f5a624add8dad4a91473d3030f39f4dd675",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; combined with this branch's sources"
+        },
+        {
+          "version": "2.5.0",
+          "fingerprint": "sha256:3db30d86e175c024d7d9444e4d3b03c4d941c778285851f216bf924321989742"
+        },
+        {
+          "version": "2.6.0",
+          "fingerprint": "sha256:7aef7ceed21cb7df47af6ca746a546996be57ec312c7a6e57418d41450b0419d"
+        },
+        {
+          "version": "2.7.0",
+          "fingerprint": "sha256:c0ebe241373b5774b3f929e43f8dc5b106347c60b2dbf9213b8f270359ef00f7"
+        },
+        {
+          "version": "2.7.1",
+          "fingerprint": "sha256:16fb5558ac9fe14961241da7094bb2b2332595530ee96d4fd08742c77252b8cb"
+        },
+        {
+          "version": "2.7.2",
+          "fingerprint": "sha256:f6816a4f5d4f3e3dd83b23e5eff8e20b08bd4aabbe993bd43d46d5046fd0283f"
+        },
+        {
+          "version": "2.7.3",
+          "fingerprint": "sha256:971c33d2f0abc1c2ff0b60878cb31ac04ad532215dc0fc254378c78901d436dd"
+        },
+        {
+          "version": "2.7.4",
+          "fingerprint": "sha256:86b8df5680efbef3a0ed19c6b9a742f22c79978f2a50353a0b471434bddb51e6"
         }
       ]
     },
@@ -1750,6 +1955,21 @@
           "version": "1.3.1",
           "fingerprint": "sha256:afd8f09d1aae7f103bc00de227af22bfa2731df9f18af39e0c06faa3e34e53c5",
           "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:749415c1ce9b51524ca657c04ddcef5be2938e2f9b289c0bca90e2e3c4422c0b",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:06f4ced7a8eacd84c4aef6c9a002553a813baff56375c1ffdfdb215cd9329d1f",
+          "output_unchanged": "link facts, the link contract and the picture a presentation may name meet here; this stage uses none that changes its result, so its output is that of the version recorded before"
+        },
+        {
+          "version": "1.3.1",
+          "fingerprint": "sha256:f4be35db9960636f335403df4c4fca3f5256b9cecf5d01794710a20e9e37a72d",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; combined with this branch's sources"
         }
       ]
     },
@@ -1784,6 +2004,43 @@
           "version": "1.3.1",
           "fingerprint": "sha256:0ce37e72e6dc76b93b41b7155810a2635ff68efc0c0336ffd6895ae6850064b0",
           "output_unchanged": "revision and learnings are optional inputs no build supplies"
+        },
+        {
+          "version": "1.4.0",
+          "fingerprint": "sha256:2619257aca41fecab4f86bc03d166c2cababf1bce9d9af12b37564ddd307c64e"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:05c27b1c4a946c2e7db3f43df9d76c50eeb926e148012377199cdccd99caa9b1"
+        },
+        {
+          "version": "1.4.1",
+          "fingerprint": "sha256:22db8e0457f9305c8b1c143ee2cacba2207e4c4985602524fc4c59528e62fa82",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
+        },
+        {
+          "version": "1.5.0",
+          "fingerprint": "sha256:bd8286c15768dc8dcd37bd52b644c29e12e71b2095f8384ffcefd8f73b81992e"
+        },
+        {
+          "version": "1.6.0",
+          "fingerprint": "sha256:18ec712e765d7eb57519651dc5db67bb81b2365553a4f61e0749bbe1d6ee998b"
+        },
+        {
+          "version": "1.7.0",
+          "fingerprint": "sha256:f52a50a628a113772044035aa697fac91286e318f0800e0051db1c83baa270ac"
+        },
+        {
+          "version": "1.8.0",
+          "fingerprint": "sha256:49c855526f4ef547caf25547960a953d890819af6a674c0ee84134765aadff11"
+        },
+        {
+          "version": "1.8.1",
+          "fingerprint": "sha256:4e92d3e08c1b7c3650a9c717d8028003db7fa22cedb14f23b05079992c6c51d0"
+        },
+        {
+          "version": "1.8.2",
+          "fingerprint": "sha256:ab18485408b1dcd92f392e30f088ea89423f6c041641e10bd56ef4a3cf5c6ce8"
         }
       ]
     },
@@ -2691,6 +2948,11 @@
           "output_unchanged": "The optional suits field of an image slot is new in the shared BuildContext; this stage neither reads nor writes it, so its output is unchanged"
         },
         {
+          "version": "1.11.0",
+          "fingerprint": "sha256:2cffacf0b82a8d6e3109cc61d3a45ba61bceb596d0afeda130c5152a68b9379d",
+          "output_unchanged": "the shared image plan can take a picture the presentation names; a presentation that names none, as every build until now, gives the same output"
+        },
+        {
           "version": "1.12.0",
           "fingerprint": "sha256:c2400baad8f7d39b64637054a311ac4ddda0fec827b3bf293e8dc936fc8bd2a2"
         },
@@ -2707,6 +2969,16 @@
           "version": "1.12.1",
           "fingerprint": "sha256:9454635e8508de3b57a8c854fa52304bd2a4c3653f6cd75faae3d7cebbf29ac0",
           "output_unchanged": "pages are captured only after their own typefaces arrive; a page already captured in its typefaces gives the same result"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:31767d8cd9c320ebc07fa82f27b696e3ea2a875109fbba41d0e6cb92a417d8be",
+          "output_unchanged": "the link contract of 1.12.1 and the picture a presentation may name meet here; this stage does not read that name, so its output is that of 1.12.1"
+        },
+        {
+          "version": "1.12.1",
+          "fingerprint": "sha256:0034cdc9056ec9412f714d1f1d562ada07f72f0893bd5751e838020bffc666fd",
+          "output_unchanged": "pages are captured only after their own typefaces arrive; combined with this branch's sources"
         }
       ]
     },
@@ -3737,6 +4009,11 @@
           "version": "5.3.1",
           "fingerprint": "sha256:28e113f12b28e1e52a6f8596cdee6f81c94148a97991c7ed49168ba9c7d20af6",
           "output_unchanged": "the evidence codec maps the new deployment_url_reason key of deployment evidence; this stage's output is unchanged"
+        },
+        {
+          "version": "5.3.1",
+          "fingerprint": "sha256:b320c60747d733006f3a5858287395cd0e5aaefff3ab1ecae84f3b91d270aac7",
+          "output_unchanged": "llm adapter reports an upper bound for unbilled calls; replies and outputs are the same"
         }
       ]
     }

@@ -40,7 +40,7 @@ const TEXT = 4.5;
 const SHAPE = 3;
 
 /** The darkest and the lightest pixel a picture can hold. */
-const EXTREMES = [0, 255].map((level) => hex([level, level, level]));
+const [BLACK, WHITE] = [0, 255].map((level) => hex([level, level, level])) as [string, string];
 
 /**
  * How much of the ground must lie over a picture for the text to keep its contrast on any pixel the
@@ -48,7 +48,7 @@ const EXTREMES = [0, 255].map((level) => hex([level, level, level]));
  */
 export function scrimStrength(ground: string, text: string): number {
   for (let share = 40; share < 100; share += 1)
-    if (EXTREMES.every((pixel) => contrast(text, mix(ground, pixel, share / 100)) >= TEXT)) return share;
+    if ([BLACK, WHITE].every((pixel) => contrast(text, mix(ground, pixel, share / 100)) >= TEXT)) return share;
   return 100;
 }
 
@@ -64,6 +64,17 @@ function groundAndText(palette: Palette, tone: string): { ground: string; text: 
     return { ground, text: readable(ground, [page, ink], 21) };
   }
   return { ground: page, text: ink };
+}
+
+/** A paper-like or ink-like ground: near enough to white or black that no colour of a logo is lost on it. */
+const NEAR = 1.7;
+
+/**
+ * Whether a logo drawn on white (paper) or on black (ink) may give up its own ground on this tone.
+ * On any other colour a letter of the logo's own colour would vanish, so there it keeps a plate.
+ */
+export function standsOn(palette: Palette, tone: string, drawnOn: string): boolean {
+  return contrast(groundAndText(palette, tone).ground, drawnOn === "paper" ? WHITE : BLACK) <= NEAR;
 }
 
 /** The custom properties of one tone, by the name each has inside a section of that tone. */

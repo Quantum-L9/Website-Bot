@@ -9,17 +9,17 @@
   "authored": {
     "spec_id": "quantumaipartners_com.authored-replay",
     "spec_sha256": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628",
-    "envelope_sha256": "sha256:2237431d52e865932444b1c12620d014ae69845bfaf2397f2efbbf12af71498e",
+    "envelope_sha256": "sha256:f36074989ab2f585fbd02567a0ee0b12766f48691f4d96892434a0684486ae9f",
     "revision": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628"
   },
   "compile_request": {
-    "sha256": "sha256:b2200cff492e75aab83df4f6935b44c538d817467effd5ba537b8d8727107988",
+    "sha256": "sha256:c993efdda5c259c8b529f730d8a6114b75f00dfca90423b05ad88fefbb414a36",
     "presentation_input": {
       "ref": "website-bot.presentation-spec/quantumaipartners_com.authored-replay",
       "path": "build/c11-m1/quantumaipartners_com.authored-replay.semantic-spec.yaml",
       "revision": "sha256:f0214ec28eb146f17cc7ba057ad3ba50f837509b6d45d59f5201f5ccf986b628",
       "semantic_owner": "Quantum-L9/Website-Bot",
-      "digest": "sha256:2237431d52e865932444b1c12620d014ae69845bfaf2397f2efbbf12af71498e"
+      "digest": "sha256:f36074989ab2f585fbd02567a0ee0b12766f48691f4d96892434a0684486ae9f"
     }
   },
   "compiler": {
@@ -30,8 +30,8 @@
   },
   "compile": {
     "status": "succeeded",
-    "output_digest": "sha256:9e6778ceb78b8abd2a02de57086e5925c8dc3e1df4e4e2839af061ca177f99a6",
-    "receipt_digest": "sha256:d01cd586661ab50bf9bdbd73c87c5f3d7370454378a38217f74ceb57bb5ee2d1",
+    "output_digest": "sha256:f0cdbd7f5166abbd00250ff9c6c69a206f3ecf1f78ea1368b8a5ab9e637e648c",
+    "receipt_digest": "sha256:9d3592335acf25a993e1fc00d2a0446d13a4eb5ff4515f207556fd93155b7ca4",
     "files": 44
   },
   "w6": {

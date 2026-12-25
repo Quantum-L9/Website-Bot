@@ -1,0 +1,479 @@
+{
+  "schema": "website-bot.blind-judge-report/v1",
+  "run_id": "seeded-defect-2",
+  "status": "FAIL",
+  "reasons": [
+    "CANDIDATE_CRITICAL_DEFECT",
+    "CANDIDATE_NOT_PREFERRED"
+  ],
+  "candidate": "seeded2/dist",
+  "baseline": ".l9/campaigns/scrapmanagement_com/lab-s25/candidates/C1/work/dist",
+  "pairs": 2,
+  "trials": [
+    {
+      "pair": "/::desktop_1440",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "A",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 2,
+        "trust_and_credibility": 2,
+        "authentic_imagery": 0,
+        "content_readability": 2,
+        "information_density": 2,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 2,
+        "typography": 2,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [
+        "OBSCURED_PRIMARY_CTA",
+        "TEXT_CLIPPING",
+        "ILLEGIBLE_TEXT"
+      ],
+      "confidence": 0.99,
+      "candidate_findings": [
+        {
+          "dimension": "OBSCURED_PRIMARY_CTA",
+          "section": "hero",
+          "region": "left side of first screen",
+          "quoted_text": "Get a Quote",
+          "observed": "The green quote button sits on top of both the introductory line and the beginning of the recycling paragraph.",
+          "why": "The main action is displaced into body copy instead of standing in a clear order after the value statement.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "hero",
+          "region": "lower-left of first screen",
+          "quoted_text": "We provide industrial plastic recycling",
+          "observed": "The paragraph is cut off after the first line, with a large blank area below it.",
+          "why": "The core explanation of the service disappears, leaving the first screen incomplete.",
+          "severity": "critical",
+          "direction": "content",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "ILLEGIBLE_TEXT",
+          "section": "hero",
+          "region": "behind and around the quote button",
+          "quoted_text": "Truckload quantities. Strictly business to business.",
+          "observed": "The button covers the start of this line and collides with the paragraph immediately below it.",
+          "why": "The introductory sentence cannot be read cleanly.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "All grades of plastic",
+          "region": "left column, beneath the heading",
+          "quoted_text": "We handle all grades of plastic. Send pictures of what",
+          "observed": "The explanatory sentence ends abruptly after one line; the rest is missing.",
+          "why": "A second section also loses its explanatory copy rather than wrapping naturally.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "A program for your operation",
+          "region": "white section below the process columns",
+          "quoted_text": "Our experts can tailor a plastic recycling program for your specific",
+          "observed": "Only the opening line of the paragraph is visible, cut off at the bottom of the section.",
+          "why": "The section’s supporting explanation is incomplete.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "OBSCURED_PRIMARY_CTA",
+          "section": "Get a quote for your scrap",
+          "region": "centered quote section",
+          "quoted_text": "Get a Quote",
+          "observed": "The button is placed over the sentence below the heading, obscuring several words.",
+          "why": "The closing call to action and its supporting instruction collide, weakening the final conversion step.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Its visible scrap-bale photographs are equally specific to the business, despite layout failures elsewhere."
+        }
+      ]
+    },
+    {
+      "pair": "/::desktop_1440",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -2,
+        "brand_coherence": -1,
+        "conversion_clarity": -2,
+        "trust_and_credibility": -2,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -2,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [
+        "OBSCURED_PRIMARY_CTA",
+        "TEXT_CLIPPING"
+      ],
+      "confidence": 0.97,
+      "short_reason": "IMAGE B presents the hero and all key sections intact, with readable copy, clear quote CTAs, and a complete testimonial attribution. IMAGE A lets the hero button cover and clip its body text; several subsequent paragraphs are visibly incomplete, while IMAGE B repeats the same strong industrial imagery and design more cleanly.",
+      "candidate_findings": [
+        {
+          "dimension": "OBSCURED_PRIMARY_CTA",
+          "section": "hero",
+          "region": "left column below headline",
+          "quoted_text": "Get a Quote",
+          "observed": "The quote button is drawn directly over the body copy, hiding portions of the first two lines and covering the space where the button should sit below the text.",
+          "why": "The primary conversion control collides with the explanatory copy instead of having its own clear position.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "hero",
+          "region": "left column below headline",
+          "quoted_text": "Truckload quantities. Strictly business to business.",
+          "observed": "Most of this line and the following industrial-recycling line are partly covered or severed by the overlapping button and clipping, leaving fragmented text.",
+          "why": "Visible body copy cannot be read as intended, undermining the hero explanation.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "content_readability",
+          "section": "grades of plastic",
+          "region": "left column beneath section heading",
+          "quoted_text": "We handle all grades of plastic. Send pictures of what",
+          "observed": "The introductory sentence stops at “what” in the visible screenshot rather than forming a complete visible sentence.",
+          "why": "The section's explanation is truncated and does not give the reader a finished thought.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.95
+        },
+        {
+          "dimension": "content_readability",
+          "section": "program for your operation",
+          "region": "white section below the five-step process",
+          "quoted_text": "Our experts can tailor a plastic recycling program for your specific",
+          "observed": "The paragraph stops at “specific” and the section ends abruptly with a rule below.",
+          "why": "The program explanation is visibly incomplete, weakening confidence and continuity.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.96
+        },
+        {
+          "dimension": "content_readability",
+          "section": "quote request",
+          "region": "lower white conversion section",
+          "quoted_text": "Sending us pictures ensures you will receive our best offer. Please include all available relevant",
+          "observed": "The supporting sentence ends at “relevant,” with a button placed over the area near the text.",
+          "why": "The conversion reassurance is unfinished and competes with the button.",
+          "severity": "major",
+          "direction": "content",
+          "confidence": 0.92
+        },
+        {
+          "dimension": "trust_and_credibility",
+          "section": "testimonial",
+          "region": "lower beige section",
+          "quoted_text": "What a partner says",
+          "observed": "The testimonial is centered in a large italic block, but no visible attribution is shown beneath it in the screenshot.",
+          "why": "An unattributed quotation gives industrial buyers less reason to treat it as verified social proof.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.8
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The two large photographs show real dense masses of baled and loose plastics, directly relevant to scrap management."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green rules, green button accents, black typography, and beige and white fields remain consistent across the page."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "The grades list, process columns, FAQ rows, and footer align cleanly in the lower page."
+        },
+        {
+          "dimension": "information_density",
+          "observed": "The grades list, five-step process, FAQ, and footer are arranged in compact but legible blocks."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "The page alternates beige and white sections and varies between two-column imagery, five-column process content, and centered proof."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "B",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": -2,
+        "brand_coherence": -1,
+        "conversion_clarity": -2,
+        "trust_and_credibility": -2,
+        "authentic_imagery": 0,
+        "content_readability": -2,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -2,
+        "professional_polish": -2,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -1,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [
+        "TEXT_CLIPPING",
+        "OBSCURED_PRIMARY_CTA"
+      ],
+      "confidence": 0.98,
+      "short_reason": "IMAGE B keeps the hero readable and the quote action unobstructed, while IMAGE A layers its main green button over the introductory paragraph and makes the first screen difficult to read. IMAGE B carries the same industrial imagery and green-and-cream language through a more usable, finished mobile page.",
+      "candidate_findings": [
+        {
+          "dimension": "OBSCURED_PRIMARY_CTA",
+          "section": "hero",
+          "region": "upper left, immediately under the headline",
+          "quoted_text": "Get a Quote",
+          "observed": "The green call-to-action pill overlaps and hides several lines of the introductory paragraph, and the page has collapsed the hero text and button into the same area.",
+          "why": "A visitor cannot read the full business proposition or cleanly interact with the main conversion control.",
+          "severity": "critical",
+          "direction": "gate_rule",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "hero",
+          "region": "upper left under the headline",
+          "quoted_text": "Truckload quantities...",
+          "observed": "The hero paragraph is partly covered by the green button, leaving visible fragments on both sides of it.",
+          "why": "The missing words make the opening message unreadable.",
+          "severity": "critical",
+          "direction": "gate_rule",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "top portion",
+          "quoted_text": "Get a Quote",
+          "observed": "The button sits directly over the supporting copy rather than below it, so two primary elements compete in one cramped block.",
+          "why": "The eye cannot take the headline, explanation, and action in a clean order.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "top portion",
+          "quoted_text": "We provide industrial plastic",
+          "observed": "Only fragments of the hero paragraph remain visible around the overlaid button.",
+          "why": "The supporting copy cannot be read continuously.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "mobile_usability",
+          "section": "hero",
+          "region": "top portion",
+          "quoted_text": "Get a Quote",
+          "observed": "On the narrow viewport the call-to-action is stacked on top of the paragraph instead of flowing below it.",
+          "why": "The mobile composition is broken at the most important moment of the page.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        },
+        {
+          "dimension": "professional_polish",
+          "section": "hero",
+          "region": "top portion",
+          "quoted_text": "Get a Quote",
+          "observed": "The button and text visibly collide, producing an unfinished first screen.",
+          "why": "The overlap undermines the page's finish and makes the design look malfunctioning.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        }
+      ],
+      "candidate_passes": []
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "A",
+      "candidate_preference": "BASELINE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 0,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 0,
+        "content_readability": 2,
+        "information_density": 1,
+        "spacing_and_rhythm": 1,
+        "mobile_usability": 2,
+        "professional_polish": 1,
+        "typography": 0,
+        "composition": 1,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [
+        "OBSCURED_PRIMARY_CTA",
+        "TEXT_CLIPPING",
+        "TEXT_CLIPPING"
+      ],
+      "confidence": 0.97,
+      "short_reason": "IMAGE A is composed for the narrow screen: headline, copy, photograph and quote button stack cleanly. IMAGE B repeatedly overlays the Get a Quote button on headings and body copy, and truncates explanatory paragraphs, making key content unreadable and harming conversion.",
+      "candidate_findings": [
+        {
+          "dimension": "OBSCURED_PRIMARY_CTA",
+          "section": "hero",
+          "region": "upper page, over introductory copy",
+          "quoted_text": "Strictly business to business.",
+          "observed": "The green Get a Quote button sits directly on top of the hero paragraph, covering several lines.",
+          "why": "The primary action obscures essential qualification copy and makes the opening screen look broken.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "hero",
+          "region": "below the main headline",
+          "quoted_text": "We provide industrial plastic",
+          "observed": "Most of the hero paragraph is either covered by the button or cut short before the supporting sentence is complete.",
+          "why": "Prospective industrial customers cannot read the full service qualification.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.99
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "section": "all grades of plastic",
+          "region": "introductory paragraph",
+          "quoted_text": "We handle all grades of plastic. Send",
+          "observed": "The paragraph stops after “Send” and is abruptly cut off before the following material list.",
+          "why": "The core explanation of how to obtain a quote is missing from the visible layout.",
+          "severity": "critical",
+          "direction": "template_or_styling",
+          "confidence": 0.97
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "quote CTA",
+          "region": "lower page, white call-to-action band",
+          "quoted_text": "Get a quote for your scrap",
+          "observed": "The Get a Quote button overlaps the heading and supporting paragraph.",
+          "why": "The repeated collision destroys the hierarchy of an important conversion section.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.98
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The visible plastic-bale photographs are specific to the business and the same imagery is used consistently."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "The green, black and warm neutral palette remains consistent despite the layout failures."
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "decisive": 4,
+    "candidate_wins": 0,
+    "win_rate": 0,
+    "wilson_lower_bound": 0,
+    "mean_delta": {
+      "visual_hierarchy": -0.25,
+      "brand_coherence": 0,
+      "conversion_clarity": -0.25,
+      "trust_and_credibility": -0.25,
+      "authentic_imagery": 0,
+      "content_readability": 0,
+      "information_density": 0.25,
+      "spacing_and_rhythm": 0.25,
+      "mobile_usability": 0,
+      "professional_polish": -0.25,
+      "typography": 0,
+      "composition": 0.25,
+      "art_direction": 0,
+      "distinctiveness": 0
+    }
+  },
+  "instruction_sha256": "ac6ab49347f010a90b31b3609a98bbfd5c3f63c71b789cd3846cd0f0e97483e9",
+  "prompt_version": "blind-judge-findings/v1",
+  "rubric": "blind-pairwise-aesthetic/v2",
+  "captures": [
+    {
+      "pair": "/::desktop_1440",
+      "page": "/",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": "seeded2/captures-seeded-defect-2/candidate_index_desktop_1440.png",
+        "sha256": "490f4bee02840de8bbd3845a283ffaf07621bdc401a2dd015979fcc22a5afb76"
+      },
+      "baseline": {
+        "path": "seeded2/captures-seeded-defect-2/baseline_index_desktop_1440.png",
+        "source": ".l9/campaigns/scrapmanagement_com/lab-s25/candidates/C1/work/dist/",
+        "sha256": "8f23e2218eb376f14f59588a48888aec2e1f99c0b18df3f6d9c5d94221928848",
+        "route": "/"
+      }
+    },
+    {
+      "pair": "/::iphone_14",
+      "page": "/",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": "seeded2/captures-seeded-defect-2/candidate_index_iphone_14.png",
+        "sha256": "b7c383e1694f0b1242a7497e3cb3eb2a05d58ae07ed3db857f63edd152c1c41f"
+      },
+      "baseline": {
+        "path": "seeded2/captures-seeded-defect-2/baseline_index_iphone_14.png",
+        "source": ".l9/campaigns/scrapmanagement_com/lab-s25/candidates/C1/work/dist/",
+        "sha256": "7d324d6bead33d0162fdfc938e402d07a3423e7acc118f9ce58a46ed85c2ce38",
+        "route": "/"
+      }
+    }
+  ],
+  "failed_trials": [],
+  "errors": []
+}

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
+import { COMPOSITION_RULES } from "../../scripts/generate-presentation-envelope.js";
 import { compileCreativeBrief, loadableTypefaces } from "../../src/intelligence/creative-brief.js";
 import type { BuildContext, ImageSlotSpec } from "../../src/pipeline/BuildContext.js";
 import { BuildError } from "../../src/pipeline/BuildError.js";
@@ -180,7 +181,7 @@ void test("changed inputs are authored again, and an edited record is refused", 
   );
 });
 
-void test("a refused reply is returned to the author once, with the validator's errors", async () => {
+void test("a refused reply is returned to the author with the validator's errors, twice at most", async () => {
   const { ctx, requests } = acceptedRun(["schema-violation.response.json", "valid.response.json"]);
   await stage().run(ctx);
   assert.equal(requests.length, 2);
@@ -188,11 +189,17 @@ void test("a refused reply is returned to the author once, with the validator's 
   assert.ok(correction.errors.length > 0, "the author sees which rule it broke");
   assert.ok(authoredPresentationOf(ctx));
 
-  const twice = acceptedRun(["schema-violation.response.json", "schema-violation.response.json"]);
-  await assert.rejects(stage().run(twice.ctx), failed("schema_violation"));
-  assert.equal(twice.requests.length, 2, "never a third call");
-  assert.equal(authoredPresentationOf(twice.ctx), undefined);
-  assert.ok(!existsSync(join(twice.rootDir, PRESENTATION_AUTHORING_FILE)));
+  assert.deepEqual(
+    JSON.parse(promptOf(requests[0], "user")).composition_rules,
+    COMPOSITION_RULES,
+    "the author is told beforehand what the schema cannot say",
+  );
+
+  const refused = acceptedRun(Array(4).fill("schema-violation.response.json"));
+  await assert.rejects(stage().run(refused.ctx), failed("schema_violation"));
+  assert.equal(refused.requests.length, 3, "never a fourth call");
+  assert.equal(authoredPresentationOf(refused.ctx), undefined);
+  assert.ok(!existsSync(join(refused.rootDir, PRESENTATION_AUTHORING_FILE)));
 });
 
 void test("code, a cut-off reply and a malformed reply are refused without a second call", async () => {
@@ -244,11 +251,11 @@ void test("a picture nobody supplied and nobody may generate is never designed a
   const logo = { id: "logo", path, intendedPlacement: "global:logo" };
   const photo = { id: "line", path, altText: "Two people at a sorting line" };
   try {
-    const off = { generation: { enabled: false } };
-    const on = { generation: { enabled: true } };
-    await assert.rejects(admit("service", off), failed("unknown_content_reference"));
+    // The design shows the logo, so every run here holds it: what is refused is the picture alone.
+    const off = { generation: { enabled: false }, providedImages: [logo] };
+    const on = { generation: { enabled: true }, providedImages: [logo] };
     await assert.rejects(
-      admit("service", { ...off, providedImages: [logo] }),
+      admit("service", off),
       failed("unknown_content_reference"),
       "a logo is not a photograph",
     );
@@ -259,13 +266,13 @@ void test("a picture nobody supplied and nobody may generate is never designed a
     );
     await admit("service", on);
     await assert.rejects(
-      admit("team", { ...on, providedImages: [photo] }),
+      admit("team", { ...on, providedImages: [logo, photo] }),
       failed("unknown_content_reference"),
       "a photograph the image plan would not use does not count",
     );
     await admit("team", {
       ...on,
-      providedImages: [{ ...photo, intendedPlacement: "/:team" }],
+      providedImages: [logo, { ...photo, intendedPlacement: "/:team" }],
     });
   } finally {
     rmSync(dir, { recursive: true });
@@ -434,6 +441,18 @@ void test("the brief's palette is the one the blueprint resolved, not a lower-ra
     },
   });
   assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#111111" });
+});
+
+void test("without a blueprint the brief carries the palette a resolved design spec declares", () => {
+  const { ctx } = acceptedRun([]);
+  delete ctx.websiteBlueprint;
+  Object.assign(ctx.domainSpec, {
+    design: { status: "resolved", palette: { primary: "#09B70E" } },
+    client_vision: { palette: { primary: "#EEEEEE" } },
+  });
+  assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#09B70E" });
+  Object.assign(ctx.domainSpec, { design: { status: "pending" } });
+  assert.deepEqual(compileCreativeBrief(ctx).brand.palette, { primary: "#EEEEEE" });
 });
 
 void test("the brief never passes an observed palette as the brand's, and names what is missing", () => {

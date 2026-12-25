@@ -1,0 +1,531 @@
+# A plain first presentation: one column, one typeface, no pictures. The campaign starts from it.
+schema: website-bot.presentation-spec/v1
+spec_id: scrapmanagement_com.v0
+client_id: scrapmanagement_com
+domain_spec:
+  ref: website-bot.domain-spec/scrapmanagement_com
+  revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+visual_system:
+  palette:
+    scheme: light
+    roles:
+      ground: '#FFFFFF'
+      surface: '#F1F4F1'
+      text: '#111111'
+      accent: '#09B70E'
+      accent_strong: '#06690A'
+      accent_soft: '#C9EDCB'
+    text_emphasis: two_level
+    rule_tone: accent_soft
+    focus_tone: accent_strong
+  type:
+    roles:
+      display: Inter
+      body: Inter
+    scale:
+      base: medium
+      contrast: standard
+    tracking:
+      display: normal
+      eyebrow: normal
+    eyebrow_case: as_written
+    balanced_headings: false
+  space:
+    gutter: normal
+    content_width: normal
+    default_rhythm: tight
+  surfaces:
+    separator: none
+    radius: soft
+  brand_mark:
+    asset: global:logo
+    ground: none
+  motifs:
+    glyph: none
+    field: none
+    horizon: none
+  motion:
+    policy: none
+navigation:
+  placement: top_bar
+  material: solid
+  active_state: underline
+  progress_indicator: false
+  narrow:
+    pattern: bar
+    show_current_route: false
+    label: Menu
+footer:
+  composition: name_and_contact
+  align: center
+actions:
+  primary: filled
+  secondary: outline
+  persistent: navigation
+exclusions:
+- ui_screenshot
+- logo_wall
+- chat_chip
+routes:
+- route: /
+  fold:
+  - heading
+  - lede
+  sections:
+  - content:
+    - hero
+    intent: introduce
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: display
+      heading_role: display
+      measure: normal
+    actions: primary
+    block_roles:
+    - section: hero
+      block: 0
+      role: lede
+    responsive:
+      narrow: stack
+  - content:
+    - materials
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - how-it-works
+    intent: process
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: numbered_caps
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - approach
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - testimonial
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - final-cta
+    intent: invite
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: primary
+    responsive:
+      narrow: stack
+  - content:
+    - faqs
+    intent: inform
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+    label: Questions
+    faq_presentation: list
+- route: /sell-scrap-plastic
+  fold:
+  - heading
+  - lede
+  sections:
+  - content:
+    - hero
+    intent: introduce
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: display
+      heading_role: display
+      measure: normal
+    actions: primary
+    block_roles:
+    - section: hero
+      block: 0
+      role: lede
+    responsive:
+      narrow: stack
+  - content:
+    - film
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - rigids
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - photos
+    intent: process
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: numbered_caps
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - prices
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: primary
+    responsive:
+      narrow: stack
+  - content:
+    - faqs
+    intent: inform
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+    label: Questions
+    faq_presentation: list
+- route: /industrial-plastic-recycling
+  fold:
+  - heading
+  - lede
+  sections:
+  - content:
+    - hero
+    intent: introduce
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: display
+      heading_role: display
+      measure: normal
+    actions: primary
+    block_roles:
+    - section: hero
+      block: 0
+      role: lede
+    responsive:
+      narrow: stack
+  - content:
+    - operations
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - environment
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - integration
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - execution
+    intent: process
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: numbered_caps
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - final-cta
+    intent: invite
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: primary
+    responsive:
+      narrow: stack
+  - content:
+    - faqs
+    intent: answer
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+    label: Questions
+    faq_presentation: list
+- route: /our-advantage
+  fold:
+  - heading
+  - lede
+  sections:
+  - content:
+    - hero
+    intent: introduce
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: display
+      heading_role: display
+      measure: normal
+    actions: none
+    block_roles:
+    - section: hero
+      block: 0
+      role: lede
+    responsive:
+      narrow: stack
+  - content:
+    - markets
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - programs
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - difference
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - values
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - final-cta
+    intent: invite
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: primary
+    responsive:
+      narrow: stack
+- route: /contact
+  fold:
+  - heading
+  - lede
+  sections:
+  - content:
+    - contact
+    intent: contact
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: display
+      heading_role: display
+      measure: normal
+    actions: none
+    block_roles:
+    - section: contact
+      block: 0
+      role: lede
+    responsive:
+      narrow: stack
+  - content:
+    - send
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    list_style: bullet
+    actions: none
+    responsive:
+      narrow: stack
+  - content:
+    - office
+    intent: explain
+    arrangement:
+      layout: stack
+      align: start
+    hierarchy:
+      focal: heading
+      heading_scale: h2
+      heading_role: display
+      measure: normal
+    actions: none
+    responsive:
+      narrow: stack

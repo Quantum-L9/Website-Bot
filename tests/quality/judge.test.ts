@@ -339,8 +339,9 @@ test("critique: an errored call is inconclusive with its error, and no call is r
   assert.equal(critique.verdict.per_trial.length, 12);
   assert.match(critique.received[0]?.error ?? "", /DeepSeek 503/);
   assertJudgeReport(toJudgeReport(critique));
-  // ADR-0020: one call per trial, never a re-ask.
-  assert.equal(fake.calls.length, 12);
+  // ADR-0020: one call per trial, never a re-ask. ADR-0028 clause 12: the third failed call ends the
+  // run, which can reach no verdict any more; the nine trials left are not asked for.
+  assert.equal(fake.calls.length, 3);
 });
 
 test("critique: a judge that did not run is not_run, with nothing received", async () => {

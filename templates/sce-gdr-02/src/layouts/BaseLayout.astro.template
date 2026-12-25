@@ -104,7 +104,7 @@ const navClasses = [
     </main>
     <nav class={navClasses.join(" ")} aria-label="Primary">
       <a class="nav-home" href="/" aria-label={spec.business_name}>
-        <Mark placement="nav" prominence="compact" imageSlot />
+        <Mark placement="nav" prominence="compact" imageSlot tone={nav.placement === "over_hero" ? firstTone : undefined} />
         <span class="nav-name">{spec.business_name}</span>
       </a>
       <details class={`nav-narrow nav-narrow-${nav.narrow?.pattern ?? "disclosure"}`}>
@@ -130,7 +130,7 @@ const navClasses = [
       )}
     </nav>
     <footer class={`site-footer ${footer.tone && footer.tone !== "ground" ? `toned tone-${footer.tone} ` : ""}footer-${footer.composition.replaceAll("_", "-")} align-${footer.align ?? "start"}`}>
-      <Mark placement="footer" prominence="compact" />
+      <Mark placement="footer" prominence="compact" tone={footer.tone} />
       <ul class="footer-routes">
         {footerRoutes().map((route) => <li><a href={route.slug}>{route.title}</a></li>)}
       </ul>

@@ -98,6 +98,45 @@ void test("planner falls through to generation when nothing matches, and flags r
   assert.equal(unresolvedRequiredSlots(unresolved).length, 1);
 });
 
+void test("a picture the presentation names is the one used, and never twice", () => {
+  const provided: ProvidedCandidate[] = [
+    { id: "yard", altText: "A pallet yard", width: 1920, height: 1080 },
+    { id: "bales", altText: "Stacked bales", width: 1920, height: 1080 },
+    { id: "logo", intendedPlacement: "global:logo", width: 400, height: 90 },
+  ];
+  const slot = (id: string, chosen?: string): ImageSlotSpec => ({
+    ...heroSlot,
+    id,
+    placement: `/${id}:hero`,
+    ...(chosen ? { chosen } : {}),
+  });
+  const resolutions = (...slots: ImageSlotSpec[]) =>
+    new Map(
+      planImageAssets({
+        slots,
+        provided,
+        sourceCandidates: [],
+        generationEnabled: false,
+      }).assets.map(({ slotId, resolution }) => [
+        slotId,
+        "candidateId" in resolution
+          ? resolution.candidateId
+          : "reason" in resolution
+            ? resolution.reason
+            : resolution.source,
+      ]),
+    );
+  assert.equal(resolutions(slot("mine", "yard")).get("mine"), "yard");
+  assert.equal(resolutions(slot("mine", "bales")).get("mine"), "bales");
+  const twice = resolutions(slot("a", "yard"), slot("b", "yard"));
+  assert.match(String(twice.get("b")), /already shown/);
+  assert.match(String(resolutions(slot("a", "nope")).get("a")), /not the id of a supplied picture/);
+  assert.match(
+    String(resolutions(slot("a", "logo")).get("a")),
+    /placed picture logo at global:logo/,
+  );
+});
+
 void test("a tiny low-byte source candidate is not selected", () => {
   const sourceCandidates: IngestedImage[] = [
     {

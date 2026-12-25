@@ -105,7 +105,8 @@
         "Skip illustration",
         "Conceptual illustration",
         "fictional illustrative example",
-        "About the illustration"
+        "About the illustration",
+        "Questions"
       ]
     },
     "visual_system": {
@@ -215,8 +216,8 @@
           "properties": {
             "asset": { "$ref": "#/$defs/asset_placement" },
             "ground": {
-              "description": "Treatment every placement must apply because of the asset itself; aperture keeps an opaque black asset ground from showing an edge.",
-              "enum": ["none", "aperture"]
+              "description": "Treatment every placement must apply because of the asset itself; aperture keeps an opaque black asset ground from showing an edge; paper is for a logo drawn on white: its white is lost on a light page and is a small plate on a dark one; ink is for a logo drawn on black: its black is lost on a dark page and is a small plate on a light one.",
+              "enum": ["none", "aperture", "paper", "ink"]
             }
           }
         },
@@ -293,7 +294,10 @@
       "additionalProperties": false,
       "required": ["composition", "align"],
       "properties": {
-        "composition": { "enum": ["name_and_contact", "mark_and_routes"] },
+        "composition": {
+          "enum": ["name_and_contact", "mark_and_routes", "sign_off"],
+          "description": "sign_off: the business name set large across the page, over its routes and contact in columns."
+        },
         "align": { "enum": ["start", "center"] },
         "tone": { "$ref": "#/$defs/tone" }
       }
@@ -589,6 +593,11 @@
       "properties": {
         "role": {
           "enum": ["hero", "service", "project_proof", "team", "trust", "process", "material"]
+        },
+        "picture": {
+          "description": "The id of the supplied picture to show here (creative_brief.pictures.supplied). Without it the run looks for one that suits the role.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
         },
         "treatment": {
           "description": "inset: within the copy column. beside: the second column of a split. full_bleed: from one edge of the screen to the other. backdrop: behind the section's copy, under a scrim that keeps the copy readable whatever the picture shows.",

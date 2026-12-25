@@ -18,6 +18,8 @@ import {
   isBrandMarkCandidate,
   isLogoSlot,
 } from "../services/images/ImageAssetPlanner.js";
+import type { MarkGround } from "../services/images/markGround.js";
+import { resolveClientVision, resolvePaletteAuthority } from "./design-authority.js";
 
 export const CREATIVE_BRIEF_SCHEMA = "website-bot.creative-brief/v1" as const;
 
@@ -89,6 +91,11 @@ export interface CreativeBrief {
     readonly palette: Readonly<Record<string, string>>;
     /** Whether the client's logo is at hand, so a mark can be shown. */
     readonly mark_supplied: boolean;
+    /** What visual_system.brand_mark.asset must be to show it, and what the logo looks like. */
+    readonly mark_asset?: string;
+    readonly mark_shows?: string;
+    /** What the logo's file is drawn on, measured: the value visual_system.brand_mark.ground takes. */
+    readonly mark_ground?: MarkGround;
   };
   readonly direction: {
     readonly experience_attributes: readonly string[];
@@ -193,10 +200,26 @@ export function contentOutline(
 const isLogo = (image: { id: string; intendedPlacement?: string }): boolean =>
   isLogoSlot({ id: image.id, placement: image.intendedPlacement ?? "" });
 
-function markSupplied(ctx: BuildContext): boolean {
+/** The one placement a run delivers the client's logo at. */
+export const MARK_ASSET = "global:logo";
+
+function markWords(ctx: BuildContext): string | undefined {
+  const words = (ctx.domainSpec.assets?.providedImages ?? []).find(isLogo)?.altText;
+  return words ? excerpt(words) : undefined;
+}
+
+export function markSupplied(ctx: BuildContext): boolean {
   return (
     (ctx.domainSpec.assets?.providedImages ?? []).some(isLogo) ||
     (ctx.sourceSiteManifest?.images ?? []).some(isBrandMarkCandidate)
+  );
+}
+
+/** The file of the logo this run would show; undefined when there is none to read. */
+export function markFile(ctx: BuildContext): string | undefined {
+  return (
+    (ctx.domainSpec.assets?.providedImages ?? []).find(isLogo)?.path ??
+    (ctx.sourceSiteManifest?.images ?? []).find((image) => isBrandMarkCandidate(image))?.localPath
   );
 }
 
@@ -227,13 +250,17 @@ function suppliedPictures(ctx: BuildContext): BriefPicture[] {
 }
 
 /**
- * The palette the blueprint resolved (resolvePaletteAuthority: a resolved design spec outranks the
- * client's vision); without a blueprint, the client's own. Observed palettes never count.
+ * The palette with authority (resolvePaletteAuthority: a resolved design spec outranks the client's
+ * vision). A run without a blueprint resolves it here, the same way. Observed palettes never count.
  */
 function declaredPalette(ctx: BuildContext): Record<string, string> {
-  const authority = ctx.websiteBlueprint?.payload.design_direction.palette_authority;
-  if (authority && authority.source !== "none") return { ...authority.tokens };
-  return { ...(ctx.clientVision?.palette ?? ctx.domainSpec.client_vision?.palette ?? {}) };
+  const authority =
+    ctx.websiteBlueprint?.payload.design_direction.palette_authority ??
+    resolvePaletteAuthority({
+      spec: ctx.domainSpec,
+      clientVision: ctx.clientVision ?? resolveClientVision(ctx.domainSpec),
+    });
+  return authority.source === "none" ? {} : { ...authority.tokens };
 }
 
 function references(ctx: BuildContext): Record<string, string[]> {
@@ -253,7 +280,7 @@ function references(ctx: BuildContext): Record<string, string[]> {
 }
 
 /** The creative brief of this run. Pure over the context: the same run gives the same brief. */
-export function compileCreativeBrief(ctx: BuildContext): CreativeBrief {
+export function compileCreativeBrief(ctx: BuildContext, markGround?: MarkGround): CreativeBrief {
   const spec = ctx.domainSpec;
   const value = spec.value_proposition;
   const vision = ctx.clientVision ?? spec.client_vision;
@@ -291,6 +318,9 @@ export function compileCreativeBrief(ctx: BuildContext): CreativeBrief {
       constraints: list(vision?.explicit_constraints),
       palette,
       mark_supplied: markSupplied(ctx),
+      ...(markSupplied(ctx) ? { mark_asset: MARK_ASSET } : {}),
+      ...(markWords(ctx) ? { mark_shows: markWords(ctx) } : {}),
+      ...(markGround ? { mark_ground: markGround } : {}),
     },
     direction: {
       experience_attributes: list(blueprint?.strategy.experience_attributes),

@@ -1,0 +1,27 @@
+{
+  "schema": "website-bot.site-campaign-config/v1",
+  "site": "scrapmanagement_com",
+  "business_name": "Scrap Management",
+  "compile_request": "semantic/c16/scrapmanagement_com.compile-request.yaml",
+  "presentation_source": "semantic/c16/presentation/scrapmanagement_com.v0.presentation.yaml",
+  "semantic_spec": "semantic/c16/scrapmanagement_com.semantic-spec.yaml",
+  "context_signature": {
+    "vertical": "industrial-recycling",
+    "market_model": "b2b",
+    "conversion_model": "lead_generation",
+    "consideration_level": "medium",
+    "service_complexity": "high",
+    "location_strategy": "single_location",
+    "trust_dependency": "high",
+    "page_archetypes": ["homepage", "service", "process", "contact"],
+    "brand_maturity": "medium",
+    "baseline_quality": "low"
+  },
+  "creative": {
+    "domain_spec": "inputs/scrap_management/domain_spec.normalized.yaml",
+    "directions": 1,
+    "continues": [{ "campaign": "c16-scrap-g", "candidate": "C1" }],
+    "revisions": 0,
+    "pages": ["/", "/sell-scrap-plastic", "/our-advantage"]
+  }
+}

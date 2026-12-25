@@ -267,8 +267,19 @@ async function decideByPreference(
     ...challenger.aggregate.regressions_vs_baseline,
     ...challenger.aggregate.regressions_vs_champion,
   ]);
-  const worse = challenger.results.filter(
-    (result) => regressed.has(result.dimension) && result.status !== "PASS",
+  const passed = new Set(
+    (await config.deps.evaluateCandidate(championId)).results
+      .filter((result) => result.status === "PASS")
+      .map((result) => result.dimension),
+  );
+  // Where a check finished on part of the site only, no comparison is made of it; a fault it found
+  // there that the champion does not have is one all the same.
+  const worse = challenger.results.filter((result) =>
+    regressed.has(result.dimension)
+      ? result.status !== "PASS"
+      : result.status === "FAIL" &&
+        !isHardGateDimension(result.dimension) &&
+        passed.has(result.dimension),
   );
   const reasons = [
     ...challenger.aggregate.hard_gate_failures.map((d) => `hard gate failed: ${d}`),

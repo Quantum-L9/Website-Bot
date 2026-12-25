@@ -28,12 +28,12 @@ rule ended a build that had already paid for its content.
    back to the author once, with the validator's errors. It is a new, bounded request with new input,
    admitted by the same gates and charged to the same budget. It is not the automatic retry ADR-0020
    forbids: a provider error, a cut-off reply, a malformed reply and a reply carrying code are never
-   sent again, and no second correction is made.
+   sent again, and no second correction is made. (Amended by ADR-0028: two corrections at most.)
 5. **Replay.** The accepted spec is kept with the build's evidence, beside a digest of each thing it
    was authored from. A resume admits it again and calls no provider.
 
 ## Consequences
 - The model still authors only `website-bot.presentation-spec/v1`; the compiler still writes every
   file (ADR-0024).
-- An authoring stage costs at most two calls.
+- An authoring stage costs at most two calls (three since ADR-0028).
 - A client whose brief changes on a resume keeps its design while that design still fits the run.

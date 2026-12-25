@@ -2,9 +2,11 @@
 //
 // Wraps the build's LLM adapter so every dispatch is admitted by the build's
 // SpendLedger before it is sent, and every provider-reported cost is charged
-// to the ledger as soon as the call returns. The adapter's own process-local
+// to the ledger as soon as the call returns. A call whose bill never came is charged at
+// what was reserved for it. The adapter's own process-local
 // allowance stays in place as the in-call backstop.
 
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { UsageRecord, WebsiteFactoryLLM } from "../services/llm.js";
 import { BuildError } from "./BuildError.js";
 import type { SpendLedger } from "./SpendLedger.js";
@@ -38,6 +40,9 @@ export function budgetedLLM(adapter: WebsiteFactoryLLM, ledger: SpendLedger): We
       drained.push(record);
       if (record.costUsd > 0)
         ledger.charge("llm", record.costUsd, "provider_reported", record.stage);
+      // What was reserved is spent as far as anyone can tell, so it counts against the cap.
+      else if (record.unreportedUsd)
+        ledger.charge("llm", record.unreportedUsd, "upper_bound", record.stage);
     }
   };
 
@@ -113,14 +118,32 @@ export function envWithinLedger(
  * against the allowance it was made with, so pictures bought in between would not reduce it. Here
  * each call gets an adapter whose allowance is what the ledger has left at that moment. Calls must
  * be made one at a time.
+ *
+ * `inFlight` names a file that holds what a call may cost while it runs. A process killed in the
+ * middle leaves it behind, and the next one charges it: the provider may have billed the call.
  */
 export function ledgerBoundLLM(
   ledger: SpendLedger,
-  create: (env: NodeJS.ProcessEnv) => WebsiteFactoryLLM,
+  create: (env: NodeJS.ProcessEnv, onDispatch: (reservedUsd: number) => void) => WebsiteFactoryLLM,
   env: NodeJS.ProcessEnv = process.env,
+  inFlight?: string,
 ): Pick<WebsiteFactoryLLM, "strategize"> {
+  if (inFlight && existsSync(inFlight)) {
+    const left = JSON.parse(readFileSync(inFlight, "utf8")) as { reserved_usd: number };
+    ledger.charge("llm", left.reserved_usd, "upper_bound", "interrupted-call");
+    rmSync(inFlight);
+  }
+  const onDispatch = (reservedUsd: number): void => {
+    if (inFlight) writeFileSync(inFlight, JSON.stringify({ reserved_usd: reservedUsd }), "utf8");
+  };
   return {
-    strategize: (...args) =>
-      budgetedLLM(create(envWithinLedger(ledger, env)), ledger).strategize(...args),
+    async strategize(...args) {
+      try {
+        const llm = create(envWithinLedger(ledger, env), onDispatch);
+        return await budgetedLLM(llm, ledger).strategize(...args);
+      } finally {
+        if (inFlight) rmSync(inFlight, { force: true });
+      }
+    },
   };
 }

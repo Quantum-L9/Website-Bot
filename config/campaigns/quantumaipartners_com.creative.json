@@ -19,9 +19,15 @@
   },
   "creative": {
     "domain_spec": "inputs/quantum_ai_partners/domain_spec.normalized.yaml",
-    "directions": 3,
-    "revisions": 2,
-    "pages": ["/", "/crm-transformation", "/how-it-works"],
-    "image_budget_usd_per_candidate": 0.3
+    "directions": 1,
+    "revisions": 1,
+    "continues": [
+      {
+        "campaign": "c16-qap-f",
+        "candidate": "C2",
+        "note": "keep the type, the drawings and the glowing logo on its near-black violet ground, but make the scheme light: only the opening and the closing invitation of each page stand on the dark ground, with tone inverse, and every section between them is dark text on white or on a very pale violet, alternating, with no wash behind it"
+      }
+    ],
+    "pages": ["/", "/crm-transformation", "/how-it-works"]
   }
 }

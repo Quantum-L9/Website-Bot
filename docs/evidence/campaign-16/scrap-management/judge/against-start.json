@@ -1,0 +1,1359 @@
+{
+  "schema": "website-bot.blind-judge-report/v1",
+  "run_id": "c16-scrap-g-C1-vs-C0",
+  "status": "PASS",
+  "reasons": [],
+  "candidate": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/work/dist",
+  "baseline": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist",
+  "pairs": 6,
+  "trials": [
+    {
+      "pair": "/::desktop_1440",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": -1,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -2,
+        "content_readability": 0,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -2,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.9,
+      "short_reason": "IMAGE A carries the business through large scrap-plastic photographs, a strong hero and varied section treatments. IMAGE B is clean and readable, but its text-only, uniformly white layout feels generic for industrial plastic recycling.",
+      "candidate_findings": [
+        {
+          "dimension": "typography",
+          "section": "hero",
+          "region": "left side",
+          "quoted_text": "We buy scrap plastic",
+          "observed": "The large heavy sans-serif headline sits over a pale photographic wash, with a smaller light-weight supporting paragraph beneath.",
+          "why": "The hierarchy is clear, though the hero type is relatively plain and the paragraph's weight is weak against the busy region beyond the wash.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Both visible photographs show large quantities of scrap plastic, including baled mixed plastics being transported or stacked."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A green Get a Quote button appears in the hero, again with the earlier defined action in the dark quote band, and once more in the sticky header."
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The hero headline, supporting copy, green button and subsequent material-grade section are clearly separated and readable."
+        }
+      ]
+    },
+    {
+      "pair": "/::desktop_1440",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 2,
+        "content_readability": 0,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.95,
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "testimonial",
+          "region": "lower middle of first followed screen",
+          "quoted_text": "“Scrap Management is a premier partner in finding",
+          "observed": "The large centered italic testimonial is close beneath its heading, with relatively little contrast between heading and quotation.",
+          "why": "The quotation competes with its own heading and is less immediately scannable than the rest of the page.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "information_density",
+          "section": "plastic grades",
+          "region": "middle of following screen",
+          "quoted_text": "LDPE film",
+          "observed": "Six material grades are stacked as spacious rows beside a large photograph.",
+          "why": "The list is easy to scan, but the generous row spacing exceeds what six short labels need and lengthens the section.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The hero headline and green quote button establish the first action, while later sections alternate between pale and dark backgrounds."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The hero includes Get a Quote, and the dark quote band repeats the action with supporting instructions."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The hero and grades section show large quantities of colorful scrap plastic and compressed bales, directly relevant to truckload-scale recycling."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green rules and buttons, black and warm-neutral panels, condensed headings and industrial photographs form a consistent identity."
+        }
+      ]
+    },
+    {
+      "pair": "/::desktop_1440",
+      "trial": 3,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -2,
+        "content_readability": 1,
+        "information_density": 0,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": -1,
+        "art_direction": -2,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.9,
+      "short_reason": "IMAGE A leads with real baled-plastic photography at truckload scale and carries one green-and-cream identity through photo panels, numbered steps, a testimonial band and a dark CTA band. IMAGE B is a clean, readable text-only page whose consistent green accents and quote buttons cannot replace the missing material imagery.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "left middle, over the scrap-photo background",
+          "quoted_text": "We provide industrial plastic recycling services to large manufacturing and distribution customers, and to businesses generating large quantities of scrap plastic.",
+          "observed": "The paragraph sits over a mottled photographic background with a pale overlay that fades toward the right; at line ends the words (e.g. 'large', 'and to') sit over busier material where contrast is weaker.",
+          "why": "The longer lines cross into darker, busy photo areas, making them slower to read than dark text on a clean ground.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "all grades of plastic",
+          "region": "right half of the section",
+          "observed": "A bright blue-sky bale photograph abuts the cream list panel; its saturated blue sky introduces a colour found nowhere else on the page.",
+          "why": "The photo's dominant blue sits apart from the green-and-cream system, slightly loosening the palette.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "content_readability",
+          "section": "grades",
+          "region": "left panel",
+          "quoted_text": "LDPE film",
+          "observed": "Grade names are set in a regular weight against a cream ground with thin green rules; the section body copy is similarly light.",
+          "why": "Readability is adequate, so this is only a slight softening of contrast in the list.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.5
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "Large hero headline, then section heading, green CTA and photographic panels lead the eye in a clear order."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Both photographs show real baled scrap plastic in truckload scale, specific to the business."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Hero photo, two-column grades panel, five-step strip, cream testimonial band and dark CTA give alternating pace."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Green hairline rules align with section edges; header and footer are consistent."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 1,
+        "content_readability": 0,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 1,
+        "professional_polish": 1,
+        "typography": 0,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.82,
+      "short_reason": "IMAGE B is better composed: warm ground, green dividers, scrap-bale photos, dark quote band and dark CTA create distinct rhythm while keeping the quote step clear. IMAGE A is readable and professional but a flat single-column wall of text with no imagery or section variation.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "partner quote",
+          "region": "mid-page",
+          "quoted_text": "“Scrap Management is a premier partner in finding recycling solutions for various plastics. Their expertise and responsiveness drives the relationship forward!”",
+          "observed": "The testimonial is set in centered italic type across several short lines.",
+          "why": "Centered italics are slower to read than the left-aligned roman text used elsewhere.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.75
+        },
+        {
+          "dimension": "content_readability",
+          "section": "footer",
+          "region": "bottom",
+          "quoted_text": "info@scrapmanagement.com",
+          "observed": "The email link is underlined white text on black and visually intersects the large wordmark line area.",
+          "why": "This footer detail looks crowded and reduces polish.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.6
+        },
+        {
+          "dimension": "conversion_clarity",
+          "section": "questions",
+          "region": "lower page",
+          "quoted_text": "Do you buy from the public?",
+          "observed": "The FAQ rows show plus signs and appear collapsed in the whole-page view, while IMAGE A shows the answers expanded.",
+          "why": "On desktop-like static evidence the FAQ content is not immediately visible, though the plus signs clearly indicate expandable rows.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.45
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Photographs show large stacks of baled plastic scrap, directly relevant to truckload-scale recycling."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green rules, green step numbers, warm ground and dark bands consistently extend the logo colors."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A centered Get a Quote button appears in a high-contrast dark closing panel, following a clear process and quote explanation."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Light sections, full-width scrap photographs, a dark quote panel and a dark footer vary the pace."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow layout is composed with divided list rows, numbered steps and full-width image bands rather than simple stacking."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": 0,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 0,
+        "authentic_imagery": -2,
+        "content_readability": 0,
+        "information_density": -1,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": -1,
+        "art_direction": -2,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.88,
+      "short_reason": "IMAGE A uses real industrial scrap photography and a more deliberate warm-paper treatment, giving the sparse copy a stronger identity. IMAGE B is clean and places quote actions more prominently, but omits the photography and feels more like a generic text template.",
+      "candidate_findings": [
+        {
+          "dimension": "conversion_clarity",
+          "section": "header",
+          "region": "top-right",
+          "quoted_text": "Menu",
+          "observed": "The first-screen header offers only Menu, while the main quote button sits well below it.",
+          "why": "The quote pathway is less immediately available than in IMAGE B, though the hero CTA remains clear.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "hero",
+          "region": "mid-page and operations photographs",
+          "observed": "Large photographs show actual baled plastic scrap and a loaded material bale tower in a yard.",
+          "why": "The material is immediately recognizable to industrial buyers and makes the page more specific.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.85
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "content_readability",
+          "observed": "Dark text on a pale warm background is comfortably sized and spaced; no clipping is visible."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow layout is a single coherent column with generous margins and sections that remain readable."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 2,
+        "content_readability": 0,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 2,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.9,
+      "short_reason": "IMAGE B uses photographs of baled scrap, a warm paper ground, green rules and a black quote band to give a long page rhythm. IMAGE A is plain stacked text with no imagery, making it feel unfinished beside IMAGE B.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "Questions",
+          "region": "lower page",
+          "quoted_text": "Do you buy from the public?",
+          "observed": "The FAQ items show only questions with green plus signs in the full-page view; answers are not visible in that view.",
+          "why": "A visitor must tap to discover answers, though the accordion treatment is clear and intentional.",
+          "severity": "minor",
+          "direction": "spec",
+          "confidence": 0.6
+        },
+        {
+          "dimension": "trust_and_credibility",
+          "section": "hero image",
+          "region": "below hero text",
+          "observed": "The hero photograph shows mixed-color plastic film and packaging rather than clearly industrial-grade scrap alone.",
+          "why": "It is authentic material imagery, though slightly broad for a strictly B2B industrial audience.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.45
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "Large section headings, green process numbers, alternating backgrounds and a black quote band establish clear entry points down the page."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The quote action is visible in the hero, the black closing band and the header menu arrangement; instructions tell users to send pictures."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Two photographs show compressed, colorful plastic waste; the second shows a tall bale stack, matching the pickup and baling process."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow layout is intentionally composed: the header fits, material grades become ruled rows, cards are stacked, and the FAQ uses a clear accordion."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Green rules, section spacing, dark calls to action and footer treatment are consistent; no clipped or overlapping content is visible."
+        },
+        {
+          "dimension": "art_direction",
+          "observed": "The warm paper background, saturated green accents, industrial bale photography and black quote band create one coherent visual identity."
+        }
+      ]
+    },
+    {
+      "pair": "/sell-scrap-plastic::desktop_1440",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -2,
+        "content_readability": 0,
+        "information_density": -1,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": 0,
+        "professional_polish": -1,
+        "typography": 0,
+        "composition": -2,
+        "art_direction": -2,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.88,
+      "short_reason": "IMAGE A pairs a real yard photograph and baled-material photos with a clear green CTA system, while IMAGE B is entirely text on white with no imagery and flat, uniform spacing. IMAGE A's content reads slightly small, but both are legible and IMAGE A is more distinctive and more credible for a scrap plastic buyer.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "hero and subsequent panels",
+          "region": "body copy across page",
+          "quoted_text": "Stretch film is an elastic plastic film used to secure and protect items during storage and transportation.",
+          "observed": "Body text is small relative to the large headings, with generous line length in the Stretch film panel.",
+          "why": "Small measure-tight body copy at this size is slower to scan than it needs to be for a buyer skimming on a wide monitor.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.5
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "left side over the photograph",
+          "quoted_text": "Sell your scrap plastic",
+          "observed": "A large photographic hero with a pale wash behind the headline, supporting copy and a green Get a Quote button, plus the same button repeated in the header.",
+          "why": "The headline is clearly primary and the CTA reads as the single next step, though the washed overlay slightly mutes contrast.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.45
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Stacked pallets in a yard, white stretch-film bales, and blue baled rigid containers are specific to a plastic scrap operation."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "Get a Quote appears in the header, the hero and the pricing section; the next step is unmistakable."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green accents, dark type and the green/black wordmark are carried consistently across headings, rules and buttons."
+        }
+      ]
+    },
+    {
+      "pair": "/sell-scrap-plastic::desktop_1440",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 2,
+        "content_readability": 0,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 1,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.88,
+      "candidate_findings": [
+        {
+          "dimension": "typography",
+          "section": "Rigid plastics",
+          "region": "middle-left",
+          "quoted_text": "1 2 3 4 5",
+          "observed": "IMAGE B sets the five rigid-plastic list items as large bright green numerals with small gray labels beneath them.",
+          "why": "The numerals carry more visual weight than the material names, making this substantive list read like a sequence and inviting attention to the count rather than the products.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "content_readability",
+          "section": "Rigid plastics and supporting text",
+          "region": "middle-left and lower page",
+          "quoted_text": "HDPE drums",
+          "observed": "IMAGE B uses relatively small body and list text, with some light gray labels on a warm light background.",
+          "why": "The smaller labels and supporting copy are less immediately legible than the rest of the page, especially for desktop scanning.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The photographs show stacked plastic pallets, wrapped bales and compacted blue rigid plastic consistent with the page subject."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "Get a Quote buttons are visible in the hero and at the pricing section, with supporting picture-submission links near the FAQ."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Photographic hero, split image-and-text section, FAQ band and dark footer create distinct visual intervals."
+        },
+        {
+          "dimension": "composition",
+          "observed": "The desktop page balances a left content column against large photographs on the right, with centered pricing content and a full-width footer."
+        }
+      ]
+    },
+    {
+      "pair": "/sell-scrap-plastic::desktop_1440",
+      "trial": 3,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 2,
+        "authentic_imagery": 2,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 1,
+        "typography": 0,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.88,
+      "short_reason": "IMAGE A uses specific photographs of plastic bales, a strong hero overlay and varied image-and-text sections that make the industrial recycling offer tangible. IMAGE B is clean and readable but consists mostly of left-aligned text on white, leaving imagery absent and much of the page visually empty.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "left side",
+          "quoted_text": "You can sell your scrap plastic to Scrap Management",
+          "observed": "The light gradient overlay leaves parts of the background bales visible behind the paragraph while the text remains readable.",
+          "why": "This slightly reduces text-background separation, though not enough to make the copy illegible.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A green 'Get a Quote' button appears prominently in the hero and again in the pricing section."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The hero and material sections use specific photographs of stacked plastic bales and baled material."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green, black, off-white panels and green rules are carried consistently through navigation, headings and buttons."
+        }
+      ]
+    },
+    {
+      "pair": "/sell-scrap-plastic::iphone_14",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 1,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 2,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 1,
+        "professional_polish": 1,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.88,
+      "short_reason": "IMAGE B pairs the same plain, readable copy with real baled-plastic and pallet photographs, numbered rigid-plastic items, green rules and a darker footer, giving the page stronger rhythm and industrial credibility. IMAGE A is clean and legible but wall-of-text plain, with no pictures and weak section separation.",
+      "candidate_findings": [
+        {
+          "dimension": "information_density",
+          "section": "Rigid plastics",
+          "region": "middle of the page",
+          "quoted_text": "1 HDPE drums 2 IBC totes 3 Plastic pallets 4 PP tubs and lids 5 MRP, mixed rigid plastic",
+          "observed": "Five simple bullet items are expanded into tall numbered rows separated by green rules.",
+          "why": "The treatment adds considerable vertical length for a short list, slowing skimming on mobile.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.85
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Photographs show pallets, bales and blue industrial film in an outdoor yard, specific to the scrap-plastic business."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow page keeps readable text, single-column stacking, clear buttons and non-colliding navigation."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green rules, green numerals, green buttons, the logo and dark footer form one consistent identity."
+        },
+        {
+          "dimension": "TEXT_CLIPPING",
+          "observed": "No text is visibly clipped or obscured."
+        }
+      ]
+    },
+    {
+      "pair": "/sell-scrap-plastic::iphone_14",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -2,
+        "brand_coherence": -1,
+        "conversion_clarity": -1,
+        "trust_and_credibility": -2,
+        "authentic_imagery": -2,
+        "content_readability": 0,
+        "information_density": -1,
+        "spacing_and_rhythm": -2,
+        "mobile_usability": -1,
+        "professional_polish": -2,
+        "typography": -1,
+        "composition": -2,
+        "art_direction": -2,
+        "distinctiveness": -2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.71,
+      "short_reason": "IMAGE A carries industrial material photography and stronger section rhythm through the page. IMAGE B is readable and keeps Get a Quote in the header, but its long white page without imagery feels generic and under-informative for bulk plastic recyclers.",
+      "candidate_findings": [
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "Rigid plastics",
+          "region": "middle of page",
+          "quoted_text": "1 HDPE drums",
+          "observed": "Each numbered material type occupies a tall, separately ruled row.",
+          "why": "The generous repetition provides clear pacing at the cost of a very long mobile section.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.87
+        },
+        {
+          "dimension": "content_readability",
+          "section": "How to photograph your material",
+          "region": "lower page",
+          "quoted_text": "How to photograph your material",
+          "observed": "Instruction text sits over a subtle diagonal-line background beside a green vertical rule.",
+          "why": "The background pattern slightly reduces contrast, though the text remains readable.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Photographs show stacked industrial plastic, compressed stretch film, and a blue wire-bound bale."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A prominent Get a Quote button appears in the hero and again near the pricing explanation."
+        }
+      ]
+    },
+    {
+      "pair": "/sell-scrap-plastic::iphone_14",
+      "trial": 3,
+      "candidate_side": "A",
+      "raw_preference": "TIE",
+      "candidate_preference": "TIE",
+      "candidate_delta": {
+        "visual_hierarchy": 0,
+        "brand_coherence": 0,
+        "conversion_clarity": 0,
+        "trust_and_credibility": 0,
+        "authentic_imagery": -1,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": 0,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.73,
+      "short_reason": "IMAGE A has useful material photographs and stronger section variety but omits the persistent header quote action and over-spaces the rigid-plastics list. IMAGE B is cleaner, faster to scan and more direct about quoting, but is entirely text-only. The tradeoff is broadly even.",
+      "candidate_findings": [
+        {
+          "dimension": "information_density",
+          "section": "Rigid plastics",
+          "region": "middle of page",
+          "quoted_text": "1 HDPE drums ... 5 MRP, mixed rigid plastic",
+          "observed": "Five short list items occupy five tall, separately divided rows with very large numerals.",
+          "why": "The list is unusually slow to scan and uses much more vertical space than the content warrants.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.91
+        },
+        {
+          "dimension": "content_readability",
+          "section": "Hero",
+          "region": "upper center",
+          "quoted_text": "You can sell your scrap plastic to Scrap Management, which pays a competitive price and picks up if you have enough material to make a full semi-load.",
+          "observed": "The introductory paragraph runs as a tall, roughly seven-line block with generous line spacing.",
+          "why": "The long measure makes the opening copy slower to scan than the tighter paragraph in IMAGE B.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "mobile_usability",
+          "section": "Header",
+          "region": "top-left and top-right",
+          "quoted_text": "SCRAPMANAGEMENT.COM Menu",
+          "observed": "The logo is small and the quote action is not present in the header, unlike IMAGE B's compact header with a green quote button.",
+          "why": "The persistent route to the conversion action is less immediate, although the main quote button below remains visible.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "Questions",
+          "region": "lower page",
+          "quoted_text": "Questions",
+          "observed": "The two questions are long rows divided by repeated green rules, with generous horizontal and vertical separators.",
+          "why": "The repeated rules make a short FAQ feel more segmented than the simpler, tightly grouped questions in IMAGE B.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "A large hero heading, short introduction and prominent green quote button establish a clear first, second and third step."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The photographs visibly show stacked pallets, wrapped bales and compressed blue plastic material relevant to the service."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow layout uses full-width text and photographs without visible clipping or horizontal overflow."
+        },
+        {
+          "dimension": "BLANK_OR_UNPAINTED",
+          "observed": "The page is painted throughout, with no visibly missing content areas."
+        }
+      ]
+    },
+    {
+      "pair": "/our-advantage::desktop_1440",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 2,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 2,
+        "content_readability": 1,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 0,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.94,
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "upper center",
+          "quoted_text": "We go beyond traditional recycling with strategic waste solutions that drive both environmental and business value.",
+          "observed": "The introductory paragraph is centered, large and set to fairly short lines across a wide hero.",
+          "why": "Centered multiline body copy is slower to read than the left-aligned copy in IMAGE A.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.75
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The final call to action is emphasized in a dark full-width band with a centered green Get a Quote button and secondary links beneath."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The large photograph shows a mound of mixed scrap containers and packaging in a collecting or sorting setting, relevant to plastic recycling."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "The page alternates white, warm neutral and black sections, with ruled lists, a timeline and a two-column feature block."
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The hero is centered and contained in a pale panel; the compact list, numbered timeline and green-numbered feature grid give the following sections distinct visual structure before the dark conversion band."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Bright green, black, warm cream and white are carried consistently through the wordmark, rules, numbers, buttons, photography and dark footer."
+        }
+      ]
+    },
+    {
+      "pair": "/our-advantage::desktop_1440",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": -1,
+        "conversion_clarity": 0,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -1,
+        "content_readability": 0,
+        "information_density": -1,
+        "spacing_and_rhythm": -2,
+        "mobile_usability": 0,
+        "professional_polish": -1,
+        "typography": 0,
+        "composition": -1,
+        "art_direction": -2,
+        "distinctiveness": -1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.86,
+      "short_reason": "IMAGE A carries one industrial identity through cream and dark bands, green rules and numerals, and a relevant scrap photograph. IMAGE B is readable and clear about Get a Quote, but its single narrow left-aligned column leaves the desktop surface mostly empty and unvisual.",
+      "candidate_findings": [
+        {
+          "dimension": "content_readability",
+          "section": "network section",
+          "region": "middle left",
+          "observed": "The four network benefits are set as widely spaced single-line rows separated by thin rules.",
+          "why": "The separation is legible but the rows leave a large amount of visually empty width and height.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The hero headline, section headings, numbered process, four large green numerals, and final CTA form a clear descending hierarchy."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Bright and dark greens, black type, cream fields, thin rules, and the dark closing band consistently reinforce the brand."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "A persistent Get a Quote button appears in the header and the final dark band repeats it prominently."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "The large photograph shows a dense pile of mixed plastic scrap and is explicitly relevant to the recycling business."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Centered hero, ruled list, cream process section, split text-and-photo block, white band, dark CTA, and footer give deliberate changes of pace."
+        },
+        {
+          "dimension": "critical_defects",
+          "observed": "No blank areas, broken images, overflow, clipped copy, colliding navigation, or obscured primary CTA are visible."
+        }
+      ]
+    },
+    {
+      "pair": "/our-advantage::desktop_1440",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 2,
+        "trust_and_credibility": 1,
+        "authentic_imagery": 1,
+        "content_readability": 1,
+        "information_density": 2,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 1,
+        "professional_polish": 2,
+        "typography": 2,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.9,
+      "short_reason": "IMAGE B composes the material into a branded page with varied sections, a scrap photograph, numbered benefits and a strong repeated quote action. IMAGE A is legible but remains an undistinguished, mostly narrow text column with little visual rhythm.",
+      "candidate_findings": [
+        {
+          "dimension": "authentic_imagery",
+          "section": "difference",
+          "region": "right side",
+          "observed": "The only large photograph shows a mixed pile of consumer packaging and cans rather than industrial plastic scrap.",
+          "why": "The image does not closely match the industrial-audience subject in the surrounding copy.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "center",
+          "observed": "The centered introductory paragraph spans several lines while the final line contains only the word progress.",
+          "why": "The narrow centered measure produces an awkward short last line and slows reading.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green accents, black type, pale neutral panels and footer treatment consistently carry the logo colors through the page."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "Get a Quote is visible in the header and again in a high-contrast closing band with supporting contact links."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Centered hero, ruled list, timeline panel, image-and-number grid, dark CTA band and footer create distinct changes of pace."
+        },
+        {
+          "dimension": "critical_defects",
+          "observed": "No blank regions, clipping, broken images, navigation collisions or obscured actions were visible."
+        }
+      ]
+    },
+    {
+      "pair": "/our-advantage::iphone_14",
+      "trial": 1,
+      "candidate_side": "A",
+      "raw_preference": "A",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": -1,
+        "brand_coherence": 0,
+        "conversion_clarity": 1,
+        "trust_and_credibility": -1,
+        "authentic_imagery": -1,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": -1,
+        "mobile_usability": -1,
+        "professional_polish": -1,
+        "typography": -1,
+        "composition": -1,
+        "art_direction": -2,
+        "distinctiveness": -2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.6,
+      "short_reason": "IMAGE A turns the same content into a more intentional editorial page through striped hero art, pale panels, green rules, process numbering, and one material-specific photograph. IMAGE B is readable and puts Get a Quote in the header, but its uniform lists lack visual specificity and pacing.",
+      "candidate_findings": [
+        {
+          "dimension": "conversion_clarity",
+          "section": "header",
+          "region": "top-right",
+          "quoted_text": "Menu",
+          "observed": "The first screen shows only a Menu control; no quote or contact button is visible.",
+          "why": "A buyer must open navigation or scroll a long way before finding a direct way to act.",
+          "severity": "major",
+          "direction": "template_or_styling",
+          "confidence": 0.88
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero",
+          "region": "upper center",
+          "quoted_text": "We go beyond traditional recycling with strategic waste solutions that drive both environmental and business value.",
+          "observed": "A long hero paragraph is centered in a narrow column while the following sections are left aligned.",
+          "why": "Centered long-form copy produces ragged reading edges and slows scanning compared with the later left-aligned text.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.82
+        },
+        {
+          "dimension": "authentic_imagery",
+          "section": "The Scrap Management difference",
+          "region": "lower page, below the numbered list",
+          "observed": "A full-width photograph shows a dense pile of mixed plastic scrap.",
+          "why": "The image is specific to the material being processed, although it is used only once and provides modest explanatory detail.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.74
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "professional_polish",
+          "observed": "Headings, rules, numbered markers, and the vertical green process line align consistently down the mobile page."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green accents, bold black type, pale neutral panels, and the diagonal hero pattern form a consistent identity."
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "Large headings, numbered process steps, and oversized green numerals establish a clear reading order."
+        }
+      ]
+    },
+    {
+      "pair": "/our-advantage::iphone_14",
+      "trial": 2,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 1,
+        "brand_coherence": 2,
+        "conversion_clarity": 2,
+        "trust_and_credibility": 2,
+        "authentic_imagery": 1,
+        "content_readability": 1,
+        "information_density": 1,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 1,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 1,
+        "art_direction": 2,
+        "distinctiveness": 1
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.78,
+      "candidate_findings": [
+        {
+          "dimension": "authentic_imagery",
+          "section": "after the scrapping-management difference",
+          "region": "lower middle, full-width image",
+          "observed": "A full-width photograph shows a heap of mixed colorful scrap plastic on a dark ground.",
+          "why": "The photograph is directly relevant to the business and breaks up an otherwise text-heavy mobile page.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.68
+        },
+        {
+          "dimension": "information_density",
+          "section": "network benefits",
+          "region": "upper middle",
+          "quoted_text": "Place materials strategically for maximum value",
+          "observed": "IMAGE B converts the four benefits into widely spaced rows separated by thin rules instead of one compact bulleted list.",
+          "why": "The added spacing and rules make the benefits easier to scan on a narrow screen.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.8
+        },
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "top",
+          "quoted_text": "Industrial waste into strategic value",
+          "observed": "The hero is centered on a warm tinted field with subtle diagonal linework, while later sections use left alignment and alternating backgrounds.",
+          "why": "The opening is visually distinct and clearly establishes the primary message before the page shifts into detailed content.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "conversion_clarity",
+          "section": "closing call to action",
+          "region": "near bottom",
+          "quoted_text": "From a cost center to a value driver",
+          "observed": "The closing section is set on a dark background with a bright green Get a Quote button, followed by two text links.",
+          "why": "The contrasting block concentrates attention on the final conversion step.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.85
+        },
+        {
+          "dimension": "content_readability",
+          "section": "hero supporting paragraph",
+          "region": "top",
+          "quoted_text": "We go beyond traditional recycling",
+          "observed": "The centered hero paragraph wraps into many short lines on the narrow viewport.",
+          "why": "Centered, multi-line body copy is somewhat less effortless to read than the left-aligned paragraphs below.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.65
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green accents, black typography, warm neutral panels, thin rules, and the logo are carried consistently through the page."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Alternating white, warm neutral, dark, and image-filled sections create clear changes of pace."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Headings, rules, numbered items, image edges, CTA, and footer are aligned consistently across the mobile layout."
+        }
+      ]
+    },
+    {
+      "pair": "/our-advantage::iphone_14",
+      "trial": 3,
+      "candidate_side": "B",
+      "raw_preference": "B",
+      "candidate_preference": "CANDIDATE",
+      "candidate_delta": {
+        "visual_hierarchy": 2,
+        "brand_coherence": 2,
+        "conversion_clarity": 1,
+        "trust_and_credibility": 2,
+        "authentic_imagery": 1,
+        "content_readability": 1,
+        "information_density": 2,
+        "spacing_and_rhythm": 2,
+        "mobile_usability": 2,
+        "professional_polish": 2,
+        "typography": 1,
+        "composition": 2,
+        "art_direction": 2,
+        "distinctiveness": 2
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.93,
+      "short_reason": "IMAGE B gives the same text stronger hierarchy and rhythm through pale bands, rules, green numerals, a dark closing panel and a visible scrap-plastic photograph. IMAGE A is readable but remains a plain stack of similar white text sections, with a cramped header.",
+      "candidate_findings": [
+        {
+          "dimension": "brand_coherence",
+          "section": "hero and footer",
+          "region": "top and bottom",
+          "quoted_text": "SCRAPMANAGEMENT.COM",
+          "observed": "The logo and centered wordmark use a black-and-green identity repeated without a visible CTA in the mobile header.",
+          "why": "The header is internally coherent.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.6
+        },
+        {
+          "dimension": "content_readability",
+          "section": "our difference",
+          "region": "lower middle",
+          "quoted_text": "1 Proven excellence",
+          "observed": "Large green numerals begin each separated item and the description sits below the bold label.",
+          "why": "The numbered treatment improves scanning.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.75
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The dark closing section contains a prominent green Get a Quote button."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "A large photograph shows mixed scrap plastic, directly relevant to the business."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "Sections are clearly separated and the narrow page is deliberately composed rather than merely stacked."
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "decisive": 17,
+    "candidate_wins": 17,
+    "win_rate": 1,
+    "wilson_lower_bound": 0.8156763396284354,
+    "mean_delta": {
+      "visual_hierarchy": 0.333,
+      "brand_coherence": 0.556,
+      "conversion_clarity": 0.722,
+      "trust_and_credibility": 0.333,
+      "authentic_imagery": 0.167,
+      "content_readability": 0.278,
+      "information_density": 0.278,
+      "spacing_and_rhythm": 0.667,
+      "mobile_usability": 0.333,
+      "professional_polish": 0.556,
+      "typography": 0.333,
+      "composition": 0.556,
+      "art_direction": 0.333,
+      "distinctiveness": 0.333
+    }
+  },
+  "instruction_sha256": "ac6ab49347f010a90b31b3609a98bbfd5c3f63c71b789cd3846cd0f0e97483e9",
+  "prompt_version": "blind-judge-findings/v1",
+  "rubric": "blind-pairwise-aesthetic/v2",
+  "captures": [
+    {
+      "pair": "/::desktop_1440",
+      "page": "/",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/candidate_index_desktop_1440.png",
+        "sha256": "bd5b5b9b7a6cc7f3a51852eec2f51b07bedd1acb1e163072065a401180216086"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/baseline_index_desktop_1440.png",
+        "source": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist/",
+        "sha256": "85b9e6dfb4ddec2c7f3158034a1ca8a294d2e501bce12d21da9929c77c694d14",
+        "route": "/"
+      }
+    },
+    {
+      "pair": "/::iphone_14",
+      "page": "/",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/candidate_index_iphone_14.png",
+        "sha256": "6583127bfeff64e3cbbfd6812e72ac7d0079a0529fe03b5d44b026de94b1052b"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/baseline_index_iphone_14.png",
+        "source": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist/",
+        "sha256": "6b61bb901f09942e71da54d5207b7ea3c5c895188514c85dc0b7bb5621e55148",
+        "route": "/"
+      }
+    },
+    {
+      "pair": "/sell-scrap-plastic::desktop_1440",
+      "page": "/sell-scrap-plastic",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/candidate_sell-scrap-plastic_desktop_1440.png",
+        "sha256": "4f55f8f4efab7ed6d1ef604b439ee991e72207282c978f7631a5c15d52a85c84"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/baseline_sell-scrap-plastic_desktop_1440.png",
+        "source": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist/sell-scrap-plastic",
+        "sha256": "e667a107734bb1d3d93f3bf8c68ee1ae02dfdbef71c74160ef25605167d08941",
+        "route": "/sell-scrap-plastic"
+      }
+    },
+    {
+      "pair": "/sell-scrap-plastic::iphone_14",
+      "page": "/sell-scrap-plastic",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/candidate_sell-scrap-plastic_iphone_14.png",
+        "sha256": "f5c7f6ea00aa503efe2a574dfb8dce89b727dce64ab215ab35208eb170ec59a6"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/baseline_sell-scrap-plastic_iphone_14.png",
+        "source": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist/sell-scrap-plastic",
+        "sha256": "fab5ef532e7c42ba72adca847e56e81b30d8afe8a2116aa40f2beace1d8f0e15",
+        "route": "/sell-scrap-plastic"
+      }
+    },
+    {
+      "pair": "/our-advantage::desktop_1440",
+      "page": "/our-advantage",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/candidate_our-advantage_desktop_1440.png",
+        "sha256": "028dd727ef94a756aa53a94644cdace8ceb222baf7ab8a0ccc9f55c9887573ba"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/baseline_our-advantage_desktop_1440.png",
+        "source": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist/our-advantage",
+        "sha256": "37ce10b9e60024514192efb5a2179da8702cd26b091ea2c64b8ceaa4f7c98cf5",
+        "route": "/our-advantage"
+      }
+    },
+    {
+      "pair": "/our-advantage::iphone_14",
+      "page": "/our-advantage",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/candidate_our-advantage_iphone_14.png",
+        "sha256": "01f19eb6d2f5fb987e73d7d56e1c6f369a40da2e8f62fb81b861e8b5ca8fef75"
+      },
+      "baseline": {
+        "path": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/judge/vs-C0/captures-c16-scrap-g-C1-vs-C0/baseline_our-advantage_iphone_14.png",
+        "source": ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C0/work/dist/our-advantage",
+        "sha256": "db985f28c15a8a3f24b6e1dd80c4eb76ecb6dfa9187744fee47ddc6c41dde09a",
+        "route": "/our-advantage"
+      }
+    }
+  ],
+  "failed_trials": [],
+  "errors": []
+}

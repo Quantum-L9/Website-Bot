@@ -1,0 +1,662 @@
+{
+  "schema": "website-bot.quality-delta-index/v1",
+  "schema_version": "1.0.0",
+  "rules_version": "website-bot.campaign-rules/v3",
+  "campaign_id": "c16-scrap-g",
+  "candidate_id": "C1",
+  "results": [
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "accessibility.contrast",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": null,
+        "champion": null,
+        "challenger": null
+      },
+      "verdict_vs_baseline": null,
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "LOW",
+      "measurements": {
+        "gaps": 8
+      },
+      "status": "INCONCLUSIVE",
+      "inconclusive_reason": "undecided",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "accessibility.structure",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "architecture.route_coverage",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "architecture.section_conformance",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "business.fact_accuracy",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "content.requirement_coverage",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "content.unsupported_claims",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "conversion.mobile_cta",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "conversion.primary_cta",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "conversion.trust_visibility",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": null,
+        "champion": null,
+        "challenger": null
+      },
+      "verdict_vs_baseline": null,
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "LOW",
+      "measurements": {
+        "gaps": 0
+      },
+      "status": "INCONCLUSIVE",
+      "inconclusive_reason": "person",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "performance.asset_weight",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "responsive.navigation",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "responsive.overflow",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "responsive.touch_targets",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "runtime.asset_failures",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "runtime.broken_links",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "seo.intent_alignment",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "seo.internal_links",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "seo.metadata",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": true,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "visual.brand_distinction",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "visual.coherence",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "visual.hierarchy",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "visual.legibility",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    },
+    {
+      "schema": "website-bot.quality-dimension-result/v1",
+      "schema_version": "1.0.0",
+      "dimension": "visual.spacing",
+      "candidate_id": "C1",
+      "campaign_id": "c16-scrap-g",
+      "evidence": {
+        "baseline": "C0",
+        "champion": null,
+        "challenger": "C1"
+      },
+      "verdict_vs_baseline": "NON_REGRESSED",
+      "verdict_vs_champion": null,
+      "hard_gate": false,
+      "responsible_layer": "PRESENTATION",
+      "confidence": "HIGH",
+      "measurements": {
+        "findings": 0,
+        "fail": 0,
+        "warn": 0,
+        "excess_px": 0
+      },
+      "status": "PASS",
+      "evidence_refs": [
+        ".l9/campaigns/scrapmanagement_com/c16-scrap-g/candidates/C1/observation.json"
+      ]
+    }
+  ],
+  "aggregate": {
+    "hard_gate_failures": [],
+    "regressions_vs_baseline": [],
+    "regressions_vs_champion": [],
+    "inconclusive": [
+      "conversion.trust_visibility",
+      "accessibility.contrast"
+    ]
+  }
+}

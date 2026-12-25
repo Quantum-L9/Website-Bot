@@ -17,11 +17,7 @@ const PRESENTATION = "semantic/sce-gdr-02/presentation/quantumaipartners_com.v1.
 const SCHEMA = "schemas/presentation-spec.schema.json";
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-const ON_ACCENT_SELECTORS = [
-  ".action-primary",
-  '.active-pill-and-glyph [aria-current="page"]',
-  ".diagram-states .current",
-];
+const ON_ACCENT_SELECTORS = [".action-primary", '.active-pill-and-glyph [aria-current="page"]'];
 
 /** WCAG 2.x relative luminance and contrast ratio of two #RRGGBB colours. */
 const luminance = (hex: string) => {
@@ -51,6 +47,17 @@ test("L4-G6: on-accent text takes the colour chosen for the accent, in the templ
   for (const path of [CSS, `${REALIZED}/src/styles/global.css`])
     for (const selector of ON_ACCENT_SELECTORS)
       assert.equal(textProperty(read(path), selector), "color-on-action", `${path}: ${selector}`);
+});
+
+test("a diagram's step in hand stands on a tint of its ground, so its text keeps the text colour", () => {
+  for (const path of [CSS, `${REALIZED}/src/styles/global.css`]) {
+    const rule = /\n\.diagram-states \.current \{([^}]*)\}/.exec(read(path))?.[1] ?? "";
+    assert.match(
+      rule,
+      /background: color-mix\(in srgb, var\(--color-accent\) 14%, var\(--color-ground\)\)/,
+    );
+    assert.equal(textProperty(read(path), ".diagram-states .current"), undefined, path);
+  }
 });
 
 test("L4-G6: on-accent text is the ground on a light scheme, the text on a dark one, at 4.5:1", () => {

@@ -150,6 +150,8 @@ export interface ImageSlotSpec {
    * for a generator and so says how a picture should look, not what it is of. Empty matches nothing.
    */
   suits?: string;
+  /** The picture the presentation names for this slot, by id; no other one serves it. */
+  chosen?: string;
   generation?: {
     intent: string;
     subject?: string;

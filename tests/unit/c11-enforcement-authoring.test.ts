@@ -171,11 +171,15 @@ const templates = (root: string) =>
 
 void test("E5 positive: the reusable templates carry no client identity and no asset is a page or bundle", () => {
   const identities = clientIdentities(ROOT);
-  // One identity per client, and one DomainSpec envelope per client at the top of
-  // semantic/ (finding L4-G5: the count is derived, never fixed at two).
-  const domainSpecs = readdirSync(join(ROOT, "semantic")).filter((name) =>
-    name.endsWith(".semantic-spec.yaml"),
-  );
+  // One identity per client, and one DomainSpec envelope per client at the top of semantic/ or, for a
+  // qualification client, of semantic/c16/ (finding L4-G5: the count is derived, never fixed at two).
+  const domainSpecs = [
+    ...new Set(
+      ["semantic", "semantic/c16"]
+        .flatMap((folder) => readdirSync(join(ROOT, folder)))
+        .filter((name) => name.endsWith(".semantic-spec.yaml")),
+    ),
+  ];
   assert.ok(domainSpecs.length >= 2, "at least two authored clients");
   assert.equal(
     identities.length,

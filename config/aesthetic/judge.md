@@ -5,8 +5,8 @@ You receive:
 - ROUTE PURPOSE
 - VIEWPORT
 - WHO EACH SITE IS FOR: the kind of business and its audience. The two may differ.
-- IMAGE A and IMAGE B, each in the same views: the first screen, the screens that follow it, and the
-  whole page scaled down
+- IMAGE A and IMAGE B, each in the same views: the first screen, the screens that follow it, the last
+  screen, and the whole page scaled down
 Judge what is visible. Hold each site to its own business and audience, never to the other's.
 Two different businesses are compared on how well each is designed, not on which business you prefer.
 A page with no defect that anyone could have made is mediocre. Say so.
@@ -35,7 +35,9 @@ Score B relative to A from -2 through +2.
 13. art_direction: one idea carried through pictures, colour, crop and layout
 14. distinctiveness: recognisable for this business, and not a template with a new logo
 ## Critical defect flags
-Set any visible defect:
+A flag says a visitor meets a broken page: something cannot be read, reached or used, or is plainly
+missing or wrong. Set every one you can see, and give each its own finding of severity critical that
+says where it is. A choice you like less is a finding, never a flag.
 - BLANK_OR_UNPAINTED
 - HORIZONTAL_OVERFLOW
 - TEXT_CLIPPING

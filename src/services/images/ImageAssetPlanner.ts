@@ -504,6 +504,33 @@ function generatedOrCapped(
   return { source: "generated", compiledBrief: briefFromSlot(slot) };
 }
 
+/**
+ * The picture a presentation named for a slot: that one, or none. A name settles which picture suits,
+ * never what it is evidence of: a factual role still needs a picture that shows it.
+ */
+function chosenPicture(
+  slot: ImageSlotSpec,
+  id: string,
+  inputs: PlanInputs,
+  used: ReadonlySet<string>,
+): ImageAssetResolution {
+  const unresolved = (reason: string): ImageAssetResolution => ({ source: "unresolved", reason });
+  if (used.has(id)) return unresolved(`picture ${id} is already shown; each is shown once`);
+  const provided = inputs.provided.find((candidate) => candidate.id === id);
+  const harvested = inputs.sourceCandidates.find((candidate) => candidate.id === id);
+  if (!provided && !harvested) return unresolved(`${id} is not the id of a supplied picture`);
+  if (provided?.intendedPlacement && !intendedFor(slot, provided.intendedPlacement))
+    return unresolved(`the client placed picture ${id} at ${provided.intendedPlacement}`);
+  const proves = provided
+    ? !isFactualSlot(slot) || semanticallySuits(slot, provided)
+    : evidencesFactualRole(slot, harvested as IngestedImage);
+  if (!proves)
+    return unresolved(
+      `picture ${id} does not show ${placementRole(slot.placement)}; use another role`,
+    );
+  return { source: provided ? "provided" : "source-site", candidateId: id, score: 100 };
+}
+
 function resolveSlot(
   slot: ImageSlotSpec,
   inputs: PlanInputs,
@@ -511,6 +538,8 @@ function resolveSlot(
   usedSource: Set<string>,
   generatedOnRoute: Map<string, number>,
 ): ImageAssetResolution {
+  if (slot.chosen)
+    return chosenPicture(slot, slot.chosen, inputs, new Set([...usedProvided, ...usedSource]));
   // An explicitly assigned client asset is never excluded by a slot's
   // preferred-source order (e.g. a blueprint that prefers generation).
   const assigned = explicitProvided(slot, inputs.provided, usedProvided);
@@ -552,7 +581,10 @@ export function planImageAssets(inputs: PlanInputs): ImageAssetPlan {
   // Required slots claim the per-page generation cap before optional ones.
   const ordered = [...inputs.slots].sort(
     (a, b) =>
-      slotAssignPriority(a) - slotAssignPriority(b) || Number(b.required) - Number(a.required),
+      // A picture that was named is taken before a slot that would accept any.
+      Number(Boolean(b.chosen)) - Number(Boolean(a.chosen)) ||
+      slotAssignPriority(a) - slotAssignPriority(b) ||
+      Number(b.required) - Number(a.required),
   );
   for (const slot of ordered) {
     const resolution = resolveSlot(slot, inputs, usedProvided, usedSource, generatedOnRoute);

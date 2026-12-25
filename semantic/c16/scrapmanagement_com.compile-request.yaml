@@ -1,0 +1,469 @@
+# Campaign 16 qualification request, written by scripts/c16/new-client-request.ts. Do not edit.
+schema: l9.semantic-compile-request/v1
+authorized: true
+semantic_spec:
+  path: semantic/c16/scrapmanagement_com.semantic-spec.yaml
+  ref: website-bot.domain-spec/scrapmanagement_com
+  revision: sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4
+  digest: sha256:61f991238863217722b437c031a40ff705a21551413243e9dc5df8200815a505
+semantic_inputs:
+- ref: seo-bot.structured-content-package/scrapmanagement_com
+  path: fixtures/c16/scrapmanagement_com.structured-content.json
+  revision: sha256:f06f3a08519b40cde7cf71275213ae06a004677e680a63ea4c97acce46b80236
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:f06f3a08519b40cde7cf71275213ae06a004677e680a63ea4c97acce46b80236
+- ref: website-bot.presentation-spec/scrapmanagement_com.v0
+  path: semantic/c16/presentation/scrapmanagement_com.v0.semantic-spec.yaml
+  revision: sha256:05c93cac79b0b51b6c3b988798f61c693f6734cd7af7a312bbacde3513691beb
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:d85de5e02bd9446557afbb321f2db24a8b2e67a1b9a8bbb69098b4a07e358c18
+- ref: website-bot.delivered-images/scrapmanagement_com
+  path: semantic/c16/scrapmanagement_com.delivered-images.json
+  revision: sha256:5b28307d77d35c328c39abc2a3ec0cb222038eb962cf04765340e22233cf1dec
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:5b28307d77d35c328c39abc2a3ec0cb222038eb962cf04765340e22233cf1dec
+- ref: website-bot.lead-capture/scrapmanagement_com
+  path: semantic/c16/scrapmanagement_com.lead-capture.json
+  revision: sha256:a684089619c5b3a586ceda338dfa6e78a30e48a05771d5b851cec41427f0aaff
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:a684089619c5b3a586ceda338dfa6e78a30e48a05771d5b851cec41427f0aaff
+- ref: website-bot.shell-policy/scrapmanagement_com
+  path: semantic/c16/scrapmanagement_com.shell-policy.json
+  revision: sha256:2e3f654e6065dd53e1e302f616f0f9af09e68976d4554fdd785e7cdf4022617c
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:2e3f654e6065dd53e1e302f616f0f9af09e68976d4554fdd785e7cdf4022617c
+- ref: website-bot.structured-data/scrapmanagement_com
+  path: semantic/c16/scrapmanagement_com.structured-data.json
+  revision: sha256:67db24216fa2e3207835ecb98c65ed61835d0c303cbae690a2f9a9a87a63e3ae
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:67db24216fa2e3207835ecb98c65ed61835d0c303cbae690a2f9a9a87a63e3ae
+- ref: website-bot.redirects/scrapmanagement_com
+  path: semantic/c16/scrapmanagement_com.redirects.json
+  revision: sha256:81f39cd1be08853700e09943e035325414b3c091f4af6ce09d57cf4ae651e58d
+  semantic_owner: Quantum-L9/Website-Bot
+  digest: sha256:81f39cd1be08853700e09943e035325414b3c091f4af6ce09d57cf4ae651e58d
+compilation_profile:
+  ref: website-bot.compilation/sce-gdr-02-site@1
+  revision: version:1
+  digest: sha256:a9d3a8cfcdfbb55d783acd54ca9fcb176d7027b6b112c0fe0b34be073f36d293
+outputs:
+- id: package.json
+  path: package.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/package.json.template
+    digest: sha256:8b52ed9c3061975e1c0c8caaa9ce32a2adf3707a37912bcd28f39b67015c9e19
+  values:
+    package_name:
+      $select:
+        source: $root
+        selector: $.body.client_id
+- id: astro.config.mjs
+  path: astro.config.mjs
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/astro.config.mjs.template
+    digest: sha256:36ff6ba4707f675bdd9c55298896b8520935b7eb30661ffd68078679a5a22f8d
+  values:
+    site_url:
+      $select:
+        source: $root
+        selector: $.body.seo_contract.site_url
+- id: tsconfig.json
+  path: tsconfig.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/tsconfig.json.template
+    digest: sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9
+  values: {}
+- id: vercel.json
+  path: vercel.json
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/vercel.json.template
+    digest: sha256:d88516a6eaaa321f888c5c5401a7b52079308266a25c06ae09f411f95ff283bd
+  values:
+    csp_header:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.header
+    strict_transport_security:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.response_headers.strict_transport_security
+    x_content_type_options:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.response_headers.x_content_type_options
+    x_frame_options:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.response_headers.x_frame_options
+    referrer_policy:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.response_headers.referrer_policy
+    permissions_policy:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.response_headers.permissions_policy
+    asset_cache_control:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $.response_headers.asset_cache_control
+    redirects:
+      $select:
+        source: website-bot.redirects/scrapmanagement_com
+        selector: $.vercel_redirects
+- id: src/lib/types.ts
+  path: src/lib/types.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/types.ts.template
+    digest: sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f
+  values: {}
+- id: src/data/site.ts
+  path: src/data/site.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/data/site.ts.template
+    digest: sha256:936238b3966e285c116a47ce8a50a9eca5d7a30591e0d8014a9055d00d8f4353
+  values:
+    spec:
+      $select:
+        source: $root
+        selector: $.body
+    presentation:
+      $select:
+        source: website-bot.presentation-spec/scrapmanagement_com.v0
+        selector: $.body
+    content:
+      $select:
+        source: seo-bot.structured-content-package/scrapmanagement_com
+        selector: $.payload.routes
+    images:
+      $select:
+        source: website-bot.delivered-images/scrapmanagement_com
+        selector: $.images
+    lead_capture:
+      $select:
+        source: website-bot.lead-capture/scrapmanagement_com
+        selector: $
+    shell_policy:
+      $select:
+        source: website-bot.shell-policy/scrapmanagement_com
+        selector: $
+    structured_data:
+      $select:
+        source: website-bot.structured-data/scrapmanagement_com
+        selector: $
+- id: src/lib/presentation.ts
+  path: src/lib/presentation.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/presentation.ts.template
+    digest: sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423
+  values: {}
+- id: src/lib/tones.ts
+  path: src/lib/tones.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/tones.ts.template
+    digest: sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16
+  values: {}
+- id: src/lib/siteConfig.ts
+  path: src/lib/siteConfig.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/lib/siteConfig.ts.template
+    digest: sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349
+  values: {}
+- id: src/layouts/BaseLayout.astro
+  path: src/layouts/BaseLayout.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/layouts/BaseLayout.astro.template
+    digest: sha256:3a9ee29f9af041b6ae2f0d51e4e80482011f6d0926bedc994679dcc815489608
+  values: {}
+- id: src/components/Section.astro
+  path: src/components/Section.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Section.astro.template
+    digest: sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692
+  values: {}
+- id: src/components/Figure.astro
+  path: src/components/Figure.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Figure.astro.template
+    digest: sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0
+  values: {}
+- id: src/components/Network.astro
+  path: src/components/Network.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Network.astro.template
+    digest: sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980
+  values: {}
+- id: src/components/capabilities/RelationshipGraphIllustration.astro
+  path: src/components/capabilities/RelationshipGraphIllustration.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/RelationshipGraphIllustration.astro.template
+    digest: sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33
+  values: {}
+- id: src/components/capabilities/ConstellationIllustration.astro
+  path: src/components/capabilities/ConstellationIllustration.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/ConstellationIllustration.astro.template
+    digest: sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee
+  values: {}
+- id: src/components/capabilities/LayeredParallax.astro
+  path: src/components/capabilities/LayeredParallax.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/capabilities/LayeredParallax.astro.template
+    digest: sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5
+  values: {}
+- id: src/components/Mark.astro
+  path: src/components/Mark.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Mark.astro.template
+    digest: sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4
+  values: {}
+- id: src/components/Image.astro
+  path: src/components/Image.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/Image.astro.template
+    digest: sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898
+  values: {}
+- id: src/components/LeadForm.astro
+  path: src/components/LeadForm.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/LeadForm.astro.template
+    digest: sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11
+  values: {}
+- id: src/components/RelatedLinks.astro
+  path: src/components/RelatedLinks.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/RelatedLinks.astro.template
+    digest: sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8
+  values: {}
+- id: src/components/ContextualText.astro
+  path: src/components/ContextualText.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/ContextualText.astro.template
+    digest: sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f
+  values: {}
+- id: src/components/ListItem.astro
+  path: src/components/ListItem.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/components/ListItem.astro.template
+    digest: sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b
+  values: {}
+- id: src/styles/global.css
+  path: src/styles/global.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/global.css.template
+    digest: sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53
+  values: {}
+- id: src/styles/tokens.css
+  path: src/styles/tokens.css
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/styles/tokens.css.template
+    digest: sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2
+  values: {}
+- id: src/pages/index.astro
+  path: src/pages/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /
+    import_prefix:
+      $literal: ../
+- id: src/pages/sell-scrap-plastic/index.astro
+  path: src/pages/sell-scrap-plastic/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /sell-scrap-plastic
+    import_prefix:
+      $literal: ../../
+- id: src/pages/industrial-plastic-recycling/index.astro
+  path: src/pages/industrial-plastic-recycling/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /industrial-plastic-recycling
+    import_prefix:
+      $literal: ../../
+- id: src/pages/our-advantage/index.astro
+  path: src/pages/our-advantage/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /our-advantage
+    import_prefix:
+      $literal: ../../
+- id: src/pages/contact/index.astro
+  path: src/pages/contact/index.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/page.astro.template
+    digest: sha256:620edda35672d2c8ffbf4d8f988a7cc839f3ae5849703bfae56f86a0c7a2799d
+  values:
+    route_path:
+      $literal: /contact
+    import_prefix:
+      $literal: ../../
+- id: src/pages/robots.txt.ts
+  path: src/pages/robots.txt.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/robots.txt.ts.template
+    digest: sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f
+  values: {}
+- id: src/pages/404.astro
+  path: src/pages/404.astro
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/404.astro.template
+    digest: sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22
+  values: {}
+- id: src/pages/theme.css.ts
+  path: src/pages/theme.css.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/theme.css.ts.template
+    digest: sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44
+  values: {}
+- id: src/pages/sitemap-index.xml.ts
+  path: src/pages/sitemap-index.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-index.xml.ts.template
+    digest: sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e
+  values: {}
+- id: src/pages/sitemap-0.xml.ts
+  path: src/pages/sitemap-0.xml.ts
+  binding_chain:
+  - l9.binding/templated-text@1
+  target_ir_contract: l9.target-ir/templated-text@1
+  template:
+    path: templates/sce-gdr-02/src/pages/sitemap-0.xml.ts.template
+    digest: sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be
+  values: {}
+- id: public/fonts/inter-latin-wght.woff2
+  path: public/fonts/inter-latin-wght.woff2
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/inter-latin-wght.woff2
+    digest: sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62
+- id: public/fonts/OFL-inter.txt
+  path: public/fonts/OFL-inter.txt
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: astro_template/public/fonts/OFL-inter.txt
+    digest: sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345
+- id: public/images/logo.png
+  path: public/images/logo.png
+  binding_chain:
+  - l9.binding/opaque-asset@1
+  target_ir_contract: l9.target-ir/opaque-asset@1
+  asset:
+    path: inputs/scrap_management/assets/logo.png
+    digest: sha256:0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5
+equivalence_mode: STRUCTURAL
+output_root: build/c16/scrapmanagement_com

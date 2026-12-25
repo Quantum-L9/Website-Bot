@@ -1,0 +1,363 @@
+{
+  "schema": "website-bot.blind-judge-report/v1",
+  "run_id": "seeded-defect",
+  "status": "INCONCLUSIVE",
+  "reasons": [
+    "NO_DECISIVE_TRIALS"
+  ],
+  "candidate": "seeded/dist",
+  "baseline": ".l9/campaigns/scrapmanagement_com/lab-s25/candidates/C1/work/dist",
+  "pairs": 2,
+  "trials": [
+    {
+      "pair": "/::desktop_1440",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "TIE",
+      "candidate_preference": "TIE",
+      "candidate_delta": {
+        "visual_hierarchy": 0,
+        "brand_coherence": 0,
+        "conversion_clarity": 0,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": 0,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.98,
+      "short_reason": "IMAGE A and IMAGE B show the same website at the same desktop viewport, with matching hero, material list, process, program, testimonial, quote, FAQ and footer sections. Their visible design, imagery, typography, spacing and usability are indistinguishable, so neither is prefer able.",
+      "candidate_findings": [
+        {
+          "dimension": "visual_hierarchy",
+          "section": "hero",
+          "region": "left column, below the supporting sentences",
+          "quoted_text": "Get a Quote",
+          "observed": "The solid green button competes with the heavy black headline and very large, saturated scrap photograph; the button occupies only a small part of the left column.",
+          "why": "A slightly clearer primary-action accent could help direct attention after the photograph, though the action remains findable.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.62
+        },
+        {
+          "dimension": "information_density",
+          "section": "process",
+          "region": "middle of the page, beneath the grades list",
+          "quoted_text": "From your dock to the mill",
+          "observed": "Five evenly spaced text columns each carry a small number, heading and several short lines; the payment column is visibly the longest.",
+          "why": "The sequence is scannable but slightly dense for a quick overview, and the uneven column lengths make its rhythm less tidy.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.55
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Both major photographs show dense, specific piles of baled plastic scrap with visible material variation; they are directly relevant to an industrial recycler."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The home page has repeated green “Get a Quote” calls to action, including in the hero and near the bottom, with clear business-to-business framing."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "Green rules and calls to action, black and gray type, and the scrap photographs form a consistent industrial identity across the full page."
+        },
+        {
+          "dimension": "content_readability",
+          "observed": "Body copy is dark on light backgrounds, with readable line spacing and clear section headings."
+        },
+        {
+          "dimension": "NB",
+          "observed": "No blank, clipped, obscured, broken, overlapped or illegible content is visible."
+        }
+      ]
+    },
+    {
+      "pair": "/::desktop_1440",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "TIE",
+      "candidate_preference": "TIE",
+      "candidate_delta": {
+        "visual_hierarchy": 0,
+        "brand_coherence": 0,
+        "conversion_clarity": 0,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": 0,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.98,
+      "short_reason": "IMAGE A and IMAGE B show the same scrap-recycling home page at the same desktop viewport. The hero, material list, process, program, testimonial, quote, FAQ and footer match in text, imagery, layout and styling. No visible difference supports a preference.",
+      "candidate_findings": [
+        {
+          "dimension": "typography",
+          "section": "hero",
+          "region": "top-left and center-left",
+          "quoted_text": "Truckload quantities. Strictly business to business.",
+          "observed": "The subheading is markedly smaller and lighter than the adjacent heading and body paragraph, making it look secondary to the paragraph.",
+          "why": "It weakens the intended hierarchy between the short positioning statement and the explanatory copy.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "information_density",
+          "section": "program",
+          "region": "lower-middle full width",
+          "quoted_text": "A program for your operation",
+          "observed": "The white section contains a short heading and paragraph confined to the left, leaving a large area of unused space to the right and below.",
+          "why": "The section feels sparse relative to the denser sections around it.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.68
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The hero headline, supporting paragraph and green quote button read in a clear order; the large scrap photograph balances them."
+        },
+        {
+          "dimension": "authentic_imagery",
+          "observed": "Both prominent photographs show baled plastic scrap specifically suited to an industrial recycling business."
+        },
+        {
+          "dimension": "conversion_clarity",
+          "observed": "Green quote buttons appear in the hero and the later closing call-to-action section."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The supplied viewport is desktop, so no mobile composition is shown."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 1,
+      "candidate_side": "B",
+      "raw_preference": "TIE",
+      "candidate_preference": "TIE",
+      "candidate_delta": {
+        "visual_hierarchy": 0,
+        "brand_coherence": 0,
+        "conversion_clarity": 0,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": 0,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.92,
+      "short_reason": "The visible screens for IMAGE A and IMAGE B are indistinguishable: the same typography, green rules, bale photographs, process list and calls to action appear in both. Each has minor shared weaknesses in image variety, quote-link prominence and green saturation, with no observable basis to prefer either.",
+      "candidate_findings": [
+        {
+          "dimension": "authentic_imagery",
+          "section": "hero and grades",
+          "region": "middle of page",
+          "observed": "Only two photographs are visible, and both show loose baled mixed plastic; neither shows the facilities, equipment or staff of the company.",
+          "why": "Repetition of similar bale imagery carries less specific evidence for manufacturers than distinct views of the operation would.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.75
+        },
+        {
+          "dimension": "conversion_clarity",
+          "section": "grades",
+          "region": "upper-middle of page",
+          "quoted_text": "Send pictures of what you have and get a picked up price quote for your material.",
+          "observed": "The suggested quote action appears as plain text in the grades section, without a visible button or link treatment there.",
+          "why": "The instruction is clear, but the next action is less immediately recognizable than it is in the hero or closing call to action.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.7
+        },
+        {
+          "dimension": "brand_coherence",
+          "section": "high-resolution detail",
+          "region": "across the page",
+          "observed": "The dark green button and logo sit beside bright green rules, labels and the lighter green domain in the wordmark.",
+          "why": "The two greens are serviceable together, though the brighter rules and logo accent are less tonally tied to the button color.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.62
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "visual_hierarchy",
+          "observed": "The headline, explanatory copy and green quote button establish a clear first-screen reading order; section headings and numbered steps continue it."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "At the mobile viewport, the page is composed in a single readable column with consistent side margins and full-width image bands."
+        },
+        {
+          "dimension": "content_readability",
+          "observed": "Body copy is large, dark, generously lined and set to a comfortable mobile measure; section labels and step instructions remain legible."
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "observed": "Dense headings and lists are separated by broad margins, green rules and full-width photographic breaks."
+        },
+        {
+          "dimension": "professional_polish",
+          "observed": "Repeated rules, headings, list rows and buttons are aligned consistently, with no visible clipping, overlap or broken image."
+        },
+        {
+          "dimension": "information_density",
+          "observed": "The page remains deliberately brief for a home page, giving the service, accepted grades, process and quote route without crowding the screen."
+        }
+      ]
+    },
+    {
+      "pair": "/::iphone_14",
+      "trial": 2,
+      "candidate_side": "A",
+      "raw_preference": "TIE",
+      "candidate_preference": "TIE",
+      "candidate_delta": {
+        "visual_hierarchy": 0,
+        "brand_coherence": 0,
+        "conversion_clarity": 0,
+        "trust_and_credibility": 0,
+        "authentic_imagery": 0,
+        "content_readability": 0,
+        "information_density": 0,
+        "spacing_and_rhythm": 0,
+        "mobile_usability": 0,
+        "professional_polish": 0,
+        "typography": 0,
+        "composition": 0,
+        "art_direction": 0,
+        "distinctiveness": 0
+      },
+      "candidate_critical_defects": [],
+      "confidence": 0.98,
+      "short_reason": "IMAGE A and IMAGE B are visibly identical throughout the supplied mobile views. Both have clear quote actions, readable typography, coherent green branding and specific plastic-material photography, with the same minor weaknesses in imagery and repetitive section rhythm. No difference is observable.",
+      "candidate_findings": [
+        {
+          "dimension": "authentic_imagery",
+          "section": "hero and grades",
+          "region": "below the hero and mid-page",
+          "observed": "The two large photos show dense mixed plastic bales, but no equipment, facility or operation that identifies the service in between.",
+          "why": "The imagery describes the material rather than the business and its process, which is less specific for an industrial buyer.",
+          "severity": "minor",
+          "direction": "content",
+          "confidence": 0.72
+        },
+        {
+          "dimension": "spacing_and_rhythm",
+          "section": "process and lower page",
+          "region": "mid and lower page",
+          "observed": "The numbered process and later sections follow one another as a uniform stack of text bands, with little change in visual pace.",
+          "why": "The long mobile page feels repetitive rather than deliberately paced.",
+          "severity": "minor",
+          "direction": "template_or_styling",
+          "confidence": 0.78
+        }
+      ],
+      "candidate_passes": [
+        {
+          "dimension": "conversion_clarity",
+          "observed": "The primary action is repeated in the hero and lower quote section, and the green button is prominent and easy to find."
+        },
+        {
+          "dimension": "content_readability",
+          "observed": "Body text uses a comfortable mobile measure, clear dark type and generous line spacing."
+        },
+        {
+          "dimension": "brand_coherence",
+          "observed": "The green accent, dark type, pale background, image treatment and button shapes form a consistent identity."
+        },
+        {
+          "dimension": "mobile_usability",
+          "observed": "The narrow-page layout is composed as a single readable column without visible overflow or overlap."
+        }
+      ]
+    }
+  ],
+  "aggregate": {
+    "decisive": 0,
+    "candidate_wins": 0,
+    "win_rate": null,
+    "wilson_lower_bound": null,
+    "mean_delta": {
+      "visual_hierarchy": 0,
+      "brand_coherence": 0,
+      "conversion_clarity": 0,
+      "trust_and_credibility": 0,
+      "authentic_imagery": 0,
+      "content_readability": 0,
+      "information_density": 0,
+      "spacing_and_rhythm": 0,
+      "mobile_usability": 0,
+      "professional_polish": 0,
+      "typography": 0,
+      "composition": 0,
+      "art_direction": 0,
+      "distinctiveness": 0
+    }
+  },
+  "instruction_sha256": "ac6ab49347f010a90b31b3609a98bbfd5c3f63c71b789cd3846cd0f0e97483e9",
+  "prompt_version": "blind-judge-findings/v1",
+  "rubric": "blind-pairwise-aesthetic/v2",
+  "captures": [
+    {
+      "pair": "/::desktop_1440",
+      "page": "/",
+      "viewport": "desktop_1440",
+      "candidate": {
+        "path": "seeded/captures-seeded-defect/candidate_index_desktop_1440.png",
+        "sha256": "8f23e2218eb376f14f59588a48888aec2e1f99c0b18df3f6d9c5d94221928848"
+      },
+      "baseline": {
+        "path": "seeded/captures-seeded-defect/baseline_index_desktop_1440.png",
+        "source": ".l9/campaigns/scrapmanagement_com/lab-s25/candidates/C1/work/dist/",
+        "sha256": "8f23e2218eb376f14f59588a48888aec2e1f99c0b18df3f6d9c5d94221928848",
+        "route": "/"
+      }
+    },
+    {
+      "pair": "/::iphone_14",
+      "page": "/",
+      "viewport": "iphone_14",
+      "candidate": {
+        "path": "seeded/captures-seeded-defect/candidate_index_iphone_14.png",
+        "sha256": "7d324d6bead33d0162fdfc938e402d07a3423e7acc118f9ce58a46ed85c2ce38"
+      },
+      "baseline": {
+        "path": "seeded/captures-seeded-defect/baseline_index_iphone_14.png",
+        "source": ".l9/campaigns/scrapmanagement_com/lab-s25/candidates/C1/work/dist/",
+        "sha256": "7d324d6bead33d0162fdfc938e402d07a3423e7acc118f9ce58a46ed85c2ce38",
+        "route": "/"
+      }
+    }
+  ],
+  "failed_trials": [],
+  "errors": []
+}
