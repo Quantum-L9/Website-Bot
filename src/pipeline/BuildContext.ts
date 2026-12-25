@@ -188,7 +188,12 @@ export interface DomainSpec {
   /** The language the site is written in, a BCP 47 tag ("en", "es-MX"). Absent: English. */
   language?: string;
   vertical: string;
-  geography: { states: string[]; primary_state: string };
+  geography: {
+    states: string[];
+    primary_state: string;
+    /** Offices the operator declared, never derived from the states or service areas. */
+    physical_locations?: Array<{ city: string; state: string }>;
+  };
   design: {
     status: "resolved" | "pending";
     palette?: Record<string, string>;

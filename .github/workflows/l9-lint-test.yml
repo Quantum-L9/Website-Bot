@@ -8,10 +8,12 @@
 #   - SHA-pinned external actions
 #   - Least privilege (contents: read only)
 name: L9 Lint and Test
+# On demand only. On pull_request and push to main its one real assertion, `tsc
+# --noEmit -p tsconfig.json`, runs in l9-lint-test-node.yml `Type Check` with the
+# same Node version. The lint script is an echo and package.json has no test
+# script, so its other steps checked nothing. To restore: add back pull_request
+# and push (branches: [main]).
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 # ── CONFIGURABLE: agent sets these during activation ───────────────────────────
@@ -179,5 +181,6 @@ jobs:
           if [ -f package.json ] && node -e "process.exit(require('./package.json').scripts && require('./package.json').scripts.test ? 0 : 1)" 2>/dev/null; then
             ${PACKAGE_MANAGER} test
           else
-            echo "::notice::no test script defined in package.json, skipping"
+            echo "::error::no test script defined in package.json: this job would report success with zero tests"
+            exit 1
           fi

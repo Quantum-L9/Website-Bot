@@ -1,5 +1,6 @@
 // L9_META: layer=stage, role=seo_baseline, stage_index=12, status=active, version=3.0.0
 import { createModuleLogger } from "../core/logger.js";
+import { searchLocationFromSpec } from "../intelligence/client-geography.js";
 import type { BuildContext } from "../pipeline/BuildContext.js";
 import type { Stage } from "../pipeline/PipelineRunner.js";
 
@@ -9,7 +10,7 @@ const DATAFORSEO_URL = "https://api.dataforseo.com/v3/serp/google/organic/live/a
 export class SEOBaselineStage implements Stage {
   name = "seo-baseline";
   // Declared so resume can key checkpoint reuse on it (config/stage-version-manifest.json).
-  version = "1.0.0";
+  version = "1.1.0";
 
   async run(ctx: BuildContext): Promise<void> {
     const login = process.env.DATAFORSEO_LOGIN;
@@ -27,7 +28,7 @@ export class SEOBaselineStage implements Stage {
       return;
     }
 
-    const { geography, seo_contract } = ctx.domainSpec;
+    const { seo_contract } = ctx.domainSpec;
     const rawKeywords = seo_contract?.target_keywords;
     const configured = Array.isArray(rawKeywords)
       ? rawKeywords.flatMap((keyword): string[] => {
@@ -40,15 +41,23 @@ export class SEOBaselineStage implements Stage {
         })
       : [];
     const keywords =
-      configured.length > 0
-        ? configured
-        : ctx.domainSpec.routes.map((route) => `${route.title} ${geography.primary_state}`);
+      configured.length > 0 ? configured : ctx.domainSpec.routes.map((route) => route.title);
     const targetKeywords = keywords.slice(0, 10);
     const ranks: Record<string, number | null> = {};
+    let location: string;
+    try {
+      location = searchLocationFromSpec(ctx.domainSpec);
+    } catch (error: unknown) {
+      // Advisory stage: no baseline is better than one of a place not served.
+      logger.warn({ error: String(error) }, "SEO baseline marked failed; nothing was requested");
+      ctx.baselineRanks = {};
+      ctx.qualityEvidence.seoBaseline = "failed";
+      return;
+    }
     const credentials = Buffer.from(`${login}:${password}`).toString("base64");
     const tasks = targetKeywords.map((keyword) => ({
       keyword,
-      location_code: 2840,
+      location_name: location,
       language_code: "en",
       depth: 100,
     }));
