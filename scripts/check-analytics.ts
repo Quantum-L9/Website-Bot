@@ -7,7 +7,8 @@
 //
 // It resolves settings as run-pipeline does (environment, then Infisical), because VERCEL_TARGET and
 // the PostHog key may come from either. A production target without the key exits 1 and names the
-// setting; any other target gets a workflow warning and exits 0. No value is printed.
+// setting; any other target gets a workflow warning and exits 0, and so does a production target
+// whose PostHog project number is not set. No value is printed.
 import { checkAnalytics } from "../src/preflight/checks.js";
 import { hydrateSecretsIfConfigured } from "./lib/hydrate-secrets.mjs";
 
@@ -19,8 +20,7 @@ await hydrateSecretsIfConfigured();
 const { status, detail, remediation } = checkAnalytics({ mode: "end-to-end", env: process.env });
 const target = process.env.VERCEL_TARGET?.trim() || "preview";
 console.log(`analytics.posthog ${status} (target ${target}): ${detail}`);
-if (status === "WARN")
-  console.log(`::warning title=Site ships without analytics::${escaped(detail)}`);
+if (status === "WARN") console.log(`::warning title=Analytics incomplete::${escaped(detail)}`);
 if (status === "FAIL") {
   console.log(`::error title=Analytics not configured::${escaped(`${detail}. ${remediation}`)}`);
   process.exitCode = 1;

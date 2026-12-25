@@ -29,6 +29,7 @@ const { registerDashboard } = await own("src/api/dashboard.ts");
 const { registerImprovementProposalRoutes } = await own("src/api/improvement-proposals.ts");
 const { registerClientRoutes } = await own("src/api/clients/register.ts");
 const { sweepApprovedActions } = await own("src/intelligence/lifecycle.ts");
+const { measureDueExperiments } = await own("src/intelligence/outcome-attributor.ts");
 const { runClientTriage } = await own("src/intelligence/runner.ts");
 const { registerSerpHandlers } = await own("src/modules/serp-intelligence/index.ts");
 const { githubFetch } = await own("tests/api/fixtures/website-handoff.ts");
@@ -78,6 +79,9 @@ async function checkRankings({ client, results }) {
 process.on("message", async (message) => {
   try {
     if (message?.rank) process.send({ asked: await checkRankings(message.rank) });
+    // The attribution job, at the instant the test names: its windows are weeks long.
+    if (message?.measure)
+      process.send({ measured: await measureDueExperiments(new Date(message.measure)) });
     if (message?.triage) process.send(await runClientTriage(message.triage, "manual"));
   } catch (error) {
     process.send({ error: error instanceof Error ? error.message : String(error) });

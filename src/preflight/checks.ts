@@ -309,8 +309,9 @@ export function checkAnalytics(options: {
       "Set POSTHOG_HOST to the PostHog ingestion origin (e.g. https://us.i.posthog.com), or unset it.",
     );
   }
+  let projectId: string | undefined;
   try {
-    posthogProjectId(env as NodeJS.ProcessEnv);
+    projectId = posthogProjectId(env as NodeJS.ProcessEnv);
   } catch (error) {
     return fail(
       name,
@@ -318,14 +319,22 @@ export function checkAnalytics(options: {
       "Set PUBLIC_POSTHOG_PROJECT_ID to the number shown under Project settings in PostHog, or unset it.",
     );
   }
-  if (configuration && !isMissing(configuration.key))
-    return /^[A-Za-z0-9_-]{8,160}$/.test(configuration.key)
-      ? pass(name, `project key present; events go to ${configuration.host}`)
-      : fail(
-          name,
-          "the PostHog project key has an invalid shape",
-          SECRET_REMEDIATION("PUBLIC_POSTHOG_KEY"),
-        );
+  if (configuration && !isMissing(configuration.key)) {
+    if (!/^[A-Za-z0-9_-]{8,160}$/.test(configuration.key))
+      return fail(
+        name,
+        "the PostHog project key has an invalid shape",
+        SECRET_REMEDIATION("PUBLIC_POSTHOG_KEY"),
+      );
+    // The site would send its visits and nobody would read them: SEO-Bot asks PostHog by project
+    // number, and learns it from the handoff or from a person who entered it there.
+    if (production && !projectId)
+      return warn(
+        name,
+        `project key present; events go to ${configuration.host}, but PUBLIC_POSTHOG_PROJECT_ID is not set: unless the client already has its project number in SEO-Bot, no visit is measured. Set it to the number shown under Project settings in PostHog`,
+      );
+    return pass(name, `project key present; events go to ${configuration.host}`);
+  }
   const ignored = isMissing(env.POSTHOG_KEY)
     ? ""
     : "; POSTHOG_KEY is set but is not a public project key";

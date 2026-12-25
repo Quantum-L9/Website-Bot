@@ -626,7 +626,10 @@ test("analytics is required for a production deployment and reported for every o
   assert.doesNotMatch(personal.detail, /personal-looking-value/);
 
   const key = "fixture-public-project-key";
-  const ready = await run({ ...production, PUBLIC_POSTHOG_KEY: key }, "end-to-end");
+  const ready = await run(
+    { ...production, PUBLIC_POSTHOG_KEY: key, PUBLIC_POSTHOG_PROJECT_ID: "4711" },
+    "end-to-end",
+  );
   assert.equal(ready.status, "PASS");
   assert.doesNotMatch(ready.detail, new RegExp(key));
 
@@ -642,17 +645,18 @@ test("analytics is required for a production deployment and reported for every o
   );
   assert.equal((await run({ PUBLIC_POSTHOG_KEY: "short" }, "local-proof")).status, "FAIL");
 
-  // The project number is optional, and an unset workflow variable is an empty string.
-  for (const id of ["4711", ""])
-    assert.equal(
-      (
-        await run(
-          { ...production, PUBLIC_POSTHOG_KEY: key, PUBLIC_POSTHOG_PROJECT_ID: id },
-          "end-to-end",
-        )
-      ).status,
-      "PASS",
+  // Without the project number a production site is built and its visits are read by nobody: said,
+  // not refused. An unset workflow variable is an empty string.
+  for (const id of [undefined, ""]) {
+    const unread = await run(
+      { ...production, PUBLIC_POSTHOG_KEY: key, PUBLIC_POSTHOG_PROJECT_ID: id },
+      "end-to-end",
     );
+    assert.equal(unread.status, "WARN");
+    assert.match(unread.detail, /PUBLIC_POSTHOG_PROJECT_ID is not set/);
+    assert.doesNotMatch(unread.detail, new RegExp(key));
+  }
+  assert.equal((await run({ PUBLIC_POSTHOG_KEY: key }, "end-to-end")).status, "PASS", "a preview");
   const wrongId = await run(
     { ...production, PUBLIC_POSTHOG_KEY: key, PUBLIC_POSTHOG_PROJECT_ID: "phc_a-key" },
     "end-to-end",
