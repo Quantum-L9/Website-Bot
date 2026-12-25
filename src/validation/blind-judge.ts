@@ -30,6 +30,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import type { DomainSpec } from "../pipeline/BuildContext.js";
 import {
   createWebsiteFactoryLLM,
   DEEPSEEK_DEFAULT_VISION_MODEL,
@@ -89,6 +90,12 @@ export const FINDINGS_ADDENDUM = [
   'Each pass: {"image":"A"|"B","dimension":"...","observed":"..."}. Use "direction":"gate_rule" when the criterion itself looks wrong for this page. Report only what is visible.',
 ].join("\n");
 
+/** The findings request for one rubric: the shared wording, naming that rubric's own dimensions. */
+const findingsAddendum = (rubric: JudgeRubric): string =>
+  rubric.dimensions === DIMENSIONS
+    ? FINDINGS_ADDENDUM
+    : FINDINGS_ADDENDUM.replace("one of the ten dimensions", "one of the scored dimensions");
+
 export const VIEWPORTS = {
   desktop_1440: { width: 1440, height: 900 },
   iphone_14: { width: 390, height: 844 },
@@ -108,15 +115,78 @@ export const DIMENSIONS = [
   "professional_polish",
 ] as const;
 
+/** One way of showing a page to the judge. */
+export type JudgeView = "first_screen" | "next_screens" | "whole_page";
+
+/**
+ * What a run is judged by. The blind rules, orientations, aggregation and decision are the same for
+ * every rubric; only the instruction, the scored dimensions and the views differ.
+ */
+export interface JudgeRubric {
+  readonly id: string;
+  readonly instruction: string;
+  /** Where the instruction is kept, as reports name it. */
+  readonly ref: string;
+  readonly dimensions: readonly string[];
+  /** In the order the images are sent, for A and then for B. */
+  readonly views: readonly JudgeView[];
+  readonly expectedOutputTokens?: number;
+}
+
+/** Candidate against the client's own current site (ADR-0021). */
+export const BASELINE_RUBRIC: JudgeRubric = {
+  id: "blind-pairwise-quality/v1",
+  instruction: JUDGE_INSTRUCTION,
+  ref: "tests/golden/safehaven/visual-judge.md",
+  dimensions: DIMENSIONS,
+  views: ["whole_page"],
+};
+
+/**
+ * Which of two sites is better designed for its own audience (ADR-0028). A provider scales every
+ * image to a bounded number of tokens, so a whole page alone is a thumbnail in which type cannot be
+ * judged; the first screens are therefore shown at their own size too.
+ */
+export const AESTHETIC_RUBRIC: JudgeRubric = {
+  id: "blind-pairwise-aesthetic/v2",
+  instruction: resolve(import.meta.dirname, "..", "..", "config", "aesthetic", "judge.md"),
+  ref: "config/aesthetic/judge.md",
+  dimensions: [...DIMENSIONS, "typography", "composition", "art_direction", "distinctiveness"],
+  views: ["first_screen", "next_screens", "whole_page"],
+  expectedOutputTokens: 4_000,
+};
+
+/** Who a judged site is for. Told for both images alike, so it never says which is the candidate. */
+export interface JudgeSubject {
+  readonly business: string;
+  readonly audience?: string;
+}
+
+/** The judged business as its own spec describes it: a trade and an audience, never a name. */
+export function judgeSubjectOf(
+  spec: Pick<DomainSpec, "vertical" | "value_proposition">,
+): JudgeSubject {
+  const audience = (spec.value_proposition?.target_customer ?? []).slice(0, 3).join("; ");
+  return {
+    business: spec.vertical.replace(/[-_]+/g, " "),
+    ...(audience ? { audience } : {}),
+  };
+}
+
 export interface JudgeInvocation {
   candidate: { dist?: string; url?: string };
-  baseline: { url?: string; screenshots?: string };
+  /** One of: a site at a URL, a built site, or kept screenshots. */
+  baseline: { url?: string; dist?: string; screenshots?: string };
   pages: string[];
   viewports: ViewportName[];
   trials: number;
   runId: string;
   clientId: string;
   reportPath: string;
+  /** Absent: BASELINE_RUBRIC. */
+  rubric?: JudgeRubric;
+  /** Who each site is for; asked for only by a rubric that weighs the audience. */
+  subjects?: { candidate: JudgeSubject; baseline: JudgeSubject };
 }
 
 export interface JudgeDeps {
@@ -124,7 +194,18 @@ export interface JudgeDeps {
   /** Screenshot `url` at `viewport` into `file`. */
   capture(url: string, viewport: ViewportName, file: string): Promise<void>;
   loadJudge(clientId: string): Promise<{
-    judge(instruction: string, userPrompt: string, images: [string, string]): Promise<string>;
+    /**
+     * `images` are the views of A, then the same views of B. `trial` names the trial within its run
+     * ("<route>::<viewport>#<n>"), so a caller that keeps replies never serves one trial's reply to
+     * another.
+     */
+    judge(
+      instruction: string,
+      userPrompt: string,
+      images: string[],
+      trial?: string,
+      expectedOutputTokens?: number,
+    ): Promise<string>;
   }>;
 }
 
@@ -203,6 +284,8 @@ export interface JudgeReport {
   };
   instruction_sha256: string | null;
   prompt_version?: string;
+  /** The rubric's id; absent in a report written before there was more than one. */
+  rubric?: string;
   captures?: PairCapture[];
   failed_trials?: FailedTrial[];
   errors: string[];
@@ -273,10 +356,11 @@ function parseVerdict(raw: string): Record<string, unknown> | undefined {
 function candidateDelta(
   dims: Record<string, unknown>,
   candidateSide: "A" | "B",
+  dimensions: readonly string[],
 ): Record<string, number> {
   const delta: Record<string, number> = {};
   const sign = candidateSide === "B" ? 1 : -1;
-  for (const dimension of DIMENSIONS) {
+  for (const dimension of dimensions) {
     const value = Number(dims[dimension]);
     if (Number.isFinite(value) && value >= -2 && value <= 2) delta[dimension] = sign * value;
   }
@@ -297,6 +381,7 @@ function candidatePreference(
 export function normalizeTrial(
   raw: string,
   candidateSide: "A" | "B",
+  dimensions: readonly string[] = DIMENSIONS,
 ): Omit<Trial, "pair" | "trial"> {
   const parsed = parseVerdict(raw);
   if (!parsed)
@@ -310,8 +395,12 @@ export function normalizeTrial(
       error: "unparseable judge output",
     };
   const preference = parsed.preference;
-  const delta = candidateDelta((parsed.dimensions ?? {}) as Record<string, unknown>, candidateSide);
-  const complete = Object.keys(delta).length === DIMENSIONS.length;
+  const delta = candidateDelta(
+    (parsed.dimensions ?? {}) as Record<string, unknown>,
+    candidateSide,
+    dimensions,
+  );
+  const complete = Object.keys(delta).length === dimensions.length;
   const normalized = complete ? candidatePreference(preference, candidateSide) : "INVALID";
   const defects = parsed[candidateSide === "A" ? "critical_defects_a" : "critical_defects_b"];
   return {
@@ -333,6 +422,28 @@ export function normalizeTrial(
       : {}),
   };
 }
+
+/**
+ * The judge's reason in words that mean the same in every trial. The two sites change sides from
+ * trial to trial, so "IMAGE A" is the candidate in one reason and the other site in the next. A
+ * reason that names a side any other way is left out: it would say the opposite half the time.
+ */
+export function orientedReason(
+  trial: Pick<Trial, "candidate_side" | "short_reason">,
+): string | undefined {
+  const text = trial.short_reason?.replace(
+    /\b(?:the )?(?:image|site|page|design|option) ([AB])\b/gi,
+    (_, side: string) =>
+      side.toUpperCase() === trial.candidate_side ? "this site" : "the other site",
+  );
+  return text && /\bB\b|\bA(?='s|\W*$| (?:and|or|vs|over|than|has|is|wins)\b)/.test(text)
+    ? undefined
+    : text;
+}
+
+/** Whether a reply holds a complete verdict on `dimensions`. */
+export const holdsVerdict = (reply: string, dimensions: readonly string[]): boolean =>
+  normalizeTrial(reply, "A", dimensions).candidate_preference !== "INVALID";
 
 function unitInterval(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1
@@ -370,7 +481,10 @@ function candidateNotes(value: unknown, candidateSide: "A" | "B"): CandidateNote
   return notes;
 }
 
-export function aggregate(trials: Trial[]): JudgeReport["aggregate"] {
+export function aggregate(
+  trials: Trial[],
+  dimensions: readonly string[] = DIMENSIONS,
+): JudgeReport["aggregate"] {
   const decisive = trials.filter(
     (trial) =>
       trial.candidate_preference === "CANDIDATE" || trial.candidate_preference === "BASELINE",
@@ -378,7 +492,7 @@ export function aggregate(trials: Trial[]): JudgeReport["aggregate"] {
   const wins = decisive.filter((trial) => trial.candidate_preference === "CANDIDATE").length;
   const valid = trials.filter((trial) => trial.candidate_preference !== "INVALID");
   const mean: Record<string, number> = {};
-  for (const dimension of DIMENSIONS) {
+  for (const dimension of dimensions) {
     const values = valid.map((trial) => trial.candidate_delta[dimension] ?? 0);
     mean[dimension] = values.length
       ? Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 1000) / 1000
@@ -442,6 +556,65 @@ export function parseJudgeArgs(argv: string[]): JudgeInvocation {
   };
 }
 
+/** How long each screen is on view while a page is scrolled through before its capture. */
+const SCROLL_STEP_MS = 150;
+
+/**
+ * Scrolls the page from top to bottom and back, as a visitor would. A site that shows its sections
+ * and loads its pictures as they are reached would otherwise be judged half empty, which would make
+ * the comparison unfair to it.
+ */
+async function scrollThrough(page: import("playwright").Page): Promise<void> {
+  // A string, because it runs in the page and this module has no DOM types. Bounded: a page that
+  // grows as it is scrolled is not followed for ever.
+  await page.evaluate(`(async () => {
+    const wait = () => new Promise((resolve) => setTimeout(resolve, ${SCROLL_STEP_MS}));
+    const show = async (top) => { window.scrollTo({ top, behavior: "instant" }); await wait(); };
+    for (let screen = 0, y = 0; y < document.documentElement.scrollHeight && screen < 40; screen += 1, y += window.innerHeight)
+      await show(y);
+    await show(0);
+  })()`);
+}
+
+/**
+ * The views of one captured page. Cut from the full-page capture, so both sites are cut alike and a
+ * page is loaded once. A page shorter than a view keeps what it has; one that ends on its first
+ * screen shows that screen again, so A and B always send the same number of images.
+ */
+export async function judgeViews(
+  file: string,
+  viewport: ViewportName,
+  views: readonly JudgeView[],
+): Promise<string[]> {
+  if (views.every((view) => view === "whole_page")) return views.map(() => file);
+  const { default: sharp } = await import("sharp");
+  const { width, height } = await sharp(file).metadata();
+  if (!width || !height) throw new Error(`${file} is not a readable screenshot`);
+  const screen = VIEWPORTS[viewport].height;
+  const cuts: Partial<Record<JudgeView, { top: number; height: number }>> = {
+    first_screen: { top: 0, height: Math.min(screen, height) },
+    next_screens:
+      height > screen
+        ? { top: screen, height: Math.min(screen * 2, height - screen) }
+        : { top: 0, height },
+  };
+  const files: string[] = [];
+  for (const view of views) {
+    const cut = cuts[view];
+    if (!cut) {
+      files.push(file);
+      continue;
+    }
+    const target = file.replace(/\.png$/, `.${view}.png`);
+    await sharp(file)
+      .extract({ left: 0, width, ...cut })
+      .png()
+      .toFile(target);
+    files.push(target);
+  }
+  return files;
+}
+
 export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDeps {
   return {
     env,
@@ -456,6 +629,7 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
         const status = response?.status() ?? 0;
         if (status < 200 || status > 299) throw new CaptureHttpError(url, status);
         await page.waitForTimeout(CAPTURE_SETTLE_MS);
+        await scrollThrough(page);
         await page.screenshot({ path: file, fullPage: true });
       } finally {
         await browser.close();
@@ -464,13 +638,14 @@ export function defaultJudgeDeps(env: NodeJS.ProcessEnv = process.env): JudgeDep
     async loadJudge(clientId) {
       const llm = createWebsiteFactoryLLM(clientId, { env });
       return {
-        judge: (instruction, userPrompt, images) =>
+        judge: (instruction, userPrompt, images, _trial, expectedOutputTokens) =>
           llm.strategize(
             {
               type: TaskType.SCREENSHOT_ANALYSIS,
               complexity: TaskComplexity.HIGH,
               requiresSearch: false,
               description: "[quality-judge] blind_pairwise",
+              ...(expectedOutputTokens ? { expectedOutputTokens } : {}),
             },
             instruction,
             userPrompt,
@@ -512,6 +687,7 @@ async function capturePair(
   invocation: JudgeInvocation,
   deps: JudgeDeps,
   candidateBase: string,
+  baselineBase: string,
   runDir: string,
   page: string,
   viewport: ViewportName,
@@ -524,11 +700,13 @@ async function capturePair(
     if (!existsSync(baseline)) throw new Error(`baseline screenshot ${baseline} is missing`);
     return { candidate, baseline, baselineSource: baseline, baselineRoute: page };
   }
-  const base = trimTrailingSlashes(invocation.baseline.url ?? "");
+  const base = baselineBase;
+  // A built site is served on a port that differs each run, so it is recorded by its directory.
+  const named = invocation.baseline.dist ?? base;
   const baseline = join(runDir, `baseline${name}`);
   try {
     await deps.capture(`${base}${page}`, viewport, baseline);
-    return { candidate, baseline, baselineSource: `${base}${page}`, baselineRoute: page };
+    return { candidate, baseline, baselineSource: `${named}${page}`, baselineRoute: page };
   } catch (error) {
     // A redesign may add routes the current site does not have: compare such
     // a route with the current home page instead of failing on the 404.
@@ -538,7 +716,7 @@ async function capturePair(
     return {
       candidate,
       baseline,
-      baselineSource: `${base}/`,
+      baselineSource: `${named}/`,
       baselineRoute: "/",
       mapped: `baseline has no ${page} (HTTP ${error.status}); judged against the baseline home page`,
     };
@@ -553,6 +731,35 @@ interface CapturedPair {
   mapped?: string;
 }
 
+/** Who each image is for, in the order shown. One line when both are for the same business. */
+function subjectLines(invocation: JudgeInvocation, side: "A" | "B"): string[] {
+  const subjects = invocation.subjects;
+  if (!subjects) return [];
+  const told = (subject: JudgeSubject) =>
+    `${subject.business}${subject.audience ? `; audience: ${subject.audience}` : ""}`;
+  const [candidate, baseline] = [told(subjects.candidate), told(subjects.baseline)];
+  if (candidate === baseline) return [`BOTH SITES ARE FOR: ${candidate}`];
+  const [a, b] = side === "A" ? [candidate, baseline] : [baseline, candidate];
+  return [`IMAGE A IS FOR: ${a}`, `IMAGE B IS FOR: ${b}`];
+}
+
+const VIEW_NAMES: Record<JudgeView, string> = {
+  first_screen: "its first screen",
+  next_screens: "the screens that follow",
+  whole_page: "the whole page scaled down",
+};
+
+/** How the images that follow are to be read. */
+function viewLines(rubric: JudgeRubric): string[] {
+  if (rubric.views.length === 1) return ["Evaluate IMAGE A and IMAGE B below."];
+  const views = rubric.views.map((view) => VIEW_NAMES[view]).join(", then ");
+  const count = rubric.views.length;
+  return [
+    `${count * 2} pictures follow. The first ${count} are IMAGE A: ${views}. The last ${count} are IMAGE B, in the same order.`,
+    "Evaluate IMAGE A and IMAGE B.",
+  ];
+}
+
 /** Every blind trial for one captured pair. */
 async function judgePair(
   invocation: JudgeInvocation,
@@ -561,21 +768,34 @@ async function judgePair(
   pair: { id: string; page: string; viewport: ViewportName; candidate: string; baseline: string },
   state: RunState,
 ): Promise<void> {
+  const rubric = invocation.rubric ?? BASELINE_RUBRIC;
   const purpose = pair.page === "/" ? "home page" : pair.page.concat(" page");
-  const userPrompt = [
-    `ROUTE PURPOSE: ${purpose}`,
-    `VIEWPORT: ${pair.viewport}`,
-    "Evaluate IMAGE A and IMAGE B below.",
-    FINDINGS_ADDENDUM,
-  ].join("\n");
+  const candidate = await judgeViews(pair.candidate, pair.viewport, rubric.views);
+  const baseline = await judgeViews(pair.baseline, pair.viewport, rubric.views);
   const sides = orientations(`${invocation.runId}:${pair.id}`, invocation.trials);
   for (const [index, side] of sides.entries()) {
-    const images: [string, string] =
-      side === "A" ? [pair.candidate, pair.baseline] : [pair.baseline, pair.candidate];
+    const userPrompt = [
+      `ROUTE PURPOSE: ${purpose}`,
+      `VIEWPORT: ${pair.viewport}`,
+      ...subjectLines(invocation, side),
+      ...viewLines(rubric),
+      findingsAddendum(rubric),
+    ].join("\n");
+    const images = side === "A" ? [...candidate, ...baseline] : [...baseline, ...candidate];
     try {
       // Sequential by design: one paid call at a time, in a reproducible order.
-      const raw = await judge.judge(instruction, userPrompt, images);
-      const trial = { pair: pair.id, trial: index + 1, ...normalizeTrial(raw, side) };
+      const raw = await judge.judge(
+        instruction,
+        userPrompt,
+        images,
+        `${pair.id}#${index + 1}`,
+        rubric.expectedOutputTokens,
+      );
+      const trial = {
+        pair: pair.id,
+        trial: index + 1,
+        ...normalizeTrial(raw, side, rubric.dimensions),
+      };
       if (trial.candidate_preference === "INVALID") state.reasons.add("VERDICT_INVALID");
       state.trials.push(trial);
     } catch (error) {
@@ -592,13 +812,19 @@ async function judgeAll(
   deps: JudgeDeps,
   state: RunState,
 ): Promise<string> {
-  const instruction = readFileSync(JUDGE_INSTRUCTION, "utf-8");
+  const instruction = readFileSync((invocation.rubric ?? BASELINE_RUBRIC).instruction, "utf-8");
   const runDir = join(resolve(invocation.reportPath, ".."), `captures-${invocation.runId}`);
   mkdirSync(runDir, { recursive: true });
   const server = invocation.candidate.dist
     ? await new StaticDistServer().start(invocation.candidate.dist)
     : undefined;
+  const baselineServer = invocation.baseline.dist
+    ? await new StaticDistServer().start(invocation.baseline.dist)
+    : undefined;
   try {
+    const baselineBase = trimTrailingSlashes(
+      baselineServer?.baseUrl ?? invocation.baseline.url ?? "",
+    );
     const candidateBase = trimTrailingSlashes(server?.baseUrl ?? invocation.candidate.url ?? "");
     const judge = await deps.loadJudge(invocation.clientId);
     for (const page of invocation.pages)
@@ -606,7 +832,15 @@ async function judgeAll(
         const id = `${page}::${viewport}`;
         let files: CapturedPair;
         try {
-          files = await capturePair(invocation, deps, candidateBase, runDir, page, viewport);
+          files = await capturePair(
+            invocation,
+            deps,
+            candidateBase,
+            baselineBase,
+            runDir,
+            page,
+            viewport,
+          );
         } catch (error) {
           state.reasons.add("CAPTURE_FAILED");
           state.errors.push(`${id}: ${messageOf(error)}`);
@@ -635,6 +869,7 @@ async function judgeAll(
       }
   } finally {
     await server?.close().catch(() => undefined);
+    await baselineServer?.close().catch(() => undefined);
   }
   return createHash("sha256").update(instruction).digest("hex");
 }
@@ -690,7 +925,8 @@ export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Pr
     }
     if (state.trials.length !== pairs * invocation.trials) state.reasons.add("INCOMPLETE_COVERAGE");
   }
-  const summary = aggregate(state.trials);
+  const rubric = invocation.rubric ?? BASELINE_RUBRIC;
+  const summary = aggregate(state.trials, rubric.dimensions);
   if (state.trials.some((trial) => trial.candidate_critical_defects.length > 0))
     state.reasons.add("CANDIDATE_CRITICAL_DEFECT");
   const status = decide(state.reasons, summary, missing.length === 0);
@@ -702,12 +938,14 @@ export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Pr
     status,
     reasons,
     candidate: invocation.candidate.dist ?? invocation.candidate.url ?? "",
-    baseline: invocation.baseline.screenshots ?? invocation.baseline.url ?? "",
+    baseline:
+      invocation.baseline.screenshots ?? invocation.baseline.dist ?? invocation.baseline.url ?? "",
     pairs,
     trials: state.trials,
     aggregate: summary,
     instruction_sha256: instructionSha,
     prompt_version: FINDINGS_PROMPT_VERSION,
+    rubric: rubric.id,
     captures: state.captures,
     failed_trials: state.failedTrials,
     errors: state.errors,
@@ -906,7 +1144,7 @@ export function blindJudgeCritique(
         provider_retry: "none (ADR-0020)",
       },
       prompt: {
-        ref: "tests/golden/safehaven/visual-judge.md + FINDINGS_ADDENDUM",
+        ref: `${(report.rubric === AESTHETIC_RUBRIC.id ? AESTHETIC_RUBRIC : BASELINE_RUBRIC).ref} + FINDINGS_ADDENDUM`,
         sha256: report.instruction_sha256,
         version: report.prompt_version ?? FINDINGS_PROMPT_VERSION,
       },

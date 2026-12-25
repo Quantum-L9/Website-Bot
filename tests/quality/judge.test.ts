@@ -53,8 +53,8 @@ function invocation(name: string): JudgeInvocation {
 }
 
 /** The judge sees images [A, B]; `prefers` picks which file it prefers. */
-function deps(prefers: (images: [string, string]) => string, env = { DEEPSEEK_API_KEY: "k" }) {
-  const calls: Array<{ prompt: string; images: [string, string] }> = [];
+function deps(prefers: (images: string[]) => string, env = { DEEPSEEK_API_KEY: "k" }) {
+  const calls: Array<{ prompt: string; images: string[] }> = [];
   const captured: string[] = [];
   const value: JudgeDeps & { calls: typeof calls; captured: string[] } = {
     env,
@@ -74,7 +74,7 @@ function deps(prefers: (images: [string, string]) => string, env = { DEEPSEEK_AP
   return value;
 }
 
-const candidateIsA = (images: [string, string]) => basename(images[0]).startsWith("candidate");
+const candidateIsA = (images: string[]) => basename(images[0] ?? "").startsWith("candidate");
 
 test("absent evaluator credentials are NOT_RUN: nothing captured, nothing judged", async () => {
   const fake = deps(() => verdict("A", 1), {} as { DEEPSEEK_API_KEY: string });
@@ -221,7 +221,7 @@ const critiqueOf = (report: Awaited<ReturnType<typeof runJudge>>) =>
   });
 
 /** A baseline-preferring verdict that also names located findings on both images. */
-function baselineWinsWithFindings(images: [string, string]): string {
+function baselineWinsWithFindings(images: string[]): string {
   const candidateSide = candidateIsA(images) ? "A" : "B";
   const baselineSide = candidateSide === "A" ? "B" : "A";
   return JSON.stringify({

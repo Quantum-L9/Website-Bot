@@ -1008,6 +1008,8 @@ export interface PresentationAuthoringInput {
   /** Who the business is, what it wrote and what it owns (src/intelligence/creative-brief.ts). */
   readonly creativeBrief?: CreativeBrief;
   readonly directive?: CreativeDirective;
+  /** What earlier comparisons of designs showed. Advice, never a rule. */
+  readonly learnings?: readonly string[];
   /** Each placed picture this run could not show, and why. Such a spec is refused. */
   readonly pictureErrors?: (spec: Record<string, unknown>) => string[];
   /** Revision loop: the accepted spec to edit and the findings the edit must address. */
@@ -1153,6 +1155,12 @@ function authoringUserPrompt(
   };
   if (input.creativeBrief) request.creative_brief = input.creativeBrief;
   if (input.directive) request.creative_direction = input.directive;
+  if (input.learnings?.length)
+    request.earlier_comparisons = {
+      instruction:
+        "What reviewers preferred and rejected in earlier designs, and why. Learn from the reasons; do not copy a design that lost, and do not repeat one that won.",
+      notes: input.learnings,
+    };
   if (rejected)
     request.correction = {
       instruction: CORRECTION_INSTRUCTION,
@@ -1161,8 +1169,9 @@ function authoringUserPrompt(
     };
   if (input.revision) {
     request.revision = {
-      instruction:
-        "Edit the prior spec only where a finding requires it. Keep every other decision unchanged.",
+      instruction: input.creativeBrief
+        ? "The prior spec was built and shown to reviewers. Answer every finding, at the scale it calls for: a finding about one section is answered there, a finding that the whole page is plain or generic needs a bolder composition. Keep the idea and what no finding touches."
+        : "Edit the prior spec only where a finding requires it. Keep every other decision unchanged.",
       prior_spec: input.revision.prior,
       findings: input.revision.findings,
     };

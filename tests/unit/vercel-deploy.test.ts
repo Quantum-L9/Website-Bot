@@ -410,29 +410,12 @@ void test("ADR-0021: production preconditions are empty when every judge conditi
       productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
       [],
     );
-    // A client with no existing site: the blind judge does not apply (Q3) and
-    // reports not_run. Accepted only because the spec names no baseline.
+    // A client with no existing site is held to the aesthetic benchmark (ADR-0028), so a judge that
+    // did not run is not a pass for it either.
     writeBlindJudgeCritique(ctx, "not_run");
     assert.equal(ctx.domainSpec.assets?.sourceSite?.url, undefined);
-    assert.deepEqual(
-      productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }),
-      [],
-    );
-    // With a baseline site, a judge that did not run is not a pass.
-    const withBaseline = {
-      ...ctx,
-      domainSpec: {
-        ...ctx.domainSpec,
-        assets: {
-          ...ctx.domainSpec.assets,
-          sourceSite: { url: "https://current.example", enabled: false },
-        },
-      },
-    } as BuildContext;
     assert.match(
-      productionJudgePreconditions(withBaseline, {
-        WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking",
-      }).join(),
+      productionJudgePreconditions(ctx, { WEBSITE_BOT_JUDGE_ENFORCEMENT: "blocking" }).join(),
       /blind judge has no passing verdict.*not_run/,
     );
     // A passing report from another build is not this build's verdict.

@@ -1,0 +1,74 @@
+{
+  "schema": "website-bot.aesthetic-benchmark/v1",
+  "version": "v1",
+  "anchors": [
+    {
+      "role": "floor",
+      "subject": {
+        "business": "B2B AI and revenue operations consultancy",
+        "audience": "operations and revenue leaders of growing B2B companies"
+      },
+      "source": "Quantum-L9/Website-Bot realized/sce-gdr-02/quantumaipartners_com.v3 at 6e33740e, built 2026-12-24",
+      "screenshots": [
+        {
+          "page": "home",
+          "viewport": "desktop_1440",
+          "file": "floor-home-desktop_1440.jpg",
+          "sha256": "f76241c3c13a41b37d729696405547384b5b950f925e56a0ca6c8209cd71d50e"
+        },
+        {
+          "page": "home",
+          "viewport": "iphone_14",
+          "file": "floor-home-iphone_14.jpg",
+          "sha256": "9fd7f8264ba34264e6bdd5370c73de77b9e371af823a0699e61c1825f6c4b14e"
+        },
+        {
+          "page": "inner",
+          "viewport": "desktop_1440",
+          "file": "floor-inner-desktop_1440.jpg",
+          "sha256": "48566d6888d6bd1127aa7b730e7d5f61854e4dae64236c5f4fd91c373c2572ec"
+        },
+        {
+          "page": "inner",
+          "viewport": "iphone_14",
+          "file": "floor-inner-iphone_14.jpg",
+          "sha256": "98810090d71989983a9777a60e97f42bf3839bbf9f54750791d1b25b0e679911"
+        }
+      ]
+    },
+    {
+      "role": "bar",
+      "subject": {
+        "business": "B2B AI and revenue operations consultancy",
+        "audience": "operations and revenue leaders of growing B2B companies"
+      },
+      "source": "https://www.quantumaipartners.com as served on 2026-12-24",
+      "screenshots": [
+        {
+          "page": "home",
+          "viewport": "desktop_1440",
+          "file": "bar-home-desktop_1440.jpg",
+          "sha256": "e6b70db40261dc01c0f46776f6b06ce00302c6bffeb44abc13e59db03a06cec8"
+        },
+        {
+          "page": "home",
+          "viewport": "iphone_14",
+          "file": "bar-home-iphone_14.jpg",
+          "sha256": "e1ca5a5b7e137cdb83332fcf96b5e6386f1a54f6986e1409a7486b667cdcbfd2"
+        },
+        {
+          "page": "inner",
+          "viewport": "desktop_1440",
+          "file": "bar-inner-desktop_1440.jpg",
+          "sha256": "e7d2c91095bd1452f7200c01beb3134508808e3de1f94a93d40ce02fc86474dd"
+        },
+        {
+          "page": "inner",
+          "viewport": "iphone_14",
+          "file": "bar-inner-iphone_14.jpg",
+          "sha256": "b5aea307b04f4b6305fe752a1e556294b0cfe211d21dce8a74fef60fa47fd731"
+        }
+      ]
+    }
+  ]
+}

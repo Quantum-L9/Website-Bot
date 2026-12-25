@@ -6,6 +6,9 @@ Accepted. Amends the gating clauses of `PreDeployBlindJudgeStage` and `VisualQAS
 described in ADR-0016 (release evidence spine) and ADR-0019 (rendered-site validation).
 ADR-0020 is **not** amended: Website-Bot keeps no provider fallback, no automatic retry
 and no re-ask of any judge verdict.
+Amended 2026-12-24 by [ADR-0028](ADR-0028-design-decided-by-blind-preference.md): a client with no
+existing site is judged against a kept benchmark, so the `not_applicable` row of section 2 and the
+`not_applicable` exception of section 3 no longer apply.
 
 ## Date
 2026-11-29
