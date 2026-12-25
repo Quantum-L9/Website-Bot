@@ -347,7 +347,7 @@ test("a diagram stands in for a list only when it holds the whole of it, in orde
     // The shell then prints the figure in the list's place, and nowhere else.
     const section = read(`${TEMPLATES}/components/Section.astro.template`);
     assert.match(section, /semantics\.figure && !drawn && <Figure/);
-    assert.match(section, /return <Figure [^>]*items=\{block\.items \?\? \[\]\}/);
+    assert.match(section, /return <Figure [^>]*list=\{\{[^}]*items: block\.items \?\? \[\] \}\}/);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

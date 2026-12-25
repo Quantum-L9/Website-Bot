@@ -6,8 +6,9 @@
 // Renders a presentation figure from its declared states. An illustration is drawn by its named,
 // registered capability; a diagram draws its declared form over the same states, each under the words
 // of the content its step names. No literal data.
-import { itemParts, opensLower, stateLabels } from "../lib/presentation";
+import { type CopyPlace, itemSplit, opensLower, stateLabels } from "../lib/presentation";
 import type { ContentSection, Figure } from "../lib/types";
+import ContextualText from "./ContextualText.astro";
 import Network from "./Network.astro";
 import ConstellationIllustration from "./capabilities/ConstellationIllustration.astro";
 import RelationshipGraphIllustration from "./capabilities/RelationshipGraphIllustration.astro";
@@ -16,13 +17,15 @@ interface Props {
   figure: Figure;
   /** The content sections the figure stands with; its steps name them. */
   sections: ContentSection[];
-  /** The list this diagram holds whole and stands in for (drawnList). */
-  items?: readonly string[];
+  /** The list this diagram holds whole and stands in for (drawnList), and where it stands: its items
+   * keep the links the content gives them. */
+  list?: CopyPlace & { items: readonly string[] };
 }
 
-const { figure, sections, items } = Astro.props;
+const { figure, sections, list } = Astro.props;
 // An item with a name has text left to show under it; one without is its own label.
-const details = (items ?? []).map(itemParts).map((item) => (item.name ? item.text : undefined));
+const { items = [], ...place } = list ?? {};
+const drawn = items.map((text, item) => ({ text, place: { ...(place as CopyPlace), item }, split: itemSplit({ ...(place as CopyPlace), item }, text) }));
 const labels = stateLabels(figure, sections);
 const reached = figure.current ? figure.states.indexOf(figure.current) : -1;
 // Each illustration is drawn by the capability it names (capabilities/registry.json). A capability
@@ -43,7 +46,7 @@ const classes = [
   `figure-${figure.kind}`,
   figure.form ? `form-${figure.form.replaceAll("_", "-")}` : "",
   figure.copy_relation ? `relation-${figure.copy_relation}` : "",
-  items ? "drawn-list" : "",
+  list ? "drawn-list" : "",
   figure.framed ? "framed" : "",
   figure.scroll_linked ? "scroll-linked" : "",
   figure.pacing ? `pacing-${figure.pacing}` : "",
@@ -69,7 +72,7 @@ const captionDetail = figure.caption_detail ?? (figure.fictional ? "fictional il
     <ol class="diagram-states">
       {labels.map((label, index) => (
         <li class={["state", index === reached ? "current" : "", index < reached ? "reached" : ""].filter(Boolean).join(" ")} aria-current={index === reached ? "step" : undefined}>
-          <span class="state-label" data-number={index + 1}>{label}{details[index] && <span class="item-colon">:</span>}</span>{details[index] && " "}{details[index] && <span class={opensLower(details[index] ?? "") ? "state-text item-sentence" : "state-text"}>{details[index]}</span>}
+          <span class="state-label" data-number={index + 1}>{drawn[index] ? <ContextualText {...drawn[index].place} text={drawn[index].text} to={drawn[index].split?.nameEnd} /> : label}{drawn[index]?.split && <span class="item-colon">:</span>}</span>{drawn[index]?.split && " "}{drawn[index]?.split && <span class={opensLower(drawn[index].text.slice(drawn[index].split.textStart)) ? "state-text item-sentence" : "state-text"}><ContextualText {...drawn[index].place} text={drawn[index].text} from={drawn[index].split.textStart} /></span>}
         </li>
       ))}
     </ol>

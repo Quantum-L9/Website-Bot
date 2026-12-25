@@ -23,6 +23,7 @@ import {
   canonicalJson,
   conversionActionKey,
   internalLinkFaults,
+  type LinkPlacement,
   type MarketAuthority,
   type PageContentContractArtifact,
   type PageContentContractV1,
@@ -39,6 +40,7 @@ import { createModuleLogger } from "../core/logger.js";
 import {
   availableSlotsByRoute,
   compilePageContentContract,
+  linkPlacementsByRoute,
   PageContentContractCompileError,
 } from "../intelligence/compile-page-content-contract.js";
 import { effectiveForbiddenClaims } from "../intelligence/contentGuardrails.js";
@@ -115,11 +117,13 @@ function compileErrorCode(error: PageContentContractCompileError): BuildErrorCod
  * is told exactly what the compiler will accept. A route the blueprint does
  * not describe carries no `available_slots` and stays unconstrained. A route
  * kept out of search says so (`indexable: false`), so no page is asked to
- * link to it.
+ * link to it. `link_placements` says where the route's page can show a link;
+ * without it SEO-Bot plans the site's links but asks for none in the copy.
  */
 export function seoContentBlueprintRequestRoutes(
   domainSpec: BuildContext["domainSpec"],
   availableSlots: Readonly<Record<string, readonly ContentSlot[]>>,
+  linkPlacements: Readonly<Record<string, readonly LinkPlacement[]>> = {},
 ): SEOContentBlueprintRequestRoute[] {
   const routeTargets = domainSpec.seo_contract?.route_targets ?? [];
   return domainSpec.routes.map((route) => {
@@ -135,6 +139,7 @@ export function seoContentBlueprintRequestRoutes(
       }
     }
     const routeSlots = availableSlots[route.slug];
+    const placements = linkPlacements[route.slug];
     return {
       route_id: route.slug,
       path: route.slug,
@@ -142,6 +147,7 @@ export function seoContentBlueprintRequestRoutes(
       ...(keywords.length > 0 ? { keywords } : {}),
       ...(routeSlots ? { available_slots: [...routeSlots] } : {}),
       ...(route.noindex === true ? { indexable: false } : {}),
+      ...(placements ? { link_placements: [...placements] } : {}),
     };
   });
 }
@@ -167,7 +173,7 @@ function primaryCtaDestinationRoute(ctx: BuildContext): string | undefined {
 
 export class RedesignContentAuthorityStage implements Stage {
   name = "redesign-content-authority";
-  version = "1.9.1";
+  version = "1.10.0";
   evidence = {
     inputs: (_ctx: BuildContext) => [],
     outputs: (_ctx: BuildContext) => [],
@@ -253,7 +259,11 @@ export class RedesignContentAuthorityStage implements Stage {
     const port = this.portFactory(ctx);
 
     const availableSlots = availableSlotsByRoute(blueprint);
-    const routes = seoContentBlueprintRequestRoutes(ctx.domainSpec, availableSlots);
+    const routes = seoContentBlueprintRequestRoutes(
+      ctx.domainSpec,
+      availableSlots,
+      linkPlacementsByRoute(blueprint),
+    );
     const businessFacts = verifiedBusinessFactsFromSpec(ctx.domainSpec);
     const forbiddenClaims = effectiveForbiddenClaims(
       ctx.domainSpec.content_guardrails?.forbidden_claims ?? [],

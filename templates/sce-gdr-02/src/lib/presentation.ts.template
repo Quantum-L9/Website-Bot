@@ -559,23 +559,98 @@ export function leadFormAddsContact(path: string): boolean {
 }
 
 /**
- * The related pages of a route: the content package's own internal links, in its order and with its
- * anchor text. A target is found by its route_id, else by its path. A link to the page itself, to a
- * noindex route, to a route this site does not publish, or without anchor text is not rendered, so no
- * dead link can ship; rendered-site validation fails the build for a target the site does not publish.
+ * The links of a list that this page can show, in order, each target once. A target is found by its
+ * route_id, else by its path. A link to the page itself, to a noindex route, to a route this site does
+ * not publish, or without anchor text is not rendered, so no dead link can ship; rendered-site
+ * validation fails the build for a target the site does not publish.
  */
-export function relatedLinks(path: string): { label: string; href: string }[] {
-  const seen = new Set([canonicalPath(path)]);
-  const links: { label: string; href: string }[] = [];
-  for (const link of routeContent(path)?.internal_links ?? []) {
+function shownLinks<Link extends { target_route_id: string; anchor_text: string }>(
+  links: Link[],
+  seen: Set<string>,
+): { link: Link; label: string; href: string }[] {
+  return links.flatMap((link) => {
     const target = content.find((route) => route.route_id === link.target_route_id)?.path ?? link.target_route_id;
     const route = spec.routes.find((candidate) => canonicalPath(candidate.slug) === canonicalPath(target));
     const label = link.anchor_text.trim();
-    if (!route || route.noindex === true || label === "" || seen.has(canonicalPath(route.slug))) continue;
+    if (!route || route.noindex === true || label === "" || seen.has(canonicalPath(route.slug))) return [];
     seen.add(canonicalPath(route.slug));
-    links.push({ label, href: route.slug });
+    return [{ link, label, href: route.slug }];
+  });
+}
+
+/** The links the content package places inside this page's body copy. */
+const copyLinks = (path: string, seen = new Set([canonicalPath(path)])) =>
+  shownLinks(routeContent(path)?.contextual_links ?? [], seen);
+
+/**
+ * The related pages of a route: the content package's own internal links, in its order and with its
+ * anchor text. A page the copy already links to is not listed again.
+ */
+export function relatedLinks(path: string): { label: string; href: string }[] {
+  const seen = new Set([canonicalPath(path)]);
+  copyLinks(path, seen);
+  return shownLinks(routeContent(path)?.internal_links ?? [], seen).map(({ label, href }) => ({ label, href }));
+}
+
+/** One piece of body copy: a paragraph block, or one item of a list block. */
+export interface CopyPlace {
+  route: string;
+  section: string;
+  block: number;
+  item?: number;
+}
+
+/** Where `words` stand in `text` as whole words, or -1. Part of a hyphenated word is not a whole word. */
+function wordsAt(text: string, words: string): number {
+  const letter = "[\\p{L}\\p{M}\\p{N}_]";
+  const hyphen = "[-\\u2010\\u2011]?";
+  const isLetter = new RegExp(letter, "u");
+  const before = isLetter.test(words.charAt(0)) ? `(?<!${letter}${hyphen})` : "";
+  const after = isLetter.test(words.charAt(words.length - 1)) ? `(?!${hyphen}${letter})` : "";
+  const literal = words.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  return text.search(new RegExp(`${before}${literal}${after}`, "u"));
+}
+
+/** The words of one place the content package links to another page, in reading order. */
+function placedLinks({ route, section, block, item }: CopyPlace, text: string): { label: string; href: string; at: number }[] {
+  let end = 0;
+  return copyLinks(route)
+    .filter(({ link }) => link.section_id === section && link.block_index === block && link.item_index === item)
+    .map(({ label, href }) => ({ label, href, at: wordsAt(text, label) }))
+    .filter(({ at }) => at !== -1)
+    .sort((a, b) => a.at - b.at)
+    .filter(({ label, at }) => {
+      if (at < end) return false;
+      end = at + label.length;
+      return true;
+    });
+}
+
+/** The text of one place, or its part from `from` to `to`, split where its words link to another page. */
+export function copyParts(place: CopyPlace, text: string, from = 0, to = text.length): { text: string; href?: string }[] {
+  const parts: { text: string; href?: string }[] = [];
+  let end = from;
+  for (const { label, href, at } of placedLinks(place, text)) {
+    if (at < from || at + label.length > to) continue;
+    if (at > end) parts.push({ text: text.slice(end, at) });
+    parts.push({ text: label, href });
+    end = at + label.length;
   }
-  return links;
+  if (end < to) parts.push({ text: text.slice(end, to) });
+  return parts;
+}
+
+/**
+ * Where the name of an item written "Name: text" ends and its text begins. None for an item without a
+ * name, or with a link over the place where the two meet: that link stays one link, in a whole item.
+ */
+export function itemSplit(place: CopyPlace, item: string): { nameEnd: number; textStart: number } | null {
+  const { name, text } = itemParts(item);
+  if (!name) return null;
+  const nameEnd = name.length;
+  const textStart = item.length - text.length;
+  const across = placedLinks(place, item).some(({ label, at }) => at < textStart && at + label.length > nameEnd);
+  return across ? null : { nameEnd, textStart };
 }
 
 /** The delivered brand mark, when this run delivers one. */

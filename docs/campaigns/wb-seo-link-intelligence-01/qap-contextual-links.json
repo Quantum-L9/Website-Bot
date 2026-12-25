@@ -1,0 +1,170 @@
+{
+  "note": "Recorded QAP build (fixtures/replay-qap). SEO-Bot's plan and word finder ran on the recorded proposals and copy; Website-Bot built quantumaipartners_com.v1 with the result and read the links in a browser. No provider call.",
+  "planned": {
+    "added": [
+      {
+        "from": "/",
+        "to": "/contact",
+        "reason": "no other page linked to it"
+      },
+      {
+        "from": "/crm-transformation",
+        "to": "/contact",
+        "reason": "a page that sells or converts wants two"
+      }
+    ],
+    "removed": [],
+    "gaps": []
+  },
+  "routes": [
+    {
+      "route_id": "/",
+      "required": [
+        "/crm-transformation (contextual)",
+        "/revops (contextual)",
+        "/how-it-works (related)",
+        "/contact (related)"
+      ],
+      "contextual_links": [
+        {
+          "section_id": "spec-component-4",
+          "block_index": 0,
+          "item_index": 1,
+          "target_route_id": "/crm-transformation",
+          "anchor_text": "evidence-supported relationships"
+        },
+        {
+          "section_id": "spec-component-4",
+          "block_index": 0,
+          "item_index": 2,
+          "target_route_id": "/revops",
+          "anchor_text": "explainable next actions"
+        }
+      ],
+      "not_named_in_the_recorded_copy": []
+    },
+    {
+      "route_id": "/crm-transformation",
+      "required": ["/revops (related)", "/how-it-works (contextual)", "/contact (contextual)"],
+      "contextual_links": [
+        {
+          "section_id": "spec-component-5",
+          "block_index": 0,
+          "item_index": 1,
+          "target_route_id": "/how-it-works",
+          "anchor_text": "Enrich & Transform"
+        }
+      ],
+      "not_named_in_the_recorded_copy": ["/contact"]
+    },
+    {
+      "route_id": "/revops",
+      "required": ["/crm-transformation (contextual)", "/how-it-works (contextual)"],
+      "contextual_links": [],
+      "not_named_in_the_recorded_copy": ["/crm-transformation", "/how-it-works"]
+    },
+    {
+      "route_id": "/how-it-works",
+      "required": ["/crm-transformation (contextual)", "/revops (contextual)"],
+      "contextual_links": [
+        {
+          "section_id": "spec-component-2",
+          "block_index": 0,
+          "item_index": 2,
+          "target_route_id": "/revops",
+          "anchor_text": "explainable next actions"
+        }
+      ],
+      "not_named_in_the_recorded_copy": ["/crm-transformation"]
+    },
+    {
+      "route_id": "/contact",
+      "required": ["/ (related)", "/how-it-works (contextual)"],
+      "contextual_links": [],
+      "not_named_in_the_recorded_copy": ["/how-it-works"]
+    }
+  ],
+  "built": {
+    "before": {
+      "inbound": {
+        "/": {
+          "navigation": 3,
+          "related": 1,
+          "contextual": 0
+        },
+        "/crm-transformation": {
+          "navigation": 1,
+          "related": 3,
+          "contextual": 0
+        },
+        "/revops": {
+          "navigation": 1,
+          "related": 3,
+          "contextual": 0
+        },
+        "/how-it-works": {
+          "navigation": 0,
+          "related": 4,
+          "contextual": 0
+        },
+        "/contact": {
+          "navigation": 0,
+          "related": 4,
+          "contextual": 0
+        }
+      },
+      "checks": [
+        "site_links: PASS 5 page(s) link to each other as they should",
+        "required_internal_links: PASS 3 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered"
+      ],
+      "in_the_copy": []
+    },
+    "after": {
+      "inbound": {
+        "/": {
+          "navigation": 3,
+          "related": 1,
+          "contextual": 0
+        },
+        "/crm-transformation": {
+          "navigation": 1,
+          "related": 2,
+          "contextual": 1
+        },
+        "/revops": {
+          "navigation": 1,
+          "related": 1,
+          "contextual": 2
+        },
+        "/how-it-works": {
+          "navigation": 0,
+          "related": 3,
+          "contextual": 1
+        },
+        "/contact": {
+          "navigation": 0,
+          "related": 4,
+          "contextual": 0
+        }
+      },
+      "checks": [
+        "site_links: PASS 5 page(s) link to each other as they should",
+        "required_internal_links: PASS 4 required internal link(s) rendered",
+        "required_internal_links: PASS 3 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered",
+        "required_internal_links: PASS 2 required internal link(s) rendered"
+      ],
+      "in_the_copy": [
+        "/: Enrich &amp; Transform: enrich records, infer <a href=\"/crm-transformation\">evidence-supported relationships</a> and visualize the connections.",
+        "/: Activate RevOps: prioritize opportunities and present <a href=\"/revops\">explainable next actions</a> for human approval.",
+        "/crm-transformation: <a href=\"/how-it-works\">Enrich &amp; Transform</a> the records into evidence-supported relationships.",
+        "/how-it-works: Activate RevOps: prioritize opportunities and propose <a href=\"/revops\">explainable next actions</a> for your team to approve."
+      ]
+    }
+  }
+}
