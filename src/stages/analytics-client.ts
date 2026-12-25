@@ -222,20 +222,37 @@ const VITALS = `
  * Every custom event carries `page_path`; scroll depth is an integer percent sent once per page
  * when the document is hidden, and a page too short to scroll counts as fully read rather than as
  * 0%. Legacy aliases keep their pre-contract shape (`{ label, page }`, `{ formId, page }`).
+ *
+ * Where a call to action leads is a path of this site, or a word: a telephone number, an email
+ * address and another site's address are never sent as a destination. An action that stands beside
+ * its section's copy belongs to that section. Forms ship without an id of their own, so the block
+ * around one names it. An id is read as an attribute because a field named "id" hides `form.id`.
  */
 const INTERACTIONS = `
+  function destinationOf(el) {
+    if (!el.href) return undefined;
+    if (!/^https?:$/.test(el.protocol)) return el.protocol.slice(0, -1) || undefined;
+    return el.host === location.host ? el.pathname : 'external';
+  }
+  function regionOf(el) {
+    var block = el.closest('[data-section], section');
+    var section = block && (block.hasAttribute('data-section') ? block : block.querySelector('[data-section]'));
+    var landmark = el.closest('nav, header, footer, main');
+    return section ? section.getAttribute('data-section') : landmark ? landmark.tagName.toLowerCase() : undefined;
+  }
   document.addEventListener('DOMContentLoaded', function() {
     var pagePath = window.location.pathname;
     document.querySelectorAll('a[href^="tel:"], a[href^="mailto:"], a[data-cta], button[data-cta]').forEach(function(el) {
       el.addEventListener('click', function() {
-        var props = { label: (el.textContent || '').trim(), page_path: pagePath };
+        var props = { label: (el.textContent || '').trim(), page_path: pagePath, destination: destinationOf(el), region: regionOf(el) };
         var legacyProps = { label: props.label, page: pagePath };
         ${captureCalls(POSTHOG_EVENTS.CTA_CLICKED, "props", "legacyProps")}
       });
     });
     document.querySelectorAll('form').forEach(function(form) {
       form.addEventListener('submit', function() {
-        var props = { form_id: form.id || 'unknown', page_path: pagePath };
+        var named = form.closest('[id]');
+        var props = { form_id: named ? named.getAttribute('id') : 'unknown', page_path: pagePath };
         var legacyProps = { formId: props.form_id, page: pagePath };
         ${captureCalls(POSTHOG_EVENTS.LEAD_FORM_SUBMITTED, "props", "legacyProps")}
       });

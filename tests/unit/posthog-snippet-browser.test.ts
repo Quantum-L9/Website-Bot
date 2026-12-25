@@ -148,6 +148,9 @@ async function withSession(options: SessionOptions, body: (session: Session) => 
 <h1 id="headline">A headline large enough to be the largest paint</h1>
 <button type="button" id="work" data-cta>Book a visit</button>
 <a href="mailto:office@example.com">Email the office</a> <a href="#about">About</a>
+<nav><a data-cta href="/prices/?ref=a@example.net#top">Prices</a></nav>
+<section><div data-section="offer"><p>Copy</p></div><a data-cta href="https://booking.example.org/u/a@example.net">Book online</a>
+<div id="quote"><form action="/received" method="post" data-unnamed><input name="id"><button type="submit" data-cta>Ask</button> <a href="tel:+15550100">Call</a></form></div></section>
 <form id="lead" action="/received" method="post"><input name="email"><textarea name="message"></textarea><button type="submit">Send</button></form></body></html>`;
   // A handler slow enough to be a measurable interaction.
   const slow = `document.getElementById("work").addEventListener("click", () => { const end = performance.now() + 120; while (performance.now() < end); });`;
@@ -272,6 +275,49 @@ void test("pageview, calls to action and leads reach PostHog's batch endpoint un
     assert.equal(new Set(sent.map((entry) => entry.uuid)).size, sent.length);
     assert.doesNotMatch(JSON.stringify(sent), /visitor@example\.net|a private message/);
     assert.deepEqual([...new Set(external)], [`${HOST}/batch/`], "no other address is asked");
+  });
+});
+
+void test("a call to action says where it leads and stands, never whom it reaches; a form without an id is named by its block", {
+  timeout: 120_000,
+}, async () => {
+  await withSession({}, async ({ page, sent, named }) => {
+    // The clicks are recorded and the page stays: a link is followed after its handlers ran.
+    await page.evaluate(
+      `document.addEventListener("click", (event) => { if (event.target.closest("a")) event.preventDefault(); });`,
+    );
+    for (const selector of ["#work", "nav a", "section > a", '[href^="tel:"]', '[href^="mailto:"]'])
+      await page.click(selector);
+    await page.click("[data-unnamed] button");
+    await eventually("the form", () => named(POSTHOG_EVENTS.LEAD_FORM_SUBMITTED).length > 0);
+    assert.deepEqual(
+      named(POSTHOG_EVENTS.CTA_CLICKED).map((entry) =>
+        own(entry, ["label", "page_path", "destination", "region"]),
+      ),
+      [
+        ["Book a visit", undefined, undefined],
+        ["Prices", "/prices/", "nav"],
+        ["Book online", "external", "offer"],
+        ["Call", "tel", "offer"],
+        ["Email the office", "mailto", undefined],
+        ["Ask", undefined, "offer"],
+      ].map(([label, destination, region]) => ({ label, page_path: "/", destination, region })),
+    );
+    const [form] = named(POSTHOG_EVENTS.LEAD_FORM_SUBMITTED);
+    assert.equal(form?.properties.form_id, "quote", "a field named id is not the form's id");
+    assert.doesNotMatch(JSON.stringify(sent), /example\.(net|org|com)|15550100|ref=/);
+    for (const [alias, keys] of [
+      ["cta_click", ["label", "page"]],
+      ["form_submit", ["formId", "page"]],
+    ] as const) {
+      assert.ok(named(alias).length > 0);
+      for (const entry of named(alias))
+        assert.deepEqual(
+          Object.keys(entry.properties).filter((key) => /^[a-z]/.test(key)),
+          keys,
+          `${alias} keeps the shape it always had`,
+        );
+    }
   });
 });
 

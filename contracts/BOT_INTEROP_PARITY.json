@@ -5,7 +5,7 @@
   "canonical_source_set": "packages/bot-interop/src/*.ts",
   "derived_identity": "packages/bot-interop/src/contract-identity.ts",
   "algorithm": "sha256",
-  "set_digest": "40c3ed4cc6a0ebcbc11462b77b9c08ba71970cc0d3073623c8e3f33ee9b8d02d",
+  "set_digest": "e7212bfc685d575eef90b07d62c1af50f2742162296cb5cdf779c1d802587a49",
   "files": {
     "ack.ts": "0c6d64afc5a038fcd1b2f5d48ac3463b52caf6f641476f82200dca4b3f5d2f6a",
     "content-rules.ts": "45774a061f47fca012ec8ff5e90accc8c8b77202c073dafa50943d5408af9813",
@@ -16,7 +16,7 @@
     "index.ts": "5509c468cf6abc23a1b1089834e30f61bef91195ebd2027e7cf748e5158b52cf",
     "internal-links.ts": "511b54e9f9e6dde4225e9af153a43d523a1fbd086d21ed1d1a42405d1850465f",
     "judge-report.ts": "293a9496ed03750babfecdfbd8df51091278ed38907831f8d0063041af0ac63b",
-    "posthog-events.ts": "de753249339d34a6d90d9da91e2e136f1a8f850b419555d221363ffd088b397d",
+    "posthog-events.ts": "7b79aadbfc03f7c3ec0bb1e8a2f53e596381a4042c33e29a5aec4c9949dbd079",
     "rendered-content-rules.ts": "4ba8c87005c876c115840f4f86490dc2554af1cb13f78e1c15572e0d25f6f324",
     "seo-blueprint-request.ts": "518d1b184633a2a3594ac6a7a0709b83b3ee217940721ecf848cdaa67b0377cb",
     "website-intelligence.ts": "e5afcad4b4dcd3d841bcc35b135750b794bb38820658492c0565d347a7a01bea"
