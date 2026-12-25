@@ -82,6 +82,13 @@ remember qualified.
    arrives with no standing: it is admitted, compiled, measured and judged again like any other. With `--learn-from`, the judge's reasons of those
    campaigns also reach the author and whoever proposes new directions, for the same client only.
 
+14. **A critical defect is one that most looks at a page agree on** (operator decision, 2026-12-25). A
+   flag blocks when at least two of the three trials of one page and viewport report a critical defect.
+   Before, any single flag of the 54 trials a qualification asks for refused the site, and flags were
+   raised for faults that are not on the page. Every flag, agreed on or not, stays in the report and
+   reaches the author as critique. The pre-deploy comparison with a client's own site keeps ADR-0021's
+   rule: there, one flag blocks.
+
 ## Consequences
 - Blocking enforcement now refuses a new client's build whose judge could not run. Advisory, the
   default, still records the verdict and continues.

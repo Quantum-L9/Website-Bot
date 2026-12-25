@@ -8,7 +8,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import sharp from "sharp";
-import { AESTHETIC_RUBRIC, judgeViews } from "../../src/validation/blind-judge.js";
+import {
+  AESTHETIC_RUBRIC,
+  BASELINE_RUBRIC,
+  hasCriticalDefect,
+  judgeViews,
+} from "../../src/validation/blind-judge.js";
 
 const [WIDTH, SCREEN] = [390, 844];
 
@@ -57,4 +62,18 @@ test("the screens after the first are cut between things, and the first ends at 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("a critical defect is one most looks at a page agree on; without that rule any flag is", () => {
+  const looks = (pair: string, ...flags: string[][]) =>
+    flags.map((candidate_critical_defects) => ({ pair, candidate_critical_defects }));
+  const agreed = looks("/::iphone_14", ["TEXT_CLIPPING"], ["ILLEGIBLE_TEXT"], []);
+  const scattered = [
+    ...looks("/::iphone_14", ["TEXT_CLIPPING"], [], []),
+    ...looks("/::desktop_1440", [], ["BROKEN_IMAGE"], []),
+  ];
+  assert.ok(hasCriticalDefect(agreed, 3, AESTHETIC_RUBRIC));
+  assert.ok(!hasCriticalDefect(scattered, 3, AESTHETIC_RUBRIC));
+  assert.ok(hasCriticalDefect(looks("/", ["BROKEN_IMAGE"]), 1, AESTHETIC_RUBRIC), "a lone look");
+  assert.ok(hasCriticalDefect(scattered, 3, BASELINE_RUBRIC));
 });

@@ -11,7 +11,8 @@
 //
 // The judge never sees which image is the candidate; only the normalizer does.
 // Aggregation: candidate win rate over decisive trials with a Wilson lower
-// bound; PASS needs the bound > 0.5 and no candidate critical defect.
+// bound; PASS needs the bound > 0.5 and no candidate critical defect. What
+// makes one is the rubric's: any single flag, or most looks at one page.
 //
 // Baseline pages: each candidate route is compared with the baseline page at
 // the same path; when the baseline answers 404/410 for it (a redesign may add
@@ -131,6 +132,11 @@ export interface JudgeRubric {
   /** In the order the images are sent, for A and then for B. */
   readonly views: readonly JudgeView[];
   readonly expectedOutputTokens?: number;
+  /**
+   * A critical defect blocks when most of the trials of one page and viewport flag one (operator
+   * decision 2026-12-25, ADR-0028). Absent: any single flag blocks (ADR-0021).
+   */
+  readonly defectsNeedMajority?: true;
 }
 
 /** Candidate against the client's own current site (ADR-0021). */
@@ -154,6 +160,7 @@ export const AESTHETIC_RUBRIC: JudgeRubric = {
   dimensions: [...DIMENSIONS, "typography", "composition", "art_direction", "distinctiveness"],
   views: ["first_screen", "next_screens", "last_screen", "whole_page"],
   expectedOutputTokens: 4_000,
+  defectsNeedMajority: true,
 };
 
 /** Who a judged site is for. Told for both images alike, so it never says which is the candidate. */
@@ -967,6 +974,19 @@ function decide(
   return preferred && !reasons.has("CANDIDATE_CRITICAL_DEFECT") ? "PASS" : "FAIL";
 }
 
+/** Whether the flags raised on the candidate amount to a critical defect under this rubric. */
+export function hasCriticalDefect(
+  trials: readonly { pair: string; candidate_critical_defects: readonly string[] }[],
+  trialsPerPair: number,
+  rubric: Pick<JudgeRubric, "defectsNeedMajority">,
+): boolean {
+  const flagged = trials.filter((trial) => trial.candidate_critical_defects.length > 0);
+  if (!rubric.defectsNeedMajority) return flagged.length > 0;
+  const looks = new Map<string, number>();
+  for (const { pair } of flagged) looks.set(pair, (looks.get(pair) ?? 0) + 1);
+  return [...looks.values()].some((count) => count > trialsPerPair / 2);
+}
+
 /** Run the blind judge and write its report. An outcome is reported, never thrown. */
 export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Promise<JudgeReport> {
   const state: RunState = {
@@ -993,7 +1013,7 @@ export async function runJudge(invocation: JudgeInvocation, deps: JudgeDeps): Pr
   }
   const rubric = invocation.rubric ?? BASELINE_RUBRIC;
   const summary = aggregate(state.trials, rubric.dimensions);
-  if (state.trials.some((trial) => trial.candidate_critical_defects.length > 0))
+  if (hasCriticalDefect(state.trials, invocation.trials, rubric))
     state.reasons.add("CANDIDATE_CRITICAL_DEFECT");
   const status = decide(state.reasons, summary, missing.length === 0);
   const reasons = [...state.reasons];
@@ -1227,7 +1247,7 @@ export function blindJudgeCritique(
     verdict: {
       overall,
       per_trial: perTrial,
-      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive, and so does a run whose usable trials are all ties. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
+      computation: `pass needs the Wilson 95% lower bound of candidate wins over decisive trials (ties and unusable replies excluded) above 0.5 and no candidate critical defect${report.rubric === AESTHETIC_RUBRIC.id ? " flagged by most looks at one page and viewport" : ""}; any capture or evaluator failure, unusable reply or missing trial makes the run inconclusive, and so does a run whose usable trials are all ties. Observed: ${summary.candidate_wins}/${summary.decisive} decisive trials won, lower bound ${summary.wilson_lower_bound ?? "n/a"}, judge status ${report.status}.`,
       reasons: report.reasons,
     },
     findings,
