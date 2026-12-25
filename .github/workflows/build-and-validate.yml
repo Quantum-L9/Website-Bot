@@ -3,10 +3,10 @@ name: Build and Validate
 on:
   pull_request:
     branches: [main]
-  # The whole factory-local suite and the aggregate validation-executor profile
-  # (which runs that suite again) run nightly and on demand. pull_request does
-  # not run the bounded make-v2 test-fast selection here: ci.yml Gate 5 already
-  # runs it on the same head.
+  # The aggregate validation-executor profile, which runs the whole factory-local
+  # suite, runs nightly and on demand. The suite has no step of its own here:
+  # ci.yml Gate 5 runs it directly on the same events. pull_request does not run
+  # the bounded make-v2 test-fast selection here: Gate 5 runs that too.
   schedule:
     - cron: '7 6 * * *'
   workflow_dispatch:
@@ -71,11 +71,6 @@ jobs:
         run: bash scripts/c11/install-semantic-compiler.sh
         env:
           L9_SEMANTIC_COMPILER_TOKEN: ${{ secrets.L9_GITHUB_READ_TOKEN }}
-          L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
-      - name: Site-factory deterministic local tests (whole local scope)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: npm run site:test:local
-        env:
           L9_SEMANTIC_COMPILER_ROOT: ${{ runner.temp }}/l9-semantic-compiler-engine
       - name: Provisioning transaction tests
         run: npm run provision:test
