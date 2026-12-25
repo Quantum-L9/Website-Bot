@@ -10,9 +10,11 @@ import test from "node:test";
 import sharp from "sharp";
 import {
   AESTHETIC_RUBRIC,
+  aggregate,
   BASELINE_RUBRIC,
   hasCriticalDefect,
   judgeViews,
+  normalizeTrial,
 } from "../../src/validation/blind-judge.js";
 
 const [WIDTH, SCREEN] = [390, 844];
@@ -77,6 +79,24 @@ test("a page longer than the provider takes is scaled to its limit, and no other
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("scores that contradict the preference are left out of the means; the vote still counts", () => {
+  const reply = (preference: string, score: number) =>
+    JSON.stringify({
+      preference,
+      dimensions: { typography: score },
+      critical_defects_a: [],
+      critical_defects_b: [],
+    });
+  const trials = [reply("A", -1), reply("A", 2)].map((raw, index) => ({
+    pair: "/::iphone_14",
+    trial: index + 1,
+    ...normalizeTrial(raw, "A", ["typography"]),
+  }));
+  const { candidate_wins, mean_delta } = aggregate(trials, ["typography"]);
+  assert.equal(candidate_wins, 2);
+  assert.deepEqual(mean_delta, { typography: 1 });
 });
 
 test("a critical defect is one most looks at a page agree on; without that rule any flag is", () => {

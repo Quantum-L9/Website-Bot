@@ -504,6 +504,19 @@ function candidateNotes(value: unknown, candidateSide: "A" | "B"): CandidateNote
   return notes;
 }
 
+/**
+ * Whether a trial's scores point the way its preference does. The judge at times scores the site it
+ * prefers upward whichever side it stood on, although a score is of B against A: its preference and
+ * its reason then agree with each other and its scores say the opposite, so they say nothing.
+ */
+export function scoresFollowPreference(
+  trial: Pick<Trial, "candidate_preference" | "candidate_delta">,
+): boolean {
+  const total = Object.values(trial.candidate_delta).reduce((sum, value) => sum + value, 0);
+  if (trial.candidate_preference === "CANDIDATE") return total >= 0;
+  return trial.candidate_preference !== "BASELINE" || total <= 0;
+}
+
 export function aggregate(
   trials: Trial[],
   dimensions: readonly string[] = DIMENSIONS,
@@ -513,7 +526,9 @@ export function aggregate(
       trial.candidate_preference === "CANDIDATE" || trial.candidate_preference === "BASELINE",
   );
   const wins = decisive.filter((trial) => trial.candidate_preference === "CANDIDATE").length;
-  const valid = trials.filter((trial) => trial.candidate_preference !== "INVALID");
+  const valid = trials.filter(
+    (trial) => trial.candidate_preference !== "INVALID" && scoresFollowPreference(trial),
+  );
   const mean: Record<string, number> = {};
   for (const dimension of dimensions) {
     const values = valid.map((trial) => trial.candidate_delta[dimension] ?? 0);
@@ -1134,7 +1149,7 @@ function trialFindings(trial: Trial, trialId: string, screenshot?: string): Judg
   }
   // A trial the candidate did not win: every dimension it lost is a finding,
   // located only to route and viewport unless the judge named more.
-  if (trial.candidate_preference !== "CANDIDATE")
+  if (trial.candidate_preference !== "CANDIDATE" && scoresFollowPreference(trial))
     for (const [dimension, delta] of Object.entries(trial.candidate_delta)) {
       if (delta >= 0 || noted.has(dimension)) continue;
       add({
